@@ -34,7 +34,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -95,55 +94,34 @@ public interface MQClient extends AutoCloseable {
         MQStartupStatus startupStatus = startupStatus();
         int checkpoint = lifecycle.checkpoint();
         startupStatus.starting();
-        MQProperties previousProperties = BaseContext.get(MQEvent.MQ_PROPERTIES);
-        MQEventSerialization previousSerialization = BaseContext.get(MQ_SERIALIZATION);
-        MQEventStorer previousStorer = BaseContext.get(MQ_STORER);
-        // 注册配置与依赖到 BaseContext
-        BaseContext.inject(MQEvent.MQ_PROPERTIES, properties);
-        BaseContext.inject(MQ_SERIALIZATION, serialization);
-        if (Objects.nonNull(storer)) {
-            BaseContext.inject(MQ_STORER, storer);
+        // 同一轮启动的上下文写入按序安装，代理回调在锁外执行。
+        List<BaseContext.Registration> contextRegistrations = new ArrayList<>(3);
+        Objects.requireNonNull(serialization);
+        synchronized (MQPublisherRegistration.REGISTRY_LOCK) {
+            contextRegistrations.add(BaseContext.registerForRollback(MQEvent.MQ_PROPERTIES, properties));
+            contextRegistrations.add(BaseContext.registerForRollback(MQ_SERIALIZATION, serialization));
+            if (Objects.nonNull(storer)) {
+                contextRegistrations.add(BaseContext.registerForRollback(MQ_STORER, storer));
+            }
         }
         // 初始化生产者，注册到 publishers Map（key=impl()，允许多 broker 共存）
         Consumer<MQEvent> producer;
         try {
             producer = initProducer(properties);
         } catch (RuntimeException exception) {
-            MQListenerInitializationFailure failure = new MQListenerInitializationFailure(
-                    impl(), "", "", "producer", true, exception.getClass().getSimpleName());
+            MQListenerInitializationFailure failure = Internals.failure(impl(), null, true, exception);
             startupStatus.failed(failure);
-            MQInitializationException initializationException = new MQInitializationException(
-                    failure.broker(), failure.topic(), failure.group(), failure.listenerMethod(), exception);
-            try {
-                lifecycle.rollback(checkpoint);
-            } catch (RuntimeException rollbackFailure) {
-                initializationException.addSuppressed(rollbackFailure);
-            }
-            Internals.restoreContext(previousProperties, previousSerialization, previousStorer);
+            MQInitializationException initializationException = Internals.initializationException(failure, exception);
+            Internals.rollback(lifecycle, checkpoint, initializationException);
+            contextRegistrations.forEach(BaseContext.Registration::rollback);
             throw initializationException;
         }
-        Map<String, Consumer<MQEvent>> publishers = null;
-        Consumer<MQEvent> previousPublisher = null;
-        Consumer<MQEvent> registeredProducer = null;
+        MQPublisherRegistration registeredProducer = null;
         if (Objects.nonNull(producer)) {
-            log.info("Initializing MQEventPublisher for [{}]", impl());
-            publishers = BaseContext.get(MQEvent.MQ_EVENT_PUBLISHER);
-            if (Objects.isNull(publishers)) {
-                publishers = new ConcurrentHashMap<>();
-                BaseContext.inject(MQEvent.MQ_EVENT_PUBLISHER, publishers);
-            }
-            MQPublisherRegistration activeProducer = new MQPublisherRegistration(producer);
-            registeredProducer = activeProducer;
-            previousPublisher = publishers.put(impl(), activeProducer);
-            Map<String, Consumer<MQEvent>> registeredPublishers = publishers;
-            lifecycle.register("publisher:" + impl(), () -> {
-                activeProducer.deactivate();
-                if (registeredPublishers.remove(impl(), activeProducer)
-                        && registeredPublishers.isEmpty()
-                        && BaseContext.get(MQEvent.MQ_EVENT_PUBLISHER) == registeredPublishers) {
-                    BaseContext.remove(MQEvent.MQ_EVENT_PUBLISHER);
-                }
-            });
+            String publisherBroker = impl();
+            log.info("Initializing MQEventPublisher for [{}]", publisherBroker);
+            registeredProducer = MQPublisherRegistration.install(publisherBroker, producer);
+            lifecycle.register("publisher:" + publisherBroker, registeredProducer::unregister);
         }
         // 初始化消费者
         log.info("Initializing MQEventListener for [{}]", impl());
@@ -158,35 +136,19 @@ public interface MQClient extends AutoCloseable {
                 }
                 success++;
             } catch (Exception e) {
-                String topic = Objects.toString(listener.getTopic(), "");
-                String group = Objects.toString(listener.getGroup(), "");
-                String method = Objects.isNull(listener.getMethod()) ? "producer"
-                        : listener.getMethod().getDeclaringClass().getName() + "#" + listener.getMethod().getName();
-                MQListenerInitializationFailure failure = new MQListenerInitializationFailure(
-                        impl(), topic, group, method, listener.isRequired(), e.getClass().getSimpleName());
+                MQListenerInitializationFailure failure = Internals.failure(impl(), listener, listener.isRequired(), e);
                 if (listener.isRequired()) {
                     startupStatus.failed(failure);
-                    MQInitializationException initializationException = new MQInitializationException(
-                            failure.broker(), failure.topic(), failure.group(), failure.listenerMethod(), e);
-                    try {
-                        lifecycle.rollback(checkpoint);
-                    } catch (RuntimeException rollbackFailure) {
-                        initializationException.addSuppressed(rollbackFailure);
+                    MQInitializationException initializationException = Internals.initializationException(failure, e);
+                    if (Objects.nonNull(registeredProducer)) {
+                        registeredProducer.markFailed();
                     }
-                    if (Objects.nonNull(publishers)) {
-                        if (publishers.remove(impl(), registeredProducer)
-                                && publishers.isEmpty()
-                                && BaseContext.get(MQEvent.MQ_EVENT_PUBLISHER) == publishers) {
-                            BaseContext.remove(MQEvent.MQ_EVENT_PUBLISHER);
-                        }
-                        if (Objects.nonNull(previousPublisher)
-                                && (!(previousPublisher instanceof MQPublisherRegistration)
-                                || ((MQPublisherRegistration) previousPublisher).isActive())) {
-                            publishers.putIfAbsent(impl(), previousPublisher);
-                            BaseContext.inject(MQEvent.MQ_EVENT_PUBLISHER, publishers);
-                        }
+                    Internals.rollback(lifecycle, checkpoint, initializationException);
+                    if (Objects.nonNull(registeredProducer)) {
+                        // 未托管客户端也要撤销本次发布器注册。
+                        registeredProducer.unregister();
                     }
-                    Internals.restoreContext(previousProperties, previousSerialization, previousStorer);
+                    contextRegistrations.forEach(BaseContext.Registration::rollback);
                     throw initializationException;
                 }
                 startupStatus.degraded(failure);
@@ -200,6 +162,10 @@ public interface MQClient extends AutoCloseable {
                 log.warn("Optional MQ listener [{}] initialization failed: {}",
                         listener.getRouteExpression(this.defaultConcat()), failure.reason());
             }
+        }
+        contextRegistrations.forEach(BaseContext.Registration::commit);
+        if (Objects.nonNull(registeredProducer)) {
+            registeredProducer.commit();
         }
         startupStatus.ready();
         log.info("MQ [{}] listening {} listener(s)", impl(), success);
@@ -637,28 +603,51 @@ public interface MQClient extends AutoCloseable {
         }
 
         /**
-         * 执行 <code>restore Context</code>，调用 <code>BaseContext.remove</code>、<code>BaseContext.inject</code>。
+         * 根据监听器和代理异常生成可诊断的初始化失败记录。
          *
-         * @param properties 传入此操作的 <code>MQProperties</code> 类型 <code>properties</code>
-         * @param serialization 传入此操作的 <code>MQEventSerialization</code> 类型 <code>serialization</code>
-         * @param storer 传入此操作的 <code>MQEventStorer</code> 类型 <code>storer</code>
+         * @param broker 当前消息代理标识
+         * @param listener  初始化失败的监听器
+         * @param required  该监听器是否要求成功初始化
+         * @param exception 初始化时抛出的异常
+         * @return 当前监听器的启动失败记录
          */
-        static void restoreContext(MQProperties properties, MQEventSerialization serialization,
-                                   MQEventStorer storer) {
-            if (Objects.isNull(properties)) {
-                BaseContext.remove(MQEvent.MQ_PROPERTIES);
-            } else {
-                BaseContext.inject(MQEvent.MQ_PROPERTIES, properties);
-            }
-            if (Objects.isNull(serialization)) {
-                BaseContext.remove(MQ_SERIALIZATION);
-            } else {
-                BaseContext.inject(MQ_SERIALIZATION, serialization);
-            }
-            if (Objects.isNull(storer)) {
-                BaseContext.remove(MQ_STORER);
-            } else {
-                BaseContext.inject(MQ_STORER, storer);
+        static MQListenerInitializationFailure failure(String broker, MQListener listener, boolean required,
+                                                        Throwable exception) {
+            String topic = Objects.isNull(listener) ? "" : Objects.toString(listener.getTopic(), "");
+            String group = Objects.isNull(listener) ? "" : Objects.toString(listener.getGroup(), "");
+            String method = Objects.isNull(listener) || Objects.isNull(listener.getMethod())
+                    ? "producer" : listener.getMethod().getDeclaringClass().getName() + "#"
+                    + listener.getMethod().getName();
+            return new MQListenerInitializationFailure(broker, topic, group, method, required,
+                    exception.getClass().getSimpleName());
+        }
+
+        /**
+         * 将监听器启动失败信息与原始异常合并为初始化异常。
+         *
+         * @param failure 已整理的监听器初始化失败信息
+         * @param cause   原始异常
+         * @return 供启动状态和调用方处理的消息初始化异常
+         */
+        static MQInitializationException initializationException(MQListenerInitializationFailure failure,
+                                                                  Throwable cause) {
+            return new MQInitializationException(failure.broker(), failure.topic(), failure.group(),
+                    failure.listenerMethod(), cause);
+        }
+
+        /**
+         * 回滚当前初始化检查点之后登记的资源，保留原来的初始化异常。
+         *
+         * @param lifecycle               负责回收已登记资源的生命周期
+         * @param checkpoint              初始化前记录的资源检查点
+         * @param initializationException 触发回滚的初始化异常
+         */
+        static void rollback(MQClientLifecycle lifecycle, int checkpoint,
+                              MQInitializationException initializationException) {
+            try {
+                lifecycle.rollback(checkpoint);
+            } catch (RuntimeException rollbackFailure) {
+                initializationException.addSuppressed(rollbackFailure);
             }
         }
 
