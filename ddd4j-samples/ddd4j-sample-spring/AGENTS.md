@@ -10,6 +10,8 @@
 
 默认 profile 为 `catalog-trade`。MVC 与 WebFlux 使用同一份交易存储；改响应式装配时还要覆盖 [SampleReactiveConfiguration.java](src/main/java/io/ddd4j/sample/spring/SampleReactiveConfiguration.java)，以实际启用的 Web 模式发请求。
 
+七个商品交易路由均返回 `Mono<ResponseEntity<JsonNode>>`。MVC 与 WebFlux 在订阅时使用 Reactor 的 `boundedElastic` 线程执行同步 JDBC 操作。直接调用控制器的 Java 代码应订阅返回值。
+
 ## 从实际入口验收
 
 框架启动参数见 [Spring 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将 BASE_URL 设置为实际监听地址。

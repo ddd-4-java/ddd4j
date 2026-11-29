@@ -5,6 +5,7 @@ import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrsResource;
 import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.dropwizard.core.Application;
 import jakarta.ws.rs.Path;
 
 import java.util.List;
@@ -28,5 +29,15 @@ public class CatalogTradeResource extends CatalogCqrsResource {
      */
     public CatalogTradeResource(CatalogApi api) {
         super(new CatalogCqrs(api, new DropwizardCommandBus(List.of(CatalogCqrs.executor(api)))));
+    }
+
+    /**
+     * 使用当前 Dropwizard 应用和交易执行器装配命令总线。
+     *
+     * @param app 注册该资源的应用
+     * @param api 接收商品和订单操作的接口
+     */
+    public CatalogTradeResource(Application<?> app, CatalogApi api) {
+        super(new CatalogCqrs(api, DropwizardCommandBus.create(app, List.of(CatalogCqrs.executor(api)))));
     }
 }

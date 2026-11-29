@@ -151,6 +151,8 @@ class Ddd4jStpLogicJwtForSimpleTest {
                 "The SDK must verify the first token with the configured instance key");
         Map<String, Object> secondPayload = assertDoesNotThrow(
                 () -> SaJwtUtil.getPayloads(secondToken, LOGIN_TYPE, SECOND_KEY));
+        assertEquals("iss", Ddd4jStpLogicJwtForSimple.ISSUER_CLAIM);
+        assertEquals("aud", Ddd4jStpLogicJwtForSimple.AUDIENCE_CLAIM);
         assertEquals(ISSUER, firstPayload.get("iss"));
         assertEquals(AUDIENCE, firstPayload.get("aud"));
         assertEquals(ISSUER, secondPayload.get("iss"));

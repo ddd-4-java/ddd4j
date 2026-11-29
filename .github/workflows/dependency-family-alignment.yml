@@ -55,11 +55,15 @@ jobs:
           PY
       - name: Prepare the pinned Maven distribution
         run: |
-          if ! ./mvnw --version; then
-            export MVNW_REPOURL=https://repo1.maven.org/maven2
-            ./mvnw --version
-            echo "MVNW_REPOURL=$MVNW_REPOURL" >> "$GITHUB_ENV"
-          fi
+          set -euo pipefail
+          for upstream in https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+            if MVNW_REPOURL="$upstream" ./mvnw --version 2>&1 | tee "$RUNNER_TEMP/maven-bootstrap.log"; then
+              echo "MVNW_REPOURL=$upstream" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            grep -Eq '^(wget|curl): Failed to fetch https://' "$RUNNER_TEMP/maven-bootstrap.log" || exit 1
+          done
+          exit 1
       - name: Install pinned Easy4J build dependencies
         run: bash scripts/install-mybatis-plus-enhance.sh 2.0.x .
       - name: Install pinned DDD4J Boot Web and authentication adapters

@@ -13,6 +13,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
+import java.util.function.Supplier;
 
 /**
  * Spring MVC 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
@@ -39,13 +43,16 @@ public class CatalogTradeController {
     }
 
     /**
-     * 将共用 HTTP 操作的状态码和 JSON 正文转成 Spring 响应。
+     * 订阅时在有界弹性线程池执行同步数据库操作，并保留业务状态码及 JSON 正文。
      *
-     * @param reply 共用 HTTP 操作返回的状态码和正文
-     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
+     * @param operation 待订阅后执行的交易操作
+     * @return 一次订阅对应一次业务调用的响应
      */
-    private static ResponseEntity<JsonNode> respond(Reply reply) {
-        return ResponseEntity.status(reply.getStatus()).body(reply.getPayload());
+    private static Mono<ResponseEntity<JsonNode>> respond(Supplier<Reply> operation) {
+        return Mono.fromSupplier(() -> {
+            Reply reply = operation.get();
+            return ResponseEntity.status(reply.getStatus()).body(reply.getPayload());
+        }).subscribeOn(Schedulers.boundedElastic());
     }
 
     /**
@@ -58,8 +65,8 @@ public class CatalogTradeController {
      */
     @RawResponse
     @PostMapping("/goods/{code}")
-    public ResponseEntity<JsonNode> createGoods(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code, @RequestBody CreateGoodsSpuCmd body) {
-        return respond(api.createGoods(tenant, code, body));
+    public Mono<ResponseEntity<JsonNode>> createGoods(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code, @RequestBody CreateGoodsSpuCmd body) {
+        return respond(() -> api.createGoods(tenant, code, body));
     }
 
     /**
@@ -71,8 +78,8 @@ public class CatalogTradeController {
      */
     @RawResponse
     @GetMapping("/goods/{code}")
-    public ResponseEntity<JsonNode> goods(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code) {
-        return respond(api.goods(tenant, code));
+    public Mono<ResponseEntity<JsonNode>> goods(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code) {
+        return respond(() -> api.goods(tenant, code));
     }
 
     /**
@@ -85,8 +92,8 @@ public class CatalogTradeController {
      */
     @RawResponse
     @PostMapping("/orders/{code}")
-    public ResponseEntity<JsonNode> placeOrder(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code, @RequestBody PlaceTradeOrderCmd body) {
-        return respond(api.placeOrder(tenant, code, body));
+    public Mono<ResponseEntity<JsonNode>> placeOrder(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code, @RequestBody PlaceTradeOrderCmd body) {
+        return respond(() -> api.placeOrder(tenant, code, body));
     }
 
     /**
@@ -100,10 +107,10 @@ public class CatalogTradeController {
      */
     @RawResponse
     @PostMapping("/orders/{orderNo}/payment")
-    public ResponseEntity<JsonNode> confirmPayment(@RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+    public Mono<ResponseEntity<JsonNode>> confirmPayment(@RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
                                                    @RequestHeader("X-Tenant-Id") String tenant,
                                                    @PathVariable("orderNo") String orderNo, @RequestBody JsonNode body) {
-        return respond(api.confirmPayment(idempotencyKey, tenant, orderNo, body.toString()));
+        return respond(() -> api.confirmPayment(idempotencyKey, tenant, orderNo, body.toString()));
     }
 
     /**
@@ -115,9 +122,9 @@ public class CatalogTradeController {
      */
     @RawResponse
     @PostMapping("/orders/{orderNo}/cancel")
-    public ResponseEntity<JsonNode> cancelOrder(@RequestHeader("X-Tenant-Id") String tenant,
+    public Mono<ResponseEntity<JsonNode>> cancelOrder(@RequestHeader("X-Tenant-Id") String tenant,
                                                 @PathVariable("orderNo") String orderNo) {
-        return respond(api.cancelOrder(tenant, orderNo));
+        return respond(() -> api.cancelOrder(tenant, orderNo));
     }
 
     /**
@@ -129,9 +136,9 @@ public class CatalogTradeController {
      */
     @RawResponse
     @PostMapping("/orders/{orderNo}/fulfill")
-    public ResponseEntity<JsonNode> fulfillOrder(@RequestHeader("X-Tenant-Id") String tenant,
+    public Mono<ResponseEntity<JsonNode>> fulfillOrder(@RequestHeader("X-Tenant-Id") String tenant,
                                                  @PathVariable("orderNo") String orderNo) {
-        return respond(api.fulfillOrder(tenant, orderNo));
+        return respond(() -> api.fulfillOrder(tenant, orderNo));
     }
 
     /**
@@ -143,7 +150,7 @@ public class CatalogTradeController {
      */
     @RawResponse
     @GetMapping("/orders/{code}")
-    public ResponseEntity<JsonNode> order(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code) {
-        return respond(api.order(tenant, code));
+    public Mono<ResponseEntity<JsonNode>> order(@RequestHeader("X-Tenant-Id") String tenant, @PathVariable("code") String code) {
+        return respond(() -> api.order(tenant, code));
     }
 }

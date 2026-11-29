@@ -18,4 +18,49 @@
         AND JSON_CONTAINS(g.applicable_shop_ids, JSON_QUOTE(CAST(#{shopId} AS CHAR)))
         FOR SHARE
     </select>
+    <!-- 列名只取自当前聚合的固定字段映射。所有业务值由 MyBatis 绑定。 -->
+    <sql id="aggregateCriteria">
+        <foreach collection="query.whereConditions" item="term">
+            <bind name="column" value="@io.ddd4j.sample.order.infrastructure.persistence.CatalogQueryColumns@column('${aggregate}', term.propertyRef)"/>
+            AND ${column}
+            <choose>
+                <when test="term.operator == 'LIKE'">LIKE CONCAT('%', #{term.value}, '%')</when>
+                <when test="term.operator == 'NOT_LIKE'">NOT LIKE CONCAT('%', #{term.value}, '%')</when>
+                <when test="term.operator == 'LIKE_LEFT'">LIKE CONCAT('%', #{term.value})</when>
+                <when test="term.operator == 'LIKE_RIGHT'">LIKE CONCAT(#{term.value}, '%')</when>
+                <when test="term.operator == 'IS_NULL'">IS NULL</when>
+                <when test="term.operator == 'IS_NOT_NULL'">IS NOT NULL</when>
+                <when test="term.operator == 'IN' or term.operator == 'NOT_IN'">
+                    <if test="term.operator == 'NOT_IN'">NOT</if> IN
+                    <foreach collection="term.value" item="element" open="(" separator="," close=")">#{element}</foreach>
+                </when>
+                <otherwise>
+                    <bind name="comparison" value="@io.ddd4j.sample.order.infrastructure.persistence.CatalogQueryColumns@comparison(term.operator)"/>
+                    ${comparison} #{term.value}
+                </otherwise>
+            </choose>
+        </foreach>
+        ORDER BY
+        <foreach collection="query.orderByConditions" item="term">
+            <bind name="column" value="@io.ddd4j.sample.order.infrastructure.persistence.CatalogQueryColumns@column('${aggregate}', term.propertyRef)"/>
+            <bind name="direction" value="@io.ddd4j.sample.order.infrastructure.persistence.CatalogQueryColumns@direction(term.operator)"/>
+            ${column} ${direction},
+        </foreach>
+        id ASC
+    </sql>
+
+    <select id="matchingGoodsSpu" resultType="io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSpuPO">
+        SELECT * FROM goods_spu WHERE tenant_id = #{tenant} AND deleted = 0
+        <if test="code != null">AND spu_code = #{code}</if>
+        <include refid="aggregateCriteria">
+            <property name="aggregate" value="GoodsSpu"/>
+        </include>
+    </select>
+    <select id="matchingTradeOrder" resultType="io.ddd4j.sample.order.infrastructure.persistence.po.TradeOrderPO">
+        SELECT * FROM trade_order WHERE tenant_id = #{tenant} AND deleted = 0
+        <if test="code != null">AND order_no = #{code}</if>
+        <include refid="aggregateCriteria">
+            <property name="aggregate" value="TradeOrder"/>
+        </include>
+    </select>
 </mapper>

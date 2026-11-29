@@ -9,6 +9,10 @@
 | `ddd4j-sample-spring-satoken` | 8082     | Sa-Token 原生登录、权限和退出     |
 | `ddd4j-sample-spring-shiro`   | 8083     | Shiro Realm、Servlet 会话和权限   |
 
+## 直接调用商品交易控制器
+
+七个商品交易方法均返回 `Mono<ResponseEntity<JsonNode>>`。每次订阅都会在 Reactor 的 `boundedElastic` 工作线程执行业务调用。HTTP 客户端继续按原有路由使用状态码与 JSON 正文。原先直接读取 `ResponseEntity` 的 2.x、3.x Java 调用方需要重新编译，并在响应式链中消费返回值，例如 `controller.order(tenant, code).map(ResponseEntity::getStatusCode)`。
+
 ## 源码依赖与构建
 
 选择当前分支对应的 JDK，并将 `JAVA_HOME` 指向该 JDK。三线均使用仓库 Maven Wrapper。表中的版本来自 R14 本线默认样例的归档

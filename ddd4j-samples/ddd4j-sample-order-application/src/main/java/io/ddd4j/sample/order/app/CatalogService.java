@@ -1,5 +1,6 @@
 package io.ddd4j.sample.order.app;
 
+import java.util.NoSuchElementException;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.sample.order.client.command.*;
@@ -169,7 +170,24 @@ public class CatalogService {
      */
     public GoodsSpu goods(GoodsSpuQuery query) {
         checkKey(query.getTenantId(), query.getSpuCode());
+        if (query.hasConditions() || query.hasOrderBy()) {
+            return listGoods(query).stream().findFirst().orElseThrow(NoSuchElementException::new);
+        }
         return transactions.execute(query.getTenantId(), session -> session.goods().findByCode(query.getSpuCode()));
+    }
+
+    /**
+     * 在请求租户内执行筛选和排序，提供编号时同时限定该编号。
+     * @param query 商品交易查询条件
+     * @return 有序的匹配聚合
+     */
+    public List<GoodsSpu> listGoods(GoodsSpuQuery query) {
+        text(query.getTenantId(), 32);
+        if (Objects.nonNull(query.getSpuCode())) {
+            text(query.getSpuCode(), 64);
+        }
+        return transactions.execute(query.getTenantId(), session ->
+                session.goods().findMatching(query.getSpuCode(), query));
     }
 
     /**
@@ -180,7 +198,24 @@ public class CatalogService {
      */
     public TradeOrder order(TradeOrderQuery query) {
         checkKey(query.getTenantId(), query.getOrderNo());
+        if (query.hasConditions() || query.hasOrderBy()) {
+            return listOrders(query).stream().findFirst().orElseThrow(NoSuchElementException::new);
+        }
         return transactions.execute(query.getTenantId(), session -> session.orders().findByOrderNo(query.getOrderNo()));
+    }
+
+    /**
+     * 在请求租户内执行筛选和排序，提供编号时同时限定该编号。
+     * @param query 商品交易查询条件
+     * @return 有序的匹配聚合
+     */
+    public List<TradeOrder> listOrders(TradeOrderQuery query) {
+        text(query.getTenantId(), 32);
+        if (Objects.nonNull(query.getOrderNo())) {
+            text(query.getOrderNo(), 64);
+        }
+        return transactions.execute(query.getTenantId(), session ->
+                session.orders().findMatching(query.getOrderNo(), query));
     }
 
     /**

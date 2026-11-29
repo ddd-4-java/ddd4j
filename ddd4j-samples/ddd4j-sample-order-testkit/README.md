@@ -43,3 +43,8 @@ double 检测错误，不运行 Sa-Token/Shiro 引擎。任何共享夹具测试
 
 `EnvelopeOrderHttpDriver` 仅适配既有 `R.data` 包装、原订单路径/认证头/支付头以及 Money 或金额响应；与
 `HttpOrderSampleDriver` 一样只负责真实 HTTP 传输和解码，不启动平台、不执行领域逻辑、不清理认证上下文。
+
+## HTTP 请求时限
+
+三条版本线都提供 `io.ddd4j.sample.order.testkit.http` 下的 HttpClient、HttpRequest 和 HttpResponse。
+连接时限由 `connectTimeout` 设置。请求的 `timeout` 从执行交换起覆盖连接、读取响应头和正文，默认 20 秒。持续到达的响应数据不会延长时限。同步请求超时抛出 I/O 异常，异步请求以异常完成。
