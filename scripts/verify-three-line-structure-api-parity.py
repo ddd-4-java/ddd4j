@@ -941,6 +941,29 @@ def validate_platform_test_namespace_mappings(
     return validated
 
 
+def normalize_api_entries(raw_sets, raw_bridges, mappings):
+    """三线完全相同的 JVM 成员保留原值，仅对其余成员的类型做已登记的平台映射。"""
+    common = set.intersection(*raw_sets)
+    api_sets, bridge_sets = [], []
+    for version, entries, bridges in zip(("1.0.x", "2.0.x", "3.0.x"), raw_sets, raw_bridges):
+        mapped = {}
+        for entry in entries:
+            if entry in common or not mappings:
+                mapped[entry] = entry
+                continue
+            module, owner, member, descriptor, generic, exceptions, metadata = entry.split("|", 6)
+            throws = exceptions.removeprefix("throws=")
+            normalized_throws = sorted(normalize_descriptor(value, mappings, version)
+                                       for value in throws.split(",") if value)
+            mapped[entry] = "|".join((module, owner, member,
+                                      normalize_descriptor(descriptor, mappings, version),
+                                      normalize_descriptor(generic, mappings, version),
+                                      "throws=" + ",".join(normalized_throws), metadata))
+        api_sets.append(set(mapped.values()))
+        bridge_sets.append({mapped[entry] for entry in bridges})
+    return api_sets, bridge_sets
+
+
 def compiled_api_gate(roots: list[pathlib.Path], output: pathlib.Path,
                       policy: dict[str, object], source_rows: list[dict[str, str]],
                       module: str | None = None) -> dict[str, object]:
@@ -958,8 +981,8 @@ def compiled_api_gate(roots: list[pathlib.Path], output: pathlib.Path,
     if module and any(not classes for classes in class_sets):
         return {"status": "BLOCKED", "reason": f"no compiled classes for {module}",
                 "compiles": results}
-    api_sets = [javap_api(classes, mappings, version, bridge_entries=bridges)
-                for classes, version, bridges in zip(class_sets, ("1.0.x", "2.0.x", "3.0.x"), bridge_sets)]
+    raw_sets = [javap_api(classes, bridge_entries=bridges) for classes, bridges in zip(class_sets, bridge_sets)]
+    api_sets, bridge_sets = normalize_api_entries(raw_sets, bridge_sets, mappings)
     differences = {f"{left}-{right}": pair_diff(api_sets[left - 1], api_sets[right - 1])
                    for left, right in ((1, 2), (2, 3), (1, 3))}
     source_by_symbol = {row["path"]: row for row in source_rows if row["category"] == "api"}
