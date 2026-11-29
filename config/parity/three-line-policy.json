@@ -5563,9 +5563,9 @@
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthenticationControllerTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthenticationController.java",
       "sourceSha256": [
-        "fdcec2f7580e3a81f4975a28ac6374cebc1f08584f13decf3fcbbfa17d423db1",
-        "8bdac4d5bc1386455a8386e459a14597f80cef3a03daacf4319f726326d1445a",
-        "c0625a74f47bb2471bc30de119b3417485840df5358be682f145bcdb61460a5e"
+        "b973598786a230114e2750400f5c5d9ee2c0cf71445918b9fa543819f152a380",
+        "f499adb91898dc18ca79d7e5dba2535f85de446471734694696cd14c395bfcbb",
+        "dd73512a9d21abb8821cc1597a4f239d59a82edd3e3aba0dd9323ed8a3bd7846"
       ],
       "productionSha256": [
         "c085b5aa68d9bf426da1fe8cd4494bc42e9ae76db08106521bee1383db7a6e0a",
@@ -6109,9 +6109,9 @@
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthControllerTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthenticationController.java",
       "sourceSha256": [
-        "05d2e25ec9d31d6f6feeedbc0c8ef16a2e939a6112a98c8ca27057a79b0cc8b8",
+        "c7a159bf5cd0975a56a7d0aa148bfb1b630a59fb393d86aac4081b53403911e3",
         "66889511b33257718e89b9da11efbd3cf6863b52fe125f5f7b0f44be1be3b465",
-        "b4c85c65dd3ce594041fb2e8feb20db3f5d835291252dd403b30834e7174dc47"
+        "0e045a48de73e49e9edbe58b5a42884e44e537dfbe4176e4e63eed3c60e49b0d"
       ],
       "productionSha256": [
         "c085b5aa68d9bf426da1fe8cd4494bc42e9ae76db08106521bee1383db7a6e0a",
@@ -6408,15 +6408,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/TestSupport.java",
       "sourceSha256": [
-        "50af880ffddcc4c338de59ebe261a28f59c4b54be7ceefe5764d22a704e8b31f",
-        "41dec1baedae2c29194feb38fe140ed4a5bfb8d9684d3bec438be783c9632d82",
-        "ee37adf50d67bfccdfb3678a90f3b3de8fcd165f9b54deb9e57e70a6725a44be"
+        "6c640c9fb8c7f7753e3d1d6f096779dc0a9229108eb95200efd96f00483d3d17",
+        "554a6c1c6c9ca82e9c06e21f4023545b281816404a32d5007cb1c9b553d25158",
+        "7c08d0d42781475bf91433d8f878320f92321417bd1ba55aa2911ed23a2f28de"
       ],
       "contractPath": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthControllerTest.java",
       "contractSha256": [
-        "05d2e25ec9d31d6f6feeedbc0c8ef16a2e939a6112a98c8ca27057a79b0cc8b8",
+        "c7a159bf5cd0975a56a7d0aa148bfb1b630a59fb393d86aac4081b53403911e3",
         "66889511b33257718e89b9da11efbd3cf6863b52fe125f5f7b0f44be1be3b465",
-        "b4c85c65dd3ce594041fb2e8feb20db3f5d835291252dd403b30834e7174dc47"
+        "0e045a48de73e49e9edbe58b5a42884e44e537dfbe4176e4e63eed3c60e49b0d"
       ],
       "testMethods": [
         "startServer",

@@ -6,6 +6,10 @@ Sa-Token 登录主体、JWT 与多实例注册。
 
 实现入口见 [SaTokenSubject](src/main/java/io/ddd4j/auth/satoken/subject/SaTokenSubject.java)、[SaTokenSecurityConfigurer](src/main/java/io/ddd4j/auth/satoken/config/SaTokenSecurityConfigurer.java)。
 
+## 并发登录
+
+关闭并发登录后，`AuthReplacedLoginExitMode.NEW_DEVICE` 保留新登录，`OLD_DEVICE` 保留旧会话并拒绝新登录。保留新登录时，`CURRENT_DEVICE_TYPE` 只挤掉同类型设备，`ALL_DEVICE_TYPE` 会使其他类型设备的旧令牌一并失效。由 Sa-Token 执行会话变更。
+
 ## 回归
 
 优先运行 [Ddd4jStpLogicJwtForSimpleTest](src/test/java/io/ddd4j/auth/satoken/config/Ddd4jStpLogicJwtForSimpleTest.java)、[SaTokenRuntimeRegistrationTest](src/test/java/io/ddd4j/auth/satoken/config/SaTokenRuntimeRegistrationTest.java)。
