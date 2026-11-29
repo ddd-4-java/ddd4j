@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @QuarkusTest
 @TestProfile(QuarkusExplicitCronTest.Profile.class)
-class QuarkusExplicitCronTest {
+public class QuarkusExplicitCronTest {
 
     /**
      * 当前投影测试使用的调度表达式。
