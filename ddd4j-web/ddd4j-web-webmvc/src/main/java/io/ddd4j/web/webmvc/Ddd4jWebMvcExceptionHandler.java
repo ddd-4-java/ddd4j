@@ -14,6 +14,11 @@
  */
 package io.ddd4j.web.webmvc;
 
+import org.springframework.util.StringUtils;
+import org.springframework.http.HttpStatus;
+import io.ddd4j.core.exception.AuthorizationException;
+import io.ddd4j.core.exception.AuthenticationException;
+import io.ddd4j.core.api.ApiCode;
 import io.ddd4j.core.api.R;
 import io.ddd4j.web.core.error.WebError;
 import io.ddd4j.web.core.error.WebExceptionTranslator;
@@ -64,5 +69,29 @@ public class Ddd4jWebMvcExceptionHandler extends BaseErrorConfiguration {
         WebError error = translate(throwable);
         logUnhandled(throwable, error);
         return ResponseEntity.status(error.status()).body(toResponse(error));
+    }
+
+    /**
+     * 为直接调用方构造默认认证失败响应。
+     *
+     * @param exception 认证失败异常
+     * @return 使用异常消息或默认说明的 401 响应
+     */
+    public ResponseEntity<R<String>> authenticationFailed(AuthenticationException exception) {
+        String message = exception.getMessage();
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                ApiCode.UNAUTHORIZED.toResponse(StringUtils.hasText(message) ? message : ApiCode.UNAUTHORIZED.getReason()));
+    }
+
+    /**
+     * 为直接调用方构造默认授权失败响应。
+     *
+     * @param exception 授权失败异常
+     * @return 使用异常消息或默认说明的 403 响应
+     */
+    public ResponseEntity<R<String>> authorizationFailed(AuthorizationException exception) {
+        String message = exception.getMessage();
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                ApiCode.FORBIDDEN.toResponse(StringUtils.hasText(message) ? message : ApiCode.FORBIDDEN.getReason()));
     }
 }

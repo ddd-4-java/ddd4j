@@ -14,6 +14,8 @@
  */
 package io.ddd4j.core.exception;
 
+import io.ddd4j.core.api.ApiCode;
+
 
 /**
  * 授权/访问控制异常抽象（鉴权通过后无权限/无角色）。
@@ -23,24 +25,30 @@ package io.ddd4j.core.exception;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
  */
-public class AuthorizationException extends RuntimeException {
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+public class AuthorizationException extends BizRuntimeException {
+
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
-     * \u4f7f\u7528\u9519\u8bef\u6d88\u606f\u521b\u5efa\u6388\u6743\u5f02\u5e38\u3002
-     * @param message \u9519\u8bef\u6d88\u606f
+     * 使用错误消息创建授权异常。
+     *
+     * @param message 错误消息
      */
     public AuthorizationException(String message) {
-        super(message);
+        super(message, ApiCode.FORBIDDEN);
     }
 
     /**
-     * \u4f7f\u7528\u9519\u8bef\u6d88\u606f\u521b\u5efa\u6388\u6743\u5f02\u5e38\u3002
-     * @param message \u9519\u8bef\u6d88\u606f
-     * @param cause \u539f\u59cb\u5f02\u5e38
+     * 使用错误消息创建授权异常。
+     *
+     * @param message 错误消息
+     * @param cause   原始异常
      */
     public AuthorizationException(String message, Throwable cause) {
-        super(message, cause);
+        this(message);
+        super.initCause(cause);
     }
 }
