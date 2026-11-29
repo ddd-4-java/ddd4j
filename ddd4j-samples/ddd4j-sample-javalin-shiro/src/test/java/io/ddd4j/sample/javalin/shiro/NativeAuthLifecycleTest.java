@@ -18,7 +18,7 @@ import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.Ddd4jGuiceModule;
 import io.ddd4j.guice.context.GuiceContext;
-import io.ddd4j.guice.cqrs.GuiceViewManager;
+import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
 import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
 import io.ddd4j.sample.javalin.shiro.goods.domain.GoodsRepository;

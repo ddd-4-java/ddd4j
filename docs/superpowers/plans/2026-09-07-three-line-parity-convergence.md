@@ -63,7 +63,7 @@
 - Create in 1.0.x and 2.0.x:
   `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/command/SpringCommandBus.java`
 - Create in 1.0.x and 2.0.x:
-  `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/cqrs/MicrometerProjectionMetrics.java`
+  `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/MicrometerProjectionMetrics.java`
 - Test: corresponding `R2dbcAsyncEventStoreTest`, `MqDomainEventPublisherTest`, `SpringCommandBusTest`,
   `MicrometerProjectionMetricsTest`, plus Guice module construction test.
 

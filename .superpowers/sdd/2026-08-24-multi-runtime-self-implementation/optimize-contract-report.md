@@ -22,9 +22,9 @@ committed in a prior session (`3744d594`).
 
 ### Runtime Tests (new)
 
-- `/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringCqrsRuntimeContractTest.java`
-- `/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusCqrsRuntimeContractTest.java`
-- `/ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/cqrs/GuiceCqrsRuntimeContractTest.java`
+- `/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringCqrsRuntimeContractTest.java`
+- `/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusCqrsRuntimeContractTest.java`
+- `/ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java`
 
 ## Contract Test Coverage (8 points x 3 runtimes = 24 tests)
 

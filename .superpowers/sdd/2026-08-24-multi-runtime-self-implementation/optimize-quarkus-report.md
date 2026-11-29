@@ -20,7 +20,7 @@ ddd4j-runtime/ddd4j-runtime-quarkus
 
 ### T1: QuarkusJpaProjectionPosition 封装 + 不可变 (审查 M8/M9)
 
-**文件**: `src/main/java/io/ddd4j/quarkus/cqrs/QuarkusJpaProjectionPosition.java`
+**文件**: `src/main/java/io/ddd4j/quarkus/repository/jpa/QuarkusJpaProjectionPosition.java`
 
 - `streamId` 和 `nextEventNumber` 字段从 `public` 改为 `private`，通过 Lombok `@Getter`/`@Setter` 访问
 - `withNextEventNumber(long)` 改为返回新实例 `new QuarkusJpaProjectionPosition(this.streamId, nextEventNumber)`，符合
@@ -30,7 +30,7 @@ ddd4j-runtime/ddd4j-runtime-quarkus
 
 ### T2: QuarkusJpaProjectionPositionRepository 适配
 
-**文件**: `src/main/java/io/ddd4j/quarkus/cqrs/QuarkusJpaProjectionPositionRepository.java`
+**文件**: `src/main/java/io/ddd4j/quarkus/repository/jpa/QuarkusJpaProjectionPositionRepository.java`
 
 - `save()` 方法中 `entity.streamId` 直接字段访问改为 `entity.getStreamId()`，适配字段封装为 private
 - merge 语义在返回新实例后仍正确：JPA `merge()` 会将新实例状态复制到托管实体
@@ -56,7 +56,7 @@ ddd4j-runtime/ddd4j-runtime-quarkus
 
 **新增文件**:
 
-- `src/test/java/io/ddd4j/quarkus/cqrs/QuarkusJpaProjectionPositionTest.java` (6 tests)
+- `src/test/java/io/ddd4j/quarkus/repository/jpa/QuarkusJpaProjectionPositionTest.java` (6 tests)
 - `src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusTest.java` (5 tests)
 
 **QuarkusJpaProjectionPositionTest** 覆盖:

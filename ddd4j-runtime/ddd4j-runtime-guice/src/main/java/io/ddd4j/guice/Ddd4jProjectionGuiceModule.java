@@ -2,7 +2,7 @@ package io.ddd4j.guice;
 
 import com.google.inject.*;
 import io.ddd4j.core.cqrs.readmodel.*;
-import io.ddd4j.guice.cqrs.GuiceViewManager;
+import io.ddd4j.guice.projection.GuiceViewManager;
 
 import java.util.Collection;
 import java.util.List;

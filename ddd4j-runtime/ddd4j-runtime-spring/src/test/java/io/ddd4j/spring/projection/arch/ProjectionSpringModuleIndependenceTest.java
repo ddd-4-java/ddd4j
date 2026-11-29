@@ -39,7 +39,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@AnalyzeClasses(packages = "io.ddd4j.spring.projection", importOptions = {ImportOption.DoNotIncludeTests.class})
+@AnalyzeClasses(packages = {"io.ddd4j.spring.projection", "io.ddd4j.spring.scheduler", "io.ddd4j.spring.repository.jpa"}, importOptions = {ImportOption.DoNotIncludeTests.class})
 class ProjectionSpringModuleIndependenceTest {
 
     /**
@@ -49,7 +49,10 @@ class ProjectionSpringModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule projection_spring_deps_allowlist =
-            classes().that().resideInAPackage("io.ddd4j.spring.projection..")
+            classes().that().resideInAnyPackage("io.ddd4j.spring.projection..", "io.ddd4j.spring.scheduler..", "io.ddd4j.spring.repository.jpa..")
+                    .and().doNotHaveFullyQualifiedName("io.ddd4j.spring.projection.MicrometerProjectionMetrics")
+                    .and().doNotHaveFullyQualifiedName("io.ddd4j.spring.projection.SpringJpaViewManager")
+                    .and().doNotHaveFullyQualifiedName("io.ddd4j.spring.scheduler.SpringViewScheduler")
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
@@ -57,13 +60,28 @@ class ProjectionSpringModuleIndependenceTest {
                             "lombok.."
                     );
 
+    /** 指标适配器可以访问 Micrometer 的仪表 API。 */
+    @ArchTest
+    static final ArchRule metrics_dependencies = classes().that()
+            .haveFullyQualifiedName("io.ddd4j.spring.projection.MicrometerProjectionMetrics")
+            .should().onlyDependOnClassesThat().resideInAnyPackage(
+                    "io.ddd4j..", "java..", "org.springframework..", "lombok..", "io.micrometer.core.instrument..");
+
+    /** 旧版视图管理器和调度器通过 SLF4J 记录生命周期。 */
+    @ArchTest
+    static final ArchRule legacy_view_dependencies = classes().that()
+            .haveFullyQualifiedName("io.ddd4j.spring.projection.SpringJpaViewManager").or()
+            .haveFullyQualifiedName("io.ddd4j.spring.scheduler.SpringViewScheduler")
+            .should().onlyDependOnClassesThat().resideInAnyPackage(
+                    "io.ddd4j..", "java..", "org.springframework..", "lombok..", "org.slf4j");
+
     /**
      * Spring 适配器不得依赖 Quarkus（Quarkus 运行时适配归 -quarkus 模块；
      * Spring 模块严禁混入 Quarkus/CDI 刻板）。
      */
     @ArchTest
     static final ArchRule no_quarkus_in_projection_spring =
-            noClasses().that().resideInAPackage("io.ddd4j.spring.projection..")
+            noClasses().that().resideInAnyPackage("io.ddd4j.spring.projection..", "io.ddd4j.spring.scheduler..", "io.ddd4j.spring.repository.jpa..")
                     .should().dependOnClassesThat().resideInAnyPackage(
                             "io.quarkus..",
                             "jakarta.enterprise..",
@@ -75,6 +93,6 @@ class ProjectionSpringModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule no_micronaut_in_projection_spring =
-            noClasses().that().resideInAPackage("io.ddd4j.spring.projection..")
+            noClasses().that().resideInAnyPackage("io.ddd4j.spring.projection..", "io.ddd4j.spring.scheduler..", "io.ddd4j.spring.repository.jpa..")
                     .should().dependOnClassesThat().resideInAPackage("io.micronaut..");
 }

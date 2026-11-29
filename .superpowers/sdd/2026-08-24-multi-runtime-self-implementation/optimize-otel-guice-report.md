@@ -47,9 +47,9 @@
 
 -
 
-`/Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/cqrs/MicrometerProjectionMetrics.java`
+`/Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/projection/MicrometerProjectionMetrics.java`
 -
-`/Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/cqrs/MicrometerProjectionMetricsTest.java`
+`/Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/MicrometerProjectionMetricsTest.java`
 
 ### Files Modified
 

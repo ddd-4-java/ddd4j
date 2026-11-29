@@ -4,7 +4,7 @@ import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
 import io.ddd4j.core.cqrs.readmodel.ProjectionView;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
-import io.ddd4j.spring.projection.SpringProjectionScheduler;
+import io.ddd4j.spring.scheduler.SpringProjectionScheduler;
 import io.ddd4j.spring.projection.SpringProjectionViewManager;
 import org.springframework.context.annotation.*;
 import org.springframework.core.type.AnnotatedTypeMetadata;

@@ -51,8 +51,8 @@
 
 ### T3: SpringJpaProjectionPosition 不可变修复（审查 M8）
 
-**修改文件**: `src/main/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPosition.java`
-**新增文件**: `src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionTest.java`
+**修改文件**: `src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPosition.java`
+**新增文件**: `src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionTest.java`
 
 **变更**:
 
@@ -67,7 +67,7 @@
 
 ### T4: resetToZero 空方法体澄清（审查 M10）
 
-**修改文件**: `src/main/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionRepository.java`
+**修改文件**: `src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java`
 
 **变更**:
 

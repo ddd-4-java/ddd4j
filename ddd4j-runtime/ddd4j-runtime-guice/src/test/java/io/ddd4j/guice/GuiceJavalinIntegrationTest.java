@@ -8,7 +8,7 @@ import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
-import io.ddd4j.guice.cqrs.GuiceJdbcProjectionPositionRepository;
+import io.ddd4j.guice.repository.GuiceJdbcProjectionPositionRepository;
 import io.javalin.Javalin;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;

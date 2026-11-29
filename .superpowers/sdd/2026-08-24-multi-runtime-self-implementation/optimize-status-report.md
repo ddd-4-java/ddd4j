@@ -76,22 +76,22 @@ Both adapters record:
 
 - `ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionStatus.java`
 - `ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/ProjectionStatusTest.java`
-- `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/cqrs/MicrometerProjectionMetrics.java`
-- `ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/MicrometerProjectionMetricsTest.java`
-- `ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaViewManagerTest.java`
-- `ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/MicrometerProjectionMetrics.java`
-- `ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/MicrometerProjectionMetricsTest.java`
-- `ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusJpaViewManagerTest.java`
+- `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/MicrometerProjectionMetrics.java`
+- `ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/MicrometerProjectionMetricsTest.java`
+- `ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringJpaViewManagerTest.java`
+- `ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/MicrometerProjectionMetrics.java`
+- `ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/MicrometerProjectionMetricsTest.java`
+- `ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManagerTest.java`
 
 ### Modified files
 
 - `ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ViewManager.java` (added default method)
-- `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/cqrs/SpringJpaViewManager.java`
+- `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/SpringJpaViewManager.java`
 - `ddd4j-runtime/ddd4j-runtime-spring/pom.xml` (optional micrometer-core)
-- `ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/QuarkusJpaViewManager.java`
+- `ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java`
 - `ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml` (optional micrometer-core)
-- `ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/cqrs/GuiceViewManager.java`
-- `ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/cqrs/GuiceViewManagerTest.java`
+- `ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/projection/GuiceViewManager.java`
+- `ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceViewManagerTest.java`
 
 ## Deviations
 
