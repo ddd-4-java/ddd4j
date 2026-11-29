@@ -20,6 +20,7 @@ import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.core.util.SubjectKit;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
+import javax.annotation.PreDestroy;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.event.Observes;
 import javax.inject.Inject;
@@ -48,16 +49,28 @@ public class DddInitializer {
      */
     @Inject
     SubjectProvider subjectProvider;
-    /** \u5b89\u88c5\u6846\u67b6\u4e3b\u4f53\u63d0\u4f9b\u5668\u524d\u5df2\u5b58\u5728\u7684\u5168\u5c40\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 框架扩展是否已完成运行时初始化。
+     */
+    private boolean started;
+    /**
+     * 安装框架主体提供器前已存在的全局提供器。
+     */
     private SubjectProvider previousSubjectProvider;
-    /** \u5b89\u88c5\u6846\u67b6\u56fd\u9645\u5316\u7ec4\u4ef6\u524d\u5df2\u5b58\u5728\u7684\u6d88\u606f\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 安装框架国际化组件前已存在的消息提供器。
+     */
     private I18nProvider previousI18nProvider;
 
     /**
-     * \u628a CDI \u5e94\u7528\u7684\u4e3b\u4f53\u53ca\u56fd\u9645\u5316\u7ec4\u4ef6\u5b89\u88c5\u5230\u5171\u4eab\u5165\u53e3\u3002
-     * @param event \u5f53\u524d\u6846\u67b6\u751f\u547d\u5468\u671f\u6216\u5bb9\u5668\u542f\u52a8\u4e8b\u4ef6
+     * 把 CDI 应用的主体及国际化组件安装到共享入口。
+     *
+     * @param event 当前框架生命周期或容器启动事件
      */
-    void onStart(@Observes StartupEvent event) {
+    synchronized void onStart(@Observes StartupEvent event) {
+        if (started) {
+            return;
+        }
         previousI18nProvider = I18nKit.getProvider();
         I18nKit.register(i18nProvider);
         log.info("Registered I18nProvider for Quarkus CDI");
@@ -65,13 +78,27 @@ public class DddInitializer {
         previousSubjectProvider = SubjectKit.subjectProvider;
         SubjectKit.register(subjectProvider);
         log.info("Registered SubjectProvider for Quarkus CDI");
+        started = true;
     }
 
     /**
-     * \u5728 Quarkus \u505c\u6b62\u65f6\u64a4\u9500\u5f53\u524d\u521d\u59cb\u5316\u5668\u62e5\u6709\u7684\u6ce8\u518c\u3002
-     * @param event \u5f53\u524d\u6846\u67b6\u751f\u547d\u5468\u671f\u6216\u5bb9\u5668\u542f\u52a8\u4e8b\u4ef6
+     * 在 Quarkus 停止时撤销当前初始化器拥有的注册。
+     *
+     * @param event 当前框架生命周期或容器启动事件
      */
-    void onStop(@Observes ShutdownEvent event) {
+    synchronized void onStop(@Observes ShutdownEvent event) {
+        restoreProviders();
+    }
+
+    /**
+     * 恢复当前初始化器替换前的主体和国际化提供器。
+     */
+    @PreDestroy
+    synchronized void restoreProviders() {
+        if (!started) {
+            return;
+        }
+        started = false;
         if (Objects.equals(SubjectKit.subjectProvider, subjectProvider)) {
             SubjectKit.register(previousSubjectProvider);
         }

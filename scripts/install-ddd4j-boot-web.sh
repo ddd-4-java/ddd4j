@@ -34,7 +34,7 @@ PYTHON
   for module in . ddd4j-boot-dependencies ddd4j-boot-core ddd4j-boot-web \
     ddd4j-boot-web/ddd4j-boot-web-webmvc ddd4j-boot-web/ddd4j-boot-web-webflux \
     ddd4j-boot-auth ddd4j-boot-auth/ddd4j-boot-auth-satoken ddd4j-boot-auth/ddd4j-boot-auth-shiro; do
-    bash mvnw -B --no-transfer-progress -N -f "$module/pom.xml" \
+    bash "$root/mvnw" -B --no-transfer-progress -N -f "$module/pom.xml" \
       -Djackson.version="$jackson_version" -Djackson-bom.version="$jackson_version" -DskipTests install
   done
 )

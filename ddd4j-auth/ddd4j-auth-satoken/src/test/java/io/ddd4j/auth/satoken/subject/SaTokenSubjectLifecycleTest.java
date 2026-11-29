@@ -27,6 +27,8 @@ import io.ddd4j.auth.satoken.config.SaTokenSecurityConfigurer;
 import io.ddd4j.auth.satoken.config.SaTokenSecurityProperties;
 import io.ddd4j.core.auth.AuthLogoutMode;
 import io.ddd4j.core.auth.AuthPrincipal;
+import io.ddd4j.core.auth.AuthReplacedLoginExitMode;
+import io.ddd4j.core.auth.AuthReplacedRange;
 import io.ddd4j.core.auth.AuthRequest;
 import io.ddd4j.core.auth.session.AuthCookieConfig;
 import io.ddd4j.core.auth.session.AuthSessionConfig;
@@ -539,5 +541,52 @@ class SaTokenSubjectLifecycleTest {
 
         assertFalse(saSubject.isTrustDeviceId("device-9"));
         assertFalse(saSubject.isTrustDeviceId(1001L, "device-9"));
+    }
+    /** 跨设备挤占时，保留新设备应使旧令牌失效。 */
+    @Test
+    void loginAppliesReplacementAcrossDeviceTypes() {
+        AuthSessionConfig oldDevice = new AuthSessionConfig().setDeviceType("desktop");
+        String oldToken = subject().login(AuthRequest.of("replace-device")
+                .setSessionConfig(oldDevice).setPrincipal(principal("replace-device")));
+
+        AuthSessionConfig newDevice = new AuthSessionConfig().setDeviceType("mobile").setConcurrent(false)
+                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.NEW_DEVICE)
+                .setReplacedRange(AuthReplacedRange.ALL_DEVICE_TYPE);
+        String newToken = subject().login(AuthRequest.of("replace-device")
+                .setSessionConfig(newDevice).setPrincipal(principal("replace-device")));
+
+        assertNull(subject().verify(oldToken));
+        assertNotNull(subject().verify(newToken));
+    }
+
+    /** 选择保留旧设备，会拒绝同设备类型的第二次登录并保持原令牌有效。 */
+    @Test
+    void preservesOldTerminalWhenReplacementRefusesNewLogin() {
+        String account = "preserve-terminal";
+        AuthSessionConfig original = new AuthSessionConfig().setDeviceType("desktop");
+        String originalToken = subject().login(AuthRequest.of(account)
+                .setSessionConfig(original).setPrincipal(principal(account)));
+        AuthSessionConfig second = new AuthSessionConfig().setDeviceType("desktop").setConcurrent(false)
+                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.OLD_DEVICE)
+                .setReplacedRange(AuthReplacedRange.CURRENT_DEVICE_TYPE);
+        assertThrows(NotLoggedInException.class, () -> subject().login(AuthRequest.of(account)
+                .setSessionConfig(second).setPrincipal(principal(account))));
+        assertNotNull(subject().verify(originalToken));
+    }
+
+    /** 按设备类型挤占时，另一类型设备保有原会话。 */
+    @Test
+    void limitsReplacementToCurrentDeviceType() {
+        String account = "limit-terminal";
+        AuthSessionConfig desktop = new AuthSessionConfig().setDeviceType("desktop");
+        String desktopToken = subject().login(AuthRequest.of(account)
+                .setSessionConfig(desktop).setPrincipal(principal(account)));
+        AuthSessionConfig mobile = new AuthSessionConfig().setDeviceType("mobile").setConcurrent(false)
+                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.NEW_DEVICE)
+                .setReplacedRange(AuthReplacedRange.CURRENT_DEVICE_TYPE);
+        String mobileToken = subject().login(AuthRequest.of(account)
+                .setSessionConfig(mobile).setPrincipal(principal(account)));
+        assertNotNull(subject().verify(desktopToken));
+        assertNotNull(subject().verify(mobileToken));
     }
 }
