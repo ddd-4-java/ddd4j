@@ -1,8 +1,8 @@
 package io.ddd4j.data.projection.panache;
 
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
-import io.ddd4j.quarkus.cqrs.QuarkusJpaProjectionPosition;
-import io.ddd4j.quarkus.cqrs.QuarkusJpaProjectionPositionRepository;
+import io.ddd4j.quarkus.repository.jpa.QuarkusJpaProjectionPosition;
+import io.ddd4j.quarkus.repository.jpa.QuarkusJpaProjectionPositionRepository;
 import io.quarkus.arc.Arc;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;

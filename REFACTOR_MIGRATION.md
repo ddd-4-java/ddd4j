@@ -4,7 +4,17 @@
 
 Spring 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。使用 `@Import(SpringCommandConfig.class)` 启用发现，也可以显式传入 `ApplicationContext` 和 `CommandRegistry`。正常返回（含业务失败结果）提交事务，运行时异常按 Spring 默认规则回滚。
 
-Spring 调度器和视图管理器改由 `io.ddd4j.spring.projection` 提供。Javalin 工厂位于 `io.ddd4j.guice.command.javalin`，投影位于 `io.ddd4j.guice.projection.javalin`。Guice Injector 继续使用 `Ddd4jCommandGuiceModule`。原来导入 `io.ddd4j.data.*` 下这些类型的应用需要更新 import 并重新编译。下文 R06 等历史记录描述的是迁移前的契约。
+Guice、Spring、Quarkus 的实现分别位于 `io.ddd4j.guice`、`io.ddd4j.spring`、`io.ddd4j.quarkus`。在各框架包下按职责查找实现：
+
+| 子包 | 职责 | 示例 |
+| --- | --- | --- |
+| `command` | 命令执行器发现及分派 | Guice 应用通过 `Ddd4jCommandGuiceModule` 注入命令总线，Javalin 应用调用 `command.javalin.JavalinCommandBus.create(...)` |
+| `event` | 发布领域事件、注册事件处理器 | `spring.event.SpringEventHandlerRegistry`、`quarkus.event.QuarkusEventHandlerRegistry` |
+| `projection` | 运行视图、协调投影生命周期 | `spring.projection.SpringProjectionViewManager`、`guice.projection.javalin.JavalinProjectionViewManager` |
+| `repository` | 保存与读取投影检查点 | Guice 的 JDBC 和内存实现、Quarkus 的 JPA 实现；Spring 的 `repository.jpa` 和 `repository.legacy` 按各自的实体单独扫描 |
+| `scheduler` | 创建和取消调度任务 | `spring.scheduler.SpringProjectionScheduler`、`guice.scheduler.javalin.JavalinProjectionScheduler`、Quarkus 的 Quartz 与数值周期调度器 |
+
+使用已迁移类型的应用需要更新 import、显式扫描包和反射类名，然后重新编译。Quarkus 沿用 `ddd4j.quarkus.cqrs.projection.mode`；`durable` 由 CDI 选中的管理器装配持久投影，`legacy` 沿用原 cron 和业务回调。下文 R06 等历史记录使用迁移前的名称。
 
 
 默认 DDD 应用使用 `ddd4j-core` 的聚合、仓储和应用服务，配上所选框架的运行时与 Web

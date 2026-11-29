@@ -4,7 +4,7 @@ Spring Bean 发现、命令事务与投影调度。
 
 命令处理器由 Spring 装配。改变路由或事务边界时经代理调用命令，让处理失败一次并观察事务结果。投影调度有独立的生命周期；改 handler 注册和改调度分别用对应入口复现。
 
-实现入口见 [SpringCommandBus](src/main/java/io/ddd4j/spring/command/SpringCommandBus.java)、[SpringProjectionScheduler](src/main/java/io/ddd4j/spring/projection/SpringProjectionScheduler.java)。
+实现入口见 [SpringCommandBus](src/main/java/io/ddd4j/spring/command/SpringCommandBus.java)、[SpringProjectionScheduler](src/main/java/io/ddd4j/spring/scheduler/SpringProjectionScheduler.java)。
 
 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。显式启用使用 `@Import(SpringCommandConfig.class)`，传入 CommandRegistry 的应用通过同一类型的双参数构造器装配。
 

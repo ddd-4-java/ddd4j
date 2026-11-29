@@ -202,9 +202,9 @@ flowchart TD
 
 | 任务 | 必须扩展的现有 runtime 测试文件（相对目标模块） | 现行复跑命令（仓库根目录） |
 |---|---|---|
-| R06 | `src/test/java/io/ddd4j/spring/command/SpringCommandBusTest.java`、`src/test/java/io/ddd4j/spring/cqrs/SpringCqrsRuntimeContractTest.java`、`SpringJpaViewManagerTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-spring,ddd4j-web/ddd4j-web-webmvc,ddd4j-web/ddd4j-web-webflux -am verify` |
-| R07 | `src/test/java/io/ddd4j/guice/command/GuiceCommandBusTest.java`、`src/test/java/io/ddd4j/guice/cqrs/GuiceCqrsRuntimeContractTest.java`、`GuiceViewManagerTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-guice,ddd4j-web/ddd4j-web-javalin -am verify` |
-| R08 | `src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusTest.java`、`src/test/java/io/ddd4j/quarkus/cqrs/QuarkusCqrsRuntimeContractTest.java`、`QuarkusJpaProjectionServiceContractTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-quarkus,ddd4j-data/ddd4j-data-event-store-panache,ddd4j-web/ddd4j-web-quarkus -am verify` |
+| R06 | `src/test/java/io/ddd4j/spring/command/SpringCommandBusTest.java`、`src/test/java/io/ddd4j/spring/projection/SpringCqrsRuntimeContractTest.java`、`SpringJpaViewManagerTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-spring,ddd4j-web/ddd4j-web-webmvc,ddd4j-web/ddd4j-web-webflux -am verify` |
+| R07 | `src/test/java/io/ddd4j/guice/command/GuiceCommandBusTest.java`、`src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java`、`GuiceViewManagerTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-guice,ddd4j-web/ddd4j-web-javalin -am verify` |
+| R08 | `src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusTest.java`、`src/test/java/io/ddd4j/quarkus/projection/QuarkusCqrsRuntimeContractTest.java`、`QuarkusJpaProjectionServiceContractTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-quarkus,ddd4j-data/ddd4j-data-event-store-panache,ddd4j-web/ddd4j-web-quarkus -am verify` |
 | R09 | `src/test/java/io/ddd4j/micronaut/cqrs/MicronautCqrsRuntimeContractTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-micronaut,ddd4j-web/ddd4j-web-micronaut -am verify` |
 | R10 | `src/test/java/io/ddd4j/helidon/cqrs/HelidonCqrsRuntimeContractTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-helidon,ddd4j-web/ddd4j-web-helidon -am verify` |
 | R11 | `src/test/java/io/ddd4j/vertx/cqrs/VertxCqrsRuntimeContractTest.java` | `./mvnw -pl ddd4j-runtime/ddd4j-runtime-vertx,ddd4j-data/ddd4j-data-event-store-r2dbc,ddd4j-web/ddd4j-web-vertx -am verify` |

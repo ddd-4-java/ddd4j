@@ -797,7 +797,7 @@ class ThreeLineInventoryTest(unittest.TestCase):
         counterpart = "ddd4j-runtime/demo/src/main/java/example/ProjectionService.java"
         evidence = "ddd4j-runtime/demo/src/test/java/example/ProjectionContractTest.java"
         manager = ("ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/"
-                   "io/ddd4j/quarkus/cqrs/QuarkusJpaViewManager.java")
+                   "io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java")
         prop = "ddd4j.quarkus.cqrs.projection.cron"
         cron = "*/30 * * * * ?"
         config = f"{prop}={cron}\n"
@@ -1645,11 +1645,11 @@ class ThreeLineInventoryTest(unittest.TestCase):
              "server.cdiContainer().select(RuntimeReadinessRegistry.class).get()",
              "jakarta.enterprise.inject.spi.CDI.current().select(RuntimeReadinessRegistry.class).get()",
              ["2.0.x", "3.0.x"]),
-            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionTestApp.java",
+            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionTestApp.java",
              "import org.springframework.boot.autoconfigure.domain.EntityScan;",
              "import org.springframework.boot.persistence.autoconfigure.EntityScan;",
              ["3.0.x"]),
-            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/jpa/TestApp.java",
+            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/TestApp.java",
              "import org.springframework.boot.autoconfigure.domain.EntityScan;",
              "import org.springframework.boot.persistence.autoconfigure.EntityScan;",
              ["3.0.x"]),

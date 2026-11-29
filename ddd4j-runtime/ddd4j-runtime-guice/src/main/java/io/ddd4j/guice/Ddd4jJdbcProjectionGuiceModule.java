@@ -17,7 +17,7 @@ package io.ddd4j.guice;
 import com.google.inject.AbstractModule;
 import com.google.inject.Singleton;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
-import io.ddd4j.guice.cqrs.GuiceJdbcProjectionPositionRepository;
+import io.ddd4j.guice.repository.GuiceJdbcProjectionPositionRepository;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.sql.DataSource;

@@ -793,7 +793,7 @@ def validate_platform_resources_only_on_jdk8(items: list[dict],
         else:
             manager = roots[1] / jdk17_manager
             allowed_manager = ("ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/"
-                               "io/ddd4j/quarkus/cqrs/QuarkusJpaViewManager.java")
+                               "io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java")
             if jdk17_manager != allowed_manager or not manager.is_file():
                 raise ValueError(f"invalid JDK 17 Quarkus scheduling counterpart: {jdk17_manager}")
             manager_source = manager.read_text()
@@ -1561,7 +1561,7 @@ def validate_platform_content_mappings(mappings, roots: list[pathlib.Path]) -> d
             ("ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/ApiVersionWebFilterTest.java",
              "new GlobalErrorWebExceptionHandler(new GlobalErrorAttributes(), new ObjectMapper(),",
              "new GlobalErrorWebExceptionHandler(new GlobalErrorAttributes(), JsonMapper.builder().build(),", ("3.0.x",)),
-            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/jpa/TestApp.java",
+            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/TestApp.java",
              "import org.springframework.boot.autoconfigure.domain.EntityScan;",
              "import org.springframework.boot.persistence.autoconfigure.EntityScan;", ("3.0.x",)),
             ("ddd4j-mq/ddd4j-mq-rabbitmq/src/test/java/io/ddd4j/mq/rabbitmq/RabbitMQContainerIntegrationTest.java",
@@ -1579,7 +1579,7 @@ def validate_platform_content_mappings(mappings, roots: list[pathlib.Path]) -> d
              "server.cdiContainer().select(RuntimeReadinessRegistry.class).get()",
              "jakarta.enterprise.inject.spi.CDI.current().select(RuntimeReadinessRegistry.class).get()",
              ("2.0.x", "3.0.x")),
-            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionTestApp.java",
+            ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionTestApp.java",
              "import org.springframework.boot.autoconfigure.domain.EntityScan;",
              "import org.springframework.boot.persistence.autoconfigure.EntityScan;",
              ("3.0.x",)),

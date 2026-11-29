@@ -15,6 +15,8 @@
 | [ddd4j-runtime-helidon](ddd4j-runtime-helidon/AGENTS.md) | Helidon MP 的 CDI 扩展、配置与显式投影 |
 | [ddd4j-runtime-dropwizard](ddd4j-runtime-dropwizard/AGENTS.md) | Dropwizard Bundle 的资源注册、就绪检查与关闭 |
 
+Guice、Spring 和 Quarkus 共用 [按职责划分的包结构](../REFACTOR_MIGRATION.md)。在仓库根目录运行 `python3 -m unittest scripts/test_runtime_package_layout.py`，检查实际目录以及生产、测试源码的包声明。
+
 ## 验证范围
 
 从仓库根目录执行整组验证时使用下列命令。只改一个实现时，进入该模块指引选择对应的行为测试。
