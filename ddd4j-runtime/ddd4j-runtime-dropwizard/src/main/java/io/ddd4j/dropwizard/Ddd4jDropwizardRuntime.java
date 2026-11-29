@@ -23,30 +23,43 @@ import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
+import io.ddd4j.dropwizard.cqrs.DropwizardProjectionViewManager;
 import io.dropwizard.lifecycle.Managed;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Dropwizard Managed 生命周期中的 ddd4j SPI 注册器。
  */
 public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
 
-    /** \u7ba1\u7406\u5f53\u524d\u793a\u4f8b\u6216\u6d4b\u8bd5\u6240\u62e5\u6709\u7684 SPI \u6ce8\u518c\u8d44\u6e90\u3002 */
+    /**
+     * 负责在应用生命周期内管理投影任务的组件。
+     */
+    private final DropwizardProjectionViewManager projectionManager;
+    /**
+     * 管理当前示例或测试所拥有的 SPI 注册资源。
+     */
     private final SpiRegistrationScope registrations;
-    /** \u7ba1\u7406\u5f53\u524d\u8fd0\u884c\u65f6\u6ce8\u518c\u7684\u8ba4\u8bc1\u4e3b\u4f53\u63d0\u4f9b\u5668\u53ca\u5176\u6062\u590d\u52a8\u4f5c\u3002 */
+    /**
+     * 管理当前运行时注册的认证主体提供器及其恢复动作。
+     */
     private final SubjectKitRegistrationScope subjectRegistration;
-    /** \u6c47\u603b\u5f53\u524d\u7ec4\u4ef6\u5c31\u7eea\u72b6\u6001\u7684\u6ce8\u518c\u8868\u3002 */
+    /**
+     * 汇总当前组件就绪状态的注册表。
+     */
     private final RuntimeReadinessRegistry readinessRegistry;
 
     /**
      * 使用默认就绪检查集合创建运行时。
      *
-     * @param publisher 领域事件发布器
+     * @param publisher       领域事件发布器
      * @param subjectProvider 主体提供器
-     * @param i18nProvider 国际化提供器
-     * @param commandBus 命令总线
+     * @param i18nProvider    国际化提供器
+     * @param commandBus      命令总线
      */
     public Ddd4jDropwizardRuntime(DomainEventPublisher publisher, SubjectProvider subjectProvider,
                                   I18nProvider i18nProvider, CommandBus commandBus) {
@@ -56,15 +69,33 @@ public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
     /**
      * 使用指定就绪检查集合创建运行时。
      *
-     * @param publisher 领域事件发布器
-     * @param subjectProvider 主体提供器
-     * @param i18nProvider 国际化提供器
-     * @param commandBus 命令总线
+     * @param publisher             领域事件发布器
+     * @param subjectProvider       主体提供器
+     * @param i18nProvider          国际化提供器
+     * @param commandBus            命令总线
      * @param readinessContributors 就绪检查贡献者
      */
     public Ddd4jDropwizardRuntime(DomainEventPublisher publisher, SubjectProvider subjectProvider,
                                   I18nProvider i18nProvider, CommandBus commandBus,
                                   Collection<? extends ReadinessContributor> readinessContributors) {
+        this(publisher, subjectProvider, i18nProvider, commandBus, readinessContributors, null);
+    }
+
+    /**
+     * 创建可选投影的原生 Managed；不取得调用方服务的关闭权限。
+     *
+     * @param publisher             领域事件发布器
+     * @param subjectProvider       主体提供器
+     * @param i18nProvider          国际化提供器
+     * @param commandBus            命令总线
+     * @param readinessContributors 就绪贡献者
+     * @param projectionManager     可选投影管理器
+     */
+    public Ddd4jDropwizardRuntime(DomainEventPublisher publisher, SubjectProvider subjectProvider,
+                                  I18nProvider i18nProvider, CommandBus commandBus,
+                                  Collection<? extends ReadinessContributor> readinessContributors,
+                                  DropwizardProjectionViewManager projectionManager) {
+        this.projectionManager = projectionManager;
         this.registrations = new SpiRegistrationScope()
                 .register(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, publisher)
                 .register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider)
@@ -74,11 +105,34 @@ public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
         this.readinessRegistry = new RuntimeReadinessRegistry(readinessContributors);
     }
 
-    /** \u542f\u52a8 DDD4J \u8fd0\u884c\u65f6\u5e76\u63a5\u5165\u5df2\u88c5\u914d\u7684\u6295\u5f71\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 启动 DDD4J 运行时并接入已装配的投影管理器。
+     */
     @Override
-    public void start() {
-        registrations.start();
-        subjectRegistration.start();
+    public synchronized void start() {
+        try {
+            registrations.start();
+            subjectRegistration.start();
+            if (Objects.nonNull(projectionManager)) {
+                projectionManager.start();
+            }
+        } catch (RuntimeException | Error failure) {
+            try {
+                close();
+            } catch (RuntimeException | Error cleanup) {
+                if (failure != cleanup) {
+                    failure.addSuppressed(cleanup);
+                }
+            }
+            throw failure;
+        }
+    }
+
+    /**
+     * @return 显式投影管理器；基础模式为空且不创建任何投影资源
+     */
+    public Optional<DropwizardProjectionViewManager> projectionManager() {
+        return Optional.ofNullable(projectionManager);
     }
 
     /**
@@ -90,7 +144,9 @@ public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
         return readinessRegistry;
     }
 
-    /** \u505c\u6b62\u6295\u5f71\u4efb\u52a1\u5e76\u5173\u95ed\u5f53\u524d\u8fd0\u884c\u65f6\u3002 */
+    /**
+     * 停止投影任务并关闭当前运行时。
+     */
     @Override
     public void stop() {
         close();
@@ -99,11 +155,20 @@ public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
     /**
      * 结束当前组件持有的资源。
      *
-     * <p>Dropwizard 实现调用 <code>subjectRegistration.close()</code>。</p>
+     * <p>Dropwizard 实现调用 <code>projectionManager.stop()</code>。</p>
      */
     @Override
-    public void close() {
-        subjectRegistration.close();
-        registrations.close();
+    public synchronized void close() {
+        try {
+            if (Objects.nonNull(projectionManager)) {
+                projectionManager.stop();
+            }
+        } finally {
+            try {
+                subjectRegistration.close();
+            } finally {
+                registrations.close();
+            }
+        }
     }
 }

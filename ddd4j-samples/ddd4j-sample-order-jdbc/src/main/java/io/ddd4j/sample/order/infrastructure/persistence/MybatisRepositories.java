@@ -1,5 +1,7 @@
 package io.ddd4j.sample.order.infrastructure.persistence;
 
+import io.ddd4j.core.cqrs.query.Query;
+import java.util.stream.Collectors;
 import io.ddd4j.sample.order.domain.gateway.TradeSession;
 import io.ddd4j.sample.order.domain.gateway.GoodsSpuRepository;
 import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
@@ -57,6 +59,19 @@ public class MybatisRepositories implements TradeSession {
 
     /** \u5728\u5f53\u524d\u79df\u6237\u4f1a\u8bdd\u5185\u8bfb\u5199\u5546\u54c1\u805a\u5408\u548c\u53ef\u552e\u89c4\u683c\u3002 */
     private final class GoodsStore implements GoodsSpuRepository {
+        /** 按当前租户筛选主表并装配每个匹配聚合的子项。 */
+        @Override
+        public List<GoodsSpu> findMatching(String code, Query<GoodsSpu> query) {
+            return mapper.matchingGoodsSpu(tenant, code, query).stream()
+                    .map(MybatisRepositories.this::goods).collect(Collectors.toList());
+        }
+
+        /** 按框架仓储契约查询当前租户中的聚合。 */
+        @Override
+        public List<GoodsSpu> findList(Query<GoodsSpu> query) {
+            return findMatching(null, query);
+        }
+
         /**
          * 按主键读取领域对象或持久化记录。
          *
@@ -116,6 +131,19 @@ public class MybatisRepositories implements TradeSession {
 
     /** \u5728\u5f53\u524d\u79df\u6237\u4f1a\u8bdd\u5185\u8bfb\u5199\u8ba2\u5355\u805a\u5408\u53ca\u5176\u660e\u7ec6\u3002 */
     private final class OrderStore implements TradeOrderRepository {
+        /** 按当前租户筛选主表并装配每个匹配聚合的子项。 */
+        @Override
+        public List<TradeOrder> findMatching(String code, Query<TradeOrder> query) {
+            return mapper.matchingTradeOrder(tenant, code, query).stream()
+                    .map(MybatisRepositories.this::order).collect(Collectors.toList());
+        }
+
+        /** 按框架仓储契约查询当前租户中的聚合。 */
+        @Override
+        public List<TradeOrder> findList(Query<TradeOrder> query) {
+            return findMatching(null, query);
+        }
+
         /**
          * 按主键读取领域对象或持久化记录。
          *

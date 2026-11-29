@@ -18,10 +18,12 @@ import io.ddd4j.cache.subject.InMemorySubject;
 import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.cqrs.command.DefaultCommandBus;
+import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.dropwizard.command.DropwizardCommandBus;
+import io.ddd4j.dropwizard.cqrs.DropwizardProjectionViewManager;
 import io.dropwizard.core.Configuration;
 import io.dropwizard.core.ConfiguredBundle;
 import io.dropwizard.core.setup.Bootstrap;
@@ -30,27 +32,47 @@ import io.dropwizard.core.setup.Environment;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
- * Dropwizard \u5e94\u7528\u901a\u8fc7 bootstrap.addBundle(new Ddd4jBundle&lt;&gt;()) \u63a5\u5165 ddd4j\u3002
- *
- * @param <C> 由 Ddd4jBundle 处理的泛型类型
+ * Dropwizard 应用通过 bootstrap.addBundle(new Ddd4jBundle&lt;&gt;()) 接入 ddd4j。
  */
 public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBundle<C> {
 
-    /** \u6846\u67b6\u5bb9\u5668\u4e2d\u9700\u8981\u767b\u8bb0\u5230\u547d\u4ee4\u603b\u7ebf\u7684\u6267\u884c\u5668\u3002 */
+    /**
+     * 框架容器中需要登记到命令总线的执行器。
+     */
     private final Collection<CommandExecutor<?>> executors;
-    /** \u63a5\u6536\u8fd0\u884c\u65f6\u53d1\u5e03\u9886\u57df\u4e8b\u4ef6\u7684\u76d1\u542c\u56de\u8c03\u3002 */
+    /**
+     * 接收运行时发布领域事件的监听回调。
+     */
     private final Collection<Consumer<Object>> listeners;
-    /** \u6839\u636e\u5f53\u524d\u8c03\u7528\u8303\u56f4\u63d0\u4f9b\u8ba4\u8bc1\u4e3b\u4f53\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 根据当前调用范围提供认证主体的组件。
+     */
     private final SubjectProvider subjectProvider;
-    /** \u5f53\u524d\u8fd0\u884c\u6846\u67b6\u6ce8\u518c\u7684\u56fd\u9645\u5316\u6d88\u606f\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 当前运行框架注册的国际化消息提供器。
+     */
     private final I18nProvider i18nProvider;
-    /** \u53c2\u4e0e\u5e94\u7528\u5c31\u7eea\u72b6\u6001\u6c47\u603b\u7684\u8fd0\u884c\u7ec4\u4ef6\u3002 */
+    /**
+     * 参与应用就绪状态汇总的运行组件。
+     */
     private final Collection<ReadinessContributor> readinessContributors;
+    /**
+     * 依据 Dropwizard 运行环境创建投影视图管理器的工厂。
+     */
+    private final Function<Environment, DropwizardProjectionViewManager> projectionFactory;
+    /**
+     * 当前容器装配并负责关闭的 DDD4J 运行时。
+     */
+    private Ddd4jDropwizardRuntime runtime;
 
-    /** 使用默认服务集合创建 Dropwizard Bundle。 */
+    /**
+     * 使用默认服务集合创建 Dropwizard Bundle。
+     */
     public Ddd4jBundle() {
         this(List.of(), List.of(), null, I18nProvider.DEFAULT, List.of());
     }
@@ -58,10 +80,10 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     /**
      * 使用指定服务集合创建 Bundle。
      *
-     * @param executors 命令执行器
-     * @param listeners 事件监听器
+     * @param executors       命令执行器
+     * @param listeners       事件监听器
      * @param subjectProvider 主体提供器，可为空
-     * @param i18nProvider 国际化提供器
+     * @param i18nProvider    国际化提供器
      */
     public Ddd4jBundle(Collection<CommandExecutor<?>> executors, Collection<Consumer<Object>> listeners,
                        SubjectProvider subjectProvider, I18nProvider i18nProvider) {
@@ -71,15 +93,33 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     /**
      * 使用指定服务与就绪检查创建 Bundle。
      *
-     * @param executors 命令执行器
-     * @param listeners 事件监听器
-     * @param subjectProvider 主体提供器，可为空
-     * @param i18nProvider 国际化提供器
+     * @param executors             命令执行器
+     * @param listeners             事件监听器
+     * @param subjectProvider       主体提供器，可为空
+     * @param i18nProvider          国际化提供器
      * @param readinessContributors 就绪检查贡献者
      */
     public Ddd4jBundle(Collection<CommandExecutor<?>> executors, Collection<Consumer<Object>> listeners,
                        SubjectProvider subjectProvider, I18nProvider i18nProvider,
                        Collection<? extends ReadinessContributor> readinessContributors) {
+        this(executors, listeners, subjectProvider, i18nProvider, readinessContributors, null);
+    }
+
+    /**
+     * 保存 Dropwizard 启动时需装配的认证、事件、命令及投影组件。
+     *
+     * @param executors             当前框架容器提供的命令执行器
+     * @param listeners             接收领域事件的监听回调
+     * @param subjectProvider       从当前认证框架解析主体的组件
+     * @param i18nProvider          提供本地化消息的框架组件
+     * @param readinessContributors 提供运行时就绪检查的组件集合
+     * @param projectionFactory     依据运行环境构造视图管理器的工厂
+     */
+    private Ddd4jBundle(Collection<CommandExecutor<?>> executors, Collection<Consumer<Object>> listeners,
+                        SubjectProvider subjectProvider, I18nProvider i18nProvider,
+                        Collection<? extends ReadinessContributor> readinessContributors,
+                        Function<Environment, DropwizardProjectionViewManager> projectionFactory) {
+        this.projectionFactory = projectionFactory;
         this.executors = List.copyOf(Objects.requireNonNull(executors, "executors must not be null"));
         this.listeners = List.copyOf(Objects.requireNonNull(listeners, "listeners must not be null"));
         this.subjectProvider = subjectProvider;
@@ -89,8 +129,72 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     }
 
     /**
-     * \u6267\u884c Bundle \u7684\u5f15\u5bfc\u521d\u59cb\u5316\u5165\u53e3\u3002
-     * @param bootstrap Dropwizard \u5e94\u7528\u5f15\u5bfc\u5bf9\u8c61
+     * 显式启用持久投影，返回保留当前服务快照的新 Bundle。
+     *
+     * @param <E>        事件类型
+     * @param repository 调用方持久位置仓储
+     * @param reader     实际事件读取器
+     * @param views      视图快照
+     * @return 使用自有调度线程的 Bundle
+     */
+    public <E> Ddd4jBundle<C> withProjection(ProjectionPositionRepository repository,
+                                             EventChunkReader<E> reader, Collection<? extends ProjectionView<E>> views) {
+        return projected(repository, reader, views, null);
+    }
+
+    /**
+     * 使用借用调度器启用持久投影；停止只取消本 Bundle 的 handles。
+     * 调用方继续负责借用调度器、reader 和仓储生命周期。
+     *
+     * @param <E>        事件类型
+     * @param repository 调用方持久位置仓储
+     * @param reader     实际事件读取器
+     * @param views      视图快照
+     * @param scheduler  调用方调度器
+     * @return 显式投影 Bundle
+     */
+    public <E> Ddd4jBundle<C> withProjection(ProjectionPositionRepository repository,
+                                             EventChunkReader<E> reader, Collection<? extends ProjectionView<E>> views, ViewScheduler scheduler) {
+        return projected(repository, reader, views, Objects.requireNonNull(scheduler, "scheduler must not be null"));
+    }
+
+    /**
+     * 构造可以在 Dropwizard 生命周期内运行的显式投影装配。
+     *
+     * @param <E>        当前容器处理的组件或事件类型
+     * @param repository 保存并读取投影检查点的仓储
+     * @param reader     从事件源按位点分批读取事件的组件
+     * @param views      当前运行时注册的投影视图集合
+     * @param scheduler  调度投影任务的运行时组件
+     * @return 含投影装配配置的 Dropwizard Bundle
+     */
+    private <E> Ddd4jBundle<C> projected(ProjectionPositionRepository repository,
+                                         EventChunkReader<E> reader, Collection<? extends ProjectionView<E>> views, ViewScheduler scheduler) {
+        Objects.requireNonNull(repository, "Explicit projection requires a position repository");
+        Objects.requireNonNull(reader, "Explicit projection requires an event reader");
+        if (repository instanceof InMemoryProjectionPositionRepository || reader instanceof NoopEventChunkReader<?>) {
+            throw new IllegalArgumentException("Explicit durable projection requires a real reader and persistent repository");
+        }
+        @SuppressWarnings("unchecked")
+        Collection<ProjectionView<?>> snapshot = (Collection<ProjectionView<?>>) (Collection<?>) List.copyOf(views);
+        return new Ddd4jBundle<>(executors, listeners, subjectProvider, i18nProvider, readinessContributors, env -> {
+            ProjectionRunner<E> runner = new ProjectionRunner<>(new DefaultProjectionService(repository), reader);
+            return Objects.isNull(scheduler) ? DropwizardProjectionViewManager.create(env, snapshot, runner)
+                    : new DropwizardProjectionViewManager(scheduler, runner, snapshot);
+        });
+    }
+
+    /**
+     * @return run 装配后的 Managed 实例，尚未装配时为空
+     */
+    public Optional<Ddd4jDropwizardRuntime> runtime() {
+        return Optional.ofNullable(runtime);
+    }
+
+    /**
+     * 执行 Bundle 的引导初始化入口。
+     *
+     * @param bootstrap Dropwizard 应用引导对象
      */
     @Override
     public void initialize(Bootstrap<?> bootstrap) {
@@ -98,9 +202,10 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     }
 
     /**
-     * \u628a DDD4J \u670d\u52a1\u548c\u5c31\u7eea\u68c0\u67e5\u88c5\u914d\u5230 Dropwizard \u5e94\u7528\u3002
-     * @param configuration \u5f53\u524d\u5e94\u7528\u5b9e\u4f8b\u52a0\u8f7d\u7684\u914d\u7f6e
-     * @param environment \u5f53\u524d Dropwizard \u6216 Spring \u5e94\u7528\u73af\u5883
+     * 把 DDD4J 服务和就绪检查装配到 Dropwizard 应用。
+     *
+     * @param configuration 当前应用实例加载的配置
+     * @param environment   当前 Dropwizard 或 Spring 应用环境
      */
     @Override
     public void run(C configuration, Environment environment) {
@@ -110,11 +215,13 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
         SubjectProvider effectiveSubject = Objects.nonNull(subjectProvider)
                 ? subjectProvider
                 : new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
-        CommandBus commandBus = new DefaultCommandBus(executors);
-        Ddd4jDropwizardRuntime runtime = new Ddd4jDropwizardRuntime(
-                publisher, effectiveSubject, i18nProvider, commandBus, readinessContributors);
+        CommandBus commandBus = new DropwizardCommandBus(executors);
+        DropwizardProjectionViewManager manager = Objects.isNull(projectionFactory) ? null : projectionFactory.apply(environment);
+        Ddd4jDropwizardRuntime assembled = new Ddd4jDropwizardRuntime(
+                publisher, effectiveSubject, i18nProvider, commandBus, readinessContributors, manager);
         environment.healthChecks().register("ddd4j-readiness",
-                new Ddd4jDropwizardReadinessHealthCheck(runtime.readiness()));
-        environment.lifecycle().manage(runtime);
+                new Ddd4jDropwizardReadinessHealthCheck(assembled.readiness()));
+        environment.lifecycle().manage(assembled);
+        runtime = assembled;
     }
 }

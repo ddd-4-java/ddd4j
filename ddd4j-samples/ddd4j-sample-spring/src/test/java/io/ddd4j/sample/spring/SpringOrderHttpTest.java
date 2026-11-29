@@ -1,6 +1,8 @@
 package io.ddd4j.sample.spring;
 
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
+import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import org.springframework.context.PayloadApplicationEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
@@ -11,12 +13,22 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import io.ddd4j.sample.order.testkit.http.HttpClient;
+import io.ddd4j.sample.order.testkit.http.HttpRequest;
+import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+
+import io.ddd4j.core.ddd.event.NoopDomainEventPublisher;
+import io.ddd4j.sample.order.app.CatalogService;
+import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
+import io.ddd4j.sample.order.client.query.TradeOrderQuery;
+import io.ddd4j.sample.order.domain.model.GoodsSpu;
+import io.ddd4j.sample.order.domain.model.TradeOrder;
+import io.ddd4j.sample.order.infrastructure.CatalogDatabase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 实际随机端口 MVC/WebFlux 验证默认订单契约及可选能力缺省边界。
@@ -47,15 +59,20 @@ class SpringOrderHttpTest {
      * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
      * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
      * @param status \u5f53\u524d HTTP \u6216\u4e1a\u52a1\u6d41\u7a0b\u7684\u72b6\u6001
+     * @param paymentKey 支付请求携带的幂等键，留空时省略请求头
      * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
      * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>response</code>
      */
     private static HttpResponse<String> request(ConfigurableApplicationContext context, String tenant, String method,
-                                                String path, int status, String body) {
+                                                String path, int status, String body, String... paymentKey) {
         int port = ((WebServerApplicationContext) context).getWebServer().getPort();
-        var req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .header("Content-Type", "application/json").header("X-Tenant-Id", tenant).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("X-Language", "fr-CA")
-                .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .header("Content-Type", "application/json").header("X-Tenant-Id", tenant).header("X-Language", "fr-CA")
+                .method(method, HttpRequest.BodyPublishers.ofString(body));
+        if (paymentKey.length > 0) {
+            builder.header("Idempotency-Key", paymentKey[0]);
+        }
+        HttpRequest req = builder.build();
         try {
             var response = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
             assertEquals(status, response.statusCode(), response.body());
@@ -96,13 +113,51 @@ class SpringOrderHttpTest {
                         org.springframework.extension.web.server.i18n.XHeaderLocaleContextResolver.class,
                         context.getBean("localeContextResolver"));
             }
+            AtomicReference<String> paymentThread = new AtomicReference<>();
+            context.addApplicationListener(event -> {
+                if (event instanceof PayloadApplicationEvent<?>
+                        && ((PayloadApplicationEvent<?>) event).getPayload() instanceof TradeOrderPaymentConfirmed) {
+                    paymentThread.set(Thread.currentThread().getName());
+                }
+            });
             request(context, tenantId, "POST", "/api/goods/LUNCH", 201, """
                     {"spuName":"Lunch","skuCode":"S1","skuName":"Weekday","salePriceCent":1250,"shopId":7}
                     """);
+            request(context, tenantId, "GET", "/api/goods/LUNCH", 200, "");
             request(context, tenantId, "POST", "/api/orders/T001", 201, """
                     {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
                     """);
-            request(context, tenantId, "POST", "/api/orders/T001/payment", 200, "{\"paidAmountCent\":2500}");
+            request(context, tenantId, "POST", "/api/orders/T001/payment", 400, "{\"paidAmountCent\":2500}");
+            request(context, tenantId, "POST", "/api/orders/T001/payment", 200, "{\"paidAmountCent\":2500}", "checkout-confirmation");
+            request(context, tenantId, "POST", "/api/orders/T001/payment", 200, "{\"paidAmountCent\":2500}", "checkout-confirmation");
+            assertTrue(String.valueOf(paymentThread.get()).startsWith("boundedElastic"),
+                    "支付应在 Reactor 阻塞工作线程执行，实际线程为 " + paymentThread.get());
+            assertTrue(request(context, tenantId, "POST", "/api/orders/T001/fulfill", 200, "{}")
+                    .body().contains("FULFILLED"));
+            request(context, tenantId, "POST", "/api/orders/T002", 201, """
+                    {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
+                    """);
+            assertTrue(request(context, tenantId, "POST", "/api/orders/T002/cancel", 200, "{}")
+                    .body().contains("CANCELLED"));
+            CatalogService catalog = new CatalogService(CatalogDatabase.open(MYSQL.getJdbcUrl(),
+                    MYSQL.getUsername(), MYSQL.getPassword()), NoopDomainEventPublisher.INSTANCE, java.time.Clock.systemUTC());
+            TradeOrderQuery orders = new TradeOrderQuery(tenantId, null);
+            orders.eq(TradeOrder::getShopId, 7L);
+            orders.in(TradeOrder::getOrderNo, java.util.Arrays.asList("T001", "T002"));
+            orders.orderByDesc(TradeOrder::getOrderNo);
+            assertEquals(java.util.Arrays.asList("T002", "T001"), catalog.listOrders(orders).stream()
+                    .map(TradeOrder::getOrderNo).collect(java.util.stream.Collectors.toList()));
+            TradeOrderQuery excluded = new TradeOrderQuery(tenantId, "T002");
+            excluded.eq(TradeOrder::getOrderNo, "T001");
+            org.junit.jupiter.api.Assertions.assertThrows(java.util.NoSuchElementException.class,
+                    () -> catalog.order(excluded));
+            GoodsSpuQuery goods = new GoodsSpuQuery(tenantId, null);
+            goods.likeRight(GoodsSpu::getSpuName, "Lun");
+            goods.orderByAsc(GoodsSpu::getSpuCode);
+            assertEquals("LUNCH", catalog.listGoods(goods).get(0).getSpuCode());
+            GoodsSpuQuery outside = new GoodsSpuQuery(tenantId + "-other", null);
+            outside.ignoreTenantId();
+            assertTrue(catalog.listGoods(outside).isEmpty());
             request(context, tenantId, "POST", "/orders", 404, "{}");
             if (type == WebApplicationType.REACTIVE) {
                 assertEquals("fr-CA", request(context, tenantId, "GET", "/api/orders/T001", 200, "")

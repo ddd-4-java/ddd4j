@@ -1,21 +1,41 @@
 package io.ddd4j.sample.dropwizard.cqrs;
 
 import io.ddd4j.dropwizard.command.DropwizardCommandBus;
-import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
+import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrsResource;
+import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.dropwizard.core.Application;
 import jakarta.ws.rs.Path;
+
 import java.util.List;
 
-/** Dropwizard \u5546\u54c1\u4ea4\u6613 HTTP \u5165\u53e3\uff0c\u63a5\u5165\u793a\u4f8b\u7684\u547d\u4ee4\u603b\u7ebf\u53ca\u8ba2\u5355\u6295\u5f71\u3002 */
+/**
+ * Dropwizard 商品交易 HTTP 入口，接入示例的命令总线及订单投影。
+ */
 @Path("/orders/catalog")
 public class CatalogTradeResource extends CatalogCqrsResource {
     /**
-     * 初始化 <code>CatalogTradeResource</code> 并委托其默认构造路径。
+     * 使用示例的默认运行配置组装商品交易资源。
+     */
+    public CatalogTradeResource() {
+        this(CatalogRuntime.start());
+    }
+
+    /**
+     * 将传入的商品交易操作绑定到 HTTP 入口。
      *
-     * @param app 传入此操作的 <code>Application&lt;?&gt;</code> 类型 <code>app</code>
-     * @param api 传入此操作的 <code>CatalogApi</code> 类型 <code>api</code>
+     * @param api 共用的商品交易 HTTP 操作
+     */
+    public CatalogTradeResource(CatalogApi api) {
+        super(new CatalogCqrs(api, new DropwizardCommandBus(List.of(CatalogCqrs.executor(api)))));
+    }
+
+    /**
+     * 使用当前 Dropwizard 应用和交易执行器装配命令总线。
+     *
+     * @param app 注册该资源的应用
+     * @param api 接收商品和订单操作的接口
      */
     public CatalogTradeResource(Application<?> app, CatalogApi api) {
         super(new CatalogCqrs(api, DropwizardCommandBus.create(app, List.of(CatalogCqrs.executor(api)))));

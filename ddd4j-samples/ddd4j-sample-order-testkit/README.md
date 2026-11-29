@@ -30,3 +30,8 @@ CQRS 测试需隔离投影流并暂停后台调度，使 `project()` 执行并�
 共享夹具证据和平台验收分行记录，跳过不记通过。测试执行可从仓库根目录使用当前 JDK17 与 `./mvnw -pl ddd4j-samples/ddd4j-sample-order-testkit -am verify`，不跳过测试。后续真实平台验证使用对应平台 reactor 及启动命令。
 
 `EnvelopeOrderHttpDriver` 仅适配既有 `R.data` 包装、原订单路径/认证头/支付头以及 Money 或金额响应；与 `HttpOrderSampleDriver` 一样只负责真实 HTTP 传输和解码，不启动平台、不执行领域逻辑、不清理认证上下文。
+
+## HTTP 请求时限
+
+三条版本线都提供 `io.ddd4j.sample.order.testkit.http` 下的 HttpClient、HttpRequest 和 HttpResponse。
+连接时限由 `connectTimeout` 设置。请求的 `timeout` 从执行交换起覆盖连接、读取响应头和正文，默认 20 秒。持续到达的响应数据不会延长时限。同步请求超时抛出 I/O 异常，异步请求以异常完成。

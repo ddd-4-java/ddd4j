@@ -204,27 +204,6 @@
   ],
   "platformFilesOnlyOnJdk8": [
     {
-      "path": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/http/HttpClient.java",
-      "sha256": "39ac02f141853f1ebd3f30e2438d0e4e31c8614055dc4a827f488c56829e49be",
-      "counterpart": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/SampleHttpTransport.java",
-      "evidence": "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java",
-      "reason": "JDK 8 以 Apache HttpClient 执行请求，JDK 17/21 使用 java.net.http.HttpClient。"
-    },
-    {
-      "path": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/http/HttpRequest.java",
-      "sha256": "1160f23f2770cb522cf17ae19b7e5731ab101adc827089e3b199fe4f2c3950b6",
-      "counterpart": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/SampleHttpTransport.java",
-      "evidence": "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java",
-      "reason": "JDK 8 的请求构造器使用 Apache HttpClient，高版本用 JDK HttpRequest，均需保留附加请求头、无请求体及 JSON null。"
-    },
-    {
-      "path": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/http/HttpResponse.java",
-      "sha256": "605325430b73bd6dc2f2812df90f371b2c8865e9281ba5d0fa6a81cfeb4673bc",
-      "counterpart": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/SampleHttpTransport.java",
-      "evidence": "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java",
-      "reason": "JDK 8 的响应包装从 Apache HttpClient 读取状态、响应头及正文，高版本从 JDK HttpResponse 读取，均按响应字符集解码。"
-    },
-    {
       "path": "ddd4j-web/ddd4j-web-quarkus/src/main/java/io/ddd4j/web/quarkus/Ddd4jQuarkusWebResponseFilter.java",
       "sha256": "fb19f2d4e35104adcd4381b9dad84c6a2c1c8a56af4b75496daf7af2ada066db",
       "counterpart": "ddd4j-web/ddd4j-web-quarkus/src/main/java/io/ddd4j/web/quarkus/Ddd4jQuarkusWebFilter.java",
@@ -1366,7 +1345,11 @@
         "3.0.x": "jakarta.validation.Payload"
       },
       "reason": "JDK 8 的 Bean Validation 2 与 JDK 17/21 的 Jakarta Validation 3 使用精确 Payload 命名空间映射",
-      "evidence": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java"
+      "evidence": {
+        "1.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java",
+        "2.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java",
+        "3.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java"
+      }
     },
     {
       "id": "validation-constraint-validator-namespace",
@@ -1376,7 +1359,11 @@
         "3.0.x": "jakarta.validation.ConstraintValidator"
       },
       "reason": "自定义验证器在两代 Bean Validation 接口之间保留同一行为",
-      "evidence": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java"
+      "evidence": {
+        "1.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java",
+        "2.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java",
+        "3.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java"
+      }
     },
     {
       "id": "validation-constraint-validator-context-namespace",
@@ -1386,7 +1373,11 @@
         "3.0.x": "jakarta.validation.ConstraintValidatorContext"
       },
       "reason": "自定义验证器上下文在两代 Bean Validation API 之间作精确类型映射",
-      "evidence": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java"
+      "evidence": {
+        "1.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java",
+        "2.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java",
+        "3.0.x": "ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/ValidationContractTest.java"
+      }
     },
     {
       "id": "validation-validation-exception-namespace",
@@ -1527,6 +1518,26 @@
       },
       "reason": "Spring WebMVC 版本适配的 Servlet API 精确类型映射；不映射其他 Servlet 类型或业务方法",
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/util/WebKitCookieContractTest.java"
+    },
+    {
+      "id": "jpa-entity-manager-factory-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.EntityManagerFactory",
+        "2.0.x": "jakarta.persistence.EntityManagerFactory",
+        "3.0.x": "jakarta.persistence.EntityManagerFactory"
+      },
+      "reason": "JPA EventStore 的 EntityManagerFactory 在 javax/Jakarta Persistence 间仅作精确类型映射，工厂与事件存储契约由三线 JPA 测试验证",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaEventStoreTest.java"
+    },
+    {
+      "id": "jackson-jsonnode-namespace",
+      "types": {
+        "1.0.x": "com.fasterxml.jackson.databind.JsonNode",
+        "2.0.x": "com.fasterxml.jackson.databind.JsonNode",
+        "3.0.x": "tools.jackson.databind.JsonNode"
+      },
+      "reason": "事件载荷的 JsonNode 在 Jackson 2/3 间作精确类型映射；三线 MQ 测试断言载荷的因果元数据及其与消息头的一致性",
+      "evidence": "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/event/MQCausalityBrokerHeaderMustTest.java"
     }
   ],
   "documentation": {
@@ -1590,7 +1601,7 @@
       "compiledEntry": "ddd4j-web/ddd4j-web-micronaut|io/ddd4j/web/micronaut/Ddd4jMicronautContext|updateThreadContext|()Lio/ddd4j/web/core/context/WebContextScope;|generic=|throws=|constant=|params=",
       "evidence": "ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautContextTest.java",
       "reason": "Micronaut 4 ThreadPropagatedContextElement 打开作用域；低线使用 openContext，三线上下文生命周期测试通过",
-      "compilerBridgeEntry": "ddd4j-web/ddd4j-web-micronaut|io/ddd4j/web/micronaut/Ddd4jMicronautContext|updateThreadContext|()Ljava/lang/Object;|generic=Ljava/lang/Object;Lio/micronaut/core/propagation/ThreadPropagatedContextElement<Lio/ddd4j/web/core/context/WebContextScope;>;|throws=|constant=|params="
+      "compilerBridgeEntry": "ddd4j-web/ddd4j-web-micronaut|io/ddd4j/web/micronaut/Ddd4jMicronautContext|updateThreadContext|()Ljava/lang/Object;|generic=|throws=|constant=|params="
     },
     {
       "sourceSymbol": "ddd4j-web/ddd4j-web-micronaut/src/main/java/io/ddd4j/web/micronaut/Ddd4jMicronautContext.java#io.ddd4j.web.micronaut.Ddd4jMicronautContext#restoreThreadContext(WebContextScope)",
@@ -1604,6 +1615,30 @@
       "compiledEntry": "ddd4j-web/ddd4j-web-micronaut|io/ddd4j/web/micronaut/Ddd4jMicronautWebFilter|filter|(Lio/micronaut/http/HttpRequest;Lio/micronaut/http/filter/FilterContinuation;Lio/micronaut/core/propagation/MutablePropagatedContext;)Lorg/reactivestreams/Publisher;|generic=(Lio/micronaut/http/HttpRequest<*>;Lio/micronaut/http/filter/FilterContinuation<Lorg/reactivestreams/Publisher<Lio/micronaut/http/MutableHttpResponse<*>;>;>;Lio/micronaut/core/propagation/MutablePropagatedContext;)Lorg/reactivestreams/Publisher<Lio/micronaut/http/MutableHttpResponse<*>;>;|throws=|constant=|params=",
       "evidence": "ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautWebContractTest.java",
       "reason": "Micronaut 4 @RequestFilter 入口；低线使用 Micronaut 3 HttpFilter，三线 HTTP/OTel/异常契约验证相同请求行为"
+    },
+    {
+      "compiledEntry": "ddd4j-samples/ddd4j-sample-micronaut-satoken|io/ddd4j/sample/micronaut/satoken/NativeAuthFilter|<init>|(Lio/ddd4j/sample/micronaut/satoken/NativeAuth;Lio/ddd4j/core/subject/SubjectProvider;)V|generic=|throws=|constant=|params=",
+      "evidence": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java",
+      "sourceSymbol": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuthFilter.java#io.ddd4j.sample.micronaut.satoken.NativeAuthFilter#<init>(NativeAuth,SubjectProvider)",
+      "reason": "Micronaut 4 使用公开 ServerFilter 构造器完成装配，Micronaut 3 使用包内 HttpFilter 与方法拦截器。三线原生 HTTP 验证鉴权、参数校验及请求清理。"
+    },
+    {
+      "compiledEntry": "ddd4j-samples/ddd4j-sample-micronaut-satoken|io/ddd4j/sample/micronaut/satoken/NativeAuthFilter|filter|(Lio/micronaut/http/HttpRequest;Lio/micronaut/http/filter/FilterContinuation;Lio/micronaut/core/propagation/MutablePropagatedContext;)Lio/micronaut/http/MutableHttpResponse;|generic=(Lio/micronaut/http/HttpRequest<*>;Lio/micronaut/http/filter/FilterContinuation<Lio/micronaut/http/MutableHttpResponse<*>;>;Lio/micronaut/core/propagation/MutablePropagatedContext;)Lio/micronaut/http/MutableHttpResponse<*>;|throws=|constant=|params=",
+      "evidence": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java",
+      "sourceSymbol": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuthFilter.java#io.ddd4j.sample.micronaut.satoken.NativeAuthFilter#filter(HttpRequest<?>,FilterContinuation<MutableHttpResponse<?>>,io.micronaut.core.propagation.MutablePropagatedContext)",
+      "reason": "Micronaut 4 原生过滤器接收 FilterContinuation 和 MutablePropagatedContext，Micronaut 3 的包内过滤器使用 FilterChain 并由 AOP 恢复业务线程状态。三线原生 HTTP 验证鉴权、参数校验及请求清理。"
+    },
+    {
+      "compiledEntry": "ddd4j-samples/ddd4j-sample-micronaut-shiro|io/ddd4j/sample/micronaut/shiro/NativeAuthFilter|<init>|(Lio/ddd4j/sample/micronaut/shiro/NativeAuth;Lio/ddd4j/core/subject/SubjectProvider;)V|generic=|throws=|constant=|params=",
+      "evidence": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/test/java/io/ddd4j/sample/micronaut/shiro/NativeAuthHttpTest.java",
+      "sourceSymbol": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthFilter.java#io.ddd4j.sample.micronaut.shiro.NativeAuthFilter#<init>(NativeAuth,SubjectProvider)",
+      "reason": "Micronaut 4 使用公开 ServerFilter 构造器完成装配，Micronaut 3 使用包内 HttpFilter 与方法拦截器。三线原生 HTTP 验证鉴权、参数校验及请求清理。"
+    },
+    {
+      "compiledEntry": "ddd4j-samples/ddd4j-sample-micronaut-shiro|io/ddd4j/sample/micronaut/shiro/NativeAuthFilter|filter|(Lio/micronaut/http/HttpRequest;Lio/micronaut/http/filter/FilterContinuation;Lio/micronaut/core/propagation/MutablePropagatedContext;)Lio/micronaut/http/MutableHttpResponse;|generic=(Lio/micronaut/http/HttpRequest<*>;Lio/micronaut/http/filter/FilterContinuation<Lio/micronaut/http/MutableHttpResponse<*>;>;Lio/micronaut/core/propagation/MutablePropagatedContext;)Lio/micronaut/http/MutableHttpResponse<*>;|throws=|constant=|params=",
+      "evidence": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/test/java/io/ddd4j/sample/micronaut/shiro/NativeAuthHttpTest.java",
+      "sourceSymbol": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthFilter.java#io.ddd4j.sample.micronaut.shiro.NativeAuthFilter#filter(HttpRequest<?>,FilterContinuation<MutableHttpResponse<?>>,io.micronaut.core.propagation.MutablePropagatedContext)",
+      "reason": "Micronaut 4 原生过滤器接收 FilterContinuation 和 MutablePropagatedContext，Micronaut 3 的包内过滤器使用 FilterChain 并由 AOP 恢复业务线程状态。三线原生 HTTP 验证鉴权、参数校验及请求清理。"
     }
   ],
   "platformApiMembersOnlyOnJdk8": [
@@ -2241,13 +2276,17 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java",
       "sourceSha256": [
-        "f658fbb594393aca39206a85b14d49353f83a69e2e6f6faaf70b4ee0cd3260a3",
-        "36be887c8be5a9bc64a374445d58fe183e80f93b95db3709b518e0449b37d467",
-        "36be887c8be5a9bc64a374445d58fe183e80f93b95db3709b518e0449b37d467"
+        "fa597ab70e3c79c03aa5938d2183a29a12c0578dc62c28243d37b6b80414acc0",
+        "0662c3a7cabcbf9f1160a75e225490bdfbea4f4ecb5494b489a7383e0f8545dc",
+        "236c9b1062e55f2f5bfa1d66cbb9d9cd150666e6610f9d273e1e4ce93275c6c2"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jBundleCollectionContractTest.java",
-      "testSha256": "6e5a3fcc70354bc731e15aada49e87d86390acbc0767f904736714c00d2e0c7e",
-      "reason": "三线共同测试验证 Bundle 在构造阶段拒绝三个服务集合中的空元素；JDK 8 对应 Dropwizard 旧包名及不可修改副本并逐项校验，高两线对应新包名及 List.copyOf，业务语义一致"
+      "reason": "原生 Bundle 生命周期测试覆盖默认关闭、显式投影、启动失败释放和 SPI 恢复。JDK 8 使用旧 Dropwizard 包及只读集合副本，17/21 使用 List.copyOf。仅 JDK 17 需要现有 Logback access 适配。",
+      "testSha256ByJdk": {
+        "8": "38c5722f27a445e979973707b25d8b3624d4a0dcee0b25334920e32ffb33b9de",
+        "17": "cadae6dde73c8f705e4aaf50e40c2eac64bd63aaf41090c44bfce9e50579b294",
+        "21": "cadae6dde73c8f705e4aaf50e40c2eac64bd63aaf41090c44bfce9e50579b294"
+      }
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/DropwizardDomainEventPublisher.java",
@@ -2263,13 +2302,17 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntime.java",
       "sourceSha256": [
-        "1352adc0d8a1f1d42981d1b41fd439a5fba21b12e178238014cefd9d437932c7",
-        "1519e0133413fe50d1bbd3d279ecfdaed1d1eb4facc906726e5af662c0f7d6be",
-        "1519e0133413fe50d1bbd3d279ecfdaed1d1eb4facc906726e5af662c0f7d6be"
+        "4118e040e90a7bc1c4ab86a326cb4a36eb234d636e92e7a131029224a1b2cfa7",
+        "fa7e2f87e05bf756fd82139c7d2462d5a7c1d36dd4162c0e64d4a8fc85e94811",
+        "fa7e2f87e05bf756fd82139c7d2462d5a7c1d36dd4162c0e64d4a8fc85e94811"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntimeTest.java",
-      "testSha256": "145bd77a30a14eb5288029466189d6f3e25da56b99c2dda9c6ee8b29496c904b",
-      "reason": "三线共同测试验证 Dropwizard 生命周期、就绪状态和默认空就绪贡献者集合；JDK 8 使用 Collections.emptyList，高两线使用 List.of，业务语义一致"
+      "reason": "启动、停止、就绪状态和关闭恢复契约相同。JDK 8 使用 Collections.emptyList，17/21 使用 List.of。",
+      "testSha256ByJdk": {
+        "8": "fc99431e8ad8d11414668e603b1ef73061aef7a9acac9e6f80db5a4feff38a3a",
+        "17": "f8379cdc0836bc190547e813bce1d3ec02ba48d5677c4f54dbee44d685939ae8",
+        "21": "fc99431e8ad8d11414668e603b1ef73061aef7a9acac9e6f80db5a4feff38a3a"
+      }
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java",
@@ -3392,17 +3435,17 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/main/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCqrsApplication.java",
       "sourceSha256": [
-        "5a82d15d0917b8f1d4743546885892d3a7f2571421522c445515562532357d0a",
-        "8b35bb6786b3ad06dcbe3c11b80bbd58984feab2bb62285dd9308a3fc0eba80a",
-        "8b35bb6786b3ad06dcbe3c11b80bbd58984feab2bb62285dd9308a3fc0eba80a"
+        "9af2620d548396a2e3dfbaa7bbb9fa68c2901190e7c7a7d2b66e6767c7a98be6",
+        "2fb3cf4c49308ee68e3eaae47f6de12446435b21162bea92e0c241799e220a5a",
+        "c17796c91c0b94f458b0c416ed32625afdc9f61970d97fc54d668ad79d9a652a"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "55aeec21dafdedabc4007b0d1e11a61be969653eab6e924683a159c62f73fe51",
-        "17": "d655a83ad62d0f4681cb119f98777bfc482072cfa2df7c34af8167ab53de96fd",
-        "21": "d655a83ad62d0f4681cb119f98777bfc482072cfa2df7c34af8167ab53de96fd"
+        "8": "a23902fb5a165e868811424ba98a8eea253c6cc94d9bd1ea36ac592f295378f6",
+        "17": "0c5cd64b9bce1445d9dca15d4541914544280c9bde56ddbbfd85834b22903d33",
+        "21": "82fefdf043b546f2a973d6b1793e9e83eab2305819daa0a9463c0237cad4a77b"
       },
-      "reason": "三线 CQRS 应用共享事件存储、命令总线、投影视图和资源注册逻辑一致，逐线 DropwizardOrderCqrsIT 各 3 项验证命令与查询集成路径。JDK 8 使用旧版 Dropwizard 包及 Collections.singletonList，JDK 17/21 使用新版包及 List.of；此测试不声称覆盖实际服务启动。源码及目标测试哈希锁定。"
+      "reason": "三线启动原生服务，提交支付后重启并从 MySQL 重建投影。JDK 8 使用旧 Dropwizard 包和显式类型，只有 JDK 17 需要显式装配兼容请求日志。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/main/java/io/ddd4j/sample/vertx/cqrs/VertxCqrsApplication.java",
@@ -3622,7 +3665,7 @@
       "evidence": "ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautOtelScopeTest.java",
       "reason": "三线通过过滤器单测 4 项、真实 SDK trace 3 项和 Web 契约 7 项。Java 8 恢复前置认证异常记录与结束 span，保留 Micronaut 3 FilterChain；高两线保持本线 FilterContinuation 与上下文传播。",
       "testSha256ByJdk": {
-        "8": "c2dc675698890edf320417693a8864b2e8b39563f35e345109091d7d20dbd28b",
+        "8": "d25ce49a3881359434d565435b3a8f2a806f25f2d0a91a4962ddc45b5a8fa934",
         "17": "0046487dea99d26f7b288e23406633a99bb2050db5f89623e1ce5d65965b8ba9",
         "21": "a940746d96fbd53e583281f9549f103629c525a587116aee6c122989a2795512"
       }
@@ -3889,6 +3932,51 @@
         "21": "9d957e6292f097e833304e1340e65c6190ccae110376a8b048be5dc363e3e300"
       },
       "reason": "三线同步等待 basicConsume 注册结果，必选失败回滚、可选失败降级；同名回归已通过。仅保留原有 import 与注释差异，Java 8 测试使用 Arrays.asList。"
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/main/java/io/ddd4j/sample/dropwizard/cqrs/CatalogTradeResource.java",
+      "sourceSha256": [
+        "bc44b870101cbc36dff59227b88dfadd26dab0841e3617b46680f80a73433289",
+        "01e4547b5041e0101d046aeed4ec98e4b703a9e9db2cebb5f90f969783a8a6b4",
+        "01e4547b5041e0101d046aeed4ec98e4b703a9e9db2cebb5f90f969783a8a6b4"
+      ],
+      "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
+      "reason": "三个构造入口均保留；三线原生 HTTP 测试从 Application 入口装配总线，验证支付与重建投影。JDK 8 使用旧 Dropwizard、JAX-RS 包和单元素集合，17/21 使用新版 API。",
+      "testSha256ByJdk": {
+        "8": "a23902fb5a165e868811424ba98a8eea253c6cc94d9bd1ea36ac592f295378f6",
+        "17": "0c5cd64b9bce1445d9dca15d4541914544280c9bde56ddbbfd85834b22903d33",
+        "21": "82fefdf043b546f2a973d6b1793e9e83eab2305819daa0a9463c0237cad4a77b"
+      }
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-spring/src/main/java/io/ddd4j/sample/spring/CatalogTradeController.java",
+      "sourceSha256": [
+        "772d06f65f8337260657002b890351407d001fd84fb3e81143588444e39e22e6",
+        "26b2431e7699498e43772c78235655ca23b383e0a3a25e84d7be0abc38df9b65",
+        "0433880c78c475baac3c464b0bc8917bfdc71f7eb28128228ca919558be60bef"
+      ],
+      "evidence": "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+      "testSha256ByJdk": {
+        "8": "f6d5e87916ee9fa1f8008c358894f2cb0db5b9ba4be6230a7881305c04c59fad",
+        "17": "e93bba965d7efd1826ab23825e8d2abc33ed0def7624b6b4f6863051cbb9aca4",
+        "21": "dee61e528f6a237eb3e722fe5cc93a7f1b231bf9e912ca87b297f877bdee4ecf"
+      },
+      "reason": "七条路由以 Mono 延迟执行同步 JDBC 交易，保留租户、幂等和状态码；Java 21 在响应边界把交易层 JSON 转为 Jackson 3，低两线使用 Jackson 2。MVC/WebFlux 真实支付事件断言工作线程，重启后回读金额。"
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-spring/src/main/java/io/ddd4j/sample/spring/SpringSampleApplication.java",
+      "sourceSha256": [
+        "b64ef9a0c70b5f928362d54769e76e58c83a774f5f46405eb4a8387257c99f45",
+        "b64ef9a0c70b5f928362d54769e76e58c83a774f5f46405eb4a8387257c99f45",
+        "fe351e4f0aa91ca44cbf2fbd6d8a047b5cdd01d0f4fe8480ab277cf62074a485"
+      ],
+      "evidence": "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+      "testSha256ByJdk": {
+        "8": "f6d5e87916ee9fa1f8008c358894f2cb0db5b9ba4be6230a7881305c04c59fad",
+        "17": "e93bba965d7efd1826ab23825e8d2abc33ed0def7624b6b4f6863051cbb9aca4",
+        "21": "dee61e528f6a237eb3e722fe5cc93a7f1b231bf9e912ca87b297f877bdee4ecf"
+      },
+      "reason": "Spring 示例通过共享运行时初始化 MySQL 商品交易四表。旧 Boot 排除 JDBC DataSourceAutoConfiguration 类，Boot 4 使用迁移后的限定名；MVC/WebFlux 启动、支付及重启回读由相同业务场景验证。"
     }
   ],
   "historicalDocumentSections": [
@@ -5449,6 +5537,43 @@
         "shouldProcessEveryPartitionInOrderAfterOneRecordFails"
       ],
       "reason": "三线同一失败分区重试回归已通过，断言未失败分区按序消费并提交；Java 8 仅适配集合工厂、Collectors 与 Kafka 3.9 MockConsumer 构造器。"
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+      "productionPath": "ddd4j-samples/ddd4j-sample-spring/src/main/java/io/ddd4j/sample/spring/SampleReactiveConfiguration.java",
+      "sourceSha256": [
+        "f6d5e87916ee9fa1f8008c358894f2cb0db5b9ba4be6230a7881305c04c59fad",
+        "e93bba965d7efd1826ab23825e8d2abc33ed0def7624b6b4f6863051cbb9aca4",
+        "dee61e528f6a237eb3e722fe5cc93a7f1b231bf9e912ca87b297f877bdee4ecf"
+      ],
+      "productionSha256": [
+        "3c4769c1cc8446049984ba6ae4b58dba96143cd91c66d26df17460ef92145c21",
+        "3c4769c1cc8446049984ba6ae4b58dba96143cd91c66d26df17460ef92145c21",
+        "3c4769c1cc8446049984ba6ae4b58dba96143cd91c66d26df17460ef92145c21"
+      ],
+      "testMethods": [
+        "mvc",
+        "webflux"
+      ],
+      "reason": "三线共用 Apache HTTP 测试 API 和整次请求时限。使用真实 MySQL 验证租户、编号交集、筛选和排序；Boot 4 的 WebServerApplicationContext 包名不同。三线均在 MVC 与 WebFlux 验证七条 HTTP 路由、支付缺键被拒、重复支付、工作线程和重启回读。"
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/CatalogTradeReactiveContractTest.java",
+      "productionPath": "ddd4j-samples/ddd4j-sample-spring/src/main/java/io/ddd4j/sample/spring/CatalogTradeController.java",
+      "sourceSha256": [
+        "0062857164d0927cd4c38b3cd5a6c06e90b7eedbe7e936a0496de3de46fa7ff9",
+        "0062857164d0927cd4c38b3cd5a6c06e90b7eedbe7e936a0496de3de46fa7ff9",
+        "2b825f3b9cadaebb006d33104f68305447d42a077a576d40f10f8e781f1c1563"
+      ],
+      "productionSha256": [
+        "772d06f65f8337260657002b890351407d001fd84fb3e81143588444e39e22e6",
+        "26b2431e7699498e43772c78235655ca23b383e0a3a25e84d7be0abc38df9b65",
+        "0433880c78c475baac3c464b0bc8917bfdc71f7eb28128228ca919558be60bef"
+      ],
+      "testMethods": [
+        "allTradeRoutesReturnMonoOfResponseEntity"
+      ],
+      "reason": "逐条反射验证七条路由公开 Mono<ResponseEntity<JsonNode>>；Java 21 使用 Jackson 3 JsonNode，低两线使用 Jackson 2。"
     }
   ],
   "platformTestHelperMappings": [
@@ -5557,6 +5682,64 @@
         "getById_responseShape"
       ],
       "reason": "Javalin 4/7 的 Shiro Subject 请求钩子和 JSON 适配；三线商品 HTTP 契约各 32 项通过。"
+    }
+  ],
+  "platformFilesOnlyOnJdk17": {
+    "sources": {
+      "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLayout.java": "55e0083540e43b8d870835af234caa545a37e76c019fb0b6f1c1739949db39a4",
+      "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory.java": "15880480c4130748633fcaf3a17d5d9a33e9b6e05bb3d85a7029b95a7b230848",
+      "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactoryTest.java": "5876426bf3e2609f607348833692c5d16b366350ff0d476d8aa06fb588fc0fe5"
+    },
+    "counterparts": {
+      "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java": {
+        "8": "fa597ab70e3c79c03aa5938d2183a29a12c0578dc62c28243d37b6b80414acc0",
+        "17": "0662c3a7cabcbf9f1160a75e225490bdfbea4f4ecb5494b489a7383e0f8545dc",
+        "21": "236c9b1062e55f2f5bfa1d66cbb9d9cd150666e6610f9d273e1e4ce93275c6c2"
+      },
+      "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jBundleTest.java": {
+        "8": "9a853f76d1430d55d05ff9c22dee640576b711c6eba0cdf9da03fdaaa670828c",
+        "17": "efe664ff7dd9ab328274ba4ac6e932f05bfc30bdd1659b6f4cb3a741ce16972b",
+        "21": "9955cae7a19bb5c04c0f03a1dc1f2d5c7511c167d01c305cd56e5f24a7585e25"
+      },
+      "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/io/ddd4j/sample/dropwizard/NativeDefaultTest.java": {
+        "8": "9117c3ca29e761c07b9469f078ab8105e536c517458580a99c0f8c627b6f1975",
+        "17": "4662af42ca59c0af6b744c9659e81696d76270e8a9ee9fc8937bda94d2f241fd",
+        "21": "47707847f1589e80fbb946ed891e0b73129529b4e146659265d555e88285c371"
+      },
+      "ddd4j-samples/ddd4j-sample-dropwizard/src/main/java/io/ddd4j/sample/dropwizard/DropwizardOrderApplication.java": {
+        "8": "a9d2eb6dd812508f5b1e4b6d86a51b335c9272179676a9153106ba03123b4485",
+        "17": "6d4ad8f617d8c89886556b1d72b1f7d8831e0a0337caed1dea529a2842caa080",
+        "21": "7d8a5d749888cab4733905f609d73bf2f3b86fed0d5cca84e0a0928ae58cd882"
+      },
+      "ddd4j-samples/ddd4j-sample-dropwizard/src/main/resources/dropwizard-order.yml": {
+        "8": "45f8f54b9a41f11a7a1f6d5f7a57135c69b0820f9843938e75ae308356185495",
+        "17": "45f8f54b9a41f11a7a1f6d5f7a57135c69b0820f9843938e75ae308356185495",
+        "21": "45f8f54b9a41f11a7a1f6d5f7a57135c69b0820f9843938e75ae308356185495"
+      }
+    },
+    "reason": "精确登记 Java 17 的 Dropwizard 访问日志布局、工厂及回归测试在三线源码清单中的归属。解析后的 Maven 依赖模型与各线原生工厂探针、订单 HTTP 日志分别验证依赖版本和运行行为。"
+  },
+  "platformApiMembersOnlyOnJdk17": [
+    {
+      "sourceSymbol": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory.java#io.ddd4j.dropwizard.Ddd4jLogbackAccessRequestLogFactory#<init>()",
+      "compiledEntry": "ddd4j-runtime/ddd4j-runtime-dropwizard|io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory|<init>|()V|generic=|throws=|constant=|params=",
+      "evidence": "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/io/ddd4j/sample/dropwizard/NativeDefaultTest.java",
+      "reason": "Java 17 线的 Dropwizard 5.0.2 与 Logback 1.6.7 组合需要替换默认访问日志布局。三线原生 HTTP 均生成访问日志，Java 8 和 21 使用各线原生工厂",
+      "sourceDeclaration": "<init>|public|"
+    },
+    {
+      "sourceSymbol": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory.java#io.ddd4j.dropwizard.Ddd4jLogbackAccessRequestLogFactory#build(String)",
+      "compiledEntry": "ddd4j-runtime/ddd4j-runtime-dropwizard|io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory|build|(Ljava/lang/String;)Lorg/eclipse/jetty/server/RequestLog;|generic=|throws=|constant=|params=name",
+      "evidence": "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/io/ddd4j/sample/dropwizard/NativeDefaultTest.java",
+      "reason": "Java 17 线的 Dropwizard 5.0.2 与 Logback 1.6.7 组合需要替换默认访问日志布局。三线原生 HTTP 均生成访问日志，Java 8 和 21 使用各线原生工厂",
+      "sourceDeclaration": "RequestLog|public|name"
+    },
+    {
+      "sourceSymbol": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory.java#io.ddd4j.dropwizard.Ddd4jLogbackAccessRequestLogFactory#configure(Configuration)",
+      "compiledEntry": "ddd4j-runtime/ddd4j-runtime-dropwizard|io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory|configure|(LDDD4J_MAPPED/dropwizard-configuration-package;)V|generic=|throws=|constant=|params=configuration",
+      "evidence": "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/io/ddd4j/sample/dropwizard/NativeDefaultTest.java",
+      "reason": "Java 17 线的 Dropwizard 5.0.2 与 Logback 1.6.7 组合需要替换默认访问日志布局。三线原生 HTTP 均生成访问日志，Java 8 和 21 使用各线原生工厂",
+      "sourceDeclaration": "void|public|configuration"
     }
   ]
 }
