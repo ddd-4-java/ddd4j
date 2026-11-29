@@ -16,10 +16,13 @@ package io.ddd4j.spring.cqrs;
 
 import io.ddd4j.core.cqrs.readmodel.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.TaskScheduler;
 
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -108,13 +111,32 @@ public class SpringJpaViewManager implements ViewManager {
     /**
      * 停止当前组件并清理已登记的运行资源。
      *
-     * <p>JPA 实现调用 <code>running.compareAndSet(true, false)</code>。</p>
+     * <p>JPA 实现调用 <code>running.getAndSet(false)</code>。</p>
      */
     @Override
     public void stop() {
-        if (running.compareAndSet(true, false)) {
-            handles.values().forEach(ViewScheduler.ViewScheduleHandle::cancel);
-            handles.clear();
+        boolean wasRunning = running.getAndSet(false);
+        Throwable firstFailure = null;
+        for (Map.Entry<String, ViewScheduler.ViewScheduleHandle> entry : handles.entrySet()) {
+            ViewScheduler.ViewScheduleHandle handle = entry.getValue();
+            try {
+                handle.cancel();
+                handles.remove(entry.getKey(), handle);
+            } catch (RuntimeException | Error failure) {
+                if (Objects.isNull(firstFailure)) {
+                    firstFailure = failure;
+                } else if (firstFailure != failure) {
+                    firstFailure.addSuppressed(failure);
+                }
+            }
+        }
+        if (firstFailure instanceof RuntimeException) {
+            throw (RuntimeException) firstFailure;
+        }
+        if (firstFailure instanceof Error) {
+            throw (Error) firstFailure;
+        }
+        if (wasRunning) {
             log.info("SpringJpaViewManager stopped");
         }
     }
@@ -155,15 +177,15 @@ public class SpringJpaViewManager implements ViewManager {
      */
     @Override
     public ProjectionStatus getProjectionStatus(String streamId) {
-        if (positionRepository == null) {
+        if (Objects.isNull(positionRepository)) {
             return ProjectionStatus.baseline(streamId, isRunning());
         }
         Optional<ProjectionPosition> position = positionRepository.findByStreamId(streamId);
         long nextEventNumber = position.map(ProjectionPosition::getNextEventNumber).orElse(0L);
-        if (projectionMetrics != null) {
+        if (Objects.nonNull(projectionMetrics)) {
             return projectionMetrics.getLastRunInfo(streamId)
                     .map(info -> new ProjectionStatus(streamId, nextEventNumber, isRunning(),
-                            info.getLastRunAt(), info.getLastEventCount(), info.getLastError()))
+                            info.lastRunAt(), info.lastEventCount(), info.lastError()))
                     .orElse(new ProjectionStatus(streamId, nextEventNumber, isRunning(), null, 0, null));
         }
         return new ProjectionStatus(streamId, nextEventNumber, isRunning(), null, 0, null);
@@ -178,8 +200,8 @@ public class SpringJpaViewManager implements ViewManager {
      * }</pre>
      *
      * @param viewName 视图名称
-     * @param cron 调度表达式
-     * @param task 更新视图的任务
+     * @param cron     调度表达式
+     * @param task     更新视图的任务
      * @return 可取消的调度句柄
      */
     public ViewScheduler.ViewScheduleHandle schedule(String viewName, String cron, Runnable task) {
@@ -195,4 +217,13 @@ public class SpringJpaViewManager implements ViewManager {
     public void onContextRefreshed() {
         start();
     }
+
+    /**
+     * Spring 上下文关闭时释放手工注册任务，保留子类的停止扩展点。
+     */
+    @EventListener(ContextClosedEvent.class)
+    public void onContextClosed() {
+        stop();
+    }
+
 }

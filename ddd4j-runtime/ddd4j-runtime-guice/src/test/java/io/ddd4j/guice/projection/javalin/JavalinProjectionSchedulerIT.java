@@ -83,7 +83,7 @@ class JavalinProjectionSchedulerIT {
 
             @Override
             public long readProjectionPosition(String streamId) {
-                return 0;
+                return 17;
             }
 
             @Override
@@ -154,6 +154,8 @@ class JavalinProjectionSchedulerIT {
 
         viewManager.start();
         assertThat(viewManager.isRunning()).isTrue();
+
+        assertThat(viewManager.getProjectionStatus("test-view").nextEventNumber()).isEqualTo(17L);
 
         // start idempotent
         viewManager.start();
