@@ -32,16 +32,31 @@ import java.util.Objects;
  */
 public final class SaTokenSecurityConfigurer {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>SaTokenSecurityConfigurer</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>SaTokenSecurityConfigurer</code> 实例。
+     */
     private SaTokenSecurityConfigurer() {
     }
 
     /**
      * 校验并安装安全配置，返回当前默认账号体系的 StpLogic。
-     * @param properties 属性集合
-     * @return 返回的 StpLogic 结果
+     *
+     * @param properties Sa-Token 安全配置
+     * @return 当前默认账号体系的 StpLogic
      */
     public static StpLogic configure(SaTokenSecurityProperties properties) {
+        StpLogic logic = createConfiguredLogic(properties);
+        StpUtil.setStpLogic(logic);
+        return logic;
+    }
+
+    /**
+     * 校验配置并创建当前模式对应的原生登录逻辑。
+     *
+     * @param properties 选择登录模式并配置 JWT 的安全属性
+     * @return 带有效安全配置的原生登录逻辑
+     */
+    static StpLogic createConfiguredLogic(SaTokenSecurityProperties properties) {
         Objects.requireNonNull(properties, "properties must not be null");
         properties.validate();
 
@@ -52,10 +67,8 @@ public final class SaTokenSecurityConfigurer {
         // JWT Simple 的撤销依赖 token session/mapping，禁止关闭该检查。
         config.setTokenSessionCheckLogin(true);
 
-        StpLogic logic = properties.getAuthenticationMode() == SaTokenAuthenticationMode.JWT_SIMPLE
+        return properties.getAuthenticationMode() == SaTokenAuthenticationMode.JWT_SIMPLE
                 ? new Ddd4jStpLogicJwtForSimple(properties)
                 : new StpLogic(properties.getLoginType());
-        StpUtil.setStpLogic(logic);
-        return logic;
     }
 }
