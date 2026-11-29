@@ -11,11 +11,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
 /**
- * 使用 Apache HttpClient 的 Java 8 样例 HTTP 传输。
+ * 使用 Apache HttpClient 的 三条版本线共用的样例 HTTP 传输。
  */
 public final class SampleHttpTransport {
 
-    /** \u9650\u5236\u5de5\u5177\u7c7b\u5b9e\u4f8b\u5316\u3002 */
+    /** 限制工具类实例化。 */
     private SampleHttpTransport() {
     }
 
@@ -59,15 +59,15 @@ public final class SampleHttpTransport {
      * 实际 HTTP 响应的状态与正文。
      */
     public static final class Response {
-        /** HTTP \u54cd\u5e94\u72b6\u6001\u7801\u3002 */
+        /** HTTP 响应状态码。 */
         private final int statusCode;
-        /** HTTP \u54cd\u5e94\u6b63\u6587\u3002 */
+        /** HTTP 响应正文。 */
         private final String body;
 
         /**
-         * \u4fdd\u5b58\u6d4b\u8bd5\u5ba2\u6237\u7aef\u63a5\u6536\u5230\u7684\u72b6\u6001\u7801\u4e0e\u54cd\u5e94\u6b63\u6587\u3002
-         * @param statusCode HTTP \u54cd\u5e94\u72b6\u6001\u7801
-         * @param body HTTP \u54cd\u5e94\u6b63\u6587
+         * 保存测试客户端接收到的状态码与响应正文。
+         * @param statusCode HTTP 响应状态码
+         * @param body HTTP 响应正文
          */
         private Response(int statusCode, String body) {
             this.statusCode = statusCode;

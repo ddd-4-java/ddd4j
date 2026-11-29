@@ -1,11 +1,30 @@
 package io.ddd4j.sample.order.domain.gateway;
 
+import io.ddd4j.core.cqrs.query.Query;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.sample.order.domain.model.TradeOrder;
 
 /** 交易订单聚合的租户内持久化端口。 */
 public interface TradeOrderRepository extends Repository<TradeOrder, Long> {
+    /**
+     * 读取当前租户内匹配编号和条件的聚合，并按查询指定的顺序返回。
+     * @param code 可选业务编号
+     * @param query 聚合筛选和排序条件
+     * @return 包含子项的有序聚合列表
+     */
+    default List<TradeOrder> findMatching(String code, Query<TradeOrder> query) {
+        List<TradeOrder> matches = findList(query);
+        if (Objects.isNull(code)) {
+            return matches;
+        }
+        return matches.stream().filter(row -> code.equals(row.getOrderNo())).collect(Collectors.toList());
+    }
+
+
     /**
      * 在当前租户查询指定订单。
      *

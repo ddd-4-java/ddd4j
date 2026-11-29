@@ -19,22 +19,44 @@ public final class HttpRequest {
     /** 保存 <code>request</code> 对应的 <code>HttpUriRequestBase</code> 数据。 */
     private final HttpUriRequestBase request;
 
+    /** 创建每次独立交换使用的请求地址。 */
+    private final URI uri;
+
+    /** 从发起交换到读完响应体的最长时间。 */
+    private final Duration timeout;
+
     /**
-     * 初始化示例 HTTP 请求使用的方法、地址、头部或正文。
-     *
-     * @param request 待发送或处理的 HTTP 请求
+     * 返回发送请求和读取完整响应共用的时限。
+     * @return 整次交换的时限
      */
-    private HttpRequest(HttpUriRequestBase request) {
-        this.request = request;
+    Duration timeout() {
+        return timeout;
     }
 
     /**
-     * 读取<code>request</code> 的当前值。
+     * 初始化示例 HTTP 请求使用的方法、地址、头部或正文。
+     *
+     * @param uri 请求目标地址
+     * @param timeout 整次交换的时限
+     * @param request 待发送或处理的 HTTP 请求
+     */
+    private HttpRequest(HttpUriRequestBase request, URI uri, Duration timeout) {
+        this.request = request;
+        this.uri = uri;
+        this.timeout = timeout;
+    }
+
+    /**
+     * 创建独立的交换对象，取消一次调用不影响同一请求的其他调用。
      *
      * @return 返回表达式 <code>request</code>
      */
-    HttpUriRequestBase apacheRequest() {
-        return request;
+    HttpUriRequestBase newExchange() {
+        HttpUriRequestBase exchange = new HttpUriRequestBase(request.getMethod(), uri);
+        exchange.setHeaders(request.getHeaders());
+        exchange.setEntity(request.getEntity());
+        exchange.setConfig(request.getConfig());
+        return exchange;
     }
 
     /**
@@ -60,7 +82,7 @@ public final class HttpRequest {
         /** 保存 <code>body</code> 对应的 <code>String</code> 数据。 */
         private String body;
         /** 等待 HTTP 操作完成的时间上限。 */
-        private Duration timeout;
+        private Duration timeout = Duration.ofSeconds(20);
 
         /**
          * 初始化 <code>Builder</code> 使用的 <code>uri</code>。
@@ -93,6 +115,9 @@ public final class HttpRequest {
          * @return 返回表达式 <code>this</code>
          */
         public Builder timeout(Duration timeout) {
+            if (Objects.isNull(timeout) || timeout.isNegative() || timeout.isZero()) {
+                throw new IllegalArgumentException("请求时限必须大于零");
+            }
             this.timeout = timeout;
             return this;
         }
@@ -163,7 +188,7 @@ public final class HttpRequest {
             if (Objects.nonNull(timeout)) {
                 request.setConfig(RequestConfig.custom().setResponseTimeout(Timeout.ofMilliseconds(timeout.toMillis())).build());
             }
-            return new HttpRequest(request);
+            return new HttpRequest(request, uri, timeout);
         }
     }
 

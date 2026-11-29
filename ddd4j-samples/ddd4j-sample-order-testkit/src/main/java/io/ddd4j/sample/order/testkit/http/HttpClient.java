@@ -1,5 +1,6 @@
 package io.ddd4j.sample.order.testkit.http;
 
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
@@ -12,9 +13,25 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
-/** 使用现有 Apache HTTP 组件执行 Java 8 示例的集成请求。 */
+/** 使用现有 Apache HTTP 组件执行 各版本线示例的集成请求。 */
 public final class HttpClient {
+    /** 请求完成时立即移除定时任务，空闲时释放后台线程。 */
+    private static final ScheduledThreadPoolExecutor DEADLINES = new ScheduledThreadPoolExecutor(1, task -> {
+        Thread thread = new Thread(task, "sample-http-deadline");
+        thread.setDaemon(true);
+        return thread;
+    });
+
+    static {
+        DEADLINES.setRemoveOnCancelPolicy(true);
+        DEADLINES.setKeepAliveTime(30, TimeUnit.SECONDS);
+        DEADLINES.allowCoreThreadTimeOut(true);
+    }
+
     /** 保存 <code>connect Timeout</code> 对应的 <code>Duration</code> 数据。 */
     private final Duration connectTimeout;
 
@@ -46,7 +63,7 @@ public final class HttpClient {
     }
 
     /**
-     * 执行 <code>send</code>，调用 <code>Thread.interrupted</code>、<code>request.apacheRequest</code>、<code>PoolingHttpClientConnectionManagerBuilder.create</code>。
+     * 发送请求并在时限内读取完整响应。
      *
      * @param <T> 当前操作使用的泛型类型
      * @param request 待发送或处理的 HTTP 请求
@@ -60,9 +77,23 @@ public final class HttpClient {
         if (Thread.interrupted()) {
             throw new InterruptedException("HTTP request interrupted");
         }
+        return exchange(request.newExchange(), request.timeout(), handler);
+    }
+
+    /**
+     * 发送一次可独立取消的 HTTP 交换并读取响应体。
+     * @param <T> 正文类型
+     * @param exchange 当前调用独占的 Apache 请求
+     * @param timeout 完整交换时限
+     * @param handler 正文读取器
+     * @return 状态、响应头和正文
+     * @throws IOException 传输或读取失败
+     */
+    private <T> HttpResponse<T> exchange(HttpUriRequestBase exchange, Duration timeout,
+            HttpResponse.BodyHandler<T> handler) throws IOException {
         URI uri;
         try {
-            uri = request.apacheRequest().getUri();
+            uri = exchange.getUri();
         } catch (java.net.URISyntaxException failure) {
             throw new IOException(failure);
         }
@@ -73,14 +104,20 @@ public final class HttpClient {
         try (CloseableHttpClient client = HttpClients.custom().setConnectionManager(connector)
                 .setDefaultRequestConfig(RequestConfig.custom().setResponseTimeout(Timeout.ofSeconds(20)).build())
                 .disableRedirectHandling().disableAutomaticRetries().build()) {
-            return client.execute(request.apacheRequest(), response -> new HttpResponse<>(
-                    uri, response.getCode(), response.getHeaders(),
-                    handler.read(response.getEntity()), response.getVersion().toString()));
+            ScheduledFuture<?> deadline = DEADLINES.schedule(exchange::cancel,
+                    timeout.toNanos(), TimeUnit.NANOSECONDS);
+            try {
+                return client.execute(exchange, response -> new HttpResponse<>(
+                        uri, response.getCode(), response.getHeaders(),
+                        handler.read(response.getEntity()), response.getVersion().toString()));
+            } finally {
+                deadline.cancel(false);
+            }
         }
     }
 
     /**
-     * 执行 <code>send Async</code>，调用 <code>CompletableFuture.supplyAsync</code>、<code>Thread.currentThread</code>、<code>result.whenComplete</code>。
+     * 异步发送请求，取消返回的任务时中止它独占的底层交换。
      *
      * @param <T> 当前操作使用的泛型类型
      * @param request 待发送或处理的 HTTP 请求
@@ -88,19 +125,17 @@ public final class HttpClient {
      * @return 按条件返回 <code>send(request, handler)</code>、<code>result</code>
      */
     public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
+        HttpUriRequestBase exchange = request.newExchange();
         CompletableFuture<HttpResponse<T>> result = CompletableFuture.supplyAsync(() -> {
             try {
-                return send(request, handler);
-            } catch (InterruptedException failure) {
-                Thread.currentThread().interrupt();
-                throw new CompletionException(failure);
+                return exchange(exchange, request.timeout(), handler);
             } catch (IOException failure) {
                 throw new CompletionException(failure);
             }
         });
         result.whenComplete((response, failure) -> {
             if (result.isCancelled()) {
-                request.apacheRequest().cancel();
+                exchange.cancel();
             }
         });
         return result;

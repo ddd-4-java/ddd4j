@@ -69,6 +69,6 @@ public final class DropwizardCqrsApplication extends Application<DropwizardCqrsC
     public void run(DropwizardCqrsConfiguration config, Environment environment) {
         CatalogApi api = StrKit.isBlank(config.getCatalogJdbcUrl()) ? CatalogRuntime.start()
                 : CatalogRuntime.start(config.getCatalogJdbcUrl(), config.getCatalogDbUser(), config.getCatalogDbPassword());
-        environment.jersey().register(new CatalogTradeResource(api));
+        environment.jersey().register(new CatalogTradeResource(this, api));
     }
 }

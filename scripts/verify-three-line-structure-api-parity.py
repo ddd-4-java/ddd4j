@@ -612,7 +612,8 @@ def task_for_difference(path: str, category: str) -> str:
     return "T00"
 
 
-def source_api(root: pathlib.Path, paths: dict[str, str], output: pathlib.Path) -> dict[str, str]:
+def source_api(root: pathlib.Path, paths: dict[str, str], output: pathlib.Path,
+               enum_symbols=()) -> dict[str, str]:
     """使用 JDK Compiler Tree API 从当前源码提取显式方法，不消费 CodeGraph 缓存。"""
     java_home = os.environ.get("DDD4J_JDK21_HOME")
     if not java_home:
@@ -626,15 +627,47 @@ def source_api(root: pathlib.Path, paths: dict[str, str], output: pathlib.Path) 
     source_paths = sorted(path for path in paths if path.endswith(".java") and "/src/main/java/" in path)
     if not source_paths:
         return {}
+    requested_enums = set(enum_symbols)
+    options = ["--enum-witnesses"] if requested_enums else []
     completed = subprocess.run([str(jdk / "bin/java"), "-cp", str(classes),
-                                "ThreeLineSourceApiScanner", str(root)],
+                                "ThreeLineSourceApiScanner", str(root), *options],
                                input="\n".join(source_paths) + "\n", capture_output=True,
                                text=True, check=True)
     declarations = {}
     for line in completed.stdout.splitlines():
         path, symbol, value = line.split("\t", 2)
-        declarations[path + "#" + symbol] = value
+        if path.startswith("@enum:"):
+            # 合成枚举证明仅供策略精确请求；普通源码 API 清单保持原状。
+            key = path.removeprefix("@enum:") + "#" + symbol
+            if key in requested_enums:
+                declarations[key] = value
+        else:
+            declarations[path + "#" + symbol] = value
     return declarations
+
+
+def platform_api_mappings(policy: dict[str, object], module: str | None = None) -> list[dict]:
+    """复用同一精确成员验证入口；单中线映射必须明确固定源码声明。"""
+    middle = policy.get("platformApiMembersOnlyOnJdk17", [])
+    for item in middle:
+        if module and not item.get("sourceSymbol", "").startswith(module + "/"):
+            continue
+        declaration = item.get("sourceDeclaration")
+        if not isinstance(declaration, str) or not declaration.strip():
+            raise ValueError(f"missing exact JDK17 API source declaration: {item.get('sourceSymbol', '')}")
+    mappings = (policy.get("platformApiMembersMissingOnJdk8", [])
+                + policy.get("platformApiMembersOnlyOnJdk8", []) + middle)
+    return ([item for item in mappings if item["sourceSymbol"].startswith(module + "/")]
+            if module else mappings)
+
+
+def single_line_source_api_matches(source: dict | None, item: dict | None, line: int) -> bool:
+    """只有指定线源码声明精确相同且另外两线均缺失才匹配。"""
+    keys = ("jdk8", "jdk17", "jdk21")
+    return bool(source and item and isinstance(item.get("sourceDeclaration"), str)
+                and item["sourceDeclaration"].strip()
+                and source.get(keys[line]) == item["sourceDeclaration"]
+                and all(source.get(key) == "MISSING" for index, key in enumerate(keys) if index != line))
 
 
 def validate_platform_api_mappings(mappings: list[dict], roots: list[pathlib.Path]) -> list[dict]:
@@ -854,13 +887,63 @@ def validate_platform_cdi_resources_only_on_jdk8(items: list[dict],
     return validated
 
 
+def valid_sha256(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def validate_platform_files_only_on_jdk17(
+        mapping: dict | None, roots: list[pathlib.Path]) -> dict[str, str]:
+    """锁定 Java 17 的 Dropwizard 访问日志适配及三线原生契约。"""
+    if mapping is None:
+        return {}
+
+    runtime = "ddd4j-runtime/ddd4j-runtime-dropwizard/src/"
+    package = "java/io/ddd4j/dropwizard/"
+    allowed_sources = {
+        runtime + "main/" + package + "Ddd4jLogbackAccessRequestLayout.java",
+        runtime + "main/" + package + "Ddd4jLogbackAccessRequestLogFactory.java",
+        runtime + "test/" + package + "Ddd4jLogbackAccessRequestLogFactoryTest.java",
+    }
+    required_counterparts = {
+        runtime + "main/" + package + "Ddd4jBundle.java",
+        runtime + "test/" + package + "Ddd4jBundleTest.java",
+        "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/"
+        "io/ddd4j/sample/dropwizard/NativeDefaultTest.java",
+        "ddd4j-samples/ddd4j-sample-dropwizard/src/main/java/"
+        "io/ddd4j/sample/dropwizard/DropwizardOrderApplication.java",
+        "ddd4j-samples/ddd4j-sample-dropwizard/src/main/resources/dropwizard-order.yml",
+    }
+    jdks = ("8", "17", "21")
+    if not isinstance(mapping, dict) or set(mapping) != {"sources", "counterparts", "reason"}:
+        raise ValueError("invalid JDK 17-only platform file mapping")
+    sources, counterparts, reason = mapping["sources"], mapping["counterparts"], mapping["reason"]
+    if (not isinstance(sources, dict) or set(sources) != allowed_sources
+            or not all(valid_sha256(digest) for digest in sources.values())
+            or not isinstance(counterparts, dict) or set(counterparts) != required_counterparts
+            or any(not isinstance(hashes, dict) or set(hashes) != set(jdks)
+                   or not all(valid_sha256(digest) for digest in hashes.values())
+                   for hashes in counterparts.values())
+            or not isinstance(reason, str) or not reason.strip()):
+        raise ValueError("invalid JDK 17-only platform file mapping")
+
+    for path, expected in sources.items():
+        files = [root / path for root in roots]
+        if (not files[1].is_file() or hashlib.sha256(files[1].read_bytes()).hexdigest() != expected
+                or any(file.exists() or file.is_symlink() for file in (files[0], files[2]))):
+            raise ValueError(f"stale JDK 17-only platform file: {path}")
+    for path, hashes in counterparts.items():
+        for root, jdk in zip(roots, jdks):
+            file = root / path
+            if not file.is_file() or hashlib.sha256(file.read_bytes()).hexdigest() != hashes[jdk]:
+                raise ValueError(f"stale JDK 17-only platform file: {path} (JDK {jdk})")
+
+    evidence = "; ".join(sorted(counterparts))
+    return dict.fromkeys(sources, evidence)
+
+
 def validate_platform_tests_only_on_jdk8(items: list[dict],
                                          roots: list[pathlib.Path]) -> dict[str, dict]:
     """锁定低线专用测试及三线对应容器契约，避免用宽泛排除掩盖测试缺失。"""
-    def valid_sha256(value: object) -> bool:
-        return (isinstance(value, str) and len(value) == 64
-                and all(char in "0123456789abcdef" for char in value))
-
     validated = {}
     for item in items:
         path = pathlib.PurePosixPath(item.get("path", ""))
@@ -987,7 +1070,7 @@ def compiled_api_gate(roots: list[pathlib.Path], output: pathlib.Path,
                    for left, right in ((1, 2), (2, 3), (1, 3))}
     source_by_symbol = {row["path"]: row for row in source_rows if row["category"] == "api"}
     adapted = []
-    adapted_only_on_jdk8 = []
+    adapted_single_line = {0: [], 1: []}
     adapted_bridges = []
     stale = []
     for item in policy.get("platformApiMembersMissingOnJdk8", []):
@@ -1008,31 +1091,36 @@ def compiled_api_gate(roots: list[pathlib.Path], output: pathlib.Path,
                 adapted_bridges.append(bridge)
         else:
             stale.append(bridge if explicit_matches and bridge else entry)
-    for item in policy.get("platformApiMembersOnlyOnJdk8", []):
-        if module and not item["sourceSymbol"].startswith(module + "/"):
-            continue
-        entry = item["compiledEntry"]
-        source = source_by_symbol.get(item["sourceSymbol"])
-        if (entry in api_sets[0] and entry not in api_sets[1] and entry not in api_sets[2]
-                and source and source["jdk8"] == item.get("sourceDeclaration")
-                and source["jdk17"] == source["jdk21"] == "MISSING"):
-            adapted_only_on_jdk8.append(item)
-        else:
-            stale.append(entry)
+    for line, registry in ((0, "platformApiMembersOnlyOnJdk8"),
+                           (1, "platformApiMembersOnlyOnJdk17")):
+        for item in policy.get(registry, []):
+            if module and not item["sourceSymbol"].startswith(module + "/"):
+                continue
+            entry = item["compiledEntry"]
+            source = source_by_symbol.get(item["sourceSymbol"])
+            if (entry in api_sets[line]
+                    and all(entry not in api for index, api in enumerate(api_sets) if index != line)
+                    and single_line_source_api_matches(source, item, line)):
+                adapted_single_line[line].append(item)
+            else:
+                stale.append(entry)
     accepted_high = {item["compiledEntry"] for item in adapted} | set(adapted_bridges)
-    accepted_low = {item["compiledEntry"] for item in adapted_only_on_jdk8}
+    accepted_low = {item["compiledEntry"] for item in adapted_single_line[0]}
+    accepted_middle = {item["compiledEntry"] for item in adapted_single_line[1]}
     unresolved = {
         pair: {"only_left": [entry for entry in diff["only_left"]
-                              if not (pair in ("1-2", "1-3") and entry in accepted_low)],
+                              if not ((pair in ("1-2", "1-3") and entry in accepted_low)
+                                      or (pair == "2-3" and entry in accepted_middle))],
                "only_right": [entry for entry in diff["only_right"]
-                              if not (pair in ("1-2", "1-3") and entry in accepted_high)]}
+                              if not ((pair in ("1-2", "1-3") and entry in accepted_high)
+                                       or (pair == "1-2" and entry in accepted_middle))]}
         for pair, diff in differences.items()
     }
     passed = not stale and all(not pair["only_left"] and not pair["only_right"]
                                for pair in unresolved.values())
     result = {"status": "PASS" if passed else "FAIL", "compiles": results,
               "apiCounts": [len(api) for api in api_sets], "pairs": differences,
-              "platformAdaptations": adapted + adapted_only_on_jdk8,
+              "platformAdaptations": adapted + adapted_single_line[0] + adapted_single_line[1],
               "platformCompilerBridges": adapted_bridges,
               "stalePlatformApiMappings": stale,
               "unresolved": unresolved}
@@ -1091,17 +1179,21 @@ def classify_declared_platform_api(rows: list[dict[str, str]], policy: dict[str,
                policy.get("platformApiMembersMissingOnJdk8", [])}
     only_jdk8 = {item["sourceSymbol"]: item for item in
                  policy.get("platformApiMembersOnlyOnJdk8", [])}
+    only_jdk17 = {item["sourceSymbol"]: item for item in
+                  policy.get("platformApiMembersOnlyOnJdk17", [])}
     for row in rows:
         if row["category"] != "api" or row["status"] != "OPEN":
             continue
         absent = missing.get(row["path"])
         present = only_jdk8.get(row["path"])
+        middle = only_jdk17.get(row["path"])
         if ((absent and row["jdk8"] == "MISSING" and row["jdk17"] != "MISSING"
              and row["jdk17"] == row["jdk21"])
                 or (present and row["jdk8"] == present.get("sourceDeclaration")
-                    and row["jdk17"] == row["jdk21"] == "MISSING")):
+                    and row["jdk17"] == row["jdk21"] == "MISSING")
+                or single_line_source_api_matches(row, middle, 1)):
             row["status"] = "PLATFORM_API_PENDING_COMPILE"
-            row["evidence"] = (absent or present)["evidence"]
+            row["evidence"] = (absent or present or middle)["evidence"]
 
 
 def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path: pathlib.Path,
@@ -1110,12 +1202,12 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
     if policy.get("schemaVersion") != 1:
         raise ValueError("unsupported three-line policy schema")
     validate_type_mappings(policy.get("typeMappings", []), roots)
-    validate_platform_api_mappings(
-        policy.get("platformApiMembersMissingOnJdk8", [])
-        + policy.get("platformApiMembersOnlyOnJdk8", []), roots)
+    validate_platform_api_mappings(platform_api_mappings(policy), roots)
     platform = {item["path"]: item for item in policy.get("platformItemsMissingOnJdk8", [])}
     platform_only_jdk8 = validate_platform_files_only_on_jdk8(
         policy.get("platformFilesOnlyOnJdk8", []), roots)
+    platform_only_jdk17 = validate_platform_files_only_on_jdk17(
+        policy.get("platformFilesOnlyOnJdk17"), roots)
     platform_resources_only_jdk8 = validate_platform_resources_only_on_jdk8(
         policy.get("platformResourcesOnlyOnJdk8", []), roots)
     platform_cdi_resources_only_jdk8 = validate_platform_cdi_resources_only_on_jdk8(
@@ -1198,6 +1290,9 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
         elif path in platform_only_jdk8 and values[0] is not None and values[1] is None and values[2] is None:
             status = "PLATFORM_ADAPTED"
             evidence = platform_only_jdk8[path]["evidence"]
+        elif path in platform_only_jdk17:
+            status = "PLATFORM_ADAPTED"
+            evidence = platform_only_jdk17[path]
         elif (path in platform_resources_only_jdk8 and values[0] is not None
               and values[1] is None and values[2] is None):
             status = "PLATFORM_ADAPTED"
@@ -1257,7 +1352,9 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
                      "jdk21": values[2] or "MISSING", "reason": reason,
                      "status": status, "task": task_for_difference(path, category), "evidence": evidence})
     output.mkdir(parents=True, exist_ok=True)
-    apis = [source_api(root, snapshot, output) for root, snapshot in zip(roots, snapshots)]
+    enum_symbols = [item["sourceSymbol"] for item in policy.get("platformApiMembersOnlyOnJdk8", [])]
+    apis = [source_api(root, snapshot, output, enum_symbols=enum_symbols)
+            for root, snapshot in zip(roots, snapshots)]
     for symbol in sorted(set().union(*(api.keys() for api in apis))):
         values = [api.get(symbol) for api in apis]
         if values[0] == values[1] == values[2]:
@@ -1788,14 +1885,57 @@ def platform_syntax_matches(path: str, roots: list[pathlib.Path], mapping: dict)
 
 
 def class_files(root: pathlib.Path) -> dict[str, pathlib.Path]:
-    result = {}
-    for file in root.glob("**/target/classes/**/*.class"):
-        relative = file.relative_to(root).as_posix()
-        module, class_name = relative.split("/target/classes/", 1)
-        class_name = class_name.removesuffix(".class")
-        if GENERATED_CLASS.search(class_name):
+    """仅扫描当前 Git 工作树中默认 reactor 可达模块的编译输出。"""
+    listed = subprocess.check_output([
+        "git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"
+    ])
+    live_poms = set()
+    for raw_path in set(listed.split(b"\0")) - {b""}:
+        pom = pathlib.PurePosixPath(os.fsdecode(raw_path))
+        if (pom.name != "pom.xml"
+                or any(part in {".superpowers", ".codegraph", ".git", "target", "output"}
+                       for part in pom.parts)
+                or not (root / pom).is_file()):
             continue
-        result[f"{module}|{class_name}"] = file
+        live_poms.add(pom)
+    modules = set()
+    visited = set()
+    pending = [pathlib.PurePosixPath("pom.xml")]
+    while pending:
+        pom = pending.pop()
+        if pom not in live_poms or pom in visited:
+            continue
+        visited.add(pom)
+        project = ET.parse(root / pom).getroot()
+        modules.add(pom.parent)
+        # Maven 3/4 的默认聚合声明；不把测试资源中的独立消费者 POM 当成 reactor。
+        for container in project:
+            child_name = {"modules": "module", "subprojects": "subproject"}.get(
+                container.tag.rsplit("}", 1)[-1])
+            if child_name is None:
+                continue
+            for child in container:
+                name = (child.text or "").strip()
+                if child.tag.rsplit("}", 1)[-1] != child_name or not name:
+                    continue
+                candidate = root / pom.parent / name
+                if candidate.name != "pom.xml":
+                    candidate /= "pom.xml"
+                try:
+                    relative = candidate.resolve().relative_to(root.resolve())
+                except ValueError:
+                    continue
+                pending.append(pathlib.PurePosixPath(relative.as_posix()))
+    result = {}
+    for module in sorted(modules):
+        classes = root / module / "target/classes"
+        for file in classes.rglob("*.class"):
+            if not file.is_file():
+                continue
+            class_name = file.relative_to(classes).as_posix().removesuffix(".class")
+            if GENERATED_CLASS.search(class_name):
+                continue
+            result[f"{module.as_posix()}|{class_name}"] = file
     return result
 
 
@@ -1812,6 +1952,7 @@ def javap_api(classes: dict[str, pathlib.Path], mappings=(), version_line: str =
         chunk = entries[offset:offset + 100]
         output = run("javap", "-protected", "-s", "-v", *[str(file) for _, file in chunk])
         declaration = ""
+        classfile = ""
         identity = ""
         pending = ""
         parameter_names = []
@@ -1848,6 +1989,12 @@ def javap_api(classes: dict[str, pathlib.Path], mappings=(), version_line: str =
 
         for raw_line in output.splitlines() + [""]:
             line = raw_line.strip()
+            if raw_line.startswith("Classfile "):
+                classfile = os.path.abspath(raw_line.removeprefix("Classfile "))
+                continue
+            if raw_line == "}":
+                finish_method()
+                continue
             if reading_parameters:
                 if not line:
                     reading_parameters = False
@@ -1873,8 +2020,18 @@ def javap_api(classes: dict[str, pathlib.Path], mappings=(), version_line: str =
                       if raw_line == raw_line.lstrip() else None)
             if header:
                 finish_method()
-                candidates = identities_by_binary_name.get(header.group(1), [])
-                identity = candidates[0] if line.startswith("public ") and len(candidates) == 1 else ""
+                origin, classfile = classfile, ""
+                identity = ""
+                if line.startswith("public "):
+                    candidates = identities_by_binary_name.get(header.group(1), [])
+                    if len(candidates) > 1:
+                        candidates = [candidate for candidate in candidates
+                                      if os.path.abspath(classes[candidate]) == origin]
+                        if len(candidates) != 1:
+                            location = origin or "<missing Classfile>"
+                            raise ValueError(f"cannot identify javap class {header.group(1)} at {location}")
+                    if candidates:
+                        identity = candidates[0]
                 continue
             if line.startswith(("public ", "protected ")) and line.endswith(";"):
                 finish_method()
@@ -1942,15 +2099,15 @@ def module_compiled_api_gate(roots: list[pathlib.Path], output: pathlib.Path,
     if policy.get("schemaVersion") != 1:
         raise ValueError("unsupported three-line policy schema")
     validate_type_mappings(policy.get("typeMappings", []), roots)
-    platform_api = (policy.get("platformApiMembersMissingOnJdk8", [])
-                    + policy.get("platformApiMembersOnlyOnJdk8", []))
-    validate_platform_api_mappings(
-        [item for item in platform_api if item["sourceSymbol"].startswith(module + "/")], roots)
+    platform_api = platform_api_mappings(policy, module)
+    validate_platform_api_mappings(platform_api, roots)
     output.mkdir(parents=True, exist_ok=True)
     snapshots = [{path: digest for path, digest in inventory_files(root).items()
                   if path.startswith(module + "/")}
                  for root in roots]
-    apis = [source_api(root, snapshot, output) for root, snapshot in zip(roots, snapshots)]
+    enum_symbols = [item["sourceSymbol"] for item in policy.get("platformApiMembersOnlyOnJdk8", [])]
+    apis = [source_api(root, snapshot, output, enum_symbols=enum_symbols)
+            for root, snapshot in zip(roots, snapshots)]
     rows = []
     for symbol in sorted(set().union(*(api.keys() for api in apis))):
         values = [api.get(symbol) for api in apis]

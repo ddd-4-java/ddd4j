@@ -1,5 +1,9 @@
 package io.ddd4j.sample.order.infrastructure.persistence;
 
+import io.ddd4j.sample.order.domain.model.TradeOrder;
+import io.ddd4j.sample.order.domain.model.GoodsSpu;
+import org.apache.ibatis.annotations.Param;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSkuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSpuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.TradeOrderItemPO;
@@ -144,4 +148,24 @@ public interface CatalogMapper {
     @Select("SELECT * FROM trade_order WHERE tenant_id=#{tenant} AND id=#{id} AND deleted=0")
     TradeOrderPO orderById(String tenant, Long id);
 
+
+    /**
+     * 读取符合租户、业务编号与筛选条件的主表记录。
+     * @param tenant 事务绑定的租户
+     * @param code 可选业务编号
+     * @param query 主表筛选和排序条件
+     * @return 匹配的主表行
+     */
+    List<GoodsSpuPO> matchingGoodsSpu(@Param("tenant") String tenant, @Param("code") String code,
+            @Param("query") Query<GoodsSpu> query);
+
+    /**
+     * 读取符合租户、业务编号与筛选条件的主表记录。
+     * @param tenant 事务绑定的租户
+     * @param code 可选业务编号
+     * @param query 主表筛选和排序条件
+     * @return 匹配的主表行
+     */
+    List<TradeOrderPO> matchingTradeOrder(@Param("tenant") String tenant, @Param("code") String code,
+            @Param("query") Query<TradeOrder> query);
 }
