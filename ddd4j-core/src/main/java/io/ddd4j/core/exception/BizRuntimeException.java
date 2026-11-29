@@ -13,18 +13,19 @@
  * limitations under the License.
  */
 package io.ddd4j.core.exception;
-import io.ddd4j.core.api.CustomApiCode;
-import io.ddd4j.core.api.ApiCode;
 
+import io.ddd4j.core.api.ApiCode;
+import io.ddd4j.core.api.CustomApiCode;
 import io.ddd4j.core.util.I18nKit;
 import lombok.Getter;
 
+import java.io.Serial;
 import java.util.Objects;
 
 /**
  * 业务运行时异常（ddd4j 核心异常基类）。
  * <p>
- * 合并了原 {@code ServiceException} 的 i18n 能力：所有 message 参数会先经过
+ * 合并了原 {@code ServiceException} 的 i18n 能力：公开构造器的 message 参数会先经过
  * {@link I18nKit#get(String, Object...)} 国际化处理，再传给父类。
  * <p>
  * 支持两种 message 风格：
@@ -39,20 +40,44 @@ import java.util.Objects;
  */
 public class BizRuntimeException extends RuntimeException {
 
-    /** \u4e1a\u52a1\u9519\u8bef\u7801\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
+    @Serial
+    private static final long serialVersionUID = 6537688993883872154L;
+
+    /**
+     * 业务错误码。
+     */
     @Getter
     private Integer code;
-    /** \u56fd\u9645\u5316\u8d44\u6e90\u952e\u3002 */
+    /**
+     * 国际化资源键。
+     */
     @Getter
     private String i18nCode;
-    /** \u6d88\u606f\u683c\u5f0f\u5316\u53c2\u6570\u3002 */
+    /**
+     * 消息格式化参数。
+     */
     @Getter
     private Object[] args;
 
     /**
-     * \u521b\u5efa\u53ef\u56fd\u9645\u5316\u7684\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
+     * 为包内已有业务异常保留调用方传入的消息原文。
+     *
+     * @param message 原始消息
+     * @param code    预定义业务码
+     */
+    BizRuntimeException(String message, ApiCode code) {
+        super(message);
+        this.code = code.getCode();
+    }
+
+    /**
+     * 创建可国际化的业务运行时异常。
+     *
+     * @param code    业务错误码
+     * @param message 错误消息或国际化资源键
      */
     public BizRuntimeException(Integer code, String message) {
         super(I18nKit.get(message));
@@ -60,10 +85,11 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u521b\u5efa\u53ef\u56fd\u9645\u5316\u7684\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
-     * @param args \u6d88\u606f\u683c\u5f0f\u5316\u53c2\u6570
+     * 创建可国际化的业务运行时异常。
+     *
+     * @param code    业务错误码
+     * @param message 错误消息或国际化资源键
+     * @param args    消息格式化参数
      */
     public BizRuntimeException(Integer code, String message, Object... args) {
         super(I18nKit.get(message, args));
@@ -72,10 +98,11 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u6309\u4e1a\u52a1\u7801\u548c\u56fd\u9645\u5316\u8d44\u6e90\u952e\u521b\u5efa\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param i18nCode \u56fd\u9645\u5316\u8d44\u6e90\u952e
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
+     * 按业务码和国际化资源键创建业务运行时异常。
+     *
+     * @param code     业务错误码
+     * @param i18nCode 国际化资源键
+     * @param message  错误消息或国际化资源键
      */
     public BizRuntimeException(Integer code, String i18nCode, String message) {
         super(I18nKit.get(i18nCode, message));
@@ -84,11 +111,12 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u6309\u4e1a\u52a1\u7801\u548c\u56fd\u9645\u5316\u8d44\u6e90\u952e\u521b\u5efa\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param i18nCode \u56fd\u9645\u5316\u8d44\u6e90\u952e
-     * @param args \u6d88\u606f\u683c\u5f0f\u5316\u53c2\u6570
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
+     * 按业务码和国际化资源键创建业务运行时异常。
+     *
+     * @param code     业务错误码
+     * @param i18nCode 国际化资源键
+     * @param args     消息格式化参数
+     * @param message  错误消息或国际化资源键
      */
     public BizRuntimeException(Integer code, String i18nCode, Object[] args, String message) {
         super(I18nKit.get(i18nCode, Objects.nonNull(args) ? args : new Object[]{message}));
@@ -98,17 +126,19 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u521b\u5efa\u53ef\u56fd\u9645\u5316\u7684\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
+     * 创建可国际化的业务运行时异常。
+     *
+     * @param message 错误消息或国际化资源键
      */
     public BizRuntimeException(String message) {
         super(I18nKit.get(message));
     }
 
     /**
-     * \u521b\u5efa\u53ef\u56fd\u9645\u5316\u7684\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
-     * @param args \u6d88\u606f\u683c\u5f0f\u5316\u53c2\u6570
+     * 创建可国际化的业务运行时异常。
+     *
+     * @param message 错误消息或国际化资源键
+     * @param args    消息格式化参数
      */
     public BizRuntimeException(String message, Object... args) {
         super(I18nKit.get(message, args));
@@ -116,27 +146,30 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u521b\u5efa\u53ef\u56fd\u9645\u5316\u7684\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
-     * @param cause \u539f\u59cb\u5f02\u5e38
+     * 创建可国际化的业务运行时异常。
+     *
+     * @param message 错误消息或国际化资源键
+     * @param cause   原始异常
      */
     public BizRuntimeException(String message, Throwable cause) {
         super(I18nKit.get(message), cause);
     }
 
     /**
-     * \u6309\u9884\u5b9a\u4e49\u4e1a\u52a1\u7801\u548c\u56fd\u9645\u5316\u952e\u521b\u5efa\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param i18nCode \u56fd\u9645\u5316\u8d44\u6e90\u952e
+     * 按预定义业务码和国际化键创建业务运行时异常。
+     *
+     * @param code     业务错误码
+     * @param i18nCode 国际化资源键
      */
     public BizRuntimeException(ApiCode code, String i18nCode) {
         this((CustomApiCode) code, i18nCode);
     }
 
     /**
-     * \u6309\u4e1a\u52a1\u6269\u5c55\u7801\u548c\u56fd\u9645\u5316\u952e\u521b\u5efa\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u6269\u5c55\u9519\u8bef\u7801
-     * @param i18nCode \u56fd\u9645\u5316\u8d44\u6e90\u952e
+     * 按业务扩展码和国际化键创建异常。
+     *
+     * @param code     业务扩展错误码
+     * @param i18nCode 国际化资源键
      */
     public BizRuntimeException(CustomApiCode code, String i18nCode) {
         super(I18nKit.get(i18nCode, code.getReason()));
@@ -145,10 +178,11 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u521b\u5efa\u53ef\u56fd\u9645\u5316\u7684\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param message \u9519\u8bef\u6d88\u606f\u6216\u56fd\u9645\u5316\u8d44\u6e90\u952e
-     * @param cause \u539f\u59cb\u5f02\u5e38
+     * 创建可国际化的业务运行时异常。
+     *
+     * @param code    业务错误码
+     * @param message 错误消息或国际化资源键
+     * @param cause   原始异常
      */
     public BizRuntimeException(Integer code, String message, Throwable cause) {
         super(I18nKit.get(message), cause);
@@ -156,11 +190,12 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u6309\u4e1a\u52a1\u7801\u548c\u56fd\u9645\u5316\u8d44\u6e90\u952e\u521b\u5efa\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param i18nCode \u56fd\u9645\u5316\u8d44\u6e90\u952e
-     * @param defMsg \u8d44\u6e90\u7f3a\u5931\u65f6\u7684\u9ed8\u8ba4\u6d88\u606f
-     * @param cause \u539f\u59cb\u5f02\u5e38
+     * 按业务码和国际化资源键创建业务运行时异常。
+     *
+     * @param code     业务错误码
+     * @param i18nCode 国际化资源键
+     * @param defMsg   资源缺失时的默认消息
+     * @param cause    原始异常
      */
     public BizRuntimeException(Integer code, String i18nCode, String defMsg, Throwable cause) {
         super(I18nKit.get(i18nCode, defMsg), cause);
@@ -169,41 +204,47 @@ public class BizRuntimeException extends RuntimeException {
     }
 
     /**
-     * \u6309\u81ea\u5b9a\u4e49\u4e1a\u52a1\u7801\u521b\u5efa\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
+     * 按自定义业务码创建业务运行时异常。
+     *
+     * @param code 业务错误码
      */
     public BizRuntimeException(CustomApiCode code) {
         super(I18nKit.get(code.getReason()));
         this.code = code.getCode();
     }
 
-    /** \u521b\u5efa\u9ed8\u8ba4\u7684\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002 */
+    /**
+     * 创建默认的业务运行时异常。
+     */
     public BizRuntimeException() {
         this(500, "Internal Server Error");
     }
 
     /**
-     * \u4ece\u539f\u5f02\u5e38\u521b\u5efa\u4e1a\u52a1\u8fd0\u884c\u65f6\u5f02\u5e38\u3002
-     * @param e \u539f\u59cb\u5f02\u5e38
+     * 从原异常创建业务运行时异常。
+     *
+     * @param e 原始异常
      */
     public BizRuntimeException(Throwable e) {
         this(e.getMessage(), e);
     }
 
     /**
-     * e() 方法。
-     * @param message 异常消息。
-     * @return 当前对象自身，支持链式调用。
+     * 创建可国际化的业务运行时异常。
+     *
+     * @param message 错误消息或国际化资源键
+     * @return 新建的业务运行时异常
      */
     public static BizRuntimeException e(String message) {
         return new BizRuntimeException(message);
     }
 
     /**
-     * e() 方法。
-     * @param i18nCode 字符串参数。
-     * @param message 异常消息。
-     * @return 当前对象自身，支持链式调用。
+     * 按业务码和国际化资源键创建业务运行时异常。
+     *
+     * @param i18nCode 国际化资源键
+     * @param message  错误消息或国际化资源键
+     * @return 新建的业务运行时异常
      */
     public static BizRuntimeException e(String i18nCode, String message) {
         return new BizRuntimeException(500, i18nCode, message);

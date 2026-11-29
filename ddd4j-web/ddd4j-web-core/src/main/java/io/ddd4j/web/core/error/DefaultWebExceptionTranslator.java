@@ -14,10 +14,8 @@
  */
 package io.ddd4j.web.core.error;
 
-import io.ddd4j.core.exception.BizRuntimeException;
-import io.ddd4j.core.exception.IdempotentException;
-import io.ddd4j.core.exception.ParamException;
-import io.ddd4j.core.exception.ValidateException;
+import io.ddd4j.core.api.ApiCode;
+import io.ddd4j.core.exception.*;
 import io.ddd4j.kit.lang.StrKit;
 
 import java.util.NoSuchElementException;
@@ -28,17 +26,29 @@ import java.util.Objects;
  */
 public final class DefaultWebExceptionTranslator implements WebExceptionTranslator {
 
-    /** 表示请求参数或格式非法的状态码。 */
+    /**
+     * 表示请求参数或格式非法的状态码。
+     */
     public static final int BAD_REQUEST = 400;
-    /** 表示缺少或无效授权凭证的状态码。 */
+    /**
+     * 表示缺少或无效授权凭证的状态码。
+     */
     public static final int UNAUTHORIZED = 401;
-    /** 表示已认证但无权访问的状态码。 */
+    /**
+     * 表示已认证但无权访问的状态码。
+     */
     public static final int FORBIDDEN = 403;
-    /** 表示目标资源不存在的状态码。 */
+    /**
+     * 表示目标资源不存在的状态码。
+     */
     public static final int NOT_FOUND = 404;
-    /** 表示请求与当前资源状态冲突（如重复提交）的状态码。 */
+    /**
+     * 表示请求与当前资源状态冲突（如重复提交）的状态码。
+     */
     public static final int CONFLICT = 409;
-    /** 表示服务端发生未预期错误的状态码。 */
+    /**
+     * 表示服务端发生未预期错误的状态码。
+     */
     public static final int INTERNAL_SERVER_ERROR = 500;
 
     /**
@@ -50,8 +60,15 @@ public final class DefaultWebExceptionTranslator implements WebExceptionTranslat
     @Override
     public WebError translate(Throwable throwable) {
         Throwable cause = Objects.requireNonNull(throwable, "throwable must not be null");
-        if (cause instanceof WebStatusException exception) {
+        if (cause instanceof WebStatusException) {
+            WebStatusException exception = (WebStatusException) cause;
             return new WebError(exception.getStatus(), exception.getCode(), message(exception), exception.getData());
+        }
+        if (cause instanceof AuthenticationException) {
+            return authError(ApiCode.UNAUTHORIZED, cause);
+        }
+        if (cause instanceof AuthorizationException) {
+            return authError(ApiCode.FORBIDDEN, cause);
         }
         if (cause instanceof IdempotentException) {
             return error(CONFLICT, cause);
@@ -69,7 +86,8 @@ public final class DefaultWebExceptionTranslator implements WebExceptionTranslat
         if (cause instanceof SecurityException) {
             return error(FORBIDDEN, cause);
         }
-        if (cause instanceof BizRuntimeException exception) {
+        if (cause instanceof BizRuntimeException) {
+            BizRuntimeException exception = (BizRuntimeException) cause;
             int status = normalizeStatus(exception.getCode());
             return new WebError(status, Objects.nonNull(exception.getCode()) ? exception.getCode() : status,
                     message(exception), null);
@@ -78,28 +96,44 @@ public final class DefaultWebExceptionTranslator implements WebExceptionTranslat
     }
 
     /**
-     * \u5c06 HTTP \u72b6\u6001\u548c\u539f\u5f02\u5e38\u8f6c\u6362\u4e3a\u5171\u7528 Web \u9519\u8bef\u3002
-     * @param status \u51c6\u5907\u8fd4\u56de\u7ed9 HTTP \u5ba2\u6237\u7aef\u7684\u72b6\u6001\u7801
-     * @param throwable \u8bf7\u6c42\u5904\u7406\u65f6\u629b\u51fa\u7684\u5f02\u5e38
-     * @return \u5e26\u72b6\u6001\u53ca\u5b89\u5168\u54cd\u5e94\u5185\u5bb9\u7684 Web \u9519\u8bef
+     * 将 HTTP 状态和原异常转换为共用 Web 错误。
+     *
+     * @param status    准备返回给 HTTP 客户端的状态码
+     * @param throwable 请求处理时抛出的异常
+     * @return 带状态及安全响应内容的 Web 错误
      */
     private WebError error(int status, Throwable throwable) {
         return new WebError(status, status, message(throwable), null);
     }
 
     /**
-     * \u4ece\u5f02\u5e38\u4e2d\u8bfb\u53d6\u54cd\u5e94\u53ef\u4f7f\u7528\u7684\u6d88\u606f\u6587\u672c\u3002
-     * @param throwable \u8bf7\u6c42\u5904\u7406\u65f6\u629b\u51fa\u7684\u5f02\u5e38
-     * @return \u7528\u4e8e\u5f53\u524d\u5f02\u5e38\u8f6c\u6362\u7684\u6d88\u606f
+     * 将认证或授权失败转换为共用 Web 错误。
+     *
+     * @param code    当前要转换的业务错误码或 HTTP 状态码
+     * @param failure 当前认证过程的异常
+     * @return 向调用方报告的认证错误结果
+     */
+    private WebError authError(ApiCode code, Throwable failure) {
+        int status = code.getCode();
+        String message = failure.getMessage();
+        return new WebError(status, status, StrKit.isBlank(message) ? code.getReason() : message, null);
+    }
+
+    /**
+     * 从异常中读取响应可使用的消息文本。
+     *
+     * @param throwable 请求处理时抛出的异常
+     * @return 用于当前异常转换的消息
      */
     private String message(Throwable throwable) {
         return StrKit.isBlank(throwable.getMessage()) ? "Internal Server Error" : throwable.getMessage();
     }
 
     /**
-     * \u4fdd\u7559\u5408\u6cd5\u7684 HTTP \u9519\u8bef\u72b6\u6001\uff0c\u5176\u4ed6\u503c\u5f52\u4e3a\u5185\u90e8\u670d\u52a1\u5668\u9519\u8bef\u3002
-     * @param code \u5f53\u524d\u8981\u8f6c\u6362\u7684\u4e1a\u52a1\u9519\u8bef\u7801\u6216 HTTP \u72b6\u6001\u7801
-     * @return \u8f6c\u6362\u540e\u7684 HTTP \u9519\u8bef\u72b6\u6001\u7801
+     * 保留合法的 HTTP 错误状态，其他值归为内部服务器错误。
+     *
+     * @param code 当前要转换的业务错误码或 HTTP 状态码
+     * @return 转换后的 HTTP 错误状态码
      */
     private int normalizeStatus(Integer code) {
         if (Objects.nonNull(code) && code >= BAD_REQUEST && code <= 599) {
