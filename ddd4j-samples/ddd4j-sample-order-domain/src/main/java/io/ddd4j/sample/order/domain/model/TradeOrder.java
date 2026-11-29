@@ -1,5 +1,7 @@
 package io.ddd4j.sample.order.domain.model;
 
+import io.ddd4j.sample.order.domain.exception.TradeOrderStateConflict;
+
 import io.ddd4j.sample.order.domain.model.TradeOrder;
 import java.util.ArrayList;
 import java.util.Collections;

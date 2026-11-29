@@ -17,7 +17,6 @@ package io.ddd4j.auth.satoken.util;
 import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.stp.StpUtil;
 import io.ddd4j.auth.satoken.SaConstants;
-import io.ddd4j.core.constant.AuthConstants;
 import io.ddd4j.kit.lang.FunctionKit;
 import io.ddd4j.kit.lang.JsonKit;
 
@@ -79,12 +78,12 @@ public class StpKit {
     }
 
     /**
-     * 获取当前会话的用户 ID（从 JWT 扩展信息中读取）。
+     * 从当前令牌读取 uid，缺少时读取 userId。
      *
-     * @return 用户 ID
+     * @return 用户 ID，令牌缺少对应字段时为空
      */
     public static Object getUserId() {
-        return StpUtil.getExtra(AuthConstants.FIELD_USER_ID);
+        return getIdClaim(SaConstants.PAYLOAD_USER_ID, "userId");
     }
 
     /**
@@ -93,7 +92,7 @@ public class StpKit {
      * @return 用户 ID
      */
     public static Long getUserIdAsLong() {
-        return getExtraAs(AuthConstants.FIELD_USER_ID, FunctionKit.TO_LONG);
+        return FunctionKit.TO_LONG.apply(getUserId());
     }
 
     /**
@@ -102,7 +101,7 @@ public class StpKit {
      * @return 用户 ID
      */
     public static String getUserIdAsString() {
-        return getExtraAs(AuthConstants.FIELD_USER_ID, FunctionKit.TO_STRING);
+        return FunctionKit.TO_STRING.apply(getUserId());
     }
 
     /**
@@ -111,16 +110,16 @@ public class StpKit {
      * @return 用户 ID
      */
     public static Integer getUserIdAsInteger() {
-        return getExtraAs(AuthConstants.FIELD_USER_ID, FunctionKit.TO_INTEGER);
+        return FunctionKit.TO_INTEGER.apply(getUserId());
     }
 
     /**
-     * 获取当前会话的机构/组织 ID。
+     * 从当前令牌读取 org_id，缺少时读取 orgId。
      *
-     * @return 机构 ID
+     * @return 组织 ID，令牌缺少对应字段时为空
      */
     public static Object getOrgId() {
-        return StpUtil.getExtra(AuthConstants.FIELD_ORG_ID);
+        return getIdClaim(SaConstants.PAYLOAD_ORG_ID, "orgId");
     }
 
     /**
@@ -129,7 +128,7 @@ public class StpKit {
      * @return 机构 ID
      */
     public static String getOrgIdAsString() {
-        return getExtraAs(AuthConstants.FIELD_ORG_ID, FunctionKit.TO_STRING);
+        return FunctionKit.TO_STRING.apply(getOrgId());
     }
 
     /**
@@ -138,7 +137,7 @@ public class StpKit {
      * @return 机构 ID
      */
     public static Integer getOrgIdAsInteger() {
-        return getExtraAs(AuthConstants.FIELD_ORG_ID, FunctionKit.TO_INTEGER);
+        return FunctionKit.TO_INTEGER.apply(getOrgId());
     }
 
     /**
@@ -147,7 +146,7 @@ public class StpKit {
      * @return 机构 ID
      */
     public static Long getOrgIdAsLong() {
-        return getExtraAs(SaConstants.PAYLOAD_INFO_ID, FunctionKit.TO_LONG);
+        return FunctionKit.TO_LONG.apply(getOrgId());
     }
 
     /**
@@ -178,13 +177,13 @@ public class StpKit {
     }
 
     /**
-     * \u83b7\u53d6\u5f53\u524d\u4f1a\u8bdd\u7684\u4fe1\u606f\u6761\u76ee ID\uff08Long \u7c7b\u578b\uff09\u3002
-     * @return \u4fe1\u606f\u6761\u76ee ID
+     * 沿用历史契约，将当前令牌的 org_id 转为 Long。
      *
-     * @throws NumberFormatException \u5b57\u6bb5\u503c\u65e0\u6cd5\u8f6c\u6362\u4e3a Long \u65f6\u629b\u51fa
+     * @return 组织 ID 的 Long 值，令牌缺少对应字段时为空
+     * @throws NumberFormatException 组织 ID 无法转换为 Long 时抛出
      */
     public static Long getInfoIdAsLong() {
-        return getExtraAs(AuthConstants.FIELD_ORG_ID, FunctionKit.TO_LONG);
+        return getExtraAs(SaConstants.PAYLOAD_ORG_ID, FunctionKit.TO_LONG);
     }
 
     /**
@@ -206,12 +205,12 @@ public class StpKit {
     }
 
     /**
-     * 获取当前会话的角色 ID。
+     * 从当前令牌读取 rid，缺少时读取 roleId。
      *
-     * @return 角色 ID
+     * @return 角色 ID，令牌缺少对应字段时为空
      */
     public static Object getRoleId() {
-        return StpUtil.getExtra(SaConstants.PAYLOAD_INFO_ID);
+        return getIdClaim(SaConstants.PAYLOAD_ROLE_ID, "roleId");
     }
 
     /**
@@ -220,7 +219,7 @@ public class StpKit {
      * @return 角色 ID
      */
     public static String getRoleIdAsString() {
-        return getExtraAs(AuthConstants.FIELD_ROLE_ID, FunctionKit.TO_STRING);
+        return FunctionKit.TO_STRING.apply(getRoleId());
     }
 
     /**
@@ -229,7 +228,7 @@ public class StpKit {
      * @return 角色 ID
      */
     public static Integer getRoleIdAsInteger() {
-        return getExtraAs(AuthConstants.FIELD_ROLE_ID, FunctionKit.TO_INTEGER);
+        return FunctionKit.TO_INTEGER.apply(getRoleId());
     }
 
     /**
@@ -238,7 +237,7 @@ public class StpKit {
      * @return 角色 ID
      */
     public static Long getRoleIdAsLong() {
-        return getExtraAs(AuthConstants.FIELD_ROLE_ID, FunctionKit.TO_LONG);
+        return FunctionKit.TO_LONG.apply(getRoleId());
     }
 
     /**
@@ -382,4 +381,15 @@ public class StpKit {
         return getExtraAs(tokenValue, key, FunctionKit.TO_INTEGER);
     }
 
+    /**
+     * 优先读取约定的声明键，没有值时回退到兼容字段。
+     *
+     * @param claimKey 优先读取的 JWT 声明键
+     * @param fieldKey 兼容旧数据的回退字段键
+     * @return 解析到的声明值，均缺失时返回空
+     */
+    private static Object getIdClaim(String claimKey, String fieldKey) {
+        Object value = StpUtil.getExtra(claimKey);
+        return Objects.nonNull(value) ? value : StpUtil.getExtra(fieldKey);
+    }
 }

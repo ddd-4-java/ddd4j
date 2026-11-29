@@ -1,6 +1,8 @@
-package io.ddd4j.sample.order.domain.gateway;
+package io.ddd4j.sample.order.domain.exception;
 
-/** 当前租户已经使用了此商品、规格或订单业务键。 */
+/**
+ * 当前租户已经使用了此商品、规格或订单业务键。
+ */
 public final class DuplicateTradeKey extends RuntimeException {
     /**
      * 保留底层唯一键冲突的失败原因。

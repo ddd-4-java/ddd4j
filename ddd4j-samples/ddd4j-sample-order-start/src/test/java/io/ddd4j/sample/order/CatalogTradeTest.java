@@ -26,7 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.domain.gateway.DuplicateTradeKey;
+import io.ddd4j.sample.order.domain.exception.DuplicateTradeKey;
 import io.ddd4j.sample.order.domain.model.GoodsSku;
 import io.ddd4j.sample.order.domain.model.GoodsSpu;
 import io.ddd4j.sample.order.infrastructure.CatalogDatabase;
