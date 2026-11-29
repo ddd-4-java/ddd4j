@@ -248,6 +248,27 @@
   },
   "platformFilesOnlyOnJdk8": [
     {
+      "path": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/http/HttpClient.java",
+      "sha256": "39ac02f141853f1ebd3f30e2438d0e4e31c8614055dc4a827f488c56829e49be",
+      "counterpart": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/SampleHttpTransport.java",
+      "evidence": "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java",
+      "reason": "JDK 8 以 Apache HttpClient 执行请求，JDK 17/21 使用 java.net.http.HttpClient。"
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/http/HttpRequest.java",
+      "sha256": "1160f23f2770cb522cf17ae19b7e5731ab101adc827089e3b199fe4f2c3950b6",
+      "counterpart": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/SampleHttpTransport.java",
+      "evidence": "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java",
+      "reason": "JDK 8 的请求构造器使用 Apache HttpClient，高版本用 JDK HttpRequest，均需保留附加请求头、无请求体及 JSON null。"
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/http/HttpResponse.java",
+      "sha256": "605325430b73bd6dc2f2812df90f371b2c8865e9281ba5d0fa6a81cfeb4673bc",
+      "counterpart": "ddd4j-samples/ddd4j-sample-order-testkit/src/main/java/io/ddd4j/sample/order/testkit/SampleHttpTransport.java",
+      "evidence": "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java",
+      "reason": "JDK 8 的响应包装从 Apache HttpClient 读取状态、响应头及正文，高版本从 JDK HttpResponse 读取，均按响应字符集解码。"
+    },
+    {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuthenticated.java",
       "sha256": "65e9d022f542df2fe7197a27b5a60a3d237bc309e16d095b22ba6e390ff10de7",
       "counterpart": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/CatalogTradeController.java",
