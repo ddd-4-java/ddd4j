@@ -26,10 +26,14 @@ import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import cn.dev33.satoken.stp.parameter.enums.SaReplacedLoginExitMode;
+import cn.dev33.satoken.stp.parameter.enums.SaReplacedRange;
 import io.ddd4j.auth.satoken.config.Ddd4jStpLogicJwtForSimple;
 import io.ddd4j.auth.satoken.util.StpKit;
 import io.ddd4j.core.auth.AuthLogoutMode;
 import io.ddd4j.core.auth.AuthPrincipal;
+import io.ddd4j.core.auth.AuthReplacedLoginExitMode;
+import io.ddd4j.core.auth.AuthReplacedRange;
 import io.ddd4j.core.auth.AuthRequest;
 import io.ddd4j.core.auth.session.AuthCookieConfig;
 import io.ddd4j.core.auth.session.AuthSessionConfig;
@@ -67,7 +71,6 @@ public class SaTokenSubject implements Subject {
 
     /**
      * \u6846\u67b6\u65e0\u5173\u679a\u4e3e\u6620\u5c04\uff1a{@link AuthLogoutMode} -> sa-token \u7684 {@code SaLogoutMode}\u3002
-     *  <p>sa-token 1.42 \u5e76\u4e0d\u66b4\u9732 {@code ReplacedLoginExitMode}/{@code ReplacedRange} \u679a\u4e3e\u7c7b\uff0c
      *  \u8fd9\u4e24\u4e2a\u5b57\u6bb5\u6211\u4eec\u4ecd\u5199\u5165 {@link AuthSessionConfig}\uff0c\u4f46\u5177\u4f53\u751f\u6548\u9700\u8981\u5728\u66f4\u65b0\u7248 sa-token \u4e0b\u8865\u5168\u3002
      *
      * @param mode DDD4J \u6ce8\u9500\u6a21\u5f0f
@@ -220,6 +223,15 @@ public class SaTokenSubject implements Subject {
         param.setIsShare(cfg.isShare());
         param.setMaxLoginCount(cfg.getMaxLoginCount());
         param.setOverflowLogoutMode(toSaLogoutMode(cfg.getOverflowLogoutMode()));
+        if (Objects.nonNull(cfg.getReplacedLoginExitMode())) {
+            // Ddd4j 命名的是保留端，Sa-Token 命名的是退出端。
+            param.setReplacedLoginExitMode(cfg.getReplacedLoginExitMode() == AuthReplacedLoginExitMode.NEW_DEVICE
+                    ? SaReplacedLoginExitMode.OLD_DEVICE : SaReplacedLoginExitMode.NEW_DEVICE);
+        }
+        if (Objects.nonNull(cfg.getReplacedRange())) {
+            param.setReplacedRange(cfg.getReplacedRange() == AuthReplacedRange.ALL_DEVICE_TYPE
+                    ? SaReplacedRange.ALL_DEVICE_TYPE : SaReplacedRange.CURR_DEVICE_TYPE);
+        }
         param.setIsWriteHeader(cfg.isWriteTokenToHeader());
         if (Objects.nonNull(cfg.getCookie())) {
             param.setCookie(toSaCookieConfig(cfg.getCookie()));

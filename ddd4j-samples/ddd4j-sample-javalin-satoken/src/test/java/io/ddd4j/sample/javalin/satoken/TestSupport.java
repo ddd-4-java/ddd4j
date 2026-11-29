@@ -117,7 +117,7 @@ public final class TestSupport {
                 goodsResource.routes().addEndpoints();
             });
         });
-        app.start(0);
+        app.start("127.0.0.1", 0);
         return app;
     }
 

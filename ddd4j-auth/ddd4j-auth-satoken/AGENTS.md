@@ -10,6 +10,10 @@ Sa-Token 登录主体、JWT 与多实例注册。
 
 修改 `SaTokenSubject` 时，核对公开入口 `login`、`logout`、`kickout`、`refresh` 的调用方。
 
+## 并发登录
+
+关闭并发登录后，`AuthReplacedLoginExitMode.NEW_DEVICE` 保留新登录，`OLD_DEVICE` 保留旧会话并拒绝新登录。保留新登录时，`CURRENT_DEVICE_TYPE` 只挤掉同类型设备，`ALL_DEVICE_TYPE` 会使其他类型设备的旧令牌一并失效。由 Sa-Token 执行会话变更。
+
 ## 回归
 
 - [SaTokenSecurityConfigurerTest](src/test/java/io/ddd4j/auth/satoken/config/SaTokenSecurityConfigurerTest.java) 中可从 `configure_shouldInstallNamespacedSessionConfiguration`、`configure_shouldRejectJwtWithoutProductionSecret` 定位断言。
