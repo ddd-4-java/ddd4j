@@ -48,7 +48,7 @@ Quarkus CDI 命令路由与上下文生命周期。
 
 ### 实现与调用
 
-从 [QuarkusNumericProjectionScheduler](src/main/java/io/ddd4j/quarkus/cqrs/QuarkusNumericProjectionScheduler.java)、[QuarkusProjectionViewManager](src/main/java/io/ddd4j/quarkus/cqrs/QuarkusProjectionViewManager.java) 进入。
+从 [QuarkusNumericProjectionScheduler](src/main/java/io/ddd4j/quarkus/scheduler/QuarkusNumericProjectionScheduler.java)、[QuarkusProjectionViewManager](src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionViewManager.java) 进入。
 
 修改 `QuarkusNumericProjectionScheduler` 时，核对公开入口 `schedule`、`run`、`cancel`、`isActive` 的调用方。
 
@@ -56,9 +56,9 @@ Quarkus CDI 命令路由与上下文生命周期。
 
 ### 回归
 
-- [QuarkusNumericProjectionSchedulerIT](src/test/java/io/ddd4j/quarkus/cqrs/QuarkusNumericProjectionSchedulerIT.java) 中可从 `startupEvent_应启动视图管理器`、`shutdownEvent_应停止视图管理器` 定位断言。
+- [QuarkusNumericProjectionSchedulerIT](src/test/java/io/ddd4j/quarkus/scheduler/QuarkusNumericProjectionSchedulerIT.java) 中可从 `startupEvent_应启动视图管理器`、`shutdownEvent_应停止视图管理器` 定位断言。
 
-- [ProjectionQuarkusModuleIndependenceTest](src/test/java/io/ddd4j/quarkus/cqrs/arch/ProjectionQuarkusModuleIndependenceTest.java)。
+- [ProjectionQuarkusModuleIndependenceTest](src/test/java/io/ddd4j/quarkus/projection/arch/ProjectionQuarkusModuleIndependenceTest.java)。
 
 ```sh
 ./mvnw -pl ddd4j-runtime/ddd4j-runtime-quarkus -am -Dtest=QuarkusNumericProjectionSchedulerIT,ProjectionQuarkusModuleIndependenceTest -Dsurefire.failIfNoSpecifiedTests=false test

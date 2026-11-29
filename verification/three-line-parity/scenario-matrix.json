@@ -3226,19 +3226,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/MicrometerProjectionMetricsTest.java"
+            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/MicrometerProjectionMetricsTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/MicrometerProjectionMetricsTest.java"
+            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/MicrometerProjectionMetricsTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/MicrometerProjectionMetricsTest.java"
+            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/MicrometerProjectionMetricsTest.java"
           ]
         }
       }
@@ -3307,19 +3307,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionDatabaseTest.java"
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionDatabaseTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionDatabaseTest.java"
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionDatabaseTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionDatabaseTest.java"
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionDatabaseTest.java"
           ]
         }
       }
@@ -3427,19 +3427,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusRuntimeLifecycleTest.java"
+            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusRuntimeLifecycleTest.java"
+            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusRuntimeLifecycleTest.java"
+            "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java"
           ]
         }
       }

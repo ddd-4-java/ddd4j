@@ -23,4 +23,4 @@
 
 ## 投影维护
 
-投影位置实体由本模块持久化。Spring Data 仓储及其数据库回归位于 `ddd4j-runtime-spring` 的 `io.ddd4j.spring.projection.jpa` 包。
+投影位置实体由本模块持久化。Spring Data 仓储及其数据库回归位于 `ddd4j-runtime-spring` 的 `io.ddd4j.spring.repository.jpa` 包。

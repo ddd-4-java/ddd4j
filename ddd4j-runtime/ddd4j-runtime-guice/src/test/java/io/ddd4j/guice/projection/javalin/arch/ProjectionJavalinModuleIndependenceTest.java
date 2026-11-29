@@ -37,7 +37,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@AnalyzeClasses(packages = "io.ddd4j.guice.projection.javalin", importOptions = {ImportOption.DoNotIncludeTests.class})
+@AnalyzeClasses(packages = {"io.ddd4j.guice.projection.javalin", "io.ddd4j.guice.scheduler.javalin"}, importOptions = {ImportOption.DoNotIncludeTests.class})
 class ProjectionJavalinModuleIndependenceTest {
 
     /**
@@ -48,7 +48,7 @@ class ProjectionJavalinModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule projection_javalin_deps_allowlist =
-            classes().that().resideInAPackage("io.ddd4j.guice.projection.javalin..")
+            classes().that().resideInAnyPackage("io.ddd4j.guice.projection.javalin..", "io.ddd4j.guice.scheduler.javalin..")
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
@@ -63,7 +63,7 @@ class ProjectionJavalinModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule no_spring_in_projection_javalin =
-            noClasses().that().resideInAPackage("io.ddd4j.guice.projection.javalin..")
+            noClasses().that().resideInAnyPackage("io.ddd4j.guice.projection.javalin..", "io.ddd4j.guice.scheduler.javalin..")
                     .should().dependOnClassesThat().resideInAPackage("org.springframework..");
 
     /**
@@ -72,6 +72,6 @@ class ProjectionJavalinModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule no_quarkus_in_projection_javalin =
-            noClasses().that().resideInAPackage("io.ddd4j.guice.projection.javalin..")
+            noClasses().that().resideInAnyPackage("io.ddd4j.guice.projection.javalin..", "io.ddd4j.guice.scheduler.javalin..")
                     .should().dependOnClassesThat().resideInAPackage("io.quarkus..");
 }

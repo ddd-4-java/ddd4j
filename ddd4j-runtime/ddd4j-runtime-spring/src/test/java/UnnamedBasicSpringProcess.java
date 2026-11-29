@@ -1,4 +1,4 @@
-import io.ddd4j.spring.cqrs.BasicSpringProcess;
+import io.ddd4j.spring.projection.BasicSpringProcess;
 
 /**
  * 从默认包的 main 启动独立 JVM 探针。

@@ -795,7 +795,7 @@
       "reason": "Helidon CDI 容器访问 API 按框架版本适配，启动就绪断言一致"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionTestApp.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionTestApp.java",
       "replacements": [
         {
           "from": "import org.springframework.boot.autoconfigure.domain.EntityScan;",
@@ -805,7 +805,7 @@
       "targetLines": [
         "3.0.x"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionTestApp.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionTestApp.java",
       "reason": "Spring Boot 4 EntityScan 包名迁移，JPA 投影测试应用配置语义一致"
     },
     {
@@ -855,7 +855,7 @@
       "reason": "2.0.x 使用的 Testcontainers 版本将 RabbitMQContainer 放在 containers 包；三线容器测试逻辑一致"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/jpa/TestApp.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/TestApp.java",
       "replacements": [
         {
           "from": "import org.springframework.boot.autoconfigure.domain.EntityScan;",
@@ -865,7 +865,7 @@
       "targetLines": [
         "3.0.x"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/jpa/ProjectionPositionJpaIT.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/ProjectionPositionJpaIT.java",
       "reason": "三线 JPA 测试应用显式注册同一仓储扫描；Spring Boot 4 仅 EntityScan 导入包名不同"
     },
     {
@@ -1008,14 +1008,14 @@
       "reason": "三线执行相同的 Projection Panache 模块依赖边界测试；JDK 8 的 Quarkus 使用 javax，JDK 17/21 使用 jakarta。仅允许该精确包名前缀替换，其他测试逻辑与说明逐字一致。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/arch/ProjectionQuarkusModuleIndependenceTest.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/arch/ProjectionQuarkusModuleIndependenceTest.java",
       "replacements": [
         {
           "from": "                            \"javax..\",",
           "to": "                            \"jakarta..\","
         }
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/arch/ProjectionQuarkusModuleIndependenceTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/arch/ProjectionQuarkusModuleIndependenceTest.java",
       "reason": "三线执行相同的 Projection Quarkus 模块依赖边界测试；JDK 8 的 Quarkus 使用 javax，JDK 17/21 使用 jakarta。仅允许该精确包名前缀替换，其他测试逻辑与说明逐字一致。"
     },
     {
@@ -1120,7 +1120,7 @@
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml",
       "category": "quarkus-adapter",
       "decision": "supported",
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusRuntimeLifecycleTest.java"
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-cqrs/pom.xml",
@@ -2015,17 +2015,17 @@
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/QuarkusJpaProjectionService.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaProjectionService.java",
       "sourceSha256": [
-        "15cf58398ab0e218d10a26d9f26f8e5679abefd7799c47ded527112fcd7c8c22",
-        "9f716469a8fd9b7dc76d2fc0c9ce10102f8e6751fbe051715c3836a62497b60e",
-        "9f716469a8fd9b7dc76d2fc0c9ce10102f8e6751fbe051715c3836a62497b60e"
+        "a2b074c233b9ba06e069c7813d6b8d33f705b86b2325c8725d4628a33816b034",
+        "45b06ec25752eb6270610a6ccae5e9fe0b13602dd8d80049c56c21bc26725863",
+        "45b06ec25752eb6270610a6ccae5e9fe0b13602dd8d80049c56c21bc26725863"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusJpaProjectionServiceContractTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusJpaProjectionServiceContractTest.java",
       "testSha256ByJdk": {
-        "8": "f09f46186f601f4a463aee03a0bd1f7d7c5cd27460f3c24c6a6e9756d60928ba",
-        "17": "f580124092a348b95058bc6b193c3e7b57499db82bebe6dc05fff4ee0ef0d7b3",
-        "21": "e88d7449975b6c1df2db074b42bc4a6fd1d306669fd5bb45b53d91fd5e5f11c4"
+        "8": "3c4e107bddad469e4d5b8073280e17385ef5961a2bbf606e4e0bb85377efeb75",
+        "17": "f60b64fe9e704fc99fafa1f114dbd7671abd30a23bd8f4bd4334e3e3923b136d",
+        "21": "4b7d06f7466e141b3cb903830c87ae8dc393987233bf17bd205f308257013624"
       },
       "reason": "三线仅在显式选择投影模式后调度，Quarkus 1 使用 javax、平台 Quartz 和 JDK 8 API，Quarkus 3 使用 Jakarta。真实 ArC 验证默认关闭、legacy 任务触发与释放、durable 检查点和失败回滚。"
     },
@@ -2274,9 +2274,9 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java",
       "sourceSha256": [
-        "044027d8bf428a3dc2d55aa9cb0351b6f63ddf322b4672ba72a504304deab1af",
-        "8dff03dbeb4e328f3b0d0ffdc6760178da48799755aa61befc908ee4b294dd76",
-        "764107962c21ae6c018921c002793c5ef001a1e499a6cadeb0691b0ddc851bfa"
+        "3c9e80f6ba69c9eebea52454a993bfcf0154d42fe0a460c2bf1eb430e33e4cfd",
+        "e374e706c233a84a8d83328b401524db0cad39bcf8a67d8147c5e3544bc9a1a7",
+        "a692a7c7e72f0d7aa34846a9f2f742d6186bef44062ef047db14fff764252ba9"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceRuntimeContractTest.java",
       "reason": "三线共同运行时契约测试验证 Guice 启动、关闭和就绪能力；JDK 8 使用 Collections.emptyList，高两线使用 List.of，默认就绪贡献者集合语义一致",
@@ -2287,55 +2287,55 @@
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/cqrs/GuiceViewManager.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/projection/GuiceViewManager.java",
       "sourceSha256": [
-        "913e5bd551c70c19abffd20fc8e9a0723f355356e43c2f24c87c20d60932696b",
-        "ee6fb83c3c0d56d0fd20ed516a9a4b554840ef20f1b2534eb2e5b45a799b55de",
-        "9ed12ef002afe42dcb2ce4dbbc557fe3ed3a41fb3bd04f37b6aafa2c58d8604e"
+        "a33f2f03557d4ec1505fd5ee434cccc6d07cd496d526f3ce0bb885ff119d9c35",
+        "4a2623d5bfab9e9902b3e13e79bad06dc9849f3654d1ea3fbb595c69b67fbbe9",
+        "4efefbdd6629ad67a704e3a81411831de3d707d5ca544fe3420553a1cd096f6c"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/cqrs/GuiceViewManagerTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceViewManagerTest.java",
       "reason": "三线共同测试覆盖 Guice 调度生命周期、视图位置和最近运行指标回填；JDK 8 使用兼容 Bean getter，高两线使用显式值访问方法，业务语义一致",
       "testSha256ByJdk": {
-        "8": "70d27f129f0daeafd09215626f91ba137c6e1e984e143c23dd0f18919247cd1f",
-        "17": "5edd54f7ffaa63104a587564476de1558b7828da9242e12676cf2b72774144a6",
-        "21": "70d27f129f0daeafd09215626f91ba137c6e1e984e143c23dd0f18919247cd1f"
+        "8": "d52b5f228a817812ba2e877d5b31e979d2866a2b29184ec90ca71e3ef3e702d4",
+        "17": "82fd37e28f8bd69762bd7b60f0b5969e0a0190fbd15c29a22148bbe1b63e7627",
+        "21": "d52b5f228a817812ba2e877d5b31e979d2866a2b29184ec90ca71e3ef3e702d4"
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/cqrs/GuiceInMemoryProjectionPositionRepository.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/repository/GuiceInMemoryProjectionPositionRepository.java",
       "sourceSha256": [
         "c816697b2a319e5d2c7e308d1a48771bb4419e7c2aeb928333e83fb97fdca905",
         "5cb726b0a8b39da3d36973511c335aa16c4b31afd3e4eeefe928180dce96b795",
         "5cb726b0a8b39da3d36973511c335aa16c4b31afd3e4eeefe928180dce96b795"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/cqrs/GuiceInMemoryProjectionPositionRepositoryTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/repository/GuiceInMemoryProjectionPositionRepositoryTest.java",
       "testSha256": "daad8a2ecd89cf4a9d18ae8e27ff5cb5129fe12b3133dedd70e4deccf509cd5c",
       "reason": "三线共同测试验证位置列表及映射快照在仓库清空后保留原值且拒绝修改；JDK 8 使用不可修改副本包装，高两线使用 List.copyOf/Map.copyOf，业务语义一致"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/cqrs/SpringJpaViewManager.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/SpringJpaViewManager.java",
       "sourceSha256": [
         "e24b4fb673b3698b249c50bbb0e4f1d4d02efa93d1ca426819c640935ba7bf26",
         "9c3d283880c67d249aeee917f1fbe69e98f9689a1d5948000ff0bde24910a279",
         "9c3d283880c67d249aeee917f1fbe69e98f9689a1d5948000ff0bde24910a279"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaViewManagerTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringJpaViewManagerTest.java",
       "testSha256": "07bcced851746eecf10dbb5a556e36477f4470699fec85562ba8b387b99c5494",
       "reason": "三线共同测试验证视图位置、运行状态及 ProjectionMetrics 最近运行信息；JDK 8 使用兼容 Bean getter，高两线使用显式值访问方法，业务语义一致"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionRepository.java",
-      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionRepositoryTest.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepositoryTest.java",
       "reason": "三线共同测试验证 findAll 顺序与不可修改列表，并覆盖 resetToZero；JDK 8 使用不可修改包装和 Collectors，JDK 17/21 使用 Stream.toList，业务语义一致",
       "sourceSha256": [
-        "5369f827f84f3909a11bf3e8b78ee79a290b50d58bdd544b2666356737cac488",
-        "9caef244ffed3b0ef9ffa14d50ad18d82ea0bddf2c388bbb955020ee77f6250d",
-        "9caef244ffed3b0ef9ffa14d50ad18d82ea0bddf2c388bbb955020ee77f6250d"
+        "4bc229adccb642577359cc5edf860ac0bab0e68640479ca56d8fc8f14c152e55",
+        "ac4cac5a8967994fa74a12de71b15bc8c4615970d39096536f28ae282c50d3bc",
+        "ac4cac5a8967994fa74a12de71b15bc8c4615970d39096536f28ae282c50d3bc"
       ],
       "testSha256ByJdk": {
-        "8": "a12c03ca536b33332ae8ee7608803383b15000f66b043f748db7bfcea47e2b2b",
-        "17": "a1ac36560c41b1d1837b260c0867d1534f41cf6a9acbf7ac33a6cf1b6d669c08",
-        "21": "a12c03ca536b33332ae8ee7608803383b15000f66b043f748db7bfcea47e2b2b"
+        "8": "bedab065daabc7e1b55cd6d414da560570c651daf8c216a4004b22503e96abf8",
+        "17": "32df1c7bcce749bf678d54dafa6c7ce770ac29619e9ed786495bf935f0f039b8",
+        "21": "bedab065daabc7e1b55cd6d414da560570c651daf8c216a4004b22503e96abf8"
       }
     },
     {
@@ -2354,29 +2354,29 @@
       "reason": "Quarkus CDI 使用本线 javax 或 jakarta，空执行器快照使用本线集合 API。三线验证启动冲突、首次发现和缓存、未知命令及执行异常。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/QuarkusJpaProjectionPosition.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/repository/jpa/QuarkusJpaProjectionPosition.java",
       "sourceSha256": [
         "091d3d9a09a26b58e6e58ccf6743cc7ec02b690389a07910f15a37f9a2f7f9ec",
         "b80fa2d16741446f687cd3c98c107d4dbeb0cc676482c81cb4664c1acb72fc15",
         "b80fa2d16741446f687cd3c98c107d4dbeb0cc676482c81cb4664c1acb72fc15"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusJpaProjectionPositionTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/repository/jpa/QuarkusJpaProjectionPositionTest.java",
       "testSha256": "bb09c5824ae4cdcdefde338e01c8ca1eb7cac4d9b77ace7e8a543f8734ef63e9",
       "reason": "三线共同测试验证投影偏移量的值语义、字段封装、JPA 注解命名空间和表列名称；JDK 8 javax.persistence 与高两线 jakarta.persistence/@Serial 为平台适配"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPosition.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPosition.java",
       "sourceSha256": [
-        "4762f1fa6d7cab5f6a51f00d6105ed57331b89e632f2decfc87f4b39b40df37a",
-        "45d942b21674d5f15435eed1a48bae915f5983ce2b7a9a2269c730c0d4312ea5",
-        "6996ada6d72c154528d714fdb78ac30a10d296e4e9e36320b4ad11e3ea5b90d8"
+        "272e6f2f169f6f2d0db05554133e2f57a2730d0e8d63988e2f985f9277aad94b",
+        "cfd9e8243ce217cbc821af2550fa2de394992f92e5aaa579b1b93c354017ce92",
+        "ef3dc1c914aefeb7b76fadde873bae5cdde51c2c051c0f15f79c9dd6f17eedcf"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionDatabaseTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionDatabaseTest.java",
       "reason": "三线相同的 H2 JPA 测试验证偏移量实体持久化与重置；JDK 8 javax.persistence 和高两线 jakarta.persistence 以及 @Serial 标注差异由源码哈希锁定",
       "testSha256ByJdk": {
-        "8": "8855fbdc051aee75a23987641a91b5f56fc202532f63b0099371365fd1338071",
-        "17": "829116823d0dc0ef5e67e379ba6ccf524be78fcf80aebcf9c1b93d475781beed",
-        "21": "696bdbee06ee8d842ee0c8afba02e5a4947589aaa1fb089446ad2ed3a16c9a30"
+        "8": "ef04199ca45d132de98b10b53df008c1fca97a98714390828e4f4c161f30da57",
+        "17": "c368dd92e875a26c2f7b3c022d104d9acf45b85a3d16d36a62baa69e91ff73aa",
+        "21": "3707a86936d3e991bf85be732ce0f0b68eb1b028b4ed68fc7cb231f95a1abdb0"
       }
     },
     {
@@ -2967,18 +2967,18 @@
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/jpa/JpaProjectionPositionRepository.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepository.java",
       "sourceSha256": [
-        "af214c36de7f41ad75f05e34cf7d9174b9adcef74ebb403204febe24f9e039e3",
-        "9ff7899ca358a7aabb5894bb3b4e1d275fa58cd1038dcc982fbad2494784f9e1",
-        "8a9ac6130ad38f6ccbc7db0e35bffeb11bdc5e753d9697e8f41b3f38bae5e310"
+        "3f9948f9bacac993b4a2960e0790d7006ac204d07e943a36a06d5051c1ef3672",
+        "b1bfdbc4887c9f9cc09eb12babcb10824c1fb35416c9adcd7db5184bee6867d1",
+        "df0aef651c250c187aacc73a08ea5c9f919a9dba2e9921ad427b77ef48a14ab0"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/jpa/JpaProjectionPositionRepositoryTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepositoryTest.java",
       "reason": "三线均显式声明 Spring Data 检查点适配器；真实容器验证默认扫描不注册适配器、显式 Bean 名和单一提供者。命名空间随本线 JPA 版本。",
       "testSha256ByJdk": {
-        "8": "fbc69861635c0f175764fccb1d5c2847d83281364ccd1d0914243eec6678512b",
-        "17": "6ea0ff484e9074fd89f2706386392d4a867a9b2526e06a0b84bcee643aa2cfa4",
-        "21": "fbc69861635c0f175764fccb1d5c2847d83281364ccd1d0914243eec6678512b"
+        "8": "f14a9c0495f8307a0838bda799ebd8dbef4085e9280ccb0ad0069bbacd179c4c",
+        "17": "aa36ff8e989a80e4ceab185bb56760b3b590714c0911a99aa9dd617a407271f3",
+        "21": "f14a9c0495f8307a0838bda799ebd8dbef4085e9280ccb0ad0069bbacd179c4c"
       }
     },
     {
@@ -3081,13 +3081,13 @@
       "reason": "JDK 8 使用 javax.jms 与显式 instanceof 转型，JDK 17/21 使用 jakarta.jms 与模式匹配；三线各三项目的地、UTF-8 payload、JMS 消息头及异常回退契约测试验证等价行为"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/QuarkusProjectionViewManager.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionViewManager.java",
       "sourceSha256": [
         "0eff26036256c42fda2315ec9b863b5c3e73eab7c06a4babdf8ed767d5f54ecb",
         "b0a3ace4c99942e042cbe5ea697b8455c8bc23ee1f8cb6957b18e0af4ab529ae",
         "3698ed6f3bbcb099ef1e4200a4ed223216e1b07aae1164fbbbafa0f8feb54de4"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusNumericProjectionSchedulerIT.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/scheduler/QuarkusNumericProjectionSchedulerIT.java",
       "testSha256ByJdk": {
         "8": "cc45dfdd3424854a266769c5398fb318e9b5507192a7a27316fad2a5ecf92dce",
         "17": "b3c90692f8985fd14fad2d9ad79e1f9f2ff2aa5d3ead748aca4ca3d653b7e440",
@@ -3795,52 +3795,52 @@
       "jdk8Source": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthInterceptor.java"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/QuarkusJpaViewManager.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java",
       "sourceSha256": [
-        "4b94143d41b370499697b0c9c09d42e13292a8e1cc27ea8b63eb3181aa92c0a9",
-        "ad4e47c46fb2381935d5fe46c3a52cb67d92adaec188d6773345ab3aac8e8441",
-        "ad4e47c46fb2381935d5fe46c3a52cb67d92adaec188d6773345ab3aac8e8441"
+        "b64bc219fcf78eb613a37fbb7e734eb25159bdee65ab5aa537e67be578686667",
+        "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7",
+        "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusJpaViewManagerTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManagerTest.java",
       "testSha256ByJdk": {
-        "8": "782b9163a8be0cf8abbf75436e68831bd2bd563955de06204d2557cc56a6b841",
-        "17": "7ca7fba262ac6cde3de4c5270d589160735bfa5caf5aa6353bb4f73983f53da3",
-        "21": "07f22cb93293b4a6c776a54639b01f5029ec2c8cc59e1a2d970bdc7bec067749"
+        "8": "066ce397a7de9f2b3b72cbbffab29beb37bbc2984ed17b6c90d439f3a7d1fb89",
+        "17": "d5d24ac38542075fe6292fc40079a405061556dec92136648fdb1f403e457527",
+        "21": "00b80ba37f00b221082d60f0902b2043530de80f0f3f076dc53e2d3b45b1d0cd"
       },
       "reason": "三线仅在显式选择投影模式后调度，Quarkus 1 使用 javax、平台 Quartz 和 JDK 8 API，Quarkus 3 使用 Jakarta。真实 ArC 验证默认关闭、legacy 任务触发与释放、durable 检查点和失败回滚。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/QuarkusCqrsProducer.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusCqrsProducer.java",
       "sourceSha256": [
-        "c744ed3c34b34b8983c8977c73f12300be9d7f2a7683e782bd80b2e36162b9a5",
-        "5c90236b65077e381c16e6be34e1a0a5f5c38097f0fcc895539f86b4c0d66edf",
-        "5c90236b65077e381c16e6be34e1a0a5f5c38097f0fcc895539f86b4c0d66edf"
+        "b5b039b89f480f7f597423547e55e0e219fb928883ca61a8f63ef55b6d84af9a",
+        "895f3644ec9f217d25bbe63d3a0e42d9fab85ebfbfb4db7f6fd45167a0fdc1a0",
+        "895f3644ec9f217d25bbe63d3a0e42d9fab85ebfbfb4db7f6fd45167a0fdc1a0"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusBasicRuntimeTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusBasicRuntimeTest.java",
       "testSha256ByJdk": {
-        "8": "f9e1922b3810df861e17ffe5f9727d02a831819cad14ec18ab2735238d63087b",
-        "17": "8b8f2e80201d63fe9a9b03bcb5e4af74b7f6cc67d5cacfd015b0539bd2332210",
-        "21": "8b8f2e80201d63fe9a9b03bcb5e4af74b7f6cc67d5cacfd015b0539bd2332210"
+        "8": "bf1f9ef76f60e74883cc6fca7c184132ee47a6762c00dfc61084c841f60f57bf",
+        "17": "b55cece4cc007ac49ac00a9998ca3d0b298b2ebbf1e880468a9e81ef8f6f2a4d",
+        "21": "b55cece4cc007ac49ac00a9998ca3d0b298b2ebbf1e880468a9e81ef8f6f2a4d"
       },
       "reason": "三线仅在显式选择投影模式后调度，Quarkus 1 使用 javax、平台 Quartz 和 JDK 8 API，Quarkus 3 使用 Jakarta。真实 ArC 验证默认关闭、legacy 任务触发与释放、durable 检查点和失败回滚。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/cqrs/QuarkusViewScheduler.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/scheduler/QuarkusViewScheduler.java",
       "sourceSha256": [
-        "8276dac8494fd5d5c3d4d21c98e6ff60551fda567b09727da117abfda65801b5",
-        "e645c6cbd7c27536d2d617bce52164c4892896f002ab045dbe48580c38198a5c",
-        "e645c6cbd7c27536d2d617bce52164c4892896f002ab045dbe48580c38198a5c"
+        "aba062b02777ab446f964d0185d2b316acda740e2cfa0df2e0f4569f8f7fb765",
+        "3eb3f71bac6b12271754eda7de523a0b199cf625e3c08c41b8332a63e286888e",
+        "3eb3f71bac6b12271754eda7de523a0b199cf625e3c08c41b8332a63e286888e"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuarkusLegacyCronExecutionTest.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/scheduler/QuarkusLegacyCronExecutionTest.java",
       "testSha256ByJdk": {
-        "8": "da0437f264a8e6385ed5c208aac6fba91ff663b34051359937969898611f24dd",
-        "17": "c992daef02825961403877eb8fbd9f1b6105901619c663a6802f7da74675625e",
-        "21": "c992daef02825961403877eb8fbd9f1b6105901619c663a6802f7da74675625e"
+        "8": "1b749531d9b8d703c37d6c326d569cdd8a76e9234e8324cdeea5279f13daf601",
+        "17": "11632bf728b1c1e6c5668d598c69790f48bc0c414da3ad8e165c4d9366fce7da",
+        "21": "11632bf728b1c1e6c5668d598c69790f48bc0c414da3ad8e165c4d9366fce7da"
       },
       "additionalEvidence": [
         {
-          "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/cqrs/QuartzProjectionOwnershipTest.java",
-          "testSha256": "06255f1a5ce32d2f2627acc9c35370c778d09091ab9da538e521dd208e467919"
+          "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/scheduler/QuartzProjectionOwnershipTest.java",
+          "testSha256": "c69a7e5c81cfc27255a32a14f9aa743869111252319cf085b53290630f678b46"
         }
       ],
       "reason": "三线仅在显式选择投影模式后调度，Quarkus 1 使用 javax、平台 Quartz 和 JDK 8 API，Quarkus 3 使用 Jakarta。真实 ArC 验证默认关闭、legacy 任务触发与释放、durable 检查点和失败回滚。"
@@ -4525,17 +4525,17 @@
       "reason": "三线验证相同的事件元数据 JSON 标量值契约；JDK 8/17 使用 Jackson 2 并注册 JavaTimeModule，JDK 21 使用 Jackson 3 内建时间模块；生产 DomainEvent 已由平台语法映射锁定。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/javalin/JavalinProjectionSchedulerIT.java",
-      "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/projection/javalin/JavalinProjectionScheduler.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/scheduler/javalin/JavalinProjectionSchedulerIT.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/scheduler/javalin/JavalinProjectionScheduler.java",
       "sourceSha256": [
-        "d65b47d46541fe405257d2db4ce5eea9f99895ecd644ec71ae8c0be99ae3a7b3",
-        "0f367805cdf11ca7b625667fc4db07beaad8575aba8615b8bfae424b31e46a05",
-        "0f367805cdf11ca7b625667fc4db07beaad8575aba8615b8bfae424b31e46a05"
+        "cf73d175a019f17511046afd901693cc32565c44c9ad9490501fb85d6c0bb09b",
+        "b273250909ce5d512d8a1053978282e3998c93ac16403d64b625a740d46f5149",
+        "df5f47ba7065b9ba9a364aeb83ea800ab66f0717a24912e41bc0ded4d490659f"
       ],
       "productionSha256": [
-        "67bcb10d7917733a23ef804507554936d14e46af8a4f366a8c427a270374db3f",
-        "67bcb10d7917733a23ef804507554936d14e46af8a4f366a8c427a270374db3f",
-        "67bcb10d7917733a23ef804507554936d14e46af8a4f366a8c427a270374db3f"
+        "29f21a1e0e86c605e73a4aa8cc0623e49d5126ab42a29ea2b92916d2e6349292",
+        "29f21a1e0e86c605e73a4aa8cc0623e49d5126ab42a29ea2b92916d2e6349292",
+        "29f21a1e0e86c605e73a4aa8cc0623e49d5126ab42a29ea2b92916d2e6349292"
       ],
       "testMethods": [
         "startJavalin",
@@ -5406,17 +5406,17 @@
       "reason": "三线 webmvc Web 适配器继承相同 6 项请求/响应、认证、上下文清理与幂等测试；模块目标测试各 6 项通过。JDK/框架 API 及 Jackson 2/3 在各线独立适配，适配器、生产源码与继承契约均由逐线 SHA-256 锁定。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/jpa/ProjectionPositionJpaIT.java",
-      "productionPath": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/jpa/JpaProjectionPositionRepository.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/ProjectionPositionJpaIT.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepository.java",
       "sourceSha256": [
-        "ec9ff8a25a19a157a64fe870b098a26e57c12f067b2d9b7edfb4e4cb408055c1",
-        "dd56f966f7828837f92a583ebfa0470dcca58c8d161176e3b52299bf0d34f408",
-        "2ebc0cfc4369da3d6d53ff90fbb4ead4f6816e9e3a1af0efeebfe9fb3346e56d"
+        "7ea3e23caad583a12484312af4cb4bf9e89acdb757a45bd7e9a14712373d1b27",
+        "af2df7cc660d58d9878201d4e8997a213467b54c1bc7ab88be3167bf3c09dbba",
+        "6dbe1b631c4bcfd5d73920bb85cb0268252f9182ced01e2107c3a12991c2ac18"
       ],
       "productionSha256": [
-        "af214c36de7f41ad75f05e34cf7d9174b9adcef74ebb403204febe24f9e039e3",
-        "9ff7899ca358a7aabb5894bb3b4e1d275fa58cd1038dcc982fbad2494784f9e1",
-        "8a9ac6130ad38f6ccbc7db0e35bffeb11bdc5e753d9697e8f41b3f38bae5e310"
+        "3f9948f9bacac993b4a2960e0790d7006ac204d07e943a36a06d5051c1ef3672",
+        "b1bfdbc4887c9f9cc09eb12babcb10824c1fb35416c9adcd7db5184bee6867d1",
+        "df0aef651c250c187aacc73a08ea5c9f919a9dba2e9921ad427b77ef48a14ab0"
       ],
       "testMethods": [
         "defaultComponentScanDoesNotRegisterPositionAdapter",

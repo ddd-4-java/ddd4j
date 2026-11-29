@@ -101,8 +101,8 @@ public class MyConfig { ... }
 
 ```java
 import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
-import io.ddd4j.spring.projection.jpa.JpaProjectionPositionRepository;
-import io.ddd4j.spring.projection.jpa.SpringDataProjectionPositionRepository;
+import io.ddd4j.spring.repository.jpa.JpaProjectionPositionRepository;
+import io.ddd4j.spring.repository.jpa.SpringDataProjectionPositionRepository;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

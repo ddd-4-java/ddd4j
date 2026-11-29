@@ -14,6 +14,8 @@
  */
 package io.ddd4j.guice.projection.javalin;
 
+import io.ddd4j.guice.scheduler.javalin.JavalinProjectionScheduler;
+
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.javalin.Javalin;
 

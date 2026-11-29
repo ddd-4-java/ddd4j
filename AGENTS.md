@@ -106,7 +106,7 @@ flowchart TB
 ```
 
 - 检查点采用源事件块的 `nextEventNumber`，不能自行用过滤后事件数量计算；过滤结果为空但源位置前进时，仍可能需要推进检查点。
-- 首次运行会产生默认位置值对象，持久化适配器必须转换成自己的实体。[SpringJpaProjectionPositionRepository](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionRepository.java) 已处理这个转换，不能恢复为直接强转。
+- 首次运行会产生默认位置值对象，持久化适配器必须转换成自己的实体。[SpringJpaProjectionPositionRepository](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java) 已处理这个转换，不能恢复为直接强转。
 - 运行器只提供同一实例内、同一 `streamId` 的互斥。视图写入与检查点保存是否同事务、多个应用实例如何协调，要检查具体适配和装配。
 - 多视图执行支持失败传播或单视图失败隔离；连续失败回调是告警信号，不能据此认定已暂停消费。
 
@@ -198,7 +198,7 @@ sequenceDiagram
 |---|---|
 | 命令路由、返回契约 | [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java)、core `RTest`；涉及 Spring 事务时加 `SpringCommandTransactionTest` |
 | 事件追加、聚合副本版本 | [EventStoreContractTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/eventstore/EventStoreContractTest.java)、[DefaultEventSourcingRepositoryMustTest](ddd4j-core/src/test/java/io/ddd4j/core/ddd/repository/DefaultEventSourcingRepositoryMustTest.java)，以及所改后端的存储契约 |
-| Spring 首次检查点与重启续读 | [SpringJpaProjectionPositionDatabaseTest](ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/cqrs/SpringJpaProjectionPositionDatabaseTest.java) |
+| Spring 首次检查点与重启续读 | [SpringJpaProjectionPositionDatabaseTest](ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionDatabaseTest.java) |
 | Kafka 多分区失败重投 | [KafkaConsumerBatchRetryTest](ddd4j-mq/ddd4j-mq-kafka/src/test/java/io/ddd4j/mq/kafka/KafkaConsumerBatchRetryTest.java)，以及原生 broker 往返测试 |
 | RabbitMQ 订阅与启动清理 | [RabbitMQConsumerStartupTest](ddd4j-mq/ddd4j-mq-rabbitmq/src/test/java/io/ddd4j/mq/rabbitmq/RabbitMQConsumerStartupTest.java)，以及原生消费确认测试 |
 | 容器 / Web 公共语义 | 相应 runtime-testkit / web-testkit 契约及目标框架测试；不能只测共享层而遗漏接线 |

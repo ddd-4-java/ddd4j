@@ -29,7 +29,7 @@ import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.guice.annotation.ddd.AnnotationFusionVerifier;
 import io.ddd4j.guice.annotation.ddd.DomainService;
-import io.ddd4j.guice.cqrs.GuiceViewManager;
+import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.guice.i18n.GuiceI18nProvider;
 import io.ddd4j.guice.subject.GuiceSubjectProvider;
 import org.junit.jupiter.api.AfterEach;
