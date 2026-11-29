@@ -1704,27 +1704,6 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/io/ddd4j/sample/dropwizard/NativeDefaultTest.java",
       "reason": "Java 17 线的 Dropwizard 5.0.2 与 Logback 1.6.7 组合需要替换默认访问日志布局。三线原生 HTTP 均生成访问日志，Java 8 和 21 使用各线原生工厂",
       "sourceDeclaration": "void|public|configuration"
-    },
-    {
-      "compiledEntry": "ddd4j-data/ddd4j-data-mybatis|io/ddd4j/data/mybatis/context/Ddd4jTenantContext|asEnhanceContext|()Lorg/apache/ibatis/enhance/context/TenantContext;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/context/Ddd4jTenantRequestContextContractTest.java",
-      "reason": "Java 17 线当前 Maven 模块使用 mybatis-enhance-extension，公开桥返回该组件的 TenantContext。Java 8/21 的实际模块不引入这一增强组件，使用相同的 DDD4J ThreadContext。三线共用原生回归验证同一请求状态、空租户嵌套作用域和恢复，Java 17 定向用例另外调用真实上游租户作用域。",
-      "sourceDeclaration": "org.apache.ibatis.enhance.context.TenantContext|public|",
-      "sourceSymbol": "ddd4j-data/ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/context/Ddd4jTenantContext.java#io.ddd4j.data.mybatis.context.Ddd4jTenantContext#asEnhanceContext()"
-    },
-    {
-      "sourceSymbol": "ddd4j-data/ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSink.java#io.ddd4j.data.mybatis.plugins.observation.Ddd4jSqlObservationSink#accept(org.apache.ibatis.enhance.spi.SqlObservation)",
-      "compiledEntry": "ddd4j-data/ddd4j-data-mybatis|io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSink|accept|(Lorg/apache/ibatis/enhance/spi/SqlObservation;)V|generic=|throws=|constant=|params=observation",
-      "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSinkTest.java",
-      "reason": "Java 17 的原生 MyBatis Enhance SPI 通过 ServiceLoader 将上游观测事件交给 DDD4J。三线旧入口均写入 SQL、参数快照和毫秒耗时，另由 Java 17 原生测试验证类型化入口转发，Java 8 和 21 保留既有 DDD4J SPI。",
-      "sourceDeclaration": "void|public|observation"
-    },
-    {
-      "sourceSymbol": "ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSink.java#io.ddd4j.data.mybatis.plugins.observation.Ddd4jSqlObservationSink#accept(com.baomidou.mybatisplus.enhance.observation.SqlObservation)",
-      "compiledEntry": "ddd4j-data/ddd4j-data-mybatisplus|io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSink|accept|(Lcom/baomidou/mybatisplus/enhance/observation/SqlObservation;)V|generic=|throws=|constant=|params=observation",
-      "evidence": "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSinkTest.java",
-      "reason": "Java 17 的 MyBatis-Plus Enhance SPI 通过 ServiceLoader 将上游观测事件交给 DDD4J。三线旧入口均写入归一化 SQL 和毫秒耗时，另由 Java 17 原生测试验证类型化入口转发，Java 8 和 21 保留既有 DDD4J SPI。",
-      "sourceDeclaration": "void|public|observation"
     }
   ],
   "platformApiMembersOnlyOnJdk8": [
@@ -1748,13 +1727,6 @@
       "compiledEntry": "ddd4j-web/ddd4j-web-javalin|io/ddd4j/web/javalin/Ddd4jJavalinWeb|configure|(Lio/javalin/Javalin;)V|generic=|throws=|constant=|params=config",
       "evidence": "ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinWebContractTest.java",
       "reason": "Javalin 低线以 Javalin 实例注册同一请求上下文、认证、异常、幂等与 readiness 契约；各线六项本地 HTTP 契约通过"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/rbac/controller/Java8Maps.java#io.ddd4j.sample.javalin.shiro.rbac.controller.Java8Maps#of(Object[])",
-      "sourceDeclaration": "Map<String, Object>|public|keyValues",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-shiro|io/ddd4j/sample/javalin/shiro/rbac/controller/Java8Maps|of|([Ljava/lang/Object;)Ljava/util/Map;|generic=([Ljava/lang/Object;)Ljava/util/Map<Ljava/lang/String;Ljava/lang/Object;>;|throws=|constant=|params=keyValues",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/controller/Java8MapsContractTest.java",
-      "reason": "JDK 8 无 Map.of；低线 helper 对齐三线空值、重复键和不可变 Map 契约，高线保留标准库 Map.of；各线两个样例各 4 项测试通过"
     },
     {
       "sourceSymbol": "ddd4j-web/ddd4j-web-micronaut/src/main/java/io/ddd4j/web/micronaut/Ddd4jMicronautContext.java#io.ddd4j.web.micronaut.Ddd4jMicronautContext#clear()",
@@ -1790,69 +1762,6 @@
       "compiledEntry": "ddd4j-web/ddd4j-web-quarkus|io/ddd4j/web/quarkus/Ddd4jQuarkusWebResponseFilter|<init>|()V|generic=|throws=|constant=|params=",
       "evidence": "ddd4j-web/ddd4j-web-quarkus/src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusWebContractTest.java",
       "reason": "Quarkus 1.x RESTEasy 独立响应 Provider 需公开无参构造器；高线 Quarkus REST 以单类 @ServerResponseFilter 注册，三线 HTTP/OTel 契约验证响应清理"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/order/web/OrderResource.java#io.ddd4j.sample.javalin.satoken.order.web.OrderResource$OrderPermission#field:CANCEL",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-satoken|io/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission|field:CANCEL|Lio/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=ORDER,CANCEL|member=field:CANCEL"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/order/web/OrderResource.java#io.ddd4j.sample.javalin.satoken.order.web.OrderResource$OrderPermission#field:ORDER",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-satoken|io/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission|field:ORDER|Lio/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=ORDER,CANCEL|member=field:ORDER"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/order/web/OrderResource.java#io.ddd4j.sample.javalin.satoken.order.web.OrderResource$OrderPermission#valueOf(String)",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-satoken|io/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission|valueOf|(Ljava/lang/String;)Lio/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission;|generic=|throws=|constant=|params=name",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=ORDER,CANCEL|member=valueOf(String)"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/order/web/OrderResource.java#io.ddd4j.sample.javalin.satoken.order.web.OrderResource$OrderPermission#values()",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-satoken|io/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission|values|()[Lio/ddd4j/sample/javalin/satoken/order/web/OrderResource$OrderPermission;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=ORDER,CANCEL|member=values()"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/order/web/OrderResource.java#io.ddd4j.sample.javalin.shiro.order.web.OrderResource$Access#field:CANCEL",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-shiro|io/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access|field:CANCEL|Lio/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=LOGIN,PAY,CANCEL|member=field:CANCEL"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/order/web/OrderResource.java#io.ddd4j.sample.javalin.shiro.order.web.OrderResource$Access#field:LOGIN",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-shiro|io/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access|field:LOGIN|Lio/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=LOGIN,PAY,CANCEL|member=field:LOGIN"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/order/web/OrderResource.java#io.ddd4j.sample.javalin.shiro.order.web.OrderResource$Access#field:PAY",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-shiro|io/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access|field:PAY|Lio/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=LOGIN,PAY,CANCEL|member=field:PAY"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/order/web/OrderResource.java#io.ddd4j.sample.javalin.shiro.order.web.OrderResource$Access#valueOf(String)",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-shiro|io/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access|valueOf|(Ljava/lang/String;)Lio/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access;|generic=|throws=|constant=|params=name",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=LOGIN,PAY,CANCEL|member=valueOf(String)"
-    },
-    {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/order/web/OrderResource.java#io.ddd4j.sample.javalin.shiro.order.web.OrderResource$Access#values()",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-shiro|io/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access|values|()[Lio/ddd4j/sample/javalin/shiro/order/web/OrderResource$Access;|generic=|throws=|constant=|params=",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java",
-      "reason": "Java 8 上的 Javalin 4 使用 RouteRole 将权限交给实际匹配路由，Java 17/21 在原生匹配端点回调中校验同一权限。三线 HTTP 契约验证登录、订单权限及会话清理",
-      "sourceDeclaration": "enum|public|implements=RouteRole|interfaceImports=io.javalin.core.security.RouteRole|constants=LOGIN,PAY,CANCEL|member=values()"
     }
   ],
   "platformSyntaxMappings": [
