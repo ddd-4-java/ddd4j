@@ -1,5 +1,7 @@
 package io.ddd4j.sample.order.domain.model;
 
+import io.ddd4j.sample.order.domain.exception.TradeOrderStateConflict;
+
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import lombok.AccessLevel;
 import lombok.Builder;

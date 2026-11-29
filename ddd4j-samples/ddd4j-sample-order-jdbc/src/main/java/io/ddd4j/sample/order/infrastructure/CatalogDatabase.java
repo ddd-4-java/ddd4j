@@ -23,7 +23,7 @@ import java.sql.SQLException;
 import org.apache.ibatis.io.Resources;
 import org.apache.ibatis.jdbc.ScriptRunner;
 import org.apache.ibatis.exceptions.PersistenceException;
-import io.ddd4j.sample.order.domain.gateway.DuplicateTradeKey;
+import io.ddd4j.sample.order.domain.exception.DuplicateTradeKey;
 
 /** 四表初始化和 MyBatis 事务工厂。 */
 public final class CatalogDatabase {

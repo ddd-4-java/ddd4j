@@ -12,7 +12,7 @@ import io.ddd4j.sample.order.domain.model.GoodsSkuOffer;
 import io.ddd4j.sample.order.domain.model.TradeOrderItem;
 import io.ddd4j.sample.order.domain.model.GoodsSku;
 import io.ddd4j.sample.order.domain.model.TradeOrder;
-import io.ddd4j.sample.order.domain.model.TradeOrderStateConflict;
+import io.ddd4j.sample.order.domain.exception.TradeOrderStateConflict;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSkuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSpuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.TradeOrderItemPO;

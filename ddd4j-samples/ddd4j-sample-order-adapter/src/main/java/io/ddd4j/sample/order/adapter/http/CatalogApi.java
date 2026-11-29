@@ -5,7 +5,7 @@ import io.ddd4j.sample.order.app.projection.CatalogOrderView;
 import io.ddd4j.sample.order.app.projection.ProjectedTradeOrderQuery;
 import io.ddd4j.sample.order.client.command.ConfirmTradePaymentCmd;
 import io.ddd4j.sample.order.client.command.ChangeTradeOrderCmd;
-import io.ddd4j.sample.order.domain.model.TradeOrderStateConflict;
+import io.ddd4j.sample.order.domain.exception.TradeOrderStateConflict;
 import io.ddd4j.sample.order.client.command.CreateGoodsSpuCmd;
 import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
 import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
@@ -24,7 +24,7 @@ import io.ddd4j.sample.order.app.executor.CatalogCommands;
 import io.ddd4j.sample.order.app.executor.GoodsSpuQueryHandler;
 import io.ddd4j.sample.order.app.executor.TradeOrderQueryHandler;
 import java.util.List;
-import io.ddd4j.sample.order.domain.gateway.DuplicateTradeKey;
+import io.ddd4j.sample.order.domain.exception.DuplicateTradeKey;
 
 /** 商品交易应用服务的 HTTP 适配入口。 */
 public class CatalogApi implements CatalogEndpoints {
