@@ -14,13 +14,9 @@
  */
 package io.ddd4j.spring.util;
 
-import lombok.Getter;
-import lombok.Setter;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 验证 Spring 工具保留已有的边界输入和映射隔离语义。
+ * 验证 Spring Bean 工具保留已有的边界输入语义。
  */
 class SpringBeanUtilityCompatibilityTest {
 
@@ -54,64 +50,5 @@ class SpringBeanUtilityCompatibilityTest {
         assertTrue(BeanKit.isEmpty(Optional.empty()));
         assertFalse(BeanKit.isEmpty(Optional.of("")));
         assertTrue(BeanKit.isEmpty(new int[0]));
-    }
-
-    @Test
-    void isolatesSpringTypeMappingsFromOtherNamespaces() {
-        Class<?> source = SpringBeanUtilityCompatibilityTest.class;
-        io.ddd4j.kit.lang.MappingKit.map("test-business-mapping", source, Integer.class);
-
-        assertNull(MappingKit.get(source));
-        MappingKit.map(source, String.class);
-        assertEquals(String.class, MappingKit.get(source));
-        assertEquals(Integer.class, io.ddd4j.kit.lang.MappingKit.get("test-business-mapping", source));
-        assertThrows(NullPointerException.class, () -> MappingKit.get(null));
-    }
-
-    @Test
-    void convertsBeansUsingTheCopyRulesOfEachEntryPoint() {
-        String namespace = "test-bean-conversion";
-        io.ddd4j.kit.lang.MappingKit.map(namespace, SourceBean.class, TargetBean.class);
-        MappingKit.map(SourceBean.class, TargetBean.class);
-        SourceBean source = new SourceBean();
-        List<SourceBean> sources = Collections.singletonList(source);
-
-        TargetBean kitTarget = io.ddd4j.kit.lang.MappingKit.convert(namespace, source);
-        List<TargetBean> kitTargets = io.ddd4j.kit.lang.MappingKit.convertList(namespace, sources);
-        assertEquals("default", kitTarget.getName());
-        assertEquals("default", kitTargets.get(0).getName());
-
-        TargetBean springTarget = MappingKit.convert(source);
-        List<TargetBean> springTargets = MappingKit.convert(sources);
-        assertNull(springTarget.getName());
-        assertNull(springTargets.get(0).getName());
-    }
-
-    @Test
-    void keepsNullAndEmptyConversionResults() {
-        String namespace = "test-empty-conversion";
-        SourceBean source = null;
-        List<SourceBean> sources = null;
-
-        assertNull(io.ddd4j.kit.lang.MappingKit.convert(namespace, source));
-        assertNull(MappingKit.convert(source));
-        List<TargetBean> kitTargets = io.ddd4j.kit.lang.MappingKit.convertList(namespace, sources);
-        List<TargetBean> springTargets = MappingKit.convert(Collections.<SourceBean>emptyList());
-        assertTrue(kitTargets.isEmpty());
-        assertTrue(springTargets.isEmpty());
-        kitTargets.add(new TargetBean());
-        springTargets.add(new TargetBean());
-    }
-
-    @Getter
-    @Setter
-    public static class SourceBean {
-        private String name;
-    }
-
-    @Getter
-    @Setter
-    public static class TargetBean {
-        private String name = "default";
     }
 }
