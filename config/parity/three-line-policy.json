@@ -1752,11 +1752,7 @@
         "ded550d2369f30faa28396ef78a901c7c9f5e5cd221c275854986a9043c9c6e1"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/util/SpringBeanUtilityCompatibilityTest.java",
-      "testSha256ByJdk": {
-        "8": "23cc342f3288d5120f2d55f7ab9d678f278a86fb893a2f9d31d9202d69890413",
-        "17": "481d915275070c6d44637b896301d37fd2ad3fa37672ab01d230a7009ace2aa2",
-        "21": "481d915275070c6d44637b896301d37fd2ad3fa37672ab01d230a7009ace2aa2"
-      },
+      "testSha256": "b5b28aff0b79b8d96521496d90e5a179262479f2f0d1d2b38856b6cb196ea578",
       "reason": "Java 8 的 Optional 使用 !isPresent() 判断空值，Java 17/21 使用 isEmpty()。三线保留同一空 Optional 断言及 Bean 工具契约。"
     },
     {
@@ -4747,29 +4743,6 @@
     }
   ],
   "platformTestSyntaxMappings": [
-    {
-      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/util/SpringBeanUtilityCompatibilityTest.java",
-      "productionPath": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/util/BeanKit.java",
-      "sourceSha256": [
-        "23cc342f3288d5120f2d55f7ab9d678f278a86fb893a2f9d31d9202d69890413",
-        "481d915275070c6d44637b896301d37fd2ad3fa37672ab01d230a7009ace2aa2",
-        "481d915275070c6d44637b896301d37fd2ad3fa37672ab01d230a7009ace2aa2"
-      ],
-      "productionSha256": [
-        "a16320470075625014e6c8eaa5ae8a63fe45d8e9cc6871b5b4545031821a51d2",
-        "78286f8d48384929d8eefbd90ae5843c9743c6a47c522bd86164d7bea88adff5",
-        "ded550d2369f30faa28396ef78a901c7c9f5e5cd221c275854986a9043c9c6e1"
-      ],
-      "testMethods": [
-        "convertsColumnNamesWithLegacyEmptyValueRules",
-        "keepsNullElementsAndSeparatorsWhenJoining",
-        "treatsEmptyOptionalAsEmpty",
-        "isolatesSpringTypeMappingsFromOtherNamespaces",
-        "convertsBeansUsingTheCopyRulesOfEachEntryPoint",
-        "keepsNullAndEmptyConversionResults"
-      ],
-      "reason": "Java 8 使用 Collections.singletonList 和 Collections.emptyList 构造输入，Java 17/21 使用 List.of。三线执行相同的六个兼容性测试方法及断言。"
-    },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusDisabledProjectionTest.java",
       "productionPath": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java",
