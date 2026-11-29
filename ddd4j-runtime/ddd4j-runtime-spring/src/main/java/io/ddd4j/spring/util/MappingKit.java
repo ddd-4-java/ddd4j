@@ -14,17 +14,15 @@
  */
 package io.ddd4j.spring.util;
 
-import cn.hutool.core.collection.CollUtil;
 import lombok.experimental.UtilityClass;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * 映射工具类（Spring 适配层）
+ * Spring Bean 映射的兼容入口。
  *
- * <p>依赖 Spring BeanKit 进行属性拷贝，属于 Spring 适配层。
+ * <p>映射与转换流程由 {@link io.ddd4j.kit.lang.MappingKit} 提供，本入口沿用 Spring Bean 属性拷贝规则。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -66,11 +64,7 @@ public final class MappingKit {
      * @return 转换后的目标对象
      */
     public <T, S> T convert(S source) {
-        if (Objects.isNull(source)) {
-            return null;
-        }
-        Class<T> targetClass = get(source.getClass());
-        return BeanKit.copy(source, targetClass);
+        return io.ddd4j.kit.lang.MappingKit.convert(BEAN_MAPPING_NAMESPACE, source, BeanKit::copy);
     }
 
     /**
@@ -82,11 +76,7 @@ public final class MappingKit {
      * @return 转换后的目标对象列表
      */
     public <T, S> List<T> convert(List<S> source) {
-        if (CollUtil.isEmpty(source)) {
-            return new ArrayList<>();
-        }
-        Class<T> targetClass = get(source.get(0).getClass());
-        return BeanKit.copy(source, targetClass);
+        return io.ddd4j.kit.lang.MappingKit.convertList(BEAN_MAPPING_NAMESPACE, source, BeanKit::copy);
     }
 
 }

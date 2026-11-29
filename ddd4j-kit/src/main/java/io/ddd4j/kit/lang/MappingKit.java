@@ -14,11 +14,15 @@
  */
 package io.ddd4j.kit.lang;
 
+import cn.hutool.core.collection.CollUtil;
 import lombok.experimental.UtilityClass;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 
 /**
  * 用于对象映射，按 biz 隔离
@@ -65,4 +69,59 @@ public final class MappingKit {
         return (V) mappings.get(source);
     }
 
+    /**
+     * 使用 {@link BeanKit} 将对象转换为已注册的目标类型。
+     *
+     * @param biz    业务标识
+     * @param source 源对象
+     * @param <T>    目标类型
+     * @return 转换后的对象；源对象为 null 时返回 null
+     */
+    public <T> T convert(String biz, Object source) {
+        return convert(biz, source, BeanKit::copy);
+    }
+
+    /**
+     * 使用指定的拷贝函数转换对象，按源对象的实际类型查找目标类型。
+     *
+     * @param biz    业务标识
+     * @param source 源对象
+     * @param copy   接收源对象及已注册目标类型的拷贝函数
+     * @param <T>    目标类型
+     * @return 转换后的对象；源对象为 null 时返回 null
+     */
+    public <T> T convert(String biz, Object source, BiFunction<Object, Class<T>, T> copy) {
+        if (Objects.isNull(source)) {
+            return null;
+        }
+        return copy.apply(source, get(biz, source.getClass()));
+    }
+
+    /**
+     * 使用 {@link BeanKit} 按首元素的类型映射转换整个列表。
+     *
+     * @param biz    业务标识
+     * @param source 源对象列表
+     * @param <T>    目标元素类型
+     * @return 按输入顺序转换的列表；输入为 null 或为空时返回可修改的空列表
+     */
+    public <T> List<T> convertList(String biz, List<?> source) {
+        return convertList(biz, source, BeanKit::copy);
+    }
+
+    /**
+     * 使用指定的拷贝函数转换列表，目标类型取首元素的实际类型对应的映射。
+     *
+     * @param biz    业务标识
+     * @param source 源对象列表
+     * @param copy   接收源列表及已注册目标类型的拷贝函数
+     * @param <T>    目标元素类型
+     * @return 转换后的列表；输入为 null 或为空时返回可修改的空列表
+     */
+    public <T> List<T> convertList(String biz, List<?> source, BiFunction<List<?>, Class<T>, List<T>> copy) {
+        if (CollUtil.isEmpty(source)) {
+            return new ArrayList<>();
+        }
+        return copy.apply(source, get(biz, source.get(0).getClass()));
+    }
 }
