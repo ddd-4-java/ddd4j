@@ -25,8 +25,7 @@ package io.ddd4j.core.constant;
  *   <li>鉴权请求/响应常见字段名</li>
  * </ul>
  *
- * <p>各鉴权实现（sa-token/shiro/security）的**业务字段名映射**（如 sa-token 的
- * "PAYLOAD_SCHOOL_CODE" = "xxdm"）由各自实现内部维护，不应进入本类。
+ * <p>应用专用的载荷字段由应用维护。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
@@ -77,10 +76,6 @@ public final class AuthConstants {
      * Token 字段名（响应体 / 通用 token 字段）。
      */
     public static final String FIELD_TOKEN = "token";
-
-    /** 令牌会话中经过校验的租户标识键。 */
-    public static final String FIELD_TENANT_ID = "tenant_id";
-
     /**
      * 设备类型字段名。
      */
@@ -128,7 +123,7 @@ public final class AuthConstants {
      */
     public static final String HEADER_SIGNATURE = "signature";
     /**
-     * 用户 ID 字段名（loginId）。
+     * 用户 ID 字段名。
      */
     public static final String FIELD_USER_ID = "uid";
 
@@ -141,6 +136,18 @@ public final class AuthConstants {
      * 角色 ID 字段名。
      */
     public static final String FIELD_ROLE_ID = "rid";
+    /**
+     * 角色编码字段名。
+     */
+    public static final String FIELD_ROLE_CODE = "roleCode";
+    /**
+     * 角色类型字段名。
+     */
+    public static final String FIELD_ROLE_TYPE = "roleType";
+    /**
+     * 租户 ID 字段名。
+     */
+    public static final String FIELD_TENANT_ID = "tenant_id";
     /**
      * 机构 ID 字段名。
      */
@@ -158,6 +165,24 @@ public final class AuthConstants {
      */
     public static final String FIELD_OTP = "otp";
 
+    // ==================== JWT 载荷字段 ====================
+    /**
+     * JWT 租户 ID 的约定键。
+     */
+    public static final String CLAIM_TENANT_ID = "tenant_id";
+    /**
+     * JWT 用户 ID 的约定键。
+     */
+    public static final String CLAIM_USER_ID = "uid";
+    /**
+     * JWT 角色 ID 的约定键。
+     */
+    public static final String CLAIM_ROLE_ID = "rid";
+    /**
+     * JWT 机构 ID 的约定键。
+     */
+    public static final String CLAIM_ORG_ID = "org_id";
+
     // ==================== 验证码/状态 ====================
     /**
      * 验证码字段名。
@@ -168,7 +193,9 @@ public final class AuthConstants {
      */
     public static final String FIELD_STATUS = "status";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>AuthConstants</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>AuthConstants</code> 实例。
+     */
     private AuthConstants() {
     }
 }

@@ -14,19 +14,52 @@
  */
 package io.ddd4j.auth.satoken;
 
+import io.ddd4j.core.constant.AuthConstants;
+
 /**
- * Sa-Token 业务字段常量（sa-token 模块专属，不应提升到 core）。
+ * Sa-Token 通用认证载荷字段。
  *
- * <p>仅包含 Sa-Token 特定的业务字段（学校/校区/机构/身份等），这些是 ddd4j-auth-satoken
- * 模块内部约定，**不应**出现在框架无关层。
- *
- * <p>标准 JWT 字段、JWT/Token/Device 等通用字段请见
- * {@link io.ddd4j.core.constant.AuthConstants}。
+ * <p>通用载荷键取自 {@link AuthConstants}，同时保留已发布的学校业务载荷键。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
  */
 public final class SaConstants {
+
+    /**
+     * 租户 ID。
+     */
+    public static final String PAYLOAD_TENANT_ID = AuthConstants.CLAIM_TENANT_ID;
+
+    /**
+     * 应用 ID。
+     */
+    public static final String PAYLOAD_APP_ID = AuthConstants.FIELD_APP_ID;
+
+    /**
+     * 角色 ID。
+     */
+    public static final String PAYLOAD_ROLE_ID = AuthConstants.CLAIM_ROLE_ID;
+
+    /**
+     * 角色编码。
+     */
+    public static final String PAYLOAD_ROLE_CODE = AuthConstants.FIELD_ROLE_CODE;
+
+    /**
+     * 角色类型。
+     */
+    public static final String PAYLOAD_ROLE_TYPE = AuthConstants.FIELD_ROLE_TYPE;
+
+    /**
+     * 用户 ID。
+     */
+    public static final String PAYLOAD_USER_ID = AuthConstants.CLAIM_USER_ID;
+
+    /**
+     * 机构 ID。
+     */
+    public static final String PAYLOAD_ORG_ID = AuthConstants.CLAIM_ORG_ID;
 
     /**
      * JWT 学校/校区代码。
@@ -49,7 +82,9 @@ public final class SaConstants {
      */
     public static final String PAYLOAD_PARENT_INFO_ID = "p_info_id";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>SaConstants</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>SaConstants</code> 实例。
+     */
     private SaConstants() {
     }
 }
