@@ -17,10 +17,11 @@ package io.ddd4j.core.context;
 import io.ddd4j.core.constant.SpiKeys;
 import lombok.experimental.UtilityClass;
 
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 全局基础上下文容器（纯 Java，零框架依赖）。
@@ -36,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *       使用无类型校验的 {@link #inject}/{@link #get}/{@link #contains} 通用 KV API。</li>
  * </ul>
  *
- * <h2>推荐用法（SPI 服务，类型安全）</h2>
+ * <p><b>推荐用法（SPI 服务，类型安全）</b></p>
  * <pre>{@code
  * // 1. 框架适配层启动期注入（类型校验版本）
  * BaseContext.inject(SpiKeys.MQ_EVENT_PUBLISHER, MQEventPublisher.class, kafkaPublisher);
@@ -45,13 +46,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * MQEventPublisher publisher = Contexts.getOrThrow(SpiKeys.MQ_EVENT_PUBLISHER, MQEventPublisher.class);
  * }</pre>
  *
- * <h3>查找优先级</h3>
+ * <p><b>查找优先级</b></p>
  * <ol>
  *   <li>{@link ThreadContext}（线程级，请求级 SPI 可覆盖全局默认）</li>
  *   <li>{@link BaseContext}（JVM 级，全局默认 SPI）</li>
  * </ol>
  *
- * <h3>API 索引</h3>
+ * <p><b>API 索引</b></p>
  * <ul>
  *   <li><b>SPI 类型安全 API</b>（3.0.0+ 推荐）：
  *       {@link #inject(String, Class, Object)} · {@link #get(String, Class)} ·
@@ -78,7 +79,7 @@ public class BaseContext {
      * 所有键（SPI key 与通用 KV）共存于同一 {@link ConcurrentHashMap}，由调用方通过 key 前缀
      * 区分用途（SPI key 以 {@code ddd4j.spi.} 前缀，参见 {@link SpiKeys}）。
      */
-    private static final Map<String, Object> GLOBAL = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<String, ContextEntry> GLOBAL = new ConcurrentHashMap<>();
 
     // ============================================================
     // 推荐 API：SPI 服务（类型安全，3.0.0+）
@@ -116,7 +117,7 @@ public class BaseContext {
                     "SPI service must be instance of " + type.getName()
                             + ", but was " + value.getClass().getName());
         }
-        GLOBAL.put(key, value);
+        GLOBAL.put(key, new ContextEntry(value));
     }
 
     /**
@@ -140,7 +141,7 @@ public class BaseContext {
         if (Objects.isNull(key) || Objects.isNull(type)) {
             return Optional.empty();
         }
-        Object value = GLOBAL.get(key);
+        Object value = contextValue(GLOBAL.get(key));
         if (Objects.isNull(value) || !type.isInstance(value)) {
             return Optional.empty();
         }
@@ -160,12 +161,54 @@ public class BaseContext {
         if (Objects.isNull(key)) {
             return Optional.empty();
         }
-        return Optional.ofNullable(GLOBAL.remove(key));
+        return Optional.ofNullable(contextValue(GLOBAL.remove(key)));
     }
 
-    // ============================================================
-    // 通用 KV API（无类型校验，兼容启动元数据等场景）
-    // ============================================================
+    /**
+     * 当前值与预期实例一致时，原子更新全局注册。
+     *
+     * @param key         全局注册键，不能为空
+     * @param expected    预期实例，{@code null} 表示键尚未注册
+     * @param replacement 替换实例，{@code null} 表示删除注册
+     * @return 是否匹配并执行更新
+     */
+    public boolean replaceIfCurrent(String key, Object expected, Object replacement) {
+        AtomicBoolean matched = new AtomicBoolean();
+        GLOBAL.compute(key, (ignored, current) -> {
+            if (contextValue(current) != expected) {
+                return current;
+            }
+            matched.set(true);
+            return Objects.isNull(replacement) ? null : new ContextEntry(replacement);
+        });
+        return matched.get();
+    }
+
+    /**
+     * 注册启动期间使用的值，并返回可提交或回滚的本次注册。
+     *
+     * @param key   全局注册键，不能为空
+     * @param value 注册值，不能为空
+     * @return 仅控制本次写入的注册句柄
+     */
+    public Registration registerForRollback(String key, Object value) {
+        ContextEntry entry = new ContextEntry(value);
+        GLOBAL.compute(key, (ignored, current) -> {
+            entry.previous = current;
+            return entry;
+        });
+        return new Registration(key, entry);
+    }
+
+    /**
+     * 取出当前上下文节点中的业务值。
+     *
+     * @param entry 要读取的上下文绑定节点
+     * @return 绑定的值，节点不存在时返回空
+     */
+    private static Object contextValue(ContextEntry entry) {
+        return Objects.isNull(entry) ? null : entry.value;
+    }
 
     /**
      * 向全局上下文注入一个无类型校验的键值对。
@@ -184,7 +227,7 @@ public class BaseContext {
         if (Objects.isNull(key)) {
             throw new IllegalArgumentException("key cannot be null");
         }
-        GLOBAL.put(String.valueOf(key), value);
+        GLOBAL.put(String.valueOf(key), new ContextEntry(value));
     }
 
     /**
@@ -202,8 +245,12 @@ public class BaseContext {
         if (Objects.isNull(key)) {
             return null;
         }
-        return (V) GLOBAL.get(String.valueOf(key));
+        return (V) contextValue(GLOBAL.get(String.valueOf(key)));
     }
+
+    // ============================================================
+    // 通用 KV API（无类型校验，兼容启动元数据等场景）
+    // ============================================================
 
     /**
      * 从全局上下文获取指定 key 对应的值，未找到返回默认值。
@@ -233,10 +280,6 @@ public class BaseContext {
         return GLOBAL.containsKey(String.valueOf(key));
     }
 
-    // ============================================================
-    // 测试/调试 API：慎用
-    // ============================================================
-
     /**
      * 清空全局上下文（仅用于测试或重启场景）。
      * <p>
@@ -245,5 +288,100 @@ public class BaseContext {
      */
     public void clear() {
         GLOBAL.clear();
+    }
+
+    /**
+     * 保存一次上下文绑定的值及回滚链中的前一个节点。
+     */
+    private static final class ContextEntry {
+        /**
+         * 本节点绑定的上下文值。
+         */
+        private final Object value;
+        // 同一键的 compute 回调负责访问和修改回滚链。
+        /**
+         * 同一键下最近的一次旧绑定，用于回滚当前节点。
+         */
+        private ContextEntry previous;
+        /**
+         * 当前节点是否已被回滚。
+         */
+        private boolean rolledBack;
+
+        /**
+         * 为共享上下文创建一个持有非空值的绑定节点。
+         *
+         * @param value 当前键要绑定的值
+         */
+        private ContextEntry(Object value) {
+            this.value = Objects.requireNonNull(value);
+        }
+    }
+
+    // ============================================================
+    // 测试/调试 API：慎用
+    // ============================================================
+
+    /**
+     * 一次待提交的全局注册。查找方法继续返回原始注册值。
+     */
+    public static final class Registration {
+        /**
+         * 参与 SPI 注册及查找的键。
+         */
+        private final String key;
+        /**
+         * 归当前上下文注册持有的绑定节点。
+         */
+        private final ContextEntry entry;
+        /**
+         * 记录当前尚未提交或尚未结束的注册状态。
+         */
+        private boolean pending = true;
+
+        /**
+         * 将当前注册与上下文槽位及具体绑定节点关联。
+         *
+         * @param key   共享上下文键
+         * @param entry 当前注册的值节点
+         */
+        private Registration(String key, ContextEntry entry) {
+            this.key = key;
+            this.entry = entry;
+        }
+
+        /**
+         * 确认本次写入并释放之前的注册。重复调用无效。
+         */
+        public void commit() {
+            GLOBAL.compute(key, (ignored, current) -> {
+                if (pending) {
+                    pending = false;
+                    entry.previous = null;
+                }
+                return current;
+            });
+        }
+
+        /**
+         * 撤销本次写入。存在较新的写入时，仅标记本次注册为已回滚。
+         */
+        public void rollback() {
+            GLOBAL.compute(key, (ignored, current) -> {
+                if (!pending) {
+                    return current;
+                }
+                pending = false;
+                entry.rolledBack = true;
+                if (current != entry) {
+                    return current;
+                }
+                ContextEntry previous = entry.previous;
+                while (Objects.nonNull(previous) && previous.rolledBack) {
+                    previous = previous.previous;
+                }
+                return previous;
+            });
+        }
     }
 }
