@@ -6470,6 +6470,28 @@
         "shouldProcessEveryPartitionInOrderAfterOneRecordFails"
       ],
       "reason": "三线同一失败分区重试回归已通过，断言未失败分区按序消费并提交；Java 8 仅适配集合工厂、Collectors 与 Kafka 3.9 MockConsumer 构造器。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/javalin/JavalinProjectionSchedulerIT.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/projection/javalin/JavalinProjectionScheduler.java",
+      "sourceSha256": [
+        "d65b47d46541fe405257d2db4ce5eea9f99895ecd644ec71ae8c0be99ae3a7b3",
+        "0f367805cdf11ca7b625667fc4db07beaad8575aba8615b8bfae424b31e46a05",
+        "0f367805cdf11ca7b625667fc4db07beaad8575aba8615b8bfae424b31e46a05"
+      ],
+      "productionSha256": [
+        "67bcb10d7917733a23ef804507554936d14e46af8a4f366a8c427a270374db3f",
+        "67bcb10d7917733a23ef804507554936d14e46af8a4f366a8c427a270374db3f",
+        "67bcb10d7917733a23ef804507554936d14e46af8a4f366a8c427a270374db3f"
+      ],
+      "testMethods": [
+        "startJavalin",
+        "stopJavalin",
+        "scheduler_schedule_应返回activeHandle_cancel后应inactive",
+        "viewManager_start_stop_应管理生命周期",
+        "triggerOnce_应立即执行所有view的runOnce"
+      ],
+      "reason": "三线调度器生产逻辑逐字一致，测试方法和生命周期断言相同；JDK 8 使用兼容的集合工厂，JDK 17/21 使用 List.of 与 Set.of，Javalin 新线可关闭启动横幅。 三线均以已保存的位点 17 核对状态，禁止回退为基线 0。"
     }
   ],
   "platformTestHelperMappings": [
