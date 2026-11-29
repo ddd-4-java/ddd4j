@@ -5,6 +5,10 @@
 
 本目录提供七个运行时的 28 个订单示例，每个平台各有默认 DDD、CQRS、Sa-Token 和 Shiro 四个入口。Guice 配套 Javalin，Spring 提供 WebMVC 和 WebFlux 两种接入。28 个样例复用商品目录和订单交易模型，Spring 的四个入口沿用外部 `ddd4j-boot` 自动配置。
 
+### 1.x 商品交易 REST 资源迁移
+
+继承 `CatalogResource` 的资源应在构造器中调用 `super(endpoints)`，继承 `CatalogCqrsResource` 的资源调用 `super(catalogCqrs)`。原来使用无参构造器和 `initialize(...)` 或 `initializeProjection(...)` 的子类需要修改并重新编译。Quarkus 1 的四个示例使用 CDI 单例和 `@Inject` 构造器，参数上的 `@Context` 供 RESTEasy 4 识别该构造器。
+
 ## 示例矩阵
 
 聚合 POM 管理 6 个共享商品交易模块和 28 个独立样例。点选对应模块查看代码与运行说明。每个模块可独立构建和运行。

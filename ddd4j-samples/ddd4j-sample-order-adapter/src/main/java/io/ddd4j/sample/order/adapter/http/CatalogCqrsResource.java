@@ -10,13 +10,7 @@ import javax.ws.rs.core.Response;
 /** JAX-RS 的商品交易 CQRS 入口。 */
 public abstract class CatalogCqrsResource extends CatalogResource {
     /** CQRS \u793a\u4f8b\u7684 HTTP \u64cd\u4f5c\u5165\u53e3\u3002 */
-    private CatalogCqrs catalog;
-
-    /**
-     * 绑定交易与投影的 HTTP 路由。
-     */
-    protected CatalogCqrsResource() {
-    }
+    private final CatalogCqrs catalog;
 
     /**
      * 绑定交易与投影的 HTTP 路由。
@@ -24,16 +18,7 @@ public abstract class CatalogCqrsResource extends CatalogResource {
      * @param catalog 商品交易 CQRS 入口
      */
     protected CatalogCqrsResource(CatalogCqrs catalog) {
-        initializeProjection(catalog);
-    }
-
-    /**
-     * 初始化 CQRS 资源使用的业务入口。
-     *
-     * @param catalog 商品交易 CQRS 入口
-     */
-    protected void initializeProjection(CatalogCqrs catalog) {
-        initialize(catalog);
+        super(catalog);
         this.catalog = catalog;
     }
 

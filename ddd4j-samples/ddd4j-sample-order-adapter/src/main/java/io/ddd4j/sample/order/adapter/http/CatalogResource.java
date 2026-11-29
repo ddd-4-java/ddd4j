@@ -17,13 +17,7 @@ import java.util.Objects;
 @Consumes(MediaType.APPLICATION_JSON)
 public abstract class CatalogResource {
     /** \u8d1f\u8d23\u6267\u884c\u5546\u54c1\u4ea4\u6613\u7528\u4f8b\u7684 HTTP \u7aef\u53e3\u3002 */
-    private CatalogEndpoints api;
-
-    /**
-     * 绑定商品交易 HTTP 路由。
-     */
-    protected CatalogResource() {
-    }
+    private final CatalogEndpoints api;
 
     /**
      * 绑定商品交易 HTTP 路由。
@@ -31,15 +25,6 @@ public abstract class CatalogResource {
      * @param api 商品交易入口
      */
     protected CatalogResource(CatalogEndpoints api) {
-        initialize(api);
-    }
-
-    /**
-     * 初始化 JAX-RS 资源使用的业务入口。
-     *
-     * @param api 商品交易入口
-     */
-    protected void initialize(CatalogEndpoints api) {
         this.api = Objects.requireNonNull(api, "商品交易服务未装配");
     }
 

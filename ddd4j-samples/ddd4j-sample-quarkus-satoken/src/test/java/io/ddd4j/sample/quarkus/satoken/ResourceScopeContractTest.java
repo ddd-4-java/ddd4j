@@ -5,19 +5,20 @@ import io.ddd4j.sample.quarkus.satoken.goods.web.GoodsResource;
 import io.ddd4j.sample.quarkus.satoken.rbac.AuthenticationResource;
 import io.ddd4j.sample.quarkus.satoken.rbac.AuthorizationResource;
 import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Singleton;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Quarkus REST 资源在三条兼容线保持相同的 CDI 生命周期。
+ * 验证 Quarkus 资源的 CDI 作用域与商品交易入口的装配契约。
  */
 class ResourceScopeContractTest {
 
-    /** \u9a8c\u8bc1<code>CatalogTradeResource.class.isAnnotationPresent(Singleton.class)</code>\u4e3a\u771f\uff0c<code>resource.isAnnotationPresent(ApplicationScoped.class)</code>\u4e3a\u771f\u3002 */
+    /** 商品交易路由由 CDI 单例承载，其余受检路由保留应用作用域。 */
     @Test
-    void resourcesAreApplicationScoped() {
-        assertTrue(CatalogTradeResource.class.isAnnotationPresent(ApplicationScoped.class));
+    void catalogUsesSingletonAndOtherResourcesUseApplicationScope() {
+        assertTrue(CatalogTradeResource.class.isAnnotationPresent(Singleton.class));
         for (Class<?> resource : new Class<?>[]{
                 GoodsQueryResource.class,
                 GoodsResource.class,
