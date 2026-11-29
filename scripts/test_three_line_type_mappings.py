@@ -57,6 +57,28 @@ class ThreeLineTypeMappingTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "type mapping evidence missing .* in 2.0.x"):
                 MODULE.validate_type_mappings([mapping], roots)
 
+    def test_identical_raw_members_survive_line_specific_type_mappings(self):
+        prefix = "sample|example/Reply|getPayload|"
+        suffix = "|generic=|throws=|constant=|params="
+        raw = prefix + "()Ljavax/ws/rs/core/Response;" + suffix
+        old = {raw}
+        sets, bridges = MODULE.normalize_api_entries([old, old, old], [old, old, old], [self.mapping])
+        self.assertEqual([old, old, old], sets)
+        self.assertEqual(sets, bridges)
+
+        renamed = raw.replace("javax/ws", "jakarta/ws")
+        sets, _ = MODULE.normalize_api_entries([old, {renamed}, {renamed}], [set()] * 3, [self.mapping])
+        self.assertEqual(sets[0], sets[1])
+        self.assertEqual(sets[1], sets[2])
+        for changed in [raw.replace("params=", "params=id"), raw.replace("constant=", "constant=String changed"),
+                        raw.replace("generic=", "generic=()TT;"), raw.replace("throws=", "throws=Ljava/io/IOException;"),
+                        raw.replace("getPayload", "getBody")]:
+            with self.subTest(changed=changed):
+                sets, _ = MODULE.normalize_api_entries([old, old, {changed}], [set()] * 3, [self.mapping])
+                self.assertNotEqual(sets[1], sets[2])
+        sets, _ = MODULE.normalize_api_entries([old, old, {raw, renamed}], [set()] * 3, [self.mapping])
+        self.assertEqual(1, len(sets[2] - sets[1]))
+
     def test_unapproved_namespace_change_remains_visible(self):
         old = "(Ljavax/ws/rs/core/Response;)Ljavax/ws/rs/core/Response;"
         new = "(Ljakarta/ws/rs/core/Response;)Ljakarta/ws/rs/core/Response;"

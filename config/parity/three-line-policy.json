@@ -1629,13 +1629,6 @@
       "reason": "Javalin 低线以 Javalin 实例注册同一请求上下文、认证、异常、幂等与 readiness 契约；各线六项本地 HTTP 契约通过"
     },
     {
-      "sourceSymbol": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/rbac/controller/Java8Maps.java#io.ddd4j.sample.javalin.shiro.rbac.controller.Java8Maps#of(Object[])",
-      "sourceDeclaration": "Map<String, Object>|public|keyValues",
-      "compiledEntry": "ddd4j-samples/ddd4j-sample-javalin-shiro|io/ddd4j/sample/javalin/shiro/rbac/controller/Java8Maps|of|([Ljava/lang/Object;)Ljava/util/Map;|generic=([Ljava/lang/Object;)Ljava/util/Map<Ljava/lang/String;Ljava/lang/Object;>;|throws=|constant=|params=keyValues",
-      "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/controller/Java8MapsContractTest.java",
-      "reason": "JDK 8 无 Map.of；低线 helper 对齐三线空值、重复键和不可变 Map 契约，高线保留标准库 Map.of；各线两个样例各 4 项测试通过"
-    },
-    {
       "sourceSymbol": "ddd4j-web/ddd4j-web-micronaut/src/main/java/io/ddd4j/web/micronaut/Ddd4jMicronautContext.java#io.ddd4j.web.micronaut.Ddd4jMicronautContext#clear()",
       "sourceDeclaration": "void|public|",
       "compiledEntry": "ddd4j-web/ddd4j-web-micronaut|io/ddd4j/web/micronaut/Ddd4jMicronautContext|clear|()V|generic=|throws=|constant=|params=",
