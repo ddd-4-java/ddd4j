@@ -4535,9 +4535,9 @@
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/javalin/JavalinProjectionSchedulerIT.java",
       "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/projection/javalin/JavalinProjectionScheduler.java",
       "sourceSha256": [
-        "49bd39f0461ee3c5c873fe254ba5d119896050cd10c96aed4ef590d6da4f17fd",
-        "35732e8b0c7e125419ad33740a507b1a59de06cb7ba405419e62a34cbced8bc4",
-        "35732e8b0c7e125419ad33740a507b1a59de06cb7ba405419e62a34cbced8bc4"
+        "d65b47d46541fe405257d2db4ce5eea9f99895ecd644ec71ae8c0be99ae3a7b3",
+        "0f367805cdf11ca7b625667fc4db07beaad8575aba8615b8bfae424b31e46a05",
+        "0f367805cdf11ca7b625667fc4db07beaad8575aba8615b8bfae424b31e46a05"
       ],
       "productionSha256": [
         "67bcb10d7917733a23ef804507554936d14e46af8a4f366a8c427a270374db3f",
@@ -4551,7 +4551,7 @@
         "viewManager_start_stop_应管理生命周期",
         "triggerOnce_应立即执行所有view的runOnce"
       ],
-      "reason": "三线调度器生产逻辑逐字一致，测试方法和生命周期断言相同；JDK 8 使用兼容的集合工厂，JDK 17/21 使用 List.of 与 Set.of，Javalin 新线可关闭启动横幅。"
+      "reason": "三线调度器生产逻辑逐字一致，测试方法和生命周期断言相同；JDK 8 使用兼容的集合工厂，JDK 17/21 使用 List.of 与 Set.of，Javalin 新线可关闭启动横幅。 三线均以已保存的位点 17 核对状态，禁止回退为基线 0。"
     },
     {
       "path": "ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinOtelScopeTest.java",
