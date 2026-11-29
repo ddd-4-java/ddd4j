@@ -14,19 +14,15 @@
  */
 package io.ddd4j.spring.util;
 
-import cn.hutool.core.collection.CollUtil;
 import lombok.experimental.UtilityClass;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 映射工具类（Spring 适配层）
+ * Spring Bean 映射的兼容入口。
  *
- * <p>依赖 Spring BeanKit 进行属性拷贝，属于 Spring 适配层。
+ * <p>映射与转换流程由 {@link io.ddd4j.kit.lang.MappingKit} 提供，本入口沿用 Spring Bean 属性拷贝规则。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -34,9 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @UtilityClass
 public final class MappingKit {
     /**
-     * 源类型到目标类型的映射注册表
+     * 在基础工具中隔离 Spring 类型映射与其他业务映射。
      */
-    private final Map<Class, Class> BEAN_MAPPINGS = new ConcurrentHashMap<>();
+    private final String BEAN_MAPPING_NAMESPACE = MappingKit.class.getName();
 
     /**
      * 注册类型映射关系。
@@ -45,47 +41,42 @@ public final class MappingKit {
      * @param target 目标类型
      */
     public void map(Class source, Class target) {
-        BEAN_MAPPINGS.put(source, target);
+        io.ddd4j.kit.lang.MappingKit.map(BEAN_MAPPING_NAMESPACE, source, target);
     }
 
     /**
-     * \u67e5\u8be2\u6e90\u7c7b\u578b\u5bf9\u5e94\u7684\u76ee\u6807\u7c7b\u578b\u3002
-     * @param source \u6e90\u7c7b\u578b
-     * @param <T> \u76ee\u6807\u7c7b\u578b
-     * @return \u5df2\u6ce8\u518c\u7684\u76ee\u6807\u7c7b\u578b
+     * 查询源类型对应的目标类型。
+     *
+     * @param source 源类型
+     * @param <T>    目标类型
+     * @return 已注册的目标类型
      */
     public <T> Class<T> get(Class source) {
-        return (Class<T>) BEAN_MAPPINGS.get(source);
+        return io.ddd4j.kit.lang.MappingKit.get(BEAN_MAPPING_NAMESPACE, Objects.requireNonNull(source));
     }
 
     /**
-     * \u6309\u5df2\u6ce8\u518c\u7684\u7c7b\u578b\u6620\u5c04\u8f6c\u6362\u5bf9\u8c61\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @param <T> \u76ee\u6807\u7c7b\u578b
-     * @param <S> \u6e90\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u76ee\u6807\u5bf9\u8c61
+     * 按已注册的类型映射转换对象。
+     *
+     * @param source 源对象
+     * @param <T>    目标类型
+     * @param <S>    源类型
+     * @return 转换后的目标对象
      */
     public <T, S> T convert(S source) {
-        if (Objects.isNull(source)) {
-            return null;
-        }
-        Class<T> targetClass = get(source.getClass());
-        return BeanKit.copy(source, targetClass);
+        return io.ddd4j.kit.lang.MappingKit.convert(BEAN_MAPPING_NAMESPACE, source, BeanKit::copy);
     }
 
     /**
-     * \u6309\u5df2\u6ce8\u518c\u7684\u7c7b\u578b\u6620\u5c04\u9010\u9879\u8f6c\u6362\u5217\u8868\u3002
-     * @param source \u6e90\u5bf9\u8c61\u5217\u8868
-     * @param <T> \u76ee\u6807\u7c7b\u578b
-     * @param <S> \u6e90\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u76ee\u6807\u5bf9\u8c61\u5217\u8868
+     * 按已注册的类型映射逐项转换列表。
+     *
+     * @param source 源对象列表
+     * @param <T>    目标类型
+     * @param <S>    源类型
+     * @return 转换后的目标对象列表
      */
     public <T, S> List<T> convert(List<S> source) {
-        if (CollUtil.isEmpty(source)) {
-            return new ArrayList<>();
-        }
-        Class<T> targetClass = get(source.get(0).getClass());
-        return BeanKit.copy(source, targetClass);
+        return io.ddd4j.kit.lang.MappingKit.convertList(BEAN_MAPPING_NAMESPACE, source, BeanKit::copy);
     }
 
 }

@@ -17,6 +17,7 @@ package io.ddd4j.spring.util;
 import io.ddd4j.core.exception.BizRuntimeException;
 import lombok.experimental.UtilityClass;
 import org.springframework.beans.*;
+import org.springframework.util.StringUtils;
 
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.*;
@@ -34,9 +35,6 @@ import java.util.*;
 public class BeanKit {
     /** \u53cd\u5c04\u521b\u5efa\u5bf9\u8c61\u5931\u8d25\u65f6\u4f7f\u7528\u7684\u8bca\u65ad\u6a21\u677f\u3002 */
     private final String REFLECT_ERROR = "反射获取转换对象异常";
-    /** \u5206\u9694\u5f85\u5ffd\u7565\u7684 Bean \u5c5e\u6027\u540d\u6240\u7528\u7684\u9017\u53f7\u3002 */
-    private final String COMMA = ",";
-
     /**
      * 将 Map 中的属性写入目标对象。
      * <p>底层基于 Spring {@link BeanWrapper} 完成属性绑定，可兼容链式 setter。</p>
@@ -58,22 +56,13 @@ public class BeanKit {
      * @return \u9a7c\u5cf0\u5b57\u6bb5\u540d\uff1b\u8f93\u5165\u6ca1\u6709\u53ef\u7528\u7247\u6bb5\u65f6\u8fd4\u56de {@code null}
      */
     public String changeColumnToFieldName(String columnName) {
-        String[] array = columnName.split("_");
-        StringBuilder sb = null;
-        String[] var3 = array;
-        int var4 = array.length;
-
-        for (int var5 = 0; var5 < var4; ++var5) {
-            String cn = var3[var5];
-            cn = cn.toLowerCase();
-            if (Objects.isNull(sb)) {
-                sb = new StringBuilder(cn);
-            } else {
-                sb.append(cn.substring(0, 1).toUpperCase()).append(cn.substring(1));
-            }
+        Objects.requireNonNull(columnName);
+        // 基础工具会保留 NULL 字面量的大小写，旧入口按普通列名将其转为小写。
+        if ("null".equalsIgnoreCase(columnName)) {
+            return "null";
         }
-
-        return Objects.nonNull(sb) ? sb.toString() : null;
+        String fieldName = io.ddd4j.kit.lang.BeanKit.changeColumnToFieldName(columnName);
+        return StringUtils.hasLength(columnName) && !StringUtils.hasLength(fieldName) ? null : fieldName;
     }
 
     /**
@@ -161,7 +150,7 @@ public class BeanKit {
      * @return \u8f6c\u6362\u540e\u7684\u5b57\u7b26\u4e32
      */
     public String listToString(List<String> list) {
-        return listToString(list, COMMA);
+        return io.ddd4j.kit.lang.BeanKit.listToString(list);
     }
 
     /**
@@ -171,7 +160,7 @@ public class BeanKit {
      * @return \u8f6c\u6362\u540e\u7684\u5b57\u7b26\u4e32
      */
     public String listToString(List<String> list, String separator) {
-        return listToString(list, separator, null);
+        return io.ddd4j.kit.lang.BeanKit.listToString(list, separator);
     }
 
     /**
@@ -182,26 +171,7 @@ public class BeanKit {
      * @return \u8f6c\u6362\u540e\u7684\u5b57\u7b26\u4e32
      */
     public String listToString(List<String> list, String separator, String surround) {
-        StringBuilder builder = new StringBuilder();
-        if (Objects.nonNull(list) && !list.isEmpty()) {
-            int i = 0;
-            Iterator var5 = list.iterator();
-
-            while (var5.hasNext()) {
-                String str = (String) var5.next();
-                if (i++ > 0) {
-                    builder.append(separator);
-                }
-
-                if (Objects.nonNull(surround)) {
-                    builder.append(surround).append(str).append(surround);
-                } else {
-                    builder.append(str);
-                }
-            }
-        }
-
-        return builder.toString();
+        return io.ddd4j.kit.lang.BeanKit.listToString(list, separator, surround);
     }
 
     /**
@@ -647,19 +617,10 @@ public class BeanKit {
      * @return \u5bf9\u8c61\u662f\u5426\u4e3a\u7a7a
      */
     protected boolean isEmpty(Object obj) {
-        if (Objects.isNull(obj)) {
-            return true;
-        } else if (obj instanceof Optional) {
-            return !((Optional) obj).isPresent();
-        } else if (obj instanceof CharSequence) {
-            return ((CharSequence) obj).length() == 0;
-        } else if (obj.getClass().isArray()) {
-            return Array.getLength(obj) == 0;
-        } else if (obj instanceof Collection) {
-            return ((Collection) obj).isEmpty();
-        } else {
-            return obj instanceof Map ? ((Map) obj).isEmpty() : false;
+        if (obj instanceof Optional<?>) {
+            return !((Optional<?>) obj).isPresent();
         }
+        return io.ddd4j.kit.lang.BeanKit.isEmpty(obj);
     }
 
 }
