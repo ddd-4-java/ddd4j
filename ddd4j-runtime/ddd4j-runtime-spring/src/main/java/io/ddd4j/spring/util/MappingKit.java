@@ -19,9 +19,7 @@ import lombok.experimental.UtilityClass;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 映射工具类（Spring 适配层）
@@ -34,9 +32,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @UtilityClass
 public final class MappingKit {
     /**
-     * 源类型到目标类型的映射注册表
+     * 在基础工具中隔离 Spring 类型映射与其他业务映射。
      */
-    private final Map<Class, Class> BEAN_MAPPINGS = new ConcurrentHashMap<>();
+    private final String BEAN_MAPPING_NAMESPACE = MappingKit.class.getName();
 
     /**
      * 注册类型映射关系。
@@ -45,7 +43,7 @@ public final class MappingKit {
      * @param target 目标类型
      */
     public void map(Class source, Class target) {
-        BEAN_MAPPINGS.put(source, target);
+        io.ddd4j.kit.lang.MappingKit.map(BEAN_MAPPING_NAMESPACE, source, target);
     }
 
     /**
@@ -56,7 +54,7 @@ public final class MappingKit {
      * @return 已注册的目标类型
      */
     public <T> Class<T> get(Class source) {
-        return (Class<T>) BEAN_MAPPINGS.get(source);
+        return io.ddd4j.kit.lang.MappingKit.get(BEAN_MAPPING_NAMESPACE, Objects.requireNonNull(source));
     }
 
     /**
