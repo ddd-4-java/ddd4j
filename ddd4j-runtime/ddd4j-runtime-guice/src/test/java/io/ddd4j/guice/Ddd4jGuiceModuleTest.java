@@ -14,6 +14,8 @@
  */
 package io.ddd4j.guice;
 
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -21,7 +23,9 @@ import com.google.inject.Key;
 import io.ddd4j.core.api.R;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
+import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
+import io.ddd4j.core.ddd.event.EntityId;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.guice.annotation.ddd.AnnotationFusionVerifier;
@@ -31,6 +35,9 @@ import io.ddd4j.guice.i18n.GuiceI18nProvider;
 import io.ddd4j.guice.subject.GuiceSubjectProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -201,6 +208,31 @@ class Ddd4jGuiceModuleTest {
         assertSame(event, received.get());
         direct.publish(null);
         assertSame(event, received.get());
+    }
+
+    /** Object 入口应把普通对象和领域事件各发布一次，并忽略空值。 */
+    @Test
+    void objectPublisherDeliversPlainAndDomainEvents() {
+        Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
+        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
+            List<Object> received = new ArrayList<>();
+            injector.getInstance(EventBus.class).register(new Object() {
+                @Subscribe
+                public void on(Object event) {
+                    received.add(event);
+                }
+            });
+            DomainEventPublisher publisher = injector.getInstance(DomainEventPublisher.class);
+            Object plainEvent = new Object();
+            Object domainEvent = new DomainEvent<EntityId>() {
+            };
+
+            publisher.publish(plainEvent);
+            publisher.publish(domainEvent);
+            publisher.publish((Object) null);
+
+            assertEquals(List.of(plainEvent, domainEvent), received);
+        }
     }
 
     /**
