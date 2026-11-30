@@ -37,6 +37,7 @@ jobs:
           scripts/test_workflow_line_baseline.py
           scripts/test_verify_native_broker_test_reports.py
           scripts/test_product_document_links.py
+          scripts/test_runtime_package_layout.py
 
   unit-and-contract:
     name: Java 17 unit and contract

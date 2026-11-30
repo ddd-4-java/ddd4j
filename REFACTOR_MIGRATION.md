@@ -4,15 +4,20 @@
 
 Spring 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。使用 `@Import(SpringCommandConfig.class)` 启用发现，也可以显式传入 `ApplicationContext` 和 `CommandRegistry`。正常返回（含业务失败结果）提交事务，运行时异常按 Spring 默认规则回滚。
 
-Guice、Spring、Quarkus 的实现分别位于 `io.ddd4j.guice`、`io.ddd4j.spring`、`io.ddd4j.quarkus`。在各框架包下按职责查找实现：
+七种运行时的实现位于 `io.ddd4j.{guice,spring,quarkus,micronaut,helidon,vertx,dropwizard}`。在各框架包下按职责查找实现：
 
 | 子包 | 职责 | 示例 |
 | --- | --- | --- |
 | `command` | 命令执行器发现及分派 | Guice 应用通过 `Ddd4jCommandGuiceModule` 注入命令总线，Javalin 应用调用 `command.javalin.JavalinCommandBus.create(...)` |
-| `event` | 发布领域事件、注册事件处理器 | `spring.event.SpringEventHandlerRegistry`、`quarkus.event.QuarkusEventHandlerRegistry` |
+| `event` | 发布领域事件、注册事件处理器、消息 Codec | 各框架的领域事件发布器；`vertx.event.LocalEventMessageCodec` |
 | `projection` | 运行视图、协调投影生命周期 | `spring.projection.SpringProjectionViewManager`、`guice.projection.javalin.JavalinProjectionViewManager` |
 | `repository` | 保存与读取投影检查点 | Guice 的 JDBC 和内存实现、Quarkus 的 JPA 实现；Spring 的 `repository.jpa` 和 `repository.legacy` 按各自的实体单独扫描 |
 | `scheduler` | 创建和取消调度任务 | `spring.scheduler.SpringProjectionScheduler`、`guice.scheduler.javalin.JavalinProjectionScheduler`、Quarkus 的 Quartz 与数值周期调度器 |
+| `health` | 接入原生健康检查 | Quarkus、Micronaut、Helidon、Dropwizard 的 Readiness 适配 |
+
+Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；`MicronautProjectionFactory` 迁入 `projection`。四者的领域事件发布器均位于 `event`；Dropwizard 的 `Ddd4jDropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空 `repository` 包，应用继续提供 `ProjectionPositionRepository`。
+
+框架入口类及公开方法、构造参数、事务和资源所有权保持原行为。Java 完整类名已变，外部应用需更新 import、显式扫描、反射与 SPI 引用后重新编译；旧包不提供二进制兼容门面。Micronaut 与 Helidon 的投影开关仍是 `ddd4j.cqrs.projection.enabled`，不因职责目录迁移而更名。此轮仅更新 2.0.x，三线验证策略中的源码哈希不据此刷新。
 
 使用已迁移类型的应用需要更新 import、显式扫描包和反射类名，然后重新编译。Quarkus 沿用 `ddd4j.quarkus.cqrs.projection.mode`；`durable` 由 CDI 选中的管理器装配持久投影，`legacy` 沿用原 cron 和业务回调。下文 R06 等历史记录使用迁移前的名称。
 

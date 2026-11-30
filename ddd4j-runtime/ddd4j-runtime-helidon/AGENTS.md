@@ -4,7 +4,7 @@ Helidon MP 的 CDI 扩展、配置与显式投影。
 
 CDI 扩展负责持有与释放运行时引用。显式投影启动失败时回滚已取得的引用；关闭多个资源时保留首个失败并继续释放余项。改发现或配置时通过服务器启动测试确认 CDI 注册生效。
 
-实现入口见 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java)、[Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)。
+实现入口见 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java)、[Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)。事件发布位于 `event`，投影管理器位于 `projection`，调度器位于 `scheduler`；CDI Extension 的服务注册名与投影配置键保持不变。
 
 ## 回归
 

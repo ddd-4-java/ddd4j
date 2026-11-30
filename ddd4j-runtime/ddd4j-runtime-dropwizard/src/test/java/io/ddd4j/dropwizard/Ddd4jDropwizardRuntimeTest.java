@@ -21,7 +21,7 @@ import io.ddd4j.core.cqrs.readmodel.DefaultProjectionService;
 import io.ddd4j.core.cqrs.readmodel.InMemoryProjectionPositionRepository;
 import io.ddd4j.core.cqrs.readmodel.NoopEventChunkReader;
 import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
-import io.ddd4j.dropwizard.cqrs.DropwizardProjectionViewManager;
+import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
 import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;

@@ -6,9 +6,11 @@ Micronaut Bean 工厂、投影调度及启停。
 
 实现入口见 [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)、[Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java)。
 
+事件发布器位于 `event`，投影管理器位于 `projection`，调度器位于 `scheduler`。框架入口、配置键和生命周期契约保持不变；消费者使用迁移后的完整类名。
+
 ## 回归
 
-优先运行 [MicronautProjectionSchedulerRaceTest](src/test/java/io/ddd4j/micronaut/cqrs/MicronautProjectionSchedulerRaceTest.java)、[MicronautCqrsRuntimeContractTest](src/test/java/io/ddd4j/micronaut/cqrs/MicronautCqrsRuntimeContractTest.java)。
+优先运行 [MicronautProjectionSchedulerRaceTest](src/test/java/io/ddd4j/micronaut/scheduler/MicronautProjectionSchedulerRaceTest.java)、[MicronautCqrsRuntimeContractTest](src/test/java/io/ddd4j/micronaut/projection/MicronautCqrsRuntimeContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 
