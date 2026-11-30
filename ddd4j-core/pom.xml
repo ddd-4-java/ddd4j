@@ -41,8 +41,7 @@
         </dependency>
         <dependency>
             <groupId>org.glassfish</groupId>
-            <artifactId>javax.el</artifactId>
-            <version>${javax-el-implementation.version}</version>
+            <artifactId>jakarta.el</artifactId>
         </dependency>
         <!-- For Lombok -->
         <dependency>
