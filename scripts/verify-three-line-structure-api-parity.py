@@ -997,6 +997,8 @@ def validate_platform_test_namespace_mappings(
         mappings: list[dict], roots: list[pathlib.Path]) -> dict[str, dict]:
     """仅接受已列明架构规则中精确的 Java EE/Jakarta EE 命名空间替换。"""
     allowed = {
+        "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/"
+        "io/ddd4j/helidon/projection/arch/ProjectionHelidonModuleIndependenceTest.java",
         "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/"
         "io/ddd4j/quarkus/command/arch/CqrsQuarkusModuleIndependenceTest.java",
     }

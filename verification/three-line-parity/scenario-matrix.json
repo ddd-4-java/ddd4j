@@ -1826,7 +1826,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/cqrs/HelidonCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/projection/HelidonCqrsRuntimeContractTest.java"
           ]
         },
         "2.0.x": {
@@ -1838,7 +1838,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/cqrs/HelidonCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/projection/HelidonCqrsRuntimeContractTest.java"
           ]
         }
       },
@@ -3777,7 +3777,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/cqrs/DropwizardCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/projection/DropwizardCqrsRuntimeContractTest.java"
           ]
         },
         "2.0.x": {
@@ -3789,7 +3789,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/cqrs/DropwizardCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/projection/DropwizardCqrsRuntimeContractTest.java"
           ]
         }
       }
@@ -3857,7 +3857,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/cqrs/MicronautCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/projection/MicronautCqrsRuntimeContractTest.java"
           ]
         },
         "2.0.x": {
@@ -3869,7 +3869,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/cqrs/MicronautCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/projection/MicronautCqrsRuntimeContractTest.java"
           ]
         }
       }
@@ -3881,7 +3881,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/cqrs/VertxCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/projection/VertxCqrsRuntimeContractTest.java"
           ]
         },
         "2.0.x": {
@@ -3893,7 +3893,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/cqrs/VertxCqrsRuntimeContractTest.java"
+            "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/projection/VertxCqrsRuntimeContractTest.java"
           ]
         }
       }
@@ -4438,7 +4438,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/cqrs/MicronautProjectionSchedulerRaceTest.java"
+            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/scheduler/MicronautProjectionSchedulerRaceTest.java"
           ]
         },
         "2.0.x": {
@@ -4450,7 +4450,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/cqrs/MicronautProjectionSchedulerRaceTest.java"
+            "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/scheduler/MicronautProjectionSchedulerRaceTest.java"
           ]
         }
       }

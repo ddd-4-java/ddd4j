@@ -17,7 +17,7 @@ Spring 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。使用
 
 Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；`MicronautProjectionFactory` 迁入 `projection`。四者的领域事件发布器均位于 `event`；Dropwizard 的 `Ddd4jDropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空 `repository` 包，应用继续提供 `ProjectionPositionRepository`。
 
-框架入口类及公开方法、构造参数、事务和资源所有权保持原行为。Java 完整类名已变，外部应用需更新 import、显式扫描、反射与 SPI 引用后重新编译；旧包不提供二进制兼容门面。Micronaut 与 Helidon 的投影开关仍是 `ddd4j.cqrs.projection.enabled`，不因职责目录迁移而更名。此轮仅更新 2.0.x，三线验证策略中的源码哈希不据此刷新。
+框架入口类及公开方法、构造参数、事务和资源所有权保持原行为。Java 完整类名已变，外部应用需更新 import、显式扫描、反射与 SPI 引用后重新编译；旧包不提供二进制兼容门面。Micronaut 与 Helidon 的投影开关仍是 `ddd4j.cqrs.projection.enabled`，不因职责目录迁移而更名。1.0.x、2.0.x、3.0.x 均已按各线 JDK 同步职责目录与消费者引用。
 
 使用已迁移类型的应用需要更新 import、显式扫描包和反射类名，然后重新编译。Quarkus 沿用 `ddd4j.quarkus.cqrs.projection.mode`；`durable` 由 CDI 选中的管理器装配持久投影，`legacy` 沿用原 cron 和业务回调。下文 R06 等历史记录使用迁移前的名称。
 
