@@ -15,7 +15,9 @@
 | [ddd4j-runtime-helidon](ddd4j-runtime-helidon/AGENTS.md) | Helidon MP 的 CDI 扩展、配置与显式投影 |
 | [ddd4j-runtime-dropwizard](ddd4j-runtime-dropwizard/AGENTS.md) | Dropwizard Bundle 的资源注册、就绪检查与关闭 |
 
-Guice、Spring 和 Quarkus 的命令分派、事件处理、投影运行、检查点存储和调度分别位于各框架的 `command`、`event`、`projection`、`repository` 和 `scheduler` 子包。外部调用者需更新旧 import、显式扫描包和反射类名，再重新编译。在仓库根目录执行 `python3 -m unittest scripts/test_runtime_package_layout.py` 检查物理目录和包声明。
+七种运行时按同一职责划分目录：`command` 放命令分派，`event` 放事件发布、处理器注册与消息 Codec，`projection` 放投影管理器及装配工厂，`scheduler` 放调度器，`repository` 放已有的检查点存储适配，`health` 放已有的原生健康检查。仅创建存在实现的职责包；Micronaut、Helidon、Vert.x、Dropwizard 直接接收存储 SPI，不为目录对称补建仓储。
+
+Config、Module、Factory、Extension、Bundle、Runtime 等框架入口保留原接入方式，已有注解细分、JPA/legacy 和 Javalin 专属子包保持职责边界。包迁移需同步生产与测试源码、消费者 import、显式扫描、反射类名及 SPI 资源；配置键不随包名修改。外部应用更新引用后重新编译，不承诺旧包二进制兼容。执行 `python3 -m unittest scripts/test_runtime_package_layout.py` 检查七种运行时的职责归属、物理目录、旧包残留和空职责目录。
 
 ## 验证范围
 

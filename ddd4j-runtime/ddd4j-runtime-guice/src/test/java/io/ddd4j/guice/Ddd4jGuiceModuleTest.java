@@ -14,6 +14,14 @@
  */
 package io.ddd4j.guice;
 
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
+import io.ddd4j.core.ddd.event.DomainEvent;
+import io.ddd4j.core.ddd.event.EntityId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Arrays;
+
 import io.ddd4j.core.api.R;
 
 import org.apache.ibatis.session.SqlSessionManager;
@@ -39,6 +47,31 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** \u9a8c\u8bc1 <code>Ddd4jGuiceModule</code> \u5728<code>dddAnnotationModule</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
 class Ddd4jGuiceModuleTest {
+
+    /** Object 入口应把普通对象和领域事件各发布一次，并忽略空值。 */
+    @Test
+    void objectPublisherDeliversPlainAndDomainEvents() {
+        Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
+        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
+            List<Object> received = new ArrayList<>();
+            injector.getInstance(EventBus.class).register(new Object() {
+                @Subscribe
+                public void on(Object event) {
+                    received.add(event);
+                }
+            });
+            DomainEventPublisher publisher = injector.getInstance(DomainEventPublisher.class);
+            Object plainEvent = new Object();
+            Object domainEvent = new DomainEvent<EntityId>() {
+            };
+
+            publisher.publish(plainEvent);
+            publisher.publish(domainEvent);
+            publisher.publish((Object) null);
+
+            assertEquals(Arrays.asList(plainEvent, domainEvent), received);
+        }
+    }
 
     /** \u9a8c\u8bc1<code>handled</code> \u7b49\u4e8e <code>java.util.Collections.singletonList("event")</code>\u3002 */
     @Test

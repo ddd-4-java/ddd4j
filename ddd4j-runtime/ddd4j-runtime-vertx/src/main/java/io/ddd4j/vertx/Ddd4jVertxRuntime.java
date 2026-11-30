@@ -14,6 +14,7 @@
  */
 package io.ddd4j.vertx;
 
+import io.ddd4j.vertx.event.VertxDomainEventPublisher;
 import io.ddd4j.cache.subject.InMemorySubject;
 import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.constant.SpiKeys;
@@ -29,7 +30,7 @@ import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
 import io.ddd4j.vertx.command.VertxCommandBus;
-import io.ddd4j.vertx.cqrs.VertxProjectionViewManager;
+import io.ddd4j.vertx.projection.VertxProjectionViewManager;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 

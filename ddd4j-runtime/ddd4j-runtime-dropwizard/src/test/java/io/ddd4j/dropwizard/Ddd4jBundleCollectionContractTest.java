@@ -7,7 +7,7 @@ import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.i18n.I18nProvider;
-import io.ddd4j.dropwizard.cqrs.DropwizardProjectionScheduler;
+import io.ddd4j.dropwizard.scheduler.DropwizardProjectionScheduler;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.dropwizard.Application;
 import io.dropwizard.Configuration;

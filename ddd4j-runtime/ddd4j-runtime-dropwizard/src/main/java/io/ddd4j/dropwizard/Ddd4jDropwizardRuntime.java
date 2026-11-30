@@ -23,7 +23,7 @@ import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
-import io.ddd4j.dropwizard.cqrs.DropwizardProjectionViewManager;
+import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
 import io.dropwizard.lifecycle.Managed;
 
 import java.util.Collection;

@@ -14,6 +14,7 @@
  */
 package io.ddd4j.helidon;
 
+import io.ddd4j.helidon.event.HelidonDomainEventPublisher;
 import io.ddd4j.cache.subject.InMemorySubject;
 import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -24,8 +25,8 @@ import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.helidon.cqrs.HelidonProjectionScheduler;
-import io.ddd4j.helidon.cqrs.HelidonProjectionViewManager;
+import io.ddd4j.helidon.scheduler.HelidonProjectionScheduler;
+import io.ddd4j.helidon.projection.HelidonProjectionViewManager;
 import javax.enterprise.context.spi.Contextual;
 import javax.enterprise.context.spi.CreationalContext;
 import javax.enterprise.event.Observes;

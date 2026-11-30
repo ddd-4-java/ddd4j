@@ -14,6 +14,13 @@
  */
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.context.GuiceContext;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
@@ -23,6 +30,27 @@ import io.ddd4j.runtime.testkit.RuntimeFixtures;
 
 /** Guice 适配器的运行时启动、关闭及就绪契约。 */
 class GuiceRuntimeContractTest extends AbstractRuntimeContractTest {
+
+    /** 旧运行时先关闭时，活动运行时仍能使用其 Injector 和属性。 */
+    @Test
+    void closingOlderRuntimeKeepsCurrentInjectorAndAttributes() {
+        Injector older = Guice.createInjector(Ddd4jGuiceModule.basic());
+        try (Ddd4jGuiceRuntime olderRuntime = older.getInstance(Ddd4jGuiceRuntime.class)) {
+            Injector current = Guice.createInjector(Ddd4jGuiceModule.basic());
+            try (Ddd4jGuiceRuntime currentRuntime = current.getInstance(Ddd4jGuiceRuntime.class)) {
+                Object attribute = new Object();
+                GuiceContext.setAttribute("active-runtime", attribute);
+
+                olderRuntime.close();
+
+                assertTrue(GuiceContext.isInitialized(), "关闭旧运行时不能清空活动上下文");
+                assertSame(current, GuiceContext.getInjector());
+                assertSame(attribute, GuiceContext.getAttribute("active-runtime"));
+            }
+            assertFalse(GuiceContext.isInitialized());
+            assertNull(GuiceContext.getAttribute("active-runtime"));
+        }
+    }
 
     /**
      * 为契约测试构造当前框架的运行实例。

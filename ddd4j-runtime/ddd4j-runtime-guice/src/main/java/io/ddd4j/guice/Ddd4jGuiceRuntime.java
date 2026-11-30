@@ -122,7 +122,7 @@ public final class Ddd4jGuiceRuntime implements AutoCloseable {
             }
         } finally {
             registrations.close();
-            GuiceContext.clear();
+            GuiceContext.clearIfOwnedBy(injector);
         }
     }
 }
