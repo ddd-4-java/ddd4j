@@ -19,7 +19,6 @@ import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.ddd4j.core.cqrs.command.CommandHandler;
-import io.ddd4j.core.cqrs.command.CommandRegistry;
 import io.vertx.core.Vertx;
 
 import java.util.Collection;
@@ -37,21 +36,10 @@ import java.util.Objects;
  * Helidon SE 用 {@code ddd4j-data-cqrs-helidon}，Javalin 用
  * {@code ddd4j-data-cqrs-javalin}。
  *
- * <h2>装配语义（静态工厂，构造即快照，顺序不可变）</h2>
- * <p>
- * {@link #create} 工厂内先把集成方供入的 {@link CommandExecutor} 集合逐个
- * {@link CommandRegistry#register}（整批拒绝语义），再以
- * {@code super(registry.executors())} 组装总线——{@link DefaultCommandBus}
- * 构造时对集合做一次性快照，后继注册不会回灌，因此收集／注册必须全部发生在
- * {@code super(...)} 之前。<b>刻意不做延迟装配</b>：无论总线在 Verticle
- * {@code start()} 回调内还是部署前创建，注册都须在 {@code create} 调用内
- * 一次性完成（快照语义下迟到的 {@code register} 静默无效）；{@code vertx}
- * 参数即装配锚点（强制总线在真实 {@link Vertx} 实例的存在下创建，拒绝脱离
- * 运行时的空中装配——实例经 Vert.x 5 的 {@code Vertx.vertx()} 工厂方法获取）。
- *
- * <p>本实现<b>不拦截注册失败</b>：任一命令类型冲突时 {@code CommandRegistry}
- * 的整批拒绝（all-or-nothing）{@link IllegalStateException} 在装配期立即暴露
- * ——工厂调用失败即整体丢弃，不会留下半注册总线。
+ * <h2>装配语义（静态工厂，构造即快照）</h2>
+ * <p>{@link #create} 将候选执行器集合交给 {@link DefaultCommandBus} 建立命令类型快照。
+ * 执行器按各自声明的命令类型注册，命令冲突在装配期抛出 {@link IllegalStateException}。
+ * {@code vertx} 参数要求调用方传入真实运行时实例。</p>
  *
  * <h3>{@link CommandHandler @CommandHandler} 发现（ServiceLoader 风格）</h3>
  * <p>
@@ -84,7 +72,6 @@ import java.util.Objects;
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see DefaultCommandBus
- * @see CommandRegistry
  * @see CommandHandler
  * @see Vertx
  * @since 2.0.x
@@ -102,7 +89,7 @@ public class VertxCommandBus extends DefaultCommandBus {
 
     /**
      * 静态装配工厂（集成方一行入口）：把集成方供入的 {@link CommandExecutor}
-     * 集合经 {@link CommandRegistry} 整批注册后组装总线。
+     * 集合经 {@link DefaultCommandBus} 整批注册后组装总线。
      * <p>
      * 须在 Vert.x 应用装配期（Verticle 部署之前）调用一次——
      * {@link DefaultCommandBus} 构造即快照，注册不可延迟到部署回调
@@ -117,10 +104,6 @@ public class VertxCommandBus extends DefaultCommandBus {
     public static VertxCommandBus create(Vertx vertx, Collection<CommandExecutor<?>> executors) {
         Objects.requireNonNull(vertx, "vertx must not be null");
         Objects.requireNonNull(executors, "executors must not be null");
-        CommandRegistry registry = new CommandRegistry();
-        for (CommandExecutor<?> executor : executors) {
-            registry.register(executor);
-        }
-        return new VertxCommandBus(registry.executors());
+        return new VertxCommandBus(executors);
     }
 }
