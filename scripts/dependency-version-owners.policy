@@ -485,11 +485,11 @@
       ]
     },
     {
-      "bom": "com.querydsl:querydsl-bom",
+      "bom": "io.github.openfeign.querydsl:querydsl-bom",
       "property": "querydsl.version",
       "priority": 100,
       "includes": [
-        "com.querydsl:*"
+        "io.github.openfeign.querydsl:*"
       ]
     },
     {

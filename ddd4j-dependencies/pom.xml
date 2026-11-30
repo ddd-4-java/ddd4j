@@ -550,7 +550,7 @@
         <quarkus-hibernate.version>7.4.9.Final</quarkus-hibernate.version>
         <quarkus.version>3.40.1.2</quarkus.version>
         <quartz.version>2.5.2</quartz.version>
-        <querydsl.version>5.1.0</querydsl.version>
+        <querydsl.version>5.6.1</querydsl.version>
         <r2dbc-h2.version>1.1.0.RELEASE</r2dbc-h2.version>
         <r2dbc-mariadb.version>1.4.1</r2dbc-mariadb.version>
         <r2dbc-mssql.version>1.0.5.RELEASE</r2dbc-mssql.version>
@@ -1278,10 +1278,10 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Source: https://mvnrepository.com/artifact/com.querydsl/querydsl-bom -->
-            <!-- QueryDSL BOM：QueryDSL 类型安全查询框架各模块的版本清单（JPA/JPA/MongoDB 等）。 -->
+            <!-- Source: https://github.com/OpenFeign/querydsl/releases/tag/5.6.1 -->
+            <!-- QueryDSL BOM：包含 CVE-2024-49203 修复的 OpenFeign QueryDSL 5.x 版本清单。 -->
             <dependency>
-                <groupId>com.querydsl</groupId>
+                <groupId>io.github.openfeign.querydsl</groupId>
                 <artifactId>querydsl-bom</artifactId>
                 <version>${querydsl.version}</version>
                 <type>pom</type>
