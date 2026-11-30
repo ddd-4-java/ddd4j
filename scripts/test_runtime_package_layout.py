@@ -5,7 +5,7 @@ from pathlib import Path
 
 RUNTIME = Path(__file__).resolve().parents[1] / "ddd4j-runtime"
 FRAMEWORKS = ("guice", "spring", "quarkus", "micronaut", "helidon", "vertx", "dropwizard")
-ROLES = ("command", "event", "projection", "scheduler")
+ROLES = ("command", "event", "i18n", "subject", "projection", "scheduler")
 REPOSITORY_FRAMEWORKS = ("guice", "spring", "quarkus")
 
 
@@ -22,6 +22,8 @@ class RuntimePackageLayoutTest(unittest.TestCase):
         roles = {
             "command": r".*CommandBus",
             "event": r".*(EventPublisher|EventHandlerRegistry|EventMessageCodec)",
+            "i18n": r".*I18n(Providers?|Factory|Registration|Helper)",
+            "subject": r".*Subject(Providers?|Factory|Registration)",
             "projection": r".*(ViewManager|ProjectionRunner|ProjectionMetrics|ProjectionService|ProjectionFactory)",
             "repository": r".*(ProjectionPosition|PositionRepository|PositionDataRepository)",
             "scheduler": r".*(Scheduler|ScheduleHandle)|Runnable(Job|Holder)",

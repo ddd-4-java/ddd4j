@@ -14,8 +14,6 @@
  */
 package io.ddd4j.micronaut;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandRegistry;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
@@ -38,7 +36,7 @@ import jakarta.inject.Singleton;
 import java.util.Collection;
 
 /**
- * Micronaut 默认 Bean 集，业务 Bean 可按类型覆盖默认 Subject 与 I18n 实现。
+ * Micronaut 事件、命令和运行时生命周期的 Bean 装配。
  */
 @Factory
 public class Ddd4jMicronautFactory {
@@ -53,29 +51,6 @@ public class Ddd4jMicronautFactory {
     @Requires(missingBeans = DomainEventPublisher.class)
     DomainEventPublisher domainEventPublisher(ApplicationEventPublisher<Object> publisher) {
         return new MicronautDomainEventPublisher(publisher);
-    }
-
-    /**
-     * 为没有显式认证实现的应用装配默认主体提供器。
-     *
-     * @param publisher 用来对外分发框架事件的发布器
-     * @return 与应用领域事件关联的默认主体提供器
-     */
-    @Singleton
-    @Requires(missingBeans = SubjectProvider.class)
-    SubjectProvider subjectProvider(DomainEventPublisher publisher) {
-        return new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
-    }
-
-    /**
-     * 提供 Micronaut 应用的默认本地化消息组件。
-     *
-     * @return 应用使用的国际化提供器
-     */
-    @Singleton
-    @Requires(missingBeans = I18nProvider.class)
-    I18nProvider i18nProvider() {
-        return I18nProvider.DEFAULT;
     }
 
     /**

@@ -14,16 +14,45 @@
  */
 package io.ddd4j.vertx;
 
+import io.ddd4j.cache.subject.InMemorySubjectProvider;
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.BaseContext;
+import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
 import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.vertx.core.Vertx;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
  */
 class Ddd4jVertxRuntimeTest extends AbstractRuntimeContractTest {
+
+    @Test
+    void convenienceFactoryRegistersDefaultsAndRestoresThemOnClose() {
+        Vertx vertx = Vertx.vertx();
+        var previousSubject = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
+        var previousI18n = BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class);
+        try (Ddd4jVertxRuntime runtime = Ddd4jVertxRuntime.create(vertx, List.of())) {
+            runtime.start();
+            assertInstanceOf(InMemorySubjectProvider.class,
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertSame(I18nProvider.DEFAULT, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
+        } finally {
+            vertx.close().toCompletionStage().toCompletableFuture().join();
+        }
+        assertEquals(previousSubject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class));
+        assertEquals(previousI18n, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class));
+    }
 
     /**
      * 为契约测试构造当前框架的运行实例。

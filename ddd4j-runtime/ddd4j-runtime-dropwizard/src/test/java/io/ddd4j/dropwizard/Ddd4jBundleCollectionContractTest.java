@@ -1,5 +1,6 @@
 package io.ddd4j.dropwizard;
 
+import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -7,6 +8,7 @@ import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.dropwizard.scheduler.DropwizardProjectionScheduler;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.dropwizard.core.Application;
@@ -139,6 +141,8 @@ class Ddd4jBundleCollectionContractTest {
         NativeApplication.bundle = new Ddd4jBundle<>();
         DropwizardTestSupport<Configuration> support = support();
         Object previous = BaseContext.get(SpiKeys.COMMAND_BUS, CommandBus.class);
+        var previousSubject = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
+        var previousI18n = BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class);
         try {
             support.before();
             assertTrue(support.getLocalPort() > 0);
@@ -147,11 +151,16 @@ class Ddd4jBundleCollectionContractTest {
                     .filter(value -> value instanceof JettyManaged && ((JettyManaged) value).getManaged() instanceof Ddd4jDropwizardRuntime).count();
             assertEquals(1, managed);
             assertTrue(support.getEnvironment().healthChecks().getNames().contains("ddd4j-readiness"));
+            assertInstanceOf(InMemorySubjectProvider.class,
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertSame(I18nProvider.DEFAULT, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
             assertNoProjectionThreads();
         } finally {
             support.after();
         }
         assertEquals(previous, BaseContext.get(SpiKeys.COMMAND_BUS, CommandBus.class));
+        assertEquals(previousSubject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class));
+        assertEquals(previousI18n, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class));
     }
 
     /**

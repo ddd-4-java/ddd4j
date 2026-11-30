@@ -16,14 +16,18 @@ package io.ddd4j.micronaut.projection;
 
 import io.ddd4j.micronaut.scheduler.MicronautProjectionScheduler;
 
+import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.*;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.micronaut.command.MicronautCommandBus;
 import io.ddd4j.runtime.testkit.AbstractCqrsRuntimeContractTest;
 import io.ddd4j.runtime.testkit.CqrsRuntimeContract;
+import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.inject.qualifiers.Qualifiers;
@@ -88,7 +92,31 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
             assertFalse(context.containsBean(ProjectionPositionRepository.class));
             assertFalse(context.containsBean(EventChunkReader.class));
             assertFalse(context.containsBean(ViewScheduler.class));
+            assertInstanceOf(InMemorySubjectProvider.class, context.getBean(SubjectProvider.class));
+            assertSame(I18nProvider.DEFAULT, context.getBean(I18nProvider.class));
         }
+    }
+
+    @Test
+    void nativeContextPrefersApplicationProvidersAndRestoresRegistrationsOnClose() {
+        SubjectProvider subject = new RuntimeFixtures().subjectProvider();
+        I18nProvider i18n = (key, args) -> "application";
+        var previousSubject = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
+        var previousI18n = BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class);
+
+        try (ApplicationContext context = ApplicationContext.builder().build()) {
+            context.registerSingleton(SubjectProvider.class, subject);
+            context.registerSingleton(I18nProvider.class, i18n);
+            context.start();
+
+            assertSame(subject, context.getBean(SubjectProvider.class));
+            assertSame(i18n, context.getBean(I18nProvider.class));
+            assertSame(subject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertSame(i18n, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
+        }
+
+        assertEquals(previousSubject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class));
+        assertEquals(previousI18n, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class));
     }
 
     /**

@@ -14,23 +14,64 @@
  */
 package io.ddd4j.spring.context;
 
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
 import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.ddd4j.spring.config.SpringCoreConfig;
+import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
  */
 class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
+
+    @Test
+    void bridgeKeepsSubjectOptionalWhenApplicationProvidesNoBean() {
+        var previousSpi = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
+        SubjectProvider previousSubject = SubjectKit.subjectProvider;
+
+        try (var context = new AnnotationConfigApplicationContext(SpringContextBridge.class)) {
+            assertEquals(0, context.getBeanNamesForType(SubjectProvider.class).length);
+            assertEquals(previousSpi, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class));
+            assertSame(previousSubject, SubjectKit.subjectProvider);
+        }
+    }
+
+    @Test
+    void bridgeRestoresLegacySubjectAndDataProvidersOnClose() {
+        SubjectProvider previousSubject = SubjectKit.subjectProvider;
+        SubjectDataProvider previousData = SubjectKit.dataProvider;
+        SubjectProvider applicationSubject = new RuntimeFixtures().subjectProvider();
+        SubjectDataProvider applicationData = new SubjectDataProvider() { };
+
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(SpringContextBridge.class);
+            context.registerBean(SubjectProvider.class, () -> applicationSubject);
+            context.registerBean(SubjectDataProvider.class, () -> applicationData);
+            context.refresh();
+
+            assertSame(applicationSubject, SubjectKit.subjectProvider);
+            assertSame(applicationData, SubjectKit.dataProvider);
+        }
+
+        assertSame(previousSubject, SubjectKit.subjectProvider);
+        assertSame(previousData, SubjectKit.dataProvider);
+    }
 
     /**
      * 为契约测试构造当前框架的运行实例。

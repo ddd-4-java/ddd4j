@@ -23,7 +23,7 @@ import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.spring.subject.SpringSubjectRegistration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.ObjectProvider;
@@ -76,22 +76,7 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
      * 管理当前示例或测试所拥有的 SPI 注册资源。
      */
     private SpiRegistrationScope registrationScope;
-    /**
-     * 当前桥接装配到兼容主体入口的框架提供器。
-     */
-    private SubjectProvider registeredSubjectProvider;
-    /**
-     * 为认证主体提供角色、权限等业务数据的组件。
-     */
-    private SubjectDataProvider registeredSubjectDataProvider;
-    /**
-     * 安装框架主体提供器前已存在的全局提供器。
-     */
-    private SubjectProvider previousSubjectProvider;
-    /**
-     * 进入当前执行范围前保存的组件，退出时用于恢复 <code>SubjectDataProvider</code>。
-     */
-    private SubjectDataProvider previousSubjectDataProvider;
+    private final SpringSubjectRegistration subjectRegistration = new SpringSubjectRegistration();
 
     /**
      * 创建 Spring 服务到框架上下文的桥接器。
@@ -134,10 +119,7 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
             log.warn("No DomainEventPublisher bean found. DomainEvent.publish() will fail.");
         }
 
-        SubjectProvider subjectProvider = subjectProviderProvider.getIfAvailable();
-        if (Objects.nonNull(subjectProvider)) {
-            scope.register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
-        }
+        SubjectProvider subjectProvider = subjectRegistration.register(scope, subjectProviderProvider);
 
         SubjectDataProvider subjectDataProvider = subjectDataProviderProvider.getIfAvailable();
         I18nProvider i18nProvider = i18nProviderProvider.getIfAvailable();
@@ -152,7 +134,7 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
 
         scope.start();
         registrationScope = scope;
-        registerLegacySubjectFacade(subjectProvider, subjectDataProvider);
+        subjectRegistration.installLegacyProviders(subjectProvider, subjectDataProvider);
         log.info("Spring ddd4j SPI services initialized");
     }
 
@@ -165,41 +147,6 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
             registrationScope.close();
             registrationScope = null;
         }
-        restoreLegacySubjectFacade();
-    }
-
-    /**
-     * 按当前主体及其数据提供器装配兼容调用所用的主体入口。
-     *
-     * @param subjectProvider     从当前认证框架解析主体的组件
-     * @param subjectDataProvider 提供角色和权限数据的桥接组件
-     */
-    private void registerLegacySubjectFacade(SubjectProvider subjectProvider, SubjectDataProvider subjectDataProvider) {
-        if (Objects.nonNull(subjectProvider)) {
-            previousSubjectProvider = SubjectKit.subjectProvider;
-            registeredSubjectProvider = subjectProvider;
-            SubjectKit.register(subjectProvider);
-        }
-        if (Objects.nonNull(subjectDataProvider)) {
-            previousSubjectDataProvider = SubjectKit.dataProvider;
-            registeredSubjectDataProvider = subjectDataProvider;
-            SubjectKit.setDataProvider(subjectDataProvider);
-        }
-    }
-
-    /**
-     * 当共享主体入口仍归当前桥接所有时恢复旧提供器。
-     */
-    private void restoreLegacySubjectFacade() {
-        if (Objects.equals(SubjectKit.subjectProvider, registeredSubjectProvider)) {
-            SubjectKit.register(previousSubjectProvider);
-        }
-        if (Objects.equals(SubjectKit.dataProvider, registeredSubjectDataProvider)) {
-            SubjectKit.setDataProvider(previousSubjectDataProvider);
-        }
-        registeredSubjectProvider = null;
-        registeredSubjectDataProvider = null;
-        previousSubjectProvider = null;
-        previousSubjectDataProvider = null;
+        subjectRegistration.close();
     }
 }

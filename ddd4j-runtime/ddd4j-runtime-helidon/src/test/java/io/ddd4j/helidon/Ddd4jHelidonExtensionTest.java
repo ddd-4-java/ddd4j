@@ -14,6 +14,7 @@
  */
 package io.ddd4j.helidon;
 
+import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
@@ -103,8 +104,10 @@ class Ddd4jHelidonExtensionTest {
      */
     @Test
     void releasesRemainingReferencesAndKeepsFirstShutdownFailure() {
-        CreationalContext<SubjectProvider> first = bind(SubjectProvider.class, mock(SubjectProvider.class));
-        CreationalContext<I18nProvider> second = bind(I18nProvider.class, I18nProvider.DEFAULT);
+        SubjectProvider subject = mock(SubjectProvider.class);
+        I18nProvider i18n = (key, args) -> "application";
+        CreationalContext<SubjectProvider> first = bind(SubjectProvider.class, subject);
+        CreationalContext<I18nProvider> second = bind(I18nProvider.class, i18n);
         LinkageError firstFailure = new LinkageError("first context release failed");
         IllegalStateException secondFailure = new IllegalStateException("second context release failed");
         doThrow(firstFailure).when(first).release();
@@ -113,6 +116,8 @@ class Ddd4jHelidonExtensionTest {
         extension.start(afterDeploymentValidation, beanManager);
 
         try {
+            assertSame(subject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertSame(i18n, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
             LinkageError thrown = assertThrows(LinkageError.class, () -> extension.stop(beforeShutdown));
             assertSame(firstFailure, thrown);
             assertArrayEquals(new Throwable[]{secondFailure}, thrown.getSuppressed());
@@ -165,14 +170,21 @@ class Ddd4jHelidonExtensionTest {
     }
 
     /**
-     * 验证<code>extension.start(afterDeploymentValidation, beanManager)</code> 正常返回。
+     * CDI 未提供业务 Bean 时注册共享的默认实现。
      */
     @Test
     void startInitializesRuntimeWithDefaults() {
         when(beanManager.getBeans(any(Class.class))).thenReturn(Collections.emptySet());
 
         Ddd4jHelidonExtension extension = new Ddd4jHelidonExtension();
-        assertDoesNotThrow(() -> extension.start(afterDeploymentValidation, beanManager));
+        try {
+            extension.start(afterDeploymentValidation, beanManager);
+            assertInstanceOf(InMemorySubjectProvider.class,
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertSame(I18nProvider.DEFAULT, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
+        } finally {
+            extension.stop(beforeShutdown);
+        }
     }
 
     /**
