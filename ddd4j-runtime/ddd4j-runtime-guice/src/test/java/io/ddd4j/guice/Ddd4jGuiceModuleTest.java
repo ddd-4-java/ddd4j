@@ -14,6 +14,12 @@
  */
 package io.ddd4j.guice;
 
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
+import io.ddd4j.core.ddd.event.DomainEvent;
+import io.ddd4j.core.ddd.event.EntityId;
+import java.util.ArrayList;
+import java.util.List;
 import io.ddd4j.core.api.R;
 
 import org.apache.ibatis.session.SqlSessionManager;
@@ -437,4 +443,28 @@ class Ddd4jGuiceModuleTest {
         }
     }
 
+    /** Object 入口应把普通对象和领域事件各发布一次，并忽略空值。 */
+    @Test
+    void objectPublisherDeliversPlainAndDomainEvents() {
+        Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
+        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
+            List<Object> received = new ArrayList<>();
+            injector.getInstance(EventBus.class).register(new Object() {
+                @Subscribe
+                public void on(Object event) {
+                    received.add(event);
+                }
+            });
+            DomainEventPublisher publisher = injector.getInstance(DomainEventPublisher.class);
+            Object plainEvent = new Object();
+            Object domainEvent = new DomainEvent<EntityId>() {
+            };
+
+            publisher.publish(plainEvent);
+            publisher.publish(domainEvent);
+            publisher.publish((Object) null);
+
+            assertEquals(List.of(plainEvent, domainEvent), received);
+        }
+    }
 }

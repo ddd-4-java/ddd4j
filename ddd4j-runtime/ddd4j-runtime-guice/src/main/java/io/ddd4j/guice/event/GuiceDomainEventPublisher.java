@@ -63,4 +63,18 @@ public class GuiceDomainEventPublisher implements DomainEventPublisher {
         eventBus.post(event);
     }
 
+    /**
+     * 通过本地事件总线发布对象，领域事件沿用类型化入口。
+     *
+     * @param event 待发布的对象，空值会被忽略
+     */
+    @Override
+    public void publish(Object event) {
+        if (event instanceof DomainEvent<?> domainEvent) {
+            publish(domainEvent);
+        } else if (Objects.nonNull(event)) {
+            log.debug("Publishing Guice event: {}", event.getClass().getSimpleName());
+            eventBus.post(event);
+        }
+    }
 }
