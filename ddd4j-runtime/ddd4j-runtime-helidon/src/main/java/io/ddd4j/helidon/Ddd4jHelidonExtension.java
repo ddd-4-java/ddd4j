@@ -15,8 +15,6 @@
 package io.ddd4j.helidon;
 
 import io.ddd4j.helidon.event.HelidonDomainEventPublisher;
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
@@ -33,6 +31,8 @@ import javax.enterprise.event.Observes;
 import javax.enterprise.inject.spi.*;
 import javax.enterprise.util.TypeLiteral;
 import javax.inject.Singleton;
+import io.ddd4j.helidon.i18n.HelidonI18nProviders;
+import io.ddd4j.helidon.subject.HelidonSubjectProviders;
 import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.Type;
@@ -161,14 +161,9 @@ public final class Ddd4jHelidonExtension implements Extension {
     void start(@Observes AfterDeploymentValidation event, BeanManager beanManager) {
         try {
             HelidonDomainEventPublisher publisher = new HelidonDomainEventPublisher(beanManager);
-            SubjectProvider subjectProvider = bean(beanManager, SubjectProvider.class);
-            if (Objects.isNull(subjectProvider)) {
-                subjectProvider = new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
-            }
-            I18nProvider i18nProvider = bean(beanManager, I18nProvider.class);
-            if (Objects.isNull(i18nProvider)) {
-                i18nProvider = I18nProvider.DEFAULT;
-            }
+            SubjectProvider subjectProvider = HelidonSubjectProviders.resolve(
+                    bean(beanManager, SubjectProvider.class), publisher);
+            I18nProvider i18nProvider = HelidonI18nProviders.resolve(bean(beanManager, I18nProvider.class));
             CommandBus commandBus = bean(beanManager, CommandBus.class);
             if (Objects.isNull(commandBus)) {
                 commandBus = new DefaultCommandBus(commandExecutors(beanManager));

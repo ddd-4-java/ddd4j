@@ -23,6 +23,7 @@ import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nRegistration;
 import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
 import io.dropwizard.lifecycle.Managed;
 
@@ -98,9 +99,9 @@ public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
         this.projectionManager = projectionManager;
         this.registrations = new SpiRegistrationScope()
                 .register(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, publisher)
-                .register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider)
-                .register(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider)
-                .register(SpiKeys.COMMAND_BUS, CommandBus.class, commandBus);
+                .register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
+        DropwizardI18nRegistration.register(registrations, i18nProvider);
+        registrations.register(SpiKeys.COMMAND_BUS, CommandBus.class, commandBus);
         this.subjectRegistration = new SubjectKitRegistrationScope(subjectProvider);
         this.readinessRegistry = new RuntimeReadinessRegistry(readinessContributors);
     }
