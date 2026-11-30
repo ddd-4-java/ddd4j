@@ -14,6 +14,7 @@
  */
 package io.ddd4j.micronaut;
 
+import io.ddd4j.micronaut.event.MicronautDomainEventPublisher;
 import io.ddd4j.cache.subject.InMemorySubject;
 import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -25,7 +26,7 @@ import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.micronaut.command.MicronautCommandBus;
-import io.ddd4j.micronaut.cqrs.MicronautProjectionViewManager;
+import io.ddd4j.micronaut.projection.MicronautProjectionViewManager;
 import io.micronaut.context.BeanContext;
 import io.micronaut.context.annotation.Bean;
 import io.micronaut.context.annotation.Context;

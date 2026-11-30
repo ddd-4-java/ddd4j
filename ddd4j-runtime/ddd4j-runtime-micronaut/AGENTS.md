@@ -4,13 +4,15 @@ Micronaut Bean 工厂、投影调度及启停。
 
 ## 实现与调用
 
-从 [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)、[Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java)、[MicronautDomainEventPublisher](src/main/java/io/ddd4j/micronaut/MicronautDomainEventPublisher.java) 进入。
+从 [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)、[Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java)、[MicronautDomainEventPublisher](src/main/java/io/ddd4j/micronaut/event/MicronautDomainEventPublisher.java) 进入。
 
 修改 `Ddd4jMicronautRuntime` 时，核对公开入口 `start`、`readiness`、`close` 的调用方。
 
+事件发布器位于 `event`，投影管理器位于 `projection`，调度器位于 `scheduler`。框架入口、配置键和生命周期契约保持不变；消费者使用迁移后的完整类名。
+
 ## 回归
 
-- [MicronautCqrsRuntimeContractTest](src/test/java/io/ddd4j/micronaut/cqrs/MicronautCqrsRuntimeContractTest.java)。
+- [MicronautCqrsRuntimeContractTest](src/test/java/io/ddd4j/micronaut/projection/MicronautCqrsRuntimeContractTest.java)。
 
 - [Ddd4jMicronautReadinessHealthIndicatorTest](src/test/java/io/ddd4j/micronaut/health/Ddd4jMicronautReadinessHealthIndicatorTest.java) 中可从 `shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails` 定位断言。
 
@@ -46,7 +48,7 @@ Micronaut Bean 工厂、投影调度及启停。
 
 ### 实现与调用
 
-从 [MicronautProjectionScheduler](src/main/java/io/ddd4j/micronaut/cqrs/MicronautProjectionScheduler.java)、[MicronautProjectionViewManager](src/main/java/io/ddd4j/micronaut/cqrs/MicronautProjectionViewManager.java) 进入。
+从 [MicronautProjectionScheduler](src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java)、[MicronautProjectionViewManager](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java) 进入。
 
 修改 `MicronautProjectionScheduler` 时，核对公开入口 `schedule`、`run`、`cancel`、`isActive` 的调用方。
 
@@ -56,7 +58,7 @@ Micronaut Bean 工厂、投影调度及启停。
 
 - [MicronautProjectionSchedulerIT](src/test/java/io/ddd4j/micronaut/cqrs/MicronautProjectionSchedulerIT.java) 中可从 `scheduler_schedule_应返回activeHandle_cancel后应inactive`、`viewManager_start_stop_应管理生命周期` 定位断言。
 
-- [MicronautProjectionSchedulerRaceTest](src/test/java/io/ddd4j/micronaut/cqrs/MicronautProjectionSchedulerRaceTest.java) 中可从 `completedInitialSubmissionCannotReplaceRescheduledFuture` 定位断言。
+- [MicronautProjectionSchedulerRaceTest](src/test/java/io/ddd4j/micronaut/scheduler/MicronautProjectionSchedulerRaceTest.java) 中可从 `completedInitialSubmissionCannotReplaceRescheduledFuture` 定位断言。
 
 - [ProjectionMicronautModuleIndependenceTest](src/test/java/io/ddd4j/micronaut/cqrs/arch/ProjectionMicronautModuleIndependenceTest.java)。
 

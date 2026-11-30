@@ -82,7 +82,7 @@ public class GuiceContext {
      *
      * @param inj Guice Injector
      */
-    public static void setInjector(Injector inj) {
+    public static synchronized void setInjector(Injector inj) {
         if (Objects.nonNull(injector)) {
             log.warn("GuiceContext already initialized, overwriting existing Injector");
         }
@@ -223,6 +223,17 @@ public class GuiceContext {
         injector = null;
         ATTRIBUTES.clear();
         initSignal = new CountDownLatch(1);
+    }
+
+    /**
+     * 仅当指定 Injector 仍是当前注册时清理运行期上下文。
+     *
+     * @param owner 正在关闭的运行时所持有的 Injector
+     */
+    public static synchronized void clearIfOwnedBy(Injector owner) {
+        if (Objects.nonNull(owner) && injector == owner) {
+            clear();
+        }
     }
 
     /**

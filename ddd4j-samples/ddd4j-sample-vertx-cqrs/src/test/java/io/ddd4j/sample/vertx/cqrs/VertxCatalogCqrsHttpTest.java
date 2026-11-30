@@ -3,7 +3,7 @@ package io.ddd4j.sample.vertx.cqrs;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
 import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.vertx.VertxDomainEventPublisher;
+import io.ddd4j.vertx.event.VertxDomainEventPublisher;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;

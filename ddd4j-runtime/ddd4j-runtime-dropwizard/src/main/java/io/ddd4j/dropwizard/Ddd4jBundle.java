@@ -14,6 +14,8 @@
  */
 package io.ddd4j.dropwizard;
 
+import io.ddd4j.dropwizard.health.Ddd4jDropwizardReadinessHealthCheck;
+import io.ddd4j.dropwizard.event.DropwizardDomainEventPublisher;
 import io.ddd4j.cache.subject.InMemorySubject;
 import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -23,7 +25,7 @@ import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.dropwizard.command.DropwizardCommandBus;
-import io.ddd4j.dropwizard.cqrs.DropwizardProjectionViewManager;
+import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
 import io.dropwizard.core.Configuration;
 import io.dropwizard.core.ConfiguredBundle;
 import io.dropwizard.core.setup.Bootstrap;

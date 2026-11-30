@@ -980,7 +980,7 @@ def validate_platform_test_namespace_mappings(
         "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/"
         "io/ddd4j/helidon/command/arch/CqrsHelidonModuleIndependenceTest.java",
         "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/"
-        "io/ddd4j/helidon/cqrs/arch/ProjectionHelidonModuleIndependenceTest.java",
+        "io/ddd4j/helidon/projection/arch/ProjectionHelidonModuleIndependenceTest.java",
         "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/"
         "io/ddd4j/quarkus/command/arch/CqrsQuarkusModuleIndependenceTest.java",
     }
