@@ -145,9 +145,9 @@
     {
       "path": "config/dependencies/alignment-policy.json",
       "sha256ByJdk": {
-        "8": "2002c291f52fcf283f2a9e26a71384f8c7fd2931ebca7e66a45096d396900b26",
+        "8": "8751b8510197bd1c84aa84633c0926db6c6cbc900d07f6506f65f2a525580ff4",
         "17": "5c02edc1065b1fa1d6d0e5f6654fd9de44c0baef07d297cc1120b12a35dc5113",
-        "21": "c78a9c6ed93523681bfa4d27e0dcbc314f720e1314cc02cf7f3b6e57f854b3cd"
+        "21": "6fd91c7d1fc9beb3a01d8aca9794f26fad697138beab384be1edc72e61aedf01"
       },
       "evidence": "三线分别执行 T03 strict-artifacts 门禁；这里仅豁免已哈希锁定的配置内容差异"
     },
