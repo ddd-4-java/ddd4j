@@ -2618,17 +2618,17 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStore.java",
       "sourceSha256": [
-        "163c545f55cb73edd2c3f100a1137859bf4f60ba46c50117b64f3e6bc7bc93d6",
-        "477d520939bc9391441c59d696e6f5dfe002615b8ef4a86358616c8f7addf6ed",
-        "d9dd92965ef80a3b2922e0368125cf2769ba86c6ae3fee9baa7cc11b98ebcb34"
+        "5baa3801f6a1aa512632b3e7293a9611ffa92283dd3703d3b18199cf67ee8293",
+        "da1eca9190c7ec32d066a94ae23d15fdcf2fc4d29177ba1c36553a5b139637d5",
+        "0f46b86de8ced5d72a598d9009a1d664168adaebe8219796ed22103d97bfa08e"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStoreTest.java",
       "testSha256ByJdk": {
-        "8": "f13bc75dc38aa55763c300cdb0dd058760644683b871ce2df9d1406b97f57841",
-        "17": "42f00a210401ecfabb90feda5352551fcbd1a3c355597fb427286ba2b9788b77",
-        "21": "42f00a210401ecfabb90feda5352551fcbd1a3c355597fb427286ba2b9788b77"
+        "8": "5b6ee143a0e8cb4bb6cd28ac7a8c83bcf250de185ef6a6be29b1d3b0c8ef7a0e",
+        "17": "5f9d57bf25a03cbf3d0515b208e88fe83e6ecc3a7c72c4198cdd8b5006c47086",
+        "21": "1591c94649814127355061ce3cf958180a2fd5206b8bad17637f91cc8f9fd568"
       },
-      "reason": "R2DBC 事件存储读写与乐观锁逻辑共用。Java 8 使用显式 instanceof 强转，高两线使用模式变量。映射器按 Jackson 2/3 构建，三线 H2 异步测试方法一致，覆盖类型化 ID、版本、时间、载荷和因果链。第二条 INSERT 触发 H2 约束后整批回滚。事务写入完成、发出 COMMIT 之前取消也整批回滚，再释放连接。两种路径均验证原版本重试与连续位点。"
+      "reason": "三线使用各自 Jackson 配置和 Java 类型判断语法。R2DBC 第二条 INSERT 失败或提交前取消后，H2 回归均验证整批回滚、连接释放、原版本重试和连续位置。"
     },
     {
       "path": "ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/error/GlobalErrorWebExceptionHandler.java",
