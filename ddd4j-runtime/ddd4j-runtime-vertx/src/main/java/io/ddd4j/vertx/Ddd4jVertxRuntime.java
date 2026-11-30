@@ -15,8 +15,6 @@
 package io.ddd4j.vertx;
 
 import io.ddd4j.vertx.event.VertxDomainEventPublisher;
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.SpiRegistrationScope;
 import io.ddd4j.core.context.ThreadContext;
@@ -31,6 +29,8 @@ import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
 import io.ddd4j.vertx.command.VertxCommandBus;
 import io.ddd4j.vertx.projection.VertxProjectionViewManager;
+import io.ddd4j.vertx.i18n.VertxI18nRegistration;
+import io.ddd4j.vertx.subject.VertxSubjectProviders;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 
@@ -93,9 +93,9 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
         this.vertx = Objects.requireNonNull(vertx, "vertx must not be null");
         this.registrations = new SpiRegistrationScope()
                 .register(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, publisher)
-                .register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider)
-                .register(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider)
-                .register(SpiKeys.COMMAND_BUS, CommandBus.class, commandBus);
+                .register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
+        VertxI18nRegistration.register(registrations, i18nProvider);
+        registrations.register(SpiKeys.COMMAND_BUS, CommandBus.class, commandBus);
         this.subjectRegistration = new SubjectKitRegistrationScope(subjectProvider);
         this.readinessRegistry = new RuntimeReadinessRegistry(readinessContributors);
     }
@@ -110,7 +110,7 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
     public static Ddd4jVertxRuntime create(Vertx vertx, Collection<CommandExecutor<?>> executors) {
         CommandBus commandBus = VertxCommandBus.create(vertx, executors);
         VertxDomainEventPublisher publisher = new VertxDomainEventPublisher(vertx);
-        SubjectProvider subjectProvider = new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
+        SubjectProvider subjectProvider = VertxSubjectProviders.createDefault(publisher);
         return new Ddd4jVertxRuntime(vertx, publisher, subjectProvider, I18nProvider.DEFAULT,
                 commandBus);
     }
