@@ -79,6 +79,12 @@
       }
     },
     "org.glassfish:javax.el": {
+      "8": {
+        "coordinates": [
+          "org.glassfish:jakarta.el"
+        ],
+        "reason": "GlassFish EL 3.0.4 保留 javax.el API，并取代已退役的旧 Maven 坐标"
+      },
       "17": {
         "coordinates": [
           "org.glassfish.expressly:expressly"
@@ -323,9 +329,9 @@
     "org.glassfish.expressly:expressly": {
       "8": {
         "coordinates": [
-          "org.glassfish:javax.el"
+          "org.glassfish:jakarta.el"
         ],
-        "reason": "Java 8 / javax.el 使用 GlassFish EL 3 实现；父POM已迁移并通过目标回归"
+        "reason": "Java 8 使用保留 javax.el API 的 GlassFish EL 3.0.4"
       }
     },
     "io.github.openfeign:feign-form": {
