@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
  * {@code META-INF/services/io.ddd4j.core.cqrs.command.CommandExecutor} 注册样例执行器，
  * JDK {@link ServiceLoader} 迭代成集合供入 {@code create} 工厂）＋真实执行器服务
  * （零 mock）——完整验证「真实 {@code Vertx.vertx()} 实例生命周期（close in
- * AfterEach）→ ServiceLoader 迭代收集 → CommandRegistry 整批注册 →
+ * AfterEach）→ ServiceLoader 迭代收集 → DefaultCommandBus 装配注册 →
  * DefaultCommandBus 快照组装」的装配链与 ddd4j-core 的分发契约。三用例与 SPI 侧
  * {@code CommandRegistryTest} 及 {@code SpringCommandBusIT}／
  * {@code HelidonCommandBusIT} 对齐：
@@ -141,7 +141,7 @@ class VertxCommandBusIT {
     void 装配期冲突_整批拒绝应自工厂传播() {
         // 供入「多类型占位执行器（SampleCommand + CompanionCommand）+ 真实
         // ServiceLoader 发现的候选集合」：占位方与 services 文件中的
-        // SampleCommandHandler 在 SampleCommand 撞型 → CommandRegistry 整批拒绝的
+        // SampleCommandHandler 在 SampleCommand 撞型，装配阶段的
         // ISE 自 create 工厂直接传播（装配期立即暴露，未拦截）。
         List<CommandExecutor<?>> executors = new ArrayList<>();
         executors.add(new OverlappingMultiTypeHandler());
@@ -164,6 +164,107 @@ class VertxCommandBusIT {
 
         assertThat(exception).isNotNull();
         assertThat(exception.getMessage()).contains(UnknownCommand.class.getName());
+    }
+
+    /**
+     * 验证<code>bus.execute(new SampleCommand()).isOk()</code>为真。
+     */
+    @Test
+    void factoryCapturesSnapshotAndRejectsRepeatedSameExecutor() {
+        List<CommandExecutor<?>> candidates = new ArrayList<>(discover());
+        VertxCommandBus bus = VertxCommandBus.create(vertx, candidates);
+        candidates.clear();
+        assertThat(bus.execute(new SampleCommand()).isOk()).isTrue();
+        CommandExecutor<?> same = discover().get(0);
+        assertThat(catchThrowableOfType(IllegalStateException.class,
+                () -> VertxCommandBus.create(vertx, Arrays.asList(same, same))))
+                .hasMessageContaining(SampleCommand.class.getName());
+    }
+
+    /**
+     * 验证<code>first</code> 等于 <code>second</code>，<code>bus.&lt;String&gt;execute(new SampleCommand()).getData()</code> 包含 <code>"sample"</code>，<code>bus.&lt;String&gt;execute(new CompanionCommand()).getData()</code> 包含 <code>"companion"</code>。
+     */
+    @Test
+    void routesDistinctCommandTypesEvenWhenExecutorsCompareEqual() {
+        CommandExecutor<?> first = new EqualExecutor(SampleCommand.class, "sample");
+        CommandExecutor<?> second = new EqualExecutor(CompanionCommand.class, "companion");
+        assertThat(first).isEqualTo(second);
+
+        VertxCommandBus bus = VertxCommandBus.create(vertx, Arrays.asList(first, second));
+
+        assertThat(bus.<String>execute(new SampleCommand()).getData()).isEqualTo("sample");
+        assertThat(bus.<String>execute(new CompanionCommand()).getData()).isEqualTo("companion");
+    }
+
+    /**
+     * 接收测试命令并返回可断言结果的执行器替身。
+     */
+    private static final class EqualExecutor implements CommandExecutor<Command> {
+        /**
+         * 选择测试命令执行器时使用的命令类型。
+         */
+        private final Class<? extends Command> commandType;
+        /**
+         * 执行被测操作后保存的结果。
+         */
+        private final String result;
+
+        /**
+         * 设置 <code>commandType</code>、<code>result</code>，用于构造 <code>EqualExecutor</code> 测试实例。
+         *
+         * @param commandType 用于初始化 <code>EqualExecutor</code> 的 <code>Class&lt;? extends Command&gt;</code> 值
+         * @param result      执行被测操作后保存的结果
+         */
+        private EqualExecutor(Class<? extends Command> commandType, String result) {
+            this.commandType = commandType;
+            this.result = result;
+        }
+
+        /**
+         * 声明当前处理器可以接收的命令类型。
+         *
+         * <p>测试夹具会调用 <code>Collections.singleton(commandType)</code>。</p>
+         *
+         * @return 实际返回<code>Collections.singleton(commandType)</code>
+         */
+        @Override
+        public Set<Class<? extends Command>> supportedCommands() {
+            return Collections.singleton(commandType);
+        }
+
+        /**
+         * 用当前处理器执行传入命令或操作。
+         *
+         * <p>测试夹具会调用 <code>R.ok(result)</code>。</p>
+         *
+         * @param command 命令对象
+         * @return 实际返回<code>R.ok(result)</code>
+         */
+        @Override
+        public R<String> execute(Command command) {
+            return R.ok(result);
+        }
+
+        /**
+         * 比较两个对象的值是否相等。
+         *
+         * @param other 与当前对象比较的对象
+         * @return 对象满足此实现的相等条件时为真
+         */
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof EqualExecutor;
+        }
+
+        /**
+         * 计算与对象相等条件一致的哈希值。
+         *
+         * @return 由参与相等比较的状态计算出的哈希值
+         */
+        @Override
+        public int hashCode() {
+            return EqualExecutor.class.hashCode();
+        }
     }
 
     /** 用于验证多类型处理器撞型拒绝的伴随命令。 */
