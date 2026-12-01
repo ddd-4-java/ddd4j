@@ -14,6 +14,8 @@
  */
 package io.ddd4j.web.helidon;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -67,7 +69,16 @@ import static org.mockito.Mockito.when;
 /** \u5b9e\u73b0 <code>AbstractWebContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>setUp()</code>\u3001<code>tearDown()</code>\u3001<code>client()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
 class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
 
-    /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 执行真实请求供公共 HTTP 合同断言使用的客户端。
+     */
     private final WebContractClient contractClient = new HelidonContractClient();
     /** 保存 <code>server</code> 对应的 <code>Server</code> 数据。 */
     private static Server server;
@@ -219,6 +230,7 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
             data.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
             data.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
             data.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+            data.put("message", I18nKit.get("ddd4j.test.localized-order"));
             return R.ok(data);
         }
 

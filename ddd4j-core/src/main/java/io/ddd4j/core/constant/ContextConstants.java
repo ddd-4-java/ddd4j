@@ -20,7 +20,12 @@ package io.ddd4j.core.constant;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
 public class ContextConstants {
-    /** \u4e0a\u4e0b\u6587\u4e2d\u4fdd\u5b58\u8bf7\u6c42\u53c2\u6570\u7684\u952e\u3002 */
+    /** 当前线程已进入一个独立的 Web 请求作用域。 */
+    public static final String WEB_REQUEST = "ddd4j.web.request.active";
+
+    /**
+     * 上下文中保存请求参数的键。
+     */
     public static final String REQUEST_PARAMS = "request-params";
     /** \u4e0a\u4e0b\u6587\u4e2d\u4fdd\u5b58\u8bf7\u6c42\u4f53\u7684\u952e\u3002 */
     public static final String REQUEST_BODY = "request-body";

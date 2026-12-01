@@ -14,6 +14,8 @@
  */
 package io.ddd4j.core.i18n;
 
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.kit.lang.StrKit;
 
 import java.text.MessageFormat;
@@ -66,9 +68,10 @@ public interface I18nProvider {
             return null;
         }
         // 1. 先尝试从 i18n 资源加载（资源文件使用 {0} 风格）
+        Locale locale = ThreadContext.get(ContextConstants.LOCALE, Locale.class).orElseGet(Locale::getDefault);
         String pattern = null;
         try {
-            ResourceBundle bundle = ResourceBundle.getBundle("i18n/messages", Locale.getDefault());
+            ResourceBundle bundle = ResourceBundle.getBundle("i18n/messages", locale);
             pattern = bundle.getString(key);
         } catch (MissingResourceException e) {
             // 找不到资源文件或 key，pattern 保持 null
@@ -78,7 +81,7 @@ public interface I18nProvider {
             if (Objects.isNull(args) || args.length == 0) {
                 return pattern;
             }
-            return MessageFormat.format(pattern, args);
+            return new MessageFormat(pattern, locale).format(args);
         }
         // 3. 未命中资源：把原始 key 当作纯文本，按 SLF4J {} 风格按序替换
             return Internals.formatSlfStyle(key, args);

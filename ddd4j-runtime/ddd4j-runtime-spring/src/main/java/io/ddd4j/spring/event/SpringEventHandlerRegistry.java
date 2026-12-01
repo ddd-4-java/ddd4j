@@ -21,8 +21,11 @@ import io.ddd4j.core.cqrs.query.View;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.stereotype.Component;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
@@ -94,7 +97,7 @@ public class SpringEventHandlerRegistry implements SmartInitializingSingleton {
      */
     private void registerIfAnnotated(Method method, Class<? extends java.lang.annotation.Annotation> annotationType) {
         if (method.isAnnotationPresent(annotationType)) {
-            java.lang.annotation.Annotation annotation = method.getAnnotation(annotationType);
+            Annotation annotation = AnnotatedElementUtils.getMergedAnnotation(method, annotationType);
             Class<?> eventType = extractEventType(annotation);
             if (Objects.nonNull(eventType)) {
                 handlerTable.put(eventType, method);

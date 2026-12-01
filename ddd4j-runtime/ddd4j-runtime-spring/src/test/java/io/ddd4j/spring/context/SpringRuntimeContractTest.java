@@ -14,6 +14,7 @@
  */
 package io.ddd4j.spring.context;
 
+
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -22,8 +23,12 @@ import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectDataProvider;
+import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.core.util.I18nKit;
+import org.springframework.context.support.StaticMessageSource;
+import java.util.Locale;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
 import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;
@@ -39,6 +44,36 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /** \u5b9e\u73b0 <code>AbstractRuntimeContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>createRuntime()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
 class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
+
+    /** 原生 Spring 消息源可直接供静态门面使用，缺少资源时仍保留业务文案。 */
+    @Test
+    void usesTheApplicationMessageSourceWithoutAProviderBean() {
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            StaticMessageSource source = new StaticMessageSource();
+            source.addMessage("orders", Locale.GERMANY, "Bestellung {0}");
+            context.getBeanFactory().registerSingleton("messageSource", source);
+            context.registerBean(SpringContextBridge.class);
+            context.refresh();
+            assertEquals("Bestellung 42", I18nKit.get(Locale.GERMANY, "orders", 42));
+            assertEquals("missing {}", I18nKit.get("missing {}", 42));
+        }
+    }
+
+    /** 仅声明 Subject Bean 的应用仍能通过静态门面和认证 SPI 获取同一后端。 */
+    @Test
+    void resolvesApplicationSubjectWithoutExplicitProvider() {
+        Subject subject = new RuntimeFixtures().subjectProvider().getSubject();
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(Subject.class, () -> subject);
+            context.registerBean(SpringContextBridge.class);
+            context.refresh();
+            RuntimeFixtures.assertRequestProviders(BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(AssertionError::new),
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow(AssertionError::new));
+            assertSame(subject, SubjectKit.getSubject());
+            assertSame(subject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class)
+                    .orElseThrow(AssertionError::new).getSubject());
+        }
+    }
 
     @Test
     void bridgeKeepsSubjectOptionalWhenApplicationProvidesNoBean() {

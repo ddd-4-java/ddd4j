@@ -14,6 +14,10 @@
  */
 package io.ddd4j.web.vertx;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -55,7 +59,16 @@ import static org.mockito.Mockito.when;
 /** \u5b9e\u73b0 <code>AbstractWebContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>setUp()</code>\u3001<code>tearDown()</code>\u3001<code>client()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
 class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
 
-    /** \u7531\u5f53\u524d\u6d4b\u8bd5\u521b\u5efa\u548c\u91ca\u653e\u7684 Vert.x \u8fd0\u884c\u73af\u5883\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 由当前测试创建和释放的 Vert.x 运行环境。
+     */
     private Vertx vertx;
     /** \u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u5e76\u8d1f\u8d23\u91ca\u653e\u7684\u672c\u5730\u670d\u52a1\u3002 */
     private HttpServer server;
@@ -126,7 +139,11 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
                 requestContext.put("traceId", value.traceId());
                 requestContext.put("tenantId", value.tenantId());
             });
-            context.json(R.ok(requestContext));
+            Ddd4jVertxContext.executeBlocking(context, () -> I18nKit.get("ddd4j.test.localized-order"))
+                    .onSuccess(message -> {
+                        requestContext.put("message", message);
+                        context.json(R.ok(requestContext));
+                    }).onFailure(context::fail);
         });
         router.post(WebContractPaths.IDEMPOTENT)
                 .handler(context -> context.json(R.ok(Collections.singletonMap("result", "accepted"))));

@@ -14,50 +14,39 @@
  */
 package io.ddd4j.quarkus.i18n;
 
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.i18n.ResourceBundleMessages;
+
 import io.quarkus.arc.DefaultBean;
 import javax.enterprise.context.ApplicationScoped;
 
 import java.util.Locale;
-import java.util.MissingResourceException;
-import java.util.Objects;
 import java.util.ResourceBundle;
 
 /**
- * Quarkus CDI 实现的 i18n 提供者
+ * Quarkus 实现的 i18n 提供者
  * <p>
  * 使用 Java 标准 {@link ResourceBundle} 加载 i18n 资源。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 2.0.x
  */
 @DefaultBean
 @ApplicationScoped
-public class CdiI18nProvider implements I18nProvider {
+public class QuarkusI18nProvider implements I18nProvider {
 
     /**
-     * 按提供的条件读取或解析消息文本。
+     * 使用请求语言读取资源并按同一语言格式化 printf 参数；后台调用使用 JVM 默认语言。
      *
-     * <p>此实现调用 <code>ResourceBundle.getBundle("i18n/messages", Locale.getDefault())</code>。</p>
-     *
-     * @param key 消息 key
+     * @param key  消息 key
      * @param args 格式化参数
-     * @return 根据执行路径返回<code>null</code>、<code>pattern</code>、<code>String.format(pattern, args)</code>
+     * @return 本地化消息，资源缺失时原样返回消息键
      */
     @Override
     public String getMessage(String key, Object... args) {
-        if (Objects.isNull(key)) {
-            return null;
-        }
-        try {
-            ResourceBundle bundle = ResourceBundle.getBundle("i18n/messages", Locale.getDefault());
-            String pattern = bundle.getString(key);
-            if (Objects.isNull(args) || args.length == 0) {
-                return pattern;
-            }
-            return String.format(pattern, args);
-        } catch (MissingResourceException e) {
-            return key;
-        }
+        Locale locale = ThreadContext.get(ContextConstants.LOCALE, Locale.class).orElseGet(Locale::getDefault);
+        return ResourceBundleMessages.find(key, locale, args).orElse(key);
     }
 }

@@ -16,6 +16,9 @@ package io.ddd4j.core.util;
 
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.Contexts;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
@@ -73,15 +76,11 @@ public final class SubjectKit {
      * @throws IllegalStateException 未注册 SubjectProvider 时抛出
      */
     public static Subject getSubject() {
-        if (Objects.isNull(subjectProvider)) {
-            synchronized (SubjectKit.class) {
-                if (Objects.isNull(subjectProvider)) {
-                    throw new IllegalStateException(
-                            "SubjectProvider not registered. Call SubjectKit.register() or use framework adapter.");
-                }
-            }
+        Subject current = ThreadContext.getSubject();
+        if (Objects.nonNull(current)) {
+            return current;
         }
-        return subjectProvider.getSubject();
+        return activeProvider().getSubject();
     }
 
     /**
@@ -91,10 +90,20 @@ public final class SubjectKit {
      * @return 对应 realm 的 Subject
      */
     public static Subject getSubject(String realm) {
-        if (Objects.isNull(subjectProvider)) {
-            throw new IllegalStateException("SubjectProvider not registered.");
+        return activeProvider().getSubject(realm);
+    }
+
+    /**
+     * 解析当前运行时注册的认证后端，独立运行时也支持使用静态注册的后端。
+     *
+     * @return 当前作用域使用的认证后端
+     */
+    private static SubjectProvider activeProvider() {
+        SubjectProvider provider = Contexts.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElse(subjectProvider);
+        if (Objects.isNull(provider)) {
+            throw new IllegalStateException("SubjectProvider not registered. Call SubjectKit.register() or use framework adapter.");
         }
-        return subjectProvider.getSubject(realm);
+        return provider;
     }
 
     /**

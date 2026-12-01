@@ -22,6 +22,7 @@ import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.helidon.scheduler.HelidonProjectionScheduler;
 import io.ddd4j.helidon.projection.HelidonProjectionViewManager;
@@ -31,8 +32,8 @@ import javax.enterprise.event.Observes;
 import javax.enterprise.inject.spi.*;
 import javax.enterprise.util.TypeLiteral;
 import javax.inject.Singleton;
-import io.ddd4j.helidon.i18n.HelidonI18nProviders;
-import io.ddd4j.helidon.subject.HelidonSubjectProviders;
+import io.ddd4j.helidon.i18n.HelidonI18nProvider;
+import io.ddd4j.helidon.subject.HelidonSubjectProvider;
 import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.Type;
@@ -114,7 +115,7 @@ public final class Ddd4jHelidonExtension implements Extension {
      * @param beanManager 用来发现或获取 CDI Bean 的管理器
      * @return 用于运行显式投影配置的管理器
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked"})
     private HelidonProjectionViewManager createProjection(BeanManager beanManager) {
         EventChunkReader<Object> reader = projectionBean(beanManager, new TypeLiteral<EventChunkReader<?>>() {
                 }.getType(),
@@ -161,9 +162,9 @@ public final class Ddd4jHelidonExtension implements Extension {
     void start(@Observes AfterDeploymentValidation event, BeanManager beanManager) {
         try {
             HelidonDomainEventPublisher publisher = new HelidonDomainEventPublisher(beanManager);
-            SubjectProvider subjectProvider = HelidonSubjectProviders.resolve(
-                    bean(beanManager, SubjectProvider.class), publisher);
-            I18nProvider i18nProvider = HelidonI18nProviders.resolve(bean(beanManager, I18nProvider.class));
+            SubjectProvider subjectProvider = java.util.Optional.ofNullable(bean(beanManager, SubjectProvider.class)).orElseGet(
+                    () -> new HelidonSubjectProvider(() -> bean(beanManager, Subject.class), publisher));
+            I18nProvider i18nProvider = java.util.Optional.ofNullable(bean(beanManager, I18nProvider.class)).orElseGet( HelidonI18nProvider::new);
             CommandBus commandBus = bean(beanManager, CommandBus.class);
             if (Objects.isNull(commandBus)) {
                 commandBus = new DefaultCommandBus(commandExecutors(beanManager));

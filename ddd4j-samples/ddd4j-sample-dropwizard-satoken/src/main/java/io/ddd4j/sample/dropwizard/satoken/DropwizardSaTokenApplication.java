@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
-import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.Ddd4jBundle;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
 import io.ddd4j.sample.order.start.CatalogRuntime;
@@ -99,7 +99,7 @@ public final class DropwizardSaTokenApplication extends Application<AuthConfigur
                 });
             }
         });
-        bootstrap.addBundle(new Ddd4jBundle<AuthConfiguration>(ImmutableList.of(), ImmutableList.of(), new SaTokenSubjectProvider(), I18nProvider.DEFAULT));
+        bootstrap.addBundle(new Ddd4jBundle<AuthConfiguration>(ImmutableList.of(), ImmutableList.of(), new SaTokenSubjectProvider(), new DropwizardI18nProvider()));
         bootstrap.addBundle(new Ddd4jDropwizardWebBundle<AuthConfiguration>(configuration -> {
             configuration.getDdd4jWeb().setIdempotencyCacheName(cacheName);
             return configuration.getDdd4jWeb();

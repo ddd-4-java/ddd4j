@@ -38,8 +38,23 @@ public abstract class AbstractWebContractTest {
     protected abstract WebContractClient client();
 
     /**
-     * \u9a8c\u8bc1\u666e\u901a\u6210\u529f\u4e0e\u521b\u5efa\u6210\u529f\u54cd\u5e94\u4fdd\u6301\u7ea6\u5b9a\u72b6\u6001\u7801\u548c JSON \u5305\u88c5\u3002
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 通过实际 Web 入口检查带权语言偏好；请求正文语言可以与所需应答语言不同。
+     *
+     * @throws Exception 发送请求或解析响应失败
+     */
+    protected void assertRequestLanguage() throws Exception {
+        Map<String, String> headers = new java.util.HashMap<>();
+        headers.put("Accept-Language", "en-US;q=0.2, de-DE;q=0.9");
+        headers.put("Content-Language", "en-US");
+        WebContractResponse response = client().request("GET", WebContractPaths.CONTEXT, headers, null);
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(body(response).path("data").path("message").asText()).isEqualTo("Bestellung");
+    }
+
+    /**
+     * 验证普通成功与创建成功响应保持约定状态码和 JSON 包装。
+     *
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Test
     void shouldExposeStableSuccessAndCreatedEnvelopes() throws Exception {

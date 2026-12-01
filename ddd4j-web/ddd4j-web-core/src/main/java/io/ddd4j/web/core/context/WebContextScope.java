@@ -53,6 +53,8 @@ public final class WebContextScope implements AutoCloseable {
         WebRequestContext requestContext = Objects.requireNonNull(context, "context must not be null");
         this.threadScope = ThreadContext.open();
         this.previousMdc = MDC.getCopyOfContextMap();
+        ThreadContext.unbindSubject();
+        ThreadContext.put(ContextConstants.WEB_REQUEST, true);
         bind(requestContext);
     }
 
@@ -89,34 +91,24 @@ public final class WebContextScope implements AutoCloseable {
      * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
      */
     private void bind(WebRequestContext context) {
-        put(REQUEST_ID, context.requestId());
-        put(TRACE_ID, context.traceId());
-        put(ContextConstants.TENANT_ID, context.tenantId());
-        put(ContextConstants.AUTHORIZATION, context.authorization());
-        put(ContextConstants.LOCALE, context.locale());
-        put(CLIENT_IP, context.clientIp());
-        put(HTTP_METHOD, context.method());
-        put(HTTP_PATH, context.path());
+        ThreadContext.put(REQUEST_ID, context.requestId());
+        ThreadContext.put(TRACE_ID, context.traceId());
+        ThreadContext.put(ContextConstants.TENANT_ID, context.tenantId());
+        ThreadContext.put(ContextConstants.AUTHORIZATION, context.authorization());
+        ThreadContext.put(ContextConstants.LOCALE, context.locale());
+        ThreadContext.put(CLIENT_IP, context.clientIp());
+        ThreadContext.put(HTTP_METHOD, context.method());
+        ThreadContext.put(HTTP_PATH, context.path());
         putMdc(REQUEST_ID, context.requestId());
         putMdc(TRACE_ID, context.traceId());
         putMdc(ContextConstants.TENANT_ID, context.tenantId());
     }
 
     /**
-     * \u6709\u503c\u65f6\u5411\u5f53\u524d DDD4J \u8bf7\u6c42\u4e0a\u4e0b\u6587\u5199\u5165\u4e00\u4e2a\u5c5e\u6027\u3002
-     * @param key \u5f53\u524d\u5199\u5165\u7684\u4e0a\u4e0b\u6587\u952e\u3001\u5e42\u7b49\u952e\u6216\u5c5e\u6027\u540d
-     * @param value \u5f53\u524d\u5f85\u5199\u5165\u6216\u89e3\u6790\u7684\u503c
-     */
-    private void put(String key, Object value) {
-        if (Objects.nonNull(value)) {
-            ThreadContext.put(key, value);
-        }
-    }
-
-    /**
-     * \u5411\u5f53\u524d\u65e5\u5fd7 MDC \u5199\u5165\u8bf7\u6c42\u5173\u8054\u5c5e\u6027\u3002
-     * @param key \u5f53\u524d\u5199\u5165\u7684\u4e0a\u4e0b\u6587\u952e\u3001\u5e42\u7b49\u952e\u6216\u5c5e\u6027\u540d
-     * @param value \u5f53\u524d\u5f85\u5199\u5165\u6216\u89e3\u6790\u7684\u503c
+     * 向当前日志 MDC 写入请求关联属性。
+     *
+     * @param key   当前写入的上下文键、幂等键或属性名
+     * @param value 当前待写入或解析的值
      */
     private void putMdc(String key, String value) {
         if (StrKit.isNotBlank(value)) {

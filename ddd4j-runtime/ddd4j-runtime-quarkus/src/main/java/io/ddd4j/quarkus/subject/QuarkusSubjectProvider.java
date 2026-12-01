@@ -14,6 +14,7 @@
  */
 package io.ddd4j.quarkus.subject;
 
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.quarkus.arc.DefaultBean;
@@ -22,18 +23,20 @@ import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Objects;
+
 /**
  * Quarkus CDI 实现的 Subject 提供者
  * <p>
  * 通过 CDI {@code Instance<Subject>} 查找已注册的 Subject Bean。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 2.0.x
  */
 @Slf4j
 @DefaultBean
 @ApplicationScoped
-public class CdiSubjectProvider implements SubjectProvider {
+public class QuarkusSubjectProvider implements SubjectProvider {
 
     /**
      * CDI Subject 实例
@@ -50,6 +53,10 @@ public class CdiSubjectProvider implements SubjectProvider {
      */
     @Override
     public Subject getSubject() {
+        Subject current = ThreadContext.getSubject();
+        if (Objects.nonNull(current)) {
+            return current;
+        }
         if (subjectInstance.isUnsatisfied() || subjectInstance.isAmbiguous()) {
             log.debug("No unique Subject bean found, returning null");
             return null;

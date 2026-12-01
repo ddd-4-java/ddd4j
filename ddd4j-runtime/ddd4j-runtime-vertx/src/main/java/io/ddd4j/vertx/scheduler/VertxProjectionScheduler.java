@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * CRON 保留旧数字六段、本地墙上时间、一百万秒窗口；解析委派 core。
  */
 public class VertxProjectionScheduler implements ViewScheduler, AutoCloseable {
+
     /**
      * 当前框架组件共享的 Vert.x 实例。
      */
@@ -48,13 +49,13 @@ public class VertxProjectionScheduler implements ViewScheduler, AutoCloseable {
     /**
      * 使用调用方的 Vert.x timer 和 worker 创建调度器。视图与运行器由视图管理器接线。
      *
-     * @param vertx 拥有定时器及工作线程的实例
-     * @param views 调用方计划注册的视图集合
+     * @param vertx  拥有定时器及工作线程的实例
+     * @param views  调用方计划注册的视图集合
      * @param runner 调用方提供的投影运行器
      * @return 关闭时只取消自有定时器的调度器
      */
     public static VertxProjectionScheduler create(Vertx vertx, Collection<ProjectionView<?>> views,
-                                                   ProjectionRunner<?> runner) {
+                                                  ProjectionRunner<?> runner) {
         Objects.requireNonNull(views, "views must not be null");
         Objects.requireNonNull(runner, "runner must not be null");
         return new VertxProjectionScheduler(vertx);

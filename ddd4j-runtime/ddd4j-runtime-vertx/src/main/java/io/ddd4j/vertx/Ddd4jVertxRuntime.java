@@ -24,13 +24,16 @@ import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
+import io.ddd4j.cache.subject.InMemorySubject;
+import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.vertx.i18n.VertxI18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
 import io.ddd4j.vertx.command.VertxCommandBus;
 import io.ddd4j.vertx.projection.VertxProjectionViewManager;
 import io.ddd4j.vertx.i18n.VertxI18nRegistration;
-import io.ddd4j.vertx.subject.VertxSubjectProviders;
+import io.ddd4j.vertx.subject.VertxSubjectProvider;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 
@@ -110,8 +113,9 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
     public static Ddd4jVertxRuntime create(Vertx vertx, Collection<CommandExecutor<?>> executors) {
         CommandBus commandBus = VertxCommandBus.create(vertx, executors);
         VertxDomainEventPublisher publisher = new VertxDomainEventPublisher(vertx);
-        SubjectProvider subjectProvider = VertxSubjectProviders.createDefault(publisher);
-        return new Ddd4jVertxRuntime(vertx, publisher, subjectProvider, I18nProvider.DEFAULT,
+        InMemorySubjectProvider backend = new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
+        SubjectProvider subjectProvider = new VertxSubjectProvider(backend::getSubject);
+        return new Ddd4jVertxRuntime(vertx, publisher, subjectProvider, new VertxI18nProvider(),
                 commandBus);
     }
 

@@ -4,7 +4,13 @@
  */
 package io.ddd4j.core.i18n;
 
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.util.I18nKit;
 import org.junit.jupiter.api.Test;
+
+import java.util.Locale;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -41,5 +47,15 @@ class I18nProviderDefaultContractTest {
     @Test
     void unknownKeyWithoutArgumentsShouldRemainUnchanged() {
         assertEquals("Missing {}", I18nProvider.DEFAULT.getMessage("Missing {}"));
+    }
+
+    /** 显式语言优先于当前请求，并按目标语言格式化数字；调用后恢复外层语言。 */
+    @Test
+    void resolvesAndFormatsUsingTheRequestedLocale() {
+        try (ThreadContext.Scope ignored = ThreadContext.open(java.util.Collections.singletonMap(ContextConstants.LOCALE, Locale.GERMANY))) {
+            assertEquals("Betrag 1.234,50", I18nKit.get("amount", 1234.5));
+            assertEquals("Amount 1,234.50", I18nKit.get(Locale.US, "amount", 1234.5));
+            assertEquals("Betrag 1.234,50", I18nKit.get("amount", 1234.5));
+        }
     }
 }

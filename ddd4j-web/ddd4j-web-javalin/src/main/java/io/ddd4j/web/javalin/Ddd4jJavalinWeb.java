@@ -16,7 +16,6 @@ package io.ddd4j.web.javalin;
 
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
-import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.PathWebAccessPolicy;
@@ -249,7 +248,7 @@ public final class Ddd4jJavalinWeb {
                 context.header(WebHeaders.TRACE_ID),
                 context.header(WebHeaders.TENANT_ID),
                 context.header(WebHeaders.AUTHORIZATION),
-                resolveLocale(context),
+                context.req.getLocale(),
                 context.header(WebHeaders.FORWARDED_FOR),
                 context.header("X-Real-IP"),
                 context.req.getRemoteAddr(),
@@ -271,16 +270,8 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u4f7f\u7528\u8bf7\u6c42\u8bed\u8a00\u504f\u597d\u5217\u8868\u4e2d\u7684\u7b2c\u4e00\u9879\uff0c\u672a\u63d0\u4f9b\u504f\u597d\u65f6\u7528 JVM \u9ed8\u8ba4\u533a\u57df\u3002
-     * @param context \u63d0\u4f9b\u8bed\u8a00\u504f\u597d\u7684\u8bf7\u6c42\u6216\u8bf7\u6c42\u5934
-     * @return \u672c\u6b21\u8bf7\u6c42\u4f7f\u7528\u7684\u533a\u57df
+     * 单次请求的处理状态，聚合请求上下文作用域、追踪作用域与幂等作用域并按序关闭。
      */
-    private Locale resolveLocale(Context context) {
-        String language = context.header("Accept-Language");
-        return StrKit.isBlank(language) ? Locale.getDefault() : Locale.forLanguageTag(language.split(",", 2)[0]);
-    }
-
-    /** \u5355\u6b21\u8bf7\u6c42\u7684\u5904\u7406\u72b6\u6001\uff0c\u805a\u5408\u8bf7\u6c42\u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u3001\u8ffd\u8e2a\u4f5c\u7528\u57df\u4e0e\u5e42\u7b49\u4f5c\u7528\u57df\u5e76\u6309\u5e8f\u5173\u95ed\u3002 */
     private static final class RequestState {
 
         /** \u5f53\u524d\u8bf7\u6c42\u83b7\u5f97\u7684 DDD4J \u7ebf\u7a0b\u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u3002 */

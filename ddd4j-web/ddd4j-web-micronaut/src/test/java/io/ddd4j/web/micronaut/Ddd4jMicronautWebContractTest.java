@@ -14,6 +14,9 @@
  */
 package io.ddd4j.web.micronaut;
 
+import io.ddd4j.core.util.I18nKit;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -60,7 +63,16 @@ import static org.mockito.Mockito.when;
 /** \u901a\u8fc7 <code>contractClient.request()</code>\u3001<code>response.status()</code>\u3001<code>response.body()</code> \u9a8c\u8bc1 <code>Ddd4jMicronautWebContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
 class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
 
-    /** \u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u5e76\u8d1f\u8d23\u91ca\u653e\u7684\u672c\u5730\u670d\u52a1\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 当前测试启动并负责释放的本地服务。
+     */
     private EmbeddedServer server;
     /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
     private WebContractClient contractClient;
@@ -253,6 +265,7 @@ final class MicronautContractController {
         data.put("requestId", requestContext.requestId());
         data.put("traceId", requestContext.traceId());
         data.put("tenantId", requestContext.tenantId());
+        data.put("message", I18nKit.get("ddd4j.test.localized-order"));
         return R.ok(data);
     }
 

@@ -36,7 +36,7 @@ ddd4j 通用基础层的架构分层遵循一个 **铁律**：
 │  │  SPI 桥接层（带 @Component 的 Bean 实现）                   │  │
 │  │  - SpringDomainEventPublisher                              │  │
 │  │  - SpringI18nProvider                                      │  │
-│  │  - SpringSubjectProvider                                   │  │
+│  │  - SpringSubjectRegistration                               │  │
 │  │  - SpringContext                                           │  │
 │  │  - Slf4jMDCInterceptor / AsyncAspect                       │  │
 │  └────────────────────────────────────────────────────────────┘  │
@@ -166,27 +166,13 @@ public class OrderAppService {
 
 ### 3.2 国际化
 
-```java
-@Component
-public class SpringI18nProvider implements I18nProvider {
-    public String getMessage(String key, Object... args) {
-        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
-    }
-}
-```
-
-业务方调用 `I18nKit.get(key)` 即获得 Spring MessageSource 解析结果， **业务代码不直接依赖 Spring**。
+应用接入 `SpringI18nProvider` 和 `SpringContextBridge` 后，领域代码调用 `io.ddd4j.core.util.I18nKit.get("order.created", orderNo)`。标准资源包 `i18n/messages` 使用 `order.created=订单 %s 已创建`；标准资源包未收录的消息交给应用的 Spring `MessageSource`，该消息源使用 `{0}` 参数。请求作用域的语言优先，普通 Spring 调用使用 `LocaleContextHolder`。后台任务也可以通过 `I18nKit.get(locale, key, args)` 显式指定语言。
 
 ### 3.3 当前用户主体
 
-```java
-@Component
-public class SpringSubjectProvider implements SubjectProvider {
-    public Subject getSubject() { ... }
-}
-```
+`SpringContextBridge` 优先注册应用的 `SubjectProvider`。如果应用只声明了 DDD4J `Subject` Bean，桥接器注册 `SpringSubjectProvider`，在使用时从容器解析它，可保留 Bean 的请求作用域。两个入口均未配置时，Spring 可以启动，要求 Bearer 认证的路由返回 401。
 
-业务项目注入 `Subject` Bean（集成 Sa-Token / Spring Security），`SubjectProvider` 自动从容器获取。
+同步请求认证成功后，`io.ddd4j.core.util.SubjectKit.getSubject()` 返回该请求绑定的主体。WebFlux 业务可以直接订阅 `Ddd4jWebFluxContext.currentSubject()`，也可以用 `Ddd4jWebFluxContext.withRequestContext(() -> ...)` 在订阅线程执行同步领域方法。需要阻塞 I/O 时由应用指定合适的调度器。
 
 ---
 

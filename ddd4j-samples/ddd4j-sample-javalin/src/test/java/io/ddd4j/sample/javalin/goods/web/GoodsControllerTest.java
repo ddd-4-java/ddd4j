@@ -27,7 +27,7 @@ import io.ddd4j.sample.javalin.goods.application.GoodsApplicationService;
 import io.ddd4j.sample.javalin.goods.domain.Goods;
 import io.ddd4j.sample.javalin.goods.infrastructure.InMemoryGoodsRepository;
 import io.ddd4j.sample.javalin.spi.AnonymousSubjectProvider;
-import io.ddd4j.sample.javalin.spi.DefaultI18nProvider;
+import io.ddd4j.guice.i18n.GuiceI18nProvider;
 import io.ddd4j.sample.javalin.spi.NoOpDomainEventPublisher;
 import io.javalin.Javalin;
 import io.javalin.plugin.json.JavalinJackson;
@@ -73,7 +73,7 @@ class GoodsControllerTest {
     static void startApp() {
         BaseContext.inject(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, new NoOpDomainEventPublisher());
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, new AnonymousSubjectProvider());
-        BaseContext.inject(SpiKeys.I18N_PROVIDER, I18nProvider.class, new DefaultI18nProvider());
+        BaseContext.inject(SpiKeys.I18N_PROVIDER, I18nProvider.class, new GuiceI18nProvider());
 
         InMemoryGoodsRepository goodsRepository = new InMemoryGoodsRepository();
         RepositoryRegistry.register(Goods.class, goodsRepository);

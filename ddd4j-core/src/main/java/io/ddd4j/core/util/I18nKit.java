@@ -14,6 +14,10 @@
  */
 package io.ddd4j.core.util;
 
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.Contexts;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.i18n.I18nProvider;
 
 import java.util.Locale;
@@ -80,7 +84,7 @@ public final class I18nKit {
      * @return 国际化后的消息
      */
     public static String get(String key, Object... args) {
-        return provider.getMessage(key, args);
+        return Contexts.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElse(provider).getMessage(key, args);
     }
 
     /**
@@ -92,12 +96,16 @@ public final class I18nKit {
      * @return 国际化后的消息
      */
     public static String get(Locale locale, String key, Object... args) {
-        if (Objects.nonNull(locale)) {
-            I18nProvider localeProvider = LOCALE_PROVIDERS.get(locale.toString());
-            if (Objects.nonNull(localeProvider)) {
-                return localeProvider.getMessage(key, args);
-            }
+        if (Objects.isNull(locale)) {
+            return get(key, args);
         }
-        return provider.getMessage(key, args);
+        Object previous = ThreadContext.get(ContextConstants.LOCALE);
+        try {
+            ThreadContext.put(ContextConstants.LOCALE, locale);
+            I18nProvider localized = LOCALE_PROVIDERS.get(locale.toString());
+            return Objects.nonNull(localized) ? localized.getMessage(key, args) : get(key, args);
+        } finally {
+            ThreadContext.put(ContextConstants.LOCALE, previous);
+        }
     }
 }

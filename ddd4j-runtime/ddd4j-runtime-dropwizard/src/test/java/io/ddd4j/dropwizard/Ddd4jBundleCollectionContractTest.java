@@ -1,6 +1,8 @@
 package io.ddd4j.dropwizard;
 
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
+
+import io.ddd4j.dropwizard.subject.DropwizardSubjectProvider;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -151,9 +153,11 @@ class Ddd4jBundleCollectionContractTest {
                     .filter(value -> value instanceof JettyManaged && ((JettyManaged) value).getManaged() instanceof Ddd4jDropwizardRuntime).count();
             assertEquals(1, managed);
             assertTrue(support.getEnvironment().healthChecks().getNames().contains("ddd4j-readiness"));
-            assertInstanceOf(InMemorySubjectProvider.class,
+            RuntimeFixtures.assertRequestProviders(BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(AssertionError::new),
                     BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow(AssertionError::new));
-            assertSame(I18nProvider.DEFAULT, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(AssertionError::new));
+            assertInstanceOf(DropwizardSubjectProvider.class,
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow(AssertionError::new));
+            assertInstanceOf(DropwizardI18nProvider.class, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(AssertionError::new));
             assertNoProjectionThreads();
         } finally {
             support.after();
