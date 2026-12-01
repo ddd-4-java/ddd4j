@@ -6,6 +6,8 @@ import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
+import io.ddd4j.dropwizard.subject.DropwizardSubjectProvider;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.dropwizard.core.ConfiguredBundle;
@@ -38,7 +40,7 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
 
     /** \u4f7f\u7528\u9ed8\u8ba4\u670d\u52a1\u96c6\u5408\u521b\u5efa Dropwizard Bundle\u3002 */
     public Ddd4jBundle() {
-        this(List.of(), List.of(), null, I18nProvider.DEFAULT, List.of());
+        this(List.of(), List.of(), null, new DropwizardI18nProvider(), List.of());
     }
 
     /**
@@ -93,7 +95,7 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
         DropwizardDomainEventPublisher publisher = new DropwizardDomainEventPublisher(listeners);
         SubjectProvider effectiveSubject = Objects.nonNull(subjectProvider)
                 ? subjectProvider
-                : new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
+                : new DropwizardSubjectProvider(new InMemorySubjectProvider(new InMemorySubject(publisher::publish))::getSubject);
         CommandBus commandBus = new DefaultCommandBus(executors);
         Ddd4jDropwizardRuntime runtime = new Ddd4jDropwizardRuntime(
                 publisher, effectiveSubject, i18nProvider, commandBus, readinessContributors);

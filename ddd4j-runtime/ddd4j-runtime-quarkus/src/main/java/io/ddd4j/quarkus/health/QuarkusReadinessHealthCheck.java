@@ -16,7 +16,7 @@ import java.util.Objects;
  */
 @Readiness
 @ApplicationScoped
-public class Ddd4jQuarkusReadinessHealthCheck implements HealthCheck {
+public class QuarkusReadinessHealthCheck implements HealthCheck {
 
     /** \u6c47\u603b\u5f53\u524d\u7ec4\u4ef6\u5c31\u7eea\u72b6\u6001\u7684\u6ce8\u518c\u8868\u3002 */
     private final RuntimeReadinessRegistry readinessRegistry;
@@ -26,7 +26,7 @@ public class Ddd4jQuarkusReadinessHealthCheck implements HealthCheck {
      * @param readinessRegistry \u8fd0\u884c\u65f6\u5c31\u7eea\u6ce8\u518c\u8868
      */
     @Inject
-    public Ddd4jQuarkusReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
+    public QuarkusReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
         this.readinessRegistry = Objects.requireNonNull(readinessRegistry,
                 "readinessRegistry must not be null");
     }

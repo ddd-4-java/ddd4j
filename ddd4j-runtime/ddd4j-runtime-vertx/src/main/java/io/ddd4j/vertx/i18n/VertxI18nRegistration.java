@@ -12,28 +12,27 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.sample.quarkus.cqrs.spi;
+package io.ddd4j.vertx.i18n;
 
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.SpiRegistrationScope;
 import io.ddd4j.core.i18n.I18nProvider;
-import jakarta.enterprise.context.ApplicationScoped;
 
 /**
- * Quarkus CQRS 示例使用的默认国际化提供器。
+ * 把 Vert.x 入口选择的消息提供器纳入运行时的 SPI 生命周期。
  */
-@ApplicationScoped
-public class DefaultI18nProvider implements I18nProvider {
+public final class VertxI18nRegistration {
+
+    private VertxI18nRegistration() {
+    }
 
     /**
-     * 按提供的条件读取或解析消息文本。
+     * 登记随运行时启停安装和恢复的消息提供器。
      *
-     * <p>此实现调用 <code>I18nProvider.DEFAULT.getMessage(key, args)</code>。</p>
-     *
-     * @param key 消息 key
-     * @param args 格式化参数
-     * @return 实际返回<code>I18nProvider.DEFAULT.getMessage(key, args)</code>
+     * @param scope 当前运行时的注册作用域
+     * @param provider 入口传入的消息提供器
      */
-    @Override
-    public String getMessage(String key, Object... args) {
-        return I18nProvider.DEFAULT.getMessage(key, args);
+    public static void register(SpiRegistrationScope scope, I18nProvider provider) {
+        scope.register(SpiKeys.I18N_PROVIDER, I18nProvider.class, provider);
     }
 }

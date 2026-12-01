@@ -9,6 +9,8 @@ import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
 import io.ddd4j.runtime.health.RuntimeReadinessRegistry;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nRegistration;
+
 import io.dropwizard.lifecycle.Managed;
 
 import java.util.Collection;
@@ -51,9 +53,9 @@ public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
                                   Collection<? extends ReadinessContributor> readinessContributors) {
         this.registrations = new SpiRegistrationScope()
                 .register(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, publisher)
-                .register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider)
-                .register(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider)
-                .register(SpiKeys.COMMAND_BUS, CommandBus.class, commandBus);
+                .register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
+        DropwizardI18nRegistration.register(registrations, i18nProvider);
+        registrations.register(SpiKeys.COMMAND_BUS, CommandBus.class, commandBus);
         this.subjectRegistration = new SubjectKitRegistrationScope(subjectProvider);
         this.readinessRegistry = new RuntimeReadinessRegistry(readinessContributors);
     }

@@ -1,8 +1,10 @@
 package io.ddd4j.web.webflux;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.cache.CacheKit;
@@ -58,7 +60,16 @@ import static org.mockito.Mockito.when;
 /** \u5b9e\u73b0 <code>AbstractWebContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>setUp()</code>\u3001<code>tearDown()</code>\u3001<code>client()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
 class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
-    /** \u5f53\u524d\u7528\u4f8b\u4f7f\u7528\u7684\u6846\u67b6\u4f9d\u8d56\u6ce8\u5165\u5bb9\u5668\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 当前用例使用的框架依赖注入容器。
+     */
     private AnnotationConfigApplicationContext applicationContext;
     /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
     private WebContractClient contractClient;
@@ -175,13 +186,14 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
          */
         @GetMapping(WebContractPaths.CONTEXT)
         Mono<R<Map<String, Object>>> context() {
-            return Ddd4jWebFluxContext.currentRequest().map(requestContext -> {
+            return Ddd4jWebFluxContext.currentRequest().flatMap(requestContext -> Ddd4jWebFluxContext.withRequestContext(() -> {
                 Map<String, Object> context = new LinkedHashMap<>();
                 context.put("requestId", requestContext.requestId());
                 context.put("traceId", requestContext.traceId());
                 context.put("tenantId", requestContext.tenantId());
+                context.put("message", I18nKit.get("ddd4j.test.localized-order"));
                 return R.ok(context);
-            });
+            }));
         }
 
         /**

@@ -2,6 +2,7 @@ package io.ddd4j.web.core.context;
 
 import io.ddd4j.kit.lang.StrKit;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -30,9 +31,31 @@ public final class WebRequestContextFactory {
     }
 
     /**
-     * \u5c06\u539f\u59cb\u8bf7\u6c42\u6570\u636e\u89c4\u8303\u5316\u4e3a\u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002
-     * @param data \u539f\u59cb\u8bf7\u6c42\u6570\u636e
-     * @return \u89c4\u8303\u5316\u540e\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 根据 Accept-Language 的权重选择首个具体语言。缺少有效偏好时使用 JVM 默认语言。
+     *
+     * @param header 原生请求中的 Accept-Language，可为空
+     * @return 用于应答的区域语言
+     */
+    public static Locale preferredLocale(String header) {
+        if (StrKit.isNotBlank(header)) {
+            try {
+                for (Locale.LanguageRange range : Locale.LanguageRange.parse(header)) {
+                    if (range.getWeight() > 0 && !range.getRange().contains("*")) {
+                        return Locale.forLanguageTag(range.getRange());
+                    }
+                }
+            } catch (IllegalArgumentException ignored) {
+                // 非法的语言偏好不应中断业务请求。
+            }
+        }
+        return Locale.getDefault();
+    }
+
+    /**
+     * 将原始请求数据规范化为请求上下文。
+     *
+     * @param data 原始请求数据
+     * @return 规范化后的请求上下文
      */
     public WebRequestContext create(WebRequestData data) {
         WebRequestData requestData = Objects.requireNonNull(data, "data must not be null");

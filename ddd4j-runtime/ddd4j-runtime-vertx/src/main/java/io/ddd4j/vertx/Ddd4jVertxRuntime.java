@@ -10,6 +10,8 @@ import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.vertx.i18n.VertxI18nProvider;
+import io.ddd4j.vertx.subject.VertxSubjectProvider;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
@@ -80,8 +82,8 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
      */
     public static Ddd4jVertxRuntime create(Vertx vertx, Collection<CommandExecutor<?>> executors) {
         VertxDomainEventPublisher publisher = new VertxDomainEventPublisher(vertx);
-        SubjectProvider subjectProvider = new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
-        return new Ddd4jVertxRuntime(vertx, publisher, subjectProvider, I18nProvider.DEFAULT,
+        SubjectProvider subjectProvider = new VertxSubjectProvider(new InMemorySubjectProvider(new InMemorySubject(publisher::publish))::getSubject);
+        return new Ddd4jVertxRuntime(vertx, publisher, subjectProvider, new VertxI18nProvider(),
                 new DefaultCommandBus(executors));
     }
 

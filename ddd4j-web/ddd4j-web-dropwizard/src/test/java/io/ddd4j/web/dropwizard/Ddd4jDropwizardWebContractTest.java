@@ -1,5 +1,7 @@
 package io.ddd4j.web.dropwizard;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -50,7 +52,16 @@ import static org.mockito.Mockito.when;
 @ExtendWith(DropwizardExtensionsSupport.class)
 class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
 
-    /** \u5f53\u524d HTTP \u5408\u540c\u5e94\u7528\u767b\u8bb0\u7684\u8bf7\u6c42\u8fc7\u6ee4\u5668\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 当前 HTTP 合同应用登记的请求过滤器。
+     */
     private static final Ddd4jDropwizardRequestFilter REQUEST_FILTER = new Ddd4jDropwizardRequestFilter(
             new WebRequestContextFactory(),
             new WebRequestLifecycle(new BearerSubjectAuthenticator(),
@@ -196,6 +207,7 @@ class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
             data.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
             data.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
             data.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+            data.put("message", I18nKit.get("ddd4j.test.localized-order"));
             return R.ok(data);
         }
 

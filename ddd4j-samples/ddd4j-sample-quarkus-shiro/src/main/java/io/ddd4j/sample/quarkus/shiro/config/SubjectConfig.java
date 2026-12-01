@@ -21,7 +21,7 @@ import jakarta.enterprise.inject.Produces;
 
 /**
  * Quarkus CDI 配置：把 Apache Shiro 的 {@link ShiroSubject} 暴露为 CDI Bean，
- * 以便 {@code ddd4j-runtime-quarkus} 的 {@code CdiSubjectProvider} 能通过
+ * 以便 {@code ddd4j-runtime-quarkus} 的 {@code QuarkusSubjectProvider} 能通过
  * CDI {@code Instance<Subject>} 查找并委托给 Shiro 底层。
  *
  * <p>这是 Quarkus + Shiro 集成必须的桥接：Shiro 本身不感知 CDI，

@@ -1,13 +1,46 @@
 package io.ddd4j.vertx;
 
+
+import io.ddd4j.vertx.subject.VertxSubjectProvider;
+import io.ddd4j.vertx.i18n.VertxI18nProvider;
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.BaseContext;
+import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
 import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.vertx.core.Vertx;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /** \u5b9e\u73b0 <code>AbstractRuntimeContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>createRuntime()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
 class Ddd4jVertxRuntimeTest extends AbstractRuntimeContractTest {
+
+    @Test
+    void convenienceFactoryRegistersDefaultsAndRestoresThemOnClose() {
+        Vertx vertx = Vertx.vertx();
+        var previousSubject = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
+        var previousI18n = BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class);
+        try (Ddd4jVertxRuntime runtime = Ddd4jVertxRuntime.create(vertx, List.of())) {
+            runtime.start();
+            RuntimeFixtures.assertRequestProviders(BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(),
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertInstanceOf(VertxSubjectProvider.class,
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertInstanceOf(VertxI18nProvider.class, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
+        } finally {
+            vertx.close().toCompletionStage().toCompletableFuture().join();
+        }
+        assertEquals(previousSubject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class));
+        assertEquals(previousI18n, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class));
+    }
 
     /**
      * 为契约测试构造当前框架的运行实例。

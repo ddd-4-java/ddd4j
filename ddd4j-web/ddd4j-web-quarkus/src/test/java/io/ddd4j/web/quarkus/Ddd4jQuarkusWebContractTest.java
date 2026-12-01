@@ -1,5 +1,6 @@
 package io.ddd4j.web.quarkus;
 
+import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.constant.SpiKeys;
@@ -32,7 +33,16 @@ import static org.mockito.Mockito.when;
 @QuarkusTest
 class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
 
-    /** \u8fde\u63a5\u9694\u79bb\u6d4b\u8bd5\u5e94\u7528\u7684\u57fa\u7840 URI\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 连接隔离测试应用的基础 URI。
+     */
     @TestHTTPResource("/")
     URI baseUri;
 

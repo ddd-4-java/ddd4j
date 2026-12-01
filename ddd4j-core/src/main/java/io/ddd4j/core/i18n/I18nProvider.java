@@ -1,5 +1,21 @@
+/*
+ * Copyright (c) 2024-2026 ddd4j project. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package io.ddd4j.core.i18n;
 
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.kit.lang.StrKit;
 
 import java.text.MessageFormat;
@@ -19,7 +35,7 @@ import java.util.ResourceBundle;
  * </ul>
  * 默认实现返回原始 key。
  *
- * <h3>占位符约定</h3>
+ * <p><b>占位符约定</b></p>
  * <ul>
  *   <li><b>资源文件中</b>：使用 {@code java.text.MessageFormat} 风格 {@code {0}, {1}, ...}
  *       （与 Spring MessageSource / Quarkus 一致）</li>
@@ -42,9 +58,10 @@ public interface I18nProvider {
             return null;
         }
         // 1. 先尝试从 i18n 资源加载（资源文件使用 {0} 风格）
+        Locale locale = ThreadContext.get(ContextConstants.LOCALE, Locale.class).orElseGet(Locale::getDefault);
         String pattern = null;
         try {
-            ResourceBundle bundle = ResourceBundle.getBundle("i18n/messages", Locale.getDefault());
+            ResourceBundle bundle = ResourceBundle.getBundle("i18n/messages", locale);
             pattern = bundle.getString(key);
         } catch (MissingResourceException e) {
             // 找不到资源文件或 key，pattern 保持 null
@@ -54,7 +71,7 @@ public interface I18nProvider {
             if (Objects.isNull(args) || args.length == 0) {
                 return pattern;
             }
-            return MessageFormat.format(pattern, args);
+            return new MessageFormat(pattern, locale).format(args);
         }
         // 3. 未命中资源：把原始 key 当作纯文本，按 SLF4J {} 风格按序替换
         return formatSlfStyle(key, args);
@@ -72,15 +89,17 @@ public interface I18nProvider {
         if (Objects.isNull(args) || args.length == 0) {
             return message;
         }
-        String result = message;
+        StringBuilder formatted = new StringBuilder(message.length());
+        int start = 0;
         for (Object arg : args) {
-            int idx = result.indexOf("{}");
-            if (idx < 0) {
+            int placeholder = message.indexOf("{}", start);
+            if (placeholder < 0) {
                 break;
             }
-            result = result.substring(0, idx) + Objects.toString(arg, "null") + result.substring(idx + 2);
+            formatted.append(message, start, placeholder).append(Objects.toString(arg, "null"));
+            start = placeholder + 2;
         }
-        return result;
+        return start == 0 ? message : formatted.append(message, start, message.length()).toString();
     }
 
     /**

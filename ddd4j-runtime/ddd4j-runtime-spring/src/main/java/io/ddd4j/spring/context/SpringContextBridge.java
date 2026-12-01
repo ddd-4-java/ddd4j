@@ -21,9 +21,12 @@ import io.ddd4j.core.context.SpiRegistrationScope;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.spring.i18n.SpringI18nProvider;
 import io.ddd4j.core.subject.SubjectDataProvider;
+import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.spring.subject.SpringSubjectProvider;
+import io.ddd4j.spring.subject.SpringSubjectRegistration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.ObjectProvider;
@@ -74,14 +77,7 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
     private final ObjectProvider<CommandBus> commandBusProvider;
     /** \u7ba1\u7406\u5f53\u524d\u793a\u4f8b\u6216\u6d4b\u8bd5\u6240\u62e5\u6709\u7684 SPI \u6ce8\u518c\u8d44\u6e90\u3002 */
     private SpiRegistrationScope registrationScope;
-    /** \u5f53\u524d\u6865\u63a5\u88c5\u914d\u5230\u517c\u5bb9\u4e3b\u4f53\u5165\u53e3\u7684\u6846\u67b6\u63d0\u4f9b\u5668\u3002 */
-    private SubjectProvider registeredSubjectProvider;
-    /** \u4e3a\u8ba4\u8bc1\u4e3b\u4f53\u63d0\u4f9b\u89d2\u8272\u3001\u6743\u9650\u7b49\u4e1a\u52a1\u6570\u636e\u7684\u7ec4\u4ef6\u3002 */
-    private SubjectDataProvider registeredSubjectDataProvider;
-    /** \u5b89\u88c5\u6846\u67b6\u4e3b\u4f53\u63d0\u4f9b\u5668\u524d\u5df2\u5b58\u5728\u7684\u5168\u5c40\u63d0\u4f9b\u5668\u3002 */
-    private SubjectProvider previousSubjectProvider;
-    /** \u8fdb\u5165\u5f53\u524d\u6267\u884c\u8303\u56f4\u524d\u4fdd\u5b58\u7684\u7ec4\u4ef6\uff0c\u9000\u51fa\u65f6\u7528\u4e8e\u6062\u590d <code>SubjectDataProvider</code>\u3002 */
-    private SubjectDataProvider previousSubjectDataProvider;
+    private final SpringSubjectRegistration subjectRegistration = new SpringSubjectRegistration();
 
     /**
      * \u521b\u5efa Spring \u670d\u52a1\u5230\u6846\u67b6\u4e0a\u4e0b\u6587\u7684\u6865\u63a5\u5668\u3002
@@ -122,16 +118,17 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
             log.warn("No DomainEventPublisher bean found. DomainEvent.publish() will fail.");
         }
 
-        SubjectProvider subjectProvider = subjectProviderProvider.getIfAvailable();
-        if (Objects.nonNull(subjectProvider)) {
+        SubjectProvider subjectProvider = subjectRegistration.register(scope, subjectProviderProvider);
+        if (Objects.isNull(subjectProvider) && event.getApplicationContext().getBeanNamesForType(Subject.class).length > 0) {
+            ObjectProvider<Subject> subjects = event.getApplicationContext().getBeanProvider(Subject.class);
+            subjectProvider = new SpringSubjectProvider(subjects);
             scope.register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
         }
 
         SubjectDataProvider subjectDataProvider = subjectDataProviderProvider.getIfAvailable();
-        I18nProvider i18nProvider = i18nProviderProvider.getIfAvailable();
-        if (Objects.nonNull(i18nProvider)) {
-            scope.register(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider);
-        }
+        I18nProvider i18nProvider = i18nProviderProvider.getIfAvailable(
+                () -> new SpringI18nProvider(event.getApplicationContext()));
+        scope.register(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider);
 
         CommandBus commandBus = commandBusProvider.getIfAvailable();
         if (Objects.nonNull(commandBus)) {
@@ -140,7 +137,7 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
 
         scope.start();
         registrationScope = scope;
-        registerLegacySubjectFacade(subjectProvider, subjectDataProvider);
+        subjectRegistration.installLegacyProviders(subjectProvider, subjectDataProvider);
         log.info("Spring ddd4j SPI services initialized");
     }
 
@@ -151,38 +148,6 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
             registrationScope.close();
             registrationScope = null;
         }
-        restoreLegacySubjectFacade();
-    }
-
-    /**
-     * \u6309\u5f53\u524d\u4e3b\u4f53\u53ca\u5176\u6570\u636e\u63d0\u4f9b\u5668\u88c5\u914d\u517c\u5bb9\u8c03\u7528\u6240\u7528\u7684\u4e3b\u4f53\u5165\u53e3\u3002
-     * @param subjectProvider \u4ece\u5f53\u524d\u8ba4\u8bc1\u6846\u67b6\u89e3\u6790\u4e3b\u4f53\u7684\u7ec4\u4ef6
-     * @param subjectDataProvider \u63d0\u4f9b\u89d2\u8272\u548c\u6743\u9650\u6570\u636e\u7684\u6865\u63a5\u7ec4\u4ef6
-     */
-    private void registerLegacySubjectFacade(SubjectProvider subjectProvider, SubjectDataProvider subjectDataProvider) {
-        if (Objects.nonNull(subjectProvider)) {
-            previousSubjectProvider = SubjectKit.subjectProvider;
-            registeredSubjectProvider = subjectProvider;
-            SubjectKit.register(subjectProvider);
-        }
-        if (Objects.nonNull(subjectDataProvider)) {
-            previousSubjectDataProvider = SubjectKit.dataProvider;
-            registeredSubjectDataProvider = subjectDataProvider;
-            SubjectKit.setDataProvider(subjectDataProvider);
-        }
-    }
-
-    /** \u5f53\u5171\u4eab\u4e3b\u4f53\u5165\u53e3\u4ecd\u5f52\u5f53\u524d\u6865\u63a5\u6240\u6709\u65f6\u6062\u590d\u65e7\u63d0\u4f9b\u5668\u3002 */
-    private void restoreLegacySubjectFacade() {
-        if (Objects.equals(SubjectKit.subjectProvider, registeredSubjectProvider)) {
-            SubjectKit.register(previousSubjectProvider);
-        }
-        if (Objects.equals(SubjectKit.dataProvider, registeredSubjectDataProvider)) {
-            SubjectKit.setDataProvider(previousSubjectDataProvider);
-        }
-        registeredSubjectProvider = null;
-        registeredSubjectDataProvider = null;
-        previousSubjectProvider = null;
-        previousSubjectDataProvider = null;
+        subjectRegistration.close();
     }
 }

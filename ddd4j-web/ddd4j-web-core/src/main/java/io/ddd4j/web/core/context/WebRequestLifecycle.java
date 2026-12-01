@@ -44,4 +44,16 @@ public final class WebRequestLifecycle {
             case REQUIRED -> Optional.of(authenticator.authenticateSubject(requestContext.authorization()));
         };
     }
+
+    /**
+     * 在异步认证任务的实际执行线程上隔离请求属性，返回后恢复工作线程状态。
+     *
+     * @param context 待验证的请求
+     * @return 当前请求认证结果，公开入口可为空
+     */
+    public Optional<Authentication> authenticateInScope(WebRequestContext context) {
+        try (WebContextScope ignored = WebContextScope.open(context)) {
+            return authenticate(context);
+        }
+    }
 }

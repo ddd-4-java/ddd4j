@@ -1,7 +1,5 @@
 package io.ddd4j.micronaut;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
@@ -19,7 +17,7 @@ import jakarta.inject.Singleton;
 import java.util.Collection;
 
 /**
- * Micronaut 默认 Bean 集，业务 Bean 可按类型覆盖默认 Subject 与 I18n 实现。
+ * Micronaut 事件、命令和运行时生命周期的 Bean 装配。
  */
 @Factory
 public class Ddd4jMicronautFactory {
@@ -33,27 +31,6 @@ public class Ddd4jMicronautFactory {
     @Requires(missingBeans = DomainEventPublisher.class)
     DomainEventPublisher domainEventPublisher(ApplicationEventPublisher<Object> publisher) {
         return new MicronautDomainEventPublisher(publisher);
-    }
-
-    /**
-     * \u4e3a\u6ca1\u6709\u663e\u5f0f\u8ba4\u8bc1\u5b9e\u73b0\u7684\u5e94\u7528\u88c5\u914d\u9ed8\u8ba4\u4e3b\u4f53\u63d0\u4f9b\u5668\u3002
-     * @param publisher \u7528\u6765\u5bf9\u5916\u5206\u53d1\u6846\u67b6\u4e8b\u4ef6\u7684\u53d1\u5e03\u5668
-     * @return \u4e0e\u5e94\u7528\u9886\u57df\u4e8b\u4ef6\u5173\u8054\u7684\u9ed8\u8ba4\u4e3b\u4f53\u63d0\u4f9b\u5668
-     */
-    @Singleton
-    @Requires(missingBeans = SubjectProvider.class)
-    SubjectProvider subjectProvider(DomainEventPublisher publisher) {
-        return new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
-    }
-
-    /**
-     * \u63d0\u4f9b Micronaut \u5e94\u7528\u7684\u9ed8\u8ba4\u672c\u5730\u5316\u6d88\u606f\u7ec4\u4ef6\u3002
-     * @return \u5e94\u7528\u4f7f\u7528\u7684\u56fd\u9645\u5316\u63d0\u4f9b\u5668
-     */
-    @Singleton
-    @Requires(missingBeans = I18nProvider.class)
-    I18nProvider i18nProvider() {
-        return I18nProvider.DEFAULT;
     }
 
     /**

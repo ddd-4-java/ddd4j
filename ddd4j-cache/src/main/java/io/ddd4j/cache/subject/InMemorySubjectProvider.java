@@ -1,5 +1,7 @@
 package io.ddd4j.cache.subject;
 
+import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 
@@ -8,7 +10,7 @@ import java.util.Objects;
 /**
  * 基于 {@link InMemorySubject} 的内存版 {@link SubjectProvider}。
  *
- * <p>把所有 Subject 请求路由到同一个共享的 {@link InMemorySubject} 实例（适合单进程/单租户场景）。
+ * <p>Web 请求优先使用已绑定的主体，匿名请求拥有独立的会话视图。后台调用沿用原内存后端。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
@@ -33,6 +35,15 @@ public class InMemorySubjectProvider implements SubjectProvider {
      */
     @Override
     public Subject getSubject() {
+        Subject current = ThreadContext.getSubject();
+        if (Objects.nonNull(current)) {
+            return current;
+        }
+        if (ThreadContext.get(ContextConstants.WEB_REQUEST, Boolean.class).orElse(false)) {
+            Subject anonymous = subject.forToken(null);
+            ThreadContext.bind(anonymous);
+            return anonymous;
+        }
         return subject;
     }
 
@@ -44,6 +55,6 @@ public class InMemorySubjectProvider implements SubjectProvider {
      */
     @Override
     public Subject getSubject(String realm) {
-        return subject;
+        return getSubject();
     }
 }

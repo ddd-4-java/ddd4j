@@ -1,20 +1,98 @@
 package io.ddd4j.spring.context;
 
+
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.health.ReadinessContributor;
+import io.ddd4j.core.subject.SubjectDataProvider;
+import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.core.util.I18nKit;
+import org.springframework.context.support.StaticMessageSource;
+import java.util.Locale;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
 import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.ddd4j.spring.config.SpringCoreConfig;
 import io.ddd4j.runtime.health.RuntimeReadinessRegistry;
+import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
-/** \u5b9e\u73b0 <code>AbstractRuntimeContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>createRuntime()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+/**
+ * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
+ */
 class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
+
+    /** 原生 Spring 消息源可直接供静态门面使用，缺少资源时仍保留业务文案。 */
+    @Test
+    void usesTheApplicationMessageSourceWithoutAProviderBean() {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            StaticMessageSource source = new StaticMessageSource();
+            source.addMessage("orders", Locale.GERMANY, "Bestellung {0}");
+            context.getBeanFactory().registerSingleton("messageSource", source);
+            context.registerBean(SpringContextBridge.class);
+            context.refresh();
+            assertEquals("Bestellung 42", I18nKit.get(Locale.GERMANY, "orders", 42));
+            assertEquals("missing {}", I18nKit.get("missing {}", 42));
+        }
+    }
+
+    /** 仅声明 Subject Bean 的应用仍能通过静态门面和认证 SPI 获取同一后端。 */
+    @Test
+    void resolvesApplicationSubjectWithoutExplicitProvider() {
+        Subject subject = new RuntimeFixtures().subjectProvider().getSubject();
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(Subject.class, () -> subject);
+            context.registerBean(SpringContextBridge.class);
+            context.refresh();
+            RuntimeFixtures.assertRequestProviders(BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(),
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertSame(subject, SubjectKit.getSubject());
+            assertSame(subject, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class)
+                    .orElseThrow().getSubject());
+        }
+    }
+
+    @Test
+    void bridgeKeepsSubjectOptionalWhenApplicationProvidesNoBean() {
+        var previousSpi = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
+        SubjectProvider previousSubject = SubjectKit.subjectProvider;
+
+        try (var context = new AnnotationConfigApplicationContext(SpringContextBridge.class)) {
+            assertEquals(0, context.getBeanNamesForType(SubjectProvider.class).length);
+            assertEquals(previousSpi, BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class));
+            assertSame(previousSubject, SubjectKit.subjectProvider);
+        }
+    }
+
+    @Test
+    void bridgeRestoresLegacySubjectAndDataProvidersOnClose() {
+        SubjectProvider previousSubject = SubjectKit.subjectProvider;
+        SubjectDataProvider previousData = SubjectKit.dataProvider;
+        SubjectProvider applicationSubject = new RuntimeFixtures().subjectProvider();
+        SubjectDataProvider applicationData = new SubjectDataProvider() { };
+
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.registerBean(SpringContextBridge.class);
+            context.registerBean(SubjectProvider.class, () -> applicationSubject);
+            context.registerBean(SubjectDataProvider.class, () -> applicationData);
+            context.refresh();
+
+            assertSame(applicationSubject, SubjectKit.subjectProvider);
+            assertSame(applicationData, SubjectKit.dataProvider);
+        }
+
+        assertSame(previousSubject, SubjectKit.subjectProvider);
+        assertSame(previousData, SubjectKit.dataProvider);
+    }
 
     /**
      * 为契约测试构造当前框架的运行实例。

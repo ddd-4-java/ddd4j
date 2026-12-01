@@ -1,6 +1,6 @@
 package io.ddd4j.sample.dropwizard.cqrs;
 
-import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.Ddd4jBundle;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.sample.order.start.CatalogRuntime;
@@ -50,7 +50,7 @@ public final class DropwizardCqrsApplication extends Application<DropwizardCqrsC
      */
     @Override
     public void initialize(Bootstrap<DropwizardCqrsConfiguration> bootstrap) {
-        bootstrap.addBundle(new Ddd4jBundle<>(Collections.emptyList(), listeners, null, I18nProvider.DEFAULT));
+        bootstrap.addBundle(new Ddd4jBundle<>(Collections.emptyList(), listeners, null, new DropwizardI18nProvider()));
         bootstrap.addBundle(new Ddd4jDropwizardWebBundle<DropwizardCqrsConfiguration>(configuration -> {
             var web = new Ddd4jDropwizardWebConfiguration();
             web.setDefaultAuthenticationMode(AuthenticationMode.DISABLED);

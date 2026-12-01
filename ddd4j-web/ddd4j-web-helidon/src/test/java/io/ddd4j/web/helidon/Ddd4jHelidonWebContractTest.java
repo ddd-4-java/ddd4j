@@ -1,5 +1,7 @@
 package io.ddd4j.web.helidon;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -53,7 +55,16 @@ import static org.mockito.Mockito.when;
 @AddConfig(key = "ddd4j.web.idempotency.cache-name", value = "helidon-contract")
 class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
 
-    /** \u5f53\u524d\u6620\u5c04\u3001\u4ee3\u7406\u6216\u53cd\u5c04\u8c03\u7528\u9700\u8981\u66f4\u65b0\u7684\u76ee\u6807\u5bf9\u8c61\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 当前映射、代理或反射调用需要更新的目标对象。
+     */
     @Inject
     private WebTarget target;
 
@@ -205,6 +216,7 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
             data.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
             data.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
             data.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+            data.put("message", I18nKit.get("ddd4j.test.localized-order"));
             return R.ok(data);
         }
 

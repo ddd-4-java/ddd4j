@@ -18,8 +18,7 @@ import java.util.Optional;
  * @since 2.0.x
  */
 @Repository
-public class SpringJpaProjectionPositionRepository
-        implements ProjectionPositionRepository {
+public class SpringJpaProjectionPositionRepository implements ProjectionPositionRepository {
 
     /**
      * Spring Data JPA 仓库代理

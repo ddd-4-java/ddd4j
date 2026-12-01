@@ -1,8 +1,10 @@
 package io.ddd4j.web.vertx;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
@@ -44,6 +46,13 @@ import static org.mockito.Mockito.when;
 
 /** \u5b9e\u73b0 <code>AbstractWebContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>setUp()</code>\u3001<code>tearDown()</code>\u3001<code>client()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
 class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
+
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
 
     /** 默认就绪端点接受匿名请求，以 JSON 返回当前注册表的状态。 */
     @org.junit.jupiter.api.Test
@@ -133,7 +142,11 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
                 requestContext.put("traceId", value.traceId());
                 requestContext.put("tenantId", value.tenantId());
             });
-            context.json(R.ok(requestContext));
+            Ddd4jVertxContext.executeBlocking(context, () -> I18nKit.get("ddd4j.test.localized-order"))
+                    .onSuccess(message -> {
+                        requestContext.put("message", message);
+                        context.json(R.ok(requestContext));
+                    }).onFailure(context::fail);
         });
         router.post(WebContractPaths.IDEMPOTENT)
                 .handler(context -> context.json(R.ok(Map.of("result", "accepted"))));
