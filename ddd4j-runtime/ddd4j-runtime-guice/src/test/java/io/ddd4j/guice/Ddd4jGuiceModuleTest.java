@@ -192,7 +192,10 @@ class Ddd4jGuiceModuleTest {
     @Test
     void i18nProviderResolvesBundles() {
         Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
-        RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class), injector.getInstance(SubjectProvider.class));
+        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
+            RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class),
+                    injector.getInstance(SubjectProvider.class));
+        }
         GuiceI18nProvider provider = new GuiceI18nProvider();
 
         assertEquals("Plain message", provider.getMessage("plain"));
