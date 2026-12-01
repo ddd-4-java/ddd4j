@@ -14,8 +14,8 @@
  */
 package io.ddd4j.dropwizard;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
+import io.ddd4j.dropwizard.health.Ddd4jDropwizardReadinessHealthCheck;
+import io.ddd4j.dropwizard.event.DropwizardDomainEventPublisher;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.readmodel.*;
@@ -23,7 +23,8 @@ import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.dropwizard.command.DropwizardCommandBus;
-import io.ddd4j.dropwizard.cqrs.DropwizardProjectionViewManager;
+import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
+import io.ddd4j.dropwizard.subject.DropwizardSubjectProviders;
 import io.dropwizard.core.Configuration;
 import io.dropwizard.core.ConfiguredBundle;
 import io.dropwizard.core.setup.Bootstrap;
@@ -212,9 +213,7 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
         Objects.requireNonNull(configuration, "configuration must not be null");
         Objects.requireNonNull(environment, "environment must not be null");
         DropwizardDomainEventPublisher publisher = new DropwizardDomainEventPublisher(listeners);
-        SubjectProvider effectiveSubject = Objects.nonNull(subjectProvider)
-                ? subjectProvider
-                : new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
+        SubjectProvider effectiveSubject = DropwizardSubjectProviders.resolve(subjectProvider, publisher);
         CommandBus commandBus = new DropwizardCommandBus(executors);
         DropwizardProjectionViewManager manager = Objects.isNull(projectionFactory) ? null : projectionFactory.apply(environment);
         Ddd4jDropwizardRuntime assembled = new Ddd4jDropwizardRuntime(

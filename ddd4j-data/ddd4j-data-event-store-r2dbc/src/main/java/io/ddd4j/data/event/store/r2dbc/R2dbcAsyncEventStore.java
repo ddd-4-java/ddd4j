@@ -211,10 +211,20 @@ public class R2dbcAsyncEventStore implements AsyncEventStore {
                         })
                         .then(Mono.from(connection.commitTransaction())),
                 connection -> Mono.from(connection.close()),
-                (connection, error) -> Mono.from(connection.rollbackTransaction())
-                        .onErrorResume(ignored -> Mono.empty())
-                        .then(Mono.from(connection.close())),
-                connection -> Mono.from(connection.close())));
+                (connection, error) -> rollbackAndClose(connection),
+                this::rollbackAndClose));
+    }
+
+    /**
+     * 先回滚，再释放连接。取消追加时也走这条清理路径。
+     *
+     * @param connection 当前追加事务的连接
+     * @return 连接清理完成信号
+     */
+    private Mono<Void> rollbackAndClose(Connection connection) {
+        return Mono.defer(() -> Mono.from(connection.rollbackTransaction()))
+                .onErrorResume(ignored -> Mono.empty())
+                .then(Mono.defer(() -> Mono.from(connection.close())));
     }
 
     /**

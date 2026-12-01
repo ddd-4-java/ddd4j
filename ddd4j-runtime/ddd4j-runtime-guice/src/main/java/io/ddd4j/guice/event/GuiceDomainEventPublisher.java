@@ -77,4 +77,5 @@ public class GuiceDomainEventPublisher implements DomainEventPublisher {
             eventBus.post(event);
         }
     }
+
 }

@@ -51,9 +51,9 @@
     {
       "path": ".github/workflows/verify.yml",
       "sha256ByJdk": {
-        "8": "9c0ed1c586f1e983cafaea5b60f94a3df8f8bbeabacb146956f3b56a471088e7",
-        "17": "7931aa780643cefca5e2fbd6f48a87541970202edbaecbcc0b01b26d05295a5e",
-        "21": "e2c7d87389686e440ba7923f8eab822f21f03a5fe2b5916a503ae0eeb40403c5"
+        "8": "2383b078048a0b420be36424dcf8f6e1e0d20f005dcf5b7488f74cac28b3383a",
+        "17": "142a4e4d9350b625c7f147c0dfea1c6e662728d6d21a5371d08ec236244c0241",
+        "21": "6758a3215d53577669ce1e4220a69e6695e4c927a313f854039d9d0de7526c5d"
       },
       "evidence": "逐线 JDK 与 Easy4J 坐标由门禁独立验证。当前工作流保留覆盖率、许可证和 CVE 检查，同时执行各线商品交易与框架契约回归。"
     }
@@ -145,9 +145,9 @@
     {
       "path": "config/dependencies/alignment-policy.json",
       "sha256ByJdk": {
-        "8": "2002c291f52fcf283f2a9e26a71384f8c7fd2931ebca7e66a45096d396900b26",
+        "8": "8751b8510197bd1c84aa84633c0926db6c6cbc900d07f6506f65f2a525580ff4",
         "17": "5c02edc1065b1fa1d6d0e5f6654fd9de44c0baef07d297cc1120b12a35dc5113",
-        "21": "c78a9c6ed93523681bfa4d27e0dcbc314f720e1314cc02cf7f3b6e57f854b3cd"
+        "21": "6fd91c7d1fc9beb3a01d8aca9794f26fad697138beab384be1edc72e61aedf01"
       },
       "evidence": "三线分别执行 T03 strict-artifacts 门禁；这里仅豁免已哈希锁定的配置内容差异"
     },
@@ -1201,7 +1201,7 @@
         "3.0.x": "jakarta.enterprise.inject.spi.BeanManager"
       },
       "reason": "Helidon 事件发布器构造器按各线 CDI BeanManager 命名空间适配，事件发送和空参数行为由三线目标测试验证",
-      "evidence": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/HelidonDomainEventPublisherTest.java"
+      "evidence": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/event/HelidonDomainEventPublisherTest.java"
     },
     {
       "id": "jms-session-namespace",
@@ -1874,13 +1874,17 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java",
       "sourceSha256": [
-        "825d51656235d8ceaef06c724f17b8faeb20e1a423548038d9b0cc8595dbc829",
-        "cd88900c8b365711dbf3d0ff5bd7ead064243c03f8c01f924db5a7e7f13497d4",
-        "cd88900c8b365711dbf3d0ff5bd7ead064243c03f8c01f924db5a7e7f13497d4"
+        "5b2bf92fa21895ff398005ec5b12cb472e9d88028bcc1607525e74e8b8fd9ebe",
+        "b06c9120b5e787ac48a0ff0e9cfd219840a104036371875703174ea6a825b43a",
+        "ee2758495c35fc8b72799d07a273cde858a003ebc767b142354e24c8fecdcc76"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/Ddd4jVertxRuntimeTest.java",
-      "testSha256": "2bd458a7ee5952611bd66e6b8e43c798106c5af9212cb0a8e00e0d567494de29",
-      "reason": "三线显式 Vert.x 运行时构造、启动、上下文传播与关闭契约相同；JDK 8 使用 Collections.emptyList，JDK 17/21 使用 List.of。逐线源码及共同运行时契约测试由 SHA-256 锁定。"
+      "reason": "原生 Vert.x 运行时的启动、上下文传播和关闭由三线共同测试验证。Java 8 的默认就绪集合使用 Collections.emptyList，高两线使用 List.of。 三线原生回归覆盖 LinkageError 启动失败的资源或 SPI 回退，原异常身份保持。",
+      "testSha256ByJdk": {
+        "8": "33e05ecd2e13096c32134ae4556f21259a2625add6b4c0d074bdc5353412a7fa",
+        "17": "4028eceea12bd077c1e14f930ab268a96acdbc59bbf5d7aedae7df53a737f821",
+        "21": "a2a4e63fea506e7a4fd9e8c4d30f8b7678f42ca2abdc42672e7957897ba1f290"
+      }
     },
     {
       "path": "ddd4j-data/ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/crypto/JpaEncryptFieldListener.java",
@@ -2018,17 +2022,17 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStore.java",
       "sourceSha256": [
-        "4b0d629ab160462b8eed06b5b4d7b229af986893d7840a4d9258755087af0b6e",
-        "72d3cc359f7eeb9c745533e325d8a8867d62f76a05ff83a856e9dc77864b0884",
-        "fb463ba0b7b5f7cd8afb818fa2790575eeeff44e6b2bb80c75e72d7de4bc3bfe"
+        "5baa3801f6a1aa512632b3e7293a9611ffa92283dd3703d3b18199cf67ee8293",
+        "da1eca9190c7ec32d066a94ae23d15fdcf2fc4d29177ba1c36553a5b139637d5",
+        "0f46b86de8ced5d72a598d9009a1d664168adaebe8219796ed22103d97bfa08e"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStoreTest.java",
       "testSha256ByJdk": {
-        "8": "f9f9eebd95fca798b50361097837139dc982388eb2caf61e280b5705f0fe709c",
-        "17": "8e07f8bb24a9233187b1b9e8c1d8c58fba8cf8d9db30381f7094ec18750a5c78",
-        "21": "8e07f8bb24a9233187b1b9e8c1d8c58fba8cf8d9db30381f7094ec18750a5c78"
+        "8": "5b6ee143a0e8cb4bb6cd28ac7a8c83bcf250de185ef6a6be29b1d3b0c8ef7a0e",
+        "17": "5f9d57bf25a03cbf3d0515b208e88fe83e6ecc3a7c72c4198cdd8b5006c47086",
+        "21": "1591c94649814127355061ce3cf958180a2fd5206b8bad17637f91cc8f9fd568"
       },
-      "reason": "R2DBC 事件存储三线共用读写与乐观锁逻辑；JDK 8 的显式 instanceof 强转与 JDK 17/21 的模式匹配等价，Jackson 2/3 构造器和文档各随平台适配；三线 H2 集成测试验证版本顺序、类型化 ID、payload、因果链及冲突不落库"
+      "reason": "三线使用各自 Jackson 配置和 Java 类型判断语法。R2DBC 第二条 INSERT 失败或提交前取消后，H2 回归均验证整批回滚、连接释放、原版本重试和连续位置。"
     },
     {
       "path": "ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/error/GlobalErrorWebExceptionHandler.java",
@@ -2287,58 +2291,62 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java",
       "sourceSha256": [
-        "fa597ab70e3c79c03aa5938d2183a29a12c0578dc62c28243d37b6b80414acc0",
-        "0662c3a7cabcbf9f1160a75e225490bdfbea4f4ecb5494b489a7383e0f8545dc",
-        "236c9b1062e55f2f5bfa1d66cbb9d9cd150666e6610f9d273e1e4ce93275c6c2"
+        "583995fda4f492a80e4a5a55d8b386d43aebcc9f8baeded86e3608cfa4ae4b65",
+        "b86e881b65d5ef0ba05ed6f805e20392f119d24698492d6234f81bbc8fec59e1",
+        "b3b8edd230e02c40039e6217a43003ce572b68ce6da708b0ac8c6a10183e1f64"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jBundleCollectionContractTest.java",
-      "reason": "原生 Bundle 生命周期测试覆盖默认关闭、显式投影、启动失败释放和 SPI 恢复。JDK 8 使用旧 Dropwizard 包及只读集合副本，17/21 使用 List.copyOf。仅 JDK 17 需要现有 Logback access 适配。",
       "testSha256ByJdk": {
-        "8": "38c5722f27a445e979973707b25d8b3624d4a0dcee0b25334920e32ffb33b9de",
-        "17": "cadae6dde73c8f705e4aaf50e40c2eac64bd63aaf41090c44bfce9e50579b294",
-        "21": "cadae6dde73c8f705e4aaf50e40c2eac64bd63aaf41090c44bfce9e50579b294"
-      }
+        "8": "4b76b4f8646419e730ad84d3139bd4c9a267bc7c7b7934b4cb154a39d15a8b3b",
+        "17": "1093dcb83c70a27e6e60993ff8c44eee6274a1024f4c9363279f66bb4e7e88b6",
+        "21": "1093dcb83c70a27e6e60993ff8c44eee6274a1024f4c9363279f66bb4e7e88b6"
+      },
+      "reason": "原生 Bundle 生命周期测试覆盖默认关闭、显式投影、启动失败释放和 SPI 恢复。JDK 8 使用旧 Dropwizard 包及只读集合副本，17/21 使用 List.copyOf。仅 JDK 17 需要现有 Logback access 适配。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/DropwizardDomainEventPublisher.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisher.java",
       "sourceSha256": [
-        "2f7ffee73558c6de94ea45f4fec496e7a87da1d2d10abb82a947a86b9c2326e1",
-        "899263b7e64c3a52bbd417abf7d7c611d51c39f1a94657bc671f7cea67f2e3a4",
-        "899263b7e64c3a52bbd417abf7d7c611d51c39f1a94657bc671f7cea67f2e3a4"
+        "37ab76015becd57b80079d826f21d0edb2a3460cbba327a2f2c89f867da3e5f4",
+        "a684f86b0bafdb20138a6cd3bea94d911091dd4c5ed97c6c5b2bbfe60d922bdb",
+        "927c08c71e2009bc784e042c90fbd3b7a35382b903b13482a4420f6a0a40fbff"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/DropwizardDomainEventPublisherTest.java",
-      "testSha256": "ecee0ac4af4e424f25ac310859e7565621fe551fce9956b9da1ffea37c0b2e4a",
-      "reason": "三线共同测试验证监听器列表快照、空监听器在构造时被拒绝、null 事件跳过和事件分发；JDK 8 使用不可修改副本并逐项校验，高两线使用 List.copyOf，业务语义一致"
+      "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisherTest.java",
+      "reason": "三线共同测试验证监听器列表快照、空监听器在构造时被拒绝、null 事件跳过和事件分发；JDK 8 使用不可修改副本并逐项校验，高两线使用 List.copyOf，业务语义一致",
+      "testSha256ByJdk": {
+        "8": "dc8a6b7f8381ca19170c4207ff3ab8cfb2b16ae32b9e6ca05ada3bc461201e78",
+        "17": "e6110a1bc995e53eb5a99300be47a8a88c58fc829eeccdec03baa5b3cae65aa3",
+        "21": "dc8a6b7f8381ca19170c4207ff3ab8cfb2b16ae32b9e6ca05ada3bc461201e78"
+      }
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntime.java",
       "sourceSha256": [
-        "4118e040e90a7bc1c4ab86a326cb4a36eb234d636e92e7a131029224a1b2cfa7",
-        "fa7e2f87e05bf756fd82139c7d2462d5a7c1d36dd4162c0e64d4a8fc85e94811",
-        "fa7e2f87e05bf756fd82139c7d2462d5a7c1d36dd4162c0e64d4a8fc85e94811"
+        "7978e988ba74ba67ebe6ec197367fc78e173d65cbe5088cbd412237d46c57d2c",
+        "b18a8c6bffcdb308775786951349048c22d10e876220a705ce65cbe9d77e81eb",
+        "b18a8c6bffcdb308775786951349048c22d10e876220a705ce65cbe9d77e81eb"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntimeTest.java",
       "reason": "启动、停止、就绪状态和关闭恢复契约相同。JDK 8 使用 Collections.emptyList，17/21 使用 List.of。",
       "testSha256ByJdk": {
         "8": "fc99431e8ad8d11414668e603b1ef73061aef7a9acac9e6f80db5a4feff38a3a",
-        "17": "f8379cdc0836bc190547e813bce1d3ec02ba48d5677c4f54dbee44d685939ae8",
+        "17": "b043c3afd3acff6a3638b2a137a6586d49b820611ef86e675c77876e4a00cf99",
         "21": "fc99431e8ad8d11414668e603b1ef73061aef7a9acac9e6f80db5a4feff38a3a"
       }
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java",
       "sourceSha256": [
-        "3c9e80f6ba69c9eebea52454a993bfcf0154d42fe0a460c2bf1eb430e33e4cfd",
-        "e374e706c233a84a8d83328b401524db0cad39bcf8a67d8147c5e3544bc9a1a7",
-        "a692a7c7e72f0d7aa34846a9f2f742d6186bef44062ef047db14fff764252ba9"
+        "c991313790162a25a7820836153bffe7fe471a11f16efc727e6d51efe4628046",
+        "bd546ef9c202335924598be602a48dee8cd64ceb18da28c73022b21d8117e96f",
+        "b8f73cec0763159cb512ff0b7f55464ccaa5d76df2ec548f412aae0131ccfc44"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceRuntimeContractTest.java",
-      "reason": "三线共同运行时契约测试验证 Guice 启动、关闭和就绪能力；JDK 8 使用 Collections.emptyList，高两线使用 List.of，默认就绪贡献者集合语义一致",
       "testSha256ByJdk": {
-        "8": "82aac1cf8437a89e9ec1f3fd9e4213d05b9a0cc8423e686a380c1dc28ca08be8",
-        "17": "e40b16228adf4b4a6d805e1d6a89508326475baee4588e35155b07cd23b63c18",
-        "21": "82aac1cf8437a89e9ec1f3fd9e4213d05b9a0cc8423e686a380c1dc28ca08be8"
-      }
+        "8": "b362e7362fbcc8a3b5f889c68f8b0607a49e915adbfc8e74c68f76f832c2840c",
+        "17": "c7dc58fd72d36874dab5c147f672211e2274a197e53185af440518de5b70a058",
+        "21": "b362e7362fbcc8a3b5f889c68f8b0607a49e915adbfc8e74c68f76f832c2840c"
+      },
+      "reason": "低线以 Collections.emptyList 提供默认空就绪检查集合，高两线使用 List.of。实际 Guice 运行时契约验证就绪、SPI 及启停。"
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/projection/GuiceViewManager.java",
@@ -3461,17 +3469,23 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/main/java/io/ddd4j/sample/vertx/cqrs/VertxCqrsApplication.java",
       "sourceSha256": [
-        "822e595867fa97bf3a932b96db87a0722b32e5cb89aa9f5cf3a88884af7d727f",
-        "d260167c8155265071de850dd24a98e2275c23f0bb769294617fffcbff51aacd",
-        "d260167c8155265071de850dd24a98e2275c23f0bb769294617fffcbff51aacd"
+        "7f83a827a4bb7776758be1fad950089759655742f3be37d8010a143c4ec7e026",
+        "dfe421e30600116353088eba59eab322af26be56a8f0c97fc3a1f6c164865f4c",
+        "e4e0d1cf365a394c9839e416e5767771305552c4f6ee806e3a02c6e461edb5b9"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/VertxCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "18a15e23269683acd596430871acaa7090578ae32ad4b8882029b06ee2b0deda",
-        "17": "2b158c39b76900fc96aa914bbe1d0a3bbe4071d2b887f598aaa17aa69fab764c",
-        "21": "e670dd17eec71fe41cdfaba4f926ea9b0e45e97a42e683461d741d32bd94529f"
+        "8": "07a948910b9750bb1907e07173c9bd3bd3142168efbc32a90e2dc67c441e03c3",
+        "17": "ce9baa85cbef73e04f72ba62966fe1388b66d0cd54ea3e8b2f5040d0e9b6142f",
+        "21": "541e8e78197d9a6cca4b06367742c3e7487fbed9b74f61be2698456d87f2bf0c"
       },
-      "reason": "三线 Vert.x CQRS 路由的创建、查询与幂等冲突由目标集成测试逐线各 3 项覆盖；JDK 8 使用显式局部类型及 Collections.singletonList，JDK 17/21 使用 var 与 List.of。业务装配及路由逻辑一致，源码和目标测试哈希锁定。"
+      "reason": "三线旧内存 createRouter 的创建、查询与幂等冲突契约分别复验。原生子 JVM 核对缺失或空白 JDBC URL 的失败行为和 main 无受检异常签名。当前打包主入口实际 PostgreSQL 复验覆盖 201/409、独立查询、投影失败检查点保持、重试、同库重开与关闭完成。JDK 8 使用 Collections.singletonList，JDK 17/21 使用 List.of。逐线源码与两份契约测试锁定。",
+      "additionalEvidence": [
+        {
+          "path": "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/VertxCqrsApplicationMainTest.java",
+          "testSha256": "9d22d04316438c824ab0d285099165c9c796616776c59b323a44080ca00e898a"
+        }
+      ]
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx/src/main/java/io/ddd4j/sample/vertx/VertxOrderRoutes.java",
@@ -3712,18 +3726,18 @@
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/cqrs/DropwizardProjectionScheduler.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java",
       "sourceSha256": [
-        "c833cfceb83d0597ebaaa0b71ed0eed88699151895d4ddc6ba7aed6be029d6a8",
-        "c1cb040e06199315e1ed891981fba09d583ba0f7051142f4c889b2424f1db0d5",
-        "c1cb040e06199315e1ed891981fba09d583ba0f7051142f4c889b2424f1db0d5"
+        "93291e82e068cc6653d94c8ab646fb9a0195002c4fc3b02a23cb8001f81c9fd2",
+        "cec97ad5ba23e4fca6e8c03468cc589740be7d59a7eb885c7aa6705d6140f286",
+        "cec97ad5ba23e4fca6e8c03468cc589740be7d59a7eb885c7aa6705d6140f286"
       ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/cqrs/DropwizardProjectionSchedulerIT.java",
+      "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionSchedulerIT.java",
       "reason": "Dropwizard 2 的 io.dropwizard.setup.Environment 与 Dropwizard 4 的 io.dropwizard.core.setup.Environment 仅包路径不同；三线调度器集成测试各 3 项验证 active/cancel、生命周期和 triggerOnce。",
       "testSha256ByJdk": {
-        "8": "22647b3713a38bce331e481311a7caa8bbcbaac80abb22e0586e3a26e445d2c5",
-        "17": "ac6ffc3f550ea2a22afc677b6968452b8f5430731cc3952ffe1c189dfc6fa7c2",
-        "21": "d6909ecca3c7e8301e15472d269e96c76bcb6025a5d651801aa65af5e14c6b21"
+        "8": "ea7ae5d537ad6f76b53d2c4148b729a99e2f5719875f1f3b4987ce55d9cfd42b",
+        "17": "84dee74e021a4498cdbd4e802ddfe6bef6d49307fdceb4021a4bd503cd8212c0",
+        "21": "1efaee4363fcaf8653a7ab2dd53a927237ddfc30607c0b7051ffa92709661204"
       }
     },
     {
@@ -3759,16 +3773,16 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java",
       "sourceSha256": [
-        "a23386e7bc366155e673c795d82592cfb2e98d637c13ef0902295e9a238c3f5d",
-        "8c7d80c98b7c1fe350f9400254f8d13e5c53eaebc531e707175b36e472d8afb9",
-        "8c7d80c98b7c1fe350f9400254f8d13e5c53eaebc531e707175b36e472d8afb9"
+        "cc8bc4ade2f12904ab44f2a76fec202f1b69c54e6616df0a6e3ed7b5f6d48d70",
+        "b1ffc18e274b076d5f6a628c95c566a9ec8feec5564cc6c5d4df155497f46ffd",
+        "f9a480166b7b0b74645f2c54dc1c18bdfbcc617cb76d0e6c719a6a39a917f9bd"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/Ddd4jHelidonExtensionTest.java",
       "reason": "Helidon 两代 CDI 命名空间适配。真实默认 MP 启动、显式投影缺储存拒绝、SPI/引用回滚、异常继续释放及原失败保留均逐线验证。",
       "testSha256ByJdk": {
-        "8": "00fbfd175e892f8a86946e97e000fc4ffdf77e3c3e908193bd27be0eaf90ce3d",
-        "17": "0ee7ac61ef49b40745f2c7340e5d7057c5be0d65bb8fe711b53583d1c260db0a",
-        "21": "0ee7ac61ef49b40745f2c7340e5d7057c5be0d65bb8fe711b53583d1c260db0a"
+        "8": "723ccb6ac1a3c987a38ecdb8b23a5173ffdf33e024b1f3b771e297879845c2f4",
+        "17": "30ef40e6d4f999c449042d9d9055bc49f77801aab44f0253bff82456969365a8",
+        "21": "30ef40e6d4f999c449042d9d9055bc49f77801aab44f0253bff82456969365a8"
       }
     },
     {
@@ -3988,6 +4002,51 @@
         "21": "dee61e528f6a237eb3e722fe5cc93a7f1b231bf9e912ca87b297f877bdee4ecf"
       },
       "reason": "Spring 示例通过共享运行时初始化 MySQL 商品交易四表。旧 Boot 排除 JDBC DataSourceAutoConfiguration 类，Boot 4 使用迁移后的限定名；MVC/WebFlux 启动、支付及重启回读由相同业务场景验证。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/event/GuiceDomainEventPublisher.java",
+      "sourceSha256": [
+        "0c178d751b666bd696e2dd70d080ce4ad8ea11efd237c878bf828d0356173f25",
+        "790cac9e5ed8b4c0d5e7bf1ffabb25e7e4df45c60246c0195077aaab25c5844b",
+        "8d2f7d7e8e34554b8debb3bea468ca6cadc87bded35f8b6f7b91910e33a8c9b0"
+      ],
+      "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/Ddd4jGuiceModuleTest.java",
+      "testSha256ByJdk": {
+        "8": "ee601c50878d4292758d5041856a6d8bc02288c4ab01217f53505ef509656cb5",
+        "17": "4656563bd9452536b0f45e375dc6b079d569295c485005cb13929a5250ddaa05",
+        "21": "f3100b5eaac3d3519f75c2ef1c042ca344d7564bf8fb55173cd0d4adadda4a4e"
+      },
+      "reason": "Java 8 对 Object 事件采用 instanceof 加显式强转，Java 17/21 使用模式变量。三线用真实 Guava EventBus 验证普通事件、类型擦除后的领域事件，以及忽略空值。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java",
+      "sourceSha256": [
+        "91f1ddcf5dab9671de662fd789215a2454b0334cc8c3d9063a156707aeeb428b",
+        "a57994063307b48782a948bda8b83f8ac27e6819672fcae363acbf4cc8455713",
+        "ac777204d5b7df533ac6d7e2178345731a22e1880075644c574ced477ed99d4c"
+      ],
+      "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/projection/DropwizardCqrsRuntimeContractTest.java",
+      "testSha256ByJdk": {
+        "8": "71487032d1683b9e75341116c638b710f9997500a60bce61e8f9fa4d806bd01d",
+        "17": "6f19cfeb1eb046e65e3f79031b77d152fb7fed57e7216939c60c53fe642aecd4",
+        "21": "842c65271a6a935129d139a5f10931be50ff5da217fbb93b66ecb44ee4f089d7"
+      },
+      "reason": "Dropwizard Environment 包名与不可修改视图快照使用各线现有 API。三线通过原生生命周期、第二视图启动异常时终止自有线程池、借用调度器和已进入任务等待契约。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java",
+      "sourceSha256": [
+        "36af0acea7dfc12261c5d0b6f1e58f8cb1e2c6e830bb16a6479319d870861eba",
+        "4e858c1087d6a8da348b8dedd06ea6fff171803ed37e9aa391ae1142a4b15892",
+        "4e858c1087d6a8da348b8dedd06ea6fff171803ed37e9aa391ae1142a4b15892"
+      ],
+      "evidence": "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/projection/MicronautCqrsRuntimeContractTest.java",
+      "testSha256ByJdk": {
+        "8": "115c18f17513798f6f66d1f32e345eceb5f53f78808237e327b42bcb39a05e64",
+        "17": "00dd8739298d3487d338bd7c555be04591e4a73502033c76ac6c4d22c1510ce6",
+        "21": "4d08c2fdd4f736019813d9957ade2ca09f83ce68c9b8cd319e53dccbd847f84e"
+      },
+      "reason": "JDK 8 使用传统 instanceof 与强制转换，高两线使用模式变量；三线的相同原生契约验证默认关闭、持久依赖校验及部分启动后重试清理。"
     }
   ],
   "historicalDocumentSections": [
@@ -4210,13 +4269,13 @@
       "evidence": "三线 Helidon CQRS 架构规则仅作 javax/jakarta 命名空间与版本注记替换；规范化后逐字一致"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/cqrs/arch/ProjectionHelidonModuleIndependenceTest.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/projection/arch/ProjectionHelidonModuleIndependenceTest.java",
       "sha256ByJdk": {
-        "8": "d92213a5197fdaa5e949c999844c421d86d63ac0ed3b0619c51027e3bf84a1d5",
-        "17": "02258fb8f6d56e3044dbf845f4eadd9800f8cbd5f41f31e7608be8706d3258a3",
-        "21": "02258fb8f6d56e3044dbf845f4eadd9800f8cbd5f41f31e7608be8706d3258a3"
+        "8": "04ba9a161b104f80efd051a0738fa71e4574455a746f7294d7b6b40f521efe82",
+        "17": "e74db1a52680cac4b445a15cc666ee2d072b1cb2d1037332bb7caee07e4d56a8",
+        "21": "e74db1a52680cac4b445a15cc666ee2d072b1cb2d1037332bb7caee07e4d56a8"
       },
-      "evidence": "三线 Helidon Projection 架构规则仅作 javax/jakarta 命名空间与版本注记替换；规范化后逐字一致"
+      "evidence": "三线 Helidon 架构规则覆盖 projection 与 scheduler，逐线仅作 javax/jakarta 命名空间和版本注记适配。"
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/command/arch/CqrsQuarkusModuleIndependenceTest.java",
@@ -4283,12 +4342,12 @@
       "reason": "三线同一组 9 项值、不可变集合、Java 序列化和 JSON 契约测试均通过；ReadinessResult 生产源码逐字节相同。JDK 8 使用 Collections/Field 显式类型，JDK 17/21 使用 Map.of/var，Jackson 3 的 JsonNode properties API 与 Jackson 2 size API 等价；测试和生产源码逐线哈希锁定。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/cqrs/DropwizardCqrsRuntimeContractTest.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/projection/DropwizardCqrsRuntimeContractTest.java",
       "productionPath": "ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/DefaultCommandBus.java",
       "sourceSha256": [
-        "f7fb6eb24da3ce5961e02d9714615a420def5f68931607e56a1cd7ef569ef8a5",
-        "71e6aad6900ccd437cf714871cf49f9f45e6e600d501604fb006fead8b8cf8c9",
-        "71e6aad6900ccd437cf714871cf49f9f45e6e600d501604fb006fead8b8cf8c9"
+        "71487032d1683b9e75341116c638b710f9997500a60bce61e8f9fa4d806bd01d",
+        "6f19cfeb1eb046e65e3f79031b77d152fb7fed57e7216939c60c53fe642aecd4",
+        "842c65271a6a935129d139a5f10931be50ff5da217fbb93b66ecb44ee4f089d7"
       ],
       "productionSha256": [
         "40f38f52b27740ca181e375b3178990cd106ff3fc88568eaedda9d1eda6d595c",
@@ -4306,7 +4365,7 @@
         "shouldReportRunningAfterStart",
         "shouldReportNotRunningAfterStop"
       ],
-      "reason": "dropwizard 运行时测试以相同 CQRS 执行器顺序构造 DefaultCommandBus；JDK 8 使用 Arrays.asList，高两线使用 List.of。构造器仅迭代并注册，不修改输入集合；三线各 8 项定点契约测试通过。",
+      "reason": "dropwizard 运行时测试以相同 CQRS 执行器顺序构造 DefaultCommandBus；JDK 8 使用 Arrays.asList，高两线使用 List.of。构造器仅迭代并注册，不修改输入集合；三线各 8 项定点契约测试通过。 保留继承契约，并逐线验证平台原生投影启动失败回退。",
       "contractPath": "ddd4j-runtime/ddd4j-runtime-testkit/src/main/java/io/ddd4j/runtime/testkit/AbstractCqrsRuntimeContractTest.java",
       "contractSha256ByJdk": {
         "8": "9233f2b5fd561b09b6acd327c1cfa65ceeb8e0d5ea46b45a7dbca2674040ce26",
@@ -4315,12 +4374,12 @@
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/cqrs/MicronautCqrsRuntimeContractTest.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/projection/MicronautCqrsRuntimeContractTest.java",
       "productionPath": "ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/DefaultCommandBus.java",
       "sourceSha256": [
-        "86784363b3253dc9cfbbb8873d4e61643f1dabbe8d4185eea933899eb276ace2",
-        "f1146f705607fd229acf18909a7084fc21718c043d4e0ac1df1e15ada1fbb487",
-        "f1146f705607fd229acf18909a7084fc21718c043d4e0ac1df1e15ada1fbb487"
+        "115c18f17513798f6f66d1f32e345eceb5f53f78808237e327b42bcb39a05e64",
+        "00dd8739298d3487d338bd7c555be04591e4a73502033c76ac6c4d22c1510ce6",
+        "4d08c2fdd4f736019813d9957ade2ca09f83ce68c9b8cd319e53dccbd847f84e"
       ],
       "productionSha256": [
         "40f38f52b27740ca181e375b3178990cd106ff3fc88568eaedda9d1eda6d595c",
@@ -4338,7 +4397,7 @@
         "shouldReportRunningAfterStart",
         "shouldReportNotRunningAfterStop"
       ],
-      "reason": "micronaut 运行时测试以相同 CQRS 执行器顺序构造 DefaultCommandBus；JDK 8 使用 Arrays.asList，高两线使用 List.of。构造器仅迭代并注册，不修改输入集合；三线各 8 项定点契约测试通过。",
+      "reason": "保留继承的共同 CQRS 契约，并在原生 Micronaut 上验证命令发现、重复执行器启动拒绝与投影失败处理。",
       "contractPath": "ddd4j-runtime/ddd4j-runtime-testkit/src/main/java/io/ddd4j/runtime/testkit/AbstractCqrsRuntimeContractTest.java",
       "contractSha256ByJdk": {
         "8": "9233f2b5fd561b09b6acd327c1cfa65ceeb8e0d5ea46b45a7dbca2674040ce26",
@@ -4347,12 +4406,12 @@
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/cqrs/VertxCqrsRuntimeContractTest.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/projection/VertxCqrsRuntimeContractTest.java",
       "productionPath": "ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/DefaultCommandBus.java",
       "sourceSha256": [
-        "c5d2810c7e825d4bde9bc095d5c3a5d2fbc9020e09079a7e3ee041c23373358d",
-        "c5d2810c7e825d4bde9bc095d5c3a5d2fbc9020e09079a7e3ee041c23373358d",
-        "c5d2810c7e825d4bde9bc095d5c3a5d2fbc9020e09079a7e3ee041c23373358d"
+        "4f1c6e1278720477d5c7cef9ca061e492325985bb681705eab89af0e14fdec19",
+        "252bbf5376ac8fef915ca32437c974c9ecc249d696089147e02d1427e79a2d31",
+        "4f1c6e1278720477d5c7cef9ca061e492325985bb681705eab89af0e14fdec19"
       ],
       "productionSha256": [
         "40f38f52b27740ca181e375b3178990cd106ff3fc88568eaedda9d1eda6d595c",
@@ -4370,7 +4429,7 @@
         "shouldReportRunningAfterStart",
         "shouldReportNotRunningAfterStop"
       ],
-      "reason": "vertx 运行时测试以相同 CQRS 执行器顺序构造 DefaultCommandBus；JDK 8 使用 Arrays.asList，高两线使用 List.of。构造器仅迭代并注册，不修改输入集合；三线各 8 项定点契约测试通过。",
+      "reason": "三线通过实际 Vert.x CQRS 运行时测试，执行共同命令路由、投影位置与生命周期契约。普通命令总线的源码逻辑一致，继承契约源码及测试方法清单逐线锁定。 保留继承契约，并逐线验证平台原生投影启动失败回退。",
       "contractPath": "ddd4j-runtime/ddd4j-runtime-testkit/src/main/java/io/ddd4j/runtime/testkit/AbstractCqrsRuntimeContractTest.java",
       "contractSha256ByJdk": {
         "8": "9233f2b5fd561b09b6acd327c1cfa65ceeb8e0d5ea46b45a7dbca2674040ce26",
@@ -4379,12 +4438,12 @@
       }
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/cqrs/HelidonCqrsRuntimeContractTest.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/projection/HelidonCqrsRuntimeContractTest.java",
       "productionPath": "ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/DefaultCommandBus.java",
       "sourceSha256": [
-        "d2c9e6ac4e6944172688d671f2485e5492c34b02ac7c10b8687edd0021fdbfa4",
-        "a05b1a55920c5c56d46d463b2faaad932a66eea73adbe098a653adeecfcdaa67",
-        "a05b1a55920c5c56d46d463b2faaad932a66eea73adbe098a653adeecfcdaa67"
+        "c7d6d7462ee5d2c8f0e66e62e8d7dd7a2d0abc15cc8fb561ff13ecb48d3a1e46",
+        "fdc87fd1b03e99029d772f953394c72d0ce4ed0c1e7088ab73593006391eb5cb",
+        "74bf9afc51c332090562590ec302c9831467bd5b13f3b6e2ee3c57524acc4580"
       ],
       "productionSha256": [
         "40f38f52b27740ca181e375b3178990cd106ff3fc88568eaedda9d1eda6d595c",
@@ -5059,17 +5118,17 @@
       "reason": "三线 Quarkus/JPA 托管事务集成测试各 4 项通过，验证业务实体、outbox 与事件共同提交、外层回滚、捕获失败和回滚标记异常；JDK 8 使用 javax/JTA TransactionManager，高两线使用 jakarta/QuarkusTransaction，保留逐线框架 API 差异。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/cqrs/DropwizardProjectionSchedulerIT.java",
-      "productionPath": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/cqrs/DropwizardProjectionScheduler.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionSchedulerIT.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java",
       "sourceSha256": [
-        "22647b3713a38bce331e481311a7caa8bbcbaac80abb22e0586e3a26e445d2c5",
-        "ac6ffc3f550ea2a22afc677b6968452b8f5430731cc3952ffe1c189dfc6fa7c2",
-        "d6909ecca3c7e8301e15472d269e96c76bcb6025a5d651801aa65af5e14c6b21"
+        "ea7ae5d537ad6f76b53d2c4148b729a99e2f5719875f1f3b4987ce55d9cfd42b",
+        "84dee74e021a4498cdbd4e802ddfe6bef6d49307fdceb4021a4bd503cd8212c0",
+        "1efaee4363fcaf8653a7ab2dd53a927237ddfc30607c0b7051ffa92709661204"
       ],
       "productionSha256": [
-        "c833cfceb83d0597ebaaa0b71ed0eed88699151895d4ddc6ba7aed6be029d6a8",
-        "c1cb040e06199315e1ed891981fba09d583ba0f7051142f4c889b2424f1db0d5",
-        "c1cb040e06199315e1ed891981fba09d583ba0f7051142f4c889b2424f1db0d5"
+        "93291e82e068cc6653d94c8ab646fb9a0195002c4fc3b02a23cb8001f81c9fd2",
+        "cec97ad5ba23e4fca6e8c03468cc589740be7d59a7eb885c7aa6705d6140f286",
+        "cec97ad5ba23e4fca6e8c03468cc589740be7d59a7eb885c7aa6705d6140f286"
       ],
       "testMethods": [
         "scheduler_schedule_应返回activeHandle_cancel后应inactive",
@@ -5120,14 +5179,14 @@
       "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/Ddd4jHelidonExtensionTest.java",
       "productionPath": "ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java",
       "sourceSha256": [
-        "00fbfd175e892f8a86946e97e000fc4ffdf77e3c3e908193bd27be0eaf90ce3d",
-        "0ee7ac61ef49b40745f2c7340e5d7057c5be0d65bb8fe711b53583d1c260db0a",
-        "0ee7ac61ef49b40745f2c7340e5d7057c5be0d65bb8fe711b53583d1c260db0a"
+        "723ccb6ac1a3c987a38ecdb8b23a5173ffdf33e024b1f3b771e297879845c2f4",
+        "30ef40e6d4f999c449042d9d9055bc49f77801aab44f0253bff82456969365a8",
+        "30ef40e6d4f999c449042d9d9055bc49f77801aab44f0253bff82456969365a8"
       ],
       "productionSha256": [
-        "a23386e7bc366155e673c795d82592cfb2e98d637c13ef0902295e9a238c3f5d",
-        "8c7d80c98b7c1fe350f9400254f8d13e5c53eaebc531e707175b36e472d8afb9",
-        "8c7d80c98b7c1fe350f9400254f8d13e5c53eaebc531e707175b36e472d8afb9"
+        "cc8bc4ade2f12904ab44f2a76fec202f1b69c54e6616df0a6e3ed7b5f6d48d70",
+        "b1ffc18e274b076d5f6a628c95c566a9ec8feec5564cc6c5d4df155497f46ffd",
+        "f9a480166b7b0b74645f2c54dc1c18bdfbcc617cb76d0e6c719a6a39a917f9bd"
       ],
       "testMethods": [
         "rollsBackRuntimeAndReferencesOnExplicitProjectionStartupError",
@@ -5138,7 +5197,7 @@
         "stopIsSafeWithoutStart",
         "startUsesExistingBeans"
       ],
-      "reason": "Ddd4jHelidonExtensionTest 的 4 项及同文件 BeanBranchTest 的 1 项在三线分别通过；JDK 8 使用 javax CDI，高两线使用 jakarta CDI，生产扩展逻辑除命名空间外一致。"
+      "reason": "七项依赖原生 CDI 接口的装配与异常注入测试逐线通过；真实 Helidon MP 启动、显式投影缺来源/持久位置失败的独立测试通过。"
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/health/Ddd4jQuarkusReadinessHealthCheckTest.java",
@@ -5159,17 +5218,17 @@
       "reason": "三线 Quarkus 就绪探针各 1 项测试通过；旧 MicroProfile Health 使用 State/getState，高两线使用 Status/getStatus，均验证相同 UP/DOWN、数据计数和故障详情隔离。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/VertxDomainEventPublisherTest.java",
-      "productionPath": "ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/VertxDomainEventPublisher.java",
+      "path": "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/event/VertxDomainEventPublisherTest.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java",
       "sourceSha256": [
-        "20745f245b3089f933b1af8462cffd66389a4f0f1018bac10f4c84ca68fc5040",
-        "e92a861df5239187a2187aa96984b546b8d0e1bc8ef75a3a87433f3c330ecaf4",
-        "5edf8594afdaa91bcef4c8473a0e910fe1d333a302db308575934f98052331b9"
+        "50314fdf55164dc8245ee7be0a4a3f0c42c4d96a0a857f67fc98e3f1ecb617e0",
+        "3dac820902bcaed660f87c8b73b421577238f13370696f614afb01a3c2577e3d",
+        "3a281a16263393ec0e143a81d9ac2c6f90f3f7d69df7c55c37f58fe69d89c83e"
       ],
       "productionSha256": [
-        "8d1eed9bcf52fee5a82bdd69658caaeea2633102cd601c98f8090f8a89c34caf",
-        "41bfe55d6b148316809049e2b89610fa14ce311eeb118ecb99b2ea7679b5fb59",
-        "219a9f2020c3d8c0ea60802a428838fab681b24ebe9c0c445556edccf05e5828"
+        "275c2f7570d7edd68af6971d0da94c93dfeb56b8458228052f2dc8d541c8f2e8",
+        "c3f5a394394c8415bc6e00a3a4008a2646acadffb5a2b26d4ce555d2b05273f4",
+        "69e3964abcd6dba481292d2b2032a277b864e3238b786bf465705b07ed8b7bcd"
       ],
       "testMethods": [
         "shouldPublishLocalEventWithoutRequiringWireCodec"
@@ -5585,6 +5644,63 @@
         "allTradeRoutesReturnMonoOfResponseEntity"
       ],
       "reason": "逐条反射验证七条路由公开 Mono<ResponseEntity<JsonNode>>；Java 21 使用 Jackson 3 JsonNode，低两线使用 Jackson 2。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceOptionalCapabilitiesTest.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java",
+      "sourceSha256": [
+        "2bee43d97d1a1bbce63ea400d9a5cc536b3538ddc6efd03dcfd2b062866f1288",
+        "c8b89ad570d9bdc86b2ecf187e2125648ade74efe686da0badbed8fbf221ef63",
+        "c8b89ad570d9bdc86b2ecf187e2125648ade74efe686da0badbed8fbf221ef63"
+      ],
+      "productionSha256": [
+        "c991313790162a25a7820836153bffe7fe471a11f16efc727e6d51efe4628046",
+        "bd546ef9c202335924598be602a48dee8cd64ceb18da28c73022b21d8117e96f",
+        "b8f73cec0763159cb512ff0b7f55464ccaa5d76df2ec548f412aae0131ccfc44"
+      ],
+      "testMethods": [
+        "basicStartsInJvmWithoutUnselectedCapabilities",
+        "logsExecuteInJvmWithoutWebMvcSpringOrServlet",
+        "aspectRetainsResultsCallbacksWrappingAndMdcCleanup"
+      ],
+      "reason": "JDK 8 使用 ByteStreams 与 javax Servlet 探针，高两线使用 readAllBytes 与 Jakarta Servlet。三线真实隔离进程验证默认投影和未选能力未装配。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceJavalinIntegrationTest.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java",
+      "sourceSha256": [
+        "6ce79385a0542c20570aecc6ea7fc6bbf2531e2de7d0a569d82995e8eccf748a",
+        "591053e016261d327dfdc800fd90138754cc12d788ff290cafc80f07243f800e",
+        "591053e016261d327dfdc800fd90138754cc12d788ff290cafc80f07243f800e"
+      ],
+      "productionSha256": [
+        "c991313790162a25a7820836153bffe7fe471a11f16efc727e6d51efe4628046",
+        "bd546ef9c202335924598be602a48dee8cd64ceb18da28c73022b21d8117e96f",
+        "b8f73cec0763159cb512ff0b7f55464ccaa5d76df2ec548f412aae0131ccfc44"
+      ],
+      "testMethods": [
+        "httpDispatchAndExecutorOwnedTransactions"
+      ],
+      "reason": "两代 Javalin 及 HTTP 客户端的本线 API。实际 HTTP 与 H2 测试逐线验证命令提交、异常回滚、服务停止 SPI 释放。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/context/SpringRuntimeContractTest.java",
+      "productionPath": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/context/SpringContextBridge.java",
+      "sourceSha256": [
+        "8a20358c094bd380b7ceb4f4e0a6ec5c9914d701e24aa58a43228bf7012eecd6",
+        "5040f4e97f37403da30d39385d87cd846d9514a49e7f3d3c4a17fa16f5193d16",
+        "5e83c5f05065a55d8faa0238828080c45210b170199297cca6119707abc46011"
+      ],
+      "productionSha256": [
+        "d6428d98d8b47769becda002a2c0ae557a3ab948d2f5731c3b5bc3e9963ecfef",
+        "5cc0012682877687090f216fa2a1a18a58ebf76726fdb32749190b234f7616b6",
+        "ba47aba79b5d09e162ac56995d686d958270b66f2a224e88175e2198d1c976bd"
+      ],
+      "testMethods": [
+        "bridgeKeepsSubjectOptionalWhenApplicationProvidesNoBean",
+        "bridgeRestoresLegacySubjectAndDataProvidersOnClose"
+      ],
+      "reason": "三线均使用真实 Spring 上下文验证主体 Bean 可选和关闭恢复；Java 8 显式声明局部变量类型，Java 17/21 使用 var。"
     }
   ],
   "platformTestHelperMappings": [
@@ -5703,9 +5819,9 @@
     },
     "counterparts": {
       "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java": {
-        "8": "fa597ab70e3c79c03aa5938d2183a29a12c0578dc62c28243d37b6b80414acc0",
-        "17": "0662c3a7cabcbf9f1160a75e225490bdfbea4f4ecb5494b489a7383e0f8545dc",
-        "21": "236c9b1062e55f2f5bfa1d66cbb9d9cd150666e6610f9d273e1e4ce93275c6c2"
+        "8": "583995fda4f492a80e4a5a55d8b386d43aebcc9f8baeded86e3608cfa4ae4b65",
+        "17": "b86e881b65d5ef0ba05ed6f805e20392f119d24698492d6234f81bbc8fec59e1",
+        "21": "b3b8edd230e02c40039e6217a43003ce572b68ce6da708b0ac8c6a10183e1f64"
       },
       "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jBundleTest.java": {
         "8": "9a853f76d1430d55d05ff9c22dee640576b711c6eba0cdf9da03fdaaa670828c",
