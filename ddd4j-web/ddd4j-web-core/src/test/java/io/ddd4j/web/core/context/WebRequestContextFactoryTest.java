@@ -10,6 +10,24 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 /** \u8bf7\u6c42\u4e0a\u4e0b\u6587\u6784\u5efa\u4e0e\u8bf7\u6c42 ID \u89e3\u6790\u7684\u517c\u5bb9\u5951\u7ea6\u3002 */
 class WebRequestContextFactoryTest {
 
+    /** 跳过通配符和被拒绝的语言，按权重选择首个具体语言。 */
+    @Test
+    void selectsPreferredConcreteLanguage() {
+        assertEquals(Locale.GERMANY, WebRequestContextFactory.preferredLocale(
+                "en-US;q=0.2, *;q=1, de-DE;q=0.9, fr;q=0"));
+    }
+
+    /** 缺失、无效或没有可接受具体语言的请求均沿用应用默认语言。 */
+    @Test
+    void fallsBackWhenNoConcreteLanguageIsAcceptable() {
+        Locale fallback = Locale.getDefault();
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale(null));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("  "));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("de;q=bad"));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("*, fr;q=0"));
+    }
+
+
     /** \u53ef\u91cd\u590d\u67e5\u627e\u540c\u4e00\u6d4b\u8bd5\u8bb0\u5f55\u7684\u56fa\u5b9a\u6807\u8bc6\u3002 */
     private static final RequestIdGenerator FIXED_ID = () -> "generated-request";
 

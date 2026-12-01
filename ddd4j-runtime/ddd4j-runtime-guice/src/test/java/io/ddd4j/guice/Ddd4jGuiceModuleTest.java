@@ -12,6 +12,9 @@ class Ddd4jGuiceModuleTest {
     @Test
     void resolvesRequestProviders() throws Exception {
         var injector = Guice.createInjector(Ddd4jGuiceModule.basic());
-        RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class), injector.getInstance(SubjectProvider.class));
+        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
+            RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class),
+                    injector.getInstance(SubjectProvider.class));
+        }
     }
 }
