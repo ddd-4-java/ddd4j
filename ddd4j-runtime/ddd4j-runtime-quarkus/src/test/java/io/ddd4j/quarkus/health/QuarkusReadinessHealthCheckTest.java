@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * 验证 <code>Ddd4jQuarkusReadinessHealthCheck</code> 在<code>shouldMapReadyAndUnavailableReports</code>等操作中的行为契约。
  */
-class Ddd4jQuarkusReadinessHealthCheckTest {
+class QuarkusReadinessHealthCheckTest {
 
     /**
      * 验证<code>ready.getStatus()</code> 等于 <code>HealthCheckResponse.Status.UP</code>，<code>ready.getData().orElseThrow().get("checks")</code> 等于 <code>1L</code>，<code>unavailable.getData().orElseThrow().get("checks")</code> 等于 <code>2L</code>。
@@ -33,7 +33,7 @@ class Ddd4jQuarkusReadinessHealthCheckTest {
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()
                 .register(() -> ReadinessResult.ready("database"));
-        Ddd4jQuarkusReadinessHealthCheck healthCheck = new Ddd4jQuarkusReadinessHealthCheck(registry);
+        QuarkusReadinessHealthCheck healthCheck = new QuarkusReadinessHealthCheck(registry);
 
         HealthCheckResponse ready = healthCheck.call();
 

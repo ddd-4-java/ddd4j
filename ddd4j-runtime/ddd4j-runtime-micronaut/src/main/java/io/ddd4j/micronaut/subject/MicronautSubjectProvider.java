@@ -21,19 +21,27 @@ import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.micronaut.context.BeanContext;
+
 import java.util.Objects;
 
-/** 按请求选择 Micronaut 的认证主体。 */
+/**
+ * 按请求选择 Micronaut 的认证主体。
+ */
 public class MicronautSubjectProvider implements SubjectProvider {
 
-    /** 默认启动入口创建的内存认证后端，为匿名请求分配独立主体。 */
+    /**
+     * 默认启动入口创建的内存认证后端，为匿名请求分配独立主体。
+     */
     private final InMemorySubjectProvider memory;
-    /** 在每次调用时解析应用绑定的主体，支持请求作用域。 */
+    /**
+     * 在每次调用时解析应用绑定的主体，支持请求作用域。
+     */
     private final BeanContext subjects;
 
     /**
      * 创建Micronaut 的请求主体提供者。
-     * @param subjects 应用容器的主体查找入口
+     *
+     * @param subjects  应用容器的主体查找入口
      * @param publisher 默认内存主体的认证事件发布器
      */
     public MicronautSubjectProvider(BeanContext subjects, DomainEventPublisher publisher) {
@@ -43,6 +51,7 @@ public class MicronautSubjectProvider implements SubjectProvider {
 
     /**
      * 优先返回当前请求已认证的主体，其次解析运行时配置的后端。
+     *
      * @return 用于本次调用的主体
      */
     @Override

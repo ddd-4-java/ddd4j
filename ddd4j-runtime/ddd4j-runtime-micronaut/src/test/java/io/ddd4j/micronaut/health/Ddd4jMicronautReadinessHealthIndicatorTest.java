@@ -41,8 +41,8 @@ class Ddd4jMicronautReadinessHealthIndicatorTest {
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()
                 .register(() -> ReadinessResult.ready("database"));
-        Ddd4jMicronautReadinessHealthIndicator healthIndicator =
-                new Ddd4jMicronautReadinessHealthIndicator(registry);
+        MicronautReadinessHealthIndicator healthIndicator =
+                new MicronautReadinessHealthIndicator(registry);
 
         HealthResult ready = result(healthIndicator);
 
@@ -63,7 +63,7 @@ class Ddd4jMicronautReadinessHealthIndicatorTest {
      * @param healthIndicator 传给 <code>healthIndicator.getResult()</code> 的 <code>Ddd4jMicronautReadinessHealthIndicator</code> 输入
      * @return 当前测试使用的结果，取自 <code>result.get()</code>
      */
-    private HealthResult result(Ddd4jMicronautReadinessHealthIndicator healthIndicator) {
+    private HealthResult result(MicronautReadinessHealthIndicator healthIndicator) {
         AtomicReference<HealthResult> result = new AtomicReference<>();
         AtomicReference<Throwable> error = new AtomicReference<>();
         healthIndicator.getResult().subscribe(new Subscriber<HealthResult>() {

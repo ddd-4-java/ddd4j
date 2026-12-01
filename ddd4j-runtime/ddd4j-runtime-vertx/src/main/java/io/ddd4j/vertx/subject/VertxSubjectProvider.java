@@ -21,14 +21,19 @@ import io.ddd4j.core.subject.SubjectProvider;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-/** 按请求选择 Vertx 的认证主体。 */
+/**
+ * 按请求选择 Vertx 的认证主体。
+ */
 public class VertxSubjectProvider implements SubjectProvider {
 
-    /** 启动入口显式绑定的主体查找器。 */
+    /**
+     * 启动入口显式绑定的主体查找器。
+     */
     private final Supplier<Subject> backend;
 
     /**
      * 创建 Vertx 的请求主体提供者。
+     *
      * @param backend 运行时绑定的主体查找器
      */
     public VertxSubjectProvider(Supplier<Subject> backend) {
@@ -37,6 +42,7 @@ public class VertxSubjectProvider implements SubjectProvider {
 
     /**
      * 优先返回当前请求已认证的主体，其次解析运行时配置的后端。
+     *
      * @return 用于本次调用的主体
      */
     @Override

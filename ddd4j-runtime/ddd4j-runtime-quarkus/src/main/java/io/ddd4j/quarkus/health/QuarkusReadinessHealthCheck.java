@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.helidon.health;
+package io.ddd4j.quarkus.health;
 
 import io.ddd4j.core.health.ReadinessReport;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
@@ -26,11 +26,11 @@ import org.eclipse.microprofile.health.Readiness;
 import java.util.Objects;
 
 /**
- * 将 ddd4j 依赖就绪状态映射到 Helidon MP Readiness。
+ * 将 ddd4j 依赖就绪状态映射到 Quarkus SmallRye Readiness。
  */
 @Readiness
 @ApplicationScoped
-public class Ddd4jHelidonReadinessHealthCheck implements HealthCheck {
+public class QuarkusReadinessHealthCheck implements HealthCheck {
 
     /**
      * 汇总当前组件就绪状态的注册表。
@@ -38,20 +38,20 @@ public class Ddd4jHelidonReadinessHealthCheck implements HealthCheck {
     private final RuntimeReadinessRegistry readinessRegistry;
 
     /**
-     * 使用 ddd4j 就绪注册表创建健康检查。
+     * 创建 Quarkus 就绪健康检查。
      *
-     * @param readinessRegistry 就绪注册表
+     * @param readinessRegistry 运行时就绪注册表
      */
     @Inject
-    public Ddd4jHelidonReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
+    public QuarkusReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
         this.readinessRegistry = Objects.requireNonNull(readinessRegistry,
                 "readinessRegistry must not be null");
     }
 
     /**
-     * 将 DDD4J 就绪状态转换为 Helidon 健康检查响应。
+     * 将 DDD4J 就绪报告转换为 MicroProfile 健康检查结果。
      *
-     * @return 框架健康端点返回的就绪结果
+     * @return Quarkus 就绪端点返回的结果
      */
     @Override
     public HealthCheckResponse call() {

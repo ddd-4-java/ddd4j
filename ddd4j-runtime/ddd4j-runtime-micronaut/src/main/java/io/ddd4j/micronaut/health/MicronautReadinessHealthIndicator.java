@@ -32,7 +32,7 @@ import java.util.Objects;
  */
 @Singleton
 @Requires(beans = RuntimeReadinessRegistry.class)
-public class Ddd4jMicronautReadinessHealthIndicator implements HealthIndicator {
+public class MicronautReadinessHealthIndicator implements HealthIndicator {
 
     /**
      * 汇总当前组件就绪状态的注册表。
@@ -44,7 +44,7 @@ public class Ddd4jMicronautReadinessHealthIndicator implements HealthIndicator {
      *
      * @param readinessRegistry 就绪注册表
      */
-    public Ddd4jMicronautReadinessHealthIndicator(RuntimeReadinessRegistry readinessRegistry) {
+    public MicronautReadinessHealthIndicator(RuntimeReadinessRegistry readinessRegistry) {
         this.readinessRegistry = Objects.requireNonNull(readinessRegistry,
                 "readinessRegistry must not be null");
     }
