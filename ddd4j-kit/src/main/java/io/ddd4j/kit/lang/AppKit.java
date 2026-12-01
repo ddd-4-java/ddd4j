@@ -54,7 +54,7 @@ public class AppKit {
      * @return appId
      */
     public static String getAppId() {
-        StringBuffer shortBuffer = new StringBuffer();
+        StringBuilder shortBuffer = new StringBuilder();
         String uuid = UUID.randomUUID().toString().replace("-", "");
         for (int i = 0; i < 8; i++) {
             String str = uuid.substring(i * 4, i * 4 + 4);
@@ -84,21 +84,21 @@ public class AppKit {
     public static String getAppSecret(String appId, String appSalt) {
         try {
             String[] array = new String[]{appId, appSalt};
-            StringBuffer sb = new StringBuffer();
+            StringBuilder sb = new StringBuilder();
             // 字符串排序
             Arrays.sort(array);
-            for (int i = 0; i < array.length; i++) {
-                sb.append(array[i]);
+            for (String s : array) {
+                sb.append(s);
             }
             String str = sb.toString();
             MessageDigest md = MessageDigest.getInstance("SHA-1");
             md.update(str.getBytes());
             byte[] digest = md.digest();
 
-            StringBuffer hexstr = new StringBuffer();
+            StringBuilder hexstr = new StringBuilder();
             String shaHex = "";
-            for (int i = 0; i < digest.length; i++) {
-                shaHex = Integer.toHexString(digest[i] & 0xFF);
+            for (byte b : digest) {
+                shaHex = Integer.toHexString(b & 0xFF);
                 if (shaHex.length() < 2) {
                     hexstr.append(0);
                 }
