@@ -50,8 +50,7 @@ public class BeanKit {
             return;
         }
         // 集合拷贝：逐元素拷贝
-        if (source instanceof Collection && target instanceof Collection) {
-            Collection<?> src = (Collection<?>) source;
+        if (source instanceof Collection<?> src && target instanceof Collection) {
             Collection<Object> tgt = (Collection<Object>) target;
             for (Object s : src) {
                 Object t = ReflectUtil.newInstance(s.getClass());
@@ -240,7 +239,7 @@ public class BeanKit {
             return true;
         }
         if (obj instanceof CharSequence) {
-            return ((CharSequence) obj).length() == 0;
+            return ((CharSequence) obj).isEmpty();
         }
         if (obj instanceof Collection) {
             return ((Collection<?>) obj).isEmpty();

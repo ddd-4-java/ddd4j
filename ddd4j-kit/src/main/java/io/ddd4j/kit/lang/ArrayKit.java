@@ -37,7 +37,7 @@ public class ArrayKit extends ArrayUtil {
      * @return 转换后的数组；集合为空时返回 null
      */
     public <T> T[] convert(Collection<T> coll) {
-        if (Objects.isNull(coll) || coll.size() == 0) {
+        if (Objects.isNull(coll) || coll.isEmpty()) {
             return null;
         }
         Class tClass = null;
@@ -70,6 +70,7 @@ public class ArrayKit extends ArrayUtil {
      * @param e     要追加的元素
      * @return 包含原始和新增元素的数组
      */
+    @SafeVarargs
     public <T> T[] append(T[] array, T... e) {
         return ArrayUtil.append(array, e);
     }
