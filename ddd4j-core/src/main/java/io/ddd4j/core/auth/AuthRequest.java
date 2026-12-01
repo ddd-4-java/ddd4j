@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.auth;
 
+import com.fasterxml.jackson.annotation.*;
 import io.ddd4j.core.auth.session.AuthSessionConfig;
 import io.ddd4j.core.subject.Subject;
 import lombok.Data;
@@ -29,7 +30,7 @@ import java.util.Objects;
  * <p>承载登录所需的全部信息，由业务构造，由 {@link Subject} 实现消费。
  * 对齐 Sa-Token 的 {@code SaLoginParameter}，覆盖完整登录场景（多端挤占、Cookie 配置、活跃检查等）。
  *
- * <h3>结构</h3>
+ * <p><b>结构</b></p>
  * <ul>
  *   <li>身份：{@link #loginId} / {@link #principal} / {@link #realm}</li>
  *   <li>会话策略：{@link #sessionConfig}（嵌入 {@link AuthSessionConfig}，含全部高级参数）</li>
@@ -69,13 +70,16 @@ public class AuthRequest {
      */
     private Map<String, Object> extra = new HashMap<>();
 
-    /** \u521b\u5efa\u4f7f\u7528\u9ed8\u8ba4\u4f1a\u8bdd\u914d\u7f6e\u7684\u767b\u5f55\u8bf7\u6c42\u3002 */
+    /**
+     * 创建使用默认会话配置的登录请求。
+     */
     public AuthRequest() {
     }
 
     /**
-     * \u521b\u5efa\u6307\u5b9a\u767b\u5f55\u6807\u8bc6\u7684\u8bf7\u6c42\u3002
-     * @param loginId \u767b\u5f55\u6807\u8bc6
+     * 创建指定登录标识的请求。
+     *
+     * @param loginId 登录标识
      */
     public AuthRequest(Object loginId) {
         this.loginId = loginId;
@@ -83,17 +87,20 @@ public class AuthRequest {
 
     /**
      * 快速构造登录请求。
-     * @param loginId 登录用户标识
-     * @return 对应的AuthRequest
+     *
+     * @param loginId 登录标识
+     * @return 登录请求
      */
     public static AuthRequest of(Object loginId) {
         return new AuthRequest(loginId);
     }
 
     /**
-     * \u4ee5\u5b57\u7b26\u4e32\u8bfb\u53d6\u767b\u5f55\u6807\u8bc6\u3002
-     * @return \u767b\u5f55\u6807\u8bc6\u7684\u5b57\u7b26\u4e32\u5f62\u5f0f\uff0c\u672a\u8bbe\u7f6e\u65f6\u4e3a null
+     * 以字符串读取登录标识。
+     *
+     * @return 登录标识的字符串形式，未设置时为 null
      */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public String getLoginIdAsString() {
         return Objects.isNull(loginId) ? null : String.valueOf(loginId);
     }
@@ -101,35 +108,53 @@ public class AuthRequest {
     /**
      * Token 有效期（秒），-1 表示永久。
      * <p>便捷访问器，转发到 {@link #sessionConfig}。
-     * @return 获取的长整型数值
+     *
+     * @return Token 有效期，单位为秒
      */
+    @JsonIgnore
     public long getTimeout() {
         return sessionConfig.getTimeout();
     }
 
     /**
-     * \u8bbe\u7f6e Token \u6709\u6548\u671f\u3002
-     * @param timeout \u6709\u6548\u671f\u79d2\u6570\uff0c-1 \u8868\u793a\u6c38\u4e45
-     * @return \u5f53\u524d\u767b\u5f55\u8bf7\u6c42
+     * 设置 Token 有效期。
+     *
+     * @param timeout 有效期秒数，-1 表示永久
+     * @return 当前登录请求
      */
+    @JsonSetter("timeout")
     public AuthRequest setTimeout(long timeout) {
         sessionConfig.setTimeout(timeout);
         return this;
     }
 
     /**
+     * 仅在请求显式覆盖会话超时时写出 JSON 超时字段。
+     *
+     * @return 显式设置的会话超时，沿用默认值时返回空
+     */
+    @JsonGetter("timeout")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Long serializedTimeout() {
+        return Objects.nonNull(sessionConfig) && sessionConfig.hasTimeoutOverride()
+                ? sessionConfig.getTimeout() : null;
+    }
+
+    /**
      * 设备类型（多端登录隔离用）。
      * <p>便捷访问器，转发到 {@code sessionConfig.deviceType}。
-     * @return 获取的字符串内容
+     *
+     * @return 设备类型
      */
     public String getDeviceType() {
         return sessionConfig.getDeviceType();
     }
 
     /**
-     * \u8bbe\u7f6e\u591a\u7aef\u767b\u5f55\u9694\u79bb\u4f7f\u7528\u7684\u8bbe\u5907\u7c7b\u578b\u3002
-     * @param deviceType \u8bbe\u5907\u7c7b\u578b
-     * @return \u5f53\u524d\u767b\u5f55\u8bf7\u6c42
+     * 设置多端登录隔离使用的设备类型。
+     *
+     * @param deviceType 设备类型
+     * @return 当前登录请求
      */
     public AuthRequest setDeviceType(String deviceType) {
         sessionConfig.setDeviceType(deviceType);
@@ -138,9 +163,10 @@ public class AuthRequest {
 
     /**
      * 添加扩展信息。
-     * @param key 键
-     * @param value 值
-     * @return 返回的 AuthRequest 结果
+     *
+     * @param key   扩展信息键，不可为 null
+     * @param value 扩展信息值
+     * @return 当前登录请求
      */
     public AuthRequest extra(String key, Object value) {
         if (Objects.isNull(extra)) {

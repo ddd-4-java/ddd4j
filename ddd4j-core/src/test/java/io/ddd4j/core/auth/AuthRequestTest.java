@@ -14,6 +14,10 @@
  */
 package io.ddd4j.core.auth;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import io.ddd4j.core.auth.session.AuthSessionConfig;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,7 +30,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class AuthRequestTest {
 
-    /** \u9a8c\u8bc1<code>request.getLoginId()</code> \u7b49\u4e8e <code>"u1"</code>\u3002 */
+    /**
+     * 验证<code>request.getLoginId()</code> 等于 <code>"u1"</code>。
+     */
     @Test
     void of_shouldCreateWithLoginId() {
         AuthRequest request = AuthRequest.of("u1");
@@ -34,7 +40,9 @@ class AuthRequestTest {
         assertThat(request.getLoginId()).isEqualTo("u1");
     }
 
-    /** \u9a8c\u8bc1<code>request.getLoginId()</code> \u7b49\u4e8e <code>42L</code>\u3002 */
+    /**
+     * 验证<code>request.getLoginId()</code> 等于 <code>42L</code>。
+     */
     @Test
     void constructor_shouldSetLoginId() {
         AuthRequest request = new AuthRequest(42L);
@@ -42,7 +50,9 @@ class AuthRequestTest {
         assertThat(request.getLoginId()).isEqualTo(42L);
     }
 
-    /** \u9a8c\u8bc1<code>request.getLoginIdAsString()</code> \u7b49\u4e8e <code>"123"</code>\u3002 */
+    /**
+     * 验证<code>request.getLoginIdAsString()</code> 等于 <code>"123"</code>。
+     */
     @Test
     void getLoginIdAsString_shouldStringifyLoginId() {
         AuthRequest request = AuthRequest.of(123L);
@@ -50,7 +60,9 @@ class AuthRequestTest {
         assertThat(request.getLoginIdAsString()).isEqualTo("123");
     }
 
-    /** \u9a8c\u8bc1<code>request.getLoginIdAsString()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>request.getLoginIdAsString()</code>为空。
+     */
     @Test
     void getLoginIdAsString_shouldReturnNullWhenAbsent() {
         AuthRequest request = new AuthRequest();
@@ -58,7 +70,9 @@ class AuthRequestTest {
         assertThat(request.getLoginIdAsString()).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>result</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>request</code>\uff0c<code>request.getTimeout()</code> \u7b49\u4e8e <code>600L</code>\u3002 */
+    /**
+     * 验证<code>result</code> 指向同一实例 <code>request</code>，<code>request.getTimeout()</code> 等于 <code>600L</code>。
+     */
     @Test
     void setTimeout_shouldBeChainableAndForwardToSessionConfig() {
         AuthRequest request = AuthRequest.of("u1");
@@ -69,7 +83,102 @@ class AuthRequestTest {
         assertThat(request.getTimeout()).isEqualTo(600L);
     }
 
-    /** \u9a8c\u8bc1<code>request.getDeviceType()</code> \u7b49\u4e8e <code>"mobile"</code>\u3002 */
+    /**
+     * 验证<code>mapper.readValue(mapper.writeValueAsString(inherited), AuthSessionConfig.class) .hasTimeoutOverride()</code>为假，<code>mapper.readValue(mapper.writeValueAsString(permanent), AuthSessionConfig.class) .hasTimeoutOverride()</code>为真。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
+     */
+    @Test
+    void sessionConfigRoundTripDistinguishesInheritedAndPermanentTtl() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        AuthSessionConfig inherited = new AuthSessionConfig();
+        AuthSessionConfig permanent = new AuthSessionConfig().setTimeout(-1);
+
+        assertThat(mapper.readValue(mapper.writeValueAsString(inherited), AuthSessionConfig.class)
+                .hasTimeoutOverride()).isFalse();
+        assertThat(mapper.readValue(mapper.writeValueAsString(permanent), AuthSessionConfig.class)
+                .hasTimeoutOverride()).isTrue();
+    }
+
+    /**
+     * 验证<code>mapper.readTree(mapper.writeValueAsString(AuthRequest.of("u1"))).has("timeout")</code>为假，<code>mapper.readTree(mapper.writeValueAsString(AuthRequest.of("u1").setTimeout(-1))) .get("timeout").asLong()</code> 等于 <code>-1</code>，<code>legacy.getTimeout()</code> 等于 <code>-1</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
+     */
+    @Test
+    void requestOmitsInheritedTimeoutAndPreservesExplicitFlatCompatibility() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+
+        assertThat(mapper.readTree(mapper.writeValueAsString(AuthRequest.of("u1"))).has("timeout"))
+                .isFalse();
+        assertThat(mapper.readTree(mapper.writeValueAsString(AuthRequest.of("u1").setTimeout(-1)))
+                .get("timeout").asLong()).isEqualTo(-1);
+        AuthRequest legacy = mapper.readValue("{\"loginId\":\"u1\",\"timeout\":-1}", AuthRequest.class);
+        assertThat(legacy.getSessionConfig().hasTimeoutOverride()).isTrue();
+        assertThat(legacy.getTimeout()).isEqualTo(-1);
+    }
+
+    /**
+     * 验证<code>inherited.path("loginIdAsString").asText()</code> 等于 <code>"actual"</code>，<code>inherited.has("timeout")</code>为假。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
+     */
+    @Test
+    void strictRequestRoundTripPreservesLoginIdAndTimeoutPresence() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode inherited = mapper.valueToTree(AuthRequest.of("actual"));
+        JsonNode permanent = mapper.valueToTree(AuthRequest.of("actual").setTimeout(-1));
+
+        assertThat(inherited.path("loginIdAsString").asText()).isEqualTo("actual");
+        assertThat(inherited.has("timeout")).isFalse();
+        assertThat(permanent.path("timeout").asLong()).isEqualTo(-1);
+
+        AuthRequest inheritedRoundTrip = mapper.treeToValue(inherited, AuthRequest.class);
+        AuthRequest permanentRoundTrip = mapper.treeToValue(permanent, AuthRequest.class);
+        assertThat(inheritedRoundTrip.getLoginId()).isEqualTo("actual");
+        assertThat(permanentRoundTrip.getLoginId()).isEqualTo("actual");
+        assertThat(inheritedRoundTrip.getSessionConfig().hasTimeoutOverride()).isFalse();
+        assertThat(permanentRoundTrip.getSessionConfig().hasTimeoutOverride()).isTrue();
+        assertThat(permanentRoundTrip.getTimeout()).isEqualTo(-1);
+    }
+
+    /**
+     * 显式设置的正数秒数应写入顶层，并在读回后仍覆盖默认会话策略。
+     *
+     * @throws Exception 登录请求读写失败时抛出
+     */
+    @Test
+    void positiveTimeoutSurvivesRequestRoundTrip() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode json = mapper.valueToTree(AuthRequest.of("actual").setTimeout(120));
+        assertThat(json.get("timeout").asLong()).isEqualTo(120L);
+        AuthRequest restored = mapper.treeToValue(json, AuthRequest.class);
+        assertThat(restored.getSessionConfig().hasTimeoutOverride()).isTrue();
+        assertThat(restored.getTimeout()).isEqualTo(120L);
+    }
+
+    /**
+     * 验证<code>actual.getLoginId()</code> 等于 <code>"actual"</code>，<code>actual.getLoginIdAsString()</code> 等于 <code>"actual"</code>，<code>mapper.readValue("{\"unmapped\":true}", AuthRequest.class)</code> 抛出 <code>UnrecognizedPropertyException.class</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
+     */
+    @Test
+    void strictRequestTreatsComputedLoginIdAsReadOnly() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        AuthRequest actual = mapper.readValue(
+                "{\"loginId\":\"actual\",\"loginIdAsString\":\"supplied\"}", AuthRequest.class);
+        AuthRequest computedOnly = mapper.readValue("{\"loginIdAsString\":\"supplied\"}", AuthRequest.class);
+
+        assertThat(actual.getLoginId()).isEqualTo("actual");
+        assertThat(actual.getLoginIdAsString()).isEqualTo("actual");
+        assertThat(computedOnly.getLoginId()).isNull();
+        assertThatThrownBy(() -> mapper.readValue("{\"unmapped\":true}", AuthRequest.class))
+                .isInstanceOf(UnrecognizedPropertyException.class);
+    }
+
+    /**
+     * 验证<code>request.getDeviceType()</code> 等于 <code>"mobile"</code>。
+     */
     @Test
     void setDeviceType_shouldForwardToSessionConfig() {
         AuthRequest request = AuthRequest.of("u1").setDeviceType("mobile");
@@ -77,7 +186,9 @@ class AuthRequestTest {
         assertThat(request.getDeviceType()).isEqualTo("mobile");
     }
 
-    /** \u9a8c\u8bc1<code>request.getPrincipal()</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>principal</code>\u3002 */
+    /**
+     * 验证<code>request.getPrincipal()</code> 指向同一实例 <code>principal</code>。
+     */
     @Test
     void setPrincipal_shouldRoundTrip() {
         AuthPrincipal principal = new AuthPrincipal().setLoginId("u1");
@@ -86,7 +197,9 @@ class AuthRequestTest {
         assertThat(request.getPrincipal()).isSameAs(principal);
     }
 
-    /** \u9a8c\u8bc1<code>result</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>request</code>\uff0c<code>request.getExtra()</code> \u542b\u5bf9\u5e94\u6761\u76ee <code>"k"</code>\u3001<code>"v"</code>\u3002 */
+    /**
+     * 验证<code>result</code> 指向同一实例 <code>request</code>，<code>request.getExtra()</code> 含对应条目 <code>"k"</code>、<code>"v"</code>。
+     */
     @Test
     void extra_shouldAddEntryAndChain() {
         AuthRequest request = AuthRequest.of("u1");
@@ -97,7 +210,9 @@ class AuthRequestTest {
         assertThat(request.getExtra()).containsEntry("k", "v");
     }
 
-    /** \u9a8c\u8bc1<code>request.extra(null, "v")</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>request.extra(null, "v")</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void extra_shouldRejectNullKey() {
         AuthRequest request = AuthRequest.of("u1");
@@ -106,7 +221,9 @@ class AuthRequestTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
-    /** \u9a8c\u8bc1<code>a</code> \u7b49\u4e8e <code>b</code>\uff0c<code>a.hashCode()</code> \u7b49\u4e8e <code>b.hashCode()</code>\uff0c<code>a</code> \u4e0d\u7b49\u4e8e <code>c</code>\u3002 */
+    /**
+     * 验证<code>a</code> 等于 <code>b</code>，<code>a.hashCode()</code> 等于 <code>b.hashCode()</code>，<code>a</code> 不等于 <code>c</code>。
+     */
     @Test
     void equals_shouldBeBasedOnLoginId() {
         AuthRequest a = AuthRequest.of("u1");
@@ -118,7 +235,9 @@ class AuthRequestTest {
         assertThat(a).isNotEqualTo(c);
     }
 
-    /** \u9a8c\u8bc1<code>s</code> \u5305\u542b <code>"u1"</code>\u3002 */
+    /**
+     * 验证<code>s</code> 包含 <code>"u1"</code>。
+     */
     @Test
     void toString_shouldContainLoginIdAndRealm() {
         AuthRequest request = AuthRequest.of("u1").setRealm("admin");
@@ -128,7 +247,9 @@ class AuthRequestTest {
         assertThat(s).contains("u1").contains("admin");
     }
 
-    /** \u9a8c\u8bc1<code>request.getRealm()</code> \u7b49\u4e8e <code>"user"</code>\u3002 */
+    /**
+     * 验证<code>request.getRealm()</code> 等于 <code>"user"</code>。
+     */
     @Test
     void realm_shouldRoundTrip() {
         AuthRequest request = AuthRequest.of("u1").setRealm("user");
