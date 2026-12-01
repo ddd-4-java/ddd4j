@@ -70,6 +70,8 @@ public final class WebContextScope implements AutoCloseable {
         WebRequestContext requestContext = Objects.requireNonNull(context, "context must not be null");
         this.threadScope = ThreadContext.open();
         this.previousMdc = MDC.getCopyOfContextMap();
+        ThreadContext.unbindSubject();
+        ThreadContext.put(ContextConstants.WEB_REQUEST, true);
         bind(requestContext);
     }
 
@@ -108,29 +110,17 @@ public final class WebContextScope implements AutoCloseable {
      * @param context 当前框架调用所携带的请求上下文
      */
     private void bind(WebRequestContext context) {
-        put(REQUEST_ID, context.requestId());
-        put(TRACE_ID, context.traceId());
-        put(ContextConstants.TENANT_ID, context.tenantId());
-        put(ContextConstants.AUTHORIZATION, context.authorization());
-        put(ContextConstants.LOCALE, context.locale());
-        put(CLIENT_IP, context.clientIp());
-        put(HTTP_METHOD, context.method());
-        put(HTTP_PATH, context.path());
+        ThreadContext.put(REQUEST_ID, context.requestId());
+        ThreadContext.put(TRACE_ID, context.traceId());
+        ThreadContext.put(ContextConstants.TENANT_ID, context.tenantId());
+        ThreadContext.put(ContextConstants.AUTHORIZATION, context.authorization());
+        ThreadContext.put(ContextConstants.LOCALE, context.locale());
+        ThreadContext.put(CLIENT_IP, context.clientIp());
+        ThreadContext.put(HTTP_METHOD, context.method());
+        ThreadContext.put(HTTP_PATH, context.path());
         putMdc(REQUEST_ID, context.requestId());
         putMdc(TRACE_ID, context.traceId());
         putMdc(ContextConstants.TENANT_ID, context.tenantId());
-    }
-
-    /**
-     * 有值时向当前 DDD4J 请求上下文写入一个属性。
-     *
-     * @param key   当前写入的上下文键、幂等键或属性名
-     * @param value 当前待写入或解析的值
-     */
-    private void put(String key, Object value) {
-        if (Objects.nonNull(value)) {
-            ThreadContext.put(key, value);
-        }
     }
 
     /**

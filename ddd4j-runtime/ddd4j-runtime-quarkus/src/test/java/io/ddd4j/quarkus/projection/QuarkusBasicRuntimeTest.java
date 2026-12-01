@@ -1,5 +1,12 @@
 package io.ddd4j.quarkus.projection;
 
+import jakarta.enterprise.inject.spi.CDI;
+
+import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.SubjectProvider;
+
+import io.ddd4j.runtime.testkit.RuntimeFixtures;
+
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
@@ -15,6 +22,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @QuarkusTest
 class QuarkusBasicRuntimeTest {
+    /** 验证真实 CDI 容器解析后的消息和主体提供者。 */
+    @Test
+    void requestProvidersUseCurrentLocaleAndSubject() {
+        RuntimeFixtures.assertRequestProviders(CDI.current().select(I18nProvider.class).get(),
+                CDI.current().select(SubjectProvider.class).get());
+    }
+
     /**
      * 供参数化测试覆盖的多个实际总线实现。
      */

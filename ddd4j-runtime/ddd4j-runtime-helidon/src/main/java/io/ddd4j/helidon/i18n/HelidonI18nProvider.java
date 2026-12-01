@@ -12,29 +12,36 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.sample.javalin.spi;
+package io.ddd4j.helidon.i18n;
 
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.i18n.ResourceBundleMessages;
+
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 /**
- * 国际化提供者：直接复用 {@link I18nProvider#DEFAULT}（基于 ResourceBundle）。
+ * Helidon 实现的 i18n 提供者
+ * <p>
+ * 使用 Java 标准 {@link ResourceBundle} 加载 i18n 资源。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.0
+ * @since 2.0.x
  */
-public class DefaultI18nProvider implements I18nProvider {
+public class HelidonI18nProvider implements I18nProvider {
 
     /**
-     * 按提供的条件读取或解析消息文本。
-     *
-     * <p>此实现调用 <code>I18nProvider.DEFAULT.getMessage(key, args)</code>。</p>
+     * 使用请求语言读取资源并按同一语言格式化 printf 参数；后台调用使用 JVM 默认语言。
      *
      * @param key  消息 key
      * @param args 格式化参数
-     * @return 实际返回<code>I18nProvider.DEFAULT.getMessage(key, args)</code>
+     * @return 本地化消息，资源缺失时原样返回消息键
      */
     @Override
     public String getMessage(String key, Object... args) {
-        return I18nProvider.DEFAULT.getMessage(key, args);
+        Locale locale = ThreadContext.get(ContextConstants.LOCALE, Locale.class).orElseGet(Locale::getDefault);
+        return ResourceBundleMessages.find(key, locale, args).orElse(key);
     }
 }

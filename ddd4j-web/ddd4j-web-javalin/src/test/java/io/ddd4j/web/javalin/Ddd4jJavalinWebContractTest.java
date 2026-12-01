@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.javalin;
 
+import io.ddd4j.core.util.I18nKit;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.cache.CacheKit;
@@ -61,6 +62,13 @@ import static org.mockito.Mockito.when;
  * 验证 <code>Ddd4jJavalinWeb</code> 在<code>readinessEndpointReflectsRegistry</code>等操作中的行为契约。
  */
 class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
+
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
 
     /**
      * 由当前测试启动和关闭的应用实例。
@@ -155,6 +163,7 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
             requestContext.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
             requestContext.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
             requestContext.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+            requestContext.put("message", I18nKit.get("ddd4j.test.localized-order"));
             context.json(R.ok(requestContext));
         });
         routes.post(WebContractPaths.IDEMPOTENT,

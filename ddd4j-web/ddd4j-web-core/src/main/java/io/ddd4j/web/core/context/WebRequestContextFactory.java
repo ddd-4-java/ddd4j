@@ -17,6 +17,7 @@ package io.ddd4j.web.core.context;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.version.ApiVersion;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -49,6 +50,27 @@ public final class WebRequestContextFactory {
     public WebRequestContextFactory(RequestIdGenerator requestIdGenerator, ClientIpResolver clientIpResolver) {
         this.requestIdGenerator = Objects.requireNonNull(requestIdGenerator, "requestIdGenerator must not be null");
         this.clientIpResolver = Objects.requireNonNull(clientIpResolver, "clientIpResolver must not be null");
+    }
+
+    /**
+     * 根据 Accept-Language 的权重选择首个具体语言。缺少有效偏好时使用 JVM 默认语言。
+     *
+     * @param header 原生请求中的 Accept-Language，可为空
+     * @return 用于应答的区域语言
+     */
+    public static Locale preferredLocale(String header) {
+        if (StrKit.isNotBlank(header)) {
+            try {
+                for (Locale.LanguageRange range : Locale.LanguageRange.parse(header)) {
+                    if (range.getWeight() > 0 && !range.getRange().contains("*")) {
+                        return Locale.forLanguageTag(range.getRange());
+                    }
+                }
+            } catch (IllegalArgumentException ignored) {
+                // 非法的语言偏好不应中断业务请求。
+            }
+        }
+        return Locale.getDefault();
     }
 
     /**

@@ -17,11 +17,11 @@ package io.ddd4j.web.webmvc.interceptor;
 import io.ddd4j.core.auth.session.SessionContext;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.web.core.context.WebRequestContextFactory;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -105,8 +105,7 @@ public class ContextWebInterceptor implements WebInterceptor {
         // 解析语言偏好（如 "en-US,en;q=0.9" -> "en-US"）
         String acceptLanguage = request.getHeader("Accept-Language");
         if (Objects.nonNull(acceptLanguage) && io.ddd4j.kit.lang.StrKit.isNotEmpty(acceptLanguage)) {
-            String lang = acceptLanguage.split(",")[0].replace('-', '_');
-            ThreadContext.set(ContextConstants.LOCALE, Locale.forLanguageTag(lang));
+            ThreadContext.set(ContextConstants.LOCALE, WebRequestContextFactory.preferredLocale(acceptLanguage));
         }
 
         // 会话解析（子类可重写）

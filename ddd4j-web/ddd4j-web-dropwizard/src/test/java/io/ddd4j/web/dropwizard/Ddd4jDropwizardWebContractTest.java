@@ -14,6 +14,8 @@
  */
 package io.ddd4j.web.dropwizard;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -56,6 +58,13 @@ import static org.mockito.Mockito.when;
  */
 @ExtendWith(DropwizardExtensionsSupport.class)
 class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
+
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
 
     /**
      * 当前 HTTP 合同应用登记的请求过滤器。
@@ -223,6 +232,7 @@ class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
             data.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
             data.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
             data.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+            data.put("message", I18nKit.get("ddd4j.test.localized-order"));
             return R.ok(data);
         }
 

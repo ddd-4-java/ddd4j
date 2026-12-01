@@ -164,7 +164,7 @@ public final class Ddd4jWebFluxFilter implements WebFilter {
                 exchange.getResponse().getHeaders().set(WebHeaders.REQUEST_ID, requestContext.requestId());
                 exchange.getResponse().getHeaders().set(WebHeaders.TRACE_ID, requestContext.traceId());
                 Mono<Optional<Authentication>> authentication = Mono.fromCallable(
-                        () -> requestLifecycle.authenticate(requestContext)).subscribeOn(blockingScheduler);
+                        () -> requestLifecycle.authenticateInScope(requestContext)).subscribeOn(blockingScheduler);
                 Mono<Optional<WebIdempotencyLifecycle.Scope>> idempotency = acquireIdempotency(requestContext,
                         exchange);
                 return authentication.flatMap(result -> idempotency.flatMap(idem -> invoke(exchange, chain,
@@ -205,6 +205,8 @@ public final class Ddd4jWebFluxFilter implements WebFilter {
         if (authentication.isPresent()) {
             invocation = invocation.contextWrite(context -> context.put(Ddd4jWebFluxContext.SUBJECT_KEY,
                     authentication.orElseThrow().subject()));
+        } else {
+            invocation = invocation.contextWrite(context -> context.delete(Ddd4jWebFluxContext.SUBJECT_KEY));
         }
         if (idempotencyScope.isEmpty()) {
             return invocation;

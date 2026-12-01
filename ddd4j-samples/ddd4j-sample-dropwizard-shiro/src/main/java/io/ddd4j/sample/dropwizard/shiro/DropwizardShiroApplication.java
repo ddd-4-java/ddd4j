@@ -3,7 +3,7 @@ package io.ddd4j.sample.dropwizard.shiro;
 import io.ddd4j.auth.shiro.subject.ShiroSubjectProvider;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
-import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.Ddd4jBundle;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
 import io.ddd4j.sample.order.start.CatalogRuntime;
@@ -107,7 +107,7 @@ public final class DropwizardShiroApplication extends Application<AuthConfigurat
                 });
             }
         });
-        bootstrap.addBundle(new Ddd4jBundle<AuthConfiguration>(List.of(), List.of(), new ShiroSubjectProvider(), I18nProvider.DEFAULT));
+        bootstrap.addBundle(new Ddd4jBundle<AuthConfiguration>(List.of(), List.of(), new ShiroSubjectProvider(), new DropwizardI18nProvider()));
         bootstrap.addBundle(new Ddd4jDropwizardWebBundle<AuthConfiguration>(configuration -> {
             configuration.getDdd4jWeb().setIdempotencyCacheName(cacheName);
             return configuration.getDdd4jWeb();

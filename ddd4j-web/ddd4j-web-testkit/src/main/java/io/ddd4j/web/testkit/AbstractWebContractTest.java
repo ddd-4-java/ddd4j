@@ -44,6 +44,18 @@ public abstract class AbstractWebContractTest {
     protected abstract WebContractClient client();
 
     /**
+     * 通过实际 Web 入口检查带权语言偏好；请求正文语言可以与所需应答语言不同。
+     *
+     * @throws Exception 发送请求或解析响应失败
+     */
+    protected void assertRequestLanguage() throws Exception {
+        WebContractResponse response = client().request("GET", WebContractPaths.CONTEXT,
+                Map.of("Accept-Language", "en-US;q=0.2, de-DE;q=0.9", "Content-Language", "en-US"), null);
+        assertThat(response.status()).isEqualTo(200);
+        assertThat(body(response).path("data").path("message").asText()).isEqualTo("Bestellung");
+    }
+
+    /**
      * 验证普通成功与创建成功响应保持约定状态码和 JSON 包装。
      *
      * @throws Exception 当前框架请求处理、消息读写或参数转换失败

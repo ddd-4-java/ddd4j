@@ -14,6 +14,8 @@
  */
 package io.ddd4j.web.webflux;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -67,6 +69,13 @@ import static org.mockito.Mockito.when;
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
  */
 class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
+
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
 
     /**
      * 当前用例使用的框架依赖注入容器。
@@ -204,13 +213,14 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
          */
         @GetMapping(WebContractPaths.CONTEXT)
         Mono<R<Map<String, Object>>> context() {
-            return Ddd4jWebFluxContext.currentRequest().map(requestContext -> {
+            return Ddd4jWebFluxContext.currentRequest().flatMap(requestContext -> Ddd4jWebFluxContext.withRequestContext(() -> {
                 Map<String, Object> context = new LinkedHashMap<>();
                 context.put("requestId", requestContext.requestId());
                 context.put("traceId", requestContext.traceId());
                 context.put("tenantId", requestContext.tenantId());
+                context.put("message", I18nKit.get("ddd4j.test.localized-order"));
                 return R.ok(context);
-            });
+            }));
         }
 
         /**

@@ -23,7 +23,6 @@ import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
-import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.Ddd4jGuiceModule;
@@ -317,25 +316,6 @@ public class JavalinShiroApplication {
             if (Objects.nonNull(events)) {
                 events.forEach(this::publish);
             }
-        }
-    }
-
-    /**
-     * 默认国际化提供者：委托给内置默认实现解析消息键。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     */
-    private static class DefaultI18nProvider implements I18nProvider {
-        /**
-         * 获取值。
-         *
-         * @param key  幂等键。
-         * @param args 命令行参数。
-         * @return 结果字符串。
-         */
-        @Override
-        public String getMessage(String key, Object... args) {
-            return I18nProvider.DEFAULT.getMessage(key, args);
         }
     }
 

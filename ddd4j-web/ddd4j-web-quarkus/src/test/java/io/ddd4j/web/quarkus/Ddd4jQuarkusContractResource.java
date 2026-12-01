@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.quarkus;
 
+import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
@@ -93,6 +94,7 @@ public class Ddd4jQuarkusContractResource {
         data.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
         data.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
         data.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+        data.put("message", I18nKit.get("ddd4j.test.localized-order"));
         return R.ok(data);
     }
 

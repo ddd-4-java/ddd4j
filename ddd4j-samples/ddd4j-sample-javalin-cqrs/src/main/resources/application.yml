@@ -21,7 +21,7 @@ ddd4j:
     domain-event-publisher: io.ddd4j.sample.javalin.cqrs.config.PersonEventBridge
     mq-event-publisher: io.ddd4j.sample.javalin.cqrs.spi.NoOpMQEventPublisher
     subject-provider: io.ddd4j.sample.javalin.cqrs.spi.AnonymousSubjectProvider
-    i18n-provider: io.ddd4j.sample.javalin.cqrs.spi.DefaultI18nProvider
+    i18n-provider: io.ddd4j.guice.i18n.GuiceI18nProvider
 
 logging:
   level:

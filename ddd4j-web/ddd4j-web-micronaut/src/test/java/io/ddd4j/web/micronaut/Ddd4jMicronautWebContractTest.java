@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.micronaut;
 
+import io.ddd4j.core.util.I18nKit;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.cache.CacheKit;
@@ -64,6 +65,13 @@ import static org.mockito.Mockito.when;
  * 通过 <code>contractClient.request()</code>、<code>response.status()</code>、<code>response.body()</code> 验证 <code>Ddd4jMicronautWebContract</code> 的运行行为。
  */
 class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
+
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
 
     /**
      * 当前测试启动并负责释放的本地服务。
@@ -375,6 +383,7 @@ final class MicronautContractController {
         data.put("requestId", requestContext.requestId());
         data.put("traceId", requestContext.traceId());
         data.put("tenantId", requestContext.tenantId());
+        data.put("message", I18nKit.get("ddd4j.test.localized-order"));
         return R.ok(data);
     }
 

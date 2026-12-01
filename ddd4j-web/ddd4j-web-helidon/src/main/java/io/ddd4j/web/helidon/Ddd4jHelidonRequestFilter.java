@@ -167,7 +167,7 @@ public final class Ddd4jHelidonRequestFilter implements ContainerRequestFilter {
                 request.getHeaderString(WebHeaders.TRACE_ID),
                 request.getHeaderString(WebHeaders.TENANT_ID),
                 request.getHeaderString(WebHeaders.AUTHORIZATION),
-                Optional.ofNullable(request.getLanguage()).orElse(Locale.getDefault()),
+                WebRequestContextFactory.preferredLocale(request.getHeaderString("Accept-Language")),
                 request.getHeaderString(WebHeaders.FORWARDED_FOR),
                 request.getHeaderString("X-Real-IP"),
                 null,

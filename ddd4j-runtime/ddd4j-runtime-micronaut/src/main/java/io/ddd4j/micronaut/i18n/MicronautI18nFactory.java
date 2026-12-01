@@ -15,9 +15,12 @@
 package io.ddd4j.micronaut.i18n;
 
 import io.ddd4j.core.i18n.I18nProvider;
+import io.micronaut.context.MessageSource;
 import io.micronaut.context.annotation.Factory;
 import io.micronaut.context.annotation.Requires;
 import jakarta.inject.Singleton;
+
+import java.util.Optional;
 
 /**
  * 装配 Micronaut 的默认消息 Bean，允许应用按类型提供自己的实现。
@@ -28,11 +31,12 @@ class MicronautI18nFactory {
     /**
      * 为未提供消息 Bean 的应用接入共享消息实现。
      *
-     * @return 共享的默认消息提供器
+     * @param messages 容器消息源，允许应用提供本地化消息
+     * @return 优先查找容器消息，缺失时使用 DDD4J 资源包的提供器
      */
     @Singleton
     @Requires(missingBeans = I18nProvider.class)
-    I18nProvider i18nProvider() {
-        return I18nProvider.DEFAULT;
+    MicronautI18nProvider i18nProvider(Optional<MessageSource> messages) {
+        return new MicronautI18nProvider(messages);
     }
 }

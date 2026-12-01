@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.quarkus;
 
+import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.constant.SpiKeys;
@@ -47,6 +48,13 @@ import static org.mockito.Mockito.when;
  */
 @QuarkusTest
 class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
+
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
 
     /**
      * 执行真实请求供公共 HTTP 合同断言使用的客户端。

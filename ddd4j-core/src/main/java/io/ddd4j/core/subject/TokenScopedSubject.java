@@ -12,27 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.helidon.i18n;
+package io.ddd4j.core.subject;
 
-import io.ddd4j.core.i18n.I18nProvider;
-
-import java.util.Objects;
-
-/**
- * 选择 Helidon MP 应用的国际化提供器，缺省时使用共享实现。
- */
-public final class HelidonI18nProviders {
-
-    private HelidonI18nProviders() {
-    }
+/** 支持将当前会话操作绑定到单个请求凭证的认证后端。 */
+public interface TokenScopedSubject extends Subject {
 
     /**
-     * 优先使用 CDI 扩展解析出的消息提供器。
+     * 为已验签的请求创建独立会话视图。后续读取仍须检查凭证是否已注销。
      *
-     * @param provider 应用消息提供器，可为空
-     * @return 运行时使用的消息提供器
+     * @param token 本次请求提交且已由本后端校验的令牌
+     * @return 可随请求跨线程传递的主体
      */
-    public static I18nProvider resolve(I18nProvider provider) {
-        return Objects.nonNull(provider) ? provider : I18nProvider.DEFAULT;
-    }
+    Subject forToken(String token);
 }

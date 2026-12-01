@@ -307,8 +307,7 @@ public final class Ddd4jVertxWeb {
      * @return 认证与可用幂等作用域的组合
      */
     private AuthenticationResult authenticate(RoutingContext routingContext, WebRequestContext requestContext) {
-        Optional<BearerSubjectAuthenticator.Authentication> authentication = requestLifecycle
-                .authenticate(requestContext);
+        Optional<BearerSubjectAuthenticator.Authentication> authentication = requestLifecycle.authenticateInScope(requestContext);
         Optional<WebIdempotencyLifecycle.Scope> idempotencyScope = idempotencyLifecycle.flatMap(lifecycle ->
                 lifecycle.open(requestContext,
                         routingContext.request().getHeader(WebHeaders.IDEMPOTENCY_KEY)));
@@ -323,7 +322,7 @@ public final class Ddd4jVertxWeb {
      */
     private WebRequestContext createContext(RoutingContext context) {
         Locale locale = Objects.isNull(context.preferredLanguage())
-                ? Locale.getDefault() : Locale.forLanguageTag(context.preferredLanguage().tag());
+                ? Locale.getDefault() : Locale.forLanguageTag(context.preferredLanguage().value());
         return contextFactory.create(new WebRequestData(
                 context.request().getHeader(WebHeaders.REQUEST_ID),
                 context.request().getHeader(WebHeaders.TRACE_ID),

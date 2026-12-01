@@ -14,7 +14,9 @@
  */
 package io.ddd4j.vertx;
 
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
+
+import io.ddd4j.vertx.subject.VertxSubjectProvider;
+import io.ddd4j.vertx.i18n.VertxI18nProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.i18n.I18nProvider;
@@ -44,9 +46,11 @@ class Ddd4jVertxRuntimeTest extends AbstractRuntimeContractTest {
         var previousI18n = BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class);
         try (Ddd4jVertxRuntime runtime = Ddd4jVertxRuntime.create(vertx, List.of())) {
             runtime.start();
-            assertInstanceOf(InMemorySubjectProvider.class,
+            RuntimeFixtures.assertRequestProviders(BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(),
                     BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
-            assertSame(I18nProvider.DEFAULT, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
+            assertInstanceOf(VertxSubjectProvider.class,
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertInstanceOf(VertxI18nProvider.class, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
         } finally {
             vertx.close().toCompletionStage().toCompletableFuture().join();
         }

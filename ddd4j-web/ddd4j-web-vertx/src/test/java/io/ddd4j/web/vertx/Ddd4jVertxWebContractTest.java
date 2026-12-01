@@ -14,6 +14,8 @@
  */
 package io.ddd4j.web.vertx;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.cache.CacheKit;
@@ -58,6 +60,13 @@ import static org.mockito.Mockito.when;
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
  */
 class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
+
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
 
     /**
      * 由当前测试创建和释放的 Vert.x 运行环境。
@@ -141,7 +150,11 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
                 requestContext.put("traceId", value.traceId());
                 requestContext.put("tenantId", value.tenantId());
             });
-            context.json(R.ok(requestContext));
+            Ddd4jVertxContext.executeBlocking(context, () -> I18nKit.get("ddd4j.test.localized-order"))
+                    .onSuccess(message -> {
+                        requestContext.put("message", message);
+                        context.json(R.ok(requestContext));
+                    }).onFailure(context::fail);
         });
         router.post(WebContractPaths.IDEMPOTENT)
                 .handler(context -> context.json(R.ok(Map.of("result", "accepted"))));

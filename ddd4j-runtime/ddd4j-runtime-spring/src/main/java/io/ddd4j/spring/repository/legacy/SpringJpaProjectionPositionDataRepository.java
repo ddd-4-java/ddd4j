@@ -9,6 +9,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /**
  * Spring Data 为投影位置实体生成的 JPA 仓库。
  */
-public interface SpringJpaProjectionPositionDataRepository
-        extends JpaRepository<SpringJpaProjectionPosition, String> {
+public interface SpringJpaProjectionPositionDataRepository extends JpaRepository<SpringJpaProjectionPosition, String> {
 }

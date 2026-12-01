@@ -141,7 +141,7 @@ public final class Ddd4jMicronautWebFilter {
         Optional<Authentication> authentication;
         try {
             requestContext = createContext(request);
-            authentication = requestLifecycle.authenticate(requestContext);
+            authentication = requestLifecycle.authenticateInScope(requestContext);
         } catch (RuntimeException exception) {
             WebOtelSupport.recordError(span, exception);
             WebOtelSupport.endServerSpan(span, 500);
@@ -197,7 +197,7 @@ public final class Ddd4jMicronautWebFilter {
                 request.getHeaders().get(WebHeaders.TRACE_ID),
                 request.getHeaders().get(WebHeaders.TENANT_ID),
                 request.getHeaders().get(WebHeaders.AUTHORIZATION),
-                request.getLocale().orElse(Locale.getDefault()),
+                WebRequestContextFactory.preferredLocale(request.getHeaders().get("Accept-Language")),
                 request.getHeaders().get(WebHeaders.FORWARDED_FOR),
                 request.getHeaders().get("X-Real-IP"),
                 remoteHost,

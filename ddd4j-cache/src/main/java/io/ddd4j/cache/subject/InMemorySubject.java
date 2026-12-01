@@ -20,9 +20,11 @@ import io.ddd4j.core.auth.AuthRequest;
 import io.ddd4j.core.auth.event.AuthFailedEvent;
 import io.ddd4j.core.auth.event.AuthSucceededEvent;
 import io.ddd4j.core.subject.Subject;
+import io.ddd4j.core.subject.TokenScopedSubject;
 import io.ddd4j.kit.lang.StrKit;
 
 import java.time.Instant;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.*;
 
 /**
@@ -38,7 +40,7 @@ import java.util.*;
  * @since 3.0.0
  */
 @SuppressWarnings("unchecked")
-public class InMemorySubject implements Subject {
+public class InMemorySubject implements TokenScopedSubject {
 
     /**
      * Token 到身份主体的缓存业务名。
@@ -73,6 +75,9 @@ public class InMemorySubject implements Subject {
      */
     private final java.util.function.Consumer<Object> eventPublisher;
 
+    /** 非空时，当前凭证属于单个请求，不使用后台调用的线程缓存。 */
+    private final AtomicReference<String> requestToken;
+
     /**
      * 构造基于 {@link CacheKit} 的内存版 Subject。
      *
@@ -80,7 +85,31 @@ public class InMemorySubject implements Subject {
      */
     public InMemorySubject(java.util.function.Consumer<Object> eventPublisher) {
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher must not be null");
+        requestToken = null;
         ensureCaches();
+    }
+
+    /**
+     * 复用原认证后端的缓存与事件发布器，仅隔离此次请求的当前凭证。
+     *
+     * @param backend 签发及验证令牌的内存后端
+     * @param token 当前请求的凭证，匿名请求为空
+     */
+    private InMemorySubject(InMemorySubject backend, String token) {
+        eventPublisher = backend.eventPublisher;
+        requestToken = new AtomicReference<>(token);
+    }
+
+    /**
+     * 创建请求专用视图；权限查询、刷新和退出都使用该视图自己的当前凭证。
+     *
+     * @param token 当前请求令牌，匿名视图为空
+     * @return 与原后端共享会话存储的独立主体
+     */
+    @Override
+    public Subject forToken(String token) {
+        // 自定义子类可能改写权限判定；它可以重写本方法构造保留其策略的会话视图。
+        return getClass() == InMemorySubject.class ? new InMemorySubject(this, token) : this;
     }
 
     /**
@@ -672,7 +701,7 @@ public class InMemorySubject implements Subject {
      * @return 当前线程的令牌，没有绑定时返回空
      */
     private String currentToken() {
-        return CacheKit.get(CURRENT_TOKEN_CACHE, currentTokenKey());
+        return Objects.nonNull(requestToken) ? requestToken.get() : CacheKit.get(CURRENT_TOKEN_CACHE, currentTokenKey());
     }
 
     /**
@@ -681,14 +710,22 @@ public class InMemorySubject implements Subject {
      * @param token 登录令牌
      */
     private void setCurrentToken(String token) {
-        CacheKit.put(CURRENT_TOKEN_CACHE, currentTokenKey(), token);
+        if (Objects.nonNull(requestToken)) {
+            requestToken.set(token);
+        } else {
+            CacheKit.put(CURRENT_TOKEN_CACHE, currentTokenKey(), token);
+        }
     }
 
     /**
      * 清除当前线程对应的令牌绑定。
      */
     private void clearCurrentToken() {
-        CacheKit.invalidate(CURRENT_TOKEN_CACHE, currentTokenKey());
+        if (Objects.nonNull(requestToken)) {
+            requestToken.set(null);
+        } else {
+            CacheKit.invalidate(CURRENT_TOKEN_CACHE, currentTokenKey());
+        }
     }
 
     /**

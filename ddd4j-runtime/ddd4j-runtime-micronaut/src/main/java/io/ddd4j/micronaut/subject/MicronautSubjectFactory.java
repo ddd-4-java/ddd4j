@@ -14,8 +14,7 @@
  */
 package io.ddd4j.micronaut.subject;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
+import io.micronaut.context.BeanContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.micronaut.context.annotation.Factory;
@@ -31,12 +30,13 @@ class MicronautSubjectFactory {
     /**
      * 为未提供主体 Bean 的应用创建内存实现。
      *
+     * @param context 请求主体的 Bean 查找入口
      * @param publisher 当前运行时的事件发布器
      * @return 与应用事件发布器关联的内存主体提供器
      */
     @Singleton
     @Requires(missingBeans = SubjectProvider.class)
-    SubjectProvider subjectProvider(DomainEventPublisher publisher) {
-        return new InMemorySubjectProvider(new InMemorySubject(publisher::publish));
+    MicronautSubjectProvider subjectProvider(BeanContext context, DomainEventPublisher publisher) {
+        return new MicronautSubjectProvider(context, publisher);
     }
 }

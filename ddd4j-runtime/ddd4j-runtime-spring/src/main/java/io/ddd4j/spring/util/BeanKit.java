@@ -119,8 +119,7 @@ public class BeanKit {
      */
     public void mapsToObjects(List<Map<String, Object>> mapList, List objectList, Class clazz) {
         if (Objects.nonNull(mapList) && !mapList.isEmpty() && Objects.nonNull(objectList)) {
-            Iterator var3 = mapList.iterator();
-
+            Iterator<?> var3 = mapList.iterator();
             while (var3.hasNext()) {
                 Map map = (Map) var3.next();
                 Object object = gainInstanceByReflect(clazz);

@@ -16,7 +16,6 @@ package io.ddd4j.web.javalin;
 
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
-import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.PathWebAccessPolicy;
@@ -268,7 +267,7 @@ public final class Ddd4jJavalinWeb {
                 context.header(WebHeaders.TRACE_ID),
                 context.header(WebHeaders.TENANT_ID),
                 context.header(WebHeaders.AUTHORIZATION),
-                resolveLocale(context),
+                context.req().getLocale(),
                 context.header(WebHeaders.FORWARDED_FOR),
                 context.header("X-Real-IP"),
                 context.req().getRemoteAddr(),
@@ -288,17 +287,6 @@ public final class Ddd4jJavalinWeb {
             state.close(successful);
             context.attribute(STATE_ATTRIBUTE, null);
         }
-    }
-
-    /**
-     * 使用请求语言偏好列表中的第一项，未提供偏好时用 JVM 默认区域。
-     *
-     * @param context 提供语言偏好的请求或请求头
-     * @return 本次请求使用的区域
-     */
-    private Locale resolveLocale(Context context) {
-        String language = context.header("Accept-Language");
-        return StrKit.isBlank(language) ? Locale.getDefault() : Locale.forLanguageTag(language.split(",", 2)[0]);
     }
 
     /**
