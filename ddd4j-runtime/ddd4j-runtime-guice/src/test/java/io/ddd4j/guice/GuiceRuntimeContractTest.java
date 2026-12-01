@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
@@ -29,21 +30,6 @@ import io.ddd4j.runtime.testkit.RuntimeFixtures;
 
 /** Guice 适配器的运行时启动、关闭及就绪契约。 */
 class GuiceRuntimeContractTest extends AbstractRuntimeContractTest {
-
-    /**
-     * 为契约测试构造当前框架的运行实例。
-     *
-     * <p>测试夹具会调用 <code>Guice.createInjector(new Ddd4jGuiceModule())</code>、<code>injector.getInstance(Ddd4jGuiceRuntime.class)</code>。</p>
-     *
-     * @return 待验证的运行时适配器
-     */
-    @Override
-    protected RuntimeContract createRuntime() {
-        Injector injector = Guice.createInjector(new Ddd4jGuiceModule());
-        Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class);
-        return new RuntimeContractAdapter(runtime::start, runtime::close, new RuntimeFixtures().services(),
-                () -> runtime.readiness().readiness());
-    }
 
     /** 旧运行时先关闭时，活动运行时仍能使用其 Injector 和属性。 */
     @Test
@@ -64,5 +50,20 @@ class GuiceRuntimeContractTest extends AbstractRuntimeContractTest {
             assertFalse(GuiceContext.isInitialized());
             assertNull(GuiceContext.getAttribute("active-runtime"));
         }
+    }
+
+    /**
+     * 为契约测试构造当前框架的运行实例。
+     *
+     * <p>测试夹具会调用 <code>Guice.createInjector(new Ddd4jGuiceModule())</code>、<code>injector.getInstance(Ddd4jGuiceRuntime.class)</code>。</p>
+     *
+     * @return 待验证的运行时适配器
+     */
+    @Override
+    protected RuntimeContract createRuntime() {
+        Injector injector = Guice.createInjector(new Ddd4jGuiceModule());
+        Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class);
+        return new RuntimeContractAdapter(runtime::start, runtime::close, new RuntimeFixtures().services(),
+                () -> runtime.readiness().readiness());
     }
 }

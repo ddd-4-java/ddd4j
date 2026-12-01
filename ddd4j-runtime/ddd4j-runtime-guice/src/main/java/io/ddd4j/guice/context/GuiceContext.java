@@ -206,12 +206,23 @@ public class GuiceContext {
     }
 
     /**
-     * 清理全局 Injector 与运行期属性。
+     * 清理全局 Injector 与运行期属性，供运行时关闭和测试隔离使用。
      */
     public static synchronized void clear() {
         injector = null;
         ATTRIBUTES.clear();
         initSignal = new CountDownLatch(1);
+    }
+
+    /**
+     * 仅当指定 Injector 仍是当前注册时清理运行期上下文。
+     *
+     * @param owner 正在关闭的运行时所持有的 Injector
+     */
+    public static synchronized void clearIfOwnedBy(Injector owner) {
+        if (Objects.nonNull(owner) && injector == owner) {
+            clear();
+        }
     }
 
     /**
@@ -225,16 +236,5 @@ public class GuiceContext {
             types.add(binding.getKey().getTypeLiteral().getRawType());
         }
         return types;
-    }
-
-    /**
-     * 仅当指定 Injector 仍是当前注册时清理运行期上下文。
-     *
-     * @param owner 正在关闭的运行时所持有的 Injector
-     */
-    public static synchronized void clearIfOwnedBy(Injector owner) {
-        if (Objects.nonNull(owner) && injector == owner) {
-            clear();
-        }
     }
 }
