@@ -14,13 +14,15 @@
  */
 package io.ddd4j.guice.subject;
 
+import com.google.inject.Binding;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
+import com.google.inject.Key;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
-import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
+import java.util.Objects;
 
 /**
  * Guice 实现的 Subject 提供者
@@ -30,7 +32,6 @@ import java.util.Optional;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@Slf4j
 public class GuiceSubjectProvider implements SubjectProvider {
 
     /**
@@ -40,19 +41,19 @@ public class GuiceSubjectProvider implements SubjectProvider {
     private Injector injector;
 
     /**
-     * 获取值。
-     * @return 方法执行结果。
+     * 取得当前请求使用的认证主体接口。
+     *
+     * <p>优先使用请求认证时绑定的主体，其次查询显式 Guice 绑定。创建失败由容器报告。</p>
+     *
+     * @return 本次调用使用的认证主体接口
      */
     @Override
     public Subject getSubject() {
-        Optional<Subject> subject = Optional.ofNullable(injector).map(inj -> {
-            try {
-                return inj.getInstance(Subject.class);
-            } catch (Exception e) {
-                log.debug("No Subject binding found: {}", e.getMessage());
-                return null;
-            }
-        });
-        return subject.orElse(null);
+        Subject current = ThreadContext.getSubject();
+        if (Objects.nonNull(current) || Objects.isNull(injector)) {
+            return current;
+        }
+        Binding<Subject> binding = injector.getExistingBinding(Key.get(Subject.class));
+        return Objects.isNull(binding) ? null : binding.getProvider().get();
     }
 }

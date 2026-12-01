@@ -28,7 +28,6 @@ import io.ddd4j.web.core.context.WebContextScope;
 
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
-import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.PathWebAccessPolicy;
@@ -257,7 +256,7 @@ public final class Ddd4jJavalinWeb {
                 context.header(WebHeaders.TRACE_ID),
                 context.header(WebHeaders.TENANT_ID),
                 context.header(WebHeaders.AUTHORIZATION),
-                resolveLocale(context),
+                context.req().getLocale(),
                 context.header(WebHeaders.FORWARDED_FOR),
                 context.header("X-Real-IP"),
                 context.req().getRemoteAddr(),
@@ -276,16 +275,6 @@ public final class Ddd4jJavalinWeb {
             state.close(successful);
             context.attribute(STATE_ATTRIBUTE, null);
         }
-    }
-
-    /**
-     * \u4f7f\u7528\u8bf7\u6c42\u8bed\u8a00\u504f\u597d\u5217\u8868\u4e2d\u7684\u7b2c\u4e00\u9879\uff0c\u672a\u63d0\u4f9b\u504f\u597d\u65f6\u7528 JVM \u9ed8\u8ba4\u533a\u57df\u3002
-     * @param context \u63d0\u4f9b\u8bed\u8a00\u504f\u597d\u7684\u8bf7\u6c42\u6216\u8bf7\u6c42\u5934
-     * @return \u672c\u6b21\u8bf7\u6c42\u4f7f\u7528\u7684\u533a\u57df
-     */
-    private Locale resolveLocale(Context context) {
-        String language = context.header("Accept-Language");
-        return StrKit.isBlank(language) ? Locale.getDefault() : Locale.forLanguageTag(language.split(",", 2)[0]);
     }
 
     /**

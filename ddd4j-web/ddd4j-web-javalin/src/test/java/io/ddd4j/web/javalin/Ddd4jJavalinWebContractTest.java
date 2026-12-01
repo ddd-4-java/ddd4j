@@ -14,9 +14,10 @@
  */
 package io.ddd4j.web.javalin;
 
+import io.ddd4j.core.util.I18nKit;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
@@ -70,7 +71,16 @@ import static org.mockito.Mockito.when;
  */
 class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
 
-    /** \u7531\u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u548c\u5173\u95ed\u7684\u5e94\u7528\u5b9e\u4f8b\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 由当前测试启动和关闭的应用实例。
+     */
     private Javalin app;
     /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
     private WebContractClient contractClient;
@@ -266,6 +276,7 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
             requestContext.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
             requestContext.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
             requestContext.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+            requestContext.put("message", I18nKit.get("ddd4j.test.localized-order"));
             context.json(R.ok(requestContext));
         });
         routes.post(WebContractPaths.IDEMPOTENT,

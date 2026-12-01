@@ -22,6 +22,7 @@ import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.Contexts;
 import io.ddd4j.core.subject.Subject;
+import io.ddd4j.core.subject.TokenScopedSubject;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.web.core.error.WebStatusException;
 
@@ -96,11 +97,15 @@ public final class BearerSubjectAuthenticator {
         SubjectProvider provider = Contexts.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class)
                 .orElseThrow(() -> new WebStatusException(401, "Subject provider is unavailable"));
         Subject subject = provider.getSubject();
+        if (Objects.isNull(subject)) {
+            throw new WebStatusException(401, "Subject is unavailable");
+        }
         AuthPrincipal principal = subject.verify(token);
         if (Objects.isNull(principal)) {
             throw new WebStatusException(401, "Bearer token is invalid or expired");
         }
-        return new Authentication(token, principal, subject);
+        Subject requestSubject = subject instanceof TokenScopedSubject scoped ? scoped.forToken(token) : subject;
+        return new Authentication(token, principal, requestSubject);
     }
 
     /**

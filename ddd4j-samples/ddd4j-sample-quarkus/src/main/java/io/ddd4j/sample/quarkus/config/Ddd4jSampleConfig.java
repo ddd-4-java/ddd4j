@@ -44,7 +44,7 @@ import java.util.Optional;
  * <pre>
  * [Ddd4jSampleConfig] DomainEventPublisher = QuarkusDomainEventPublisher
  * [Ddd4jSampleConfig] SubjectProvider        = SampleSubjectProvider
- * [Ddd4jSampleConfig] I18nProvider           = DefaultI18nProvider
+ * [Ddd4jSampleConfig] I18nProvider           = QuarkusI18nProvider
  * </pre>
  *
  * <h2>扩展建议</h2>

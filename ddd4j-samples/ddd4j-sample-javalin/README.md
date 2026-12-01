@@ -57,7 +57,7 @@ public static void main(String[] args) {
     DomainEventPublisher domainEventPublisher = new NoOpDomainEventPublisher();
     MQEventPublisher mqEventPublisher = new NoOpMQEventPublisher();
     SubjectProvider subjectProvider = new AnonymousSubjectProvider();
-    I18nProvider i18nProvider = new DefaultI18nProvider();
+    I18nProvider i18nProvider = new GuiceI18nProvider();
 
     // 2. 启动前一次性把 SPI 注入到 JVM 级 BaseContext
     BaseContext.inject(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, domainEventPublisher);
@@ -227,7 +227,6 @@ ddd4j-sample-javalin/
     ├── JavalinSample.java               # 启动类（main + SPI 注入 + 仓储注册 + Javalin 启动）
     ├── spi/                             # 4 个 SPI 示例实现（NoOp / Anonymous / DefaultI18n）
     │   ├── AnonymousSubjectProvider.java
-    │   ├── DefaultI18nProvider.java
     │   ├── NoOpDomainEventPublisher.java
     │   └── NoOpMQEventPublisher.java
     ├── order/                           # 第二轨：Order 充血模型

@@ -25,9 +25,9 @@ import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.sample.javalin.spi.DefaultI18nProvider;
 import com.google.common.eventbus.EventBus;
 import io.ddd4j.guice.event.GuiceDomainEventPublisher;
+import io.ddd4j.guice.i18n.GuiceI18nProvider;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
 import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.ddd4j.web.core.auth.AuthenticationMode;
@@ -92,7 +92,7 @@ public final class JavalinSample {
 
         SpiRegistrationScope spiScope = new SpiRegistrationScope()
                 .register(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, eventPublisher)
-                .register(SpiKeys.I18N_PROVIDER, I18nProvider.class, new DefaultI18nProvider());
+                .register(SpiKeys.I18N_PROVIDER, I18nProvider.class, new GuiceI18nProvider());
         if (demoAuth) {
             InMemorySubject subject = new InMemorySubject(event -> log.debug("Authentication event: {}", event));
             token = subject.login(AuthRequest.of("sample-user").setPrincipal(new AuthPrincipal()

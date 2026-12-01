@@ -14,6 +14,9 @@
  */
 package io.ddd4j.guice;
 
+
+import io.ddd4j.runtime.testkit.RuntimeFixtures;
+
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import io.ddd4j.core.ddd.event.DomainEvent;
@@ -187,6 +190,8 @@ class Ddd4jGuiceModuleTest {
     /** \u9a8c\u8bc1<code>provider.getMessage("plain")</code> \u7b49\u4e8e <code>"Plain message"</code>\uff0c<code>provider.getMessage("greeting", "World")</code> \u7b49\u4e8e <code>"Hello World"</code>\uff0c<code>provider.getMessage(null)</code> \u7b49\u4e8e <code>null</code>\u3002 */
     @Test
     void i18nProviderResolvesBundles() {
+        Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
+        RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class), injector.getInstance(SubjectProvider.class));
         GuiceI18nProvider provider = new GuiceI18nProvider();
 
         assertEquals("Plain message", provider.getMessage("plain"));

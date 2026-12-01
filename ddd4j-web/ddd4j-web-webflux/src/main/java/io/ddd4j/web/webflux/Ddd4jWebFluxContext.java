@@ -14,10 +14,14 @@
  */
 package io.ddd4j.web.webflux;
 
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
+import io.ddd4j.web.core.context.WebContextScope;
 import io.ddd4j.web.core.context.WebRequestContext;
 import lombok.experimental.UtilityClass;
 import reactor.core.publisher.Mono;
+
+import java.util.function.Supplier;
 
 /**
  * 从 Reactor Context 读取 ddd4j 请求级状态。
@@ -44,5 +48,24 @@ public class Ddd4jWebFluxContext {
      */
     public Mono<Subject> currentSubject() {
         return Mono.deferContextual(context -> Mono.justOrEmpty(context.getOrEmpty(SUBJECT_KEY)));
+    }
+
+    /**
+     * 在订阅线程执行同步领域调用，绑定该订阅的请求语言和已认证主体，调用结束即恢复。
+     *
+     * @param operation 同步操作；阻塞操作由调用方选择适当的调度器
+     * @param <T> 领域操作结果类型
+     * @return 领域操作结果，缺少请求上下文或操作返回 null 时为空流
+     */
+    public <T> Mono<T> withRequestContext(Supplier<T> operation) {
+        return Mono.deferContextual(context -> {
+            if (!context.hasKey(REQUEST_CONTEXT_KEY)) {
+                return Mono.empty();
+            }
+            try (WebContextScope ignored = WebContextScope.open(context.get(REQUEST_CONTEXT_KEY))) {
+                context.<Subject>getOrEmpty(SUBJECT_KEY).ifPresent(ThreadContext::bind);
+                return Mono.justOrEmpty(operation.get());
+            }
+        });
     }
 }

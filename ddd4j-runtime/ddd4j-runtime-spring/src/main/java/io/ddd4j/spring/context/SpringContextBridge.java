@@ -20,8 +20,11 @@ import io.ddd4j.core.context.SpiRegistrationScope;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.spring.i18n.SpringI18nProvider;
 import io.ddd4j.core.subject.SubjectDataProvider;
+import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.spring.subject.SpringSubjectProvider;
 import io.ddd4j.spring.subject.SpringSubjectRegistration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;
@@ -115,12 +118,16 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
         }
 
         SubjectProvider subjectProvider = subjectRegistration.register(scope, subjectProviderProvider);
+        if (Objects.isNull(subjectProvider) && event.getApplicationContext().getBeanNamesForType(Subject.class).length > 0) {
+            ObjectProvider<Subject> subjects = event.getApplicationContext().getBeanProvider(Subject.class);
+            subjectProvider = new SpringSubjectProvider(subjects);
+            scope.register(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
+        }
 
         SubjectDataProvider subjectDataProvider = subjectDataProviderProvider.getIfAvailable();
-        I18nProvider i18nProvider = i18nProviderProvider.getIfAvailable();
-        if (Objects.nonNull(i18nProvider)) {
-            scope.register(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider);
-        }
+        I18nProvider i18nProvider = i18nProviderProvider.getIfAvailable(
+                () -> new SpringI18nProvider(event.getApplicationContext()));
+        scope.register(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider);
 
         CommandBus commandBus = commandBusProvider.getIfAvailable();
         if (Objects.nonNull(commandBus)) {

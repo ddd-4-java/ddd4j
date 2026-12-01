@@ -14,9 +14,11 @@
  */
 package io.ddd4j.web.webmvc;
 
+import io.ddd4j.core.util.I18nKit;
+import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.util.Objects;
 
@@ -74,7 +76,16 @@ import static org.mockito.Mockito.when;
  */
 class Ddd4jWebMvcContractTest extends AbstractWebContractTest {
 
-    /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
+    /** 验证请求的首选应答语言进入领域消息解析。 */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
+
+
+    /**
+     * 执行真实请求供公共 HTTP 合同断言使用的客户端。
+     */
     private WebContractClient contractClient;
 
     /**
@@ -284,6 +295,7 @@ class Ddd4jWebMvcContractTest extends AbstractWebContractTest {
             context.put("requestId", ThreadContext.get(WebContextScope.REQUEST_ID));
             context.put("traceId", ThreadContext.get(WebContextScope.TRACE_ID));
             context.put("tenantId", ThreadContext.get(ContextConstants.TENANT_ID));
+            context.put("message", I18nKit.get("ddd4j.test.localized-order"));
             return R.ok(context);
         }
 

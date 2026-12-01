@@ -14,6 +14,12 @@
  */
 package io.ddd4j.runtime.testkit;
 
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.subject.Subject;
+import java.util.Locale;
+import org.junit.jupiter.api.Assertions;
+
 import io.ddd4j.cache.subject.InMemorySubject;
 import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.constant.SpiKeys;
@@ -35,7 +41,25 @@ import java.util.Map;
  */
 public final class RuntimeFixtures {
 
-    /** \u5c06\u9886\u57df\u4e8b\u4ef6\u4ea4\u7ed9\u8fd0\u884c\u65f6\u5206\u53d1\u7684\u53d1\u5e03\u5668\u3002 */
+    /**
+     * 通过实际注册的提供者验证请求主体优先级以及资源键、语言和参数格式。
+     * @param messages 运行时的消息提供者
+     * @param subjects 运行时的主体提供者
+     */
+    public static void assertRequestProviders(I18nProvider messages, SubjectProvider subjects) {
+        Subject bound = new RuntimeFixtures().subjectProvider().getSubject();
+        try (ThreadContext.Scope ignored = ThreadContext.open(Map.of(ContextConstants.LOCALE, Locale.GERMANY))) {
+            ThreadContext.bind(bound);
+            Assertions.assertSame(bound, subjects.getSubject());
+            Assertions.assertEquals("Preis 1.234,50", messages.getMessage("ddd4j.runtime.price", 1234.5));
+            Assertions.assertEquals("unknown {}", messages.getMessage("unknown {}", "value"));
+            Assertions.assertNull(messages.getMessage(null));
+        }
+    }
+
+    /**
+     * 将领域事件交给运行时分发的发布器。
+     */
     private final DomainEventPublisher publisher = new DomainEventPublisher() {
         @Override
         public <ID extends EntityId> void publish(DomainEvent<ID> event) {

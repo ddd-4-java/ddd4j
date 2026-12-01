@@ -26,14 +26,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
-class Ddd4jQuarkusReadinessHealthCheckTest {
+class QuarkusReadinessHealthCheckTest {
 
     /** \u9a8c\u8bc1<code>ready.getStatus()</code> \u7b49\u4e8e <code>HealthCheckResponse.Status.UP</code>\uff0c<code>ready.getData().orElseThrow().get("checks")</code> \u7b49\u4e8e <code>1L</code>\uff0c<code>unavailable.getData().orElseThrow().get("checks")</code> \u7b49\u4e8e <code>2L</code>\u3002 */
     @Test
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()
                 .register(() -> ReadinessResult.ready("database"));
-        Ddd4jQuarkusReadinessHealthCheck healthCheck = new Ddd4jQuarkusReadinessHealthCheck(registry);
+        QuarkusReadinessHealthCheck healthCheck = new QuarkusReadinessHealthCheck(registry);
 
         HealthCheckResponse ready = healthCheck.call();
 

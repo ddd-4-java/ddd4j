@@ -87,7 +87,6 @@ ddd4j-sample-javalin-cqrs/
     ├── config/Ddd4jSampleConfig.java         # SPI 注入 + CacheKit 域初始化
     ├── spi/                                  # 4 个 SPI 示例实现
     │   ├── AnonymousSubjectProvider.java
-    │   ├── DefaultI18nProvider.java
     │   ├── NoOpDomainEventPublisher.java
     │   └── NoOpMQEventPublisher.java
     ├── cache/                                # CQRS 缓存层

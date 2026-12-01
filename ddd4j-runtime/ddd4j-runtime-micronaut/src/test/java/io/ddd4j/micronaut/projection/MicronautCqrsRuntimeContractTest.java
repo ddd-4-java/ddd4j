@@ -14,8 +14,14 @@
  */
 package io.ddd4j.micronaut.projection;
 
+
+import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.constant.ContextConstants;
+import io.micronaut.context.StaticMessageSource;
 import io.ddd4j.micronaut.scheduler.MicronautProjectionScheduler;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
+
+import io.ddd4j.micronaut.subject.MicronautSubjectProvider;
+import io.ddd4j.micronaut.i18n.MicronautI18nProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.api.R;
@@ -82,6 +88,27 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**
      * 验证<code>context.containsBean(CommandRegistry.class)</code>为真，<code>context.getBean(CommandBus.class).getClass()</code> 等于 <code>MicronautCommandBus.class</code>，<code>context.containsBean(ViewScheduler.class)</code>为假。
      */
+    /** 只在原生国际化回归中注册德语资源。 */
+    @Singleton
+    @Requires(property = "test.native-messages", value = "true")
+    static class OrderMessages extends StaticMessageSource {
+        /** 提供包含位置参数的德语订单文案。 */
+        OrderMessages() {
+            addMessage(Locale.GERMANY, "orders", "Bestellung {0}");
+        }
+    }
+
+    /** 验证原生消息源按请求语言插入参数，资源缺失时保留原键。 */
+    @Test
+    void containerMessageSourceUsesRequestLocale() {
+        try (ApplicationContext context = ApplicationContext.run(Map.of("test.native-messages", true));
+             ThreadContext.Scope ignored = ThreadContext.open(Map.of(ContextConstants.LOCALE, Locale.GERMANY))) {
+            I18nProvider messages = context.getBean(I18nProvider.class);
+            assertEquals("Bestellung 42", messages.getMessage("orders", 42));
+            assertEquals("missing {}", messages.getMessage("missing {}", 42));
+        }
+    }
+
     @Test
     void nativeBasicContextUsesSnapshotBusAndNoProjection() {
         try (ApplicationContext context = ApplicationContext.run()) {
@@ -91,8 +118,10 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
             assertFalse(context.containsBean(ProjectionPositionRepository.class));
             assertFalse(context.containsBean(EventChunkReader.class));
             assertFalse(context.containsBean(ViewScheduler.class));
-            assertInstanceOf(InMemorySubjectProvider.class, context.getBean(SubjectProvider.class));
-            assertSame(I18nProvider.DEFAULT, context.getBean(I18nProvider.class));
+            RuntimeFixtures.assertRequestProviders(context.getBean(I18nProvider.class), context.getBean(SubjectProvider.class));
+            assertInstanceOf(MicronautSubjectProvider.class, context.getBean(SubjectProvider.class));
+            assertInstanceOf(MicronautI18nProvider.class, context.getBean(I18nProvider.class));
+            assertEquals("missing order {}", context.getBean(I18nProvider.class).getMessage("missing order {}", 42));
         }
     }
 

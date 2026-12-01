@@ -33,7 +33,7 @@ class Ddd4jHelidonReadinessHealthCheckTest {
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()
                 .register(() -> ReadinessResult.ready("database"));
-        Ddd4jHelidonReadinessHealthCheck healthCheck = new Ddd4jHelidonReadinessHealthCheck(registry);
+        HelidonReadinessHealthCheck healthCheck = new HelidonReadinessHealthCheck(registry);
 
         HealthCheckResponse ready = healthCheck.call();
 

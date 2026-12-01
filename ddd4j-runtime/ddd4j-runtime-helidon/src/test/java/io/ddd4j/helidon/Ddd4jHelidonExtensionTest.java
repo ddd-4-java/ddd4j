@@ -14,7 +14,10 @@
  */
 package io.ddd4j.helidon;
 
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
+import io.ddd4j.runtime.testkit.RuntimeFixtures;
+
+import io.ddd4j.helidon.subject.HelidonSubjectProvider;
+import io.ddd4j.helidon.i18n.HelidonI18nProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
@@ -179,9 +182,11 @@ class Ddd4jHelidonExtensionTest {
         Ddd4jHelidonExtension extension = new Ddd4jHelidonExtension();
         try {
             extension.start(afterDeploymentValidation, beanManager);
-            assertInstanceOf(InMemorySubjectProvider.class,
+            RuntimeFixtures.assertRequestProviders(BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow(),
                     BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
-            assertSame(I18nProvider.DEFAULT, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
+            assertInstanceOf(HelidonSubjectProvider.class,
+                    BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow());
+            assertInstanceOf(HelidonI18nProvider.class, BaseContext.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow());
         } finally {
             extension.stop(beforeShutdown);
         }

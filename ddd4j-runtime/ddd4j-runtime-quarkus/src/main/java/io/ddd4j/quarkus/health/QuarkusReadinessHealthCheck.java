@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.helidon.health;
+package io.ddd4j.quarkus.health;
 
 import io.ddd4j.core.health.ReadinessReport;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
@@ -26,21 +26,21 @@ import org.eclipse.microprofile.health.Readiness;
 import java.util.Objects;
 
 /**
- * 将 ddd4j 依赖就绪状态映射到 Helidon MP Readiness。
+ * 将 ddd4j 依赖就绪状态映射到 Quarkus SmallRye Readiness。
  */
 @Readiness
 @ApplicationScoped
-public class Ddd4jHelidonReadinessHealthCheck implements HealthCheck {
+public class QuarkusReadinessHealthCheck implements HealthCheck {
 
     /** \u6c47\u603b\u5f53\u524d\u7ec4\u4ef6\u5c31\u7eea\u72b6\u6001\u7684\u6ce8\u518c\u8868\u3002 */
     private final RuntimeReadinessRegistry readinessRegistry;
 
     /**
-     * \u4f7f\u7528 ddd4j \u5c31\u7eea\u6ce8\u518c\u8868\u521b\u5efa\u5065\u5eb7\u68c0\u67e5\u3002
-     * @param readinessRegistry \u5c31\u7eea\u6ce8\u518c\u8868
+     * \u521b\u5efa Quarkus \u5c31\u7eea\u5065\u5eb7\u68c0\u67e5\u3002
+     * @param readinessRegistry \u8fd0\u884c\u65f6\u5c31\u7eea\u6ce8\u518c\u8868
      */
     @Inject
-    public Ddd4jHelidonReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
+    public QuarkusReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
         this.readinessRegistry = Objects.requireNonNull(readinessRegistry,
                 "readinessRegistry must not be null");
     }
