@@ -41,6 +41,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- 规则反例：验证领域对象不得直接依赖集成事件发布端口。 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-mq-core</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- JUnit 5 API（ArchUnit @AnalyzeClasses / @ArchTest 需要） -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

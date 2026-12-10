@@ -1,0 +1,335 @@
+/*
+ * Copyright (c) 2024-2026 ddd4j project. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.ddd4j.mq.delivery.r2dbc;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import io.ddd4j.kit.lang.StrKit;
+import io.ddd4j.mq.delivery.MQDeliveryPolicy;
+import io.ddd4j.mq.delivery.MQOutboxRecord;
+import io.ddd4j.mq.delivery.MQOutboxStatus;
+import io.r2dbc.spi.Connection;
+import io.r2dbc.spi.ConnectionFactory;
+import io.r2dbc.spi.Row;
+import io.r2dbc.spi.Statement;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
+
+/**
+ * 以 R2DBC 条件更新实现 Outbox 的业务写入、短事务领取、确认、重试与重放。
+ *
+ * <p>{@link #append(Connection, MQOutboxRecord)} 使用调用方已开启事务的连接；
+ * 其余方法各自使用独立短事务，不在业务事务内等待 Broker。生产代码不使用 {@code block()}。</p>
+ */
+public final class R2dbcMQOutboxStore {
+
+    private static final String SELECT_COLUMNS = "message_id, destination, payload, headers, status, "
+            + "available_at, lease_owner, lease_until, attempts, last_error, published_at";
+
+    private final ConnectionFactory connectionFactory;
+    private final ObjectMapper objectMapper;
+
+    /**
+     * 使用默认 JSON 模块发现机制创建存储。
+     *
+     * @param connectionFactory R2DBC 连接工厂
+     */
+    public R2dbcMQOutboxStore(ConnectionFactory connectionFactory) {
+        this(connectionFactory, JsonMapper.builder().findAndAddModules().build());
+    }
+
+    /**
+     * 创建 R2DBC Outbox 存储。
+     *
+     * @param connectionFactory R2DBC 连接工厂
+     * @param objectMapper      仅用于消息头 JSON 的序列化器
+     */
+    public R2dbcMQOutboxStore(ConnectionFactory connectionFactory, ObjectMapper objectMapper) {
+        this.connectionFactory = Objects.requireNonNull(connectionFactory, "connectionFactory must not be null");
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+    }
+
+    /**
+     * 在调用方业务事务中追加待投递记录。
+     *
+     * @param connection 已开启业务事务的连接，调用方负责提交或回滚
+     * @param record     待投递记录
+     * @return 写入完成信号，不表示业务事务已提交
+     */
+    public Mono<Void> append(Connection connection, MQOutboxRecord record) {
+        Objects.requireNonNull(connection, "connection must not be null");
+        Objects.requireNonNull(record, "record must not be null");
+        return Mono.defer(() -> {
+            requireBusinessTransaction(connection, "append");
+            return execute(connection, "insert into ddd4j_mq_outbox (message_id, destination, payload, headers, "
+                            + "status, available_at, lease_owner, lease_until, attempts, last_error, published_at) "
+                            + "values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", statement -> {
+                statement.bind(0, record.messageId())
+                        .bind(1, record.destination())
+                        .bind(2, record.payload())
+                        .bind(3, writeHeaders(record.headers()))
+                        .bind(4, record.status().name())
+                        .bind(5, record.availableAt().atOffset(java.time.ZoneOffset.UTC))
+                        .bind(8, record.attempts());
+                bindNullable(statement, 6, record.leaseOwner(), String.class);
+                bindNullable(statement, 7, record.leaseUntil(), OffsetDateTime.class);
+                bindNullable(statement, 9, record.lastError(), String.class);
+                bindNullable(statement, 10, record.publishedAt(), OffsetDateTime.class);
+                return statement;
+            }).then();
+        });
+    }
+
+    /**
+     * 在独立短事务内领取待投递或租约已过期的记录。
+     *
+     * @param leaseOwner 当前投递实例标识
+     * @param now        当前时间
+     * @param limit      最多领取数量
+     * @param policy     租约与重试策略
+     * @return 当前实例实际取得租约的记录，attempts 已加一
+     */
+    public Flux<MQOutboxRecord> claim(String leaseOwner, Instant now, int limit, MQDeliveryPolicy policy) {
+        if (StrKit.isBlank(leaseOwner)) {
+            throw new IllegalArgumentException("leaseOwner must not be blank");
+        }
+        Objects.requireNonNull(now, "now must not be null");
+        Objects.requireNonNull(policy, "policy must not be null");
+        if (limit < 1) {
+            throw new IllegalArgumentException("limit must be greater than zero");
+        }
+        return Flux.defer(() -> independent("claim", connection ->
+                candidateIds(connection, now, limit).flatMap(ids ->
+                        Flux.fromIterable(ids)
+                                .concatMap(messageId -> claimOne(connection, messageId, leaseOwner, now, policy))
+                                .collectList())).flatMapMany(Flux::fromIterable));
+    }
+
+    /**
+     * 仅由未过期租约持有者确认 Broker 已接收。
+     *
+     * @param messageId   稳定消息标识
+     * @param leaseOwner  当前租约持有者
+     * @param publishedAt Broker 确认时间
+     * @return 是否完成条件更新；旧 owner 返回 false
+     */
+    public Mono<Boolean> markPublished(String messageId, String leaseOwner, Instant publishedAt) {
+        Objects.requireNonNull(messageId, "messageId must not be null");
+        Objects.requireNonNull(leaseOwner, "leaseOwner must not be null");
+        Objects.requireNonNull(publishedAt, "publishedAt must not be null");
+        return independent("markPublished", connection -> execute(connection,
+                "update ddd4j_mq_outbox set status=$1, published_at=$2 where message_id=$3 "
+                        + "and lease_owner=$4 and status=$5 and lease_until>=$2", statement -> statement
+                        .bind(0, MQOutboxStatus.PUBLISHED.name())
+                        .bind(1, publishedAt.atOffset(java.time.ZoneOffset.UTC))
+                        .bind(2, messageId)
+                        .bind(3, leaseOwner)
+                        .bind(4, MQOutboxStatus.LEASED.name()))
+                .map(updated -> updated == 1L));
+    }
+
+    /**
+     * 仅由未过期租约持有者登记重试或死信。
+     *
+     * @param messageId  稳定消息标识
+     * @param leaseOwner 当前租约持有者
+     * @param failedAt   失败时间
+     * @param lastError  可诊断失败原因
+     * @param policy     重试与死信策略
+     * @return 是否完成条件更新；旧 owner 返回 false
+     */
+    public Mono<Boolean> reschedule(String messageId, String leaseOwner, Instant failedAt, String lastError,
+                                    MQDeliveryPolicy policy) {
+        Objects.requireNonNull(messageId, "messageId must not be null");
+        Objects.requireNonNull(leaseOwner, "leaseOwner must not be null");
+        Objects.requireNonNull(failedAt, "failedAt must not be null");
+        Objects.requireNonNull(policy, "policy must not be null");
+        return independent("reschedule", connection -> currentAttempts(connection, messageId, leaseOwner, failedAt)
+                .flatMap(attempts -> {
+                    MQOutboxStatus nextStatus = policy.exhausted(attempts)
+                            ? MQOutboxStatus.DEAD : MQOutboxStatus.PENDING;
+                    Instant nextAvailableAt = policy.nextAvailableAt(attempts, failedAt, Math.random());
+                    return execute(connection, "update ddd4j_mq_outbox set status=$1, available_at=$2, "
+                                    + "lease_owner=null, lease_until=null, last_error=$3 where message_id=$4 "
+                                    + "and lease_owner=$5 and status=$6 and lease_until>=$7", statement -> {
+                                statement.bind(0, nextStatus.name())
+                                        .bind(1, nextAvailableAt.atOffset(java.time.ZoneOffset.UTC))
+                                        .bind(3, messageId)
+                                        .bind(4, leaseOwner)
+                                        .bind(5, MQOutboxStatus.LEASED.name())
+                                        .bind(6, failedAt.atOffset(java.time.ZoneOffset.UTC));
+                                bindNullable(statement, 2, lastError, String.class);
+                                return statement;
+                            }).map(updated -> updated == 1L);
+                })
+                .defaultIfEmpty(false));
+    }
+
+    /**
+     * 将死信重置为待投递，并清空旧租约、错误和尝试次数。
+     *
+     * @param messageId   稳定消息标识
+     * @param availableAt 重放后的可投递时间
+     * @return 是否重放了死信记录
+     */
+    public Mono<Boolean> replay(String messageId, Instant availableAt) {
+        Objects.requireNonNull(messageId, "messageId must not be null");
+        Objects.requireNonNull(availableAt, "availableAt must not be null");
+        return independent("replay", connection -> execute(connection,
+                "update ddd4j_mq_outbox set status=$1, available_at=$2, lease_owner=null, lease_until=null, "
+                        + "attempts=0, last_error=null, published_at=null where message_id=$3 and status=$4",
+                statement -> statement.bind(0, MQOutboxStatus.PENDING.name())
+                        .bind(1, availableAt.atOffset(java.time.ZoneOffset.UTC))
+                        .bind(2, messageId)
+                        .bind(3, MQOutboxStatus.DEAD.name()))
+                .map(updated -> updated == 1L));
+    }
+
+    private Mono<List<String>> candidateIds(Connection connection, Instant now, int limit) {
+        return Flux.from(connection.createStatement("select message_id from ddd4j_mq_outbox "
+                        + "where available_at<=$1 and (status=$2 or (status=$3 and lease_until<$1)) "
+                        + "order by available_at, message_id limit $4")
+                .bind(0, now.atOffset(java.time.ZoneOffset.UTC))
+                .bind(1, MQOutboxStatus.PENDING.name())
+                .bind(2, MQOutboxStatus.LEASED.name())
+                .bind(3, limit)
+                .execute())
+                .flatMap(result -> result.map((row, metadata) -> row.get(0, String.class)))
+                .collectList();
+    }
+
+    private Mono<MQOutboxRecord> claimOne(Connection connection, String messageId, String leaseOwner,
+                                          Instant now, MQDeliveryPolicy policy) {
+        Instant leaseUntil = now.plus(policy.leaseDuration());
+        return execute(connection, "update ddd4j_mq_outbox set status=$1, lease_owner=$2, lease_until=$3, "
+                        + "attempts=attempts+1 where message_id=$4 and (status=$5 or (status=$6 and lease_until<$7))",
+                statement -> statement.bind(0, MQOutboxStatus.LEASED.name())
+                        .bind(1, leaseOwner)
+                        .bind(2, leaseUntil.atOffset(java.time.ZoneOffset.UTC))
+                        .bind(3, messageId)
+                        .bind(4, MQOutboxStatus.PENDING.name())
+                        .bind(5, MQOutboxStatus.LEASED.name())
+                        .bind(6, now.atOffset(java.time.ZoneOffset.UTC)))
+                .flatMap(updated -> updated == 1L ? find(connection, messageId) : Mono.empty());
+    }
+
+    private Mono<Integer> currentAttempts(Connection connection, String messageId, String leaseOwner, Instant now) {
+        return Mono.from(connection.createStatement("select attempts from ddd4j_mq_outbox where message_id=$1 "
+                        + "and lease_owner=$2 and status=$3 and lease_until>=$4")
+                .bind(0, messageId)
+                .bind(1, leaseOwner)
+                .bind(2, MQOutboxStatus.LEASED.name())
+                .bind(3, now.atOffset(java.time.ZoneOffset.UTC))
+                .execute())
+                .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, Integer.class))));
+    }
+
+    private Mono<MQOutboxRecord> find(Connection connection, String messageId) {
+        return Mono.from(connection.createStatement("select " + SELECT_COLUMNS
+                        + " from ddd4j_mq_outbox where message_id=$1")
+                .bind(0, messageId)
+                .execute())
+                .flatMap(result -> Mono.from(result.map((row, metadata) -> toRecord(row))));
+    }
+
+    private MQOutboxRecord toRecord(Row row) {
+        return new MQOutboxRecord(
+                row.get("message_id", String.class),
+                row.get("destination", String.class),
+                row.get("payload", String.class),
+                readHeaders(row.get("headers", String.class)),
+                MQOutboxStatus.valueOf(row.get("status", String.class)),
+                instant(row, "available_at"),
+                row.get("lease_owner", String.class),
+                instant(row, "lease_until"),
+                row.get("attempts", Integer.class),
+                row.get("last_error", String.class),
+                instant(row, "published_at"));
+    }
+
+    private Instant instant(Row row, String column) {
+        OffsetDateTime value = row.get(column, OffsetDateTime.class);
+        return Objects.isNull(value) ? null : value.toInstant();
+    }
+
+    private String writeHeaders(Map<String, String> headers) {
+        try {
+            return objectMapper.writeValueAsString(headers);
+        } catch (JsonProcessingException exception) {
+            throw new IllegalArgumentException("Cannot serialize Outbox headers", exception);
+        }
+    }
+
+    private Map<String, String> readHeaders(String headers) {
+        try {
+            return objectMapper.readValue(headers,
+                    objectMapper.getTypeFactory().constructMapType(LinkedHashMap.class, String.class, String.class));
+        } catch (JsonProcessingException exception) {
+            throw new IllegalArgumentException("Cannot deserialize Outbox headers", exception);
+        }
+    }
+
+    private void requireBusinessTransaction(Connection connection, String operation) {
+        if (connection.isAutoCommit()) {
+            throw new IllegalStateException(operation + " requires an active business transaction");
+        }
+    }
+
+    private <T> Mono<T> independent(String operation, Function<Connection, Mono<T>> work) {
+        return Mono.usingWhen(connectionFactory.create(), connection -> {
+                    if (!connection.isAutoCommit()) {
+                        return Mono.error(new IllegalStateException(
+                                operation + " must run in an independent short transaction"));
+                    }
+                    return Mono.from(connection.beginTransaction())
+                            .then(Mono.defer(() -> work.apply(connection)))
+                            .flatMap(result -> Mono.from(connection.commitTransaction()).thenReturn(result));
+                },
+                connection -> Mono.from(connection.close()),
+                (connection, error) -> rollbackAndClose(connection),
+                this::rollbackAndClose);
+    }
+
+    private Mono<Void> rollbackAndClose(Connection connection) {
+        return Mono.defer(() -> Mono.from(connection.rollbackTransaction()))
+                .onErrorResume(ignored -> Mono.empty())
+                .then(Mono.defer(() -> Mono.from(connection.close())));
+    }
+
+    private static Mono<Long> execute(Connection connection, String sql, UnaryOperator<Statement> binder) {
+        return Mono.from(binder.apply(connection.createStatement(sql)).execute())
+                .flatMap(result -> Mono.from(result.getRowsUpdated()));
+    }
+
+    private static void bindNullable(Statement statement, int index, Object value, Class<?> type) {
+        if (Objects.isNull(value)) {
+            statement.bindNull(index, type);
+        } else if (value instanceof Instant instant) {
+            statement.bind(index, instant.atOffset(java.time.ZoneOffset.UTC));
+        } else {
+            statement.bind(index, value);
+        }
+    }
+}

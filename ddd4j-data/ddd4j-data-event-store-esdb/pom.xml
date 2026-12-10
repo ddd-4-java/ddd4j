@@ -29,6 +29,12 @@
             <artifactId>ddd4j-kit</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 集成事件 Relay 复用 IntegrationEventEnvelope/Mapper、MQOutboxSender 与 Outbox 消息语义 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-mq-core</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- EventStoreDB gRPC Java 客户端 -->
         <dependency>
             <groupId>com.eventstore</groupId>

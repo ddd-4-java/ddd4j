@@ -168,9 +168,7 @@ public interface AggregateController {
     default void saveBatch(@PathVariable("model") String model,
                            @RequestBody List<Map<String, Object>> body) {
         Repository repository = AggregateControllerSupport.repository(model);
-        for (AggregateRoot<?> aggregate : AggregateControllerSupport.aggregates(model, body)) {
-            repository.save(aggregate);
-        }
+        repository.saveBatch(AggregateControllerSupport.aggregates(model, body));
     }
 
     /**
@@ -183,7 +181,7 @@ public interface AggregateController {
     default void update(@PathVariable("model") String model,
                         @RequestBody Map<String, Object> body) {
         AggregateRoot<?> aggregate = AggregateControllerSupport.aggregate(model, body);
-        AggregateControllerSupport.repository(model).save(aggregate);
+        AggregateControllerSupport.repository(model).updateById(aggregate);
     }
 
     /**
@@ -196,9 +194,7 @@ public interface AggregateController {
     default void updateBatch(@PathVariable("model") String model,
                              @RequestBody List<Map<String, Object>> body) {
         Repository repository = AggregateControllerSupport.repository(model);
-        for (AggregateRoot<?> aggregate : AggregateControllerSupport.aggregates(model, body)) {
-            repository.save(aggregate);
-        }
+        repository.updateBatchById(AggregateControllerSupport.aggregates(model, body));
     }
 
     /**
@@ -212,7 +208,7 @@ public interface AggregateController {
     default AggregateRoot<?> save(@PathVariable("model") String model,
                                   @RequestBody Map<String, Object> body) {
         AggregateRoot<?> aggregate = AggregateControllerSupport.aggregate(model, body);
-        return (AggregateRoot<?>) AggregateControllerSupport.repository(model).save(aggregate);
+        return (AggregateRoot<?>) AggregateControllerSupport.repository(model).insertOrUpdate(aggregate);
     }
 
     /**
@@ -284,11 +280,13 @@ final class AggregateControllerSupport {
      */
     static Query<?> query(String model, Map<String, Object> source) {
         Class<? extends Query> queryClass = queryClass(model);
+        Class<? extends AggregateRoot<?>> modelClass = modelClass(model);
         Query<?> query = BeanKit.ofMap(source, queryClass);
-        if (Objects.nonNull(query)) {
-            return query;
+        if (Objects.isNull(query)) {
+            query = newInstance(queryClass);
         }
-        return newInstance(queryClass);
+        LegacyQueryBinder.bind(query, modelClass, source);
+        return query;
     }
 
     /**

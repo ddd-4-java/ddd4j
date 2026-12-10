@@ -3,13 +3,16 @@ package io.ddd4j.sample.order.app;
 import java.util.NoSuchElementException;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.kit.lang.StrKit;
+import io.ddd4j.mq.integration.IntegrationEventEnvelope;
+import io.ddd4j.mq.integration.IntegrationEventMapper;
+import io.ddd4j.mq.integration.ReliableEventWriter;
 import io.ddd4j.sample.order.client.command.*;
 import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
 import io.ddd4j.sample.order.client.query.TradeOrderQuery;
 import io.ddd4j.sample.order.domain.event.TradeOrderPlaced;
 import io.ddd4j.sample.order.domain.gateway.TradeSession;
 import io.ddd4j.sample.order.domain.model.*;
-import lombok.RequiredArgsConstructor;
+import java.time.Instant;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -22,7 +25,6 @@ import java.util.function.UnaryOperator;
 /**
  * 编排商品目录和交易用例，使用租户事务和领域事件完成状态变更。
  */
-@RequiredArgsConstructor
 public class CatalogService {
     /**
      * 按租户执行商品交易操作的事务入口。
@@ -36,6 +38,57 @@ public class CatalogService {
      * 为订单状态变更提供时间的时钟。
      */
     private final Clock clock;
+    /**
+     * 可选的可靠集成事件写入端口，空值表示保留原有简单 CQRS 行为。
+     */
+    private final ReliableEventWriter eventWriter;
+    /**
+     * 将下单领域事件映射为稳定集成协议的应用层映射器。
+     */
+    private final IntegrationEventMapper<TradeOrderPlaced> integrationEventMapper;
+    /**
+     * 集成事件的 Broker 目的地。
+     */
+    private final String integrationDestination;
+
+    /**
+     * 创建仅使用本地领域事件的商品交易应用服务。
+     *
+     * @param transactions 事务入口
+     * @param publisher    本地领域事件发布器
+     * @param clock        业务时钟
+     */
+    public CatalogService(TradeSession.Transactions transactions, DomainEventPublisher publisher, Clock clock) {
+        this(transactions, publisher, clock, null, null, null);
+    }
+
+    /**
+     * 创建支持可靠集成事件写入的商品交易应用服务。
+     *
+     * @param transactions            事务入口
+     * @param publisher               本地领域事件发布器
+     * @param clock                   业务时钟
+     * @param eventWriter             同事务 Outbox 写入端口
+     * @param integrationEventMapper  下单事件映射器
+     * @param integrationDestination  集成事件目的地
+     */
+    public CatalogService(TradeSession.Transactions transactions, DomainEventPublisher publisher, Clock clock,
+                          ReliableEventWriter eventWriter,
+                          IntegrationEventMapper<TradeOrderPlaced> integrationEventMapper,
+                          String integrationDestination) {
+        this.transactions = Objects.requireNonNull(transactions, "transactions must not be null");
+        this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
+        this.clock = Objects.requireNonNull(clock, "clock must not be null");
+        if (Objects.nonNull(eventWriter) != Objects.nonNull(integrationEventMapper)) {
+            throw new IllegalArgumentException("eventWriter and integrationEventMapper must be configured together");
+        }
+        if (Objects.nonNull(eventWriter) && StrKit.isBlank(integrationDestination)) {
+            throw new IllegalArgumentException("integrationDestination must not be blank when reliable delivery is enabled");
+        }
+        this.eventWriter = eventWriter;
+        this.integrationEventMapper = integrationEventMapper;
+        this.integrationDestination = integrationDestination;
+    }
 
     /**
      * 校验租户标识和业务编号的长度及首尾空白。
@@ -102,7 +155,13 @@ public class CatalogService {
                 GoodsSkuOffer offer = session.goods().findOffer(shopId, item.getSkuCode());
                 lines.add(TradeOrderItem.fromOffer(tenant, lines.size() + 1, offer, item.getQuantity()));
             }
-            return session.orders().save(TradeOrder.place(tenant, command.getOrderNo(), shopId, lines));
+            TradeOrder placed = session.orders().save(TradeOrder.place(tenant, command.getOrderNo(), shopId, lines));
+            if (Objects.nonNull(eventWriter)) {
+                // 与订单写入同一事务；writer 只持久化 Outbox，不在这里调用 Broker。
+                IntegrationEventEnvelope integrationEvent = integrationEventMapper.map(new TradeOrderPlaced(placed));
+                eventWriter.append(integrationEvent, integrationDestination, Instant.now(clock));
+            }
+            return placed;
         });
         publisher.publish(new TradeOrderPlaced(committed));
         return committed;

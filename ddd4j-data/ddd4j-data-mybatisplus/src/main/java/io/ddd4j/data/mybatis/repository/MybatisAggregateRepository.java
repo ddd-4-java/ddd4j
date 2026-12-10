@@ -82,6 +82,15 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     protected MP baseMapper;
 
     /**
+     * 可选的批量聚合填充处理器；为空时保留历史空实现。
+     */
+    private AggregateBatchFillHandler<M> batchFillHandler;
+    /**
+     * 单批最大聚合数量，默认限制为 100，防止无界关联查询。
+     */
+    private int fillBatchSize = 100;
+
+    /**
      * 仓储管理的聚合模型类型。
      */
     private Class<M> modelClass;
@@ -280,6 +289,20 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
+     * 配置可选的批量聚合填充处理器及最大批次大小。
+     *
+     * @param handler      实际批量加载与填充逻辑
+     * @param fillBatchSize 单批最大数量，必须为正数
+     */
+    public void setBatchFillHandler(AggregateBatchFillHandler<M> handler, int fillBatchSize) {
+        this.batchFillHandler = Objects.requireNonNull(handler, "batchFillHandler must not be null");
+        if (fillBatchSize <= 0) {
+            throw new IllegalArgumentException("fillBatchSize must be positive");
+        }
+        this.fillBatchSize = fillBatchSize;
+    }
+
+    /**
      * Domain Model 元数据访问器（充血查询翻译：Domain 字段 → PO 列名）。
      * 缓存于 {@link DomainModelHelper}。
      *
@@ -475,7 +498,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param aggregates 本次批量写入的聚合对象
      * @return 当前批次的聚合对象列表
      */
-    private List<M> batchModels(Collection<M> aggregates) {
+    private List<M> batchModels(Collection<? extends M> aggregates) {
         if (Objects.isNull(aggregates)) {
             return Collections.emptyList();
         }
@@ -802,6 +825,76 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
+     * 按业务键批量更新；每次写入均使用业务键 Wrapper 和现有更新填充。
+     *
+     * <p>本方法只负责持久化编排，不承诺跨语句原子性；调用方需要整批原子时必须
+     * 在应用服务事务中调用，任一更新失败会返回 false。</p>
+     *
+     * @param models 待更新聚合，最多 100 条
+     * @return 全部更新成功时为 true；空集合或存在未命中时为 false
+     */
+    public boolean updateByKey(Collection<? extends M> models) {
+        List<M> batch = batchModels(models);
+        if (batch.isEmpty()) {
+            return false;
+        }
+        if (batch.size() >= 100) {
+            throw new IllegalArgumentException("批量更新的业务key不能大于100");
+        }
+        List<P> values = batch.stream().map(this::toPersistenceObject).toList();
+        boolean updated = true;
+        for (P persistenceObject : values) {
+            String key = getKeyValue(persistenceObject);
+            if (Objects.isNull(key) || !StrKit.hasText(key)) {
+                throw new IllegalArgumentException("当前entity实体业务key字段为null，无法适用当前方法更新！");
+            }
+            updateFill(persistenceObject);
+            updated = SqlHelper.retBool(getBaseMapper().update(persistenceObject, getKeyWrapper(key))) && updated;
+        }
+        if (updated) {
+            completeBatch(values, batch);
+        }
+        return updated;
+    }
+
+    /**
+     * 按业务键删除，保留业务键 Wrapper 中的租户与系统条件。
+     *
+     * @param key 业务键，不能为 null 或空白字符串
+     * @return 删除影响记录数大于零时为 true
+     */
+    public boolean deleteByKey(Serializable key) {
+        requireBusinessKey(key);
+        return SqlHelper.retBool(getBaseMapper().delete(getKeyWrapper(key)));
+    }
+
+    /**
+     * 按业务键集合删除，最多 100 个键；空集合返回 false 且不执行 SQL。
+     *
+     * @param keys 业务键集合
+     * @return 删除影响记录数大于零时为 true
+     */
+    public boolean deleteByKeys(Collection<Serializable> keys) {
+        if (Objects.isNull(keys) || keys.isEmpty()) {
+            return false;
+        }
+        if (keys.size() >= 100) {
+            throw new IllegalArgumentException("批量删除的业务key不能大于100");
+        }
+        keys.forEach(MybatisAggregateRepository::requireBusinessKey);
+        return SqlHelper.retBool(getBaseMapper().delete(getKeyWrapper(keys)));
+    }
+
+    /**
+     * 拒绝空业务键，防止把空值误当成数据库查询条件。
+     */
+    private static void requireBusinessKey(Serializable key) {
+        if (Objects.isNull(key) || key instanceof String text && !StrKit.hasText(text)) {
+            throw new IllegalArgumentException("业务key不能为null或空白");
+        }
+    }
+
+    /**
      * 按业务键查询聚合根。
      *
      * @param key 业务键
@@ -857,6 +950,14 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public void fill(Query<M> query, List<M> models) {
+        if (Objects.isNull(batchFillHandler) || Objects.isNull(models) || models.isEmpty()) {
+            return;
+        }
+        for (int start = 0; start < models.size(); start += fillBatchSize) {
+            int end = Math.min(start + fillBatchSize, models.size());
+            // 处理器失败必须向外传播，不能把部分填充结果当成完整成功。
+            batchFillHandler.fill(query, new ArrayList<>(models.subList(start, end)));
+        }
     }
 
     /**
@@ -998,6 +1099,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             throw new IllegalArgumentException("当前entity实体没找到业务key字段，请在entity实体中使用@BizKey注解标记对应的字段！");
         }
         QueryWrapper<P> wrapper = getDefaultWrapper(false);
+        TableFieldInfo tenantField = findFieldInfoByAnnotation(ti, TenantId.class);
+        if (Objects.nonNull(tenantField) && Objects.isNull(ThreadContext.get(ContextConstants.TENANT_ID))) {
+            throw new IllegalStateException("Business-key operations require a tenant context");
+        }
         wrapper.eq(bizKeyField.getColumn(), key);
         return wrapper;
     }
@@ -1008,7 +1113,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param keys 业务键列表
      * @return 业务键查询包装器
      */
-    protected QueryWrapper<P> getKeyWrapper(List<Serializable> keys) {
+    protected QueryWrapper<P> getKeyWrapper(Collection<Serializable> keys) {
         TableInfo ti = tableInfo();
         TableFieldInfo bizKeyField = findFieldInfoByAnnotation(ti, BizKey.class);
         if (Objects.isNull(bizKeyField)) {

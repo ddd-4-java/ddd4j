@@ -36,9 +36,10 @@ import java.util.Collection;
  *
  * <p><b>与 {@code ProjectionView} 的关系</b></p>
  * <p>
- * 本接口是 {@link io.ddd4j.core.cqrs.readmodel.ProjectionView} 的业务层别名，
- * 提供一致的 DDD 战术命名（{@code View} vs 技术命名 {@code ProjectionView}）。
- * 框架无关投影使用 {@code ProjectionView}，业务侧视图使用本接口。
+ * 本接口只提供轻量读侧视图的名称与订阅事件类型，不声明事件批处理、调度表达式或检查点语义，
+ * 因此不是 {@link io.ddd4j.core.cqrs.readmodel.ProjectionView} 的别名或继承接口。
+ * 需要由 {@code ProjectionRunner} 驱动的增量事件投影，应直接实现
+ * {@link io.ddd4j.core.cqrs.readmodel.ProjectionView}；仅需标识一个读侧视图及其关注事件时，才使用本接口。
  * </p>
  *
  * <p><b>使用示例</b></p>

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.MapperProxyMetadata;
 import com.baomidou.mybatisplus.core.toolkit.MybatisUtils;
+import io.ddd4j.annotation.orm.BizKey;
 import io.ddd4j.annotation.orm.OnCreate;
 import io.ddd4j.annotation.orm.OnUpdate;
 import io.ddd4j.core.cqrs.query.Query;
@@ -20,9 +21,11 @@ import org.mockito.MockedStatic;
 
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -178,6 +181,59 @@ class MybatisAggregateBatchTest {
                 .isInstanceOf(org.apache.ibatis.exceptions.PersistenceException.class);
     }
 
+    @Test
+    void updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels() {
+        Mapper mapper = mock(Mapper.class);
+        when(mapper.update(any(Po.class), any())).thenAnswer(call -> {
+            Po value = call.getArgument(0);
+            assertThat(value.getUpdatedAt()).isNotNull();
+            return 1;
+        });
+        Model first = new Model(1L, "first");
+        Model second = new Model(2L, "second");
+
+        assertThat(new Repo(mapper).updateByKey(List.of(first, second))).isTrue();
+        verify(mapper, times(2)).update(any(Po.class), any());
+        verify(session).clearCache();
+    }
+
+    @Test
+    void deleteByKeyAndBatchDeleteUseBusinessKeyWrapper() {
+        Mapper mapper = mock(Mapper.class);
+        when(mapper.delete(any())).thenReturn(1);
+        Repo repo = new Repo(mapper);
+
+        assertThat(repo.deleteByKey("first")).isTrue();
+        assertThat(repo.deleteByKeys(List.of("first", "second"))).isTrue();
+        assertThat(repo.deleteByKeys(List.of())).isFalse();
+        verify(mapper, times(2)).delete(any());
+    }
+
+    @Test
+    void fillUsesBoundedBatchesAndPropagatesFailures() {
+        Repo repo = new Repo(mock(Mapper.class));
+        List<Model> models = IntStream.range(0, 205)
+                .mapToObj(index -> new Model((long) index, "model-" + index))
+                .toList();
+        List<Integer> batches = new ArrayList<>();
+        repo.setBatchFillHandler((query, batch) -> batches.add(batch.size()), 100);
+
+        repo.fill(new ModelQuery(), models);
+        assertThat(batches).containsExactly(100, 100, 5);
+
+        List<Integer> failingBatches = new ArrayList<>();
+        repo.setBatchFillHandler((query, batch) -> {
+            failingBatches.add(batch.size());
+            if (failingBatches.size() == 2) {
+                throw new IllegalStateException("fill failed");
+            }
+        }, 100);
+        assertThatThrownBy(() -> repo.fill(new ModelQuery(), models.subList(0, 101)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("fill failed");
+        assertThat(failingBatches).containsExactly(100, 1);
+    }
+
     /**
      * 替代数据库 Mapper，供仓储测试检查 CRUD 调用和映射结果。
      */
@@ -272,6 +328,7 @@ class MybatisAggregateBatchTest {
         /**
          * 测试对象的显示名称。
          */
+        @BizKey
         private String name;
         /**
          * 记录创建的时间。

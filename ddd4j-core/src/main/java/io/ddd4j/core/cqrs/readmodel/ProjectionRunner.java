@@ -67,6 +67,11 @@ public class ProjectionRunner<E> {
      */
     private final ProjectionMetrics metrics;
 
+    /**
+     * 可选的视图与检查点条件提交器；为空时保留原 ProjectionService 兼容路径。
+     */
+    private final ProjectionCommitter projectionCommitter;
+
     // 同一运行器内按检查点标识互斥；不替代跨实例锁或数据库事务。
     /**
      * 按检查点标识限制同一执行器内同一流并行运行。
@@ -97,9 +102,23 @@ public class ProjectionRunner<E> {
      */
     public ProjectionRunner(ProjectionService projectionService, EventChunkReader<E> chunkReader,
                             ProjectionMetrics metrics) {
+        this(projectionService, chunkReader, metrics, null);
+    }
+
+    /**
+     * 构造支持条件提交的投影运行器。
+     *
+     * @param projectionService   投影位置服务
+     * @param chunkReader         事件块读取器
+     * @param metrics             投影指标回调；为 null 时使用 Noop
+     * @param projectionCommitter 视图与检查点条件提交器；为 null 时保留兼容路径
+     */
+    public ProjectionRunner(ProjectionService projectionService, EventChunkReader<E> chunkReader,
+                            ProjectionMetrics metrics, ProjectionCommitter projectionCommitter) {
         this.projectionService = Objects.requireNonNull(projectionService, "projectionService must not be null");
         this.chunkReader = Objects.requireNonNull(chunkReader, "chunkReader must not be null");
         this.metrics = Objects.requireNonNullElse(metrics, NoopProjectionMetrics.INSTANCE);
+        this.projectionCommitter = projectionCommitter;
     }
 
     /**
@@ -126,13 +145,32 @@ public class ProjectionRunner<E> {
                     projectionView.getEventTypes()
             );
             EventChunk<E> safeChunk = Objects.requireNonNull(chunk, "chunkReader must not return null");
-            if (safeChunk.hasEvents()) {
-                projectionView.handleEvents(safeChunk.getEvents());
-            }
             long positionAdvance = 0;
-            if (safeChunk.getNextEventNumber() > previousPosition) {
-                positionAdvance = safeChunk.getNextEventNumber() - previousPosition;
-                projectionService.updateProjectionPosition(streamId, safeChunk.getNextEventNumber());
+            if (Objects.nonNull(projectionCommitter)) {
+                ProjectionCommitResult commitResult = projectionCommitter.commit(
+                        streamId, previousPosition, safeChunk.getNextEventNumber(), () -> {
+                            if (safeChunk.hasEvents()) {
+                                projectionView.handleEvents(safeChunk.getEvents());
+                            }
+                        });
+                if (Objects.isNull(commitResult)) {
+                    throw new IllegalStateException("projectionCommitter must not return null");
+                }
+                if (commitResult == ProjectionCommitResult.FAILED) {
+                    throw new IllegalStateException("Projection commit failed for stream: " + streamId);
+                }
+                if (commitResult == ProjectionCommitResult.COMMITTED
+                        && safeChunk.getNextEventNumber() > previousPosition) {
+                    positionAdvance = safeChunk.getNextEventNumber() - previousPosition;
+                }
+            } else {
+                if (safeChunk.hasEvents()) {
+                    projectionView.handleEvents(safeChunk.getEvents());
+                }
+                if (safeChunk.getNextEventNumber() > previousPosition) {
+                    positionAdvance = safeChunk.getNextEventNumber() - previousPosition;
+                    projectionService.updateProjectionPosition(streamId, safeChunk.getNextEventNumber());
+                }
             }
             long durationNanos = System.nanoTime() - startNanos;
             metrics.onRunCompleted(streamId, safeChunk.getEvents().size(), durationNanos, positionAdvance);

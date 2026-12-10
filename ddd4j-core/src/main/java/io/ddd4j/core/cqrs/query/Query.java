@@ -1018,6 +1018,24 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
+     * 查询严格唯一的一条聚合记录，保留旧 {@link #one()} 与 {@link #first()} 的“第一条”语义。
+     *
+     * <p>结果为空时返回 {@link Optional#empty()}；结果超过一条时直接失败，避免把非唯一查询静默当成唯一结果。</p>
+     *
+     * @return 恰好一条匹配的聚合；没有匹配时为空
+     * @throws IllegalStateException 匹配结果超过一条
+     */
+    public Optional<M> findExactlyOne() {
+        this.with();
+        List<M> matches = list();
+        if (matches.size() > 1) {
+            throw new IllegalStateException("Expected exactly one result for " + getClass().getSimpleName()
+                    + " but found " + matches.size());
+        }
+        return matches.isEmpty() ? Optional.empty() : Optional.of(matches.get(0));
+    }
+
+    /**
      * 查询第一条匹配记录。
      *
      * @return 第一条聚合根，未匹配时为 null
@@ -1220,7 +1238,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
      * @param value       用于比较的筛选值
      * @return 支持链式调用的当前查询
      */
-    <Q extends Query<M>> Q addCondition(boolean condition, PropertyRef propertyRef, String operator, Object value) {
+    public <Q extends Query<M>> Q addCondition(boolean condition, PropertyRef propertyRef, String operator, Object value) {
         boolean valueOptional = Objects.equals("IS_NULL", operator) || Objects.equals("IS_NOT_NULL", operator);
         if (condition && (Objects.nonNull(value) || valueOptional)) {
             if (Objects.isNull(this.conditions)) {
@@ -1237,7 +1255,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
      * @param property  排序使用的属性引用
      * @param direction 升序或降序的排序方向
      */
-    void addOrderBy(PropertyRef property, String direction) {
+    public void addOrderBy(PropertyRef property, String direction) {
         if (Objects.isNull(this.orderByConditions)) {
             this.orderByConditions = new ArrayList<>();
         }

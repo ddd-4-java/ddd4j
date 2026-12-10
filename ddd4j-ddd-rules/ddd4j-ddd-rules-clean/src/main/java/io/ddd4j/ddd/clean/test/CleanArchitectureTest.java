@@ -75,6 +75,27 @@ public abstract class CleanArchitectureTest {
     public static final ArchRule domain_not_depend_on_framework =
             CleanDDDLayerRules.DOMAIN_NOT_DEPEND_ON_FRAMEWORK.allowEmptyShould(true);
 
+    /**
+     * 新业务领域对象不得通过 RepositoryRegistry 主动定位仓储
+     */
+    @ArchTest
+    public static final ArchRule domain_not_depend_on_repository_registry =
+            CleanDDDLayerRules.DOMAIN_NOT_DEPEND_ON_REPOSITORY_REGISTRY.allowEmptyShould(true);
+
+    /**
+     * 新业务领域对象不得通过 Contexts 查找全局服务
+     */
+    @ArchTest
+    public static final ArchRule domain_not_depend_on_contexts =
+            CleanDDDLayerRules.DOMAIN_NOT_DEPEND_ON_CONTEXTS.allowEmptyShould(true);
+
+    /**
+     * 集成事件映射与发布不得进入领域对象
+     */
+    @ArchTest
+    public static final ArchRule domain_not_depend_on_integration_event =
+            CleanDDDLayerRules.DOMAIN_NOT_DEPEND_ON_INTEGRATION_EVENT.allowEmptyShould(true);
+
     // ============ Clean 经典规则：application 不应依赖 adapter / infrastructure============
 
     /**
