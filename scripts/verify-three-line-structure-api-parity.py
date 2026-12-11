@@ -39,7 +39,10 @@ PLATFORM_IMPORT_NAMESPACES = tuple((old, new) for old, new in (
 ))
 CDI_PLATFORM_DESCRIPTORS = {
     "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/resources/META-INF/beans.xml": ("4.0", "4_0"),
+    "ddd4j-data/ddd4j-data-event-store-panache/src/main/resources/META-INF/beans.xml": ("4.0", None),
     "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/main/resources/META-INF/beans.xml": ("3.0", "3_0"),
+    "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/resources/META-INF/beans.xml": ("3.0", None),
+    "ddd4j-samples/ddd4j-sample-helidon-shiro/src/main/resources/META-INF/beans.xml": ("3.0", None),
 }
 HELIDON_CDI_SERVICE_PREFIX = (
     "ddd4j-runtime/ddd4j-runtime-helidon/src/main/resources/META-INF/services/"
@@ -49,6 +52,7 @@ HELIDON_CDI_SERVICE_NAMES = (
     HELIDON_CDI_SERVICE_PREFIX + "jakarta.enterprise.inject.spi.Extension",
 )
 HELIDON_CDI_PROVIDER = b"io.ddd4j.helidon.Ddd4jHelidonExtension\n"
+HELIDON_CDI_MOVED_PROVIDER = b"io.ddd4j.helidon.extension.Ddd4jHelidonExtension\n"
 
 
 def run(*command: str) -> str:
@@ -185,7 +189,7 @@ def platform_config_matches(path: str, roots: list[pathlib.Path]) -> bool:
 
 
 def cdi_descriptor_platform_match(path: str, roots: list[pathlib.Path]) -> bool:
-    """只认可两处已知 CDI 描述符的 Java EE 到 Jakarta EE schema 迁移。"""
+    """只认可逐路径登记的 CDI 描述符从 Java EE 到 Jakarta EE 的迁移。"""
     if path not in CDI_PLATFORM_DESCRIPTORS:
         return False
     version, suffix = CDI_PLATFORM_DESCRIPTORS[path]
@@ -193,14 +197,15 @@ def cdi_descriptor_platform_match(path: str, roots: list[pathlib.Path]) -> bool:
     modern_namespace = "https://jakarta.ee/xml/ns/jakartaee"
     schema_attribute = "{http://www.w3.org/2001/XMLSchema-instance}schemaLocation"
     legacy_attributes = {"bean-discovery-mode": "annotated", "version": "2.0"}
-    if "helidon-cqrs" in path:
+    if path.startswith("ddd4j-samples/ddd4j-sample-helidon-"):
         legacy_attributes[schema_attribute] = (
             f"{legacy_namespace} {legacy_namespace}/beans_2_0.xsd")
     modern_attributes = {
         "bean-discovery-mode": "annotated",
         "version": version,
-        schema_attribute: f"{modern_namespace} {modern_namespace}/beans_{suffix}.xsd",
     }
+    if suffix is not None:
+        modern_attributes[schema_attribute] = f"{modern_namespace} {modern_namespace}/beans_{suffix}.xsd"
     for index, root in enumerate(roots):
         try:
             document = ET.parse(root / path).getroot()
@@ -217,16 +222,21 @@ def cdi_descriptor_platform_match(path: str, roots: list[pathlib.Path]) -> bool:
     return True
 
 
-def helidon_cdi_service_platform_match(path: str, roots: list[pathlib.Path]) -> bool:
-    """只认可同一 Helidon CDI 扩展从 javax 到 jakarta 的 SPI 文件名迁移。"""
+def helidon_cdi_service_platform_match(path: str, roots: list[pathlib.Path], moves) -> bool:
+    """按 JDK 验证 Helidon CDI 服务文件名和扩展实现的完整类名。"""
     if path not in HELIDON_CDI_SERVICE_NAMES:
         return False
     legacy, modern = HELIDON_CDI_SERVICE_NAMES
+    source = ("ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/"
+              "io/ddd4j/helidon/Ddd4jHelidonExtension.java")
+    extension_paths = moves.get(source)
     for index, root in enumerate(roots):
         expected = legacy if index == 0 else modern
         unexpected = modern if index == 0 else legacy
         try:
-            if (root / expected).read_bytes() != HELIDON_CDI_PROVIDER:
+            relocated = ("/extension/" in extension_paths[index]) if extension_paths else index == 1
+            provider = HELIDON_CDI_MOVED_PROVIDER if relocated else HELIDON_CDI_PROVIDER
+            if (root / expected).read_bytes() != provider:
                 return False
         except OSError:
             return False
@@ -235,12 +245,18 @@ def helidon_cdi_service_platform_match(path: str, roots: list[pathlib.Path]) -> 
     return True
 
 
+def mismatched_platform_jdks(actual: list[str | None], expected: list[str | None]) -> str:
+    return ", ".join(jdk for jdk, current, locked in zip(("8", "17", "21"), actual, expected)
+                     if current != locked)
+
+
 def validate_platform_dependency_config_files(
         mappings: list[dict], snapshots: list[dict[str, str]]) -> dict[str, dict]:
     """只允许逐线哈希锁定的依赖治理配置差异，内容变化须重新审查。"""
     license_governance = {"config/license-selections.tsv",
                           "config/license-build-tool-exclusions.tsv"}
     validated = {}
+    stale = []
     for item in mappings:
         path = item.get("path")
         hashes = item.get("sha256ByJdk")
@@ -261,8 +277,11 @@ def validate_platform_dependency_config_files(
             raise ValueError(f"invalid platform dependency config hashes: {path}")
         actual = [snapshot.get(path) for snapshot in snapshots]
         if actual != expected:
-            raise ValueError(f"stale platform dependency config mapping: {path}")
+            jdks = mismatched_platform_jdks(actual, expected)
+            stale.append(f"stale platform dependency config mapping: {path} (JDK {jdks})")
         validated[path] = item
+    if stale:
+        raise ValueError("\n".join(stale))
     return validated
 
 
@@ -275,6 +294,8 @@ def validate_platform_build_config_files(
                "config/apache-2.0-header.txt",
                "ddd4j-data/ddd4j-data-event-store-jpa/src/test/resources/META-INF/persistence.xml",
                "ddd4j-data/ddd4j-data-event-store-panache/src/main/resources/META-INF/beans.xml",
+               "ddd4j-data/ddd4j-data-event-store-panache/src/test/resources/application.properties",
+               "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/main/resources/application.properties",
                "ddd4j-samples/ddd4j-sample-helidon/src/main/resources/META-INF/beans.xml"}
     validated = {}
     for item in mappings:
@@ -322,6 +343,7 @@ def validate_platform_tool_scripts(
         "scripts/verify-java8-source-compatibility.sh",
     }
     validated = {}
+    stale = []
     for item in mappings:
         path = item.get("path")
         hashes = item.get("sha256ByJdk")
@@ -341,9 +363,13 @@ def validate_platform_tool_scripts(
                 or any(value is not None and not re.fullmatch(r"[0-9a-f]{64}", value)
                        for value in expected)):
             raise ValueError(f"invalid platform tool script hashes: {path}")
-        if [snapshot.get(path) for snapshot in snapshots] != expected:
-            raise ValueError(f"stale platform tool script: {path}")
+        actual = [snapshot.get(path) for snapshot in snapshots]
+        if actual != expected:
+            jdks = mismatched_platform_jdks(actual, expected)
+            stale.append(f"stale platform tool script: {path} (JDK {jdks})")
         validated[path] = item
+    if stale:
+        raise ValueError("\n".join(stale))
     return validated
 
 
@@ -978,8 +1004,6 @@ def validate_platform_test_namespace_mappings(
     """仅接受已列明架构规则中精确的 Java EE/Jakarta EE 命名空间替换。"""
     allowed = {
         "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/"
-        "io/ddd4j/helidon/command/arch/CqrsHelidonModuleIndependenceTest.java",
-        "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/"
         "io/ddd4j/helidon/projection/arch/ProjectionHelidonModuleIndependenceTest.java",
         "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/"
         "io/ddd4j/quarkus/command/arch/CqrsQuarkusModuleIndependenceTest.java",
@@ -1196,11 +1220,93 @@ def classify_declared_platform_api(rows: list[dict[str, str]], policy: dict[str,
             row["evidence"] = (absent or present or middle)["evidence"]
 
 
+def guice_module_rename(original, relocated, scope):
+    """仅允许 Guice 注入模块及对应测试采用 Guice 前缀。"""
+    target = {"DddAnnotationModule": "GuiceAnnotationModule"}.get(original.stem)
+    module = re.fullmatch(r"Ddd4j([A-Za-z]*)GuiceModule(Test)?", original.stem)
+    if module and bool(module[2]) == (scope == "test"):
+        capability = module[1] or ("Ddd" if scope == "main" else "Runtime")
+        target = f"Guice{capability}Module{module[2] or ''}"
+    if scope == "main":
+        return relocated.stem == target and relocated.parent.name == "module"
+    return relocated.stem == target and relocated.parent == original.parent
+
+
+def validate_runtime_package_moves(moves, roots, moved_on_all_lines=()):
+    """固定各线上的 Java 类名和包位置，拒绝旧类和新类同时存在。"""
+    paths = {}
+    claimed = set()
+    synced = set(moved_on_all_lines)
+    if len(synced) != len(moved_on_all_lines) or not synced <= moves.keys():
+        raise ValueError("invalid common runtime package moves")
+    pattern = r"(ddd4j-runtime/ddd4j-runtime-(\w+)/src/(main|test)/java/io/ddd4j/\2/)(?:\w+/)*\w+\.java"
+    for old, new in moves.items():
+        original, relocated = pathlib.PurePosixPath(old), pathlib.PurePosixPath(new)
+        match = re.fullmatch(pattern, old)
+        renamed = original.name != relocated.name
+        if (not match or not re.fullmatch(pattern, new) or not new.startswith(match[1])
+                or (renamed and (match[2] != "guice"
+                                 or not guice_module_rename(original, relocated, match[3])))
+                or old == new or {old, new} & claimed):
+            raise ValueError(f"invalid runtime package move: {old} -> {new}")
+        claimed.update((old, new))
+        paths[old] = (new, new, new) if old in synced else (old, new, old)
+        for root, actual in zip(roots, paths[old]):
+            alternate = new if actual == old else old
+            java_file = root / actual
+            package = actual.split("/java/", 1)[1].rsplit("/", 1)[0].replace("/", ".")
+            if not java_file.is_file() or (root / alternate).exists():
+                raise ValueError(f"invalid runtime package in {root}: {actual} (also checked {alternate})")
+            contents = java_file.read_text(encoding="utf-8")
+            if not re.search(r"(?m)^package " + re.escape(package) + r";$", contents):
+                raise ValueError(f"invalid package declaration in {root}: {actual}")
+            if renamed:
+                expected = pathlib.PurePosixPath(actual)
+                previous_name = original.name if actual == new else relocated.name
+                if ((root / expected.with_name(previous_name)).exists()
+                        or not re.search(r"(?m)^(?:public |abstract |final )*class "
+                                         + re.escape(expected.stem) + r"\b", contents)):
+                    raise ValueError(f"invalid renamed class in {root}: {actual}")
+    return paths
+
+
+def validate_runtime_retirements(entries, roots):
+    """锁定各发行线的退役路径、替代实现和源码证据。"""
+    retired = {}
+    jdks = ("8", "17", "21")
+    for item in entries:
+        path, replacement = item["path"], item["replacementOnJdk17"]
+        replaced = item.get("replacedOn", ["17"])
+        pattern = r"(ddd4j-runtime/ddd4j-runtime-quarkus/src/(main|test)/java/io/ddd4j/quarkus/)(?:\w+/)*\w+\.java"
+        match = re.fullmatch(pattern, path)
+        if (not match or not re.fullmatch(pattern, replacement) or not replacement.startswith(match[1])
+                or path == replacement or path in retired or not item["reason"]
+                or not isinstance(replaced, list) or "17" not in replaced
+                or len(set(replaced)) != len(replaced) or not set(replaced) <= set(jdks)):
+            raise ValueError(f"invalid runtime retirement: {path}")
+        for root, jdk in zip(roots, jdks):
+            actual = replacement if jdk in replaced else path
+            file = root / actual
+            if jdk in replaced and (root / path).exists():
+                raise ValueError(f"retired runtime source on JDK {jdk}: {path}")
+            if not file.is_file() or hashlib.sha256(file.read_bytes()).hexdigest() != item["sha256ByJdk"][jdk]:
+                raise ValueError(f"stale JDK {jdk} runtime retirement evidence: {actual}")
+        retired[path] = replacement
+    return retired
+
+
+def runtime_paths(path, moves):
+    return (moves or {}).get(str(path), (path, path, path))
+
+
 def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path: pathlib.Path,
                    phase: str, fail_on_open: bool = False) -> int:
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
     if policy.get("schemaVersion") != 1:
         raise ValueError("unsupported three-line policy schema")
+    moves = validate_runtime_package_moves(policy.get("runtimePackageMovesOnJdk17", {}), roots,
+                                           policy.get("runtimePackageMovesOnAllLines", ()))
+    retired = validate_runtime_retirements(policy.get("runtimeRetirementsOnJdk17", []), roots)
     validate_type_mappings(policy.get("typeMappings", []), roots)
     validate_platform_api_mappings(platform_api_mappings(policy), roots)
     platform = {item["path"]: item for item in policy.get("platformItemsMissingOnJdk8", [])}
@@ -1217,9 +1323,9 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
     platform_content = validate_platform_content_mappings(
         policy.get("platformContentMappings", []), roots)
     platform_syntax = validate_platform_syntax_mappings(
-        policy.get("platformSyntaxMappings", []), roots)
+        policy.get("platformSyntaxMappings", []), roots, moves)
     platform_test_syntax = validate_platform_test_syntax_mappings(
-        policy.get("platformTestSyntaxMappings", []), roots, platform_syntax)
+        policy.get("platformTestSyntaxMappings", []), roots, platform_syntax, moves)
     platform_test_helpers = validate_platform_test_helper_mappings(
         policy.get("platformTestHelperMappings", []), roots)
     platform_test_namespace = validate_platform_test_namespace_mappings(
@@ -1231,23 +1337,36 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
     historical_sections = validate_historical_document_sections(
         policy.get("historicalDocumentSections", []), roots)
     snapshots = [inventory_files(root) for root in roots]
-    dependency_configs = validate_platform_dependency_config_files(
-        policy.get("platformDependencyConfigFiles", []), snapshots)
-    build_configs = validate_platform_build_config_files(
-        policy.get("platformBuildConfigFiles", []), snapshots)
-    tool_scripts = validate_platform_tool_scripts(
-        policy.get("platformToolScripts", []), snapshots)
-    workflow_configs = validate_platform_workflow_files(
-        policy.get("platformWorkflowFiles", []), roots, snapshots)
+    configuration_mappings = []
+    errors = []
+    for field, validate, args in (
+        ("platformDependencyConfigFiles", validate_platform_dependency_config_files, (snapshots,)),
+        ("platformBuildConfigFiles", validate_platform_build_config_files, (snapshots,)),
+        ("platformToolScripts", validate_platform_tool_scripts, (snapshots,)),
+        ("platformWorkflowFiles", validate_platform_workflow_files, (roots, snapshots)),
+    ):
+        try:
+            configuration_mappings.append(validate(policy.get(field, []), *args))
+        except ValueError as error:
+            errors.append(str(error))
+    if errors:
+        raise ValueError("\n".join(errors))
+    dependency_configs, build_configs, tool_scripts, workflow_configs = configuration_mappings
     rows = []
-    for path in sorted(set().union(*(snapshot.keys() for snapshot in snapshots))):
-        values = [snapshot.get(path) for snapshot in snapshots]
+    new_paths = {paths[1] for paths in moves.values()}
+    candidate_paths = set(moves).union(*(snapshot.keys() for snapshot in snapshots))
+    for path in sorted(candidate_paths - new_paths):
+        actual_paths = runtime_paths(path, moves)
+        values = [snapshot.get(actual) for snapshot, actual in zip(snapshots, actual_paths)]
         if values[0] == values[1] == values[2]:
             continue
         category = inventory_category(path)
         status = "OPEN"
         evidence = ""
-        if category == "historical-document":
+        if path in retired:
+            status = "PLATFORM_ADAPTED"
+            evidence = "runtime replacement: " + retired[path]
+        elif category == "historical-document":
             status = "HISTORICAL"
         elif (category in ("product-document", "other")
               and indexed_javadoc_history_matches(path, roots, values)):
@@ -1279,7 +1398,7 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
               and cdi_descriptor_platform_match(path, roots)):
             status = "PLATFORM_ADAPTED"
             evidence = "current CDI beans.xml: annotated discovery, empty body and exact Java EE/Jakarta EE schema"
-        elif helidon_cdi_service_platform_match(path, roots):
+        elif helidon_cdi_service_platform_match(path, roots, moves):
             status = "PLATFORM_ADAPTED"
             evidence = "current Helidon CDI SPI: exact provider and javax/Jakarta filename transition"
         elif path in platform and values[0] is None and values[1] is not None and values[2] is not None:
@@ -1310,12 +1429,12 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
             evidence = platform_content[path]["evidence"]
         elif (path in platform_syntax and (all(value is not None for value in values)
               or ("jdk8Source" in platform_syntax[path] and values[0] is None and all(values[1:])))
-              and platform_syntax_matches(path, roots, platform_syntax[path])):
+              and platform_syntax_matches(path, roots, platform_syntax[path], moves)):
             status = "PLATFORM_ADAPTED"
             evidence = platform_syntax[path]["evidence"]
         elif (category == "test" and path in platform_test_evidence
               and all(value is not None for value in values)
-              and all(platform_syntax_matches(source, roots, mapping)
+              and all(platform_syntax_matches(source, roots, mapping, moves)
                       for source, mapping in platform_test_evidence[path])):
             status = "PLATFORM_ADAPTED"
             evidence = "; ".join(source for source, _ in platform_test_evidence[path])
@@ -1331,6 +1450,21 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
               and all(value is not None for value in values)):
             status = "PLATFORM_ADAPTED"
             evidence = platform_test_namespace[path]["evidence"]
+        elif path in moves:
+            # 比较包名和本类名称之外的源码。其余差异继续进入收敛报告。
+            tokens = []
+            common_name = pathlib.PurePosixPath(path).stem
+            for root, actual in zip(roots, actual_paths):
+                source = (root / actual).read_text(encoding="utf-8")
+                body = re.sub(r"(?m)^package [\w.]+;", "", source, count=1)
+                body_tokens = java_tokens_with_normalized_imports(body)
+                if body_tokens is not None:
+                    actual_name = pathlib.PurePosixPath(actual).stem
+                    body_tokens = tuple(common_name if token == actual_name else token for token in body_tokens)
+                tokens.append(body_tokens)
+            if tokens[0] is not None and tokens[0] == tokens[1] == tokens[2]:
+                status = "LEXICALLY_EQUIVALENT"
+            evidence = " -> ".join(actual_paths)
         elif (category in ("production", "test") and all(value is not None for value in values)
               and java_serial_field_adaptation_matches(path, roots)):
             status = "PLATFORM_ADAPTED"
@@ -1520,6 +1654,12 @@ def validate_platform_content_mappings(mappings, roots: list[pathlib.Path]) -> d
              "import tools.jackson.databind.json.JsonMapper;"),
         }
         exact_test_adaptations = {
+            ("ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java",
+             'import java.time.Duration;\nimport java.util.Collections;',
+             'import java.util.Collections;\nimport java.util.Map;', ("2.0.x", "3.0.x")),
+            ("ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java",
+             'new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:2.10.6"))\n            .withStartupTimeout(Duration.ofSeconds(60));',
+             'new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:4.2.4"))\n            .withTmpFs(Map.of("/pulsar/data", "rw,mode=1777", "/pulsar/logs", "rw,mode=1777"));', ("2.0.x", "3.0.x")),
             ("ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/MysqlEventStoreContainerSupport.java",
              "import org.testcontainers.containers.MySQLContainer;",
              "import org.testcontainers.mysql.MySQLContainer;", ("3.0.x",)),
@@ -1555,10 +1695,6 @@ def validate_platform_content_mappings(mappings, roots: list[pathlib.Path]) -> d
              "import org.springframework.boot.persistence.autoconfigure.EntityScan;",
              ("3.0.x",)),
             ("ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/arch/ProjectionPanacheModuleIndependenceTest.java",
-             '                            "javax..",',
-             '                            "jakarta..",',
-             ("2.0.x", "3.0.x")),
-            ("ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/arch/ProjectionQuarkusModuleIndependenceTest.java",
              '                            "javax..",',
              '                            "jakarta..",',
              ("2.0.x", "3.0.x")),
@@ -1723,7 +1859,7 @@ def validate_platform_test_helper_mappings(mappings, roots: list[pathlib.Path]) 
 
 
 def validate_platform_test_syntax_mappings(mappings, roots: list[pathlib.Path],
-                                           platform_syntax: dict[str, dict] | None = None) -> dict[str, dict]:
+                                           platform_syntax: dict[str, dict] | None = None, moves=None) -> dict[str, dict]:
     """只登记生产源码相同或已锁定语法适配、测试方法一致的逐线依赖 API 适配。"""
     validated = {}
     for mapping in mappings:
@@ -1770,7 +1906,8 @@ def validate_platform_test_syntax_mappings(mappings, roots: list[pathlib.Path],
         elif contract_hash is not None or contract_hashes is not None:
             raise ValueError(f"inherited contract hash without path: {source}")
         for index, root in enumerate(roots):
-            test_file, production_file = root / path, root / production
+            test_file = root / runtime_paths(path, moves)[index]
+            production_file = root / runtime_paths(production, moves)[index]
             if (not test_file.is_file() or not production_file.is_file()
                     or hashlib.sha256(test_file.read_bytes()).hexdigest() != hashes[index]
                     or hashlib.sha256(production_file.read_bytes()).hexdigest()
@@ -1799,15 +1936,15 @@ def validate_platform_test_syntax_mappings(mappings, roots: list[pathlib.Path],
                                         method_file.read_text(encoding="utf-8"))
             if actual_methods != methods:
                 raise ValueError(f"platform test methods differ: {source}")
-        if not java_files_lexically_equal(production.as_posix(), roots):
+        if production.as_posix() in (moves or {}) or not java_files_lexically_equal(production.as_posix(), roots):
             locked = (platform_syntax or {}).get(production.as_posix())
-            if locked is None or not platform_syntax_matches(production.as_posix(), roots, locked):
+            if locked is None or not platform_syntax_matches(production.as_posix(), roots, locked, moves):
                 raise ValueError(f"platform test production logic differs: {source}")
         validated[source] = mapping
     return validated
 
 
-def validate_platform_syntax_mappings(mappings, roots: list[pathlib.Path]) -> dict[str, dict]:
+def validate_platform_syntax_mappings(mappings, roots: list[pathlib.Path], moves=None) -> dict[str, dict]:
     """只接受逐文件锁定源码和三线契约测试的语法适配声明。"""
     by_path = {}
     for mapping in mappings:
@@ -1838,11 +1975,14 @@ def validate_platform_syntax_mappings(mappings, roots: list[pathlib.Path]) -> di
                     or low_source != source.removesuffix("Filter.java") + "Interceptor.java"
                     or (roots[0] / source).exists() or any((root / low_source).exists() for root in roots[1:])):
                 raise ValueError(f"invalid JDK 8 authentication source: {low_source}")
+        sources = list(runtime_paths(path, moves))
+        sources[0] = mapping.get("jdk8Source", sources[0])
         if (path.is_absolute() or ".." in path.parts or "*" in source
                 or "/src/main/java/" not in source or source in by_path
                 or evidence.is_absolute() or ".." in evidence.parts or "*" in test
                 or "/src/test/java/" not in test
-                or not all((root / (low_source if index == 0 else path)).is_file() and (root / evidence).is_file()
+                or not all((root / sources[index]).is_file()
+                           and (root / runtime_paths(evidence, moves)[index]).is_file()
                            for index, root in enumerate(roots))
                 or not isinstance(hashes, list) or len(hashes) != 3
                 or not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
@@ -1866,19 +2006,24 @@ def validate_platform_syntax_mappings(mappings, roots: list[pathlib.Path]) -> di
                     or not all((root / extra).is_file() for root in roots)):
                 raise ValueError(f"invalid additional platform evidence: {extra_path}")
             seen_evidence.add(extra_path)
+        if source in (moves or {}) and not platform_syntax_matches(source, roots, mapping, moves):
+            raise ValueError(f"stale relocated source or test evidence: {source}")
         by_path[source] = mapping
     return by_path
 
 
-def platform_syntax_matches(path: str, roots: list[pathlib.Path], mapping: dict) -> bool:
+def platform_syntax_matches(path: str, roots: list[pathlib.Path], mapping: dict, moves=None) -> bool:
     expected = mapping["sourceSha256"]
     evidence = mapping["evidence"]
     test_hashes = mapping.get("testSha256ByJdk")
-    return (all(hashlib.sha256((root / (mapping.get("jdk8Source", path) if index == 0 else path)).read_bytes()).hexdigest() == expected[index]
-                for index, root in enumerate(roots))
-            and all(hashlib.sha256((root / evidence).read_bytes()).hexdigest()
+    sources = list(runtime_paths(path, moves))
+    sources[0] = mapping.get("jdk8Source", sources[0])
+    tests = runtime_paths(evidence, moves)
+    return (all(hashlib.sha256((root / source).read_bytes()).hexdigest() == digest
+                for root, source, digest in zip(roots, sources, expected))
+            and all(hashlib.sha256((root / test).read_bytes()).hexdigest()
                     == (test_hashes[str(jdk)] if test_hashes else mapping["testSha256"])
-                    for root, jdk in zip(roots, (8, 17, 21)))
+                    for root, test, jdk in zip(roots, tests, (8, 17, 21)))
             and all(hashlib.sha256((root / item["path"]).read_bytes()).hexdigest()
                     == item["testSha256"]
                     for item in mapping.get("additionalEvidence", []) for root in roots))

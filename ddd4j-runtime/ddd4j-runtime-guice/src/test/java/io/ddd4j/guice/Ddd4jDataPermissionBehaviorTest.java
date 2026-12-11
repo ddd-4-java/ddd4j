@@ -1,5 +1,6 @@
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.module.GuiceMybatisModule;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.enhance.datascope.handler.DataScopeAnnotationHandler;
 import com.baomidou.mybatisplus.enhance.annotation.datascope.DataScopePlus;
@@ -55,10 +56,11 @@ class Ddd4jDataPermissionBehaviorTest {
     }
 
     /**
-     * \u8c03\u7528 <code>source.setURL()</code>\u3001<code>source.getConnection()</code>\u3001<code>connection.createStatement()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param configurer \u4f20\u7ed9 <code>new Ddd4jMybatisGuiceModule</code> \u7684 <code>Ddd4jMybatisConfigurer</code> \u8f93\u5165
-     * @param database \u4f20\u7ed9 <code>source.setURL()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @throws Exception \u6267\u884c\u6570\u636e\u5e93\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 调用 <code>source.setURL()</code>、<code>source.getConnection()</code>、<code>connection.createStatement()</code> 执行当前夹具操作。
+     *
+     * @param configurer 传给 <code>new GuiceMybatisModule</code> 的 <code>Ddd4jMybatisConfigurer</code> 输入
+     * @param database   传给 <code>source.setURL()</code> 的 <code>String</code> 输入
+     * @throws Exception 执行数据库操作时失败
      */
     private void verify(Ddd4jMybatisConfigurer configurer, String database) throws Exception {
         JdbcDataSource source = new JdbcDataSource();
@@ -66,7 +68,7 @@ class Ddd4jDataPermissionBehaviorTest {
         try (Connection connection = source.getConnection(); Statement statement = connection.createStatement()) {
             statement.execute("CREATE TABLE scope_entry(id INT PRIMARY KEY, dept_id INT, status INT)");
             statement.execute("INSERT INTO scope_entry VALUES(1, 10, 1), (2, 20, 1), (3, 10, 2)");
-            SqlSessionFactory factory = new Ddd4jMybatisGuiceModule(source)
+            SqlSessionFactory factory = new GuiceMybatisModule(source)
                     .enhancements(configurer).addMapper(Rows.class).sqlSessionFactory();
             assertThat(factory.getConfiguration().getInterceptors()).hasSize(1);
             try (SqlSession session = factory.openSession(true)) {

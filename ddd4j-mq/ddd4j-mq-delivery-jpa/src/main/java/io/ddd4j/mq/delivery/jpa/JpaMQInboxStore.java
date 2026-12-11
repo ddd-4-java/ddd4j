@@ -1,0 +1,80 @@
+/*
+ * Copyright (c) 2024-2026 ddd4j project. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.ddd4j.mq.delivery.jpa;
+
+import io.ddd4j.kit.lang.StrKit;
+import io.ddd4j.mq.delivery.MQInboxStore;
+import jakarta.persistence.EntityManager;
+
+import java.time.Instant;
+import java.util.Objects;
+
+/**
+ * 使用调用方同一 EntityManager 与事务实现 Inbox 去重。
+ *
+ * <p>普通重复由 find 快速识别；并发首次写入由数据库复合主键最终裁决。
+ * 唯一键异常会向外传播，使消费重试，而不是把并发冲突吞掉后继续业务。</p>
+ */
+public final class JpaMQInboxStore implements MQInboxStore {
+
+    private final EntityManager entityManager;
+
+    /**
+     * 使用当前消费事务的实体管理器，调用方负责其生命周期和事务提交。
+     *
+     * @param entityManager 消费事务绑定的实体管理器
+     */
+    public JpaMQInboxStore(EntityManager entityManager) {
+        this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+    }
+
+    /**
+     * 在消费事务内记录首次消息；重复消息返回 false，不执行业务处理器。
+     */
+    @Override
+    public boolean recordIfAbsent(String consumerId, String messageId, Instant processedAt) {
+        if (StrKit.isBlank(consumerId)) {
+            throw new IllegalArgumentException("consumerId must not be blank");
+        }
+        if (StrKit.isBlank(messageId)) {
+            throw new IllegalArgumentException("messageId must not be blank");
+        }
+        Objects.requireNonNull(processedAt, "processedAt must not be null");
+        if (!hasActiveBusinessTransaction()) {
+            throw new IllegalStateException("recordIfAbsent requires an active consumer transaction");
+        }
+        InboxRecordEntityId id = new InboxRecordEntityId(consumerId, messageId);
+        if (Objects.nonNull(entityManager.find(InboxRecordEntity.class, id))) {
+            return false;
+        }
+        entityManager.persist(new InboxRecordEntity(consumerId, messageId, processedAt));
+        entityManager.flush();
+        return true;
+    }
+
+    /**
+     * 同时兼容资源本地事务与 Spring/JTA 共享 EntityManager 的事务判定。
+     */
+    private boolean hasActiveBusinessTransaction() {
+        if (entityManager.isJoinedToTransaction()) {
+            return true;
+        }
+        try {
+            return entityManager.getTransaction().isActive();
+        } catch (IllegalStateException exception) {
+            return false;
+        }
+    }
+}

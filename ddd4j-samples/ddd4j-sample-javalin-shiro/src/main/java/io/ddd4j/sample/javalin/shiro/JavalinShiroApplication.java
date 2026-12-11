@@ -25,7 +25,7 @@ import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.guice.Ddd4jGuiceModule;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.sample.javalin.shiro.config.AuthConfig;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
 import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
@@ -104,12 +104,13 @@ public class JavalinShiroApplication {
     }
 
     /**
-     * \u7ec4\u88c5\u539f\u751f\u8ba4\u8bc1\u8fc7\u6ee4\u5668\u548c\u5546\u54c1\u4ea4\u6613\u8def\u7531\uff0c\u7136\u540e\u542f\u52a8 Javalin\u3002
-     * @param port \u5f53\u524d HTTP \u793a\u4f8b\u8981\u76d1\u542c\u7684\u7aef\u53e3
-     * @param observer \u89c2\u5bdf\u8bf7\u6c42\u7ed3\u675f\u540e\u539f\u751f\u8ba4\u8bc1\u4e0a\u4e0b\u6587\u7684\u56de\u8c03
-     * @param configure \u8c03\u6574 Javalin \u542f\u52a8\u914d\u7f6e\u7684\u56de\u8c03
-     * @param catalog \u5f53\u524d\u5546\u54c1\u4ea4\u6613\u5165\u53e3
-     * @return \u5df2\u542f\u52a8\u7684 Javalin \u8ba4\u8bc1\u793a\u4f8b
+     * 组装原生认证过滤器和商品交易路由，然后启动 Javalin。
+     *
+     * @param port      当前 HTTP 示例要监听的端口
+     * @param observer  观察请求结束后原生认证上下文的回调
+     * @param configure 调整 Javalin 启动配置的回调
+     * @param catalog   当前商品交易入口
+     * @return 已启动的 Javalin 认证示例
      */
     static Application start(int port, Consumer<Optional<String>> observer,
                              Consumer<io.javalin.config.JavalinConfig> configure, CatalogEndpoints catalog) {
@@ -128,7 +129,7 @@ public class JavalinShiroApplication {
 
             // ==================== 2. 创建 Guice 注入器（共享 RBAC 仓储）====================
             Module authModule = new AuthModule(userRepository, roleRepository, permissionRepository, rbacService);
-            Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic(), authModule, new com.google.inject.AbstractModule() {
+            Injector injector = Guice.createInjector(GuiceDddModule.basic(), authModule, new com.google.inject.AbstractModule() {
                 @Override
                 protected void configure() {
                     bind(Subject.class).toInstance(new io.ddd4j.auth.shiro.subject.ShiroSubject());

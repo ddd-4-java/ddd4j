@@ -24,7 +24,7 @@ import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.api.R;
-import io.ddd4j.guice.Ddd4jCommandGuiceModule;
+import io.ddd4j.guice.module.GuiceCommandModule;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
@@ -53,7 +53,7 @@ class GuiceCommandBusTest {
  */
 
         Injector injector = Guice.createInjector(
-                new Ddd4jCommandGuiceModule(),
+                new GuiceCommandModule(),
                 new AbstractModule() {
                     /**
                      * configure() 方法。
@@ -78,7 +78,7 @@ class GuiceCommandBusTest {
     /** \u9a8c\u8bc1<code>commandBus</code>\u975e\u7a7a\uff0c<code>commandBus.execute(command)</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
     @Test
     void commandBusThrowsForUnregisteredCommand() {
-        Injector injector = Guice.createInjector(new Ddd4jCommandGuiceModule());
+        Injector injector = Guice.createInjector(new GuiceCommandModule());
         CommandBus commandBus = injector.getInstance(CommandBus.class);
         assertNotNull(commandBus);
 
@@ -89,7 +89,7 @@ class GuiceCommandBusTest {
     /** \u9a8c\u8bc1<code>commandBus</code>\u975e\u7a7a\uff0c<code>commandBus.execute(null)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
     @Test
     void commandBusThrowsForNullCommand() {
-        Injector injector = Guice.createInjector(new Ddd4jCommandGuiceModule());
+        Injector injector = Guice.createInjector(new GuiceCommandModule());
         CommandBus commandBus = injector.getInstance(CommandBus.class);
         assertNotNull(commandBus);
 
@@ -103,7 +103,7 @@ class GuiceCommandBusTest {
         AtomicBoolean anotherExecuted = new AtomicBoolean(false);
 
         Injector injector = Guice.createInjector(
-                new Ddd4jCommandGuiceModule(),
+                new GuiceCommandModule(),
                 new AbstractModule() {
                     /**
                      * configure() 方法。

@@ -8,6 +8,7 @@
     <persistence-unit name="ddd4j-event-store-test" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <class>io.ddd4j.data.event.store.jpa.StoredEventEntity</class>
+        <class>io.ddd4j.data.projection.jpa.ProjectionPositionEntity</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:mem:eventstore_test;DB_CLOSE_DELAY=-1"/>

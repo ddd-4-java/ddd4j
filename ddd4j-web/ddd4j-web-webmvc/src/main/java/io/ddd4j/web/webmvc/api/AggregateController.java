@@ -150,17 +150,16 @@ public interface AggregateController {
     }
 
     /**
-     * \u6279\u91cf\u4fdd\u5b58\u805a\u5408\u6839\u3002
-     * @param model \u805a\u5408\u6839\u540d\u79f0\u6216\u6a21\u578b
-     * @param body \u8bf7\u6c42\u4f53\u53c2\u6570
+     * 批量保存聚合根。
+     *
+     * @param model 聚合根名称或模型
+     * @param body  请求体参数
      */
     @PostMapping("/{model}/saveBatch")
     default void saveBatch(@PathVariable("model") String model,
                            @RequestBody List<Map<String, Object>> body) {
         Repository repository = AggregateControllerSupport.repository(model);
-        for (AggregateRoot<?> aggregate : AggregateControllerSupport.aggregates(model, body)) {
-            repository.save(aggregate);
-        }
+        repository.saveBatch(AggregateControllerSupport.aggregates(model, body));
     }
 
     /**
@@ -172,7 +171,7 @@ public interface AggregateController {
     default void update(@PathVariable("model") String model,
                         @RequestBody Map<String, Object> body) {
         AggregateRoot<?> aggregate = AggregateControllerSupport.aggregate(model, body);
-        AggregateControllerSupport.repository(model).save(aggregate);
+        AggregateControllerSupport.repository(model).updateById(aggregate);
     }
 
     /**
@@ -184,22 +183,21 @@ public interface AggregateController {
     default void updateBatch(@PathVariable("model") String model,
                              @RequestBody List<Map<String, Object>> body) {
         Repository repository = AggregateControllerSupport.repository(model);
-        for (AggregateRoot<?> aggregate : AggregateControllerSupport.aggregates(model, body)) {
-            repository.save(aggregate);
-        }
+        repository.updateBatchById(AggregateControllerSupport.aggregates(model, body));
     }
 
     /**
-     * \u4fdd\u5b58\u805a\u5408\u6839\u3002
-     * @param model \u805a\u5408\u6839\u540d\u79f0\u6216\u6a21\u578b
-     * @param body \u8bf7\u6c42\u4f53\u53c2\u6570
-     * @return \u4fdd\u5b58\u540e\u7684\u805a\u5408\u6839
+     * 保存聚合根。
+     *
+     * @param model 聚合根名称或模型
+     * @param body  请求体参数
+     * @return 保存后的聚合根
      */
     @PostMapping("/{model}/save")
     default AggregateRoot<?> save(@PathVariable("model") String model,
                                   @RequestBody Map<String, Object> body) {
         AggregateRoot<?> aggregate = AggregateControllerSupport.aggregate(model, body);
-        return (AggregateRoot<?>) AggregateControllerSupport.repository(model).save(aggregate);
+        return (AggregateRoot<?>) AggregateControllerSupport.repository(model).insertOrUpdate(aggregate);
     }
 
     /**
@@ -259,18 +257,21 @@ final class AggregateControllerSupport {
     }
 
     /**
-     * \u4f7f\u7528\u8bf7\u6c42\u8f93\u5165\u7ed1\u5b9a\u9886\u57df\u6a21\u578b\u7684\u67e5\u8be2\u5bf9\u8c61\u3002
-     * @param model \u4ed3\u50a8\u6ce8\u518c\u8868\u4e2d\u4f7f\u7528\u7684\u9886\u57df\u6a21\u578b\u540d\u79f0
-     * @param source \u7528\u6765\u7ed1\u5b9a\u9886\u57df\u6a21\u578b\u6216\u67e5\u8be2\u5bf9\u8c61\u7684\u8bf7\u6c42\u5b57\u6bb5
-     * @return \u7ed1\u5b9a\u8bf7\u6c42\u6761\u4ef6\u7684\u9886\u57df\u67e5\u8be2
+     * 使用请求输入绑定领域模型的查询对象。
+     *
+     * @param model  仓储注册表中使用的领域模型名称
+     * @param source 用来绑定领域模型或查询对象的请求字段
+     * @return 绑定请求条件的领域查询
      */
     static Query<?> query(String model, Map<String, Object> source) {
         Class<? extends Query> queryClass = queryClass(model);
+        Class<? extends AggregateRoot<?>> modelClass = modelClass(model);
         Query<?> query = BeanKit.ofMap(source, queryClass);
-        if (Objects.nonNull(query)) {
-            return query;
+        if (Objects.isNull(query)) {
+            query = newInstance(queryClass);
         }
-        return newInstance(queryClass);
+        LegacyQueryBinder.bind(query, modelClass, source);
+        return query;
     }
 
     /**

@@ -1,5 +1,6 @@
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.enterprise.context.control.ActivateRequestContext;
@@ -13,7 +14,7 @@ import jakarta.transaction.Transactional;
  */
 @Singleton
 @ActivateRequestContext
-@IfBuildProperty(name = "ddd4j.quarkus.cqrs.projection.mode", stringValue = "durable")
+@IfBuildProperty(name = QuarkusProjectionConfig.MODE_KEY, stringValue = QuarkusProjectionConfig.DURABLE)
 public class QuarkusProjectionRunner extends ProjectionRunner<Object> {
     /**
      * 注入明确的事件源、位置服务和可选指标。

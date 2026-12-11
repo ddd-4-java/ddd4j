@@ -950,8 +950,27 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u67e5\u8be2\u7b2c\u4e00\u6761\u5339\u914d\u8bb0\u5f55\u3002
-     * @return \u7b2c\u4e00\u6761\u805a\u5408\u6839\uff0c\u672a\u5339\u914d\u65f6\u4e3a null
+     * 查询严格唯一的一条聚合记录，保留旧 {@link #one()} 与 {@link #first()} 的“第一条”语义。
+     *
+     * <p>结果为空时返回 {@link Optional#empty()}；结果超过一条时直接失败，避免把非唯一查询静默当成唯一结果。</p>
+     *
+     * @return 恰好一条匹配的聚合；没有匹配时为空
+     * @throws IllegalStateException 匹配结果超过一条
+     */
+    public Optional<M> findExactlyOne() {
+        this.with();
+        List<M> matches = list();
+        if (matches.size() > 1) {
+            throw new IllegalStateException("Expected exactly one result for " + getClass().getSimpleName()
+                    + " but found " + matches.size());
+        }
+        return matches.isEmpty() ? Optional.empty() : Optional.of(matches.get(0));
+    }
+
+    /**
+     * 查询第一条匹配记录。
+     *
+     * @return 第一条聚合根，未匹配时为 null
      */
     public M one() {
         this.with();
@@ -1127,15 +1146,16 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5728\u6761\u4ef6\u5f00\u542f\u4e14\u64cd\u4f5c\u6570\u7b26\u5408\u8fd0\u7b97\u7b26\u8981\u6c42\u65f6\u5199\u5165\u7b5b\u9009\u6761\u4ef6\u3002
-     * @param <Q> \u5f53\u524d\u67e5\u8be2\u7684\u8fd4\u56de\u7c7b\u578b
-     * @param condition \u662f\u5426\u8ffd\u52a0\u7b5b\u9009\u6761\u4ef6
-     * @param propertyRef \u8981\u7b5b\u9009\u7684\u5c5e\u6027\u5f15\u7528\u6216\u9886\u57df\u8bbf\u95ee\u5668
-     * @param operator \u6761\u4ef6\u8fd0\u7b97\u7b26
-     * @param value \u7528\u4e8e\u6bd4\u8f83\u7684\u7b5b\u9009\u503c
-     * @return \u652f\u6301\u94fe\u5f0f\u8c03\u7528\u7684\u5f53\u524d\u67e5\u8be2
+     * 在条件开启且操作数符合运算符要求时写入筛选条件。
+     *
+     * @param <Q>         当前查询的返回类型
+     * @param condition   是否追加筛选条件
+     * @param propertyRef 要筛选的属性引用或领域访问器
+     * @param operator    条件运算符
+     * @param value       用于比较的筛选值
+     * @return 支持链式调用的当前查询
      */
-    <Q extends Query<M>> Q addCondition(boolean condition, PropertyRef propertyRef, String operator, Object value) {
+    public <Q extends Query<M>> Q addCondition(boolean condition, PropertyRef propertyRef, String operator, Object value) {
         boolean valueOptional = Objects.equals("IS_NULL", operator) || Objects.equals("IS_NOT_NULL", operator);
         if (condition && (Objects.nonNull(value) || valueOptional)) {
             if (Objects.isNull(this.conditions)) {
@@ -1147,11 +1167,12 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u8ffd\u52a0\u4e00\u9879\u6309\u6307\u5b9a\u5c5e\u6027\u6392\u5e8f\u7684\u914d\u7f6e\u3002
-     * @param property \u6392\u5e8f\u4f7f\u7528\u7684\u5c5e\u6027\u5f15\u7528
-     * @param direction \u5347\u5e8f\u6216\u964d\u5e8f\u7684\u6392\u5e8f\u65b9\u5411
+     * 追加一项按指定属性排序的配置。
+     *
+     * @param property  排序使用的属性引用
+     * @param direction 升序或降序的排序方向
      */
-    void addOrderBy(PropertyRef property, String direction) {
+    public void addOrderBy(PropertyRef property, String direction) {
         if (Objects.isNull(this.orderByConditions)) {
             this.orderByConditions = new ArrayList<>();
         }

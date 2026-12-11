@@ -1,5 +1,6 @@
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
@@ -51,7 +52,7 @@ class QuarkusDisabledProjectionTest {
          */
         @Override
         public Map<String, String> getConfigOverrides() {
-            return Map.of(QuarkusJpaViewManager.MODE_KEY, "legacy", "ddd4j.quarkus.cqrs.projection.cron", "{r08.disabled-cron}",
+            return Map.of(QuarkusProjectionConfig.MODE_KEY, "legacy", "ddd4j.quarkus.cqrs.projection.cron", "{r08.disabled-cron}",
                     "r08.disabled-cron", "disabled");
         }
     }

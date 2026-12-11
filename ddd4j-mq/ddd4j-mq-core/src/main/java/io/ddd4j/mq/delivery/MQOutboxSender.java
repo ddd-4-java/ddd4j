@@ -21,7 +21,11 @@ package io.ddd4j.mq.delivery;
 public interface MQOutboxSender {
 
     /**
-     * 发送一条已领取消息。
+     * 同步发送一条消息并等待底层 Broker 发布确认。
+     *
+     * <p>正常返回必须表示 Broker 已确认接收；发送失败或 ACK 结果未知时必须抛出异常，
+     * 不得仅记录日志后正常返回。需要非阻塞响应式投递时应使用独立的响应式端口，
+     * 不得通过阻塞调用冒充异步。</p>
      *
      * @param record 已携带稳定消息头的 Outbox 记录
      */

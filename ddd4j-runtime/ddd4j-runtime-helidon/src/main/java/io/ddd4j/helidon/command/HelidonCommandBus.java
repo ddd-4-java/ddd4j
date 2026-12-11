@@ -75,6 +75,9 @@ import java.util.ServiceLoader;
  * 无容器运行时集成方可直接 {@code new}，jakarta.inject 运行时（如未来的
  * Helidon DI 线）可按构造器注入装配。
  *
+ * <p>Helidon MP 应用可通过 CDI producer 提供 {@link io.ddd4j.core.cqrs.command.CommandBus}
+ * Bean，由 {@link io.ddd4j.helidon.extension.Ddd4jHelidonExtension} 在运行时启动时接入。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see DefaultCommandBus
  * @see CommandRegistry

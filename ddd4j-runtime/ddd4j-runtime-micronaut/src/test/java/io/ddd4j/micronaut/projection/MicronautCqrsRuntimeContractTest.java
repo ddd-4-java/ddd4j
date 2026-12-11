@@ -114,6 +114,7 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         try (ApplicationContext context = ApplicationContext.run()) {
             assertTrue(context.containsBean(CommandRegistry.class));
             assertEquals(MicronautCommandBus.class, context.getBean(CommandBus.class).getClass());
+            assertSame(context.getBean(MicronautCommandBus.class), context.getBean(CommandBus.class));
             assertFalse(context.containsBean(ViewManager.class));
             assertFalse(context.containsBean(ProjectionPositionRepository.class));
             assertFalse(context.containsBean(EventChunkReader.class));

@@ -1,5 +1,6 @@
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.module.GuiceDddModule;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
@@ -40,7 +41,7 @@ class GuiceJavalinIntegrationTest {
         GuiceJdbcProjectionPositionRepository repository = new GuiceJdbcProjectionPositionRepository(source);
         repository.save(new DefaultProjectionPosition("r07-tx", 0L));
         TxExecutor executor = new TxExecutor(source);
-        Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic(), new AbstractModule() {
+        Injector injector = Guice.createInjector(GuiceDddModule.basic(), new AbstractModule() {
             @Override
             protected void configure() {
                 bind(TxExecutor.class).toInstance(executor);
