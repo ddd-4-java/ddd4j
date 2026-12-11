@@ -49,5 +49,5 @@ public class UserDomainServiceImpl implements UserDomainService {
 ## 4. 实现机制
 
 - **Spring**：通过 `BeanPostProcessor` 扫描 DDD 注解，自动注册为 Spring Bean
-- **Guice/Javalin**：通过 `DddAnnotationModule` 使用 ClassGraph 扫描 DDD 注解，按 Singleton 规则绑定
+- **Guice/Javalin**：通过 `GuiceAnnotationModule` 使用 ClassGraph 扫描 DDD 注解，按 Singleton 规则绑定
 - **Quarkus**：通过 CDI 扩展自动识别 DDD 注解

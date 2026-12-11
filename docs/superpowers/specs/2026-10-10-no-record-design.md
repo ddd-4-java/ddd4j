@@ -19,6 +19,4 @@
 
 ## 本分支验证记录
 
-feature/3.0.x：JDK 21 的 Core、MQ、Web-core、WebMVC、Javalin、WebFlux 及依赖链共 854 项测试通过。新普通类/值语义/Jackson 3/Java 序列化 canonical 校验 4 项契约测试通过。guard 及其 5 项自测通过。
-
-全仓 test-compile 在未改动的 ActiveMQ 代码缺失 JMS 类型处失败；44 个迁移模块的定向 test-compile 在未改动的 FileValidationServiceTest 缺失 AssertJ 静态 import 处失败，未宣称全仓构建或所有样例通过。恢复倒置 record header 导致缺失的接口 import、迁移测试原有缺失的 JUnit import，并适配用户最新 R 重载删除：旧多参 R.fail 改 R.of 保留 code/msg/data；R.fail() 获取 ApiCode.FAIL 的数值码以保持原断言。没有改变 POM/JDK/依赖。
+feature/2.0.x：JDK 17 的 Core、MQ-core、Web-core 及依赖链共 710 项测试通过。新增普通类形态、值语义、Jackson 2 round-trip、Java 序列化 canonical 校验测试。guard 及其 5 项自测通过；未执行本分支全仓运行时回归。补齐迁移受影响测试既有缺失的 JUnit 静态 import，不修改断言。

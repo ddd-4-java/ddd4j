@@ -16,6 +16,7 @@
 <p align="center">
   <a href="README.md">简体中文</a> ·
   <a href="ddd4j-samples/README.md">Samples</a> ·
+  <a href="REFACTOR_MIGRATION.md">Integration and Migration (Chinese)</a> ·
   <a href="docs/8、ddd4j-Architecture.zh_CN.md">System Architecture</a> ·
   <a href="docs/5、ddd4j-技术方案与路线.md">Technical Plan</a> ·
   <a href="docs/superpowers/plans/2026-09-10-mq-startup-lifecycle.md">MQ Startup Lifecycle</a>
@@ -48,9 +49,11 @@
   <img src="assets/ddd4j-architecture-v2.png" alt="ddd4j reliable runtime path: command, aggregate, event store, projection, outbox, and broker" width="100%" />
 </p>
 
-> **Core runtime path:** `Command → Aggregate → Event Store → Projection / Query View`. Domain events enter the
-> transactional Outbox in the same transaction as the business write, then a dispatcher publishes them safely to the
-> selected message broker.
+> A basic DDD application can use application services, aggregates, and repositories directly.
+> Applications that opt into event sourcing and separate read models can use
+> `Command → Aggregate → Event Store → Projection / Query View`.
+> For reliable messaging, an outbox records events in the business transaction and a dispatcher publishes them to the
+> selected broker.
 
 ### 2.1 Three-layer architecture
 
@@ -100,9 +103,9 @@ ddd4j evolves along **three active lines** in parallel; HEADs always push the sa
 | Module               | Role                               | Key artifacts                                                                                                                                           |
 |:---------------------|:-----------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ddd4j-bom`          | BOM version manager                | unified version for downstream projects                                                                                                                 |
-| `ddd4j-dependencies` | third-party dependency coordinator | Spring 6.x · Jackson 2.22 · Reactor                                                                                                                     |
+| `ddd4j-dependencies` | third-party dependency coordinator | Spring, Jackson, and Reactor for each release line                                                                                                                     |
 | `ddd4j-annotation`   | DDD annotations + API annotations  | `@DomainEntity` `@DomainService` `@ApplicationService` `@DomainRepository`                                                                              |
-| `ddd4j-core`         | **pure-Java contract layer**       | `AggregateRoot` · `Repository<M,P,ID>` · `Query<T>` (lambda-rich query) · `Page` · `R` · `DomainEvent` · `DddAggregateRoot` · `SFunction` · `LambdaKit` |
+| `ddd4j-core`         | **pure-Java contract layer**       | `AggregateRoot` · `Repository<M,ID>` · `Query<T>` (lambda-rich query) · `Page` · `R` · `DomainEvent` · `EventSourcingRepository` · `SFunction` · `LambdaKit` |
 | `ddd4j-kit`          | toolbox                            | Hutool-style utilities for cache / lang / web                                                                                                           |
 | `ddd4j-ddd-rules`    | DDD architecture rules             | `CleanDDDLayerRules` · `ColaDDDLayerRules` (ArchUnit)                                                                                                   |
 | `ddd4j-data`         | data abstractions                  | three ORM tracks + crypto / data-permission / external-service / logging                                                                                |
@@ -110,10 +113,10 @@ ddd4j evolves along **three active lines** in parallel; HEADs always push the sa
 | `ddd4j-web`          | web abstractions                   | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard                                                                        |
 | `ddd4j-auth`         | auth abstractions                  | `Subject` SPI + Sa-Token / Security / Shiro                                                                                                             |
 | `ddd4j-cache`        | cache abstractions                 | cache SPI and implementations                                                                                                                           |
-| `ddd4j-runtime`      | multi-framework runtime binders    | Spring / Quarkus / Guice / Micronaut / Vert.x / Helidon / Dropwizard / Testkit                                                                          |
+| `ddd4j-runtime`      | multi-framework runtime binders    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard with shared test support in testkit                                                |
 | `ddd4j-extensions`   | cross-domain extensions            | akka / excel / jackson / license / monitor / pf4j / qlexpress / qrcode / validation / otel                                                              |
 | `ddd4j-parent`       | Maven parent POM                   | build / package / release rules                                                                                                                         |
-| `ddd4j-samples`      | sample applications                | shared Order business kernel + 9 runtime samples                                                                                                        |
+| `ddd4j-samples`      | sample applications                | shared Order domain with 28 samples across seven runtimes, covering default DDD, CQRS, Sa-Token, and Shiro                                              |
 
 ## 5. Multi-runtime binding
 
@@ -127,9 +130,13 @@ ddd4j evolves along **three active lines** in parallel; HEADs always push the sa
 | Helidon     | `ddd4j-runtime-helidon`    | CDI / BeanManager    | CDI Event               | Helidon WebServer    |
 | Dropwizard  | `ddd4j-runtime-dropwizard` | explicit Bundle      | Listener collection     | Jersey               |
 
+To use CQRS, select the runtime for your framework from the table above. The runtime provides command bus and projection
+wiring. Choose persistence adapters from `ddd4j-data` as needed. The default DDD samples use application repositories
+directly. See the [sample guide](ddd4j-samples/README.md) for each framework.
+
 ## 6. ArchUnit boundary enforcement
 
-9 ArchUnit rules enforced at CI compile time:
+CI tests enforce the core boundaries below. The catalog sample also applies the COLA dependency rules to its compiled business classes and tests that a reversed dependency is rejected.
 
 | Rule                             | Description                                                        |
 |:---------------------------------|:-------------------------------------------------------------------|
@@ -188,105 +195,15 @@ ddd4j evolves along **three active lines** in parallel; HEADs always push the sa
 </dependencies>
 ```
 
-### 7.2 Anemic vs. rich-model separation
+### 7.2 Run the catalog and trade example
 
-The plain DDD path **does not require** domain models to extend `com.baomidou.mybatisplus.Model`, nor any fixed prefix /
-parent class. Domain layer only depends on `ddd4j-core`; the infrastructure layer adapts MyBatis-Plus via
-`ddd4j-data-mybatis`.
+Use the [sample run instructions](ddd4j-samples/README.md#启动默认订单示例) to select a runtime and configure a dedicated MySQL database. Startup initializes the four business tables. The documented HTTP check covers product registration, order placement, payment validation, fulfillment, and tenant isolation.
 
-```java
-public class Order extends AggregateRoot<Long> {
-    private final Long id;
-    private String buyerName;
+Start with an application service and explicit domain repositories. Add command routing through the runtime's `CommandBus` and `CommandExecutor` when needed. Commands return `R<T>`. A plain input object is enough for `QueryHandler` and `QueryBus`.
 
-    public Order(Long id, String buyerName) {
-        this.id = id;
-        renameBuyer(buyerName);
-    }
+### 7.3 Select persistence capabilities
 
-    @Override
-    public Long id() {
-        return id;
-    }
-
-    public void renameBuyer(String buyerName) {
-        if (StrKit.isBlank(buyerName)) {
-            throw new IllegalArgumentException("buyerName must not be blank");
-        }
-        this.buyerName = buyerName;
-    }
-
-    public String buyerName() {
-        return buyerName;
-    }
-}
-```
-
-```java
-public interface OrderRepository extends Repository<Order, OrderPO, Long> {
-    Optional<Order> findByOrderNo(String orderNo);
-}
-```
-
-```java
-public class MybatisOrderRepository extends MybatisAggregateRepository<Order, OrderPO, Long>
-        implements OrderRepository {
-
-    public MybatisOrderRepository(BaseMapper<OrderPO> mapper) {
-        super(mapper);
-    }
-
-    @Override
-    public Optional<Order> findByOrderNo(String orderNo) {
-        return Optional.ofNullable(lambdaQuery()
-                        .eq(OrderPO::getOrderNo, orderNo)
-                        .one())
-                .map(this::toModel);
-    }
-
-    @Override
-    public Order toModel(OrderPO po) {
-        return new Order(po.getId(), po.getBuyerName());
-    }
-
-    @Override
-    public OrderPO toPersistenceObject(Order model) {
-        OrderPO po = new OrderPO();
-        po.setId(model.id());
-        po.setBuyerName(model.buyerName());
-        return po;
-    }
-}
-```
-
-### 7.3 Lambda-rich queries
-
-```java
-Page<Order> page = new OrderQuery()
-        .eq(Order::getStatus, "PAID")
-        .like(Order::getOrderNo, "2024")
-        .ge(Order::getCreateTime, startTime)
-        .page();
-
-Page<OrderPO> po = new OrderQuery()
-        .withPO(OrderPO.class)
-        .eq(OrderPO::getStatus, "PAID")
-        .orderByDesc(OrderPO::getCreateTime)
-        .current(1).size(20)
-        .page();
-```
-
-`Repository<M, P, ID>` aligns with `BaseMapper`:
-
-```
-Repository<M, P, ID>
-├── single CRUD:    findById / save / updateById / insertOrUpdate / delete / deleteById
-├── batch ops:      findByIds / deleteByIds / saveBatch / updateBatchById / insertOrUpdateBatch
-├── unconditioned:  findFirst / findAll / count / exists
-├── conditional:     findFirst(Query<M>) / findList / page / count / maps / exists
-├── conditional ops: update(M, Query<M>) / deleteByQuery(Query<M>)
-└── aggregation:    fill(Query<M>, M) / fill(Query<M>, List<M>)
-```
+`Repository<M, ID>` requires `findById` and `save`. Concrete adapters define support for paging, batch operations, and conditional writes. Use the persistence `Query<M>` DSL when the application needs dynamic conditions. Use `EventStore` and `EventSourcingRepository` for event replay. Declare Reactor explicitly when using `AsyncEventStore` or reactive projection APIs. The R2DBC adapter already declares it.
 
 ## 8. Recommended project layout (COLA V5)
 
@@ -307,14 +224,14 @@ Dependency direction: `adapter → app → domain ← infrastructure`.
 
 | Document                                                                                                                                             | Description                                                                                  |
 |:-----------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------|
-| [8、ddd4j-Architecture.zh_CN.md](./docs/8、ddd4j-Architecture.zh_CN.md)                                                                                   | System architecture (layers, runtime, deps, security, deployment)                            |
-| [5、ddd4j-技术方案与路线.md](./docs/5、ddd4j-技术方案与路线.md)                                                                                           | Current technical plan: MQ startup lifecycle + License Gate Hardening + three-line alignment |
-| [6、ddd4j-产品与版本规划.md](./docs/6、ddd4j-产品与版本规划.md)                                                                                           | **Three-line governance · upgrade paths · tech compatibility matrix · support window**       |
-| [7、ddd4j-领域模型设计.md](./docs/7、ddd4j-领域模型设计.md)                                                                                               | Bounded contexts, aggregates, event contracts                                                |
-| [1.0.x/8、ddd4j-1.0.x-Architecture.zh_CN.md](./docs/8、ddd4j-1.0.x-Architecture.zh_CN.md)                                                           | 1.0.x version-level architecture with three-line diff table                                  |
+| [8、ddd4j-Architecture.zh_CN.md](./docs/8、ddd4j-Architecture.zh_CN.md)                                                                              | System architecture (layers, runtime, deps, security, deployment)                            |
+| [5、ddd4j-技术方案与路线.md](./docs/5、ddd4j-技术方案与路线.md)                                                                                      | Current technical plan: MQ startup lifecycle + License Gate Hardening + three-line alignment |
+| [6、ddd4j-产品与版本规划.md](./docs/6、ddd4j-产品与版本规划.md)                                                                                      | **Three-line governance · upgrade paths · tech compatibility matrix · support window**       |
+| [7、ddd4j-领域模型设计.md](./docs/7、ddd4j-领域模型设计.md)                                                                                          | Bounded contexts, aggregates, event contracts                                                |
+| [1.0.x/8、ddd4j-1.0.x-Architecture.zh_CN.md](./docs/8、ddd4j-1.0.x-Architecture.zh_CN.md)                                                            | 1.0.x version-level architecture with three-line diff table                                  |
 | [docs/superpowers/specs/2026-07-15-current-source-architecture-design.md](./docs/superpowers/specs/2026-07-15-current-source-architecture-design.md) | Current source-code architecture tour (CodeGraph)                                            |
 | [docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md](./docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md)               | Architecture boundary rules                                                                  |
-| [docs/superpowers/reports/2026-09-09-three-line-source-parity-audit.md](./docs/superpowers/historical-evidence-index.md)     | Three-line strict-parity audit report                                                        |
+| [docs/superpowers/reports/2026-09-09-three-line-source-parity-audit.md](./docs/superpowers/historical-evidence-index.md)                             | Three-line strict-parity audit report                                                        |
 
 ---
 

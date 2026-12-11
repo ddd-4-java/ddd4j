@@ -21,7 +21,7 @@
 对象路径：
 
 - `ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionRunInfo.java`
-- `ddd4j-data/ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/adapter/SqlObservation.java`
+- `ddd4j-data/ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservation.java`
 - `ddd4j-mq/ddd4j-mq-redis-stream/src/main/java/io/ddd4j/mq/redisstream/RedisStreamRecord.java`
 -
 
@@ -123,7 +123,6 @@ JUnit、受影响模块回归、全量 reactor。没有执行的门禁不得标�
 - 每个共同场景有稳定 ID，映射三线实际测试、支持平台和证据。声明支持的平台必须在本线 JDK 下构建并通过相应行为验证；云服务和生产结果单列。
 - 最终门禁核对源码/模块/公开 API/场景/文档并集、Easy4J 版本线、三线当前构件及输入指纹。必需项 FAIL、BLOCKED 或 NOT_RUN 时不能宣称产品收敛完成；历史报告不得替代本轮运行证据。
 - 每周依赖审计：三条分支各自读取本线 BOM；明确的逐线固定版本必须精确匹配，明确排除的坐标保留原因，其余管理坐标与 Maven Central 最新稳定发布版比较（仅发布预览版时比较最新预览版），落后或查询失败均须报告并阻断版本检查。独立漏洞扫描须实际解析 Maven POM 包，并通过生成的 CycloneDX 清单覆盖本线 BOM 的全部直接管理版本；HIGH/CRITICAL 结果、空报告或清单覆盖不足均阻断验收。OFDRW 2.4.0 的 JDK 8 字节码兼容不等于 `ofdrw-full` 转换器与当前 PDFBox 3.0.7 兼容，当前三线只管理 `ofdrw-core`；完整转换能力须以应用集成测试单独验收。
-
 
 ## 命令调用与工件迁移（2026-11-27）
 

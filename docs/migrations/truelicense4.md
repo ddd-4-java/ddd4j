@@ -218,7 +218,7 @@ Task 2 的最终独立审查及 I4 文档定点复审已完成，报告保留于
 `final-review.md`、`final-doc-review.md`。上述证据只说明目标三线与目标模块检查结果，不表示外部仓库、
 整体反应堆、发布流程或生产上线已经验收。
 
-框架消费侧维护线审计见 [TrueLicense 4.x 框架消费侧审计](truelicense4-framework-consumer-audit.md)：
+框架消费侧维护线审计记录为 `truelicense4-framework-consumer-audit.md`（未随仓库归档）。当时的结论为
 Boot 13条维护线仍重复引入1.33且未透传签名算法；Quarkus两条维护线在独立extension-license之外
 仍带无用1.33；Javalin三条维护线无旧依赖，Cloud无直接许可证模块。本轮未修改外部仓库。
 
