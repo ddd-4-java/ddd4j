@@ -11,7 +11,7 @@ OPTIONAL_ROLES = {"annotation", "aspect", "config", "context", "extension", "hea
                   "module", "properties", "repository"}
 SPECIAL_ROLES = {"spring": {"delivery", "util"}, "dropwizard": {"logging"}}
 GUICE_MODULES = {
-    "GuiceAnnotationModule", "GuiceRuntimeModule", "GuiceCacheModule", "GuiceCommandModule",
+    "GuiceAnnotationModule", "GuiceDddModule", "GuiceCacheModule", "GuiceCommandModule",
     "GuiceCryptoModule", "GuiceJdbcProjectionModule", "GuiceLogsModule",
     "GuiceMybatisModule", "GuiceProjectionModule", "GuicePropertyLoader",
 }

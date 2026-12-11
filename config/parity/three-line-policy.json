@@ -220,7 +220,7 @@
     "counterparts": {
       "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java": {
         "8": "4390da0554084d56cf83a01476f6e1c4865cac33a567dd0f7909ec6b8d78a5f6",
-        "17": "90af05766ef372158d5534e05c6f7b1f190092ba149fb4df858bf3fe0bdad462",
+        "17": "cfa90296843212f376b720143a0b279b888297c98ced46e27d320f5119ad7123",
         "21": "4ea6763c26d02feff12d55e5d7fb85f49befe24770001f617ddb6e57eb33a789"
       },
       "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jBundleTest.java": {
@@ -1745,7 +1745,7 @@
   ],
   "runtimePackageMovesOnJdk17": {
     "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/DddAnnotationModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceAnnotationModule.java",
-    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceRuntimeModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceDddModule.java",
     "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jCacheGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCacheModule.java",
     "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jCommandGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCommandModule.java",
     "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jCryptoGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCryptoModule.java",
@@ -2911,7 +2911,7 @@
       "path": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java",
       "sourceSha256": [
         "583995fda4f492a80e4a5a55d8b386d43aebcc9f8baeded86e3608cfa4ae4b65",
-        "b86e881b65d5ef0ba05ed6f805e20392f119d24698492d6234f81bbc8fec59e1",
+        "cfa90296843212f376b720143a0b279b888297c98ced46e27d320f5119ad7123",
         "b3b8edd230e02c40039e6217a43003ce572b68ce6da708b0ac8c6a10183e1f64"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jBundleCollectionContractTest.java",

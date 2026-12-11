@@ -1221,7 +1221,7 @@ def guice_module_rename(original, relocated, scope):
     target = {"DddAnnotationModule": "GuiceAnnotationModule"}.get(original.stem)
     module = re.fullmatch(r"Ddd4j([A-Za-z]*)GuiceModule(Test)?", original.stem)
     if module and bool(module[2]) == (scope == "test"):
-        capability = module[1] or "Runtime"
+        capability = module[1] or ("Ddd" if scope == "main" else "Runtime")
         target = f"Guice{capability}Module{module[2] or ''}"
     if scope == "main":
         return relocated.stem == target and relocated.parent.name == "module"
