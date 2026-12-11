@@ -14,7 +14,7 @@
  */
 package io.ddd4j.dropwizard;
 
-import io.ddd4j.dropwizard.health.Ddd4jDropwizardReadinessHealthCheck;
+import io.ddd4j.dropwizard.health.DropwizardReadinessHealthCheck;
 import io.ddd4j.dropwizard.event.DropwizardDomainEventPublisher;
 
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -227,7 +227,7 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
         Ddd4jDropwizardRuntime assembled = new Ddd4jDropwizardRuntime(
                 publisher, effectiveSubject, i18nProvider, commandBus, readinessContributors, manager);
         environment.healthChecks().register("ddd4j-readiness",
-                new Ddd4jDropwizardReadinessHealthCheck(assembled.readiness()));
+                new DropwizardReadinessHealthCheck(assembled.readiness()));
         environment.lifecycle().manage(assembled);
         runtime = assembled;
     }

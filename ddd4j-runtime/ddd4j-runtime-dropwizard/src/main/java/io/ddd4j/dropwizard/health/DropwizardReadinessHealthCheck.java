@@ -23,7 +23,7 @@ import java.util.Objects;
 /**
  * 将 ddd4j 依赖就绪状态映射到 Dropwizard Admin HealthCheck。
  */
-public class Ddd4jDropwizardReadinessHealthCheck extends HealthCheck {
+public class DropwizardReadinessHealthCheck extends HealthCheck {
 
     /**
      * 汇总当前组件就绪状态的注册表。
@@ -35,7 +35,7 @@ public class Ddd4jDropwizardReadinessHealthCheck extends HealthCheck {
      *
      * @param readinessRegistry 就绪注册表
      */
-    public Ddd4jDropwizardReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
+    public DropwizardReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
         this.readinessRegistry = Objects.requireNonNull(readinessRegistry,
                 "readinessRegistry must not be null");
     }

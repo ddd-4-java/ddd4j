@@ -15,7 +15,7 @@ Spring 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。使用
 | `scheduler` | 创建和取消调度任务 | `spring.scheduler.SpringProjectionScheduler`、`guice.scheduler.javalin.JavalinProjectionScheduler`、Quarkus 的 Quartz 与数值周期调度器 |
 | `health` | 接入原生健康检查 | Quarkus、Micronaut、Helidon、Dropwizard 的 Readiness 适配 |
 
-Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；`MicronautProjectionFactory` 迁入 `projection`。四者的领域事件发布器均位于 `event`；Dropwizard 的 `Ddd4jDropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空 `repository` 包，应用继续提供 `ProjectionPositionRepository`。
+Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；`MicronautProjectionFactory` 迁入 `projection`。四者的领域事件发布器均位于 `event`；Dropwizard 的 `DropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空 `repository` 包，应用继续提供 `ProjectionPositionRepository`。
 
 框架入口类及公开方法、构造参数、事务和资源所有权保持原行为。Java 完整类名已变，外部应用需更新 import、显式扫描、反射与 SPI 引用后重新编译；旧包不提供二进制兼容门面。Micronaut 与 Helidon 的投影开关仍是 `ddd4j.cqrs.projection.enabled`，不因职责目录迁移而更名。1.0.x、2.0.x、3.0.x 均已按各线 JDK 同步职责目录与消费者引用。
 

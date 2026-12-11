@@ -34,7 +34,7 @@ class Ddd4jDropwizardReadinessHealthCheckTest {
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()
                 .register(() -> ReadinessResult.ready("database"));
-        Ddd4jDropwizardReadinessHealthCheck healthCheck = new Ddd4jDropwizardReadinessHealthCheck(registry);
+        DropwizardReadinessHealthCheck healthCheck = new DropwizardReadinessHealthCheck(registry);
 
         HealthCheck.Result ready = healthCheck.execute();
 
