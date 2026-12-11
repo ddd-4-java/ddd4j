@@ -2240,7 +2240,7 @@
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java",
       "testSha256ByJdk": {
         "8": "df67ea94b11a7f7f9bf45837548dafdfe2dea90d0b3aab6005a9a1e0b57e2f67",
-        "17": "3696b9284c9fca82a1485677808c3ec853ae53ddc4fc055bdbb88d92bacb5a64",
+        "17": "5b5e9bb204ebd61798acf0ac24fe6f17b57a124c13752aa3248c1ab3d6501448",
         "21": "7b04225d18aaa9d9ed2a1e9ce1467bf19c7b1d276062b55440f87aeb9b37cc60"
       },
       "reason": "三线保留显式投影装配契约。JDK 17 的 module 包在装配时额外拒绝内存仓储和空事件源。"
@@ -2713,16 +2713,16 @@
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaProjectionService.java",
       "sourceSha256": [
         "a2b074c233b9ba06e069c7813d6b8d33f705b86b2325c8725d4628a33816b034",
-        "45b06ec25752eb6270610a6ccae5e9fe0b13602dd8d80049c56c21bc26725863",
+        "89e13faa7a356ea90f5ce7a11467d54ecb822f1dd526965114d6ac4be5b5de8d",
         "45b06ec25752eb6270610a6ccae5e9fe0b13602dd8d80049c56c21bc26725863"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusJpaProjectionServiceContractTest.java",
       "testSha256ByJdk": {
         "8": "3c4e107bddad469e4d5b8073280e17385ef5961a2bbf606e4e0bb85377efeb75",
-        "17": "f60b64fe9e704fc99fafa1f114dbd7671abd30a23bd8f4bd4334e3e3923b136d",
+        "17": "d4d854591935f243d7fb132a50435eb8ecf0d7f83216aa0b786f2d997e7af01d",
         "21": "4b7d06f7466e141b3cb903830c87ae8dc393987233bf17bd205f308257013624"
       },
-      "reason": "三线仅在显式选择投影模式后调度，Quarkus 1 使用 javax、平台 Quartz 和 JDK 8 API，Quarkus 3 使用 Jakarta。真实 ArC 验证默认关闭、legacy 任务触发与释放、durable 检查点和失败回滚。"
+      "reason": "三线仅在显式选择投影模式后调度，Quarkus 1 使用 javax、平台 Quartz 和 JDK 8 API，Quarkus 3 使用 Jakarta。真实 ArC 验证默认关闭、legacy 任务触发与释放、durable 检查点和失败回滚。JDK 17 从配置常量读取相同的 bootstrap cron 表达式，并由具名用例断言默认值。"
     },
     {
       "path": "ddd4j-extensions/ddd4j-extension-monitor/src/main/java/io/ddd4j/extension/monitor/channel/feishu/FeishuClient.java",
@@ -4938,12 +4938,12 @@
       "productionPath": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaProjectionService.java",
       "sourceSha256": [
         "3c4e107bddad469e4d5b8073280e17385ef5961a2bbf606e4e0bb85377efeb75",
-        "f60b64fe9e704fc99fafa1f114dbd7671abd30a23bd8f4bd4334e3e3923b136d",
+        "d4d854591935f243d7fb132a50435eb8ecf0d7f83216aa0b786f2d997e7af01d",
         "4b7d06f7466e141b3cb903830c87ae8dc393987233bf17bd205f308257013624"
       ],
       "productionSha256": [
         "a2b074c233b9ba06e069c7813d6b8d33f705b86b2325c8725d4628a33816b034",
-        "45b06ec25752eb6270610a6ccae5e9fe0b13602dd8d80049c56c21bc26725863",
+        "89e13faa7a356ea90f5ce7a11467d54ecb822f1dd526965114d6ac4be5b5de8d",
         "45b06ec25752eb6270610a6ccae5e9fe0b13602dd8d80049c56c21bc26725863"
       ],
       "testMethods": [
@@ -4979,7 +4979,7 @@
       "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/command/GuiceCommandBus.java",
       "sourceSha256": [
         "bf4b453299a21f450eaa58fdc567cb9ec2ad08c7c015116cd10571ab472ecfeb",
-        "bd9b2139a847152e7a3389948caa9bd94b312225b9815aec0daae1fb31d85522",
+        "91d29a99e1edf48c0190a2b8a61a806190aa88ec925c2faa80e4f32e901a3ce0",
         "15d41dfb3c4e3a4d0cafe557dbd519b816450d4cbd1ebd6447f944ce72c54170"
       ],
       "productionSha256": [
@@ -5852,7 +5852,7 @@
       "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/command/javalin/JavalinCommandBus.java",
       "sourceSha256": [
         "99a60850c606839d3ec679ba76abc5b74ad5944673032c03f4a38b4f6b522e50",
-        "0ce83ee66832d5dd35f5f439fbabe3d071e9442c0ed019695c294af4a82a23b6",
+        "d477d35da6b365622ae1cc7dc0bd39b2e4e8ab57a166e2c7eb083ae11f33f58d",
         "8e3eff6127d8620fd3a9760cd55e3ef0e0ea89f5b88721e5d238822ef4620a9b"
       ],
       "productionSha256": [

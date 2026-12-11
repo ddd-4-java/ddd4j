@@ -324,6 +324,14 @@ R00/R13 历史基线包含 14 个旧平台坐标。当时使用冻结客户端�
 
 ### R14：三线、存储和多平台完整验收
 
+**2026-12-11 本轮验收记录（JDK 17，R14 仍开放）**
+
+- 使用三条本地 GitHub 跟踪提交的归档树复跑预检。源码基线为 1.0.x `80d23705f`、2.0.x `00c85849f`、3.0.x `76293352b`。2.0.x 后续提交 `cf11a91ee` 修改的是策略和检查器，其配置与本轮追加的证据映射一并用于预检。
+- Guice 生产入口映射到 2.0.x 的 `module/GuiceDddModule.java`，测试保留实际名称 `GuiceRuntimeModuleTest`。1.0.x 和 3.0.x 仍按各自的旧路径核对。复跑 Verify 的六组静态自测共 58 项通过。
+- JDK 17 定向测试共 93 项通过，失败、错误和跳过均为零。范围为 Dropwizard 14 项、Guice 52 项、Quarkus 3 项、Helidon 6 项、Spring 14 项、Core 投影运行器 4 项。策略更新绑定了已复测的 Dropwizard Bundle、Guice 测试和 Quarkus 调度契约。Quarkus 仅将相同的 bootstrap cron 表达式移入配置常量。
+- 三线严格预检已通过 Quarkus 投影契约映射，现停在 Spring 投影配置的源码映射。逐项核对后，尚有四条映射涉及实际生产差异，分别关联 Spring 的缺失 Bean 装配、Guice 的投影启动委派（两条测试映射）和 Core 的 `ProjectionCommitter` API。这些差异仍需取得三线行为与 API 证据。本轮未取得完整预检清单、远端最终验收、云 Broker 回执或发布证据。
+
+
 **Files:** 各线实际工作副本中的受影响实现/测试/POM、`config/parity/three-line-policy.json`、现有场景矩阵和 CI 配置；按 T00/T10 现有方式增量维护，不另建一套豁免机制。
 
 **Interfaces:** 消费 R00 的支持矩阵、M 清单和 AC01—AC12；输出对应源码指纹的三线本地、容器、独立消费者与远端 CI 状态。
