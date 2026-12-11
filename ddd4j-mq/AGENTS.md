@@ -114,3 +114,18 @@ Kafka 的 `handleRecord` 和 RabbitMQ 的消费注册能帮助定位两类跨模
 ```sh
 ./mvnw -pl ddd4j-mq/ddd4j-mq-core,ddd4j-mq/ddd4j-mq-spring -am verify
 ```
+
+### 本机 Docker Desktop 的投递测试排障
+
+`JpaMQDeliveryStorePostgresIT` 和 `R2dbcMQDeliveryStorePostgresIT` 都由 Testcontainers 启动 PostgreSQL。若日志显示 `Could not connect to Ryuk at localhost:<port>`，检查本机 Docker Desktop 的容器端口转发。此异常发生在 PostgreSQL 测试夹具启动阶段，投递断言还未执行。
+
+在 macOS 本机 Docker Desktop 上，可从仓库根目录用本次命令专用的 IPv4 回环地址定向复跑。Ryuk 清理和真实数据库用例继续启用。远程 Docker 使用实际的容器端口发布地址。 [Testcontainers 宿主地址配置](https://java.testcontainers.org/features/configuration/#customizing-docker-host-detection)
+
+```sh
+TESTCONTAINERS_HOST_OVERRIDE=127.0.0.1 ./mvnw \
+  -pl ddd4j-mq/ddd4j-mq-delivery-jpa,ddd4j-mq/ddd4j-mq-delivery-r2dbc -am \
+  -Dtest='JpaMQDeliveryStore*,R2dbcMQDeliveryStore*,R2dbcIntegrationEventRelayTest' \
+  -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+从两个模块的 `target/surefire-reports` 确认各自的 PostgreSQL 用例实际执行，且失败、错误、跳过数均为零。
