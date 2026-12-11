@@ -154,9 +154,9 @@
     {
       "path": "config/dependencies/alignment-policy.json",
       "sha256ByJdk": {
-        "8": "8751b8510197bd1c84aa84633c0926db6c6cbc900d07f6506f65f2a525580ff4",
-        "17": "5c02edc1065b1fa1d6d0e5f6654fd9de44c0baef07d297cc1120b12a35dc5113",
-        "21": "6fd91c7d1fc9beb3a01d8aca9794f26fad697138beab384be1edc72e61aedf01"
+        "8": "ce99badf579ae82a0a42bba7e08c7dc061ed1bd849f06f00ac979812452b0ea6",
+        "17": "e383a0adfd5c936af553151d37153576a7184bfd395dec2d3dca378b25dbb4e9",
+        "21": "74c2295c540ce7b883bc0fbb8d7e941c2c5ef8d3638c40f518e2f4bd16f212b8"
       },
       "evidence": "用户确认 Java 8 BOM 保留六个 Derby 10.14.2.0 管理坐标，供应用显式选择。当前 Java 8 策略使用当轮原生有效 POM 运行 T03 strict-artifacts，4563 条记录零错误、零未核验构件。Java 17 和 21 的独立策略继续按本线校验。"
     },
