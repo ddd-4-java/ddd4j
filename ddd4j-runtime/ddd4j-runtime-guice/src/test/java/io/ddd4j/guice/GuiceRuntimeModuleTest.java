@@ -15,6 +15,12 @@
 package io.ddd4j.guice;
 
 
+import io.ddd4j.guice.module.GuiceCacheModule;
+import io.ddd4j.guice.module.GuiceCryptoModule;
+import io.ddd4j.guice.module.GuiceDddModule;
+import io.ddd4j.guice.module.GuiceLogsModule;
+import io.ddd4j.guice.module.GuiceMybatisModule;
+import io.ddd4j.guice.module.GuiceAnnotationModule;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 
 import com.google.common.eventbus.EventBus;
@@ -45,9 +51,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 验证 <code>Ddd4jGuiceModule</code> 在<code>dddAnnotationModule</code>等操作中的行为契约。
+ * 验证 <code>GuiceRuntimeModule</code> 在<code>dddAnnotationModule</code>等操作中的行为契约。
  */
-class Ddd4jGuiceModuleTest {
+class GuiceRuntimeModuleTest {
 
     /**
      * 验证<code>handled</code> 等于 <code>java.util.Collections.singletonList("event")</code>。
@@ -57,7 +63,7 @@ class Ddd4jGuiceModuleTest {
         io.ddd4j.core.cqrs.readmodel.EventChunkReader<Object> reader = (stream, from, size, types) ->
                 new io.ddd4j.core.cqrs.readmodel.EventChunk<Object>(
                         java.util.Collections.singletonList("event"), from + 1);
-        Injector injector = Guice.createInjector(new Ddd4jGuiceModule(), new AbstractModule() {
+        Injector injector = Guice.createInjector(new GuiceDddModule(), new AbstractModule() {
             @Override
             protected void configure() {
                 bind(new com.google.inject.TypeLiteral<io.ddd4j.core.cqrs.readmodel.EventChunkReader<Object>>() {
@@ -110,7 +116,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void ddd4jGuiceModuleWiresCoreServices() {
-        Injector injector = Guice.createInjector(new Ddd4jGuiceModule());
+        Injector injector = Guice.createInjector(new GuiceDddModule());
 
         assertNotNull(injector.getInstance(ViewManager.class));
         assertSame(GuiceViewManager.class, injector.getInstance(ViewManager.class).getClass());
@@ -128,7 +134,7 @@ class Ddd4jGuiceModuleTest {
     @Test
     void cacheGuiceModuleBuildsLocalAndExternalCaches() {
         CacheKit.build("guice-external", 300L);
-        Injector injector = Guice.createInjector(new Ddd4jCacheGuiceModule()
+        Injector injector = Guice.createInjector(new GuiceCacheModule()
                 .build("guice-local-1", 300L)
                 .build("guice-local-2", builder -> {
                     builder.maximumSize(10);
@@ -147,7 +153,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void mybatisGuiceModuleBindsRepositories() {
-        Injector injector = Guice.createInjector(new Ddd4jMybatisGuiceModule(new NoopDataSource())
+        Injector injector = Guice.createInjector(new GuiceMybatisModule(new NoopDataSource())
                 .addMapper(MapperStub.class)
                 .bindRepository(RepositoryStub.class, MapperStub.class));
 
@@ -161,7 +167,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void cryptoAndLogsModulesProvideBindings() {
-        Injector injector = Guice.createInjector(new Ddd4jCryptoGuiceModule(), new Ddd4jLogsGuiceModule());
+        Injector injector = Guice.createInjector(new GuiceCryptoModule(), new GuiceLogsModule());
 
         assertNotNull(injector.getInstance(io.ddd4j.data.crypto.CryptoProperties.class));
         assertNotNull(injector.getInstance(io.ddd4j.data.logs.ApiOperationLogProvider.class));
@@ -180,7 +186,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void i18nProviderResolvesBundles() {
-        Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
+        Injector injector = Guice.createInjector(GuiceDddModule.basic());
         RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class), injector.getInstance(SubjectProvider.class));
         GuiceI18nProvider provider = new GuiceI18nProvider();
 
@@ -218,7 +224,7 @@ class Ddd4jGuiceModuleTest {
     /** Object 入口应把普通对象和领域事件各发布一次，并忽略空值。 */
     @Test
     void objectPublisherDeliversPlainAndDomainEvents() {
-        Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
+        Injector injector = Guice.createInjector(GuiceDddModule.basic());
         try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
             List<Object> received = new ArrayList<>();
             injector.getInstance(EventBus.class).register(new Object() {
@@ -245,7 +251,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void dddAnnotationModuleScansAndBindsAnnotatedBeans() {
-        Injector injector = Guice.createInjector(new DddAnnotationModule(true, "io.ddd4j.guice"));
+        Injector injector = Guice.createInjector(new GuiceAnnotationModule(true, "io.ddd4j.guice"));
 
         assertNotNull(injector.getInstance(TestDomainService.class));
         assertSame(injector.getInstance(TestDomainService.class),
@@ -257,7 +263,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void dddAnnotationModuleWithScanDisabledIsSafe() {
-        Injector injector = Guice.createInjector(new DddAnnotationModule(false, "io.ddd4j.guice"));
+        Injector injector = Guice.createInjector(new GuiceAnnotationModule(false, "io.ddd4j.guice"));
 
         assertNotNull(injector);
     }
@@ -267,7 +273,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void providesMethodsInstantiateOnDemand() {
-        Injector injector = Guice.createInjector(new Ddd4jGuiceModule());
+        Injector injector = Guice.createInjector(new GuiceDddModule());
 
         assertNotNull(injector.getInstance(com.google.common.eventbus.EventBus.class));
         assertNotNull(injector.getInstance(io.ddd4j.core.cqrs.readmodel.ProjectionService.class));
@@ -310,7 +316,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void mybatisModuleBuildsFactoryAndInjectsMappers() {
-        Ddd4jMybatisGuiceModule module = new Ddd4jMybatisGuiceModule(new NoopDataSource())
+        GuiceMybatisModule module = new GuiceMybatisModule(new NoopDataSource())
                 .addMapper(MapperStub.class)
                 .bindRepository(RepositoryStub.class, MapperStub.class);
         Injector injector = Guice.createInjector(module);
@@ -333,7 +339,7 @@ class Ddd4jGuiceModuleTest {
     @Test
     void dddAnnotationModuleBindsTopLevelAnnotatedBean() {
         Injector injector = Guice.createInjector(
-                new DddAnnotationModule(true, "io.ddd4j.guice.testbeans"));
+                new GuiceAnnotationModule(true, "io.ddd4j.guice.testbeans"));
 
         io.ddd4j.guice.testbeans.OrderService first =
                 injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class);
@@ -348,7 +354,7 @@ class Ddd4jGuiceModuleTest {
         Injector injector = Guice.createInjector(new AbstractModule() {
             @Override
             protected void configure() {
-                install(new Ddd4jGuiceModule());
+                install(new GuiceDddModule());
                 bind(ExecutorStub.class);
             }
         });
@@ -361,7 +367,7 @@ class Ddd4jGuiceModuleTest {
      */
     @Test
     void cacheModuleSupportsDefaultTypeOverride() {
-        Guice.createInjector(new Ddd4jCacheGuiceModule()
+        Guice.createInjector(new GuiceCacheModule()
                 .setDefaultType(io.ddd4j.cache.CacheKit.LocalCacheType.GUAVA)
                 .build("guice-type-test", 60L));
 
@@ -375,7 +381,7 @@ class Ddd4jGuiceModuleTest {
     @Test
     void dddAnnotationModuleOneArgConstructorEnablesScan() {
         Injector injector = Guice.createInjector(
-                new DddAnnotationModule("io.ddd4j.guice.testbeans"));
+                new GuiceAnnotationModule("io.ddd4j.guice.testbeans"));
 
         assertNotNull(injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class));
     }

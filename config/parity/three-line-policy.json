@@ -1743,6 +1743,55 @@
       "reason": "Quarkus 1.x RESTEasy 独立响应 Provider 需公开无参构造器；高线 Quarkus REST 以单类 @ServerResponseFilter 注册，三线 HTTP/OTel 契约验证响应清理"
     }
   ],
+  "runtimePackageMovesOnJdk17": {
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/DddAnnotationModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceAnnotationModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceRuntimeModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jCacheGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCacheModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jCommandGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCommandModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jCryptoGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCryptoModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jJdbcProjectionGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceJdbcProjectionModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jLogsGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceLogsModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jMybatisGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceMybatisModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jProjectionGuiceModule.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/config/GuicePropertyLoader.java": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuicePropertyLoader.java",
+    "ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java": "ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/config/GuicePropertyLoaderTest.java": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/module/GuicePropertyLoaderTest.java",
+    "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/Ddd4jHelidonExtensionTest.java": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtensionTest.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/Ddd4jGuiceModuleTest.java": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceRuntimeModuleTest.java",
+    "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/Ddd4jMybatisGuiceModuleTest.java": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceMybatisModuleTest.java"
+  },
+  "runtimeRetirementsOnJdk17": [
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/extension/DddCdiExtension.java",
+      "replacementOnJdk17": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/annotation/ddd/DomainService.java",
+      "sha256ByJdk": {
+        "8": "172d6817234fe03396da5daa96402324d2037e6212620dcbb5f8aba6e933ee59",
+        "17": "4154dce31fd0137694283ea155dbb7cac2d0183145dbb8b448623bc0ff7f5348",
+        "21": "a4e236669a27ab162c4cc04fc46dcf8831835ff9f0b796afea3eb07bccd1b7f1"
+      },
+      "reason": "ArC 通过 CDI stereotype 发现服务。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/extension/DddCdiExtensionContractTest.java",
+      "replacementOnJdk17": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/annotation/ddd/QuarkusStereotypeDiscoveryTest.java",
+      "sha256ByJdk": {
+        "8": "e0f917ec9d25e00d33e8eed2eb9f76d60d33e07b93eb2683d82cb840f325fbf6",
+        "17": "1fbd79a6e5433e48167e96dbd0e9a62a41ad59146647076207344f137fde9113",
+        "21": "8ab5dc57d4a9453c46a378a169e22d694335d233494c77271ed2e3587b811ba0"
+      },
+      "reason": "JDK 17 用实际 ArC 测试验证服务作用域和实体边界。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/i18n/I18nHelper.java",
+      "replacementOnJdk17": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/i18n/QuarkusI18nProvider.java",
+      "sha256ByJdk": {
+        "8": "0043b34ca530ab88b62b1b74ac6b1ee6df2971ac951ee47ddde78e92d58c2c48",
+        "17": "795a7a2067ea1289bd997fb21dabade63ea2b8e335f8f9ad41d2c5bf6defef00",
+        "21": "45fe812d00de4ad7da6aee0c9de92fb50945a00f0c052b1938e2938748d4a7c7"
+      },
+      "reason": "JDK 17 统一经 I18nKit 调用 QuarkusI18nProvider。"
+    }
+  ],
   "platformSyntaxMappings": [
     {
       "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/util/BeanKit.java",
@@ -1892,7 +1941,7 @@
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java",
       "sourceSha256": [
         "b64bc219fcf78eb613a37fbb7e734eb25159bdee65ab5aa537e67be578686667",
-        "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7",
+        "bb8997e547e0dd87edede7b7c53615e5ef241b773bdceb59acd15c3650e38879",
         "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManagerTest.java",
@@ -2184,17 +2233,17 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jProjectionGuiceModule.java",
       "sourceSha256": [
-        "27963a0175b1da30098aee7995ba652078a3c5486eb648a21fbb5bc261e08bc5",
-        "8b78290337003b87a4d69e785db2d71de54c8afba586673e21987bb1e08d461a",
-        "8b78290337003b87a4d69e785db2d71de54c8afba586673e21987bb1e08d461a"
+        "6572b43b0ab1440f265211f4ca0da1b99794beb634982c4ba1fd08b95133298b",
+        "d12e0507133f4a5d7cfbb3cc07b134cd46973907d67f2002b620b8f4acb88d48",
+        "56a1753257d9205284788841aaea22cacdf837c72d4fb7b10304f64085726452"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java",
       "testSha256ByJdk": {
-        "8": "5a2a1ad9c864bfb3d0bd9d4e67cb9cdb73421b6fcef5e0174ad836a3234584c5",
-        "17": "169e1103f3358320f90ea4c164f50cfe689700ae177e2c0a27c19be9a027cd00",
-        "21": "169e1103f3358320f90ea4c164f50cfe689700ae177e2c0a27c19be9a027cd00"
+        "8": "df67ea94b11a7f7f9bf45837548dafdfe2dea90d0b3aab6005a9a1e0b57e2f67",
+        "17": "3696b9284c9fca82a1485677808c3ec853ae53ddc4fc055bdbb88d92bacb5a64",
+        "21": "7b04225d18aaa9d9ed2a1e9ce1467bf19c7b1d276062b55440f87aeb9b37cc60"
       },
-      "reason": "Guice 兼容低线保留 ImmutableList.copyOf，高两线使用 List.copyOf。三线 CQRS 契约验证显式视图启动、缺失存储拒绝、真实 H2 位点和调度关闭。"
+      "reason": "三线保留显式投影装配契约。JDK 17 的 module 包在装配时额外拒绝内存仓储和空事件源。"
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/scheduler/QuarkusViewScheduler.java",
@@ -2676,21 +2725,6 @@
       "reason": "三线仅在显式选择投影模式后调度，Quarkus 1 使用 javax、平台 Quartz 和 JDK 8 API，Quarkus 3 使用 Jakarta。真实 ArC 验证默认关闭、legacy 任务触发与释放、durable 检查点和失败回滚。"
     },
     {
-      "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/extension/DddCdiExtension.java",
-      "sourceSha256": [
-        "fb39bbbb2eb6f3b0da7e715c96daa80205c212088ab1c9ee17697c1491a7706a",
-        "23876605e884743238079a8ea5724d9e2da85e21046e65505cb1ec6c99f682d7",
-        "5e04f73e2addac29e9e577e2664c9550ab90c8de24654e12392f113ffffaf3bd"
-      ],
-      "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/extension/DddCdiExtensionContractTest.java",
-      "testSha256ByJdk": {
-        "8": "0a9932e4890e428781b8c697ba59eb2d28e18b1b72d8b5b999053ae0a1583de3",
-        "17": "9491701007ffec3b66ac7f49e8921a4f73793e843f6222d7e4c870d78e98ad3e",
-        "21": "9491701007ffec3b66ac7f49e8921a4f73793e843f6222d7e4c870d78e98ad3e"
-      },
-      "reason": "Quarkus 1.x CDI 使用 javax.enterprise，Quarkus 3.x 使用 jakarta.enterprise；三线契约测试验证 DDD 构造型自动注册 ApplicationScoped、保留已有作用域并忽略非 DDD 类型"
-    },
-    {
       "path": "ddd4j-extensions/ddd4j-extension-monitor/src/main/java/io/ddd4j/extension/monitor/channel/feishu/FeishuClient.java",
       "sourceSha256": [
         "f44a6a54c7ed61627fe959cd9a03527586775d6a69a96372ffd11ebfa64d399f",
@@ -2928,7 +2962,7 @@
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceRuntimeContractTest.java",
       "testSha256ByJdk": {
         "8": "b362e7362fbcc8a3b5f889c68f8b0607a49e915adbfc8e74c68f76f832c2840c",
-        "17": "c7dc58fd72d36874dab5c147f672211e2274a197e53185af440518de5b70a058",
+        "17": "93bb3225f7ccc63276c629f84657ecfbfb2b9ec384218a42fb104ef2a02fd9b8",
         "21": "b362e7362fbcc8a3b5f889c68f8b0607a49e915adbfc8e74c68f76f832c2840c"
       },
       "reason": "低线以 Collections.emptyList 提供默认空就绪检查集合，高两线使用 List.of。实际 Guice 运行时契约验证就绪、SPI 及启停。"
@@ -4263,14 +4297,14 @@
       "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java",
       "sourceSha256": [
         "7a6b232ffd8cc1b42c12c2654daf4180b5e6507af95517c51395aaaa01960357",
-        "48a61e6d50dd45d2d7c6dbc08b1b2bda7d92f6438c809e48ba9a6a8a6c1f5a4a",
+        "7917839f58cec57196c4c7a85f11e28ac4c71639d2db7c87da9d0d1376e763ad",
         "ed988f3a23596276cfbcc119e21b2b3cc10f0b8bc4b2871d62332c50cd51384e"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/Ddd4jHelidonExtensionTest.java",
-      "reason": "Helidon 两代 CDI 命名空间适配。真实默认 MP 启动、显式投影缺储存拒绝、SPI/引用回滚、异常继续释放及原失败保留均逐线验证。",
+      "reason": "Helidon 按各线 CDI 命名空间及包位置注册扩展。JDK 17 将 Dependent 主体的释放绑定到请求生命周期。",
       "testSha256ByJdk": {
         "8": "3ac2ce35dda925f35857ecad07035da241783eac2c116dcd8f67a7cb261873a3",
-        "17": "b0e716e19e7bf4689c1e962b441be81df9f626c23eaa2c70685adb51406d57ae",
+        "17": "7d9c1f2268d75f845bb47f6813b15c9d6084dfdd414265cb484f7b1b3d7ae07c",
         "21": "b0e716e19e7bf4689c1e962b441be81df9f626c23eaa2c70685adb51406d57ae"
       }
     },
@@ -4538,9 +4572,9 @@
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/Ddd4jGuiceModuleTest.java",
       "testSha256ByJdk": {
-        "8": "ee601c50878d4292758d5041856a6d8bc02288c4ab01217f53505ef509656cb5",
-        "17": "4656563bd9452536b0f45e375dc6b079d569295c485005cb13929a5250ddaa05",
-        "21": "f3100b5eaac3d3519f75c2ef1c042ca344d7564bf8fb55173cd0d4adadda4a4e"
+        "8": "d054f445ebbc4dbe429366d9f232401ef379c63578abf71d92329b584ca411a6",
+        "17": "40a09daedf5915970876a9f04c584ad07720c607936b590fbd1197ccfe3e8120",
+        "21": "9bfb18483c02e72ef40d620cfddcf6dc8c3e74abcc1122c8977f7553d5c6bd81"
       },
       "reason": "Java 8 对 Object 事件采用 instanceof 加显式强转，Java 17/21 使用模式变量。三线用真实 Guava EventBus 验证普通事件、类型擦除后的领域事件，以及忽略空值。"
     }
@@ -4780,12 +4814,12 @@
       "productionPath": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java",
       "sourceSha256": [
         "f2e57c06210e58a7f101ed8cdd56b3744c323f24633006ee36c445e83cf02025",
-        "c534fbd6293c130ef08db61b88e2872bd5085bffc4c8ce8c36bb5902bd30e78d",
+        "81af236e9ae7dd6a31d314c952bf753164895a9e7387cacac527f8693ab21c0c",
         "c534fbd6293c130ef08db61b88e2872bd5085bffc4c8ce8c36bb5902bd30e78d"
       ],
       "productionSha256": [
         "b64bc219fcf78eb613a37fbb7e734eb25159bdee65ab5aa537e67be578686667",
-        "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7",
+        "bb8997e547e0dd87edede7b7c53615e5ef241b773bdceb59acd15c3650e38879",
         "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7"
       ],
       "testMethods": [
@@ -4821,7 +4855,7 @@
       ],
       "productionSha256": [
         "b64bc219fcf78eb613a37fbb7e734eb25159bdee65ab5aa537e67be578686667",
-        "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7",
+        "bb8997e547e0dd87edede7b7c53615e5ef241b773bdceb59acd15c3650e38879",
         "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7"
       ],
       "testMethods": [
@@ -4890,7 +4924,7 @@
       ],
       "productionSha256": [
         "b64bc219fcf78eb613a37fbb7e734eb25159bdee65ab5aa537e67be578686667",
-        "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7",
+        "bb8997e547e0dd87edede7b7c53615e5ef241b773bdceb59acd15c3650e38879",
         "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7"
       ],
       "testMethods": [
@@ -4929,7 +4963,7 @@
       ],
       "productionSha256": [
         "b64bc219fcf78eb613a37fbb7e734eb25159bdee65ab5aa537e67be578686667",
-        "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7",
+        "bb8997e547e0dd87edede7b7c53615e5ef241b773bdceb59acd15c3650e38879",
         "a726d4374bb9ec6e0aef48683641337c92aca2512eef2a1400f4da41a3ae13b7"
       ],
       "testMethods": [
@@ -5985,12 +6019,12 @@
       "productionPath": "ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java",
       "sourceSha256": [
         "3ac2ce35dda925f35857ecad07035da241783eac2c116dcd8f67a7cb261873a3",
-        "b0e716e19e7bf4689c1e962b441be81df9f626c23eaa2c70685adb51406d57ae",
+        "7d9c1f2268d75f845bb47f6813b15c9d6084dfdd414265cb484f7b1b3d7ae07c",
         "b0e716e19e7bf4689c1e962b441be81df9f626c23eaa2c70685adb51406d57ae"
       ],
       "productionSha256": [
         "7a6b232ffd8cc1b42c12c2654daf4180b5e6507af95517c51395aaaa01960357",
-        "48a61e6d50dd45d2d7c6dbc08b1b2bda7d92f6438c809e48ba9a6a8a6c1f5a4a",
+        "7917839f58cec57196c4c7a85f11e28ac4c71639d2db7c87da9d0d1376e763ad",
         "ed988f3a23596276cfbcc119e21b2b3cc10f0b8bc4b2871d62332c50cd51384e"
       ],
       "testMethods": [
@@ -6002,7 +6036,7 @@
         "stopIsSafeWithoutStart",
         "startUsesExistingBeans"
       ],
-      "reason": "七项依赖原生 CDI 接口的装配与异常注入测试逐线通过；真实 Helidon MP 启动、显式投影缺来源/持久位置失败的独立测试通过。"
+      "reason": "各线锁定相应扩展、测试内容和七项 CDI 生命周期契约的方法清单。"
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/health/QuarkusReadinessHealthCheckTest.java",

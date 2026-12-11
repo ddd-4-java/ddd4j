@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.module.GuiceLogsModule;
 import com.google.common.base.Stopwatch;
 import com.google.inject.Guice;
 import io.ddd4j.core.constant.Constants;
@@ -49,7 +50,7 @@ class ThreeLineLogsParityTest {
      */
     @Test
     void guiceDefaultProviderEmitsSuccessAndFailureAccessLogs() throws Exception {
-        ApiOperationLogProvider provider = Guice.createInjector(new Ddd4jLogsGuiceModule())
+        ApiOperationLogProvider provider = Guice.createInjector(new GuiceLogsModule())
                 .getInstance(ApiOperationLogProvider.class);
         Logger logger = (Logger) LogManager.getLogger("io.ddd4j.data.logs.DefaultApiOperationLogProvider");
         Level previous = logger.getLevel();

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.guice;
+package io.ddd4j.guice.module;
 
 import com.google.inject.*;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -33,8 +33,8 @@ import java.util.Objects;
  * Usage:
  * <pre>{@code
  * Injector injector = Guice.createInjector(
- *     new Ddd4jGuiceModule(),
- *     new Ddd4jCommandGuiceModule(),
+ *     new GuiceRuntimeModule(),
+ *     new GuiceCommandModule(),
  *     // bind your command executors here
  * );
  * CommandBus commandBus = injector.getInstance(CommandBus.class);
@@ -44,7 +44,7 @@ import java.util.Objects;
  * @since 3.0.x
  */
 @Slf4j
-public class Ddd4jCommandGuiceModule extends AbstractModule {
+public class GuiceCommandModule extends AbstractModule {
 
     /**
      * 在 Guice 中绑定共享命令注册及总线装配。

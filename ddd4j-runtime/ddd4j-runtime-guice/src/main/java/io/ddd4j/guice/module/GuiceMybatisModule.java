@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.guice;
+package io.ddd4j.guice.module;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
@@ -44,7 +44,7 @@ import java.util.*;
  * @since 2.0.x
  */
 @Slf4j
-public class Ddd4jMybatisGuiceModule extends AbstractModule {
+public class GuiceMybatisModule extends AbstractModule {
 
     /**
      * 数据源
@@ -68,7 +68,7 @@ public class Ddd4jMybatisGuiceModule extends AbstractModule {
      *
      * @param dataSource 数据源
      */
-    public Ddd4jMybatisGuiceModule(DataSource dataSource) {
+    public GuiceMybatisModule(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
@@ -78,7 +78,7 @@ public class Ddd4jMybatisGuiceModule extends AbstractModule {
      * @param mapperInterface Mapper 接口类
      * @return 当前模块（链式调用）
      */
-    public Ddd4jMybatisGuiceModule addMapper(Class<?> mapperInterface) {
+    public GuiceMybatisModule addMapper(Class<?> mapperInterface) {
         this.mapperInterfaces.add(mapperInterface);
         return this;
     }
@@ -90,7 +90,7 @@ public class Ddd4jMybatisGuiceModule extends AbstractModule {
      * @param mapperInterface Mapper 接口类
      * @return 当前模块（链式调用）
      */
-    public Ddd4jMybatisGuiceModule bindRepository(Class<?> repositoryImpl, Class<?> mapperInterface) {
+    public GuiceMybatisModule bindRepository(Class<?> repositoryImpl, Class<?> mapperInterface) {
         this.repositoryToMapper.put(repositoryImpl, mapperInterface);
         this.mapperInterfaces.add(mapperInterface);
         return this;
@@ -102,7 +102,7 @@ public class Ddd4jMybatisGuiceModule extends AbstractModule {
      * @param configurer 构建 MyBatis-Plus 增强链的装配器
      * @return 当前 Guice 模块
      */
-    public Ddd4jMybatisGuiceModule enhancements(Ddd4jMybatisConfigurer configurer) {
+    public GuiceMybatisModule enhancements(Ddd4jMybatisConfigurer configurer) {
         this.configurer = Objects.requireNonNull(configurer, "configurer");
         return this;
     }

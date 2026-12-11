@@ -25,8 +25,9 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
+| 投影配置 | [QuarkusProjectionConfig](src/main/java/io/ddd4j/quarkus/config/QuarkusProjectionConfig.java) | 构建期选择和运行期装配使用同一组键。保留默认关闭、原 cron 默认值及引导任务校验时机 |
 | 启动与上下文 | [DddInitializer](src/main/java/io/ddd4j/quarkus/DddInitializer.java)、[Ddd4jQuarkusRuntime](src/main/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntime.java)、[DddContextInitializer](src/main/java/io/ddd4j/quarkus/context/DddContextInitializer.java) | 观察容器事件，核实上下文注册和销毁回调 |
-| Bean 与命令 | [DddCdiExtension](src/main/java/io/ddd4j/quarkus/extension/DddCdiExtension.java)、[QuarkusCommandBus](src/main/java/io/ddd4j/quarkus/command/QuarkusCommandBus.java) | 检查实际发现、替代 Bean 与迟到执行器 |
+| Bean 与命令 | [DomainService](src/main/java/io/ddd4j/quarkus/annotation/ddd/DomainService.java)、[QuarkusCommandBus](src/main/java/io/ddd4j/quarkus/command/QuarkusCommandBus.java) | 检查实际发现、替代 Bean 与迟到执行器 |
 | 投影选择 | [QuarkusCqrsProducer](src/main/java/io/ddd4j/quarkus/projection/QuarkusCqrsProducer.java)、[QuarkusJpaViewManager](src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java)、[QuarkusProjectionViewManager](src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionViewManager.java) | 确认构建期模式、视图管理器和来源 |
 | Quartz 任务 | [QuarkusViewScheduler](src/main/java/io/ddd4j/quarkus/scheduler/QuarkusViewScheduler.java)、[QuartzViewScheduleHandle](src/main/java/io/ddd4j/quarkus/scheduler/QuartzViewScheduleHandle.java)、[RunnableHolder](src/main/java/io/ddd4j/quarkus/scheduler/RunnableHolder.java)、[RunnableJob](src/main/java/io/ddd4j/quarkus/scheduler/RunnableJob.java) | 跟踪回调注册、任务提交、取消与重试 |
 
@@ -51,13 +52,15 @@ flowchart TB
 
 [DddInitializer](src/main/java/io/ddd4j/quarkus/DddInitializer.java) 观察 `StartupEvent` 和 `ShutdownEvent`，与 `Ddd4jQuarkusRuntime` 配合管理容器生命周期。CDI 负责 Bean 发现和注入，需保留业务替代 Bean、默认 Bean 唯一性及请求上下文恢复行为。
 
-- `annotation/ddd` 存放 CDI 组合注解，`context` 管理上下文，`extension` 存放 `DddCdiExtension`。核实扩展生效时要检查实际发现机制和启动路径。
+- ArC 通过 `annotation/ddd` 中的 CDI stereotype 发现服务。实体和值对象保持普通领域类型。`context` 管理上下文。
 - [QuarkusCqrsProducer](src/main/java/io/ddd4j/quarkus/projection/QuarkusCqrsProducer.java) 参与投影服务与位置仓储装配。保留 `ddd4j.quarkus.cqrs.projection.mode`，`durable` 使用持久投影，`legacy` 沿用原有 cron 和业务回调。
 - `scheduler` 中的 `QuarkusNumericProjectionScheduler`、`QuarkusViewScheduler`、`QuartzViewScheduleHandle`、`RunnableHolder`、`RunnableJob` 分担数值周期、Quartz 任务与取消句柄的适配。不能仅按类名相似合并两条调度路径。
 
 `DddInitializer` 重复启动后仍须恢复启动前的提供器。涉及请求上下文或销毁回调时，覆盖启用、异常退出和关闭路径。区分 `META-INF/beans.xml` 声明的发现模式与具体扩展是否被调用。
 
 ## 五、检查点仓储与投影装配
+
+启用 `durable` 时，CDI 优先使用应用提供的持久 `ProjectionPositionRepository`，可由合适的 `EntityManager` 装配。排查时同时核实生效的模式和实际选中的仓储。
 
 从 `ddd4j.quarkus.cqrs.projection.mode` 的构建期选择开始，区分 `legacy` 的 cron 回调和 `durable` 的持久投影。持久路径需核实 Quartz、JTA、位置仓储、事件来源和业务视图。默认内存路径不能证明重启可恢复。
 
@@ -97,7 +100,7 @@ flowchart TB
 ## 八、目录归属、待治理事项与兼容边界
 
 - 保留 `annotation/ddd` 的 CDI 组合注解和现有消费者。新增注解按标准归 `annotation`。`context` 负责请求作用域，`extension` 负责容器扩展。
-- 核对 `DddCdiExtension` 的发现配置和启动回调。仅有扩展类无法证明容器已加载它。
+- 用 ArC 容器验证服务的 stereotype、作用域和领域实体的 Bean 发现边界。
 - 保留数值周期和 Quartz 的调度、取消、关闭边界。持久化适配归 `repository/jpa`，不能将 JPA 仓储和事务逻辑复制到其他容器。
 
 上述历史路径在明确迁移前保留。修改逻辑时不要顺带移动公开类型、重命名配置键或改变资源所有权。
@@ -115,9 +118,9 @@ io.ddd4j.quarkus
 ├── annotation/     已有    组合注解和元注解适配
 │   └── ddd/
 ├── command/        必备    命令总线与执行器接入
+├── config/         已有    投影配置键、模式与引导任务校验
 ├── context/        已有    上下文、作用域和清理
 ├── event/          必备    领域事件发布与处理
-├── extension/      已有    容器扩展及生命周期回调
 ├── health/         已有    原生就绪检查
 ├── i18n/           必备    国际化提供器与消息装配
 ├── projection/     必备    视图管理、投影服务和启停
@@ -157,7 +160,7 @@ io.ddd4j.quarkus
 
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
-| CDI 生命周期 | [DddInitializerLifecycleTest](src/test/java/io/ddd4j/quarkus/DddInitializerLifecycleTest.java)、[DddCdiExtensionContractTest](src/test/java/io/ddd4j/quarkus/extension/DddCdiExtensionContractTest.java)、[Ddd4jQuarkusRuntimeTest](src/test/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntimeTest.java) | 启动、重复注册、销毁回调及原有提供器恢复 |
+| CDI 生命周期 | [DddInitializerLifecycleTest](src/test/java/io/ddd4j/quarkus/DddInitializerLifecycleTest.java)、[QuarkusStereotypeDiscoveryTest](src/test/java/io/ddd4j/quarkus/annotation/ddd/QuarkusStereotypeDiscoveryTest.java)、[Ddd4jQuarkusRuntimeTest](src/test/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntimeTest.java) | 启动、重复注册、销毁回调及原有提供器恢复 |
 | 命令路由 | [QuarkusCommandBusOverrideTest](src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusOverrideTest.java)、[QuarkusCommandBusTest](src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusTest.java) | 替代 Bean、重复注册、延迟发现与缓存 |
 | 投影选择 | [QuarkusBasicRuntimeTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusBasicRuntimeTest.java)、[QuarkusDisabledProjectionTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusDisabledProjectionTest.java)、[QuarkusLegacyCronExecutionTest](src/test/java/io/ddd4j/quarkus/scheduler/QuarkusLegacyCronExecutionTest.java)、[QuarkusCqrsRuntimeContractTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusCqrsRuntimeContractTest.java) | 基础、禁用、历史 cron 与 CQRS 路径分别验证 |
 | 任务所有权 | [QuartzProjectionOwnershipTest](src/test/java/io/ddd4j/quarkus/scheduler/QuartzProjectionOwnershipTest.java)、[QuarkusRuntimeLifecycleTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java) | 提交失败、取消重试及启停 |

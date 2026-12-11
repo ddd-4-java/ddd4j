@@ -115,6 +115,7 @@ jobs:
           scripts/test_license_policy.py
           scripts/test_workflow_line_baseline.py
           scripts/test_platform_cdi_resources.py
+          scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_package_move_requires_each_physical_source_and_pinned_evidence
           scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_missing_production_type_and_test_are_both_open
           scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_changed_error_code_fails_inventory_gate
           scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_old_target_class_does_not_count_as_current_api

@@ -21,7 +21,7 @@ import com.google.inject.Module;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.subject.Subject;
-import io.ddd4j.guice.Ddd4jGuiceModule;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.sample.javalin.satoken.config.AuthModule;
 import io.ddd4j.sample.javalin.satoken.goods.domain.Goods;
 import io.ddd4j.sample.javalin.satoken.rbac.RbacConfig;
@@ -103,7 +103,7 @@ public class JavalinSaTokenApplication {
         try {
             lifecycle.initializeSaToken();
             Module authModule = new AuthModule();
-            Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic(), authModule, new com.google.inject.AbstractModule() {
+            Injector injector = Guice.createInjector(GuiceDddModule.basic(), authModule, new com.google.inject.AbstractModule() {
                 @Override
                 protected void configure() {
                     bind(Subject.class).toInstance(new io.ddd4j.auth.satoken.subject.SaTokenSubject());

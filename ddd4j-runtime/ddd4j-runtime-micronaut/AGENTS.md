@@ -13,8 +13,10 @@ Micronaut Bean 工厂、投影调度及启停。通过 BeanContext、条件工�
 ```mermaid
 flowchart TB
     App["Micronaut BeanContext"] --> Entry["Ddd4jMicronautFactory"]
-    Entry --> Basic["条件 Bean 和核心 SPI"]
-    Entry -.-> Projection["MicronautProjectionFactory 与调度器"]
+    App --> Basic["命令、事件、主体与国际化条件工厂"]
+    Basic --> Entry
+    App -.-> Projection["MicronautProjectionFactory 与调度器"]
+    Projection -.-> Entry
     Basic --> Core["ddd4j-core 契约与公共算法"]
     Projection --> Core
 ```
@@ -25,7 +27,8 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| 基础 Bean | [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)、[Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java) | 检查缺省 Bean、应用覆盖与注册顺序 |
+| 默认命令与事件 | [MicronautCommandFactory](src/main/java/io/ddd4j/micronaut/command/MicronautCommandFactory.java)、[MicronautEventFactory](src/main/java/io/ddd4j/micronaut/event/MicronautEventFactory.java) | 分别检查注册表、总线和发布器是否缺失。应用提供其中一个 Bean 时，其他默认 Bean 仍按条件装配 |
+| 基础 Bean | [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)、[Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java) | 检查启动、就绪注册表和销毁回调顺序 |
 | 消息与身份 | [MicronautI18nFactory](src/main/java/io/ddd4j/micronaut/i18n/MicronautI18nFactory.java)、[MicronautSubjectFactory](src/main/java/io/ddd4j/micronaut/subject/MicronautSubjectFactory.java) | 跟随各自能力检查容器消息源和认证后端 |
 | 投影 Bean | [MicronautProjectionFactory](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java)、[MicronautProjectionViewManager](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java) | 先检查开关，再检查候选 Bean |
 | 调度与健康 | [MicronautProjectionScheduler](src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java)、[MicronautReadinessHealthIndicator](src/main/java/io/ddd4j/micronaut/health/MicronautReadinessHealthIndicator.java) | 核实重调度、关闭和就绪状态 |
@@ -49,7 +52,7 @@ flowchart TB
 
 ## 四、Micronaut 的装配入口与生命周期
 
-[Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 通过 `@Factory`、`@Requires` 及 Bean 生命周期装配 `Ddd4jMicronautRuntime` 和默认能力。单一职责工厂跟随实现放置，如 `i18n/MicronautI18nFactory`、`subject/MicronautSubjectFactory`。
+[Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 负责运行时启动、就绪注册表和关闭回调。`command/MicronautCommandFactory` 与 `event/MicronautEventFactory` 通过 `@Requires(missingBeans = …)` 提供缺省命令注册表、总线与事件发布器。国际化、主体和投影工厂也保留在各自的职责包。
 
 [MicronautProjectionFactory](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java) 受 `ddd4j.cqrs.projection.enabled=true` 控制。启用时由应用提供唯一的真实事件读取器和持久位置仓储，按条件装配服务、运行器、调度器和管理器。未启用时基础上下文仍可建立。注意首次提交、后续任务交错及部分启动失败时的资源释放和 SPI 恢复。
 
@@ -58,6 +61,8 @@ flowchart TB
 运行时启动时先处理可选的视图管理器，再登记核心 SPI 与主体。出现部分启动失败时检查已启动视图是否停止、已有注册是否恢复。清理异常不能覆盖原始启动异常，同一异常对象重复出现时要保留原对象。
 
 ## 五、检查点仓储与投影装配
+
+启用持久投影时，应用须在 BeanContext 提供一个持久 `ProjectionPositionRepository`。默认投影工厂使用这个 Bean 装配共享投影服务。
 
 关闭 `ddd4j.cqrs.projection.enabled` 时基础上下文仍能建立。启用时由应用提供唯一的真实事件读取器与持久位置仓储。核实 `@Requires` 条件、调度器的 `shutdown` 与管理器的 `stop` 回调，覆盖部分启动失败时的资源回收。
 
@@ -96,7 +101,7 @@ flowchart TB
 
 ## 八、目录归属、待治理事项与兼容边界
 
-- `MicronautI18nFactory`、`MicronautSubjectFactory`、`MicronautProjectionFactory` 跟随各自职责包。避免为统一工厂后缀将它们移到根包。
+- `MicronautCommandFactory`、`MicronautEventFactory`、`MicronautI18nFactory`、`MicronautSubjectFactory`、`MicronautProjectionFactory` 跟随各自职责包。避免为统一工厂后缀将它们移到根包。
 - 持久位置由外部 SPI 提供，不创建 `repository`。保留 `health` 下的原生健康指示器，不能仅凭装配了注册表认定检查已发布。
 - 保留 `Ddd4jMicronautRuntime` 的公开入口与销毁回调，部分启动失败时释放已创建的资源并恢复原有 SPI。
 
@@ -127,7 +132,7 @@ io.ddd4j.micronaut
 
 1. **六个核心目录必须齐全。** `command`、`event`、`i18n`、`projection`、`scheduler`、`subject` 均须包含有实际职责的实现或装配代码。
 2. **同一职责使用相同名称和层级。** 先按职责归类，再按必要的技术差异细分。不得恢复 `io.ddd4j.micronaut.cqrs` 或把旧 `io.ddd4j.data` 包放回本模块。
-3. **按职责放置可选实现。** 框架级入口保留在根包。`MicronautI18nFactory`、`MicronautSubjectFactory`、`MicronautProjectionFactory` 各归本职责包。原生指示器归 `health`，外部仓储不在本模块复制。
+3. **按职责放置可选实现。** 框架级入口保留在根包。`MicronautCommandFactory`、`MicronautEventFactory`、`MicronautI18nFactory`、`MicronautSubjectFactory`、`MicronautProjectionFactory` 各归本职责包。原生指示器归 `health`，外部仓储不在本模块复制。
 4. **不以占位代码补目录。** 不创建空包、仅含包说明的职责目录、无实际行为的转发类或空接口。新增专属目录时说明现有职责包无法承接的具体原因。
 5. **通用操作优先复用 `ddd4j-kit`。** 先确认本模块已有依赖和现成 API 的语义，保留依赖本框架的行为差异。
 6. **公共契约与算法归 `ddd4j-core`。** 命令路由、回放和投影算法复用内核。本模块保留发现、调用、作用域及生命周期适配。

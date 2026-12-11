@@ -16,6 +16,7 @@ package io.ddd4j.quarkus.projection;
 
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.quarkus.arc.DefaultBean;
 import io.quarkus.scheduler.Scheduled;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -47,7 +48,7 @@ public class QuarkusJpaProjectionService {
     /**
      * 执行兼容调度入口触发的投影处理。
      */
-    @Scheduled(cron = "${ddd4j.quarkus.cqrs.projection.bootstrap-cron:off}")
+    @Scheduled(cron = QuarkusProjectionConfig.BOOTSTRAP_CRON)
     void scheduled() {
         runOnce();
     }

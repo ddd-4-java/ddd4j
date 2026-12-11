@@ -25,7 +25,7 @@ import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.guice.Ddd4jGuiceModule;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.sample.javalin.shiro.config.AuthConfig;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
 import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
@@ -127,7 +127,7 @@ public class JavalinShiroApplication {
 
             // ==================== 2. 创建 Guice 注入器（共享 RBAC 仓储）====================
             Module authModule = new AuthModule(userRepository, roleRepository, permissionRepository, rbacService);
-            Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic(), authModule, new com.google.inject.AbstractModule() {
+            Injector injector = Guice.createInjector(GuiceDddModule.basic(), authModule, new com.google.inject.AbstractModule() {
                 @Override
                 protected void configure() {
                     bind(Subject.class).toInstance(new io.ddd4j.auth.shiro.subject.ShiroSubject());

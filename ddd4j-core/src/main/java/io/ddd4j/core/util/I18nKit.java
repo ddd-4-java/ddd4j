@@ -19,6 +19,7 @@ import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.Contexts;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.i18n.I18nProvider;
+import lombok.Getter;
 
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +43,7 @@ public final class I18nKit {
     /**
      * 当前使用的国际化消息提供器。
      */
+    @Getter
     private static volatile I18nProvider provider = I18nProvider.DEFAULT;
 
     /**
@@ -59,15 +61,6 @@ public final class I18nKit {
         if (Objects.nonNull(provider)) {
             I18nKit.provider = provider;
         }
-    }
-
-    /**
-     * 获取当前全局国际化提供者，供运行时在关闭时恢复先前状态。
-     *
-     * @return 当前全局国际化提供者
-     */
-    public static I18nProvider getProvider() {
-        return provider;
     }
 
     /**

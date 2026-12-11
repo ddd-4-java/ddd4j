@@ -13,5 +13,5 @@ public final class Consumer {
     /**
      * 当前消费者方案所使用的运行时实例。
      */
-    io.ddd4j.helidon.Ddd4jHelidonExtension runtime;
+    io.ddd4j.helidon.extension.Ddd4jHelidonExtension runtime;
 }

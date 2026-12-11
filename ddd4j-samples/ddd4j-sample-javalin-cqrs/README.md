@@ -30,9 +30,9 @@ Order DTO 包含 Money 与 lineCount，而既有共享查询表没有明细字�
 JDBC 驱动，含不换行空格 U+00A0 的无效 URL 会报错退出。已有订单表使用 order-jdbc 原迁移，事件表/位置表使用现有 JPA 映射，产品启动只
 validate，未增加 SQL、表或业务字段。
 
-- POST `/sample/orders`、`/sample/orders/lines`、`/sample/orders/{id}/payment?key=...`：R07 `Ddd4jGuiceModule.basic()` 的
+- POST `/sample/orders`、`/sample/orders/lines`、`/sample/orders/{id}/payment?key=...`：R07 `GuiceRuntimeModule.basic()` 的
   GuiceCommandBus → 共享 Order → JDBC 写模型/Outbox 同事务。
-- `Ddd4jProjectionGuiceModule` 显式接入真实事件读取器和 JPA 检查点，后台每 5 秒处理；POST `/sample/projections/orders/run`
+- `GuiceProjectionModule` 显式接入真实事件读取器和 JPA 检查点，后台每 5 秒处理；POST `/sample/projections/orders/run`
   可显式执行一次。
 - GET `/sample/orders/{id}`、POST `/sample/orders/query`：只读独立查询仓储，不回退写模型、Outbox 或 EventStore。
 - 中继单实例串行处理，按原 Outbox 消息 ID 去重；查询提交后再提交检查点，检查点失败依赖 UPSERT 重放。未声称跨库原子事务或多实例中继协议。
@@ -70,7 +70,7 @@ Javalin 本身 **没有 DI 容器**，所以本示例在 `main` 中手动 new �
 |-------------|----------|-------------------------|-----------------------------------------------|
 | Spring      | ✅       | `ddd4j-runtime-spring`  | 容器启动期扫描 `@Bean` 注入 BaseContext       |
 | Quarkus     | ✅ (CDI) | `ddd4j-runtime-quarkus` | CDI Observer 启动期注入 BaseContext           |
-| Guice       | ✅       | `ddd4j-runtime-guice`   | `Ddd4jGuiceModule#configure` 注入 BaseContext |
+| Guice       | ✅       | `ddd4j-runtime-guice`   | `GuiceRuntimeModule#configure` 注入 BaseContext |
 | **Javalin** | ❌       | 默认样例手动装配        | `start` 内由 `SpiRegistrationScope` 登记      |
 
 ---

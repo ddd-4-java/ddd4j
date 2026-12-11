@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.guice;
+package io.ddd4j.guice.module;
 
 import com.google.common.eventbus.EventBus;
 import com.google.inject.*;
@@ -21,6 +21,7 @@ import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.guice.GuiceConstants;
 import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.guice.event.GuiceDomainEventPublisher;
 import io.ddd4j.guice.i18n.GuiceI18nProvider;
@@ -44,25 +45,25 @@ import java.util.Objects;
  * 投影位置仓储默认使用内存实现。如需重启后保留投影进度，可使用 JDBC 持久化实现：
  * <pre>{@code
  * // 默认内存模式
- * Injector injector = Guice.createInjector(new Ddd4jGuiceModule());
+ * Injector injector = Guice.createInjector(new GuiceDddModule());
  *
  * // JDBC 持久化模式（覆盖默认内存绑定）
  * Injector injector = Guice.createInjector(
- *     Modules.override(new Ddd4jGuiceModule())
- *            .with(new Ddd4jJdbcProjectionGuiceModule(dataSource))
+ *     Modules.override(new GuiceDddModule())
+ *            .with(new GuiceJdbcProjectionModule(dataSource))
  * );
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @see Ddd4jJdbcProjectionGuiceModule
+ * @see GuiceJdbcProjectionModule
  * @since 2.0.x
  */
 @Slf4j
-public class Ddd4jGuiceModule extends AbstractModule {
+public class GuiceDddModule extends AbstractModule {
 
     /**
      * 创建基础运行时；仅安装核心 SPI 和空闲命令总线，不安装投影、存储或 ORM。
-     * 命令执行器仍通过现有 Ddd4jCommandGuiceModule 规则发现。
+     * 命令执行器仍通过现有 GuiceCommandModule 规则发现。
      *
      * @return 基础 Guice 模块
      */
@@ -70,12 +71,9 @@ public class Ddd4jGuiceModule extends AbstractModule {
         return new AbstractModule() {
             @Override
             protected void configure() {
-                bind(Ddd4jGuiceRuntime.class).asEagerSingleton();
-                bind(DomainEventPublisher.class).to(GuiceDomainEventPublisher.class).in(Singleton.class);
-                bind(SubjectProvider.class).to(GuiceSubjectProvider.class).in(Singleton.class);
-                bind(I18nProvider.class).to(GuiceI18nProvider.class).in(Singleton.class);
+                install(new GuiceCoreModule());
                 bind(EventBus.class).toInstance(new EventBus());
-                install(new Ddd4jCommandGuiceModule());
+                install(new GuiceCommandModule());
             }
         };
     }
@@ -85,19 +83,14 @@ public class Ddd4jGuiceModule extends AbstractModule {
      */
     @Override
     protected void configure() {
-        // 启动期注册并托管全局 SPI；应用关闭时可从 Injector 获取后调用 close()。
-        bind(Ddd4jGuiceRuntime.class).asEagerSingleton();
-        // 注册 3 个核心 SPI
-        bind(DomainEventPublisher.class).to(GuiceDomainEventPublisher.class).in(Singleton.class);
-        bind(SubjectProvider.class).to(GuiceSubjectProvider.class).in(Singleton.class);
-        bind(I18nProvider.class).to(GuiceI18nProvider.class).in(Singleton.class);
+        install(new GuiceCoreModule());
         bind(ProjectionPositionRepository.class).to(InMemoryProjectionPositionRepository.class).in(Singleton.class);
         // 默认线程池大小绑定（可通过 GuicePropertyLoader 覆盖）
         bindConstant().annotatedWith(Names.named(GuiceConstants.VIEW_MANAGER_THREAD_POOL_SIZE_KEY)).to(GuiceConstants.DEFAULT_THREAD_POOL_SIZE);
         bind(GuiceViewManager.class).in(Singleton.class);
         bind(ViewManager.class).to(GuiceViewManager.class);
         bind(ViewScheduler.class).to(GuiceViewManager.class);
-        install(new Ddd4jCommandGuiceModule());
+        install(new GuiceCommandModule());
     }
 
     /**

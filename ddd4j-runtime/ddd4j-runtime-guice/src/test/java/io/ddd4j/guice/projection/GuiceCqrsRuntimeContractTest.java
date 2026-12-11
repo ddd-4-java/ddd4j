@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice.projection;
 
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.repository.GuiceInMemoryProjectionPositionRepository;
 import io.ddd4j.guice.repository.GuiceJdbcProjectionPositionRepository;
 
@@ -73,7 +74,7 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     }
 
     /**
-     * 根据本次调用更新 <code>previous = com.google.inject.Guice.createInjector(new io.ddd4j.guice.Ddd4jGuiceModule())</code>、<code>priorRuntime = previous.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class)</code>，用于后续测试步骤。
+     * 根据本次调用更新 <code>previous = com.google.inject.Guice.createInjector(new io.ddd4j.guice.module.GuiceRuntimeModule())</code>、<code>priorRuntime = previous.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class)</code>，用于后续测试步骤。
      *
      * @param prior           传给 <code>"empty".equals(prior)</code> 的 <code>String</code> 输入
      * @param projectionFirst 传给 <code>org.junit.jupiter.api.Assertions.assertThrows()</code> 的 <code>boolean</code> 输入
@@ -91,7 +92,7 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         io.ddd4j.guice.Ddd4jGuiceRuntime priorRuntime = null;
         ViewScheduler.ViewScheduleHandle priorHandle = null;
         if (!"empty".equals(prior)) {
-            previous = com.google.inject.Guice.createInjector(new io.ddd4j.guice.Ddd4jGuiceModule());
+            previous = com.google.inject.Guice.createInjector(new GuiceDddModule());
             priorRuntime = previous.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class);
             priorHandle = previous.getInstance(GuiceViewManager.class).scheduleAtFixedRate("prior-runtime", 3600, () -> {
             });
@@ -109,7 +110,9 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         io.ddd4j.guice.context.GuiceContext.setAttribute("r07-prior", "untouched");
         java.util.List<io.ddd4j.core.cqrs.readmodel.ProjectionView<Object>> views = java.util.List.of(
                 startupView("scheduled-first", "0/3600"), startupView("fails-second", "invalid-cron"));
-        GuiceInMemoryProjectionPositionRepository repository = new GuiceInMemoryProjectionPositionRepository();
+        org.h2.jdbcx.JdbcDataSource positions = new org.h2.jdbcx.JdbcDataSource();
+        positions.setURL("jdbc:h2:mem:guice_rollback_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1");
+        GuiceJdbcProjectionPositionRepository repository = new GuiceJdbcProjectionPositionRepository(positions);
         io.ddd4j.core.cqrs.readmodel.EventChunkReader<Object> reader = (stream, from, size, types) ->
                 io.ddd4j.core.cqrs.readmodel.EventChunk.empty(from);
         io.ddd4j.core.cqrs.readmodel.ProjectionRunner<Object> runner = new io.ddd4j.core.cqrs.readmodel.ProjectionRunner<>(
@@ -132,7 +135,7 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
             }
         };
         com.google.inject.Module projection = com.google.inject.util.Modules.override(
-                new io.ddd4j.guice.Ddd4jProjectionGuiceModule(views)).with(new com.google.inject.AbstractModule() {
+                new io.ddd4j.guice.module.GuiceProjectionModule(views)).with(new com.google.inject.AbstractModule() {
             @Override
             protected void configure() {
                 bind(GuiceViewManager.class).toInstance(manager);
@@ -147,9 +150,9 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
             com.google.inject.CreationException failure = org.junit.jupiter.api.Assertions.assertThrows(
                     com.google.inject.CreationException.class, () -> {
                         if (projectionFirst) {
-                            com.google.inject.Guice.createInjector(projection, io.ddd4j.guice.Ddd4jGuiceModule.basic());
+                            com.google.inject.Guice.createInjector(projection, GuiceDddModule.basic());
                         } else {
-                            com.google.inject.Guice.createInjector(io.ddd4j.guice.Ddd4jGuiceModule.basic(), projection);
+                            com.google.inject.Guice.createInjector(GuiceDddModule.basic(), projection);
                         }
                     });
             org.junit.jupiter.api.Assertions.assertTrue(failure.getMessage().contains("Unsupported cron expression format: invalid-cron"));
@@ -188,13 +191,13 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
      */
     @org.junit.jupiter.api.Test
     void basicHasNoProjectionAndLegacyKeepsMemoryDefault() {
-        com.google.inject.Injector basic = com.google.inject.Guice.createInjector(io.ddd4j.guice.Ddd4jGuiceModule.basic());
+        com.google.inject.Injector basic = com.google.inject.Guice.createInjector(GuiceDddModule.basic());
         try (io.ddd4j.guice.Ddd4jGuiceRuntime runtime = basic.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class)) {
             org.junit.jupiter.api.Assertions.assertNull(basic.getExistingBinding(com.google.inject.Key.get(ProjectionPositionRepository.class)));
             org.junit.jupiter.api.Assertions.assertNull(basic.getExistingBinding(com.google.inject.Key.get(ViewManager.class)));
             org.junit.jupiter.api.Assertions.assertNotNull(basic.getInstance(CommandBus.class));
         }
-        com.google.inject.Injector legacy = com.google.inject.Guice.createInjector(new io.ddd4j.guice.Ddd4jGuiceModule());
+        com.google.inject.Injector legacy = com.google.inject.Guice.createInjector(new GuiceDddModule());
         try (io.ddd4j.guice.Ddd4jGuiceRuntime runtime = legacy.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class)) {
             org.junit.jupiter.api.Assertions.assertInstanceOf(io.ddd4j.core.cqrs.readmodel.InMemoryProjectionPositionRepository.class,
                     legacy.getInstance(ProjectionPositionRepository.class));
@@ -211,8 +214,8 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     void explicitProjectionRejectsMissingRepositoryAndReaderAtInjectorCreation() {
         for (boolean supplyRepository : new boolean[]{false, true}) {
             org.junit.jupiter.api.Assertions.assertThrows(com.google.inject.CreationException.class, () ->
-                    com.google.inject.Guice.createInjector(io.ddd4j.guice.Ddd4jGuiceModule.basic(),
-                            new io.ddd4j.guice.Ddd4jProjectionGuiceModule(java.util.List.of()),
+                    com.google.inject.Guice.createInjector(GuiceDddModule.basic(),
+                            new io.ddd4j.guice.module.GuiceProjectionModule(java.util.List.of()),
                             new com.google.inject.AbstractModule() {
                                 protected void configure() {
                                     if (supplyRepository) {
@@ -262,8 +265,8 @@ class GuiceCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
                 delivered.addAndGet(events.size());
             }
         };
-        com.google.inject.Injector injector = com.google.inject.Guice.createInjector(io.ddd4j.guice.Ddd4jGuiceModule.basic(),
-                new io.ddd4j.guice.Ddd4jProjectionGuiceModule(java.util.List.of(view)), new com.google.inject.AbstractModule() {
+        com.google.inject.Injector injector = com.google.inject.Guice.createInjector(GuiceDddModule.basic(),
+                new io.ddd4j.guice.module.GuiceProjectionModule(java.util.List.of(view)), new com.google.inject.AbstractModule() {
                     protected void configure() {
                         bind(ProjectionPositionRepository.class).toInstance(repository);
                         bind(new com.google.inject.TypeLiteral<io.ddd4j.core.cqrs.readmodel.EventChunkReader<Object>>() {

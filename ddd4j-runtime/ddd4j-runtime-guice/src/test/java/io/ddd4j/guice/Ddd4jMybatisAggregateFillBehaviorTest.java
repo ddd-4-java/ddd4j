@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.module.GuiceMybatisModule;
 import com.baomidou.mybatisplus.enhance.plugins.inner.QueryResultCallbackInterceptor;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -73,7 +74,7 @@ class Ddd4jMybatisAggregateFillBehaviorTest {
      */
     @Test
     void fillsMapperAggregateExactlyOnceThroughGuiceAfterARealQuery() {
-        SqlSessionFactory factory = new Ddd4jMybatisGuiceModule(dataSource())
+        SqlSessionFactory factory = new GuiceMybatisModule(dataSource())
                 .addMapper(AggregateMapper.class)
                 .sqlSessionFactory();
 

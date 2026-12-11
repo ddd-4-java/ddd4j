@@ -1,5 +1,6 @@
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
@@ -32,7 +33,7 @@ class QuarkusImplicitProjectionTest {
         public Map<String, String> getConfigOverrides() {
             Map<String, String> settings = new HashMap<>();
             settings.put("r08.legacy-subclass", "true");
-            settings.put(QuarkusJpaViewManager.CRON_KEY, "0/1 * * * * ?");
+            settings.put(QuarkusProjectionConfig.CRON_KEY, "0/1 * * * * ?");
             return settings;
         }
     }

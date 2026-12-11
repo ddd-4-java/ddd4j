@@ -18,6 +18,34 @@ SCRIPT = Path(__file__).with_name("verify-three-line-structure-api-parity.py")
 
 
 class ThreeLineInventoryTest(unittest.TestCase):
+    def test_package_move_requires_each_physical_source_and_pinned_evidence(self):
+        base = "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/"
+        old, new = base + "Ddd4jDemoGuiceModule.java", base + "module/GuiceDemoModule.java"
+        test = "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/DemoTest.java"
+        sources = ["package io.ddd4j.guice;\nclass Ddd4jDemoGuiceModule {}",
+                   "package io.ddd4j.guice.module;\nclass GuiceDemoModule {}",
+                   "package io.ddd4j.guice;\nclass Ddd4jDemoGuiceModule {}"]
+        for root, actual, source in zip(self.roots, (old, new, old), sources):
+            self.write(root, actual, source)
+            self.write(root, test, "class DemoTest {}")
+        policy = json.loads(self.policy.read_text())
+        policy["runtimePackageMovesOnJdk17"] = {old: new}
+        policy["platformSyntaxMappings"] = [{
+            "path": old, "sourceSha256": [hashlib.sha256(s.encode()).hexdigest() for s in sources],
+            "evidence": test, "testSha256": hashlib.sha256(b"class DemoTest {}").hexdigest(),
+            "reason": "Guice Module package move",
+        }]
+        self.policy.write_text(json.dumps(policy))
+        result, _ = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.write(self.roots[1], old, sources[0])
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
+        (self.roots[1] / old).unlink()
+        self.write(self.roots[1], test, "class ChangedTest {}")
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
+
     def test_inherited_web_contract_requires_each_line_contract_hash(self):
         test = "ddd4j-web/demo/src/test/java/example/AdapterWebContractTest.java"
         contract = "ddd4j-web/testkit/src/main/java/example/AbstractWebContractTest.java"
@@ -207,7 +235,8 @@ class ThreeLineInventoryTest(unittest.TestCase):
         modern = prefix + "jakarta.enterprise.inject.spi.Extension"
         provider = "io.ddd4j.helidon.Ddd4jHelidonExtension\n"
         self.write(self.roots[0], legacy, provider)
-        self.write(self.roots[1], modern, provider)
+        jdk17_provider = "io.ddd4j.helidon.extension.Ddd4jHelidonExtension\n"
+        self.write(self.roots[1], modern, jdk17_provider)
         self.write(self.roots[2], modern, provider)
 
         def status(path):
@@ -222,6 +251,8 @@ class ThreeLineInventoryTest(unittest.TestCase):
         self.assertEqual("OPEN", status(legacy))
         self.assertEqual("OPEN", status(modern))
         self.write(self.roots[2], modern, provider)
+        self.write(self.roots[1], modern, provider)
+        self.assertEqual("OPEN", status(modern))
         (self.roots[1] / modern).unlink()
         self.assertEqual("OPEN", status(legacy))
         self.assertEqual("OPEN", status(modern))

@@ -8,7 +8,7 @@
 
 Helidon MP 的 CDI 扩展、配置与显式投影。Helidon MP 依赖 CDI Extension 的发现和生命周期，SE 由应用显式创建组件。两条入口共享核心契约，装配方式与资源所有权分别核实。
 
-本指南适用于 2.0.x（JDK 17）。MP 扩展入口见 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+本指南适用于 2.0.x（JDK 17）。MP 扩展入口见 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -25,7 +25,8 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| MP 容器入口 | [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java)、[Ddd4jHelidonConfig](src/main/java/io/ddd4j/helidon/Ddd4jHelidonConfig.java) | 核实服务注册、配置键及 CDI 启停阶段 |
+| CDI 回调与引用管理 | [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)、[HelidonBeanResolver](src/main/java/io/ddd4j/helidon/extension/HelidonBeanResolver.java) | 按部署解析原始及泛型 Bean 并去重。扩展停止或启动失败时取回本次持有的创建上下文，逐一释放 |
+| MP 容器入口 | [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)、[Ddd4jHelidonConfig](src/main/java/io/ddd4j/helidon/Ddd4jHelidonConfig.java) | 核实服务注册、配置键及 CDI 启停阶段 |
 | 运行时与命令 | [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)、[HelidonCommandBus](src/main/java/io/ddd4j/helidon/command/HelidonCommandBus.java) | 区分 CDI 中已有总线与独立工厂 |
 | 显式投影 | [HelidonProjectionViewManager](src/main/java/io/ddd4j/helidon/projection/HelidonProjectionViewManager.java)、[HelidonProjectionScheduler](src/main/java/io/ddd4j/helidon/scheduler/HelidonProjectionScheduler.java) | 核实视图来源、持久位置和调度所有权 |
 | 就绪检查 | [HelidonReadinessHealthCheck](src/main/java/io/ddd4j/helidon/health/HelidonReadinessHealthCheck.java) | 核实扩展登记的注册表和实际健康报告 |
@@ -49,7 +50,7 @@ MP 通过 BeanManager 的 CDI 事件能力发布领域事件，SE 路径按实�
 
 ## 四、Helidon 的装配入口与生命周期
 
-MP 通过 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java) 接入 CDI 生命周期，由 [Extension 服务文件](src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension) 注册。根包还保留 `Ddd4jHelidonConfig` 与 `Ddd4jHelidonRuntime`。
+MP 通过 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 接入 CDI 生命周期，由 [Extension 服务文件](src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension) 注册。运行时装配、启动与释放逻辑均在 `extension`。根包还保留 `Ddd4jHelidonConfig` 与 `Ddd4jHelidonRuntime`。
 
 MP 使用 `ddd4j.cqrs.projection.enabled=true` 显式启用投影并提供事件来源、持久位置和视图。SE 保留公开工厂和应用手动接线。扩展启动失败时释放已取得的引用，关闭多个资源时保留首个失败并继续释放余项。移动扩展类时必须同步 SPI 文件中的完整类名。
 
@@ -58,6 +59,8 @@ MP 使用 `ddd4j.cqrs.projection.enabled=true` 显式启用投影并提供事件
 `AfterBeanDiscovery` 阶段注册就绪状态和可选投影能力。`AfterDeploymentValidation` 阶段取得所需 Bean、启动运行时与显式投影。`BeforeShutdown` 阶段停止并释放已取得的引用。SE 入口由应用完成相应接线与关闭，不能把 MP 的自动发现当作 SE 的默认行为。
 
 ## 五、检查点仓储与投影装配
+
+启用持久投影时，MP 从 CDI 解析应用提供的持久 `ProjectionPositionRepository`，SE 由应用在创建投影组件时接线。
 
 MP 显式设置 `ddd4j.cqrs.projection.enabled=true` 后，检查应用提供的事件来源、持久位置与业务视图。SE 由应用手动装配并管理生命周期。启动失败要回滚已取得的运行时引用，关闭多个资源时保留首个失败并继续释放其余资源。
 
@@ -96,7 +99,7 @@ MP 通过 `registerReadinessRegistry(...)` 暴露注册表。核对原生健康�
 
 ## 八、目录归属、待治理事项与兼容边界
 
-- 保留根包 `Ddd4jHelidonConfig`、`Ddd4jHelidonExtension` 和 `Ddd4jHelidonRuntime` 公开入口。新增框架配置归 `config`，新增容器扩展归 `extension`。
+- 保留根包 `Ddd4jHelidonConfig` 和 `Ddd4jHelidonRuntime` 公开入口。CDI 扩展及其观察方法归 `extension`。新增框架配置归 `config`，新增容器扩展归 `extension`。
 - 迁移 CDI 扩展时同步更新 `META-INF/services/jakarta.enterprise.inject.spi.Extension`，保留原服务接口与配置键，并检查 MP 实际启动。
 - SE 显式工厂和 MP 发现机制分开维护。位置存储来自应用，避免强制引入 ORM。
 
@@ -114,6 +117,7 @@ MP 通过 `registerReadinessRegistry(...)` 暴露注册表。核对原生健康�
 io.ddd4j.helidon
 ├── command/        必备    命令总线与执行器接入
 ├── event/          必备    领域事件发布与处理
+├── extension/      已有    CDI 生命周期观察、Bean 解析与引用跟踪
 ├── health/         已有    原生就绪检查
 ├── i18n/           必备    国际化提供器与消息装配
 ├── projection/     必备    视图管理、投影服务和启停
@@ -121,13 +125,13 @@ io.ddd4j.helidon
 └── subject/        必备    主体提供器和身份接入
 ```
 
-「必备」表示必须有真实实现或装配。「已有」记录本模块实际使用的专属目录，迁移要求见 9.3。根包公开入口包括 `Ddd4jHelidonConfig`、`Ddd4jHelidonExtension`、`Ddd4jHelidonRuntime`。
+「必备」表示必须有真实实现或装配。「已有」记录本模块实际使用的专属目录，迁移要求见 9.3。根包公开入口包括 `Ddd4jHelidonConfig`和 `Ddd4jHelidonRuntime`。
 
 ### 9.2 九条执行规则
 
 1. **六个核心目录必须齐全。** `command`、`event`、`i18n`、`projection`、`scheduler`、`subject` 均须包含有实际职责的实现或装配代码。
 2. **同一职责使用相同名称和层级。** 先按职责归类，再按必要的技术差异细分。不得恢复 `io.ddd4j.helidon.cqrs` 或把旧 `io.ddd4j.data` 包放回本模块。
-3. **按职责放置可选实现。** 容器扩展归 `extension`，框架配置归 `config`，原生健康检查归 `health`。保留当前根包的公开配置、扩展与 Runtime，接收外部位置仓储。
+3. **按职责放置可选实现。** 容器扩展归 `extension`，框架配置归 `config`，原生健康检查归 `health`。SPI 服务入口指向 `extension` 中的扩展，根包保留公开配置和 Runtime。启用持久投影时必须解析到应用提供的持久检查点仓储。
 4. **不以占位代码补目录。** 不创建空包、仅含包说明的职责目录、无实际行为的转发类或空接口。新增专属目录时说明现有职责包无法承接的具体原因。
 5. **通用操作优先复用 `ddd4j-kit`。** 先确认本模块已有依赖和现成 API 的语义，保留依赖本框架的行为差异。
 6. **公共契约与算法归 `ddd4j-core`。** 命令路由、回放和投影算法复用内核。本模块保留发现、调用、作用域及生命周期适配。
@@ -151,7 +155,7 @@ io.ddd4j.helidon
 
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
-| 扩展生命周期 | [Ddd4jHelidonExtensionTest](src/test/java/io/ddd4j/helidon/Ddd4jHelidonExtensionTest.java)、[HelidonServerBootTest](src/test/java/io/ddd4j/helidon/HelidonServerBootTest.java) | 原生发现、已有 Bean、失败回滚与清理顺序 |
+| 扩展生命周期 | [Ddd4jHelidonExtensionTest](src/test/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtensionTest.java)、[HelidonServerBootTest](src/test/java/io/ddd4j/helidon/HelidonServerBootTest.java) | 原生发现、已有 Bean、失败回滚与清理顺序 |
 | 配置和持久投影 | [Ddd4jHelidonConfigTest](src/test/java/io/ddd4j/helidon/Ddd4jHelidonConfigTest.java)、[HelidonExplicitProjectionTest](src/test/java/io/ddd4j/helidon/HelidonExplicitProjectionTest.java) | 缺少配置和显式启用但无存储的场景 |
 | 命令与事件 | [HelidonCommandBusTest](src/test/java/io/ddd4j/helidon/command/HelidonCommandBusTest.java)、[HelidonDomainEventPublisherTest](src/test/java/io/ddd4j/helidon/event/HelidonDomainEventPublisherTest.java) | 执行器来源和领域事件交付 |
 | 运行时与健康 | [Ddd4jHelidonRuntimeTest](src/test/java/io/ddd4j/helidon/Ddd4jHelidonRuntimeTest.java)、[Ddd4jHelidonReadinessHealthCheckTest](src/test/java/io/ddd4j/helidon/health/Ddd4jHelidonReadinessHealthCheckTest.java) | 默认贡献者与报告映射 |

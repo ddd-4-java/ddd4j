@@ -15,67 +15,26 @@
 package io.ddd4j.micronaut;
 
 import io.ddd4j.core.cqrs.command.CommandBus;
-import io.ddd4j.core.cqrs.command.CommandRegistry;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.micronaut.command.MicronautCommandBus;
 import io.ddd4j.micronaut.projection.MicronautProjectionViewManager;
-import io.ddd4j.micronaut.event.MicronautDomainEventPublisher;
 import io.micronaut.context.BeanContext;
 import io.micronaut.context.annotation.Bean;
 import io.micronaut.context.annotation.Context;
 import io.micronaut.context.annotation.Factory;
-import io.micronaut.context.annotation.Requires;
-import io.micronaut.context.event.ApplicationEventPublisher;
 import jakarta.inject.Singleton;
 
 import java.util.Collection;
 
 /**
- * Micronaut 事件、命令和运行时生命周期的 Bean 装配。
+ * 组装 Micronaut 运行时及就绪注册表，托管启动和关闭。
  */
 @Factory
 public class Ddd4jMicronautFactory {
-
-    /**
-     * 把 Micronaut 事件发布器适配为领域事件发布端口。
-     *
-     * @param publisher 用来对外分发框架事件的发布器
-     * @return 支持发布 DDD4J 领域事件的框架适配器
-     */
-    @Singleton
-    @Requires(missingBeans = DomainEventPublisher.class)
-    DomainEventPublisher domainEventPublisher(ApplicationEventPublisher<Object> publisher) {
-        return new MicronautDomainEventPublisher(publisher);
-    }
-
-    /**
-     * 提供向 Micronaut 命令总线登记执行器的共享注册表。
-     *
-     * @return 新的命令执行器注册表
-     */
-    @Singleton
-    @Requires(missingBeans = CommandRegistry.class)
-    CommandRegistry commandRegistry() {
-        return new CommandRegistry();
-    }
-
-    /**
-     * 从 Micronaut 容器及显式注册项初始化应用命令总线。
-     *
-     * @param context  当前框架传入的执行或容器上下文
-     * @param registry 接收命令执行器的共享注册表
-     * @return 装配完毕的 Micronaut 命令总线
-     */
-    @Singleton
-    @Requires(missingBeans = CommandBus.class)
-    CommandBus commandBus(BeanContext context, CommandRegistry registry) {
-        return new MicronautCommandBus(context, registry);
-    }
 
     /**
      * 解析可选投影管理器，构造并启动当前 Micronaut 运行时。
@@ -113,4 +72,5 @@ public class Ddd4jMicronautFactory {
     RuntimeReadinessRegistry runtimeReadinessRegistry(Ddd4jMicronautRuntime runtime) {
         return runtime.readiness();
     }
+
 }

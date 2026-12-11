@@ -6,7 +6,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.*;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.core.type.AnnotationMetadata;
 
 /**
@@ -46,27 +45,11 @@ public final class SpringCommandConfig implements DeferredImportSelector {
     /**
      * 只判断已声明的 Bean 类型，不实例化总线或执行器。
      */
-    public static final class MissingCommandBus implements ConfigurationCondition {
-        /**
-         * 选择评估缺失 Bean 条件的配置阶段。
-         *
-         * @return Spring 注册配置 Bean 时评估的阶段
-         */
-        @Override
-        public ConfigurationPhase getConfigurationPhase() {
-            return ConfigurationPhase.REGISTER_BEAN;
-        }
+    public static final class MissingCommandBus extends MissingBeanCondition {
 
-        /**
-         * 检查当前容器是否需要注册相应的默认组件。
-         *
-         * @param context  当前框架传入的执行或容器上下文
-         * @param metadata 框架传入的注解元数据
-         * @return 满足默认组件的注册条件时返回 true
-         */
-        @Override
-        public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
-            return context.getBeanFactory().getBeanNamesForType(CommandBus.class, true, false).length == 0;
+        /** 在 Bean 注册阶段检查应用是否已提供 {@link CommandBus}。 */
+        public MissingCommandBus() {
+            super(CommandBus.class);
         }
     }
 }

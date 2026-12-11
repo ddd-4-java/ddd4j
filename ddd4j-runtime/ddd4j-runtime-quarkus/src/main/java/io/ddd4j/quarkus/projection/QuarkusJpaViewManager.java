@@ -14,6 +14,7 @@
  */
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ClientProxy;
@@ -51,18 +52,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @DefaultBean
 public class QuarkusJpaViewManager implements ViewManager {
 
-    /**
-     * 选择 Quarkus 投影运行模式的配置项。
-     */
-    static final String MODE_KEY = "ddd4j.quarkus.cqrs.projection.mode";
-    /**
-     * 读取 Quarkus 投影调度 Cron 表达式的配置项。
-     */
-    static final String CRON_KEY = "ddd4j.quarkus.cqrs.projection.cron";
-    /**
-     * 配置未给定时采用的默认投影 Cron 表达式。
-     */
-    static final String DEFAULT_CRON = "*/30 * * * * ?";
     /**
      * 运行状态标志
      */
@@ -154,36 +143,37 @@ public class QuarkusJpaViewManager implements ViewManager {
         if (running.get()) {
             return;
         }
-        String mode = config.getOptionalValue(MODE_KEY, String.class).orElse("off");
-        if (!List.of("off", "legacy", "durable").contains(mode)) {
+        String mode = QuarkusProjectionConfig.mode(config);
+        if (!List.of(QuarkusProjectionConfig.OFF, QuarkusProjectionConfig.LEGACY,
+                QuarkusProjectionConfig.DURABLE).contains(mode)) {
             throw new IllegalStateException("Unknown projection mode: " + mode);
         }
         boolean customLegacy = false;
         for (Instance.Handle<QuarkusJpaProjectionService> handle : legacyServices.handles()) {
             customLegacy |= handle.getBean().getBeanClass() != QuarkusJpaProjectionService.class;
         }
-        if ("durable".equals(mode)) {
+        if (QuarkusProjectionConfig.DURABLE.equals(mode)) {
             if (customLegacy) {
                 throw new IllegalStateException("Choose either durable views or the custom legacy projection service");
             }
             EventChunkReader<Object> reader = unique(readers, "EventChunkReader");
-            if (reader instanceof NoopEventChunkReader<?>) {
+            if (ClientProxy.unwrap(reader) instanceof NoopEventChunkReader<?>) {
                 throw new IllegalStateException("Durable projection cannot use NoopEventChunkReader");
             }
             ProjectionPositionRepository repository = unique(positionRepositories, "ProjectionPositionRepository");
-            if (repository instanceof InMemoryProjectionPositionRepository) {
+            if (ClientProxy.unwrap(repository) instanceof InMemoryProjectionPositionRepository) {
                 throw new IllegalStateException("Durable projection cannot use in-memory positions");
             }
             unique(transactionManagers, "JTA TransactionManager (quarkus-narayana-jta)");
             ProjectionRunner<Object> runner = unique(runners, "ProjectionRunner");
-            if (!(runner instanceof QuarkusProjectionRunner)) {
+            if (!(ClientProxy.unwrap(runner) instanceof QuarkusProjectionRunner)) {
                 throw new IllegalStateException("Enable durable projection mode during Quarkus augmentation to install its JTA runner");
             }
             // @DefaultBean 被覆盖时其观察者仍会运行：保留能力校验，但仅由 CDI 实际选中的实例装配任务。
             if (ownsLifecycle() && Objects.isNull(delegate)) {
                 delegate = QuarkusProjectionViewManager.assemble(unique(schedulers, "ViewScheduler"), runner, views);
             }
-        } else if ("legacy".equals(mode)) {
+        } else if (QuarkusProjectionConfig.LEGACY.equals(mode)) {
             QuarkusJpaProjectionService service = unique(legacyServices, "QuarkusJpaProjectionService");
             unique(positionRepositories, "ProjectionPositionRepository");
             if (ownsLifecycle()) {
@@ -247,8 +237,8 @@ public class QuarkusJpaViewManager implements ViewManager {
             // 与原 @Scheduled 共用平台表达式展开和 off/disabled 规则；不把 Quartz 方言交给数值解析器。
             String cron;
             try {
-                cron = SchedulerUtils.lookUpPropertyValue(config.getOptionalValue(CRON_KEY, String.class)
-                        .orElse(DEFAULT_CRON));
+                cron = SchedulerUtils.lookUpPropertyValue(config.getOptionalValue(QuarkusProjectionConfig.CRON_KEY, String.class)
+                        .orElse(QuarkusProjectionConfig.DEFAULT_CRON));
             } catch (NoClassDefFoundError missingQuartz) {
                 throw new IllegalStateException("Legacy projection scheduling requires the quarkus-quartz extension", missingQuartz);
             }

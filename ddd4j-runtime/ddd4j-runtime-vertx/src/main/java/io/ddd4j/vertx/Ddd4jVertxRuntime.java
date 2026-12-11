@@ -19,7 +19,10 @@ import io.ddd4j.core.context.SpiRegistrationScope;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.core.cqrs.readmodel.EventChunkReader;
+import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
+import io.ddd4j.core.cqrs.readmodel.ProjectionView;
+import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
@@ -30,6 +33,7 @@ import io.ddd4j.vertx.i18n.VertxI18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
 import io.ddd4j.vertx.command.VertxCommandBus;
+import io.ddd4j.vertx.projection.VertxProjectionFactory;
 import io.ddd4j.vertx.projection.VertxProjectionViewManager;
 import io.ddd4j.vertx.event.VertxDomainEventPublisher;
 import io.ddd4j.vertx.i18n.VertxI18nRegistration;
@@ -134,10 +138,7 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
     public static <E> Ddd4jVertxRuntime createWithProjection(Vertx vertx,
                                                              Collection<CommandExecutor<?>> executors, ProjectionPositionRepository repository,
                                                              EventChunkReader<E> reader, Collection<? extends ProjectionView<E>> views) {
-        ProjectionRunner<E> runner = projectionRunner(repository, reader);
-        @SuppressWarnings("unchecked")
-        Collection<ProjectionView<?>> actualViews = (Collection<ProjectionView<?>>) (Collection<?>) views;
-        VertxProjectionViewManager manager = VertxProjectionViewManager.create(vertx, actualViews, runner);
+        VertxProjectionViewManager manager = VertxProjectionFactory.owned(vertx, repository, reader, views);
         return attachProjection(vertx, executors, manager);
     }
 
@@ -157,30 +158,8 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
     public static <E> Ddd4jVertxRuntime createWithProjection(Vertx vertx,
                                                              Collection<CommandExecutor<?>> executors, ProjectionPositionRepository repository,
                                                              EventChunkReader<E> reader, Collection<? extends ProjectionView<E>> views, ViewScheduler scheduler) {
-        ProjectionRunner<E> runner = projectionRunner(repository, reader);
-        Objects.requireNonNull(scheduler, "Explicit projection requires a scheduler");
-        @SuppressWarnings("unchecked")
-        Collection<ProjectionView<?>> actualViews = (Collection<ProjectionView<?>>) (Collection<?>) views;
-        VertxProjectionViewManager manager = new VertxProjectionViewManager(scheduler, runner, actualViews);
+        VertxProjectionViewManager manager = VertxProjectionFactory.borrowed(scheduler, repository, reader, views);
         return attachProjection(vertx, executors, manager);
-    }
-
-    /**
-     * 将事件读取端口与共享投影执行服务装配为运行器。
-     *
-     * @param <E>        当前容器处理的组件或事件类型
-     * @param repository 保存并读取投影检查点的仓储
-     * @param reader     从事件源按位点分批读取事件的组件
-     * @return 执行已注册投影视图的投影运行器
-     */
-    private static <E> ProjectionRunner<E> projectionRunner(ProjectionPositionRepository repository,
-                                                            EventChunkReader<E> reader) {
-        Objects.requireNonNull(repository, "Explicit projection requires a position repository");
-        Objects.requireNonNull(reader, "Explicit projection requires an event reader");
-        if (repository instanceof InMemoryProjectionPositionRepository || reader instanceof NoopEventChunkReader<?>) {
-            throw new IllegalArgumentException("Explicit durable projection requires a real reader and persistent repository");
-        }
-        return new ProjectionRunner<>(new DefaultProjectionService(repository), reader);
     }
 
     /**

@@ -1,5 +1,6 @@
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
 import io.quarkus.test.junit.QuarkusTest;
@@ -63,12 +64,12 @@ class QuarkusRuntimeLifecycleTest {
         /**
          * 通过 <code>Collections.singletonMap()</code> 取得当前测试需要的结果。
          *
-         * @return 当前测试使用的结果，取自 <code>Collections.singletonMap(QuarkusJpaViewManager.CRON_KEY, "0/1 * * * * ?")</code>
+         * @return 当前测试使用的结果，取自 <code>Collections.singletonMap(QuarkusProjectionConfig.CRON_KEY, "0/1 * * * * ?")</code>
          */
         @Override
         public Map<String, String> getConfigOverrides() {
-            return Map.of(QuarkusJpaViewManager.MODE_KEY, "legacy",
-                    QuarkusJpaViewManager.CRON_KEY, "0/1 * * * * ?");
+            return Map.of(QuarkusProjectionConfig.MODE_KEY, "legacy",
+                    QuarkusProjectionConfig.CRON_KEY, "0/1 * * * * ?");
         }
     }
 }

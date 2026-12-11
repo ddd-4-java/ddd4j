@@ -1,18 +1,21 @@
-package io.ddd4j.guice;
+package io.ddd4j.guice.module;
 
 import com.google.inject.*;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.guice.GuiceConstants;
 import io.ddd4j.guice.projection.GuiceViewManager;
+import io.ddd4j.guice.repository.GuiceInMemoryProjectionPositionRepository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 /**
- * 显式投影能力，与 Ddd4jGuiceModule.basic() 配合。
+ * 显式投影能力，与 GuiceRuntimeModule.basic() 配合。
  * 必须绑定位置仓储和真实 EventChunkReader；缺少配置在 Injector 创建时失败。
  * 持久化实现由调用方选择已有 JDBC/JPA 仓储，本模块不创建存储或回退到内存/Noop。
  */
-public final class Ddd4jProjectionGuiceModule extends AbstractModule {
+public final class GuiceProjectionModule extends AbstractModule {
     /**
      * 由当前运行环境管理和调度的投影视图。
      */
@@ -23,7 +26,7 @@ public final class Ddd4jProjectionGuiceModule extends AbstractModule {
      *
      * @param views 业务投影视图
      */
-    public Ddd4jProjectionGuiceModule(Collection<? extends ProjectionView<Object>> views) {
+    public GuiceProjectionModule(Collection<? extends ProjectionView<Object>> views) {
         this.views = List.copyOf(views);
     }
 
@@ -49,6 +52,10 @@ public final class Ddd4jProjectionGuiceModule extends AbstractModule {
     @Provides
     @Singleton
     ProjectionService projectionService(ProjectionPositionRepository repository) {
+        if (repository instanceof InMemoryProjectionPositionRepository
+                || repository instanceof GuiceInMemoryProjectionPositionRepository) {
+            throw new IllegalStateException("Explicit Guice projection requires durable positions");
+        }
         return new DefaultProjectionService(repository);
     }
 
@@ -62,6 +69,9 @@ public final class Ddd4jProjectionGuiceModule extends AbstractModule {
     @Provides
     @Singleton
     ProjectionRunner<Object> projectionRunner(ProjectionService service, EventChunkReader<Object> reader) {
+        if (reader instanceof NoopEventChunkReader<?>) {
+            throw new IllegalStateException("Explicit Guice projection requires a real event source");
+        }
         return new ProjectionRunner<>(service, reader);
     }
 
@@ -76,6 +86,18 @@ public final class Ddd4jProjectionGuiceModule extends AbstractModule {
     @Singleton
     GuiceViewManager viewManager(ProjectionPositionRepository repository, ProjectionRunner<Object> runner) {
         return new GuiceViewManager(GuiceConstants.DEFAULT_THREAD_POOL_SIZE, repository, runner, views);
+    }
+
+    /**
+     * 显式投影已绑定时先完成启动，随后运行时再发布全局 SPI。
+     *
+     * @param injector 当前运行时使用的 Injector
+     */
+    public static void startIfInstalled(Injector injector) {
+        Binding<Startup> projectionStartup = injector.getExistingBinding(Key.get(Startup.class));
+        if (Objects.nonNull(projectionStartup)) {
+            projectionStartup.getProvider().get();
+        }
     }
 
     /**

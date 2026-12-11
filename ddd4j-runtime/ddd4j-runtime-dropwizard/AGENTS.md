@@ -25,6 +25,7 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
+| 持久投影装配 | [DropwizardProjectionFactory](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionFactory.java) | `withProjection(...)` 时校验依赖并保存视图快照，`run(...)` 时按 Environment 创建管理器，借用的调度器由调用方关闭 |
 | 应用接入 | [Ddd4jBundle](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java)、[Ddd4jDropwizardRuntime](src/main/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntime.java) | 从 Bundle.run 追到运行时注册和 Managed 启停 |
 | 事件与命令 | [DropwizardDomainEventPublisher](src/main/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisher.java)、[DropwizardCommandBus](src/main/java/io/ddd4j/dropwizard/command/DropwizardCommandBus.java) | 核实监听器、执行器集合与快照 |
 | 显式投影 | [DropwizardProjectionViewManager](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java)、[DropwizardProjectionScheduler](src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java) | 检查创建时机和自有、借用调度资源的边界 |
@@ -58,6 +59,8 @@ flowchart TB
 `run(...)` 先处理访问日志配置，再装配事件发布器、主体、命令和可选投影管理器。随后注册健康检查并托管运行时。基础 Bundle 只登记一个 Managed，不创建投影线程。`runtime()` 在完成装配前允许为空。执行器、监听器及视图集合需要保留快照语义。
 
 ## 五、检查点仓储与投影装配
+
+启用持久投影时，应用通过 `withProjection(...)` 提供持久 `ProjectionPositionRepository`，Bundle 按该绑定创建视图管理器。
 
 显式读侧使用 `withProjection(...)` 传入位置仓储、读取器与视图。缺少 reader 或 repository 时应在分配资源、修改全局状态之前失败。创建投影管理器时核实调度器由应用提供还是由 Environment 创建。
 

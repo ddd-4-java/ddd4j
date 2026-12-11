@@ -103,7 +103,7 @@ DomainEventPublisher publisher = Contexts.injectOrThrow(
 |-------------|----------------------------|-------------------------------|-----------------------------------------------|
 | Spring      | 有（`ApplicationContext`） | 有（`ddd4j-runtime-spring`）  | 容器启动期扫描 `@Bean` 注入                   |
 | Quarkus     | 有（CDI）                  | 有（`ddd4j-runtime-quarkus`） | CDI Observer 启动期注入                       |
-| Guice       | 有（`Injector`）           | 有（`ddd4j-runtime-guice`）   | `Ddd4jGuiceModule#configure` 注入             |
+| Guice       | 有（`Injector`）           | 有（`ddd4j-runtime-guice`）   | `GuiceRuntimeModule#configure` 注入             |
 | **Javalin** | **无**                     | **无**                        | **业务方在 main 里手动 `BaseContext.inject`** |
 
 Spring / Quarkus / Guice 需要独立 runtime 模块，因为它们要在容器启动期 **反射拿 SPI Bean**；

@@ -25,6 +25,7 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
+| 持久投影装配 | [VertxProjectionFactory](src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) | `owned` 由管理器持有调度器，`borrowed` 借用应用调度器。保留对仓储与读取器的校验，由 Runtime 负责挂接及启停 |
 | 运行时与命令 | [Ddd4jVertxRuntime](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java)、[VertxCommandBus](src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) | 确认调用方提供的实例与执行器快照 |
 | 本地事件 | [VertxDomainEventPublisher](src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java)、[LocalEventMessageCodec](src/main/java/io/ddd4j/vertx/event/LocalEventMessageCodec.java) | 跟踪 EventBus 本地消息与 Codec 名称 |
 | 请求服务 | [VertxI18nRegistration](src/main/java/io/ddd4j/vertx/i18n/VertxI18nRegistration.java)、[VertxSubjectProvider](src/main/java/io/ddd4j/vertx/subject/VertxSubjectProvider.java) | 核实请求覆盖和关闭后的服务恢复 |
@@ -56,6 +57,8 @@ flowchart TB
 基础工厂只接收 Vert.x 与执行器集合。显式投影工厂可以使用运行时创建的调度适配，也可接收调用方提供的调度器。`start()` 先启动已配置的视图管理器，再登记核心 SPI 与主体。`close()` 关闭投影管理器并撤销注册，不能关闭调用方持有的 Vert.x。
 
 ## 五、检查点仓储与投影装配
+
+启用持久投影时，应用通过 `createWithProjection(...)` 提供持久 `ProjectionPositionRepository`。同一仓储供受管视图的位点读取与提交使用。
 
 `createWithProjection(...)` 用传入的仓储与读取器构造投影运行器。保留 `VertxProjectionScheduler.create(vertx, views, runner)` 对传入实例的使用。timer 触发后在 worker 执行投影，失败交给 Vert.x 异常处理器，关闭时取消后续触发。
 

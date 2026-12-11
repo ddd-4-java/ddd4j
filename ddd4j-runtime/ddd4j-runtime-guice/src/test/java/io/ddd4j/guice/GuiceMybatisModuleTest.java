@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.module.GuiceMybatisModule;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.enhance.crypto.key.CryptoKeyMaterial;
@@ -39,9 +40,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 通过 <code>source.setURL()</code>、<code>Guice.createInjector()</code>、<code>module.initRepositories()</code> 验证 <code>Ddd4jMybatisGuiceModule</code> 的运行行为。
+ * 通过 <code>source.setURL()</code>、<code>Guice.createInjector()</code>、<code>module.initRepositories()</code> 验证 <code>GuiceMybatisModule</code> 的运行行为。
  */
-class Ddd4jMybatisGuiceModuleTest {
+class GuiceMybatisModuleTest {
     /**
      * 验证<code>injector.getInstance(InjectedRepository.class).getBaseMapper().ping()</code> 等于 <code>1</code>。
      */
@@ -49,7 +50,7 @@ class Ddd4jMybatisGuiceModuleTest {
     void injectsMapperIntoTheSingleAggregateRepository() {
         JdbcDataSource source = new JdbcDataSource();
         source.setURL("jdbc:h2:mem:repository_injection");
-        Ddd4jMybatisGuiceModule module = new Ddd4jMybatisGuiceModule(source)
+        GuiceMybatisModule module = new GuiceMybatisModule(source)
                 .addMapper(RepositoryMapper.class)
                 .bindRepository(InjectedRepository.class, RepositoryMapper.class);
         Injector injector = Guice.createInjector(module);
@@ -64,7 +65,7 @@ class Ddd4jMybatisGuiceModuleTest {
     void fillsMapperAggregateThroughTheEnhanceQueryChain() {
         JdbcDataSource dataSource = new JdbcDataSource();
         dataSource.setURL("jdbc:h2:mem:");
-        SqlSessionFactory factory = new Ddd4jMybatisGuiceModule(dataSource)
+        SqlSessionFactory factory = new GuiceMybatisModule(dataSource)
                 .addMapper(AggregateMapper.class)
                 .sqlSessionFactory();
         assertThat(factory.getConfiguration().getInterceptors()).hasSize(1);
@@ -89,7 +90,7 @@ class Ddd4jMybatisGuiceModuleTest {
     void injectedSessionMustManageAndRollbackTransaction() {
         JdbcDataSource dataSource = new JdbcDataSource();
         dataSource.setURL("jdbc:h2:mem:managed;DB_CLOSE_DELAY=-1");
-        Ddd4jMybatisGuiceModule module = new Ddd4jMybatisGuiceModule(dataSource).addMapper(WriteMapper.class);
+        GuiceMybatisModule module = new GuiceMybatisModule(dataSource).addMapper(WriteMapper.class);
         SqlSessionFactory factory = module.sqlSessionFactory();
         SqlSession session = module.sqlSession(factory);
         assertThat(session).isInstanceOf(org.apache.ibatis.session.SqlSessionManager.class);
@@ -172,7 +173,7 @@ class Ddd4jMybatisGuiceModuleTest {
                         cn.hutool.crypto.digest.HmacAlgorithm.HmacSHA256,
                         cn.hutool.crypto.Mode.CBC, cn.hutool.crypto.Padding.PKCS5Padding,
                         new StaticCryptoKeyProvider(key));
-        SqlSessionFactory factory = new Ddd4jMybatisGuiceModule(source).addMapper(CryptoMapper.class)
+        SqlSessionFactory factory = new GuiceMybatisModule(source).addMapper(CryptoMapper.class)
                 .enhancements(new io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer().encryption(handler).signature(true))
                 .sqlSessionFactory();
         try (SqlSession session = factory.openSession(true)) {

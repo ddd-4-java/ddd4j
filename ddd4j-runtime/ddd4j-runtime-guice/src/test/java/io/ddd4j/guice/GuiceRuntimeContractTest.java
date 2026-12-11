@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.module.GuiceDddModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import io.ddd4j.guice.context.GuiceContext;
@@ -36,9 +37,9 @@ class GuiceRuntimeContractTest extends AbstractRuntimeContractTest {
     /** 旧运行时先关闭时，活动运行时仍能使用其 Injector 和属性。 */
     @Test
     void closingOlderRuntimeKeepsCurrentInjectorAndAttributes() {
-        Injector older = Guice.createInjector(Ddd4jGuiceModule.basic());
+        Injector older = Guice.createInjector(GuiceDddModule.basic());
         try (Ddd4jGuiceRuntime olderRuntime = older.getInstance(Ddd4jGuiceRuntime.class)) {
-            Injector current = Guice.createInjector(Ddd4jGuiceModule.basic());
+            Injector current = Guice.createInjector(GuiceDddModule.basic());
             try (Ddd4jGuiceRuntime currentRuntime = current.getInstance(Ddd4jGuiceRuntime.class)) {
                 Object attribute = new Object();
                 GuiceContext.setAttribute("active-runtime", attribute);
@@ -57,13 +58,13 @@ class GuiceRuntimeContractTest extends AbstractRuntimeContractTest {
     /**
      * 为契约测试构造当前框架的运行实例。
      *
-     * <p>测试夹具会调用 <code>Guice.createInjector(new Ddd4jGuiceModule())</code>、<code>injector.getInstance(Ddd4jGuiceRuntime.class)</code>。</p>
+     * <p>测试夹具会调用 <code>Guice.createInjector(new GuiceRuntimeModule())</code>、<code>injector.getInstance(Ddd4jGuiceRuntime.class)</code>。</p>
      *
      * @return 待验证的运行时适配器
      */
     @Override
     protected RuntimeContract createRuntime() {
-        Injector injector = Guice.createInjector(new Ddd4jGuiceModule());
+        Injector injector = Guice.createInjector(new GuiceDddModule());
         Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class);
         return new RuntimeContractAdapter(runtime::start, runtime::close, new RuntimeFixtures().services(),
                 () -> runtime.readiness().readiness());

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.helidon;
+package io.ddd4j.helidon.extension;
 
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 

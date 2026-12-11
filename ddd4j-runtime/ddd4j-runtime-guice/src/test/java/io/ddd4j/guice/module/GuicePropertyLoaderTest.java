@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.guice.config;
+package io.ddd4j.guice.module;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;

@@ -1,5 +1,7 @@
 package io.ddd4j.guice;
 
+import io.ddd4j.guice.module.GuiceDddModule;
+import io.ddd4j.guice.module.GuiceLogsModule;
 import cn.hutool.core.lang.Snowflake;
 import com.google.common.base.Stopwatch;
 import com.google.inject.Guice;
@@ -183,7 +185,7 @@ class GuiceOptionalCapabilitiesTest {
      */
     public static class BasicProbe {
         /**
-         * 调用 <code>Class.forName()</code>、<code>Guice.createInjector()</code>、<code>Ddd4jGuiceModule.basic()</code> 执行当前夹具操作。
+         * 调用 <code>Class.forName()</code>、<code>Guice.createInjector()</code>、<code>GuiceRuntimeModule.basic()</code> 执行当前夹具操作。
          *
          * @param args 从命令行传入测试探针的参数
          * @throws Exception 反射访问被测成员时失败
@@ -199,7 +201,7 @@ class GuiceOptionalCapabilitiesTest {
                 } catch (ClassNotFoundException expected) {
                 }
             }
-            com.google.inject.Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic());
+            com.google.inject.Injector injector = Guice.createInjector(GuiceDddModule.basic());
             try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
                 if (Objects.nonNull(injector.getExistingBinding(com.google.inject.Key.get(
                         io.ddd4j.core.cqrs.readmodel.ViewManager.class)))) {
@@ -243,7 +245,7 @@ class GuiceOptionalCapabilitiesTest {
                 ThreadContext.put("request-id", "native-request");
                 ThreadContext.put("http-path", "/native/logs");
                 ThreadContext.put("client-ip", "192.0.2.5");
-                ApiOperationLogProvider provider = Guice.createInjector(new Ddd4jLogsGuiceModule())
+                ApiOperationLogProvider provider = Guice.createInjector(new GuiceLogsModule())
                         .getInstance(ApiOperationLogProvider.class);
                 ApiOperationLogAspect aspect = new ApiOperationLogAspect(new Snowflake(1, 1), provider);
                 assertEquals("native-request", aspect.getRequestId());

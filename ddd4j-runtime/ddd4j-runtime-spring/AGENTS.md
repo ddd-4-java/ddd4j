@@ -25,6 +25,7 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
+| 缺省 Bean 条件 | [MissingBeanCondition](src/main/java/io/ddd4j/spring/config/MissingBeanCondition.java) | 命令总线、投影调度器和管理器共用注册阶段判断。保留各自的 `@Conditional` 类型，不提前初始化 FactoryBean |
 | 基础配置 | [SpringCoreConfig](src/main/java/io/ddd4j/spring/config/SpringCoreConfig.java)、[SpringCommandConfig](src/main/java/io/ddd4j/spring/config/SpringCommandConfig.java)、[SpringProjectionConfig](src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java) | 基础 SPI、单例完成后的命令发现、投影调度分开装配 |
 | 上下文和注解 | [SpringContextBridge](src/main/java/io/ddd4j/spring/context/SpringContextBridge.java)、[AnnotationFusionVerifier](src/main/java/io/ddd4j/spring/annotation/AnnotationFusionVerifier.java) | 检查上下文桥接、组合注解和扫描范围 |
 | 投影位置 | [JpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepository.java)、[SpringJpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java) | 先确定实际实体与 Spring Data 仓储，再检查位置转换 |
@@ -59,6 +60,8 @@ flowchart TB
 命令事务与投影提交通过不同入口建立。改动执行器注册时经真实 Spring 代理调用命令，改动视图写入时沿 `ProjectionRunner` 检查具体的提交器与事务管理器。仅创建 `ApplicationContext` 不能说明两个入口都已生效。
 
 ## 五、检查点仓储与投影装配
+
+启用持久投影时，运行器必须由持久的 `ProjectionPositionRepository` 装配。应用可以使用本模块的 JPA 适配，也可以提供符合事务和恢复要求的外部实现。
 
 显式入口接收已装配的 `ProjectionRunner`，另有两条 Spring Data JPA 位置存储路径。先核对实体扫描范围和实际选中的仓储，再检查首次位置对象转换、保存、重启续读。不得把两个实体包一起扩大扫描。
 

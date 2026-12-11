@@ -64,20 +64,21 @@ Spring MVC 和 WebFlux 共用 Spring Runtime，Javalin 使用 Guice 接线。聚
 | `annotation` | 有 | 有 | 有 | — | — | — | — |
 | `aspect` | 有 | — | 有 | — | — | — | — |
 | `command` | 有 | 有 | 有 | 有 | 有 | 有 | 有 |
-| `config` | 有 | — | 有 | — | — | — | — |
+| `config` | 有 | 有 | — | — | — | — | — |
 | `context` | 有 | 有 | 有 | — | — | — | — |
 | `delivery` | 有 | — | — | — | — | — | — |
 | `event` | 有 | 有 | 有 | 有 | 有 | 有 | 有 |
-| `extension` | — | 有 | — | — | — | — | — |
+| `extension` | — | — | — | — | — | 有 | — |
 | `health` | — | 有 | — | 有 | — | 有 | 有 |
 | `i18n` | 有 | 有 | 有 | 有 | 有 | 有 | 有 |
+| `module` | — | — | 有 | — | — | — | — |
 | `projection` | 有 | 有 | 有 | 有 | 有 | 有 | 有 |
 | `properties` | 有 | — | — | — | — | — | — |
 | `repository` | 有 | 有 | 有 | — | — | — | — |
 | `scheduler` | 有 | 有 | 有 | 有 | 有 | 有 | 有 |
 | `subject` | 有 | 有 | 有 | 有 | 有 | 有 | 有 |
 | `util` | 有 | — | — | — | — | — | — |
-| **一级目录合计** | **14** | **11** | **11** | **7** | **6** | **7** | **7** |
+| **一级目录合计** | **14** | **12** | **12** | **7** | **6** | **8** | **7** |
 
 Spring、Quarkus、Guice 保留了组合注解、上下文和检查点适配等扩展。Micronaut、Vert.x、Helidon、Dropwizard 直接接收存储 SPI，目录更精简。旧的 `ddd4j-data-cqrs-*` 和 `ddd4j-data-projection-*` 中的容器装配已归入对应 Runtime，迁移背景、旧坐标和消费者引用见[迁移说明](../REFACTOR_MIGRATION.md)。
 
@@ -126,22 +127,22 @@ Spring、Quarkus、Guice 保留了组合注解、上下文和检查点适配等�
 
 [DddInitializer](ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/DddInitializer.java) 观察 `StartupEvent` 和 `ShutdownEvent`，与 `Ddd4jQuarkusRuntime` 配合管理容器生命周期。CDI 负责 Bean 发现和注入，需保留业务替代 Bean、默认 Bean 唯一性及请求上下文恢复行为。
 
-- `annotation/ddd` 存放 CDI 组合注解，`context` 管理上下文，`extension` 存放 `DddCdiExtension`。核实扩展生效时要检查实际发现机制和启动路径。
+- ArC 通过 `annotation/ddd` 中的 CDI stereotype 发现服务。实体和值对象保持普通领域类型。`context` 管理上下文。
 - [QuarkusCqrsProducer](ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusCqrsProducer.java) 参与投影服务与位置仓储装配。保留 `ddd4j.quarkus.cqrs.projection.mode`，`durable` 使用持久投影，`legacy` 沿用原有 cron 和业务回调。
 - `scheduler` 中的 `QuarkusNumericProjectionScheduler`、`QuarkusViewScheduler`、`QuartzViewScheduleHandle`、`RunnableHolder`、`RunnableJob` 分担数值周期、Quartz 任务与取消句柄的适配。不能仅按类名相似合并两条调度路径。
 
 ### 4.3 Guice 与 Javalin
 
-[Ddd4jGuiceModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jGuiceModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
+[GuiceRuntimeModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceRuntimeModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
 
-- `Ddd4jGuiceModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [Ddd4jProjectionGuiceModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jProjectionGuiceModule.java)，并绑定事件读取器和位置仓储。
+- `GuiceRuntimeModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [GuiceProjectionModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)，并绑定事件读取器和位置仓储。
 - 完整模块的 `configure()` 默认绑定内存仓储，`ViewManager` 和 `ViewScheduler` 同时绑定到 `GuiceViewManager` 单例。因而当前 `scheduler` 下只有 Javalin 专属调度实现。拆分时要保留单例、线程池、调度取消和关闭语义。
 - Javalin 的命令、投影和调度入口分别位于 `command/javalin/JavalinCommandBus`、`projection/javalin/JavalinProjectionViewManager`、`scheduler/javalin/JavalinProjectionScheduler`。保留显式工厂及专属子包。
-- 现有 Command、Projection、JDBC、Cache、Crypto、Logs、MyBatis 等 Guice Module 平铺根包。变更绑定或 provider 签名时，核实裁掉可选依赖后基础 Injector 仍能建立。
+- 基础、命令、投影、JDBC、扫描绑定及可选能力 Module 的实现都在 `module`。应用从该包直接引用对应的 Module。变更绑定或 provider 签名时核实基础 Injector 的可选依赖隔离。
 
 ### 4.4 Micronaut
 
-[Ddd4jMicronautFactory](ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 通过 `@Factory`、`@Requires` 及 Bean 生命周期装配 `Ddd4jMicronautRuntime` 和默认能力。单一职责工厂跟随实现放置，如 `i18n/MicronautI18nFactory`、`subject/MicronautSubjectFactory`。
+[Ddd4jMicronautFactory](ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 负责运行时启动、就绪注册表和关闭回调。`command/MicronautCommandFactory` 与 `event/MicronautEventFactory` 通过 `@Requires(missingBeans = …)` 提供缺省命令注册表、总线与事件发布器。国际化、主体和投影工厂也保留在各自的职责包。
 
 [MicronautProjectionFactory](ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java) 受 `ddd4j.cqrs.projection.enabled=true` 控制。启用时由应用提供唯一的真实事件读取器和持久位置仓储，按条件装配服务、运行器、调度器和管理器。未启用时基础上下文仍可建立。注意首次提交、后续任务交错及部分启动失败时的资源释放和 SPI 恢复。
 
@@ -153,7 +154,7 @@ Spring、Quarkus、Guice 保留了组合注解、上下文和检查点适配等�
 
 ### 4.6 Helidon
 
-MP 通过 [Ddd4jHelidonExtension](ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java) 接入 CDI 生命周期，由 [Extension 服务文件](ddd4j-runtime-helidon/src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension) 注册。根包还保留 `Ddd4jHelidonConfig` 与 `Ddd4jHelidonRuntime`。与 Quarkus 的 `extension` 目录差异属于现有组织方式。
+Helidon MP 的 CDI 扩展负责注册 Bean、启动运行时和关闭时释放引用。扩展实现位于 `extension`，服务描述符记录其完整类名。根包保留 `Ddd4jHelidonConfig` 和 `Ddd4jHelidonRuntime`。参见 [扩展实现](ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)和 [SPI 声明](ddd4j-runtime-helidon/src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension)。
 
 MP 使用 `ddd4j.cqrs.projection.enabled=true` 显式启用投影并提供事件来源、持久位置和视图。SE 保留公开工厂和应用手动接线。扩展启动失败时释放已取得的引用，关闭多个资源时保留首个失败并继续释放余项。移动扩展类时必须同步 SPI 文件中的完整类名。
 
@@ -165,7 +166,7 @@ MP 使用 `ddd4j.cqrs.projection.enabled=true` 显式启用投影并提供事件
 
 ## 五、检查点仓储与投影装配
 
-`repository` 表示运行时本身提供检查点存储适配。判断能否运行持久投影，还要检查实际选中的 `ProjectionPositionRepository`、`EventChunkReader`、视图及事务配置。
+七种运行时启用持久投影时都需要持久化的 `ProjectionPositionRepository`。应用可以使用框架专属适配，也可以接入已有数据组件或自行提供实现。还须检查 `EventChunkReader`、视图和事务装配。运行时的 `repository` 目录只存放该框架确实拥有的仓储适配。
 
 | 运行时 | 自带仓储适配 | 位置来源与接入方式 |
 |---|---|---|
@@ -221,7 +222,7 @@ flowchart TB
 |---|---|---|
 | Spring | [SpringCommandBus](ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/command/SpringCommandBus.java) | 实现 `CommandBus` 和 `SmartInitializingSingleton`，单例初始化完成后发现执行器，委托内核并由事务代理包装 |
 | Quarkus | [QuarkusCommandBus](ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/command/QuarkusCommandBus.java) | 实现 `CommandBus`，组合内核，适配 CDI、替代 Bean 和缺失路由发现 |
-| Guice | `GuiceCommandBus` | 继承 `DefaultCommandBus`，通过 `Ddd4jCommandGuiceModule` 绑定 |
+| Guice | `GuiceCommandBus` | 继承 `DefaultCommandBus`，通过 `GuiceCommandModule` 绑定 |
 | Javalin（Guice 模块内） | `JavalinCommandBus` | 继承 `DefaultCommandBus`，保留 `create(...)` 工厂 |
 | Micronaut | `MicronautCommandBus` | 继承 `DefaultCommandBus`，从 BeanContext 取得执行器 |
 | Vert.x | `VertxCommandBus` | 继承 `DefaultCommandBus`，由显式入口提供执行器 |
@@ -241,9 +242,9 @@ flowchart TB
 | 当前差异 | 目标归属 | 迁移注意事项 |
 |---|---|---|
 | Spring 为 `annotation`，Guice、Quarkus 为 `annotation/ddd` | 统一到 `annotation` | `ApplicationService` 等组合注解分别保留 Spring `@Service`、Guice `@Singleton`、CDI `@Stereotype` 和 `@ApplicationScoped` 等语义 |
-| Spring、Guice 有 `config`，Helidon 配置类在根包 | 框架级配置归 `config` | 保留配置键和默认行为，单一职责工厂跟随所属能力 |
-| Quarkus 有 `extension`，Helidon 扩展在根包 | 容器扩展归 `extension` | 检查 SPI 资源、发现机制和实际启动 |
-| 多个 Guice Module 平铺根包 | 专用依赖注入模块归 `module` | 保留公开入口与可选依赖隔离，避免基础接入强制加载 ORM 等组件 |
+| Spring、Quarkus、Guice 有 `config`，Helidon 配置类在根包 | 框架级配置归 `config` | 保留配置键和默认行为，单一职责工厂跟随所属能力 |
+| Helidon 的 CDI 扩展实现在 `extension`，SPI 指向扩展完整类名 | 容器扩展归 `extension` | 检查 SPI 资源、发现机制和实际启动 |
+| Guice 的注入模块均位于 `module` | 专用依赖注入模块归 `module` | 保留公开入口与可选依赖隔离，避免基础接入强制加载 ORM 等组件 |
 | Dropwizard 两个访问日志类在根包 | 优先核对日志扩展模块，确属运行时的日志适配归 `logging` | 检查工厂注册、外部类名引用和日志配置 |
 | 根包辅助类、类名前缀不一致 | 根包优先保留公开启动入口，内部类按职责命名 | 沿用公开 Config、Module、Factory、Extension、Bundle、Runtime 接入方式，不为统一前缀批量改名 |
 
@@ -297,8 +298,8 @@ io.ddd4j.{framework}
 
 1. **六个核心目录必须齐全。** `command`、`event`、`i18n`、`projection`、`scheduler`、`subject` 均须有实际实现或装配代码。允许由职责下的专属子包提供实现，如 Guice 的 `scheduler/javalin`。
 2. **同一职责使用相同名称和层级。** 先按职责归类，再按确有差异的技术实现细分。禁止重新引入 `io.ddd4j.{framework}.cqrs` 或把旧 `io.ddd4j.data` 包放回 Runtime。源码物理路径与 Java 包声明必须一致。
-3. **可选能力有实现时必须归入对应目录。** 先区分能力实现与容器接线。单一职责的工厂、提供器、注册器放在对应职责下，框架级配置、属性、注入模块及扩展分别归 `config`、`properties`、`module`、`extension`。已有公开入口按 9.3 保持兼容。
-4. **禁止为对称补空目录或空实现。** 不用占位类、空接口、仅含包说明的目录或无实际作用的转发层凑齐结构。接收外部仓储时无需自建 `repository`，只有框架原生健康检查适配才需要 `health`。
+3. **可选能力有实现时必须归入对应目录。** 先区分能力实现与容器接线。单一职责的工厂、提供器、注册器放在对应职责下，框架级配置、属性、注入模块及扩展分别归 `config`、`properties`、`module`、`extension`。已有公开入口按 9.3 保持兼容。兼容类只保留必要的构造、转发或 SPI 入口，实际装配和回调仍归对应职责包。
+4. **禁止为对称补空目录或空实现。** 不用占位类、空接口、仅含包说明的目录或无实际作用的转发层凑齐结构。每种运行时都须支持接入持久检查点仓储，框架自有的适配归 `repository`，外部提供的实现通过 SPI 或显式参数接入。只有框架原生健康检查适配才需要 `health`。
 5. **通用工具优先复用 `ddd4j-kit`。** 先核对已有方法、编译依赖与行为差异。不能因 Spring 存在历史 `util` 就在其他 Runtime 复制通用工具包。
 6. **公共契约和公共算法归 `ddd4j-core`。** 命令路由、事件回放、投影处理等共同行为复用内核。运行时适配器只处理具体框架的发现、调用、代理和生命周期差异。
 7. **持久化与中间件实现归对应能力模块。** 存储、映射、事件读取及检查点持久化优先归 `ddd4j-data`，消息交付、Inbox、Outbox 和 broker 实现优先归 `ddd4j-mq`。HTTP、认证、缓存和日志也先检查相应适配模块。
@@ -324,9 +325,9 @@ io.ddd4j.{framework}
 
 ### 10.1 现有自动检查与人工审查
 
-[布局检查脚本](../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../.github/workflows/verify.yml)。它检查七个生产模块的六个公共目录、Spring／Guice／Quarkus 的已有仓储、按类名匹配的职责归属、空职责目录、旧包残留以及生产和测试源码的物理路径与包声明。
+[布局检查脚本](../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../.github/workflows/verify.yml)。它检查七个生产模块的六个公共目录、Spring／Guice／Quarkus 的已有仓储、可选一级目录与根包类型、Guice Module 的实际包位置、Helidon 的 CDI 观察方法与服务声明、关键装配类和兼容路径、按类名匹配的职责归属、空目录及仅含包说明的目录、旧包残留和生产与测试源码的物理路径与包声明。
 
-脚本不能判断每个类是否有实际行为，也未完整覆盖所有可选目录、根包入口、跨模块重复和注册是否生效。审查时按第八、九节逐项核对这些内容。公共行为由 testkit 和消费者契约覆盖，真实容器的发现、资源所有权和销毁顺序依照各子模块指南验证。
+脚本不能判断每个类是否有实际行为、是否重复实现其他模块的能力，也不能证明框架运行时完成了注册。审查时按第八、九节逐项核对这些内容。公共行为由 testkit 和消费者契约覆盖，真实容器的发现、资源所有权和销毁顺序依照各子模块指南验证。
 
 ### 10.2 按影响范围选择验证
 

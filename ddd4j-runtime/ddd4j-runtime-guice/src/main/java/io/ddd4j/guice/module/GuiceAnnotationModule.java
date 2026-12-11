@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.guice;
+package io.ddd4j.guice.module;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Scopes;
@@ -35,7 +35,7 @@ import java.util.Set;
  * @since 2.0.x
  */
 @Slf4j
-public class DddAnnotationModule extends AbstractModule {
+public class GuiceAnnotationModule extends AbstractModule {
 
     /**
      * 扫描时识别并注册为 Guice 组件的 DDD 注解名。
@@ -67,7 +67,7 @@ public class DddAnnotationModule extends AbstractModule {
      *
      * @param basePackages 待扫描的基础包路径
      */
-    public DddAnnotationModule(String... basePackages) {
+    public GuiceAnnotationModule(String... basePackages) {
         this(true, basePackages);
     }
 
@@ -77,7 +77,7 @@ public class DddAnnotationModule extends AbstractModule {
      * @param enableClassGraph 是否启用 ClassGraph 自动扫描
      * @param basePackages     待扫描的基础包路径
      */
-    public DddAnnotationModule(boolean enableClassGraph, String... basePackages) {
+    public GuiceAnnotationModule(boolean enableClassGraph, String... basePackages) {
         this.enableClassGraph = enableClassGraph;
         this.basePackages = Objects.isNull(basePackages) ? new String[0] : basePackages;
     }
@@ -88,7 +88,7 @@ public class DddAnnotationModule extends AbstractModule {
     @Override
     protected void configure() {
         if (!enableClassGraph) {
-            log.info("DddAnnotationModule scan disabled");
+            log.info("GuiceAnnotationModule scan disabled");
             return;
         }
         scanAndBind();
@@ -113,7 +113,7 @@ public class DddAnnotationModule extends AbstractModule {
         }
 
         long elapsed = System.currentTimeMillis() - start;
-        log.info("DddAnnotationModule scan completed: packages={}, bound={} beans, elapsed={}ms",
+        log.info("GuiceAnnotationModule scan completed: packages={}, bound={} beans, elapsed={}ms",
                 Arrays.toString(basePackages), boundClasses.size(), elapsed);
     }
 

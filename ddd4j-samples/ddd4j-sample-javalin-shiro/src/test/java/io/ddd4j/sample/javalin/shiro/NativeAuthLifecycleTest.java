@@ -15,7 +15,7 @@ import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.guice.Ddd4jGuiceModule;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.context.GuiceContext;
 import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
@@ -170,7 +170,7 @@ class NativeAuthLifecycleTest {
                 InMemoryRoleRepository roles = new InMemoryRoleRepository();
                 InMemoryPermissionRepository permissions = new InMemoryPermissionRepository();
                 RbacService rbac = new RbacService(users, roles, permissions);
-                Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic(),
+                Injector injector = Guice.createInjector(GuiceDddModule.basic(),
                         new AuthModule(users, roles, permissions, rbac), new AbstractModule() {
                             @Override
                             protected void configure() {

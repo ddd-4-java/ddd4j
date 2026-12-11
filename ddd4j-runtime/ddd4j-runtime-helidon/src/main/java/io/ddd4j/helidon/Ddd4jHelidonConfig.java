@@ -57,4 +57,13 @@ public final class Ddd4jHelidonConfig {
     public <T> Optional<T> value(String name, Class<T> type) {
         return config.getOptionalValue(name, type);
     }
+
+    /**
+     * 查看当前 Helidon 配置是否启用投影。
+     *
+     * @return 投影已配置开启时返回 true
+     */
+    public boolean projectionEnabled() {
+        return value("ddd4j.cqrs.projection.enabled", Boolean.class).orElse(false);
+    }
 }

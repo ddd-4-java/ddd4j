@@ -74,7 +74,7 @@ DDD/CQRS/Auth/Cache/MQ 等核心契约，`ddd4j-runtime-*` 负责 Spring、Quark
 - Quarkus：`CdiDomainEventPublisher` 通过 CDI `Event<Object>.fire` 发布。
 - Guice/Javalin：`GuiceDomainEventPublisher` 通过 Guava `EventBus.post` 发布。
 
-Guice 侧还有一个重要入口 `DddAnnotationModule`：它用 ClassGraph 扫描 `@DomainService`、`@ApplicationService` 等 DDD 注解，按
+Guice 侧还有一个重要入口 `GuiceAnnotationModule`：它用 ClassGraph 扫描 `@DomainService`、`@ApplicationService` 等 DDD 注解，按
 Singleton 规则绑定到 Guice 容器。这是 Javalin 方向收敛后的主要运行时胶水层。
 
 ## Web 能力
@@ -163,7 +163,7 @@ Jackson、PF4J、Jakarta Validation 的通用增强已迁移为
 1. `ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/DomainEvent.java`
 2. `ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java`
 3. `ddd4j-ddd-rules/ddd4j-ddd-rules-clean/src/main/java/io/ddd4j/ddd/clean/rules/CleanDDDLayerRules.java`
-4. `ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/DddAnnotationModule.java`
+4. `ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceAnnotationModule.java`
 5. `ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/event/SpringDomainEventPublisher.java`
 6. `ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/event/CdiDomainEventPublisher.java`
 7. `ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/MQClient.java`
@@ -177,8 +177,8 @@ Jackson、PF4J、Jakarta Validation 的通用增强已迁移为
 codegraph status
 codegraph node pom.xml
 codegraph query "AggregateRoot DomainEvent DomainEventPublisher Command Query Repository"
-codegraph query "SpringDomainEventPublisher CdiDomainEventPublisher GuiceDomainEventPublisher DddAnnotationModule"
+codegraph query "SpringDomainEventPublisher CdiDomainEventPublisher GuiceDomainEventPublisher GuiceAnnotationModule"
 codegraph query "MQEvent MQClient MQListener MQEventSerialization MQEventStorer"
 codegraph explore "MQClient MQEvent ActiveMQEventPublisher TypeHandlerRegistry"
-codegraph explore "ApplicationService DomainService DddAnnotationModule CleanArchitectureChecker CleanDDDLayerRules"
+codegraph explore "ApplicationService DomainService GuiceAnnotationModule CleanArchitectureChecker CleanDDDLayerRules"
 ```

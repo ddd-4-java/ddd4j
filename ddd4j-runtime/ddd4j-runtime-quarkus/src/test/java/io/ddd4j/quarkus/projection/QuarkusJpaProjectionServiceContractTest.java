@@ -14,6 +14,7 @@
  */
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
 import jakarta.enterprise.inject.Instance;
@@ -33,14 +34,20 @@ import static org.mockito.Mockito.*;
 class QuarkusJpaProjectionServiceContractTest {
 
     /**
-     * 验证<code>QuarkusJpaViewManager.DEFAULT_CRON</code> 等于 <code>"*&#47;30 * * * * ?"</code>，<code>QuarkusJpaViewManager.CRON_KEY</code> 等于 <code>"ddd4j.quarkus.cqrs.projection.cron"</code>。
+     * 验证<code>QuarkusProjectionConfig.DEFAULT_CRON</code> 等于 <code>"*&#47;30 * * * * ?"</code>，<code>QuarkusProjectionConfig.CRON_KEY</code> 等于 <code>"ddd4j.quarkus.cqrs.projection.cron"</code>。
      *
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void usesThirtySecondDefaultCron() throws Exception {
-        assertEquals("*/30 * * * * ?", QuarkusJpaViewManager.DEFAULT_CRON);
-        assertEquals("ddd4j.quarkus.cqrs.projection.cron", QuarkusJpaViewManager.CRON_KEY);
+        assertEquals("ddd4j.quarkus.cqrs.projection.mode", QuarkusProjectionConfig.MODE_KEY);
+        assertEquals("off", QuarkusProjectionConfig.OFF);
+        assertEquals("legacy", QuarkusProjectionConfig.LEGACY);
+        assertEquals("durable", QuarkusProjectionConfig.DURABLE);
+        assertEquals("${ddd4j.quarkus.cqrs.projection.bootstrap-cron:off}",
+                QuarkusProjectionConfig.BOOTSTRAP_CRON);
+        assertEquals("*/30 * * * * ?", QuarkusProjectionConfig.DEFAULT_CRON);
+        assertEquals("ddd4j.quarkus.cqrs.projection.cron", QuarkusProjectionConfig.CRON_KEY);
     }
 
     /**

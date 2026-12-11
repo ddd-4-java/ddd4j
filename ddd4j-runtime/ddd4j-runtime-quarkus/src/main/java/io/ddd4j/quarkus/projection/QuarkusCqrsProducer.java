@@ -14,6 +14,7 @@
  */
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.quarkus.repository.jpa.QuarkusJpaProjectionPositionRepository;
 
 import io.ddd4j.core.cqrs.readmodel.*;
@@ -39,11 +40,7 @@ public class QuarkusCqrsProducer {
      * @param event 当前框架生命周期或容器启动事件
      */
     void validateBootstrap(@jakarta.enterprise.event.Observes @jakarta.annotation.Priority(800) io.quarkus.runtime.StartupEvent event) {
-        String bootstrap = ConfigProvider.getConfig().getOptionalValue(
-                "ddd4j.quarkus.cqrs.projection.bootstrap-cron", String.class).orElse("off").stripLeading();
-        if (!"off".equalsIgnoreCase(bootstrap) && !"disabled".equalsIgnoreCase(bootstrap)) {
-            throw new IllegalStateException("projection.bootstrap-cron is reserved and must remain off or disabled");
-        }
+        QuarkusProjectionConfig.validateBootstrap(ConfigProvider.getConfig());
     }
 
 
@@ -74,8 +71,7 @@ public class QuarkusCqrsProducer {
         if (entityManagers.isResolvable()) {
             return jpaRepositories.get();
         }
-        if ("durable".equals(ConfigProvider.getConfig().getOptionalValue(
-                "ddd4j.quarkus.cqrs.projection.mode", String.class).orElse("off"))) {
+        if (QuarkusProjectionConfig.DURABLE.equals(QuarkusProjectionConfig.mode(ConfigProvider.getConfig()))) {
             throw new IllegalStateException("Durable projection requires a persistent ProjectionPositionRepository or EntityManager");
         }
         return projectionPositionRepository();

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.guice;
+package io.ddd4j.guice.module;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
@@ -30,7 +30,7 @@ import jakarta.inject.Singleton;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-public class Ddd4jCryptoGuiceModule extends AbstractModule {
+public class GuiceCryptoModule extends AbstractModule {
 
     /**
      * 提供加解密配置属性。

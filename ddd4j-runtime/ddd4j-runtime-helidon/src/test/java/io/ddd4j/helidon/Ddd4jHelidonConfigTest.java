@@ -23,7 +23,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 /**
@@ -37,6 +39,17 @@ class Ddd4jHelidonConfigTest {
      */
     @Mock
     private Config config;
+
+    /** 未配置时不启动投影，显式开启时根据当前配置源决定是否装配。 */
+    @Test
+    void projectionRequiresExplicitOptIn() {
+        when(config.getOptionalValue("ddd4j.cqrs.projection.enabled", Boolean.class))
+                .thenReturn(Optional.empty()).thenReturn(Optional.of(true));
+        Ddd4jHelidonConfig settings = new Ddd4jHelidonConfig(config);
+
+        assertFalse(settings.projectionEnabled());
+        assertTrue(settings.projectionEnabled());
+    }
 
     /**
      * 验证<code>ddd4jConfig.value("ddd4j.test", String.class)</code> 等于 <code>Optional.of("configured")</code>。

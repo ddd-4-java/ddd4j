@@ -2,20 +2,24 @@
 
 ## 2.0.x 的运行时包迁移
 
+本次按[运行时目录标准](ddd4j-runtime/AGENTS.md#runtime-layout-standard)调整运行时装配的职责归属。Guice 注入模块集中在 `io.ddd4j.guice.module`，按 `Guice<职责>Module` 命名。基础与完整装配入口为 `GuiceDddModule`。Helidon 的 CDI 扩展及其 SPI 服务声明统一使用 `io.ddd4j.helidon.extension.Ddd4jHelidonExtension`。仓库内引用已切换到新包，外部代码按新包重新导入。Vert.x 与 Dropwizard 应用继续调用原投影入口，无需手动创建工厂。Spring 继续使用原配置类，Quarkus 的配置键与默认值不变。
+
+Micronaut 按类型注入或提供自定义 Bean 的应用无需修改。若使用 `@Replaces(factory = Ddd4jMicronautFactory.class)` 指定原工厂来替换默认 Bean，命令注册表与总线应改指 `io.ddd4j.micronaut.command.MicronautCommandFactory`，领域事件发布器应改指 `io.ddd4j.micronaut.event.MicronautEventFactory`，然后重新编译。Runtime 与就绪注册表仍由原工厂提供。
+
 Spring 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。使用 `@Import(SpringCommandConfig.class)` 启用发现，也可以显式传入 `ApplicationContext` 和 `CommandRegistry`。正常返回（含业务失败结果）提交事务，运行时异常按 Spring 默认规则回滚。
 
 七种运行时的实现位于 `io.ddd4j.{guice,spring,quarkus,micronaut,helidon,vertx,dropwizard}`。在各框架包下按职责查找实现：
 
 | 子包 | 职责 | 示例 |
 | --- | --- | --- |
-| `command` | 命令执行器发现及分派 | Guice 应用通过 `Ddd4jCommandGuiceModule` 注入命令总线，Javalin 应用调用 `command.javalin.JavalinCommandBus.create(...)` |
+| `command` | 命令执行器发现及分派 | Guice 应用通过 `GuiceCommandModule` 注入命令总线，Javalin 应用调用 `command.javalin.JavalinCommandBus.create(...)` |
 | `event` | 发布领域事件、注册事件处理器、消息 Codec | 各框架的领域事件发布器；`vertx.event.LocalEventMessageCodec` |
 | `projection` | 运行视图、协调投影生命周期 | `spring.projection.SpringProjectionViewManager`、`guice.projection.javalin.JavalinProjectionViewManager` |
 | `repository` | 保存与读取投影检查点 | Guice 的 JDBC 和内存实现、Quarkus 的 JPA 实现；Spring 的 `repository.jpa` 和 `repository.legacy` 按各自的实体单独扫描 |
 | `scheduler` | 创建和取消调度任务 | `spring.scheduler.SpringProjectionScheduler`、`guice.scheduler.javalin.JavalinProjectionScheduler`、Quarkus 的 Quartz 与数值周期调度器 |
 | `health` | 接入原生健康检查 | Quarkus、Micronaut、Helidon、Dropwizard 的 Readiness 适配 |
 
-Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；`MicronautProjectionFactory` 迁入 `projection`。四者的领域事件发布器均位于 `event`；Dropwizard 的 `DropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空 `repository` 包，应用继续提供 `ProjectionPositionRepository`。
+Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；`MicronautProjectionFactory` 迁入 `projection`。四种运行时的持久投影由应用显式提供或注入检查点仓储。领域事件发布器均位于 `event`；Dropwizard 的 `DropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空 `repository` 包，应用继续提供 `ProjectionPositionRepository`。
 
 框架入口类及公开方法、构造参数、事务和资源所有权保持原行为。Java 完整类名已变，外部应用需更新 import、显式扫描、反射与 SPI 引用后重新编译；旧包不提供二进制兼容门面。Micronaut 与 Helidon 的投影开关仍是 `ddd4j.cqrs.projection.enabled`，不因职责目录迁移而更名。1.0.x、2.0.x、3.0.x 均已按各线 JDK 同步职责目录与消费者引用。
 
@@ -35,7 +39,7 @@ Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `p
 | 运行时                           | 显式投影入口                                                                                                                                                                         |
 |----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `ddd4j-runtime-spring`           | 导入 `SpringProjectionConfig`，提供 `TaskScheduler`、`ProjectionRunner` 和业务视图。`SpringCoreConfig` 可用于基础接入。                                                              |
-| `ddd4j-runtime-guice`（Javalin） | 将 `Ddd4jGuiceModule.basic()` 与 `new Ddd4jProjectionGuiceModule(views)` 一同传给 `Guice.createInjector(...)`，并绑定 `EventChunkReader<Object>` 和 `ProjectionPositionRepository`。 |
+| `ddd4j-runtime-guice`（Javalin） | 将 `GuiceRuntimeModule.basic()` 与 `new GuiceProjectionModule(views)` 一同传给 `Guice.createInjector(...)`，并绑定 `EventChunkReader<Object>` 和 `ProjectionPositionRepository`。 |
 | `ddd4j-runtime-quarkus`          | 构建时配置 `ddd4j.quarkus.cqrs.projection.mode=durable`，配置 Quartz、JTA、事件来源、位置仓储和业务视图。旧 cron 模式沿用现有配置。                                                  |
 | `ddd4j-runtime-micronaut`        | 设置 `ddd4j.cqrs.projection.enabled=true` 时提供唯一的真实事件读取器和持久位置仓储。                                                                                                 |
 | `ddd4j-runtime-helidon`          | MP 显式设置 `ddd4j.cqrs.projection.enabled=true` 并提供来源、持久位置和视图。SE 继续通过公开工厂和应用生命周期手动接线。                                                             |

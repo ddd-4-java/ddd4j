@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.guice;
+package io.ddd4j.guice.module;
 
 import com.google.inject.AbstractModule;
 import io.ddd4j.cache.CacheKit;
@@ -33,7 +33,7 @@ import java.util.function.Function;
  * @since 2.0.x
  */
 @Slf4j
-public class Ddd4jCacheGuiceModule extends AbstractModule {
+public class GuiceCacheModule extends AbstractModule {
 
     /**
      * 本地缓存注册表（业务标识 → 过期秒数）
@@ -59,7 +59,7 @@ public class Ddd4jCacheGuiceModule extends AbstractModule {
      * @param defaultType 缓存类型（如 CAFFEINE）
      * @return 当前模块（链式调用）
      */
-    public Ddd4jCacheGuiceModule setDefaultType(CacheKit.LocalCacheType defaultType) {
+    public GuiceCacheModule setDefaultType(CacheKit.LocalCacheType defaultType) {
         this.defaultType = defaultType;
         return this;
     }
@@ -71,7 +71,7 @@ public class Ddd4jCacheGuiceModule extends AbstractModule {
      * @param expiredSeconds 过期秒数
      * @return 当前模块（链式调用）
      */
-    public Ddd4jCacheGuiceModule build(String biz, long expiredSeconds) {
+    public GuiceCacheModule build(String biz, long expiredSeconds) {
         this.localCaches.put(biz, expiredSeconds);
         return this;
     }
@@ -83,7 +83,7 @@ public class Ddd4jCacheGuiceModule extends AbstractModule {
      * @param builder 缓存配置构建器
      * @return 当前模块（链式调用）
      */
-    public Ddd4jCacheGuiceModule build(String biz, Function<CacheConfig.Builder, CacheConfig.Builder> builder) {
+    public GuiceCacheModule build(String biz, Function<CacheConfig.Builder, CacheConfig.Builder> builder) {
         this.localCacheBuilders.put(biz, builder);
         return this;
     }
@@ -95,7 +95,7 @@ public class Ddd4jCacheGuiceModule extends AbstractModule {
      * @param cache 外部缓存实例
      * @return 当前模块（链式调用）
      */
-    public Ddd4jCacheGuiceModule register(String biz, Cache<? super String, ?> cache) {
+    public GuiceCacheModule register(String biz, Cache<? super String, ?> cache) {
         this.externalCaches.put(biz, cache);
         return this;
     }
@@ -123,7 +123,7 @@ public class Ddd4jCacheGuiceModule extends AbstractModule {
             log.debug("Registered external cache: biz={}", entry.getKey());
         }
 
-        log.info("Ddd4jCacheGuiceModule initialized: {} local caches, {} external caches",
+        log.info("GuiceCacheModule initialized: {} local caches, {} external caches",
                 localCaches.size() + localCacheBuilders.size(), externalCaches.size());
     }
 }

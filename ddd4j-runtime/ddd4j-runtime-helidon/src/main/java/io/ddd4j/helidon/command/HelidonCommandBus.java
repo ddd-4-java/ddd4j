@@ -66,7 +66,7 @@ import java.util.ServiceLoader;
  * {@code execute} override、不参与事务边界（适配器只做纯分发路由）。
  *
  * <p>Helidon MP 应用可通过 CDI producer 提供 {@link io.ddd4j.core.cqrs.command.CommandBus}
- * Bean，由 {@link io.ddd4j.helidon.Ddd4jHelidonExtension} 在运行时启动时接入。
+ * Bean，由 {@link io.ddd4j.helidon.extension.Ddd4jHelidonExtension} 在运行时启动时接入。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see DefaultCommandBus
