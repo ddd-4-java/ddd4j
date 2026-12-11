@@ -1,5 +1,6 @@
 package io.ddd4j.mq.delivery;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
@@ -40,5 +41,31 @@ class MQDeliveryPolicyValueContractTest {
 
         assertEquals(5, mapper.readTree(json).size());
         assertEquals(policy, mapper.readValue(json, MQDeliveryPolicy.class));
+    }
+
+    /**
+     * 验证<code>mapper.readTree(json).size()</code> 等于 <code>5</code>，<code>mapper.readValue(json, MQDeliveryPolicy.class)</code> 等于 <code>policy</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
+     */
+    @Test
+    void explicitJsonPropertiesRemainAvailableWithGetterDiscoveryDisabled() throws Exception {
+        MQDeliveryPolicy policy = MQDeliveryPolicy.productionDefault();
+        JsonMapper mapper = JsonMapper.builder()
+                .findAndAddModules()
+                .addMixIn(MQDeliveryPolicy.class, ExplicitGettersOnly.class)
+                .build();
+
+        String json = mapper.writeValueAsString(policy);
+
+        assertEquals(5, mapper.readTree(json).size());
+        assertEquals(policy, mapper.readValue(json, MQDeliveryPolicy.class));
+    }
+
+    /**
+     * 只提供显式访问器的样本，用于验证实际 Bean 访问规则。
+     */
+    @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
+    private abstract static class ExplicitGettersOnly {
     }
 }

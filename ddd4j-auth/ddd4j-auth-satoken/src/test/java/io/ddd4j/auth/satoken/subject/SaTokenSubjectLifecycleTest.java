@@ -41,7 +41,9 @@ import io.ddd4j.core.auth.session.AuthCookieConfig;
 import io.ddd4j.core.auth.session.AuthSessionConfig;
 import io.ddd4j.core.exception.AccountDisabledException;
 import io.ddd4j.core.exception.NotLoggedInException;
+import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectDataProvider;
+import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,6 +70,10 @@ class SaTokenSubjectLifecycleTest {
     private StpLogic originalLogic;
     /** \u8fdb\u5165\u5f53\u524d\u6267\u884c\u8303\u56f4\u524d\u4fdd\u5b58\u7684\u7ec4\u4ef6\uff0c\u9000\u51fa\u65f6\u7528\u4e8e\u6062\u590d <code>SubjectDataProvider</code>\u3002 */
     private SubjectDataProvider originalDataProvider;
+    /**
+     * 用例修改前注册的服务提供器，供用例结束时恢复。
+     */
+    private SubjectProvider originalProvider;
 
     /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u6062\u590d\u6216\u5b89\u88c5\u914d\u7f6e<code>SaManager</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u539f\u751f\u5b58\u50a8<code>SaManager</code>\u3002 */
     @BeforeEach
@@ -76,6 +82,7 @@ class SaTokenSubjectLifecycleTest {
         originalDao = SaManager.getSaTokenDao();
         originalLogic = StpUtil.stpLogic;
         originalDataProvider = SubjectKit.dataProvider;
+        originalProvider = SubjectKit.subjectProvider;
         SaManager.setConfig(new SaTokenConfig()
                 .setJwtSecretKey("ddd4j-satoken-lifecycle-test-secret")
                 .setIsPrint(false)
@@ -92,6 +99,7 @@ class SaTokenSubjectLifecycleTest {
         SaManager.setSaTokenDao(originalDao);
         SaManager.setConfig(originalConfig);
         SubjectKit.setDataProvider(originalDataProvider);
+        SubjectKit.register(originalProvider);
     }
 
     /**
@@ -595,5 +603,116 @@ class SaTokenSubjectLifecycleTest {
                 .setSessionConfig(mobile).setPrincipal(principal(account)));
         assertNotNull(subject().verify(desktopToken));
         assertNotNull(subject().verify(mobileToken));
+    }
+
+    /**
+     * 验证<code>StpUtil.stpLogic.getTerminalInfoByToken(token).getDeviceId()</code> 等于 <code>deviceId</code>，<code>subject().isTrustDeviceId(loginId, deviceId)</code>为真，<code>subject().isTrustDeviceId(loginId, "different-installation")</code>为假。
+     */
+    @Test
+    void loginRegistersConfiguredDeviceId() {
+        String loginId = "registered-device-account";
+        String deviceId = "browser-installation-1";
+        AuthSessionConfig config = new AuthSessionConfig().setDeviceType("desktop").setDeviceId(deviceId);
+
+        String token = subject().login(AuthRequest.of(loginId).setSessionConfig(config));
+
+        assertEquals(deviceId, StpUtil.stpLogic.getTerminalInfoByToken(token).getDeviceId());
+        assertTrue(subject().isTrustDeviceId(loginId, deviceId));
+        assertFalse(subject().isTrustDeviceId(loginId, "different-installation"));
+    }
+
+    /**
+     * 验证<code>dao.getSession(logic.splicingKeySession("lazy-token-session"))</code>非空，<code>dao.getSession(logic.splicingKeySession("eager-token-session"))</code>非空，<code>dao.getSession(logic.splicingKeyTokenSession(eagerToken))</code>非空。
+     */
+    @Test
+    void loginCreatesTokenSessionOnlyForEagerLogin() {
+        StpLogic logic = StpUtil.stpLogic;
+        SaTokenDao dao = SaManager.getSaTokenDao();
+        String lazyToken = subject().login(AuthRequest.of("lazy-token-session"));
+        AuthSessionConfig eager = new AuthSessionConfig().setCreateTokenSessionNow(true);
+        String eagerToken = subject().login(AuthRequest.of("eager-token-session").setSessionConfig(eager));
+
+        assertNotNull(dao.getSession(logic.splicingKeySession("lazy-token-session")));
+        assertNotNull(dao.getSession(logic.splicingKeySession("eager-token-session")));
+        assertNull(dao.getSession(logic.splicingKeyTokenSession(lazyToken)));
+        assertNotNull(dao.getSession(logic.splicingKeyTokenSession(eagerToken)));
+    }
+
+    /**
+     * 验证<code>subject().verify(desktopToken)</code>非空，<code>subject().verify(oldMobileToken)</code>为空，<code>subject().verify(newMobileToken)</code>非空。
+     */
+    @Test
+    void loginReplacesOnlyCurrentDeviceTypeByDefault() {
+        String loginId = "replace-current-device-type";
+        AuthSessionConfig desktop = new AuthSessionConfig().setDeviceType("desktop");
+        AuthSessionConfig mobile = new AuthSessionConfig().setDeviceType("mobile");
+        String desktopToken = subject().login(AuthRequest.of(loginId)
+                .setSessionConfig(desktop).setPrincipal(principal(loginId)));
+        String oldMobileToken = subject().login(AuthRequest.of(loginId)
+                .setSessionConfig(mobile).setPrincipal(principal(loginId)));
+
+        String newMobileToken = subject().login(AuthRequest.of(loginId)
+                .setSessionConfig(mobile.setConcurrent(false)).setPrincipal(principal(loginId)));
+
+        assertNotNull(subject().verify(desktopToken));
+        assertNull(subject().verify(oldMobileToken));
+        assertNotNull(subject().verify(newMobileToken));
+    }
+
+    /**
+     * 验证<code>ttl &gt; 0 &amp;&amp; ttl &lt;= 300</code>为真。
+     */
+    @Test
+    void defaultSessionInheritsConfiguredTokenTtl() {
+        SaManager.getConfig().setTimeout(300);
+        String token = login("ttl-default");
+
+        long ttl = StpUtil.stpLogic.getTokenTimeout(token);
+        assertTrue(ttl > 0 && ttl <= 300, "Expected configured finite TTL, got " + ttl);
+    }
+
+    /**
+     * 验证<code>StpUtil.stpLogic.getTokenTimeout(token)</code> 等于 <code>SaTokenDao.NEVER_EXPIRE</code>。
+     */
+    @Test
+    void explicitPermanentSessionRetainsItsMeaning() {
+        SaManager.getConfig().setTimeout(300);
+        String token = subject().login(AuthRequest.of("ttl-permanent")
+                .setSessionConfig(new AuthSessionConfig().setTimeout(-1)));
+
+        assertEquals(SaTokenDao.NEVER_EXPIRE, StpUtil.stpLogic.getTokenTimeout(token));
+    }
+
+    /**
+     * 验证<code>admin.verify(adminToken).getUserId()</code> 等于 <code>"admin"</code>，<code>user.verify(userToken).getUserId()</code> 等于 <code>"user"</code>，<code>user.verify(userToken)</code>非空。
+     */
+    @Test
+    void providerKeepsSameLoginIdInTwoRealmsIsolated() {
+        SaTokenSubjectProvider provider = new SaTokenSubjectProvider();
+        Subject admin = provider.getSubject("admin");
+        Subject user = provider.getSubject("user");
+
+        String adminToken = admin.login(AuthRequest.of("shared-id")
+                .setPrincipal(principal("shared-id").setUserId("admin")));
+        String userToken = user.login(AuthRequest.of("shared-id")
+                .setPrincipal(principal("shared-id").setUserId("user")));
+
+        assertEquals("admin", admin.verify(adminToken).getUserId());
+        assertEquals("user", user.verify(userToken).getUserId());
+        assertNull(admin.verify(userToken));
+        assertNull(user.verify(adminToken));
+        SubjectKit.register(provider);
+        SubjectKit.setDataProvider(new SubjectDataProvider() {
+            @Override
+            public List<String> getPermissionList(AuthPrincipal principal) {
+                return List.of(principal.getUserId() + ":read");
+            }
+        });
+        SaTokenSubjectDataBridge bridge = new SaTokenSubjectDataBridge();
+        assertEquals(List.of("admin:read"), bridge.getPermissionList("shared-id", "admin"));
+        assertEquals(List.of("user:read"), bridge.getPermissionList("shared-id", "user"));
+        admin.logout("shared-id");
+        assertNull(admin.verify(adminToken));
+        assertNotNull(user.verify(userToken));
     }
 }

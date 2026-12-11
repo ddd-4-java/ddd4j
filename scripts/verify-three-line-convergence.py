@@ -21,6 +21,17 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 EXPECTED = ((8, "1.0.x"), (17, "2.0.x"), (21, "3.0.x"))
 SCENARIO_CASE_RENAMES = {
+    "CORE-AUTH-REQUEST-JSON-TTL": {
+        "sessionConfigJsonDistinguishesInheritedAndExplicitTimeout": "sessionConfigRoundTripDistinguishesInheritedAndPermanentTtl",
+        "requestJsonPreservesOmittedTimeoutAndReadsLegacyFlatTimeout": "requestOmitsInheritedTimeoutAndPreservesExplicitFlatCompatibility"
+    },
+    "SAMPLE-HTTP-DRIVER-BAD-JSON-CAUSE": {
+        "envelopeDriverWrapsMalformedJsonWithItsCause": "transportKeepsMalformedEnvelopeResponse",
+        "bareDriverWrapsMalformedJsonWithItsCause": "transportKeepsMalformedBareErrorResponse"
+    },
+    "SAMPLE-HTTP-DRIVER-INTERRUPTION": {
+        "nativeDriversRestoreInterruptAndKeepTheOriginalCause": "interruptPreservesCauseWhileReadingResponseBody"
+    },
     "MQ-MQTT-UNSUPPORTED-NACK": {
         "shouldTreatMessageIdAsPayloadConcernAndRejectNativeNack": "shouldRejectUnsupportedOperationsWithoutAcknowledgingAndAllowAck"
     },
@@ -547,6 +558,10 @@ def verify_mybatisplus_mysql_8(root, stage, checks, environment):
         "updateByIdDoesNotInsertWhenAbsent", "insertOrUpdateBehavesAsUpsert",
         "deleteByIdRemovesRow", "originalModelAndQueryUsagePersistsWithoutCqrsInfrastructure",
         "originalQueriesConvertAndFillPersistedModels", "originalQueriesScopeRowsToCurrentTenant",
+        "domainAndPersistenceQueriesUseAnnotatedPrimaryKeyColumn",
+        "listConversionUsesExistingDomainObjectMapper", "longInheritedIdsSupportBatchInsertUpdateAndUpsert",
+        "failedBatchRollsBackEarlierStatements", "batchOperationsPreserveNamedIdentityAndMappedBackfill",
+        "conditionalUpdateAndDeleteUseMappedIdentity", "namedInheritedKeyIsMappedBackToOriginalDomainObject",
     ]
     scenario = {"id": "MYBATISPLUS-MYSQL-NATIVE",
                 "lines": {"1.0.x": {"status": "supported", "tests": [source]}},

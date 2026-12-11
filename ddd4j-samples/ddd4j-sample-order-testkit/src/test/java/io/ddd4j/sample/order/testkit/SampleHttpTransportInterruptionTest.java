@@ -115,4 +115,44 @@ class SampleHttpTransportInterruptionTest {
             }
         }
     }
+
+    /** 验证已接收响应头、正文尚未写出时仍保留原始中断原因和线程标记。 */
+    @Test
+    void interruptPreservesCauseWhileReadingResponseBody() throws Exception {
+        CountDownLatch headersSent = new CountDownLatch(1);
+        CountDownLatch allowBody = new CountDownLatch(1);
+        server.createContext("/delayed-body", exchange -> {
+            try {
+                exchange.sendResponseHeaders(200, 1);
+                exchange.getResponseBody().flush();
+                headersSent.countDown();
+                if (allowBody.await(5, TimeUnit.SECONDS)) {
+                    exchange.getResponseBody().write('x');
+                }
+            } catch (InterruptedException failure) {
+                Thread.currentThread().interrupt();
+            } finally {
+                exchange.close();
+            }
+        });
+
+        FutureTask<Boolean> callerResult = new FutureTask<>(() -> {
+            IOException failure = assertThrows(IOException.class, () -> SampleHttpTransport.request(
+                    url + "/delayed-body", "GET", Collections.emptyMap(), Collections.emptyMap(), null));
+            assertTrue(failure.getCause() instanceof InterruptedException);
+            return Thread.currentThread().isInterrupted();
+        });
+        Thread caller = new Thread(callerResult, "sample-http-response-body-caller");
+        caller.setDaemon(true);
+        caller.start();
+        try {
+            assertTrue(headersSent.await(5, TimeUnit.SECONDS));
+            caller.interrupt();
+            assertTrue(callerResult.get(3, TimeUnit.SECONDS));
+        } finally {
+            allowBody.countDown();
+            caller.interrupt();
+            caller.join(5000);
+        }
+    }
 }

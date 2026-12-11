@@ -104,26 +104,31 @@ public final class MQDeliveryPolicy {
     }
 
     /** @return \u6295\u9012\u79df\u7ea6\u65f6\u957f */
+    @JsonProperty("leaseDuration")
     public Duration leaseDuration() {
         return leaseDuration;
     }
 
     /** @return \u6700\u591a\u6295\u9012\u5c1d\u8bd5\u6b21\u6570 */
+    @JsonProperty("maxAttempts")
     public int maxAttempts() {
         return maxAttempts;
     }
 
     /** @return \u521d\u59cb\u9000\u907f\u65f6\u957f */
+    @JsonProperty("initialBackoff")
     public Duration initialBackoff() {
         return initialBackoff;
     }
 
     /** @return \u6700\u5927\u9000\u907f\u65f6\u957f */
+    @JsonProperty("maxBackoff")
     public Duration maxBackoff() {
         return maxBackoff;
     }
 
     /** @return \u9000\u907f\u6296\u52a8\u7cfb\u6570 */
+    @JsonProperty("jitterFactor")
     public double jitterFactor() {
         return jitterFactor;
     }

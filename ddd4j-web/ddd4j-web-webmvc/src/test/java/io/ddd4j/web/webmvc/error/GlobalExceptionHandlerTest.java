@@ -65,6 +65,23 @@ class GlobalExceptionHandlerTest {
 
     // =================== 4xx 客户端错误 ===================
 
+    /**
+     * 验证<code>response.getCode()</code> 等于 <code>ApiCode.METHOD_NOT_ALLOWED.getCode()</code>，<code>response.getMsg()</code> 包含 <code>"POST"</code>、<code>"GET"</code>。
+     */
+    @Test
+    void noArgumentConstructorHandlesUnsupportedMethodWithoutSpringInjection() {
+        GlobalExceptionHandler standaloneHandler = new GlobalExceptionHandler();
+        LinkedHashSet<String> supportedMethods = new LinkedHashSet<>();
+        supportedMethods.add("GET");
+        HttpRequestMethodNotSupportedException exception =
+                new HttpRequestMethodNotSupportedException("POST", supportedMethods);
+
+        R<String> response = standaloneHandler.httpRequestMethodNotSupportedException(exception);
+
+        assertThat(response.getCode()).isEqualTo(ApiCode.METHOD_NOT_ALLOWED.getCode());
+        assertThat(response.getMsg()).contains("POST", "GET");
+    }
+
     /** \u9a8c\u8bc1<code>response</code>\u975e\u7a7a\uff0c<code>response.getCode()</code> \u7b49\u4e8e <code>ApiCode.METHOD_NOT_ALLOWED.getCode()</code>\uff0c<code>response.getMsg()</code> \u5305\u542b <code>"POST"</code>\u3002 */
     @Test
     void httpRequestMethodNotSupportedException_shouldReturn405() {

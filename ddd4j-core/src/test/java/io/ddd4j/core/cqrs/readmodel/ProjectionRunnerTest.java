@@ -68,6 +68,96 @@ class ProjectionRunnerTest {
     }
 
     /**
+     * 验证<code>service.readProjectionPosition("gap")</code> 等于 <code>20</code>，<code>starts</code> 按顺序仅包含 <code>10L</code>、<code>20L</code>，<code>view.handled</code> 按顺序仅包含 <code>"event-11"</code>、<code>"event-19"</code>。
+     */
+    @Test
+    void filteredGapUsesSourcePositionAndResumesFromSavedCheckpoint() {
+        ProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
+        service.updateProjectionPosition("gap", 10);
+        List<Long> starts = new java.util.ArrayList<>();
+        ProjectionRunner<String> shared = new ProjectionRunner<>(service, (id, from, size, types) -> {
+            starts.add(from);
+            return from == 10 ? new EventChunk<>(Arrays.asList("event-11", "event-19"), 20)
+                    : EventChunk.empty(from);
+        });
+        TestView view = new TestView("gap", null, 100, Collections.singletonList("created"));
+        shared.runOnce(view);
+        shared.runOnce(view);
+        assertThat(service.readProjectionPosition("gap")).isEqualTo(20);
+        assertThat(starts).containsExactly(10L, 20L);
+        assertThat(view.handled).containsExactly("event-11", "event-19");
+    }
+
+    /**
+     * 验证<code>shared.runOnce(this)</code> 抛出 <code>IllegalStateException.class</code>，<code>service.readProjectionPosition("guard")</code> 等于 <code>2</code>。
+     */
+    @Test
+    void sameStreamRecursiveExecutionIsRejectedAndGuardIsReleased() {
+        ProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
+        ProjectionRunner<String> shared = new ProjectionRunner<>(service,
+                (id, from, size, types) -> new EventChunk<>(Collections.singletonList("event"), from + 1));
+        AtomicInteger calls = new AtomicInteger();
+        TestView view = new TestView("guard", null, 100, Collections.singletonList("created")) {
+            @Override
+            public void handleEvents(Collection<String> events) {
+                if (calls.incrementAndGet() == 1) {
+                    assertThatThrownBy(() -> shared.runOnce(this))
+                            .isInstanceOf(IllegalStateException.class).hasMessageContaining("guard");
+                }
+            }
+        };
+        shared.runOnce(view);
+        shared.runOnce(view);
+        assertThat(calls).hasValue(2);
+        assertThat(service.readProjectionPosition("guard")).isEqualTo(2);
+    }
+
+    /**
+     * 验证<code>entered.await(5, java.util.concurrent.TimeUnit.SECONDS)</code>为真，<code>shared.getProjectionStatus("same-stream").running()</code>为真，<code>service.readProjectionPosition("same-stream")</code> 等于 <code>1</code>。
+     *
+     * @throws Exception 等待并发操作时失败
+     */
+    @Test
+    void concurrentCallsShareStreamGuardButDifferentStreamsCanRun() throws Exception {
+        ProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
+        ProjectionRunner<String> shared = new ProjectionRunner<>(service,
+                (id, from, size, types) -> new EventChunk<>(Collections.singletonList("event"), from + 1));
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        TestView blocked = new TestView("blocked", "same-stream", 100, Collections.emptyList()) {
+            @Override
+            public void handleEvents(Collection<String> events) {
+                entered.countDown();
+                try {
+                    if (!release.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("test timed out");
+                    }
+                } catch (InterruptedException failure) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(failure);
+                }
+            }
+        };
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            java.util.concurrent.Future<?> active = executor.submit(() -> shared.runOnce(blocked));
+            assertThat(entered.await(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            assertThat(shared.getProjectionStatus("same-stream").running()).isTrue();
+            assertThatThrownBy(() -> shared.runOnce(new TestView("alias", "same-stream", 100, Collections.emptyList())))
+                    .isInstanceOf(IllegalStateException.class);
+            shared.runOnce(new TestView("independent", null, 100, Collections.emptyList()));
+            assertThat(service.readProjectionPosition("independent")).isEqualTo(1);
+            release.countDown();
+            active.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(shared.getProjectionStatus("same-stream").running()).isFalse();
+            assertThat(service.readProjectionPosition("same-stream")).isEqualTo(1);
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    /**
      * 真实可记录的 view 实现：记录被 handle 的事件，便于断言交互契约。
      */
     static class TestView implements ProjectionView<String> {

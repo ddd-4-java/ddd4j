@@ -52,16 +52,20 @@ class MqttAdapterContractTest {
         BaseContext.clear();
     }
 
-    /** 验证<code>acknowledgment.nack(true)</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>acknowledgment.reject(true)</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>acknowledgment.recover(true)</code> 抛出 <code>UnsupportedOperationException.class</code>。 */
+    /**
+     * 验证<code>acknowledgment.nack(true)</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>acknowledgment.isAcknowledged()</code>为假，<code>acknowledgment.isAcknowledged()</code>为真。
+     */
     @Test
-    void shouldTreatMessageIdAsPayloadConcernAndRejectNativeNack() {
+    void shouldRejectUnsupportedOperationsWithoutAcknowledgingAndAllowAck() {
         MqttMessage message = new MqttMessage("body".getBytes());
         MqttAcknowledgment acknowledgment = new MqttAcknowledgment(message, "orders/paid");
 
         assertThrows(UnsupportedOperationException.class, () -> acknowledgment.nack(true));
+        assertFalse(acknowledgment.isAcknowledged(), "nack must leave the message unacknowledged");
         assertThrows(UnsupportedOperationException.class, () -> acknowledgment.reject(true));
+        assertFalse(acknowledgment.isAcknowledged(), "reject must leave the message unacknowledged");
         assertThrows(UnsupportedOperationException.class, () -> acknowledgment.recover(true));
-        assertFalse(acknowledgment.isAcknowledged());
+        assertFalse(acknowledgment.isAcknowledged(), "recover must leave the message unacknowledged");
 
         acknowledgment.ack();
         assertTrue(acknowledgment.isAcknowledged());
