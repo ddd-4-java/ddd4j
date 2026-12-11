@@ -16,3 +16,7 @@
 ## 验证
 
 源码检查必须覆盖所有既有分支；行为测试覆盖普通类形态、值语义、compact 构造器、Jackson round-trip 和既有受影响测试。Maven 结果逐分支记录；环境/历史阻塞不能宣称通过。原有格式化导致 record header 倒置的源码仅恢复声明顺序，不替换业务逻辑。
+
+## 本分支验证记录
+
+feature/2.0.x：JDK 17 的 Core、MQ-core、Web-core 及依赖链共 710 项测试通过。新增普通类形态、值语义、Jackson 2 round-trip、Java 序列化 canonical 校验测试。guard 及其 5 项自测通过；未执行本分支全仓运行时回归。补齐迁移受影响测试既有缺失的 JUnit 静态 import，不修改断言。

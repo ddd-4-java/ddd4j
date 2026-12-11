@@ -46,14 +46,6 @@
 
 最终结果：Corretto 17.0.21 下 13 个项目 `clean verify` 成功，953 项测试零失败、错误、跳过；其中 Plus 67 项（含 10 项 MySQL），Guice 127 项。保留 `BaseRepositoryImpl` 的原包名和五泛型入口，仅移除其重复泛型解析；两个入口均有 ID 编译正负例。无 record 检查及其 7 项自测通过，产物包含两个仓储类型。迁移说明见数据模块 README，详细证据见 `../../reports/2026-11-25-mybatis-repository-consolidation.md`。本次仅验证 2.0.x 本地结果，未提交、推送或远端发布。
 
-## 1.0.x 跨分支同步（2026-11-25）
-
-- [x] 适配本分支组件与 Java API，保持 2.0.x 行为。
-- [x] 上游组件与 DDD4J 受影响 clean verify、真实数据库回归通过。
-- [x] 无 record、产物与依赖检查；记录分支证据。
-
-验收证据见 [本分支验证报告](../../reports/2026-11-25-validation-mybatis-cross-line.md)。
-
 ## 注解及元数据驱动的主键修复（2026-11-25）
 
 - [x] 添加原生 MyBatis 与 Plus 的真实 SQL 主键映射回归，记录红灯。

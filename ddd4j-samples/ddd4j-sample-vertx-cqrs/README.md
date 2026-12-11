@@ -1,20 +1,4 @@
-# Vert.x CQRS 示例
+# Vert.x 商品交易 CQRS
 
-本入口使用Vert.x 命令总线、EventBus 和成交快照投影。商品、规格、订单和订单明细保存在 [共享 MySQL 四表](../ddd4j-sample-order-jdbc/src/main/resources/db/catalog-trade/V1_0_0__catalog_trade.sql)。COLA 用例和 DDD4J 基类由共享模块提供。
-
-按[示例总览](../README.md)配置专用 MySQL 库和三个连接环境变量。应用首次启动自动初始化四表，可使用 Maven 构建模块。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-vertx-cqrs -am package
-```
-
-JAR 与运行时依赖的启动方式见[独立运行时命令](../README.md#javalinmicronauthelidonvertx-和-dropwizard)。
-
-业务 HTTP 前缀为 `/orders/catalog`，请求携带 `X-Tenant-Id`。
-
-## 交易与投影
-
-1. 调用 `POST /orders/catalog/goods/{code}` 建档，再调用 `POST /orders/catalog/orders/{code}` 下单。
-2. 调用 `POST /orders/catalog/orders/{orderNo}/payment`，提交以分计的整数 `paidAmountCent`。
-3. 调用 `POST /orders/catalog/projections/orders/{code}` 从已提交的四表快照重建订单视图。
-4. 使用同一租户调用 `GET /orders/catalog/orders/{code}` 读取投影。应用重启后可再次从订单快照重建。
+使用 `VertxCqrsApplication` 启动。默认端口为 8085，可通过 `-Dsample.port` 修改。配置专用 MySQL 后，Flyway 启动时迁移四张业务表。Vert.x
+原生命令总线执行写入，原生事件总线在事务提交后接收支付确认事件，订单读侧从已提交快照重建。[配置、接口和验证命令](../README.md#商品交易专项入口)

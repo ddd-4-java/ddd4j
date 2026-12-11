@@ -1,24 +1,90 @@
-# Javalin 默认示例
+# ddd4j-sample-javalin
 
-本入口使用Javalin 与 Guice 发布领域事件。商品、规格、订单和订单明细保存在 [共享 MySQL 四表](../ddd4j-sample-order-jdbc/src/main/resources/db/catalog-trade/V1_0_0__catalog_trade.sql)。COLA 用例和 DDD4J 基类由共享模块提供。
+## 当前商品交易入口
 
-按[示例总览](../README.md)配置专用 MySQL 库和三个连接环境变量。应用首次启动自动初始化四表，可使用 Maven 构建模块。
+此模块以 普通 DDD 方式运行共享商品交易。先按[示例总览](../README.md#启动默认订单示例)配置 MySQL。以下命令从仓库根目录运行，使用实际
+Maven 版本替换 `<version>`。
 
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-javalin -am package
+```bash
+module=ddd4j-samples/ddd4j-sample-javalin
+./mvnw -pl "$module" -am -DskipTests -Dmaven.javadoc.skip=true -DincludeScope=runtime -Dmdep.outputFile=target/runtime-classpath.txt package dependency:build-classpath
+java -cp "$module/target/ddd4j-sample-javalin-<version>.jar:$(cat "$module/target/runtime-classpath.txt")" io.ddd4j.sample.javalin.JavalinSample
 ```
 
-JAR 与运行时依赖的启动方式见[独立运行时命令](../README.md#javalinmicronauthelidonvertx-和-dropwizard)。
+业务请求携带 `X-Tenant-Id`。商品地址为 `/api/goods/{spuCode}`，订单地址为 `/api/orders/{orderNo}`。支付、取消和履约分别使用订单子路径
+`/payment`、`/cancel`、`/fulfill`。支付请求必须提供非空 `Idempotency-Key`，重试时复用原键和实付金额。
 
-业务 HTTP 前缀为 `/api`，请求携带 `X-Tenant-Id`。
+<details>
+<summary>商品交易迁移前的说明</summary>
 
-## 验证交易
+## 默认商品交易入口
 
-`check_catalog_trade.py` 每次使用独立租户，检查建档、下单、付款、履约、读取成交快照和跨租户隔离。默认端口为 7000。
+默认启动原生应用时，Flyway 先迁移专用 MySQL
+库。应用随后提供商品、规格、订单及成交明细的读写示例。[商品交易的数据库配置、四个接口与验证命令](../README.md#启动默认订单示例)。
 
-```sh
+## 兼容订单入口与组件示例
+
+显式调用 `JavalinSample.startBasic(port)`，装配共享 Order，并关闭认证。该入口使用内存存储，无需登录、CommandBus、事件存储、投影调度或
+MQ。历史 `start(int)` 入口提供演示 Bearer 认证。`startJdbc(int, JdbcOrderSampleRuntime)` 接收已启动的 JDBC
+运行实例，关闭应用句柄时一并停止 Outbox 工作器。
+
+`JavalinBasicContractTest` 通过真实匿名 HTTP 请求验证订单创建、添加订单行、支付和查询。`JavalinJdbcOrderIntegrationTest` 使用
+PostgreSQL 验证持久化、发布重试和支付幂等。
+
+本模块包含两种 DDD 建模示例。兼容入口运行 **Order 充血模型**。单独装配 `GoodsController` 和商品仓储即可运行 **Goods
+Model/Query**，现有 `GoodsControllerTest` 演示了这组装配。
+
+## 🎯 示例目标
+
+本示例同时演示三件事：
+
+1. **Javalin SPI 注入**：保留最小启动示例，4 个核心 SPI 手动注入到 `BaseContext`。
+2. **第二轨（充血模型）**：Order 聚合根 + OrderRepository + OrderEvent。
+3. **第三轨（Model/Query）**：Goods PO + GoodsQuery + GoodsRepository（实现 RichRepository）。
+
+## 🚀 启动方式
+
+```bash
+mvn compile exec:java -Dexec.mainClass=io.ddd4j.sample.javalin.JavalinSample
+```
+
+默认应用监听端口 **7000**。从仓库根目录运行商品交易验收。
+
+```bash
+python3 ddd4j-samples/scripts/check_catalog_trade.py http://localhost:7000
+```
+
+## 🔑 SPI 注入机制
+
+自行装配商品控制器时，可以参考下方的 SPI 注入和仓储注册片段。
+
+```java
+public static void main(String[] args) {
+    // 1. 业务方自己准备 4 个 SPI 实例
+    DomainEventPublisher domainEventPublisher = new NoOpDomainEventPublisher();
+    MQEventPublisher mqEventPublisher = new NoOpMQEventPublisher();
+    SubjectProvider subjectProvider = new AnonymousSubjectProvider();
     I18nProvider i18nProvider = new GuiceI18nProvider();
-python3 ddd4j-samples/scripts/check_catalog_trade.py http://127.0.0.1:7000
+
+    // 2. 启动前一次性把 SPI 注入到 JVM 级 BaseContext
+    BaseContext.inject(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class, domainEventPublisher);
+    BaseContext.inject(SpiKeys.MQ_EVENT_PUBLISHER, MQEventPublisher.class, mqEventPublisher);
+    BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
+    BaseContext.inject(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider);
+
+    // 3. 仓储注册到全局注册表（让 GoodsQuery 充血查询能找到对应仓储）
+    RepositoryRegistry.register(Order.class, new InMemoryOrderRepository());
+    RepositoryRegistry.register(Goods.class, new InMemoryGoodsRepository());
+
+    // 4. 启动 Javalin
+    Javalin app = Javalin.create(config -> {
+        config.routes.apiBuilder(() -> {
+            orderController.routes();
+            goodsController.routes();
+        });
+    });
+    app.start(7000);
+}
 ```
 
 业务方代码内部统一通过 `io.ddd4j.core.context.Contexts.inject(...)` 查找 SPI， **零框架耦合**：
@@ -37,7 +103,7 @@ DomainEventPublisher publisher = Contexts.injectOrThrow(
 |-------------|----------------------------|-------------------------------|-----------------------------------------------|
 | Spring      | 有（`ApplicationContext`） | 有（`ddd4j-runtime-spring`）  | 容器启动期扫描 `@Bean` 注入                   |
 | Quarkus     | 有（CDI）                  | 有（`ddd4j-runtime-quarkus`） | CDI Observer 启动期注入                       |
-| Guice       | 有（`Injector`）           | 有（`ddd4j-runtime-guice`）   | `Ddd4jGuiceModule#configure` 注入             |
+| Guice       | 有（`Injector`）           | 有（`ddd4j-runtime-guice`）   | `GuiceRuntimeModule#configure` 注入             |
 | **Javalin** | **无**                     | **无**                        | **业务方在 main 里手动 `BaseContext.inject`** |
 
 Spring / Quarkus / Guice 需要独立 runtime 模块，因为它们要在容器启动期 **反射拿 SPI Bean**；

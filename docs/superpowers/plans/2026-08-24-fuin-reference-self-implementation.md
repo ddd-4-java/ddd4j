@@ -53,7 +53,7 @@ fuin 死依赖。
 - 消费：无
 - 产出：干净的 `ddd4j-dependencies/pom.xml` BOM
 
-- [x] **Step 1: 删除 fuin 版本属性**（证据: ddd4j-dependencies/pom.xml 7 行 fuin 死属性全删（2 个版本属性+传递锁定属性与注释）；全仓 grep `fuin-.*\.version}` 零引用、org.fuin 依赖坐标零匹配）
+- [ ] **Step 1: 删除 fuin 版本属性**
 
 Read `ddd4j/ddd4j-dependencies/pom.xml:274-275`，确认内容为：
 
@@ -64,7 +64,7 @@ Read `ddd4j/ddd4j-dependencies/pom.xml:274-275`，确认内容为：
 
 用 Edit 工具删除这两行。
 
-- [x] **Step 2: 删除 8 个 fuin dependency 块**（证据: 4fd03ee36）
+- [ ] **Step 2: 删除 8 个 fuin dependency 块**
 
 Read `ddd4j/ddd4j-dependencies/pom.xml:3620-3675`，确认内容包含 8 个 fuin 依赖块：
 
@@ -73,23 +73,23 @@ Read `ddd4j/ddd4j-dependencies/pom.xml:3620-3675`，确认内容包含 8 个 fui
 
 用 Edit 工具逐个删除 8 个 dependency 块（含 Source URL 注释和中文描述注释）。
 
-- [x] **Step 3: 验证编译**（证据: bom_verify.log `mvn -o -pl ddd4j-dependencies install -DskipTests` BUILD SUCCESS）
+- [ ] **Step 3: 验证编译**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-dependencies install -DskipTests`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-dependencies install -DskipTests`
 
 Expected: BUILD SUCCESS
 
-- [x] **Step 4: 验证 ddd4j-core 全模块编译**（证据: arch_verify.log ddd4j-core 编译+测试 BUILD SUCCESS（11 用例 0 失败））
+- [ ] **Step 4: 验证 ddd4j-core 全模块编译**
 
-Run: `cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core compile`
+Run: `cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core compile`
 
 Expected: BUILD SUCCESS（无 fuin 引用，零影响）
 
-- [x] **Step 5: 提交**（证据: 4fd03ee36）
+- [ ] **Step 5: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-dependencies/pom.xml
 git commit -m "chore(deps): 删除 ddd4j-dependencies BOM 中 8 个 fuin 死依赖"
 ```
@@ -107,14 +107,14 @@ git commit -m "chore(deps): 删除 ddd4j-dependencies BOM 中 8 个 fuin 死依�
 - 消费：Task 0.1
 - 产出：ddd4j-core 源码 0 处 fuin 引用
 
-- [ ] **Step 1: 定位 fuin 引用**【存疑】
+- [ ] **Step 1: 定位 fuin 引用**
 
 Run:
-`grep -n "org.fuin" /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionService.java`
+`grep -n "org.fuin" /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionService.java`
 
 Expected: 命中 `org.fuin.*` 引用
 
-- [x] **Step 2: 重写注释**（证据: 30cb0d487）
+- [ ] **Step 2: 重写注释**
 
 Read 该文件，改写 javadoc：
 
@@ -130,16 +130,16 @@ Read 该文件，改写 javadoc：
  */
 ```
 
-- [x] **Step 3: 验证**（证据: ddd4j-annotations grep org.fuin=0）
+- [ ] **Step 3: 验证**
 
-Run: `grep -rn "org.fuin" /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/`
+Run: `grep -rn "org.fuin" /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/`
 
 Expected: 0 个匹配
 
-- [x] **Step 4: 提交**（证据: 30cb0d487）
+- [ ] **Step 4: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionService.java
 git commit -m "docs(core): ProjectionService 注释移除 fuin 引用"
 ```
@@ -153,22 +153,22 @@ git commit -m "docs(core): ProjectionService 注释移除 fuin 引用"
 - Modify: `ddd4j/docs/ddd/1、DDD 经典分层架构目录结构.md`
 - Modify: `ddd4j/README.md`（如有 fuin 引用）
 
-- [ ] **Step 1: 定位文档引用**【存疑】
+- [ ] **Step 1: 定位文档引用**
 
 Run:
-`grep -rn "fuin\|org\.fuin" /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/ /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/README.md`
+`grep -rn "fuin\|org\.fuin" /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/ /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/README.md`
 
 Expected: 列出所有文档引用
 
-- [x] **Step 2: 改写为自研表述**（证据: 6ff921082）
+- [ ] **Step 2: 改写为自研表述**
 
 对每处 `fuin` 引用，改写为「自研 / ddd4j-core 抽象」。若有 fuin 仓库 URL 作为外部参考链接， **保留**，但加 `参考来源（不依赖）：）`
 ）标记。
 
-- [x] **Step 3: 提交**（证据: 6ff921082）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/ README.md
 git commit -m "docs: 删除 fuin 依赖表述，标注为外部参考链接"
 ```
@@ -181,31 +181,31 @@ git commit -m "docs: 删除 fuin 依赖表述，标注为外部参考链接"
 
 - Modify: `ddd4j/.github/workflows/verify.yml`（如有 fuin 检查步骤则删除）
 
-- [ ] **Step 1: 跑全量 verify**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 1: 跑全量 verify**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-core,ddd4j-dependencies`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-core,ddd4j-dependencies`
 
 Expected: BUILD SUCCESS
 
-- [x] **Step 2: 验证 ArchUnit CoreIndependenceTest**（证据: arch_verify.log CoreIndependenceTest Tests run: 5, Failures: 0——no_mybatis/no_servlet/no_validator/no_aspectj/api_package_is_pure_java 全绿）
+- [ ] **Step 2: 验证 ArchUnit CoreIndependenceTest**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=CoreIndependenceTest`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=CoreIndependenceTest`
 
 Expected: Tests passed
 
-- [x] **Step 3: 全工程 grep 验证**（证据: `grep -rn "org\.fuin" --include="*.java" --include="pom.xml"` 零匹配，仅 docs 参考文档保留外部参考链接）
+- [ ] **Step 3: 全工程 grep 验证**
 
 Run:
-`grep -rn "org\.fuin" /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j --include="*.java" --include="pom.xml"`
+`grep -rn "org\.fuin" /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j --include="*.java" --include="pom.xml"`
 
 Expected: 仅匹配 README/docs 里的参考链接，源代码 0 匹配
 
-- [ ] **Step 4: 推送**【外部阻塞: 需推送远端 git push（本任务只读）】
+- [ ] **Step 4: 推送**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git push origin feature/2.0.x
 ```
 
@@ -220,11 +220,11 @@ git push origin feature/2.0.x
 - Create: `ddd4j/docs/reference/fuin-api-patterns/README.md`
 - Create: 8 个 markdown 占位文件
 
-- [x] **Step 1: 建目录**（证据: docs/reference/fuin-api-patterns/ 目录）
+- [ ] **Step 1: 建目录**
 
-Run: `mkdir -p /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/reference/fuin-api-patterns`
+Run: `mkdir -p /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/reference/fuin-api-patterns`
 
-- [x] **Step 2: 建 README 索引**（证据: docs/reference/fuin-api-patterns/README.md）
+- [ ] **Step 2: 建 README 索引**
 
 Write `README.md`：
 
@@ -247,10 +247,10 @@ Write `README.md`：
 | 08 | architecture-test.md | ArchUnit 模块边界规则 | ddd4j-core + ddd4j-data ArchUnit |
 ```
 
-- [x] **Step 3: 提交**（证据: 72a9f746e）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/
 git commit -m "docs(reference): 建 fuin-api-patterns 目录骨架"
 ```
@@ -263,12 +263,12 @@ git commit -m "docs(reference): 建 fuin-api-patterns 目录骨架"
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/01-aggregate-root.md`
 
-- [x] **Step 1: 读 fuin 源码**（证据: docs/reference/fuin-api-patterns/01-aggregate-root.md）
+- [ ] **Step 1: 读 fuin 源码**
 
 Run:
-`cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/core/src/main/java/org/fuin/ddd4j/core/AbstractAggregateRoot.java`
+`cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/core/src/main/java/org/fuin/ddd4j/core/AbstractAggregateRoot.java`
 
-- [x] **Step 2: 写参考文档**（证据: docs/reference/fuin-api-patterns/01-aggregate-root.md）
+- [ ] **Step 2: 写参考文档**
 
 按以下结构写：
 
@@ -316,16 +316,16 @@ Run:
 - AdLer32 校验和
 
 ## 落地计划
-- [x] 在 ddd4j-core 添加 @EventHandler 注解（证据: ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/EventHandler.java）
-- [x] 扩展 AggregateRoot.apply(DomainEvent) 反射（证据: ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java）
-- [x] 扩展 AggregateRoot.loadFromHistory(List)（证据: ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java）
-- [x] 单元测试（证据: ddd4j-core/src/test/java/io/ddd4j/core/ddd/event/EventHandlerTest.java、ddd4j-core/src/test/java/io/ddd4j/core/ddd/model/AggregateRootApplyTest.java）
+- [ ] 在 ddd4j-core 添加 @EventHandler 注解
+- [ ] 扩展 AggregateRoot.apply(DomainEvent) 反射
+- [ ] 扩展 AggregateRoot.loadFromHistory(List)
+- [ ] 单元测试
 ```
 
-- [x] **Step 3: 提交**（证据: 789760fb4）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/01-aggregate-root.md
 git commit -m "docs(reference): 01-aggregate-root API 模式参考"
 ```
@@ -338,12 +338,12 @@ git commit -m "docs(reference): 01-aggregate-root API 模式参考"
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/02-entity-id-path.md`
 
-- [x] **Step 1: 读 fuin 源码**（证据: docs/reference/fuin-api-patterns/02-entity-id-path.md）
+- [ ] **Step 1: 读 fuin 源码**
 
 Run:
-`cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/core/src/main/java/org/fuin/ddd4j/core/EntityIdPath.java`
+`cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/core/src/main/java/org/fuin/ddd4j/core/EntityIdPath.java`
 
-- [x] **Step 2: 写参考文档**（证据: docs/reference/fuin-api-patterns/02-entity-id-path.md）
+- [ ] **Step 2: 写参考文档**
 
 格式同 Task 1.2，关键 API 列表：
 
@@ -355,10 +355,10 @@ Run:
 [借鉴] ExpectedEntityIdPathValidator 注解
 [不借鉴] EntityIdFactory（codegen 注解处理器，ddd4j 走 ClassValue 反射）
 
-- [x] **Step 3: 提交**（证据: b2c4d331b）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/02-entity-id-path.md
 git commit -m "docs(reference): 02-entity-id-path API 模式参考"
 ```
@@ -371,14 +371,14 @@ git commit -m "docs(reference): 02-entity-id-path API 模式参考"
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/03-domain-event.md`
 
-- [x] **Step 1: 对比 ddd4j 现状**（证据: docs/reference/fuin-api-patterns/03-domain-event.md）
+- [ ] **Step 1: 对比 ddd4j 现状**
 
 ```bash
-cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/DomainEvent.java
-cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/core/src/main/java/org/fuin/ddd4j/core/DomainEvent.java
+cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/DomainEvent.java
+cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/core/src/main/java/org/fuin/ddd4j/core/DomainEvent.java
 ```
 
-- [x] **Step 2: 写对比文档**（证据: docs/reference/fuin-api-patterns/03-domain-event.md）
+- [ ] **Step 2: 写对比文档**
 
 写明： **ddd4j-core 的 DomainEvent 已经超过 fuin**——已实现：
 
@@ -389,10 +389,10 @@ cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/core/
 
 **结论**：本文件重点是「ddd4j 已对齐 + 超出」，无需新落地。
 
-- [x] **Step 3: 提交**（证据: 9b8cfcf9d）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/03-domain-event.md
 git commit -m "docs(reference): 03-domain-event 对比分析（ddd4j 已对齐）"
 ```
@@ -405,12 +405,12 @@ git commit -m "docs(reference): 03-domain-event 对比分析（ddd4j 已对齐�
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/04-event-sourcing-repository.md`
 
-- [x] **Step 1: 读 fuin 源码**（证据: docs/reference/fuin-api-patterns/04-event-sourcing-repository.md）
+- [ ] **Step 1: 读 fuin 源码**
 
 Run:
-`cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/esc/src/main/java/org/fuin/ddd4j/esc/EventStoreRepository.java`
+`cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/esc/src/main/java/org/fuin/ddd4j/esc/EventStoreRepository.java`
 
-- [x] **Step 2: 写参考文档**（证据: docs/reference/fuin-api-patterns/04-event-sourcing-repository.md）
+- [ ] **Step 2: 写参考文档**
 
 格式同 Task 1.2。EventStoreRepository 接口关键方法：
 
@@ -425,10 +425,10 @@ Run:
 - 接口方法签名对齐：`add/read/read(version)`（已对齐）
 - 移到 `ddd4j-data-event-store` 模块实现（不在 core）
 
-- [x] **Step 3: 提交**（证据: 235d55987）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/04-event-sourcing-repository.md
 git commit -m "docs(reference): 04-event-sourcing-repository"
 ```
@@ -441,12 +441,12 @@ git commit -m "docs(reference): 04-event-sourcing-repository"
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/05-event-store.md`
 
-- [x] **Step 1: 读 fuin 源码**（证据: docs/reference/fuin-api-patterns/05-event-store.md）
+- [ ] **Step 1: 读 fuin 源码**
 
 Run:
-`find /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/esc -name "*.java" | xargs grep -l "interface EventStore\|class EventStore" 2>&1`
+`find /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java/esc -name "*.java" | xargs grep -l "interface EventStore\|class EventStore" 2>&1`
 
-- [x] **Step 2: 写参考文档**（证据: docs/reference/fuin-api-patterns/05-event-store.md）
+- [ ] **Step 2: 写参考文档**
 
 EventStore SPI 关键 API：
 
@@ -460,10 +460,10 @@ EventStore SPI 关键 API：
 - EventStore SPI 含 `append/read/readAll` 三个方法（扩展 fuin 的两点）
 - JPA 实现 + 乐观锁
 
-- [x] **Step 3: 提交**（证据: 5cc99b16d）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/05-event-store.md
 git commit -m "docs(reference): 05-event-store"
 ```
@@ -476,14 +476,14 @@ git commit -m "docs(reference): 05-event-store"
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/06-cqrs-command.md`
 
-- [x] **Step 1: 读 fuin 源码 + 对比 ddd4j**（证据: docs/reference/fuin-api-patterns/06-cqrs-command.md）
+- [ ] **Step 1: 读 fuin 源码 + 对比 ddd4j**
 
 ```bash
-cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/cqrs-4-java/core/src/main/java/org/fuin/cqrs4j/core/CommandExecutor.java
-cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/CommandExecutor.java
+cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/cqrs-4-java/core/src/main/java/org/fuin/cqrs4j/core/CommandExecutor.java
+cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/CommandExecutor.java
 ```
 
-- [x] **Step 2: 写对比文档**（证据: docs/reference/fuin-api-patterns/06-cqrs-command.md）
+- [ ] **Step 2: 写对比文档**
 
 **重要发现**：ddd4j-core 已经有 CommandBus / CommandExecutor / Command，API 形态已对齐 fuin。 **无需重写**，只需：
 
@@ -496,10 +496,10 @@ cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core
 - Spring 适配层扫描 @CommandHandler（Task 5）
 - Quarkus CDI 适配层（后续阶段）
 
-- [x] **Step 3: 提交**（证据: 75fa07b93）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/06-cqrs-command.md
 git commit -m "docs(reference): 06-cqrs-command（ddd4j-core 已对齐）"
 ```
@@ -512,14 +512,14 @@ git commit -m "docs(reference): 06-cqrs-command（ddd4j-core 已对齐）"
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/07-cqrs-projection.md`
 
-- [x] **Step 1: 读 fuin 源码 + 对比 ddd4j**（证据: docs/reference/fuin-api-patterns/07-cqrs-projection.md）
+- [ ] **Step 1: 读 fuin 源码 + 对比 ddd4j**
 
 ```bash
-cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/cqrs-4-java/springboot/src/main/java/org/fuin/cqrs4j/springboot/view/QryProjectionService.java
-cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionService.java
+cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/cqrs-4-java/springboot/src/main/java/org/fuin/cqrs4j/springboot/view/QryProjectionService.java
+cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionService.java
 ```
 
-- [x] **Step 2: 写对比文档**（证据: docs/reference/fuin-api-patterns/07-cqrs-projection.md）
+- [ ] **Step 2: 写对比文档**
 
 **重要发现**：ddd4j-core 已经有 `ProjectionService` / `ProjectionRunner` / `ProjectionView` / `ViewScheduler` /
 `ViewManager` / `ProjectionPosition` / `ProjectionPositionRepository` —— **API 形态已对齐 fuin + 超出**。
@@ -529,10 +529,10 @@ cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core
 - `ddd4j-data-projection` 模块：JPA 实现 `JpaProjectionPositionRepository` + `JpaViewManager`
 - Spring 适配：`SpringViewScheduler` 实现 `ViewScheduler`
 
-- [x] **Step 3: 提交**（证据: 92d25196b）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/07-cqrs-projection.md
 git commit -m "docs(reference): 07-cqrs-projection（ddd4j-core 已对齐）"
 ```
@@ -545,14 +545,14 @@ git commit -m "docs(reference): 07-cqrs-projection（ddd4j-core 已对齐）"
 
 - Create: `ddd4j/docs/reference/fuin-api-patterns/08-architecture-test.md`
 
-- [x] **Step 1: 读 fuin 测试 + 对比 ddd4j**（证据: docs/reference/fuin-api-patterns/08-architecture-test.md）
+- [ ] **Step 1: 读 fuin 测试 + 对比 ddd4j**
 
 ```bash
-find /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java -name "ArchitectureTest.java" | head -5
-cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/test/java/io/ddd4j/core/arch/CoreIndependenceTest.java
+find /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd-4-java -name "ArchitectureTest.java" | head -5
+cat /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core/src/test/java/io/ddd4j/core/arch/CoreIndependenceTest.java
 ```
 
-- [x] **Step 2: 写对比文档**（证据: docs/reference/fuin-api-patterns/08-architecture-test.md）
+- [ ] **Step 2: 写对比文档**
 
 **ddd4j 已有 `CoreIndependenceTest`**——守住零外部依赖约束。 **新增**：
 
@@ -560,10 +560,10 @@ cat /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-core
 - `ddd4j-data-event-store-arch` 模块边界测试
 - `ddd4j-data-projection-arch` 模块边界测试
 
-- [x] **Step 3: 提交**（证据: 89f41c7c2）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/reference/fuin-api-patterns/08-architecture-test.md
 git commit -m "docs(reference): 08-architecture-test"
 ```
@@ -581,15 +581,15 @@ git commit -m "docs(reference): 08-architecture-test"
 - Create: `ddd4j/docs/adr/0004-command-bus-design.md`
 - Create: `ddd4j/docs/adr/0005-event-store-spi.md`
 
-- [x] **Step 1: 建 ADR 目录**（证据: docs/adr/ 目录）
+- [ ] **Step 1: 建 ADR 目录**
 
-Run: `mkdir -p /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/adr`
+Run: `mkdir -p /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/adr`
 
-- [x] **Step 2: 写 0001-template.md**（证据: docs/adr/0000-template.md（模板实际编号 0000））
+- [ ] **Step 2: 写 0001-template.md**
 
 模板含 Status / Context / Decision / Consequences / Alternatives 5 段。
 
-- [x] **Step 3: 写 ADR-0001 不 fork 策略**（证据: docs/adr/0001-no-fork-strategy.md）
+- [ ] **Step 3: 写 ADR-0001 不 fork 策略**
 
 ```markdown
 # ADR-0001: 不 fork fuin，reference-only 策略
@@ -616,14 +616,14 @@ ddd4j 全部 Apache-2.0。fuin 仓库仅作为 API 形态参考，存放在 refe
 - 方案 B：fuin 作为可选 ddd4j-data-fuin 模块 —— 已否决
 ```
 
-- [ ] **Step 4: 写 ADR-0002 ~ 0005**【待办】
+- [ ] **Step 4: 写 ADR-0002 ~ 0005**
 
 类似格式，每篇 100-200 行。
 
-- [x] **Step 5: 提交**（证据: a13ed6fea）
+- [ ] **Step 5: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/adr/
 git commit -m "docs(adr): 5 篇架构决策记录"
 ```
@@ -632,22 +632,22 @@ git commit -m "docs(adr): 5 篇架构决策记录"
 
 ### Task 1.11：阶段 1 全量验证
 
-- [x] **Step 1: 验证文档完整性**（证据: docs/reference/fuin-api-patterns/ 共 9 个 md（README+01~08））
+- [ ] **Step 1: 验证文档完整性**
 
-Run: `ls /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/reference/fuin-api-patterns/`
+Run: `ls /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/reference/fuin-api-patterns/`
 
 Expected: 9 个 markdown 文件（README + 8 篇）
 
-- [x] **Step 2: 验证 ADR 完整性**（证据: docs/adr/ 共 7 个 md（0000~0006））
+- [ ] **Step 2: 验证 ADR 完整性**
 
-Run: `ls /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/adr/`
+Run: `ls /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/docs/adr/`
 
 Expected: 6 个 markdown 文件（template + 5 篇 ADR）
 
-- [ ] **Step 3: 跑全量 verify 确认无破坏**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 3: 跑全量 verify 确认无破坏**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-core,ddd4j-dependencies`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-core,ddd4j-dependencies`
 
 Expected: BUILD SUCCESS
 
@@ -667,7 +667,7 @@ Expected: BUILD SUCCESS
 - 消费：Task 1.2（参考文档）
 - 产出：`@EventHandler` 注解 API
 
-- [x] **Step 1: 写失败测试**（证据: ddd4j-core/src/test/java/io/ddd4j/core/ddd/event/EventHandlerTest.java）
+- [ ] **Step 1: 写失败测试**
 
 Write `EventHandlerTest.java`：
 
@@ -704,14 +704,14 @@ class EventHandlerTest {
 }
 ```
 
-- [ ] **Step 2: 跑测试确认失败**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 2: 跑测试确认失败**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=EventHandlerTest`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=EventHandlerTest`
 
 Expected: FAIL with "cannot find symbol class EventHandler"
 
-- [x] **Step 3: 实现注解**（证据: ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/EventHandler.java）
+- [ ] **Step 3: 实现注解**
 
 Write `EventHandler.java`：
 
@@ -759,17 +759,17 @@ public @interface EventHandler {
 }
 ```
 
-- [ ] **Step 4: 跑测试确认通过**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 4: 跑测试确认通过**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=EventHandlerTest`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=EventHandlerTest`
 
 Expected: PASS
 
-- [x] **Step 5: 提交**（证据: 490d41d95）
+- [ ] **Step 5: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/EventHandler.java
 git add ddd4j-core/src/test/java/io/ddd4j/core/ddd/event/EventHandlerTest.java
 git commit -m "feat(core): 新增 @EventHandler 注解"
@@ -789,7 +789,7 @@ git commit -m "feat(core): 新增 @EventHandler 注解"
 - 消费：Task 2.1 的 `@EventHandler`
 - 产出：`AggregateRoot.apply(DomainEvent)` / `loadFromHistory(List)` / `findHandler(Class)` 方法
 
-- [x] **Step 1: 写失败测试**（证据: ddd4j-core/src/test/java/io/ddd4j/core/ddd/model/AggregateRootApplyTest.java）
+- [ ] **Step 1: 写失败测试**
 
 Write `AggregateRootApplyTest.java`：
 
@@ -871,14 +871,14 @@ class AggregateRootApplyTest {
 }
 ```
 
-- [ ] **Step 2: 跑测试确认失败**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 2: 跑测试确认失败**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=AggregateRootApplyTest`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=AggregateRootApplyTest`
 
 Expected: FAIL with "cannot find symbol method apply (DomainEvent)"
 
-- [x] **Step 3: 实现 apply / loadFromHistory**（证据: ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java）
+- [ ] **Step 3: 实现 apply / loadFromHistory**
 
 Modify `AggregateRoot.java`，在 `protected void registerEvent(DomainEvent<?> event)` 之后插入：
 
@@ -999,7 +999,7 @@ Modify `AggregateRoot.java`，在 `protected void registerEvent(DomainEvent<?> e
 
 完整实现见 Step 4 优化。
 
-- [x] **Step 4: 完整实现 findHandlerInHierarchy + ClassValue 双层缓存**（证据: ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java（ClassValue 双层缓存 EVENT_HANDLER_CACHE））
+- [ ] **Step 4: 完整实现 findHandlerInHierarchy + ClassValue 双层缓存**
 
 完整重写 `AggregateRoot.java` 中的 `apply` / `loadFromHistory` / `findEventHandler` 部分，使用双层 ClassValue 缓存：
 
@@ -1097,23 +1097,23 @@ Modify `AggregateRoot.java`，在 `protected void registerEvent(DomainEvent<?> e
     }
 ```
 
-- [ ] **Step 5: 跑测试确认通过**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 5: 跑测试确认通过**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=AggregateRootApplyTest`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=AggregateRootApplyTest`
 
 Expected: PASS
 
-- [ ] **Step 6: 跑全量测试确保无回归**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 6: 跑全量测试确保无回归**
 
-Run: `cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test`
+Run: `cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test`
 
 Expected: 全部测试通过 + ArchUnit CoreIndependenceTest 通过
 
-- [x] **Step 7: 提交**（证据: a551fb6ca）
+- [ ] **Step 7: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java
 git add ddd4j-core/src/test/java/io/ddd4j/core/ddd/model/AggregateRootApplyTest.java
 git commit -m "feat(core): AggregateRoot.apply/loadFromHistory 反射实现"
@@ -1132,7 +1132,7 @@ git commit -m "feat(core): AggregateRoot.apply/loadFromHistory 反射实现"
 - 消费：Task 2.2
 - 产出：完整事件应用测试
 
-- [x] **Step 1: 写更多测试用例**（证据: ddd4j-core/src/test/java/io/ddd4j/core/ddd/model/AggregateRootApplyTest.java）
+- [ ] **Step 1: 写更多测试用例**
 
 ```java
 package io.ddd4j.core.ddd.model;
@@ -1216,17 +1216,17 @@ class AggregateRootEventHandlerTest {
 }
 ```
 
-- [ ] **Step 2: 跑测试**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 2: 跑测试**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=AggregateRootEventHandlerTest`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core test -Dtest=AggregateRootEventHandlerTest`
 
 Expected: PASS（全部 6 个用例）
 
-- [x] **Step 3: 提交**（证据: 4a241ec0a）
+- [ ] **Step 3: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-core/src/test/java/io/ddd4j/core/ddd/model/AggregateRootEventHandlerTest.java
 git commit -m "test(core): AggregateRoot 事件处理器全覆盖"
 ```
@@ -1239,7 +1239,7 @@ git commit -m "test(core): AggregateRoot 事件处理器全覆盖"
 
 - Create: `ddd4j/docs/adr/0006-apply-reflection-mechanism.md`
 
-- [x] **Step 1: 写 ADR**（证据: docs/adr/0006-apply-reflection-mechanism.md）
+- [ ] **Step 1: 写 ADR**
 
 按 0001-template 格式写：
 
@@ -1274,10 +1274,10 @@ ddd4j-core 的 AggregateRoot 自研 apply(DomainEvent) 方法：
 - 方案 B：LambdaMetafactory 生成 invokedynamic——性能更好但 JDK 17 兼容性需测试
 ```
 
-- [x] **Step 2: 提交**（证据: 48d6bfb32）
+- [ ] **Step 2: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add docs/adr/0006-apply-reflection-mechanism.md
 git commit -m "docs(adr): 0006 反射事件应用机制"
 ```
@@ -1286,23 +1286,23 @@ git commit -m "docs(adr): 0006 反射事件应用机制"
 
 ### Task 2.5：阶段 2 全量验证
 
-- [ ] **Step 1: 跑 ddd4j-core 全测试**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 1: 跑 ddd4j-core 全测试**
 
-Run: `cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core verify`
+Run: `cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core verify`
 
 Expected: BUILD SUCCESS + ArchUnit 通过
 
-- [ ] **Step 2: 验证零外部依赖**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 2: 验证零外部依赖**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core dependency:list | grep -v "^$" | grep -v "ddd4j" | grep -v "jackson\|commons-lang3\|transmittable-thread-local\|slf4j\|logback"`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-core dependency:list | grep -v "^$" | grep -v "ddd4j" | grep -v "jackson\|commons-lang3\|transmittable-thread-local\|slf4j\|logback"`
 
 Expected: 无其他依赖
 
-- [ ] **Step 3: 推送**【外部阻塞: 需推送远端 git push（本任务只读）】
+- [ ] **Step 3: 推送**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git push origin feature/2.0.x
 ```
 
@@ -1318,15 +1318,15 @@ git push origin feature/2.0.x
 - Modify: `ddd4j/ddd4j-data/pom.xml:25-30`（加模块声明）
 - Modify: `ddd4j/pom.xml`（加子模块声明）
 
-- [ ] **Step 1: 在 ddd4j-data/pom.xml 加新模块**【存疑】
+- [ ] **Step 1: 在 ddd4j-data/pom.xml 加新模块**
 
 Read `ddd4j/ddd4j-data/pom.xml`，找到 `<modules>` 段，添加 `<module>ddd4j-data-event-store</module>`。
 
-- [ ] **Step 2: 在 ddd4j/pom.xml 加新子模块**【存疑】
+- [ ] **Step 2: 在 ddd4j/pom.xml 加新子模块**
 
 Read `ddd4j/pom.xml`，找到 `<modules>` 段，添加 `<module>ddd4j-data/ddd4j-data-event-store</module>`。
 
-- [ ] **Step 3: 创建 ddd4j-data-event-store/pom.xml**【存疑】
+- [ ] **Step 3: 创建 ddd4j-data-event-store/pom.xml**
 
 Write `ddd4j-data-event-store/pom.xml`：
 
@@ -1389,17 +1389,17 @@ Write `ddd4j-data-event-store/pom.xml`：
 </project>
 ```
 
-- [ ] **Step 4: 验证编译**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 4: 验证编译**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store install -DskipTests`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store install -DskipTests`
 
 Expected: BUILD SUCCESS
 
-- [x] **Step 5: 提交**（证据: 3e683c915）
+- [ ] **Step 5: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-event-store/pom.xml ddd4j-data/pom.xml pom.xml
 git commit -m "feat(data): 建 ddd4j-data-event-store 模块骨架"
 ```
@@ -1419,7 +1419,7 @@ git commit -m "feat(data): 建 ddd4j-data-event-store 模块骨架"
 - 消费：Task 1.5 参考文档
 - 产出：`EventStore` SPI + `StoredEvent` 值对象
 
-- [x] **Step 1: 写失败测试**（证据: ddd4j-core/src/test/java/io/ddd4j/core/cqrs/eventstore/EventStoreContractTest.java）
+- [ ] **Step 1: 写失败测试**
 
 Write `EventStoreContractTest.java`（contract test，验证 SPI 契约）：
 
@@ -1492,7 +1492,7 @@ interface EventStoreContract {
 **注意**：以上 contract test 是 template， **实际 JUnit 5 contract test 用 `@TestTemplate` + `TestInstanceProvider`**
 。简化版——创建 `JpaEventStoreTest` 直接继承并实现。
 
-- [x] **Step 2: 写 EventStore SPI**（证据: ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/EventStore.java）
+- [ ] **Step 2: 写 EventStore SPI**
 
 Write `EventStore.java`：
 
@@ -1552,7 +1552,7 @@ public interface EventStore {
 }
 ```
 
-- [x] **Step 3: 写 StoredEvent**（证据: ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/StoredEvent.java）
+- [ ] **Step 3: 写 StoredEvent**
 
 Write `StoredEvent.java`：
 
@@ -1611,7 +1611,7 @@ public final class StoredEvent {
 }
 ```
 
-- [x] **Step 4: 写 AggregateVersionConflictException**（证据: ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/AggregateVersionConflictException.java）
+- [ ] **Step 4: 写 AggregateVersionConflictException**
 
 Write `AggregateVersionConflictException.java`：
 
@@ -1644,17 +1644,17 @@ public class AggregateVersionConflictException extends RuntimeException {
 }
 ```
 
-- [ ] **Step 5: 验证编译**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 5: 验证编译**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store compile`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store compile`
 
 Expected: BUILD SUCCESS
 
-- [x] **Step 6: 提交**（证据: 2f8b1cbd8）
+- [ ] **Step 6: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-event-store/src/main/java/
 git commit -m "feat(data): EventStore SPI + StoredEvent + AggregateVersionConflictException"
 ```
@@ -1677,7 +1677,7 @@ git commit -m "feat(data): EventStore SPI + StoredEvent + AggregateVersionConfli
 - 消费：Task 3.2
 - 产出：JPA 实现 + 实体 + Repository + Jackson 序列化器
 
-- [x] **Step 1: 写 EventPayloadSerializer（Jackson）**（证据: ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/jackson/EventPayloadSerializer.java）
+- [ ] **Step 1: 写 EventPayloadSerializer（Jackson）**
 
 Write `EventPayloadSerializer.java`：
 
@@ -1731,7 +1731,7 @@ public class EventPayloadSerializer {
 }
 ```
 
-- [x] **Step 2: 写 StoredEventEntity**（证据: ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/StoredEventEntity.java）
+- [ ] **Step 2: 写 StoredEventEntity**
 
 Write `StoredEventEntity.java`：
 
@@ -1808,7 +1808,7 @@ public class StoredEventEntity {
 }
 ```
 
-- [x] **Step 3: 写 StoredEventRepository**（证据: ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaStoredEventRepository.java（实际命名））
+- [ ] **Step 3: 写 StoredEventRepository**
 
 Write `StoredEventRepository.java`：
 
@@ -1842,7 +1842,7 @@ public interface StoredEventRepository extends JpaRepository<StoredEventEntity, 
 **注意**：`select coalesce(max(s.version), 0)` 中的 type alias 修正为 `StoredEventEntity`，上面有 typo，
 **实际写代码时修正**。
 
-- [x] **Step 4: 写 JpaEventStore 实现**（证据: ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java）
+- [ ] **Step 4: 写 JpaEventStore 实现**
 
 Write `JpaEventStore.java`：
 
@@ -1950,17 +1950,17 @@ public class JpaEventStore implements EventStore {
 }
 ```
 
-- [ ] **Step 5: 验证编译**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 5: 验证编译**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store compile`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store compile`
 
 Expected: BUILD SUCCESS
 
-- [x] **Step 6: 提交**（证据: 654551097）
+- [ ] **Step 6: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-event-store/src/main/java/io/ddd4j/data/eventstore/jpa/
 git commit -m "feat(data): JpaEventStore + StoredEventEntity + Serializer"
 ```
@@ -1979,7 +1979,7 @@ git commit -m "feat(data): JpaEventStore + StoredEventEntity + Serializer"
 - 消费：Task 3.3
 - 产出：集成测试覆盖
 
-- [x] **Step 1: 写 IT 测试**（证据: ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaEventStorePostgresIT.java、JpaEventStoreMysqlIT.java（实际命名））
+- [ ] **Step 1: 写 IT 测试**
 
 Write `JpaEventStoreIT.java`：
 
@@ -2064,7 +2064,7 @@ class JpaEventStoreIT {
 }
 ```
 
-- [ ] **Step 2: 写 application-test.yml**【存疑】
+- [ ] **Step 2: 写 application-test.yml**
 
 Write `application-test.yml`：
 
@@ -2083,17 +2083,17 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 ```
 
-- [ ] **Step 3: 跑测试**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 3: 跑测试**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store verify`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-event-store verify`
 
 Expected: BUILD SUCCESS + 3 个 IT 通过
 
-- [x] **Step 4: 提交**（证据: df5646c45）
+- [ ] **Step 4: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-event-store/src/test/
 git commit -m "test(data): JpaEventStoreIT Testcontainers 集成测试"
 ```
@@ -2102,17 +2102,17 @@ git commit -m "test(data): JpaEventStoreIT Testcontainers 集成测试"
 
 ### Task 3.5：阶段 3 全量验证
 
-- [ ] **Step 1: 跑全量 verify**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 1: 跑全量 verify**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-data/ddd4j-data-event-store`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-data/ddd4j-data-event-store`
 
 Expected: BUILD SUCCESS + IT 通过
 
-- [ ] **Step 2: 推送**【外部阻塞: 需推送远端 git push（本任务只读）】
+- [ ] **Step 2: 推送**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git push origin feature/2.0.x
 ```
 
@@ -2128,12 +2128,12 @@ git push origin feature/2.0.x
 - Modify: `ddd4j/ddd4j-data/pom.xml`
 - Modify: `ddd4j/pom.xml`
 
-- [x] **Step 1: 加模块声明（同 Task 3.1 模式）**（证据: ddd4j-data/pom.xml:51）
+- [ ] **Step 1: 加模块声明（同 Task 3.1 模式）**
 
 `ddd4j/ddd4j-data/pom.xml` 加 `<module>ddd4j-data-projection</module>`
 `ddd4j/pom.xml` 加 `<module>ddd4j-data/ddd4j-data-projection</module>`
 
-- [x] **Step 2: 写 pom.xml**（证据: ddd4j-data/ddd4j-data-projection/pom.xml）
+- [ ] **Step 2: 写 pom.xml**
 
 Write `ddd4j-data-projection/pom.xml`：
 
@@ -2186,13 +2186,13 @@ Write `ddd4j-data-projection/pom.xml`：
 </project>
 ```
 
-- [ ] **Step 3: 验证 + 提交**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 3: 验证 + 提交**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection install -DskipTests`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection install -DskipTests`
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-projection/pom.xml ddd4j-data/pom.xml pom.xml
 git commit -m "feat(data): 建 ddd4j-data-projection 模块骨架"
 ```
@@ -2215,7 +2215,7 @@ git commit -m "feat(data): 建 ddd4j-data-projection 模块骨架"
 - 消费：ddd4j-core 已有的 `ProjectionPositionRepository` 接口
 - 产出：JPA 实现
 
-- [x] **Step 1: 写 ProjectionPositionEntity**（证据: ddd4j-data/ddd4j-data-projection-jpa/src/main/java/io/ddd4j/data/projection/jpa/ProjectionPositionEntity.java）
+- [ ] **Step 1: 写 ProjectionPositionEntity**
 
 Write `ProjectionPositionEntity.java`：
 
@@ -2248,7 +2248,7 @@ public class ProjectionPositionEntity {
 }
 ```
 
-- [x] **Step 2: 写 Spring Data Repository**（证据: ddd4j-data/ddd4j-data-projection-jpa/src/main/java/io/ddd4j/data/projection/jpa/SpringDataProjectionPositionRepository.java）
+- [ ] **Step 2: 写 Spring Data Repository**
 
 **注意**：Spring Data Repository 命名 **避免与 ddd4j-core 接口同名**（否则 IDE 导入歧义 + Spring 扫描冲突）。命名为
 `SpringDataProjectionPositionRepository`。
@@ -2265,7 +2265,7 @@ public interface SpringDataProjectionPositionRepository
 }
 ```
 
-- [x] **Step 3: 写 JpaProjectionPositionRepository（实现 ddd4j-core 接口）**（证据: ddd4j-data/ddd4j-data-projection-jpa/src/main/java/io/ddd4j/data/projection/jpa/JpaProjectionPositionRepository.java）
+- [ ] **Step 3: 写 JpaProjectionPositionRepository（实现 ddd4j-core 接口）**
 
 **关键事实修正**：
 
@@ -2338,17 +2338,17 @@ public class JpaProjectionPositionRepository implements ProjectionPositionReposi
 }
 ```
 
-- [ ] **Step 4: 验证编译**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 4: 验证编译**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection compile`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection compile`
 
 Expected: BUILD SUCCESS
 
-- [x] **Step 5: 提交**（证据: 1e4a7726e）
+- [ ] **Step 5: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-projection/src/main/java/
 git commit -m "feat(data): JpaProjectionPositionRepository"
 ```
@@ -2366,7 +2366,7 @@ git commit -m "feat(data): JpaProjectionPositionRepository"
 - 消费：ddd4j-core 已有的 `ViewManager` / `ProjectionRunner` / `ViewScheduler`
 - 产出：JPA 实现 + 默认 ViewScheduler
 
-- [ ] **Step 1: 写 JpaViewManager**【待办】
+- [ ] **Step 1: 写 JpaViewManager**
 
 Write `JpaViewManager.java`：
 
@@ -2486,7 +2486,7 @@ public class JpaViewManager implements ViewManager, SmartLifecycle {
     // 但因为是 default 接口方法冲突，这里加 final 修饰
 ```
 
-- [ ] **Step 2: 写默认 ViewScheduler 实现（ScheduledExecutorService）**【待办】
+- [ ] **Step 2: 写默认 ViewScheduler 实现（ScheduledExecutorService）**
 
 Write `ScheduledExecutorViewScheduler.java`：
 
@@ -2563,13 +2563,13 @@ public class ScheduledExecutorViewScheduler implements ViewScheduler {
 
 **注意**：`computePeriodMillis` 实际应根据 cron 推算下一次到下一次的间隔。 **简化用 60s**。
 
-- [ ] **Step 3: 验证 + 提交**【待办】
+- [ ] **Step 3: 验证 + 提交**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection compile`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection compile`
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-projection/src/main/java/
 git commit -m "feat(data): JpaViewManager + ScheduledExecutorViewScheduler"
 ```
@@ -2582,7 +2582,7 @@ git commit -m "feat(data): JpaViewManager + ScheduledExecutorViewScheduler"
 
 - Create: `ddd4j/ddd4j-data/ddd4j-data-projection/src/test/java/io/ddd4j/data/projection/jpa/JpaViewManagerIT.java`
 
-- [ ] **Step 1: 写 IT 测试**【待办】
+- [ ] **Step 1: 写 IT 测试**
 
 ```java
 package io.ddd4j.data.projection.jpa;
@@ -2631,13 +2631,13 @@ class JpaViewManagerIT {
 }
 ```
 
-- [ ] **Step 2: 跑测试 + 提交**【待办】
+- [ ] **Step 2: 跑测试 + 提交**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection verify`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-projection verify`
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-projection/src/test/
 git commit -m "test(data): JpaViewManagerIT 集成测试"
 ```
@@ -2646,17 +2646,17 @@ git commit -m "test(data): JpaViewManagerIT 集成测试"
 
 ### Task 4.5：阶段 4 全量验证
 
-- [ ] **Step 1: 全量 verify**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 1: 全量 verify**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-data/ddd4j-data-projection`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-data/ddd4j-data-projection`
 
 Expected: BUILD SUCCESS
 
-- [ ] **Step 2: 推送**【外部阻塞: 需推送远端 git push（本任务只读）】
+- [ ] **Step 2: 推送**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git push origin feature/2.0.x
 ```
 
@@ -2672,12 +2672,12 @@ git push origin feature/2.0.x
 - Modify: `ddd4j/ddd4j-data/pom.xml`
 - Modify: `ddd4j/pom.xml`
 
-- [ ] **Step 1: 加模块声明**【存疑】
+- [ ] **Step 1: 加模块声明**
 
 `ddd4j/ddd4j-data/pom.xml` 加 `<module>ddd4j-data-cqrs</module>`
 `ddd4j/pom.xml` 加 `<module>ddd4j-data/ddd4j-data-cqrs</module>`
 
-- [ ] **Step 2: 写 pom.xml**【存疑】
+- [ ] **Step 2: 写 pom.xml**
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -2723,10 +2723,10 @@ git push origin feature/2.0.x
 </project>
 ```
 
-- [ ] **Step 3: 验证 + 提交**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 3: 验证 + 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-cqrs/pom.xml ddd4j-data/pom.xml pom.xml
 git commit -m "feat(data): 建 ddd4j-data-cqrs 模块骨架"
 ```
@@ -2749,7 +2749,7 @@ git commit -m "feat(data): 建 ddd4j-data-cqrs 模块骨架"
 CommandRegistry**。SpringCommandBus 应该 **继承** DefaultCommandBus，通过 `ApplicationContext.getBeansOfType()` 自动收集所有
 `CommandExecutor` Bean。
 
-- [x] **Step 1: 写 SpringCommandBus**（证据: ddd4j-data/ddd4j-data-cqrs-spring/src/main/java/io/ddd4j/data/cqrs/spring/SpringCommandBus.java）
+- [ ] **Step 1: 写 SpringCommandBus**
 
 Write `SpringCommandBus.java`：
 
@@ -2799,7 +2799,7 @@ public class SpringCommandBus extends DefaultCommandBus {
 }
 ```
 
-- [ ] **Step 2: 写单元测试**【待办】
+- [ ] **Step 2: 写单元测试**
 
 Write `SpringCommandBusTest.java`：
 
@@ -2845,13 +2845,13 @@ class SpringCommandBusTest {
 }
 ```
 
-- [ ] **Step 3: 验证 + 提交**【待办】
+- [ ] **Step 3: 验证 + 提交**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-cqrs verify`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-cqrs verify`
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-cqrs/src/main/java/ ddd4j-data/ddd4j-data-cqrs/src/test/
 git commit -m "feat(data): SpringCommandBus 继承 DefaultCommandBus"
 ```
@@ -2864,7 +2864,7 @@ git commit -m "feat(data): SpringCommandBus 继承 DefaultCommandBus"
 
 - Create: `ddd4j/ddd4j-data/ddd4j-data-cqrs/src/test/java/io/ddd4j/data/cqrs/SpringCommandBusIT.java`
 
-- [ ] **Step 1: 写 IT**【待办】
+- [ ] **Step 1: 写 IT**
 
 ```java
 package io.ddd4j.data.cqrs;
@@ -2915,13 +2915,13 @@ class SpringCommandBusIT {
 }
 ```
 
-- [ ] **Step 2: 验证 + 提交**【待办】
+- [ ] **Step 2: 验证 + 提交**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-cqrs verify`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-data/ddd4j-data-cqrs verify`
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-data/ddd4j-data-cqrs/src/test/
 git commit -m "test(data): SpringCommandBusIT Spring 集成测试"
 ```
@@ -2930,17 +2930,17 @@ git commit -m "test(data): SpringCommandBusIT Spring 集成测试"
 
 ### Task 5.4：阶段 5 全量验证
 
-- [ ] **Step 1: 全量 verify**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 1: 全量 verify**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-data/ddd4j-data-cqrs`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-data/ddd4j-data-cqrs`
 
 Expected: BUILD SUCCESS
 
-- [ ] **Step 2: 推送**【外部阻塞: 需推送远端 git push（本任务只读）】
+- [ ] **Step 2: 推送**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git push origin feature/2.0.x
 ```
 
@@ -2963,7 +2963,7 @@ git push origin feature/2.0.x
 - 消费：Task 2.2 的 `AggregateRoot.apply`
 - 产出：示例 Order 聚合根
 
-- [x] **Step 1: 写 Order 聚合根**（证据: ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/Order.java（共享 order-domain 模块））
+- [ ] **Step 1: 写 Order 聚合根**
 
 Write `Order.java`：
 
@@ -3025,7 +3025,7 @@ public class Order extends AggregateRoot<Order.OrderId> {
 }
 ```
 
-- [x] **Step 2: 写 OrderCreatedEvent + OrderPaidEvent**（证据: ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/event/OrderCreatedEvent.java、OrderPaidEvent.java）
+- [ ] **Step 2: 写 OrderCreatedEvent + OrderPaidEvent**
 
 Write `OrderCreatedEvent.java`：
 
@@ -3077,7 +3077,7 @@ public class OrderPaidEvent extends DomainEvent<Order.OrderId> {
 }
 ```
 
-- [x] **Step 3: 写 Money 值对象**（证据: ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/Money.java）
+- [ ] **Step 3: 写 Money 值对象**
 
 Write `Money.java`：
 
@@ -3096,17 +3096,17 @@ public record Money(BigDecimal amount, String currency) implements Serializable 
 }
 ```
 
-- [ ] **Step 4: 验证编译**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 4: 验证编译**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-samples/ddd4j-sample-order-application compile`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-samples/ddd4j-sample-order-application compile`
 
 Expected: BUILD SUCCESS
 
-- [x] **Step 5: 提交**（证据: 272761371）
+- [ ] **Step 5: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/domain/
 git commit -m "feat(sample): Order 聚合根 + 事件"
 ```
@@ -3124,7 +3124,7 @@ git commit -m "feat(sample): Order 聚合根 + 事件"
 - Create:
   `ddd4j/ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/view/OrderSummaryView.java`
 
-- [x] **Step 1: 写 CreateOrderCommand**（证据: ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/application/CreateOrderCommand.java（实际在 application 包））
+- [ ] **Step 1: 写 CreateOrderCommand**
 
 Write `CreateOrderCommand.java`：
 
@@ -3149,7 +3149,7 @@ public class CreateOrderCommand implements Command {
 }
 ```
 
-- [ ] **Step 2: 写 CreateOrderHandler**【待办】
+- [ ] **Step 2: 写 CreateOrderHandler**
 
 Write `CreateOrderHandler.java`：
 
@@ -3194,7 +3194,7 @@ public class CreateOrderHandler implements CommandExecutor<CreateOrderCommand> {
 }
 ```
 
-- [ ] **Step 3: 写 OrderSummaryView 投影**【待办】
+- [ ] **Step 3: 写 OrderSummaryView 投影**
 
 Write `OrderSummaryView.java`：
 
@@ -3246,10 +3246,10 @@ public class OrderSummaryView implements View {
 }
 ```
 
-- [ ] **Step 4: 验证 + 提交**【待办】
+- [ ] **Step 4: 验证 + 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/command/
 git add ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/view/
 git commit -m "feat(sample): CreateOrderCommand + Handler + OrderSummaryView"
@@ -3263,7 +3263,7 @@ git commit -m "feat(sample): CreateOrderCommand + Handler + OrderSummaryView"
 
 - Create: `ddd4j/ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/OrderEndToEndIT.java`
 
-- [ ] **Step 1: 写 IT**【待办】
+- [ ] **Step 1: 写 IT**
 
 ```java
 package io.ddd4j.sample.order;
@@ -3303,13 +3303,13 @@ class OrderEndToEndIT {
 }
 ```
 
-- [ ] **Step 2: 验证 + 提交**【待办】
+- [ ] **Step 2: 验证 + 提交**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-samples/ddd4j-sample-order-application verify`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw -pl ddd4j-samples/ddd4j-sample-order-application verify`
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-samples/ddd4j-sample-order-application/src/test/
 git commit -m "test(sample): OrderEndToEndIT"
 ```
@@ -3322,7 +3322,7 @@ git commit -m "test(sample): OrderEndToEndIT"
 
 - Modify: `ddd4j/ddd4j-samples/ddd4j-sample-order-application/README.md`
 
-- [ ] **Step 1: 写 README**【待办】
+- [ ] **Step 1: 写 README**
 
 按 ddd4j 标准 README 格式：
 
@@ -3332,10 +3332,10 @@ git commit -m "test(sample): OrderEndToEndIT"
 - 单元测试 + IT 列表
 - 引用 fuin API 模式参考文档链接
 
-- [ ] **Step 2: 提交**【待办】
+- [ ] **Step 2: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add ddd4j-samples/ddd4j-sample-order-application/README.md
 git commit -m "docs(sample): ddd4j-sample-order-application README"
 ```
@@ -3344,17 +3344,17 @@ git commit -m "docs(sample): ddd4j-sample-order-application README"
 
 ### Task 6.5：阶段 6 全量验证
 
-- [ ] **Step 1: 全量 verify**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 1: 全量 verify**
 
 Run:
-`cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-samples/ddd4j-sample-order-application`
+`cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify -pl ddd4j-samples/ddd4j-sample-order-application`
 
 Expected: BUILD SUCCESS
 
-- [ ] **Step 2: 推送**【外部阻塞: 需推送远端 git push（本任务只读）】
+- [ ] **Step 2: 推送**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git push origin feature/2.0.x
 ```
 
@@ -3368,7 +3368,7 @@ git push origin feature/2.0.x
 
 - Modify: `ddd4j/pom.xml`（加 license-maven-plugin）
 
-- [ ] **Step 1: 加 license-maven-plugin 配置**【存疑】
+- [ ] **Step 1: 加 license-maven-plugin 配置**
 
 在 `ddd4j/pom.xml` 的 `<build><plugins>` 段加：
 
@@ -3393,7 +3393,7 @@ git push origin feature/2.0.x
 </plugin>
 ```
 
-- [ ] **Step 2: 创建 license header 文件**【存疑】
+- [ ] **Step 2: 创建 license header 文件**
 
 Write `config/apache-2.0-header.txt`：
 
@@ -3412,16 +3412,16 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ```
 
-- [ ] **Step 3: 跑验证**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 3: 跑验证**
 
-Run: `cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw license:check`
+Run: `cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw license:check`
 
 Expected: 所有自研 .java 文件头符合 Apache-2.0
 
-- [x] **Step 4: 提交**（证据: ab9437364）
+- [ ] **Step 4: 提交**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git add pom.xml config/apache-2.0-header.txt
 git commit -m "build: license-maven-plugin 验证 Apache-2.0 header"
 ```
@@ -3430,16 +3430,16 @@ git commit -m "build: license-maven-plugin 验证 Apache-2.0 header"
 
 ### Task 7.2：全工程 grep 验证零 fuin 引用
 
-- [x] **Step 1: 验证 ddd4j 源码**（证据: 全仓 *.java grep org.fuin=0）
+- [ ] **Step 1: 验证 ddd4j 源码**
 
 Run:
-`grep -rn "org\.fuin\|fuin-ddd4j\|fuin-cqrs4j" /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j --include="*.java"`
+`grep -rn "org\.fuin\|fuin-ddd4j\|fuin-cqrs4j" /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j --include="*.java"`
 
 Expected: 0 个匹配
 
-- [ ] **Step 2: 验证 ddd4j POM**【待办】
+- [ ] **Step 2: 验证 ddd4j POM**
 
-Run: `grep -n "fuin" /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-dependencies/pom.xml`
+Run: `grep -n "fuin" /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j/ddd4j-dependencies/pom.xml`
 
 Expected: 0 个匹配
 
@@ -3447,16 +3447,16 @@ Expected: 0 个匹配
 
 ### Task 7.3：全量 verify
 
-- [ ] **Step 1: 跑全工程 verify**【外部阻塞: 需执行 Maven（本任务禁跑）】
+- [ ] **Step 1: 跑全工程 verify**
 
-Run: `cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify`
+Run: `cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j && ./mvnw verify`
 
 Expected: BUILD SUCCESS（所有模块）
 
-- [ ] **Step 2: 推送**【外部阻塞: 需推送远端 git push（本任务只读）】
+- [ ] **Step 2: 推送**
 
 ```bash
-cd /Users/dev//workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
+cd /Users/ddd4j/workspaces/workspace-ddd4j/workspace-ddd4j-boot/ddd4j
 git push origin feature/2.0.x
 ```
 

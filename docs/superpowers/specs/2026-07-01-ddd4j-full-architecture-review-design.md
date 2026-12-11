@@ -11,8 +11,8 @@
 
 **对标项目**：
 
-- `workspace-legacy/legacy/ddd4j`（v1.x，com.dddframework，Spring 强绑定，Java 8）
-- `workspace-legacy/legacy/cloud-agents`（基于 v1.x 的智能体服务集群）
+- 早期 v1.x 架构（com.dddframework，Spring 强绑定，Java 8）
+- 基于 v1.x 的智能体服务集群
 
 ## 2. 四象限定位
 

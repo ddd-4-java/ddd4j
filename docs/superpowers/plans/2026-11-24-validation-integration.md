@@ -45,14 +45,6 @@ CodeGraph 上游索引在用户授权后创建并检查为最新，72 文件、9
 
 本轮：12 个 reactor clean verify 成功，897 项测试零失败/错误/跳过；validation 13 项。最终 JAR 只有 3 个 DataScope 类型；纯运行 classpath 的真实 DOCX/XLSX 校验通过。记录见报告“后续直接集成修正”。
 
-## 1.0.x 跨分支同步（2026-11-25）
-
-- [x] 适配本分支组件与 Java API，保持 2.0.x 行为。
-- [x] 上游组件与 DDD4J 受影响 clean verify、真实数据库回归通过。
-- [x] 无 record、产物与依赖检查；记录分支证据。
-
-验收证据见 [本分支验证报告](../../reports/2026-11-25-validation-mybatis-cross-line.md)。
-
 ## 退役空校验模块
 
 - [x] 三线撤销旧模块坐标，回归迁至 Web TestKit。

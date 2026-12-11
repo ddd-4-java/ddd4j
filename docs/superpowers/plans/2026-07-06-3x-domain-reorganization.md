@@ -67,7 +67,7 @@ DDD、CQRS、技术契约、技术事件在命名上直接体现架构意图。�
 
 ### Task 2.3：响应模型分离
 
-- [x] **Step 1:** `R`/`IR`/`ApiCode` 等 HTTP 响应模型从 `contract` 包移出
+- [x] **Step 1:** `R`/`IR`/`ResultCode` 等 HTTP 响应模型从 `contract` 包移出
 - [x] **Step 2:** `ServiceException` 等异常类独立到 `io.ddd4j.core.exception.*`
 
 ---
