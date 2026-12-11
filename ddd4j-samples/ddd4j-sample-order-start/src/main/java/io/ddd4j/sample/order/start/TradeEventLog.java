@@ -3,10 +3,14 @@ package io.ddd4j.sample.order.start;
 import io.ddd4j.core.ddd.event.DomainEvent;
 import lombok.extern.slf4j.Slf4j;
 
-/** 控制台观察器，用于展示本地交易事件的订阅。 */
+/**
+ * 控制台观察器，用于展示本地交易事件的订阅。
+ */
 @Slf4j
 public final class TradeEventLog {
-    /** \u9650\u5236\u5de5\u5177\u7c7b\u5b9e\u4f8b\u5316\u3002 */
+    /**
+     * 限制工具类实例化。
+     */
     private TradeEventLog() {
     }
 

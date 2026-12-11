@@ -13,12 +13,15 @@ import java.util.List;
 @Getter
 @Setter
 public class AuthConfiguration extends Configuration {
-    /** \u5f53\u524d\u793a\u4f8b\u4f7f\u7528\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587\u548c\u8bbf\u95ee\u7b56\u7565\u914d\u7f6e\u3002 */
+    /**
+     * 当前示例使用的请求上下文和访问策略配置。
+     */
     private Ddd4jDropwizardWebConfiguration ddd4jWeb = defaults();
 
     /**
-     * \u6784\u9020\u4f9b\u8ba4\u8bc1\u793a\u4f8b\u542f\u52a8\u7684\u9ed8\u8ba4\u914d\u7f6e\u3002
-     * @return \u9ed8\u8ba4\u7684\u8ba4\u8bc1\u548c Web \u8bbf\u95ee\u914d\u7f6e
+     * 构造供认证示例启动的默认配置。
+     *
+     * @return 默认的认证和 Web 访问配置
      */
     private static Ddd4jDropwizardWebConfiguration defaults() {
         var web = new Ddd4jDropwizardWebConfiguration();

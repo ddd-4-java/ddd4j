@@ -179,6 +179,43 @@ class CatalogTradeTest {
         assertEquals(2500, event.getPaidAmountCent());
     }
 
+    /** 支付已提交后通知失败，同金额重试读取已支付快照且不会再次发布支付事件。 */
+    @Test
+    void paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice() {
+        String tenant = UUID.randomUUID().toString().substring(0, 24);
+        UnpooledDataSource source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
+                MYSQL.getUsername(), MYSQL.getPassword());
+        List<DomainEvent<?>> paymentNotifications = new ArrayList<>();
+        CatalogApi api = CatalogRuntime.start(source, new DomainEventPublisher() {
+            @Override
+            public <ID extends EntityId> void publish(DomainEvent<ID> event) {
+                if (event instanceof TradeOrderPaymentConfirmed) {
+                    paymentNotifications.add(event);
+                    throw new IllegalStateException("payment notification failed after commit");
+                }
+            }
+        });
+        assertEquals(201, api.createGoods(tenant, "G1",
+                "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}")
+                .getStatus());
+        assertEquals(201, api.placeOrder(tenant, "O1",
+                "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}").getStatus());
+
+        assertEquals(409, api.confirmPayment(tenant, "O1", 2499L).getStatus());
+        assertEquals("AWAITING_PAYMENT", api.order(tenant, "O1").getPayload().path("orderState").asText());
+        assertEquals(0, paymentNotifications.size());
+        IllegalStateException failure = assertThrows(IllegalStateException.class,
+                () -> api.confirmPayment(tenant, "O1", 2500L));
+        assertEquals("payment notification failed after commit", failure.getMessage());
+
+        CatalogApi reader = CatalogRuntime.start(source, new NoopDomainEventPublisher());
+        assertEquals("CONFIRMED", reader.order(tenant, "O1").getPayload().path("orderState").asText());
+        assertEquals(2500, reader.order(tenant, "O1").getPayload().path("paidAmountCent").asLong());
+        assertEquals(200, api.confirmPayment(tenant, "O1", 2500L).getStatus());
+        assertEquals(reader.order(tenant, "O1").getPayload(), api.confirmPayment(tenant, "O1", 2500L).getPayload());
+        assertEquals(1, paymentNotifications.size());
+    }
+
     /** \u9a8c\u8bc1\u53d6\u6d88\u548c\u5c65\u7ea6\u5206\u522b\u4fee\u6539\u5bf9\u5e94\u72b6\u6001\u5b57\u6bb5\u3002 */
     @Test
     void cancellationAndFulfillmentUseTheSeparateTradeStates() {

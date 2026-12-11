@@ -32,10 +32,14 @@ import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.ddd.event.EntityId;
 import io.ddd4j.data.projection.jpa.EntityManagerProjectionPositionRepository;
 import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
+import io.ddd4j.mq.delivery.MQDeliveryHeaders;
+import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQInboxProcessor;
 import io.ddd4j.mq.delivery.MQOutboxDispatchResult;
+import io.ddd4j.mq.delivery.MQOutboxDispatcher;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
+import io.ddd4j.mq.delivery.jpa.JpaMQOutboxStore;
 import io.ddd4j.mq.delivery.jpa.OutboxRecordEntity;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.sample.order.app.CatalogService;
@@ -283,6 +287,82 @@ class ReliableOrderEndToEndTest {
         assertThat(orderCount()).isZero();
     }
 
+    /** Broker 已确认而存储确认失败时，另一发布者只能在租约过期后重投同一消息。 */
+    @Test
+    void shouldRedeliverToKafkaAfterConfirmationIsLost() {
+        catalogService().place(command());
+        MQDeliveryPolicy policy = MQDeliveryPolicy.productionDefault();
+        EntityManager failedConfirmationManager = entityManagerFactory.createEntityManager();
+        try {
+            MQOutboxDispatcher dispatcher = new MQOutboxDispatcher(
+                    new JpaMQOutboxStore(failedConfirmationManager), record -> {
+                        kafkaSender(producer).send(record);
+                        failedConfirmationManager.close();
+                    }, policy);
+
+            MQOutboxDispatchResult first = dispatcher.dispatch("confirmation-lost", 1, NOW);
+            assertThat(first.claimed()).isEqualTo(1);
+            assertThat(first.confirmationLost()).isEqualTo(1);
+            assertThat(first.published()).isZero();
+            assertThat(first.rescheduled()).isZero();
+        } finally {
+            if (failedConfirmationManager.isOpen()) {
+                failedConfirmationManager.close();
+            }
+        }
+
+        OutboxRecordEntity leased = outbox();
+        assertThat(leased.getStatus()).isEqualTo(MQOutboxStatus.LEASED);
+        assertThat(leased.getLeaseOwner()).isEqualTo("confirmation-lost");
+        assertThat(leased.getAttempts()).isEqualTo(1);
+        ConsumerRecord<String, String> firstDelivery = pollOne();
+        assertThat(firstDelivery.key()).isEqualTo(leased.getMessageId());
+        assertThat(dispatch(kafkaSender(producer), NOW.plusSeconds(1)).claimed()).isZero();
+
+        Instant takeoverAt = NOW.plus(policy.leaseDuration()).plusSeconds(1);
+        assertThat(dispatch(kafkaSender(producer), takeoverAt).published()).isEqualTo(1);
+        OutboxRecordEntity published = outbox();
+        assertThat(published.getStatus()).isEqualTo(MQOutboxStatus.PUBLISHED);
+        assertThat(published.getLeaseOwner()).isEqualTo("order-it-worker");
+        assertThat(published.getAttempts()).isEqualTo(2);
+        ConsumerRecord<String, String> secondDelivery = pollOne();
+        assertThat(secondDelivery.key()).isEqualTo(firstDelivery.key());
+        assertThat(secondDelivery.value()).isEqualTo(firstDelivery.value());
+    }
+
+    /** 关联及因果标识穿过事件写入、JPA 领取和 Kafka 的原生消息头。 */
+    @Test
+    void shouldPreserveCausalHeadersAcrossJdbcOutboxClaim() throws Exception {
+        IntegrationEventEnvelope event = objectMapper.treeToValue(objectMapper.createObjectNode()
+                .put("eventId", "event-1")
+                .put("eventType", "catalog.trade-order-placed")
+                .put("schemaVersion", 1)
+                .put("aggregateType", "TradeOrder")
+                .put("aggregateId", orderNo)
+                .put("tenantId", TENANT)
+                .put("occurredAt", NOW.toString())
+                .put("correlationId", "workflow-1")
+                .put("causationId", "previous-event-1")
+                .set("payload", objectMapper.createObjectNode().put("orderNo", orderNo)),
+                IntegrationEventEnvelope.class);
+        new SpringIntegrationEventWriter(entityManagerFactory,
+                new JpaTransactionManager(entityManagerFactory), objectMapper).append(event, topic, NOW);
+
+        assertThat(dispatch(record -> {
+            assertThat(record.headers()).containsEntry(MQDeliveryHeaders.CORRELATION_ID, "workflow-1")
+                    .containsEntry(MQDeliveryHeaders.CAUSATION_ID, "previous-event-1");
+            kafkaSender(producer).send(record);
+        }, NOW).published()).isEqualTo(1);
+
+        ConsumerRecord<String, String> delivered = pollOne();
+        assertThat(delivered.key()).isEqualTo(event.eventId());
+        assertThat(delivered.headers().lastHeader(MQDeliveryHeaders.CORRELATION_ID).value())
+                .isEqualTo("workflow-1".getBytes(StandardCharsets.UTF_8));
+        assertThat(delivered.headers().lastHeader(MQDeliveryHeaders.CAUSATION_ID).value())
+                .isEqualTo("previous-event-1".getBytes(StandardCharsets.UTF_8));
+        assertThat(objectMapper.readValue(delivered.value(), IntegrationEventEnvelope.class)).isEqualTo(event);
+    }
+
     private CatalogService catalogService() {
         return new CatalogService(realTransactions(), new DomainEventPublisher() {
             @Override
@@ -364,7 +444,7 @@ class ReliableOrderEndToEndTest {
 
     private MQOutboxDispatchResult dispatch(MQOutboxSender sender, Instant now) {
         return new SpringOutboxDispatcher(entityManagerFactory, sender,
-                io.ddd4j.mq.delivery.MQDeliveryPolicy.productionDefault())
+                MQDeliveryPolicy.productionDefault())
                 .dispatch("order-it-worker", 10, now);
     }
 

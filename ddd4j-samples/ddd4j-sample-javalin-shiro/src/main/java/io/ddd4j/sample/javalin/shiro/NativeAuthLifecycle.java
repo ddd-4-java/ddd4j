@@ -27,37 +27,64 @@ import java.util.function.Consumer;
  * 原生认证请求作用域及本实例资源所有权；观察钩子只读，不参与清理。
  */
 final class NativeAuthLifecycle implements Filter, AutoCloseable {
-    /** \u968f\u5e94\u7528\u5173\u95ed\u4e00\u540c\u56de\u6536\u7684 SPI \u4ed3\u50a8\u6ce8\u518c\u4f5c\u7528\u57df\u3002 */
+    /**
+     * 随应用关闭一同回收的 SPI 仓储注册作用域。
+     */
     final SpiRegistrationScope repositories = new SpiRegistrationScope();
-    /** \u521d\u59cb\u5316\u524d\u6ce8\u518c\u7684 DDD4J \u4e3b\u4f53\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 初始化前注册的 DDD4J 主体提供器。
+     */
     private final SubjectProvider previousProvider = SubjectKit.subjectProvider;
-    /** \u521d\u59cb\u5316\u524d\u6ce8\u518c\u7684 DDD4J \u4e3b\u4f53\u6570\u636e\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 初始化前注册的 DDD4J 主体数据提供器。
+     */
     private final SubjectDataProvider previousData = SubjectKit.dataProvider;
-    /** \u521d\u59cb\u5316\u524d\u6ce8\u518c\u7684 DDD4J \u4e3b\u4f53\u7b56\u7565\u3002 */
+    /**
+     * 初始化前注册的 DDD4J 主体策略。
+     */
     private final SubjectStrategy previousStrategy = SubjectKit.strategy;
-    /** \u521d\u59cb\u5316\u524d\u6ce8\u518c\u7684 Guice \u6ce8\u5165\u5668\u3002 */
+    /**
+     * 初始化前注册的 Guice 注入器。
+     */
     private final Injector previousInjector = currentInjector();
-    /** \u7528\u4e8e\u62a5\u544a\u8bf7\u6c42\u4e3b\u4f53\u6216\u6846\u67b6\u4e0a\u4e0b\u6587\u6b8b\u7559\u7684\u89c2\u5bdf\u56de\u8c03\u3002 */
+    /**
+     * 用于报告请求主体或框架上下文残留的观察回调。
+     */
     private final Consumer<Optional<String>> observer;
-    /** \u7528\u4e8e\u89e3\u6790\u5f53\u524d\u8bf7\u6c42\u7684 Shiro \u5b89\u5168\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 用于解析当前请求的 Shiro 安全管理器。
+     */
     private final DefaultSecurityManager securityManager;
-    /** \u5f53\u524d\u5e94\u7528\u6ce8\u518c\u7684 DDD4J \u4e3b\u4f53\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 当前应用注册的 DDD4J 主体提供器。
+     */
     private SubjectProvider provider;
-    /** \u672c\u5b9e\u4f8b\u901a\u8fc7\u4f9d\u8d56\u6ce8\u5165\u83b7\u53d6\u7684\u4e3b\u4f53\u6570\u636e\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 本实例通过依赖注入获取的主体数据提供器。
+     */
     private SubjectDataProvider data;
-    /** \u672c\u5b9e\u4f8b\u7ed1\u5b9a\u7684 Guice \u6ce8\u5165\u5668\u3002 */
+    /**
+     * 本实例绑定的 Guice 注入器。
+     */
     private Injector injector;
-    /** \u5f53\u524d\u5e94\u7528\u7ba1\u7406\u7684 DDD4J Guice \u8fd0\u884c\u65f6\u3002 */
+    /**
+     * 当前应用管理的 DDD4J Guice 运行时。
+     */
     private Ddd4jGuiceRuntime runtime;
-    /** \u5f53\u524d\u5b9e\u4f8b\u7ba1\u7406\u7684 Javalin \u5e94\u7528\u3002 */
+    /**
+     * 当前实例管理的 Javalin 应用。
+     */
     private Javalin app;
-    /** \u672c\u5b9e\u4f8b\u5df2\u7ecf\u6267\u884c\u5173\u95ed\u7684\u6807\u8bb0\u3002 */
+    /**
+     * 本实例已经执行关闭的标记。
+     */
     private boolean closed;
 
     /**
-     * \u5efa\u7acb\u539f\u751f\u8ba4\u8bc1\u8fd0\u884c\u65f6\u7684\u8d44\u6e90\u6240\u6709\u6743\u53ca\u4e0a\u4e0b\u6587\u89c2\u5bdf\u56de\u8c03\u3002
-     * @param securityManager \u5f53\u524d\u5e94\u7528\u7684 Shiro \u5b89\u5168\u7ba1\u7406\u5668
-     * @param observer \u63a5\u6536\u8bf7\u6c42\u4e3b\u4f53\u6216\u6846\u67b6\u4e0a\u4e0b\u6587\u6b8b\u7559\u4fe1\u53f7\u7684\u89c2\u5bdf\u56de\u8c03
+     * 建立原生认证运行时的资源所有权及上下文观察回调。
+     *
+     * @param securityManager 当前应用的 Shiro 安全管理器
+     * @param observer        接收请求主体或框架上下文残留信号的观察回调
      */
     NativeAuthLifecycle(DefaultSecurityManager securityManager, Consumer<Optional<String>> observer) {
         this.observer = observer;
@@ -66,16 +93,18 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * \u8bfb\u53d6 Guice \u5f53\u524d\u5df2\u6ce8\u518c\u7684\u4f9d\u8d56\u6ce8\u5165\u5668\u3002
-     * @return \u5f53\u524d\u6ce8\u5165\u5668\uff0cGuice \u4e0a\u4e0b\u6587\u672a\u521d\u59cb\u5316\u65f6\u4e3a\u7a7a
+     * 读取 Guice 当前已注册的依赖注入器。
+     *
+     * @return 当前注入器，Guice 上下文未初始化时为空
      */
     private static Injector currentInjector() {
         return GuiceContext.isInitialized() ? GuiceContext.getInjector() : null;
     }
 
     /**
-     * \u4ece Guice \u83b7\u53d6\u5e76\u6ce8\u518c\u5f53\u524d\u5e94\u7528\u7684 DDD4J \u4e3b\u4f53\u7ec4\u4ef6\u3002
-     * @param injector \u63d0\u4f9b\u8fd0\u884c\u65f6\u53ca\u8ba4\u8bc1\u7ec4\u4ef6\u7684 Guice \u6ce8\u5165\u5668
+     * 从 Guice 获取并注册当前应用的 DDD4J 主体组件。
+     *
+     * @param injector 提供运行时及认证组件的 Guice 注入器
      */
     void attach(Injector injector) {
         this.injector = injector;
@@ -88,28 +117,31 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * \u7ed1\u5b9a\u672c\u5b9e\u4f8b\u7ba1\u7406\u7684 Javalin \u5e94\u7528\u3002
-     * @param app \u672c\u5b9e\u4f8b\u8d1f\u8d23\u5173\u95ed\u7684 Javalin \u5e94\u7528
+     * 绑定本实例管理的 Javalin 应用。
+     *
+     * @param app 本实例负责关闭的 Javalin 应用
      */
     void attach(Javalin app) {
         this.app = app;
     }
 
     /**
-     * \u8bfb\u53d6\u672c\u5b9e\u4f8b\u5f53\u524d\u6301\u6709\u7684 Javalin \u5e94\u7528\u3002
-     * @return \u5f53\u524d\u7684 Javalin \u5e94\u7528
+     * 读取本实例当前持有的 Javalin 应用。
+     *
+     * @return 当前的 Javalin 应用
      */
     Javalin app() {
         return app;
     }
 
     /**
-     * \u4e3a\u8bf7\u6c42\u7ed1\u5b9a\u539f\u751f\u8ba4\u8bc1\u4e3b\u4f53\u4e0e DDD4J \u4e0a\u4e0b\u6587\uff0c\u5e76\u5728\u5904\u7406\u7ed3\u675f\u540e\u6062\u590d\u8c03\u7528\u8005\u7ed1\u5b9a\u3002
-     * @param rawRequest \u8fdb\u5165\u8fc7\u6ee4\u5668\u7684 Servlet \u8bf7\u6c42
-     * @param rawResponse \u4f20\u7ed9\u8fc7\u6ee4\u5668\u94fe\u7684 Servlet \u54cd\u5e94
-     * @param chain \u8fdb\u5165\u4e1a\u52a1\u5904\u7406\u7684 Servlet \u8fc7\u6ee4\u5668\u94fe
-     * @throws IOException \u8bfb\u53d6\u8bf7\u6c42\u6216\u8f93\u51fa\u54cd\u5e94\u65f6\u53d1\u751f I/O \u9519\u8bef
-     * @throws ServletException Servlet \u8fc7\u6ee4\u5668\u94fe\u5904\u7406\u5931\u8d25
+     * 为请求绑定原生认证主体与 DDD4J 上下文，并在处理结束后恢复调用者绑定。
+     *
+     * @param rawRequest  进入过滤器的 Servlet 请求
+     * @param rawResponse 传给过滤器链的 Servlet 响应
+     * @param chain       进入业务处理的 Servlet 过滤器链
+     * @throws IOException      读取请求或输出响应时发生 I/O 错误
+     * @throws ServletException Servlet 过滤器链处理失败
      */
     @Override
     public void doFilter(ServletRequest rawRequest, ServletResponse rawResponse, FilterChain chain)
@@ -142,10 +174,10 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * \u5728\u4e1a\u52a1\u5904\u7406\u524d\u68c0\u67e5\u8ba2\u5355\u767b\u5f55\u72b6\u6001\uff0c\u6cbf\u7528\u672a\u5339\u914d URL \u7684\u65e7 Servlet \u54cd\u5e94\u3002
+     * 在业务处理前检查订单登录状态，沿用未匹配 URL 的旧 Servlet 响应。
      *
-     * @param ctx \u5f53\u524d Javalin HTTP \u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @throws IOException \u5199\u51fa\u8ba4\u8bc1\u5931\u8d25\u7684 Servlet \u54cd\u5e94\u65f6\u51fa\u9519
+     * @param ctx 当前 Javalin HTTP 请求上下文
+     * @throws IOException 写出认证失败的 Servlet 响应时出错
      */
     void authenticateOrder(Context ctx) throws IOException {
         if (ctx.req().getRequestURI().startsWith("/orders") && !org.apache.shiro.SecurityUtils.getSubject().isAuthenticated()) {
@@ -160,10 +192,10 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * \u5728 Javalin \u786e\u5b9a HTTP \u8def\u7531\u540e\u9009\u62e9\u6743\u9650\uff0c\u4fdd\u7559\u8be5\u8def\u7531\u652f\u6301\u7684\u5c3e\u659c\u6760\u8bed\u4e49\u3002
+     * 在 Javalin 确定 HTTP 路由后选择权限，保留该路由支持的尾斜杠语义。
      *
-     * @param ctx \u5305\u542b\u5339\u914d\u8def\u7531\u7684 Javalin \u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @throws IOException \u8bbf\u95ee\u6216\u5199\u51fa Servlet \u54cd\u5e94\u65f6\u51fa\u9519
+     * @param ctx 包含匹配路由的 Javalin 请求上下文
+     * @throws IOException 访问或写出 Servlet 响应时出错
      */
     void authorizeMatchedOrder(Context ctx) throws IOException {
         var endpoint = ctx.endpoints().matchedHttpEndpoint();
@@ -180,8 +212,9 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * \u68c0\u67e5\u5f53\u524d\u7ebf\u7a0b\u662f\u5426\u8fd8\u4fdd\u7559\u6846\u67b6\u4e0a\u4e0b\u6587\u6216\u539f\u751f\u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @return \u4e0a\u4e0b\u6587\u6b8b\u7559\u6807\u8bb0\uff0c\u7ebf\u7a0b\u5e72\u51c0\u65f6\u4e3a\u7a7a
+     * 检查当前线程是否还保留框架上下文或原生认证主体。
+     *
+     * @return 上下文残留标记，线程干净时为空
      */
     private Optional<String> observe() {
         if (!io.ddd4j.core.context.ThreadContext.getResources().isEmpty()) {
@@ -190,7 +223,9 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
         return Optional.ofNullable(ThreadContext.getSubject()).map(subject -> "native-subject-present");
     }
 
-    /** \u5173\u95ed\u672c\u5b9e\u4f8b\u62e5\u6709\u7684\u8ba4\u8bc1\u548c\u5e94\u7528\u8d44\u6e90\uff0c\u6062\u590d\u539f\u5148\u7684\u5168\u5c40\u4e0e\u7ebf\u7a0b\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 关闭本实例拥有的认证和应用资源，恢复原先的全局与线程上下文。
+     */
     @Override
     public synchronized void close() {
         if (closed) {

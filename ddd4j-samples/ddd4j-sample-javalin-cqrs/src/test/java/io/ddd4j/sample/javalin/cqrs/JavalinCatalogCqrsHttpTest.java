@@ -1,8 +1,10 @@
 package io.ddd4j.sample.javalin.cqrs;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
+import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
 import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
 import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.javalin.Javalin;
@@ -20,6 +22,7 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** \u901a\u8fc7 <code>start()</code>\u3001<code>request()</code>\u3001<code>payments.size()</code> \u9a8c\u8bc1 <code>JavalinCatalogCqrsHttp</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
 @Testcontainers
@@ -43,43 +46,78 @@ class JavalinCatalogCqrsHttpTest {
      */
     @Test
     void nativeServerRebuildsPaymentSnapshotAfterRestart() throws Exception {
+        JsonNode projected;
         Javalin server = start();
         try {
             request(server, "POST", "/goods/LUNCH", 201, """
                     {"spuName":"Lunch","skuCode":"S1","skuName":"Weekday","salePriceCent":1250,"shopId":7}
                     """);
-            request(server, "POST", "/orders/T001", 201, """
+            PlaceTradeOrderCmd command = json.readValue("""
                     {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
-                    """);
+                    """, PlaceTradeOrderCmd.class);
+            String body = json.writeValueAsString(command);
+            PlaceTradeOrderCmd restored = json.readValue(body, PlaceTradeOrderCmd.class);
+            assertEquals(command, restored);
+            assertEquals(command.hashCode(), restored.hashCode());
+            JsonNode placed = json.readTree(request(server, "POST", "/orders/T001", 201, body));
+            assertEquals("T001", placed.path("orderNo").asText());
+            assertEquals("AWAITING_PAYMENT", placed.path("orderState").asText());
+            assertEquals(2, placed.at("/items/0/quantity").asLong());
             request(server, "GET", "/orders/T001", 404, "");
             request(server, "POST", "/orders/T001/payment", 200, "{\"paidAmountCent\":2500}");
             request(server, "POST", "/orders/T001/payment", 200, "{\"paidAmountCent\":2500}");
             assertEquals(1, payments.size());
             assertEquals(tenantId, payments.get(0).getTenantId());
-            verifyProjection(server);
+            projected = verifyProjection(server);
         } finally {
             server.stop();
         }
         Javalin reopened = start();
         try {
             request(reopened, "GET", "/orders/T001", 404, "");
-            verifyProjection(reopened);
+            assertEquals(projected, verifyProjection(reopened));
         } finally {
             reopened.stop();
         }
     }
 
     /**
-     * \u8c03\u7528 <code>request()</code>\u3001<code>json.readTree()</code>\u3001<code>order.path()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param server \u4f20\u7ed9 <code>request()</code> \u7684 <code>Javalin</code> \u8f93\u5165
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证商品及投影订单缺失时，现行 HTTP 入口返回 404 和文本诊断。
+     *
+     * @throws Exception 请求或响应解析失败
      */
-    private void verifyProjection(Javalin server) throws Exception {
+    @Test
+    void missingCatalogQueriesReturnNotFoundWithTextDiagnostic() throws Exception {
+        Javalin server = start();
+        try {
+            assertEquals("记录不存在或规格在此门店不可售",
+                    json.readTree(request(server, "GET", "/goods/not-found", 404, "")).path("error").asText());
+            assertEquals("订单尚未投影",
+                    json.readTree(request(server, "GET", "/orders/not-found", 404, "")).path("error").asText());
+        } finally {
+            server.stop();
+        }
+    }
+
+    /**
+     * 重建并查询订单投影，校验订单标识、支付分值和购买明细。
+     *
+     * @param server 当前运行的 Javalin 服务器
+     * @return HTTP 查询的订单快照
+     * @throws Exception 请求或响应解析失败
+     */
+    private JsonNode verifyProjection(Javalin server) throws Exception {
         request(server, "POST", "/projections/orders/T001", 200, "");
-        var order = json.readTree(request(server, "GET", "/orders/T001", 200, ""));
+        JsonNode order = json.readTree(request(server, "GET", "/orders/T001", 200, ""));
+        assertEquals("T001", order.path("orderNo").asText());
+        assertEquals(tenantId, order.path("tenantId").asText());
         assertEquals("CONFIRMED", order.path("orderState").asText());
+        assertTrue(order.path("paidAmountCent").isIntegralNumber());
         assertEquals(2500, order.path("paidAmountCent").asLong());
+        assertTrue(order.at("/items/0/unitPriceCent").isIntegralNumber());
         assertEquals(1250, order.at("/items/0/unitPriceCent").asLong());
+        assertEquals(2, order.at("/items/0/quantity").asLong());
+        return order;
     }
 
     /**

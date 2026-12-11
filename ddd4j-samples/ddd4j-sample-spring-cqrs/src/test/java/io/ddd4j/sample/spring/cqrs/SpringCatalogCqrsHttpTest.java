@@ -73,6 +73,21 @@ class SpringCatalogCqrsHttpTest {
     }
 
     /**
+     * 验证缺失订单的支付和快照重建都返回 404，且读取仍然没有投影。
+     *
+     * @throws Exception 测试服务器请求或响应解析失败
+     */
+    @Test
+    void missingOrderCommandsDoNotCreateAProjection() throws Exception {
+        try (ConfigurableWebServerApplicationContext app = start()) {
+            expect(app, "POST", "/orders/catalog/orders/ABSENT/payment", "{\"paidAmountCent\":2500}", 404);
+            expect(app, "POST", "/orders/catalog/projections/orders/ABSENT", null, 404);
+            String response = expect(app, "GET", "/orders/catalog/orders/ABSENT", null, 404);
+            assertEquals("订单尚未投影", json.readTree(response).path("error").asText());
+        }
+    }
+
+    /**
      * \u8c03\u7528 <code>expect()</code>\u3001<code>json.readTree()</code>\u3001<code>order.path()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
      * @param app \u4f20\u7ed9 <code>expect()</code> \u7684 <code>ServletWebServerApplicationContext</code> \u8f93\u5165
      * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25

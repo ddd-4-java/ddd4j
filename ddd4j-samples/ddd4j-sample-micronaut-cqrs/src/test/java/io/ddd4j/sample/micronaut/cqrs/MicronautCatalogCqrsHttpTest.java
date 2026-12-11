@@ -50,9 +50,11 @@ class MicronautCatalogCqrsHttpTest {
             expect(app, "POST", "/orders/catalog/goods/LUNCH", """
                     {"spuName":"Lunch","skuCode":"S1","skuName":"Weekday","salePriceCent":1250,"shopId":7}
                     """, 201);
-            expect(app, "POST", "/orders/catalog/orders/T001", """
+            String orderRequest = """
                     {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
-                    """, 201);
+                    """;
+            expect(app, "POST", "/orders/catalog/orders/T001", orderRequest, 201);
+            expect(app, "POST", "/orders/catalog/orders/T001", orderRequest, 409);
             expect(app, "GET", "/orders/catalog/orders/T001", null, 404);
             expect(app, "POST", "/orders/catalog/orders/T001/payment", "{\"paidAmountCent\":2499}", 409);
             expect(app, "POST", "/orders/catalog/orders/T001/payment", "{\"paidAmountCent\":2500}", 200);

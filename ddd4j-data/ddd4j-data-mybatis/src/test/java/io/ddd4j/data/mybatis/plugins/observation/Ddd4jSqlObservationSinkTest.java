@@ -25,16 +25,22 @@ import java.util.ServiceLoader;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** SQL 观测写入线程上下文的契约测试。 */
+/**
+ * SQL 观测写入线程上下文的契约测试。
+ */
 class Ddd4jSqlObservationSinkTest {
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u6e05\u9664<code>ThreadContext</code>\u3002 */
+    /**
+     * 测试后依次清除<code>ThreadContext</code>。
+     */
     @AfterEach
     void cleanup() {
         ThreadContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>ThreadContext.&lt;Object&gt;get(ContextConstants.PREPARING_SQL)</code> \u7b49\u4e8e <code>"SELECT * FROM orders"</code>\uff0c<code>ThreadContext.&lt;Object&gt;get(ContextConstants.SQL_PARAMS)</code> \u7b49\u4e8e <code>params</code>\uff0c<code>ThreadContext.&lt;Object&gt;get(ContextConstants.LAST_SQL_SPENDS)</code> \u7b49\u4e8e <code>8L</code>\u3002 */
+    /**
+     * 验证<code>ThreadContext.&lt;Object&gt;get(ContextConstants.PREPARING_SQL)</code> 等于 <code>"SELECT * FROM orders"</code>，<code>ThreadContext.&lt;Object&gt;get(ContextConstants.SQL_PARAMS)</code> 等于 <code>params</code>，<code>ThreadContext.&lt;Object&gt;get(ContextConstants.LAST_SQL_SPENDS)</code> 等于 <code>8L</code>。
+     */
     @Test
     void shouldStoreSqlObservationInThreadContext() {
         List<String> params = Arrays.asList("PAID", "2024");
@@ -48,7 +54,9 @@ class Ddd4jSqlObservationSinkTest {
         assertThat(ThreadContext.<Object>get(ContextConstants.LAST_SQL_SPENDS)).isEqualTo(8L);
     }
 
-    /** \u9a8c\u8bc1<code>discovered</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>discovered</code>为真。
+     */
     @Test
     void shouldBeDiscoverableThroughServiceLoader() {
         boolean discovered = false;
@@ -62,7 +70,9 @@ class Ddd4jSqlObservationSinkTest {
         assertThat(discovered).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>ThreadContext.&lt;Object&gt;get(ContextConstants.PREPARING_SQL)</code> \u7b49\u4e8e <code>"SELECT * FROM orders WHERE state = ?"</code>\uff0c<code>ThreadContext.&lt;Object&gt;get(ContextConstants.SQL_PARAMS)</code> \u7b49\u4e8e <code>params</code>\uff0c<code>ThreadContext.&lt;Object&gt;get(ContextConstants.LAST_SQL_SPENDS)</code> \u7b49\u4e8e <code>8L</code>\u3002 */
+    /**
+     * 验证<code>ThreadContext.&lt;Object&gt;get(ContextConstants.PREPARING_SQL)</code> 等于 <code>"SELECT * FROM orders WHERE state = ?"</code>，<code>ThreadContext.&lt;Object&gt;get(ContextConstants.SQL_PARAMS)</code> 等于 <code>params</code>，<code>ThreadContext.&lt;Object&gt;get(ContextConstants.LAST_SQL_SPENDS)</code> 等于 <code>8L</code>。
+     */
     @Test
     void shouldForwardObservationDiscoveredThroughUpstreamServiceLoader() {
         org.apache.ibatis.enhance.spi.SqlObservationSink sink = ServiceLoader

@@ -27,16 +27,23 @@ import java.util.Objects;
  */
 public final class SubjectKitRegistrationScope implements AutoCloseable {
 
-    /** \u6839\u636e\u5f53\u524d\u8c03\u7528\u8303\u56f4\u63d0\u4f9b\u8ba4\u8bc1\u4e3b\u4f53\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 根据当前调用范围提供认证主体的组件。
+     */
     private final SubjectProvider subjectProvider;
-    /** \u5f53\u524d\u6ce8\u518c\u4f5c\u7528\u57df\u542f\u52a8\u524d\u7684\u8ba4\u8bc1\u4e3b\u4f53\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 当前注册作用域启动前的认证主体提供器。
+     */
     private SubjectProvider previousSubjectProvider;
-    /** \u5f53\u524d\u4e3b\u4f53\u6ce8\u518c\u662f\u5426\u5df2\u7ecf\u5b89\u88c5\u3002 */
+    /**
+     * 当前主体注册是否已经安装。
+     */
     private boolean started;
 
     /**
-     * \u521b\u5efa\u6301\u6709\u6307\u5b9a SubjectProvider \u7684\u767b\u8bb0\u4f5c\u7528\u57df\u3002
-     * @param subjectProvider \u672c\u8fd0\u884c\u65f6\u7684\u4e3b\u4f53\u63d0\u4f9b\u8005
+     * 创建持有指定 SubjectProvider 的登记作用域。
+     *
+     * @param subjectProvider 本运行时的主体提供者
      */
     public SubjectKitRegistrationScope(SubjectProvider subjectProvider) {
         this.subjectProvider = Objects.requireNonNull(subjectProvider, "subjectProvider must not be null");
@@ -62,7 +69,7 @@ public final class SubjectKitRegistrationScope implements AutoCloseable {
         if (!started) {
             return;
         }
-        if (Objects.equals(SubjectKit.subjectProvider, subjectProvider)) {
+        if (SubjectKit.subjectProvider == subjectProvider) {
             SubjectKit.register(previousSubjectProvider);
         }
         previousSubjectProvider = null;

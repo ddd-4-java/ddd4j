@@ -53,31 +53,39 @@ import java.util.Objects;
 @Priority(Priorities.AUTHENTICATION)
 public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerResponseFilter {
 
-    /** \u8bb0\u5f55\u8fdb\u5165\u8ba4\u8bc1\u8fc7\u6ee4\u5668\u4e4b\u524d\u7ebf\u7a0b\u7ed1\u5b9a\u7684\u8bf7\u6c42\u5c5e\u6027\u952e\u3002 */
+    /**
+     * 记录进入认证过滤器之前线程绑定的请求属性键。
+     */
     private static final String PREVIOUS = SaTokenRequestFilter.class.getName() + ".previous";
-    /** \u4ece\u8ba4\u8bc1\u8bf7\u6c42\u5934\u63d0\u53d6\u4ee4\u724c\u65f6\u8bc6\u522b\u7684\u534f\u8bae\u524d\u7f00\u3002 */
+    /**
+     * 从认证请求头提取令牌时识别的协议前缀。
+     */
     private static final String BEARER_PREFIX = "Bearer ";
 
-    /** \u8bfb\u53d6\u5df2\u5339\u914d JAX-RS \u8d44\u6e90\u548c\u65b9\u6cd5\u7684\u6ce8\u89e3\u4fe1\u606f\u3002 */
+    /**
+     * 读取已匹配 JAX-RS 资源和方法的注解信息。
+     */
     @Context
     ResourceInfo resourceInfo;
 
     /**
-     * \u4ece\u5f53\u524d\u88ab\u68c0\u67e5\u5143\u7d20\u8bfb\u53d6\u540c\u7c7b\u9274\u6743\u6ce8\u89e3\u3002
-     * @param <A> \u5f53\u524d\u793a\u4f8b\u6240\u4f7f\u7528\u7684\u6570\u636e\u6216\u6846\u67b6\u7c7b\u578b
-     * @param element \u5f53\u524d\u88ab\u68c0\u67e5\u6ce8\u89e3\u7684\u8d44\u6e90\u65b9\u6cd5\u6216\u7c7b
-     * @param type \u9700\u8981\u67e5\u627e\u7684\u539f\u751f\u9274\u6743\u6ce8\u89e3\u7c7b\u578b
-     * @return \u7c7b\u578b\u5339\u914d\u7684\u6ce8\u89e3\uff0c\u7f3a\u5c11\u65f6\u4e3a\u7a7a
+     * 从当前被检查元素读取同类鉴权注解。
+     *
+     * @param <A>     当前示例所使用的数据或框架类型
+     * @param element 当前被检查注解的资源方法或类
+     * @param type    需要查找的原生鉴权注解类型
+     * @return 类型匹配的注解，缺少时为空
      */
     private static <A extends java.lang.annotation.Annotation> A getAnnotation(AnnotatedElement element, Class<A> type) {
         return Objects.nonNull(element) ? element.getAnnotation(type) : null;
     }
 
     /**
-     * \u5c06\u8ba4\u8bc1\u5931\u8d25\u72b6\u6001\u548c\u8bf4\u660e\u7ec4\u88c5\u4e3a\u793a\u4f8b\u9519\u8bef\u54cd\u5e94\u3002
-     * @param status \u5546\u54c1\u72b6\u6001\u6761\u4ef6\u6587\u672c
-     * @param message \u4f9b\u8c03\u7528\u65b9\u8bca\u65ad\u62d2\u7edd\u539f\u56e0\u7684\u54cd\u5e94\u6b63\u6587
-     * @return \u5f53\u524d\u8bf7\u6c42\u7684\u9519\u8bef HTTP \u54cd\u5e94
+     * 将认证失败状态和说明组装为示例错误响应。
+     *
+     * @param status  商品状态条件文本
+     * @param message 供调用方诊断拒绝原因的响应正文
+     * @return 当前请求的错误 HTTP 响应
      */
     private static Response failure(Response.Status status, String message) {
         return Response.status(status)
@@ -87,9 +95,10 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
     }
 
     /**
-     * \u5728 JAX-RS \u8c03\u7528\u8d44\u6e90\u65b9\u6cd5\u4e4b\u524d\u88c5\u914d\u5e76\u9a8c\u8bc1\u5f53\u524d\u539f\u751f\u8ba4\u8bc1\u4e0a\u4e0b\u6587\u3002
-     * @param requestContext \u5f53\u524d JAX-RS \u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @throws IOException \u88c5\u914d\u793a\u4f8b\u6216\u5904\u7406\u5f53\u524d HTTP \u8bf7\u6c42\u5931\u8d25
+     * 在 JAX-RS 调用资源方法之前装配并验证当前原生认证上下文。
+     *
+     * @param requestContext 当前 JAX-RS 请求上下文
+     * @throws IOException 装配示例或处理当前 HTTP 请求失败
      */
     @Override
     public void filter(ContainerRequestContext requestContext) throws IOException {
@@ -142,10 +151,11 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
     }
 
     /**
-     * \u5728 JAX-RS \u751f\u6210\u54cd\u5e94\u540e\u6e05\u7406\u5f53\u524d\u8bf7\u6c42\u7684\u539f\u751f\u8ba4\u8bc1\u7ed1\u5b9a\u3002
-     * @param requestContext \u5f53\u524d JAX-RS \u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @param responseContext \u5f53\u524d JAX-RS \u54cd\u5e94\u4e0a\u4e0b\u6587
-     * @throws IOException \u88c5\u914d\u793a\u4f8b\u6216\u5904\u7406\u5f53\u524d HTTP \u8bf7\u6c42\u5931\u8d25
+     * 在 JAX-RS 生成响应后清理当前请求的原生认证绑定。
+     *
+     * @param requestContext  当前 JAX-RS 请求上下文
+     * @param responseContext 当前 JAX-RS 响应上下文
+     * @throws IOException 装配示例或处理当前 HTTP 请求失败
      */
     @Override
     public void filter(ContainerRequestContext requestContext, ContainerResponseContext responseContext) throws IOException {
@@ -156,8 +166,9 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
     }
 
     /**
-     * \u6309\u5df2\u5339\u914d\u8d44\u6e90\u7684\u8ba4\u8bc1\u3001\u89d2\u8272\u548c\u6743\u9650\u6ce8\u89e3\u6267\u884c\u8bbf\u95ee\u68c0\u67e5\u3002
-     * @return \u672a\u901a\u8fc7\u6388\u6743\u65f6\u7528\u4e8e\u7ec8\u6b62\u8bf7\u6c42\u7684\u54cd\u5e94
+     * 按已匹配资源的认证、角色和权限注解执行访问检查。
+     *
+     * @return 未通过授权时用于终止请求的响应
      */
     private Response authorize() {
         Class<?> resourceClass = resourceInfo.getResourceClass();
@@ -193,9 +204,10 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
     }
 
     /**
-     * \u6309\u539f\u751f\u6ce8\u89e3\u7684\u5339\u914d\u6a21\u5f0f\u68c0\u67e5\u5f53\u524d\u8d26\u53f7\u89d2\u8272\u3002
-     * @param check \u539f\u751f Sa-Token \u89d2\u8272\u6216\u6743\u9650\u6ce8\u89e3
-     * @return \u89d2\u8272\u8981\u6c42\u6ee1\u8db3\u65f6\u8fd4\u56de true
+     * 按原生注解的匹配模式检查当前账号角色。
+     *
+     * @param check 原生 Sa-Token 角色或权限注解
+     * @return 角色要求满足时返回 true
      */
     private boolean matchesRoles(SaCheckRole check) {
         List<String> roles = Arrays.asList(check.value());
@@ -208,9 +220,10 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
     }
 
     /**
-     * \u6309\u539f\u751f\u6ce8\u89e3\u7684\u5339\u914d\u6a21\u5f0f\u68c0\u67e5\u5f53\u524d\u8d26\u53f7\u6743\u9650\u3002
-     * @param check \u539f\u751f Sa-Token \u89d2\u8272\u6216\u6743\u9650\u6ce8\u89e3
-     * @return \u6743\u9650\u8981\u6c42\u6ee1\u8db3\u65f6\u8fd4\u56de true
+     * 按原生注解的匹配模式检查当前账号权限。
+     *
+     * @param check 原生 Sa-Token 角色或权限注解
+     * @return 权限要求满足时返回 true
      */
     private boolean matchesPermissions(SaCheckPermission check) {
         List<String> permissions = Arrays.asList(check.value());
@@ -223,10 +236,11 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
     }
 
     /**
-     * \u5728\u5339\u914d\u5230\u7684\u8d44\u6e90\u65b9\u6cd5\u548c\u7c7b\u4e0a\u67e5\u627e\u6307\u5b9a\u9274\u6743\u6ce8\u89e3\u3002
-     * @param <A> \u5f53\u524d\u793a\u4f8b\u6240\u4f7f\u7528\u7684\u6570\u636e\u6216\u6846\u67b6\u7c7b\u578b
-     * @param type \u9700\u8981\u67e5\u627e\u7684\u539f\u751f\u9274\u6743\u6ce8\u89e3\u7c7b\u578b
-     * @return \u5339\u914d\u5230\u7684\u9274\u6743\u6ce8\u89e3\uff0c\u6ca1\u6709\u58f0\u660e\u65f6\u4e3a\u7a7a
+     * 在匹配到的资源方法和类上查找指定鉴权注解。
+     *
+     * @param <A>  当前示例所使用的数据或框架类型
+     * @param type 需要查找的原生鉴权注解类型
+     * @return 匹配到的鉴权注解，没有声明时为空
      */
     private <A extends java.lang.annotation.Annotation> A findAnnotation(Class<A> type) {
         A methodAnnotation = getAnnotation(resourceInfo.getResourceMethod(), type);

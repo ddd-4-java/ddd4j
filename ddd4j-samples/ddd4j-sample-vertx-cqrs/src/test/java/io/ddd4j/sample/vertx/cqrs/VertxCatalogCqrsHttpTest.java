@@ -89,6 +89,8 @@ class VertxCatalogCqrsHttpTest {
     private void verifyProjection(VertxCqrsApplication.CatalogServer server) throws Exception {
         request(server, "POST", "/projections/orders/T001", 200, "");
         var order = json.readTree(request(server, "GET", "/orders/T001", 200, ""));
+        assertEquals("T001", order.path("orderNo").asText());
+        assertEquals(tenantId, order.path("tenantId").asText());
         assertEquals("CONFIRMED", order.path("orderState").asText());
         assertEquals(2500, order.path("paidAmountCent").asLong());
         assertEquals(1250, order.at("/items/0/unitPriceCent").asLong());

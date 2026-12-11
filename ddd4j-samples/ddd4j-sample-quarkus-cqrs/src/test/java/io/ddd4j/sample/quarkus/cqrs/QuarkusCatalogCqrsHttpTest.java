@@ -52,6 +52,7 @@ class QuarkusCatalogCqrsHttpTest {
         request("POST", "/goods/LUNCH", 201, """
                 {"spuName":"Lunch","skuCode":"S1","skuName":"Weekday","salePriceCent":1250,"shopId":7}
                 """);
+        assertEquals("LUNCH", json.readTree(request("GET", "/goods/LUNCH", 200, "")).path("spuCode").asText());
         request("POST", "/orders/T001", 201, """
                 {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
                 """);
@@ -64,6 +65,10 @@ class QuarkusCatalogCqrsHttpTest {
         var order = json.readTree(request("GET", "/orders/T001", 200, ""));
         assertEquals("CONFIRMED", order.path("orderState").asText());
         assertEquals(2500, order.path("paidAmountCent").asLong());
+        request("POST", "/orders/T001/fulfill", 200, "");
+        assertEquals("PENDING", json.readTree(request("GET", "/orders/T001", 200, "")).path("fulfillmentState").asText());
+        request("POST", "/projections/orders/T001", 200, "");
+        assertEquals("FULFILLED", json.readTree(request("GET", "/orders/T001", 200, "")).path("fulfillmentState").asText());
     }
 
     /**
