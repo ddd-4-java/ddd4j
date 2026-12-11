@@ -14,18 +14,22 @@
  */
 package io.ddd4j.dropwizard;
 
-import io.ddd4j.dropwizard.health.Ddd4jDropwizardReadinessHealthCheck;
+import io.ddd4j.dropwizard.health.DropwizardReadinessHealthCheck;
 import io.ddd4j.dropwizard.event.DropwizardDomainEventPublisher;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.core.cqrs.readmodel.EventChunkReader;
+import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
+import io.ddd4j.core.cqrs.readmodel.ProjectionView;
+import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import io.ddd4j.core.health.ReadinessContributor;
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.memory.InMemorySubject;
+import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.ddd4j.dropwizard.command.DropwizardCommandBus;
+import io.ddd4j.dropwizard.projection.DropwizardProjectionFactory;
 import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
 import io.dropwizard.Configuration;
 import io.dropwizard.ConfiguredBundle;
@@ -38,7 +42,6 @@ import java.util.Collections;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 /**
  * Dropwizard 应用通过 bootstrap.addBundle(new Ddd4jBundle&lt;&gt;()) 接入 ddd4j。
@@ -68,7 +71,7 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     /**
      * 依据 Dropwizard 运行环境创建投影视图管理器的工厂。
      */
-    private final Function<Environment, DropwizardProjectionViewManager> projectionFactory;
+    private final DropwizardProjectionFactory<?> projectionFactory;
     /**
      * 当前容器装配并负责关闭的 DDD4J 运行时。
      */
@@ -122,7 +125,7 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     private Ddd4jBundle(Collection<CommandExecutor<?>> executors, Collection<Consumer<Object>> listeners,
                         SubjectProvider subjectProvider, I18nProvider i18nProvider,
                         Collection<? extends ReadinessContributor> readinessContributors,
-                        Function<Environment, DropwizardProjectionViewManager> projectionFactory) {
+                        DropwizardProjectionFactory<?> projectionFactory) {
         this.projectionFactory = projectionFactory;
         this.executors = Collections.unmodifiableList(new java.util.ArrayList<>(Objects.requireNonNull(executors, "executors must not be null")));
         this.executors.forEach(executor -> Objects.requireNonNull(executor, "executor must not be null"));
@@ -177,18 +180,8 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
      */
     private <E> Ddd4jBundle<C> projected(ProjectionPositionRepository repository,
                                          EventChunkReader<E> reader, Collection<? extends ProjectionView<E>> views, ViewScheduler scheduler) {
-        Objects.requireNonNull(repository, "Explicit projection requires a position repository");
-        Objects.requireNonNull(reader, "Explicit projection requires an event reader");
-        if (repository instanceof InMemoryProjectionPositionRepository || reader instanceof NoopEventChunkReader<?>) {
-            throw new IllegalArgumentException("Explicit durable projection requires a real reader and persistent repository");
-        }
-        Collection<ProjectionView<?>> snapshot = Collections.unmodifiableList(new java.util.ArrayList<>(views));
-        snapshot.forEach(view -> Objects.requireNonNull(view, "view must not be null"));
-        return new Ddd4jBundle<>(executors, listeners, subjectProvider, i18nProvider, readinessContributors, env -> {
-            ProjectionRunner<E> runner = new ProjectionRunner<>(new DefaultProjectionService(repository), reader);
-            return Objects.isNull(scheduler) ? DropwizardProjectionViewManager.create(env, snapshot, runner)
-                    : new DropwizardProjectionViewManager(scheduler, runner, snapshot);
-        });
+        return new Ddd4jBundle<>(executors, listeners, subjectProvider, i18nProvider, readinessContributors,
+                new DropwizardProjectionFactory<>(repository, reader, views, scheduler));
     }
 
     /**
@@ -224,11 +217,11 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
             return new DropwizardSubjectProvider(backend::getSubject);
         });
         CommandBus commandBus = new DropwizardCommandBus(executors);
-        DropwizardProjectionViewManager manager = Objects.isNull(projectionFactory) ? null : projectionFactory.apply(environment);
+        DropwizardProjectionViewManager manager = Objects.isNull(projectionFactory) ? null : projectionFactory.create(environment);
         Ddd4jDropwizardRuntime assembled = new Ddd4jDropwizardRuntime(
                 publisher, effectiveSubject, i18nProvider, commandBus, readinessContributors, manager);
         environment.healthChecks().register("ddd4j-readiness",
-                new Ddd4jDropwizardReadinessHealthCheck(assembled.readiness()));
+                new DropwizardReadinessHealthCheck(assembled.readiness()));
         environment.lifecycle().manage(assembled);
         runtime = assembled;
     }

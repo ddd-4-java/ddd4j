@@ -19,6 +19,7 @@ import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.Contexts;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.i18n.I18nProvider;
+import lombok.Getter;
 
 import java.util.Locale;
 import java.util.Map;
@@ -35,12 +36,19 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class I18nKit {
 
-    /** \u4e3a\u5f53\u524d\u8c03\u7528\u63d0\u4f9b\u533a\u57df\u8bed\u8a00\u914d\u7f6e\u7684\u6ce8\u518c\u9879\u3002 */
+    /**
+     * 为当前调用提供区域语言配置的注册项。
+     */
     private static final Map<String, I18nProvider> LOCALE_PROVIDERS = new ConcurrentHashMap<>();
-    /** \u5f53\u524d\u4f7f\u7528\u7684\u56fd\u9645\u5316\u6d88\u606f\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 当前使用的国际化消息提供器。
+     */
+    @Getter
     private static volatile I18nProvider provider = I18nProvider.DEFAULT;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>I18nKit</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>I18nKit</code> 实例。
+     */
     private I18nKit() {
     }
 
@@ -53,15 +61,6 @@ public final class I18nKit {
         if (Objects.nonNull(provider)) {
             I18nKit.provider = provider;
         }
-    }
-
-    /**
-     * 获取当前全局国际化提供者，供运行时在关闭时恢复先前状态。
-     *
-     * @return 当前全局国际化提供者
-     */
-    public static I18nProvider getProvider() {
-        return provider;
     }
 
     /**

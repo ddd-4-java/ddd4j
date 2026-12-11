@@ -25,30 +25,45 @@ import java.util.Optional;
  */
 public final class Ddd4jHelidonConfig {
 
-    /** Helidon \u5bb9\u5668\u63d0\u4f9b\u7684\u914d\u7f6e\u67e5\u8be2\u5165\u53e3\u3002 */
+    /**
+     * Helidon 容器提供的配置查询入口。
+     */
     private final Config config;
 
-    /** \u4f7f\u7528\u5f53\u524d MicroProfile \u914d\u7f6e\u521b\u5efa\u8bbf\u95ee\u5668\u3002 */
+    /**
+     * 使用当前 MicroProfile 配置创建访问器。
+     */
     public Ddd4jHelidonConfig() {
         this(ConfigProvider.getConfig());
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u914d\u7f6e\u6e90\u521b\u5efa\u8bbf\u95ee\u5668\u3002
-     * @param config MicroProfile \u914d\u7f6e\u6e90
+     * 使用指定配置源创建访问器。
+     *
+     * @param config MicroProfile 配置源
      */
     public Ddd4jHelidonConfig(Config config) {
         this.config = Objects.requireNonNull(config, "config must not be null");
     }
 
     /**
-     * \u8bfb\u53d6\u53ef\u9009\u914d\u7f6e\u503c\u3002
-     * @param <T> \u914d\u7f6e\u503c\u7c7b\u578b
-     * @param name \u914d\u7f6e\u540d\u79f0
-     * @param type \u914d\u7f6e\u503c\u7c7b\u578b
-     * @return \u53ef\u9009\u914d\u7f6e\u503c
+     * 读取可选配置值。
+     *
+     * @param <T>  配置值类型
+     * @param name 配置名称
+     * @param type 配置值类型
+     * @return 可选配置值
      */
     public <T> Optional<T> value(String name, Class<T> type) {
         return config.getOptionalValue(name, type);
+    }
+
+    /**
+     * 查看当前 Helidon 配置是否启用投影。
+     *
+     * @return 投影已配置开启时返回 true
+     */
+    public boolean projectionEnabled() {
+        return value("ddd4j.cqrs.projection.enabled", Boolean.class).orElse(false);
     }
 }

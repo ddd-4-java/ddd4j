@@ -18,118 +18,66 @@ SCRIPT = Path(__file__).with_name("verify-three-line-structure-api-parity.py")
 
 
 class ThreeLineInventoryTest(unittest.TestCase):
-    def dropwizard_access_log_fixture(self):
-        runtime = "ddd4j-runtime/ddd4j-runtime-dropwizard/src/"
-        package = "java/io/ddd4j/dropwizard/"
-        owner_sources = {
-            runtime + "main/" + package + "Ddd4jLogbackAccessRequestLayout.java":
-                "final class Ddd4jLogbackAccessRequestLayout {}",
-            runtime + "main/" + package + "Ddd4jLogbackAccessRequestLogFactory.java":
-                "public class Ddd4jLogbackAccessRequestLogFactory { public void extra() {} }",
-            runtime + "test/" + package + "Ddd4jLogbackAccessRequestLogFactoryTest.java":
-                "class Ddd4jLogbackAccessRequestLogFactoryTest {}",
-        }
-        counterpart_contents = {
-            runtime + "main/" + package + "Ddd4jBundle.java": "class Ddd4jBundle {}",
-            runtime + "test/" + package + "Ddd4jBundleTest.java": "class Ddd4jBundleTest {}",
-            "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/"
-            "io/ddd4j/sample/dropwizard/NativeDefaultTest.java": "class NativeDefaultTest {}",
-            "ddd4j-samples/ddd4j-sample-dropwizard/src/main/java/"
-            "io/ddd4j/sample/dropwizard/DropwizardOrderApplication.java":
-                "class DropwizardOrderApplication {}",
-            "ddd4j-samples/ddd4j-sample-dropwizard/src/main/resources/dropwizard-order.yml":
-                "server:\n  requestLog:\n    appenders: []",
-        }
-
-        def sha(content):
-            return hashlib.sha256(content.encode()).hexdigest()
-
-        for path, content in owner_sources.items():
-            self.write(self.roots[1], path, content)
-        counterpart_hashes = {}
-        for path, content in counterpart_contents.items():
-            comment = "#" if path.endswith(".yml") else "//"
-            per_line = {jdk: f"{content} {comment} {jdk}" for jdk in ("8", "17", "21")}
-            for root, body in zip(self.roots, per_line.values()):
-                self.write(root, path, body)
-            counterpart_hashes[path] = {jdk: sha(body) for jdk, body in per_line.items()}
+    def test_package_move_requires_each_physical_source_and_pinned_evidence(self):
+        base = "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/"
+        old, new = base + "Ddd4jDemoGuiceModule.java", base + "module/GuiceDemoModule.java"
+        test = "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/DemoTest.java"
+        sources = ["package io.ddd4j.guice;\nclass Ddd4jDemoGuiceModule {}",
+                   "package io.ddd4j.guice.module;\nclass GuiceDemoModule {}",
+                   "package io.ddd4j.guice;\nclass Ddd4jDemoGuiceModule {}"]
+        for root, actual, source in zip(self.roots, (old, new, old), sources):
+            self.write(root, actual, source)
+            self.write(root, test, "class DemoTest {}")
         policy = json.loads(self.policy.read_text())
-        policy["platformFilesOnlyOnJdk17"] = {
-            "sources": {path: sha(content) for path, content in owner_sources.items()},
-            "counterparts": counterpart_hashes,
-            "reason": "JDK 17 access logging adapter verified by three lines",
-        }
+        policy["runtimePackageMovesOnJdk17"] = {old: new}
+        policy["platformSyntaxMappings"] = [{
+            "path": old, "sourceSha256": [hashlib.sha256(s.encode()).hexdigest() for s in sources],
+            "evidence": test, "testSha256": hashlib.sha256(b"class DemoTest {}").hexdigest(),
+            "reason": "Guice Module package move",
+        }]
         self.policy.write_text(json.dumps(policy))
-        return policy, owner_sources, counterpart_contents
-
-    def test_jdk17_dropwizard_access_log_files_leave_api_differences_independent(self):
-        _, owner_sources, _ = self.dropwizard_access_log_fixture()
-        result, output = self.run_checker("inventory")
+        result, _ = self.run_checker("inventory")
         self.assertEqual(0, result.returncode, result.stderr)
-        rows = json.loads((output / "inventory.json").read_text())["differences"]
-        file_rows = [row for row in rows if row["path"] in owner_sources]
-        self.assertEqual(3, len(file_rows))
-        self.assertTrue(all(row["status"] == "PLATFORM_ADAPTED" for row in file_rows))
-        api_rows = [row for row in rows if row["path"].endswith("#extra()")]
-        self.assertEqual(1, len(api_rows))
-        self.assertEqual("OPEN", api_rows[0]["status"])
+        self.write(self.roots[1], old, sources[0])
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
+        (self.roots[1] / old).unlink()
+        self.write(self.roots[1], test, "class ChangedTest {}")
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
 
-    def test_jdk17_dropwizard_access_log_files_reject_stale_inputs(self):
-        _, owner_sources, counterpart_contents = self.dropwizard_access_log_fixture()
-        source_paths = list(owner_sources)
-        contract = next(path for path in counterpart_contents if path.endswith("NativeDefaultTest.java"))
-        sample_yaml = next(path for path in counterpart_contents if path.endswith("dropwizard-order.yml"))
-        sample_application = next(path for path in counterpart_contents
-                                  if path.endswith("DropwizardOrderApplication.java"))
-        cases = (
-            ("mutated production", self.roots[1], source_paths[0], "// changed"),
-            ("mutated owner test", self.roots[1], source_paths[2], "// changed"),
-            ("missing owner", self.roots[1], source_paths[1], None),
-            ("appears on JDK 8", self.roots[0], source_paths[0], owner_sources[source_paths[0]]),
-            ("appears on JDK 21", self.roots[2], source_paths[2], owner_sources[source_paths[2]]),
-            ("mutated JDK 8 contract", self.roots[0], contract, "// changed"),
-            ("missing JDK 21 contract", self.roots[2], contract, None),
-            ("mutated native YAML", self.roots[2], sample_yaml, "server: {}"),
-            ("mutated native startup", self.roots[1], sample_application, "class Other {}"),
-        )
-        for label, root, relative, new_content in cases:
-            with self.subTest(label=label):
-                path = root / relative
-                previous = path.read_text() if path.is_file() else None
-                if new_content is None:
-                    path.unlink()
-                else:
-                    self.write(root, relative, new_content)
-                try:
-                    result, _ = self.run_checker("inventory")
-                    self.assertNotEqual(0, result.returncode)
-                    self.assertIn(f"stale JDK 17-only platform file: {relative}", result.stderr)
-                finally:
-                    if previous is None:
-                        path.unlink()
-                    else:
-                        self.write(root, relative, previous)
+    def test_common_package_move_still_requires_each_physical_source(self):
+        base = "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/"
+        old, new = base + "Ddd4jGuiceModule.java", base + "module/GuiceDddModule.java"
+        source = "package io.ddd4j.guice.module;\nclass GuiceDddModule {}"
+        for root in self.roots:
+            self.write(root, new, source)
+        policy = json.loads(self.policy.read_text())
+        policy["runtimePackageMovesOnJdk17"] = {old: new}
+        policy["runtimePackageMovesOnAllLines"] = [old]
+        evidence = ("ddd4j-runtime/ddd4j-runtime-guice/src/test/java/"
+                    "io/ddd4j/guice/GuiceRuntimeModuleTest.java")
+        test = "package io.ddd4j.guice;\nclass GuiceRuntimeModuleTest {}"
+        for root in self.roots:
+            self.write(root, evidence, test)
+        policy["platformSyntaxMappings"] = [{
+            "path": old, "sourceSha256": [hashlib.sha256(source.encode()).hexdigest()] * 3,
+            "evidence": evidence, "testSha256": hashlib.sha256(test.encode()).hexdigest(),
+            "reason": "Guice modules use the same package on all three lines",
+        }]
+        self.policy.write_text(json.dumps(policy))
 
-    def test_jdk17_dropwizard_access_log_files_reject_broadened_policy(self):
-        policy, owner_sources, counterpart_contents = self.dropwizard_access_log_fixture()
-        mapping = policy["platformFilesOnlyOnJdk17"]
-        original_source = next(iter(owner_sources))
-        original_contract = next(iter(counterpart_contents))
-        for field, original, replacement in (
-            ("sources", original_source, original_source.replace(".java", "*.java")),
-            ("sources", original_source, "ddd4j-core/src/main/java/example/Foo.java"),
-            ("counterparts", original_contract, "ddd4j-core/src/test/java/example/FooTest.java"),
-        ):
-            with self.subTest(field=field, replacement=replacement):
-                original_mapping = mapping[field].copy()
-                mapping[field][replacement] = mapping[field].pop(original)
-                self.policy.write_text(json.dumps(policy))
-                try:
-                    result, _ = self.run_checker("inventory")
-                    self.assertNotEqual(0, result.returncode)
-                    self.assertIn("invalid JDK 17-only platform file mapping", result.stderr)
-                finally:
-                    mapping[field] = original_mapping
+        result, _ = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+
+        self.write(self.roots[0], old, "package io.ddd4j.guice;\nclass Ddd4jGuiceModule {}")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("invalid runtime package", result.stderr)
+        (self.roots[0] / old).unlink()
+
+        self.write(self.roots[2], new, "package io.ddd4j.guice.module;\nclass WrongModule {}")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("invalid renamed class", result.stderr)
 
     def test_inherited_web_contract_requires_each_line_contract_hash(self):
         test = "ddd4j-web/demo/src/test/java/example/AdapterWebContractTest.java"
@@ -320,7 +268,8 @@ class ThreeLineInventoryTest(unittest.TestCase):
         modern = prefix + "jakarta.enterprise.inject.spi.Extension"
         provider = "io.ddd4j.helidon.Ddd4jHelidonExtension\n"
         self.write(self.roots[0], legacy, provider)
-        self.write(self.roots[1], modern, provider)
+        jdk17_provider = "io.ddd4j.helidon.extension.Ddd4jHelidonExtension\n"
+        self.write(self.roots[1], modern, jdk17_provider)
         self.write(self.roots[2], modern, provider)
 
         def status(path):
@@ -335,9 +284,63 @@ class ThreeLineInventoryTest(unittest.TestCase):
         self.assertEqual("OPEN", status(legacy))
         self.assertEqual("OPEN", status(modern))
         self.write(self.roots[2], modern, provider)
+        self.write(self.roots[1], modern, provider)
+        self.assertEqual("OPEN", status(modern))
         (self.roots[1] / modern).unlink()
         self.assertEqual("OPEN", status(legacy))
         self.assertEqual("OPEN", status(modern))
+
+    def test_helidon_migration_checks_both_cdi_descriptor_names(self):
+        base = "ddd4j-runtime/ddd4j-runtime-helidon/src/"
+        old = base + "main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java"
+        new = base + "main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java"
+        services = base + "main/resources/META-INF/services/"
+        legacy = services + "javax.enterprise.inject.spi.Extension"
+        modern = services + "jakarta.enterprise.inject.spi.Extension"
+        provider = "io.ddd4j.helidon.extension.Ddd4jHelidonExtension"
+        for root, descriptor in zip(self.roots, (legacy, modern, modern)):
+            self.write(root, new, "package io.ddd4j.helidon.extension;\nclass Ddd4jHelidonExtension {}")
+            self.write(root, descriptor, provider + "\n")
+        policy = json.loads(self.policy.read_text())
+        policy["runtimePackageMovesOnJdk17"] = {old: new}
+        policy["runtimePackageMovesOnAllLines"] = [old]
+        self.policy.write_text(json.dumps(policy))
+
+        result, output = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = json.loads((output / "inventory.json").read_text())["differences"]
+        self.assertEqual("PLATFORM_ADAPTED", next(row["status"] for row in rows if row["path"] == legacy))
+        self.write(self.roots[0], legacy, "io.ddd4j.helidon.Ddd4jHelidonExtension\n")
+        result, output = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = json.loads((output / "inventory.json").read_text())["differences"]
+        self.assertEqual("OPEN", next(row["status"] for row in rows if row["path"] == legacy))
+
+    def test_runtime_retirement_checks_replacement_and_rejects_old_sources(self):
+        base = "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/"
+        old = base + "i18n/I18nHelper.java"
+        new = base + "i18n/QuarkusI18nProvider.java"
+        replacement = "package io.ddd4j.quarkus.i18n;\nclass QuarkusI18nProvider {}"
+        for root in self.roots:
+            self.write(root, new, replacement)
+        policy = json.loads(self.policy.read_text())
+        policy["runtimeRetirementsOnJdk17"] = [{
+            "path": old, "replacementOnJdk17": new, "replacedOn": ["8", "17", "21"],
+            "sha256ByJdk": dict.fromkeys(("8", "17", "21"), hashlib.sha256(replacement.encode()).hexdigest()),
+            "reason": "All runtime lines share the same replacement",
+        }]
+        self.policy.write_text(json.dumps(policy))
+        result, _ = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+
+        self.write(self.roots[0], new, replacement + "\n// changed")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("stale JDK 8 runtime retirement evidence", result.stderr)
+
+        self.write(self.roots[0], new, replacement)
+        self.write(self.roots[2], old, "class I18nHelper {}")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("retired runtime source on JDK 21", result.stderr)
 
     def test_known_cdi_descriptors_allow_only_namespace_and_schema_transition(self):
         paths = {
@@ -378,6 +381,119 @@ class ThreeLineInventoryTest(unittest.TestCase):
         self.write(self.roots[1], path, modern)
         (self.roots[2] / path).unlink()
         self.assertEqual("OPEN", status(path))
+
+    def dropwizard_access_log_fixture(self):
+        runtime = "ddd4j-runtime/ddd4j-runtime-dropwizard/src/"
+        package = "java/io/ddd4j/dropwizard/"
+        owner_sources = {
+            runtime + "main/" + package + "Ddd4jLogbackAccessRequestLayout.java":
+                "final class Ddd4jLogbackAccessRequestLayout {}",
+            runtime + "main/" + package + "Ddd4jLogbackAccessRequestLogFactory.java":
+                "public class Ddd4jLogbackAccessRequestLogFactory { public void extra() {} }",
+            runtime + "test/" + package + "Ddd4jLogbackAccessRequestLogFactoryTest.java":
+                "class Ddd4jLogbackAccessRequestLogFactoryTest {}",
+        }
+        counterpart_contents = {
+            runtime + "main/" + package + "Ddd4jBundle.java": "class Ddd4jBundle {}",
+            runtime + "test/" + package + "Ddd4jBundleTest.java": "class Ddd4jBundleTest {}",
+            "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/"
+            "io/ddd4j/sample/dropwizard/NativeDefaultTest.java": "class NativeDefaultTest {}",
+            "ddd4j-samples/ddd4j-sample-dropwizard/src/main/java/"
+            "io/ddd4j/sample/dropwizard/DropwizardOrderApplication.java":
+                "class DropwizardOrderApplication {}",
+            "ddd4j-samples/ddd4j-sample-dropwizard/src/main/resources/dropwizard-order.yml":
+                "server:\n  requestLog:\n    appenders: []",
+        }
+
+        def sha(content):
+            return hashlib.sha256(content.encode()).hexdigest()
+
+        for path, content in owner_sources.items():
+            self.write(self.roots[1], path, content)
+        counterpart_hashes = {}
+        for path, content in counterpart_contents.items():
+            comment = "#" if path.endswith(".yml") else "//"
+            per_line = {jdk: f"{content} {comment} {jdk}" for jdk in ("8", "17", "21")}
+            for root, body in zip(self.roots, per_line.values()):
+                self.write(root, path, body)
+            counterpart_hashes[path] = {jdk: sha(body) for jdk, body in per_line.items()}
+        policy = json.loads(self.policy.read_text())
+        policy["platformFilesOnlyOnJdk17"] = {
+            "sources": {path: sha(content) for path, content in owner_sources.items()},
+            "counterparts": counterpart_hashes,
+            "reason": "JDK 17 access logging adapter verified by three lines",
+        }
+        self.policy.write_text(json.dumps(policy))
+        return policy, owner_sources, counterpart_contents
+
+    def test_jdk17_dropwizard_access_log_files_leave_api_differences_independent(self):
+        _, owner_sources, _ = self.dropwizard_access_log_fixture()
+        result, output = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = json.loads((output / "inventory.json").read_text())["differences"]
+        file_rows = [row for row in rows if row["path"] in owner_sources]
+        self.assertEqual(3, len(file_rows))
+        self.assertTrue(all(row["status"] == "PLATFORM_ADAPTED" for row in file_rows))
+        api_rows = [row for row in rows if row["path"].endswith("#extra()")]
+        self.assertEqual(1, len(api_rows))
+        self.assertEqual("OPEN", api_rows[0]["status"])
+
+    def test_jdk17_dropwizard_access_log_files_reject_stale_inputs(self):
+        _, owner_sources, counterpart_contents = self.dropwizard_access_log_fixture()
+        source_paths = list(owner_sources)
+        contract = next(path for path in counterpart_contents if path.endswith("NativeDefaultTest.java"))
+        sample_yaml = next(path for path in counterpart_contents if path.endswith("dropwizard-order.yml"))
+        sample_application = next(path for path in counterpart_contents
+                                  if path.endswith("DropwizardOrderApplication.java"))
+        cases = (
+            ("mutated production", self.roots[1], source_paths[0], "// changed"),
+            ("mutated owner test", self.roots[1], source_paths[2], "// changed"),
+            ("missing owner", self.roots[1], source_paths[1], None),
+            ("appears on JDK 8", self.roots[0], source_paths[0], owner_sources[source_paths[0]]),
+            ("appears on JDK 21", self.roots[2], source_paths[2], owner_sources[source_paths[2]]),
+            ("mutated JDK 8 contract", self.roots[0], contract, "// changed"),
+            ("missing JDK 21 contract", self.roots[2], contract, None),
+            ("mutated native YAML", self.roots[2], sample_yaml, "server: {}"),
+            ("mutated native startup", self.roots[1], sample_application, "class Other {}"),
+        )
+        for label, root, relative, new_content in cases:
+            with self.subTest(label=label):
+                path = root / relative
+                previous = path.read_text() if path.is_file() else None
+                if new_content is None:
+                    path.unlink()
+                else:
+                    self.write(root, relative, new_content)
+                try:
+                    result, _ = self.run_checker("inventory")
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn(f"stale JDK 17-only platform file: {relative}", result.stderr)
+                finally:
+                    if previous is None:
+                        path.unlink()
+                    else:
+                        self.write(root, relative, previous)
+
+    def test_jdk17_dropwizard_access_log_files_reject_broadened_policy(self):
+        policy, owner_sources, counterpart_contents = self.dropwizard_access_log_fixture()
+        mapping = policy["platformFilesOnlyOnJdk17"]
+        original_source = next(iter(owner_sources))
+        original_contract = next(iter(counterpart_contents))
+        for field, original, replacement in (
+            ("sources", original_source, original_source.replace(".java", "*.java")),
+            ("sources", original_source, "ddd4j-core/src/main/java/example/Foo.java"),
+            ("counterparts", original_contract, "ddd4j-core/src/test/java/example/FooTest.java"),
+        ):
+            with self.subTest(field=field, replacement=replacement):
+                original_mapping = mapping[field].copy()
+                mapping[field][replacement] = mapping[field].pop(original)
+                self.policy.write_text(json.dumps(policy))
+                try:
+                    result, _ = self.run_checker("inventory")
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn("invalid JDK 17-only platform file mapping", result.stderr)
+                finally:
+                    mapping[field] = original_mapping
 
     def test_jdk8_only_test_requires_locked_counterpart_contract(self):
         low_only = "ddd4j-core/src/test/java/example/LegacyContainerIT.java"
@@ -946,6 +1062,43 @@ class ThreeLineInventoryTest(unittest.TestCase):
         result, _ = self.run_checker("inventory")
         self.assertNotEqual(0, result.returncode)
 
+    def test_reports_all_stale_dependency_policy_bindings_before_inventory(self):
+        config_paths = (
+            "config/dependencies/alignment-policy.json",
+            "config/dependencies/component-matrix.csv",
+        )
+        test_path = "scripts/dependencies/tests/test_uniform_contract.py"
+        policy = json.loads(self.policy.read_text())
+        jdks = ("8", "17", "21")
+        mappings = []
+        for path in (*config_paths, test_path):
+            contents = tuple(f"{path} on JDK {jdk}\n" for jdk in jdks)
+            for root, content in zip(self.roots, contents):
+                self.write(root, path, content)
+            mappings.append({
+                "path": path,
+                "sha256ByJdk": {
+                    jdk: hashlib.sha256(content.encode()).hexdigest()
+                    for jdk, content in zip(jdks, contents)
+                },
+                "evidence": "locked platform input",
+            })
+        policy["platformDependencyConfigFiles"] = mappings[:2]
+        policy["platformToolScripts"] = mappings[2:]
+        self.policy.write_text(json.dumps(policy))
+
+        self.write(self.roots[0], config_paths[0], "changed JDK 8 policy\n")
+        self.write(self.roots[1], config_paths[1], "changed JDK 17 matrix\n")
+        self.write(self.roots[2], config_paths[1], "changed JDK 21 matrix\n")
+        (self.roots[0] / test_path).unlink()
+        result, output = self.run_checker("inventory")
+
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"stale platform dependency config mapping: {config_paths[0]} (JDK 8)", result.stderr)
+        self.assertIn(f"stale platform dependency config mapping: {config_paths[1]} (JDK 17, 21)", result.stderr)
+        self.assertIn(f"stale platform tool script: {test_path} (JDK 8)", result.stderr)
+        self.assertFalse((output / "inventory.json").exists())
+
     def test_license_governance_files_require_exact_line_hashes(self):
         paths = ("config/license-selections.tsv", "config/license-build-tool-exclusions.tsv")
         policy = json.loads(self.policy.read_text())
@@ -1030,6 +1183,83 @@ class ThreeLineInventoryTest(unittest.TestCase):
         result, _ = self.run_checker("inventory")
         self.assertNotEqual(0, result.returncode)
 
+    def test_panache_projection_config_requires_exact_path_and_hashes(self):
+        path = "ddd4j-data/ddd4j-data-event-store-panache/src/test/resources/application.properties"
+        neighbor = path.replace("ddd4j-data-event-store-panache", "ddd4j-data-event-store-jpa")
+        base = "quarkus.datasource.db-kind=h2\n"
+        contents = (base + "quarkus.index-dependency.ddd4j-core.group-id=io.ddd4j\n"
+                    + "quarkus.index-dependency.ddd4j-core.artifact-id=ddd4j-core\n", base, base)
+        for root, content in zip(self.roots, contents):
+            self.write(root, path, content)
+            self.write(root, neighbor, content)
+        policy = json.loads(self.policy.read_text())
+        mapping = {
+            "path": path,
+            "sha256ByJdk": {
+                jdk: hashlib.sha256(content.encode()).hexdigest()
+                for jdk, content in zip(("8", "17", "21"), contents)
+            },
+            "evidence": "Quarkus 1 requires the core Jandex index for the legacy hierarchy",
+        }
+        policy["platformBuildConfigFiles"] = [mapping]
+        self.policy.write_text(json.dumps(policy))
+
+        result, output = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = {row["path"]: row for row in
+                json.loads((output / "inventory.json").read_text())["differences"]}
+        self.assertEqual("PLATFORM_CONFIG", rows[path]["status"])
+        self.assertEqual("OPEN", rows[neighbor]["status"])
+
+        self.write(self.roots[0], path, base)
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"stale platform build config mapping: {path}", result.stderr)
+
+        mapping["path"] = neighbor
+        self.policy.write_text(json.dumps(policy))
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"invalid platform build config mapping: {neighbor}", result.stderr)
+
+    def test_quarkus_cqrs_packaged_config_requires_exact_path_and_hashes(self):
+        path = "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/main/resources/application.properties"
+        neighbor = path.replace("sample-quarkus-cqrs", "sample-quarkus")
+        mode_property = "ddd4j.quarkus.cqrs.projection.mode=durable\n"
+        contents = ("%durable." + mode_property, mode_property, mode_property)
+        for root, content in zip(self.roots, contents):
+            self.write(root, path, content)
+            self.write(root, neighbor, content)
+        policy = json.loads(self.policy.read_text())
+        mapping = {
+            "path": path,
+            "sha256ByJdk": {
+                jdk: hashlib.sha256(content.encode()).hexdigest()
+                for jdk, content in zip(("8", "17", "21"), contents)
+            },
+            "evidence": "Exact Quarkus CQRS packaged profiles",
+        }
+        policy["platformBuildConfigFiles"] = [mapping]
+        self.policy.write_text(json.dumps(policy))
+
+        result, output = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = {entry["path"]: entry for entry in
+                json.loads((output / "inventory.json").read_text())["differences"]}
+        self.assertEqual("PLATFORM_CONFIG", rows[path]["status"])
+        self.assertEqual("OPEN", rows[neighbor]["status"])
+
+        self.write(self.roots[0], path, mode_property)
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"stale platform build config mapping: {path}", result.stderr)
+
+        mapping["path"] = neighbor
+        self.policy.write_text(json.dumps(policy))
+        result, _ = self.run_checker("inventory")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn(f"invalid platform build config mapping: {neighbor}", result.stderr)
+
     def test_framework_resource_mappings_require_exact_line_inputs(self):
         resources = (
             ("ddd4j-data/ddd4j-data-event-store-jpa/src/test/resources/META-INF/persistence.xml",
@@ -1065,13 +1295,13 @@ class ThreeLineInventoryTest(unittest.TestCase):
         result, _ = self.run_checker("inventory")
         self.assertNotEqual(0, result.returncode)
 
-    def test_helidon_arch_namespace_mapping_rejects_changed_rule(self):
-        path = ("ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/"
-                "io/ddd4j/helidon/command/arch/CqrsHelidonModuleIndependenceTest.java")
+    def test_quarkus_arch_namespace_mapping_rejects_changed_rule(self):
+        path = ("ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/"
+                "io/ddd4j/quarkus/command/arch/CqrsQuarkusModuleIndependenceTest.java")
         contents = (
-            '@since 1.0.x\n@ArchTest "javax.." Javax API\n',
-            '@since 2.0.x\n@ArchTest "jakarta.." Jakarta API\n',
-            '@since 2.0.x\n@ArchTest "jakarta.." Jakarta API\n',
+            '@since 1.0.x\n@ArchTest "javax.." Javax API\n"jakarta.persistence.."\n"javax.persistence.."\n',
+            '@since 2.0.x\n@ArchTest "jakarta.." Jakarta API\n"jakarta.persistence.."\n"javax.persistence.."\n',
+            '@since 2.0.x\n@ArchTest "jakarta.." Jakarta API\n"jakarta.persistence.."\n"javax.persistence.."\n',
         )
         for root, content in zip(self.roots, contents):
             self.write(root, path, content)
@@ -1082,7 +1312,7 @@ class ThreeLineInventoryTest(unittest.TestCase):
                 jdk: hashlib.sha256(content.encode()).hexdigest()
                 for jdk, content in zip(("8", "17", "21"), contents)
             },
-            "evidence": "Helidon Java EE/Jakarta architecture rule",
+            "evidence": "Quarkus Java EE/Jakarta architecture rule",
         }]
         self.policy.write_text(json.dumps(policy))
 
@@ -2509,7 +2739,6 @@ class EnumPlatformWitnessTest(unittest.TestCase):
         self.assertEqual("FAIL", gate()["status"])
 
 
-
 class Jdk17OnlyPlatformApiTest(unittest.TestCase):
     """单中线 API 适配必须同时固定独立源码及真实 JVM 条目。"""
 
@@ -2676,7 +2905,6 @@ class Jdk17OnlyPlatformApiTest(unittest.TestCase):
             self.parity.classify_compiled_source_api(self.rows, self.roots, self.base / "gate",
                                                     {"artifact": "compiled-api.json"})
         self.assertTrue(all(row["status"] == "PLATFORM_API_ADAPTED" for row in self.rows), self.rows)
-
 
 
 if __name__ == "__main__":

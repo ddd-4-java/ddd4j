@@ -1,5 +1,8 @@
 package io.ddd4j.quarkus.projection;
 
+import java.util.Collections;
+import com.google.common.collect.ImmutableMap;
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
@@ -45,16 +48,16 @@ class QuarkusDisabledProjectionTest {
      */
     public static class Profile implements QuarkusTestProfile {
         /**
-         * 通过 <code>Map.of()</code> 取得当前测试需要的结果。
+         * 通过 <code>Collections.emptyMap()</code> 取得当前测试需要的结果。
          *
-         * @return 当前测试使用的结果，取自 <code>Map.of("ddd4j.quarkus.cqrs.projection.cron", "{r08.disabled-cron}", "r08.disabled-cron", "disabled")</code>
+         * @return 当前测试使用的结果，取自 <code>ImmutableMap.of("ddd4j.quarkus.cqrs.projection.cron", "{r08.disabled-cron}", "r08.disabled-cron", "disabled")</code>
          */
         @Override
         public Map<String, String> getConfigOverrides() {
             Map<String, String> values = new java.util.HashMap<>();
             values.put("ddd4j.quarkus.cqrs.projection.cron", "{r08.disabled-cron}");
             values.put("r08.disabled-cron", "disabled");
-            values.put(QuarkusJpaViewManager.MODE_KEY, "legacy");
+            values.put(QuarkusProjectionConfig.MODE_KEY, "legacy");
             return values;
         }
     }

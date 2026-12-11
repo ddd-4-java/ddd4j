@@ -23,9 +23,10 @@ import java.util.Collection;
 import java.util.Objects;
 
 /**
- * 旧 Javalin 工厂入口，视图生命周期委托共享管理器，线程池由本适配器拥有。
+ * Javalin 工厂入口，视图生命周期委托共享管理器，线程池由本适配器拥有。
  */
 public class JavalinProjectionViewManager implements ViewManager, AutoCloseable {
+
     /**
      * 负责安排投影触发和取消的调度器。
      */
@@ -47,7 +48,7 @@ public class JavalinProjectionViewManager implements ViewManager, AutoCloseable 
                                          ProjectionRunner<?> runner,
                                          Collection<ProjectionView<?>> views) {
         this.scheduler = scheduler;
-        delegate = new DefaultViewManager<>(scheduler, (ProjectionRunner<Object>) runner, (Collection) views);
+        delegate = new DefaultViewManager<>(scheduler, runner, (Collection) views);
     }
 
     /**

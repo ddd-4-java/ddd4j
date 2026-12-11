@@ -52,16 +52,30 @@ public class ProjectionRunner<E> {
      */
     public static final int CONSECUTIVE_FAILURE_THRESHOLD = 5;
 
-    /** \u5e94\u7528\u6295\u5f71\u4e8b\u4ef6\u53ca\u7ef4\u62a4\u68c0\u67e5\u70b9\u7684\u5171\u4eab\u670d\u52a1\u3002 */
+    /**
+     * 应用投影事件及维护检查点的共享服务。
+     */
     private final ProjectionService projectionService;
 
-    /** \u6309\u4f4d\u70b9\u5206\u5757\u8bfb\u53d6\u4e8b\u4ef6\u7684\u6295\u5f71\u7ec4\u4ef6\u3002 */
+    /**
+     * 按位点分块读取事件的投影组件。
+     */
     private final EventChunkReader<E> chunkReader;
 
-    /** \u63a5\u6536\u6295\u5f71\u6267\u884c\u7ed3\u679c\u548c\u5904\u7406\u8017\u65f6\u7684\u6307\u6807\u7ec4\u4ef6\u3002 */
+    /**
+     * 接收投影执行结果和处理耗时的指标组件。
+     */
     private final ProjectionMetrics metrics;
 
-    /** 正在本运行器内推进检查点的流。 */
+    /**
+     * 可选的视图与检查点条件提交器；为空时保留原 ProjectionService 兼容路径。
+     */
+    private final ProjectionCommitter projectionCommitter;
+
+    // 同一运行器内按检查点标识互斥；不替代跨实例锁或数据库事务。
+    /**
+     * 按检查点标识限制同一执行器内同一流并行运行。
+     */
     private final Set<String> runningStreams = ConcurrentHashMap.newKeySet();
 
     /**
@@ -88,17 +102,31 @@ public class ProjectionRunner<E> {
      */
     public ProjectionRunner(ProjectionService projectionService, EventChunkReader<E> chunkReader,
                             ProjectionMetrics metrics) {
-        this.projectionService = Objects.requireNonNull(projectionService, "projectionService must not be null");
-        this.chunkReader = Objects.requireNonNull(chunkReader, "chunkReader must not be null");
-        this.metrics = (metrics != null ? metrics : NoopProjectionMetrics.INSTANCE);
+        this(projectionService, chunkReader, metrics, null);
     }
 
     /**
-     * \u8fd0\u884c\u5355\u4e2a\u89c6\u56fe\u7684\u4e00\u6b21\u589e\u91cf\u6295\u5f71\u3002
-     * @param view \u6295\u5f71\u89c6\u56fe
-     * @return \u672c\u6b21\u8bfb\u53d6\u51fa\u7684\u4e8b\u4ef6\u5757
+     * 构造支持条件提交的投影运行器。
      *
-     * @throws IllegalStateException \u540c\u4e00\u8fd0\u884c\u5668\u4e2d\u8be5\u6d41\u5df2\u6709\u6267\u884c\uff0c\u8c03\u7528\u65b9\u53ef\u7a0d\u540e\u91cd\u8bd5
+     * @param projectionService   投影位置服务
+     * @param chunkReader         事件块读取器
+     * @param metrics             投影指标回调；为 null 时使用 Noop
+     * @param projectionCommitter 视图与检查点条件提交器；为 null 时保留兼容路径
+     */
+    public ProjectionRunner(ProjectionService projectionService, EventChunkReader<E> chunkReader,
+                            ProjectionMetrics metrics, ProjectionCommitter projectionCommitter) {
+        this.projectionService = Objects.requireNonNull(projectionService, "projectionService must not be null");
+        this.chunkReader = Objects.requireNonNull(chunkReader, "chunkReader must not be null");
+        this.metrics = (metrics != null ? metrics : NoopProjectionMetrics.INSTANCE);
+        this.projectionCommitter = projectionCommitter;
+    }
+
+    /**
+     * 运行单个视图的一次增量投影。
+     *
+     * @param view 投影视图
+     * @return 本次读取出的事件块
+     * @throws IllegalStateException 同一运行器中该流已有执行，调用方可稍后重试
      */
     public EventChunk<E> runOnce(ProjectionView<E> view) {
         ProjectionView<E> projectionView = validateView(view);
@@ -117,13 +145,32 @@ public class ProjectionRunner<E> {
                     projectionView.getEventTypes()
             );
             EventChunk<E> safeChunk = Objects.requireNonNull(chunk, "chunkReader must not return null");
-            if (safeChunk.hasEvents()) {
-                projectionView.handleEvents(safeChunk.getEvents());
-            }
             long positionAdvance = 0;
-            if (safeChunk.getNextEventNumber() > previousPosition) {
-                positionAdvance = safeChunk.getNextEventNumber() - previousPosition;
-                projectionService.updateProjectionPosition(streamId, safeChunk.getNextEventNumber());
+            if (Objects.nonNull(projectionCommitter)) {
+                ProjectionCommitResult commitResult = projectionCommitter.commit(
+                        streamId, previousPosition, safeChunk.getNextEventNumber(), () -> {
+                            if (safeChunk.hasEvents()) {
+                                projectionView.handleEvents(safeChunk.getEvents());
+                            }
+                        });
+                if (Objects.isNull(commitResult)) {
+                    throw new IllegalStateException("projectionCommitter must not return null");
+                }
+                if (commitResult == ProjectionCommitResult.FAILED) {
+                    throw new IllegalStateException("Projection commit failed for stream: " + streamId);
+                }
+                if (commitResult == ProjectionCommitResult.COMMITTED
+                        && safeChunk.getNextEventNumber() > previousPosition) {
+                    positionAdvance = safeChunk.getNextEventNumber() - previousPosition;
+                }
+            } else {
+                if (safeChunk.hasEvents()) {
+                    projectionView.handleEvents(safeChunk.getEvents());
+                }
+                if (safeChunk.getNextEventNumber() > previousPosition) {
+                    positionAdvance = safeChunk.getNextEventNumber() - previousPosition;
+                    projectionService.updateProjectionPosition(streamId, safeChunk.getNextEventNumber());
+                }
             }
             long durationNanos = System.nanoTime() - startNanos;
             metrics.onRunCompleted(streamId, safeChunk.getEvents().size(), durationNanos, positionAdvance);
@@ -200,9 +247,10 @@ public class ProjectionRunner<E> {
     }
 
     /**
-     * \u5728\u8fd0\u884c\u524d\u68c0\u67e5\u89c6\u56fe\u53ca\u5176\u4e8b\u4ef6\u6d41\u540d\u79f0\u3002
-     * @param view \u8bf7\u6c42\u6267\u884c\u7684\u6295\u5f71\u89c6\u56fe
-     * @return \u6821\u9a8c\u901a\u8fc7\u7684\u6295\u5f71\u89c6\u56fe
+     * 在运行前检查视图及其事件流名称。
+     *
+     * @param view 请求执行的投影视图
+     * @return 校验通过的投影视图
      */
     private ProjectionView<E> validateView(ProjectionView<E> view) {
         ProjectionView<E> projectionView = Objects.requireNonNull(view, "view must not be null");

@@ -85,15 +85,25 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
                     "  return redis.call('INCRBY', KEYS[1], num); " +
                     "end; " +
                     "return -3;";
-    /** \u7528\u4e8e\u8bbf\u95ee Redis \u7f13\u5b58\u548c\u9501\u7684 Redisson \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 用于访问 Redis 缓存和锁的 Redisson 客户端。
+     */
     private final RedissonClient redissonClient;
-    /** \u9ed8\u8ba4\u7f13\u5b58\u5b58\u6d3b\u65f6\u95f4\uff0c\u5355\u4f4d\u4e3a\u79d2\u3002 */
+    /**
+     * 默认缓存存活时间，单位为秒。
+     */
     private final long expireSeconds;
-    /** \u53cd\u5e8f\u5217\u5316\u7f13\u5b58\u6761\u76ee\u65f6\u4f7f\u7528\u7684\u503c\u7c7b\u578b\u3002 */
+    /**
+     * 反序列化缓存条目时使用的值类型。
+     */
     private final Class<V> valueType;
-    /** \u8d1f\u8d23\u5728 Redis \u6216 Memcached \u4e2d\u5b58\u50a8 JSON \u503c\u7684\u6620\u5c04\u5668\u3002 */
+    /**
+     * 负责在 Redis 或 Memcached 中存储 JSON 值的映射器。
+     */
     private final ObjectMapper objectMapper;
-    /** \u7528\u4e8e\u9694\u79bb\u5f53\u524d\u7f13\u5b58\u547d\u540d\u7a7a\u95f4\u7684\u952e\u524d\u7f00\u3002 */
+    /**
+     * 用于隔离当前缓存命名空间的键前缀。
+     */
     private final String keyPrefix;
 
     /**
@@ -117,11 +127,12 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a ObjectMapper \u5de5\u5382\u521b\u5efa Redisson \u7f13\u5b58\u3002
-     * @param redissonClient Redisson \u5ba2\u6237\u7aef
-     * @param config \u7f13\u5b58\u914d\u7f6e
-     * @param valueType \u7f13\u5b58\u503c\u7c7b\u578b
-     * @param objectMapperFactory ObjectMapper \u5de5\u5382
+     * 使用指定 ObjectMapper 工厂创建 Redisson 缓存。
+     *
+     * @param redissonClient      Redisson 客户端
+     * @param config              缓存配置
+     * @param valueType           缓存值类型
+     * @param objectMapperFactory ObjectMapper 工厂
      */
     public RedissonCache(RedissonClient redissonClient, CacheConfig config, Class<V> valueType, Function<String, ObjectMapper> objectMapperFactory) {
         this(redissonClient, config, valueType, objectMapperFactory.apply(valueType.getName()));
@@ -138,9 +149,10 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
     }
 
     /**
-     * \u4e3a\u4e1a\u52a1\u952e\u6dfb\u52a0\u5f53\u524d\u7f13\u5b58\u547d\u540d\u7a7a\u95f4\u524d\u7f00\u3002
-     * @param key \u7f13\u5b58\u952e
-     * @return \u5199\u5165\u540e\u7aef\u4f7f\u7528\u7684\u7f13\u5b58\u952e
+     * 为业务键添加当前缓存命名空间前缀。
+     *
+     * @param key 缓存键
+     * @return 写入后端使用的缓存键
      */
     private String key(String key) {
         return keyPrefix + key;
@@ -228,7 +240,9 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
         }
     }
 
-    /** \u4fdd\u7559\u540e\u7aef\u73b0\u6709\u952e\u3002\u8c03\u7528\u65b9\u9700\u901a\u8fc7\u660e\u786e\u7684\u952e\u9010\u4e2a\u5931\u6548\u3002 */
+    /**
+     * 保留后端现有键。调用方需通过明确的键逐个失效。
+     */
     @Override
     public void invalidateAll() {
         // Redis 不建议 flushAll，需通过 key 前缀逐个删除
@@ -237,8 +251,9 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
     // ==================== CacheLock 实现（基于 Redisson 分布式锁） ====================
 
     /**
-     * \u62a5\u544a\u5f53\u524d\u540e\u7aef\u7684\u7f13\u5b58\u6761\u76ee\u6570\u91cf\u662f\u5426\u53ef\u7528\u3002
-     * @return \u56fa\u5b9a\u8fd4\u56de -1\uff0c\u8868\u793a\u6b64\u9002\u914d\u5668\u4e0d\u4f30\u7b97\u6761\u76ee\u6570
+     * 报告当前后端的缓存条目数量是否可用。
+     *
+     * @return 固定返回 -1，表示此适配器不估算条目数
      */
     @Override
     public long estimatedSize() {
@@ -565,7 +580,6 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * @return 根据执行路径返回<code>null</code>、<code>newValue</code>
      */
     @Override
-    @SuppressWarnings("unchecked")
     public V compareAndSet(String key, long expireSeconds, CASOperation<V, V> operation) {
         String cachedKey = key(key);
         int maxTries = operation.maxRetries() > 0 ? operation.maxRetries() : 16;
@@ -574,7 +588,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
             String currentJson = bucket.get();
             V currentValue = deserialize(currentJson);
 
-            io.ddd4j.core.cache.GetsResponse<V> resp = new io.ddd4j.core.cache.GetsResponse<V>() {
+            GetsResponse<V> resp = new GetsResponse<V>() {
                 @Override
                 public String key() {
                     return cachedKey;
@@ -639,9 +653,10 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
     }
 
     /**
-     * \u4fdd\u7559\u5b57\u7b26\u4e32\u503c\u539f\u6837\uff0c\u5c06\u5176\u4ed6\u975e\u7a7a\u503c\u7f16\u7801\u4e3a JSON\u3002
-     * @param value \u5f85\u5199\u5165\u7684\u7f13\u5b58\u503c
-     * @return \u5df2\u7f16\u7801\u7684\u5b57\u7b26\u4e32\uff0c\u7a7a\u503c\u6216\u7f16\u7801\u5931\u8d25\u65f6\u8fd4\u56de\u7a7a\u5f15\u7528
+     * 保留字符串值原样，将其他非空值编码为 JSON。
+     *
+     * @param value 待写入的缓存值
+     * @return 已编码的字符串，空值或编码失败时返回空引用
      */
     private String serialize(V value) {
         if (Objects.isNull(value)) {
@@ -658,9 +673,10 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
     }
 
     /**
-     * \u6309\u7167\u9002\u914d\u5668\u7684\u503c\u7c7b\u578b\u53cd\u5e8f\u5217\u5316\u7f13\u5b58\u6587\u672c\u3002
-     * @param json \u4ece\u7f13\u5b58\u540e\u7aef\u8bfb\u51fa\u7684\u5b57\u7b26\u4e32
-     * @return \u89e3\u7801\u540e\u7684\u7f13\u5b58\u503c\uff0c\u8f93\u5165\u4e3a\u7a7a\u6216\u89e3\u7801\u5931\u8d25\u65f6\u8fd4\u56de\u7a7a
+     * 按照适配器的值类型反序列化缓存文本。
+     *
+     * @param json 从缓存后端读出的字符串
+     * @return 解码后的缓存值，输入为空或解码失败时返回空
      */
     private V deserialize(String json) {
         if (StrKit.isEmpty(json)) {

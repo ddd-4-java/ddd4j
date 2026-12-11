@@ -14,6 +14,7 @@
  */
 package io.ddd4j.spring.scheduler;
 
+import java.util.ArrayList;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.SmartLifecycle;
@@ -21,9 +22,9 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 
 /**
@@ -31,7 +32,7 @@ import java.util.concurrent.ScheduledFuture;
  *
  * <p>以 {@code @Component} + {@link SmartLifecycle} 实现 Spring 生命周期适配：
  * 构造器注入 {@link TaskScheduler}，{@link #schedule} 用 {@link CronTrigger}
- * 注册定时任务，{@link SmartLifecycle#start()} 遍历已注册 views 启动所有调度，
+ * 注册定时任务，每次注册都拥有独立句柄，
  * {@link SmartLifecycle#stop()} 取消全部。{@link ViewScheduleHandle} 包装
  * {@link ScheduledFuture}（cancel 调 future.cancel）。
  *
@@ -46,18 +47,25 @@ import java.util.concurrent.ScheduledFuture;
 @Component
 public class SpringProjectionScheduler implements ViewScheduler, SmartLifecycle {
 
-    /** \u8d1f\u8d23\u5b89\u6392 Spring \u6295\u5f71\u89e6\u53d1\u7684\u7ebf\u7a0b\u8c03\u5ea6\u5668\u3002 */
+    /**
+     * 负责安排 Spring 投影触发的线程调度器。
+     */
     private final TaskScheduler taskScheduler;
 
-    /** \u5f53\u524d\u5df2\u7ecf\u6ce8\u518c\u7684\u6295\u5f71\u4efb\u52a1\u53ca\u5176\u53d6\u6d88\u53e5\u67c4\u3002 */
-    private final Map<String, ViewScheduleHandle> handles = new ConcurrentHashMap<>();
+    /**
+     * 当前已经注册的投影任务及其取消句柄。
+     */
+    private final Set<SpringViewScheduleHandle> handles = new HashSet<>();
 
-    /** \u5f53\u524d Spring \u8c03\u5ea6\u5668\u662f\u5426\u8fd0\u884c\u3002 */
+    /**
+     * 当前 Spring 调度器是否运行。
+     */
     private volatile boolean running = false;
 
     /**
-     * \u521b\u5efa Spring \u6295\u5f71\u8c03\u5ea6\u9002\u914d\u5668\u3002
-     * @param taskScheduler Spring \u4efb\u52a1\u8c03\u5ea6\u5668
+     * 创建 Spring 投影调度适配器。
+     *
+     * @param taskScheduler Spring 任务调度器
      */
     @Autowired
     public SpringProjectionScheduler(TaskScheduler taskScheduler) {
@@ -75,37 +83,39 @@ public class SpringProjectionScheduler implements ViewScheduler, SmartLifecycle 
      * @return 实际返回<code>handle</code>
      */
     @Override
-    public ViewScheduleHandle schedule(String viewName, String cron, Runnable task) {
+    public synchronized ViewScheduleHandle schedule(String viewName, String cron, Runnable task) {
         Objects.requireNonNull(viewName, "viewName must not be null");
         Objects.requireNonNull(cron, "cron must not be null");
         Objects.requireNonNull(task, "task must not be null");
         ScheduledFuture<?> future = taskScheduler.schedule(task, new CronTrigger(cron));
-        SpringViewScheduleHandle handle = new SpringViewScheduleHandle(future);
-        handles.put(viewName, handle);
+        SpringViewScheduleHandle handle = new SpringViewScheduleHandle(Objects.requireNonNull(future, "CRON trigger has no next execution"));
+        handles.add(handle);
         return handle;
     }
 
-    /** \u5141\u8bb8\u5f53\u524d Spring \u6295\u5f71\u8c03\u5ea6\u5668\u63a5\u53d7\u548c\u6267\u884c\u4efb\u52a1\u3002 */
+    /**
+     * 允许当前 Spring 投影调度器接受和执行任务。
+     */
     @Override
-    public void start() {
-        if (!running) {
-            running = true;
-        }
+    public synchronized void start() {
+        running = true;
     }
 
-    /** \u505c\u6b62\u5e76\u91ca\u653e\u5f53\u524d Spring \u6295\u5f71\u8c03\u5ea6\u5668\u5b89\u6392\u7684\u4efb\u52a1\u3002 */
+    /**
+     * 停止并释放当前 Spring 投影调度器安排的任务。
+     */
     @Override
-    public void stop() {
-        if (running) {
-            running = false;
-            handles.values().forEach(ViewScheduleHandle::cancel);
-            handles.clear();
+    public synchronized void stop() {
+        running = false;
+        for (SpringViewScheduleHandle handle : new ArrayList<>(handles)) {
+            handle.cancel();
         }
     }
 
     /**
-     * \u8bfb\u53d6<code>running</code> \u5b57\u6bb5\u3002
-     * @return <code>running</code> \u5b57\u6bb5
+     * 读取<code>running</code> 字段。
+     *
+     * @return <code>running</code> 字段
      */
     @Override
     public boolean isRunning() {
@@ -113,8 +123,9 @@ public class SpringProjectionScheduler implements ViewScheduler, SmartLifecycle 
     }
 
     /**
-     * \u58f0\u660e\u5f53\u524d\u7ec4\u4ef6\u5728 Spring \u751f\u547d\u5468\u671f\u4e2d\u7684\u542f\u505c\u987a\u5e8f\u3002
-     * @return \u5f53\u524d\u7ec4\u4ef6\u7684\u751f\u547d\u5468\u671f\u9636\u6bb5
+     * 声明当前组件在 Spring 生命周期中的启停顺序。
+     *
+     * @return 当前组件的生命周期阶段
      */
     @Override
     public int getPhase() {
@@ -124,14 +135,17 @@ public class SpringProjectionScheduler implements ViewScheduler, SmartLifecycle 
     /**
      * Spring {@link ScheduledFuture} 适配为 ddd4j {@link ViewScheduleHandle}。
      */
-    private static class SpringViewScheduleHandle implements ViewScheduleHandle {
+    private final class SpringViewScheduleHandle implements ViewScheduleHandle {
 
-        /** \u7528\u4e8e\u8ddf\u8e2a\u548c\u53d6\u6d88\u540e\u53f0\u8c03\u5ea6\u4efb\u52a1\u7684\u53e5\u67c4\u3002 */
+        /**
+         * 用于跟踪和取消后台调度任务的句柄。
+         */
         private final ScheduledFuture<?> future;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>SpringViewScheduleHandle</code> \u5b9e\u4f8b\u3002
-         * @param future \u7528\u4e8e\u8ddf\u8e2a\u548c\u53d6\u6d88\u540e\u53f0\u8c03\u5ea6\u4efb\u52a1\u7684\u53e5\u67c4
+         * 用给定值初始化 <code>SpringViewScheduleHandle</code> 实例。
+         *
+         * @param future 用于跟踪和取消后台调度任务的句柄
          */
         SpringViewScheduleHandle(ScheduledFuture<?> future) {
             this.future = future;
@@ -144,7 +158,10 @@ public class SpringProjectionScheduler implements ViewScheduler, SmartLifecycle 
          */
         @Override
         public void cancel() {
-            future.cancel(false);
+            synchronized (SpringProjectionScheduler.this) {
+                future.cancel(false);
+                handles.remove(this);
+            }
         }
 
         /**

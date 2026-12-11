@@ -1,5 +1,6 @@
 package io.ddd4j.sample.javalin.shiro;
 
+import java.util.Collections;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -16,7 +17,7 @@ import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.guice.Ddd4jGuiceModule;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.context.GuiceContext;
 import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
@@ -74,7 +75,7 @@ class NativeAuthLifecycleTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>actual</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>failure</code>\uff0c<code>observations</code> \u7b49\u4e8e <code>List.of(Optional.of("framework-context-present"))</code>\u3002
+     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>actual</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>failure</code>\uff0c<code>observations</code> \u7b49\u4e8e <code>ImmutableList.of(Optional.of("framework-context-present"))</code>\u3002
      * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
      */
     @Test
@@ -164,7 +165,7 @@ class NativeAuthLifecycleTest {
                 InMemoryRoleRepository roles = new InMemoryRoleRepository();
                 InMemoryPermissionRepository permissions = new InMemoryPermissionRepository();
                 RbacService rbac = new RbacService(users, roles, permissions);
-                Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic(),
+                Injector injector = Guice.createInjector(GuiceDddModule.basic(),
                         new AuthModule(users, roles, permissions, rbac), new AbstractModule() {
                             @Override
                             protected void configure() {

@@ -70,10 +70,8 @@ import java.util.ServiceLoader;
  * service／执行器实现</b>上（或外层事务边界内调用总线），总线不做
  * {@code execute} override、不参与事务边界（适配器只做纯分发路由）。
  *
- * <p>构造器上的 {@link Inject @Inject} 与类上的 {@link Singleton @Singleton}
- * （javax.inject，Helidon SE 核心即用 javax.inject 而非 CDI）为声明性刻板：
- * 无容器运行时集成方可直接 {@code new}，javax.inject 运行时（如未来的
- * Helidon DI 线）可按构造器注入装配。
+ * <p>Helidon MP 应用可通过 CDI producer 提供 {@link io.ddd4j.core.cqrs.command.CommandBus}
+ * Bean，由 {@link io.ddd4j.helidon.extension.Ddd4jHelidonExtension} 在运行时启动时接入。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see DefaultCommandBus
@@ -124,10 +122,11 @@ public class HelidonCommandBus extends DefaultCommandBus {
     }
 
     /**
-     * \u4ece\u8fd0\u884c\u5bb9\u5668\u4e2d\u6536\u96c6\u547d\u4ee4\u6267\u884c\u5668\u5e76\u767b\u8bb0\u5171\u4eab\u547d\u4ee4\u8def\u7531\u3002
-     * @param executors \u5f53\u524d\u6846\u67b6\u5bb9\u5668\u63d0\u4f9b\u7684\u547d\u4ee4\u6267\u884c\u5668
-     * @param registry \u63a5\u6536\u547d\u4ee4\u6267\u884c\u5668\u7684\u5171\u4eab\u6ce8\u518c\u8868
-     * @return \u6784\u9020\u5b8c\u6210\u7684\u5171\u4eab\u547d\u4ee4\u6267\u884c\u7ec4\u4ef6
+     * 从运行容器中收集命令执行器并登记共享命令路由。
+     *
+     * @param executors 当前框架容器提供的命令执行器
+     * @param registry  接收命令执行器的共享注册表
+     * @return 构造完成的共享命令执行组件
      */
     private static Collection<CommandExecutor<?>> collect(
             HelidonServiceLoader<? extends CommandExecutor<?>> executors, CommandRegistry registry) {

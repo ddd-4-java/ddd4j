@@ -14,10 +14,12 @@
  */
 package io.ddd4j.spring.projection.arch;
 
+import com.tngtech.archunit.core.domain.JavaClass.Predicates;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import javax.persistence.EntityManagerFactory;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -31,7 +33,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * <ul>
  *   <li>引入 Quarkus（Quarkus 运行时适配归 ddd4j-data-projection-quarkus）</li>
  *   <li>引入 Micronaut（Micronaut 运行时适配归后续模块）</li>
- *   <li>引入 jakarta.persistence/JPA（持久化实现归 ddd4j-data-projection-jpa）</li>
+ *   <li>引入 JPA 持久化实现。Spring 条件提交适配器只持有 JPA 工厂，持久化逻辑由数据模块实现。</li>
  * </ul>
  * 并以允许清单式规则 {@link #projection_spring_deps_allowlist} 锁定总依赖面，
  * 新增依赖必须显式加白并经 ADR 修订。
@@ -53,12 +55,21 @@ class ProjectionSpringModuleIndependenceTest {
                     .and().doNotHaveFullyQualifiedName("io.ddd4j.spring.projection.MicrometerProjectionMetrics")
                     .and().doNotHaveFullyQualifiedName("io.ddd4j.spring.projection.SpringJpaViewManager")
                     .and().doNotHaveFullyQualifiedName("io.ddd4j.spring.scheduler.SpringViewScheduler")
+                    .and().doNotHaveFullyQualifiedName("io.ddd4j.spring.projection.SpringProjectionCommitter")
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
                             "org.springframework..",
                             "lombok.."
                     );
+
+    /** 条件提交适配器需要 JPA 工厂以取得与当前 Spring 事务绑定的实体管理器。 */
+    @ArchTest
+    static final ArchRule projection_committer_dependencies = classes().that()
+            .haveFullyQualifiedName("io.ddd4j.spring.projection.SpringProjectionCommitter")
+            .should().onlyDependOnClassesThat(Predicates.resideInAnyPackage(
+                    "io.ddd4j..", "java..", "org.springframework..", "lombok..")
+                    .or(Predicates.equivalentTo(EntityManagerFactory.class)));
 
     /** 指标适配器可以访问 Micrometer 的仪表 API。 */
     @ArchTest

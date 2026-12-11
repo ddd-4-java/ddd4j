@@ -14,10 +14,11 @@
  */
 package io.ddd4j.guice.command.javalin;
 
+import java.util.Collections;
 import com.google.inject.Guice;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.CommandBus;
-import io.ddd4j.guice.Ddd4jCommandGuiceModule;
+import io.ddd4j.guice.module.GuiceCommandModule;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.javalin.Javalin;
@@ -83,7 +84,7 @@ class JavalinCommandBusIT {
     @Test
     void factoryAndInjectorRouteTheSameExecutor() {
         SampleCommandHandler handler = new SampleCommandHandler();
-        CommandBus injected = Guice.createInjector(new Ddd4jCommandGuiceModule(),
+        CommandBus injected = Guice.createInjector(new GuiceCommandModule(),
                 binder -> binder.bind(SampleCommandHandler.class).toInstance(handler)).getInstance(CommandBus.class);
         for (CommandBus bus : Arrays.asList(JavalinCommandBus.create(Collections.singletonList(handler)), injected)) {
             R<String> result = bus.execute(new SampleCommand());

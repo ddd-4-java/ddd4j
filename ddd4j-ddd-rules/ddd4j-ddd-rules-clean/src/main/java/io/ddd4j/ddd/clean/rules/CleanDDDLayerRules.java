@@ -82,6 +82,29 @@ public final class CleanDDDLayerRules {
             .because("领域层不得依赖 Spring/MyBatis/iBatis 等框架");
 
     /**
+     * 新业务领域对象不得通过 RepositoryRegistry 主动定位仓储。
+     */
+    public static final ArchRule DOMAIN_NOT_DEPEND_ON_REPOSITORY_REGISTRY = noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat()
+            .haveFullyQualifiedName("io.ddd4j.core.ddd.repository.RepositoryRegistry")
+            .because("新业务领域层不得通过 RepositoryRegistry 主动定位仓储，应由应用服务显式注入业务端口");
+    /**
+     * 新业务领域对象不得通过 Contexts 查找全局服务。
+     */
+    public static final ArchRule DOMAIN_NOT_DEPEND_ON_CONTEXTS = noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().haveFullyQualifiedName("io.ddd4j.core.context.Contexts")
+            .because("新业务领域层不得通过 Contexts 查找全局服务，应由应用服务显式注入业务端口");
+    /**
+     * 集成事件的映射与发布必须由应用服务或基础设施完成，不得进入领域对象。
+     */
+    public static final ArchRule DOMAIN_NOT_DEPEND_ON_INTEGRATION_EVENT = noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAnyPackage("io.ddd4j.mq.integration..")
+            .because("领域层不得直接映射或发布 IntegrationEvent，跨进程事件由应用服务与基础设施负责");
+
+    /**
      * 私有构造方法，防止实例化工具类。
      */
     private CleanDDDLayerRules() {

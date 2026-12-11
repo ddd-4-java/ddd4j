@@ -29,11 +29,6 @@
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-cache</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <dependency>
             <groupId>io.helidon.microprofile.server</groupId>
             <artifactId>helidon-microprofile-server</artifactId>
             <version>1.4.19</version>

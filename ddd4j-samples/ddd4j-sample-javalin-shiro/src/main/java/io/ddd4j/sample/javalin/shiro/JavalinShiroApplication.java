@@ -26,7 +26,7 @@ import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.guice.Ddd4jGuiceModule;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.sample.javalin.shiro.config.AuthConfig;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
 import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
@@ -128,7 +128,7 @@ public class JavalinShiroApplication {
 
             // ==================== 2. 创建 Guice 注入器（共享 RBAC 仓储）====================
             Module authModule = new AuthModule(userRepository, roleRepository, permissionRepository, rbacService);
-            Injector injector = Guice.createInjector(Ddd4jGuiceModule.basic(), authModule, new com.google.inject.AbstractModule() {
+            Injector injector = Guice.createInjector(GuiceDddModule.basic(), authModule, new com.google.inject.AbstractModule() {
                 @Override
                 protected void configure() {
                     bind(Subject.class).toInstance(new io.ddd4j.auth.shiro.subject.ShiroSubject());
@@ -269,12 +269,15 @@ public class JavalinShiroApplication {
      * 可关闭的实际 Javalin/Guice 应用句柄。
      */
     public static final class Application implements AutoCloseable {
-        /** \u5f53\u524d\u793a\u4f8b\u62e5\u6709\u548c\u5173\u95ed\u539f\u751f\u8ba4\u8bc1\u8d44\u6e90\u7684\u751f\u547d\u5468\u671f\u7ec4\u4ef6\u3002 */
+        /**
+         * 当前示例拥有和关闭原生认证资源的生命周期组件。
+         */
         private final NativeAuthLifecycle lifecycle;
 
         /**
-         * \u628a\u8ba4\u8bc1\u751f\u547d\u5468\u671f\u5173\u8054\u5230\u53ef\u505c\u6b62\u7684 Javalin \u5e94\u7528\u5305\u88c5\u5668\u3002
-         * @param lifecycle \u7531\u5f53\u524d\u5e94\u7528\u6301\u6709\u5e76\u5728\u5173\u95ed\u65f6\u56de\u6536\u7684\u8ba4\u8bc1\u751f\u547d\u5468\u671f
+         * 把认证生命周期关联到可停止的 Javalin 应用包装器。
+         *
+         * @param lifecycle 由当前应用持有并在关闭时回收的认证生命周期
          */
         private Application(NativeAuthLifecycle lifecycle) {
             this.lifecycle = lifecycle;

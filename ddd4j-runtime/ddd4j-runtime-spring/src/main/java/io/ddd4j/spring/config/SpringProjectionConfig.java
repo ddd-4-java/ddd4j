@@ -7,7 +7,6 @@ import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import io.ddd4j.spring.scheduler.SpringProjectionScheduler;
 import io.ddd4j.spring.projection.SpringProjectionViewManager;
 import org.springframework.context.annotation.*;
-import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.scheduling.TaskScheduler;
 
@@ -65,50 +64,22 @@ public final class SpringProjectionConfig implements DeferredImportSelector {
     /**
      * 在 Bean 注册阶段检查平台调度器。
      */
-    public static final class MissingScheduler implements ConfigurationCondition {
-        /**
-         * 选择评估缺失 Bean 条件的配置阶段。
-         *
-         * @return Spring 注册配置 Bean 时评估的阶段
-         */
-        public ConfigurationPhase getConfigurationPhase() {
-            return ConfigurationPhase.REGISTER_BEAN;
-        }
+    public static final class MissingScheduler extends MissingBeanCondition {
 
-        /**
-         * 检查当前容器是否需要注册相应的默认组件。
-         *
-         * @param context  当前框架传入的执行或容器上下文
-         * @param metadata 框架传入的注解元数据
-         * @return 满足默认组件的注册条件时返回 true
-         */
-        public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
-            return context.getBeanFactory().getBeanNamesForType(ViewScheduler.class, true, false).length == 0;
+        /** 在 Bean 注册阶段检查应用是否已提供 {@link ViewScheduler}。 */
+        public MissingScheduler() {
+            super(ViewScheduler.class);
         }
     }
 
     /**
      * 在 Bean 注册阶段检查已有视图管理器。
      */
-    public static final class MissingManager implements ConfigurationCondition {
-        /**
-         * 选择评估缺失 Bean 条件的配置阶段。
-         *
-         * @return Spring 注册配置 Bean 时评估的阶段
-         */
-        public ConfigurationPhase getConfigurationPhase() {
-            return ConfigurationPhase.REGISTER_BEAN;
-        }
+    public static final class MissingManager extends MissingBeanCondition {
 
-        /**
-         * 检查当前容器是否需要注册相应的默认组件。
-         *
-         * @param context  当前框架传入的执行或容器上下文
-         * @param metadata 框架传入的注解元数据
-         * @return 满足默认组件的注册条件时返回 true
-         */
-        public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
-            return context.getBeanFactory().getBeanNamesForType(ViewManager.class, true, false).length == 0;
+        /** 在 Bean 注册阶段检查应用是否已提供 {@link ViewManager}。 */
+        public MissingManager() {
+            super(ViewManager.class);
         }
     }
 }

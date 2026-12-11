@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.mybatis.repository;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 
 import com.baomidou.mybatisplus.annotation.TableLogic;
@@ -83,11 +84,26 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     @Setter
     protected MP baseMapper;
 
-    /** \u4ed3\u50a8\u7ba1\u7406\u7684\u805a\u5408\u6a21\u578b\u7c7b\u578b\u3002 */
+    /**
+     * 可选的批量聚合填充处理器；为空时保留历史空实现。
+     */
+    private AggregateBatchFillHandler<M> batchFillHandler;
+    /**
+     * 单批最大聚合数量，默认限制为 100，防止无界关联查询。
+     */
+    private int fillBatchSize = 100;
+
+    /**
+     * 仓储管理的聚合模型类型。
+     */
     private Class<M> modelClass;
-    /** \u6620\u5c04\u5230\u6570\u636e\u8868\u7684\u6301\u4e45\u5316\u5bf9\u8c61\u7c7b\u578b\u3002 */
+    /**
+     * 映射到数据表的持久化对象类型。
+     */
     private Class<P> persistenceObjectClass;
-    /** \u5f53\u524d\u4ed3\u50a8\u53ef\u5904\u7406\u7684\u67e5\u8be2\u7c7b\u578b\u3002 */
+    /**
+     * 当前仓储可处理的查询类型。
+     */
     private Class<? extends Query<M>> queryClass;
 
     /**
@@ -135,9 +151,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5c06\u9a7c\u5cf0\u5c5e\u6027\u540d\u8f6c\u6362\u4e3a\u4e0b\u5212\u7ebf\u5217\u540d\u3002
-     * @param camel \u5f85\u8f6c\u6362\u7684\u9a7c\u5cf0\u540d\u79f0
-     * @return \u4e0b\u5212\u7ebf\u547d\u540d\u7684\u5c5e\u6027
+     * 将驼峰属性名转换为下划线列名。
+     *
+     * @param camel 待转换的驼峰名称
+     * @return 下划线命名的属性
      */
     private static String toUnderline(String camel) {
         if (StrKit.isEmpty(camel)) {
@@ -218,15 +235,15 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u83b7\u53d6\u6216\u521d\u59cb\u5316 PO \u5143\u6570\u636e\u3002
+     * 获取或初始化 PO 元数据。
      *
-     *  <p>Spring/Quarkus \u7684 Mapper \u626b\u63cf\u901a\u5e38\u4f1a\u63d0\u524d\u521d\u59cb\u5316 {@link TableInfo}\uff1b
-     *  \u624b\u52a8\u6784\u9020 Repository \u6216\u5728\u8f7b\u91cf\u8fd0\u884c\u65f6\u4e2d\u4f7f\u7528\u65f6\u6ca1\u6709\u8be5\u524d\u7f6e\u6b65\u9aa4\uff0c\u56e0\u6b64\u8fd9\u91cc
-     *  \u4ee5\u72ec\u7acb MyBatis \u914d\u7f6e\u5b8c\u6210\u515c\u5e95\u521d\u59cb\u5316\u3002\u4e4b\u540e\u63a5\u5165\u771f\u5b9e Configuration \u65f6\uff0c
-     *  MyBatis-Plus \u4f1a\u6309\u5176\u81ea\u8eab\u89c4\u5219\u91cd\u65b0\u7ed1\u5b9a\u5143\u6570\u636e\u3002
+     * <p>Spring/Quarkus 的 Mapper 扫描通常会提前初始化 {@link TableInfo}；
+     * 手动构造 Repository 或在轻量运行时中使用时没有该前置步骤，因此这里
+     * 以独立 MyBatis 配置完成兜底初始化。之后接入真实 Configuration 时，
+     * MyBatis-Plus 会按其自身规则重新绑定元数据。
      *
-     * @param type \u6301\u4e45\u5316\u5b9e\u4f53\u7c7b\u578b
-     * @return \u5bf9\u5e94\u5b9e\u4f53\u7684 MyBatis \u8868\u5143\u6570\u636e
+     * @param type 持久化实体类型
+     * @return 对应实体的 MyBatis 表元数据
      */
     private TableInfo resolveTableInfo(Class<P> type) {
         if (Objects.isNull(type)) {
@@ -268,6 +285,20 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
                     "baseMapper must not be null — call setBaseMapper() or pass mapper to constructor");
         }
         return this.baseMapper;
+    }
+
+    /**
+     * 配置可选的批量聚合填充处理器及最大批次大小。
+     *
+     * @param handler      实际批量加载与填充逻辑
+     * @param fillBatchSize 单批最大数量，必须为正数
+     */
+    public void setBatchFillHandler(AggregateBatchFillHandler<M> handler, int fillBatchSize) {
+        this.batchFillHandler = Objects.requireNonNull(handler, "batchFillHandler must not be null");
+        if (fillBatchSize <= 0) {
+            throw new IllegalArgumentException("fillBatchSize must be positive");
+        }
+        this.fillBatchSize = fillBatchSize;
     }
 
     /**
@@ -324,9 +355,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u6309\u6301\u4e45\u5316\u6620\u5c04\u89e3\u6790\u9886\u57df\u5c5e\u6027\u5bf9\u5e94\u7684 SQL \u5217\u3002
-     * @param property \u7528\u4e8e\u5b9a\u4f4d SQL \u5217\u7684 Java \u5c5e\u6027\u540d
-     * @return \u6301\u4e45\u5316\u5217\u540d\u79f0
+     * 按持久化映射解析领域属性对应的 SQL 列。
+     *
+     * @param property 用于定位 SQL 列的 Java 属性名
+     * @return 持久化列名称
      */
     private String persistenceColumn(String property) {
         TableInfo persistenceTableInfo = tableInfo();
@@ -453,11 +485,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5c06\u6279\u91cf\u5199\u5165\u8f93\u5165\u6574\u7406\u4e3a\u652f\u6301\u4f4d\u7f6e\u5bf9\u5e94\u7684\u5217\u8868\u3002
-     * @param aggregates \u672c\u6b21\u6279\u91cf\u5199\u5165\u7684\u805a\u5408\u5bf9\u8c61
-     * @return \u5f53\u524d\u6279\u6b21\u7684\u805a\u5408\u5bf9\u8c61\u5217\u8868
+     * 将批量写入输入整理为支持位置对应的列表。
+     *
+     * @param aggregates 本次批量写入的聚合对象
+     * @return 当前批次的聚合对象列表
      */
-    private List<M> batchModels(Collection<M> aggregates) {
+    private List<M> batchModels(Collection<? extends M> aggregates) {
         if (Objects.isNull(aggregates)) {
             return Collections.emptyList();
         }
@@ -468,9 +501,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u628a\u6301\u4e45\u5316\u5bf9\u8c61\u4e2d\u7684\u751f\u6210\u503c\u56de\u586b\u5230\u5bf9\u5e94\u7684\u9886\u57df\u6a21\u578b\u3002
-     * @param values \u6279\u91cf\u64cd\u4f5c\u6240\u7528\u7684\u6301\u4e45\u5316\u5bf9\u8c61\u5217\u8868
-     * @param models \u672c\u6b21\u5199\u5165\u6216\u67e5\u8be2\u5bf9\u5e94\u7684\u9886\u57df\u6a21\u578b\u5217\u8868
+     * 把持久化对象中的生成值回填到对应的领域模型。
+     *
+     * @param values 批量操作所用的持久化对象列表
+     * @param models 本次写入或查询对应的领域模型列表
      */
     private void completeBatch(List<P> values, List<M> models) {
         // 组件批量写入使用独立会话，清除原会话缓存以保证下一次查询可见。
@@ -481,9 +515,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u6c47\u603b\u5e95\u5c42\u6279\u5904\u7406\u7ed3\u679c\u4e2d\u7684\u53d7\u5f71\u54cd\u884c\u6570\u3002
-     * @param results MyBatis \u6279\u5904\u7406\u8fd4\u56de\u7684\u7ed3\u679c\u96c6\u5408
-     * @return \u672c\u6b21\u6279\u91cf\u5199\u5165\u5f71\u54cd\u7684\u884c\u6570
+     * 汇总底层批处理结果中的受影响行数。
+     *
+     * @param results MyBatis 批处理返回的结果集合
+     * @return 本次批量写入影响的行数
      */
     private int affectedRows(List<BatchResult> results) {
         int total = 0;
@@ -559,10 +594,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u4ec5\u6309\u4e3b\u952e\u66f4\u65b0\uff08\u4e0d\u63d2\u5165\uff09\uff0c\u5bf9\u9f50 {@code BaseMapper.updateById}\u3002
+     * 仅按主键更新（不插入），对齐 {@code BaseMapper.updateById}。
      *
-     * @param aggregate \u5f85\u5199\u5165\u7684\u805a\u5408
-     * @return \u66f4\u65b0\u540e\u7684\u805a\u5408
+     * @param aggregate 待写入的聚合
+     * @return 更新后的聚合
      */
     @Override
     public M updateById(M aggregate) {
@@ -784,6 +819,76 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
+     * 按业务键批量更新；每次写入均使用业务键 Wrapper 和现有更新填充。
+     *
+     * <p>本方法只负责持久化编排，不承诺跨语句原子性；调用方需要整批原子时必须
+     * 在应用服务事务中调用，任一更新失败会返回 false。</p>
+     *
+     * @param models 待更新聚合，最多 100 条
+     * @return 全部更新成功时为 true；空集合或存在未命中时为 false
+     */
+    public boolean updateByKey(Collection<? extends M> models) {
+        List<M> batch = batchModels(models);
+        if (batch.isEmpty()) {
+            return false;
+        }
+        if (batch.size() >= 100) {
+            throw new IllegalArgumentException("批量更新的业务key不能大于100");
+        }
+        List<P> values = batch.stream().map(this::toPersistenceObject).collect(Collectors.toList());
+        boolean updated = true;
+        for (P persistenceObject : values) {
+            String key = getKeyValue(persistenceObject);
+            if (Objects.isNull(key) || !StrKit.hasText(key)) {
+                throw new IllegalArgumentException("当前entity实体业务key字段为null，无法适用当前方法更新！");
+            }
+            updateFill(persistenceObject);
+            updated = SqlHelper.retBool(getBaseMapper().update(persistenceObject, getKeyWrapper(key))) && updated;
+        }
+        if (updated) {
+            completeBatch(values, batch);
+        }
+        return updated;
+    }
+
+    /**
+     * 按业务键删除，保留业务键 Wrapper 中的租户与系统条件。
+     *
+     * @param key 业务键，不能为 null 或空白字符串
+     * @return 删除影响记录数大于零时为 true
+     */
+    public boolean deleteByKey(Serializable key) {
+        requireBusinessKey(key);
+        return SqlHelper.retBool(getBaseMapper().delete(getKeyWrapper(key)));
+    }
+
+    /**
+     * 按业务键集合删除，最多 100 个键；空集合返回 false 且不执行 SQL。
+     *
+     * @param keys 业务键集合
+     * @return 删除影响记录数大于零时为 true
+     */
+    public boolean deleteByKeys(Collection<Serializable> keys) {
+        if (Objects.isNull(keys) || keys.isEmpty()) {
+            return false;
+        }
+        if (keys.size() >= 100) {
+            throw new IllegalArgumentException("批量删除的业务key不能大于100");
+        }
+        keys.forEach(MybatisAggregateRepository::requireBusinessKey);
+        return SqlHelper.retBool(getBaseMapper().delete(getKeyWrapper(keys)));
+    }
+
+    /**
+     * 拒绝空业务键，防止把空值误当成数据库查询条件。
+     */
+    private static void requireBusinessKey(Serializable key) {
+        if (Objects.isNull(key) || key instanceof String && !StrKit.hasText((String) key)) {
+            throw new IllegalArgumentException("业务key不能为null或空白");
+        }
+    }
+
+    /**
      * 按业务键查询聚合根。
      *
      * @param key 业务键
@@ -839,6 +944,14 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public void fill(Query<M> query, List<M> models) {
+        if (Objects.isNull(batchFillHandler) || Objects.isNull(models) || models.isEmpty()) {
+            return;
+        }
+        for (int start = 0; start < models.size(); start += fillBatchSize) {
+            int end = Math.min(start + fillBatchSize, models.size());
+            // 处理器失败必须向外传播，不能把部分填充结果当成完整成功。
+            batchFillHandler.fill(query, new ArrayList<>(models.subList(start, end)));
+        }
     }
 
     /**
@@ -927,10 +1040,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5c06 Query.getWhereConditions() \u8f6c\u6362\u4e3a MyBatis-Plus QueryWrapper \u6761\u4ef6\u3002
+     * 将 Query.getWhereConditions() 转换为 MyBatis-Plus QueryWrapper 条件。
      *
-     * @param wrapper \u63a5\u6536\u751f\u6210\u6761\u4ef6\u7684 MyBatis \u67e5\u8be2\u5c01\u88c5\u5668
-     * @param query \u7528\u4e8e\u751f\u6210\u7b5b\u9009\u6761\u4ef6\u7684\u805a\u5408\u67e5\u8be2
+     * @param wrapper 接收生成条件的 MyBatis 查询封装器
+     * @param query   用于生成筛选条件的聚合查询
      */
     private void applyConditions(QueryWrapper<P> wrapper, Query<M> query) {
         for (LambdaCondition condition : query.getWhereConditions()) {
@@ -997,10 +1110,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5c06 Query.getOrderByConditions() \u8f6c\u6362\u4e3a QueryWrapper \u6392\u5e8f\u3002
+     * 将 Query.getOrderByConditions() 转换为 QueryWrapper 排序。
      *
-     * @param query \u7528\u4e8e\u751f\u6210\u7b5b\u9009\u6761\u4ef6\u7684\u805a\u5408\u67e5\u8be2
-     * @param wrapper \u63a5\u6536\u751f\u6210\u6761\u4ef6\u7684 MyBatis \u67e5\u8be2\u5c01\u88c5\u5668
+     * @param query   用于生成筛选条件的聚合查询
+     * @param wrapper 接收生成条件的 MyBatis 查询封装器
      */
     private void applyOrderBy(Query<M> query, QueryWrapper<P> wrapper) {
         for (LambdaCondition orderBy : query.getOrderByConditions()) {
@@ -1022,6 +1135,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             throw new IllegalArgumentException("当前entity实体没找到业务key字段，请在entity实体中使用@BizKey注解标记对应的字段！");
         }
         QueryWrapper<P> wrapper = getDefaultWrapper(false);
+        TableFieldInfo tenantField = findFieldInfoByAnnotation(ti, TenantId.class);
+        if (Objects.nonNull(tenantField) && Objects.isNull(ThreadContext.get(ContextConstants.TENANT_ID))) {
+            throw new IllegalStateException("Business-key operations require a tenant context");
+        }
         wrapper.eq(bizKeyField.getColumn(), key);
         return wrapper;
     }
@@ -1032,7 +1149,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param keys 业务键列表
      * @return 业务键查询包装器
      */
-    protected QueryWrapper<P> getKeyWrapper(List<Serializable> keys) {
+    protected QueryWrapper<P> getKeyWrapper(Collection<Serializable> keys) {
         TableInfo ti = tableInfo();
         TableFieldInfo bizKeyField = findFieldInfoByAnnotation(ti, BizKey.class);
         if (Objects.isNull(bizKeyField)) {
@@ -1044,11 +1161,11 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5728 TableInfo.fieldList \u4e2d\u67e5\u627e\u6807\u6ce8\u4e86\u6307\u5b9a\u6ce8\u89e3\u7684\u5b57\u6bb5\u3002
+     * 在 TableInfo.fieldList 中查找标注了指定注解的字段。
      *
-     * @param ti \u5bf9\u5e94\u6301\u4e45\u5316\u5b9e\u4f53\u7684 MyBatis \u8868\u5143\u6570\u636e
-     * @param annotationType \u5f85\u5339\u914d\u7684\u5b57\u6bb5\u6ce8\u89e3\u7c7b\u578b
-     * @return \u5339\u914d\u6ce8\u89e3\u7684\u5b57\u6bb5\u5143\u6570\u636e
+     * @param ti             对应持久化实体的 MyBatis 表元数据
+     * @param annotationType 待匹配的字段注解类型
+     * @return 匹配注解的字段元数据
      */
     private TableFieldInfo findFieldInfoByAnnotation(TableInfo ti, Class<? extends java.lang.annotation.Annotation> annotationType) {
         if (Objects.isNull(ti)) {
@@ -1063,11 +1180,11 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5728 TableInfo.fieldList \u4e2d\u67e5\u627e\u6307\u5b9a PO \u5b57\u6bb5\uff08\u53cd\u5c04\uff09\u3002
+     * 在 TableInfo.fieldList 中查找指定 PO 字段（反射）。
      *
-     * @param ti \u5bf9\u5e94\u6301\u4e45\u5316\u5b9e\u4f53\u7684 MyBatis \u8868\u5143\u6570\u636e
-     * @param annotationType \u7528\u4e8e\u5b9a\u4f4d\u76ee\u6807\u5c5e\u6027\u7684\u6ce8\u89e3\u7c7b\u578b
-     * @return \u5339\u914d\u5c5e\u6027\u7684\u5b57\u6bb5\u5143\u6570\u636e
+     * @param ti             对应持久化实体的 MyBatis 表元数据
+     * @param annotationType 用于定位目标属性的注解类型
+     * @return 匹配属性的字段元数据
      */
     private Field findFieldByProperty(TableInfo ti, Class<? extends java.lang.annotation.Annotation> annotationType) {
         if (Objects.isNull(ti)) {
@@ -1082,9 +1199,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u628a\u4e1a\u52a1\u67e5\u8be2\u6307\u5b9a\u7684\u6295\u5f71\u5217\u5199\u5165 MyBatis-Plus \u5305\u88c5\u5668\u3002
-     * @param query \u4e1a\u52a1\u67e5\u8be2\u53ca\u5176\u7b5b\u9009\u3001\u6295\u5f71\u6216\u6392\u5e8f\u6761\u4ef6
-     * @param wrapper \u63a5\u6536\u751f\u6210 SQL \u6761\u4ef6\u548c\u6392\u5e8f\u7684 MyBatis-Plus \u67e5\u8be2\u5305\u88c5\u5668
+     * 把业务查询指定的投影列写入 MyBatis-Plus 包装器。
+     *
+     * @param query   业务查询及其筛选、投影或排序条件
+     * @param wrapper 接收生成 SQL 条件和排序的 MyBatis-Plus 查询包装器
      */
     private void applySelect(Query<M> query, QueryWrapper<P> wrapper) {
         if (query.hasSelect()) {
@@ -1097,9 +1215,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u4e3a\u5305\u88c5\u5668\u8ffd\u52a0\u4e1a\u52a1\u67e5\u8be2\u6307\u5b9a\u7684\u5206\u7ec4\u5217\u3002
-     * @param query \u4e1a\u52a1\u67e5\u8be2\u53ca\u5176\u7b5b\u9009\u3001\u6295\u5f71\u6216\u6392\u5e8f\u6761\u4ef6
-     * @param wrapper \u63a5\u6536\u751f\u6210 SQL \u6761\u4ef6\u548c\u6392\u5e8f\u7684 MyBatis-Plus \u67e5\u8be2\u5305\u88c5\u5668
+     * 为包装器追加业务查询指定的分组列。
+     *
+     * @param query   业务查询及其筛选、投影或排序条件
+     * @param wrapper 接收生成 SQL 条件和排序的 MyBatis-Plus 查询包装器
      */
     private void applyGroupBy(Query<M> query, QueryWrapper<P> wrapper) {
         if (query.hasGroupBy()) {
@@ -1112,9 +1231,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u4e3a\u5df2\u5206\u7ec4\u7684\u67e5\u8be2\u8ffd\u52a0\u805a\u5408\u7b5b\u9009\u6761\u4ef6\u3002
-     * @param query \u4e1a\u52a1\u67e5\u8be2\u53ca\u5176\u7b5b\u9009\u3001\u6295\u5f71\u6216\u6392\u5e8f\u6761\u4ef6
-     * @param wrapper \u63a5\u6536\u751f\u6210 SQL \u6761\u4ef6\u548c\u6392\u5e8f\u7684 MyBatis-Plus \u67e5\u8be2\u5305\u88c5\u5668
+     * 为已分组的查询追加聚合筛选条件。
+     *
+     * @param query   业务查询及其筛选、投影或排序条件
+     * @param wrapper 接收生成 SQL 条件和排序的 MyBatis-Plus 查询包装器
      */
     private void having(Query<M> query, QueryWrapper<P> wrapper) {
         if (Objects.nonNull(query) && Objects.nonNull(query.getHaving()) && StrKit.hasText(query.getHaving())) {
@@ -1145,9 +1265,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u6309\u4e3b\u952e\u91cd\u65b0\u8bfb\u53d6\u5199\u5165\u7ed3\u679c\u5e76\u56de\u586b\u805a\u5408\u3002
-     * @param persistenceObject \u6570\u636e\u5e93\u6301\u4e45\u5316\u5bf9\u8c61
-     * @param aggregate \u9700\u8981\u6301\u4e45\u5316\u6216\u56de\u586b\u7684\u805a\u5408\u5bf9\u8c61
+     * 按主键重新读取写入结果并回填聚合。
+     *
+     * @param persistenceObject 数据库持久化对象
+     * @param aggregate         需要持久化或回填的聚合对象
      */
     private void copyUpdatedPersistenceObject(P persistenceObject, AggregateRoot<?> aggregate) {
         TableInfo ti = tableInfo();
@@ -1164,9 +1285,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5728\u67e5\u8be2\u5f00\u542f\u7ed3\u679c\u586b\u5145\u65f6\u5bf9\u8fd4\u56de\u6a21\u578b\u8865\u9f50\u6269\u5c55\u5b57\u6bb5\u3002
-     * @param query \u4e1a\u52a1\u67e5\u8be2\u53ca\u5176\u7b5b\u9009\u3001\u6295\u5f71\u6216\u6392\u5e8f\u6761\u4ef6
-     * @param models \u672c\u6b21\u5199\u5165\u6216\u67e5\u8be2\u5bf9\u5e94\u7684\u9886\u57df\u6a21\u578b\u5217\u8868
+     * 在查询开启结果填充时对返回模型补齐扩展字段。
+     *
+     * @param query  业务查询及其筛选、投影或排序条件
+     * @param models 本次写入或查询对应的领域模型列表
      */
     private void fillIfNecessary(Query<M> query, List<M> models) {
         if (Objects.nonNull(models) && !models.isEmpty()) {
@@ -1175,8 +1297,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u8865\u9f50\u63d2\u5165\u524d\u9700\u8981\u5199\u5165\u7684\u65f6\u95f4\u548c\u5ba1\u8ba1\u4e0a\u4e0b\u6587\u5b57\u6bb5\u3002
-     * @param persistenceObject \u6570\u636e\u5e93\u6301\u4e45\u5316\u5bf9\u8c61
+     * 补齐插入前需要写入的时间和审计上下文字段。
+     *
+     * @param persistenceObject 数据库持久化对象
      */
     private void insertFill(P persistenceObject) {
         try {
@@ -1196,8 +1319,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u8865\u9f50\u66f4\u65b0\u524d\u9700\u8981\u5199\u5165\u7684\u65f6\u95f4\u548c\u5ba1\u8ba1\u4e0a\u4e0b\u6587\u5b57\u6bb5\u3002
-     * @param persistenceObject \u6570\u636e\u5e93\u6301\u4e45\u5316\u5bf9\u8c61
+     * 补齐更新前需要写入的时间和审计上下文字段。
+     *
+     * @param persistenceObject 数据库持久化对象
      */
     private void updateFill(P persistenceObject) {
         try {
@@ -1212,11 +1336,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u5728\u5b57\u6bb5\u548c\u503c\u5747\u5b58\u5728\u65f6\uff0c\u8f6c\u6362\u5e76\u5199\u5165\u652f\u6301\u7684\u4e0a\u4e0b\u6587\u503c\u3002
-     * @param field \u5f85\u5904\u7406\u7684 Java \u53cd\u5c04\u5b57\u6bb5
-     * @param persistenceObject \u6570\u636e\u5e93\u6301\u4e45\u5316\u5bf9\u8c61
-     * @param value \u5f53\u524d\u6761\u4ef6\u64cd\u4f5c\u6570\u6216\u5f85\u5199\u5165\u5b57\u6bb5\u503c
-     * @throws IllegalAccessException \u65e0\u6cd5\u5199\u5165\u76ee\u6807\u53cd\u5c04\u5b57\u6bb5
+     * 在字段和值均存在时，转换并写入支持的上下文值。
+     *
+     * @param field             待处理的 Java 反射字段
+     * @param persistenceObject 数据库持久化对象
+     * @param value             当前条件操作数或待写入字段值
+     * @throws IllegalAccessException 无法写入目标反射字段
      */
     private void fillContextValue(Field field, P persistenceObject, String value) throws IllegalAccessException {
         if (Objects.isNull(field) || Objects.isNull(value)) {
@@ -1232,9 +1357,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u6309 MyBatis-Plus \u8868\u5143\u6570\u636e\u521d\u59cb\u5316\u903b\u8f91\u5220\u9664\u6807\u8bb0\u3002
-     * @param persistenceObject \u6570\u636e\u5e93\u6301\u4e45\u5316\u5bf9\u8c61
-     * @throws IllegalAccessException \u65e0\u6cd5\u8bbf\u95ee\u903b\u8f91\u5220\u9664\u5b57\u6bb5
+     * 按 MyBatis-Plus 表元数据初始化逻辑删除标记。
+     *
+     * @param persistenceObject 数据库持久化对象
+     * @throws IllegalAccessException 无法访问逻辑删除字段
      */
     private void fillLogicDeleteValue(P persistenceObject) throws IllegalAccessException {
         TableInfo ti = tableInfo();
@@ -1265,10 +1391,11 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * \u4ec5\u5411\u672a\u8d4b\u503c\u7684\u53d7\u652f\u6301\u65f6\u95f4\u5b57\u6bb5\u5199\u5165\u5f53\u524d\u65f6\u95f4\u3002
-     * @param field \u5f85\u5904\u7406\u7684 Java \u53cd\u5c04\u5b57\u6bb5
-     * @param persistenceObject \u6570\u636e\u5e93\u6301\u4e45\u5316\u5bf9\u8c61
-     * @throws IllegalAccessException \u65e0\u6cd5\u8bfb\u5199\u76ee\u6807\u53cd\u5c04\u5b57\u6bb5
+     * 仅向未赋值的受支持时间字段写入当前时间。
+     *
+     * @param field             待处理的 Java 反射字段
+     * @param persistenceObject 数据库持久化对象
+     * @throws IllegalAccessException 无法读写目标反射字段
      */
     private void fillDateField(Field field, P persistenceObject) throws IllegalAccessException {
         if (Objects.nonNull(FieldUtils.readField(field, persistenceObject, true))) {
