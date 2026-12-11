@@ -51,6 +51,7 @@ class QuarkusCatalogCqrsHttpTest {
     void nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView() throws Exception {
         assertTrue(bus instanceof QuarkusCommandBus);
         request("POST", "/goods/LUNCH", 201, "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}\n");
+        assertEquals("LUNCH", json.readTree(request("GET", "/goods/LUNCH", 200, "")).path("spuCode").asText());
         request("POST", "/orders/T001", 201, "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n");
         request("GET", "/orders/T001", 404, "");
         request("POST", "/orders/T001/payment", 200, "{\"paidAmountCent\":2500}");
@@ -61,6 +62,10 @@ class QuarkusCatalogCqrsHttpTest {
         com.fasterxml.jackson.databind.JsonNode order = json.readTree(request("GET", "/orders/T001", 200, ""));
         assertEquals("CONFIRMED", order.path("orderState").asText());
         assertEquals(2500, order.path("paidAmountCent").asLong());
+        request("POST", "/orders/T001/fulfill", 200, "");
+        assertEquals("PENDING", json.readTree(request("GET", "/orders/T001", 200, "")).path("fulfillmentState").asText());
+        request("POST", "/projections/orders/T001", 200, "");
+        assertEquals("FULFILLED", json.readTree(request("GET", "/orders/T001", 200, "")).path("fulfillmentState").asText());
     }
 
     /**

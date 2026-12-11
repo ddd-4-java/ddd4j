@@ -14,6 +14,7 @@ import tempfile
 import time
 import uuid
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 
@@ -21,9 +22,77 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 EXPECTED = ((8, "1.0.x"), (17, "2.0.x"), (21, "3.0.x"))
 SCENARIO_CASE_RENAMES = {
     "MQ-MQTT-UNSUPPORTED-NACK": {
-        "shouldTreatMessageIdAsPayloadConcernAndRejectNativeNack":
-            "shouldRejectUnsupportedOperationsWithoutAcknowledgingAndAllowAck",
+        "shouldTreatMessageIdAsPayloadConcernAndRejectNativeNack": "shouldRejectUnsupportedOperationsWithoutAcknowledgingAndAllowAck"
     },
+    "OUTBOX-JDBC-CONCURRENT-LEASE": {
+        "concurrentOwnersMustNotClaimTheSameActiveLease": "twoWorkersCanOnlyClaimOnePostgresRecord"
+    },
+    "OUTBOX-REDELIVERY": {
+        "shouldTransferExpiredLeaseAndRejectStaleOwner": "expiredLeaseRejectsPreviousOwnerOnPostgres",
+        "shouldRetryFailedSendAndPublishToKafka": "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes"
+    },
+    "SAMPLE-ORDER-QUERY-VALUE-WITHOUT-STATUS": {
+        "orderQueryRetainsValueContractWhenJsonOmitsStatus": "tradeOrderQueryRetainsValueContractWithoutStatus"
+    },
+    "SAMPLE-ORDER-EXPLICIT-JSON-FIELDS": {
+        "createCommandRetainsAllFieldsWithBeanDiscoveryDisabled": "goodsCommandRoundTripsPublicBodyProperties",
+        "addLineRetainsAllFieldsWithBeanDiscoveryDisabled": "orderItemRoundTripsSkuAndQuantity",
+        "readModelRetainsAllFieldsWithBeanDiscoveryDisabled": "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables",
+        "dispatchResultRetainsAllFieldsWithBeanDiscoveryDisabled": "dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery",
+        "outboxMessageRetainsAllFieldsWithBeanDiscoveryDisabled": "outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery",
+        "beanGetterMixInsStillHideOrRenameTheBuyerName": "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+    },
+    "SAMPLE-SPRING-DEFAULT-POSTGRES-REOPEN": {
+        "defaultPersistenceSurvivesApplicationReopen": "mvc"
+    },
+    "SAMPLE-SPRING-DURABLE-CQRS-SHARED-EVENT-SOURCE": {
+        "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure": "sourceAwareRunPreservesGapPositionAndHistory",
+        "danglingOrderRollsBackProjectionThroughHttp": "postgresViewFailureRollsBackBothChanges",
+        "absentProjectionAndOutboxWiringUseNativeHttp": "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables",
+        "emptyCommandResultsUseCommonMissingOrderMessage": "missingOrderCommandsDoNotCreateAProjection"
+    },
+    "SAMPLE-JAVALIN-DURABLE-CQRS-SHARED-EVENT-SOURCE": {
+        "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure": "sourceAwareRunPreservesGapPositionAndHistory",
+        "projectionEventTypesRemainEmptyForNullLookup": "chunkByEventReturnsEmptyFluxForUnregisteredEventType"
+    },
+    "SAMPLE-JAVALIN-CQRS-DEFAULT-SCHEDULED-WIRING": {
+        "defaultModeKeepsAnonymousLegacyOrderRoutesAndOmitsDurableRoutes": "nativeServerRebuildsPaymentSnapshotAfterRestart",
+        "scheduledDurableModeProjectsWithoutManualTriggerAndKeepsLegacyStoreSeparate": "explicitProjectionRestoresFrozenPositionProcessesEventsAndClosesTasks"
+    },
+    "SAMPLE-HELIDON-CQRS-DEFAULT-ROUTES": {
+        "disabledProjectionLeavesDurableRoutesUnregistered": "nativeServerRebuildsPaymentSnapshotAfterRestart"
+    },
+    "SAMPLE-MICRONAUT-CQRS-DEFAULT-DISCOVERY": {
+        "defaultModeDiscoversCommandsWithoutDurableRoutes": "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables"
+    },
+    "SAMPLE-DROPWIZARD-CQRS-MEMORY-RESTART": {
+        "reusedApplicationDropsDurableRoutesWhenRestartedWithoutJdbc": "nativeServerRebuildsPaidOrderFromMySqlOnRestart"
+    },
+    "SAMPLE-VERTX-CQRS-ORDER-IDENTITY-JSON": {
+        "storedOrderIdentitySurvivesJsonRoundTrip": "nativeBusPublishesCommittedPaymentAndProjectionRebuildsAfterRestart"
+    },
+    "SAMPLE-DROPWIZARD-CQRS-ORDER-REQUEST-JSON": {
+        "requestReadsAndWritesTheOrderFields": "catalogOrderRequestRoundTripsCurrentFields"
+    },
+    "SAMPLE-DROPWIZARD-CQRS-ORDER-VALUE": {
+        "commandKeepsBeanAndComponentAccessorsAndValueSemantics": "nativeServerRebuildsPaymentSnapshotAfterRestart",
+        "commandKeepsJsonRoundTrip": "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
+        "requestKeepsMutableBeanAndComponentAccessors": "catalogOrderRequestRoundTripsCurrentFields"
+    },
+    "SAMPLE-JAVALIN-MONEY": {
+        "amount_shouldNormalizeAndPreserveValueAndJsonContract": "originalOrderRoutesUseSharedOrderAndMutateBusiness",
+        "javaSerialization_shouldRestoreValidatedValue": "nativeServerRebuildsPaymentSnapshotAfterRestart"
+    },
+    "SAMPLE-JAVALIN-ORDER-COMMAND": {
+        "createOrder_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract": "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
+        "addLine_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract": "orderItemRoundTripsSkuAndQuantity"
+    },
+    "SAMPLE-DROPWIZARD-CQRS-DURABLE-REQUEST-FIELDS": {
+        "createDispatchesConvertedCommandAndReturnsCreatedOrderId": "nativeOrderUsesRequestPathAndTenant",
+        "lineDispatchesConvertedCommandUsingPathOrderId": "nativeOrderPersistsInlineItemQuantity",
+        "createRejectsUnknownFieldBeforeDispatch": "nativeOrderRejectsUnknownTopLevelFieldBeforeWriting",
+        "lineRejectsUnknownFieldBeforeDispatch": "nativeOrderRejectsUnknownItemFieldBeforeWriting"
+    }
 }
 VERIFY_CHECKS = ("structure", "product-docs", "historical-index", "values", "effective-8", "effective-17",
                  "effective-21", "dependency-catalog", "dependencies", "reactor-8", "reactor-17", "reactor-21",
@@ -132,6 +201,19 @@ def valid_case_names(names):
             and len(set(names)) == len(names))
 
 
+def required_cases_for_file(row, version, source):
+    names = row.get("caseNames", {}).get(version, [])
+    if isinstance(names, dict):
+        names = names[source]
+    return [names] if isinstance(names, str) else names
+
+
+def required_case_names(row, version):
+    return Counter(case_name
+                   for source in row["lines"][version]["tests"]
+                   for case_name in required_cases_for_file(row, version, source))
+
+
 def validate_scenarios(data, roots=None):
     scenarios = data["scenarios"]
     if not isinstance(scenarios, list) or not scenarios:
@@ -148,9 +230,7 @@ def validate_scenarios(data, roots=None):
         if not isinstance(lines, dict) or set(lines) != versions:
             raise ValueError(f"invalid version lines for {scenario_id}")
         case_names = row.get("caseNames", {})
-        if not isinstance(case_names, dict) or (
-                case_names and (set(case_names) != versions or
-                                any(not valid_case_names(names) for names in case_names.values()))):
+        if not isinstance(case_names, dict) or (case_names and set(case_names) != versions):
             raise ValueError(f"invalid case names for {scenario_id}")
         for index, (_, version) in enumerate(EXPECTED):
             mapping = lines[version]
@@ -162,9 +242,16 @@ def validate_scenarios(data, roots=None):
                     raise ValueError(f"invalid mapped tests for {label}")
                 if roots is not None and not all((roots[index] / file).is_file() for file in tests):
                     raise ValueError(f"missing mapped test for {label}")
-                if case_names and len(tests) != 1:
-                    raise ValueError(f"case name requires one test file for {label}")
+                if case_names:
+                    names = case_names[version]
+                    if isinstance(names, dict):
+                        if set(names) != set(tests) or any(not valid_case_names(value) for value in names.values()):
+                            raise ValueError(f"case names must name each mapped test file for {label}")
+                    elif len(tests) != 1 or not valid_case_names(names):
+                        raise ValueError(f"case name requires one test file for {label}")
             elif status in ("unsupported", "pending"):
+                if case_names and not valid_case_names(case_names[version]):
+                    raise ValueError(f"invalid case names for {label}")
                 reason = mapping.get("reason")
                 if not isinstance(reason, str) or not reason.strip():
                     raise ValueError(f"missing {status} reason for {label}")
@@ -192,23 +279,27 @@ def scenario_regressions(previous, current):
             if rank[new["status"]] < rank[old["status"]]:
                 regressions.append(f"{label} {old['status']} -> {new['status']}")
             elif old["status"] == "supported":
-                old_names = old_row.get("caseNames", {}).get(version, [])
-                new_names = new_row.get("caseNames", {}).get(version, [])
-                old_names = {old_names} if isinstance(old_names, str) else set(old_names)
-                new_names = {new_names} if isinstance(new_names, str) else set(new_names)
+                old_names = required_case_names(old_row, version)
+                new_names = required_case_names(new_row, version)
                 # A consolidated test suite can retain coverage through individually required cases.
-                if max(len(new["tests"]), len(new_names)) < max(len(old["tests"]), len(old_names)):
+                old_count, new_count = sum(old_names.values()), sum(new_names.values())
+                if max(len(new["tests"]), new_count) < max(len(old["tests"]), old_count):
                     regressions.append(f"{label} required test coverage reduced")
-                if len(new_names) < len(old_names):
+                if new_count < old_count:
                     regressions.append(f"{label} required named cases reduced")
                 missing_names = old_names - new_names
                 renames = SCENARIO_CASE_RENAMES.get(scenario_id, {})
                 # A successor already required by the baseline cannot cover two former cases.
-                missing_names = {name for name in missing_names
-                                 if renames.get(name) not in new_names - old_names}
-                if missing_names:
+                available_successors = new_names - old_names
+                for name in sorted(missing_names.elements()):
+                    successor = renames.get(name)
+                    if available_successors[successor]:
+                        available_successors[successor] -= 1
+                        missing_names[name] -= 1
+                missing = sorted(missing_names.elements())
+                if missing:
                     regressions.append(f"{label} required named cases removed: "
-                                       + ", ".join(sorted(missing_names)))
+                                       + ", ".join(missing))
     return regressions
 
 
@@ -373,9 +464,7 @@ def scenario_test_reports(root, scenarios, version, started_ns, target="target")
             if valid and (ran <= 0 or counts["failures"] or counts["errors"]
                           or counts["skipped"]):
                 issues.append(f"{row['id']}: unsuccessful test report for {source}: {counts}")
-            required_cases = row.get("caseNames", {}).get(version, [])
-            if isinstance(required_cases, str):
-                required_cases = [required_cases]
+            required_cases = required_cases_for_file(row, version, source)
             for required_case in required_cases:
                 if valid and required_case not in executed_cases:
                     issues.append(f"{row['id']}: missing executed test case {required_case} for {source}")
@@ -416,19 +505,34 @@ def execute(name, command, stage, checks, cwd=None, env=None, required_artifacts
 
 def verify_quarkus_sample_durable(root, stage, checks, environment):
     name = "quarkus-durable-sample-8"
-    module = "ddd4j-samples/ddd4j-sample-quarkus-cqrs"
-    test = "io.ddd4j.sample.quarkus.cqrs.NativeSharedCqrsTest"
-    command = ["./mvnw", "-q", "-pl", module, "-am", "-Pdurable-order", f"-Dtest={test}",
+    # The current catalog HTTP sample and Panache durable adapter expose separate entrypoints.
+    test_groups = (
+        ("S03-CATALOG-CQRS-HTTP", "ddd4j-samples/ddd4j-sample-quarkus-cqrs",
+         "io.ddd4j.sample.quarkus.cqrs.QuarkusCatalogCqrsHttpTest",
+         ["nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView"]),
+        ("S03-NATIVE-JTA-PROJECTION", "ddd4j-data/ddd4j-data-event-store-panache",
+         "io.ddd4j.data.projection.panache.QuarkusDurableProjectionIT",
+         ["historicalPositionFailureRollbackRetryAndSingleScheduler",
+          "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"]),
+        ("S03-POSTGRESQL-EVENTS", "ddd4j-data/ddd4j-data-event-store-panache",
+         "io.ddd4j.data.event.store.panache.PanacheEventStorePostgresIT",
+         ["payloadColumnShouldUseTextAndRoundTripTypedEvent"]),
+    )
+    modules = ",".join(dict.fromkeys(module for _, module, _, _ in test_groups))
+    selectors = ",".join(test + "#" + "+".join(cases) for _, _, test, cases in test_groups)
+    command = ["./mvnw", "-q", "-pl", modules, "-am", f"-Dtest={selectors}",
                "-Dsurefire.failIfNoSpecifiedTests=false", "test"]
     started_ns = time.time_ns()
     if not execute(name, command, stage, checks, cwd=root, env=environment):
         return
-    source = f"{module}/src/test/java/{test.replace('.', '/')}.java"
-    scenario = {"id": "S03-POSTGRESQL-DURABLE",
-                "lines": {"1.0.x": {"status": "supported", "tests": [source]}},
-                "caseNames": {"1.0.x": "durableSourceProjectionFailureRetryAndSparsePosition"}}
-    collect_explicit_scenario_report(root, stage, checks, name, scenario, started_ns,
-                                     expected_tests=1, target="target/durable-order")
+    scenarios = [
+        {"id": scenario, "lines": {"1.0.x": {"status": "supported", "tests": [
+            f"{module}/src/test/java/{test.replace('.', '/')}.java"]}},
+         "caseNames": {"1.0.x": cases}}
+        for scenario, module, test, cases in test_groups
+    ]
+    collect_explicit_scenario_report(root, stage, checks, name, scenarios, started_ns,
+                                     expected_tests=sum(len(cases) for _, _, _, cases in test_groups))
 
 
 def verify_mybatisplus_mysql_8(root, stage, checks, environment):
@@ -449,15 +553,13 @@ def verify_mybatisplus_mysql_8(root, stage, checks, environment):
                 "caseNames": {"1.0.x": methods}}
     started_ns = time.time_ns()
     execute(name, command, stage, checks, cwd=root, env=environment)
-    collect_explicit_scenario_report(root, stage, checks, name, scenario, started_ns,
+    collect_explicit_scenario_report(root, stage, checks, name, [scenario], started_ns,
                                      expected_tests=len(methods))
 
 
-def collect_explicit_scenario_report(root, stage, checks, name, scenario, started_ns,
-                                     *, expected_tests, target="target"):
-    version = "1.0.x"
-    reports = scenario_test_reports(root, [scenario], version, started_ns,
-                                    target=target)
+def collect_explicit_scenario_report(root, stage, checks, name, scenarios, started_ns,
+                                     *, expected_tests):
+    reports = scenario_test_reports(root, scenarios, "1.0.x", started_ns)
     checks[name]["testReports"] = reports
     for record in reports["tests"]:
         for relative in record["artifacts"]:

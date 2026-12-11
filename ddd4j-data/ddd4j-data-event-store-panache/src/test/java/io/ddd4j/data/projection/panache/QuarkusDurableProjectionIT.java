@@ -32,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 @QuarkusTest
 @TestProfile(QuarkusDurableProjectionIT.DurableProfile.class)
+@IfBuildProperty(name = "ddd4j.quarkus.cqrs.projection.position-store", stringValue = "panache")
 class QuarkusDurableProjectionIT {
     /**
      * 当前测试使用并负责释放的视图或认证管理器。

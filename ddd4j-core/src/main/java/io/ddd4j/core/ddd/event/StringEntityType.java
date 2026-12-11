@@ -23,7 +23,10 @@ import java.util.Objects;
  * 基于字符串的实体类型值对象。
  */
 public final class StringEntityType implements EntityType {
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**

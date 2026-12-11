@@ -16,6 +16,7 @@ package io.ddd4j.data.projection.panache;
 
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.test.junit.QuarkusTest;
 import javax.inject.Inject;
 import javax.persistence.EntityManager;
@@ -46,6 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @DisplayName("QuarkusProjectionPositionRepository H2 IT")
 @QuarkusTest
+@IfBuildProperty(name = "ddd4j.quarkus.cqrs.projection.position-store", stringValue = "panache")
 class QuarkusProjectionPositionRepositoryIT {
 
     /**

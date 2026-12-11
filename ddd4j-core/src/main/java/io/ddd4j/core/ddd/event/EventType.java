@@ -24,7 +24,10 @@ import java.util.Objects;
  * 领域事件类型的稳定标识。
  */
 public final class EventType implements Serializable {
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**

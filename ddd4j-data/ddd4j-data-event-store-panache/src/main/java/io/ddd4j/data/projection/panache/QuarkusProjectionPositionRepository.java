@@ -17,6 +17,7 @@ package io.ddd4j.data.projection.panache;
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
+import io.quarkus.arc.properties.IfBuildProperty;
 import javax.enterprise.context.ApplicationScoped;
 import javax.transaction.Transactional;
 
@@ -48,6 +49,7 @@ import java.util.Optional;
  * @since 1.0.x
  */
 @ApplicationScoped
+@IfBuildProperty(name = "ddd4j.quarkus.cqrs.projection.position-store", stringValue = "panache")
 public class QuarkusProjectionPositionRepository implements ProjectionPositionRepository {
 
     /**
@@ -90,7 +92,7 @@ public class QuarkusProjectionPositionRepository implements ProjectionPositionRe
      * 在持久化存储中写入指定事件流的投影检查点。
      *
      * <p>upsert \u8bed\u4e49\uff1a\u884c\u4e0d\u5b58\u5728\u5219\u63d2\u5165\uff08{@code ProjectionDispatcher} \u9996\u6b21\u63a8\u8fdb
-     *  \u300c\u7f3a\u884c\u6309 0 \u63a8\u8fdb\u518d save\u300d\u7684\u8def\u5f84\u4f9d\u8d56\u6b64\u884c\u4e3a\uff09\uff0c\u5df2\u5b58\u5728\u5219\u539f\u4f4d\u66f4\u65b0\u4f4d\u7f6e\u8ba1\u6570\u3002
+     * \u300c\u7f3a\u884c\u6309 0 \u63a8\u8fdb\u518d save\u300d\u7684\u8def\u5f84\u4f9d\u8d56\u6b64\u884c\u4e3a\uff09\uff0c\u5df2\u5b58\u5728\u5219\u539f\u4f4d\u66f4\u65b0\u4f4d\u7f6e\u8ba1\u6570\u3002
      *
      * <p>Quarkus 实现调用 <code>PanacheProjectionPositionEntity.upsert(position.getStreamId(), position.getNextEventNumber())</code>。</p>
      *
@@ -122,8 +124,8 @@ public class QuarkusProjectionPositionRepository implements ProjectionPositionRe
      * 将指定流的投影检查点重置为零。
      *
      * <p>\u59d4\u6258\u5b9e\u4f53 {@link PanacheProjectionPositionEntity#resetToZero}\uff1a\u884c\u5b58\u5728\u5219\u56de\u9000 0\uff0c
-     *  \u4e0d\u5b58\u5728\u5219\u63d2\u5165\u96f6\u4f4d\u884c\uff08\u4fdd\u8bc1 reset \u540e {@link #findByStreamId} \u53ef\u8bfb\u5230 0 \u800c\u975e\u7a7a\uff0c
-     *  \u4e0e core {@code InMemoryProjectionPositionRepository} \u540c\u6b3e\u8bed\u4e49\uff09\u3002
+     * \u4e0d\u5b58\u5728\u5219\u63d2\u5165\u96f6\u4f4d\u884c\uff08\u4fdd\u8bc1 reset \u540e {@link #findByStreamId} \u53ef\u8bfb\u5230 0 \u800c\u975e\u7a7a\uff0c
+     * \u4e0e core {@code InMemoryProjectionPositionRepository} \u540c\u6b3e\u8bed\u4e49\uff09\u3002
      *
      * <p>Quarkus 实现调用 <code>PanacheProjectionPositionEntity.resetToZero(streamId)</code>。</p>
      *

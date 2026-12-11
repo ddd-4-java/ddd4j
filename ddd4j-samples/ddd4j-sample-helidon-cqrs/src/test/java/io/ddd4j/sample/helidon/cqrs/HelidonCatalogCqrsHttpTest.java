@@ -47,7 +47,9 @@ class HelidonCatalogCqrsHttpTest {
         Server server = start();
         try {
             request(server, "POST", "/goods/LUNCH", 201, "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}\n");
-            request(server, "POST", "/orders/T001", 201, "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n");
+            String orderRequest = "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n";
+            request(server, "POST", "/orders/T001", 201, orderRequest);
+            request(server, "POST", "/orders/T001", 409, orderRequest);
             request(server, "GET", "/orders/T001", 404, "");
             request(server, "POST", "/orders/T001/payment", 200, "{\"paidAmountCent\":2500}");
             request(server, "POST", "/orders/T001/payment", 200, "{\"paidAmountCent\":2500}");

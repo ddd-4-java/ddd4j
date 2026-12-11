@@ -1,12 +1,18 @@
 package io.ddd4j.sample.dropwizard.cqrs;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
 import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
 import io.dropwizard.Application;
 import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.jetty.HttpConnectorFactory;
 import io.dropwizard.testing.DropwizardTestSupport;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -64,6 +70,80 @@ class DropwizardCatalogCqrsHttpTest {
             projectAndCheck(reopened);
         } finally {
             reopened.after();
+        }
+    }
+
+    /**
+     * 验证下单及明细字段经过 Jackson 往返，租户和订单编号由请求入口绑定。
+     *
+     * @throws Exception 请求 JSON 读写失败
+     */
+    @Test
+    void catalogOrderRequestRoundTripsCurrentFields() throws Exception {
+        String body = "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}";
+        PlaceTradeOrderCmd order = json.readValue(body, PlaceTradeOrderCmd.class);
+        assertEquals(Long.valueOf(7), order.getShopId());
+        assertEquals("S1", order.getItems().get(0).getSkuCode());
+        assertEquals(Long.valueOf(2), order.getItems().get(0).getQuantity());
+
+        order.setTenantId(tenant);
+        order.setOrderNo("T001");
+        assertEquals(json.readTree(body), json.readTree(json.writeValueAsString(order)));
+    }
+
+    /**
+     * 用同一原生服务器和独立订单号验证下单请求边界。
+     */
+    @Nested
+    @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    class NativeOrderRequests {
+        private DropwizardTestSupport<DropwizardCqrsConfiguration> app;
+
+        @BeforeAll
+        void startServer() throws Exception {
+            app = application();
+            app.before();
+            expect(app, "POST", "/goods/REQUESTS", 201,
+                    "{\"spuName\":\"Lunch\",\"skuCode\":\"REQUEST-SKU\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}");
+        }
+
+        @AfterAll
+        void stopServer() {
+            app.after();
+        }
+
+        @Test
+        void nativeOrderUsesRequestPathAndTenant() throws Exception {
+            JsonNode order = json.readTree(expect(app, "POST", "/orders/PATH-ORDER", 201,
+                    "{\"orderNo\":\"BODY-ORDER\",\"tenantId\":\"body-tenant\",\"shopId\":7,"
+                            + "\"items\":[{\"skuCode\":\"REQUEST-SKU\",\"quantity\":2}]}"));
+            assertEquals("PATH-ORDER", order.path("orderNo").asText());
+            assertEquals(tenant, order.path("tenantId").asText());
+            assertEquals(7, order.path("shopId").asLong());
+        }
+
+        @Test
+        void nativeOrderPersistsInlineItemQuantity() throws Exception {
+            expect(app, "POST", "/orders/LINE-ORDER", 201,
+                    "{\"shopId\":7,\"items\":[{\"skuCode\":\"REQUEST-SKU\",\"quantity\":3}]}");
+            expect(app, "POST", "/projections/orders/LINE-ORDER", 200, "");
+            JsonNode order = json.readTree(expect(app, "GET", "/orders/LINE-ORDER", 200, ""));
+            assertEquals("LINE-ORDER", order.path("orderNo").asText());
+            assertEquals(3, order.at("/items/0/quantity").asLong());
+        }
+
+        @Test
+        void nativeOrderRejectsUnknownTopLevelFieldBeforeWriting() throws Exception {
+            expect(app, "POST", "/orders/BAD-ORDER", 400,
+                    "{\"shopId\":7,\"items\":[{\"skuCode\":\"REQUEST-SKU\",\"quantity\":2}],\"unexpected\":true}");
+            expect(app, "POST", "/projections/orders/BAD-ORDER", 404, "");
+        }
+
+        @Test
+        void nativeOrderRejectsUnknownItemFieldBeforeWriting() throws Exception {
+            expect(app, "POST", "/orders/BAD-ITEM", 400,
+                    "{\"shopId\":7,\"items\":[{\"skuCode\":\"REQUEST-SKU\",\"quantity\":2,\"unexpected\":true}]}");
+            expect(app, "POST", "/projections/orders/BAD-ITEM", 404, "");
         }
     }
 
