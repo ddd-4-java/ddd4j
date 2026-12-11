@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 显式投影能力，与 GuiceRuntimeModule.basic() 配合。
+ * 显式投影能力，与 GuiceDddModule.basic() 配合。
  * 必须绑定位置仓储和真实 EventChunkReader；缺少配置在 Injector 创建时失败。
  * 持久化实现由调用方选择已有 JDBC/JPA 仓储，本模块不创建存储或回退到内存/Noop。
  */

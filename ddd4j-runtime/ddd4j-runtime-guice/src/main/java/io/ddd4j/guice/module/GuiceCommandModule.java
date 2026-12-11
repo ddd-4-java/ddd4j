@@ -33,9 +33,8 @@ import java.util.Objects;
  * Usage:
  * <pre>{@code
  * Injector injector = Guice.createInjector(
- *     new GuiceRuntimeModule(),
- *     new GuiceCommandModule(),
- *     // bind your command executors here
+ *     GuiceDddModule.basic(),
+ *     applicationCommands // 绑定应用的命令执行器
  * );
  * CommandBus commandBus = injector.getInstance(CommandBus.class);
  * }</pre>
