@@ -64,8 +64,8 @@
       "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/resources/application.properties",
       "sha256ByJdk": {
         "17": "13ec89657b957b9c2634d34a49a3237a8cdccaeacfc1930dc803acc6b35b99b8",
-        "21": "90101e6cd7f4b417c0ad5e660f06dfc0be63716dbb692d4a9c9bccef90496f1e",
-        "8": "9d5991cbc5a81fc648ca890de5e704897f11123d3b01a08d58c4e14b8810655b"
+        "21": "33a2b05768c34b8c861420bb276334ded3398061bc420aab0e15dae0f3aea6ab",
+        "8": "46082f921312ae62603d49f5a7fdfe0a84cadf6a1fd41f84c63fc07bf4b7ede3"
       }
     },
     {
@@ -4022,9 +4022,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "a23902fb5a165e868811424ba98a8eea253c6cc94d9bd1ea36ac592f295378f6",
-        "17": "0c5cd64b9bce1445d9dca15d4541914544280c9bde56ddbbfd85834b22903d33",
-        "21": "82fefdf043b546f2a973d6b1793e9e83eab2305819daa0a9463c0237cad4a77b"
+        "8": "3977d3b0578bebb79fab42606903d3972b01cafe860a47b13dbf6f23c607ec55",
+        "17": "25643d85852990bdd879ee81457b2b105c9b49da5b5367919730cdd476b81cca",
+        "21": "79270540e25c42335e1e42020292036fa1fd4a0adfbbfd05dcd8dfbeeda7ebb7"
       },
       "reason": "三线启动原生服务，提交支付后重启并从 MySQL 重建投影。JDK 8 使用旧 Dropwizard 包和显式类型，只有 JDK 17 需要显式装配兼容请求日志。"
     },
@@ -4037,11 +4037,11 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/VertxCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "07a948910b9750bb1907e07173c9bd3bd3142168efbc32a90e2dc67c441e03c3",
-        "17": "ce9baa85cbef73e04f72ba62966fe1388b66d0cd54ea3e8b2f5040d0e9b6142f",
-        "21": "541e8e78197d9a6cca4b06367742c3e7487fbed9b74f61be2698456d87f2bf0c"
+        "8": "f24adc2da41153e88199cf53bf9b2809e373487594dafc691d54332d8e1b76dc",
+        "17": "8ea1edcbea0361ad04625f874f1c557684058f9506c1f3a6af28efc8e82fa9ee",
+        "21": "fbf6ca86152a8f336fdb7b0f56951cbb2aa4e3b53f27707799371fbe12c18d65"
       },
-      "reason": "三线旧内存 createRouter 的创建、查询与幂等冲突契约分别复验。原生子 JVM 核对缺失或空白 JDBC URL 的失败行为和 main 无受检异常签名。当前打包主入口实际 PostgreSQL 复验覆盖 201/409、独立查询、投影失败检查点保持、重试、同库重开与关闭完成。JDK 8 使用 Collections.singletonList，JDK 17/21 使用 List.of。逐线源码与两份契约测试锁定。",
+      "reason": "三线原生 Vert.x HTTP 使用现行商品交易入口，验证提交后发布、重复支付去重和同 MySQL 重开后显式重建快照。JSON 保留订单号与租户标识。Java 8 使用 Collections.singletonList，高版本使用 List.of，原有附加验收路径继续单列。",
       "additionalEvidence": [
         {
           "path": "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/VertxCqrsApplicationMainTest.java",
@@ -4176,9 +4176,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "b5d2803bc28c5ea82769a2dd4dc77afe4563a73fac89b50d05fca5e55334fdf9",
-        "17": "fa5c863746da0e45280ee678af5054cc3f4302d7e7882fef8b4baf37909480e9",
-        "21": "66dffb418e55e95d835218490edf94d99f3234ae15c328d895c1866606e30bf8"
+        "8": "4a8dd2cca4d5d4e1cf544edea116f2697b6b5608296f605331705d77b33f97cc",
+        "17": "c64d3cf934729fe8dbe6ee929cc0af69d1905c2d39eef6f4266b522d5cb42678",
+        "21": "1553632d53e70e674f56ac885a7a2f5795ddb4d0047689dc000719b5d20e5c9a"
       },
       "reason": "三线商品交易均在 Javalin 路由注册前从执行器创建命令总线；JDK 8 使用 Javalin 4 应用启动接口，高版本使用 Javalin 7。HTTP 回归覆盖商品、支付和四表订单投影。",
       "additionalEvidence": [
@@ -4197,9 +4197,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "f98bcc46c7f50657032eefa87958e58fc3018d234958cf44256a6ccc5d589c0e",
-        "17": "e6bf877f528b52ebe5d3fb747e8196dcd19bff34c835a6ff4f213f105928e447",
-        "21": "e6bf877f528b52ebe5d3fb747e8196dcd19bff34c835a6ff4f213f105928e447"
+        "8": "6e50ac690b6f579fa200cb5ffa5fc77ea04aa4b29a0c40439afd029d309937b6",
+        "17": "c3a0b39d9aa584b6a071750fb97e995bf2d6d534e7f79619d4f50ee1da6943fc",
+        "21": "4e9eb3852378e4663194986dbbc7b92a16728a8ffb4f3f5fc8d09f3935c8151e"
       },
       "reason": "Java 8 在 Javalin 4 路由处理器中执行订单鉴权。Java 17/21 使用 Javalin 7 已匹配端点和过滤器。三线实际启动现行样例并验证相同的订单 401/403 JSON、订单状态、上下文和启动清理。未匹配路径、未注册方法及原认证入口另有 28 组原生基线对照。",
       "additionalEvidence": [
@@ -4248,9 +4248,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "2ce30951677e56e2c3fa6381b8c65d5723c75cb550e7c39d3ee5cf748569da8a",
-        "17": "1e474287de588a19e271949c7d5b029a808fbe1baf3fa103249ab68255fa9760",
-        "21": "1e474287de588a19e271949c7d5b029a808fbe1baf3fa103249ab68255fa9760"
+        "8": "1816a22513bb4b9b42b4ec1e0ecb7aa0a0c3cdbf2445482172873c4309d64162",
+        "17": "3c9a50e81f5ae1b4b9ffd9ca7a17783f4686baeef0a70fd15baaa036bbedbf57",
+        "21": "33df4d1119dba06597805119d383f7ab04572941e5c792d5beb00426a1d2c95c"
       },
       "reason": "Java 8 在 Javalin 4 路由处理器中执行订单鉴权。Java 17/21 使用 Javalin 7 已匹配端点和过滤器。三线实际启动现行样例并验证相同的订单 401/403 JSON、订单状态、上下文和启动清理。未匹配路径、未注册方法及原认证入口另有 28 组原生基线对照。"
     },
@@ -4579,9 +4579,9 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
       "reason": "三个构造入口均保留；三线原生 HTTP 测试从 Application 入口装配总线，验证支付与重建投影。JDK 8 使用旧 Dropwizard、JAX-RS 包和单元素集合，17/21 使用新版 API。",
       "testSha256ByJdk": {
-        "8": "a23902fb5a165e868811424ba98a8eea253c6cc94d9bd1ea36ac592f295378f6",
-        "17": "0c5cd64b9bce1445d9dca15d4541914544280c9bde56ddbbfd85834b22903d33",
-        "21": "82fefdf043b546f2a973d6b1793e9e83eab2305819daa0a9463c0237cad4a77b"
+        "8": "3977d3b0578bebb79fab42606903d3972b01cafe860a47b13dbf6f23c607ec55",
+        "17": "25643d85852990bdd879ee81457b2b105c9b49da5b5367919730cdd476b81cca",
+        "21": "79270540e25c42335e1e42020292036fa1fd4a0adfbbfd05dcd8dfbeeda7ebb7"
       }
     },
     {
@@ -4954,7 +4954,7 @@
       "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java",
       "productionPath": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java",
       "sourceSha256": [
-        "6dcfeb47db0bfa37d210f6d9684797bab1b23df29354e20294b6d18b0975b7e3",
+        "d7be8a9b3ecdabd821d6ca11c9c517782272665c4de84bc088141e88b76a1e3e",
         "0a3c95306fd8250b7ac1820bcab70d89cba8bd608b49b222eee3750635ad6425",
         "0a3c95306fd8250b7ac1820bcab70d89cba8bd608b49b222eee3750635ad6425"
       ],
@@ -4967,7 +4967,7 @@
         "historicalPositionFailureRollbackRetryAndSingleScheduler",
         "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"
       ],
-      "reason": "三线原生 H2 执行相同的历史位点恢复、失败回滚重试、调度唯一性及命令事务断言。Java 8 保留 Quarkus 1.13 的 Quartz force-start、延迟获取测试视图和 Java 8 集合写法。实现与测试均逐线锁定。"
+      "reason": "三线原生 H2 执行相同的历史位点恢复、失败回滚重试、调度唯一性及命令事务断言。Java 8 保留 Quarkus 1.13 的 Quartz force-start、延迟获取测试视图和 Java 8 集合写法。实现与测试均逐线锁定。Java 8 的 ArC 会索引全部测试类，Panache 测试类使用与仓储相同的条件，JPA profile 下 CDI 仍可启动。"
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusJpaProjectionServiceContractTest.java",
