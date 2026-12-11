@@ -8334,7 +8334,8 @@
           "nullElementsAreRejectedBeforeWriting",
           "fillUsesBoundedBatchesAndPropagatesFailures",
           "upsertDelegatesLongAndInheritedIdsToComponent",
-          "emptyBatchesDoNotTouchMapper"
+          "emptyBatchesDoNotTouchMapper",
+          "rejectsBusinessKeyBatchesWithoutRequiredTenant"
         ],
         "2.0.x": [
           "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
@@ -8345,7 +8346,8 @@
           "nullElementsAreRejectedBeforeWriting",
           "fillUsesBoundedBatchesAndPropagatesFailures",
           "upsertDelegatesLongAndInheritedIdsToComponent",
-          "emptyBatchesDoNotTouchMapper"
+          "emptyBatchesDoNotTouchMapper",
+          "rejectsBusinessKeyBatchesWithoutRequiredTenant"
         ],
         "3.0.x": [
           "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
@@ -8356,7 +8358,8 @@
           "nullElementsAreRejectedBeforeWriting",
           "fillUsesBoundedBatchesAndPropagatesFailures",
           "upsertDelegatesLongAndInheritedIdsToComponent",
-          "emptyBatchesDoNotTouchMapper"
+          "emptyBatchesDoNotTouchMapper",
+          "rejectsBusinessKeyBatchesWithoutRequiredTenant"
         ]
       },
       "lines": {

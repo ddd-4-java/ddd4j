@@ -1135,10 +1135,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             throw new IllegalArgumentException("当前entity实体没找到业务key字段，请在entity实体中使用@BizKey注解标记对应的字段！");
         }
         QueryWrapper<P> wrapper = getDefaultWrapper(false);
-        TableFieldInfo tenantField = findFieldInfoByAnnotation(ti, TenantId.class);
-        if (Objects.nonNull(tenantField) && Objects.isNull(ThreadContext.get(ContextConstants.TENANT_ID))) {
-            throw new IllegalStateException("Business-key operations require a tenant context");
-        }
+        requireBusinessKeyTenant(ti);
         wrapper.eq(bizKeyField.getColumn(), key);
         return wrapper;
     }
@@ -1156,8 +1153,21 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             throw new IllegalArgumentException("当前entity实体没找到业务key字段，请在entity实体中使用@BizKey注解标记对应的字段！");
         }
         QueryWrapper<P> wrapper = getDefaultWrapper(false);
+        requireBusinessKeyTenant(ti);
         wrapper.in(bizKeyField.getColumn(), keys);
         return wrapper;
+    }
+
+    /**
+     * 校验带租户字段的业务键操作已绑定当前租户。
+     *
+     * @param tableInfo 持久化对象的表元数据
+     */
+    private void requireBusinessKeyTenant(TableInfo tableInfo) {
+        TableFieldInfo tenantField = findFieldInfoByAnnotation(tableInfo, TenantId.class);
+        if (Objects.nonNull(tenantField) && Objects.isNull(ThreadContext.get(ContextConstants.TENANT_ID))) {
+            throw new IllegalStateException("Business-key operations require a tenant context");
+        }
     }
 
     /**
