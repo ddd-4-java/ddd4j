@@ -34,6 +34,7 @@ import io.ddd4j.core.auth.session.AuthCookieConfig;
 import io.ddd4j.core.auth.session.AuthSessionConfig;
 import io.ddd4j.core.exception.AccountDisabledException;
 import io.ddd4j.core.exception.NotLoggedInException;
+import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.util.SubjectKit;
 import org.junit.jupiter.api.AfterEach;
@@ -588,5 +589,146 @@ class SaTokenSubjectLifecycleTest {
                 .setSessionConfig(mobile).setPrincipal(principal(account)));
         assertNotNull(subject().verify(desktopToken));
         assertNotNull(subject().verify(mobileToken));
+    }
+
+    /**
+     * 验证<code>StpUtil.stpLogic.getTerminalInfoByToken(token).getDeviceId()</code> 等于 <code>deviceId</code>，<code>subject().isTrustDeviceId(loginId, deviceId)</code>为真，<code>subject().isTrustDeviceId(loginId, "different-installation")</code>为假。
+     */
+    @Test
+    void loginRegistersConfiguredDeviceId() {
+        String loginId = "registered-device-account";
+        String deviceId = "browser-installation-1";
+        AuthSessionConfig config = new AuthSessionConfig().setDeviceType("desktop").setDeviceId(deviceId);
+
+        String token = subject().login(AuthRequest.of(loginId).setSessionConfig(config));
+
+        assertEquals(deviceId, StpUtil.stpLogic.getTerminalInfoByToken(token).getDeviceId());
+        assertTrue(subject().isTrustDeviceId(loginId, deviceId));
+        assertFalse(subject().isTrustDeviceId(loginId, "different-installation"));
+    }
+
+    /**
+     * 验证<code>dao.getSession(logic.splicingKeySession("lazy-token-session"))</code>非空，<code>dao.getSession(logic.splicingKeySession("eager-token-session"))</code>非空，<code>dao.getSession(logic.splicingKeyTokenSession(eagerToken))</code>非空。
+     */
+    @Test
+    void loginCreatesTokenSessionOnlyForEagerLogin() {
+        StpLogic logic = StpUtil.stpLogic;
+        SaTokenDao dao = SaManager.getSaTokenDao();
+        String lazyToken = subject().login(AuthRequest.of("lazy-token-session"));
+        AuthSessionConfig eager = new AuthSessionConfig().setCreateTokenSessionNow(true);
+        String eagerToken = subject().login(AuthRequest.of("eager-token-session").setSessionConfig(eager));
+
+        assertNotNull(dao.getSession(logic.splicingKeySession("lazy-token-session")));
+        assertNotNull(dao.getSession(logic.splicingKeySession("eager-token-session")));
+        assertNull(dao.getSession(logic.splicingKeyTokenSession(lazyToken)));
+        assertNotNull(dao.getSession(logic.splicingKeyTokenSession(eagerToken)));
+    }
+
+    /**
+     * 验证<code>subject().verify(desktopToken)</code>非空，<code>subject().verify(oldMobileToken)</code>为空，<code>subject().verify(newMobileToken)</code>非空。
+     */
+    @Test
+    void loginReplacesOnlyCurrentDeviceTypeByDefault() {
+        String loginId = "replace-current-device-type";
+        AuthSessionConfig desktop = new AuthSessionConfig().setDeviceType("desktop");
+        AuthSessionConfig mobile = new AuthSessionConfig().setDeviceType("mobile");
+        String desktopToken = subject().login(AuthRequest.of(loginId)
+                .setSessionConfig(desktop).setPrincipal(principal(loginId)));
+        String oldMobileToken = subject().login(AuthRequest.of(loginId)
+                .setSessionConfig(mobile).setPrincipal(principal(loginId)));
+
+        String newMobileToken = subject().login(AuthRequest.of(loginId)
+                .setSessionConfig(mobile.setConcurrent(false)).setPrincipal(principal(loginId)));
+
+        assertNotNull(subject().verify(desktopToken));
+        assertNull(subject().verify(oldMobileToken));
+        assertNotNull(subject().verify(newMobileToken));
+    }
+
+    /**
+     * 验证<code>ttl &gt; 0 &amp;&amp; ttl &lt;= 300</code>为真。
+     */
+    @Test
+    void omittedSessionTimeoutUsesConfiguredTtl() {
+        SaManager.getConfig().setTimeout(300);
+        String token = login("ttl-default");
+
+        long ttl = StpUtil.stpLogic.getTokenTimeout(token);
+        assertTrue(ttl > 0 && ttl <= 300, "Expected configured finite TTL, got " + ttl);
+    }
+
+    /**
+     * 验证明示的永久和有限超时分别覆盖原生配置中的默认超时。
+     */
+    @Test
+    void explicitPermanentAndFiniteTimeoutsOverrideSdkTimeout() {
+        SaManager.getConfig().setTimeout(300);
+        String permanentToken = subject().login(AuthRequest.of("ttl-permanent")
+                .setSessionConfig(new AuthSessionConfig().setTimeout(-1)));
+        String finiteToken = subject().login(AuthRequest.of("ttl-finite")
+                .setSessionConfig(new AuthSessionConfig().setTimeout(600)));
+
+        assertEquals(SaTokenDao.NEVER_EXPIRE, StpUtil.stpLogic.getTokenTimeout(permanentToken));
+        long finiteTtl = StpUtil.stpLogic.getTokenTimeout(finiteToken);
+        assertTrue(finiteTtl > 300 && finiteTtl <= 600, "Expected explicit finite TTL, got " + finiteTtl);
+    }
+
+    /**
+     * 验证已注册认证域承载会话和账号操作，并隔离另一认证域的同名账号。
+     */
+    @Test
+    void providerUsesRegisteredRealmForSessionsAndAccountOperations() {
+        String realm = "lifecycle-registered-realm";
+        String loginId = "lifecycle-shared-account";
+        StpLogic realmLogic = new StpLogic(realm);
+        try {
+            Subject realmSubject = new SaTokenSubjectProvider().getSubject(realm);
+            String realmToken = realmSubject.login(AuthRequest.of(loginId)
+                    .setPrincipal(principal(loginId).setUserId("realm-user")));
+            String defaultToken = login(loginId);
+
+            assertTrue(realmLogic.isLogin(loginId));
+            assertEquals("realm-user", realmSubject.getPrincipalByLoginId(loginId).getUserId());
+            assertNull(realmSubject.verify(defaultToken));
+            assertNull(subject().verify(realmToken));
+            realmSubject.disable(loginId, 60);
+            assertTrue(realmSubject.isDisabled(loginId));
+            assertFalse(subject().isDisabled(loginId));
+            realmSubject.untieDisable(loginId);
+            assertFalse(realmSubject.isDisabled(loginId));
+            realmSubject.logout(loginId);
+            assertNull(realmSubject.verify(realmToken));
+            assertNotNull(subject().verify(defaultToken));
+        } finally {
+            SaManager.removeStpLogic(realm);
+        }
+    }
+
+    /**
+     * 验证可信设备查找按当前认证域与登录账号执行，并区分相同账号在默认认证域注册的设备。
+     */
+    @Test
+    void trustedDeviceLookupUsesTheSelectedRealmAndLoginAccount() {
+        String realm = "lifecycle-device-realm";
+        String loginId = "lifecycle-device-account";
+        String realmDeviceId = "lifecycle-realm-device";
+        String defaultDeviceId = "lifecycle-default-device";
+        try {
+            Subject realmSubject = new SaTokenSubjectProvider().getSubject(realm);
+            subject().login(AuthRequest.of(loginId).setPrincipal(principal(loginId))
+                    .setSessionConfig(new AuthSessionConfig().setDeviceId(defaultDeviceId)));
+            realmSubject.login(AuthRequest.of(loginId).setPrincipal(principal(loginId))
+                    .setSessionConfig(new AuthSessionConfig().setDeviceId(realmDeviceId)));
+
+            assertTrue(realmSubject.isTrustDeviceId(realmDeviceId));
+            assertTrue(realmSubject.isTrustDeviceId(loginId, realmDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId(defaultDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId(loginId, defaultDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId("user-" + loginId, realmDeviceId));
+            assertTrue(subject().isTrustDeviceId(loginId, defaultDeviceId));
+            assertFalse(subject().isTrustDeviceId(loginId, realmDeviceId));
+        } finally {
+            SaManager.removeStpLogic(realm);
+        }
     }
 }

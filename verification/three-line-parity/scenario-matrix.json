@@ -6140,19 +6140,19 @@
     },
     {
       "id": "SAMPLE-HTTP-DRIVER-BAD-JSON-CAUSE",
-      "description": "样例两种 HTTP 驱动在真实回环收到损坏的 JSON 时保持 IllegalStateException 和原始解析异常",
+      "description": "现行 HTTP 传输在真实回环保留损坏的 JSON 信封及裸错误正文和实际状态。退役驱动的 JSON 解析和异常包装已移出传输层。",
       "caseNames": {
         "1.0.x": [
-          "envelopeDriverWrapsMalformedJsonWithItsCause",
-          "bareDriverWrapsMalformedJsonWithItsCause"
+          "transportKeepsMalformedEnvelopeResponse",
+          "transportKeepsMalformedBareErrorResponse"
         ],
         "2.0.x": [
-          "envelopeDriverWrapsMalformedJsonWithItsCause",
-          "bareDriverWrapsMalformedJsonWithItsCause"
+          "transportKeepsMalformedEnvelopeResponse",
+          "transportKeepsMalformedBareErrorResponse"
         ],
         "3.0.x": [
-          "envelopeDriverWrapsMalformedJsonWithItsCause",
-          "bareDriverWrapsMalformedJsonWithItsCause"
+          "transportKeepsMalformedEnvelopeResponse",
+          "transportKeepsMalformedBareErrorResponse"
         ]
       },
       "lines": {
@@ -6178,20 +6178,20 @@
     },
     {
       "id": "SAMPLE-HTTP-DRIVER-INTERRUPTION",
-      "description": "三线样例 HTTP 保留中断标记和异常原因，并在等待响应时关闭实际回环连接",
+      "description": "现行 HTTP 传输在调用前、等待响应头及响应正文阶段保留中断标记和异常原因，等待响应时关闭真实回环连接。",
       "caseNames": {
         "1.0.x": [
-          "nativeDriversRestoreInterruptAndKeepTheOriginalCause",
+          "interruptPreservesCauseWhileReadingResponseBody",
           "nativePublicTransportConvertsInterruptionToIoAndRestoresFlag",
           "interruptClosesActiveConnectionBeforeThePeerResponds"
         ],
         "2.0.x": [
-          "nativeDriversRestoreInterruptAndKeepTheOriginalCause",
+          "interruptPreservesCauseWhileReadingResponseBody",
           "nativePublicTransportConvertsInterruptionToIoAndRestoresFlag",
           "interruptClosesActiveConnectionBeforeThePeerResponds"
         ],
         "3.0.x": [
-          "nativeDriversRestoreInterruptAndKeepTheOriginalCause",
+          "interruptPreservesCauseWhileReadingResponseBody",
           "nativePublicTransportConvertsInterruptionToIoAndRestoresFlag",
           "interruptClosesActiveConnectionBeforeThePeerResponds"
         ]
@@ -6567,7 +6567,7 @@
     },
     {
       "id": "SAMPLE-JAVALIN-CQRS-REJECTS-INVALID-JDBC-URL",
-      "description": "Javalin CQRS 主入口拒绝仅含不换行空格的非法 JDBC URL，保留驱动错误和非零退出状态",
+      "description": "Javalin CQRS 独立 JVM 将仅含不换行空格的 JDBC URL 视为缺失配置，输出明确诊断并以非零状态退出。",
       "caseNames": {
         "1.0.x": "refusesNonBreakingSpaceJdbcUrlWithoutFallingBackToMemory",
         "2.0.x": "refusesNonBreakingSpaceJdbcUrlWithoutFallingBackToMemory",
@@ -7537,8 +7537,11 @@
       "description": "认证请求 JSON 区分省略有效期和显式永久，保留登录标识和旧顶层 timeout 的读入语义。",
       "caseNames": {
         "1.0.x": [
-          "sessionConfigJsonDistinguishesInheritedAndExplicitTimeout",
-          "requestJsonPreservesOmittedTimeoutAndReadsLegacyFlatTimeout"
+          "sessionConfigRoundTripDistinguishesInheritedAndPermanentTtl",
+          "requestOmitsInheritedTimeoutAndPreservesExplicitFlatCompatibility",
+          "strictRequestRoundTripPreservesLoginIdAndTimeoutPresence",
+          "strictRequestTreatsComputedLoginIdAsReadOnly",
+          "positiveTimeoutSurvivesRequestRoundTrip"
         ],
         "2.0.x": [
           "sessionConfigRoundTripDistinguishesInheritedAndPermanentTtl",

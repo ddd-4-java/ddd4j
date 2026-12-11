@@ -56,23 +56,41 @@ import java.util.function.Consumer;
 @Slf4j(topic = "### DDD4J-MQ : SqsMQClient ###")
 public class SqsMQClient implements MQClient {
 
-    /** \u5f53\u524d\u6d88\u606f\u4ee3\u7406\u5ba2\u6237\u7aef\u4f7f\u7528\u7684\u8fde\u63a5\u548c\u8ba2\u9605\u914d\u7f6e\u3002 */
+    /**
+     * 当前消息代理客户端使用的连接和订阅配置。
+     */
     private final SqsProperties properties;
-    /** \u8d1f\u8d23\u8f6e\u8be2 SQS \u961f\u5217\u7684\u6d88\u8d39\u8005\u4efb\u52a1\u3002 */
+    /**
+     * 负责轮询 SQS 队列的消费者任务。
+     */
     private final List<ScheduledExecutorService> pollers = new CopyOnWriteArrayList<>();
-    /** \u534f\u8c03\u6d88\u606f\u5ba2\u6237\u7aef\u542f\u52a8\u3001\u521d\u59cb\u5316\u548c\u5173\u95ed\u7684\u751f\u547d\u5468\u671f\u3002 */
+    /**
+     * 协调消息客户端启动、初始化和关闭的生命周期。
+     */
     private final MQClientLifecycle lifecycle = new MQClientLifecycle();
-    /** \u7ec4\u4ef6\u7684\u542f\u52a8\u72b6\u6001\u548c\u542f\u52a8\u5931\u8d25\u8bca\u65ad\u4fe1\u606f\u3002 */
+    /**
+     * 组件的启动状态和启动失败诊断信息。
+     */
     private final MQStartupStatus startupStatus = new MQStartupStatus("sqs");
-    /** \u4fdd\u8bc1\u53d1\u9001\u64cd\u4f5c\u4e0e SQS \u5ba2\u6237\u7aef\u5173\u95ed\u4e4b\u95f4\u7684\u4e92\u65a5\u3002 */
+    /**
+     * 保证发送操作与 SQS 客户端关闭之间的互斥。
+     */
     private final ReentrantReadWriteLock sendLifecycleLock = new ReentrantReadWriteLock(true);
-    /** \u4fdd\u8bc1\u63a5\u6536\u64cd\u4f5c\u4e0e SQS \u5ba2\u6237\u7aef\u5173\u95ed\u4e4b\u95f4\u7684\u4e92\u65a5\u3002 */
+    /**
+     * 保证接收操作与 SQS 客户端关闭之间的互斥。
+     */
     private final ReentrantReadWriteLock receiveLifecycleLock = new ReentrantReadWriteLock(true);
-    /** \u7528\u6765\u53d1\u9001\u548c\u63a5\u6536 SQS \u6d88\u606f\u7684\u539f\u751f\u5ba2\u6237\u7aef\u3002 */
-    private SqsClient client;
-    /** \u662f\u5426\u5df2\u5728\u751f\u547d\u5468\u671f\u4e2d\u767b\u8bb0\u7b49\u5f85\u8fdb\u884c\u4e2d\u6d88\u8d39\u7ed3\u675f\u7684\u52a8\u4f5c\u3002 */
+    /**
+     * 用来发送和接收 SQS 消息的原生客户端。
+     */
+    private volatile SqsClient client;
+    /**
+     * 是否已在生命周期中登记等待进行中消费结束的动作。
+     */
     private boolean receiveDrainRegistered;
-    /** \u5f53\u524d\u5b9e\u4f8b\u662f\u5426\u5df2\u5173\u95ed\u3002 */
+    /**
+     * 当前实例是否已关闭。
+     */
     private volatile boolean closed;
 
     /**
@@ -95,19 +113,21 @@ public class SqsMQClient implements MQClient {
     }
 
     /**
-     * \u5c06\u6587\u672c\u5305\u88c5\u6210 SQS \u5b57\u7b26\u4e32\u6d88\u606f\u5c5e\u6027\u3002
-     * @param value \u5f53\u524d\u8981\u5199\u5165\u4ee3\u7406\u5c5e\u6027\u7684\u6570\u636e
-     * @return \u53ef\u5199\u5165\u4ee3\u7406\u8bf7\u6c42\u7684\u6d88\u606f\u5c5e\u6027\u503c
+     * 将文本包装成 SQS 字符串消息属性。
+     *
+     * @param value 当前要写入代理属性的数据
+     * @return 可写入代理请求的消息属性值
      */
     private static MessageAttributeValue attrValue(String value) {
         return MessageAttributeValue.builder().dataType("String").stringValue(value).build();
     }
 
     /**
-     * \u67e5\u627e SQS \u539f\u751f\u6d88\u606f\u7684\u6307\u5b9a\u5b57\u7b26\u4e32\u5c5e\u6027\u3002
-     * @param message \u5f53\u524d\u63a5\u6536\u7684\u539f\u751f\u4ee3\u7406\u6d88\u606f
-     * @param key \u5f85\u67e5\u8be2\u7684\u6d88\u606f\u5934\u6216\u5c5e\u6027\u540d\u79f0
-     * @return \u5339\u914d\u5230\u7684\u5b57\u7b26\u4e32\u5c5e\u6027\u503c\uff0c\u7f3a\u5c11\u65f6\u4e3a\u7a7a
+     * 查找 SQS 原生消息的指定字符串属性。
+     *
+     * @param message 当前接收的原生代理消息
+     * @param key     待查询的消息头或属性名称
+     * @return 匹配到的字符串属性值，缺少时为空
      */
     static String attr(Message message, String key) {
         if (Objects.isNull(message.messageAttributes())) {
@@ -118,9 +138,10 @@ public class SqsMQClient implements MQClient {
     }
 
     /**
-     * \u4f18\u5148\u4ece\u539f\u751f\u6d88\u606f\u7684\u6807\u51c6\u5934\u8bfb\u53d6\u6d88\u606f\u6807\u8bc6\uff0c\u7f3a\u5c11\u65f6\u56de\u9000\u5230\u517c\u5bb9\u5934\u3002
-     * @param message \u5f53\u524d\u63a5\u6536\u7684\u539f\u751f\u4ee3\u7406\u6d88\u606f
-     * @return \u7528\u4e8e\u540e\u7eed\u6d88\u8d39\u786e\u8ba4\u7684\u4e1a\u52a1\u6d88\u606f\u6807\u8bc6\uff0c\u5934\u5747\u7f3a\u5931\u65f6\u4e3a\u7a7a
+     * 优先从原生消息的标准头读取消息标识，缺少时回退到兼容头。
+     *
+     * @param message 当前接收的原生代理消息
+     * @return 用于后续消费确认的业务消息标识，头均缺失时为空
      */
     static String messageId(Message message) {
         String messageId = attr(message, MessageHeaders.HEADER_MESSAGE_ID);
@@ -163,10 +184,10 @@ public class SqsMQClient implements MQClient {
     }
 
     /**
-     * SQS \u65e0\u539f\u751f tag selector \u673a\u5236\uff0ctag \u8fc7\u6ee4\u53ea\u80fd\u5728\u5e94\u7528\u5c42\u7528 {@link TagMatcher#match} \u5b8c\u6210
-     *  \uff08\u4e0d\u5339\u914d\u7684\u6d88\u606f\u76f4\u63a5 {@code deleteMessage} \u4e22\u5f03\uff0c\u907f\u514d\u65e0\u9650\u91cd\u6295\uff09\u3002\u6545\u8986\u5199\u8fd4\u56de false\u3002
+     * SQS 无原生 tag selector 机制，tag 过滤只能在应用层用 {@link TagMatcher#match} 完成
+     * （不匹配的消息直接 {@code deleteMessage} 丢弃，避免无限重投）。故覆写返回 false。
      *
-     * @return \u5f53\u524d\u4ee3\u7406\u662f\u5426\u652f\u6301\u6309\u6807\u7b7e\u8fc7\u6ee4
+     * @return 当前代理是否支持按标签过滤
      */
     @Override
     public boolean supportsBrokerTagFilter() {
@@ -185,26 +206,20 @@ public class SqsMQClient implements MQClient {
      */
     @Override
     public Consumer<MQEvent> initProducer(MQProperties mqProperties) {
-        initializeClient();
-        return event -> {
-            sendLifecycleLock.readLock().lock();
-            try {
-                if (closed) {
-                    throw new IllegalStateException("SQS client is closed");
-                }
-                publish(event);
-            } finally {
-                sendLifecycleLock.readLock().unlock();
-            }
-        };
+        SqsClient publisherClient = initializeClient();
+        return event -> publish(publisherClient, event);
     }
 
     /**
-     * 执行 <code>publish</code>，调用 <code>event.getTopic</code>、<code>attrs.put</code>、<code>event.getTenantId</code>。
+     * 把序列化事件和消息元数据发送到指定的原生代理。
      *
-     * @param event \u5f53\u524d\u53d1\u5e03\u6216\u5f85\u8865\u9f50\u5143\u6570\u636e\u7684 DDD4J \u6d88\u606f\u4e8b\u4ef6
+     * @param publisherClient 用来发送当前事件的 SQS 客户端
+     * @param event           当前发布或待补齐元数据的 DDD4J 消息事件
      */
-    private void publish(MQEvent event) {
+    private void publish(SqsClient publisherClient, MQEvent event) {
+        if (closed || client != publisherClient) {
+            throw new IllegalStateException("SQS client is closed");
+        }
         try {
             String queueUrl = event.getTopic();
             Map<String, MessageAttributeValue> attrs = new HashMap<>();
@@ -224,11 +239,21 @@ public class SqsMQClient implements MQClient {
                 attrs.put(header.getKey(), attrValue(header.getValue()));
             }
             String payload = serialization().serialize(event).toString();
-            client.sendMessage(SendMessageRequest.builder()
+            SendMessageRequest request = SendMessageRequest.builder()
                     .queueUrl(queueUrl)
                     .messageBody(payload)
                     .messageAttributes(attrs)
-                    .build());
+                    .build();
+            // 序列化及日志在锁外，关闭只等待已经进入 SDK 的同步发送。
+            sendLifecycleLock.readLock().lock();
+            try {
+                if (closed || client != publisherClient) {
+                    throw new IllegalStateException("SQS client is closed");
+                }
+                publisherClient.sendMessage(request);
+            } finally {
+                sendLifecycleLock.readLock().unlock();
+            }
             logger().info("Publish MQ [{}]: {}", queueUrl, payload);
         } catch (Exception ex) {
             throw new IllegalStateException("Publish SQS event failed", ex);
@@ -240,7 +265,7 @@ public class SqsMQClient implements MQClient {
      *
      * <p>此实现调用 <code>listener.getTopic()</code>。</p>
      *
-     * @param listener 监听器定义
+     * @param listener     监听器定义
      * @param mqProperties 本次生产或订阅使用的消息客户端公共配置
      * @return 此实现返回<code>true</code>
      * @throws Exception 当前框架、存储或底层客户端无法完成此操作时
@@ -254,7 +279,7 @@ public class SqsMQClient implements MQClient {
         if (properties.getPollIntervalMs() <= 0) {
             throw new IllegalArgumentException("SQS pollIntervalMs must be positive");
         }
-        initializeClient();
+        SqsClient consumerClient = initializeClient();
         AtomicBoolean running = new AtomicBoolean(true);
         ScheduledExecutorService exec = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "sqs-consumer-" + listener.getRouteExpression(this.defaultConcat()));
@@ -269,10 +294,10 @@ public class SqsMQClient implements MQClient {
                 List<Message> messages;
                 receiveLifecycleLock.readLock().lock();
                 try {
-                    if (closed) {
+                    if (closed || !running.get()) {
                         return;
                     }
-                    messages = client.receiveMessage(ReceiveMessageRequest.builder()
+                    messages = consumerClient.receiveMessage(ReceiveMessageRequest.builder()
                                     .queueUrl(queueUrl)
                                     .maxNumberOfMessages(properties.getMaxNumberOfMessages())
                                     .waitTimeSeconds(properties.getWaitTimeSeconds())
@@ -282,40 +307,45 @@ public class SqsMQClient implements MQClient {
                 } finally {
                     receiveLifecycleLock.readLock().unlock();
                 }
-                if (closed) {
+                if (closed || !running.get()) {
                     return;
                 }
                 for (Message message : messages) {
-                    handleMessage(message, queueUrl, listener);
+                    handleMessage(consumerClient, message, queueUrl, listener);
                 }
             } catch (Exception ex) {
                 logger().warn("SQS receive failed: binding={}", listener.getRouteExpression(this.defaultConcat()), ex);
             }
         }, 0, properties.getPollIntervalMs(), TimeUnit.MILLISECONDS);
         pollers.add(exec);
-        lifecycle.register("sqs-poller-" + listener.getRouteExpression(this.defaultConcat()), exec::shutdownNow);
+        lifecycle.register("sqs-poller-" + listener.getRouteExpression(this.defaultConcat()), () -> {
+            running.set(false);
+            exec.shutdownNow();
+            pollers.remove(exec);
+        });
         return true;
     }
 
     /**
-     * 执行 <code>handle Message</code>，调用 <code>TagMatcher.match</code>、<code>listener.getTags</code>、<code>client.deleteMessage</code>。
+     * 解码接收的 SQS 消息并交给监听器处理，同时保留队列确认信息。
      *
-     * @param message 随响应返回的业务说明
-     * @param queueUrl \u5f53\u524d\u6d88\u8d39\u7684 SQS \u961f\u5217 URL
-     * @param listener \u5f53\u524d\u4ee3\u7406\u8ba2\u9605\u5bf9\u5e94\u7684 DDD4J \u6d88\u606f\u76d1\u542c\u5668
+     * @param consumerClient 轮询当前队列的 SQS 客户端
+     * @param message        当前接收的原生代理消息
+     * @param queueUrl       当前消费的 SQS 队列 URL
+     * @param listener       当前代理订阅对应的 DDD4J 消息监听器
      */
-    private void handleMessage(Message message, String queueUrl, MQListener listener) {
+    private void handleMessage(SqsClient consumerClient, Message message, String queueUrl, MQListener listener) {
         String tag = attr(message, tagHeaderKey());
         if (!TagMatcher.match(tag, listener.getTags())) {
             try {
-                client.deleteMessage(b -> b.queueUrl(queueUrl).receiptHandle(message.receiptHandle()));
+                consumerClient.deleteMessage(b -> b.queueUrl(queueUrl).receiptHandle(message.receiptHandle()));
             } catch (Exception ex) {
                 logger().warn("SQS deleteMessage failed: binding={}", listener.getRouteExpression(this.defaultConcat()), ex);
             }
             return;
         }
         try {
-            SqsAcknowledgment ack = new SqsAcknowledgment(client, message, queueUrl, properties.isRequeueOnNack());
+            SqsAcknowledgment ack = new SqsAcknowledgment(consumerClient, message, queueUrl, properties.isRequeueOnNack());
             String tenantId = attr(message, MessageHeaders.HEADER_TENANT_ID);
             String payload = message.body();
             MQEvent event = serialization().deserialize(payload, listener.payloadType());
@@ -350,7 +380,7 @@ public class SqsMQClient implements MQClient {
             } catch (Throwable ex) {
                 logger().error("Consume MQ [{}] failed", listener.getRouteExpression(this.defaultConcat()), ex);
                 try {
-                    client.changeMessageVisibility(b -> b.queueUrl(queueUrl)
+                    consumerClient.changeMessageVisibility(b -> b.queueUrl(queueUrl)
                             .receiptHandle(message.receiptHandle())
                             .visibilityTimeout(0));
                 } catch (Exception ignore) {
@@ -359,7 +389,7 @@ public class SqsMQClient implements MQClient {
         } catch (Throwable ex) {
             logger().error("Consume MQ [{}] failed", listener.getRouteExpression(this.defaultConcat()), ex);
             try {
-                client.changeMessageVisibility(b -> b.queueUrl(queueUrl)
+                consumerClient.changeMessageVisibility(b -> b.queueUrl(queueUrl)
                         .receiptHandle(message.receiptHandle())
                         .visibilityTimeout(0));
             } catch (Exception ignore) {
@@ -367,7 +397,9 @@ public class SqsMQClient implements MQClient {
         }
     }
 
-    /** 提供生命周期启动回调，当前实现的客户端在初始化阶段启动，此处无额外操作。 */
+    /**
+     * 提供生命周期启动回调，当前实现的客户端在初始化阶段启动，此处无额外操作。
+     */
     @Override
     public void start() {
         // SQS 守护线程在 initConsumer 已 scheduleWithFixedDelay
@@ -375,32 +407,49 @@ public class SqsMQClient implements MQClient {
 
     /**
      * 首次使用生产者或消费者时创建自有客户端，避免两条初始化路径重复创建。
+     *
+     * @return 供当前适配器使用的 SQS 客户端
      */
-    private synchronized void initializeClient() {
+    private synchronized SqsClient initializeClient() {
         if (closed) {
             throw new IllegalStateException("SQS client is closed");
         }
-        if (Objects.isNull(client)) {
-            SqsClient ownedClient = Objects.requireNonNull(properties.client(), "SqsClient");
-            client = ownedClient;
-            lifecycle.register("sqs-client", ownedClient::close);
-        }
-        if (!receiveDrainRegistered) {
-            lifecycle.register("sqs-receive-drain", () -> {
-                receiveLifecycleLock.writeLock().lock();
-                try {
-                    // Wait for an in-flight native receive before closing the client.
-                } finally {
-                    receiveLifecycleLock.writeLock().unlock();
-                }
-            });
-            receiveDrainRegistered = true;
+        // 注册与回滚使用同一个监视器，避免新一轮初始化读到清理中的客户端。
+        synchronized (lifecycle) {
+            if (Objects.isNull(client)) {
+                SqsClient ownedClient = Objects.requireNonNull(properties.client(), "SqsClient");
+                client = ownedClient;
+                lifecycle.register("sqs-client", () -> {
+                    sendLifecycleLock.writeLock().lock();
+                    try {
+                        client = null;
+                        ownedClient.close();
+                    } finally {
+                        sendLifecycleLock.writeLock().unlock();
+                    }
+                });
+            }
+            if (!receiveDrainRegistered) {
+                receiveDrainRegistered = true;
+                lifecycle.register("sqs-receive-drain", () -> {
+                    receiveLifecycleLock.writeLock().lock();
+                    try {
+                        // 回滚移除此动作，下次初始化必须重新注册。
+                        receiveDrainRegistered = false;
+                    } finally {
+                        receiveLifecycleLock.writeLock().unlock();
+                    }
+                });
+            }
+            return client;
         }
     }
 
     // ========================= 关闭 =========================
 
-    /** \u91ca\u653e\u6d88\u606f\u5ba2\u6237\u7aef\u62e5\u6709\u7684\u8fd0\u884c\u8d44\u6e90\uff0c\u5e76\u5728\u9000\u51fa\u65f6\u767b\u8bb0\u7ec4\u4ef6\u5df2\u505c\u6b62\u3002 */
+    /**
+     * 释放消息客户端拥有的运行资源，并在退出时登记组件已停止。
+     */
     @Override
     public synchronized void close() {
         sendLifecycleLock.writeLock().lock();
@@ -409,14 +458,15 @@ public class SqsMQClient implements MQClient {
                 return;
             }
             closed = true;
-            try {
-                lifecycle.close();
-            } finally {
-                pollers.clear();
-                startupStatus.stopped();
-            }
         } finally {
             sendLifecycleLock.writeLock().unlock();
+        }
+        // 回滚可能持有生命周期监视器等待发送，关闭进入生命周期前释放发送锁。
+        try {
+            lifecycle.close();
+        } finally {
+            pollers.clear();
+            startupStatus.stopped();
         }
     }
 }

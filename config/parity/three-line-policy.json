@@ -2442,9 +2442,9 @@
       ],
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/error/GlobalExceptionHandlerTest.java",
       "testSha256ByJdk": {
-        "8": "2e6118d09faaaaea8601e05327023e113eb33bfbedb9d2011c185e1a64535d27",
-        "17": "7bf9ec9ea9f4624de1df04d8bbc6f31aa646ecb4a8d37fb0edd26d4022294fe5",
-        "21": "ee0eee58dd15bd4d77b059bf7e4e0aee5e947ca06564b225f7b740eb40b49f55"
+        "8": "ab75766f1a002e267de83c823c33e67be918eb4b024719838241640764c4ed35",
+        "17": "d5f4107e0c18b334f4563fa45287509a97f3384b216ad551ae5f2e54c92ead98",
+        "21": "738c5eb6dd36af25af089796c0cea82717b411b2891d872bafe86cfc8437523f"
       },
       "reason": "三线保留共同异常映射与响应契约。JDK 8 保留 Spring 5 MVC 异常元数据和已发布构造器，高两线按 Spring 6/7 API 适配。GlobalExceptionHandlerTest 在 JDK 8/17/21 各通过 18/17/18 项，覆盖 Jackson 异常只登记一次和 405 业务响应。"
     },
@@ -3748,15 +3748,15 @@
     {
       "path": "ddd4j-web/ddd4j-web-javalin/src/main/java/io/ddd4j/web/javalin/BaseHandler.java",
       "sourceSha256": [
-        "d212827a2086422518300ab79342f815d96b2e4d748ea1193ce5ec6a6e1e12b7",
-        "53f3cfa1b6c1a17f3ad2741633e9465189ec88cb74c06b63a2d1e23ccfbdda1a",
-        "53f3cfa1b6c1a17f3ad2741633e9465189ec88cb74c06b63a2d1e23ccfbdda1a"
+        "bf026f59806c8598921d03cbe71ea90434f8e24f469575d99643221b4e17171e",
+        "6e69655d21c0da40a6586577ba3de40511b9b059e03c987a58ffef1ea5e6e3e1",
+        "6e69655d21c0da40a6586577ba3de40511b9b059e03c987a58ffef1ea5e6e3e1"
       ],
       "evidence": "ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/BaseHandlerFailureEventTest.java",
       "testSha256ByJdk": {
-        "8": "c883583bdff6534d9726644ece65ff6ef2109a72b494315c193b91263305a73e",
-        "17": "c9c60dee6dfc7de7d83124714c0ac843317a42afcf5664bc5765d8b510859fdd",
-        "21": "c9c60dee6dfc7de7d83124714c0ac843317a42afcf5664bc5765d8b510859fdd"
+        "8": "9e40f400ae5e55cdb0e26c0525620efc21ff208c810c1fbd0ab5d43038ff0876",
+        "17": "025a30f2890cf8f490768a881214f7648e6c7092d9fba13f33936e27dfdeee7d",
+        "21": "92082a7b37e292090e2607f434df7835d7c2ba308127dcb7bb30bd69ba9a48f5"
       },
       "reason": "三条 Javalin 线已进入请求路由后，错误日志及同一个失败事件使用传入 HTTP 方法、真实路径及原异常；POST 覆写为 PUT 时仍由 PUT 路由处理，但记录 POST。原生回环测试还验证没有发布者时的响应、SPI 国际化回退、转发 IP 和 AJAX。JDK 8 Javalin 4 Context.method 直接取原 Servlet 动词，高两线 Javalin 7 在 Servlet 请求上取同一个原动词。路由平台本身对不合规范的方法输入仍按各版本处理。"
     },
@@ -4184,7 +4184,7 @@
       "additionalEvidence": [
         {
           "path": "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsJdbcUrlContractTest.java",
-          "testSha256": "d81309174014871c7f854b1e6c150bce03c6c4b24d1ea618c246a3e922ff07e1"
+          "testSha256": "640c02bec59510ec88bdefacbe07e339389908c108cb9c10f05144a78f4f60b9"
         }
       ]
     },
@@ -4398,11 +4398,11 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java",
       "testSha256ByJdk": {
-        "8": "5e12b96e7dc3bca9e33e888cb10bb6ddad2aadbd6cafd2616f4385224e3ceb8d",
-        "17": "3b3368e850ea79bb00d6efe76d2e094477fef5ee7cfb6a347784e246b9dbbe32",
-        "21": "a4da0db8c0297bf61bf30b7a7c6c82b547d792231059802109d0538488179896"
+        "8": "f441d5c077f4aed76752d6a766c0935963cc446aeff0e4cf8a67900a09e97674",
+        "17": "38a7b67a0d02b1abb3852bf74b6b7614a0a04d73724fdc7a62654259af6df602",
+        "21": "e25723e7ee192c8126a320b53fdc49ef3fcc186d5913b2370eec4468cff3ecd1"
       },
-      "reason": "三线使用同一 JSON 字段。Java 8 显式标注原有 Bean getter，保留既有 Jackson MixIn 隐藏或重命名语义；Java 17/21 沿用本线已发布的显式访问器。实际执行默认及禁用 Bean getter 自动发现时的往返契约。"
+      "reason": "三线按各自 Jackson 版本验收相同 SQL 字段及禁用 Bean getter 自动发现时的往返。Java 8 额外执行自定义 MixIn 隐藏及改名 SQL 字段。"
     },
     {
       "path": "ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservation.java",
@@ -4413,11 +4413,11 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java",
       "testSha256ByJdk": {
-        "8": "7156342398e03b2271376dcec60268d08a4c2626b98ae3399083542f91c9dbde",
-        "17": "9d8dd5ed1a5d61a6a681024343e7156dbf75df15bdbdaf50122ee638757e5c3e",
-        "21": "f1e68209541b4828c48d164e5fca7655c632d6d65ea85e8ef35645784ec444d2"
+        "8": "b10f17d29c129d38e1ba8be0ec50bb2ffd5fa9f1374e0e7db3352ba0ce53d42d",
+        "17": "44e6e6ddcdf2e170348a38a715e0280a1ca5bfd065029e219e0dc2eb1acd78f3",
+        "21": "18989b43199e1e83e81ef18cdadb364d3bf576e4b57c4132d59ee2ed84212964"
       },
-      "reason": "三线使用同一 JSON 字段。Java 8 显式标注原有 Bean getter，保留既有 Jackson MixIn 隐藏或重命名语义；Java 17/21 沿用本线已发布的显式访问器。实际执行默认及禁用 Bean getter 自动发现时的往返契约。"
+      "reason": "三线按各自 Jackson 版本验收相同 SQL 字段及禁用 Bean getter 自动发现时的往返。Java 8 额外执行自定义 MixIn 隐藏及改名 SQL 字段。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-spring/src/main/java/io/ddd4j/sample/spring/SpringSampleApplication.java",
