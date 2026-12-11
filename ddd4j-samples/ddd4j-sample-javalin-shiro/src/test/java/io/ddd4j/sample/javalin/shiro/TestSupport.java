@@ -57,6 +57,9 @@ import java.util.Objects;
  */
 public final class TestSupport {
 
+    /** 让测试服务和客户端使用同一个 IPv4 回环地址。 */
+    public static final String LOOPBACK_HOST = "127.0.0.1";
+
     /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>TestSupport</code> \u5b9e\u4f8b\u3002 */
     private TestSupport() {
     }
@@ -193,7 +196,7 @@ public final class TestSupport {
         } catch (Exception ignored) {
         }
 
-        app.start(0);
+        app.start(LOOPBACK_HOST, 0);
         return app;
     }
 
