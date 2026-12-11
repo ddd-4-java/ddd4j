@@ -239,7 +239,6 @@ public class MemcachedCache<K, V> implements Cache<K, V> {
      * @param json 从缓存后端读出的字符串
      * @return 解码后的缓存值，输入为空或解码失败时返回空
      */
-    @SuppressWarnings("unchecked")
     private V deserialize(String json) {
         if (StrKit.isBlank(json)) {
             return null;

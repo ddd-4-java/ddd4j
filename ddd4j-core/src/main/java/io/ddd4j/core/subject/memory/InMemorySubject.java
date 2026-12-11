@@ -12,9 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.cache.subject;
+package io.ddd4j.core.subject.memory;
 
-import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
 import io.ddd4j.core.auth.event.AuthFailedEvent;
@@ -24,17 +23,17 @@ import io.ddd4j.core.subject.TokenScopedSubject;
 import io.ddd4j.kit.lang.StrKit;
 
 import java.time.Instant;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 /**
- * 基于 {@link CacheKit} 的内存版 {@link Subject} 实现（单进程、非持久化）。
+ * 内存版 {@link Subject} 实现，提供进程内会话。
  *
  * <p><b>用途</b>：本地开发、单元测试、示例工程的 Subject 实现。
  * 生产环境应替换为基于 sa-token / shiro / spring-security 的实现。
  *
- * <p>本实现只负责默认本地运行态，具体缓存后端由 {@link CacheKit} 承接。
- * 业务方如需替换存储，可在构造本类前向 {@link CacheKit} 注册同名业务缓存。
+ * <p>主体实例共享会话索引。后台调用的当前令牌绑定到线程，请求视图持有独立的当前令牌。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
@@ -42,55 +41,44 @@ import java.util.*;
 @SuppressWarnings("unchecked")
 public class InMemorySubject implements TokenScopedSubject {
 
-    /**
-     * Token 到身份主体的缓存业务名。
-     */
-    public static final String PRINCIPALS_BY_TOKEN_CACHE = "ddd4j:subject:principals-by-token";
-    /**
-     * 登录标识到身份主体的缓存业务名。
-     */
-    public static final String PRINCIPALS_BY_LOGIN_ID_CACHE = "ddd4j:subject:principals-by-login-id";
-    /**
-     * 登录标识到 Token 的缓存业务名。
-     */
-    public static final String TOKEN_BY_LOGIN_ID_CACHE = "ddd4j:subject:token-by-login-id";
-    /**
-     * 账号禁用截止时间的缓存业务名。
-     */
-    public static final String DISABLED_UNTIL_CACHE = "ddd4j:subject:disabled-until";
-    /**
-     * 当前 Token 的缓存业务名。
-     */
-    public static final String CURRENT_TOKEN_CACHE = "ddd4j:subject:current-token";
-    /**
-     * 在禁用缓存中表示账号永久禁用的标记值。
-     */
+    /** 沿用原默认本地缓存的单索引容量。 */
+    private static final int MAXIMUM_ENTRIES = 1000;
+    /** 表示账号永久禁用的标记值。 */
     private static final long PERMANENT_DISABLE = -1L;
-    /**
-     * 创建登录状态缓存时使用的永不过期配置。
-     */
-    private static final long NO_EXPIRE_SECONDS = 0L;
+
+    /** 保证同一次会话变更的各个索引在同一临界区更新。 */
+    private static final Object SESSION_LOCK = new Object();
+    /** 令牌到认证主体的索引。 */
+    private static final Map<String, AuthPrincipal> PRINCIPALS_BY_TOKEN = new SessionIndex<>();
+    /** 登录标识到认证主体的索引。 */
+    private static final Map<String, AuthPrincipal> PRINCIPALS_BY_LOGIN_ID = new SessionIndex<>();
+    /** 登录标识到当前会话令牌的索引。 */
+    private static final Map<String, String> TOKENS_BY_LOGIN_ID = new SessionIndex<>();
+    /** 登录标识到禁用截止时间的索引。 */
+    private static final Map<String, Long> DISABLED_UNTIL = new SessionIndex<>();
+    /** 后台调用当前线程绑定的令牌。 */
+    private static final ThreadLocal<String> CURRENT_TOKEN = new ThreadLocal<>();
+
     /**
      * 消费登录、退出和会话变更等认证事件的回调。
      */
-    private final java.util.function.Consumer<Object> eventPublisher;
+    private final Consumer<Object> eventPublisher;
 
-    /** 非空时，当前凭证属于单个请求，不使用后台调用的线程缓存。 */
+    /** 非空时，当前凭证属于单个请求，不使用后台调用的线程绑定。 */
     private final AtomicReference<String> requestToken;
 
     /**
-     * 构造基于 {@link CacheKit} 的内存版 Subject。
+     * 创建使用进程内会话索引的主体。
      *
      * @param eventPublisher ddd4j 通用事件发布者 SPI（接受任意事件对象）
      */
-    public InMemorySubject(java.util.function.Consumer<Object> eventPublisher) {
+    public InMemorySubject(Consumer<Object> eventPublisher) {
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher must not be null");
         requestToken = null;
-        ensureCaches();
     }
 
     /**
-     * 复用原认证后端的缓存与事件发布器，仅隔离此次请求的当前凭证。
+     * 复用原认证后端的会话索引与事件发布器，为当前请求分配独立凭证。
      *
      * @param backend 签发及验证令牌的内存后端
      * @param token 当前请求的凭证，匿名请求为空
@@ -186,13 +174,18 @@ public class InMemorySubject implements TokenScopedSubject {
     @Override
     public String login(AuthRequest request) {
         try {
-            validate(request);
-            AuthPrincipal principal = normalizePrincipal(request);
-            String token = createToken(request);
-            CacheKit.put(PRINCIPALS_BY_TOKEN_CACHE, token, principal);
-            CacheKit.put(PRINCIPALS_BY_LOGIN_ID_CACHE, cacheKey(request.getLoginId()), principal);
-            CacheKit.put(TOKEN_BY_LOGIN_ID_CACHE, cacheKey(request.getLoginId()), token);
-            setCurrentToken(token);
+            AuthPrincipal principal;
+            String token;
+            synchronized (SESSION_LOCK) {
+                validate(request);
+                principal = normalizePrincipal(request);
+                token = createToken(request);
+                String loginId = loginKey(request.getLoginId());
+                PRINCIPALS_BY_TOKEN.put(token, principal);
+                PRINCIPALS_BY_LOGIN_ID.put(loginId, principal);
+                TOKENS_BY_LOGIN_ID.put(loginId, token);
+                setCurrentToken(token);
+            }
             eventPublisher.accept(new AuthSucceededEvent(request, principal, token, Instant.now()));
             return token;
         } catch (RuntimeException exception) {
@@ -208,37 +201,40 @@ public class InMemorySubject implements TokenScopedSubject {
      */
     @Override
     public void logout() {
-        String token = currentToken();
-        if (Objects.isNull(token)) {
-            return;
+        synchronized (SESSION_LOCK) {
+            String token = currentToken();
+            if (Objects.isNull(token)) {
+                return;
+            }
+            AuthPrincipal principal = PRINCIPALS_BY_TOKEN.remove(token);
+            if (Objects.nonNull(principal)) {
+                String loginId = loginKey(principal.getLoginId());
+                PRINCIPALS_BY_LOGIN_ID.remove(loginId);
+                TOKENS_BY_LOGIN_ID.remove(loginId);
+            }
+            clearCurrentToken();
         }
-        AuthPrincipal principal = principalByToken(token);
-        CacheKit.invalidate(PRINCIPALS_BY_TOKEN_CACHE, token);
-        if (Objects.nonNull(principal)) {
-            CacheKit.invalidate(PRINCIPALS_BY_LOGIN_ID_CACHE, cacheKey(principal.getLoginId()));
-            CacheKit.invalidate(TOKEN_BY_LOGIN_ID_CACHE, cacheKey(principal.getLoginId()));
-        }
-        clearCurrentToken();
     }
 
     /**
      * 结束由当前调用指定的认证会话。
      *
-     * <p>此实现调用 <code>cacheKey(loginId)</code>。</p>
+     * <p>此实现调用 <code>loginKey(loginId)</code>。</p>
      *
      * @param loginId 账号 ID
      */
     @Override
     public void logout(Object loginId) {
-        String loginIdKey = cacheKey(loginId);
-        String token = CacheKit.get(TOKEN_BY_LOGIN_ID_CACHE, loginIdKey);
-        if (Objects.nonNull(token)) {
-            CacheKit.invalidate(PRINCIPALS_BY_TOKEN_CACHE, token);
-        }
-        CacheKit.invalidate(PRINCIPALS_BY_LOGIN_ID_CACHE, loginIdKey);
-        CacheKit.invalidate(TOKEN_BY_LOGIN_ID_CACHE, loginIdKey);
-        if (Objects.equals(token, currentToken())) {
-            clearCurrentToken();
+        String key = loginKey(loginId);
+        synchronized (SESSION_LOCK) {
+            String token = TOKENS_BY_LOGIN_ID.remove(key);
+            if (Objects.nonNull(token)) {
+                PRINCIPALS_BY_TOKEN.remove(token);
+            }
+            PRINCIPALS_BY_LOGIN_ID.remove(key);
+            if (Objects.equals(token, currentToken())) {
+                clearCurrentToken();
+            }
         }
     }
 
@@ -263,17 +259,20 @@ public class InMemorySubject implements TokenScopedSubject {
      */
     @Override
     public String refresh() {
-        AuthPrincipal principal = getPrincipal();
-        if (Objects.isNull(principal)) {
-            return null;
+        synchronized (SESSION_LOCK) {
+            AuthPrincipal principal = getPrincipal();
+            if (Objects.isNull(principal)) {
+                return null;
+            }
+            String oldToken = currentToken();
+            String newToken = "refresh:" + UUID.randomUUID();
+            String loginId = loginKey(principal.getLoginId());
+            PRINCIPALS_BY_TOKEN.remove(oldToken);
+            PRINCIPALS_BY_TOKEN.put(newToken, principal);
+            TOKENS_BY_LOGIN_ID.put(loginId, newToken);
+            setCurrentToken(newToken);
+            return newToken;
         }
-        String oldToken = currentToken();
-        String newToken = "refresh:" + UUID.randomUUID();
-        CacheKit.invalidate(PRINCIPALS_BY_TOKEN_CACHE, oldToken);
-        CacheKit.put(PRINCIPALS_BY_TOKEN_CACHE, newToken, principal);
-        CacheKit.put(TOKEN_BY_LOGIN_ID_CACHE, cacheKey(principal.getLoginId()), newToken);
-        setCurrentToken(newToken);
-        return newToken;
     }
 
     /**
@@ -597,82 +596,84 @@ public class InMemorySubject implements TokenScopedSubject {
     @Override
     public void disable(Object loginId, long timeout) {
         long disabledUntil = timeout < 0 ? PERMANENT_DISABLE : Instant.now().plusSeconds(timeout).getEpochSecond();
-        CacheKit.put(DISABLED_UNTIL_CACHE, cacheKey(loginId), disabledUntil);
+        synchronized (SESSION_LOCK) {
+            DISABLED_UNTIL.put(loginKey(loginId), disabledUntil);
+        }
     }
 
     /**
      * 判断当前限制是否禁止指定身份执行相应操作。
      *
-     * <p>此实现调用 <code>CacheKit.get(DISABLED_UNTIL_CACHE, cacheKey(loginId))</code>。</p>
+     * <p>其中已到期的禁用记录会被清除。</p>
      *
      * @param loginId 账号 ID
      * @return 根据执行路径返回<code>false</code>、<code>true</code>、<code>disabled</code>
      */
     @Override
     public boolean isDisabled(Object loginId) {
-        Long disabledUntil = CacheKit.get(DISABLED_UNTIL_CACHE, cacheKey(loginId));
-        if (Objects.isNull(disabledUntil)) {
-            return false;
+        String key = loginKey(loginId);
+        synchronized (SESSION_LOCK) {
+            Long disabledUntil = DISABLED_UNTIL.get(key);
+            if (Objects.isNull(disabledUntil)) {
+                return false;
+            }
+            if (Objects.equals(disabledUntil, PERMANENT_DISABLE)) {
+                return true;
+            }
+            boolean disabled = disabledUntil > Instant.now().getEpochSecond();
+            if (!disabled) {
+                DISABLED_UNTIL.remove(key);
+            }
+            return disabled;
         }
-        if (Objects.equals(disabledUntil, PERMANENT_DISABLE)) {
-            return true;
-        }
-        boolean disabled = disabledUntil > Instant.now().getEpochSecond();
-        if (!disabled) {
-            CacheKit.invalidate(DISABLED_UNTIL_CACHE, cacheKey(loginId));
-        }
-        return disabled;
     }
 
     /**
      * 解除指定身份的禁用限制。
      *
-     * <p>此实现调用 <code>CacheKit.invalidate(DISABLED_UNTIL_CACHE, cacheKey(loginId))</code>。</p>
+     * <p>清除该账号的禁用记录。</p>
      *
      * @param loginId 账号 ID
      */
     @Override
     public void untieDisable(Object loginId) {
-        CacheKit.invalidate(DISABLED_UNTIL_CACHE, cacheKey(loginId));
-    }
-
-    /**
-     * 确保主体、令牌、账号禁用状态和当前线程会话使用的缓存均已注册。
-     */
-    private void ensureCaches() {
-        ensureCache(PRINCIPALS_BY_TOKEN_CACHE);
-        ensureCache(PRINCIPALS_BY_LOGIN_ID_CACHE);
-        ensureCache(TOKEN_BY_LOGIN_ID_CACHE);
-        ensureCache(DISABLED_UNTIL_CACHE);
-        ensureCache(CURRENT_TOKEN_CACHE);
-    }
-
-    /**
-     * 当指定缓存尚未注册时创建一个永不过期的本地缓存。
-     *
-     * @param cacheName 缓存注册名称
-     */
-    private void ensureCache(String cacheName) {
-        if (Objects.isNull(CacheKit.getCache(cacheName))) {
-            CacheKit.build(cacheName, NO_EXPIRE_SECONDS);
+        synchronized (SESSION_LOCK) {
+            DISABLED_UNTIL.remove(loginKey(loginId));
         }
     }
 
     /**
-     * 按令牌读取主体，空白令牌直接视为缺失。
+     * 限制单个会话索引的大小。访问顺序和淘汰均由 SESSION_LOCK 保护。
+     */
+    private static final class SessionIndex<V> extends LinkedHashMap<String, V> {
+
+        private SessionIndex() {
+            super(16, 0.75f, true);
+        }
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
+            return size() > MAXIMUM_ENTRIES;
+        }
+    }
+
+    /**
+     * 按令牌查询进程内的认证主体。
      *
-     * @param token 登录令牌
-     * @return 认证主体，找不到时返回空
+     * @param token 会话令牌
+     * @return 令牌对应的认证主体，未找到时为空
      */
     private AuthPrincipal principalByToken(String token) {
         if (StrKit.isBlank(token)) {
             return null;
         }
-        return CacheKit.get(PRINCIPALS_BY_TOKEN_CACHE, token);
+        synchronized (SESSION_LOCK) {
+            return PRINCIPALS_BY_TOKEN.get(token);
+        }
     }
 
     /**
-     * 按登录标识读取已缓存的认证主体。
+     * 按登录标识查询进程内的认证主体。
      *
      * @param loginId 登录标识
      * @return 认证主体，标识为空或查不到时返回空
@@ -681,31 +682,33 @@ public class InMemorySubject implements TokenScopedSubject {
         if (Objects.isNull(loginId)) {
             return null;
         }
-        return CacheKit.get(PRINCIPALS_BY_LOGIN_ID_CACHE, cacheKey(loginId));
+        synchronized (SESSION_LOCK) {
+            return PRINCIPALS_BY_LOGIN_ID.get(loginKey(loginId));
+        }
     }
 
     /**
-     * 将非空登录标识转换为缓存键。
+     * 将非空登录标识转换为索引键。
      *
-     * @param key 缓存键
+     * @param key 登录标识
      * @return 登录标识的字符串形式
      * @throws NullPointerException 登录标识为空
      */
-    private String cacheKey(Object key) {
-        return String.valueOf(Objects.requireNonNull(key, "cache key must not be null"));
+    private String loginKey(Object key) {
+        return String.valueOf(Objects.requireNonNull(key, "loginId must not be null"));
     }
 
     /**
-     * 读取与当前线程绑定的登录令牌。
+     * 读取请求视图持有的令牌，后台调用读取当前线程绑定的令牌。
      *
-     * @return 当前线程的令牌，没有绑定时返回空
+     * @return 当前令牌，没有绑定时返回空
      */
     private String currentToken() {
-        return Objects.nonNull(requestToken) ? requestToken.get() : CacheKit.get(CURRENT_TOKEN_CACHE, currentTokenKey());
+        return Objects.nonNull(requestToken) ? requestToken.get() : CURRENT_TOKEN.get();
     }
 
     /**
-     * 在当前线程对应的会话键下保存登录令牌。
+     * 为请求视图或当前线程保存登录令牌。
      *
      * @param token 登录令牌
      */
@@ -713,28 +716,19 @@ public class InMemorySubject implements TokenScopedSubject {
         if (Objects.nonNull(requestToken)) {
             requestToken.set(token);
         } else {
-            CacheKit.put(CURRENT_TOKEN_CACHE, currentTokenKey(), token);
+            CURRENT_TOKEN.set(token);
         }
     }
 
     /**
-     * 清除当前线程对应的令牌绑定。
+     * 清除请求视图或当前线程的令牌绑定。
      */
     private void clearCurrentToken() {
         if (Objects.nonNull(requestToken)) {
             requestToken.set(null);
         } else {
-            CacheKit.invalidate(CURRENT_TOKEN_CACHE, currentTokenKey());
+            CURRENT_TOKEN.remove();
         }
-    }
-
-    /**
-     * 用线程编号生成当前线程的令牌缓存键。
-     *
-     * @return 带线程前缀的令牌缓存键
-     */
-    private String currentTokenKey() {
-        return "thread:" + Thread.currentThread().getId();
     }
 
     /**

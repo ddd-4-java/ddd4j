@@ -14,12 +14,12 @@
  */
 package io.ddd4j.micronaut.subject;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.memory.InMemorySubject;
+import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.micronaut.context.BeanContext;
 
 import java.util.Objects;

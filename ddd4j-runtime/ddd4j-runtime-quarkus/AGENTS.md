@@ -1,6 +1,6 @@
 # ddd4j-runtime-quarkus
 
-**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。现有公开路径按迁移约束保留。
+**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。迁包时按 9.3 同步更新引用和原生注册点。
 
 [本模块回归入口](#module-verification) · [上级运行时指南](../AGENTS.md) · [仓库指南](../../AGENTS.md)
 
@@ -18,6 +18,12 @@ flowchart TB
     Basic --> Core["ddd4j-core 契约与公共算法"]
     Projection --> Core
 ```
+
+### CDI 解析与核心静态门面的两个启动入口
+
+[DddContextInitializer.onStart](src/main/java/io/ddd4j/quarkus/context/DddContextInitializer.java) 收到 Quarkus `StartupEvent` 后，分别检查发布器、主体、i18n 和命令总线是否能唯一解析。满足条件才将就绪贡献者和四个服务交给 [Ddd4jQuarkusRuntime.start](src/main/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntime.java)。未满足条件会记录原因并返回。遇到应用已启动但核心服务缺失，先检查 CDI 候选是否缺少或有歧义。
+
+[DddInitializer.onStart](src/main/java/io/ddd4j/quarkus/DddInitializer.java) 是另一条具体路径，它保存原 provider 并将 CDI 的 i18n、主体接到核心门面，停止时处理恢复。业务翻译通过 [I18nKit](../../ddd4j-core/src/main/java/io/ddd4j/core/util/I18nKit.java) 读取当前 provider。修改 CDI 生命周期必须明白哪一个入口注册了哪一个对象，避免一次关闭误清另一个宿主的注册。
 
 ## 二、本模块源码与变更入口
 

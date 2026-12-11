@@ -14,12 +14,12 @@
  */
 package io.ddd4j.helidon.subject;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.memory.InMemorySubject;
+import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import java.util.Objects;
 import java.util.function.Supplier;
 

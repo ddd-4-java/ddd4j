@@ -14,11 +14,11 @@
  */
 package io.ddd4j.web.core.auth;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.subject.memory.InMemorySubject;
+import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.web.core.context.WebRequestContext;
 import io.ddd4j.web.core.context.WebContextScope;

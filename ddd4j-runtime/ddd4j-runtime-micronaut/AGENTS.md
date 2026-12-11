@@ -1,6 +1,6 @@
 # ddd4j-runtime-micronaut
 
-**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。现有公开路径按迁移约束保留。
+**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。迁包时按 9.3 同步更新引用和原生注册点。
 
 [本模块回归入口](#module-verification) · [上级运行时指南](../AGENTS.md) · [仓库指南](../../AGENTS.md)
 
@@ -20,6 +20,12 @@ flowchart TB
     Basic --> Core["ddd4j-core 契约与公共算法"]
     Projection --> Core
 ```
+
+### Bean 工厂在哪里决定启动投影
+
+[Ddd4jMicronautFactory.runtime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 从 BeanContext 取得核心服务及 readiness 贡献者，先校验显式投影配置，仅在开启时解析 `ViewManager`，然后创建并启动 [Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java)。[Ddd4jMicronautRuntime.start](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java) 先启动可选 manager，再注册核心服务和主体。中途失败会走关闭路径并保留原始错误。
+
+[MicronautCommandFactory](src/main/java/io/ddd4j/micronaut/command/MicronautCommandFactory.java) 负责向容器提供命令总线与注册表。排查命令没有匹配执行器应从工厂及注册来源查起，投影启动失败则看显式配置和 manager 的依赖。HTTP 请求线程上的身份传播由 Web 模块处理，不在这些单例工厂里缓存。
 
 ## 二、本模块源码与变更入口
 

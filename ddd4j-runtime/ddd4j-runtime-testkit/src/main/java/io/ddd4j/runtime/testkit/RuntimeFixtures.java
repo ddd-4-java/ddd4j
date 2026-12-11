@@ -20,8 +20,6 @@ import io.ddd4j.core.subject.Subject;
 import java.util.Locale;
 import org.junit.jupiter.api.Assertions;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
@@ -32,6 +30,8 @@ import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.ReadinessResult;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.memory.InMemorySubject;
+import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 
 import java.util.List;
 import java.util.Map;

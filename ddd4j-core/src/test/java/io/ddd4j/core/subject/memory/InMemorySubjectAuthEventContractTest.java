@@ -12,9 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.cache.subject;
+package io.ddd4j.core.subject.memory;
 
-import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
 import io.ddd4j.core.auth.event.AuthFailedEvent;
@@ -23,7 +22,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -45,20 +43,13 @@ class InMemorySubjectAuthEventContractTest {
     private InMemorySubject subject;
 
     /**
-     * 清除当前线程的主体并注销测试使用的会话和账号状态缓存。
+     * 注销用例建立的会话并清除当前线程绑定。
      */
     @AfterEach
     void tearDown() {
         if (Objects.nonNull(subject)) {
+            subject.logout();
             subject.clear();
-        }
-        for (String name : Arrays.asList(
-                InMemorySubject.PRINCIPALS_BY_TOKEN_CACHE,
-                InMemorySubject.PRINCIPALS_BY_LOGIN_ID_CACHE,
-                InMemorySubject.TOKEN_BY_LOGIN_ID_CACHE,
-                InMemorySubject.DISABLED_UNTIL_CACHE,
-                InMemorySubject.CURRENT_TOKEN_CACHE)) {
-            CacheKit.unregister(name);
         }
     }
 

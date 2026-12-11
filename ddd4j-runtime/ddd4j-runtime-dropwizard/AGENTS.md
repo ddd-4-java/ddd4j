@@ -1,6 +1,6 @@
 # ddd4j-runtime-dropwizard
 
-**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。现有公开路径按迁移约束保留。
+**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。迁包时按 9.3 同步更新引用和原生注册点。
 
 [本模块回归入口](#module-verification) · [上级运行时指南](../AGENTS.md) · [仓库指南](../../AGENTS.md)
 
@@ -18,6 +18,12 @@ flowchart TB
     Basic --> Core["ddd4j-core 契约与公共算法"]
     Projection --> Core
 ```
+
+### Bundle 组装，Environment 管启停
+
+[Ddd4jBundle.run](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java) 用宿主传入的监听器和执行器组装发布器、命令总线和主体。启用投影时由 [DropwizardProjectionFactory.create](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionFactory.java) 创建视图管理器。随后它把 `ddd4j-readiness` 注册到 healthChecks，并把 [Ddd4jDropwizardRuntime](src/main/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntime.java) 交给 `environment.lifecycle().manage`。此时 Bundle 已组装完毕，实际启停由 Dropwizard 生命周期驱动。
+
+添加外部依赖时，在 Bundle 入口表明谁提供、谁关闭。添加命令时，把执行器交给现有集合。Jersey 资源和 HTTP 过滤器由 [Ddd4jDropwizardWebBundle](../../ddd4j-web/ddd4j-web-dropwizard/src/main/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardWebBundle.java) 注册，调用业务和管理运行时各有自己的安装入口。
 
 ## 二、本模块源码与变更入口
 

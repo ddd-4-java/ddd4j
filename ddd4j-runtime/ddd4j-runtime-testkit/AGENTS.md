@@ -19,6 +19,12 @@ flowchart TB
     Projection --> Core
 ```
 
+### 把宿主的原生生命周期接到同一组断言
+
+[RuntimeContractAdapter](src/main/java/io/ddd4j/runtime/testkit/RuntimeContractAdapter.java) 将一个真实宿主的启动、服务访问、就绪状态和关闭函数映射到 [RuntimeContract](src/main/java/io/ddd4j/runtime/testkit/RuntimeContract.java)。[AbstractRuntimeContractTest.shouldRegisterServicesAndCleanThemOnClose](src/main/java/io/ddd4j/runtime/testkit/AbstractRuntimeContractTest.java) 用该契约启动宿主，核对可见服务及请求级覆盖，再关闭并检查清理。新增 runtime 时应把这些函数接到真实的装配入口，否则断言只能覆盖测试替身。
+
+命令和投影有专门的 [CqrsRuntimeContract](src/main/java/io/ddd4j/runtime/testkit/CqrsRuntimeContract.java)，暴露总线、视图管理器、调度器和检查点仓储。例如 [GuiceRuntimeContractTest](../ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/GuiceRuntimeContractTest.java) 把真实 Injector 接到这组断言。这个模块拥有共同的可观察行为。Bean 如何发现、调度器由谁创建以及关闭时哪些容器引用要释放，仍需在相应 runtime 的契约适配器中表达。
+
 ## 二、本模块源码与变更入口
 
 源码根包为 [io.ddd4j.runtime.testkit](src/main/java/io/ddd4j/runtime/testkit/)。公共契约会随测试工件发布，修改签名时需要同时查找派生用例。

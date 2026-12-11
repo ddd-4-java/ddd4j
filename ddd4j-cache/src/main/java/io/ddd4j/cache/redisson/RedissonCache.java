@@ -581,7 +581,6 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * @return 根据执行路径返回<code>null</code>、<code>newValue</code>
      */
     @Override
-    @SuppressWarnings("unchecked")
     public V compareAndSet(String key, long expireSeconds, CASOperation<V, V> operation) {
         String cachedKey = key(key);
         int maxTries = operation.maxRetries() > 0 ? operation.maxRetries() : 16;
@@ -590,7 +589,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
             String currentJson = bucket.get();
             V currentValue = deserialize(currentJson);
 
-            io.ddd4j.core.cache.GetsResponse<V> resp = new io.ddd4j.core.cache.GetsResponse<V>() {
+            GetsResponse<V> resp = new GetsResponse<V>() {
                 @Override
                 public String key() {
                     return cachedKey;

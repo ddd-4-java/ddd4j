@@ -2,7 +2,7 @@
 
 本指南适用于 [ddd4j-runtime](pom.xml) 下七个生产运行时和共享测试模块。修改前先读[仓库指南](../AGENTS.md)和对应模块的指引。当前分支为 2.0.x，遵守 JDK 17、Spring 6 的兼容要求。
 
-**新增实现、调整包结构和审查目录时，必须遵守[第九节「运行时目录标准」](#runtime-layout-standard)。** 第二至七节记录当前实现，第八节区分待治理项与必须保留的框架差异。现有公开路径有兼容性约束，不得借日常维护顺带迁移。
+**新增实现、调整包结构和审查目录时，必须遵守[第九节「运行时目录标准」](#runtime-layout-standard)。** 第二至七节记录当前实现，第八节区分待治理项与必须保留的框架差异。变更既有入口时同步修改所有实际引用和原生注册点。
 
 ## 一、整体架构与运行时边界
 
@@ -54,6 +54,12 @@ Spring MVC 和 WebFlux 共用 Spring Runtime，Javalin 使用 Guice 接线。聚
 | [ddd4j-runtime-vertx](ddd4j-runtime-vertx/AGENTS.md) | Vert.x EventBus 的本地分发、命令和投影生命周期 |
 | [ddd4j-runtime-helidon](ddd4j-runtime-helidon/AGENTS.md) | Helidon MP 的 CDI 扩展、配置与显式投影 |
 | [ddd4j-runtime-dropwizard](ddd4j-runtime-dropwizard/AGENTS.md) | Dropwizard Bundle 的资源注册、就绪检查与关闭 |
+
+### 七种容器共同交付什么
+
+把同一笔订单命令交给不同容器时，业务仍依赖 Core 的命令接口。Spring 在 [SpringCommandBus.afterSingletonsInstantiated](ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/command/SpringCommandBus.java) 收集执行器，Guice 在 [GuiceCommandModule.commandBus](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCommandModule.java) 枚举绑定。Dropwizard 则从 Bundle 的执行器集合组装总线。适配器决定“容器里有哪些执行器、何时可用”，业务命令与执行结果的含义由核心契约和业务实现决定。
+
+投影让这个边界更明显。[VertxProjectionFactory.borrowed](ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 接受宿主提供的调度器，[Ddd4jHelidonExtension.start](ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 从 CDI 解析显式启用的视图管理器。视图、事件来源与检查点要在装配处会合，调度器和容器引用还须有明确的关闭者。第九节据此划分目录，定位职责时先追入口与资源所有者。
 
 ## 二、七种运行时的目录现状与演进
 
@@ -133,9 +139,9 @@ Spring、Quarkus、Guice 保留了组合注解、上下文和检查点适配等�
 
 ### 4.3 Guice 与 Javalin
 
-[GuiceRuntimeModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceRuntimeModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
+[GuiceDddModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceDddModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
 
-- `GuiceRuntimeModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [GuiceProjectionModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)，并绑定事件读取器和位置仓储。
+- `GuiceDddModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [GuiceProjectionModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)，并绑定事件读取器和位置仓储。
 - 完整模块的 `configure()` 默认绑定内存仓储，`ViewManager` 和 `ViewScheduler` 同时绑定到 `GuiceViewManager` 单例。因而当前 `scheduler` 下只有 Javalin 专属调度实现。拆分时要保留单例、线程池、调度取消和关闭语义。
 - Javalin 的命令、投影和调度入口分别位于 `command/javalin/JavalinCommandBus`、`projection/javalin/JavalinProjectionViewManager`、`scheduler/javalin/JavalinProjectionScheduler`。保留显式工厂及专属子包。
 - 基础、命令、投影、JDBC、扫描绑定及可选能力 Module 的实现都在 `module`。应用从该包直接引用对应的 Module。变更绑定或 provider 签名时核实基础 Injector 的可选依赖隔离。
@@ -298,7 +304,7 @@ io.ddd4j.{framework}
 
 1. **六个核心目录必须齐全。** `command`、`event`、`i18n`、`projection`、`scheduler`、`subject` 均须有实际实现或装配代码。允许由职责下的专属子包提供实现，如 Guice 的 `scheduler/javalin`。
 2. **同一职责使用相同名称和层级。** 先按职责归类，再按确有差异的技术实现细分。禁止重新引入 `io.ddd4j.{framework}.cqrs` 或把旧 `io.ddd4j.data` 包放回 Runtime。源码物理路径与 Java 包声明必须一致。
-3. **可选能力有实现时必须归入对应目录。** 先区分能力实现与容器接线。单一职责的工厂、提供器、注册器放在对应职责下，框架级配置、属性、注入模块及扩展分别归 `config`、`properties`、`module`、`extension`。已有公开入口按 9.3 保持兼容。兼容类只保留必要的构造、转发或 SPI 入口，实际装配和回调仍归对应职责包。
+3. **可选能力有实现时必须归入对应目录。** 先区分能力实现与容器接线。单一职责的工厂、提供器、注册器放在对应职责下，框架级配置、属性、注入模块及扩展分别归 `config`、`properties`、`module`、`extension`。迁包按 9.3 同步更新调用方以及 CDI、SPI 等原生注册点。当前未发布的类型直接迁移到目标包，并移除旧路径。
 4. **禁止为对称补空目录或空实现。** 不用占位类、空接口、仅含包说明的目录或无实际作用的转发层凑齐结构。每种运行时都须支持接入持久检查点仓储，框架自有的适配归 `repository`，外部提供的实现通过 SPI 或显式参数接入。只有框架原生健康检查适配才需要 `health`。
 5. **通用工具优先复用 `ddd4j-kit`。** 先核对已有方法、编译依赖与行为差异。不能因 Spring 存在历史 `util` 就在其他 Runtime 复制通用工具包。
 6. **公共契约和公共算法归 `ddd4j-core`。** 命令路由、事件回放、投影处理等共同行为复用内核。运行时适配器只处理具体框架的发现、调用、代理和生命周期差异。

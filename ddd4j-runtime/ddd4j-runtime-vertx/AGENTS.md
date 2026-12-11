@@ -1,6 +1,6 @@
 # ddd4j-runtime-vertx
 
-**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。现有公开路径按迁移约束保留。
+**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。迁包时按 9.3 同步更新引用和原生注册点。
 
 [本模块回归入口](#module-verification) · [上级运行时指南](../AGENTS.md) · [仓库指南](../../AGENTS.md)
 
@@ -18,6 +18,12 @@ flowchart TB
     Basic --> Core["ddd4j-core 契约与公共算法"]
     Projection --> Core
 ```
+
+### Vert.x 实例、投影调度器与工作线程各归谁
+
+[Ddd4jVertxRuntime.create](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java) 建立基础运行时。要让视图消费事件，沿 [Ddd4jVertxRuntime.createWithProjection](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java) 显式提供检查点仓储、事件读取器和视图。[VertxProjectionFactory.owned](src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 用 Vert.x 创建管理器所需调度资源，[VertxProjectionFactory.borrowed](src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 接受宿主现有的调度器。关闭时应尊重这两种资源来源。
+
+显式传给 [VertxCommandBus.create](src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) 的执行器决定命令映射，[VertxDomainEventPublisher](src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java) 将领域事件接到 EventBus。这条本地发布路径和从可恢复游标重读事件的投影路径有不同的输入。有在线订阅者并不说明重启后能补齐视图。
 
 ## 二、本模块源码与变更入口
 

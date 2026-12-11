@@ -1,6 +1,6 @@
 # ddd4j-runtime-guice
 
-**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。现有公开路径按迁移约束保留。
+**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。迁包时按 9.3 同步更新引用和原生注册点。
 
 [本模块回归入口](#module-verification) · [上级运行时指南](../AGENTS.md) · [仓库指南](../../AGENTS.md)
 
@@ -8,7 +8,7 @@
 
 Guice 绑定、可选能力与 Javalin 运行时接线。Guice 管理依赖注入，Javalin 负责 HTTP。两种接入共用本模块。保持基础装配可在裁掉可选组件的 JVM 中独立启动，Javalin Web 依赖由使用方显式引入。
 
-本指南适用于 2.0.x（JDK 17）。绑定入口见 [GuiceRuntimeModule](src/main/java/io/ddd4j/guice/module/GuiceRuntimeModule.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+本指南适用于 2.0.x（JDK 17）。绑定入口见 [GuiceDddModule](src/main/java/io/ddd4j/guice/module/GuiceDddModule.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -19,6 +19,12 @@ flowchart TB
     Projection --> Core
 ```
 
+### Injector 的绑定何时成为可分派的命令
+
+[GuiceCommandModule.commandBus](src/main/java/io/ddd4j/guice/module/GuiceCommandModule.java) 遍历 `Injector.getAllBindings()`，筛出具体执行器，从对应 Key 取得实例，再构造 [GuiceCommandBus](src/main/java/io/ddd4j/guice/command/GuiceCommandBus.java)。因此宿主声明的绑定方式会影响发现结果。只实现了执行器接口、却从未纳入当前 Injector 的类，不会凭类路径自动进入这次扫描。
+
+[GuiceDddModule.basic](src/main/java/io/ddd4j/guice/module/GuiceDddModule.java) 安装核心模块、EventBus 和命令模块。完整入口另有投影等绑定。[GuiceCoreModule](src/main/java/io/ddd4j/guice/module/GuiceCoreModule.java) 定义基础绑定，[Ddd4jGuiceRuntime.start](src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java) 将已组装服务注册到核心。新增可选后端时从负责该能力的 Guice Module 接入。新命令的业务检查归执行器。这样一次 Injector 的创建、注册与关闭可以完整追踪，不依赖其他框架的启动事件。
+
 ## 二、本模块源码与变更入口
 
 源码根包为 [io.ddd4j.guice](src/main/java/io/ddd4j/guice/)。下表用于定位当前实现。新增代码的归属与保留路径见[第九节](#runtime-layout-standard)。
@@ -26,7 +32,7 @@ flowchart TB
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
 | 基础绑定 | [GuiceCoreModule](src/main/java/io/ddd4j/guice/module/GuiceCoreModule.java) | `basic()` 与完整入口各安装一次。共享运行时、事件发布器、主体和国际化绑定，命令发现及可选依赖仍由入口选择 |
-| 基础与完整绑定 | [GuiceRuntimeModule](src/main/java/io/ddd4j/guice/module/GuiceRuntimeModule.java)、[Ddd4jGuiceRuntime](src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java) | 先确认使用 basic() 还是完整模块，再查绑定与清理 |
+| 基础与完整绑定 | [GuiceDddModule](src/main/java/io/ddd4j/guice/module/GuiceDddModule.java)、[Ddd4jGuiceRuntime](src/main/java/io/ddd4j/guice/Ddd4jGuiceRuntime.java) | 先确认使用 basic() 还是完整模块，再查绑定与清理 |
 | 命令入口 | [GuiceCommandModule](src/main/java/io/ddd4j/guice/module/GuiceCommandModule.java)、[GuiceCommandBus](src/main/java/io/ddd4j/guice/command/GuiceCommandBus.java)、[JavalinCommandBus](src/main/java/io/ddd4j/guice/command/javalin/JavalinCommandBus.java) | 分别定位注入入口与显式创建入口 |
 | 显式投影 | [GuiceProjectionModule](src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)、[GuiceJdbcProjectionModule](src/main/java/io/ddd4j/guice/module/GuiceJdbcProjectionModule.java) | 检查读取器、仓储和启动绑定 |
 | Javalin 视图 | [JavalinProjectionViewManager](src/main/java/io/ddd4j/guice/projection/javalin/JavalinProjectionViewManager.java)、[JavalinProjectionScheduler](src/main/java/io/ddd4j/guice/scheduler/javalin/JavalinProjectionScheduler.java) | 核对显式调度器、视图集合与资源所有权 |
@@ -51,9 +57,9 @@ flowchart TB
 
 ## 四、Guice / Javalin 的装配入口与生命周期
 
-[GuiceRuntimeModule](src/main/java/io/ddd4j/guice/module/GuiceRuntimeModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
+[GuiceDddModule](src/main/java/io/ddd4j/guice/module/GuiceDddModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
 
-- `GuiceRuntimeModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [GuiceProjectionModule](src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)，并绑定事件读取器和位置仓储。
+- `GuiceDddModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [GuiceProjectionModule](src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)，并绑定事件读取器和位置仓储。
 - 完整模块的 `configure()` 默认绑定内存仓储，`ViewManager` 和 `ViewScheduler` 同时绑定到 `GuiceViewManager` 单例。因而当前 `scheduler` 下只有 Javalin 专属调度实现。拆分时要保留单例、线程池、调度取消和关闭语义。
 - Javalin 的命令、投影和调度入口分别位于 `command/javalin/JavalinCommandBus`、`projection/javalin/JavalinProjectionViewManager`、`scheduler/javalin/JavalinProjectionScheduler`。保留显式工厂及专属子包。
 - 基础、命令、投影、JDBC、扫描绑定及可选能力 Module 的实现都在 `module`。应用从该包直接引用对应的 Module。变更绑定或 provider 签名时核实基础 Injector 的可选依赖隔离。

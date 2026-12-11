@@ -1,6 +1,6 @@
 # ddd4j-runtime-spring
 
-**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。现有公开路径按迁移约束保留。
+**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。迁包时按 9.3 同步更新引用和原生注册点。
 
 [本模块回归入口](#module-verification) · [上级运行时指南](../AGENTS.md) · [仓库指南](../../AGENTS.md)
 
@@ -18,6 +18,12 @@ flowchart TB
     Basic --> Core["ddd4j-core 契约与公共算法"]
     Projection --> Core
 ```
+
+### 命令执行器在容器的哪个时刻可见
+
+[SpringCommandConfig](src/main/java/io/ddd4j/spring/config/SpringCommandConfig.java) 为没有自定义总线的应用提供默认接入。在容器发现模式下，[SpringCommandBus.afterSingletonsInstantiated](src/main/java/io/ddd4j/spring/command/SpringCommandBus.java) 等待单例就绪，再从 `ApplicationContext` 取得 `CommandExecutor` Bean 并建立命令映射。消费者拿到的是 Spring 管理的执行器，因此声明在执行器上的事务或其他代理行为也需要经这个 Bean 调用。
+
+命令匹配异常应从发现的 Bean 与命令类型检查。投影视图的启动、调度与关闭沿 [SpringProjectionConfig](src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java) 独立装配。两个功能共享 Spring 容器，一个命令能分派并不能说明另一个投影已有事件源和持久检查点。
 
 ## 二、本模块源码与变更入口
 

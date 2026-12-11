@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.cache.subject;
+package io.ddd4j.core.subject.memory;
 
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.constant.ContextConstants;

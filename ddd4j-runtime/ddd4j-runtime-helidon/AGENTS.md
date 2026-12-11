@@ -1,6 +1,6 @@
 # ddd4j-runtime-helidon
 
-**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。现有公开路径按迁移约束保留。
+**[第九节「运行时目录标准」](#runtime-layout-standard)为强制标准。** 新增实现、移动包和审查目录时按本节执行。迁包时按 9.3 同步更新引用和原生注册点。
 
 [本模块回归入口](#module-verification) · [上级运行时指南](../AGENTS.md) · [仓库指南](../../AGENTS.md)
 
@@ -18,6 +18,12 @@ flowchart TB
     Basic --> Core["ddd4j-core 契约与公共算法"]
     Projection --> Core
 ```
+
+### CDI 部署完成后如何组装与回收
+
+[Ddd4jHelidonExtension.start](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 观察 `AfterDeploymentValidation`。[HelidonBeanResolver](src/main/java/io/ddd4j/helidon/extension/HelidonBeanResolver.java) 帮它选择 CDI Bean，已有 `CommandBus` 会被采用，否则以发现的命令执行器构建默认总线。扩展注册 readiness，启动 [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)，再按显式配置启动视图管理器。任一步失败都会进入该扩展的停止路径。
+
+CDI 查到的 Bean 引用及其创建上下文由扩展按生命周期管理。请求主体则在请求发生时查找。修改扩展发现、默认实现或关闭逻辑时，沿这条部署链找所有者。HTTP 请求与响应的成对清理可对照 [Ddd4jHelidonResponseFilter](../../ddd4j-web/ddd4j-web-helidon/src/main/java/io/ddd4j/web/helidon/Ddd4jHelidonResponseFilter.java)，其生命周期只覆盖一次请求。
 
 ## 二、本模块源码与变更入口
 
