@@ -8241,6 +8241,440 @@
           ]
         }
       }
+    },
+    {
+      "id": "WEB-CRUD-REPOSITORY-WRITE",
+      "description": "Web CRUD 通过对应的新增、仅更新和批量仓储入口执行写入。",
+      "caseNames": {
+        "1.0.x": [
+          "updateBatchMustUseBatchUpdatePortInsteadOfIndividualSaves",
+          "updateMustUseUpdateOnlyInsteadOfUpsert",
+          "saveBatchMustUseBatchPortInsteadOfIndividualSaves",
+          "saveMustUseExplicitUpsert"
+        ],
+        "2.0.x": [
+          "updateBatchMustUseBatchUpdatePortInsteadOfIndividualSaves",
+          "updateMustUseUpdateOnlyInsteadOfUpsert",
+          "saveBatchMustUseBatchPortInsteadOfIndividualSaves",
+          "saveMustUseExplicitUpsert"
+        ],
+        "3.0.x": [
+          "updateBatchMustUseBatchUpdatePortInsteadOfIndividualSaves",
+          "updateMustUseUpdateOnlyInsteadOfUpsert",
+          "saveBatchMustUseBatchPortInsteadOfIndividualSaves",
+          "saveMustUseExplicitUpsert"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/AggregateControllerContractTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/AggregateControllerContractTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/AggregateControllerContractTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "WEB-QUERY-STRICT-UNIQUE",
+      "description": "严格唯一查询拒绝多条记录，现有首条查询契约保持兼容。",
+      "caseNames": {
+        "1.0.x": [
+          "findExactlyOneMustRejectMultipleRowsButKeepLegacyFirstSemantics"
+        ],
+        "2.0.x": [
+          "findExactlyOneMustRejectMultipleRowsButKeepLegacyFirstSemantics"
+        ],
+        "3.0.x": [
+          "findExactlyOneMustRejectMultipleRowsButKeepLegacyFirstSemantics"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/LegacyQueryBinderTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/LegacyQueryBinderTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/LegacyQueryBinderTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "DATA-MYBATISPLUS-AGGREGATE-BATCH",
+      "description": "MyBatis-Plus 批量修改使用业务键、保留填充，并验证 JDBC 失败不会被当作成功。",
+      "caseNames": {
+        "1.0.x": [
+          "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
+          "updateBatchCountsActualRowsAndPreservesUpdateFill",
+          "deleteByKeyAndBatchDeleteUseBusinessKeyWrapper",
+          "saveBatchCopiesGeneratedIdsAndCreateFieldsBackToAggregates",
+          "updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels",
+          "nullElementsAreRejectedBeforeWriting",
+          "fillUsesBoundedBatchesAndPropagatesFailures",
+          "upsertDelegatesLongAndInheritedIdsToComponent",
+          "emptyBatchesDoNotTouchMapper"
+        ],
+        "2.0.x": [
+          "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
+          "updateBatchCountsActualRowsAndPreservesUpdateFill",
+          "deleteByKeyAndBatchDeleteUseBusinessKeyWrapper",
+          "saveBatchCopiesGeneratedIdsAndCreateFieldsBackToAggregates",
+          "updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels",
+          "nullElementsAreRejectedBeforeWriting",
+          "fillUsesBoundedBatchesAndPropagatesFailures",
+          "upsertDelegatesLongAndInheritedIdsToComponent",
+          "emptyBatchesDoNotTouchMapper"
+        ],
+        "3.0.x": [
+          "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
+          "updateBatchCountsActualRowsAndPreservesUpdateFill",
+          "deleteByKeyAndBatchDeleteUseBusinessKeyWrapper",
+          "saveBatchCopiesGeneratedIdsAndCreateFieldsBackToAggregates",
+          "updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels",
+          "nullElementsAreRejectedBeforeWriting",
+          "fillUsesBoundedBatchesAndPropagatesFailures",
+          "upsertDelegatesLongAndInheritedIdsToComponent",
+          "emptyBatchesDoNotTouchMapper"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateBatchTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateBatchTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateBatchTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "PROJECTION-JPA-CONDITIONAL-COMMIT-POSTGRES",
+      "description": "JPA 以真实 PostgreSQL 验证过期批次、竞争回滚、视图失败和首次提交。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresPositionAdvanceDuringViewWorkRollsBackView",
+          "stalePostgresPositionSkipsViewWork",
+          "postgresViewFailureRollsBackBothChanges",
+          "firstCommitInsertsPostgresViewAndCheckpointTogether"
+        ],
+        "2.0.x": [
+          "postgresPositionAdvanceDuringViewWorkRollsBackView",
+          "stalePostgresPositionSkipsViewWork",
+          "postgresViewFailureRollsBackBothChanges",
+          "firstCommitInsertsPostgresViewAndCheckpointTogether"
+        ],
+        "3.0.x": [
+          "postgresPositionAdvanceDuringViewWorkRollsBackView",
+          "stalePostgresPositionSkipsViewWork",
+          "postgresViewFailureRollsBackBothChanges",
+          "firstCommitInsertsPostgresViewAndCheckpointTogether"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "PROJECTION-R2DBC-CONDITIONAL-COMMIT-POSTGRES",
+      "description": "R2DBC 以真实 PostgreSQL 验证过期批次、竞争回滚及视图与检查点原子提交。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresStalePositionSkipsViewWork",
+          "postgresCommitUpdatesViewAndCheckpointTogether",
+          "postgresConcurrentAdvanceRollsBackViewWork",
+          "postgresViewFailureRollsBackBothChanges"
+        ],
+        "2.0.x": [
+          "postgresStalePositionSkipsViewWork",
+          "postgresCommitUpdatesViewAndCheckpointTogether",
+          "postgresConcurrentAdvanceRollsBackViewWork",
+          "postgresViewFailureRollsBackBothChanges"
+        ],
+        "3.0.x": [
+          "postgresStalePositionSkipsViewWork",
+          "postgresCommitUpdatesViewAndCheckpointTogether",
+          "postgresConcurrentAdvanceRollsBackViewWork",
+          "postgresViewFailureRollsBackBothChanges"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-JPA-OUTBOX-INBOX-POSTGRES",
+      "description": "JPA 投递存储在真实 PostgreSQL 验证 Inbox 去重及 Outbox 认领与租约。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresInboxAllowsOnlyOneConcurrentFirstRecord",
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ],
+        "2.0.x": [
+          "postgresInboxAllowsOnlyOneConcurrentFirstRecord",
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ],
+        "3.0.x": [
+          "postgresInboxAllowsOnlyOneConcurrentFirstRecord",
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-R2DBC-OUTBOX-INBOX-POSTGRES",
+      "description": "R2DBC 投递存储在真实 PostgreSQL 验证认领、恢复、去重与调用方回滚。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresCompetingClaimHasOnlyOneOwner",
+          "postgresExpiredLeaseAndDeadReplayRecover",
+          "postgresInboxDeduplicatesPerConsumer",
+          "postgresWriterAndInboxRollbackWithCallerTransaction"
+        ],
+        "2.0.x": [
+          "postgresCompetingClaimHasOnlyOneOwner",
+          "postgresExpiredLeaseAndDeadReplayRecover",
+          "postgresInboxDeduplicatesPerConsumer",
+          "postgresWriterAndInboxRollbackWithCallerTransaction"
+        ],
+        "3.0.x": [
+          "postgresCompetingClaimHasOnlyOneOwner",
+          "postgresExpiredLeaseAndDeadReplayRecover",
+          "postgresInboxDeduplicatesPerConsumer",
+          "postgresWriterAndInboxRollbackWithCallerTransaction"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-delivery-r2dbc/src/test/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-delivery-r2dbc/src/test/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-delivery-r2dbc/src/test/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-RELAY-R2DBC-POSTGRES-KAFKA",
+      "description": "真实 Kafka 不可用时保留 PostgreSQL 检查点，重连后的原生发送确认推动检查点。",
+      "caseNames": {
+        "1.0.x": [
+          "unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint"
+        ],
+        "2.0.x": [
+          "unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint"
+        ],
+        "3.0.x": [
+          "unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-RELAY-ESDB-RECOVERY",
+      "description": "EventStoreDB relay 跳过未匹配事件，并在消息发送恢复后追平。",
+      "caseNames": {
+        "1.0.x": [
+          "relayAdvancesPastUnmatchedEventsOnRealEventStoreDb",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnRealEventStoreDb"
+        ],
+        "2.0.x": [
+          "relayAdvancesPastUnmatchedEventsOnRealEventStoreDb",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnRealEventStoreDb"
+        ],
+        "3.0.x": [
+          "relayAdvancesPastUnmatchedEventsOnRealEventStoreDb",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnRealEventStoreDb"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelayIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelayIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelayIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ORDER-NATIVE-RELIABLE-DELIVERY",
+      "description": "真实 MySQL、Kafka 与 RabbitMQ 验证订单投递去重、事务回滚、重投与连接恢复。",
+      "caseNames": {
+        "1.0.x": [
+          "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+          "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+          "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+          "rabbitUnroutableMessageReschedulesAndCanRecover",
+          "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+          "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes"
+        ],
+        "2.0.x": [
+          "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+          "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+          "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+          "rabbitUnroutableMessageReschedulesAndCanRecover",
+          "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+          "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes"
+        ],
+        "3.0.x": [
+          "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+          "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+          "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+          "rabbitUnroutableMessageReschedulesAndCanRecover",
+          "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+          "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        }
+      }
     }
   ]
 }
