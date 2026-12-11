@@ -2265,9 +2265,9 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/Ddd4jProjectionGuiceModule.java",
       "sourceSha256": [
-        "3a4beac885c47e9874c7201687b35533d27520e620e5e5f197c7854c5f42de9b",
-        "d12e0507133f4a5d7cfbb3cc07b134cd46973907d67f2002b620b8f4acb88d48",
-        "d12e0507133f4a5d7cfbb3cc07b134cd46973907d67f2002b620b8f4acb88d48"
+        "beb0c1de6919bea79dc0bf7b220a3e0e94df76ed1d8e81806876db090b1ddd84",
+        "bf0888ef10fb94b6f8a3270da2e46cf4be723f5db12959975accc40c9af1dece",
+        "bf0888ef10fb94b6f8a3270da2e46cf4be723f5db12959975accc40c9af1dece"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java",
       "testSha256ByJdk": {
@@ -3317,13 +3317,17 @@
     {
       "path": "ddd4j-core/src/main/java/io/ddd4j/core/i18n/I18nProvider.java",
       "sourceSha256": [
-        "271a4c616b1e30b8a9169c3c0a1ffd749e48bd3716428303631ba41678eddcb4",
-        "8c14af8c6d9a29a02a4af817d041c34cee49d645bd765480d5248e18b76aa211",
-        "8c14af8c6d9a29a02a4af817d041c34cee49d645bd765480d5248e18b76aa211"
+        "382a8140e51d05b21c8411520337a10a9fa2f648ab507dc79ff464c55a8223a3",
+        "a1a3f1dca00b06de0ae6c5795d357c917b75533d024f7f06aa4ceb871262e117",
+        "a1a3f1dca00b06de0ae6c5795d357c917b75533d024f7f06aa4ceb871262e117"
       ],
       "evidence": "ddd4j-core/src/test/java/io/ddd4j/core/i18n/I18nProviderDefaultContractTest.java",
-      "testSha256": "de80b55a803126da27063ea1d516fd4406511252e912fa3533eb02e7b5ed6932",
-      "reason": "三线相同默认国际化资源命中与纯文本回退契约；JDK 8 使用匿名实现及嵌套辅助类，高两线使用 lambda 和接口私有静态方法，源码与共同测试均锁定 回退仅替换模板占位符，参数中的花括号按原文保留。"
+      "reason": "三线回退均只替换原始模板里的占位符，参数中的花括号按字面量保留。Java 8 使用匿名实现和嵌套辅助类，Java 17、21 使用 lambda 和接口私有静态方法。",
+      "testSha256ByJdk": {
+        "8": "d2530ea4df22404429ef18dd280a0eea8effb73f5a09788b0360ee98faa0c60d",
+        "17": "1ee7586719d945a011d1f2dd7ab2ce81460bf900f3dad6ecbd4005986123ba44",
+        "21": "6f84a3a28bad86334518f2b1792497fc4bafbec6f3eded2fc184dbcbd908e071"
+      }
     },
     {
       "path": "ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/BrokerType.java",

@@ -37,6 +37,15 @@ class I18nProviderDefaultContractTest {
                 I18nProvider.DEFAULT.getMessage("Order {} belongs to {}", 42, "tenant-a"));
     }
 
+    /** 原始模板中的占位符按序替换，参数中的大括号按字面量保留。 */
+    @Test
+    void unknownKeyShouldNotTreatBracesInArgumentsAsPlaceholders() {
+        assertEquals("Repository {} belongs to inventory",
+                I18nProvider.DEFAULT.getMessage("Repository {} belongs to {}", "{}", "inventory"));
+        assertEquals("{} plus {} and {}",
+                I18nProvider.DEFAULT.getMessage("{} plus {} and {}", "{}", "{}"));
+    }
+
     /** \u9a8c\u8bc1<code>I18nProvider.DEFAULT.getMessage("Value {} / {}", (Object) null)</code> \u7b49\u4e8e <code>"Value null / {}"</code>\u3002 */
     @Test
     void unknownKeyShouldRenderNullAndLeaveUnusedPlaceholder() {

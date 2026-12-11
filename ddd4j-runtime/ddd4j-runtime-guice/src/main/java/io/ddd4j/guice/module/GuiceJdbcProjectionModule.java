@@ -33,7 +33,7 @@ import java.util.Objects;
  * <pre>{@code
  * DataSource dataSource = ... // 由业务方提供（如 HikariCP）
  * Injector injector = Guice.createInjector(
- *     Modules.override(new GuiceRuntimeModule())
+ *     Modules.override(new GuiceDddModule())
  *            .with(new GuiceJdbcProjectionModule(dataSource))
  * );
  * }</pre>

@@ -895,6 +895,18 @@
     }
   },
   "unsupported": {
+    "org.graalvm.sdk:nativeimage": {
+      "8": {
+        "reason": "Google BOM 间接管理的构件包含 Java 11 基础字节码。Java 8 默认 reactor 未声明该 SDK，依赖对齐检查拒绝将其声明为本线支持的依赖。",
+        "requires_jdk": 11
+      }
+    },
+    "org.apache.derby:derbyshared": {
+      "17": {
+        "reason": "2026-11-18 移除仓库未使用的旧管理声明；Apache Derby 已于 2025-10-10 退休；仓库未引用。替代方向：已有 H2 / HSQLDB 或应用所选数据库；不自动迁移数据",
+        "status": "unsupported-retired"
+      }
+    },
     "com.typesafe.akka:akka-remote_3": {
       "8": {
         "reason": "发布 JAR 的基础字节码超过 JDK 8；不能由提高构建 JVM 绕过本版本线约束",
