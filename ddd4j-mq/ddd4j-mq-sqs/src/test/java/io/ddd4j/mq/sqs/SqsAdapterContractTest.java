@@ -34,26 +34,60 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** \u901a\u8fc7 <code>mock()</code>\u3001<code>BaseContext.inject()</code>\u3001<code>event.setTopic()</code> \u9a8c\u8bc1 <code>SqsAdapterContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>mock()</code>、<code>BaseContext.inject()</code>、<code>event.setTopic()</code> 验证 <code>SqsAdapterContract</code> 的运行行为。
+ */
 class SqsAdapterContractTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 通过 <code>MessageAttributeValue.builder()</code> 取得当前测试需要的结果。
+     *
+     * @param value 当前用例传入的值
+     * @return 当前测试使用的结果，取自 <code>MessageAttributeValue.builder().dataType("String").stringValue(value).build()</code>
+     */
+    private static MessageAttributeValue attribute(String value) {
+        return MessageAttributeValue.builder().dataType("String").stringValue(value).build();
+    }
+
+    /**
+     * 构造 <code>MQEventSerialization</code> 作为当前测试的输入或结果。
+     *
+     * @param payload 传给被测操作的消息负载
+     * @return 提供给后续契约断言的 <code>MQEventSerialization</code> 结果
+     */
+    private static MQEventSerialization serialization(MQEvent payload) {
+        return new MQEventSerialization() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <S, T> T deserialize(S src, Class<T> dist) {
+                return (T) payload;
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T> T serialize(Object src) {
+                return (T) "{}";
+            }
+        };
+    }
+
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>serializations.get()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>serializations.get()</code> 等于 <code>1</code>。
+     */
     @Test
     void successfulNativeSendDoesNotSerializeAgainForLogging() {
         SqsClient client = mock(SqsClient.class);
@@ -86,7 +120,9 @@ class SqsAdapterContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>request.getValue().messageAttributes() .get(MQDeliveryHeaders.MESSAGE_ID).stringValue()</code> \u7b49\u4e8e <code>"message-1"</code>\uff0c<code>request.getValue().messageAttributes() .get(MQDeliveryHeaders.CORRELATION_ID).stringValue()</code> \u7b49\u4e8e <code>"correlation-1"</code>\uff0c<code>absent.containsKey(MQDeliveryHeaders.CAUSATION_ID)</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>request.getValue().messageAttributes() .get(MQDeliveryHeaders.MESSAGE_ID).stringValue()</code> 等于 <code>"message-1"</code>，<code>request.getValue().messageAttributes() .get(MQDeliveryHeaders.CORRELATION_ID).stringValue()</code> 等于 <code>"correlation-1"</code>，<code>absent.containsKey(MQDeliveryHeaders.CAUSATION_ID)</code>为假。
+     */
     @Test
     void shouldPublishFrozenCausalityHeadersAsNativeAttributes() {
         SqsClient client = mock(SqsClient.class);
@@ -119,8 +155,9 @@ class SqsAdapterContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>probe.event.getCorrelationId()</code> \u7b49\u4e8e <code>"native-correlation"</code>\uff0c<code>probe.event.getCausationId()</code> \u7b49\u4e8e <code>"native-causation"</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>probe.event.getCorrelationId()</code> 等于 <code>"native-correlation"</code>，<code>probe.event.getCausationId()</code> 等于 <code>"native-causation"</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void shouldRestoreNativeCausalityBeforeInvokingListener() throws Exception {
@@ -141,59 +178,18 @@ class SqsAdapterContractTest {
         Message message = Message.builder().receiptHandle("receipt")
                 .body("{}").messageAttributes(attributes).build();
 
-        Method handle = SqsMQClient.class.getDeclaredMethod("handleMessage", Message.class, String.class, MQListener.class);
+        Method handle = SqsMQClient.class.getDeclaredMethod("handleMessage",
+                SqsClient.class, Message.class, String.class, MQListener.class);
         handle.setAccessible(true);
-        handle.invoke(adapter, message, "http://queue", listener);
+        handle.invoke(adapter, client, message, "http://queue", listener);
 
         assertEquals("native-correlation", probe.event.getCorrelationId());
         assertEquals("native-causation", probe.event.getCausationId());
     }
 
     /**
-     * \u901a\u8fc7 <code>MessageAttributeValue.builder()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param value \u5f53\u524d\u7528\u4f8b\u4f20\u5165\u7684\u503c
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>MessageAttributeValue.builder().dataType("String").stringValue(value).build()</code>
+     * 验证<code>SqsMQClient.messageId(message)</code> 等于 <code>"stable-id"</code>，<code>acknowledgment.messageId()</code> 等于 <code>"stable-id"</code>，<code>acknowledgment.isAcknowledged()</code>为真。
      */
-    private static MessageAttributeValue attribute(String value) {
-        return MessageAttributeValue.builder().dataType("String").stringValue(value).build();
-    }
-
-    /**
-     * \u6784\u9020 <code>MQEventSerialization</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @param payload \u4f20\u7ed9\u88ab\u6d4b\u64cd\u4f5c\u7684\u6d88\u606f\u8d1f\u8f7d
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>MQEventSerialization</code> \u7ed3\u679c
-     */
-    private static MQEventSerialization serialization(MQEvent payload) {
-        return new MQEventSerialization() {
-            @Override
-            @SuppressWarnings("unchecked")
-            public <S, T> T deserialize(S src, Class<T> dist) {
-                return (T) payload;
-            }
-
-            @Override
-            @SuppressWarnings("unchecked")
-            public <T> T serialize(Object src) {
-                return (T) "{}";
-            }
-        };
-    }
-
-    /** \u5c06 <code>event</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
-    public static class Probe {
-        /** \u7528\u4f5c\u8f93\u5165\u6216\u7528\u4e8e\u6bd4\u8f83\u5b9e\u9645\u53d1\u5e03\u884c\u4e3a\u7684\u6d4b\u8bd5\u4e8b\u4ef6\u3002 */
-        private MQEvent event;
-
-        /**
-         * \u8bbe\u7f6e<code>event</code> \u5b57\u6bb5\u3002
-         * @param event \u8981\u5199\u5165\u7684\u503c
-         */
-        public void onEvent(MQEvent event) {
-            this.event = event;
-        }
-    }
-
-    /** \u9a8c\u8bc1<code>SqsMQClient.messageId(message)</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>acknowledgment.messageId()</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002 */
     @Test
     void shouldPreferStableMessageIdAndResetVisibilityForRedelivery() {
         Map<String, MessageAttributeValue> attributes = new HashMap<>();
@@ -216,7 +212,9 @@ class SqsAdapterContractTest {
         assertTrue(acknowledgment.isAcknowledged());
     }
 
-    /** \u9a8c\u8bc1<code>acknowledgment.nack(true)</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\uff0c<code>acknowledgment.reject(true)</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>acknowledgment.nack(true)</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>acknowledgment.reject(true)</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>acknowledgment.isAcknowledged()</code>为真。
+     */
     @Test
     void disabledRequeueDoesNotDeleteRequestedRedelivery() {
         Message message = Message.builder().messageId("transport-id").receiptHandle("receipt").build();
@@ -235,7 +233,9 @@ class SqsAdapterContractTest {
         assertTrue(acknowledgment.isAcknowledged());
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>adapter.close()</code>\u3001<code>never()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>mock()</code>、<code>adapter.close()</code>、<code>never()</code>，验证该场景。
+     */
     @Test
     void shouldNotCloseInjectedClient() {
         SqsClient client = mock(SqsClient.class);
@@ -245,5 +245,24 @@ class SqsAdapterContractTest {
         adapter.close();
 
         verify(client, never()).close();
+    }
+
+    /**
+     * 将 <code>event</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
+    public static class Probe {
+        /**
+         * 用作输入或用于比较实际发布行为的测试事件。
+         */
+        private MQEvent event;
+
+        /**
+         * 设置<code>event</code> 字段。
+         *
+         * @param event 要写入的值
+         */
+        public void onEvent(MQEvent event) {
+            this.event = event;
+        }
     }
 }
