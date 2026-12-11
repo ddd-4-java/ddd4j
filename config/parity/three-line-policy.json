@@ -4073,9 +4073,9 @@
     {
       "path": "ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java",
       "sourceSha256": [
-        "203e181646cae13bb3b82d11415acbe09c46c1c030370cabf7659d7bf48fd056",
-        "d8368bd0eebcb8e825eef377c580b4814ae277221bc2ac8a5a45e0e9261c5b98",
-        "d8368bd0eebcb8e825eef377c580b4814ae277221bc2ac8a5a45e0e9261c5b98"
+        "217742f742c40f00188d3219428367ebbecb9ea799f3b9e4cf0fd5f3b1cf587a",
+        "93fc8c45af206e3a232fabd236a0700c4d4ae0b6fd7ea90732110d2248005ed0",
+        "4b8833033704c3372f2f277c942ffaefe775c8e92c86d02c0f54e0310de2a0c0"
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepositoryCrudTest.java",
       "testSha256ByJdk": {
