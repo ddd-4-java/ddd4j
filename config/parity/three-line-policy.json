@@ -3846,9 +3846,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/web/AuthControllerTest.java",
       "testSha256ByJdk": {
-        "8": "5a9cbad2b9a1c2094eed2a8aab5c37a4662f1fb6ae0b40533b69168dccefd921",
-        "17": "3efd8e8b487f6458db97e65f8d59a3146f3b9975c6eaaf76e56f079b7fcfc29b",
-        "21": "746e1402c3d3eb6f483254eaabc022e56dd9a57bd9ce929342cc13899a52877c"
+        "8": "00f5b80b7d9c1f8c60820e281bfd60f0c6af1d0aa5df8eb83e445a6e2fee3b00",
+        "17": "0f3899e13586c59b9ffb995ccb695d948b503efb3f5d4bc87fe6c6901b607ed4",
+        "21": "c41680f7f7033dcd488daee01736484407ee26cfdbca0678c2142961acf30721"
       },
       "reason": "三线 Javalin Shiro RBAC 服务的用户、角色、权限 CRUD 和最终权限计算逻辑及 Javadoc 一致；JDK 8 使用 !Optional.isPresent()，JDK 17/21 使用 Optional.isEmpty()。每线 37 项认证/授权控制器测试通过，源码与测试 SHA-256 锁定。"
     },
@@ -4218,9 +4218,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/web/AuthControllerTest.java",
       "testSha256ByJdk": {
-        "8": "5a9cbad2b9a1c2094eed2a8aab5c37a4662f1fb6ae0b40533b69168dccefd921",
-        "17": "3efd8e8b487f6458db97e65f8d59a3146f3b9975c6eaaf76e56f079b7fcfc29b",
-        "21": "746e1402c3d3eb6f483254eaabc022e56dd9a57bd9ce929342cc13899a52877c"
+        "8": "00f5b80b7d9c1f8c60820e281bfd60f0c6af1d0aa5df8eb83e445a6e2fee3b00",
+        "17": "0f3899e13586c59b9ffb995ccb695d948b503efb3f5d4bc87fe6c6901b607ed4",
+        "21": "c41680f7f7033dcd488daee01736484407ee26cfdbca0678c2142961acf30721"
       },
       "reason": "三线 Shiro 登录 DTO 的 Jackson 属性、认证端点与文档一致；JDK 8 使用 Java8Maps 和 Collections.emptySet，高线使用 Map.of/Set.of，保持不可变非空映射契约。三线认证 HTTP 测试各 37 项通过，源码和逐线测试哈希锁定。"
     },
@@ -4384,9 +4384,9 @@
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/GoodsResourceTest.java",
       "reason": "三线 Javalin Shiro 商品 HTTP 路由契约各 32 项通过；JDK 8 采用 javax.inject，JDK 17/21 采用 jakarta.inject，路由业务行为一致。",
       "testSha256ByJdk": {
-        "8": "72c09032614ed66d2624ff7cb5690bfa0e83b17a903df63c987ab865e46861e5",
-        "17": "eb02918f2978239c1393207866e460ff6c5d95eb78bedb47f3620fac1479a2ad",
-        "21": "17355a5cd54399238209cc3dec8b3d4b4b1eeaa52068d494e5e99b4444a7c5bc"
+        "8": "32a669ddd62ef40c4f5e2814697aa58bcfe533cfa68e9185dab71e8596f41945",
+        "17": "6786c5314f14f5bc0a44756f8aac5fe30893df866e6d0e1f15b57c46c36c04ed",
+        "21": "455452c2eba54d93e46c8c0dd757f7aa8eea421fa4ac69b87f3ab5fc3a023b95"
       }
     },
     {
@@ -6278,9 +6278,9 @@
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/GoodsResourceTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/goods/web/GoodsResource.java",
       "sourceSha256": [
-        "72c09032614ed66d2624ff7cb5690bfa0e83b17a903df63c987ab865e46861e5",
-        "eb02918f2978239c1393207866e460ff6c5d95eb78bedb47f3620fac1479a2ad",
-        "17355a5cd54399238209cc3dec8b3d4b4b1eeaa52068d494e5e99b4444a7c5bc"
+        "32a669ddd62ef40c4f5e2814697aa58bcfe533cfa68e9185dab71e8596f41945",
+        "6786c5314f14f5bc0a44756f8aac5fe30893df866e6d0e1f15b57c46c36c04ed",
+        "455452c2eba54d93e46c8c0dd757f7aa8eea421fa4ac69b87f3ab5fc3a023b95"
       ],
       "productionSha256": [
         "15d8715d943e238693ba9141ee0f2d45d7abb84c89586b97316485b292859e16",
@@ -6598,15 +6598,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/TestSupport.java",
       "sourceSha256": [
-        "6480348c98caaed12c6958ba0c3310bed2861f3c7176921a90b10bd2eb13720a",
-        "4bf308430c7a50c556fb023560bc536925e6671bee59b1334b0bdda6c1dbace4",
-        "ba852d3a8de112299355e8c5702f71db0b7a490847d5cf118a6e44082ba99dfe"
+        "9daac5b08a00aa5629602313f3704b0ad99c540871d0c9eb4416010cf7831279",
+        "6d8cd913990a0ee3df60c454a7df90e5c0098effe4d780ca80076f982d4a6340",
+        "b74780d10ec4396a2effa1fa1d92b1955559fc0a678281816429df260c546a5f"
       ],
       "contractPath": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/GoodsResourceTest.java",
       "contractSha256": [
-        "72c09032614ed66d2624ff7cb5690bfa0e83b17a903df63c987ab865e46861e5",
-        "eb02918f2978239c1393207866e460ff6c5d95eb78bedb47f3620fac1479a2ad",
-        "17355a5cd54399238209cc3dec8b3d4b4b1eeaa52068d494e5e99b4444a7c5bc"
+        "32a669ddd62ef40c4f5e2814697aa58bcfe533cfa68e9185dab71e8596f41945",
+        "6786c5314f14f5bc0a44756f8aac5fe30893df866e6d0e1f15b57c46c36c04ed",
+        "455452c2eba54d93e46c8c0dd757f7aa8eea421fa4ac69b87f3ab5fc3a023b95"
       ],
       "testMethods": [
         "resetServerState",
