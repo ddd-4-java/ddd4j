@@ -158,7 +158,7 @@
         "17": "e383a0adfd5c936af553151d37153576a7184bfd395dec2d3dca378b25dbb4e9",
         "21": "74c2295c540ce7b883bc0fbb8d7e941c2c5ef8d3638c40f518e2f4bd16f212b8"
       },
-      "evidence": "用户确认 Java 8 BOM 保留六个 Derby 10.14.2.0 管理坐标，供应用显式选择。当前 Java 8 策略使用当轮原生有效 POM 运行 T03 strict-artifacts，4563 条记录零错误、零未核验构件。Java 17 和 21 的独立策略继续按本线校验。"
+      "evidence": "Java 8 保留 Derby 10.14.2.0 的历史管理项。Java 17 继续执行 Derby 退出策略。本轮三个有效 POM 的严格审计覆盖 4605 条构件记录，仍有一项 Java 17 Easy4J 快照未取得发布构件。"
     },
     {
       "path": "config/dependencies/component-matrix.csv",

@@ -34,13 +34,15 @@ import java.util.Objects;
  * DataSource dataSource = ... // 由业务方提供（如 HikariCP）
  * Injector injector = Guice.createInjector(
  *     Modules.override(new GuiceDddModule())
- *            .with(new GuiceJdbcProjectionModule(dataSource))
+ *            .with(new GuiceJdbcProjectionModule(dataSource)),
+ *     applicationDataSourceBindings // 绑定同一个 DataSource
  * );
  * }</pre>
  *
  * <p>也可单独安装（不安装 {@link GuiceDddModule} 时无绑定冲突）：
  * <pre>{@code
  * Injector injector = Guice.createInjector(
+ *     applicationDataSourceBindings,
  *     new GuiceJdbcProjectionModule(dataSource)
  * );
  * }</pre>
