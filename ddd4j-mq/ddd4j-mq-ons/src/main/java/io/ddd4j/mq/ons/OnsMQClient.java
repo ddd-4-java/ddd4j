@@ -30,11 +30,13 @@ import io.ddd4j.mq.util.TagMatcher;
 import lombok.extern.slf4j.Slf4j;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Properties;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 
 /**
@@ -50,19 +52,33 @@ import java.util.function.Consumer;
 @Slf4j(topic = "### DDD4J-MQ : OnsMQClient ###")
 public class OnsMQClient implements MQClient {
 
-    /** \u5f53\u524d\u6d88\u606f\u4ee3\u7406\u5ba2\u6237\u7aef\u4f7f\u7528\u7684\u8fde\u63a5\u548c\u8ba2\u9605\u914d\u7f6e\u3002 */
+    /**
+     * 当前消息代理客户端使用的连接和订阅配置。
+     */
     private final OnsProperties properties;
-    /** \u5f53\u524d\u9002\u914d\u5668\u5df2\u5efa\u7acb\u7684\u539f\u751f\u6d88\u8d39\u8005\u3002 */
+    /**
+     * 当前适配器已建立的原生消费者。
+     */
     private final List<com.aliyun.openservices.ons.api.Consumer> consumers = new CopyOnWriteArrayList<>();
-    /** \u534f\u8c03\u6d88\u606f\u5ba2\u6237\u7aef\u542f\u52a8\u3001\u521d\u59cb\u5316\u548c\u5173\u95ed\u7684\u751f\u547d\u5468\u671f\u3002 */
+    /**
+     * 协调消息客户端启动、初始化和关闭的生命周期。
+     */
     private final MQClientLifecycle lifecycle = new MQClientLifecycle();
-    /** \u7ec4\u4ef6\u7684\u542f\u52a8\u72b6\u6001\u548c\u542f\u52a8\u5931\u8d25\u8bca\u65ad\u4fe1\u606f\u3002 */
+    /**
+     * 组件的启动状态和启动失败诊断信息。
+     */
     private final MQStartupStatus startupStatus = new MQStartupStatus("ons");
-    /** 保存 <code>producer</code> 对应的 <code>Producer</code> 数据。 */
-    private volatile Producer producer;
-    /** 保存 <code>producer Started</code> 对应的 <code>boolean</code> 数据。 */
-    private volatile boolean producerStarted;
-    /** \u5f53\u524d\u5b9e\u4f8b\u662f\u5426\u5df2\u5173\u95ed\u3002 */
+    /**
+     * 由调用方注入且生命周期由外部控制的生产者。
+     */
+    private final Producer injectedProducer;
+    /**
+     * 协调代理生产者及其在途发送的会话。
+     */
+    private volatile ProducerSession producerSession;
+    /**
+     * 当前实例是否已关闭。
+     */
     private volatile boolean closed;
 
     /**
@@ -71,7 +87,7 @@ public class OnsMQClient implements MQClient {
      * @param properties ONS 配置
      */
     public OnsMQClient(OnsProperties properties) {
-        this.properties = Objects.requireNonNull(properties, "properties");
+        this(null, properties);
     }
 
     /**
@@ -84,13 +100,14 @@ public class OnsMQClient implements MQClient {
      */
     public OnsMQClient(Producer producer, OnsProperties properties) {
         this.properties = Objects.requireNonNull(properties, "properties");
-        this.producer = producer;
+        this.injectedProducer = producer;
     }
 
     /**
-     * \u4f18\u5148\u4ece\u539f\u751f\u6d88\u606f\u7684\u6807\u51c6\u5934\u8bfb\u53d6\u6d88\u606f\u6807\u8bc6\uff0c\u7f3a\u5c11\u65f6\u56de\u9000\u5230\u517c\u5bb9\u5934\u3002
-     * @param message \u5f53\u524d\u63a5\u6536\u7684\u539f\u751f\u4ee3\u7406\u6d88\u606f
-     * @return \u7528\u4e8e\u540e\u7eed\u6d88\u8d39\u786e\u8ba4\u7684\u4e1a\u52a1\u6d88\u606f\u6807\u8bc6\uff0c\u5934\u5747\u7f3a\u5931\u65f6\u4e3a\u7a7a
+     * 优先从原生消息的标准头读取消息标识，缺少时回退到兼容头。
+     *
+     * @param message 当前接收的原生代理消息
+     * @return 用于后续消费确认的业务消息标识，头均缺失时为空
      */
     static String messageId(Message message) {
         String messageId = message.getUserProperties(MessageHeaders.HEADER_MESSAGE_ID);
@@ -100,9 +117,10 @@ public class OnsMQClient implements MQClient {
     }
 
     /**
-     * \u5c06 DDD4J \u6d88\u606f\u5143\u6570\u636e\u5199\u5165 ONS \u539f\u751f\u6d88\u606f\u7528\u6237\u5c5e\u6027\u3002
-     * @param message \u5f53\u524d\u63a5\u6536\u7684\u539f\u751f\u4ee3\u7406\u6d88\u606f
-     * @param event \u5f53\u524d\u53d1\u5e03\u6216\u5f85\u8865\u9f50\u5143\u6570\u636e\u7684 DDD4J \u6d88\u606f\u4e8b\u4ef6
+     * 将 DDD4J 消息元数据写入 ONS 原生消息用户属性。
+     *
+     * @param message 当前接收的原生代理消息
+     * @param event   当前发布或待补齐元数据的 DDD4J 消息事件
      */
     static void applyNativeHeaders(Message message, MQEvent event) {
         String tenantId = message.getUserProperties(MessageHeaders.HEADER_TENANT_ID);
@@ -160,9 +178,10 @@ public class OnsMQClient implements MQClient {
     // ========================= 消费者 =========================
 
     /**
-     * \u7528\u6307\u5b9a\u4f1a\u8bdd\u5c5e\u6027\u521b\u5efa ONS \u53d1\u5e03\u5ba2\u6237\u7aef\u3002
-     * @param sessionProperties \u5f53\u524d ONS \u5ba2\u6237\u7aef\u7684\u4f1a\u8bdd\u5c5e\u6027
-     * @return \u5c1a\u5f85\u542f\u52a8\u7684\u539f\u751f\u751f\u4ea7\u8005
+     * 用指定会话属性创建 ONS 发布客户端。
+     *
+     * @param sessionProperties 当前 ONS 客户端的会话属性
+     * @return 尚待启动的原生生产者
      */
     Producer createProducer(Properties sessionProperties) {
         return ONSFactory.createProducer(sessionProperties);
@@ -171,7 +190,7 @@ public class OnsMQClient implements MQClient {
     /**
      * 准备消息生产者并返回可发布事件的入口。
      *
-     * <p>满足 <code>closed</code> 时抛出 <code>IllegalStateException</code>。 此实现调用 <code>createProducer(properties.sessionProperties(properties.getProducerId()))</code>。</p>
+     * <p>满足 <code>closed</code> 时抛出 <code>IllegalStateException</code>。 此实现调用 <code>producerSession.isActive()</code>。</p>
      *
      * @param mqProperties 本次生产或订阅使用的消息客户端公共配置
      * @return 接收待发布事件的函数
@@ -182,36 +201,20 @@ public class OnsMQClient implements MQClient {
             throw new IllegalStateException("ONS client is closed");
         }
         try {
-            boolean owned = Objects.isNull(producer);
-            Producer p = owned ? createProducer(properties.sessionProperties(properties.getProducerId())) : producer;
-            if (!producerStarted) {
-                try {
-                    p.start();
-                    if (owned) {
-                        lifecycle.register("ons-producer", p::shutdown);
-                    }
-                } catch (RuntimeException | Error exception) {
-                    if (owned) {
-                        try {
-                            p.shutdown();
-                        } catch (RuntimeException | Error shutdownFailure) {
-                            exception.addSuppressed(shutdownFailure);
-                        }
-                    }
-                    throw exception;
-                }
-                this.producer = p;
-                this.producerStarted = true;
+            if (Objects.isNull(producerSession) || !producerSession.isActive()) {
+                producerSession = startProducer();
             }
+            ProducerSession session = producerSession;
             return event -> {
-                if (closed) {
-                    throw new IllegalStateException("ONS client is closed");
-                }
+                session.checkAvailable();
+                String topic;
+                Message msg;
+                String serialized;
                 try {
-                    String topic = resolveTopic(event, mqProperties);
+                    topic = resolveTopic(event, mqProperties);
                     String tag = event.getTag();
-                    Message msg = new Message(topic, tag, event.getMsgId(),
-                            serialization().serialize(event).toString().getBytes(StandardCharsets.UTF_8));
+                    serialized = serialization().serialize(event).toString();
+                    msg = new Message(topic, tag, event.getMsgId(), serialized.getBytes(StandardCharsets.UTF_8));
                     msg.setKey(event.getMsgId());
                     if (Objects.nonNull(event.getTenantId())) {
                         msg.putUserProperties(MessageHeaders.HEADER_TENANT_ID, event.getTenantId());
@@ -219,8 +222,18 @@ public class OnsMQClient implements MQClient {
                     for (Map.Entry<String, String> header : event.headerMap().entrySet()) {
                         msg.putUserProperties(header.getKey(), header.getValue());
                     }
-                    p.send(msg);
-                    logger().info("Publish MQ [{}]: {}", topic, serialization().serialize(event));
+                } catch (Exception ex) {
+                    throw new IllegalStateException("Publish ONS event failed", ex);
+                }
+
+                session.beginSend();
+                try {
+                    try {
+                        session.producer.send(msg);
+                    } finally {
+                        session.endSend();
+                    }
+                    logger().info("Publish MQ [{}]: {}", topic, serialized);
                 } catch (Exception ex) {
                     throw new IllegalStateException("Publish ONS event failed", ex);
                 }
@@ -231,9 +244,44 @@ public class OnsMQClient implements MQClient {
     }
 
     /**
-     * \u7528\u6307\u5b9a\u4f1a\u8bdd\u5c5e\u6027\u521b\u5efa ONS \u6d88\u8d39\u5ba2\u6237\u7aef\u3002
-     * @param sessionProperties \u5f53\u524d ONS \u5ba2\u6237\u7aef\u7684\u4f1a\u8bdd\u5c5e\u6027
-     * @return \u5c1a\u5f85\u8ba2\u9605\u7684\u539f\u751f\u6d88\u8d39\u8005
+     * 初始化并启动现有或本实例创建的 ONS 发布客户端。
+     *
+     * @return 已经启动的原生生产会话
+     */
+    private ProducerSession startProducer() {
+        boolean owned = Objects.isNull(injectedProducer);
+        Producer producer = owned
+                ? createProducer(properties.sessionProperties(properties.getProducerId()))
+                : injectedProducer;
+        ProducerSession session = new ProducerSession(producer);
+        try {
+            producer.start();
+            if (owned) {
+                lifecycle.register("ons-producer", session::shutdown);
+                if (!session.isActive()) {
+                    throw new IllegalStateException("ONS producer is no longer active");
+                }
+            }
+        } catch (RuntimeException | Error exception) {
+            if (owned) {
+                try {
+                    session.shutdown();
+                } catch (RuntimeException | Error shutdownFailure) {
+                    if (exception != shutdownFailure) {
+                        exception.addSuppressed(shutdownFailure);
+                    }
+                }
+            }
+            throw exception;
+        }
+        return session;
+    }
+
+    /**
+     * 用指定会话属性创建 ONS 消费客户端。
+     *
+     * @param sessionProperties 当前 ONS 客户端的会话属性
+     * @return 尚待订阅的原生消费者
      */
     com.aliyun.openservices.ons.api.Consumer createConsumer(Properties sessionProperties) {
         return ONSFactory.createConsumer(sessionProperties);
@@ -244,7 +292,7 @@ public class OnsMQClient implements MQClient {
      *
      * <p>满足 <code>closed</code> 时抛出 <code>IllegalStateException</code>。 此实现调用 <code>StrKit.hasText(listener.getGroup())</code>。</p>
      *
-     * @param listener 监听器定义
+     * @param listener     监听器定义
      * @param mqProperties 本次生产或订阅使用的消息客户端公共配置
      * @return 此实现返回<code>true</code>
      * @throws Exception 当前框架、存储或底层客户端无法完成此操作时
@@ -314,13 +362,17 @@ public class OnsMQClient implements MQClient {
 
     // ========================= 关闭 =========================
 
-    /** 提供生命周期启动回调，当前实现的客户端在初始化阶段启动，此处无额外操作。 */
+    /**
+     * 提供生命周期启动回调，当前实现的客户端在初始化阶段启动，此处无额外操作。
+     */
     @Override
     public void start() {
         // ONS producer/consumer 在各自创建时已启动；此方法留作 future 扩展。
     }
 
-    /** \u91ca\u653e\u6d88\u606f\u5ba2\u6237\u7aef\u62e5\u6709\u7684\u8fd0\u884c\u8d44\u6e90\uff0c\u5e76\u5728\u9000\u51fa\u65f6\u767b\u8bb0\u7ec4\u4ef6\u5df2\u505c\u6b62\u3002 */
+    /**
+     * 释放消息客户端拥有的运行资源，并在退出时登记组件已停止。
+     */
     @Override
     public synchronized void close() {
         if (closed) {
@@ -331,8 +383,113 @@ public class OnsMQClient implements MQClient {
             lifecycle.close();
         } finally {
             consumers.clear();
-            producerStarted = false;
+            producerSession = null;
             startupStatus.stopped();
+        }
+    }
+
+    /**
+     * 跟踪 ONS 生产者在途发送，并在关闭时协调发送完成。
+     */
+    private final class ProducerSession {
+        /**
+         * 当前会话管理的 ONS 生产者。
+         */
+        private final Producer producer;
+        /**
+         * 保护生产者状态和在途发送计数的锁。
+         */
+        private final ReentrantLock sendLock = new ReentrantLock();
+        /**
+         * 等待生产者在途发送完成的条件变量。
+         */
+        private final Condition sendsFinished = sendLock.newCondition();
+        /**
+         * 生产者会话是否仍接受新的发送操作。
+         */
+        private volatile boolean active = true;
+        /**
+         * 当前尚未结束的消息发送数量。
+         */
+        private int inFlight;
+
+        /**
+         * 以指定生产者创建可跟踪在途发送的会话。
+         *
+         * @param producer 本次操作涉及的原生生产者
+         */
+        private ProducerSession(Producer producer) {
+            this.producer = producer;
+        }
+
+        /**
+         * 读取<code>active</code> 字段。
+         *
+         * @return <code>active</code> 字段
+         */
+        private boolean isActive() {
+            return active;
+        }
+
+        /**
+         * 检查生产者会话是否还接受发送动作。
+         */
+        private void checkAvailable() {
+            if (closed) {
+                throw new IllegalStateException("ONS client is closed");
+            }
+            if (!active || producerSession != this) {
+                throw new IllegalStateException("ONS producer is no longer active");
+            }
+        }
+
+        /**
+         * 在生产者会话仍可用时登记一次在途发送。
+         */
+        private void beginSend() {
+            sendLock.lock();
+            try {
+                // 序列化完成后重新确认会话仍有效，再受理本次 SDK 发送。
+                checkAvailable();
+                inFlight++;
+            } finally {
+                sendLock.unlock();
+            }
+        }
+
+        /**
+         * 结束已登记的发送，并在没有在途发送时通知等待关闭的线程。
+         */
+        private void endSend() {
+            sendLock.lock();
+            try {
+                inFlight--;
+                if (!active && inFlight == 0) {
+                    sendsFinished.signalAll();
+                }
+            } finally {
+                sendLock.unlock();
+            }
+        }
+
+        /**
+         * 停止当前消息会话或分发器，并清理其拥有的发送资源。
+         */
+        private void shutdown() {
+            sendLock.lock();
+            try {
+                if (!active) {
+                    return;
+                }
+                // 回滚持有生命周期锁，此处只等待已受理的发送，不获取适配器锁。
+                active = false;
+                while (inFlight > 0) {
+                    sendsFinished.awaitUninterruptibly();
+                }
+            } finally {
+                sendLock.unlock();
+            }
+            producer.shutdown();
         }
     }
 }
