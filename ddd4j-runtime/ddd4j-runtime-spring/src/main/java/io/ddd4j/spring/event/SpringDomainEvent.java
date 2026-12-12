@@ -22,6 +22,8 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEvent;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.*;
 
@@ -149,6 +151,26 @@ public abstract class SpringDomainEvent<T> extends ApplicationEvent {
     }
 
     /**
+     * 在当前同步 Spring 事务提交后发布，回滚时不发布。无实际事务时立即发布。
+     * 提交回调仅传递注册时的租户。监听失败会向调用方传播，已提交的写入不会回滚。
+     *
+     * @throws IllegalStateException 当前事务未启用 Spring 事务同步
+     */
+    public void publishAfterCommit() {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            publish();
+            return;
+        }
+        String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                publishForTenant(tenantId);
+            }
+        });
+    }
+
+    /**
      * 定时发布事件。只传递提交时的租户，监听结束或抛错后恢复调度线程的上下文。
      *
      * @param sendTime 发送时间
@@ -156,12 +178,14 @@ public abstract class SpringDomainEvent<T> extends ApplicationEvent {
     public void publishAt(Date sendTime) {
         ThreadPoolTaskScheduler taskScheduler = SpringContext.getBean("taskScheduler", ThreadPoolTaskScheduler.class);
         String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
-        taskScheduler.schedule(() -> {
-            try (var scope = ThreadContext.open(Map.of())) {
-                ThreadContext.set(ContextConstants.TENANT_ID, tenantId);
-                publish();
-            }
-        }, sendTime.toInstant());
+        taskScheduler.schedule(() -> publishForTenant(tenantId), sendTime.toInstant());
+    }
+
+    private void publishForTenant(String tenantId) {
+        try (var scope = ThreadContext.open(Map.of())) {
+            ThreadContext.set(ContextConstants.TENANT_ID, tenantId);
+            publish();
+        }
     }
 
     /**
