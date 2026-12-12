@@ -1713,11 +1713,13 @@
         ],
         "2.0.x": [
           "jsonRoundTripPreservesObservationFields",
-          "jsonRoundTripWithOnlyExplicitJsonProperties"
+          "jsonRoundTripWithOnlyExplicitJsonProperties",
+          "beanGetterCustomizationStillHidesOrRenamesSql"
         ],
         "3.0.x": [
           "jsonRoundTripPreservesObservationFields",
-          "jsonRoundTripWithOnlyExplicitJsonProperties"
+          "jsonRoundTripWithOnlyExplicitJsonProperties",
+          "beanGetterCustomizationStillHidesOrRenamesSql"
         ]
       },
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-mybatisplus-sql-observation-json/report.json",
@@ -2433,7 +2435,7 @@
       "id": "EVENTSTORE-ESDB-NATIVE-CAUSALITY",
       "description": "PostgreSQL 保存并读回 correlationId 和 causationId。",
       "caseNames": {
-        "1.0.x": "causalityMetadataShouldRoundTripThroughBrokerStorage",
+        "1.0.x": "causalityMetadataRoundTripsOnPostgres",
         "2.0.x": "causalityMetadataRoundTripsOnPostgres",
         "3.0.x": "causalityMetadataRoundTripsOnPostgres"
       },
@@ -2495,7 +2497,7 @@
       "id": "EVENTSTORE-ESDB-NATIVE-VERSION-CONFLICT",
       "description": "PostgreSQL 拒绝过期版本，整批事件都不能出现在流或全局读取中。",
       "caseNames": {
-        "1.0.x": "appendWithStaleVersionShouldRejectWithoutPartialWrites",
+        "1.0.x": "staleVersionRejectsWithoutPartialWrites",
         "2.0.x": "staleVersionRejectsWithoutPartialWrites",
         "3.0.x": "staleVersionRejectsWithoutPartialWrites"
       },
