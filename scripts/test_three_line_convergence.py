@@ -130,15 +130,16 @@ class ThreeLineConvergenceTest(unittest.TestCase):
         del checks[name]
         self.assertEqual("BLOCKED", MODULE.combined_status(checks, "verify", True))
 
-    def test_jdk8_mybatis_mysql_requires_fifteen_fresh_named_cases_and_keeps_xml(self):
+    def test_jdk8_mybatis_mysql_requires_sixteen_fresh_named_cases_and_keeps_xml(self):
         module = "ddd4j-data/ddd4j-data-mybatisplus"
-        java_class = "io.ddd4j.data.mybatis.repository.MybatisAggregateRepositoryMySQLTest"
+        java_class = "io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepositoryMySQLTest"
         cases = ("saveInsertsNewAggregate", "updateByIdUpdatesExistingOnly",
                  "updateByIdDoesNotInsertWhenAbsent", "insertOrUpdateBehavesAsUpsert",
                  "deleteByIdRemovesRow", "originalModelAndQueryUsagePersistsWithoutCqrsInfrastructure",
                  "originalQueriesConvertAndFillPersistedModels", "originalQueriesScopeRowsToCurrentTenant",
                  "domainAndPersistenceQueriesUseAnnotatedPrimaryKeyColumn",
                  "listConversionUsesExistingDomainObjectMapper", "longInheritedIdsSupportBatchInsertUpdateAndUpsert",
+                 "manualTransactionRollsBackRepositoryAndAggregateBatches",
                  "failedBatchRollsBackEarlierStatements", "batchOperationsPreserveNamedIdentityAndMappedBackfill",
                  "conditionalUpdateAndDeleteUseMappedIdentity", "namedInheritedKeyIsMappedBackToOriginalDomainObject")
         for mode in ("missing", "stale", "skipped", "wrong-case", "extra-case", "maven-failure", "native"):
@@ -184,7 +185,7 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                 result = checks[name]
                 self.assertEqual("PASS" if mode == "native" else "FAIL", result["status"])
                 if mode in ("native", "maven-failure"):
-                    self.assertEqual(15, result["testReports"]["executedTests"])
+                    self.assertEqual(16, result["testReports"]["executedTests"])
                     saved = stage / f"{name}-{report.name}"
                     self.assertEqual(report.read_bytes(), saved.read_bytes())
                     self.assertEqual(MODULE.sha256(saved), result["artifacts"][saved.name])

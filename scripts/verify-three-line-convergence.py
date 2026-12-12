@@ -560,7 +560,7 @@ def verify_quarkus_sample_durable(root, stage, checks, environment):
 def verify_mybatisplus_mysql_8(root, stage, checks, environment):
     name = "mybatisplus-mysql-8"
     module = "ddd4j-data/ddd4j-data-mybatisplus"
-    test = "io.ddd4j.data.mybatis.repository.MybatisAggregateRepositoryMySQLTest"
+    test = "io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepositoryMySQLTest"
     command = ["./mvnw", "-q", "-pl", module, "-am", f"-Dtest={test}",
                "-Dsurefire.failIfNoSpecifiedTests=false", "test"]
     source = f"{module}/src/test/java/{test.replace('.', '/')}.java"
@@ -571,6 +571,7 @@ def verify_mybatisplus_mysql_8(root, stage, checks, environment):
         "originalQueriesConvertAndFillPersistedModels", "originalQueriesScopeRowsToCurrentTenant",
         "domainAndPersistenceQueriesUseAnnotatedPrimaryKeyColumn",
         "listConversionUsesExistingDomainObjectMapper", "longInheritedIdsSupportBatchInsertUpdateAndUpsert",
+        "manualTransactionRollsBackRepositoryAndAggregateBatches",
         "failedBatchRollsBackEarlierStatements", "batchOperationsPreserveNamedIdentityAndMappedBackfill",
         "conditionalUpdateAndDeleteUseMappedIdentity", "namedInheritedKeyIsMappedBackToOriginalDomainObject",
     ]
