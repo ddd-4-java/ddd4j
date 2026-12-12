@@ -48,6 +48,91 @@ class PlatformCdiResourcesTest(unittest.TestCase):
             "reason": "JDK 8 CDI descriptor, with the same Arc scope contract in every line",
         }
 
+    def test_mq_descriptor_only_adapts_jpa_namespace_and_version(self):
+        schema = "https://jakarta.ee/xml/ns/persistence"
+        legacy = "http://xmlns.jcp.org/xml/ns/persistence"
+        descriptor = "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/resources/META-INF/persistence.xml"
+        modern = (SCRIPT.parents[1] / descriptor).read_text().replace(legacy, schema).replace(
+            "javax.persistence.jdbc.", "jakarta.persistence.jdbc.").replace(
+            "persistence_2_2.xsd", "persistence_3_1.xsd").replace('version="2.2"', 'version="3.1"')
+        old = modern.replace(schema, legacy).replace("jakarta.persistence.jdbc.", "javax.persistence.jdbc.")
+        old = old.replace("persistence_3_1.xsd", "persistence_2_2.xsd").replace('version="3.1"', 'version="2.2"')
+        for root, xml in zip(self.roots, (old, modern, modern)):
+            path = root / descriptor
+            path.parent.mkdir(parents=True)
+            path.write_text(xml)
+        PARITY.validate_mq_persistence(self.roots)
+        for broken in (modern.replace("InboxRecordEntity", "AnotherEntity"),
+                       modern.replace("3.1", "3.0"), modern.replace("RESOURCE_LOCAL", "JTA")):
+            (self.roots[2] / descriptor).write_text(broken)
+            with self.assertRaises(ValueError):
+                PARITY.validate_mq_persistence(self.roots)
+
+    def test_jdk8_transaction_descriptor_requires_real_rollback_contract(self):
+        descriptor = "ddd4j-data/ddd4j-data-panache/src/main/resources/META-INF/beans.xml"
+        test = ("ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/"
+                "event/store/panache/PanacheManagedEventStoreTest.java")
+        file = self.roots[0] / descriptor
+        file.parent.mkdir(parents=True)
+        file.write_text(XML)
+        body = ("@QuarkusTest void independentAppendSurvivesRollbackOfSuspendedTransaction() {"
+                "store.append(id); assertTrue(entityManager.isJoinedToTransaction()); "
+                "transaction.rollback(); assertEquals(event.getEventId(), store.read(id).get(0).eventId()); }")
+        for root in self.roots:
+            source = root / test
+            source.parent.mkdir(parents=True)
+            source.write_text(body)
+        mapping = dict(self.mapping, path=descriptor, assertion="independent-transaction",
+                       evidence=test, testSha256=hashlib.sha256(body.encode()).hexdigest())
+        validate = PARITY.validate_platform_cdi_resources_only_on_jdk8
+        self.assertIn(descriptor, validate([mapping], self.roots))
+        with self.assertRaises(ValueError):
+            validate([dict(mapping, path=DESCRIPTOR)], self.roots)
+        broken = body.replace("transaction.rollback();", "")
+        for root in self.roots:
+            (root / test).write_text(broken)
+        with self.assertRaises(ValueError):
+            validate([dict(mapping, testSha256=hashlib.sha256(broken.encode()).hexdigest())], self.roots)
+
+    def test_panache_descriptor_accepts_only_the_exact_cdi_schema_transition(self):
+        name = "ddd4j-data/ddd4j-data-event-store-panache/src/main/resources/META-INF/beans.xml"
+        modern = ('<beans xmlns="https://jakarta.ee/xml/ns/jakartaee" '
+                  'bean-discovery-mode="annotated" version="4.0"/>')
+        for root, content in zip(self.roots, (XML, modern, modern)):
+            descriptor = root / name
+            descriptor.parent.mkdir(parents=True)
+            descriptor.write_text(content, encoding="utf-8")
+
+        self.assertTrue(PARITY.cdi_descriptor_platform_match(name, self.roots))
+        for modified in (modern.replace("annotated", "all"),
+                         modern.replace("4.0", "3.0"),
+                         modern.replace("/>", "><alternatives/></beans>"),
+                         modern.replace("/>", ' extra="true"/>')):
+            with self.subTest(modified=modified):
+                (self.roots[2] / name).write_text(modified, encoding="utf-8")
+                self.assertFalse(PARITY.cdi_descriptor_platform_match(name, self.roots))
+
+    def test_helidon_auth_descriptors_only_adapt_the_cdi_schema(self):
+        legacy = XML.replace('bean-discovery-mode',
+                             'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
+                             'xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee '
+                             'http://xmlns.jcp.org/xml/ns/javaee/beans_2_0.xsd" bean-discovery-mode')
+        modern = ('<beans xmlns="https://jakarta.ee/xml/ns/jakartaee" '
+                  'bean-discovery-mode="annotated" version="3.0"/>')
+        for auth in ("satoken", "shiro"):
+            name = f"ddd4j-samples/ddd4j-sample-helidon-{auth}/src/main/resources/META-INF/beans.xml"
+            with self.subTest(auth=auth):
+                for root, content in zip(self.roots, (legacy, modern, modern)):
+                    descriptor = root / name
+                    descriptor.parent.mkdir(parents=True)
+                    descriptor.write_text(content, encoding="utf-8")
+                self.assertTrue(PARITY.cdi_descriptor_platform_match(name, self.roots))
+                (self.roots[0] / name).write_text(XML, encoding="utf-8")
+                self.assertFalse(PARITY.cdi_descriptor_platform_match(name, self.roots))
+                (self.roots[0] / name).write_text(legacy, encoding="utf-8")
+                (self.roots[2] / name).write_text(modern.replace("annotated", "all"), encoding="utf-8")
+                self.assertFalse(PARITY.cdi_descriptor_platform_match(name, self.roots))
+
     def test_accepts_exact_descriptor_and_three_line_scope_evidence(self):
         result = PARITY.validate_platform_cdi_resources_only_on_jdk8(
             [self.mapping], self.roots)

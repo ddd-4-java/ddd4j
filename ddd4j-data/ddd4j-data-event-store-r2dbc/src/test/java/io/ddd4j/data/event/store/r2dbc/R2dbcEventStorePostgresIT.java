@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.event.store.r2dbc;
 
+import lombok.extern.slf4j.Slf4j;
 import com.google.common.collect.ImmutableList;
 import io.ddd4j.core.constant.EventStoreConstants;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
@@ -26,6 +27,7 @@ import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.PostgreSQLContainer;
 import reactor.core.publisher.Mono;
 
+import java.util.Objects;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -44,6 +46,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  * @since 1.0.x
  */
+@Slf4j
 class R2dbcEventStorePostgresIT {
 
     /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
@@ -59,7 +62,7 @@ class R2dbcEventStorePostgresIT {
         // 进程级单例夹具：Docker 不可用则整组跳过
         assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "Docker is not available");
         assertThat(PostgresEventStoreContainerSupport.POSTGRES.isRunning()).isTrue();
-        System.out.println("R2DBC_PG_IT_CONTAINER=started image="
+        log.info("R2DBC_PG_IT_CONTAINER=started image="
                 + PostgresEventStoreContainerSupport.POSTGRES.getDockerImageName());
     }
 
@@ -91,7 +94,7 @@ class R2dbcEventStorePostgresIT {
     void tearDown() {
         EntityIdRegistry.unregister(TestAggregateRootId.TYPE_NAME);
         Connection connection = Mono.from(connectionFactory.create()).block();
-        if (connection != null) {
+        if (Objects.nonNull(connection)) {
             Mono.from(connection.createStatement("DROP TABLE IF EXISTS " + EventStoreConstants.TABLE_NAME).execute()).block();
             Mono.from(connection.close()).block();
         }
@@ -111,7 +114,7 @@ class R2dbcEventStorePostgresIT {
         assertThat(events.get(0).aggregateId()).isEqualTo(orderId);
         assertThat(events.get(0).payload()).isInstanceOf(OrderCreatedEvent.class);
         assertThat(events.get(0).eventId()).isEqualTo(event.getEventId());
-        System.out.println("R2DBC_PG_IT_ROUNDTRIP=events:" + events.size());
+        log.info("R2DBC_PG_IT_ROUNDTRIP=events:" + events.size());
     }
 
     /** \u9a8c\u8bc1<code>eventStore.read("Invoice", orderId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
@@ -127,7 +130,7 @@ class R2dbcEventStorePostgresIT {
         assertThat(eventStore.read(ORDER_TYPE, orderId, 1, 2))
                 .extracting(StoredEvent::version).containsExactly(1L, 2L);
         assertThat(eventStore.read("Invoice", orderId)).hasSize(1);
-        System.out.println("R2DBC_PG_IT_RANGE_AND_ISOLATION=ok");
+        log.info("R2DBC_PG_IT_RANGE_AND_ISOLATION=ok");
     }
 
     /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>eventStore.append()</code>\u3001<code>eventStore.readAll()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
@@ -140,7 +143,7 @@ class R2dbcEventStorePostgresIT {
 
         List<StoredEvent> events = eventStore.readAll(1, 10);
         assertThat(events).extracting(StoredEvent::position).containsExactly(1L, 2L);
-        System.out.println("R2DBC_PG_IT_GLOBAL_ORDER=positions:1,2");
+        log.info("R2DBC_PG_IT_GLOBAL_ORDER=positions:1,2");
     }
 
     /** \u9a8c\u8bc1<code>eventStore.append(ORDER_TYPE, orderId, ImmutableList.of(new OrderCreatedEvent(orderId)), 0L)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code> \u7b49\u4e8e <code>0L</code>\uff0c<code>eventStore.read(ORDER_TYPE, orderId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
@@ -158,7 +161,7 @@ class R2dbcEventStorePostgresIT {
                     assertThat(conflict.actualVersion()).isEqualTo(1L);
                 });
         assertThat(eventStore.read(ORDER_TYPE, orderId)).hasSize(1);
-        System.out.println("R2DBC_PG_IT_CONFLICT=expected:0,actual:1");
+        log.info("R2DBC_PG_IT_CONFLICT=expected:0,actual:1");
     }
 
     /**

@@ -4,6 +4,7 @@
  */
 package io.ddd4j.data.event.store.panache;
 
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.annotation.JsonProperty;
 

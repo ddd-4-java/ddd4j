@@ -69,12 +69,13 @@
             <artifactId>javax.annotation-api</artifactId>
         </dependency>
 
-        <!-- ======== Test ======== -->
+        <!-- CDI.current() 的 Instance 继承 javax.inject.Provider，独立事务执行器在生产代码中使用该契约。 -->
         <dependency>
             <groupId>javax.inject</groupId>
             <artifactId>javax.inject</artifactId>
-            <scope>test</scope>
         </dependency>
+
+        <!-- ======== Test ======== -->
         <!-- Quarkus 1 的 @QuarkusTest 集成。 -->
         <dependency>
             <groupId>io.quarkus</groupId>

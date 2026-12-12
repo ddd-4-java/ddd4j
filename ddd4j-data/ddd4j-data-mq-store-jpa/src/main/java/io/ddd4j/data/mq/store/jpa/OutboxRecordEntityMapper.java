@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.mq.store.jpa;
 
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
 import com.google.common.collect.ImmutableMap;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;

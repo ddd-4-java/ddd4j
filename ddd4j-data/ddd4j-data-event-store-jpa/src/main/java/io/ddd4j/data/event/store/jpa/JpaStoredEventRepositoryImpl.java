@@ -14,9 +14,12 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.data.jpa.repository.JpaStore;
 import javax.persistence.EntityManager;
 import javax.persistence.FlushModeType;
 import javax.persistence.NoResultException;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -26,7 +29,7 @@ import java.util.Objects;
  * <p>纯 JPA 实现，不依赖 Spring Data 或任何特定 JPA 提供者。
  * 所有查询均使用 JPQL，保持框架无关性。
  *
- * <h3>position 生成策略</h3>
+ * <p><b>position 生成策略</b></p>
  * <p>使用 {@code SELECT COALESCE(MAX(position), 0) + 1} 生成全局单调 position。
  * 此策略在单实例部署下保证严格递增；在多实例高并发场景下，
  * 建议切换为数据库序列（如 PostgreSQL 的 {@code NEXTVAL}）以避免争用。
@@ -39,10 +42,8 @@ import java.util.Objects;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
  */
-public class JpaStoredEventRepositoryImpl implements JpaStoredEventRepository {
+public class JpaStoredEventRepositoryImpl extends JpaStore implements JpaStoredEventRepository {
 
-    /** \u6267\u884c JPA \u67e5\u8be2\u548c\u6301\u4e45\u5316\u64cd\u4f5c\u7684\u5b9e\u4f53\u7ba1\u7406\u5668\u3002 */
-    private final EntityManager entityManager;
 
     /**
      * 构造仓储实例。
@@ -51,14 +52,14 @@ public class JpaStoredEventRepositoryImpl implements JpaStoredEventRepository {
      * @throws NullPointerException entityManager 为 null 时抛出
      */
     public JpaStoredEventRepositoryImpl(EntityManager entityManager) {
-        this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+        super(entityManager);
     }
 
     /**
      * 查询指定聚合事件流的当前版本。
      *
      * @param aggregateType 聚合类型
-     * @param aggregateId 聚合根标识
+     * @param aggregateId   聚合根标识
      * @return 指定事件流当前的聚合版本
      */
     @Override
@@ -72,7 +73,7 @@ public class JpaStoredEventRepositoryImpl implements JpaStoredEventRepository {
                     .setParameter("aggregateType", aggregateType)
                     .setParameter("aggregateId", aggregateId)
                     .getSingleResult();
-            return count != null ? count : 0L;
+            return Objects.nonNull(count) ? count : 0L;
         } catch (NoResultException e) {
             return 0L;
         }
@@ -82,7 +83,7 @@ public class JpaStoredEventRepositoryImpl implements JpaStoredEventRepository {
      * 按版本升序查询指定聚合的事件记录。
      *
      * @param aggregateType 聚合类型
-     * @param aggregateId 聚合根标识
+     * @param aggregateId   聚合根标识
      * @return 事件实体列表（版本升序）
      */
     @Override
@@ -101,9 +102,9 @@ public class JpaStoredEventRepositoryImpl implements JpaStoredEventRepository {
      * 按版本升序查询指定聚合在给定版本范围内的事件记录。
      *
      * @param aggregateType 聚合类型
-     * @param aggregateId 聚合根标识
-     * @param fromVersion 起始版本（包含）
-     * @param toVersion 结束版本（包含）
+     * @param aggregateId   聚合根标识
+     * @param fromVersion   起始版本（包含）
+     * @param toVersion     结束版本（包含）
      * @return 事件实体列表（版本升序）
      */
     @Override
@@ -123,7 +124,7 @@ public class JpaStoredEventRepositoryImpl implements JpaStoredEventRepository {
      * 按全局位置升序读取起点及其后的事件记录。
      *
      * @param fromPosition 起始 position（包含）
-     * @param limit 最大返回条数
+     * @param limit        最大返回条数
      * @return 事件实体列表（position 升序）
      */
     @Override
@@ -165,7 +166,7 @@ public class JpaStoredEventRepositoryImpl implements JpaStoredEventRepository {
                     // 位置查询必须看到本事务之前保存的事件，不改变 EntityManager 的 flush 模式。
                     .setFlushMode(FlushModeType.AUTO)
                     .getSingleResult();
-            return (maxPosition != null ? maxPosition : 0L) + 1L;
+            return (Objects.nonNull(maxPosition) ? maxPosition : 0L) + 1L;
         } catch (NoResultException e) {
             return 1L;
         }

@@ -14,6 +14,8 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import lombok.extern.slf4j.Slf4j;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.constant.EventStoreConstants;
@@ -58,6 +60,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * @since 1.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
+@Slf4j
 class JpaEventStorePostgresIT {
 
     /** 保存 <code>PG</code> 对应的 <code>PostgreSQLContainer&lt;?&gt;</code> 数据。 */
@@ -118,7 +121,7 @@ class JpaEventStorePostgresIT {
     /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManagerFactory</code>\u3002 */
     @AfterAll
     static void closeEntityManagerFactory() {
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }
@@ -136,7 +139,7 @@ class JpaEventStorePostgresIT {
             org.junit.jupiter.api.Assertions.assertTrue(first.getTransaction().isActive());
             org.junit.jupiter.api.Assertions.assertTrue(second.getTransaction().isActive());
             // 诊断输出不作为原子分配断言；记录两个尚未提交的事务所读候选值。
-            System.out.println("POSITION_CANDIDATES=" + firstCandidate + "," + secondCandidate);
+            log.info("POSITION_CANDIDATES=" + firstCandidate + "," + secondCandidate);
         } finally {
             if (first.getTransaction().isActive()) {
                 first.getTransaction().rollback();
@@ -275,7 +278,7 @@ class JpaEventStorePostgresIT {
 
         assertAtomicState("ATOMICITY_COMMIT_AFTER", "b-commit", "o-commit", aggregateId,
                 1L, 1L, 1L, "after");
-        System.out.println("ATOMICITY_COMMIT_STATE=committed");
+        log.info("ATOMICITY_COMMIT_STATE=committed");
     }
 
     /** \u9a8c\u8bc1<code>tx.isActive()</code>\u4e3a\u5047\u3002 */
@@ -300,7 +303,7 @@ class JpaEventStorePostgresIT {
                 0L, 0L, 0L, null);
         assertAtomicState("ATOMICITY_ROLLBACK_CONTROL", "b-rollback-control", "o-rollback-control",
                 controlAggregateId, 1L, 1L, 1L, "control");
-        System.out.println("ATOMICITY_ROLLBACK_STATE=rolled-back");
+        log.info("ATOMICITY_ROLLBACK_STATE=rolled-back");
     }
 
     /** \u9a8c\u8bc1<code>participating.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getMessage()</code> \u7b49\u4e8e <code>"forced failure after event flush"</code>\uff0c<code>tx.isActive()</code>\u4e3a\u5047\u3002 */
@@ -344,7 +347,7 @@ class JpaEventStorePostgresIT {
                 0L, 0L, 0L, null);
         assertAtomicState("ATOMICITY_FAILURE_CONTROL", "b-failure-control", "o-failure-control",
                 controlAggregateId, 1L, 1L, 1L, "control");
-        System.out.println("ATOMICITY_FAILURE_COMMIT="
+        log.info("ATOMICITY_FAILURE_COMMIT="
                 + (Objects.isNull(rollback) ? "rolled-back-without-exception" : rollback.getClass().getSimpleName()));
     }
 
@@ -366,7 +369,7 @@ class JpaEventStorePostgresIT {
 
     /**
      * \u6838\u5bf9<code>observer.createNativeQuery("show transaction_isolation").getSingleResult()</code> \u7b49\u4e8e <code>"read committed"</code>\uff0c<code>businessCount</code> \u7b49\u4e8e <code>expectedBusiness</code>\u3002
-     * @param label \u4f20\u7ed9 <code>System.out.println()</code> \u7684 <code>String</code> \u8f93\u5165
+     * @param label \u4f20\u7ed9 <code>log.info()</code> \u7684 <code>String</code> \u8f93\u5165
      * @param businessId \u4f20\u7ed9 <code>observer.createQuery()</code> \u7684 <code>String</code> \u8f93\u5165
      * @param outboxId \u4f20\u7ed9 <code>observer.createQuery()</code> \u7684 <code>String</code> \u8f93\u5165
      * @param aggregateId \u7528\u4e8e\u5b9a\u4f4d\u88ab\u6d4b\u805a\u5408\u7684\u6807\u8bc6
@@ -406,7 +409,7 @@ class JpaEventStorePostgresIT {
             } else {
                 assertEquals(expectedBusinessValue, business.getValue());
             }
-            System.out.println(label + "=business:" + businessCount + ",event:" + eventCount
+            log.info(label + "=business:" + businessCount + ",event:" + eventCount
                     + ",outbox:" + outboxCount + ",businessValue:"
                     + (Objects.isNull(business) ? "null" : business.getValue()));
             observerTx.commit();

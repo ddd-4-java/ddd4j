@@ -14,6 +14,9 @@
  */
 package io.ddd4j.data.mq.store.jpa;
 
+import io.ddd4j.data.jpa.entity.AuditEntityBase;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.entity.InboxRecordEntity;
 import com.google.common.collect.ImmutableMap;
 import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
@@ -62,6 +65,25 @@ class JpaMQDeliveryStoreTest {
     @AfterEach
     void tearDown() {
         entityManagerFactory.close();
+    }
+
+    @Test
+    void messageAuditUsesSharedMappingAndBulkUpdatesKeepCreationTime() {
+        assertThat(AuditEntityBase.class.isAssignableFrom(InboxRecordEntity.class)).isTrue();
+        append(outbox("audit"));
+        AuditEntityBase created = findOutbox("audit");
+        assertThat(created.getCreatedTime()).isNotNull();
+        assertThat(created.getCreatedTime().getNano() % 1_000_000).isZero();
+        assertThat(created.getUpdatedTime()).isNull();
+        assertThat(created.getCreatedBy()).isZero();
+        assertThat(created.getUpdatedBy()).isZero();
+        assertThat(created.getDeleted()).isZero();
+
+        assertThat(newStore().claim("worker", NOW, 1, policy(3))).hasSize(1);
+        AuditEntityBase claimed = findOutbox("audit");
+        assertThat(claimed.getCreatedTime()).isEqualTo(created.getCreatedTime());
+        assertThat(claimed.getUpdatedTime()).isAfterOrEqualTo(created.getCreatedTime());
+        assertThat(claimed.getUpdatedTime().getNano() % 1_000_000).isZero();
     }
 
     @Test

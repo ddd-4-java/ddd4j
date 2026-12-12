@@ -2,7 +2,9 @@
 
 ## 让存储跟随业务 Mapper
 
-将业务 `BaseMapper<?>` 传给 [MybatisPlusMQOutboxStore](src/main/java/io/ddd4j/data/mq/store/mybatisplus/MybatisPlusMQOutboxStore.java) 或 [MybatisPlusMQInboxStore](src/main/java/io/ddd4j/data/mq/store/mybatisplus/MybatisPlusMQInboxStore.java)。两者经 `MybatisUtils.getMapperProxy` 取得同一会话。宿主提交或回滚业务记录、消息追加和去重登记。
+两个入口分别继承原生 Inbox 和 Outbox。Plus 基础层 `MapperSession.current` 复用业务代理的真实会话。消息表专属 SQL 只放在原生消息模块的 `mapper/`。
+
+将业务 `BaseMapper<?>` 传给 [MybatisPlusMQOutboxStore](src/main/java/io/ddd4j/data/mq/store/mybatisplus/MybatisPlusMQOutboxStore.java) 或 [MybatisPlusMQInboxStore](src/main/java/io/ddd4j/data/mq/store/mybatisplus/MybatisPlusMQInboxStore.java)。两者经 `MapperSession.current` 取得同一会话。宿主提交或回滚业务记录、消息追加和去重登记。
 
 Inbox 要求保存点及即时执行。派发另借连接，不能把调用 Broker 的过程放进订单事务。消息标识全局唯一，业务租户过滤不应改写消息唯一键或跨租户派发条件。
 

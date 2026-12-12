@@ -12,15 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.event.store.jpa;
+package io.ddd4j.data.event.store.jpa.entity;
 
 import io.ddd4j.core.constant.EventStoreConstants;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.IdClass;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
+import javax.persistence.*;
 
 import java.time.Instant;
 
@@ -32,7 +27,7 @@ import java.time.Instant;
  * 与 R2DBC 模块共用同一张表，保证跨运行时数据一致性。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 3.0.0
  */
 @Entity
 @Table(name = EventStoreConstants.TABLE_NAME, uniqueConstraints = {
@@ -41,48 +36,66 @@ import java.time.Instant;
 @IdClass(StoredEventEntityId.class)
 public class StoredEventEntity {
 
-    /** \u7528\u4e8e\u533a\u5206\u805a\u5408\u7c7b\u578b\u7684\u903b\u8f91\u540d\u79f0\u3002 */
+    /**
+     * 用于区分聚合类型的逻辑名称。
+     */
     @Id
     @Column(name = EventStoreConstants.COLUMN_AGGREGATE_TYPE, nullable = false, length = 255)
     private String aggregateType;
 
-    /** \u4e8b\u4ef6\u6240\u5c5e\u805a\u5408\u6839\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 事件所属聚合根的标识。
+     */
     @Id
     @Column(name = EventStoreConstants.COLUMN_AGGREGATE_ID, nullable = false, length = 255)
     private String aggregateId;
 
-    /** \u5f53\u524d\u4e8b\u4ef6\u5728\u6240\u5c5e\u805a\u5408\u6d41\u4e2d\u7684\u7248\u672c\u3002 */
+    /**
+     * 当前事件在所属聚合流中的版本。
+     */
     @Id
     @Column(name = EventStoreConstants.COLUMN_VERSION, nullable = false)
     private long version;
 
-    /** \u5f53\u524d\u4e8b\u4ef6\u5728\u4e8b\u4ef6\u8868\u5168\u5c40\u8bfb\u53d6\u987a\u5e8f\u4e2d\u7684\u4f4d\u7f6e\u3002 */
+    /**
+     * 当前事件在事件表全局读取顺序中的位置。
+     */
     @Column(name = EventStoreConstants.COLUMN_POSITION, nullable = false)
     private long position;
 
-    /** \u7528\u4e8e\u6062\u590d\u5b9e\u9645\u8d1f\u8f7d Java \u7c7b\u578b\u7684\u4e8b\u4ef6\u7c7b\u578b\u540d\u3002 */
+    /**
+     * 用于恢复实际负载 Java 类型的事件类型名。
+     */
     @Column(name = EventStoreConstants.COLUMN_EVENT_TYPE, nullable = false, length = 512)
     private String eventType;
 
-    /** \u9886\u57df\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+    /**
+     * 领域事件标识。
+     */
     @Column(name = EventStoreConstants.COLUMN_EVENT_ID, length = 64)
     private String eventId;
 
-    /** \u7528\u4e8e\u5173\u8054\u540c\u4e00\u6b21\u64cd\u4f5c\u4ea7\u751f\u7684\u4e8b\u4ef6\u6216\u6d88\u606f\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联同一次操作产生的事件或消息的标识。
+     */
     @Column(name = EventStoreConstants.COLUMN_CORRELATION_ID, length = 64)
     private String correlationId;
 
-    /** \u89e6\u53d1\u8be5\u9886\u57df\u4e8b\u4ef6\u4ea7\u751f\u7684\u4e0a\u6e38\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+    /**
+     * 触发该领域事件产生的上游事件标识。
+     */
     @Column(name = EventStoreConstants.COLUMN_CAUSATION_ID, length = 64)
     private String causationId;
 
     /**
-     * 事件载荷 JSON 文本。使用可与 JDBI/R2DBC 共享的 SQL TEXT 类型。
+     * 事件载荷 JSON 文本。使用可与 MyBatis/R2DBC 共享的 SQL TEXT 类型。
      */
     @Column(name = EventStoreConstants.COLUMN_PAYLOAD, nullable = false, columnDefinition = "TEXT")
     private String payload;
 
-    /** \u5f53\u524d\u4e8b\u4ef6\u53d1\u751f\u7684\u65f6\u95f4\u3002 */
+    /**
+     * 当前事件发生的时间。
+     */
     @Column(name = EventStoreConstants.COLUMN_TIMESTAMP, nullable = false)
     private Instant timestamp;
 
@@ -102,6 +115,15 @@ public class StoredEventEntity {
     }
 
     /**
+     * 设置聚合标识。
+     *
+     * @param aggregateId 聚合标识
+     */
+    public void setAggregateId(String aggregateId) {
+        this.aggregateId = aggregateId;
+    }
+
+    /**
      * 返回聚合类型。
      *
      * @return 聚合类型
@@ -117,15 +139,6 @@ public class StoredEventEntity {
      */
     public void setAggregateType(String aggregateType) {
         this.aggregateType = aggregateType;
-    }
-
-    /**
-     * 设置聚合标识。
-     *
-     * @param aggregateId 聚合标识
-     */
-    public void setAggregateId(String aggregateId) {
-        this.aggregateId = aggregateId;
     }
 
     /**

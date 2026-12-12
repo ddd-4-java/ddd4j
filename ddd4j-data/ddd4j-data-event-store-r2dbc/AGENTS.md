@@ -2,6 +2,8 @@
 
 ## 同一存储提供两种执行模型
 
+异步入口继承基础模块的 `R2dbcStore`，空因果标识按数据库类型绑定。追加通过 `R2dbcTransactions.executeIndependent` 管理连接。即使返回空的 `Mono<Void>` 也必须等提交完成，提交前取消要回滚。
+
 [R2dbcAsyncEventStore.doAppend](src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStore.java) 在 `Mono.usingWhen` 管理的连接上启动事务并追加事件，错误和取消均走回滚、归还连接的路径。[R2dbcEventStore.append](src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStore.java) 将这一实现桥接到核心同步仓储接口，调用会等待异步操作完成。事件循环上的消费者应选择异步入口，避免在线程模型转换时改变上游调度行为。
 
 [R2dbcProjectionCommitter.commit](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitter.java) 给视图回调传入当前事务的 `Connection`。它先读检查点，若工作已被取代便跳过回调。否则等待视图写入，再推进位置，最后提交。新的视图实现要使用传入连接并返回代表写入完成的 `Mono`，才能维持这条事务边界。

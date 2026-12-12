@@ -1,5 +1,6 @@
 package io.ddd4j.data.panache.repository;
 
+import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import java.util.Collections;
 import java.util.stream.Collectors;
 import com.google.common.collect.ImmutableList;
@@ -280,8 +281,6 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
     }
 
     private void requireTransaction() {
-        if (!rows.getEntityManager().isJoinedToTransaction()) {
-            throw new IllegalStateException("A caller-managed Panache transaction is required");
-        }
+        PanacheTransactions.requireJoined(rows.getEntityManager(), "A caller-managed Panache transaction is required");
     }
 }

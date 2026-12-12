@@ -2,7 +2,9 @@
 
 ## 订单与消息使用同一个会话
 
-在订单的非自动提交 `SqlSession` 上构造 `MybatisMQOutboxStore(session)`。`append` 通过 [MessageMapper.xml](src/main/resources/io/ddd4j/data/mq/store/mybatis/MessageMapper.xml) 执行插入，由 MyBatis 跟踪变更。业务方统一 `commit()` 或 `rollback()`。业务会话不要跨线程共享。
+两个存储继承基础模块的 `MybatisStore<MessageMapper>`。接口和同路径 XML 放在 `mapper/`。去重保存点必须取自写入使用的同一会话，派发工厂只复用数据源。
+
+在订单的非自动提交 `SqlSession` 上构造 `MybatisMQOutboxStore(session)`。`append` 通过 [MessageMapper.xml](src/main/resources/io/ddd4j/data/mq/store/mybatis/mapper/MessageMapper.xml) 执行插入，由 MyBatis 跟踪变更。业务方统一 `commit()` 或 `rollback()`。业务会话不要跨线程共享。
 
 消费端在当前消费事务中构造 `MybatisMQInboxStore(session)`。`recordIfAbsent` 返回 true 才执行业务写入，提交后再 ACK。重复的消费者与消息组合会回滚到保存点并返回 false，保留本次事务之前的其他写入。驱动须支持保存点，去重必须使用能即时返回影响行数的 SIMPLE 或 REUSE 执行器。其他异常应回滚整笔消费。
 

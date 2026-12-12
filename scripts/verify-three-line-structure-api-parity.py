@@ -285,10 +285,28 @@ def validate_platform_dependency_config_files(
     return validated
 
 
+MQ_PERSISTENCE = "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/resources/META-INF/persistence.xml"
+
+
+def validate_mq_persistence(roots: list[pathlib.Path]) -> None:
+    """除 JPA 规范版本和命名空间外，消息测试的实体、事务与连接配置必须逐行相同。"""
+    legacy, current, latest = [(root / MQ_PERSISTENCE).read_text(encoding="utf-8") for root in roots]
+    expected = current
+    for modern, old in (("https://jakarta.ee/xml/ns/persistence", "http://xmlns.jcp.org/xml/ns/persistence"),
+                        ("persistence_3_1.xsd", "persistence_2_2.xsd"),
+                        ('version="3.1"', 'version="2.2"'),
+                        ("jakarta.persistence.jdbc.", "javax.persistence.jdbc.")):
+        if modern not in current:
+            raise ValueError(f"invalid JPA 3.1 descriptor: {MQ_PERSISTENCE}")
+        expected = expected.replace(modern, old)
+    if latest != current or legacy != expected:
+        raise ValueError(f"MQ persistence configuration differs: {MQ_PERSISTENCE}")
+
+
 def validate_platform_build_config_files(
         mappings: list[dict], snapshots: list[dict[str, str]]) -> dict[str, dict]:
     """只豁免精确锁定的逐线构建配置与框架资源。"""
-    allowed = {".mvn/jvm.config", ".mvn/maven.config",
+    allowed = {MQ_PERSISTENCE, ".mvn/jvm.config", ".mvn/maven.config",
                ".mvn/wrapper/maven-wrapper.properties",
                ".mvn/wrapper/MavenWrapperDownloader.java",
                "config/apache-2.0-header.txt",
@@ -875,7 +893,17 @@ def validate_platform_cdi_resources_only_on_jdk8(items: list[dict],
                            for jdk, file in zip(jdks, tests))):
             raise ValueError(f"stale JDK 8-only CDI descriptor evidence: {source}")
         assertion = item.get("assertion", "scope")
-        if assertion == "scope":
+        # Quarkus 1 只在基础模块发现独立事务拦截器，高两线直接使用 QuarkusTransaction。
+        transaction_descriptor = "ddd4j-data/ddd4j-data-panache/src/main/resources/META-INF/beans.xml"
+        if source == transaction_descriptor:
+            expected_test = ("ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/"
+                             "data/event/store/panache/PanacheManagedEventStoreTest.java")
+            if assertion != "independent-transaction" or test != expected_test:
+                raise ValueError(f"missing Panache transaction evidence: {source}")
+            markers = ("@QuarkusTest", "independentAppendSurvivesRollbackOfSuspendedTransaction()",
+                       "store.append(", "assertTrue(entityManager.isJoinedToTransaction())",
+                       ".rollback();", "assertEquals(event.getEventId(), store.read(")
+        elif assertion == "scope":
             markers = ("@QuarkusTest", "Arc.container()", "ApplicationScoped")
         elif assertion == "available":
             markers = ("@QuarkusTest", "Arc.container()", "isAvailable()")
@@ -1352,6 +1380,8 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
     if errors:
         raise ValueError("\n".join(errors))
     dependency_configs, build_configs, tool_scripts, workflow_configs = configuration_mappings
+    if MQ_PERSISTENCE in build_configs:
+        validate_mq_persistence(roots)
     rows = []
     new_paths = {paths[1] for paths in moves.values()}
     candidate_paths = set(moves).union(*(snapshot.keys() for snapshot in snapshots))

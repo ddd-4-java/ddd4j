@@ -17,10 +17,11 @@
 
 原生业务 Mapper 直接继承上游 `org.apache.ibatis.enhance.mapper.EnhanceMapper<P>`，原始密文查询方法需要对应 SQL
 映射。装配器直接接收上游 EncryptedFieldHandler，允许直接使用组件默认处理器。旧 SqlObservation / Sink 保留历史 JSON
-和调用契约，新增执行链消费上游 SPI。两种 ORM 模块存在相同历史包名，应用必须二选一；Enforcer 拒绝同时传递引入。
+和调用契约，新增执行链消费上游 SPI。两个基础模块互不依赖，Enforcer 在各自的基础 POM 中检查这一约束。
+Plus 事件及消息存储在适配层复用原生存储，因而会传递引入原生基础 JAR。宿主只配置所用业务 Mapper 对应的一套插件。
 
-2.0.x 两个模块的装配入口统一为 `io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer`（Plus 原名
-`Ddd4jMybatisPlusConfigurer`）。原生模块的三个 SQL 观测类型从 `io.ddd4j.data.mybatis.adapter` 迁至
+2.0.x 的原生装配入口是 `io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer`，Plus 使用
+`io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer`。原生模块的三个 SQL 观测类型从 `io.ddd4j.data.mybatis.adapter` 迁至
 `io.ddd4j.data.mybatis.plugins.observation`。外部应用需要更新 import 并重新编译；自定义 SPI 实现还需更新
 `META-INF/services` 中的服务文件名和实现类名。
 

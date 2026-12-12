@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.mq.store.jpa;
+package io.ddd4j.data.mq.store.jpa.entity;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;

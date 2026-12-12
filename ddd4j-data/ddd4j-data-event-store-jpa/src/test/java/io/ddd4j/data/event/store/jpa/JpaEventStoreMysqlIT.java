@@ -14,6 +14,8 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import lombok.extern.slf4j.Slf4j;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.core.constant.EventStoreConstants;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
@@ -26,6 +28,7 @@ import org.testcontainers.DockerClientFactory;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
 import javax.persistence.EntityTransaction;
+import java.util.Objects;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -45,6 +48,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  * @since 1.0.x
  */
+@Slf4j
 class JpaEventStoreMysqlIT {
 
     /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
@@ -97,13 +101,13 @@ class JpaEventStoreMysqlIT {
         cfg.setProperty("hibernate.show_sql", "false");
         cfg.addAnnotatedClass(StoredEventEntity.class);
         entityManagerFactory = cfg.buildSessionFactory();
-        System.out.println("MYSQL_IT_CONTAINER=started image=" + MysqlEventStoreContainerSupport.MYSQL.getDockerImageName());
+        log.info("MYSQL_IT_CONTAINER=started image=" + MysqlEventStoreContainerSupport.MYSQL.getDockerImageName());
     }
 
     /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManagerFactory</code>\u3002 */
     @AfterAll
     static void closeEntityManagerFactory() {
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
         // 进程级单例容器不在此关闭：同一 JVM 内可能还有其它 IT 复用（JVM 退出时由 Ryuk 回收）
@@ -148,7 +152,7 @@ class JpaEventStoreMysqlIT {
         assertInstanceOf(OrderCreatedEvent.class, events.get(0).payload());
         assertEquals("created", ((OrderCreatedEvent) events.get(0).payload()).getFact());
         assertEquals(orderId.asString(), events.get(0).aggregateId().asString());
-        System.out.println("MYSQL_IT_ROUNDTRIP=events:" + events.size());
+        log.info("MYSQL_IT_ROUNDTRIP=events:" + events.size());
     }
 
     /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code> \u7b49\u4e8e <code>0L</code>\uff0c<code>eventStore.read(ORDER_TYPE, orderId).size()</code> \u7b49\u4e8e <code>1</code>\u3002 */
@@ -165,7 +169,7 @@ class JpaEventStoreMysqlIT {
         assertEquals(1L, conflict.actualVersion());
         entityManager.clear();
         assertEquals(1, eventStore.read(ORDER_TYPE, orderId).size());
-        System.out.println("MYSQL_IT_CONFLICT=expected:0,actual:1");
+        log.info("MYSQL_IT_CONFLICT=expected:0,actual:1");
     }
 
     /**
@@ -189,7 +193,7 @@ class JpaEventStoreMysqlIT {
             assertTrue(rs.next(), "payload column must exist");
             assertEquals("text", rs.getString("data_type"));
         }
-        System.out.println("MYSQL_IT_SCHEMA=payload:text");
+        log.info("MYSQL_IT_SCHEMA=payload:text");
     }
 
     /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\u6839\u6807\u8bc6\uff0c\u4f9b\u4ed3\u50a8\u3001\u4e8b\u4ef6\u5e8f\u5217\u5316\u6216\u547d\u4ee4\u8def\u7531\u6784\u9020\u72ec\u7acb\u7684\u805a\u5408\u5b9e\u4f8b\u3002 */

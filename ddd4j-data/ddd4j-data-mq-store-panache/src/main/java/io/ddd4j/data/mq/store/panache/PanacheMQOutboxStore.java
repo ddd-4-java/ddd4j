@@ -1,7 +1,7 @@
 package io.ddd4j.data.mq.store.panache;
 
 import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
-import javax.transaction.Transactional;
+import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import javax.inject.Singleton;
 import javax.inject.Inject;
 import javax.persistence.EntityManager;
@@ -18,20 +18,13 @@ public class PanacheMQOutboxStore extends JpaMQOutboxStore {
         super(entityManager);
     }
 
-    @Inject
-    DispatchTransaction dispatch;
-
-    /** Quarkus 1 由独立 CDI Bean 触发事务拦截器，保证挂起外层事务。 */
-    @Singleton
-    static class DispatchTransaction {
-        @Transactional(Transactional.TxType.REQUIRES_NEW)
-        public <T> T execute(Supplier<T> action) {
-            return action.get();
-        }
+    @Override
+    protected void requireBusinessTransaction(String message) {
+        PanacheTransactions.requireJoined(entityManager, message);
     }
 
     @Override
     protected <T> T independent(String operation, Supplier<T> action) {
-        return dispatch.execute(action);
+        return PanacheTransactions.requiringNew(action);
     }
 }

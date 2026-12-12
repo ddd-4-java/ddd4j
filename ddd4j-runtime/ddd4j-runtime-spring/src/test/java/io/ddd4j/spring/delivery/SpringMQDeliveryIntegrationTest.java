@@ -14,7 +14,9 @@
  */
 package io.ddd4j.spring.delivery;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.ddd.event.AggregateRootId;
 import io.ddd4j.core.ddd.event.DomainEvent;
@@ -25,14 +27,17 @@ import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
 import org.springframework.orm.jpa.JpaTransactionManager;
-import io.ddd4j.data.mq.store.jpa.OutboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.mq.integration.PublishResult;
 import io.ddd4j.mq.integration.ReliableEventWriter;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
-import org.h2.jdbcx.JdbcDataSource;
+import org.h2.jdbcx.JdbcConnectionPool;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -45,6 +50,8 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -61,6 +68,15 @@ class SpringMQDeliveryIntegrationTest {
     private static final Instant NOW = Instant.parse("2026-12-02T10:00:00Z");
     private static final RootId ROOT = new RootId("order-1");
     private static final ObjectMapper MAPPER = JsonMapper.builder().findAndAddModules().build();
+
+    // H2 2.4 的 IN 检查约束会引用建表会话，必须让物理连接存活到本次测试结束。
+    private final JdbcConnectionPool dataSource =
+            JdbcConnectionPool.create("jdbc:h2:mem:" + UUID.randomUUID(), "sa", "");
+
+    @AfterEach
+    void disposeDataSource() {
+        dataSource.dispose();
+    }
 
     @Test
     void writerMustRollbackWithCallerAndCommitWithCaller() {
@@ -83,9 +99,9 @@ class SpringMQDeliveryIntegrationTest {
         entityManagerFactory.close();
     }
 
-    @Test
-    void springConfigurationMustDispatchAndCloseOwnedEntityManagers() {
-        JdbcDataSource dataSource = dataSource();
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean hasApplicationMapper) throws Exception {
         LocalContainerEntityManagerFactoryBean factoryBean = entityManagerFactoryBean(dataSource);
         EntityManagerFactory actualFactory = factoryBean.getObject();
         TrackingEntityManagerFactory trackingFactory = new TrackingEntityManagerFactory(actualFactory);
@@ -98,7 +114,10 @@ class SpringMQDeliveryIntegrationTest {
             context.registerBean("entityManagerFactory", EntityManagerFactory.class, () -> trackingFactory.proxy);
             context.registerBean("transactionManager", PlatformTransactionManager.class, () -> transactionManager);
             context.registerBean("outboxSender", MQOutboxSender.class, () -> sender);
-            context.registerBean("objectMapper", ObjectMapper.class, () -> MAPPER);
+            if (hasApplicationMapper) {
+                context.registerBean("objectMapper", ObjectMapper.class,
+                        () -> MAPPER.copy().disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS));
+            }
             context.register(EnableDelivery.class);
             context.refresh();
 
@@ -108,6 +127,15 @@ class SpringMQDeliveryIntegrationTest {
             assertThat(dispatcher.dispatch("worker-1", 10, NOW).published()).isEqualTo(1);
 
             assertThat(sent).hasSize(1);
+            String payload = sent.get(0).payload();
+            JsonNode timestamp = MAPPER.readTree(payload).path("occurredAt");
+            if (hasApplicationMapper) {
+                assertThat(timestamp.textValue()).isEqualTo(event.occurredAt().toString());
+            } else {
+                assertThat(timestamp.isNumber()).isTrue();
+                assertThat(payload).contains("\"occurredAt\":1796205600.123456789");
+            }
+            assertThat(MAPPER.readValue(payload, IntegrationEventEnvelope.class)).isEqualTo(event);
             assertThat(findOutbox(actualFactory, event.eventId()).getStatus())
                     .isEqualTo(MQOutboxStatus.PUBLISHED);
             assertThat(trackingFactory.created.get()).isPositive();
@@ -136,12 +164,12 @@ class SpringMQDeliveryIntegrationTest {
                 .build();
     }
 
-    private static EntityManagerFactory entityManagerFactory() {
-        LocalContainerEntityManagerFactoryBean factoryBean = entityManagerFactoryBean(dataSource());
+    private EntityManagerFactory entityManagerFactory() {
+        LocalContainerEntityManagerFactoryBean factoryBean = entityManagerFactoryBean(dataSource);
         return factoryBean.getObject();
     }
 
-    private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean(JdbcDataSource dataSource) {
+    private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean(JdbcConnectionPool dataSource) {
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
         factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa");
@@ -151,18 +179,17 @@ class SpringMQDeliveryIntegrationTest {
         return factoryBean;
     }
 
-    private static JdbcDataSource dataSource() {
-        JdbcDataSource dataSource = new JdbcDataSource();
-        dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
-        return dataSource;
-    }
-
     /**
      * 测试用领域事件。
      */
     private static final class TestDomainEvent extends DomainEvent<RootId> {
         private TestDomainEvent(RootId rootId) {
             super(new EntityIdPath(rootId));
+        }
+
+        @Override
+        public ZonedDateTime getEventTimestamp() {
+            return NOW.plusNanos(123456789).atZone(ZoneOffset.UTC);
         }
     }
 

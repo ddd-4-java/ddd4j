@@ -1,5 +1,6 @@
 package io.ddd4j.data.projection.jpa;
 
+import io.ddd4j.data.jpa.repository.JpaStore;
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
@@ -16,11 +17,7 @@ import java.util.Optional;
  * 写操作参与调用方已开启的事务并 flush，失败由调用方回滚；不自行提交、清空或关闭上下文。
  * 同一实体管理器可与 EventStore、业务写入共享事务。应用负责事务范围和线程隔离。
  */
-public final class EntityManagerProjectionPositionRepository implements ProjectionPositionRepository {
-    /**
-     * 执行 JPA 查询和持久化操作的实体管理器。
-     */
-    private final EntityManager entityManager;
+public final class EntityManagerProjectionPositionRepository extends JpaStore implements ProjectionPositionRepository {
     /**
      * 使用当前实体管理器读取和写入投影检查点的组件。
      */
@@ -30,7 +27,7 @@ public final class EntityManagerProjectionPositionRepository implements Projecti
      * @param entityManager 已配置 ProjectionPositionEntity 的实体管理器，由调用方管理生命周期
      */
     public EntityManagerProjectionPositionRepository(EntityManager entityManager) {
-        this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+        super(entityManager);
         this.store = new JpaProjectionPositionStore<>(entityManager, ProjectionPositionEntity.class,
                 "ProjectionPositionEntity");
     }

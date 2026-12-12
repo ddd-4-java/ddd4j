@@ -12,67 +12,80 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.event.store.panache;
+package io.ddd4j.data.event.store.jpa.entity;
 
 import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * {@link PanacheStoredEventEntity} 的复合主键类。
+ * {@link StoredEventEntity} 的复合主键类。
  *
- * <p>主键由 {@code aggregate_type} + {@code aggregate_id} + {@code version} 组成，
- * 保证同一聚合类型流内的版本号唯一。
+ * <p>主键由 {@code aggregate_id} + {@code version} 组成，保证同一聚合内的版本号唯一。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
  */
-public class PanacheStoredEventId implements Serializable {
+public class StoredEventEntityId implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
-    /** \u805a\u5408\u7c7b\u578b\u3002 */
-    private String aggregateType;
-    /** \u805a\u5408\u6807\u8bc6\u3002 */
+    /**
+     * 聚合标识。
+     */
     private String aggregateId;
-    /** \u4e8b\u4ef6\u7248\u672c\u3002 */
+    /**
+     * 聚合类型。
+     */
+    private String aggregateType;
+    /**
+     * 事件版本。
+     */
     private long version;
 
-    /** \u521b\u5efa\u7a7a\u7684\u590d\u5408\u4e3b\u952e\uff0c\u4f9b JPA \u4f7f\u7528\u3002 */
-    public PanacheStoredEventId() {
+    /**
+     * 创建空的StoredEventEntityId实例，供 JPA 或序列化框架使用。
+     */
+    public StoredEventEntityId() {
     }
 
     /**
-     * \u521b\u5efa\u4e8b\u4ef6\u590d\u5408\u4e3b\u952e\u3002
-     * @param aggregateType \u805a\u5408\u7c7b\u578b
-     * @param aggregateId \u805a\u5408\u6807\u8bc6
-     * @param version \u4e8b\u4ef6\u7248\u672c
+     * 创建事件复合主键。
+     *
+     * @param aggregateType 聚合类型
+     * @param aggregateId   聚合标识
+     * @param version       事件版本
      */
-    public PanacheStoredEventId(String aggregateType, String aggregateId, long version) {
+    public StoredEventEntityId(String aggregateType, String aggregateId, long version) {
         this.aggregateType = aggregateType;
         this.aggregateId = aggregateId;
         this.version = version;
     }
 
     /**
-     * \u8fd4\u56de\u805a\u5408\u6807\u8bc6\u3002
-     * @return \u805a\u5408\u6807\u8bc6
+     * 返回聚合标识。
+     *
+     * @return 聚合标识
      */
     public String getAggregateId() {
         return aggregateId;
     }
 
     /**
-     * \u8fd4\u56de\u805a\u5408\u7c7b\u578b\u3002
-     * @return \u805a\u5408\u7c7b\u578b
+     * 返回聚合类型。
+     *
+     * @return 聚合类型
      */
     public String getAggregateType() {
         return aggregateType;
     }
 
     /**
-     * \u8fd4\u56de\u4e8b\u4ef6\u7248\u672c\u3002
-     * @return \u4e8b\u4ef6\u7248\u672c
+     * 返回事件版本。
+     *
+     * @return 事件版本
      */
     public long getVersion() {
         return version;
@@ -92,7 +105,7 @@ public class PanacheStoredEventId implements Serializable {
         if (Objects.isNull(o) || getClass() != o.getClass()) {
             return false;
         }
-        PanacheStoredEventId that = (PanacheStoredEventId) o;
+        StoredEventEntityId that = (StoredEventEntityId) o;
         return version == that.version
                 && Objects.equals(aggregateType, that.aggregateType)
                 && Objects.equals(aggregateId, that.aggregateId);

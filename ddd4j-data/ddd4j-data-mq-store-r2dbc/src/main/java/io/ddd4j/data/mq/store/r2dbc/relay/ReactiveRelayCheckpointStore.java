@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.mq.store.r2dbc;
+package io.ddd4j.data.mq.store.r2dbc.relay;
 
 import reactor.core.publisher.Mono;
 
