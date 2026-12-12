@@ -16,6 +16,7 @@ import reactor.core.publisher.Mono;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -177,6 +178,25 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
      */
     protected Mono<Void> fill(Query<M> query, List<M> records) {
         return Mono.empty();
+    }
+
+    /**
+     * 在订阅时按业务条件局部更新本租户的活动行。
+     * @param aggregate 载有待修改业务值的聚合
+     * @param query 至少包含一个筛选条件
+     * @return 实际命中至少一行时为 true
+     */
+    public Mono<Boolean> update(M aggregate, Query<M> query) {
+        return Mono.defer(() -> {
+            requireTransaction();
+            var values = new ArrayList<>();
+            String sql = mapping.patchSql(aggregate, query, tenantId, now(), values);
+            Statement statement = connection.createStatement(sql);
+            for (int i = 0; i < values.size(); i++) {
+                statement.bind(i, values.get(i));
+            }
+            return affected(statement).map(count -> count > 0);
+        });
     }
 
     @Override

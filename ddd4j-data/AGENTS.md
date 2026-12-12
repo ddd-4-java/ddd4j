@@ -48,6 +48,13 @@ JPA、MyBatis、MyBatis-Plus、[Panache](ddd4j-data-panache/AGENTS.md)、[Jdbi](
 
 查询子类声明与领域属性同名的字段即可筛选。例如 `configCode` 对应等值条件，`idIn` 对应一组主键。只有匹配领域属性且有值的字段才参与筛选，已有 Lambda 条件继续生效。分页和计数使用数据库中的匹配记录；需要关联时，调用方用 `fills("appointment")` 请求，技师仓储在 `fill` 中收集本页预约 ID，批量查回并挂到对应技师。响应式实现返回 `Mono<Void>` 将这次关联查询接入同一事务。[查询字段契约](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) · [MyBatis-Plus 工单场景](ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
 
+[工单迁移与回归入口](../REFACTOR_MIGRATION.md#bmgw-2x)覆盖四个容易改变查询结果的约定。
+
+- `keyword("cityLike,serviceCityLike", city)` 与 `setOrs(...)` 产生同一组备选条件。读页、计数和条件写入都按“租户与活动行 AND 普通条件 AND（备选一 OR 备选二）”执行。自定义仓储同时消费 `getWhereConditions()` 和 `getOrConditions()`。
+- 普通行查询用 [QueryOrder](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/QueryOrder.java) 解析显式排序或 PO 的 `@OrderBy`。业务用 `orderBy("service_duration_desc")` 或 Lambda 选择顺序，适配器负责解析真实字段、稳定分页。默认顺序只影响这次读取。
+- 同步聚合的 `save(list)` 委托仓储的 `saveOrUpdateBatch`，`update(list)` 委托 `updateBatchById`。仓储的 `saveBatch` 保持纯新增。事务由宿主完成，批量失败时让异常向外传播。
+- 局部修改按业务条件限定目标。JPA、Panache、Jdbi 和 R2DBC 的绑定仓储拒绝空筛选，跳过未提供的字段、基础类型默认值、主键和租户等受管属性。显式写入零或 false 用包装类型。原生 MyBatis 审核 Mapper 的更新列，Plus 审核字段策略与作用范围。
+
 仓储按聚合类型提供 `save`（新增）、`getById`、`updateById`、`saveOrUpdate`、`removeById`。批量操作使用 `saveBatch`、`listByIds`、`updateBatchById`、`saveOrUpdateBatch`、`removeByIds`。新增返回带主键的模型，查询或更新缺失时同步返回 null，响应式返回空信号。同步查询也可用 `getOptById`。聚合实例原有的 `order.save()` 保留保存或更新语义。[同步聚合契约](../ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/AggregateCrudRepository.java)
 
 操作持久化行时直接调用仓储的 `insertData(row)`、`findDataById(id)`、`updateDataById(id, row)`、`deleteDataById(id)`。更新以显式传入的 `id` 为准。查询和更新未命中时，同步适配器返回空 `Optional`，R2DBC 返回空 `Mono`。删除返回实际命中行数。[JPA 行操作](ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/repository/impl/BaseRepositoryImpl.java) · [R2DBC 行操作](ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/repository/R2dbcAggregateRepository.java)

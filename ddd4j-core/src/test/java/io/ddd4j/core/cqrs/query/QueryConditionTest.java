@@ -21,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * {@link Query} ORM 无关条件模型测试。
@@ -50,6 +51,40 @@ class QueryConditionTest {
         var onlyFields = new BusinessQuery();
         onlyFields.status = "ACTIVE";
         assertThat(onlyFields.hasConditions()).isTrue();
+    }
+
+    @Test
+    void resolvesBusinessSortKeysWithoutAcceptingUnmappedColumnsOrPartialChanges() {
+        var query = new OrderQuery();
+        query.orderBy("created_at_desc", "status_asc");
+        assertThat(query.getOrderByConditions()).extracting(LambdaCondition::property, LambdaCondition::operator)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("createdAt", "DESC"),
+                        org.assertj.core.groups.Tuple.tuple("status", "ASC"));
+        query.orderBy("createdAt_asc");
+        assertThatThrownBy(() -> query.orderBy("id_asc", "not_mapped_desc"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> query.orderBy("lower(status)_desc"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(query.getOrderByConditions()).extracting(LambdaCondition::property).containsExactly("createdAt");
+    }
+
+    @Test
+    void matchesAlternativesAsOneGroupAndChecksEveryProperty() {
+        var query = new OrderQuery();
+        query.keyword("statusLike,id", "paid");
+        assertThat(query.hasConditions()).isTrue();
+        assertThat(query.getOrConditions()).extracting(LambdaCondition::operator).containsExactly("LIKE", "=");
+        query.keyword("statusLike,id", "new");
+        query.ors("statusLike", "fixed", "idIn", List.of("A", "B"));
+        assertThat(query.getOrConditions()).extracting(LambdaCondition::value)
+                .containsExactlyInAnyOrder("fixed", List.of("A", "B"), "new");
+        assertThat(query.getWhereConditions()).isEmpty();
+        assertThatThrownBy(() -> query.keyword("id,secret", "x"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> query.ors("status", "a", "id"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> query.ors("idIn", List.of()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     static class CommonQuery<T extends AggregateRoot<?>> extends Query<T> {

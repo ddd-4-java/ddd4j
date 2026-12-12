@@ -6,9 +6,13 @@
 
 生产宿主创建并注册一个普通业务仓储，注入由宿主管理且能随当前事务取得会话的 Mapper。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理 Model 和 Query 注册。
 
+裸 `openSession(false)` 的批写必须能被同一会话回滚。Plus 集合方法可能另开会话，三种批写入口在手动事务中沿用原 Mapper 的逐条操作。自动提交和托管会话沿用原有集合调用。修改批处理时用[独立会话读取回滚结果](src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)，同时核实新增记录消失和原值恢复。
+
 ## 空仓储与关联回填
 
 普通仓储通过泛型声明 Mapper、聚合、PO、Query、主键类型，可以保留空类体。宿主用 `setBaseMapper` 绑定会话 Mapper。配置查询对象声明 `configCode` 后，继承的 `first()` 将条件交给原生 QueryWrapper，返回的配置可直接 `update()`。仓储只在需要关联装配时覆盖批量 `fill`，例如 `fills("appointment").page()` 在主查询分页后按当前页技师的预约 ID 集合取数。默认 CRUD 沿用 MyBatis-Plus 的逻辑删除、租户和事务配置。[两条工单链路](src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
+
+业务子类可以在 `getBaseWrapper` 收窄可见范围。计数、条件更新和删除必须保留该限制。多列投影一次传给 `select`，计数用 `COUNT(*)`。显式排序优先于 PO 默认顺序，分组 OR 整体与租户和普通条件取交集。
 
 ## SQL 执行前与结果返回后分别能做什么
 

@@ -4,9 +4,11 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ClassUtil;
 import io.ddd4j.annotation.orm.OnCreate;
 import io.ddd4j.annotation.orm.OnUpdate;
+import io.ddd4j.annotation.orm.SystemId;
 import io.ddd4j.annotation.orm.TenantId;
 import io.ddd4j.core.cqrs.query.PropertyRef;
 import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
@@ -35,6 +37,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -184,7 +187,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
      */
     public RowSelection select(Query<M> query, String tenantId) {
         return new RowSelection(query, tenantId, selectFrom, "select count(*) from " + table + " where ",
-                visible(0), key.name, this::queryColumn, marker);
+                visible(0), key.name, this::queryColumn, marker, QueryOrder.resolve(query, rowType, name -> name));
     }
 
     private String queryColumn(PropertyRef ref) {
@@ -232,6 +235,54 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
         String assignments = IntStream.range(0, update.size()).mapToObj(i -> update.get(i).name + " = " + marker.apply(i))
                 .collect(Collectors.joining(", "));
         return "update " + table + " set " + assignments + " where " + byKey(update.size());
+    }
+
+    /**
+     * 从部分聚合中读取已提供的业务字段，与读操作共用租户、活动行和条件映射。
+     * @param changes 只携带本次修改值的聚合
+     * @param query 业务条件
+     * @param tenantId 当前租户
+     * @param now 更新审计时间
+     * @param parameters 按占位符顺序接收全部绑定值
+     * @return 当前事务中执行的更新语句
+     */
+    public String patchSql(M changes, Query<M> query, String tenantId, LocalDateTime now, List<Object> parameters) {
+        if (!query.hasConditions() || query.hasSet()) {
+            throw new IllegalArgumentException("A patch requires query predicates and supplies its own assignments");
+        }
+        var assignments = new StringJoiner(", ");
+        var assigned = new HashSet<String>();
+        var fields = DomainModelHelper.getModelInfo(modelType, RowSelection.class, Function.identity());
+        for (DomainFieldInfo field : fields.getFieldList()) {
+            Field source = field.getField();
+            Object value = ReflectKit.getFieldValue(changes, source);
+            if (Objects.isNull(value) || (source.getType().isPrimitive()
+                    && Objects.equals(value, ClassUtil.getPrimitiveDefaultValue(source.getType())))) {
+                continue;
+            }
+            String mapped = field.getPoColumn();
+            var target = update.stream().filter(col -> col.role == Role.BUSINESS)
+                    .filter(col -> col.name.equals(mapped) || col.field.getName().equals(mapped))
+                    .findFirst().orElse(null);
+            if (Objects.isNull(target) || target.field.isAnnotationPresent(SystemId.class)
+                    || "system_id".equalsIgnoreCase(target.name)) {
+                continue;
+            }
+            if (!assigned.add(target.name)) {
+                throw new IllegalArgumentException("Multiple changes target the same column: " + target.name);
+            }
+            assignments.add(target.name + " = " + marker.apply(parameters.size()));
+            parameters.add(value instanceof Enum<?> choice ? choice.name() : value);
+        }
+        if (assigned.isEmpty()) {
+            throw new IllegalArgumentException("Conditional update requires a writable business field");
+        }
+        if (Objects.nonNull(updatedTime)) {
+            assignments.add(updatedTime.name + " = " + marker.apply(parameters.size()));
+            parameters.add(updatedTime.timestamp(now));
+        }
+        String where = RowSelection.where(query, tenantId, visible(parameters.size()), this::queryColumn, marker, parameters);
+        return "update " + table + " set " + assignments + " where " + where;
     }
 
     /** @return 逻辑删除当前租户活动行的语句 */

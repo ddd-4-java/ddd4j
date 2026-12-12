@@ -20,6 +20,7 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
+import io.ddd4j.data.relational.internal.JpaConditionalUpdate;
 import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
@@ -205,12 +206,22 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID exten
 
     /** {@inheritDoc} */
     @Override
+    public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
+        if (Objects.isNull(tenantId)) {
+            return super.update(aggregate, query);
+        }
+        return JpaConditionalUpdate.apply(entityManager, persistenceClass, modelClass.cast(aggregate), query,
+                (cb, root) -> buildPredicates(cb, root, query));
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public boolean deleteByQuery(Query<M> query) {
         if (Objects.isNull(tenantId)) {
             return super.deleteByQuery(query);
         }
         requireTransaction();
-        if (query.getWhereConditions().isEmpty()) {
+        if (!query.hasConditions()) {
             throw new IllegalArgumentException("Refusing to delete without query predicates");
         }
         var cb = entityManager.getCriteriaBuilder();

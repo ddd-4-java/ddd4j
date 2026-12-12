@@ -17,10 +17,10 @@ package io.ddd4j.web.webmvc.api;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
-import io.ddd4j.kit.lang.ReflectKit;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.ResolvableType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,29 +39,25 @@ import java.util.Objects;
  * @deprecated prefer business-specific aggregate controllers.
  */
 @Deprecated
-@Slf4j(topic = "### BASE-WEB : CRUDController ###")
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
 
     /**
-     * 聚合根持久化仓库。
+     * 子类显式注入的仓储。按请求解析出的仓储只在当前调用中使用。
      */
     protected Repository<M, Serializable> repository;
 
     /**
-     * 从泛型模型类型查找并缓存当前控制器使用的仓储。
+     * 按泛型模型类型查找当前请求或事务绑定的仓储。
      *
-     * @return 当前聚合仓储，未注册时为空
+     * @return 当前聚合仓储
      */
     private Repository<M, Serializable> getRepository() {
-        if (Objects.isNull(this.repository)) {
-            Class<M> modelClass = ReflectKit.getSuperClassGenericType(this.getClass(), 0);
-            this.repository = (Repository<M, Serializable>) RepositoryRegistry.repository(modelClass);
+        if (Objects.nonNull(repository)) {
+            return repository;
         }
-        if (Objects.isNull(this.repository)) {
-            log.error("未找到实体仓库");
-        }
-        return repository;
+        Class<M> modelClass = (Class<M>) ResolvableType.forClass(CRUDController.class, getClass()).resolveGeneric(0);
+        return RepositoryRegistry.repository(Objects.requireNonNull(modelClass, "Missing aggregate type"));
     }
 
     /**
@@ -148,11 +144,14 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
      */
     @PostMapping("/saveBatch")
     public void saveBatch(@RequestBody List<M> models) {
-        if (Objects.isNull(models)) {
+        if (Objects.isNull(models) || models.isEmpty()) {
             return;
         }
-        for (M model : models) {
-            getRepository().save(model);
+        var current = getRepository();
+        if (current instanceof AggregateCrudRepository<?, ?>) {
+            current.saveBatch(models);
+        } else {
+            models.forEach(current::save);
         }
     }
 
@@ -163,7 +162,7 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
      */
     @PostMapping({"/update", "/modify"})
     public void update(@RequestBody M model) {
-        getRepository().save(model);
+        getRepository().updateById(model);
     }
 
     /**

@@ -499,9 +499,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
         addContextPredicate(criteriaBuilder, root, predicates, "systemId",
                 ThreadContext.get(ContextConstants.SYSTEM_ID));
 
-        for (LambdaCondition condition : query.getWhereConditions()) {
-            JpaCriteriaQueries.add(criteriaBuilder, root, predicates, condition, persistenceProperty(condition));
-        }
+        JpaCriteriaQueries.filter(criteriaBuilder, root, predicates, query, this::persistenceProperty);
         return predicates;
     }
 

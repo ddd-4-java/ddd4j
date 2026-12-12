@@ -143,6 +143,19 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
         return records;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
+        requireTransaction();
+        var values = new ArrayList<>();
+        String sql = mapping.patchSql(mapping.modelType().cast(aggregate), query, tenantId, now(), values);
+        var statement = handle.createUpdate(sql);
+        for (int i = 0; i < values.size(); i++) {
+            statement.bind(i, values.get(i));
+        }
+        return statement.execute() > 0;
+    }
+
     @Override
     public P toPersistenceObject(M aggregate) {
         return mapping.toRow(aggregate);

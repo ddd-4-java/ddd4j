@@ -22,6 +22,7 @@ import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -130,6 +131,10 @@ class JpaAggregateRepositoryCrudTest {
         CriteriaQuery<OrderPO> criteria = mock(CriteriaQuery.class);
         when(entityManager.getCriteriaBuilder()).thenReturn(builder);
         when(builder.createQuery(OrderPO.class)).thenReturn(criteria);
+        @SuppressWarnings("unchecked")
+        Root<OrderPO> root = mock(Root.class);
+        when(criteria.from(OrderPO.class)).thenReturn(root);
+        when(root.getJavaType()).thenAnswer(call -> OrderPO.class);
         TypedQuery<OrderPO> query = queryWithNoRows();
         when(entityManager.createQuery(criteria)).thenReturn(query);
 

@@ -14,11 +14,11 @@
  */
 package io.ddd4j.web.webmvc.api;
 
-import io.ddd4j.core.cqrs.query.PropertyRef;
-import io.ddd4j.core.cqrs.query.PropertySpace;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryField;
+import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import org.springframework.util.StringUtils;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
@@ -32,8 +32,8 @@ import java.util.Set;
 /**
  * 将早期字符串查询后缀转换成现有 Lambda/PropertyRef 查询条件。
  *
- * <p>绑定器只生成 ORM 无关的条件，不拼接 SQL。需要 OR、原生 SQL 或 JSON 表达式时，
- * 必须先由查询 AST 和对应 ORM 方言提供安全实现，不能退化成 AND 条件或字符串透传。</p>
+ * <p>绑定器只接受接口允许的属性。分组 OR 由业务代码根据请求构造，HTTP 参数不能直接传入
+ * 任意条件组、原生 SQL 或 JSON 表达式。</p>
  */
 public final class LegacyQueryBinder {
 
@@ -112,40 +112,20 @@ public final class LegacyQueryBinder {
         if (Objects.isNull(value)) {
             return;
         }
-        for (String token : String.valueOf(value).split(",")) {
-            String orderBy = token.trim();
-            if (orderBy.isEmpty()) {
-                continue;
-            }
-            String lower = orderBy.toLowerCase();
-            boolean descending = lower.endsWith("_desc");
-            boolean ascending = lower.endsWith("_asc");
-            String property = orderBy;
-            if (descending) {
-                property = orderBy.substring(0, orderBy.length() - "_desc".length());
-            } else if (ascending) {
-                property = orderBy.substring(0, orderBy.length() - "_asc".length());
-            }
-            requireAllowed(property, allowedProperties);
-            query.addOrderBy(property(modelType, property), descending ? "DESC" : "ASC");
-        }
+        String[] keys = StringUtils.tokenizeToStringArray(String.valueOf(value), ",");
+        var orders = QueryOrder.domain(modelType, keys);
+        // 先校验整组排序键，后续键不允许时也不会留下前面的部分排序。
+        orders.forEach(order -> requireAllowed(order.property(), allowedProperties));
+        orders.forEach(order -> query.addOrderBy(order.propertyRef(), order.operator()));
     }
 
     /**
-     * 校验领域属性并返回属性名，未知字段直接失败。
+     * 校验领域属性，未知字段直接失败。
      */
-    private static String requireAllowed(String property, Set<String> allowedProperties) {
+    private static void requireAllowed(String property, Set<String> allowedProperties) {
         if (!allowedProperties.contains(property)) {
             throw new IllegalArgumentException("Query property is not allowed: " + property);
         }
-        return property;
-    }
-
-    /**
-     * 使用领域类型构造类型化属性引用，避免反射执行客户端提供的方法。
-     */
-    private static <M extends AggregateRoot<?>> PropertyRef property(Class<M> modelType, String property) {
-        return new PropertyRef(PropertySpace.DOMAIN, modelType, property);
     }
 
     /**

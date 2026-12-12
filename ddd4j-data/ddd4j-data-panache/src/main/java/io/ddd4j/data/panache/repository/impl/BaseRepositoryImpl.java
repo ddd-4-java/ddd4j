@@ -7,6 +7,7 @@ import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.panache.entity.TenantAwareEntity;
 import io.ddd4j.data.panache.repository.PanacheAggregateRepository;
+import io.ddd4j.data.relational.internal.JpaConditionalUpdate;
 import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
@@ -95,6 +96,13 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
 
     /** {@inheritDoc} */
     @Override
+    public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
+        return JpaConditionalUpdate.apply(rows.getEntityManager(), rowType, modelType.cast(aggregate), query,
+                (cb, root) -> predicates(cb, root, query));
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public long count(Query<M> query) {
         return JpaCriteriaQueries.count(rows.getEntityManager(), rowType, (cb, root) -> predicates(cb, root, query));
     }
@@ -112,9 +120,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
         var predicates = new ArrayList<Predicate>();
         predicates.add(cb.equal(root.get("tenantId"), tenantId));
         predicates.add(cb.equal(root.get("deleted"), (byte) 0));
-        for (LambdaCondition condition : query.getWhereConditions()) {
-            JpaCriteriaQueries.add(cb, root, predicates, condition, mappedProperty(condition));
-        }
+        JpaCriteriaQueries.filter(cb, root, predicates, query, this::mappedProperty);
         return predicates;
     }
 

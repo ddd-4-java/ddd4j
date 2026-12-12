@@ -343,6 +343,38 @@ class MybatisAggregateRepositoryMySQLTest {
         assertThat(new OrderQuery().eq(Order::getStatus, "DRAFT").exist()).isTrue();
     }
 
+    @Test
+    void manualTransactionRollsBackRepositoryAndAggregateBatches() {
+        var committed = new BatchRepository(session.getMapper(BatchMapper.class));
+        var original = committed.save(new BatchModel(null, "original"));
+        var inserted = new BatchModel(null, "inserted");
+        var upserted = new BatchModel(null, "upserted");
+        try (SqlSession transaction = sqlSessionFactory.openSession(false)) {
+            var batch = new BatchRepository(transaction.getMapper(BatchMapper.class));
+            assertThat(batch.saveBatch(List.of(inserted))).containsExactly(inserted);
+            assertThat(inserted.getId()).isNotNull();
+            assertThat(inserted.getCreatedAt()).isNotNull();
+            original.setName("changed");
+            assertThat(AggregateRoot.update(List.of(original))).isTrue();
+            assertThat(AggregateRoot.update(List.of(new BatchModel(999999L, "missing")))).isFalse();
+            assertThat(AggregateRoot.save(List.of(upserted))).isTrue();
+            assertThat(upserted.getId()).isNotNull();
+            assertThat(batch.findById(original.id()).orElseThrow().getName()).isEqualTo("changed");
+            assertThat(batch.count()).isEqualTo(3);
+            transaction.rollback();
+        } finally {
+            RepositoryRegistry.unregister(BatchModel.class);
+            RepositoryRegistry.unregisterQuery(BatchQuery.class);
+        }
+        try (SqlSession read = sqlSessionFactory.openSession()) {
+            var persisted = read.getMapper(BatchMapper.class);
+            assertThat(persisted.selectCount(null)).isOne();
+            assertThat(persisted.selectById(original.id()).getName()).isEqualTo("original");
+            assertThat(persisted.selectById(inserted.id())).isNull();
+            assertThat(persisted.selectById(upserted.id())).isNull();
+        }
+    }
+
     /**
      * 验证<code>batch.saveBatch(List.of(first, second))</code> 按顺序仅包含 <code>first</code>、<code>second</code>，<code>first.getId()</code>非空，<code>persisted.selectCount(null)</code> 等于 <code>3</code>。
      */

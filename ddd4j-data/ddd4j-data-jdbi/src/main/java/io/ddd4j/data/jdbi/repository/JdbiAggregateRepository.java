@@ -272,13 +272,15 @@ public abstract class JdbiAggregateRepository<M extends AggregateRoot<ID>, P,
         return findDataById(id).orElseThrow(() -> new IllegalStateException("Written aggregate could not be read"));
     }
 
-    private void requireTransaction() {
+    /** 写入前确认调用方已开启事务。 */
+    protected final void requireTransaction() {
         if (!handle.isInTransaction()) {
             throw new IllegalStateException("A caller-managed Jdbi transaction is required");
         }
     }
 
-    private LocalDateTime now() {
+    /** @return 与业务表时间精度一致的审计时间 */
+    protected final LocalDateTime now() {
         return LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
     }
 }

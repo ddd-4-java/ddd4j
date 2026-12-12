@@ -18,6 +18,7 @@ import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import org.junit.jupiter.api.Test;
@@ -28,11 +29,71 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>AggregateRoot</code> 在<code>shouldPublishBufferedLocalEvents</code>等操作中的行为契约。
  */
 class AggregateRootTest {
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldDelegateBatchWritesAndReportActualMatches() {
+        AggregateCrudRepository<TestAggregate, String> repository = mock(AggregateCrudRepository.class);
+        var models = List.of(new TestAggregate("a"), new TestAggregate("b"));
+        when(repository.saveOrUpdateBatch(models)).thenReturn(2);
+        when(repository.updateBatchById(models)).thenReturn(1, 0);
+
+        assertTrue(RepositoryRegistry.withRepository(TestAggregate.class, repository, () -> AggregateRoot.save(models)));
+        assertTrue(RepositoryRegistry.withRepository(TestAggregate.class, repository, () -> AggregateRoot.update(models)));
+        assertFalse(RepositoryRegistry.withRepository(TestAggregate.class, repository, () -> AggregateRoot.update(models)));
+        verify(repository).saveOrUpdateBatch(models);
+        verify(repository, times(2)).updateBatchById(models);
+        verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldPropagateBatchFailureWithoutRetryingSingleWrites() {
+        AggregateCrudRepository<TestAggregate, String> repository = mock(AggregateCrudRepository.class);
+        var models = List.of(new TestAggregate("a"));
+        var failure = new UnsupportedOperationException("failure during batch execution");
+        when(repository.saveOrUpdateBatch(models)).thenThrow(failure);
+        assertSame(failure, assertThrows(UnsupportedOperationException.class, () ->
+                RepositoryRegistry.withRepository(TestAggregate.class, repository, () -> AggregateRoot.save(models))));
+        verify(repository).saveOrUpdateBatch(models);
+        verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    void shouldKeepSingleWritesForBasicRepositories() {
+        var repository = new RecordingRepository();
+        var models = List.of(new PersistentAggregate(new StringEntityId("a")),
+                new PersistentAggregate(new StringEntityId("b")));
+        assertTrue(RepositoryRegistry.withRepository(PersistentAggregate.class, repository, () -> AggregateRoot.save(models)));
+        assertTrue(RepositoryRegistry.withRepository(PersistentAggregate.class, repository, () -> AggregateRoot.update(models)));
+        assertEquals(4, repository.saves);
+        assertFalse(AggregateRoot.save(List.of()));
+        assertFalse(AggregateRoot.update(List.of()));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldKeepCustomCrudRepositoriesThatOnlyImplementSingleWrites() {
+        AggregateCrudRepository<TestAggregate, String> repository = mock(AggregateCrudRepository.class, CALLS_REAL_METHODS);
+        var existing = new TestAggregate("existing");
+        var missing = new TestAggregate("missing");
+        var models = List.of(existing, missing);
+        when(repository.save(existing)).thenReturn(existing);
+        when(repository.save(missing)).thenReturn(missing);
+        doReturn(null).when(repository).updateById(missing);
+
+        assertTrue(RepositoryRegistry.withRepository(TestAggregate.class, repository, () -> AggregateRoot.save(models)));
+        assertTrue(RepositoryRegistry.withRepository(TestAggregate.class, repository, () -> AggregateRoot.update(models)));
+        assertFalse(RepositoryRegistry.withRepository(TestAggregate.class, repository,
+                () -> AggregateRoot.update(List.of(missing))));
+        assertEquals(models, repository.saveBatch(models));
+    }
+
     /**
      * 验证<code>pending.get(0).publish()</code> 等于 <code>"handled"</code>，<code>received</code> 等于 <code>List.of("renamed")</code>，<code>aggregate.hasDomainEvents()</code>为假。
      */

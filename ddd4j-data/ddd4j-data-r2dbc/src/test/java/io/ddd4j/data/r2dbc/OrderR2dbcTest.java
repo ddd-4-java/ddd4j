@@ -1,5 +1,6 @@
 package io.ddd4j.data.r2dbc;
 
+import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -64,6 +65,39 @@ class OrderR2dbcTest {
     }
 
     @Test
+    void conditionalUpdateUsesVisibleRowsInTheSameTransaction() {
+        var transactions = new R2dbcTransactions(connectionFactory());
+        var result = transactions.execute(connection -> {
+            var configs = BaseRepositoryImpl.bind(Configurations.class, connection, "patch-a");
+            var other = BaseRepositoryImpl.bind(Configurations.class, connection, "patch-b");
+            var patch = WorkRecord.record(null, "updated", null);
+            var filter = new WorkQuery();
+            filter.kind = "pending";
+            filter.size(1);
+            return configs.save(WorkRecord.record("first", "pending", 81L))
+                    .then(configs.save(WorkRecord.record("second", "pending", 82L)))
+                    .then(other.save(WorkRecord.record("first", "pending", 83L)))
+                    .then(configs.update(patch, filter)).doOnNext(hit -> assertThat(hit).isTrue())
+                    .then(configs.update(patch, filter)).doOnNext(hit -> assertThat(hit).isFalse())
+                    .then(configs.findFirst(WorkQuery.byCode("first")))
+                    .switchIfEmpty(Mono.error(new AssertionError("Missing patched row")))
+                    .doOnNext(row -> {
+                        assertThat(row.getAppointmentId()).isEqualTo(81L);
+                        assertThat(row.getKind()).isEqualTo("updated");
+                    })
+                    .then(configs.findFirst(WorkQuery.byCode("second")))
+                    .switchIfEmpty(Mono.error(new AssertionError("Missing second row")))
+                    .doOnNext(row -> assertThat(row.getKind()).isEqualTo("updated"))
+                    .then(other.findFirst(WorkQuery.byCode("first"))).map(WorkRecord::getKind);
+        });
+        StepVerifier.create(result).expectNext("pending").verifyComplete();
+        StepVerifier.create(transactions.execute(connection -> BaseRepositoryImpl
+                .bind(Configurations.class, connection, "patch-a")
+                .update(WorkRecord.record(null, "wrong", null), new WorkQuery())))
+                .expectError(IllegalArgumentException.class).verify();
+    }
+
+    @Test
     void technicianPageFillsAppointmentsOnceForVisiblePageOnly() {
         var transactions = new R2dbcTransactions(connectionFactory());
         Mono<Void> result = transactions.execute(connection -> {
@@ -78,6 +112,13 @@ class OrderR2dbcTest {
                                             WorkRecord.record("t-" + i, "technician", i == 4 ? foreign.id() : own.id()))))
                                     .then(techs.save(WorkRecord.record("t-0", "technician", own.id())))
                                     .flatMap(deleted -> techs.removeById(deleted.id()))))
+                    .then(techs.findFirst(new WorkQuery()))
+                    .switchIfEmpty(Mono.error(new AssertionError("Missing technician")))
+                    .doOnNext(newest -> assertThat(newest.getConfigCode()).isEqualTo("t-4"))
+                    .then(techs.page(WorkQuery.selectedTechnicians())).doOnNext(selected -> {
+                        assertThat(selected.getTotal()).isEqualTo(2);
+                        assertThat(selected.getRecords()).extracting(WorkRecord::getConfigCode).containsExactly("t-3", "t-1");
+                    })
                     .then(techs.page(WorkQuery.pageOfTechnicians(false))).doOnNext(plain -> {
                         assertThat(plain.getTotal()).isEqualTo(4);
                         assertThat(plain.getRecords()).extracting(WorkRecord::getConfigCode).containsExactly("t-3", "t-4");
@@ -394,6 +435,7 @@ class OrderR2dbcTest {
     @Getter
     @Setter
     @Table(name = "trade_order")
+    @OrderBy("order_no_desc")
     static class WorkRecord extends AggregateRoot<Long> {
         private Long id;
         @DomainField(column = "order_no")
@@ -421,6 +463,12 @@ class OrderR2dbcTest {
     static class WorkQuery extends Query<WorkRecord> {
         private String configCode;
         private String kind;
+
+        static WorkQuery selectedTechnicians() {
+            var query = new WorkQuery();
+            query.kind = "technician";
+            return query.ors("configCodeLikeLeft", "-1", "configCodeIn", List.of("t-3", "t-foreign", "t-0"));
+        }
 
         static WorkQuery byCode(String code) {
             var query = new WorkQuery();

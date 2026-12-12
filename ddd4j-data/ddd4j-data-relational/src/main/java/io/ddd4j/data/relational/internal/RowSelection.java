@@ -21,19 +21,16 @@ public final class RowSelection {
     private final List<Object> parameters;
 
     RowSelection(Query<?> query, String tenantId, String selectFrom, String countFrom, String visibility,
-                 String idColumn, Function<PropertyRef, String> column, IntFunction<String> marker) {
+                 String idColumn, Function<PropertyRef, String> column, IntFunction<String> marker,
+                 List<LambdaCondition> orders) {
         if (query.hasSelect() || query.hasGroupBy() || StrKit.hasText(query.getHaving())) {
             throw new IllegalArgumentException("Aggregate row queries require complete rows without grouping");
         }
         List<Object> values = new ArrayList<>();
-        values.add(tenantId);
-        var where = new StringJoiner(" and ").add(visibility);
-        for (LambdaCondition condition : query.getWhereConditions()) {
-            where.add(predicate(column.apply(condition.propertyRef()), condition, marker, values));
-        }
+        String where = where(query, tenantId, visibility, column, marker, values);
         var order = new ArrayList<String>();
         boolean ordersById = false;
-        for (LambdaCondition condition : query.getOrderByConditions()) {
+        for (LambdaCondition condition : orders) {
             if (!condition.isOrderBy()) {
                 throw new IllegalArgumentException("Unexpected sort direction: " + condition.operator());
             }
@@ -47,6 +44,24 @@ public final class RowSelection {
         this.select = selectFrom + where + " order by " + String.join(", ", order);
         this.count = countFrom + where;
         this.parameters = List.copyOf(values);
+    }
+
+    static String where(Query<?> query, String tenantId, String visibility, Function<PropertyRef, String> column,
+                        IntFunction<String> marker, List<Object> values) {
+        values.add(tenantId);
+        var where = new StringJoiner(" and ").add(visibility);
+        for (LambdaCondition condition : query.getWhereConditions()) {
+            where.add(predicate(column.apply(condition.propertyRef()), condition, marker, values));
+        }
+        var alternatives = query.getOrConditions();
+        if (!alternatives.isEmpty()) {
+            var group = new StringJoiner(" or ", "(", ")");
+            for (var condition : alternatives) {
+                group.add(predicate(column.apply(condition.propertyRef()), condition, marker, values));
+            }
+            where.add(group.toString());
+        }
+        return where.toString();
     }
 
     private static String predicate(String column, LambdaCondition condition, IntFunction<String> marker,

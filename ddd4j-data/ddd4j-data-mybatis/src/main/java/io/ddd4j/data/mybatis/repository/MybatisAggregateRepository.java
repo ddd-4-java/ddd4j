@@ -20,6 +20,7 @@ import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainModel;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
@@ -29,6 +30,7 @@ import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.BeanKit;
+import io.ddd4j.kit.lang.MappingKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.Getter;
@@ -143,6 +145,11 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      */
     private void registerToRegistry() {
         if (Objects.nonNull(modelClass) && Objects.nonNull(queryClass)) {
+            MappingKit.map("MODEL_NAME", StrKit.uncapitalize(modelClass.getSimpleName()), modelClass);
+            MappingKit.map("MODEL_QUERY", modelClass, queryClass);
+            MappingKit.map("MODEL_QUERY", queryClass, modelClass);
+            MappingKit.map("MODEL_PO", modelClass, persistenceClass);
+            MappingKit.map("MODEL_PO", persistenceClass, modelClass);
             RepositoryRegistry.register(modelClass, queryClass, this);
         } else if (Objects.nonNull(modelClass)) {
             RepositoryRegistry.register(modelClass, this);
@@ -476,19 +483,19 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      *
      * @param aggregate 传给 <code>toPersistenceObject((M)aggregate)</code>
      * @param query     交给查询处理器或仓储的查询条件
-     * @return 实际返回<code>!targets.isEmpty()</code>
+     * @return Mapper 实际更新至少一行时为 true
      */
     @Override
     public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
-        // 默认行为：逐条匹配后更新
         List<M> targets = findList(query);
+        boolean updated = false;
         for (M target : targets) {
             P po = toPersistenceObject((M) aggregate);
             updateFill(po);
             setIdValue(po, target);
-            baseMapper.updateById(po);
+            updated |= baseMapper.updateById(po) > 0;
         }
-        return !targets.isEmpty();
+        return updated;
     }
 
     /**
@@ -553,10 +560,23 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         Class<?> mapperType = (Class<?>) proxy.getValue("mapperInterface");
         MappedStatement base = mappedStatement(session.getConfiguration(), mapperType, "selectList");
         var resultMap = base.getResultMaps().get(0);
+        List<LambdaCondition> orders = count || Objects.isNull(query) ? List.of()
+                : QueryOrder.resolve(query, persistenceClass, name -> sortProperty(name, resultMap));
         var compiled = new MapperSelectQuery(session, base.getBoundSql(null), query, condition -> queryColumn(condition, resultMap),
-                offset, limit, count, !count && limit >= 0 && (Objects.isNull(query) || !query.hasOrderBy())
+                offset, limit, count, orders, !count && limit >= 0
                         ? columnForProperty(defaultSortProperty(resultMap), resultMap) : null);
         return compiled.execute(session, base, count);
+    }
+
+    private String sortProperty(String name, ResultMap resultMap) {
+        for (var field : resultMap.getResultMappings()) {
+            if (name.equalsIgnoreCase(field.getColumn())) {
+                return field.getProperty();
+            }
+        }
+        return FieldUtils.getAllFieldsList(persistenceClass).stream().map(Field::getName)
+                .filter(property -> name.equals(property) || name.equalsIgnoreCase(toColumn(property)))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown default sort field: " + name));
     }
 
     private String defaultSortProperty(ResultMap resultMap) {
@@ -831,8 +851,14 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
             Configuration configuration = ((SqlSession) proxy.getValue("sqlSession")).getConfiguration();
             Class<?> mapperType = (Class<?>) proxy.getValue("mapperInterface");
             Set<String> properties = new LinkedHashSet<>();
-            MappedStatement select = mappedStatement(configuration, mapperType, "selectById", Serializable.class);
-            for (ResultMap resultMap : select.getResultMaps()) {
+            // 查询和局部更新不应要求业务额外声明 insert 或 selectById。
+            List<ResultMap> mappings = List.of();
+            if (hasStatement(configuration, mapperType, "selectById")) {
+                mappings = mappedStatement(configuration, mapperType, "selectById", Serializable.class).getResultMaps();
+            } else if (hasStatement(configuration, mapperType, "selectList")) {
+                mappings = mappedStatement(configuration, mapperType, "selectList").getResultMaps();
+            }
+            for (ResultMap resultMap : mappings) {
                 if (persistenceClass.isAssignableFrom(resultMap.getType())) {
                     for (ResultMapping mapping : resultMap.getIdResultMappings()) {
                         // 未声明 ID 时 MyBatis 会将所有结果字段作为 idResultMappings，必须检查标志。
@@ -842,7 +868,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
                     }
                 }
             }
-            if (properties.isEmpty()) {
+            if (properties.isEmpty() && hasStatement(configuration, mapperType, "insert")) {
                 String[] keys = mappedStatement(configuration, mapperType, "insert", Object.class).getKeyProperties();
                 if (Objects.nonNull(keys)) {
                     Collections.addAll(properties, keys);
@@ -856,6 +882,12 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
             }
         }
         return "id";
+    }
+
+    private boolean hasStatement(Configuration configuration, Class<?> mapperType, String method) {
+        return configuration.hasStatement(mapperType.getName() + "." + method)
+                || ClassUtils.getAllInterfaces(mapperType).stream()
+                .anyMatch(parent -> configuration.hasStatement(parent.getName() + "." + method));
     }
 
     /** MyBatis Mapper 代理持有当前 SqlSession 和映射接口。 */

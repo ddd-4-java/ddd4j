@@ -5,6 +5,7 @@ import io.ddd4j.core.ddd.model.AggregateRoot;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -62,6 +63,39 @@ public interface AggregateCrudRepository<M extends AggregateRoot<?>, ID extends 
      */
     default M saveOrUpdate(M aggregate) {
         return insertOrUpdate(aggregate);
+    }
+
+    /**
+     * 仅实现单条新增的仓储按输入顺序保存。提供原生批处理的适配器覆盖本方法。
+     *
+     * @param aggregates 待新增的聚合
+     * @return 顺序对应的保存结果
+     */
+    @Override
+    default List<M> saveBatch(Collection<M> aggregates) {
+        return List.copyOf(aggregates).stream().map(this::save).toList();
+    }
+
+    /**
+     * 单条更新实现的批量入口。未命中的行返回 null，计数时跳过。
+     *
+     * @param aggregates 待更新的聚合
+     * @return 实际命中的数量
+     */
+    @Override
+    default int updateBatchById(Collection<M> aggregates) {
+        return (int) List.copyOf(aggregates).stream().map(this::updateById).filter(Objects::nonNull).count();
+    }
+
+    /**
+     * 按单条保存或更新的主键规则处理，适配器可以直接委托底层批处理。
+     *
+     * @param aggregates 待保存或更新的聚合
+     * @return 实际写入的数量
+     */
+    @Override
+    default int insertOrUpdateBatch(Collection<M> aggregates) {
+        return (int) List.copyOf(aggregates).stream().map(this::saveOrUpdate).filter(Objects::nonNull).count();
     }
 
     /**

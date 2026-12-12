@@ -3,6 +3,7 @@ package io.ddd4j.data.relational.internal;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.Column;
@@ -148,7 +149,12 @@ public final class JpaCriteriaQueries {
                                    Function<LambdaCondition, String> property, boolean paged) {
         var orders = new ArrayList<Order>();
         var orderedProperties = new HashSet<String>();
-        for (var condition : query.getOrderByConditions()) {
+        var ordering = QueryOrder.resolve(query, root.getJavaType(), token ->
+                root.getModel().getSingularAttributes().stream()
+                        .filter(attr -> token.equals(attr.getName()) || token.equalsIgnoreCase(columnName(attr)))
+                        .map(SingularAttribute::getName).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("Unknown default sort field: " + token)));
+        for (var condition : ordering) {
             String name = property.apply(condition);
             orderedProperties.add(name);
             orders.add("ASC".equals(condition.operator()) ? cb.asc(root.get(name)) : cb.desc(root.get(name)));
@@ -160,6 +166,28 @@ public final class JpaCriteriaQueries {
         }
         if (!orders.isEmpty()) {
             criteria.orderBy(orders);
+        }
+    }
+
+    /**
+     * @param cb Criteria 构建器
+     * @param root 当前实体
+     * @param predicates 当前查询已有的可见性约束
+     * @param query 业务筛选条件
+     * @param property 经过校验的实体属性映射
+     */
+    public static void filter(CriteriaBuilder cb, Root<?> root, List<Predicate> predicates,
+                              Query<?> query, Function<LambdaCondition, String> property) {
+        for (var condition : query.getWhereConditions()) {
+            add(cb, root, predicates, condition, property.apply(condition));
+        }
+        var alternatives = query.getOrConditions();
+        if (!alternatives.isEmpty()) {
+            var group = new ArrayList<Predicate>();
+            for (var condition : alternatives) {
+                add(cb, root, group, condition, property.apply(condition));
+            }
+            predicates.add(cb.or(group.toArray(Predicate[]::new)));
         }
     }
 

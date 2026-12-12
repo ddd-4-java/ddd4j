@@ -19,6 +19,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.StringJoiner;
 import java.util.function.Function;
 
 /** 在原生 selectList 的可见行和 ResultMap 上追加条件与数据库分页，沿用同一个 SqlSession。 */
@@ -28,7 +29,7 @@ final class MapperSelectQuery {
     private final List<Object> values = new ArrayList<>();
 
     MapperSelectQuery(SqlSession session, BoundSql original, Query<?> query, Function<LambdaCondition, String> column, long offset, long limit,
-                      boolean count, String defaultOrder) {
+                      boolean count, List<LambdaCondition> orders, String defaultOrder) {
         this.original = original;
         String visibleRows = original.getSql().strip();
         if (visibleRows.endsWith(";")) {
@@ -42,17 +43,26 @@ final class MapperSelectQuery {
             for (LambdaCondition condition : query.getWhereConditions()) {
                 sql.WHERE(predicate(column.apply(condition), condition));
             }
-            if (!count) {
-                for (LambdaCondition order : query.getOrderByConditions()) {
-                    if (!"ASC".equals(order.operator()) && !"DESC".equals(order.operator())) {
-                        throw new IllegalArgumentException("Invalid sort direction: " + order.operator());
-                    }
-                    sql.ORDER_BY(column.apply(order) + " " + order.operator());
+            var alternatives = query.getOrConditions();
+            if (!alternatives.isEmpty()) {
+                var group = new StringJoiner(" OR ", "(", ")");
+                for (var condition : alternatives) {
+                    group.add(predicate(column.apply(condition), condition));
                 }
+                sql.WHERE(group.toString());
             }
         }
+        boolean keyOrdered = false;
+        for (LambdaCondition order : orders) {
+            if (!order.isOrderBy()) {
+                throw new IllegalArgumentException("Invalid sort direction: " + order.operator());
+            }
+            String name = column.apply(order);
+            keyOrdered |= name.equals(defaultOrder);
+            sql.ORDER_BY(name + " " + order.operator());
+        }
         if (!count && limit >= 0) {
-            if (Objects.isNull(query) || !query.hasOrderBy()) {
+            if (!keyOrdered) {
                 sql.ORDER_BY(defaultOrder);
             }
             try {

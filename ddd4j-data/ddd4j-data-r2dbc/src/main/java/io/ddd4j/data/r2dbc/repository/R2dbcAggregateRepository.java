@@ -348,13 +348,15 @@ public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
         return findDataById(id).switchIfEmpty(Mono.error(new IllegalStateException("Written aggregate could not be read")));
     }
 
-    private void requireTransaction() {
+    /** 写入前确认调用方已开启事务。 */
+    protected final void requireTransaction() {
         if (connection.isAutoCommit()) {
             throw new IllegalStateException("R2DBC writes require a transaction connection with auto-commit disabled");
         }
     }
 
-    private LocalDateTime now() {
+    /** @return 与业务表时间精度一致的审计时间 */
+    protected final LocalDateTime now() {
         return LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
     }
 }

@@ -333,6 +333,7 @@ public interface MQClient extends AutoCloseable {
      * 消费单个 MQ 事件（核心消费逻辑，由各 {@code initConsumer} 实现内调用）。
      *
      * <p>统一完成：策略匹配 → 租户注入 → 持久化 → 反射调用 {@code @MQEventListener} 方法 → 异常解包。
+     * 消费只使用当前消息的租户，退出时恢复外层调用的上下文，包括嵌套消费和异常路径。
      * 调用方在 consume 返回或抛异常后，根据 {@link Acknowledgment} 决定 ack/nack/requeue/DLQ。
      *
      * @param listener 监听器定义
@@ -347,9 +348,9 @@ public interface MQClient extends AutoCloseable {
         if (!event.supports(listener.supports())) {
             return;
         }
-        logger().info("Consume MQ [{}]: {}", listener.getRouteExpression(this.defaultConcat()), serialization().serialize(event));
-        try {
+        try (var scope = ThreadContext.open(Map.of())) {
             ThreadContext.set(ContextConstants.TENANT_ID, event.getTenantId());
+            logger().info("Consume MQ [{}]: {}", listener.getRouteExpression(this.defaultConcat()), serialization().serialize(event));
             // MQ 事件持久化
             MQProperties properties = properties();
             if (Objects.nonNull(properties) && properties.isPersist()) {
@@ -363,8 +364,6 @@ public interface MQClient extends AutoCloseable {
             listener.getMethod().invoke(listener.getBean(), event);
         } catch (Exception e) {
             throw unwrap(e);
-        } finally {
-            ThreadContext.clear();
         }
     }
 

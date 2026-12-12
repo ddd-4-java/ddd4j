@@ -39,20 +39,15 @@ import java.util.*;
  * <p>业务方继承此类后，直接通过 Lambda 引用领域模型字段构建查询条件：
  * <pre>{@code
  * public class OrderQuery extends Query<Order> {
- *     // 绑定仓储
- *     protected Repository repository() {
- *         return RepositoryRegistry.repository(Order.class);
- *     }
+ *     private String status;
  * }
  *
- * // 使用
+ * // 在宿主绑定的仓储作用域中执行
  * Page<Order> page = new OrderQuery()
- *     .paid()
- *     .orderNoContains("2024")
- *     .createdFrom(startTime)
- *     .newestFirst()
- *     .current(1).size(20)
- *     .page();
+ *     .eq(Order::getStatus, "PAID")
+ *     .keyword("orderNo,subOrderNo", number)
+ *     .orderByDesc(Order::getCreatedAt)
+ *     .current(1).size(20).page();
  *
  * List<Order> list = new OrderQuery()
  *     .eq(Order::getStatus, "ACTIVE")
@@ -81,7 +76,6 @@ import java.util.*;
  */
 @EqualsAndHashCode
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
 @SuppressWarnings({"unchecked", "rawtypes"})
 public abstract class Query<M extends AggregateRoot<?>> implements Serializable {
@@ -152,6 +146,111 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     @ToString.Exclude
     @JsonIgnore
     private boolean ignoreTenantId = false;
+
+    /** 业务指定的备选条件，同名字段优先于关键词条件。 */
+    @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient Map<String, LambdaCondition> alternatives;
+
+    /** 当前一次关键词查询生成的备选条件。 */
+    @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient Map<String, LambdaCondition> keywordConditions;
+
+    /**
+     * 按已有查询快照构造，保留原完整构造器的参数与顺序。
+     * @param current 页码
+     * @param size 每页大小
+     * @param having 分组过滤
+     * @param fills 关联请求
+     * @param conditions 过滤条件
+     * @param orderByConditions 排序条件
+     * @param setOperations 更新字段
+     * @param selectColumns 投影字段
+     * @param groupByColumns 分组字段
+     * @param ignoreTenantId 是否在已授权的范围忽略租户
+     */
+    public Query(long current, long size, String having, String fills, List<LambdaCondition> conditions,
+                 List<LambdaCondition> orderByConditions, List<LambdaCondition> setOperations,
+                 List<String> selectColumns, List<String> groupByColumns, boolean ignoreTenantId) {
+        this.current = current;
+        this.size = size;
+        this.having = having;
+        this.fills = fills;
+        this.conditions = conditions;
+        this.orderByConditions = orderByConditions;
+        this.setOperations = setOperations;
+        this.selectColumns = selectColumns;
+        this.groupByColumns = groupByColumns;
+        this.ignoreTenantId = ignoreTenantId;
+    }
+
+    /**
+     * 以同一个值匹配多个领域属性。字段可带 Like、In 等后缀，重复调用替换上一次关键词。
+     * @param <Q> 查询类型
+     * @param fields 逗号分隔的领域字段，例如 cityLike,serviceCityLike
+     * @param keyword 公共匹配值，null 表示清除关键词
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q keyword(String fields, Object keyword) {
+        var values = new LinkedHashMap<String, Object>();
+        if (Objects.nonNull(keyword)) {
+            for (String field : fields.split(",", -1)) {
+                values.put(field.trim(), keyword);
+            }
+        }
+        keywordConditions = DeclaredQueryFields.alternatives(getClass(), values);
+        return (Q) this;
+    }
+
+    /**
+     * 将成对的领域字段和值设为一组备选项。例如 ors("cateId", id, "cateId2In", ids)。
+     * @param <Q> 查询类型
+     * @param pairs 字段名和值交替排列
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q ors(Object... pairs) {
+        if (pairs.length % 2 != 0) {
+            throw new IllegalArgumentException("Expected field/value pairs");
+        }
+        var values = new LinkedHashMap<String, Object>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            if (!(pairs[i] instanceof String field)) {
+                throw new IllegalArgumentException("Expected a domain field");
+            }
+            values.put(field, pairs[i + 1]);
+        }
+        setOrs(values);
+        return (Q) this;
+    }
+
+    /**
+     * 替换当前备选条件。由业务代码构造，HTTP 入口仍需独立校验允许的字段。
+     * @param values 领域属性及值，空映射清除备选条件
+     */
+    @JsonIgnore
+    public void setOrs(Map<String, ?> values) {
+        alternatives = DeclaredQueryFields.alternatives(getClass(), values);
+    }
+
+    /**
+     * 返回须整体加括号后与普通条件取交集的 OR 组。
+     * @return 同一组备选条件，未指定时为空
+     */
+    @JsonIgnore
+    public List<LambdaCondition> getOrConditions() {
+        if (Objects.isNull(keywordConditions) || keywordConditions.isEmpty()) {
+            return Objects.isNull(alternatives) ? List.of() : List.copyOf(alternatives.values());
+        }
+        if (Objects.isNull(alternatives) || alternatives.isEmpty()) {
+            return List.copyOf(keywordConditions.values());
+        }
+        var group = new LinkedHashMap<>(keywordConditions);
+        group.putAll(alternatives);
+        return List.copyOf(group.values());
+    }
 
     // ========================= 条件构建 — 等于/不等于 =========================
 
@@ -549,6 +648,19 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 排序 =========================
 
     /**
+     * 用业务选择的排序键替换显式排序。先解析全部字段，任何字段无效时保留原顺序。
+     * @param <Q> 具体查询子类型
+     * @param orderBys 领域属性或下划线名称，如 service_duration_desc、price_asc
+     * @return 当前查询对象
+     */
+    public <Q extends Query<M>> Q orderBy(String... orderBys) {
+        if (Objects.nonNull(orderBys)) {
+            orderByConditions = QueryOrder.domain(modelType(getClass()), orderBys);
+        }
+        return (Q) this;
+    }
+
+    /**
      * 添加升序排序查询条件。
      *
      * @param <Q>    具体查询子类型
@@ -852,7 +964,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
      */
     @JsonIgnore
     public boolean hasConditions() {
-        return !getWhereConditions().isEmpty();
+        return !getWhereConditions().isEmpty() || !getOrConditions().isEmpty();
     }
 
     /**

@@ -31,12 +31,12 @@ import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
-import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.kit.lang.BeanKit;
@@ -48,9 +48,11 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.executor.BatchResult;
+import org.apache.ibatis.session.defaults.DefaultSqlSession;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -232,7 +234,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
                 MappingKit.map("MODEL_QUERY", modelClass, queryClass);
                 MappingKit.map("MODEL_QUERY", queryClass, modelClass);
             }
-            String modelClassName = modelClass.getSimpleName().toLowerCase().charAt(0) + modelClass.getSimpleName().substring(1);
+            String modelClassName = StrKit.uncapitalize(modelClass.getSimpleName());
             MappingKit.map("MODEL_NAME", modelClassName, modelClass);
         }
     }
@@ -443,6 +445,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (models.isEmpty()) {
             return models;
         }
+        if (usesManualTransaction()) {
+            return AggregateCrudRepository.super.saveBatch(models);
+        }
         List<P> values = models.stream().map(this::toPersistenceObject).toList();
         values.forEach(this::insertFill);
         affectedRows(getBaseMapper().insert(values));
@@ -461,6 +466,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         List<M> models = batchModels(aggregates);
         if (models.isEmpty()) {
             return 0;
+        }
+        if (usesManualTransaction()) {
+            return AggregateCrudRepository.super.updateBatchById(models);
         }
         List<P> values = models.stream().map(this::toPersistenceObject).toList();
         values.forEach(this::updateFill);
@@ -481,6 +489,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (models.isEmpty()) {
             return 0;
         }
+        if (usesManualTransaction()) {
+            return AggregateCrudRepository.super.insertOrUpdateBatch(models);
+        }
         List<P> values = models.stream().map(this::toPersistenceObject).toList();
         // 沿用单个聚合保存的业务填充规则；不重新实现组件的主键读取或批量执行。
         for (int i = 0; i < models.size(); i++) {
@@ -493,6 +504,19 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         int count = affectedRows(getBaseMapper().insertOrUpdate(values));
         completeBatch(values, models);
         return count;
+    }
+
+    // 集合 Mapper 会另开批处理会话。裸手动事务需复用当前 Mapper，提交与回滚由宿主决定。
+    private boolean usesManualTransaction() {
+        var session = MybatisUtils.getMapperProxy(getBaseMapper()).getSqlSession();
+        if (!(session instanceof DefaultSqlSession)) {
+            return false;
+        }
+        try {
+            return !session.getConnection().getAutoCommit();
+        } catch (SQLException e) {
+            throw new PersistenceException("Cannot determine transaction mode for batch writes", e);
+        }
     }
 
     /**
@@ -743,14 +767,15 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     /**
      * 统计符合查询范围的数据数量。
      *
-     * <p>MyBatis 实现调用 <code>getBaseMapper().selectCount(getBaseWrapper(query))</code>。</p>
+     * <p>保留业务仓储的可见范围，按匹配行计数。</p>
      *
      * @param query 查询条件
      * @return 满足筛选条件的记录数量
      */
     @Override
     public long count(Query<M> query) {
-        Long count = getBaseMapper().selectCount(getBaseWrapper(query));
+        // 统计筛选后的行数，多列投影不能作为 COUNT 的参数。
+        Long count = getBaseMapper().selectCount(filteredWrapper(query).select("*"));
         return Objects.nonNull(count) ? count : 0L;
     }
 
@@ -819,7 +844,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         Objects.requireNonNull(aggregate, "aggregate must not be null");
         P persistenceObject = toPersistenceObject(modelClass().cast(aggregate));
         updateFill(persistenceObject);
-        boolean updated = SqlHelper.retBool(getBaseMapper().update(persistenceObject, getBaseWrapper(query)));
+        boolean updated = SqlHelper.retBool(getBaseMapper().update(persistenceObject, filteredWrapper(query)));
         if (updated) {
             copyUpdatedPersistenceObject(persistenceObject, aggregate);
         }
@@ -829,14 +854,14 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     /**
      * 删除匹配查询条件的记录。
      *
-     * <p>MyBatis 实现调用 <code>SqlHelper.retBool(getBaseMapper().delete(getBaseWrapper(query)))</code>。</p>
+     * <p>按业务仓储的可见范围删除，排除排序条件。</p>
      *
      * @param query 查询条件
-     * @return 实际返回<code>SqlHelper.retBool(getBaseMapper().delete(getBaseWrapper(query)))</code>
+     * @return 至少删除一行时返回 true
      */
     @Override
     public boolean deleteByQuery(Query<M> query) {
-        return SqlHelper.retBool(getBaseMapper().delete(getBaseWrapper(query)));
+        return SqlHelper.retBool(getBaseMapper().delete(filteredWrapper(query)));
     }
 
     /**
@@ -1076,6 +1101,13 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return wrapper;
     }
 
+    private QueryWrapper<P> filteredWrapper(Query<M> query) {
+        // 保留业务子类对可见行的限制，计数与写入无需读页的排序。
+        QueryWrapper<P> wrapper = getBaseWrapper(query);
+        wrapper.getExpression().getOrderBy().clear();
+        return wrapper;
+    }
+
     /**
      * 将 Query.getWhereConditions() 转换为 MyBatis-Plus QueryWrapper 条件。
      *
@@ -1084,23 +1116,39 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     private void applyConditions(QueryWrapper<P> wrapper, Query<M> query) {
         for (LambdaCondition condition : query.getWhereConditions()) {
-            String column = translateProperty(condition);
-            switch (condition.operator()) {
-                case "=" -> wrapper.eq(column, condition.value());
-                case "<>" -> wrapper.ne(column, condition.value());
-                case ">" -> wrapper.gt(column, condition.value());
-                case ">=" -> wrapper.ge(column, condition.value());
-                case "<" -> wrapper.lt(column, condition.value());
-                case "<=" -> wrapper.le(column, condition.value());
-                case "LIKE" -> wrapper.like(column, condition.value());
-                case "LIKE_LEFT" -> wrapper.likeLeft(column, condition.value());
-                case "LIKE_RIGHT" -> wrapper.likeRight(column, condition.value());
-                case "NOT_LIKE" -> wrapper.notLike(column, condition.value());
-                case "IN" -> wrapper.in(column, (Collection<?>) condition.value());
-                case "NOT_IN" -> wrapper.notIn(column, (Collection<?>) condition.value());
-                case "IS_NULL" -> wrapper.isNull(column);
-                case "IS_NOT_NULL" -> wrapper.isNotNull(column);
-            }
+            applyCondition(wrapper, condition);
+        }
+        var alternatives = query.getOrConditions();
+        if (!alternatives.isEmpty()) {
+            wrapper.and(group -> {
+                for (int i = 0; i < alternatives.size(); i++) {
+                    if (i > 0) {
+                        group.or();
+                    }
+                    applyCondition(group, alternatives.get(i));
+                }
+            });
+        }
+    }
+
+    private void applyCondition(QueryWrapper<P> wrapper, LambdaCondition condition) {
+        String column = translateProperty(condition);
+        switch (condition.operator()) {
+            case "=" -> wrapper.eq(column, condition.value());
+            case "<>" -> wrapper.ne(column, condition.value());
+            case ">" -> wrapper.gt(column, condition.value());
+            case ">=" -> wrapper.ge(column, condition.value());
+            case "<" -> wrapper.lt(column, condition.value());
+            case "<=" -> wrapper.le(column, condition.value());
+            case "LIKE" -> wrapper.like(column, condition.value());
+            case "LIKE_LEFT" -> wrapper.likeLeft(column, condition.value());
+            case "LIKE_RIGHT" -> wrapper.likeRight(column, condition.value());
+            case "NOT_LIKE" -> wrapper.notLike(column, condition.value());
+            case "IN" -> wrapper.in(column, (Collection<?>) condition.value());
+            case "NOT_IN" -> wrapper.notIn(column, (Collection<?>) condition.value());
+            case "IS_NULL" -> wrapper.isNull(column);
+            case "IS_NOT_NULL" -> wrapper.isNotNull(column);
+            default -> throw new IllegalArgumentException("Unsupported query operator: " + condition.operator());
         }
     }
 
@@ -1111,10 +1159,28 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param wrapper 接收生成条件的 MyBatis 查询封装器
      */
     private void applyOrderBy(Query<M> query, QueryWrapper<P> wrapper) {
-        for (LambdaCondition orderBy : query.getOrderByConditions()) {
+        var orders = QueryOrder.resolve(query, persistenceObjectClass(), this::sortProperty);
+        boolean orderedByKey = false;
+        for (LambdaCondition orderBy : orders) {
             String column = translateProperty(orderBy);
+            orderedByKey |= column.equalsIgnoreCase(tableInfo().getKeyColumn());
             wrapper.orderBy(true, "ASC".equals(orderBy.operator()), column);
         }
+        if (!orders.isEmpty() && !orderedByKey && !query.hasSelect() && !query.hasGroupBy()
+                && StrKit.hasText(tableInfo().getKeyColumn())) {
+            wrapper.orderByAsc(tableInfo().getKeyColumn());
+        }
+    }
+
+    private String sortProperty(String name) {
+        var table = tableInfo();
+        if (name.equals(table.getKeyProperty()) || name.equalsIgnoreCase(table.getKeyColumn())) {
+            return table.getKeyProperty();
+        }
+        return table.getFieldList().stream()
+                .filter(field -> name.equals(field.getProperty()) || name.equalsIgnoreCase(field.getColumn()))
+                .map(TableFieldInfo::getProperty).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unknown default sort field: " + name));
     }
 
     /**
@@ -1201,11 +1267,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     private void applySelect(Query<M> query, QueryWrapper<P> wrapper) {
         if (query.hasSelect()) {
-            for (Object obj : query.getSelectColumns()) {
-                String property = String.valueOf(obj);
-                String column = translateProperty(property);
-                wrapper.select(column);
-            }
+            wrapper.select(query.getSelectColumns().stream().map(this::translateProperty).toArray(String[]::new));
         }
     }
 

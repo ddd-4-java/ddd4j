@@ -1,5 +1,6 @@
 package io.ddd4j.data.panache;
 
+import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -40,6 +41,42 @@ class OrderPanacheTest {
 
     @Inject
     OrderRows rows;
+
+    @Test
+    void conditionalUpdatePatchesOnlyVisibleRowsAndPreservesUnspecifiedFields() {
+        QuarkusTransaction.requiringNew().run(() -> {
+            var manager = workRows.getEntityManager();
+            var a = BaseRepositoryImpl.bind(Configs.class, workRows, "patch-a");
+            var b = BaseRepositoryImpl.bind(Configs.class, workRows, "patch-b");
+            var first = a.save(record("first", "CREATED", 7L));
+            var second = a.save(record("second", "CREATED", 7L));
+            var retired = a.save(record("retired", "CREATED", 7L));
+            var unrelated = a.save(record("other", "CREATED", 8L));
+            var foreign = b.save(record("foreign", "CREATED", 7L));
+            assertThat(a.removeById(retired.id())).isTrue();
+
+            var changes = new Work();
+            changes.setId(unrelated.id());
+            changes.setState("CONFIRMED");
+            var filter = new ConfigQuery();
+            filter.eq(Work::getAppointmentId, 7L).size(1);
+            assertThat(a.withRepository(() -> changes.update(filter))).isTrue();
+            manager.flush();
+            manager.clear();
+
+            assertThat(a.getById(first.id()).getConfigCode()).isEqualTo("first");
+            assertThat(a.getById(first.id()).getAppointmentId()).isEqualTo(7L);
+            assertThat(a.getById(first.id()).getState()).isEqualTo("CONFIRMED");
+            assertThat(a.getById(second.id()).getState()).isEqualTo("CONFIRMED");
+            assertThat(a.findDataById(first.id()).orElseThrow().getUpdatedTime()).isNotNull();
+            assertThat(manager.find(WorkRow.class, retired.id()).getState()).isEqualTo("CREATED");
+            assertThat(a.getById(unrelated.id()).getState()).isEqualTo("CREATED");
+            assertThat(b.getById(foreign.id()).getState()).isEqualTo("CREATED");
+            assertThat(a.update(changes, new ConfigQuery().eq(Work::getId, foreign.id()))).isFalse();
+            assertThatThrownBy(() -> a.update(changes, new ConfigQuery())).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> a.update(new Work(), filter)).isInstanceOf(IllegalArgumentException.class);
+        });
+    }
 
     @Test
     void managedEntityCannotBeMovedOrRevivedByAnotherTenant() {
@@ -115,6 +152,15 @@ class OrderPanacheTest {
         assertThat(configs.removeById(retired.id())).isTrue();
         other.save(record("foreign-technician", "CANCELLED", appointment.id()));
 
+        var newest = new TechnicianQuery();
+        newest.state = "CANCELLED";
+        assertThat(technicians.findFirst(newest).orElseThrow().getConfigCode()).isEqualTo("technician-3");
+        assertThat(newest.hasOrderBy()).isFalse();
+        newest.ors("configCode", "technician-1", "configCodeIn",
+                List.of("other-config", "retired", "foreign-technician", "technician-3"));
+        assertThat(technicians.page(newest).getTotal()).isEqualTo(2);
+        assertThat(technicians.findList(newest)).extracting(Work::getConfigCode)
+                .containsExactly("technician-3", "technician-1");
         var query = new TechnicianQuery();
         query.state = "CANCELLED";
         query.setCurrent(2);
@@ -195,6 +241,7 @@ class OrderPanacheTest {
     @Setter
     @Entity(name = "PanacheWorkQueryRow")
     @Table(name = "trade_order")
+    @OrderBy("order_no_desc")
     public static class WorkRow extends TenantAwareEntity {
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)

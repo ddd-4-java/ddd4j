@@ -1,5 +1,7 @@
 package io.ddd4j.data.mybatis.repository;
 
+import io.ddd4j.kit.lang.MappingKit;
+import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
@@ -50,6 +52,8 @@ class WorkorderQueryContractTest {
             var technicians = new Technicians();
             technicians.setBaseMapper(session.getMapper(TechnicianMapper.class));
 
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "config")).isEqualTo(Config.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Config.class)).isEqualTo(ConfigQuery.class);
             var q = new ConfigQuery();
             q.setConfigCode("dispatch");
             var config = q.first();
@@ -62,6 +66,17 @@ class WorkorderQueryContractTest {
             }
             q.setConfigCode("retired");
             assertThat(q.first()).isNull();
+
+            var newest = new TechnicianQuery();
+            newest.setShopId(8L);
+            assertThat(newest.first().id()).isEqualTo(6L);
+            assertThat(newest.hasOrderBy()).isFalse();
+            assertThat(newest.orderBy("appointment_id_asc").first().id()).isEqualTo(1L);
+            newest.orderBy("appointmentId_desc");
+            newest.setOrs(Map.of("id", 1L, "appointmentIdIn", List.of(22L, 33L, 55L, 77L)));
+            assertThat(newest.page().getTotal()).isEqualTo(2);
+            assertThat(newest.list()).extracting(Technician::getId).containsExactly(3L, 1L);
+            assertThat(new ConfigQuery().keyword("configCode,configValue", "changed").first().id()).isEqualTo(3L);
 
             var pageQuery = new TechnicianQuery();
             pageQuery.setShopId(8L);
@@ -80,8 +95,17 @@ class WorkorderQueryContractTest {
             assertThat(technicians.fillCalls).isOne();
             assertThat(technicians.appointmentReads).isOne();
             assertThat(technicians.appointmentKeys).containsExactly(44L, 66L);
-            session.rollback();
+
+            // 只提交变更字段，按编码筛选后仍可读到原编码，其他租户不受影响。
             q.setConfigCode("dispatch");
+            var patch = new Config();
+            patch.setConfigValue("patched");
+            assertThat(patch.update(q)).isTrue();
+            assertThat(q.first().getConfigValue()).isEqualTo("patched");
+            try (var other = tenants.open("b")) {
+                assertThat(q.first().getConfigValue()).isEqualTo("foreign");
+            }
+            session.rollback();
             assertThat(q.first().getConfigValue()).isEqualTo("initial");
         } finally {
             RepositoryRegistry.unregister(Config.class);
@@ -125,6 +149,7 @@ class WorkorderQueryContractTest {
 
     @Getter @Setter
 
+    @OrderBy("appointment_id_desc")
     static class TechnicianRow {
         private Long id;
         private Long shopId;

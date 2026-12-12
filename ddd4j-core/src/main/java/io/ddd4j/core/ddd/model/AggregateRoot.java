@@ -47,14 +47,15 @@ import java.util.*;
  * <pre>{@code
  * // 实例方法
  * Order order = new Order(orderId, total);
- * order.save();         // ← OrderRepository.save(order)
+ * order.save();         // 关系仓储调用 saveOrUpdate，普通仓储调用 save
  * order.pay(amount);
  * order.update();       // ← OrderRepository.updateById(order)
  * order.saveOrUpdate(); // ← OrderRepository.insertOrUpdate(order)
  * order.delete();       // ← OrderRepository.delete(order)
  *
  * // 静态批量
- * AggregateRoot.save(orders);   // ← OrderRepository.saveAll(orders)
+ * AggregateRoot.save(orders);   // 关系仓储调用 saveOrUpdateBatch
+ * AggregateRoot.update(orders); // 关系仓储调用 updateBatchById
  * AggregateRoot.delete(query);  // ← OrderRepository.deleteByQuery(query)
  *
  * // 静态查询
@@ -166,39 +167,46 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
     // ========================= 充血持久化（实例方法） =========================
 
     /**
-     * 批量保存。
+     * 批量保存。关系仓储沿用单个聚合的保存或更新语义，普通仓储逐个保存。
      *
      * @param <M>    聚合根类型
      * @param models 聚合根列表
-     * @return 保存结果；批量调用在列表非空时返回 true
+     * @return 关系仓储至少写入一条或普通仓储完成非空列表的保存时返回 true
      */
     public static <M extends AggregateRoot<?>> boolean save(List<M> models) {
         if (Objects.isNull(models) || models.isEmpty()) {
             return false;
         }
         Repository repo = RepositoryRegistry.repository(models.get(0).getClass());
-        for (AggregateRoot m : models) {
-            saveAggregate(repo, m);
+        if (repo instanceof AggregateCrudRepository crud) {
+            return crud.saveOrUpdateBatch(models) > 0;
         }
+        models.forEach(repo::save);
         return true;
     }
 
     /**
-     * 批量更新（仅更新，不插入；逐条委托 {@code Repository.updateById}）。
+     * 批量按主键更新。关系仓储负责分批和统计命中数，普通仓储逐个更新。
      *
      * @param <M>    聚合根类型
      * @param models 聚合根列表
-     * @return 更新结果
+     * @return 至少命中一个聚合时返回 true
      */
     public static <M extends AggregateRoot<?>> boolean update(List<M> models) {
         if (Objects.isNull(models) || models.isEmpty()) {
             return false;
         }
         Repository repo = RepositoryRegistry.repository(models.get(0).getClass());
-        for (AggregateRoot m : models) {
-            repo.updateById(m);
+        if (repo instanceof AggregateCrudRepository crud) {
+            return crud.updateBatchById(models) > 0;
         }
-        return true;
+        int updated = 0;
+        for (M model : models) {
+            if (Objects.nonNull(repo.updateById(model))) {
+                updated++;
+            }
+        }
+        return updated > 0;
     }
 
     /**

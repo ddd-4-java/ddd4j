@@ -23,7 +23,9 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -59,6 +61,30 @@ final class DeclaredQueryFields {
     };
 
     private DeclaredQueryFields() {}
+
+    static Map<String, LambdaCondition> alternatives(Class<? extends Query> type, Map<String, ?> values) {
+        if (Objects.isNull(values) || values.isEmpty()) {
+            return Map.of();
+        }
+        Class<?> model = Query.modelType(type);
+        if (Objects.isNull(model)) {
+            throw new IllegalArgumentException("Declare the query model before using alternatives");
+        }
+        var metadata = DomainModelHelper.getModelInfo(model, DeclaredQueryFields.class, name -> name);
+        var group = new LinkedHashMap<String, LambdaCondition>();
+        values.forEach((name, value) -> {
+            QueryField field = Objects.nonNull(metadata.findField(name)) ? new QueryField(name, "=") : QueryField.parse(name);
+            if (Objects.isNull(metadata.findField(field.property())) || Objects.isNull(value)) {
+                throw new IllegalArgumentException("Expected a mapped field and a value: " + name);
+            }
+            LambdaCondition condition = field.condition(model, value);
+            if (condition.value() instanceof Collection<?> items && items.isEmpty()) {
+                throw new IllegalArgumentException("Empty alternatives for " + name);
+            }
+            group.put(name, condition);
+        });
+        return group;
+    }
 
     static List<LambdaCondition> conditions(Query<?> query, List<LambdaCondition> explicit) {
         List<Binding> bindings = BINDINGS.get(query.getClass());

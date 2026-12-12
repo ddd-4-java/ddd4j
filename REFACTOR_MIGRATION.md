@@ -1,5 +1,77 @@
 # 多平台接入与迁移
 
+<a id="bmgw-2x"></a>
+
+## 从 com.dddframework 迁入 2.0.x
+
+迁移时先挑一个最普通的业务写操作。工单配置按 `configCode` 查出一行、修改值、保存。业务仓储可以是空类，业务代码只需写配置的筛选和修改。另一个标准是带关联的分页。列表只展示技师时，无须查预约。页面请求预约时，仓储才按本页的预约 ID 批量查一次。
+
+### 哪些代码放在哪一层
+
+| 原组件 | 在 2.0.x 中从哪里接入 | 应用仍负责什么 |
+| --- | --- | --- |
+| `base-core` | [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) 承接 Model 的持久化入口。[Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 生成条件，[RepositoryRegistry](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/RepositoryRegistry.java) 按类型和当前作用域查仓储 | 业务状态变更、事务边界，选择立即发布或提交后发布 |
+| `base-data` | [六种关系仓储](ddd4j-data/AGENTS.md) 将同一查询转换为各自的条件。MyBatis-Plus 沿用上游结果回调与 [AggregateQueryResultFiller](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/AggregateQueryResultFiller.java) | 绑定会话、租户和实体映射。有跨表关联时实现批量 `fill` |
+| `base-web` | [AggregateController](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/AggregateController.java) 提供通用读写入口。[WebAccessPolicy](ddd4j-web/ddd4j-web-core/src/main/java/io/ddd4j/web/core/auth/WebAccessPolicy.java) 和 [响应包装](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/core/GlobalResponseRAdvice.java) 分别处理访问策略与响应格式 | 决定允许访问的模型、操作、字段与数据范围，按需用 `@RawResponse` 保留原响应 |
+| `base-mq` | [Spring 监听发现](ddd4j-mq/ddd4j-mq-spring/src/main/java/io/ddd4j/mq/spring/registry/MQListenerBeanPostProcessor.java) 注册监听方法。[MQClient.consume](ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/MQClient.java) 统一策略匹配、租户作用域、可选存储和调用 | 选择 [Broker 适配器](ddd4j-mq/AGENTS.md)，决定确认、重试和消费事务 |
+| `base-kit` | [Kit](ddd4j-kit/AGENTS.md) 提供基础工具。[CacheKit](ddd4j-cache/src/main/java/io/ddd4j/cache/CacheKit.java) 按业务名访问缓存，提供 `putIfAbsent` 和 `increment` 等操作 | 选择缓存后端、键空间、过期策略及原子性要求 |
+| `base-monitor` | [监控扩展](ddd4j-extensions/ddd4j-extension-monitor/AGENTS.md) 负责启动上报和机器人通知。就绪检查由运行时接入。[Metrics](ddd4j-metrics/AGENTS.md) 采集投影指标 | 配置通知目标、告警阈值和日志脱敏，按部署环境启用 |
+| `base-parent`、`base-bom` | [父工程](ddd4j-parent/pom.xml)、[工件 BOM](ddd4j-bom/pom.xml) 与[依赖版本管理](ddd4j-dependencies/pom.xml) 分开维护。[认证组件](ddd4j-auth/AGENTS.md) 和[运行示例](ddd4j-samples/AGENTS.md) 独立接入 | 按服务选择宿主，手机登录、第三方登录和令牌签发策略由应用配置 |
+
+### 工单查询怎样落到数据库
+
+下面以 MyBatis-Plus 为例。应用已提供 `Config`、`ConfigRow`、`ConfigMapper`，启动时将仓储绑定到能跟随事务的 Mapper。以下调用在同一租户和事务中执行。
+
+```java
+@Getter @Setter
+class ConfigQuery extends Query<Config> {
+    private String configCode;
+}
+
+class Configurations extends BaseRepositoryImpl<ConfigMapper, Config, ConfigRow, ConfigQuery, Long> {
+}
+
+class ConfigService {
+    void enableDispatch() {
+        var query = new ConfigQuery();
+        query.setConfigCode("dispatch");
+        var config = query.first("配置不存在");
+        config.setConfigValue("enabled");
+        config.update();
+    }
+}
+```
+
+`first()` 与 `one()` 都取第一行。业务要求至多一行时使用 `findExactlyOne()`，多行会报错，零行返回空的 `Optional`。预约单可用 `new AppointOrderQuery().keyword("orderId,subOrderNos", orderId).first()` 按任一编号查找。下图展示带有额外筛选的读页流程。
+
+```mermaid
+flowchart TD
+    Q["Query 声明字段与 Lambda 条件"] --> W["租户、活动行、普通条件 AND 整组备选条件"]
+    K["keyword 或 setOrs"] --> G["组内 OR，例如 cateId 等于一级分类或 cateId2 属于子分类集合"]
+    G --> W
+    W --> C["数据库计算总数"]
+    W --> S["显式排序优先，其次采用 PO 的 @OrderBy"]
+    S --> P["数据库取当前页"]
+    P --> F{"有记录且请求预约？"}
+    F -->|是| A["按当前页预约 ID 批量读取并回填"]
+    F -->|否| R["返回分页"]
+    A --> R
+    C --> R
+```
+
+- 按两个城市字段搜索可用 `keyword("cityLike,serviceCityLike", city)`。按不同值筛选可用 `setOrs(Map.of("cateId", id, "cateId2In", childIds))`。无子分类时只传一级分类。两种入口合并为同一个 OR 组，同名键以显式备选条件为准。
+- 商品页在业务白名单中选取 `service_duration_desc` 或 `price_asc`，交给 `query.orderBy(sort)`。框架按领域属性解析，再由仓储映射到列。未显式排序时，普通行查询读取 PO 上的 `@OrderBy("create_time_desc")`。HTTP 绑定仍按接口字段白名单校验，客户端不能直接提交任意 OR 组、SQL 片段或忽略租户的开关。
+- 技师页用 `query.fills("appointment").page()` 选择关联。核对分页总数、实际预约查询次数和查询使用的 ID 集合，见 [MyBatis](ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java) 和 [MyBatis-Plus](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)。
+- 单表条件按属性声明。跨表统计、数据库特有函数、JSON 运算及复杂分组放在应用的专用 Mapper 或 XML 中。业务键由 MyBatis-Plus 仓储的 `@BizKey`、`getByKey`、`updateByKey` 处理。
+
+### 写入与异步边界
+
+同步聚合的 `save(list)` 走保存或更新，`update(list)` 仅更新已有主键。仓储的 `saveBatch` 用于纯新增。MyBatis-Plus 的裸手动事务复用当前 Mapper，避免另开的批处理会话提前提交。[回滚用例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)
+
+按门店批改时，用只携带修改值的聚合调用 `patch.update(query)`，明确传入门店条件。MyBatis 的更新列由 Mapper 决定，Plus 沿用字段更新策略。[JPA](ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java) 和 [Panache](ddd4j-data/ddd4j-data-panache/src/test/java/io/ddd4j/data/panache/OrderPanacheTest.java) 在事务内锁定可见实体，依靠脏检查与实体回调更新。[Jdbi](ddd4j-data/ddd4j-data-jdbi/src/test/java/io/ddd4j/data/jdbi/OrderJdbiTest.java) 复用当前 Handle。[R2DBC](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java) 用 `repo.update(patch, query)` 返回 `Mono<Boolean>`，查询、填充和修改沿宿主连接组合。后四种绑定仓储跳过 null 和基本类型默认值，需要明确写入零或 false 的局部修改使用包装类型。
+
+Spring 应用可通过 [SpringDomainEvent](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/event/SpringDomainEvent.java) 的 `tenantIn` 与 `supports` 编写监听条件。延迟发布携带提交时的租户。消息消费使用消息自己的租户。两条路径在成功或异常退出时均恢复外层上下文。需要跨进程可靠投递时，将 Outbox 记录和业务写入纳入同一事务，参见下节。
+
 <a id="mq-store-2x"></a>
 
 ## 2.0.x 消息存储坐标与实体扫描

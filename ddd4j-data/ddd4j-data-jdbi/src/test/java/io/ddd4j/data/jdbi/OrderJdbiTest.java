@@ -1,5 +1,6 @@
 package io.ddd4j.data.jdbi;
 
+import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.annotation.orm.OnCreate;
@@ -67,6 +68,34 @@ class OrderJdbiTest {
     }
 
     @Test
+    void conditionalUpdateOnlyPatchesMatchingVisibleRows() {
+        var jdbi = Jdbi.create(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+        jdbi.useTransaction(handle -> {
+            var configs = BaseRepositoryImpl.bind(Configurations.class, handle, "patch-a");
+            var other = BaseRepositoryImpl.bind(Configurations.class, handle, "patch-b");
+            var first = configs.save(WorkRecord.record("first", "pending", 81L));
+            var second = configs.save(WorkRecord.record("second", "pending", 82L));
+            var deleted = configs.save(WorkRecord.record("retired", "pending", 83L));
+            configs.removeById(deleted.id());
+            var foreign = other.save(WorkRecord.record("first", "pending", 84L));
+            var patch = WorkRecord.record(null, "updated", null);
+            var filter = new WorkQuery();
+            filter.kind = "pending";
+            filter.size(1);
+            assertThat(configs.withRepository(() -> patch.update(filter))).isTrue();
+            assertThat(configs.getById(first.id()).getAppointmentId()).isEqualTo(81L);
+            assertThat(configs.getById(first.id()).getConfigCode()).isEqualTo("first");
+            assertThat(configs.getById(second.id()).getKind()).isEqualTo("updated");
+            assertThat(other.getById(foreign.id()).getKind()).isEqualTo("pending");
+            assertThat(configs.update(patch, filter)).isFalse();
+            assertThatThrownBy(() -> configs.update(patch, new WorkQuery())).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> configs.update(new WorkRecord(), filter)).isInstanceOf(IllegalArgumentException.class);
+            assertThat(handle.createQuery("select order_kind from trade_order where id = ?")
+                    .bind(0, deleted.id()).mapTo(String.class).one()).isEqualTo("pending");
+        });
+    }
+
+    @Test
     void technicianPageFillsAppointmentsOnceForVisiblePageOnly() {
         var jdbi = Jdbi.create(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
         jdbi.useTransaction(handle -> {
@@ -82,6 +111,13 @@ class OrderJdbiTest {
             }
             var deleted = techs.save(WorkRecord.record("t-0", "technician", appointment));
             techs.removeById(deleted.id());
+            var newest = new WorkQuery();
+            newest.kind = "technician";
+            assertThat(techs.findFirst(newest).orElseThrow().getConfigCode()).isEqualTo("t-4");
+            assertThat(newest.hasOrderBy()).isFalse();
+            var selected = techs.page(WorkQuery.selectedTechnicians());
+            assertThat(selected.getTotal()).isEqualTo(2);
+            assertThat(selected.getRecords()).extracting(WorkRecord::getConfigCode).containsExactly("t-3", "t-1");
             var plain = techs.withRepository(() -> WorkQuery.pageOfTechnicians(false).page());
             assertThat(plain.getTotal()).isEqualTo(4);
             assertThat(plain.getRecords()).extracting(WorkRecord::getConfigCode).containsExactly("t-3", "t-4");
@@ -441,6 +477,7 @@ class OrderJdbiTest {
     @Getter
     @Setter
     @Table(name = "trade_order")
+    @OrderBy("order_no_desc")
     static class WorkRecord extends AggregateRoot<Long> {
         private Long id;
         @DomainField(column = "order_no")
@@ -468,6 +505,12 @@ class OrderJdbiTest {
     static class WorkQuery extends Query<WorkRecord> {
         private String configCode;
         private String kind;
+
+        static WorkQuery selectedTechnicians() {
+            var query = new WorkQuery();
+            query.kind = "technician";
+            return query.ors("configCodeLikeLeft", "-1", "configCodeIn", List.of("t-3", "t-foreign", "t-0"));
+        }
 
         static WorkQuery byCode(String code) {
             var query = new WorkQuery();
