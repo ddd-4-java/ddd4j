@@ -1,9 +1,12 @@
 # Jdbi 业务仓储
 
-`BaseRepositoryImpl<聚合, 持久化行, 主键>` 从具体子类取得三种类型。下面的单表订单使用自己的 `Order` 模型及 `TradeOrderPO`。按命名约定，持久化行对应 `trade_order`，主键是数据库生成的 `id`。宿主在事务内用 Handle 和租户创建业务仓储。[Jdbi 基类](src/main/java/io/ddd4j/data/jdbi/repository/impl/BaseRepositoryImpl.java)
+`BaseRepositoryImpl<聚合, 持久化行, 默认查询, 主键>` 从具体子类解析这四种类型。下面的单表订单使用自己的 `Order` 模型及 `TradeOrderPO`。按命名约定，持久化行对应 `trade_order`，主键是数据库生成的 `id`。宿主在事务内用 Handle 和租户创建业务仓储。[Jdbi 基类](src/main/java/io/ddd4j/data/jdbi/repository/impl/BaseRepositoryImpl.java)
 
 ```java
-final class Orders extends BaseRepositoryImpl<Order, TradeOrderPO, Long> {
+final class OrderQuery extends Query<Order> {
+}
+
+final class Orders extends BaseRepositoryImpl<Order, TradeOrderPO, OrderQuery, Long> {
 }
 ```
 
@@ -27,6 +30,6 @@ Order confirmed = jdbi.inTransaction(handle -> {
 
 ## 配置查询和技师分页
 
-普通配置仓储只声明三个泛型。业务查询继承 `Query<Config>` 并声明 `String configCode`，条件来自执行时的字段值。事务内可直接调用 `configs.findFirst(query)`。也可以用 `configs.withRepository(query::first)` 按当前聚合类型查找同一仓储；需要使用聚合的 `update()` 时，将查询和更新放在同一个作用域。
+普通配置仓储声明 `BaseRepositoryImpl<Config, ConfigPO, ConfigQuery, Long>` 即可。业务查询继承 `Query<Config>` 并声明 `String configCode`，条件来自执行时的字段值。事务内可直接调用 `configs.findFirst(query)`。也可以用 `configs.withRepository(query::first)` 按当前聚合类型查找同一仓储；需要使用聚合的 `update()` 时，将查询和更新放在同一个作用域。
 
 技师仓储需要加载预约时，覆盖 `fill(Query<Technician> query, List<Technician> technicians)`。调用方设置 `query.fills("appointment")` 并执行 `page(query)`。基类在同一 Handle 上用相同的租户和筛选条件执行计数与分页查询，只将当前页交给业务一次。业务从这批技师提取预约 ID，以同一 Handle 和租户创建预约仓储，执行一次批量查询后按 ID 挂回。普通查询或空页直接返回。[工单用例](src/test/java/io/ddd4j/data/jdbi/OrderJdbiTest.java)

@@ -433,7 +433,7 @@ class OrderJdbiTest {
         private List<String> displayLabels;
     }
 
-    static final class Configs extends BaseRepositoryImpl<WorkConfig, WorkConfigPO, String> {
+    static final class Configs extends BaseRepositoryImpl<WorkConfig, WorkConfigPO, Query<WorkConfig>, String> {
         Configs(Handle handle, String tenantId) {
             super(handle, tenantId);
         }
@@ -473,25 +473,25 @@ class OrderJdbiTest {
         }
     }
 
-    static final class AggregateOrders extends BaseRepositoryImpl<DirectOrder, DirectOrder, Long> {
+    static final class AggregateOrders extends BaseRepositoryImpl<DirectOrder, DirectOrder, Query<DirectOrder>, Long> {
         AggregateOrders(Handle resource, String tenantId) {
             super(resource, tenantId);
         }
     }
 
-    static final class AssignedOrders extends BaseRepositoryImpl<AssignedOrder, AssignedOrder, Long> {
+    static final class AssignedOrders extends BaseRepositoryImpl<AssignedOrder, AssignedOrder, Query<AssignedOrder>, Long> {
         AssignedOrders(Handle resource, String tenantId) {
             super(resource, tenantId);
         }
     }
 
-    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Long> {
+    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Query<SimpleOrder>, Long> {
         SimpleOrders(Handle handle, String tenantId) {
             super(handle, tenantId);
         }
     }
 
-    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Long> {
+    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Query<Order>, Long> {
         Orders(Handle handle, String tenantId) {
             super(handle, tenantId);
         }
@@ -609,7 +609,7 @@ class OrderJdbiTest {
         private List<Long> idIn;
     }
 
-    static final class Appointments extends BaseRepositoryImpl<Appointment, Appointment, Long> {
+    static final class Appointments extends BaseRepositoryImpl<Appointment, Appointment, AppointmentQuery, Long> {
     }
 
     static final class DefaultFillQuery extends WorkQuery {
@@ -627,10 +627,10 @@ class OrderJdbiTest {
         assertThat(((Number) groups.get(1).get("idTotal")).longValue()).isEqualTo(22L);
     }
 
-    static final class Configurations extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
+    static final class Configurations extends BaseRepositoryImpl<WorkRecord, WorkRecord, WorkQuery, Long> {
     }
 
-    static final class Technicians extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
+    static final class Technicians extends BaseRepositoryImpl<WorkRecord, WorkRecord, WorkQuery, Long> {
         final List<List<String>> batches = new ArrayList<>();
         int fillCalls;
 

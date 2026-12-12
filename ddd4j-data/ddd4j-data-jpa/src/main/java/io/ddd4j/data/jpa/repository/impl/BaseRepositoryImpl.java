@@ -53,11 +53,12 @@ import java.util.Set;
  *
  * @param <M> 领域聚合类型
  * @param <P> JPA 实体类型
+ * @param <Q> 默认查询类型
  * @param <ID> JPA 主键类型，可以使用复合主键
  */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
-public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID extends Serializable>
-        extends JpaAggregateRepository<M, P, ID> {
+public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
+        extends JpaAggregateRepository<M, P, Q, ID> {
 
     private static final Set<String> MANAGED_PROPERTIES =
             Set.of("tenantId", "createdBy", "createdTime", "updatedTime", "deleted");
@@ -81,10 +82,10 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID exten
      * @param tenantId 当前租户
      * @return 当前作用域内的独立仓储实例
      */
-    public static <R extends BaseRepositoryImpl<?, ?, ?>> R bind(Class<R> repositoryType, EntityManager manager,
+    public static <R extends BaseRepositoryImpl<?, ?, ?, ?>> R bind(Class<R> repositoryType, EntityManager manager,
                                                                  String tenantId) {
         R repository = ReflectKit.newInstance(repositoryType);
-        BaseRepositoryImpl<?, ?, ?> base = repository;
+        BaseRepositoryImpl<?, ?, ?, ?> base = repository;
         base.bindTenant(manager, tenantId);
         base.registerToRegistry();
         return repository;

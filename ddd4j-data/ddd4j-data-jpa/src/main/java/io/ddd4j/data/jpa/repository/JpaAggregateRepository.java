@@ -48,12 +48,13 @@ import java.util.stream.Collectors;
  *
  * @param <M>  聚合根类型
  * @param <P>  JPA 持久化对象类型
+ * @param <Q> 默认查询类型
  * @param <ID> 聚合根标识类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0
  */
 @Slf4j
-public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID extends Serializable>
+public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
         implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P>, Serializable {
 
     /**
@@ -92,9 +93,9 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
         registerToRegistry();
     }
 
-    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
-    protected Class<? extends Query<M>> resolveQueryClass() {
-        return null;
+    /** @return 由具体业务仓储声明的默认查询类型 */
+    protected final Class<? extends Query<M>> resolveQueryClass() {
+        return RepositoryRegistry.resolveQueryClass(getClass(), JpaAggregateRepository.class, 2);
     }
 
     /** {@inheritDoc} */

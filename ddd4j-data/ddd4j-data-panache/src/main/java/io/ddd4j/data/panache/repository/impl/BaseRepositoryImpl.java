@@ -29,11 +29,12 @@ import java.util.Optional;
  *
  * @param <M> 领域聚合
  * @param <P> 持久化实体
+ * @param <Q> 默认查询类型
  * @param <ID> 主键类型
  */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends TenantAwareEntity,
-        ID extends Serializable> extends PanacheAggregateRepository<M, P, ID> {
+        Q extends Query<M>, ID extends Serializable> extends PanacheAggregateRepository<M, P, Q, ID> {
     private final Class<M> modelType;
     private final Class<P> rowType;
 
@@ -54,10 +55,10 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      * @return 绑定在当前事务资源上的仓储
      */
     public static <M extends AggregateRoot<ID>, P extends TenantAwareEntity, ID extends Serializable,
-            R extends BaseRepositoryImpl<M, P, ID>> R bind(Class<R> repositoryType, PanacheRepositoryBase<P, ID> rows,
+            R extends BaseRepositoryImpl<M, P, ?, ID>> R bind(Class<R> repositoryType, PanacheRepositoryBase<P, ID> rows,
                                                             String tenantId) {
         R repository = ReflectKit.newInstance(repositoryType);
-        BaseRepositoryImpl<M, P, ID> base = repository;
+        BaseRepositoryImpl<M, P, ?, ID> base = repository;
         var entity = rows.getEntityManager().getMetamodel().entity(base.rowType);
         String idProperty = entity.getId(entity.getIdType().getJavaType()).getName();
         base.bindRows(rows, idProperty, tenantId);

@@ -438,25 +438,25 @@ class OrderR2dbcTest {
         }
     }
 
-    static final class AggregateOrders extends BaseRepositoryImpl<DirectOrder, DirectOrder, Long> {
+    static final class AggregateOrders extends BaseRepositoryImpl<DirectOrder, DirectOrder, Query<DirectOrder>, Long> {
         AggregateOrders(Connection resource, String tenantId) {
             super(resource, tenantId);
         }
     }
 
-    static final class AssignedOrders extends BaseRepositoryImpl<AssignedOrder, AssignedOrder, Long> {
+    static final class AssignedOrders extends BaseRepositoryImpl<AssignedOrder, AssignedOrder, Query<AssignedOrder>, Long> {
         AssignedOrders(Connection resource, String tenantId) {
             super(resource, tenantId);
         }
     }
 
-    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Long> {
+    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Query<SimpleOrder>, Long> {
         SimpleOrders(Connection connection, String tenantId) {
             super(connection, tenantId);
         }
     }
 
-    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Long> {
+    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Query<Order>, Long> {
         Orders(Connection connection, String tenantId) {
             super(connection, tenantId);
         }
@@ -574,7 +574,7 @@ class OrderR2dbcTest {
         private List<Long> idIn;
     }
 
-    static final class Appointments extends BaseRepositoryImpl<Appointment, Appointment, Long> {
+    static final class Appointments extends BaseRepositoryImpl<Appointment, Appointment, AppointmentQuery, Long> {
     }
 
     static final class DefaultFillQuery extends WorkQuery {
@@ -592,10 +592,10 @@ class OrderR2dbcTest {
         assertThat(((Number) groups.get(1).get("idTotal")).longValue()).isEqualTo(22L);
     }
 
-    static final class Configurations extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
+    static final class Configurations extends BaseRepositoryImpl<WorkRecord, WorkRecord, WorkQuery, Long> {
     }
 
-    static final class Technicians extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
+    static final class Technicians extends BaseRepositoryImpl<WorkRecord, WorkRecord, WorkQuery, Long> {
         final List<List<String>> batches = new ArrayList<>();
         int fillCalls;
 

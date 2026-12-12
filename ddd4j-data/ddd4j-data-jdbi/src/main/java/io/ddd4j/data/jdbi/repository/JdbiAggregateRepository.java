@@ -23,10 +23,11 @@ import java.util.Optional;
  *
  * @param <M> 领域聚合
  * @param <P> 持久化对象
+ * @param <Q> 默认查询类型
  * @param <ID> 聚合标识
  */
 public abstract class JdbiAggregateRepository<M extends AggregateRoot<ID>, P,
-        ID extends Serializable> implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P> {
+        Q extends Query<M>, ID extends Serializable> implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P> {
     /** 业务 SQL 共用的调用方 Handle。 */
     protected Handle handle;
     /** 业务事务绑定的租户标识，同时用于写入与可见性判断。 */
@@ -62,9 +63,9 @@ public abstract class JdbiAggregateRepository<M extends AggregateRoot<ID>, P,
         registerToRegistry();
     }
 
-    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
-    protected Class<? extends Query<M>> resolveQueryClass() {
-        return null;
+    /** @return 由具体业务仓储声明的默认查询类型 */
+    protected final Class<? extends Query<M>> resolveQueryClass() {
+        return RepositoryRegistry.resolveQueryClass(getClass(), JdbiAggregateRepository.class, 2);
     }
 
     /** {@inheritDoc} */

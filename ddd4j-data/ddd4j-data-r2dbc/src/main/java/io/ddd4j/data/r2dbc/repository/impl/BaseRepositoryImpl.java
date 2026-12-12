@@ -25,8 +25,8 @@ import java.util.function.IntFunction;
 
 /** 单表响应式仓储。在订阅时使用宿主的 R2DBC 连接，保留事务和取消信号。 */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
-public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID extends Serializable>
-        extends R2dbcAggregateRepository<M, P, ID> {
+public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
+        extends R2dbcAggregateRepository<M, P, Q, ID> {
     private RowMapping<M, P, ID> mapping;
 
     /** 空业务子类由 {@link #bind} 在当前事务创建。 */
@@ -41,9 +41,9 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
      * @param tenantId 当前租户
      * @return 仅用于本次事务的仓储
      */
-    public static <R extends BaseRepositoryImpl<?, ?, ?>> R bind(Class<R> repositoryType, Connection connection, String tenantId) {
+    public static <R extends BaseRepositoryImpl<?, ?, ?, ?>> R bind(Class<R> repositoryType, Connection connection, String tenantId) {
         R repository = ReflectKit.newInstance(repositoryType);
-        BaseRepositoryImpl<?, ?, ?> bound = repository;
+        BaseRepositoryImpl<?, ?, ?, ?> bound = repository;
         bound.bindResource(connection, tenantId);
         bound.configureMapping();
         return repository;

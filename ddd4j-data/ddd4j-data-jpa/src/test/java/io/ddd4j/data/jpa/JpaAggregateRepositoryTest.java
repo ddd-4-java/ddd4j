@@ -95,7 +95,7 @@ class JpaAggregateRepositoryTest {
     /**
      * 实现 <code>JpaAggregateRepository</code>，供测试调用 <code>property()</code>、<code>persistenceProperty()</code> 并观察结果。
      */
-    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, String> {
+    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, OrderQuery, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
@@ -104,11 +104,6 @@ class JpaAggregateRepositoryTest {
          */
         TestRepository(EntityManager entityManager) {
             super(entityManager, Order.class, OrderPO.class);
-        }
-
-        @Override
-        protected Class<? extends Query<Order>> resolveQueryClass() {
-            return OrderQuery.class;
         }
 
         /**

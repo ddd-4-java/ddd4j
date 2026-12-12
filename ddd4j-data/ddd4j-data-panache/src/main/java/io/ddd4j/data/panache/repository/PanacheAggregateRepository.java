@@ -26,10 +26,11 @@ import java.util.function.Consumer;
  *
  * @param <M> 领域聚合
  * @param <P> 持久化实体
+ * @param <Q> 默认查询类型
  * @param <ID> 聚合标识
  */
 public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P extends TenantAwareEntity,
-        ID extends Serializable> implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P> {
+        Q extends Query<M>, ID extends Serializable> implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P> {
     /** 当前宿主提供的 Panache 行仓储。 */
     protected PanacheRepositoryBase<P, ID> rows;
     private String idProperty;
@@ -73,9 +74,9 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
         registerToRegistry();
     }
 
-    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
-    protected Class<? extends Query<M>> resolveQueryClass() {
-        return null;
+    /** @return 由具体业务仓储声明的默认查询类型 */
+    protected final Class<? extends Query<M>> resolveQueryClass() {
+        return RepositoryRegistry.resolveQueryClass(getClass(), PanacheAggregateRepository.class, 2);
     }
 
     /** {@inheritDoc} */

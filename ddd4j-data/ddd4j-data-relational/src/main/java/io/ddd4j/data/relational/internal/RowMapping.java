@@ -76,7 +76,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
      * @param <P> 行类型
      * @param <ID> 主键类型
      * @param subclass 实际仓储类型
-     * @param base 声明三个泛型的仓储基类
+     * @param base 依次声明模型、持久化行、查询、主键的仓储基类
      * @param marker 按零起始位置生成驱动占位符
      * @return 该仓储的行映射
      */
@@ -86,7 +86,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
         var types = base.getTypeParameters();
         return new RowMapping<>(resolved(TypeUtils.unrollVariables(arguments, types[0])),
                 resolved(TypeUtils.unrollVariables(arguments, types[1])),
-                resolved(TypeUtils.unrollVariables(arguments, types[2])), marker);
+                resolved(TypeUtils.unrollVariables(arguments, types[types.length - 1])), marker);
     }
 
     @SuppressWarnings("unchecked")

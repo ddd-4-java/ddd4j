@@ -230,10 +230,10 @@ class OrderPanacheTest {
         return work;
     }
 
-    static final class Configs extends BaseRepositoryImpl<Work, WorkRow, Long> {
+    static final class Configs extends BaseRepositoryImpl<Work, WorkRow, ConfigQuery, Long> {
     }
 
-    static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, Long> {
+    static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, TechnicianQuery, Long> {
         @Override
         public void fill(Query<Work> query, List<Work> page) {
             if (query instanceof TechnicianQuery requested && requested.shouldFill()) {
@@ -456,13 +456,13 @@ class OrderPanacheTest {
         }
     }
 
-    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Long> {
+    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Query<SimpleOrder>, Long> {
         SimpleOrders(OrderRows rows, String tenantId) {
             super(rows, "id", tenantId, SimpleOrder.class, OrderRow.class);
         }
     }
 
-    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Long> {
+    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Query<Order>, Long> {
         Orders(OrderRows rows, String tenantId) {
             super(rows, "id", tenantId, Order.class, OrderRow.class);
         }

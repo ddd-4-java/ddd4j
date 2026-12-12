@@ -101,6 +101,24 @@ public final class RepositoryRegistry {
     }
 
     /**
+     * 从业务仓储的实际泛型解析默认查询，支持中间泛型基类。
+     * @param repositoryType 实际仓储类
+     * @param base 声明查询泛型的仓储基类
+     * @param index 查询类型在基类中的位置
+     * @param <M> 领域模型
+     * @return 业务查询类，声明 Query&lt;M&gt; 时返回公共基类供注册逻辑跳过
+     */
+    @SuppressWarnings("unchecked")
+    public static <M extends AggregateRoot<?>> Class<? extends Query<M>> resolveQueryClass(
+            Class<?> repositoryType, Class<?> base, int index) {
+        Class<?> type = TypeUtils.getRawType(base.getTypeParameters()[index], repositoryType);
+        if (Objects.isNull(type) || !Query.class.isAssignableFrom(type)) {
+            throw new IllegalArgumentException("Declare a query type on " + repositoryType.getName());
+        }
+        return (Class<? extends Query<M>>) type;
+    }
+
+    /**
      * 注册宿主管理的同步仓储及其类型映射。未声明具体 Query 时仅按聚合查找实例。
      *
      * @param modelClass 聚合类型

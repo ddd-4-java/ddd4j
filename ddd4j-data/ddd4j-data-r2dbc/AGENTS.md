@@ -1,9 +1,12 @@
 # R2DBC 业务仓储
 
-宿主在事务内用 R2DBC Connection 和当前租户创建业务仓储。聚合、持久化行、主键类型由子类泛型提供。例如 `Order` 可作为领域聚合，`TradeOrderPO` 按命名约定对应 `trade_order`。简单单表聚合可直接充当行类型。[R2DBC 基类](src/main/java/io/ddd4j/data/r2dbc/repository/impl/BaseRepositoryImpl.java)
+宿主在事务内用 R2DBC Connection 和当前租户创建业务仓储。聚合、持久化行、默认查询和主键类型由子类泛型提供。例如 `Order` 可作为领域聚合，`TradeOrderPO` 按命名约定对应 `trade_order`。简单单表聚合可直接充当行类型。[R2DBC 基类](src/main/java/io/ddd4j/data/r2dbc/repository/impl/BaseRepositoryImpl.java)
 
 ```java
-final class Orders extends BaseRepositoryImpl<Order, TradeOrderPO, Long> {
+final class OrderQuery extends Query<Order> {
+}
+
+final class Orders extends BaseRepositoryImpl<Order, TradeOrderPO, OrderQuery, Long> {
 }
 ```
 

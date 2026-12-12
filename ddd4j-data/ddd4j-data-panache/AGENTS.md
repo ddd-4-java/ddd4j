@@ -1,9 +1,9 @@
 # Panache 业务仓储
 
-普通单表仓储可以是空类。聚合与 PO 的对应关系声明在泛型上，宿主在当前事务中绑定仓储实例。Panache 从宿主提供的行仓储取得 EntityManager，并从 JPA 元数据识别主键。实体继承本模块的 `TenantAwareEntity`。
+普通单表仓储可以是空类。泛型依次声明聚合、PO、默认查询和主键，宿主在当前事务中绑定仓储实例。Panache 从宿主提供的行仓储取得 EntityManager，并从 JPA 元数据识别主键。实体继承本模块的 `TenantAwareEntity`。
 
 ```java
-final class Configs extends BaseRepositoryImpl<Config, ConfigPO, Long> {}
+final class Configs extends BaseRepositoryImpl<Config, ConfigPO, ConfigQuery, Long> {}
 final class ConfigQuery extends Query<Config> {
     String configCode;
 }

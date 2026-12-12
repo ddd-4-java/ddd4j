@@ -230,10 +230,10 @@ class JpaOrderAuditMySQLTest {
         return work;
     }
 
-    static final class Configs extends BaseRepositoryImpl<Work, WorkRow, Long> {
+    static final class Configs extends BaseRepositoryImpl<Work, WorkRow, ConfigQuery, Long> {
     }
 
-    static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, Long> {
+    static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, TechnicianQuery, Long> {
         @Override
         public void fill(Query<Work> query, List<Work> page) {
             if (query instanceof TechnicianQuery requested && requested.shouldFill()) {
@@ -498,14 +498,14 @@ class JpaOrderAuditMySQLTest {
         }
     }
 
-    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Long> {
+    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Query<SimpleOrder>, Long> {
         SimpleOrders(EntityManager manager) {
             super(manager, SimpleOrder.class, OrderRow.class);
         }
     }
 
     /** 业务仓储沿用 JPA 插入入口，为订单显式指定租户范围与删除策略。 */
-    static final class Orders extends JpaAggregateRepository<Order, OrderRow, Long> {
+    static final class Orders extends JpaAggregateRepository<Order, OrderRow, Query<Order>, Long> {
         private final String tenant;
 
         Orders(EntityManager manager, String tenant) {

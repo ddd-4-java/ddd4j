@@ -161,7 +161,7 @@ class JpaAggregateRepositoryCrudTest {
     /**
      * 实现 <code>JpaAggregateRepository</code>，供测试调用 <code>getEntityManager()</code>、<code>callPersistenceProperty()</code>、<code>persistenceProperty()</code> 并观察结果。
      */
-    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, String> {
+    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, Query<Order>, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。

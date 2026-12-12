@@ -108,7 +108,7 @@ List<Map<String, Object>> unpaidByOrder(Collection<String> orderIds) {
 
 | 原引用 | 新版入口和迁移时要保留的行为 |
 | --- | --- |
-| `Model`、`Query`、`BaseRepository`、`BaseRepositoryImpl` | `AggregateRoot<ID>`、`Query<M>`、[仓储端口](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) 与各适配器基类。MyBatis-Plus 仓储泛型显式写出主键类型。同步业务需要整套常用 CRUD 时可使用 `AggregateCrudRepository`。 |
+| `Model`、`Query`、`BaseRepository`、`BaseRepositoryImpl` | `AggregateRoot<ID>`、`Query<M>`、[仓储端口](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) 与各适配器基类。MyBatis 和 MyBatis-Plus 使用 `<Mapper, M, P, Q, ID>`。JPA、Panache、Jdbi 和 R2DBC 的聚合仓储及 `BaseRepositoryImpl` 从 `<M, P, ID>` 改为 `<M, P, Q, ID>`，在主键前填入具体查询类型并移除旧的 `resolveQueryClass()` 覆写。同步业务需要整套常用 CRUD 时可使用 `AggregateCrudRepository`。 |
 | `OrderBy`、`TenantId`、`OnCreate`、`OnUpdate` | 元数据在 `io.ddd4j.annotation.orm`。旧 PO 有自己的字段映射时保留映射。使用可选审计基类时避免重复声明同一列。租户过滤、审计值来源和写入时机需要[接好宿主插件](ddd4j-data/ddd4j-data-mybatisplus/AGENTS.md)。 |
 | `JsonStringTypeHandler`、`ListTypeHandler` | 对象用原生 JSON 处理器，Plus 列表按上面的表约定选择。原生 MyBatis 可单独引入 `io.github.easy4j:mybatis-enhance-typehandler`，需要可编辑空列表时继承 `org.apache.ibatis.enhance.typehandler.JsonListTypeHandler<T>`，原有 `ListTypeHandler<T>` 仍读取为 null。若旧处理器有业务转换规则，应保留转换及对应样本。 |
 | `BizAssert`、`ServiceException`、`ValidateException`、`ResultCode`、`R`、`Page` | 工单里用到的九类断言都可从 [AssertKit](ddd4j-core/src/main/java/io/ddd4j/core/util/AssertKit.java) 调用。异常处理器匹配 `BizRuntimeException` 与校验异常，响应使用 Core 的 `R`、`Page`。旧 `ResultCode.FAIL` 是 500，新 [ApiCode.FAIL](ddd4j-core/src/main/java/io/ddd4j/core/api/ApiCode.java) 是 1。工单将默认业务失败映射成 400 的约定留在应用异常处理器，避免改变其他服务的返回码。 |

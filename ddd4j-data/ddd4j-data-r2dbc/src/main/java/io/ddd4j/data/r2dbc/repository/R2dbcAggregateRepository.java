@@ -24,10 +24,11 @@ import java.util.Objects;
  *
  * @param <M> 领域聚合
  * @param <P> 持久化对象
+ * @param <Q> 默认查询类型
  * @param <ID> 聚合标识
  */
 public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
-        ID extends Serializable> implements DomainObjectMapper<M, P> {
+        Q extends Query<M>, ID extends Serializable> implements DomainObjectMapper<M, P> {
     /** 供业务 SQL 使用的调用方连接。 */
     protected Connection connection;
     /** 业务事务绑定的租户标识，同时用于写入与可见性判断。 */
@@ -63,9 +64,9 @@ public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
         registerToRegistry();
     }
 
-    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
-    protected Class<? extends Query<M>> resolveQueryClass() {
-        return null;
+    /** @return 由具体业务仓储声明的默认查询类型 */
+    protected final Class<? extends Query<M>> resolveQueryClass() {
+        return RepositoryRegistry.resolveQueryClass(getClass(), R2dbcAggregateRepository.class, 2);
     }
 
     /** 登记模型映射。响应式实例只能随订阅传递，不能注入同步仓储表。 */
@@ -89,7 +90,7 @@ public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
      * @param <R> 响应式仓储
      * @return 当前订阅的仓储，缺少绑定时发出错误信号
      */
-    public static <R extends R2dbcAggregateRepository<?, ?, ?>> Mono<R> repositoryForQuery(
+    public static <R extends R2dbcAggregateRepository<?, ?, ?, ?>> Mono<R> repositoryForQuery(
             Class<? extends Query<?>> queryType, Class<R> repositoryType) {
         return Mono.deferContextual(context -> {
             Class<?> model = Query.modelType(queryType);

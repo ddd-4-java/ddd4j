@@ -22,8 +22,8 @@ import java.util.Optional;
 
 /** 单表 Jdbi 仓储。子类声明聚合、行和主键类型；写入使用调用方的事务 Handle。 */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
-public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID extends Serializable>
-        extends JdbiAggregateRepository<M, P, ID> {
+public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
+        extends JdbiAggregateRepository<M, P, Q, ID> {
     private final RowMapping<M, P, ID> mapping = RowMapping.of(getClass(), BaseRepositoryImpl.class, index -> "?");
 
     /** 空业务子类由 {@link #bind} 在当前事务创建。 */
@@ -38,7 +38,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
      * @param tenantId 当前租户
      * @return 仅用于本次事务的仓储
      */
-    public static <R extends BaseRepositoryImpl<?, ?, ?>> R bind(Class<R> repositoryType, Handle handle, String tenantId) {
+    public static <R extends BaseRepositoryImpl<?, ?, ?, ?>> R bind(Class<R> repositoryType, Handle handle, String tenantId) {
         R repository = ReflectKit.newInstance(repositoryType);
         repository.bindResource(handle, tenantId);
         return repository;

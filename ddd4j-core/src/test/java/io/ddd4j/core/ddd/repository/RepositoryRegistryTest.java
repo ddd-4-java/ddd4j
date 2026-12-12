@@ -75,6 +75,43 @@ class RepositoryRegistryTest {
     }
 
     @Test
+    void resolvesQueryAcrossGenericRepositoryLevels() {
+        assertThat(RepositoryRegistry.resolveQueryClass(OrderQueries.class, QueryDeclaration.class, 0))
+                .isEqualTo(OrderQuery.class);
+    }
+
+    @Test
+    void missingQueryTypeFailsAtRegistration() {
+        assertThatThrownBy(() -> RepositoryRegistry.resolveQueryClass(QueryDeclaration.class, QueryDeclaration.class, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(QueryDeclaration.class.getName());
+    }
+
+    @Test
+    void genericQueryBaseIsNeverRegisteredAsABusinessQuery() {
+        Class<? extends Query<Order>> type = RepositoryRegistry.resolveQueryClass(
+                CrudOnly.class, QueryDeclaration.class, 0);
+        assertThat(type).isEqualTo(Query.class);
+        RepositoryRegistry.register(Order.class, OrderRow.class, type, globalRepo);
+        assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Query.class)).isNull();
+        assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(Query.class))
+                .isInstanceOf(BizRuntimeException.class);
+    }
+
+    private abstract static class QueryDeclaration<Q extends Query<Order>> {
+    }
+
+    private abstract static class Intermediate<Q extends Query<Order>> extends QueryDeclaration<Q> {
+    }
+
+    private static final class OrderQueries extends Intermediate<OrderQuery> {
+    }
+
+    private static final class CrudOnly extends QueryDeclaration<Query<Order>> {
+    }
+
+    @Test
     void modelOnlyRegistrationMapsRowWithoutClaimingAnyQuery() {
         RepositoryRegistry.register(Order.class, OrderRow.class, null, globalRepo);
         assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);

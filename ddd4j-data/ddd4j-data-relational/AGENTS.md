@@ -1,6 +1,6 @@
 # 单表聚合的关系映射
 
-本工件供 Jdbi 与 R2DBC 适配器共享单表映射。应用选择对应的驱动适配器，在业务仓储中声明 `BaseRepositoryImpl<聚合, 持久化行, 主键>`，由宿主通过 `BaseRepositoryImpl.bind(业务仓储.class, 事务资源, 租户)` 创建实例。[Jdbi 接入](../ddd4j-data-jdbi/AGENTS.md) · [R2DBC 接入](../ddd4j-data-r2dbc/AGENTS.md)
+本工件供 Jdbi 与 R2DBC 适配器共享单表映射。应用选择对应的驱动适配器，在业务仓储中声明 `BaseRepositoryImpl<聚合, 持久化行, 默认查询, 主键>`，由宿主通过 `BaseRepositoryImpl.bind(业务仓储.class, 事务资源, 租户)` 创建实例。[Jdbi 接入](../ddd4j-data-jdbi/AGENTS.md) · [R2DBC 接入](../ddd4j-data-r2dbc/AGENTS.md)
 
 行类名去掉末尾 PO 后按驼峰转下划线得到表名，例如 `TradeOrderPO` 对应 `trade_order`。既有表通过 `@Table(name = "…")` 声明真实表名。默认主键为自增 `id`，宿主预分配的主键可在行字段标记 `@Id`。显式指定数据库生成主键时使用 `@Id` 和 `@GeneratedValue(strategy = GenerationType.IDENTITY)`。行字段可用 `@Column(name = "…")` 指定列名，直接映射的聚合也可使用 `@DomainField`。Java 的 `transient` 字段与标记 `@Transient` 的字段排除在映射之外。Jakarta Persistence API 仅提供注解元数据。Jdbi 使用 Handle，R2DBC 通过传入的连接绑定参数并返回发布者。
 
