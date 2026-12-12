@@ -5,7 +5,6 @@ import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
-import org.apache.ibatis.enhance.mapper.EnhanceMapper;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 
@@ -16,6 +15,7 @@ import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.data.mybatis.context.Ddd4jTenantContext;
 import io.ddd4j.data.mybatis.entity.TenantAwareEntity;
+import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
@@ -53,7 +53,8 @@ class NativeOrderAuditMySQLTest {
 
         configuration.addMapper(OrderMapper.class);
         var tenants = new Ddd4jTenantContext();
-        try (SqlSession session = new SqlSessionFactoryBuilder().build(configuration).openSession(true)) {
+        var factory = new SqlSessionFactoryBuilder().build(configuration);
+        try (SqlSession session = factory.openSession(true)) {
             OrderRepository repository = new OrderRepository(session.getMapper(OrderMapper.class));
             Long first;
             Long second;
@@ -87,6 +88,62 @@ class NativeOrderAuditMySQLTest {
                 assertAudit(repository.findById(second).orElseThrow(), "CANCELLED", 42);
             }
 
+            try (SqlSession transaction = factory.openSession(false); var tenant = tenants.open("payment-store-a")) {
+                var crud = new CrudOrders(transaction.getMapper(OrderMapper.class));
+                var row = new OrderRow();
+                row.setOrderNo("data-crud");
+                row.setOrderState("CREATED");
+                row.setCreatedTime(ORIGINAL);
+                row.setCreatedBy(11L);
+                Long id = crud.insertData(row).getId();
+                assertThat(crud.getOptById(id)).isPresent();
+                assertThat(crud.listByIds(List.of(id))).extracting(Order::id).containsExactly(id);
+                assertThat(id).isNotNull();
+                assertThat(crud.findDataById(id).orElseThrow().getOrderState()).isEqualTo("CREATED");
+
+                var replacement = new OrderRow();
+                replacement.setId(first);
+                replacement.setOrderNo("data-crud");
+                replacement.setCreatedBy(99L);
+                replacement.setCreatedTime(ORIGINAL.plusDays(1));
+                replacement.setUpdatedBy(51L);
+                replacement.setDeleted((byte) 1);
+                var updated = crud.updateDataById(id, replacement).orElseThrow();
+                assertThat(updated.getId()).isEqualTo(id);
+                assertThat(replacement.getId()).isEqualTo(first);
+                assertThat(updated.getOrderState()).isNull();
+                assertThat(updated.getCreatedBy()).isEqualTo(11L);
+                assertThat(updated.getCreatedTime()).isEqualTo(ORIGINAL);
+                assertThat(updated.getUpdatedBy()).isEqualTo(51L);
+                assertThat(updated.getUpdatedTime()).isAfter(ORIGINAL);
+                assertThat(updated.getDeleted()).isZero();
+                assertThat(crud.updateDataById(-1L, replacement)).isEmpty();
+                assertThat(crud.findDataById(first).orElseThrow().getOrderState()).isEqualTo("CANCELLED");
+                try (var otherTenant = tenants.open("payment-store-b")) {
+                    assertThat(crud.findDataById(id)).isEmpty();
+                    assertThat(crud.updateDataById(id, replacement)).isEmpty();
+                    assertThat(crud.deleteDataById(id)).isZero();
+                }
+                assertThat(crud.removeById(id)).isTrue();
+                assertThat(crud.deleteDataById(id)).isZero();
+                assertThat(crud.findDataById(id)).isEmpty();
+                transaction.rollback();
+                session.clearCache();
+                assertThat(crud.findDataById(id)).isEmpty();
+            }
+
+            try (SqlSession transaction = factory.openSession(false); var tenant = tenants.open("payment-store-a")) {
+                OrderRepository transactional = new OrderRepository(transaction.getMapper(OrderMapper.class));
+                transactional.updateById(order(second, "CLOSED", 71));
+                transactional.deleteById(first);
+                assertThat(transactional.findById(first)).isEmpty();
+                transaction.rollback();
+                session.clearCache();
+            }
+            try (var tenant = tenants.open("payment-store-a")) {
+                assertAudit(repository.findById(first).orElseThrow(), "CANCELLED", 41);
+                assertAudit(repository.findById(second).orElseThrow(), "CANCELLED", 42);
+            }
             try (var tenant = tenants.open("payment-store-b")) {
                 assertThat(repository.findById(first)).isEmpty();
                 repository.updateById(order(first, "CREATED", 90));
@@ -176,7 +233,7 @@ class NativeOrderAuditMySQLTest {
 
     }
 
-    interface OrderMapper extends EnhanceMapper<OrderRow> {
+    interface OrderMapper extends MybatisCrudMapper<OrderRow> {
         @Override
         @Insert("""
                 INSERT INTO trade_order (tenant_id, order_no, order_state, created_by, created_time, updated_by,
@@ -203,7 +260,7 @@ class NativeOrderAuditMySQLTest {
                 UPDATE trade_order SET deleted = 1, updated_time = CURRENT_TIMESTAMP(3)
                 WHERE id = #{id} AND deleted = 0
                 """)
-        int softDelete(Long id);
+        int deleteById(java.io.Serializable id);
 
         @Update("""
                 <script>
@@ -224,6 +281,12 @@ class NativeOrderAuditMySQLTest {
     static final class OrderQuery extends Query<Order> {
     }
 
+    static final class CrudOrders extends BaseRepositoryImpl<OrderMapper, Order, OrderRow, OrderQuery, Long> {
+        CrudOrders(OrderMapper mapper) {
+            super(mapper);
+        }
+    }
+
     static final class OrderRepository
             extends MybatisAggregateRepository<OrderMapper, Order, OrderRow, OrderQuery, Long> {
         OrderRepository(OrderMapper mapper) {
@@ -241,7 +304,7 @@ class NativeOrderAuditMySQLTest {
 
         @Override
         protected int deleteRow(Long id) {
-            return baseMapper.softDelete(id);
+            return baseMapper.deleteById(id);
         }
 
         @Override

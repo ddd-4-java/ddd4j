@@ -5,6 +5,9 @@ import io.ddd4j.mq.delivery.MQInboxStore;
 import io.ddd4j.mq.delivery.MQOutboxDispatcher;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxStore;
+import io.ddd4j.mq.message.MessageHeaders;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** H2、MySQL、PostgreSQL 共用的事务、去重与条件领取契约。 */
 abstract class JdbcMQStoreContract {
     static final String SCHEMA = "META-INF/ddd4j/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql";
-    private static final Instant NOW = Instant.parse("2026-12-12T03:00:00.123456Z");
+    private static final Instant NOW = Instant.parse("2026-12-12T03:00:00.123Z");
     private static final MQDeliveryPolicy POLICY = new MQDeliveryPolicy(
             Duration.ofSeconds(30), 2, Duration.ofSeconds(1), Duration.ofSeconds(1), 0);
     private DataSource dataSource;
@@ -93,6 +96,42 @@ abstract class JdbcMQStoreContract {
         assertTrue(inbox.recordIfAbsent("shipping", "one", NOW));
         business.commit();
         assertEquals("one", outbox.claim("dispatcher", NOW, 1, POLICY).get(0).messageId());
+    }
+
+    @Test
+    void tenantIsAuditedAndDoesNotChangeGlobalIdentityOrInboxDeduplication() throws SQLException {
+        outbox.append(MQOutboxRecord.pending("tenant-message", "payments", "支付",
+                Map.of(MessageHeaders.HEADER_TENANT_ID, "tenant-a"), NOW));
+        ThreadContext.set(ContextConstants.TENANT_ID, "tenant-a");
+        try {
+            assertTrue(inbox.recordIfAbsent("billing", "tenant-message", NOW));
+            ThreadContext.set(ContextConstants.TENANT_ID, "tenant-b");
+            assertFalse(inbox.recordIfAbsent("billing", "tenant-message", NOW));
+        } finally {
+            ThreadContext.remove(ContextConstants.TENANT_ID);
+        }
+        business.commit();
+
+        try (Statement query = business.createStatement()) {
+            try (var stored = query.executeQuery("""
+                    select o.tenant_id, i.tenant_id, o.status, o.created_by, i.updated_by, o.updated_time
+                    from ddd4j_mq_outbox o join ddd4j_mq_inbox i on o.msg_id = i.msg_id
+                    where o.msg_id = 'tenant-message' and i.consumer_id = 'billing'
+                    """)) {
+                assertTrue(stored.next());
+                assertEquals("tenant-a", stored.getString(1));
+                assertEquals("tenant-a", stored.getString(2));
+                assertEquals(0, stored.getInt(3));
+                assertEquals(0L, stored.getLong(4));
+                assertEquals(0L, stored.getLong(5));
+                assertNull(stored.getObject(6));
+            }
+            query.executeUpdate("update ddd4j_mq_outbox set deleted = 1 where msg_id = 'tenant-message'");
+            query.executeUpdate("update ddd4j_mq_inbox set deleted = 1 where msg_id = 'tenant-message'");
+        }
+        business.commit();
+        assertTrue(outbox.claim("dispatcher", NOW, 5, POLICY).isEmpty());
+        assertFalse(inbox.recordIfAbsent("billing", "tenant-message", NOW));
     }
 
     @Test
@@ -207,10 +246,10 @@ abstract class JdbcMQStoreContract {
         outbox.append(message("a", NOW));
         outbox.append(message("b", NOW));
         try (Statement sql = business.createStatement()) {
-            sql.executeUpdate("update ddd4j_mq_outbox set headers='{' where message_id='b'");
+            sql.executeUpdate("update ddd4j_mq_outbox set message_headers='{' where msg_id='b'");
             business.commit();
             assertThrows(RuntimeException.class, () -> outbox.claim("worker", NOW, 2, POLICY));
-            sql.executeUpdate("update ddd4j_mq_outbox set headers=null where message_id='b'");
+            sql.executeUpdate("update ddd4j_mq_outbox set message_headers=null where msg_id='b'");
             business.commit();
         }
         List<MQOutboxRecord> claimed = outbox.claim("worker", NOW, 2, POLICY);

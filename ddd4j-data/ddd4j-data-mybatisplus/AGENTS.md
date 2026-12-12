@@ -1,5 +1,15 @@
 # ddd4j-data-mybatisplus
 
+## 业务数据对象 CRUD
+
+业务仓储继承 [BaseRepositoryImpl](src/main/java/io/ddd4j/data/mybatisplus/repository/impl/BaseRepositoryImpl.java)，传入宿主的 `BaseMapper`，直接调用仓储的 `insertData(row)`、`findDataById(id)`、`updateDataById(id, row)` 和 `deleteDataById(id)`。使用原生元数据设置更新目标主键，字段填充、租户拦截、乐观锁和逻辑删除沿用 Mapper 配置。允许显式写入 null 的业务列用 `@TableField(updateStrategy = FieldStrategy.ALWAYS)` 声明。
+
+生产宿主创建并注册一个普通业务仓储，注入由宿主管理且能随当前事务取得会话的 Mapper。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理 Model 和 Query 注册。
+
+## 空仓储与关联回填
+
+普通仓储通过泛型声明 Mapper、聚合、PO、Query、主键类型，可以保留空类体。宿主用 `setBaseMapper` 绑定会话 Mapper。配置查询对象声明 `configCode` 后，继承的 `first()` 将条件交给原生 QueryWrapper，返回的配置可直接 `update()`。仓储只在需要关联装配时覆盖批量 `fill`，例如 `fills("appointment").page()` 在主查询分页后按当前页技师的预约 ID 集合取数。默认 CRUD 沿用 MyBatis-Plus 的逻辑删除、租户和事务配置。[两条工单链路](src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
+
 ## SQL 执行前与结果返回后分别能做什么
 
 [Ddd4jMybatisConfigurer.build](src/main/java/io/ddd4j/data/mybatisplus/config/Ddd4jMybatisConfigurer.java) 把核心租户上下文和数据权限接到 Plus 插件链。`dataScope` 与 `dataPermission` 提供同一个数据权限插槽，配置器拒绝同时指定。其后还安装乐观锁、整表写入保护、分页及按需启用的字段保护。需要改可见范围时，先确定应该改变权限谓词还是调用方提供的上下文。

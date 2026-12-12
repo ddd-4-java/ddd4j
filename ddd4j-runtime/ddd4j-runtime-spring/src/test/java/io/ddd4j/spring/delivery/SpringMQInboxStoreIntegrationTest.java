@@ -17,7 +17,6 @@ package io.ddd4j.spring.delivery;
 import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
 import io.ddd4j.mq.delivery.MQInboxProcessor;
 import io.ddd4j.data.mq.store.jpa.InboxRecordEntity;
-import io.ddd4j.data.mq.store.jpa.InboxRecordEntityId;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.h2.jdbcx.JdbcDataSource;
@@ -129,9 +128,12 @@ class SpringMQInboxStoreIntegrationTest {
 
     private boolean inboxExists() {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
-        InboxRecordEntity entity = entityManager.find(InboxRecordEntity.class,
-                new InboxRecordEntityId(CONSUMER, MESSAGE));
+        boolean exists = !entityManager.createQuery("""
+                        select e.id from InboxRecordEntity e where e.consumerId = :consumerId and e.messageId = :messageId
+                        """, Long.class)
+                .setParameter("consumerId", CONSUMER).setParameter("messageId", MESSAGE)
+                .getResultList().isEmpty();
         entityManager.close();
-        return Objects.nonNull(entity);
+        return exists;
     }
 }

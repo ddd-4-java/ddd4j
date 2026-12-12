@@ -110,6 +110,11 @@ class JpaAggregateRepositoryCrudTest {
     @Test
     void findFirstReturnsEmptyWhenTableHasNoRows() {
         TypedQuery<OrderPO> query = queryWithNoRows();
+        var metamodel = mock(jakarta.persistence.metamodel.Metamodel.class);
+        jakarta.persistence.metamodel.EntityType<OrderPO> type = mock(jakarta.persistence.metamodel.EntityType.class);
+        when(entityManager.getMetamodel()).thenReturn(metamodel);
+        when(metamodel.entity(OrderPO.class)).thenReturn(type);
+        when(type.getName()).thenReturn("OrderPO");
         when(entityManager.createQuery("SELECT p FROM OrderPO p", OrderPO.class)).thenReturn(query);
 
         assertEquals(Optional.empty(), repository.findFirst());

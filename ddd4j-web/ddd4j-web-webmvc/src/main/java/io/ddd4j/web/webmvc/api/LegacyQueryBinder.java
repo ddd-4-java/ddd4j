@@ -17,15 +17,14 @@ package io.ddd4j.web.webmvc.api;
 import io.ddd4j.core.cqrs.query.PropertyRef;
 import io.ddd4j.core.cqrs.query.PropertySpace;
 import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.cqrs.query.QueryField;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -41,21 +40,6 @@ public final class LegacyQueryBinder {
     private static final Set<String> QUERY_CONTROL_FIELDS = Set.of("current", "size", "fills");
     private static final Set<String> UNSUPPORTED_FIELDS = Set.of(
             "select", "groupBy", "having", "ors", "keyword", "fields");
-    private static final List<SuffixRule> RULES = List.of(
-            new SuffixRule("NotIn", "NOT_IN", ValueKind.COLLECTION),
-            new SuffixRule("NotLike", "NOT_LIKE", ValueKind.SINGLE),
-            new SuffixRule("MinEq", ">=", ValueKind.SINGLE),
-            new SuffixRule("MaxEq", "<=", ValueKind.SINGLE),
-            new SuffixRule("Start", ">=", ValueKind.SINGLE),
-            new SuffixRule("End", "<=", ValueKind.SINGLE),
-            new SuffixRule("LikeLeft", "LIKE_LEFT", ValueKind.SINGLE),
-            new SuffixRule("LikeRight", "LIKE_RIGHT", ValueKind.SINGLE),
-            new SuffixRule("Like", "LIKE", ValueKind.SINGLE),
-            new SuffixRule("Not", "<>", ValueKind.SINGLE),
-            new SuffixRule("Min", ">", ValueKind.SINGLE),
-            new SuffixRule("Max", "<", ValueKind.SINGLE),
-            new SuffixRule("In", "IN", ValueKind.COLLECTION));
-
     private LegacyQueryBinder() {
     }
 
@@ -113,25 +97,11 @@ public final class LegacyQueryBinder {
      */
     private static void bindCondition(Query<?> query, Class<? extends AggregateRoot<?>> modelType,
                                       String key, Object value, Set<String> allowedProperties) {
-        if (key.endsWith("IsNull")) {
-            String property = requireAllowed(key.substring(0, key.length() - "IsNull".length()), allowedProperties);
-            String operator = Boolean.parseBoolean(String.valueOf(value)) ? "IS_NULL" : "IS_NOT_NULL";
-            query.addCondition(true, property(modelType, property), operator, null);
-            return;
-        }
-        for (SuffixRule rule : RULES) {
-            if (key.endsWith(rule.suffix)) {
-                String property = requireAllowed(key.substring(0, key.length() - rule.suffix.length()),
-                        allowedProperties);
-                Object conditionValue = rule.valueKind == ValueKind.COLLECTION ? collection(value) : value;
-                boolean hasCondition = !(conditionValue instanceof Collection<?>)
-                        || !((Collection<?>) conditionValue).isEmpty();
-                query.addCondition(hasCondition, property(modelType, property), rule.operator, conditionValue);
-                return;
-            }
-        }
-        String property = requireAllowed(key, allowedProperties);
-        query.addCondition(true, property(modelType, property), "=", value);
+        QueryField field = QueryField.parse(key);
+        requireAllowed(field.property(), allowedProperties);
+        var condition = field.condition(modelType, value);
+        boolean include = !(condition.value() instanceof Collection<?> values && values.isEmpty());
+        query.addCondition(include, condition.propertyRef(), condition.operator(), condition.value());
     }
 
     /**
@@ -159,31 +129,6 @@ public final class LegacyQueryBinder {
             requireAllowed(property, allowedProperties);
             query.addOrderBy(property(modelType, property), descending ? "DESC" : "ASC");
         }
-    }
-
-    /**
-     * 将逗号分隔字符串或集合统一为不可为空的候选值列表。
-     */
-    private static List<Object> collection(Object value) {
-        if (Objects.isNull(value)) {
-            return List.of();
-        }
-        List<Object> values = new ArrayList<>();
-        if (value instanceof Collection<?> collection) {
-            values.addAll(collection);
-        } else if (value.getClass().isArray()) {
-            for (Object item : (Object[]) value) {
-                values.add(item);
-            }
-        } else {
-            for (String item : String.valueOf(value).split(",")) {
-                String trimmed = item.trim();
-                if (!trimmed.isEmpty()) {
-                    values.add(trimmed);
-                }
-            }
-        }
-        return values;
     }
 
     /**
@@ -216,26 +161,6 @@ public final class LegacyQueryBinder {
             return properties;
         } catch (IntrospectionException exception) {
             throw new IllegalArgumentException("Cannot inspect query properties for " + modelType.getName(), exception);
-        }
-    }
-
-    private enum ValueKind {
-        SINGLE,
-        COLLECTION
-    }
-
-    /**
-     * 单个后缀到操作符的不可变映射。
-     */
-    private static final class SuffixRule {
-        private final String suffix;
-        private final String operator;
-        private final ValueKind valueKind;
-
-        private SuffixRule(String suffix, String operator, ValueKind valueKind) {
-            this.suffix = suffix;
-            this.operator = operator;
-            this.valueKind = valueKind;
         }
     }
 }

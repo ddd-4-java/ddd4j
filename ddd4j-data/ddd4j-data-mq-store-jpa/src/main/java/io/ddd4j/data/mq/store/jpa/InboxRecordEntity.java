@@ -17,32 +17,39 @@ package io.ddd4j.data.mq.store.jpa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.IdClass;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
 
 /**
- * Inbox 消费去重记录，consumerId 与 messageId 共同构成数据库唯一键。
+ * Inbox 消费去重记录，行主键由数据库生成，消费者与消息标识共同去重。
  */
 @Entity
-@Table(name = "ddd4j_mq_inbox")
-@IdClass(InboxRecordEntityId.class)
+@Table(name = "ddd4j_mq_inbox",
+        uniqueConstraints = @UniqueConstraint(name = "uk_inbox_consumer_msg", columnNames = {"consumer_id", "msg_id"}),
+        indexes = @Index(name = "idx_inbox_tenant_time", columnList = "tenant_id,processed_time"))
 @Getter
 @Setter
-public class InboxRecordEntity {
+public class InboxRecordEntity extends MessageStoreEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
     @Column(name = "consumer_id", nullable = false, length = 128)
     private String consumerId;
 
-    @Id
-    @Column(name = "message_id", nullable = false, length = 128)
+    @Column(name = "msg_id", nullable = false, length = 128)
     private String messageId;
 
-    @Column(name = "processed_at", nullable = false)
+    @Column(name = "processed_time", nullable = false)
     private Instant processedAt;
 
     /**

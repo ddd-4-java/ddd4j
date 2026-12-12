@@ -1,0 +1,207 @@
+package io.ddd4j.data.relational.internal;
+
+import io.ddd4j.annotation.orm.DomainField;
+import io.ddd4j.core.cqrs.query.LambdaCondition;
+import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.kit.lang.ReflectKit;
+import io.ddd4j.kit.lang.StrKit;
+import jakarta.persistence.Column;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Order;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.metamodel.SingularAttribute;
+import org.apache.commons.lang3.reflect.TypeUtils;
+
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+/** 两种 Jakarta ORM 适配器共用的 Criteria 条件与分页。查询在传入的实体管理器上执行。 */
+public final class JpaCriteriaQueries {
+    private JpaCriteriaQueries() {
+    }
+
+    /**
+     * @param <T> 仓储声明的领域或实体类型
+     * @param repository 具体业务仓储
+     * @param base 声明泛型的仓储基类
+     * @param index 泛型位置
+     * @return 已解析的实际类
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> Class<T> type(Class<?> repository, Class<?> base, int index) {
+        var arguments = TypeUtils.getTypeArguments(repository, base);
+        Type type = TypeUtils.unrollVariables(arguments, base.getTypeParameters()[index]);
+        if (type instanceof Class<?> concrete) {
+            return (Class<T>) concrete;
+        }
+        throw new IllegalArgumentException("Declare concrete repository types on " + repository.getName());
+    }
+
+    /**
+     * 通过领域字段已有的映射声明取得 Criteria 需要的实体属性。
+     * @param manager 当前实体管理器
+     * @param model 领域模型
+     * @param entity 实体类型
+     * @param property 领域属性
+     * @return 映射后的实体属性名
+     */
+    public static String property(EntityManager manager, Class<?> model, Class<?> entity, String property) {
+        var field = ReflectKit.getField(model, property);
+        DomainField mapping = Objects.isNull(field) ? null : field.getAnnotation(DomainField.class);
+        if (Objects.isNull(mapping)) {
+            return property;
+        }
+        if (StrKit.hasText(mapping.column())) {
+            return manager.getMetamodel().entity(entity).getSingularAttributes().stream()
+                    .filter(attribute -> mapping.column().equalsIgnoreCase(columnName(attribute))).map(SingularAttribute::getName).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("Unknown mapped column: " + mapping.column()));
+        }
+        return StrKit.hasText(mapping.poField()) ? mapping.poField() : property;
+    }
+
+    /**
+     * @param attribute JPA 元模型属性
+     * @return 单表属性的显式列名或默认下划线列名
+     */
+    public static String columnName(SingularAttribute<?, ?> attribute) {
+        Column column = ((AnnotatedElement) attribute.getJavaMember()).getAnnotation(Column.class);
+        return Objects.nonNull(column) && StrKit.hasText(column.name())
+                ? column.name() : StrKit.toUnderlineCase(attribute.getName());
+    }
+
+    /**
+     * @param <P> 实体类型
+     * @param manager 事务中的实体管理器
+     * @param entity 实体类
+     * @param query 业务查询
+     * @param property 领域属性到实体属性的转换
+     * @param where 含租户隔离的条件
+     * @param offset 起始位置
+     * @param limit 读取条数，负值读取全部
+     * @param paged 有界分页需追加主键作为稳定排序条件
+     * @return 当前页的实体
+     */
+    public static <P> List<P> rows(EntityManager manager, Class<P> entity, Query<?> query,
+                                   Function<LambdaCondition, String> property,
+                                   BiFunction<CriteriaBuilder, Root<P>, List<Predicate>> where,
+                                   long offset, long limit, boolean paged) {
+        CriteriaBuilder cb = manager.getCriteriaBuilder();
+        CriteriaQuery<P> criteria = cb.createQuery(entity);
+        Root<P> root = criteria.from(entity);
+        List<Predicate> predicates = where.apply(cb, root);
+        if (!predicates.isEmpty()) {
+            criteria.where(predicates.toArray(Predicate[]::new));
+        }
+        applyOrder(criteria, cb, root, query, property, paged);
+        TypedQuery<P> typed = manager.createQuery(criteria);
+        if (offset > 0) {
+            typed.setFirstResult(Math.toIntExact(offset));
+        }
+        if (limit >= 0) {
+            typed.setMaxResults(Math.toIntExact(limit));
+        }
+        return typed.getResultList();
+    }
+
+    /**
+     * @param <P> 实体类型
+     * @param manager 事务中的实体管理器
+     * @param entity 实体类
+     * @param where 与数据查询相同的过滤条件
+     * @return 匹配的总数
+     */
+    public static <P> long count(EntityManager manager, Class<P> entity,
+                                 BiFunction<CriteriaBuilder, Root<P>, List<Predicate>> where) {
+        CriteriaBuilder cb = manager.getCriteriaBuilder();
+        CriteriaQuery<Long> criteria = cb.createQuery(Long.class);
+        Root<P> root = criteria.from(entity);
+        criteria.select(cb.count(root));
+        criteria.where(where.apply(cb, root).toArray(Predicate[]::new));
+        return Objects.requireNonNullElse(manager.createQuery(criteria).getSingleResult(), 0L);
+    }
+
+    /**
+     * @param criteria 查询或投影
+     * @param cb Criteria 构建器
+     * @param root 实体根
+     * @param query 业务查询
+     * @param property 领域属性到实体属性的转换
+     */
+    public static void order(CriteriaQuery<?> criteria, CriteriaBuilder cb, Root<?> root,
+                             Query<?> query, Function<LambdaCondition, String> property) {
+        applyOrder(criteria, cb, root, query, property, false);
+    }
+
+    private static void applyOrder(CriteriaQuery<?> criteria, CriteriaBuilder cb, Root<?> root, Query<?> query,
+                                   Function<LambdaCondition, String> property, boolean paged) {
+        var orders = new ArrayList<Order>();
+        var orderedProperties = new HashSet<String>();
+        for (var condition : query.getOrderByConditions()) {
+            String name = property.apply(condition);
+            orderedProperties.add(name);
+            orders.add("ASC".equals(condition.operator()) ? cb.asc(root.get(name)) : cb.desc(root.get(name)));
+        }
+        if (paged) {
+            root.getModel().getSingularAttributes().stream().filter(SingularAttribute::isId)
+                    .map(SingularAttribute::getName).sorted().filter(name -> !orderedProperties.contains(name))
+                    .forEach(name -> orders.add(cb.asc(root.get(name))));
+        }
+        if (!orders.isEmpty()) {
+            criteria.orderBy(orders);
+        }
+    }
+
+    /**
+     * @param criteriaBuilder Criteria 构建器
+     * @param root 当前实体
+     * @param predicates 已有隔离条件
+     * @param condition 领域查询条件
+     * @param property 已校验的实体属性名
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void add(CriteriaBuilder criteriaBuilder, Root<?> root, List<Predicate> predicates,
+                           LambdaCondition condition, String property) {
+        switch (condition.operator()) {
+            case "=" -> predicates.add(criteriaBuilder.equal(root.get(property), condition.value()));
+            case "<>" -> predicates.add(criteriaBuilder.notEqual(root.get(property), condition.value()));
+            case ">" -> predicates.add(criteriaBuilder.greaterThan(root.get(property), (Comparable) condition.value()));
+            case ">=" ->
+                    predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get(property), (Comparable) condition.value()));
+            case "<" -> predicates.add(criteriaBuilder.lessThan(root.get(property), (Comparable) condition.value()));
+            case "<=" ->
+                    predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get(property), (Comparable) condition.value()));
+            case "LIKE" -> predicates.add(criteriaBuilder.like(root.get(property), "%" + condition.value() + "%"));
+            case "LIKE_LEFT" -> predicates.add(criteriaBuilder.like(root.get(property), "%" + condition.value()));
+            case "LIKE_RIGHT" -> predicates.add(criteriaBuilder.like(root.get(property), condition.value() + "%"));
+            case "NOT_LIKE" ->
+                    predicates.add(criteriaBuilder.notLike(root.get(property), "%" + condition.value() + "%"));
+            case "IN" -> predicates.add(root.get(property).in(toCollection(condition.value())));
+            case "NOT_IN" -> predicates.add(root.get(property).in(toCollection(condition.value())).not());
+            case "IS_NULL" -> predicates.add(criteriaBuilder.isNull(root.get(property)));
+            case "IS_NOT_NULL" -> predicates.add(criteriaBuilder.isNotNull(root.get(property)));
+            default -> throw new IllegalArgumentException("Unsupported query operator: " + condition.operator());
+        }
+    }
+
+    private static Collection<?> toCollection(Object value) {
+        if (value instanceof Collection<?> collection) {
+            return collection;
+        }
+        if (value instanceof String string && StrKit.isNotEmpty(string)) {
+            return Arrays.asList(string.split(","));
+        }
+        return List.of();
+    }
+}

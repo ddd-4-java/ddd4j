@@ -25,6 +25,7 @@
         <module>ddd4j-data-event-store-esdb</module>
         <module>ddd4j-data-event-store-r2dbc</module>
         <module>ddd4j-data-external</module>
+        <module>ddd4j-data-jdbi</module>
         <module>ddd4j-data-jpa</module>
         <module>ddd4j-data-logs</module>
         <module>ddd4j-data-mq-store-jdbc</module>
@@ -32,6 +33,9 @@
         <module>ddd4j-data-mq-store-r2dbc</module>
         <module>ddd4j-data-mybatis</module>
         <module>ddd4j-data-mybatisplus</module>
+        <module>ddd4j-data-panache</module>
+        <module>ddd4j-data-r2dbc</module>
+        <module>ddd4j-data-relational</module>
     </modules>
 
 </project>

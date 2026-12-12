@@ -23,6 +23,7 @@ import io.ddd4j.core.exception.BizRuntimeException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -61,7 +62,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0
  */
-@SuppressWarnings({"unchecked", "rawtypes"})
+@SuppressWarnings({"rawtypes"})
 public final class RepositoryRegistry {
 
     /**
@@ -104,7 +105,6 @@ public final class RepositoryRegistry {
      * @param repository 仓储实例
      * @param <M>        聚合根类型
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static <M extends AggregateRoot<?>> void register(
             Class<M> modelClass, Repository repository) {
         BaseContext.inject(key(modelClass), Repository.class, repository);
@@ -119,12 +119,39 @@ public final class RepositoryRegistry {
      * @param repository 仓储实例
      * @param <M>        聚合根类型
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static <M extends AggregateRoot<?>> void register(
             Class<M> modelClass, Class<? extends Query> queryClass, Repository repository) {
         register(modelClass, repository);
         BaseContext.inject(key(queryClass), Repository.class, repository);
         QUERY_INSTANCES.put(queryClass, repository);
+    }
+
+    /**
+     * 将同步仓储绑定到当前调用，支持嵌套、异常恢复和事务连接的正确作用域。
+     *
+     * @param <M> 领域聚合类型
+     * @param <T> 作用域操作的结果类型
+     * @param modelClass 当前聚合类型
+     * @param repository 仅在本次同步调用内可见的仓储
+     * @param action 在当前仓储作用域内执行的操作
+     * @return 作用域回调的返回值
+     */
+    public static <M extends AggregateRoot<?>, T> T withRepository(
+            Class<M> modelClass, Repository<M, ?> repository, Supplier<T> action) {
+        Objects.requireNonNull(repository, "repository");
+        Objects.requireNonNull(action, "action");
+        String key = key(modelClass);
+        Object previous = ThreadContext.get(key);
+        ThreadContext.inject(key, Repository.class, repository);
+        try {
+            return action.get();
+        } finally {
+            if (Objects.isNull(previous)) {
+                ThreadContext.remove(key);
+            } else {
+                ThreadContext.set(key, previous);
+            }
+        }
     }
 
     /**
@@ -184,6 +211,14 @@ public final class RepositoryRegistry {
                 .map(r -> (Repository) r);
         if (threadScoped.isPresent()) {
             return threadScoped.get();
+        }
+
+        Class<?> modelType = Query.modelType(queryClass);
+        if (Objects.nonNull(modelType)) {
+            Optional<Repository> scopedModel = ThreadContext.get(key(modelType), Repository.class);
+            if (scopedModel.isPresent()) {
+                return scopedModel.get();
+            }
         }
 
         Optional<Repository> globalScoped = BaseContext.get(spiKey, Repository.class)

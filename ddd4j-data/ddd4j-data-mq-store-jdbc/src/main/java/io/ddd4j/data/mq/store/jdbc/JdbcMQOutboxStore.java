@@ -8,6 +8,7 @@ import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
 import io.ddd4j.mq.delivery.MQOutboxStore;
+import io.ddd4j.mq.message.MessageHeaders;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -25,12 +26,16 @@ import java.util.function.Supplier;
 
 /** JDBC Outbox。追加借用业务连接，领取、确认、重试和重放各使用一个独立短事务。 */
 public final class JdbcMQOutboxStore implements MQOutboxStore {
-    private static final String COLUMNS = "message_id, destination, payload, headers, status, "
-            + "available_at, lease_owner, lease_until, attempts, last_error, published_at";
-    private static final String ELIGIBLE = "available_at <= ? and "
-            + "(status = 'PENDING' or (status = 'LEASED' and lease_until < ?))";
-    private static final String ACTIVE_LEASE = "message_id = ? and lease_owner = ? "
-            + "and status = 'LEASED' and lease_until >= ?";
+    private static final String COLUMNS = "msg_id, destination, message_body, message_headers, status, "
+            + "next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time";
+    private static final String ELIGIBLE = """
+            deleted = 0 and next_retry_time <= ?
+            and (status = %d or (status = %d and lease_expire_time < ?))
+            """.formatted(MQOutboxStatus.PENDING.code(), MQOutboxStatus.LEASED.code());
+    private static final String ACTIVE_LEASE = """
+            deleted = 0 and msg_id = ? and lease_owner = ?
+            and status = %d and lease_expire_time >= ?
+            """.formatted(MQOutboxStatus.LEASED.code());
     private static final TypeReference<Map<String, String>> HEADER_TYPE = new TypeReference<>() { };
 
     private final DataSource dispatchDataSource;
@@ -50,7 +55,7 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
         Objects.requireNonNull(record, "record must not be null");
         JdbcStoreTransactions.participate("append", currentConnection, connection -> {
             try (PreparedStatement insert = connection.prepareStatement(
-                    "insert into ddd4j_mq_outbox (" + COLUMNS + ") values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    "insert into ddd4j_mq_outbox (" + COLUMNS + ", tenant_id) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 insert.setString(1, record.messageId());
                 insert.setString(2, record.destination());
                 insert.setString(3, record.payload());
@@ -59,13 +64,14 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
                 } catch (JsonProcessingException invalidHeaders) {
                     throw new IllegalArgumentException("Cannot serialize outbox headers", invalidHeaders);
                 }
-                insert.setString(5, record.status().name());
+                insert.setShort(5, record.status().code());
                 insert.setTimestamp(6, Timestamp.from(record.availableAt()));
                 insert.setString(7, record.leaseOwner());
                 insert.setTimestamp(8, timestamp(record.leaseUntil()));
                 insert.setInt(9, record.attempts());
                 insert.setString(10, record.lastError());
                 insert.setTimestamp(11, timestamp(record.publishedAt()));
+                insert.setString(12, record.headers().get(MessageHeaders.HEADER_TENANT_ID));
                 return insert.executeUpdate();
             }
         });
@@ -85,11 +91,14 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
             Timestamp at = Timestamp.from(now);
             List<String> candidates = dueMessages(connection, at, limit);
             List<MQOutboxRecord> claimed = new ArrayList<>(candidates.size());
-            try (PreparedStatement acquire = connection.prepareStatement("update ddd4j_mq_outbox "
-                    + "set status = 'LEASED', lease_owner = ?, lease_until = ?, attempts = attempts + 1 "
-                    + "where message_id = ? and " + ELIGIBLE);
+            try (PreparedStatement acquire = connection.prepareStatement("""
+                    update ddd4j_mq_outbox
+                    set status = %d, lease_owner = ?, lease_expire_time = ?,
+                        attempt_count = attempt_count + 1, updated_time = CURRENT_TIMESTAMP(3)
+                    where msg_id = ? and
+                    """.formatted(MQOutboxStatus.LEASED.code()) + ELIGIBLE);
                  PreparedStatement load = connection.prepareStatement(
-                         "select " + COLUMNS + " from ddd4j_mq_outbox where message_id = ?")) {
+                         "select " + COLUMNS + " from ddd4j_mq_outbox where msg_id = ?")) {
                 acquire.setString(1, leaseOwner);
                 acquire.setTimestamp(2, Timestamp.from(now.plus(policy.leaseDuration())));
                 acquire.setTimestamp(4, at);
@@ -112,8 +121,8 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
     }
 
     private static List<String> dueMessages(Connection connection, Timestamp now, int limit) throws SQLException {
-        try (PreparedStatement query = connection.prepareStatement("select message_id from ddd4j_mq_outbox where "
-                + ELIGIBLE + " order by available_at, message_id")) {
+        try (PreparedStatement query = connection.prepareStatement("select msg_id from ddd4j_mq_outbox where "
+                + ELIGIBLE + " order by next_retry_time, msg_id")) {
             query.setTimestamp(1, now);
             query.setTimestamp(2, now);
             query.setMaxRows(limit);
@@ -131,8 +140,11 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
     public boolean markPublished(String messageId, String leaseOwner, Instant publishedAt) {
         Objects.requireNonNull(publishedAt, "publishedAt must not be null");
         return JdbcStoreTransactions.independent("markPublished", dispatchDataSource, connection -> {
-            try (PreparedStatement update = connection.prepareStatement("update ddd4j_mq_outbox "
-                    + "set status = 'PUBLISHED', published_at = ? where " + ACTIVE_LEASE)) {
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update ddd4j_mq_outbox
+                    set status = %d, published_time = ?, updated_time = CURRENT_TIMESTAMP(3)
+                    where
+                    """.formatted(MQOutboxStatus.PUBLISHED.code()) + ACTIVE_LEASE)) {
                 update.setTimestamp(1, Timestamp.from(publishedAt));
                 bindLease(update, 2, messageId, leaseOwner, publishedAt);
                 return update.executeUpdate() == 1;
@@ -146,7 +158,7 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
         Objects.requireNonNull(policy, "policy must not be null");
         return JdbcStoreTransactions.independent("reschedule", dispatchDataSource, connection -> {
             int attempts;
-            try (PreparedStatement query = connection.prepareStatement("select attempts from ddd4j_mq_outbox where "
+            try (PreparedStatement query = connection.prepareStatement("select attempt_count from ddd4j_mq_outbox where "
                     + ACTIVE_LEASE + " for update")) {
                 bindLease(query, 1, messageId, leaseOwner, failedAt);
                 try (ResultSet row = query.executeQuery()) {
@@ -159,8 +171,8 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
             MQOutboxStatus status = policy.exhausted(attempts) ? MQOutboxStatus.DEAD : MQOutboxStatus.PENDING;
             Instant next = policy.nextAvailableAt(attempts, failedAt, ThreadLocalRandom.current().nextDouble());
             try (PreparedStatement update = connection.prepareStatement("update ddd4j_mq_outbox set status = ?, "
-                    + "available_at = ?, lease_owner = null, lease_until = null, last_error = ? where " + ACTIVE_LEASE)) {
-                update.setString(1, status.name());
+                    + "next_retry_time = ?, lease_owner = null, lease_expire_time = null, error_msg = ?, updated_time = CURRENT_TIMESTAMP(3) where " + ACTIVE_LEASE)) {
+                update.setShort(1, status.code());
                 update.setTimestamp(2, Timestamp.from(next));
                 update.setString(3, lastError);
                 bindLease(update, 4, messageId, leaseOwner, failedAt);
@@ -174,9 +186,12 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
         Objects.requireNonNull(messageId, "messageId must not be null");
         Objects.requireNonNull(availableAt, "availableAt must not be null");
         return JdbcStoreTransactions.independent("replay", dispatchDataSource, connection -> {
-            try (PreparedStatement update = connection.prepareStatement("update ddd4j_mq_outbox "
-                    + "set status = 'PENDING', available_at = ?, lease_owner = null, lease_until = null, "
-                    + "attempts = 0, last_error = null, published_at = null where message_id = ? and status = 'DEAD'")) {
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update ddd4j_mq_outbox
+                    set status = %d, next_retry_time = ?, lease_owner = null, lease_expire_time = null,
+                        attempt_count = 0, error_msg = null, published_time = null, updated_time = CURRENT_TIMESTAMP(3)
+                    where msg_id = ? and deleted = 0 and status = %d
+                    """.formatted(MQOutboxStatus.PENDING.code(), MQOutboxStatus.DEAD.code()))) {
                 update.setTimestamp(1, Timestamp.from(availableAt));
                 update.setString(2, messageId);
                 return update.executeUpdate() == 1;
@@ -201,16 +216,16 @@ public final class JdbcMQOutboxStore implements MQOutboxStore {
     }
 
     private static MQOutboxRecord readRecord(ResultSet row) throws SQLException {
-        String json = row.getString("headers");
+        String json = row.getString("message_headers");
         Map<String, String> headers;
         try {
             headers = StrKit.isBlank(json) ? Map.of() : JsonKit.DEFAULT_OBJECT_MAPPER.readValue(json, HEADER_TYPE);
         } catch (JsonProcessingException invalidHeaders) {
             throw new IllegalArgumentException("Cannot deserialize outbox headers", invalidHeaders);
         }
-        return new MQOutboxRecord(row.getString("message_id"), row.getString("destination"), row.getString("payload"),
-                headers, MQOutboxStatus.valueOf(row.getString("status")), instant(row, "available_at"),
-                row.getString("lease_owner"), instant(row, "lease_until"), row.getInt("attempts"),
-                row.getString("last_error"), instant(row, "published_at"));
+        return new MQOutboxRecord(row.getString("msg_id"), row.getString("destination"), row.getString("message_body"),
+                headers, MQOutboxStatus.fromCode(row.getShort("status")), instant(row, "next_retry_time"),
+                row.getString("lease_owner"), instant(row, "lease_expire_time"), row.getInt("attempt_count"),
+                row.getString("error_msg"), instant(row, "published_time"));
     }
 }

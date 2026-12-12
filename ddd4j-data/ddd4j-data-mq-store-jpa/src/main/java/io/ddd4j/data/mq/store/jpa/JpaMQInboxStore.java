@@ -15,6 +15,8 @@
 package io.ddd4j.data.mq.store.jpa;
 
 import io.ddd4j.kit.lang.StrKit;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.mq.delivery.MQInboxStore;
 import jakarta.persistence.EntityManager;
 
@@ -24,7 +26,7 @@ import java.util.Objects;
 /**
  * 使用调用方同一 EntityManager 与事务实现 Inbox 去重。
  *
- * <p>普通重复由 find 快速识别；并发首次写入由数据库复合主键最终裁决。
+ * <p>普通重复按业务唯一键查询；并发首次写入由数据库唯一约束最终裁决。
  * 唯一键异常会向外传播，使消费重试，而不是把并发冲突吞掉后继续业务。</p>
  */
 public final class JpaMQInboxStore implements MQInboxStore {
@@ -55,11 +57,20 @@ public final class JpaMQInboxStore implements MQInboxStore {
         if (!hasActiveBusinessTransaction()) {
             throw new IllegalStateException("recordIfAbsent requires an active consumer transaction");
         }
-        InboxRecordEntityId id = new InboxRecordEntityId(consumerId, messageId);
-        if (Objects.nonNull(entityManager.find(InboxRecordEntity.class, id))) {
+        boolean duplicate = !entityManager.createQuery("""
+                        select e.id from InboxRecordEntity e
+                        where e.consumerId = :consumerId and e.messageId = :messageId
+                        """, Long.class)
+                .setParameter("consumerId", consumerId)
+                .setParameter("messageId", messageId)
+                .setMaxResults(1)
+                .getResultList().isEmpty();
+        if (duplicate) {
             return false;
         }
-        entityManager.persist(new InboxRecordEntity(consumerId, messageId, processedAt));
+        InboxRecordEntity record = new InboxRecordEntity(consumerId, messageId, processedAt);
+        record.setTenantId(ThreadContext.get(ContextConstants.TENANT_ID));
+        entityManager.persist(record);
         entityManager.flush();
         return true;
     }

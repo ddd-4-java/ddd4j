@@ -25,6 +25,7 @@ import io.ddd4j.kit.lang.LambdaKit;
 import io.ddd4j.kit.lang.SFunction;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.*;
+import org.apache.commons.lang3.reflect.TypeUtils;
 
 import java.io.Serializable;
 import java.util.*;
@@ -84,6 +85,15 @@ import java.util.*;
 @NoArgsConstructor
 @SuppressWarnings({"unchecked", "rawtypes"})
 public abstract class Query<M extends AggregateRoot<?>> implements Serializable {
+
+    /** 保持 2.0.x 既有查询对象的 Java 序列化兼容性。 */
+    private static final long serialVersionUID = -6769426760371971293L;
+    private static final ClassValue<Class<?>> MODEL_TYPES = new ClassValue<>() {
+        @Override
+        protected Class<?> computeValue(Class<?> type) {
+            return TypeUtils.getRawType(Query.class.getTypeParameters()[0], type);
+        }
+    };
 
     // ========================= 分页参数 =========================
 
@@ -842,7 +852,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
      */
     @JsonIgnore
     public boolean hasConditions() {
-        return CollKit.isNotEmpty(conditions);
+        return !getWhereConditions().isEmpty();
     }
 
     /**
@@ -886,13 +896,14 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * 获取 WHERE 条件列表；未设置时返回空列表。
+     * 合并显式条件和查询子类声明的非空领域属性。每次读取时取当前实例的字段值。
+     * 同名领域属性用等值比较，例如 configCode；idIn 等带后缀的属性转为对应运算。
      *
      * @return WHERE 条件列表
      */
     @JsonIgnore
     public List<LambdaCondition> getWhereConditions() {
-        return Objects.nonNull(conditions) ? conditions : Collections.emptyList();
+        return DeclaredQueryFields.conditions(this, Objects.nonNull(conditions) ? conditions : Collections.emptyList());
     }
 
     /**
@@ -1202,6 +1213,15 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     // ========================= 仓储查找 =========================
+
+    /**
+     * 解析具体查询声明的聚合类型，包括中间泛型基类。
+     * @param queryType 查询类型
+     * @return 领域类型；未声明具体泛型时返回 null
+     */
+    public static Class<?> modelType(Class<? extends Query> queryType) {
+        return MODEL_TYPES.get(queryType);
+    }
 
     /**
      * 从注册表查找此查询类型的仓储。

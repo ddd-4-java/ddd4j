@@ -15,7 +15,10 @@
 package io.ddd4j.data.mq.store.r2dbc;
 
 import io.ddd4j.kit.lang.StrKit;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.r2dbc.spi.Connection;
+import io.r2dbc.spi.Statement;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
@@ -46,12 +49,13 @@ public final class R2dbcMQInboxStore {
             throw new IllegalArgumentException("messageId must not be blank");
         }
         Objects.requireNonNull(processedAt, "processedAt must not be null");
+        String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
         return Mono.defer(() -> {
             if (connection.isAutoCommit()) {
                 throw new IllegalStateException("recordIfAbsent requires an active consumer transaction");
             }
-            return Mono.from(connection.createStatement("select message_id from ddd4j_mq_inbox "
-                            + "where consumer_id=$1 and message_id=$2")
+            return Mono.from(connection.createStatement("select msg_id from ddd4j_mq_inbox "
+                            + "where consumer_id=$1 and msg_id=$2")
                 .bind(0, consumerId)
                 .bind(1, messageId)
                 .execute())
@@ -62,12 +66,17 @@ public final class R2dbcMQInboxStore {
                     if (!first) {
                         return Mono.just(false);
                     }
-                    return Mono.from(connection.createStatement("insert into ddd4j_mq_inbox "
-                                    + "(consumer_id, message_id, processed_at) values ($1,$2,$3)")
+                    Statement insert = connection.createStatement("insert into ddd4j_mq_inbox "
+                                    + "(consumer_id, msg_id, processed_time, tenant_id) values ($1,$2,$3,$4)")
                             .bind(0, consumerId)
                             .bind(1, messageId)
-                            .bind(2, processedAt.atOffset(ZoneOffset.UTC))
-                            .execute())
+                            .bind(2, processedAt.atOffset(ZoneOffset.UTC));
+                    if (Objects.isNull(tenantId)) {
+                        insert.bindNull(3, String.class);
+                    } else {
+                        insert.bind(3, tenantId);
+                    }
+                    return Mono.from(insert.execute())
                             .flatMap(result -> Mono.from(result.getRowsUpdated()))
                             .map(updated -> updated == 1L);
                 });

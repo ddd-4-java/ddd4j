@@ -20,9 +20,11 @@ import io.ddd4j.core.ddd.event.AggregateRootId;
 import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.EntityId;
 import io.ddd4j.core.ddd.event.EventHandler;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.exception.BizRuntimeException;
+import org.jspecify.annotations.NonNull;
 
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
@@ -113,10 +115,10 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
      */
     private static final ClassValue<ClassValue<Method>> EVENT_HANDLER_CACHE = new ClassValue<>() {
         @Override
-        protected ClassValue<Method> computeValue(Class<?> aggregateClass) {
+        protected ClassValue<Method> computeValue(@NonNull Class<?> aggregateClass) {
             return new ClassValue<>() {
                 @Override
-                protected Method computeValue(Class<?> eventClass) {
+                protected Method computeValue(@NonNull Class<?> eventClass) {
                     return resolveHandler(aggregateClass, eventClass);
                 }
             };
@@ -136,11 +138,14 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
      * @return 处理器方法；两者均未命中时返回 {@code null}
      */
     private static Method resolveHandler(Class<?> aggregateClass, Class<?> eventClass) {
+        Objects.requireNonNull(aggregateClass, "aggregateClass");
+        Objects.requireNonNull(eventClass, "eventClass");
         for (Class<?> current = aggregateClass; current != null && current != Object.class;
              current = current.getSuperclass()) {
             for (Method method : current.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(EventHandler.class)) {
                     Class<?>[] parameterTypes = method.getParameterTypes();
+                    Objects.requireNonNull(parameterTypes, "parameterTypes");
                     if (parameterTypes.length == 1 && parameterTypes[0].isAssignableFrom(eventClass)) {
                         method.setAccessible(true);
                         return method;
@@ -173,7 +178,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
         }
         Repository repo = RepositoryRegistry.repository(models.get(0).getClass());
         for (AggregateRoot m : models) {
-            repo.save(m);
+            saveAggregate(repo, m);
         }
         return true;
     }
@@ -301,7 +306,15 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
      * @return 保存后的聚合根
      */
     public <M extends AggregateRoot<ID>> M save() {
-        return (M) repository().save(this);
+        return (M) saveAggregate(repository(), this);
+    }
+
+    /** 领域对象的 save 保留既有的保存或更新语义；关系仓储的服务层 save 专用于新增。 */
+    private static AggregateRoot<?> saveAggregate(Repository repository, AggregateRoot<?> aggregate) {
+        if (repository instanceof AggregateCrudRepository crud) {
+            return crud.saveOrUpdate(aggregate);
+        }
+        return repository.save(aggregate);
     }
 
     /**
@@ -453,13 +466,12 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
     private <E extends DomainEvent<?>> E apply(E event, boolean replay) {
         Objects.requireNonNull(event, "event must not be null");
         EntityId rootSegment = event.getEntityIdPath().first();
-        if (!AggregateRootId.class.isInstance(rootSegment)) {
+        if (!(rootSegment instanceof AggregateRootId aggregateRootId)) {
             throw new IllegalStateException("Event path root segment must be an AggregateRootId: "
                     + rootSegment.asTypedString() + " (path: " + event.getEntityIdPath().asString()
                     + ", event: " + event.getClass().getName()
                     + ", aggregate: " + this.getClass().getName() + ")");
         }
-        AggregateRootId aggregateRootId = (AggregateRootId) rootSegment;
         ClassValue<Method> handlerCache = EVENT_HANDLER_CACHE.get(this.getClass());
         Method handler = handlerCache.get(event.getClass());
         if (Objects.isNull(handler)) {

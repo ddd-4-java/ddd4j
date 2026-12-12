@@ -230,7 +230,9 @@ class JpaMQDeliveryStoreTest {
 
     private OutboxRecordEntity findOutbox(String messageId) {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
-        OutboxRecordEntity result = entityManager.find(OutboxRecordEntity.class, messageId);
+        OutboxRecordEntity result = entityManager.createQuery(
+                        "select e from OutboxRecordEntity e where e.messageId = :messageId", OutboxRecordEntity.class)
+                .setParameter("messageId", messageId).getResultList().stream().findFirst().orElse(null);
         entityManager.close();
         return result;
     }

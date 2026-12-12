@@ -1,10 +1,16 @@
 # ddd4j-data-mybatis
 
+## 业务数据对象 CRUD
+
+业务仓储继承 [BaseRepositoryImpl](src/main/java/io/ddd4j/data/mybatis/repository/impl/BaseRepositoryImpl.java)，传入宿主绑定到 SQL 会话的 Mapper，直接调用仓储的 `insertData(row)`、`findDataById(id)`、`updateDataById(id, row)` 和 `deleteDataById(id)`。普通 Mapper 实现 [MybatisCrudMapper](src/main/java/io/ddd4j/data/mybatis/repository/MybatisCrudMapper.java)，在 XML 或注解中映射 `deleteById` 的逻辑或物理删除 SQL。更新字段、null 绑定和条件由原生 SQL 定义。普通业务仓储可以保留空类体，由宿主把当前会话的 Mapper 交给继承的 `setBaseMapper`。普通条件查询基于 Mapper 的无参 `selectList` SQL 和 ResultMap，基础查询须能作为派生表使用。数据库分页在 MySQL、MariaDB、SQLite 使用 LIMIT/OFFSET，其他数据库使用 SQL 标准 OFFSET/FETCH，专有方言可覆盖原生 SQL。原生 Mapper 在该 SQL 中保留表名、逻辑删除与业务可见性，租户拦截器照常执行。查询字段 `configCode` 自动映射为等值条件，筛选、排序、分页和计数在数据库执行。分组、投影或跨表查询可覆盖 `selectRows` 与 `countRows` 使用业务 XML。
+
+生产宿主创建并注册一个普通业务仓储，注入由宿主管理且能随当前事务取得会话的 Mapper。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理 Model 和 Query 注册。
+
 ## 把核心上下文带到原生 MyBatis
 
 [Ddd4jMybatisConfigurer.build](src/main/java/io/ddd4j/data/mybatis/config/Ddd4jMybatisConfigurer.java) 按配置装入租户、加密、签名、解密拦截器，最后装入 SQL 观测。租户回调在执行时从 [ThreadContext](../../ddd4j-core/src/main/java/io/ddd4j/core/context/ThreadContext.java) 读取 tenant ID，同一个工厂能服务不同请求。签名依赖已配置的加密处理器。下游持有的是组装好的 MyBatis 拦截器，租户身份仍由请求或任务的作用域提供。
 
-[MybatisAggregateRepository.save](src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java) 在模型与持久化对象之间转换，并在插入、更新路径调用相应填充逻辑。执行 SQL 的细节交给仓储子类。修改 Mapper 或共享配置时，订单样例的 [CatalogDatabase.open](../../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java) 把这个配置器生成的拦截器加入 MyBatis Configuration 后才创建会话工厂。这里的仓储和 MyBatis-Plus 仓储是供不同持久化接入方式选择的实现。
+[MybatisAggregateRepository.save](src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java) 把模型转为持久化对象，填充新增审计后调用 Mapper 的 insert。更新由 `updateById` 或 `saveOrUpdate` 走更新填充。写入通过当前会话的业务 Mapper 执行。修改 Mapper 或共享配置时，订单样例的 [CatalogDatabase.open](../../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java) 把这个配置器生成的拦截器加入 MyBatis Configuration 后才创建会话工厂。这里的仓储和 MyBatis-Plus 仓储是供不同持久化接入方式选择的实现。
 
 沿 Configurer 安装的处理器核对最终 SQL 与字段读写。嵌套租户作用域退出时要恢复外层值并保留已有请求数据。字段写入需加密，读到无效签名时需拒绝。涉及锁定读的改动另用交易 Mapper 的真实 MySQL 联表语句验证。
 
@@ -32,6 +38,10 @@ SQL 已执行但结果越租户时，先对照上下文和最终 SQL 的参数�
 |---|---|
 | 写入加密与读取时拒绝无效签名 | [Ddd4jMybatisConfigurerEncryptionTest](src/test/java/io/ddd4j/data/mybatis/config/Ddd4jMybatisConfigurerEncryptionTest.java) · `configuredHandlerEncryptsOnWriteAndRejectsAnInvalidSignatureOnRead` |
 | 嵌套作用域恢复租户并保留请求数据 | [Ddd4jTenantRequestContextContractTest](src/test/java/io/ddd4j/data/mybatis/context/Ddd4jTenantRequestContextContractTest.java) · `sharesTenantAndRestoresNestedScopesWithoutClearingRequestData` |
+
+## 工单查询与批量补预约
+
+`ConfigQuery extends Query<Config>` 声明 `configCode` 后，通过 `first()` 找到配置，修改聚合后调用 `update()`。技师列表在请求 `fills("appointment")` 时由仓储的 `fill(Query<Technician>, List<Technician>)` 一次收到当前页，在同一会话按预约 ID 集合查询和回填。未请求时直接返回主记录。[两条工单链路](src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java)
 
 ## 回归
 

@@ -37,7 +37,9 @@ Accepted（2026-12-02）
 - Inbox 以 `consumerId + messageId` 去重，去重标记与业务写入必须同事务；失败不 ACK，由 Broker 重投。
 - 延迟集成事件使用 Outbox `availableAt`，不把进程内 scheduler 当作持久化延迟保证。
 
-2.0.x 的数据库适配按 `ddd4j-data-mq-store-jdbc`、`ddd4j-data-mq-store-jpa`、`ddd4j-data-mq-store-r2dbc` 独立选用。三个模块与 EventStore 平级，共用 MQ Core 的消息身份、状态和重试策略。业务方可以只使用一张业务表和消息表，启用投递无须配置领域事件存储。JDBC 追加 Outbox、登记 Inbox 时借用宿主的同一条事务连接，由宿主提交或回滚。派发器通过独立数据源领取、确认和重排，在数据库事务结束后才调用 Broker。存储切换沿用既有表、主键与消息头格式。
+2.0.x 的数据库适配按 `ddd4j-data-mq-store-jdbc`、`ddd4j-data-mq-store-jpa`、`ddd4j-data-mq-store-r2dbc` 独立选用。三个模块与 EventStore 平级，共用 MQ Core 的消息身份、状态和重试策略。业务方可以只使用一张业务表和消息表，启用投递无须配置领域事件存储。JDBC 追加 Outbox、登记 Inbox 时借用宿主的同一条事务连接，由宿主提交或回滚。派发器通过独立数据源领取、确认和重排，在数据库事务结束后才调用 Broker。
+
+两张消息表以自增 `id` 作为行主键。Outbox 以全局 `msg_id` 唯一，Inbox 以 `(consumer_id, msg_id)` 唯一。Outbox 从消息头记录租户，Inbox 记录消费上下文的租户，系统消息可以为空。Outbox 的状态编码固定为 0 待投递、1 已领取、2 已发布、3 已终止。重试按下一次可投递时间查找，已领取的消息按租约到期时间判断接管。Outbox 的逻辑删除行从派发候选中排除，Inbox 保留对已登记消息的去重约束。两表共用五个审计字段。
 
 ### 3. EventStoreDB 采用 Relay，不引入 XA
 

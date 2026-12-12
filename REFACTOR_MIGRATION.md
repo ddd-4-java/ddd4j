@@ -14,7 +14,7 @@
 
 使用旧快照的项目须替换依赖坐标和 Java import，再重新编译。JPA 使用方还要把 `persistence.xml`、`@EntityScan` 或 `setPackagesToScan` 中的 `io.ddd4j.mq.delivery.jpa` 改为 `io.ddd4j.data.mq.store.jpa`。响应式 writer、Relay 及其发送与检查点接口一并迁至 R2DBC 新包。MQ Core 的同步投递接口仍从 `io.ddd4j.mq.delivery` 引用。
 
-已有数据库继续使用 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，JDBC JAR 在 `META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL 建表脚本供宿主按需部署。已应用该迁移的数据库可直接沿用原有待发记录、租约和消费去重数据。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [JDBC 事务接入](ddd4j-data/ddd4j-data-mq-store-jdbc/AGENTS.md)
+可靠投递表为 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，JDBC JAR 在 `META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL 建表脚本供宿主按需部署。本次在首版脚本部署前完成结构调整，适用于新建表。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [JDBC 事务接入](ddd4j-data/ddd4j-data-mq-store-jdbc/AGENTS.md)
 
 ## 2.0.x 的运行时包迁移
 

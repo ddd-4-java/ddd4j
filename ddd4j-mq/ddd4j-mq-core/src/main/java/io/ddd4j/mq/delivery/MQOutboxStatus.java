@@ -22,17 +22,46 @@ public enum MQOutboxStatus {
     /**
      * 等待领取或下一次重试。
      */
-    PENDING,
+    PENDING((short) 0),
     /**
      * 已被某个发布实例短期租约领取。
      */
-    LEASED,
+    LEASED((short) 1),
     /**
      * 已由 broker 确认接收。
      */
-    PUBLISHED,
+    PUBLISHED((short) 2),
     /**
      * 重试次数耗尽，等待人工诊断或重放。
      */
-    DEAD
+    DEAD((short) 3);
+
+    private final short code;
+
+    MQOutboxStatus(short code) {
+        this.code = code;
+    }
+
+    /**
+     * @return 数据库存储使用的稳定状态编码
+     */
+    public short code() {
+        return code;
+    }
+
+    /**
+     * 根据数据库编码恢复状态。
+     *
+     * @param code 数据库存储的状态编码
+     * @return 对应的消息投递状态
+     */
+    public static MQOutboxStatus fromCode(short code) {
+        return switch (code) {
+            case 0 -> PENDING;
+            case 1 -> LEASED;
+            case 2 -> PUBLISHED;
+            case 3 -> DEAD;
+            default -> throw new IllegalArgumentException("Unknown outbox status code: " + code);
+        };
+    }
 }

@@ -17,60 +17,70 @@ package io.ddd4j.data.mq.store.jpa;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
 
 /**
- * Outbox 可靠投递记录的数据库映射，主键与 IntegrationEvent 的稳定 eventId 一致。
+ * Outbox 可靠投递记录的数据库映射，行主键由数据库生成，消息标识独立去重。
  */
 @Entity
-@Table(name = "ddd4j_mq_outbox", indexes = {
-        @Index(name = "idx_ddd4j_mq_outbox_dispatch", columnList = "status,available_at,message_id")
-})
+@Table(name = "ddd4j_mq_outbox",
+        uniqueConstraints = @UniqueConstraint(name = "uk_outbox_msg", columnNames = "msg_id"),
+        indexes = {
+                @Index(name = "idx_outbox_status_retry", columnList = "status,deleted,next_retry_time,msg_id"),
+                @Index(name = "idx_outbox_status_lease", columnList = "status,deleted,lease_expire_time"),
+                @Index(name = "idx_outbox_tenant_time", columnList = "tenant_id,created_time")
+        })
 @Getter
 @Setter
-public class OutboxRecordEntity {
+public class OutboxRecordEntity extends MessageStoreEntity {
 
     @Id
-    @Column(name = "message_id", nullable = false, length = 128)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
+    @Column(name = "msg_id", nullable = false, length = 128)
     private String messageId;
 
     @Column(name = "destination", nullable = false, length = 512)
     private String destination;
 
-    @Column(name = "payload", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "message_body", nullable = false, columnDefinition = "TEXT")
     private String payload;
 
-    @Column(name = "headers", columnDefinition = "TEXT")
+    @Column(name = "message_headers", columnDefinition = "TEXT")
     private String headers;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 16)
+    @Convert(converter = MQOutboxStatusConverter.class)
+    @Column(name = "status", nullable = false)
     private MQOutboxStatus status;
 
-    @Column(name = "available_at", nullable = false)
+    @Column(name = "next_retry_time", nullable = false)
     private Instant availableAt;
 
     @Column(name = "lease_owner", length = 128)
     private String leaseOwner;
 
-    @Column(name = "lease_until")
+    @Column(name = "lease_expire_time")
     private Instant leaseUntil;
 
-    @Column(name = "attempts", nullable = false)
+    @Column(name = "attempt_count", nullable = false)
     private int attempts;
 
-    @Column(name = "last_error", columnDefinition = "TEXT")
+    @Column(name = "error_msg", columnDefinition = "TEXT")
     private String lastError;
 
-    @Column(name = "published_at")
+    @Column(name = "published_time")
     private Instant publishedAt;
 
     /**

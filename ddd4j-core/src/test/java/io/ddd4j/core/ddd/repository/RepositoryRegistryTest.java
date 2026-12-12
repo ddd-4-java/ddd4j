@@ -73,6 +73,16 @@ class RepositoryRegistryTest {
         RepositoryRegistry.unregisterQuery(OrderQuery.class);
     }
 
+    @Test
+    void queryUsesTransactionScopedModelRepositoryAndRestoresExplicitBinding() {
+        RepositoryRegistry.register(Order.class, OrderQuery.class, globalRepo);
+        RepositoryRegistry.withRepository(Order.class, threadRepo, () -> {
+            assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(threadRepo);
+            return true;
+        });
+        assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(globalRepo);
+    }
+
     /**
      * 验证<code>RepositoryRegistry.key(Order.class)</code> 等于 <code>"ddd4j.repository." + Order.class.getName()</code>。
      */

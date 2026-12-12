@@ -405,7 +405,9 @@ class MybatisAggregateRepositoryMySQLTest {
         assertThat(model.id()).isNotNull().isNotEqualTo(901L);
         assertThat(identities.findById(model.id()).get().getId()).isEqualTo(901L);
         model.setName("updated");
-        identities.save(model);
+        assertThatThrownBy(() -> identities.save(model))
+                .hasRootCauseInstanceOf(java.sql.SQLIntegrityConstraintViolationException.class);
+        identities.saveOrUpdate(model);
         assertThat(identities.count()).isEqualTo(1);
         assertThat(identities.findById(model.id()).get().getName()).isEqualTo("updated");
     }

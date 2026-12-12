@@ -18,6 +18,7 @@ import io.ddd4j.core.ddd.model.AggregateRoot;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,6 +28,38 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
 class QueryConditionTest {
+
+    @Test
+    void declaredFieldsComposeWithExplicitConditionsWithoutAccumulatingOnReuse() {
+        var query = new BusinessQuery();
+        query.status = "OPEN";
+        query.idIn = List.of("A", "B");
+        query.current(2).size(1).fills("appointments");
+        query.isNotNull(Order::getCreatedAt);
+
+        assertThat(query.getWhereConditions())
+                .extracting(LambdaCondition::property, LambdaCondition::operator, LambdaCondition::value)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple("status", "=", "OPEN"),
+                        org.assertj.core.groups.Tuple.tuple("id", "IN", List.of("A", "B")),
+                        org.assertj.core.groups.Tuple.tuple("createdAt", "IS_NOT_NULL", null));
+        query.status = "CLOSED";
+        query.idIn = null;
+        assertThat(query.getWhereConditions()).extracting(LambdaCondition::value)
+                .containsExactlyInAnyOrder("CLOSED", null);
+        var onlyFields = new BusinessQuery();
+        onlyFields.status = "ACTIVE";
+        assertThat(onlyFields.hasConditions()).isTrue();
+    }
+
+    static class CommonQuery<T extends AggregateRoot<?>> extends Query<T> {
+        String status;
+    }
+
+    static final class BusinessQuery extends CommonQuery<Order> {
+        List<String> idIn;
+        transient String clientNote = "not a filter";
+    }
 
     /**
      * 在测试框架中执行 <code>query.getWhereConditions()</code>，验证该场景。

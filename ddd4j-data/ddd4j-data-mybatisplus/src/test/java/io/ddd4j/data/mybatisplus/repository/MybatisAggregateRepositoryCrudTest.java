@@ -188,12 +188,12 @@ class MybatisAggregateRepositoryCrudTest {
      * 验证调用了 <code>mapper.updateById(any(OrderPO.class))</code>，没有调用 <code>mapper.insert(any(OrderPO.class))</code>。
      */
     @Test
-    void save_shouldUpdateWhenExists() {
+    void saveOrUpdate_shouldUpdateWhenExists() {
         Order order = new Order("1", "PAID", null);
         when(mapper.selectById("1")).thenReturn(new OrderPO("1", "DRAFT", null));
         when(mapper.updateById(any(OrderPO.class))).thenReturn(1);
 
-        Order saved = repository.save(order);
+        Order saved = repository.saveOrUpdate(order);
 
         verify(mapper).updateById(any(OrderPO.class));
         verify(mapper, never()).insert(any(OrderPO.class));

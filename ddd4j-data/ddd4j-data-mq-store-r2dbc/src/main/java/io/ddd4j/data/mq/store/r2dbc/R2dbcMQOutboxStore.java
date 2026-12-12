@@ -21,6 +21,7 @@ import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
+import io.ddd4j.mq.message.MessageHeaders;
 import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.ConnectionFactory;
 import io.r2dbc.spi.Row;
@@ -45,8 +46,8 @@ import java.util.function.UnaryOperator;
  */
 public final class R2dbcMQOutboxStore {
 
-    private static final String SELECT_COLUMNS = "message_id, destination, payload, headers, status, "
-            + "available_at, lease_owner, lease_until, attempts, last_error, published_at";
+    private static final String SELECT_COLUMNS = "msg_id, destination, message_body, message_headers, status, "
+            + "next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time";
 
     private final ConnectionFactory connectionFactory;
     private final ObjectMapper objectMapper;
@@ -83,20 +84,21 @@ public final class R2dbcMQOutboxStore {
         Objects.requireNonNull(record, "record must not be null");
         return Mono.defer(() -> {
             requireBusinessTransaction(connection, "append");
-            return execute(connection, "insert into ddd4j_mq_outbox (message_id, destination, payload, headers, "
-                            + "status, available_at, lease_owner, lease_until, attempts, last_error, published_at) "
-                            + "values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", statement -> {
+            return execute(connection, "insert into ddd4j_mq_outbox (msg_id, destination, message_body, message_headers, "
+                            + "status, next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time, tenant_id) "
+                            + "values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)", statement -> {
                 statement.bind(0, record.messageId())
                         .bind(1, record.destination())
                         .bind(2, record.payload())
                         .bind(3, writeHeaders(record.headers()))
-                        .bind(4, record.status().name())
+                        .bind(4, record.status().code())
                         .bind(5, record.availableAt().atOffset(java.time.ZoneOffset.UTC))
                         .bind(8, record.attempts());
                 bindNullable(statement, 6, record.leaseOwner(), String.class);
                 bindNullable(statement, 7, record.leaseUntil(), OffsetDateTime.class);
                 bindNullable(statement, 9, record.lastError(), String.class);
                 bindNullable(statement, 10, record.publishedAt(), OffsetDateTime.class);
+                bindNullable(statement, 11, record.headers().get(MessageHeaders.HEADER_TENANT_ID), String.class);
                 return statement;
             }).then();
         });
@@ -140,13 +142,13 @@ public final class R2dbcMQOutboxStore {
         Objects.requireNonNull(leaseOwner, "leaseOwner must not be null");
         Objects.requireNonNull(publishedAt, "publishedAt must not be null");
         return independent("markPublished", connection -> execute(connection,
-                "update ddd4j_mq_outbox set status=$1, published_at=$2 where message_id=$3 "
-                        + "and lease_owner=$4 and status=$5 and lease_until>=$2", statement -> statement
-                        .bind(0, MQOutboxStatus.PUBLISHED.name())
+                "update ddd4j_mq_outbox set status=$1, published_time=$2, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 "
+                        + "and deleted=0 and lease_owner=$4 and status=$5 and lease_expire_time>=$2", statement -> statement
+                        .bind(0, MQOutboxStatus.PUBLISHED.code())
                         .bind(1, publishedAt.atOffset(java.time.ZoneOffset.UTC))
                         .bind(2, messageId)
                         .bind(3, leaseOwner)
-                        .bind(4, MQOutboxStatus.LEASED.name()))
+                        .bind(4, MQOutboxStatus.LEASED.code()))
                 .map(updated -> updated == 1L));
     }
 
@@ -171,15 +173,20 @@ public final class R2dbcMQOutboxStore {
                     MQOutboxStatus nextStatus = policy.exhausted(attempts)
                             ? MQOutboxStatus.DEAD : MQOutboxStatus.PENDING;
                     Instant nextAvailableAt = policy.nextAvailableAt(attempts, failedAt, Math.random());
-                    return execute(connection, "update ddd4j_mq_outbox set status=$1, available_at=$2, "
-                                    + "lease_owner=null, lease_until=null, last_error=$3 where message_id=$4 "
-                                    + "and lease_owner=$5 and status=$6 and lease_until>=$7", statement -> {
-                                statement.bind(0, nextStatus.name())
+                    return execute(connection, """
+                            update ddd4j_mq_outbox
+                            set status=$1, next_retry_time=$2, lease_owner=null, lease_expire_time=null, error_msg=$3,
+                                updated_time=CURRENT_TIMESTAMP(3)
+                            where msg_id=$4 and deleted=0 and lease_owner=$5 and status=$6
+                              and lease_expire_time>=$7 and attempt_count=$8
+                            """, statement -> {
+                                statement.bind(0, nextStatus.code())
                                         .bind(1, nextAvailableAt.atOffset(java.time.ZoneOffset.UTC))
                                         .bind(3, messageId)
                                         .bind(4, leaseOwner)
-                                        .bind(5, MQOutboxStatus.LEASED.name())
-                                        .bind(6, failedAt.atOffset(java.time.ZoneOffset.UTC));
+                                        .bind(5, MQOutboxStatus.LEASED.code())
+                                        .bind(6, failedAt.atOffset(java.time.ZoneOffset.UTC))
+                                        .bind(7, attempts);
                                 bindNullable(statement, 2, lastError, String.class);
                                 return statement;
                             }).map(updated -> updated == 1L);
@@ -198,22 +205,22 @@ public final class R2dbcMQOutboxStore {
         Objects.requireNonNull(messageId, "messageId must not be null");
         Objects.requireNonNull(availableAt, "availableAt must not be null");
         return independent("replay", connection -> execute(connection,
-                "update ddd4j_mq_outbox set status=$1, available_at=$2, lease_owner=null, lease_until=null, "
-                        + "attempts=0, last_error=null, published_at=null where message_id=$3 and status=$4",
-                statement -> statement.bind(0, MQOutboxStatus.PENDING.name())
+                "update ddd4j_mq_outbox set status=$1, next_retry_time=$2, lease_owner=null, lease_expire_time=null, "
+                        + "attempt_count=0, error_msg=null, published_time=null, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 and deleted=0 and status=$4",
+                statement -> statement.bind(0, MQOutboxStatus.PENDING.code())
                         .bind(1, availableAt.atOffset(java.time.ZoneOffset.UTC))
                         .bind(2, messageId)
-                        .bind(3, MQOutboxStatus.DEAD.name()))
+                        .bind(3, MQOutboxStatus.DEAD.code()))
                 .map(updated -> updated == 1L));
     }
 
     private Mono<List<String>> candidateIds(Connection connection, Instant now, int limit) {
-        return Flux.from(connection.createStatement("select message_id from ddd4j_mq_outbox "
-                        + "where available_at<=$1 and (status=$2 or (status=$3 and lease_until<$1)) "
-                        + "order by available_at, message_id limit $4")
+        return Flux.from(connection.createStatement("select msg_id from ddd4j_mq_outbox "
+                        + "where deleted=0 and next_retry_time<=$1 and (status=$2 or (status=$3 and lease_expire_time<$1)) "
+                        + "order by next_retry_time, msg_id limit $4")
                 .bind(0, now.atOffset(java.time.ZoneOffset.UTC))
-                .bind(1, MQOutboxStatus.PENDING.name())
-                .bind(2, MQOutboxStatus.LEASED.name())
+                .bind(1, MQOutboxStatus.PENDING.code())
+                .bind(2, MQOutboxStatus.LEASED.code())
                 .bind(3, limit)
                 .execute())
                 .flatMap(result -> result.map((row, metadata) -> row.get(0, String.class)))
@@ -223,24 +230,29 @@ public final class R2dbcMQOutboxStore {
     private Mono<MQOutboxRecord> claimOne(Connection connection, String messageId, String leaseOwner,
                                           Instant now, MQDeliveryPolicy policy) {
         Instant leaseUntil = now.plus(policy.leaseDuration());
-        return execute(connection, "update ddd4j_mq_outbox set status=$1, lease_owner=$2, lease_until=$3, "
-                        + "attempts=attempts+1 where message_id=$4 and (status=$5 or (status=$6 and lease_until<$7))",
-                statement -> statement.bind(0, MQOutboxStatus.LEASED.name())
+        return execute(connection, """
+                        update ddd4j_mq_outbox
+                        set status=$1, lease_owner=$2, lease_expire_time=$3, attempt_count=attempt_count+1,
+                            updated_time=CURRENT_TIMESTAMP(3)
+                        where msg_id=$4 and deleted=0 and next_retry_time<=$7
+                          and (status=$5 or (status=$6 and lease_expire_time<$7))
+                        """,
+                statement -> statement.bind(0, MQOutboxStatus.LEASED.code())
                         .bind(1, leaseOwner)
                         .bind(2, leaseUntil.atOffset(java.time.ZoneOffset.UTC))
                         .bind(3, messageId)
-                        .bind(4, MQOutboxStatus.PENDING.name())
-                        .bind(5, MQOutboxStatus.LEASED.name())
+                        .bind(4, MQOutboxStatus.PENDING.code())
+                        .bind(5, MQOutboxStatus.LEASED.code())
                         .bind(6, now.atOffset(java.time.ZoneOffset.UTC)))
                 .flatMap(updated -> updated == 1L ? find(connection, messageId) : Mono.empty());
     }
 
     private Mono<Integer> currentAttempts(Connection connection, String messageId, String leaseOwner, Instant now) {
-        return Mono.from(connection.createStatement("select attempts from ddd4j_mq_outbox where message_id=$1 "
-                        + "and lease_owner=$2 and status=$3 and lease_until>=$4")
+        return Mono.from(connection.createStatement("select attempt_count from ddd4j_mq_outbox where msg_id=$1 "
+                        + "and deleted=0 and lease_owner=$2 and status=$3 and lease_expire_time>=$4")
                 .bind(0, messageId)
                 .bind(1, leaseOwner)
-                .bind(2, MQOutboxStatus.LEASED.name())
+                .bind(2, MQOutboxStatus.LEASED.code())
                 .bind(3, now.atOffset(java.time.ZoneOffset.UTC))
                 .execute())
                 .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, Integer.class))));
@@ -248,7 +260,7 @@ public final class R2dbcMQOutboxStore {
 
     private Mono<MQOutboxRecord> find(Connection connection, String messageId) {
         return Mono.from(connection.createStatement("select " + SELECT_COLUMNS
-                        + " from ddd4j_mq_outbox where message_id=$1")
+                        + " from ddd4j_mq_outbox where msg_id=$1")
                 .bind(0, messageId)
                 .execute())
                 .flatMap(result -> Mono.from(result.map((row, metadata) -> toRecord(row))));
@@ -256,17 +268,17 @@ public final class R2dbcMQOutboxStore {
 
     private MQOutboxRecord toRecord(Row row) {
         return new MQOutboxRecord(
-                row.get("message_id", String.class),
+                row.get("msg_id", String.class),
                 row.get("destination", String.class),
-                row.get("payload", String.class),
-                readHeaders(row.get("headers", String.class)),
-                MQOutboxStatus.valueOf(row.get("status", String.class)),
-                instant(row, "available_at"),
+                row.get("message_body", String.class),
+                readHeaders(row.get("message_headers", String.class)),
+                MQOutboxStatus.fromCode(row.get("status", Short.class)),
+                instant(row, "next_retry_time"),
                 row.get("lease_owner", String.class),
-                instant(row, "lease_until"),
-                row.get("attempts", Integer.class),
-                row.get("last_error", String.class),
-                instant(row, "published_at"));
+                instant(row, "lease_expire_time"),
+                row.get("attempt_count", Integer.class),
+                row.get("error_msg", String.class),
+                instant(row, "published_time"));
     }
 
     private Instant instant(Row row, String column) {

@@ -6,6 +6,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Result;
+import org.apache.ibatis.annotations.Results;
+import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import org.apache.ibatis.enhance.mapper.EnhanceMapper;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -23,6 +27,49 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * 通过 <code>source.setURL()</code>、<code>source.getConnection()</code>、<code>connection.createStatement()</code> 验证 <code>NativeQuerySql</code> 的运行行为。
  */
 class NativeQuerySqlTest {
+    @Test
+    void declaredQueryRetainsResultMapVisibilityParametersAndPagesInH2() throws Exception {
+        var source = new JdbcDataSource();
+        source.setURL("jdbc:h2:mem:mapped_visible_rows;DB_CLOSE_DELAY=-1");
+        try (var connection = source.getConnection(); var sql = connection.createStatement()) {
+            sql.execute("CREATE TABLE work_entry(entry_key INT PRIMARY KEY COMMENT '记录主键', active INT COMMENT '活动标记')");
+            sql.execute("INSERT INTO work_entry VALUES (2,0),(3,1),(4,1),(5,1)");
+        }
+        var configuration = new org.apache.ibatis.session.Configuration();
+        configuration.setEnvironment(new org.apache.ibatis.mapping.Environment("mapped", new org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory(), source));
+        configuration.addMapper(VisibleMapper.class);
+        try (var session = new org.apache.ibatis.session.SqlSessionFactoryBuilder().build(configuration).openSession()) {
+            var repository = new VisibleRows();
+            repository.setBaseMapper(session.getMapper(VisibleMapper.class));
+            var query = new EntryQuery();
+            query.setIdIn(List.of(2, 3, 4));
+            query.setSize(1);
+            query.setCurrent(2);
+            var page = query.page();
+            assertThat(page.getTotal()).isEqualTo(2);
+            assertThat(page.getRecords()).extracting(Entry::getId).containsExactly(4);
+        } finally {
+            RepositoryRegistry.unregister(Entry.class);
+            RepositoryRegistry.unregisterQuery(EntryQuery.class);
+        }
+    }
+
+    @lombok.Getter
+    @lombok.Setter
+    static final class EntryQuery extends Query<Entry> {
+        private List<Integer> idIn;
+    }
+
+    interface VisibleMapper extends MybatisCrudMapper<Entry> {
+        @Override
+        @Select("<script><bind name='visible' value='1'/>SELECT entry_key FROM work_entry WHERE active = #{visible}</script>")
+        @Results(@Result(id = true, property = "id", column = "entry_key"))
+        List<Entry> selectList();
+    }
+
+    static final class VisibleRows extends BaseRepositoryImpl<VisibleMapper, Entry, Entry, EntryQuery, Integer> {
+    }
+
     /**
      * 验证<code>repository.count(query)</code> 等于 <code>2</code>，<code>page.getTotal()</code> 等于 <code>2</code>，<code>(Object) io.ddd4j.core.context.ThreadContext.get(io.ddd4j.core.constant.ContextConstants.PREPARING_SQL)</code>非空。
      *

@@ -1,0 +1,457 @@
+package io.ddd4j.data.relational.internal;
+
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.ClassUtil;
+import io.ddd4j.annotation.orm.OnCreate;
+import io.ddd4j.annotation.orm.OnUpdate;
+import io.ddd4j.annotation.orm.TenantId;
+import io.ddd4j.core.cqrs.query.PropertyRef;
+import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
+import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
+import io.ddd4j.kit.lang.BeanKit;
+import io.ddd4j.kit.lang.ReflectKit;
+import io.ddd4j.kit.lang.StrKit;
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import org.apache.commons.lang3.ClassUtils;
+import org.apache.commons.lang3.EnumUtils;
+import org.apache.commons.lang3.reflect.TypeUtils;
+
+import java.io.Serializable;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Type;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.IntFunction;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+/**
+ * 从仓储泛型和 PO 字段声明生成单表读写语句。仅供同步和响应式驱动适配器内部使用。
+ * @param <M> 聚合
+ * @param <P> 持久化行
+ * @param <ID> 主键
+ */
+public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> {
+    /** 单个 IN 查询的最大主键数。 */
+    public static final int QUERY_BATCH_SIZE = 256;
+
+    private final Class<M> modelType;
+    private final Class<P> rowType;
+    private final Class<ID> idType;
+    private final IntFunction<String> marker;
+    private final String table;
+    private final Property key;
+    private final Property tenant;
+    private final Property deleted;
+    private final Property updatedTime;
+    private final List<Property> columns;
+    private final List<Property> insert;
+    private final List<Property> update;
+    private final String selectFrom;
+
+    /**
+     * 由实际仓储子类解析 PO 及表元数据。
+     * @param <M> 聚合类型
+     * @param <P> 行类型
+     * @param <ID> 主键类型
+     * @param subclass 实际仓储类型
+     * @param base 声明三个泛型的仓储基类
+     * @param marker 按零起始位置生成驱动占位符
+     * @return 该仓储的行映射
+     */
+    public static <M extends AggregateRoot<ID>, P, ID extends Serializable> RowMapping<M, P, ID> of(
+            Class<?> subclass, Class<?> base, IntFunction<String> marker) {
+        var arguments = TypeUtils.getTypeArguments(subclass, base);
+        var types = base.getTypeParameters();
+        return new RowMapping<>(resolved(TypeUtils.unrollVariables(arguments, types[0])),
+                resolved(TypeUtils.unrollVariables(arguments, types[1])),
+                resolved(TypeUtils.unrollVariables(arguments, types[2])), marker);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> Class<T> resolved(Type type) {
+        if (type instanceof Class<?> concrete) {
+            return (Class<T>) concrete;
+        }
+        throw new IllegalArgumentException("Repository requires concrete aggregate, persistence and key types");
+    }
+
+    private RowMapping(Class<M> modelType, Class<P> rowType, Class<ID> idType, IntFunction<String> marker) {
+        this.modelType = modelType;
+        this.rowType = rowType;
+        this.idType = idType;
+        this.marker = Objects.requireNonNull(marker);
+        Table naming = rowType.getAnnotation(Table.class);
+        String convention = StrKit.toUnderlineCase(StrKit.removeSuffix(rowType.getSimpleName(), "PO"));
+        String name = Objects.nonNull(naming) && StrKit.hasText(naming.name()) ? naming.name() : convention;
+        table = Objects.nonNull(naming) && StrKit.hasText(naming.schema())
+                ? identifier(naming.schema()) + "." + identifier(name) : identifier(name);
+        var declared = DomainModelHelper.getModelInfo(rowType, RowMapping.class, StrKit::toUnderlineCase)
+                .getFieldList().stream().filter(info -> !info.getField().isAnnotationPresent(Transient.class)).toList();
+        boolean namedKey = declared.stream().anyMatch(info -> info.getField().isAnnotationPresent(Id.class));
+        boolean explicitTenant = declared.stream().anyMatch(info -> info.getField().isAnnotationPresent(TenantId.class));
+        boolean direct = rowType.equals(modelType);
+        var mapped = new ArrayList<Property>();
+        for (DomainFieldInfo info : declared) {
+            mapped.add(Property.declared(info, namedKey, explicitTenant, direct));
+        }
+        key = mapped.stream().filter(c -> c.role == Role.ID).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Missing primary key on " + rowType.getName()));
+        if (key.type != idType) {
+            throw new IllegalArgumentException("Primary key type mismatch: " + key.field);
+        }
+        // 所有表均限制租户及逻辑删除。聚合直接作为行时，隐藏的审计列沿用订单表约定。
+        tenant = complete(mapped, Role.TENANT_ID, String.class);
+        deleted = complete(mapped, Role.DELETED, Byte.class);
+        if (direct) {
+            complete(mapped, Role.CREATED_BY, Long.class);
+            complete(mapped, Role.CREATED_TIME, LocalDateTime.class);
+            complete(mapped, Role.UPDATED_BY, Long.class);
+            complete(mapped, Role.UPDATED_TIME, LocalDateTime.class);
+        }
+        if (!tenant.insertable() || (assignedIds() && !key.insertable())) {
+            throw new IllegalArgumentException("The tenant and assigned primary key must be insertable on " + table);
+        }
+        updatedTime = mapped.stream().filter(c -> c.role == Role.UPDATED_TIME && c.updatable()).findFirst().orElse(null);
+        var names = new HashSet<String>();
+        var roles = new HashSet<Role>();
+        for (Property column : mapped) {
+            if (!names.add(column.name.toLowerCase(Locale.ROOT))
+                    || (column.role != Role.BUSINESS && !roles.add(column.role))) {
+                throw new IllegalArgumentException("Duplicate persistence column or audit role: " + column.name);
+            }
+        }
+        columns = List.copyOf(mapped);
+        insert = columns.stream().filter(Property::insertable).filter(c -> c != key || assignedIds()).toList();
+        update = columns.stream().filter(Property::updatable)
+                .filter(c -> c.role == Role.BUSINESS || c.role == Role.UPDATED_BY || c.role == Role.UPDATED_TIME).toList();
+        selectFrom = "select " + names(columns) + " from " + table + " where ";
+    }
+
+    private static Property complete(List<Property> fields, Role role, Class<?> type) {
+        return fields.stream().filter(c -> c.role == role).findFirst().orElseGet(() -> {
+            var column = new Property(role.name().toLowerCase(Locale.ROOT), type, null, role, null);
+            fields.add(column);
+            return column;
+        });
+    }
+
+    private static String identifier(String name) {
+        if (!name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+            throw new IllegalArgumentException("Invalid SQL identifier: " + name);
+        }
+        return name;
+    }
+
+    private String visible(int tenantIndex) {
+        return tenant.name + " = " + marker.apply(tenantIndex) + " and " + deleted.name + " = 0";
+    }
+
+    private String byKey(int index) {
+        return key.name + " = " + marker.apply(index) + " and " + visible(index + 1);
+    }
+
+    private String markers(int start, int count) {
+        return IntStream.range(start, start + count).mapToObj(marker).collect(Collectors.joining(", "));
+    }
+
+    private static String names(List<Property> values) {
+        return values.stream().map(Property::name).collect(Collectors.joining(", "));
+    }
+
+    /**
+     * 对同一租户、同一组条件生成查询和计数，供同步及响应式驱动执行。
+     * @param query 业务条件
+     * @param tenantId 仓储绑定的租户
+     * @return 用参数绑定的、仅包含可见行的查询
+     */
+    public RowSelection select(Query<M> query, String tenantId) {
+        return new RowSelection(query, tenantId, selectFrom, "select count(*) from " + table + " where ",
+                visible(0), key.name, this::queryColumn, marker);
+    }
+
+    private String queryColumn(PropertyRef ref) {
+        ref.requireCompatible(modelType, rowType);
+        String property = ref.property();
+        if (ref.isDomain()) {
+            var domain = DomainModelHelper.getModelInfo(modelType, RowSelection.class, Function.identity());
+            String mapped = domain.getPoColumn(property);
+            if (Objects.nonNull(mapped)) {
+                property = mapped;
+            }
+        }
+        for (Property column : columns) {
+            if (column.name.equals(property) || (Objects.nonNull(column.field) && column.field.getName().equals(property))) {
+                return column.name;
+            }
+        }
+        throw new IllegalArgumentException("Unknown mapped property on " + rowType.getName() + ": " + property);
+    }
+
+    /** @return 按主键和租户查询活动行的语句 */
+    public String selectSql() { return selectFrom + byKey(0); }
+
+    /** @return 按租户读取活动行的语句 */
+    public String listSql() { return selectFrom + visible(0) + " order by " + key.name; }
+
+    /**
+     * @param size 去重后的主键数量
+     * @return 批量查询当前租户活动行的语句
+     */
+    public String selectByIdsSql(int size) {
+        return selectFrom + visible(0) + " and " + key.name + " in (" + markers(1, size) + ")";
+    }
+
+    /** @return 插入一行的语句 */
+    public String insertSql() {
+        return "insert into " + table + " (" + names(insert) + ") values (" + markers(0, insert.size()) + ")";
+    }
+
+    /** @return 更新显式主键对应活动行的语句 */
+    public String updateSql() {
+        if (update.isEmpty()) {
+            throw new IllegalStateException("No updatable column on " + table);
+        }
+        String assignments = IntStream.range(0, update.size()).mapToObj(i -> update.get(i).name + " = " + marker.apply(i))
+                .collect(Collectors.joining(", "));
+        return "update " + table + " set " + assignments + " where " + byKey(update.size());
+    }
+
+    /** @return 逻辑删除当前租户活动行的语句 */
+    public String deleteSql() {
+        if (!deleted.updatable()) {
+            throw new IllegalStateException("Logical deletion requires an updatable column: " + deleted.name);
+        }
+        String set = deleted.name + " = 1";
+        if (Objects.nonNull(updatedTime)) {
+            set += ", " + updatedTime.name + " = " + marker.apply(0);
+        }
+        return "update " + table + " set " + set + " where " + byKey(Objects.isNull(updatedTime) ? 0 : 1);
+    }
+
+    /**
+     * @param row 待插入行
+     * @param tenantId 当前租户
+     * @param now 本次写入时间
+     * @param binder 驱动绑定函数
+     */
+    public void bindInsert(P row, String tenantId, LocalDateTime now, Binder binder) {
+        if (assignedIds()) {
+            Objects.requireNonNull(rowId(row), "Assigned primary key is required");
+        }
+        bind(insert, row, tenantId, now, false, binder);
+    }
+
+    /**
+     * @param id 显式主键
+     * @param row 提供更新值的行
+     * @param tenantId 当前租户
+     * @param now 本次写入时间
+     * @param binder 驱动绑定函数
+     */
+    public void bindUpdate(ID id, P row, String tenantId, LocalDateTime now, Binder binder) {
+        bind(update, row, tenantId, now, true, binder);
+        binder.bind(update.size(), id, idType);
+        binder.bind(update.size() + 1, tenantId, String.class);
+    }
+
+    /**
+     * @param id 显式主键
+     * @param tenantId 当前租户
+     * @param now 本次写入时间
+     * @param binder 驱动绑定函数
+     */
+    public void bindDelete(ID id, String tenantId, LocalDateTime now, Binder binder) {
+        int index = 0;
+        if (Objects.nonNull(updatedTime)) {
+            binder.bind(index++, updatedTime.timestamp(now), updatedTime.type);
+        }
+        binder.bind(index++, id, idType);
+        binder.bind(index, tenantId, String.class);
+    }
+
+    private void bind(List<Property> fields, P row, String tenantId, LocalDateTime now, boolean updating, Binder binder) {
+        for (int i = 0; i < fields.size(); i++) {
+            Property col = fields.get(i);
+            Object value = col.get(row);
+            value = switch (col.role) {
+                case TENANT_ID -> tenantId;
+                case DELETED -> Convert.convert(col.type, 0);
+                case CREATED_TIME -> Objects.requireNonNullElse(value, col.timestamp(now));
+                case UPDATED_TIME -> {
+                    boolean fillOnCreate = Objects.isNull(value) && Objects.nonNull(col.field)
+                            && col.field.isAnnotationPresent(OnCreate.class);
+                    yield updating || fillOnCreate ? col.timestamp(now) : value;
+                }
+                case CREATED_BY, UPDATED_BY -> Objects.nonNull(value) ? value : Convert.convert(col.type, 0L);
+                default -> value;
+            };
+            binder.bind(i, value instanceof Enum<?> e ? e.name() : value, col.bindType());
+        }
+    }
+
+    /**
+     * @param reader 驱动提供的按列名和类型读取函数
+     * @return 还原后的持久化行
+     */
+    public P read(BiFunction<String, Class<?>, Object> reader) {
+        P row = ReflectKit.newInstance(rowType);
+        for (Property col : columns) {
+            if (Objects.nonNull(col.field)) {
+                ReflectKit.setFieldValue(row, col.field, reader.apply(col.name, col.bindType()));
+            }
+        }
+        return row;
+    }
+
+    /**
+     * @param ids 调用方指定的主键顺序
+     * @param rows 已查询到的活动行
+     * @return 保持输入顺序的可见行
+     */
+    public List<P> inKeyOrder(List<ID> ids, List<P> rows) {
+        var byId = new HashMap<ID, P>();
+        rows.forEach(row -> byId.put(rowId(row), row));
+        return ids.stream().map(byId::get).filter(Objects::nonNull).toList();
+    }
+
+    /**
+     * @param aggregate 新增或修改的聚合
+     * @return 对应的持久化行
+     */
+    public P toRow(M aggregate) {
+        return rowType.isInstance(aggregate) ? rowType.cast(aggregate) : BeanKit.copy(aggregate, rowType);
+    }
+
+    /**
+     * @param row 持久化行
+     * @return 对应的聚合
+     */
+    public M toModel(P row) {
+        return modelType.isInstance(row) ? modelType.cast(row) : BeanKit.copy(row, modelType);
+    }
+
+    /**
+     * @param aggregate 原聚合
+     * @param row 本次写入后重新读取的行
+     * @param mapper 独立 PO 的领域转换
+     * @return 携带持久化结果的聚合
+     */
+    public M afterWrite(M aggregate, P row, Function<P, M> mapper) {
+        if (!rowType.isInstance(aggregate) || !modelType.isInstance(row)) {
+            return mapper.apply(row);
+        }
+        for (Property col : columns) {
+            if (Objects.nonNull(col.field)) {
+                ReflectKit.setFieldValue(aggregate, col.field, col.get(row));
+            }
+        }
+        return aggregate;
+    }
+
+    /**
+     * @param row 持久化行
+     * @return 业务主键
+     */
+    public ID rowId(P row) { return idType.cast(key.get(row)); }
+
+    /** @return 适配器是否应使用聚合已分配的主键 */
+    public boolean assignedIds() {
+        return key.field.isAnnotationPresent(Id.class) && !key.field.isAnnotationPresent(GeneratedValue.class);
+    }
+
+    /** @return 聚合运行时类型 */
+    public Class<M> modelType() { return modelType; }
+
+    /** @return 主键运行时类型 */
+    public Class<ID> idType() { return idType; }
+
+    /** @return 主键列名 */
+    public String idColumn() { return key.name; }
+
+    /** 驱动提供的位置参数绑定。 */
+    @FunctionalInterface
+    public interface Binder {
+        /**
+         * @param index 零起始参数位置
+         * @param value 参数值，允许为空
+         * @param type 驱动绑定的值类型
+         */
+        void bind(int index, Object value, Class<?> type);
+    }
+
+    private enum Role { BUSINESS, ID, TENANT_ID, CREATED_TIME, UPDATED_TIME, CREATED_BY, UPDATED_BY, DELETED }
+
+    private record Property(String name, Class<?> type, Field field, Role role, Column mapping) {
+        private static Property declared(DomainFieldInfo info, boolean namedKey, boolean explicitTenant, boolean direct) {
+            Field field = info.getField();
+            Column mapping = field.getAnnotation(Column.class);
+            String name = Objects.nonNull(mapping) && StrKit.hasText(mapping.name()) ? mapping.name() : info.getPoColumn();
+            GeneratedValue generation = field.getAnnotation(GeneratedValue.class);
+            if (Objects.nonNull(generation) && (!field.isAnnotationPresent(Id.class)
+                    || (generation.strategy() != GenerationType.AUTO && generation.strategy() != GenerationType.IDENTITY))) {
+                throw new IllegalArgumentException("Expected @Id with AUTO or IDENTITY key generation on " + field);
+            }
+            Class<?> type = ClassUtils.primitiveToWrapper(field.getType());
+            if (Modifier.isFinal(field.getModifiers()) || (direct && !ClassUtil.isSimpleValueType(type)
+                    && type != UUID.class && type != byte[].class)) {
+                throw new IllegalArgumentException("Use a mutable persistence row or @Transient for " + field);
+            }
+            Role role = role(field, name, namedKey, explicitTenant);
+            if (role == Role.TENANT_ID && type != String.class) {
+                throw new IllegalArgumentException("Tenant column must be a String on " + field);
+            }
+            return new Property(identifier(name), type, field, role, mapping);
+        }
+
+        private static Role role(Field field, String column, boolean namedKey, boolean explicitTenant) {
+            if (field.isAnnotationPresent(Id.class)) {
+                return Role.ID;
+            }
+            if (field.isAnnotationPresent(TenantId.class)) {
+                return Role.TENANT_ID;
+            }
+            if (field.isAnnotationPresent(OnUpdate.class)) {
+                return Role.UPDATED_TIME;
+            }
+            if (field.isAnnotationPresent(OnCreate.class)) {
+                return Role.CREATED_TIME;
+            }
+            Role role = EnumUtils.getEnumIgnoreCase(Role.class, column);
+            if (Objects.isNull(role)) {
+                role = EnumUtils.getEnumIgnoreCase(Role.class, StrKit.toUnderlineCase(field.getName()), Role.BUSINESS);
+            }
+            if ((role == Role.ID && namedKey) || (role == Role.TENANT_ID && explicitTenant)) {
+                return Role.BUSINESS;
+            }
+            return role;
+        }
+
+        boolean insertable() { return Objects.isNull(mapping) || mapping.insertable(); }
+
+        boolean updatable() { return Objects.isNull(mapping) || mapping.updatable(); }
+
+        Class<?> bindType() { return type.isEnum() ? String.class : type; }
+
+        Object get(Object row) { return Objects.isNull(field) ? null : ReflectKit.getFieldValue(row, field); }
+
+        Object timestamp(LocalDateTime now) { return type == LocalDate.class ? now.toLocalDate() : now; }
+    }
+}

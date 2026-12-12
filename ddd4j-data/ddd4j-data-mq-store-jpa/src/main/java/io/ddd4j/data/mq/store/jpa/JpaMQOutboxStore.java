@@ -23,6 +23,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -74,32 +75,33 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
         Objects.requireNonNull(now, "now must not be null");
         Objects.requireNonNull(policy, "policy must not be null");
         return independent("claim", () -> {
-            List<String> candidateIds = entityManager.createQuery(
-                            "select e.messageId from OutboxRecordEntity e "
-                                    + "where e.availableAt <= :now and (e.status = :pending "
+            List<Long> candidateIds = entityManager.createQuery(
+                            "select e.id from OutboxRecordEntity e "
+                                    + "where e.deleted = 0 and e.availableAt <= :now and (e.status = :pending "
                                     + "or (e.status = :leased and e.leaseUntil < :now)) "
-                                    + "order by e.availableAt, e.messageId", String.class)
+                                    + "order by e.availableAt, e.messageId", Long.class)
                     .setParameter("now", now)
                     .setParameter("pending", MQOutboxStatus.PENDING)
                     .setParameter("leased", MQOutboxStatus.LEASED)
                     .setMaxResults(limit)
                     .getResultList();
             List<MQOutboxRecord> claimed = new ArrayList<>(candidateIds.size());
-            for (String messageId : candidateIds) {
+            for (Long rowId : candidateIds) {
                 int updated = entityManager.createQuery(
                                 "update OutboxRecordEntity e set e.status = :leased, "
-                                        + "e.leaseOwner = :owner, e.leaseUntil = :until, e.attempts = e.attempts + 1 "
-                                        + "where e.messageId = :messageId and (e.status = :pending "
+                                        + "e.leaseOwner = :owner, e.leaseUntil = :until, e.attempts = e.attempts + 1, e.updatedTime = :updatedTime "
+                                        + "where e.id = :rowId and e.deleted = 0 and e.availableAt <= :now and (e.status = :pending "
                                         + "or (e.status = :leased and e.leaseUntil < :now))")
                         .setParameter("leased", MQOutboxStatus.LEASED)
                         .setParameter("owner", leaseOwner)
                         .setParameter("until", now.plus(policy.leaseDuration()))
-                        .setParameter("messageId", messageId)
+                        .setParameter("rowId", rowId)
+                        .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
                         .setParameter("pending", MQOutboxStatus.PENDING)
                         .setParameter("now", now)
                         .executeUpdate();
                 if (updated == 1) {
-                    OutboxRecordEntity entity = entityManager.find(OutboxRecordEntity.class, messageId);
+                    OutboxRecordEntity entity = entityManager.find(OutboxRecordEntity.class, rowId);
                     entityManager.refresh(entity);
                     claimed.add(OutboxRecordEntityMapper.toRecord(entity));
                 }
@@ -117,9 +119,10 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
         Objects.requireNonNull(leaseOwner, "leaseOwner must not be null");
         Objects.requireNonNull(publishedAt, "publishedAt must not be null");
         return independent("markPublished", () -> entityManager.createQuery(
-                        "update OutboxRecordEntity e set e.status = :published, e.publishedAt = :publishedAt "
-                                + "where e.messageId = :messageId and e.leaseOwner = :owner "
+                        "update OutboxRecordEntity e set e.status = :published, e.publishedAt = :publishedAt, e.updatedTime = :updatedTime "
+                                + "where e.messageId = :messageId and e.deleted = 0 and e.leaseOwner = :owner "
                                 + "and e.status = :leased and e.leaseUntil >= :publishedAt")
+                .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
                 .setParameter("published", MQOutboxStatus.PUBLISHED)
                 .setParameter("publishedAt", publishedAt)
                 .setParameter("messageId", messageId)
@@ -140,7 +143,7 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
         Objects.requireNonNull(policy, "policy must not be null");
         return independent("reschedule", () -> {
             List<Integer> attempts = entityManager.createQuery(
-                            "select e.attempts from OutboxRecordEntity e where e.messageId = :messageId "
+                            "select e.attempts from OutboxRecordEntity e where e.messageId = :messageId and e.deleted = 0 "
                                     + "and e.leaseOwner = :owner and e.status = :leased and e.leaseUntil >= :failedAt",
                             Integer.class)
                     .setParameter("messageId", messageId)
@@ -157,9 +160,10 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
             Instant nextAvailableAt = policy.nextAvailableAt(currentAttempts, failedAt, Math.random());
             return entityManager.createQuery(
                             "update OutboxRecordEntity e set e.status = :status, e.availableAt = :availableAt, "
-                                    + "e.leaseOwner = null, e.leaseUntil = null, e.lastError = :lastError "
-                                    + "where e.messageId = :messageId and e.leaseOwner = :owner "
-                                    + "and e.status = :leased and e.leaseUntil >= :failedAt")
+                                    + "e.leaseOwner = null, e.leaseUntil = null, e.lastError = :lastError, e.updatedTime = :updatedTime "
+                                    + "where e.messageId = :messageId and e.deleted = 0 and e.leaseOwner = :owner "
+                                    + "and e.status = :leased and e.leaseUntil >= :failedAt and e.attempts = :attempts")
+                    .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
                     .setParameter("status", nextStatus)
                     .setParameter("availableAt", nextAvailableAt)
                     .setParameter("lastError", lastError)
@@ -167,6 +171,7 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
                     .setParameter("owner", leaseOwner)
                     .setParameter("leased", MQOutboxStatus.LEASED)
                     .setParameter("failedAt", failedAt)
+                    .setParameter("attempts", currentAttempts)
                     .executeUpdate() == 1;
         });
     }
@@ -181,8 +186,9 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
         return independent("replay", () -> entityManager.createQuery(
                         "update OutboxRecordEntity e set e.status = :pending, e.availableAt = :availableAt, "
                                 + "e.leaseOwner = null, e.leaseUntil = null, e.attempts = 0, "
-                                + "e.lastError = null, e.publishedAt = null "
-                                + "where e.messageId = :messageId and e.status = :dead")
+                                + "e.lastError = null, e.publishedAt = null, e.updatedTime = :updatedTime "
+                                + "where e.messageId = :messageId and e.deleted = 0 and e.status = :dead")
+                .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
                 .setParameter("pending", MQOutboxStatus.PENDING)
                 .setParameter("availableAt", availableAt)
                 .setParameter("messageId", messageId)

@@ -21,17 +21,21 @@ import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
-import io.ddd4j.core.ddd.repository.Repository;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.BeanKit;
+import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
 import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
+import java.lang.reflect.AnnotatedElement;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -50,12 +54,12 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID extends Serializable>
-        implements Repository<M, ID>, DomainObjectMapper<M, P>, Serializable {
+        implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P>, Serializable {
 
     /**
      * JPA 实体管理器。
      */
-    protected final EntityManager entityManager;
+    protected EntityManager entityManager;
     /**
      * 领域模型类型。
      */
@@ -64,6 +68,12 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      * 持久化对象类型。
      */
     protected final Class<P> persistenceClass;
+
+    /** 供宿主工厂创建仅在本次事务中使用的业务仓储。 */
+    protected JpaAggregateRepository() {
+        modelClass = JpaCriteriaQueries.type(getClass(), JpaAggregateRepository.class, 0);
+        persistenceClass = JpaCriteriaQueries.type(getClass(), JpaAggregateRepository.class, 1);
+    }
 
     /**
      * 创建聚合仓储并注册领域模型类型。
@@ -96,18 +106,45 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
     }
 
     /**
-     * 写入或更新给定的领域对象或存储记录。
+     * 新增聚合；生成的主键由当前持久化上下文回填。
      *
-     * <p>JPA 实现调用 <code>entityManager.merge(toPersistenceObject(aggregate))</code>。</p>
-     *
-     * @param aggregate 待处理聚合根
-     * @return 实际返回<code>toModel(managed)</code>
+     * @param aggregate 待持久化的聚合
+     * @return 带主键的新聚合
      */
     @Override
     public M save(M aggregate) {
-        Objects.requireNonNull(aggregate, "aggregate must not be null");
-        P managed = entityManager.merge(toPersistenceObject(aggregate));
-        return toModel(managed);
+        P row = toPersistenceObject(Objects.requireNonNull(aggregate, "aggregate"));
+        entityManager.persist(row);
+        return toModel(row);
+    }
+
+    @Override
+    public M updateById(M aggregate) {
+        Objects.requireNonNull(aggregate, "aggregate");
+        if (Objects.isNull(aggregate.id()) || Objects.isNull(entityManager.find(
+                persistenceClass, aggregate.id(), LockModeType.PESSIMISTIC_WRITE))) {
+            return null;
+        }
+        return toModel(entityManager.merge(toPersistenceObject(aggregate)));
+    }
+
+    @Override
+    public M insertOrUpdate(M aggregate) {
+        Objects.requireNonNull(aggregate, "aggregate");
+        if (Objects.isNull(aggregate.id())) {
+            return save(aggregate);
+        }
+        M updated = updateById(aggregate);
+        if (Objects.nonNull(updated)) {
+            return updated;
+        }
+        boolean generated = entityManager.getMetamodel().entity(persistenceClass).getSingularAttributes().stream()
+                .anyMatch(attribute -> attribute.isId() && ((AnnotatedElement) attribute.getJavaMember())
+                        .isAnnotationPresent(GeneratedValue.class));
+        if (generated) {
+            throw new IllegalStateException("Aggregate identity is not visible");
+        }
+        return save(aggregate);
     }
 
     /**
@@ -119,13 +156,17 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public void deleteById(ID id) {
-        if (Objects.isNull(id)) {
-            return;
+        removeById(id);
+    }
+
+    @Override
+    public boolean removeById(ID id) {
+        P row = Objects.isNull(id) ? null : entityManager.find(persistenceClass, id);
+        if (Objects.isNull(row)) {
+            return false;
         }
-        P persistenceObject = entityManager.find(persistenceClass, id);
-        if (Objects.nonNull(persistenceObject)) {
-            entityManager.remove(persistenceObject);
-        }
+        entityManager.remove(row);
+        return true;
     }
 
     /**
@@ -139,13 +180,18 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
     @Override
     public List<M> findByIds(Collection<ID> ids) {
         if (Objects.isNull(ids) || ids.isEmpty()) {
-            return Collections.emptyList();
+            return List.of();
         }
+        var entity = entityManager.getMetamodel().entity(persistenceClass);
+        if (!entity.hasSingleIdAttribute()) {
+            return ids.stream().distinct().map(this::findById).flatMap(Optional::stream).toList();
+        }
+        String idProperty = entity.getId(entity.getIdType().getJavaType()).getName();
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<P> cq = cb.createQuery(persistenceClass);
-        Root<P> root = cq.from(persistenceClass);
-        cq.where(root.<ID>get("id").in(ids));
-        return convert(entityManager.createQuery(cq).getResultList());
+        CriteriaQuery<P> query = cb.createQuery(persistenceClass);
+        Root<P> root = query.from(persistenceClass);
+        query.select(root).where(root.get(idProperty).in(ids));
+        return convert(entityManager.createQuery(query).getResultList());
     }
 
     /**
@@ -159,83 +205,75 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
     @Override
     public List<M> saveBatch(Collection<M> aggregates) {
         if (Objects.isNull(aggregates) || aggregates.isEmpty()) {
-            return Collections.emptyList();
+            return List.of();
         }
-        List<M> result = new ArrayList<>(aggregates.size());
-        for (M aggregate : aggregates) {
-            P managed = entityManager.merge(toPersistenceObject(aggregate));
-            result.add(toModel(managed));
-        }
+        List<M> result = List.copyOf(aggregates).stream().map(this::save).toList();
         entityManager.flush();
         return result;
     }
 
     /**
-     * 按主键批量更新数据。
+     * 按主键更新可见聚合，未命中的记录计零。
      *
-     * <p>JPA 实现调用 <code>aggregates.isEmpty()</code>。</p>
-     *
-     * @param aggregates 待处理聚合根集合
-     * @return 根据执行路径返回<code>0</code>、<code>count</code>
+     * @param aggregates 待处理的聚合集合
+     * @return 实际更新的行数
      */
     @Override
     public int updateBatchById(Collection<M> aggregates) {
         if (Objects.isNull(aggregates) || aggregates.isEmpty()) {
             return 0;
         }
-        int count = 0;
-        for (M aggregate : aggregates) {
-            entityManager.merge(toPersistenceObject(aggregate));
-            count++;
-        }
+        int count = (int) List.copyOf(aggregates).stream().map(this::updateById).filter(Objects::nonNull).count();
         entityManager.flush();
         return count;
     }
 
     /**
-     * 批量写入数据，根据各记录是否存在选择插入或更新。
+     * 逐个应用实体主键策略，全部写入参与同一事务。
      *
-     * <p>JPA 实现调用 <code>updateBatchById(aggregates)</code>。</p>
-     *
-     * @param aggregates 待处理聚合根集合
-     * @return 实际返回<code>updateBatchById(aggregates)</code>
+     * @param aggregates 待处理的聚合集合
+     * @return 实际处理的聚合数量
      */
     @Override
     public int insertOrUpdateBatch(Collection<M> aggregates) {
-        return updateBatchById(aggregates);
+        if (Objects.isNull(aggregates) || aggregates.isEmpty()) {
+            return 0;
+        }
+        List<M> batch = List.copyOf(aggregates);
+        batch.forEach(this::insertOrUpdate);
+        entityManager.flush();
+        return batch.size();
     }
 
     /**
-     * 批量删除给定主键对应的记录。
+     * 通过实体删除逐一处理可见主键，保留实体回调和逻辑删除策略。
      *
-     * <p>JPA 实现调用 <code>ids.isEmpty()</code>。</p>
-     *
-     * @param ids 聚合根标识集合
-     * @return 根据执行路径返回<code>0</code>、<code>entityManager.createQuery(cd).executeUpdate()</code>
+     * @param ids 待处理的主键集合
+     * @return 实际删除的记录数
      */
     @Override
     public int deleteByIds(Collection<ID> ids) {
         if (Objects.isNull(ids) || ids.isEmpty()) {
             return 0;
         }
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaDelete<P> cd = cb.createCriteriaDelete(persistenceClass);
-        Root<P> root = cd.from(persistenceClass);
-        cd.where(root.<ID>get("id").in(ids));
-        return entityManager.createQuery(cd).executeUpdate();
+        return (int) ids.stream().filter(Objects::nonNull).distinct().filter(this::removeById).count();
+    }
+
+    private String entityName() {
+        return entityManager.getMetamodel().entity(persistenceClass).getName();
     }
 
     /**
      * 读取满足条件的第一条记录。
      *
-     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + persistenceClass.getSimpleName() + " p", persistenceClass)</code>。</p>
+     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)</code>。</p>
      *
      * @return 第一个匹配条件的结果
      */
     @Override
     public Optional<M> findFirst() {
         List<P> results = entityManager
-                .createQuery("SELECT p FROM " + persistenceClass.getSimpleName() + " p", persistenceClass)
+                .createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)
                 .setMaxResults(1)
                 .getResultList();
         return results.isEmpty() ? Optional.empty() : Optional.ofNullable(results.get(0)).map(this::toModel);
@@ -244,28 +282,28 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
     /**
      * 查询存储中符合条件的记录。
      *
-     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + persistenceClass.getSimpleName() + " p", persistenceClass)</code>。</p>
+     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)</code>。</p>
      *
      * @return 满足条件的结果列表
      */
     @Override
     public List<M> findAll() {
         return convert(entityManager
-                .createQuery("SELECT p FROM " + persistenceClass.getSimpleName() + " p", persistenceClass)
+                .createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)
                 .getResultList());
     }
 
     /**
      * 统计符合查询范围的数据数量。
      *
-     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT COUNT(p) FROM " + persistenceClass.getSimpleName() + " p", Long.class)</code>。</p>
+     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT COUNT(p) FROM " + entityName() + " p", Long.class)</code>。</p>
      *
      * @return 满足筛选条件的记录数量
      */
     @Override
     public long count() {
         Long result = entityManager
-                .createQuery("SELECT COUNT(p) FROM " + persistenceClass.getSimpleName() + " p", Long.class)
+                .createQuery("SELECT COUNT(p) FROM " + entityName() + " p", Long.class)
                 .getSingleResult();
         return Objects.nonNull(result) ? result : 0L;
     }
@@ -280,21 +318,10 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public Page<M> page(Query<M> query) {
-        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-        CriteriaQuery<P> criteriaQuery = criteriaBuilder.createQuery(persistenceClass);
-        Root<P> root = criteriaQuery.from(persistenceClass);
-        applyWhere(criteriaQuery, buildPredicates(criteriaBuilder, root, query));
-        applyOrder(criteriaQuery, criteriaBuilder, root, query);
-
-        TypedQuery<P> typedQuery = entityManager.createQuery(criteriaQuery);
         long current = Math.max(1L, query.getCurrent());
-        if (query.getSize() >= 0L) {
-            int size = Math.toIntExact(query.getSize());
-            typedQuery.setFirstResult(Math.toIntExact((current - 1L) * query.getSize()));
-            typedQuery.setMaxResults(size);
-        }
-        List<M> records = convert(typedQuery.getResultList());
-        return Page.succeed(records, count(query), current, query.getSize());
+        long size = query.getSize();
+        List<M> records = read(query, size < 0 ? 0 : Math.multiplyExact(current - 1, size), size, size >= 0);
+        return Page.succeed(records, count(query), current, size);
     }
 
     /**
@@ -307,13 +334,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public long count(Query<M> query) {
-        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-        CriteriaQuery<Long> criteriaQuery = criteriaBuilder.createQuery(Long.class);
-        Root<P> root = criteriaQuery.from(persistenceClass);
-        criteriaQuery.select(criteriaBuilder.count(root));
-        applyWhere(criteriaQuery, buildPredicates(criteriaBuilder, root, query));
-        Long result = entityManager.createQuery(criteriaQuery).getSingleResult();
-        return Objects.nonNull(result) ? result : 0L;
+        return JpaCriteriaQueries.count(entityManager, persistenceClass, (cb, root) -> buildPredicates(cb, root, query));
     }
 
     /**
@@ -326,15 +347,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public Optional<M> findFirst(Query<M> query) {
-        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-        CriteriaQuery<P> criteriaQuery = criteriaBuilder.createQuery(persistenceClass);
-        Root<P> root = criteriaQuery.from(persistenceClass);
-        applyWhere(criteriaQuery, buildPredicates(criteriaBuilder, root, query));
-        applyOrder(criteriaQuery, criteriaBuilder, root, query);
-        List<P> results = entityManager.createQuery(criteriaQuery)
-                .setMaxResults(1)
-                .getResultList();
-        return results.isEmpty() ? Optional.empty() : Optional.ofNullable(results.get(0)).map(this::toModel);
+        return read(query, 0, 1, false).stream().findFirst();
     }
 
     /**
@@ -347,12 +360,17 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public List<M> findList(Query<M> query) {
-        CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-        CriteriaQuery<P> criteriaQuery = criteriaBuilder.createQuery(persistenceClass);
-        Root<P> root = criteriaQuery.from(persistenceClass);
-        applyWhere(criteriaQuery, buildPredicates(criteriaBuilder, root, query));
-        applyOrder(criteriaQuery, criteriaBuilder, root, query);
-        return convert(entityManager.createQuery(criteriaQuery).getResultList());
+        return read(query, 0, -1, false);
+    }
+
+    private List<M> read(Query<M> query, long offset, long limit, boolean paged) {
+        List<P> rows = JpaCriteriaQueries.rows(entityManager, persistenceClass, query, this::persistenceProperty,
+                (cb, root) -> buildPredicates(cb, root, query), offset, limit, paged);
+        List<M> models = convert(rows);
+        if (!models.isEmpty() && StrKit.hasText(query.getFills())) {
+            fill(query, models);
+        }
+        return models;
     }
 
     /**
@@ -368,9 +386,9 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
         Root<P> root = cq.from(persistenceClass);
-        cq.multiselect(root.get("id").alias("id"), root.get("tenantId").alias("tenantId"));
+        selectMapColumns(cq, root);
         applyWhere(cq, buildPredicates(cb, root, query));
-        applyOrderTuple(cq, cb, root, query);
+        JpaCriteriaQueries.order(cq, cb, root, query, this::persistenceProperty);
         TypedQuery<Tuple> typedQuery = entityManager.createQuery(cq);
         long current = Math.max(1L, query.getCurrent());
         if (query.getSize() >= 0L) {
@@ -382,11 +400,26 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
                 .map(tuple -> {
                     Map<String, Object> map = new java.util.LinkedHashMap<>();
                     for (jakarta.persistence.TupleElement<?> element : tuple.getElements()) {
-                        map.put(element.getAlias(), tuple.get(element));
+                        String alias = element.getAlias();
+                        Object value = tuple.get(element);
+                        if ("id".equals(alias) && persistenceClass.isInstance(value)) {
+                            // IdClass 的复合主键由 JPA 按实体元模型还原。
+                            value = entityManager.getEntityManagerFactory().getPersistenceUnitUtil().getIdentifier(value);
+                        }
+                        map.put(alias, value);
                     }
                     return map;
                 })
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 投影业务键与租户，使用稳定的结果别名。
+     * @param criteria Tuple 查询
+     * @param root 持久化实体根
+     */
+    protected void selectMapColumns(CriteriaQuery<Tuple> criteria, Root<P> root) {
+        criteria.multiselect(root.get("id").alias("id"), root.get("tenantId").alias("tenantId"));
     }
 
     /**
@@ -431,7 +464,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      * @return 对应的持久化属性名
      */
     protected String persistenceProperty(String domainProperty) {
-        return domainProperty;
+        return JpaCriteriaQueries.property(entityManager, modelClass, persistenceClass, domainProperty);
     }
 
     /**
@@ -467,7 +500,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
                 ThreadContext.get(ContextConstants.SYSTEM_ID));
 
         for (LambdaCondition condition : query.getWhereConditions()) {
-            buildPredicate(criteriaBuilder, root, predicates, condition);
+            JpaCriteriaQueries.add(criteriaBuilder, root, predicates, condition, persistenceProperty(condition));
         }
         return predicates;
     }
@@ -494,88 +527,6 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
     }
 
     /**
-     * 根据查询运算符把领域条件转换为 JPA 谓词。
-     *
-     * @param criteriaBuilder 创建 JPA 查询、谓词和排序的构建器
-     * @param root            当前查询指向的 JPA 实体根
-     * @param predicates      累积当前查询条件的谓词列表
-     * @param condition       当前查询条件
-     */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private void buildPredicate(CriteriaBuilder criteriaBuilder, Root<P> root,
-                                List<Predicate> predicates, LambdaCondition condition) {
-        String property = persistenceProperty(condition);
-        switch (condition.operator()) {
-            case "=" -> predicates.add(criteriaBuilder.equal(root.get(property), condition.value()));
-            case "<>" -> predicates.add(criteriaBuilder.notEqual(root.get(property), condition.value()));
-            case ">" -> predicates.add(criteriaBuilder.greaterThan(root.get(property), (Comparable) condition.value()));
-            case ">=" ->
-                    predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get(property), (Comparable) condition.value()));
-            case "<" -> predicates.add(criteriaBuilder.lessThan(root.get(property), (Comparable) condition.value()));
-            case "<=" ->
-                    predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get(property), (Comparable) condition.value()));
-            case "LIKE" -> predicates.add(criteriaBuilder.like(root.get(property), "%" + condition.value() + "%"));
-            case "LIKE_LEFT" -> predicates.add(criteriaBuilder.like(root.get(property), condition.value() + "%"));
-            case "LIKE_RIGHT" -> predicates.add(criteriaBuilder.like(root.get(property), "%" + condition.value()));
-            case "NOT_LIKE" ->
-                    predicates.add(criteriaBuilder.notLike(root.get(property), "%" + condition.value() + "%"));
-            case "IN" -> predicates.add(root.get(property).in(toCollection(condition.value())));
-            case "NOT_IN" -> predicates.add(root.get(property).in(toCollection(condition.value())).not());
-            case "IS_NULL" -> predicates.add(criteriaBuilder.isNull(root.get(property)));
-            case "IS_NOT_NULL" -> predicates.add(criteriaBuilder.isNotNull(root.get(property)));
-            default -> throw new IllegalArgumentException("Unsupported query operator: " + condition.operator());
-        }
-    }
-
-    /**
-     * 按业务查询的排序规则设置实体结果排序。
-     *
-     * @param criteriaQuery   待装配的 JPA 查询
-     * @param criteriaBuilder 创建 JPA 查询、谓词和排序的构建器
-     * @param root            当前查询指向的 JPA 实体根
-     * @param query           业务查询及其筛选、投影或排序条件
-     */
-    private void applyOrder(CriteriaQuery<P> criteriaQuery, CriteriaBuilder criteriaBuilder,
-                            Root<P> root, Query<M> query) {
-        List<Order> orders = new ArrayList<>();
-        for (LambdaCondition condition : query.getOrderByConditions()) {
-            String property = persistenceProperty(condition);
-            if (Objects.equals("ASC", condition.operator())) {
-                orders.add(criteriaBuilder.asc(root.get(property)));
-            } else {
-                orders.add(criteriaBuilder.desc(root.get(property)));
-            }
-        }
-        if (!orders.isEmpty()) {
-            criteriaQuery.orderBy(orders);
-        }
-    }
-
-    /**
-     * 按业务查询的排序规则设置投影结果排序。
-     *
-     * @param criteriaQuery   待装配的 JPA 查询
-     * @param criteriaBuilder 创建 JPA 查询、谓词和排序的构建器
-     * @param root            当前查询指向的 JPA 实体根
-     * @param query           业务查询及其筛选、投影或排序条件
-     */
-    private void applyOrderTuple(CriteriaQuery<Tuple> criteriaQuery, CriteriaBuilder criteriaBuilder,
-                                 Root<P> root, Query<M> query) {
-        List<Order> orders = new ArrayList<>();
-        for (LambdaCondition condition : query.getOrderByConditions()) {
-            String property = persistenceProperty(condition);
-            if (Objects.equals("ASC", condition.operator())) {
-                orders.add(criteriaBuilder.asc(root.get(property)));
-            } else {
-                orders.add(criteriaBuilder.desc(root.get(property)));
-            }
-        }
-        if (!orders.isEmpty()) {
-            criteriaQuery.orderBy(orders);
-        }
-    }
-
-    /**
      * 在存在有效谓词时设置 JPA 查询的筛选条件。
      *
      * @param criteriaQuery 待装配的 JPA 查询
@@ -585,22 +536,6 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
         if (!predicates.isEmpty()) {
             criteriaQuery.where(predicates.toArray(Predicate[]::new));
         }
-    }
-
-    /**
-     * 将集合或分隔文本整理成供多值条件使用的集合。
-     *
-     * @param value 当前条件操作数或待写入字段值
-     * @return 转换后的条件值集合
-     */
-    private Collection<?> toCollection(Object value) {
-        if (value instanceof Collection<?> collection) {
-            return collection;
-        }
-        if (value instanceof String string && StrKit.isNotEmpty(string)) {
-            return Arrays.asList(string.split(","));
-        }
-        return Collections.emptyList();
     }
 
     /**

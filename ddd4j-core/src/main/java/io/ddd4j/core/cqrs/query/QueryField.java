@@ -1,0 +1,81 @@
+/*
+ * Copyright (c) 2024-2026 ddd4j project. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.ddd4j.core.cqrs.query;
+
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.IntStream;
+
+/**
+ * 把声明式查询字段或经过白名单检查的 HTTP 条件映射到已有条件模型。
+ * @param property 领域属性名
+ * @param operator 条件运算符
+ */
+public record QueryField(String property, String operator) {
+    private static final Map<String, String> SUFFIXES = Map.ofEntries(
+            Map.entry("NotIn", "NOT_IN"), Map.entry("NotLike", "NOT_LIKE"),
+            Map.entry("MinEq", ">="), Map.entry("MaxEq", "<="), Map.entry("Start", ">="),
+            Map.entry("End", "<="), Map.entry("LikeLeft", "LIKE_LEFT"), Map.entry("LikeRight", "LIKE_RIGHT"),
+            Map.entry("Like", "LIKE"), Map.entry("Not", "<>"), Map.entry("Min", ">"),
+            Map.entry("Max", "<"), Map.entry("In", "IN"), Map.entry("IsNull", "IS_NULL"));
+
+    /**
+     * 识别最长的已知后缀，普通字段使用等值条件。
+     * @param name 查询字段名
+     * @return 领域属性和条件运算符
+     */
+    public static QueryField parse(String name) {
+        String suffix = SUFFIXES.keySet().stream()
+                .filter(key -> name.length() > key.length() && name.endsWith(key))
+                .max(Comparator.comparingInt(String::length)).orElse("");
+        return new QueryField(name.substring(0, name.length() - suffix.length()), SUFFIXES.getOrDefault(suffix, "="));
+    }
+
+    /**
+     * 创建供适配器安全绑定的条件。调用方决定是否跳过空值。
+     * @param modelType 领域类型
+     * @param value 声明字段值或请求字段值
+     * @return WHERE 条件
+     */
+    public LambdaCondition condition(Class<?> modelType, Object value) {
+        var ref = new PropertyRef(PropertySpace.DOMAIN, modelType, property);
+        if ("IS_NULL".equals(operator)) {
+            return new LambdaCondition(ref, Boolean.parseBoolean(String.valueOf(value)) ? "IS_NULL" : "IS_NOT_NULL", null);
+        }
+        if ("IN".equals(operator) || "NOT_IN".equals(operator)) {
+            return new LambdaCondition(ref, operator, values(value));
+        }
+        return new LambdaCondition(ref, operator, value);
+    }
+
+    private static List<?> values(Object value) {
+        if (Objects.isNull(value)) {
+            return List.of();
+        }
+        if (value instanceof Collection<?> values) {
+            return new ArrayList<>(values);
+        }
+        if (value.getClass().isArray()) {
+            return IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).toList();
+        }
+        return Arrays.stream(String.valueOf(value).split(",")).map(String::trim).filter(item -> !item.isEmpty()).toList();
+    }
+}

@@ -1,6 +1,8 @@
 package io.ddd4j.data.mybatisplus.repository;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -14,6 +16,7 @@ import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.data.mybatisplus.context.Ddd4jTenantContext;
 import io.ddd4j.data.mybatisplus.plugins.handler.AuditMetaObjectHandler;
 import io.ddd4j.data.mybatisplus.entity.TenantAwareEntity;
+import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
@@ -31,6 +34,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** 对真实订单表验证仓储审计和删除行为。 */
 @Testcontainers(disabledWithoutDocker = true)
@@ -51,7 +55,8 @@ class PlusOrderAuditMySQLTest {
         GlobalConfigUtils.getGlobalConfig(configuration).setMetaObjectHandler(new AuditMetaObjectHandler());
         configuration.addMapper(OrderMapper.class);
         var tenants = new Ddd4jTenantContext();
-        try (SqlSession session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession(true)) {
+        var factory = new MybatisSqlSessionFactoryBuilder().build(configuration);
+        try (SqlSession session = factory.openSession(true)) {
             OrderRepository repository = new OrderRepository(session.getMapper(OrderMapper.class));
             Long first;
             Long second;
@@ -83,8 +88,77 @@ class PlusOrderAuditMySQLTest {
                         order(first, "CANCELLED", 41), order(second, "CANCELLED", 42)))).isEqualTo(2);
                 assertAudit(repository.findById(first).orElseThrow(), "CANCELLED", 41);
                 assertAudit(repository.findById(second).orElseThrow(), "CANCELLED", 42);
+                Order duplicate = order(null, "CREATED", 0);
+                Order duplicateAgain = order(null, "CREATED", 0);
+                duplicateAgain.setOrderNo(duplicate.getOrderNo());
+                assertThatThrownBy(() -> repository.saveBatch(List.of(duplicate, duplicateAgain)))
+                        .isInstanceOf(RuntimeException.class);
+                try (var observer = MYSQL.createConnection("");
+                     var statement = observer.prepareStatement("select count(*) from trade_order where order_no = ?")) {
+                    statement.setString(1, duplicate.getOrderNo());
+                    try (var remaining = statement.executeQuery()) {
+                        assertThat(remaining.next()).isTrue();
+                        assertThat(remaining.getInt(1)).isZero();
+                    }
+                }
             }
 
+            try (SqlSession transaction = factory.openSession(false); var tenant = tenants.open("payment-store-a")) {
+                var crud = new CrudOrders(transaction.getMapper(OrderMapper.class));
+                var row = new OrderRow();
+                row.setOrderNo("data-crud");
+                row.setOrderState("CREATED");
+                row.setCreatedTime(ORIGINAL);
+                row.setCreatedBy(11L);
+                Long id = crud.insertData(row).getId();
+                assertThat(crud.getOptById(id)).isPresent();
+                assertThat(crud.listByIds(List.of(id))).extracting(Order::id).containsExactly(id);
+                assertThat(id).isNotNull();
+                assertThat(crud.findDataById(id).orElseThrow().getOrderState()).isEqualTo("CREATED");
+
+                var replacement = new OrderRow();
+                replacement.setId(first);
+                replacement.setOrderNo("data-crud");
+                replacement.setCreatedBy(99L);
+                replacement.setCreatedTime(ORIGINAL.plusDays(1));
+                replacement.setUpdatedBy(51L);
+                replacement.setDeleted((byte) 1);
+                var updated = crud.updateDataById(id, replacement).orElseThrow();
+                assertThat(updated.getId()).isEqualTo(id);
+                assertThat(replacement.getId()).isEqualTo(first);
+                assertThat(updated.getOrderState()).isNull();
+                assertThat(updated.getCreatedBy()).isEqualTo(11L);
+                assertThat(updated.getCreatedTime()).isEqualTo(ORIGINAL);
+                assertThat(updated.getUpdatedBy()).isEqualTo(51L);
+                assertThat(updated.getUpdatedTime()).isAfter(ORIGINAL);
+                assertThat(updated.getDeleted()).isZero();
+                assertThat(crud.updateDataById(-1L, replacement)).isEmpty();
+                assertThat(crud.findDataById(first).orElseThrow().getOrderState()).isEqualTo("CANCELLED");
+                try (var otherTenant = tenants.open("payment-store-b")) {
+                    assertThat(crud.findDataById(id)).isEmpty();
+                    assertThat(crud.updateDataById(id, replacement)).isEmpty();
+                    assertThat(crud.deleteDataById(id)).isZero();
+                }
+                assertThat(crud.removeById(id)).isTrue();
+                assertThat(crud.deleteDataById(id)).isZero();
+                assertThat(crud.findDataById(id)).isEmpty();
+                transaction.rollback();
+                session.clearCache();
+                assertThat(crud.findDataById(id)).isEmpty();
+            }
+
+            try (SqlSession transaction = factory.openSession(false); var tenant = tenants.open("payment-store-a")) {
+                OrderRepository transactional = new OrderRepository(transaction.getMapper(OrderMapper.class));
+                transactional.updateById(order(second, "CLOSED", 71));
+                transactional.deleteById(first);
+                assertThat(transactional.findById(first)).isEmpty();
+                transaction.rollback();
+                session.clearCache();
+            }
+            try (var tenant = tenants.open("payment-store-a")) {
+                assertAudit(repository.findById(first).orElseThrow(), "CANCELLED", 41);
+                assertAudit(repository.findById(second).orElseThrow(), "CANCELLED", 42);
+            }
             try (var tenant = tenants.open("payment-store-b")) {
                 assertThat(repository.findById(first)).isEmpty();
                 repository.updateById(order(first, "CREATED", 90));
@@ -170,6 +244,7 @@ class PlusOrderAuditMySQLTest {
         @TableId(type = IdType.AUTO)
         private Long id;
         private String orderNo;
+        @TableField(updateStrategy = FieldStrategy.ALWAYS)
         private String orderState;
 
     }
@@ -178,6 +253,12 @@ class PlusOrderAuditMySQLTest {
     }
 
     static final class OrderQuery extends Query<Order> {
+    }
+
+    static final class CrudOrders extends BaseRepositoryImpl<OrderMapper, Order, OrderRow, OrderQuery, Long> {
+        CrudOrders(OrderMapper mapper) {
+            super(mapper);
+        }
     }
 
     static final class OrderRepository

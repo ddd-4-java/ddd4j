@@ -105,6 +105,12 @@
                     <include>db/catalog-trade/V1_0_0__catalog_trade.sql</include>
                 </includes>
             </testResource>
+            <testResource>
+                <directory>../ddd4j-data-mybatis/src/test/resources</directory>
+                <includes>
+                    <include>workorder/query-contract.sql</include>
+                </includes>
+            </testResource>
         </testResources>
         <plugins>
             <plugin>

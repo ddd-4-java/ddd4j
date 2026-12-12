@@ -120,7 +120,9 @@ class SpringMQDeliveryIntegrationTest {
 
     private OutboxRecordEntity findOutbox(EntityManagerFactory factory, String messageId) {
         EntityManager entityManager = factory.createEntityManager();
-        OutboxRecordEntity result = entityManager.find(OutboxRecordEntity.class, messageId);
+        OutboxRecordEntity result = entityManager.createQuery(
+                        "select e from OutboxRecordEntity e where e.messageId = :messageId", OutboxRecordEntity.class)
+                .setParameter("messageId", messageId).getResultList().stream().findFirst().orElse(null);
         entityManager.close();
         return result;
     }

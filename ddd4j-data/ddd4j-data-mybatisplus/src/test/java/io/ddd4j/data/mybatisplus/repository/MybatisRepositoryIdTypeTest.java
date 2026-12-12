@@ -59,8 +59,8 @@ class MybatisRepositoryIdTypeTest {
                 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
                 import io.ddd4j.core.cqrs.query.Query;
                 import io.ddd4j.core.ddd.model.AggregateRoot;
-                import io.ddd4j.data.mybatis.repository.MybatisAggregateRepository;
-                import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
+                import io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;
+                import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
                 class IdentityProbe {
                     static class Model extends AggregateRoot<String> {
                         public String id() { return "id"; }

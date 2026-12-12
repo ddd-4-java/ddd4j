@@ -22,7 +22,7 @@
 
 ## 存储与运行条件
 
-实体与 [MySQL 建表脚本](../schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) 共同定义 outbox 和 inbox。inbox 的主键由消费方和消息标识组成。outbox 的状态、可领取时间和租约决定派发器何时可以再次领取。
+实体与 [MySQL 建表脚本](../schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) 共同定义 outbox 和 inbox。两张表用自增 ID 作主键，Inbox 通过消费方和消息标识的唯一键去重。outbox 的状态、可领取时间和租约决定派发器何时可以再次领取。
 
 本地数据库往返与 PostgreSQL 并发领取各有用例。查看 [模块 POM](pom.xml) 中 Surefire 的 Test/IT 包含规则，并区分 H2 和 PostgreSQL 用例是否实际执行。
 

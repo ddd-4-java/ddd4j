@@ -35,6 +35,7 @@ import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
@@ -74,7 +75,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @SuppressWarnings("unchecked")
 public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
-        implements DomainObjectMapper<M, P>, Repository<M, ID> {
+        implements DomainObjectMapper<M, P>, AggregateCrudRepository<M, ID> {
 
     /**
      * MyBatis-Plus Mapper 实例（无 Spring 注入，业务方通过 {@code setBaseMapper(...)} 或构造器手动注入）。
@@ -579,26 +580,31 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * 写入或更新给定的领域对象或存储记录。
+     * 插入新聚合并回填生成字段。已有聚合通过 updateById 或 saveOrUpdate 写入。
      *
-     * <p>MyBatis 实现调用 <code>toPersistenceObject(aggregate)</code>。</p>
-     *
-     * @param aggregate 待处理聚合根
-     * @return 实际返回<code>aggregate</code>
+     * @param aggregate 待持久化的聚合
+     * @return 带主键的新聚合
      */
     @Override
     public M save(M aggregate) {
-        Objects.requireNonNull(aggregate, "aggregate must not be null");
-        P persistenceObject = toPersistenceObject(aggregate);
-        if (shouldInsert(aggregate)) {
-            insertFill(persistenceObject);
-            getBaseMapper().insert(persistenceObject);
-        } else {
-            updateFill(persistenceObject);
-            getBaseMapper().updateById(persistenceObject);
-        }
-        BeanKit.copy(toModel(persistenceObject), aggregate);
+        Objects.requireNonNull(aggregate, "aggregate");
+        P row = toPersistenceObject(aggregate);
+        insertFill(row);
+        getBaseMapper().insert(row);
+        BeanKit.copy(toModel(row), aggregate);
         return aggregate;
+    }
+
+    /**
+     * 使用当前 Mapper 的主键策略保存或更新。
+     *
+     * @param aggregate 待持久化的聚合
+     * @return 按标识保存后的聚合
+     */
+    @Override
+    public M insertOrUpdate(M aggregate) {
+        Objects.requireNonNull(aggregate, "aggregate");
+        return shouldInsert(aggregate) ? save(aggregate) : updateById(aggregate);
     }
 
     /**
@@ -609,11 +615,16 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public M updateById(M aggregate) {
-        Objects.requireNonNull(aggregate, "aggregate must not be null");
-        P persistenceObject = toPersistenceObject(aggregate);
-        updateFill(persistenceObject);
-        getBaseMapper().updateById(persistenceObject);
-        BeanKit.copy(toModel(persistenceObject), aggregate);
+        Objects.requireNonNull(aggregate, "aggregate");
+        if (Objects.isNull(aggregate.id())) {
+            return null;
+        }
+        P row = toPersistenceObject(aggregate);
+        updateFill(row);
+        if (getBaseMapper().updateById(row) == 0) {
+            return null;
+        }
+        BeanKit.copy(toModel(row), aggregate);
         return aggregate;
     }
 
@@ -626,9 +637,25 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public void deleteById(ID id) {
-        if (Objects.nonNull(id)) {
-            getBaseMapper().deleteById(id);
+        removeById(id);
+    }
+
+    @Override
+    public boolean removeById(ID id) {
+        return Objects.nonNull(id) && getBaseMapper().deleteById(id) > 0;
+    }
+
+    @Override
+    public List<M> findByIds(Collection<ID> ids) {
+        if (Objects.isNull(ids) || ids.isEmpty()) {
+            return List.of();
         }
+        return getBaseMapper().selectByIds(ids).stream().map(this::toModel).toList();
+    }
+
+    @Override
+    public int deleteByIds(Collection<ID> ids) {
+        return Objects.isNull(ids) || ids.isEmpty() ? 0 : getBaseMapper().deleteByIds(ids);
     }
 
     /**
@@ -744,7 +771,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             return Optional.empty();
         }
         M model = toModel(persistenceObjects.get(0));
-        fill(query, model);
+        if (StrKit.isNotBlank(query.getFills())) {
+            fill(query, model);
+        }
         return Optional.of(model);
     }
 
@@ -1257,7 +1286,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param models 本次写入或查询对应的领域模型列表
      */
     private void fillIfNecessary(Query<M> query, List<M> models) {
-        if (Objects.nonNull(models) && !models.isEmpty()) {
+        if (Objects.nonNull(models) && !models.isEmpty() && StrKit.isNotBlank(query.getFills())) {
             fill(query, models);
         }
     }
@@ -1267,7 +1296,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      *
      * @param persistenceObject 数据库持久化对象
      */
-    private void insertFill(P persistenceObject) {
+    protected final void insertFill(P persistenceObject) {
         try {
             TableInfo ti = tableInfo();
             fillContextValue(findFieldByProperty(ti, TenantId.class), persistenceObject, ThreadContext.get(ContextConstants.TENANT_ID));
@@ -1289,7 +1318,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      *
      * @param persistenceObject 数据库持久化对象
      */
-    private void updateFill(P persistenceObject) {
+    protected final void updateFill(P persistenceObject) {
         try {
             for (Field field : FieldUtils.getAllFieldsList(persistenceObjectClass())) {
                 if (field.isAnnotationPresent(OnUpdate.class)) {

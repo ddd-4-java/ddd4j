@@ -1,0 +1,389 @@
+package io.ddd4j.data.panache;
+
+import io.ddd4j.annotation.orm.DomainField;
+import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.data.panache.entity.TenantAwareEntity;
+import io.ddd4j.data.panache.repository.impl.BaseRepositoryImpl;
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.quarkus.test.common.QuarkusTestResource;
+import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
+import io.quarkus.test.junit.QuarkusTest;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.MySQLContainer;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@QuarkusTest
+@QuarkusTestResource(value = OrderPanacheTest.OrderSchema.class, restrictToAnnotatedClass = true)
+class OrderPanacheTest {
+    private static final LocalDateTime CREATED = LocalDateTime.of(2020, 1, 1, 0, 0);
+
+    @Inject
+    OrderRows rows;
+
+    @Test
+    void managedEntityCannotBeMovedOrRevivedByAnotherTenant() {
+        QuarkusTransaction.requiringNew().run(() -> {
+            var manager = workRows.getEntityManager();
+            var a = BaseRepositoryImpl.bind(Configs.class, workRows, "reinsert-a");
+            var b = BaseRepositoryImpl.bind(Configs.class, workRows, "reinsert-b");
+            var original = b.save(record("managed-row", "CREATED", null));
+            var managed = b.findDataById(original.id()).orElseThrow();
+            assertThat(manager.contains(managed)).isTrue();
+            assertThat(b.removeById(original.id())).isTrue();
+
+            assertThatThrownBy(() -> a.insertData(managed)).isInstanceOf(IllegalArgumentException.class);
+            assertThat(managed.getTenantId()).isEqualTo("reinsert-b");
+            assertThat(managed.getDeleted()).isEqualTo((byte) 1);
+            manager.flush();
+            manager.clear();
+            var stored = manager.find(WorkRow.class, original.id());
+            assertThat(stored.getTenantId()).isEqualTo("reinsert-b");
+            assertThat(stored.getDeleted()).isEqualTo((byte) 1);
+            assertThat(a.findDataById(original.id())).isEmpty();
+            assertThat(b.findDataById(original.id())).isEmpty();
+        });
+    }
+
+    @Test
+    void emptyConfigRepositoryAndOptionalTechnicianPageFill() {
+        QuarkusTransaction.requiringNew().run(() -> {
+            var configs = BaseRepositoryImpl.bind(Configs.class, workRows, "work-a");
+            var other = BaseRepositoryImpl.bind(Configs.class, workRows, "work-b");
+            var technicians = BaseRepositoryImpl.bind(Technicians.class, workRows, "work-a");
+            verifyWorkQueries(configs, other, technicians);
+        });
+    }
+
+    @Inject
+    WorkRows workRows;
+
+    @ApplicationScoped
+    public static class WorkRows implements PanacheRepositoryBase<WorkRow, Long> {
+    }
+
+    private void verifyWorkQueries(Configs configs, Configs other, Technicians technicians) {
+        configs.save(record("other-config", "CREATED", null));
+        var foreign = other.save(record("dispatch", "CREATED", null));
+        var saved = configs.save(record("dispatch", "CREATED", null));
+        var key = new ConfigQuery();
+        key.configCode = "dispatch";
+        configs.withRepository(() -> {
+            var match = key.first();
+            assertThat(match.id()).isEqualTo(saved.id());
+            match.setState("CONFIRMED");
+            return match.update();
+        });
+        assertThat(configs.getById(saved.id()).getState()).isEqualTo("CONFIRMED");
+        assertThat(configs.getById(foreign.id())).isNull();
+        assertThat(other.updateById(saved)).isNull();
+        assertThat(other.removeById(saved.id())).isFalse();
+
+        var suffix = new CodeSuffixQuery();
+        suffix.referenceLikeLeft = "patch";
+        assertThat(configs.findList(suffix)).extracting(Work::id).containsExactly(saved.id());
+        var prefix = new ConfigQuery();
+        prefix.likeRight(Work::getReference, "other-");
+        assertThat(configs.findList(prefix)).extracting(Work::getConfigCode).containsExactly("other-config");
+        assertThat(other.getById(foreign.id()).getState()).isEqualTo("CREATED");
+
+        var appointment = configs.save(record("appointment-a", "CREATED", null));
+        for (int i = 0; i < 4; i++) {
+            configs.save(record("technician-" + i, "CANCELLED", appointment.id()));
+        }
+        var retired = configs.save(record("retired", "CANCELLED", appointment.id()));
+        assertThat(configs.removeById(retired.id())).isTrue();
+        other.save(record("foreign-technician", "CANCELLED", appointment.id()));
+
+        var query = new TechnicianQuery();
+        query.state = "CANCELLED";
+        query.setCurrent(2);
+        query.setSize(2);
+        query.orderByAsc(Work::getState);
+        var plain = technicians.withRepository(query::page);
+        assertThat(plain.getTotal()).isEqualTo(4);
+        assertThat(query.batches).isEmpty();
+        assertThat(plain.getRecords()).extracting(Work::getAppointmentName).containsOnlyNulls();
+        query.fills("appointment");
+        var filled = technicians.withRepository(query::page);
+        assertThat(filled.getRecords()).extracting(Work::getConfigCode)
+                .containsExactly("technician-2", "technician-3");
+        assertThat(query.batches).containsExactly(List.of("technician-2", "technician-3"));
+        assertThat(filled.getRecords()).extracting(Work::getAppointmentName).containsOnly("appointment-a");
+    }
+
+    private static Work record(String code, String state, Long appointmentId) {
+        var work = new Work();
+        work.configCode = code;
+        work.state = state;
+        work.appointmentId = appointmentId;
+        return work;
+    }
+
+    static final class Configs extends BaseRepositoryImpl<Work, WorkRow, Long> {
+    }
+
+    static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, Long> {
+        @Override
+        public void fill(Query<Work> query, List<Work> page) {
+            if (query.fill("appointment")) {
+                ((TechnicianQuery) query).batches.add(page.stream().map(Work::getConfigCode).toList());
+                var filter = new AppointmentQuery();
+                filter.idIn = page.stream().map(Work::getAppointmentId).distinct().toList();
+                Map<Long, Work> appointments = findList(filter).stream()
+                        .collect(Collectors.toMap(Work::id, Function.identity()));
+                page.forEach(tech -> tech.setAppointmentName(appointments.get(tech.appointmentId).configCode));
+            }
+        }
+    }
+
+    static final class ConfigQuery extends Query<Work> {
+        private String configCode;
+    }
+
+    static final class CodeSuffixQuery extends Query<Work> {
+        private String referenceLikeLeft;
+    }
+
+    static final class TechnicianQuery extends Query<Work> {
+        private String state;
+        private final transient List<List<String>> batches = new ArrayList<>();
+    }
+
+    static final class AppointmentQuery extends Query<Work> {
+        private List<Long> idIn;
+    }
+
+    @Getter
+    @Setter
+    public static class Work extends AggregateRoot<Long> {
+        private Long id;
+        private String configCode;
+        private String state;
+        private Long appointmentId;
+        private String appointmentName;
+        @DomainField(column = "order_no")
+        private String reference;
+
+        @Override
+        public Long id() {
+            return id;
+        }
+    }
+
+    @Getter
+    @Setter
+    @Entity(name = "PanacheWorkQueryRow")
+    @Table(name = "trade_order")
+    public static class WorkRow extends TenantAwareEntity {
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
+        @Column(name = "order_no")
+        private String configCode;
+        @Column(name = "order_state")
+        private String state;
+        @Column(name = "shop_id")
+        private Long appointmentId;
+    }
+
+    @Test
+    void constructorOnlySubclassSupportsAggregateAndDataCrud() {
+        var orders = new SimpleOrders(rows, "panache-simple");
+        long id = QuarkusTransaction.requiringNew().call(() -> {
+            var aggregate = new SimpleOrder();
+            aggregate.setOrderNo("simple");
+            aggregate.setState("CREATED");
+            return orders.saveOrUpdate(aggregate).id();
+        });
+        QuarkusTransaction.requiringNew().run(() -> {
+            OrderRow next = new OrderRow();
+            next.id = -1L;
+            next.orderNo = "simple";
+            next.state = null;
+            next.setCreatedTime(CREATED);
+            next.setCreatedBy(99L);
+            next.setUpdatedBy(72L);
+            next.setTenantId("other");
+            next.setDeleted((byte) 1);
+            assertThat(new SimpleOrders(rows, "other").updateDataById(id, next)).isEmpty();
+            OrderRow updated = orders.updateDataById(id, next).orElseThrow();
+            assertThat(updated.id).isEqualTo(id);
+            assertThat(updated.getTenantId()).isEqualTo("panache-simple");
+            assertThat(updated.getCreatedBy()).isZero();
+            assertThat(updated.getCreatedTime()).isAfter(CREATED);
+            assertThat(updated.getUpdatedBy()).isEqualTo(72);
+            assertThat(updated.getUpdatedTime()).isNotNull();
+            assertThat(updated.getDeleted()).isZero();
+            assertThat(updated.state).isNull();
+            OrderRow second = new OrderRow();
+            second.orderNo = "simple-second";
+            second.setDeleted((byte) 1);
+            second.setTenantId("other");
+            long secondId = orders.insertData(second).id;
+            assertThat(orders.findByIds(List.of(secondId, id, secondId))).extracting(SimpleOrder::id)
+                    .containsExactly(secondId, id);
+            assertThat(orders.deleteByIds(List.of(id, secondId, id))).isEqualTo(2);
+            assertThat(orders.findDataById(id)).isEmpty();
+            assertThat(orders.updateDataById(id, next)).isEmpty();
+        });
+    }
+
+    @Test
+    void sharesOrderAuditTenantAndTransactionSemantics() {
+        var a = new Orders(rows, "tenant-a");
+        var b = new Orders(rows, "tenant-b");
+        long first = QuarkusTransaction.requiringNew().call(() -> a.save(new Order(null, "one", "CREATED", 0)).id());
+        long second = QuarkusTransaction.requiringNew().call(() ->
+                a.saveBatch(List.of(new Order(null, "two", "CREATED", 0))).get(0).id());
+        QuarkusTransaction.requiringNew().run(() -> {
+            OrderRow created = rows.findById(first);
+            assertThat(created.getCreatedBy()).isEqualTo(11L);
+            assertThat(created.getCreatedTime()).isEqualTo(CREATED);
+            assertThat(created.getUpdatedBy()).isZero();
+            assertThat(created.getUpdatedTime()).isNull();
+            assertThat(created.getDeleted()).isZero();
+            assertThat(created.getTenantId()).isEqualTo("tenant-a");
+            a.updateById(new Order(first, "one", "CONFIRMED", 31));
+            assertThat(a.updateBatchById(List.of(new Order(first, "one", "CANCELLED", 41),
+                    new Order(second, "two", "CANCELLED", 42)))).isEqualTo(2);
+        });
+        QuarkusTransaction.requiringNew().run(() -> {
+            assertThat(b.findById(first)).isEmpty();
+            assertThat(b.updateBatchById(List.of(new Order(first, "one", "CREATED", 98)))).isZero();
+            b.deleteById(first);
+        });
+        assertThatThrownBy(() -> QuarkusTransaction.requiringNew().run(() -> {
+            a.updateById(new Order(second, "two", "CLOSED", 90));
+            a.deleteById(first);
+            throw new IllegalStateException("rollback");
+        })).hasMessageContaining("rollback");
+        QuarkusTransaction.requiringNew().run(() -> {
+            assertThat(a.findById(second).orElseThrow().state).isEqualTo("CANCELLED");
+            assertThat(a.findById(first).orElseThrow().actor).isEqualTo(41);
+            assertThat(rows.findById(first).getCreatedTime()).isEqualTo(CREATED);
+            assertThat(rows.findById(first).getUpdatedTime()).isAfter(CREATED);
+            a.deleteById(first);
+        });
+        QuarkusTransaction.requiringNew().run(() -> {
+            assertThat(a.findById(first)).isEmpty();
+            assertThat(rows.findById(first).getDeleted()).isEqualTo((byte) 1);
+        });
+    }
+
+    public static final class OrderSchema implements QuarkusTestResourceLifecycleManager {
+        private final MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.4")
+                .withInitScript("db/catalog-trade/V1_0_0__catalog_trade.sql");
+
+        @Override
+        public Map<String, String> start() {
+            mysql.start();
+            return Map.of("quarkus.datasource.jdbc.url", mysql.getJdbcUrl(),
+                    "quarkus.datasource.username", mysql.getUsername(),
+                    "quarkus.datasource.password", mysql.getPassword());
+        }
+
+        @Override
+        public void stop() {
+            mysql.stop();
+        }
+    }
+
+    @Entity(name = "PanacheAuditOrderRow")
+    @Table(name = "trade_order")
+    public static class OrderRow extends TenantAwareEntity {
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        public Long id;
+
+        @Column(name = "order_no")
+        public String orderNo;
+
+        @Column(name = "order_state")
+        public String state;
+    }
+
+    @ApplicationScoped
+    public static class OrderRows implements PanacheRepositoryBase<OrderRow, Long> {
+    }
+
+    static final class Order extends AggregateRoot<Long> {
+        private final Long id;
+        private final String number;
+        private final String state;
+        private final long actor;
+
+        Order(Long id, String number, String state, long actor) {
+            this.id = id;
+            this.number = number;
+            this.state = state;
+            this.actor = actor;
+        }
+
+        @Override
+        public Long id() {
+            return id;
+        }
+    }
+
+    @Getter
+    @Setter
+    static final class SimpleOrder extends AggregateRoot<Long> {
+        private Long id;
+        private String orderNo;
+        private String state;
+
+        @Override
+        public Long id() {
+            return id;
+        }
+    }
+
+    static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Long> {
+        SimpleOrders(OrderRows rows, String tenantId) {
+            super(rows, "id", tenantId, SimpleOrder.class, OrderRow.class);
+        }
+    }
+
+    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Long> {
+        Orders(OrderRows rows, String tenantId) {
+            super(rows, "id", tenantId, Order.class, OrderRow.class);
+        }
+
+        @Override
+        public OrderRow toPersistenceObject(Order order) {
+            OrderRow row = new OrderRow();
+            row.orderNo = order.number;
+            row.state = order.state;
+            row.setCreatedBy(order.id() == null ? 11L : 99L);
+            row.setUpdatedBy(order.actor);
+            row.setCreatedTime(CREATED);
+            return row;
+        }
+
+        @Override
+        public Order toModel(OrderRow row) {
+            return new Order(row.id, row.orderNo, row.state, row.getUpdatedBy());
+        }
+    }
+}

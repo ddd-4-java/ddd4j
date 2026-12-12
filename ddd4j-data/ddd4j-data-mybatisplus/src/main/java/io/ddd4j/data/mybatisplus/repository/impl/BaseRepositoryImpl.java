@@ -20,12 +20,14 @@ import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;
 
 import java.io.Serializable;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * 业务仓储的统一继承入口，公共实现由 {@link MybatisAggregateRepository} 提供。
  *
- * <p>泛型解析、领域 CRUD、批量操作和查询注册均继承父类，不再重复覆盖。
- * 原生 PO 操作直接使用 {@link #getBaseMapper()}；批量事务遵循组件 API 的行为。
+ * <p>泛型解析、领域 CRUD、批量操作和查询注册继承父类。
+ * 数据对象的写入、填充和逻辑删除沿用 MyBatis-Plus 映射。
  *
  * <pre>{@code
  * public class OrderRepositoryImpl
@@ -43,4 +45,66 @@ import java.io.Serializable;
 public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
         extends MybatisAggregateRepository<MP, M, P, Q, ID> {
 
+    /** 供宿主在构造后注入 Mapper。 */
+    protected BaseRepositoryImpl() {
+        super();
+    }
+
+    /**
+     * @param baseMapper 绑定到宿主 SQL 会话的 Mapper
+     */
+    protected BaseRepositoryImpl(MP baseMapper) {
+        super(baseMapper);
+    }
+
+    /**
+     * @param id 数据对象主键
+     * @return 可见的数据对象，未命中返回空
+     */
+    public Optional<P> findDataById(ID id) {
+        return Objects.isNull(id) ? Optional.empty() : Optional.ofNullable(getBaseMapper().selectById(id));
+    }
+
+    /**
+     * @param row 待插入的数据对象
+     * @return 按 Mapper 配置回填生成主键的数据对象
+     */
+    public P insertData(P row) {
+        Objects.requireNonNull(row, "row");
+        insertFill(row);
+        getBaseMapper().insert(row);
+        return row;
+    }
+
+    /**
+     * @param id 数据对象主键
+     * @param row 提供可写业务字段的数据对象，空值由字段更新策略处理
+     * @return 更新后的数据对象，未命中返回空
+     */
+    public Optional<P> updateDataById(ID id, P row) {
+        Objects.requireNonNull(row, "row");
+        if (Objects.isNull(id)) {
+            return Optional.empty();
+        }
+        var table = tableInfo();
+        String key = table.getKeyProperty();
+        Object originalId = table.getPropertyValue(row, key);
+        int updated;
+        try {
+            table.setPropertyValue(row, key, id);
+            updateFill(row);
+            updated = getBaseMapper().updateById(row);
+        } finally {
+            table.setPropertyValue(row, key, originalId);
+        }
+        return updated == 0 ? Optional.empty() : findDataById(id);
+    }
+
+    /**
+     * @param id 数据对象主键
+     * @return 本次删除影响的行数
+     */
+    public int deleteDataById(ID id) {
+        return Objects.isNull(id) ? 0 : getBaseMapper().deleteById(id);
+    }
 }

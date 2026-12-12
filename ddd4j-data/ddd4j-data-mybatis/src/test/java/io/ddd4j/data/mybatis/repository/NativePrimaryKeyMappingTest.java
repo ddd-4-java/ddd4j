@@ -93,11 +93,14 @@ class NativePrimaryKeyMappingTest {
      * 验证<code>mapper.selectById(101L).getName()</code> 等于 <code>"after"</code>，<code>mapper.selectRows(null)</code> 的大小为 <code>1</code>，<code>repository.findById(101L).get().id()</code> 等于 <code>101L</code>。
      */
     @Test
-    void saveUsesInheritedMappedKeyInsteadOfOrdinaryId() {
+    void saveOrUpdateUsesInheritedMappedKeyInsteadOfOrdinaryId() {
         seed(101L, 901L, "before");
         Order model = order(101L, 901L, "after");
 
-        repository.save(model);
+        assertThatThrownBy(() -> repository.save(model))
+                .hasRootCauseInstanceOf(java.sql.SQLIntegrityConstraintViolationException.class);
+        assertThat(mapper.selectById(101L).getName()).isEqualTo("before");
+        repository.saveOrUpdate(model);
 
         assertThat(mapper.selectById(101L).getName()).isEqualTo("after");
         assertThat(mapper.selectRows(null)).hasSize(1);
@@ -158,7 +161,7 @@ class NativePrimaryKeyMappingTest {
         seed(101L, 901L, "before");
         OrderRepository keyOnly = repositoryFor(GeneratedKeyMapper.class);
 
-        keyOnly.save(order(101L, 901L, "after"));
+        keyOnly.saveOrUpdate(order(101L, 901L, "after"));
 
         assertThat(mapper.selectById(101L).getName()).isEqualTo("after");
         assertThat(mapper.selectRows(null)).hasSize(1);

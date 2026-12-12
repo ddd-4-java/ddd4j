@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
+import io.ddd4j.mq.message.MessageHeaders;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,6 +40,7 @@ final class OutboxRecordEntityMapper {
     static OutboxRecordEntity toEntity(MQOutboxRecord record) {
         OutboxRecordEntity entity = new OutboxRecordEntity();
         entity.setMessageId(record.messageId());
+        entity.setTenantId(record.headers().get(MessageHeaders.HEADER_TENANT_ID));
         entity.setDestination(record.destination());
         entity.setPayload(record.payload());
         entity.setHeaders(writeHeaders(record.headers()));
