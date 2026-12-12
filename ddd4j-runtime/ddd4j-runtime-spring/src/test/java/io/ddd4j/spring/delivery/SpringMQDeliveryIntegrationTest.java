@@ -32,7 +32,8 @@ import io.ddd4j.mq.integration.PublishResult;
 import io.ddd4j.mq.integration.ReliableEventWriter;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
-import org.h2.jdbcx.JdbcDataSource;
+import org.h2.jdbcx.JdbcConnectionPool;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -67,6 +68,15 @@ class SpringMQDeliveryIntegrationTest {
     private static final RootId ROOT = new RootId("order-1");
     private static final ObjectMapper MAPPER = JsonMapper.builder().findAndAddModules().build();
 
+    // H2 2.4 的 IN 检查约束会引用建表会话，必须让物理连接存活到本次测试结束。
+    private final JdbcConnectionPool dataSource =
+            JdbcConnectionPool.create("jdbc:h2:mem:" + UUID.randomUUID(), "sa", "");
+
+    @AfterEach
+    void disposeDataSource() {
+        dataSource.dispose();
+    }
+
     @Test
     void writerMustRollbackWithCallerAndCommitWithCaller() {
         EntityManagerFactory entityManagerFactory = entityManagerFactory();
@@ -91,7 +101,6 @@ class SpringMQDeliveryIntegrationTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean hasApplicationMapper) {
-        JdbcDataSource dataSource = dataSource();
         LocalContainerEntityManagerFactoryBean factoryBean = entityManagerFactoryBean(dataSource);
         EntityManagerFactory actualFactory = factoryBean.getObject();
         TrackingEntityManagerFactory trackingFactory = new TrackingEntityManagerFactory(actualFactory);
@@ -153,12 +162,12 @@ class SpringMQDeliveryIntegrationTest {
                 .build();
     }
 
-    private static EntityManagerFactory entityManagerFactory() {
-        LocalContainerEntityManagerFactoryBean factoryBean = entityManagerFactoryBean(dataSource());
+    private EntityManagerFactory entityManagerFactory() {
+        LocalContainerEntityManagerFactoryBean factoryBean = entityManagerFactoryBean(dataSource);
         return factoryBean.getObject();
     }
 
-    private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean(JdbcDataSource dataSource) {
+    private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean(JdbcConnectionPool dataSource) {
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
         factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa");
@@ -166,12 +175,6 @@ class SpringMQDeliveryIntegrationTest {
         factoryBean.getJpaPropertyMap().put("hibernate.hbm2ddl.auto", "create-drop");
         factoryBean.afterPropertiesSet();
         return factoryBean;
-    }
-
-    private static JdbcDataSource dataSource() {
-        JdbcDataSource dataSource = new JdbcDataSource();
-        dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
-        return dataSource;
     }
 
     /**
