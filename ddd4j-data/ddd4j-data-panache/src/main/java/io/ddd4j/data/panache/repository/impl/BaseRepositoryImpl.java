@@ -11,15 +11,16 @@ import io.ddd4j.data.relational.internal.JpaConditionalUpdate;
 import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
-import io.ddd4j.kit.lang.StrKit;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -32,6 +33,7 @@ import java.util.function.Supplier;
  * @param <P> 持久化实体
  * @param <ID> 主键类型
  */
+@Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends TenantAwareEntity,
         ID extends Serializable> extends PanacheAggregateRepository<M, P, ID> {
     private final Class<M> modelType;
@@ -97,6 +99,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
     /** {@inheritDoc} */
     @Override
     public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
+        query.requireEntityQuery();
         return JpaConditionalUpdate.apply(rows.getEntityManager(), rowType, modelType.cast(aggregate), query,
                 (cb, root) -> predicates(cb, root, query));
     }
@@ -104,13 +107,26 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
     /** {@inheritDoc} */
     @Override
     public long count(Query<M> query) {
+        query.requireEntityQuery();
         return JpaCriteriaQueries.count(rows.getEntityManager(), rowType, (cb, root) -> predicates(cb, root, query));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public List<Map<String, Object>> maps(Query<M> query) {
+        if (!query.hasProjections()) {
+            return super.maps(query);
+        }
+        var manager = rows.getEntityManager();
+        return JpaCriteriaQueries.project(manager, rowType, query,
+                name -> JpaCriteriaQueries.property(manager, modelType, rowType, name),
+                this::mappedProperty, (cb, root) -> predicates(cb, root, query));
     }
 
     private List<M> read(Query<M> query, long offset, long limit, boolean paged) {
         var records = JpaCriteriaQueries.rows(rows.getEntityManager(), rowType, query, this::mappedProperty,
                 (cb, root) -> predicates(cb, root, query), offset, limit, paged).stream().map(this::toModel).toList();
-        if (!records.isEmpty() && StrKit.hasText(query.getFills())) {
+        if (!records.isEmpty() && query.shouldFill()) {
             fill(query, records);
         }
         return records;

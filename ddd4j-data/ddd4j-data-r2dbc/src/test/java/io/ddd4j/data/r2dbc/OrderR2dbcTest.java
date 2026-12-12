@@ -27,6 +27,7 @@ import reactor.test.StepVerifier;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -95,6 +96,35 @@ class OrderR2dbcTest {
                 .bind(Configurations.class, connection, "patch-a")
                 .update(WorkRecord.record(null, "wrong", null), new WorkQuery())))
                 .expectError(IllegalArgumentException.class).verify();
+        StepVerifier.create(transactions.execute(connection -> BaseRepositoryImpl
+                .bind(Configurations.class, connection, "patch-a")
+                .update(WorkRecord.record(null, "wrong", null), WorkQuery.statistics())))
+                .expectError(IllegalArgumentException.class).verify();
+    }
+
+    @Test
+    void projectsVisibleGroupsWithoutPagingOrFillingAndSupportsDefaultFill() {
+        var transactions = new R2dbcTransactions(connectionFactory());
+        var result = transactions.execute(connection -> {
+            var techs = BaseRepositoryImpl.bind(Technicians.class, connection, "stat-a");
+            var other = BaseRepositoryImpl.bind(Configurations.class, connection, "stat-b");
+            return techs.save(WorkRecord.record("stat-a", "open", 11L))
+                    .then(techs.save(WorkRecord.record("stat-b", "open", null)))
+                    .then(techs.save(WorkRecord.record("stat-c", "paid", 22L)))
+                    .then(techs.save(WorkRecord.record("exclude", "open", 100L)))
+                    .then(other.save(WorkRecord.record("stat-other", "open", 200L)))
+                    .then(techs.save(WorkRecord.record("stat-deleted", "open", 300L)))
+                    .flatMap(deleted -> techs.removeById(deleted.id()))
+                    .thenMany(techs.maps(WorkQuery.statistics())).collectList().doOnNext(OrderR2dbcTest::checkGroups)
+                    .then(techs.map(WorkQuery.byCode("stat-a").selectSum(WorkRecord::getAppointmentId, "idTotal")))
+                    .switchIfEmpty(Mono.error(new AssertionError("Missing summary")))
+                    .doOnNext(total -> {
+                        assertThat(((Number) total.get("idTotal")).longValue()).isEqualTo(11L);
+                        assertThat(techs.fillCalls).isZero();
+                    })
+                    .then(techs.findFirst(new DefaultFillQuery())).map(record -> techs.fillCalls);
+        });
+        StepVerifier.create(result).expectNext(1).verifyComplete();
     }
 
     @Test
@@ -464,6 +494,17 @@ class OrderR2dbcTest {
         private String configCode;
         private String kind;
 
+        static WorkQuery statistics() {
+            var query = new WorkQuery();
+            query.keyword("configCodeLikeRight", "stat-").fills("appointment").size(1);
+            return query.selectAs(WorkRecord::getKind, "orderKind")
+                    .selectCount("rowCount")
+                    .selectCount(WorkRecord::getAppointmentId, "assignedCount")
+                    .selectSum(WorkRecord::getAppointmentId, "idTotal")
+                    .groupBy(WorkRecord::getKind)
+                    .orderByAsc(WorkRecord::getKind);
+        }
+
         static WorkQuery selectedTechnicians() {
             var query = new WorkQuery();
             query.kind = "technician";
@@ -520,14 +561,31 @@ class OrderR2dbcTest {
     static final class Appointments extends BaseRepositoryImpl<Appointment, Appointment, Long> {
     }
 
+    static final class DefaultFillQuery extends WorkQuery {
+        @Override
+        public boolean shouldFill() {
+            return true;
+        }
+    }
+
+    private static void checkGroups(List<Map<String, Object>> groups) {
+        assertThat(groups).extracting(row -> row.get("orderKind")).containsExactly("open", "paid");
+        assertThat(((Number) groups.get(0).get("rowCount")).longValue()).isEqualTo(2L);
+        assertThat(((Number) groups.get(0).get("assignedCount")).longValue()).isEqualTo(1L);
+        assertThat(((Number) groups.get(0).get("idTotal")).longValue()).isEqualTo(11L);
+        assertThat(((Number) groups.get(1).get("idTotal")).longValue()).isEqualTo(22L);
+    }
+
     static final class Configurations extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
     }
 
     static final class Technicians extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
         final List<List<String>> batches = new ArrayList<>();
+        int fillCalls;
 
         @Override
         protected Mono<Void> fill(Query<WorkRecord> query, List<WorkRecord> technicians) {
+            fillCalls++;
             if (!query.fill("appointment")) {
                 return Mono.empty();
             }

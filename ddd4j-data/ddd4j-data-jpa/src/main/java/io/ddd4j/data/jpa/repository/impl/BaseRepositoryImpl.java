@@ -36,6 +36,7 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.SingularAttribute;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.lang.reflect.AnnotatedElement;
@@ -56,6 +57,7 @@ import java.util.function.Supplier;
  * @param <P> JPA 实体类型
  * @param <ID> JPA 主键类型，可以使用复合主键
  */
+@Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID extends Serializable>
         extends JpaAggregateRepository<M, P, ID> {
 
@@ -207,6 +209,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID exten
     /** {@inheritDoc} */
     @Override
     public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
+        query.requireEntityQuery();
         if (Objects.isNull(tenantId)) {
             return super.update(aggregate, query);
         }
@@ -220,6 +223,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID exten
         if (Objects.isNull(tenantId)) {
             return super.deleteByQuery(query);
         }
+        query.requireEntityQuery();
         requireTransaction();
         if (!query.hasConditions()) {
             throw new IllegalArgumentException("Refusing to delete without query predicates");

@@ -90,8 +90,33 @@ class OrderJdbiTest {
             assertThat(configs.update(patch, filter)).isFalse();
             assertThatThrownBy(() -> configs.update(patch, new WorkQuery())).isInstanceOf(IllegalArgumentException.class);
             assertThatThrownBy(() -> configs.update(new WorkRecord(), filter)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> configs.update(patch, WorkQuery.statistics())).isInstanceOf(IllegalArgumentException.class);
             assertThat(handle.createQuery("select order_kind from trade_order where id = ?")
                     .bind(0, deleted.id()).mapTo(String.class).one()).isEqualTo("pending");
+        });
+    }
+
+    @Test
+    void projectsVisibleGroupsWithoutPagingOrFillingAndSupportsDefaultFill() {
+        var jdbi = Jdbi.create(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+        jdbi.useTransaction(handle -> {
+            var techs = BaseRepositoryImpl.bind(Technicians.class, handle, "stat-a");
+            var other = BaseRepositoryImpl.bind(Configurations.class, handle, "stat-b");
+            techs.save(WorkRecord.record("stat-a", "open", 11L));
+            techs.save(WorkRecord.record("stat-b", "open", null));
+            techs.save(WorkRecord.record("stat-c", "paid", 22L));
+            techs.save(WorkRecord.record("exclude", "open", 100L));
+            other.save(WorkRecord.record("stat-other", "open", 200L));
+            var deleted = techs.save(WorkRecord.record("stat-deleted", "open", 300L));
+            techs.removeById(deleted.id());
+
+            checkGroups(techs.withRepository(() -> WorkQuery.statistics().maps()));
+            var total = techs.withRepository(() -> WorkQuery.byCode("stat-a")
+                    .selectSum(WorkRecord::getAppointmentId, "idTotal").map());
+            assertThat(((Number) total.get("idTotal")).longValue()).isEqualTo(11L);
+            assertThat(techs.fillCalls).isZero();
+            techs.findFirst(new DefaultFillQuery());
+            assertThat(techs.fillCalls).isOne();
         });
     }
 
@@ -506,6 +531,17 @@ class OrderJdbiTest {
         private String configCode;
         private String kind;
 
+        static WorkQuery statistics() {
+            var query = new WorkQuery();
+            query.keyword("configCodeLikeRight", "stat-").fills("appointment").size(1);
+            return query.selectAs(WorkRecord::getKind, "orderKind")
+                    .selectCount("rowCount")
+                    .selectCount(WorkRecord::getAppointmentId, "assignedCount")
+                    .selectSum(WorkRecord::getAppointmentId, "idTotal")
+                    .groupBy(WorkRecord::getKind)
+                    .orderByAsc(WorkRecord::getKind);
+        }
+
         static WorkQuery selectedTechnicians() {
             var query = new WorkQuery();
             query.kind = "technician";
@@ -562,14 +598,31 @@ class OrderJdbiTest {
     static final class Appointments extends BaseRepositoryImpl<Appointment, Appointment, Long> {
     }
 
+    static final class DefaultFillQuery extends WorkQuery {
+        @Override
+        public boolean shouldFill() {
+            return true;
+        }
+    }
+
+    private static void checkGroups(List<Map<String, Object>> groups) {
+        assertThat(groups).extracting(row -> row.get("orderKind")).containsExactly("open", "paid");
+        assertThat(((Number) groups.get(0).get("rowCount")).longValue()).isEqualTo(2L);
+        assertThat(((Number) groups.get(0).get("assignedCount")).longValue()).isEqualTo(1L);
+        assertThat(((Number) groups.get(0).get("idTotal")).longValue()).isEqualTo(11L);
+        assertThat(((Number) groups.get(1).get("idTotal")).longValue()).isEqualTo(22L);
+    }
+
     static final class Configurations extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
     }
 
     static final class Technicians extends BaseRepositoryImpl<WorkRecord, WorkRecord, Long> {
         final List<List<String>> batches = new ArrayList<>();
+        int fillCalls;
 
         @Override
         public void fill(Query<WorkRecord> query, List<WorkRecord> technicians) {
+            fillCalls++;
             if (query.fill("appointment")) {
                 batches.add(technicians.stream().map(WorkRecord::getConfigCode).toList());
                 var appointments = new AppointmentQuery();

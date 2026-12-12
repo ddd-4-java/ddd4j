@@ -18,6 +18,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -42,6 +43,7 @@ import java.util.Optional;
  * @param <Q>  领域查询类型
  * @param <ID> 聚合根标识类型
  */
+@Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
         extends MybatisAggregateRepository<MP, M, P, Q, ID> {
 

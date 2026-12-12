@@ -7,10 +7,10 @@ import io.ddd4j.data.r2dbc.repository.R2dbcAggregateRepository;
 import io.ddd4j.data.relational.internal.RowMapping;
 import io.ddd4j.data.relational.internal.RowSelection;
 import io.ddd4j.kit.lang.ReflectKit;
-import io.ddd4j.kit.lang.StrKit;
 import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.Result;
 import io.r2dbc.spi.Statement;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -19,10 +19,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.IntFunction;
 
 /** 单表响应式仓储。在订阅时使用宿主的 R2DBC 连接，保留事务和取消信号。 */
+@Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID extends Serializable>
         extends R2dbcAggregateRepository<M, P, ID> {
     private RowMapping<M, P, ID> mapping;
@@ -152,6 +154,28 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
         });
     }
 
+    /**
+     * @param query 业务筛选及投影
+     * @return 在当前连接上读取的投影行，按业务别名返回
+     */
+    public Flux<Map<String, Object>> maps(Query<M> query) {
+        return Flux.defer(() -> {
+            var projection = mapping.project(query, tenantId);
+            Statement statement = connection.createStatement(projection.sql());
+            projection.bind(statement::bind);
+            return Flux.from(statement.execute())
+                    .concatMap(result -> result.map((row, metadata) -> projection.read(row::get)));
+        });
+    }
+
+    /**
+     * @param query 业务筛选及投影
+     * @return 首条投影结果，未命中时返回空 Map
+     */
+    public Mono<Map<String, Object>> map(Query<M> query) {
+        return maps(query).next().defaultIfEmpty(Map.of());
+    }
+
     private Mono<Long> count(RowSelection selection) {
         Statement statement = connection.createStatement(selection.countSql());
         selection.bind(statement::bind);
@@ -163,7 +187,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
         Statement statement = connection.createStatement(selection.selectSql(offset, limit));
         selection.bind(statement::bind);
         Flux<M> records = rows(statement).map(this::toModel);
-        if (!StrKit.hasText(query.getFills())) {
+        if (!query.shouldFill()) {
             return records;
         }
         return records.collectList().flatMapMany(page -> page.isEmpty() ? Flux.empty()

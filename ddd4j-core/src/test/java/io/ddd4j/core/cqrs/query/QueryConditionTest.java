@@ -87,6 +87,23 @@ class QueryConditionTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void groupedResultsRequireKnownNamesAndUnambiguousAliases() {
+        var query = new OrderQuery();
+        query.selectAs(Order::getStatus, "state").selectCount("quantity").groupBy(Order::getStatus);
+        assertThat(query.getProjections()).extracting(QueryProjection::alias).containsExactly("state", "quantity");
+        assertThat(query.hasSelect()).isTrue();
+        assertThatThrownBy(query::requireEntityQuery).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectAs(Order::getStatus, "state").selectCount("total")
+                .getProjections()).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectCount("total").selectCount("TOTAL").getProjections())
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectCount("count(*) as x").getProjections())
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectCount("total").having("count(*) > 1").getProjections())
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     static class CommonQuery<T extends AggregateRoot<?>> extends Query<T> {
         String status;
     }

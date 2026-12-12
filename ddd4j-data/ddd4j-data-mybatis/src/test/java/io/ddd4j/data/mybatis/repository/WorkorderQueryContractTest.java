@@ -96,6 +96,30 @@ class WorkorderQueryContractTest {
             assertThat(technicians.appointmentReads).isOne();
             assertThat(technicians.appointmentKeys).containsExactly(44L, 66L);
 
+            var requested = new TechnicianQuery();
+            requested.setIncludeAppointments(true);
+            requested.setShopId(8L);
+            assertThat(requested.first().getAppointment()).isEqualTo("six");
+            requested.setShopId(99L);
+            assertThat(requested.list()).isEmpty();
+            assertThat(technicians.appointmentReads).isEqualTo(2);
+
+            var totals = new TechnicianQuery();
+            totals.size(1).fills("appointment").in(Technician::getShopId, List.of(7L, 8L))
+                    .selectAs(Technician::getShopId, "shopId")
+                    .selectCount("quantity").selectCount(Technician::getAppointmentId, "assigned")
+                    .selectSum(Technician::getAppointmentId, "total")
+                    .groupBy(Technician::getShopId).orderByAsc(Technician::getShopId);
+            var groups = totals.maps();
+            assertThat(groups).hasSize(2);
+            assertThat(groups.get(1)).containsEntry("shopId", 8L).containsEntry("quantity", 4L)
+                    .containsEntry("assigned", 4L);
+            assertThat(((Number) groups.get(1).get("total")).longValue()).isEqualTo(154L);
+            assertThat(technicians.fillCalls).isEqualTo(2);
+            var summary = new TechnicianQuery();
+            summary.setShopId(8L);
+            assertThat(summary.selectCount("quantity").map()).containsEntry("quantity", 4L);
+
             // 只提交变更字段，按编码筛选后仍可读到原编码，其他租户不受影响。
             q.setConfigCode("dispatch");
             var patch = new Config();
@@ -136,7 +160,15 @@ class WorkorderQueryContractTest {
     static final class ConfigQuery extends Query<Config> { private String configCode; }
 
     @Getter @Setter
-    static final class TechnicianQuery extends Query<Technician> { private Long shopId; }
+    static final class TechnicianQuery extends Query<Technician> {
+        private Long shopId;
+        private boolean includeAppointments;
+
+        @Override
+        public boolean shouldFill() {
+            return includeAppointments || super.shouldFill();
+        }
+    }
 
     @Getter @Setter
 
@@ -196,7 +228,8 @@ class WorkorderQueryContractTest {
         @Override
         public void fill(Query<Technician> query, List<Technician> rows) {
             fillCalls++;
-            if (query.fill("appointment") && !rows.isEmpty()) {
+            if ((query.fill("appointment") || query instanceof TechnicianQuery request && request.isIncludeAppointments())
+                    && !rows.isEmpty()) {
                 appointmentReads++;
                 appointmentKeys = rows.stream().map(Technician::getAppointmentId).distinct().toList();
                 Map<Long, Appointment> byId = getBaseMapper().appointments(appointmentKeys).stream()

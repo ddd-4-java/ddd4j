@@ -18,6 +18,7 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.mybatis.repository.MybatisAggregateRepository;
 import io.ddd4j.data.mybatis.repository.MybatisCrudMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.enhance.mapper.EnhanceMapper;
 import org.apache.ibatis.reflection.SystemMetaObject;
 
@@ -41,6 +42,7 @@ import java.util.Optional;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0
  */
+@Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
         extends MybatisAggregateRepository<MP, M, P, Q, ID> {
 

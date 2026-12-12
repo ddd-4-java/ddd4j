@@ -69,6 +69,14 @@ class QueryRichMethodsTest {
         query = new TestQuery(repository);
     }
 
+    @Test
+    void strictLookupPreparesTheQueryOnce() {
+        when(repository.findList(any())).thenReturn(List.of());
+        var prepared = org.mockito.Mockito.spy(query);
+        assertThat(prepared.findExactlyOne()).isEmpty();
+        verify(prepared).with();
+    }
+
     // =================== list() ===================
 
     /**

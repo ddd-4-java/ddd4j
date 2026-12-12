@@ -7,6 +7,7 @@ import io.ddd4j.annotation.orm.OnUpdate;
 import io.ddd4j.annotation.orm.SystemId;
 import io.ddd4j.annotation.orm.TenantId;
 import io.ddd4j.core.cqrs.query.PropertyRef;
+import io.ddd4j.core.cqrs.query.PropertySpace;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -190,6 +191,53 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
                 visible(0), key.name, this::queryColumn, marker, QueryOrder.resolve(query, rowType, name -> name));
     }
 
+    /**
+     * 只使用行映射中的真实列生成投影。别名留在结果映射中，默认实体排序和分页不参与汇总。
+     * @param query 业务筛选、投影与分组
+     * @param tenantId 仓储绑定的租户
+     * @return 两个驱动共用的投影语句与绑定参数
+     */
+    public RowSelection.Projection project(Query<M> query, String tenantId) {
+        var projections = query.getProjections();
+        if (projections.isEmpty() || StrKit.hasText(query.getHaving())) {
+            throw new IllegalArgumentException("Expected a projection without raw HAVING");
+        }
+        var columns = new StringJoiner(", ");
+        var aliases = new ArrayList<String>();
+        for (var projection : projections) {
+            String name = Objects.isNull(projection.property()) ? "*" : domainColumn(projection.property());
+            columns.add(switch (projection.kind()) {
+                case COLUMN -> name;
+                case COUNT -> "count(" + name + ")";
+                case SUM -> "sum(" + name + ")";
+            });
+            aliases.add(projection.alias());
+        }
+        var values = new ArrayList<>();
+        String where = RowSelection.where(query, tenantId, visible(0), this::queryColumn, marker, values);
+        String sql = "select " + columns + " from " + table + " where " + where;
+        var groups = query.getGroupByColumns().stream().map(this::domainColumn).toList();
+        if (!groups.isEmpty()) {
+            sql += " group by " + String.join(", ", groups);
+        }
+        if (query.hasOrderBy()) {
+            var order = new StringJoiner(", ");
+            for (var condition : query.getOrderByConditions()) {
+                String column = queryColumn(condition.propertyRef());
+                if (!condition.isOrderBy() || !groups.contains(column)) {
+                    throw new IllegalArgumentException("Expected ordering by a grouping field");
+                }
+                order.add(column + " " + condition.operator());
+            }
+            sql += " order by " + order;
+        }
+        return new RowSelection.Projection(sql, List.copyOf(values), List.copyOf(aliases));
+    }
+
+    private String domainColumn(String name) {
+        return queryColumn(new PropertyRef(PropertySpace.DOMAIN, modelType, name));
+    }
+
     private String queryColumn(PropertyRef ref) {
         ref.requireCompatible(modelType, rowType);
         String property = ref.property();
@@ -247,7 +295,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
      * @return 当前事务中执行的更新语句
      */
     public String patchSql(M changes, Query<M> query, String tenantId, LocalDateTime now, List<Object> parameters) {
-        if (!query.hasConditions() || query.hasSet()) {
+        if (!query.hasConditions() || query.hasSet() || query.hasProjections()) {
             throw new IllegalArgumentException("A patch requires query predicates and supplies its own assignments");
         }
         var assignments = new StringJoiner(", ");

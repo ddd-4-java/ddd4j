@@ -8,7 +8,7 @@ import io.ddd4j.data.jdbi.repository.JdbiAggregateRepository;
 import io.ddd4j.data.relational.internal.RowMapping;
 import io.ddd4j.data.relational.internal.RowSelection;
 import io.ddd4j.kit.lang.ReflectKit;
-import io.ddd4j.kit.lang.StrKit;
+import lombok.extern.slf4j.Slf4j;
 import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.result.RowView;
 
@@ -18,10 +18,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
 /** 单表 Jdbi 仓储。子类声明聚合、行和主键类型；写入使用调用方的事务 Handle。 */
+@Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID extends Serializable>
         extends JdbiAggregateRepository<M, P, ID> {
     private final RowMapping<M, P, ID> mapping = RowMapping.of(getClass(), BaseRepositoryImpl.class, index -> "?");
@@ -40,8 +42,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
      */
     public static <R extends BaseRepositoryImpl<?, ?, ?>> R bind(Class<R> repositoryType, Handle handle, String tenantId) {
         R repository = ReflectKit.newInstance(repositoryType);
-        BaseRepositoryImpl<?, ?, ?> bound = repository;
-        bound.bindResource(handle, tenantId);
+        repository.bindResource(handle, tenantId);
         return repository;
     }
 
@@ -127,6 +128,15 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
         return Page.succeed(records, total, current, size);
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public List<Map<String, Object>> maps(Query<M> query) {
+        var projection = mapping.project(query, tenantId);
+        var statement = handle.createQuery(projection.sql());
+        projection.bind(statement::bind);
+        return statement.map(row -> projection.read(index -> row.getColumn(index + 1))).list();
+    }
+
     private long count(RowSelection selection) {
         var statement = handle.createQuery(selection.countSql());
         selection.bind(statement::bind);
@@ -137,7 +147,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
         var statement = handle.createQuery(selection.selectSql(offset, limit));
         selection.bind(statement::bind);
         List<M> records = statement.map(row -> toModel(read(row))).list();
-        if (!records.isEmpty() && StrKit.hasText(query.getFills())) {
+        if (!records.isEmpty() && query.shouldFill()) {
             fill(query, records);
         }
         return records;

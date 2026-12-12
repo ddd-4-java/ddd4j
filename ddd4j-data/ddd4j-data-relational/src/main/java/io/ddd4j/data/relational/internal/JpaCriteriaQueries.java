@@ -8,12 +8,15 @@ import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Selection;
 import jakarta.persistence.metamodel.SingularAttribute;
 import org.apache.commons.lang3.reflect.TypeUtils;
 
@@ -23,7 +26,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -98,6 +103,7 @@ public final class JpaCriteriaQueries {
                                    Function<LambdaCondition, String> property,
                                    BiFunction<CriteriaBuilder, Root<P>, List<Predicate>> where,
                                    long offset, long limit, boolean paged) {
+        query.requireEntityQuery();
         CriteriaBuilder cb = manager.getCriteriaBuilder();
         CriteriaQuery<P> criteria = cb.createQuery(entity);
         Root<P> root = criteria.from(entity);
@@ -114,6 +120,58 @@ public final class JpaCriteriaQueries {
             typed.setMaxResults(Math.toIntExact(limit));
         }
         return typed.getResultList();
+    }
+
+    /**
+     * 在数据库中按领域属性分组和汇总。输入范围由调用方的可见性和业务条件决定，
+     * 不套用实体分页大小，避免当前页的部分订单缺少统计数据。
+     * @param <P> 持久化类型
+     * @param manager 当前事务的实体管理器
+     * @param entity 实体类型
+     * @param query 带别名或汇总字段的查询
+     * @param property 领域字段到实体属性的转换
+     * @param orderProperty 显式排序的属性映射
+     * @param where 与读取实体相同的过滤条件
+     * @return 按业务别名取值的结果行
+     */
+    public static <P> List<Map<String, Object>> project(EntityManager manager, Class<P> entity, Query<?> query,
+                                                         Function<String, String> property,
+                                                         Function<LambdaCondition, String> orderProperty,
+                                                         BiFunction<CriteriaBuilder, Root<P>, List<Predicate>> where) {
+        var projections = query.getProjections();
+        CriteriaBuilder cb = manager.getCriteriaBuilder();
+        CriteriaQuery<Tuple> criteria = cb.createTupleQuery();
+        Root<P> root = criteria.from(entity);
+        var selections = new ArrayList<Selection<?>>();
+        for (var projection : projections) {
+            String field = projection.property();
+            Selection<?> item = switch (projection.kind()) {
+                case COLUMN -> root.get(property.apply(field));
+                case COUNT -> cb.count(Objects.isNull(field) ? root : root.get(property.apply(field)));
+                case SUM -> cb.sum(root.<Number>get(property.apply(field)));
+            };
+            selections.add(item);
+        }
+        criteria.multiselect(selections);
+        criteria.where(where.apply(cb, root).toArray(Predicate[]::new));
+        if (query.hasGroupBy()) {
+            var groups = new ArrayList<Expression<?>>();
+            for (String field : query.getGroupByColumns()) {
+                groups.add(root.get(property.apply(field)));
+            }
+            criteria.groupBy(groups);
+        }
+        order(criteria, cb, root, query, orderProperty);
+        // 同一属性可在不同统计项中多次出现，按位置读取避免在共享的 Path 上覆盖别名。
+        var result = new ArrayList<Map<String, Object>>();
+        for (Tuple tuple : manager.createQuery(criteria).getResultList()) {
+            var row = new LinkedHashMap<String, Object>();
+            for (int i = 0; i < projections.size(); i++) {
+                row.put(projections.get(i).alias(), tuple.get(i));
+            }
+            result.add(row);
+        }
+        return result;
     }
 
     /**

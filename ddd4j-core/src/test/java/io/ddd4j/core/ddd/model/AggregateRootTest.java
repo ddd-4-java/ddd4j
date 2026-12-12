@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.ddd.model;
 
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.ThreadContext;
@@ -178,6 +179,8 @@ class AggregateRootTest {
         RepositoryRegistry.register(PersistentAggregate.class, repository);
         assertEquals(aggregate, aggregate.save());
         aggregate.update();
+        aggregate.fill(new Query<PersistentAggregate>() {});
+        assertEquals(List.of(aggregate), repository.filled);
         aggregate.delete();
         assertEquals(2, repository.saves);
         assertEquals(1, repository.deletes);
@@ -415,6 +418,13 @@ class AggregateRootTest {
      * 记录仓储操作，供测试核对命令或投影写入。
      */
     private static final class RecordingRepository implements Repository<PersistentAggregate, StringEntityId> {
+        private List<PersistentAggregate> filled;
+
+        @Override
+        public void fill(Query<PersistentAggregate> query, List<PersistentAggregate> models) {
+            filled = models;
+        }
+
         /**
          * 用于观察仓储写入调用次数或记录的计数。
          */

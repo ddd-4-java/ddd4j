@@ -153,6 +153,29 @@ class JpaOrderAuditMySQLTest {
         assertThat(configs.removeById(retired.id())).isTrue();
         other.save(record("foreign-technician", "CANCELLED", appointment.id()));
 
+        var grouped = new TechnicianQuery();
+        grouped.includeAppointment = true;
+        grouped.current(2).size(1)
+                .in(Work::getState, List.of("CANCELLED", "CREATED"))
+                .selectAs(Work::getState, "orderState")
+                .selectCount("total")
+                .selectCount(Work::getAppointmentId, "assigned")
+                .selectSum(Work::getAppointmentId, "sumIds")
+                .groupBy(Work::getState)
+                .orderByAsc(Work::getState);
+        var summary = technicians.withRepository(grouped::maps);
+        assertThat(summary).hasSize(2);
+        assertThat(summary.get(0)).containsEntry("orderState", "CANCELLED")
+                .containsEntry("total", 4L).containsEntry("assigned", 4L)
+                .containsEntry("sumIds", appointment.id() * 4L);
+        assertThat(summary.get(1)).containsEntry("orderState", "CREATED")
+                .containsEntry("total", 2L).containsEntry("assigned", 0L);
+        assertThat(grouped.batches).isEmpty();
+        assertThatThrownBy(() -> technicians.findList(grouped)).isInstanceOf(IllegalArgumentException.class);
+        var totals = new ConfigQuery();
+        totals.likeRight(Work::getReference, "technician-").selectSum(Work::getAppointmentId, "total");
+        assertThat(configs.withRepository(totals::map)).containsEntry("total", appointment.id() * 4L);
+
         var newest = new TechnicianQuery();
         newest.state = "CANCELLED";
         assertThat(technicians.findFirst(newest).orElseThrow().getConfigCode()).isEqualTo("technician-3");
@@ -170,6 +193,13 @@ class JpaOrderAuditMySQLTest {
         var plain = technicians.withRepository(query::page);
         assertThat(plain.getTotal()).isEqualTo(4);
         assertThat(query.batches).isEmpty();
+        var flagged = new TechnicianQuery();
+        flagged.state = "CANCELLED";
+        flagged.includeAppointment = true;
+        assertThat(technicians.findFirst(flagged).orElseThrow().getAppointmentName()).isEqualTo("appointment-a");
+        flagged.state = "MISSING";
+        assertThat(technicians.findList(flagged)).isEmpty();
+        assertThat(flagged.batches).containsExactly(List.of("technician-3"));
         assertThat(plain.getRecords()).extracting(Work::getAppointmentName).containsOnlyNulls();
         query.fills("appointment");
         var filled = technicians.withRepository(query::page);
@@ -193,8 +223,8 @@ class JpaOrderAuditMySQLTest {
     static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, Long> {
         @Override
         public void fill(Query<Work> query, List<Work> page) {
-            if (query.fill("appointment")) {
-                ((TechnicianQuery) query).batches.add(page.stream().map(Work::getConfigCode).toList());
+            if (query instanceof TechnicianQuery requested && requested.shouldFill()) {
+                requested.batches.add(page.stream().map(Work::getConfigCode).toList());
                 var filter = new AppointmentQuery();
                 filter.idIn = page.stream().map(Work::getAppointmentId).distinct().toList();
                 Map<Long, Work> appointments = findList(filter).stream()
@@ -214,7 +244,13 @@ class JpaOrderAuditMySQLTest {
 
     static final class TechnicianQuery extends Query<Work> {
         private String state;
+        private boolean includeAppointment;
         private final transient List<List<String>> batches = new ArrayList<>();
+
+        @Override
+        public boolean shouldFill() {
+            return includeAppointment || super.shouldFill();
+        }
     }
 
     static final class AppointmentQuery extends Query<Work> {

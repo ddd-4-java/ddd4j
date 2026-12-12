@@ -21,6 +21,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -91,7 +92,7 @@ public class Page<T> implements Iterable<T> {
      * @return 空分页对象
      */
     public static <T> Page<T> empty() {
-        return new Page<>(new ArrayList<>(), 0L, 0L, 0L, Collections.emptyMap());
+        return Page.succeed(new ArrayList<>(), 0L, 0L, 0L);
     }
 
     /**
@@ -236,6 +237,32 @@ public class Page<T> implements Iterable<T> {
             this.records.forEach(action);
         }
         return this;
+    }
+
+    /**
+     * 按当前页顺序转换每条记录。新页保留分页信息和独立的扩展字段映射。
+     *
+     * @param mapper 单条记录的转换方法
+     * @param <R> 转换后的记录类型
+     * @return 转换后的新页
+     */
+    public <R> Page<R> convert(Function<? super T, ? extends R> mapper) {
+        Objects.requireNonNull(mapper, "mapper");
+        List<R> converted = new ArrayList<>(Objects.isNull(records) ? 0 : records.size());
+        forEach(record -> converted.add(mapper.apply(record)));
+        return withRecords(converted);
+    }
+
+    /**
+     * 使用整页批量处理后的记录生成新页。沿用原总数、页码和页大小，浅复制扩展统计。
+     *
+     * @param replacement 当前页的新记录
+     * @param <R> 新记录类型
+     * @return 使用给定列表的新页
+     */
+    public <R> Page<R> withRecords(List<R> replacement) {
+        return new Page<>(replacement, total, current, size,
+                Objects.isNull(extras) ? new HashMap<>() : new LinkedHashMap<>(extras));
     }
 
     /**

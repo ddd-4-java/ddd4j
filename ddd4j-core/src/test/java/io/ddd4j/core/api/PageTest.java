@@ -30,6 +30,37 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class PageTest {
 
+    @Test
+    void convertAndReplaceRecordsRetainTotalsAndIndependentStatistics() {
+        var source = Page.succeed(List.of("A", "ABC"), 32L, 4L, 10L);
+        source.extras().put("pending", 5);
+
+        Page<Integer> lengths = source.convert(String::length);
+        Page<String> enriched = source.withRecords(List.of("A-预约", "ABC-预约"));
+
+        assertThat(lengths.getRecords()).containsExactly(1, 3);
+        assertThat(enriched.getRecords()).containsExactly("A-预约", "ABC-预约");
+        for (Page<?> result : List.of(lengths, enriched)) {
+            assertThat(result.getCurrent()).isEqualTo(4L);
+            assertThat(result.getSize()).isEqualTo(10L);
+            assertThat(result.getTotal()).isEqualTo(32L);
+            assertThat(result.extras()).containsEntry("pending", 5);
+            result.extras().put("pending", 0);
+        }
+        assertThat(source.extras()).containsEntry("pending", 5);
+        assertThat(source.getRecords()).containsExactly("A", "ABC");
+    }
+
+    @Test
+    void emptyPagesCanCarryStatisticsAndConvertWithoutRecords() {
+        Page<String> empty = Page.empty();
+        empty.extras().put("pending", 0);
+        assertThat(empty.convert(String::length).extras()).containsEntry("pending", 0);
+        var uninitialized = new Page<String>();
+        assertThat(uninitialized.convert(String::length).getRecords()).isEmpty();
+        assertThat(uninitialized.getExtras()).isNull();
+    }
+
     /**
      * 验证<code>page.getTotal()</code>为零，<code>page.getCurrent()</code>为零，<code>page.getRecords()</code>为空。
      */

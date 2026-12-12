@@ -3,12 +3,15 @@ package io.ddd4j.spring.event;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.spring.context.SpringContext;
+import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -59,6 +62,37 @@ class SpringDomainEventTest {
                     context.getBean(Listener.class).observed);
             assertEquals(List.of("dispatch failed"), failures.stream().map(Throwable::getMessage).toList());
             assertEquals(Map.of("request", "local"), ThreadContext.getResources());
+        } finally {
+            ReflectionTestUtils.setField(SpringContext.class, "APPLICATION_CONTEXT", previous);
+        }
+    }
+
+    @Test
+    void publishAfterCommitUsesSubmittingTenantAndSkipsRollbacks() {
+        Object previous = ReflectionTestUtils.getField(SpringContext.class, "APPLICATION_CONTEXT");
+        try (var context = new AnnotationConfigApplicationContext(Listener.class);
+             var scope = ThreadContext.open(Map.of(ContextConstants.TENANT_ID, "shop-a"))) {
+            ReflectionTestUtils.setField(SpringContext.class, "APPLICATION_CONTEXT", context);
+            var source = new JdbcDataSource();
+            source.setURL("jdbc:h2:mem:publishAfterCommit");
+            var transaction = new TransactionTemplate(new DataSourceTransactionManager(source));
+            var listener = context.getBean(Listener.class);
+
+            new Payment("immediate", "paid").publishAfterCommit();
+            assertEquals(List.of("immediate"), listener.accepted);
+            transaction.executeWithoutResult(status -> {
+                new Payment("rolled-back", "paid").publishAfterCommit();
+                status.setRollbackOnly();
+            });
+            assertEquals(List.of("immediate"), listener.accepted);
+            transaction.executeWithoutResult(status -> {
+                new Payment("committed", "paid").publishAfterCommit();
+                assertEquals(List.of("immediate"), listener.accepted);
+                ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            });
+            assertEquals(List.of("immediate", "committed"), listener.accepted);
+            assertEquals(2, listener.observed.size());
+            assertEquals(Map.of(ContextConstants.TENANT_ID, "shop-b"), ThreadContext.getResources());
         } finally {
             ReflectionTestUtils.setField(SpringContext.class, "APPLICATION_CONTEXT", previous);
         }

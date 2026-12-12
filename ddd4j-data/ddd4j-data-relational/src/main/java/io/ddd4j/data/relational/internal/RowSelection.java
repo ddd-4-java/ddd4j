@@ -7,7 +7,9 @@ import io.ddd4j.kit.lang.StrKit;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.function.BiConsumer;
@@ -16,6 +18,26 @@ import java.util.function.IntFunction;
 
 /** 单表主记录查询。计数与分页使用同一份租户、活动行及业务条件快照。 */
 public final class RowSelection {
+    /** 分组结果按列位置读取，保留业务别名的大小写和数据库返回的空值。 */
+    public record Projection(String sql, List<Object> parameters, List<String> aliases) {
+        /** @param bind 驱动的参数绑定函数，位置从零开始 */
+        public void bind(BiConsumer<Integer, Object> bind) {
+            RowSelection.bind(parameters, bind);
+        }
+
+        /**
+         * @param column 按零起始位置读取结果列
+         * @return 以业务别名为键的结果
+         */
+        public Map<String, Object> read(IntFunction<Object> column) {
+            Map<String, Object> result = new LinkedHashMap<>();
+            for (int i = 0; i < aliases.size(); i++) {
+                result.put(aliases.get(i), column.apply(i));
+            }
+            return result;
+        }
+    }
+
     private final String select;
     private final String count;
     private final List<Object> parameters;
@@ -122,6 +144,10 @@ public final class RowSelection {
      * @param bind 驱动的绑定函数，位置从零开始
      */
     public void bind(BiConsumer<Integer, Object> bind) {
+        bind(parameters, bind);
+    }
+
+    private static void bind(List<Object> parameters, BiConsumer<Integer, Object> bind) {
         for (int i = 0; i < parameters.size(); i++) {
             bind.accept(i, parameters.get(i));
         }

@@ -25,7 +25,6 @@ import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
-import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.LockModeType;
@@ -334,6 +333,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public long count(Query<M> query) {
+        query.requireEntityQuery();
         return JpaCriteriaQueries.count(entityManager, persistenceClass, (cb, root) -> buildPredicates(cb, root, query));
     }
 
@@ -367,7 +367,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
         List<P> rows = JpaCriteriaQueries.rows(entityManager, persistenceClass, query, this::persistenceProperty,
                 (cb, root) -> buildPredicates(cb, root, query), offset, limit, paged);
         List<M> models = convert(rows);
-        if (!models.isEmpty() && StrKit.hasText(query.getFills())) {
+        if (!models.isEmpty() && query.shouldFill()) {
             fill(query, models);
         }
         return models;
@@ -383,6 +383,10 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public List<Map<String, Object>> maps(Query<M> query) {
+        if (query.hasProjections()) {
+            return JpaCriteriaQueries.project(entityManager, persistenceClass, query, this::persistenceProperty,
+                    this::persistenceProperty, (cb, root) -> buildPredicates(cb, root, query));
+        }
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
         Root<P> root = cq.from(persistenceClass);
@@ -432,6 +436,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      */
     @Override
     public boolean deleteByQuery(Query<M> query) {
+        query.requireEntityQuery();
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
         CriteriaDelete<P> criteriaDelete = criteriaBuilder.createCriteriaDelete(persistenceClass);
         Root<P> root = criteriaDelete.from(persistenceClass);
