@@ -1537,6 +1537,66 @@
       },
       "reason": "Spring WebMVC 版本适配的 Servlet API 精确类型映射；不映射其他 Servlet 类型或业务方法",
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/util/WebKitCookieContractTest.java"
+    },
+    {
+      "id": "jpa-tuple-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.Tuple",
+        "2.0.x": "jakarta.persistence.Tuple",
+        "3.0.x": "jakarta.persistence.Tuple"
+      },
+      "reason": "订单仓储在 JPA 2 和 Jakarta Persistence 之间只切换 Tuple 的命名空间。三线使用 MySQL 验证条件更新、投影查询、租户可见性与事务回滚。",
+      "evidence": "ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java"
+    },
+    {
+      "id": "jpa-criteria-builder-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.criteria.CriteriaBuilder",
+        "2.0.x": "jakarta.persistence.criteria.CriteriaBuilder",
+        "3.0.x": "jakarta.persistence.criteria.CriteriaBuilder"
+      },
+      "reason": "订单仓储在 JPA 2 和 Jakarta Persistence 之间只切换 criteria.CriteriaBuilder 的命名空间。三线使用 MySQL 验证条件更新、投影查询、租户可见性与事务回滚。",
+      "evidence": "ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java"
+    },
+    {
+      "id": "jpa-criteria-query-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.criteria.CriteriaQuery",
+        "2.0.x": "jakarta.persistence.criteria.CriteriaQuery",
+        "3.0.x": "jakarta.persistence.criteria.CriteriaQuery"
+      },
+      "reason": "订单仓储在 JPA 2 和 Jakarta Persistence 之间只切换 criteria.CriteriaQuery 的命名空间。三线使用 MySQL 验证条件更新、投影查询、租户可见性与事务回滚。",
+      "evidence": "ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java"
+    },
+    {
+      "id": "jpa-predicate-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.criteria.Predicate",
+        "2.0.x": "jakarta.persistence.criteria.Predicate",
+        "3.0.x": "jakarta.persistence.criteria.Predicate"
+      },
+      "reason": "订单仓储在 JPA 2 和 Jakarta Persistence 之间只切换 criteria.Predicate 的命名空间。三线使用 MySQL 验证条件更新、投影查询、租户可见性与事务回滚。",
+      "evidence": "ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java"
+    },
+    {
+      "id": "jpa-root-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.criteria.Root",
+        "2.0.x": "jakarta.persistence.criteria.Root",
+        "3.0.x": "jakarta.persistence.criteria.Root"
+      },
+      "reason": "订单仓储在 JPA 2 和 Jakarta Persistence 之间只切换 criteria.Root 的命名空间。三线使用 MySQL 验证条件更新、投影查询、租户可见性与事务回滚。",
+      "evidence": "ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java"
+    },
+    {
+      "id": "jpa-singular-attribute-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.metamodel.SingularAttribute",
+        "2.0.x": "jakarta.persistence.metamodel.SingularAttribute",
+        "3.0.x": "jakarta.persistence.metamodel.SingularAttribute"
+      },
+      "reason": "订单仓储在 JPA 2 和 Jakarta Persistence 之间只切换 metamodel.SingularAttribute 的命名空间。三线使用 MySQL 验证条件更新、投影查询、租户可见性与事务回滚。",
+      "evidence": "ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java"
     }
   ],
   "documentation": {
