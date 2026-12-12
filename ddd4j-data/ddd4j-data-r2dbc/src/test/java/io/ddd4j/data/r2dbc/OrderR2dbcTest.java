@@ -1,5 +1,8 @@
 package io.ddd4j.data.r2dbc;
 
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
+import io.ddd4j.kit.lang.MappingKit;
 import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
@@ -31,6 +34,7 @@ import java.util.Map;
 import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers(disabledWithoutDocker = true)
 class OrderR2dbcTest {
@@ -46,7 +50,16 @@ class OrderR2dbcTest {
         Mono<String> result = transactions.execute(connection -> {
             var configs = BaseRepositoryImpl.bind(Configurations.class, connection, "cfg-a");
             var other = BaseRepositoryImpl.bind(Configurations.class, connection, "cfg-b");
-            return configs.save(WorkRecord.record("unrelated", "default", null))
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "workRecord")).isEqualTo(WorkRecord.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", WorkRecord.class)).isEqualTo(WorkQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", WorkQuery.class)).isEqualTo(WorkRecord.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", WorkRecord.class)).isEqualTo(WorkRecord.class);
+            assertThatThrownBy(() -> RepositoryRegistry.repository(WorkRecord.class)).isInstanceOf(BizRuntimeException.class);
+            Mono<Configurations> lookup = BaseRepositoryImpl.repositoryForQuery(WorkQuery.class, Configurations.class);
+            return lookup.contextWrite(other::withRepository)
+                    .doOnNext(current -> assertThat(current).isSameAs(other))
+                    .then(lookup).doOnNext(current -> assertThat(current).isSameAs(configs))
+                    .then(configs.save(WorkRecord.record("unrelated", "default", null)))
                     .then(configs.save(WorkRecord.record("deleted", "default", null))).flatMap(row -> configs.removeById(row.id()))
                     .then(other.save(WorkRecord.record("dispatch", "untouched", null)))
                     .then(configs.save(WorkRecord.record("dispatch", "before", null)))
@@ -60,9 +73,12 @@ class OrderR2dbcTest {
                     .doOnNext(config -> assertThat(config.getKind()).isEqualTo("after"))
                     .then(configs.findFirst(WorkQuery.byCode("deleted")).hasElement())
                     .doOnNext(found -> assertThat(found).isFalse())
-                    .then(other.findFirst(WorkQuery.byCode("dispatch"))).map(WorkRecord::getKind);
+                    .then(other.findFirst(WorkQuery.byCode("dispatch"))).map(WorkRecord::getKind)
+                    .contextWrite(configs::withRepository);
         });
         StepVerifier.create(result).expectNext("untouched").verifyComplete();
+        StepVerifier.create(BaseRepositoryImpl.repositoryForQuery(WorkQuery.class, Configurations.class))
+                .expectError(BizRuntimeException.class).verify();
     }
 
     @Test

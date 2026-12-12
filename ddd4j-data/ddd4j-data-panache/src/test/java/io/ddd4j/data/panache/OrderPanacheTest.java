@@ -1,11 +1,14 @@
 package io.ddd4j.data.panache;
 
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.panache.entity.TenantAwareEntity;
 import io.ddd4j.data.panache.repository.impl.BaseRepositoryImpl;
+import io.ddd4j.kit.lang.MappingKit;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.common.QuarkusTestResource;
@@ -107,6 +110,17 @@ class OrderPanacheTest {
         QuarkusTransaction.requiringNew().run(() -> {
             var configs = BaseRepositoryImpl.bind(Configs.class, workRows, "work-a");
             var other = BaseRepositoryImpl.bind(Configs.class, workRows, "work-b");
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "work")).isEqualTo(Work.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Work.class)).isEqualTo(ConfigQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", ConfigQuery.class)).isEqualTo(Work.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Work.class)).isEqualTo(WorkRow.class);
+            assertThatThrownBy(() -> RepositoryRegistry.repository(Work.class)).isInstanceOf(BizRuntimeException.class);
+            assertThat(configs.withRepository(() -> {
+                assertThat(RepositoryRegistry.repositoryForQuery(ConfigQuery.class)).isSameAs(configs);
+                assertThat(other.withRepository(() -> RepositoryRegistry.repository(Work.class))).isSameAs(other);
+                return RepositoryRegistry.repository(Work.class);
+            })).isSameAs(configs);
+            assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(ConfigQuery.class)).isInstanceOf(BizRuntimeException.class);
             var technicians = BaseRepositoryImpl.bind(Technicians.class, workRows, "work-a");
             verifyWorkQueries(configs, other, technicians);
         });

@@ -18,6 +18,8 @@ import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.kit.lang.MappingKit;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +33,26 @@ import static org.mockito.Mockito.mock;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
 class JpaAggregateRepositoryTest {
+
+    @Test
+    void registersModelQueryAndRowForRichQueries() {
+        TestRepository repository = new TestRepository(mock(EntityManager.class));
+        try {
+            assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(repository);
+            RepositoryRegistry.unregisterQuery(OrderQuery.class);
+            repository.registerToRegistry();
+            assertThat(new OrderQuery().repository()).isSameAs(repository);
+            assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(repository);
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "order")).isEqualTo(Order.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Order.class)).isEqualTo(OrderPO.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", OrderPO.class)).isEqualTo(Order.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OrderQuery.class)).isEqualTo(Order.class);
+        } finally {
+            RepositoryRegistry.unregisterQuery(OrderQuery.class);
+            RepositoryRegistry.unregister(Order.class);
+        }
+    }
 
     /**
      * 验证<code>repository.property(query.getWhereConditions().get(0))</code> 等于 <code>"orderStatus"</code>。
@@ -82,6 +104,11 @@ class JpaAggregateRepositoryTest {
          */
         TestRepository(EntityManager entityManager) {
             super(entityManager, Order.class, OrderPO.class);
+        }
+
+        @Override
+        protected Class<? extends Query<Order>> resolveQueryClass() {
+            return OrderQuery.class;
         }
 
         /**

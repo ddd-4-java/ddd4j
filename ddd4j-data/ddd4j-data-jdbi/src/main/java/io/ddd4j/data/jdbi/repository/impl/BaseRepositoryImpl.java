@@ -3,7 +3,6 @@ package io.ddd4j.data.jdbi.repository.impl;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.jdbi.repository.JdbiAggregateRepository;
 import io.ddd4j.data.relational.internal.RowMapping;
 import io.ddd4j.data.relational.internal.RowSelection;
@@ -20,7 +19,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 /** 单表 Jdbi 仓储。子类声明聚合、行和主键类型；写入使用调用方的事务 Handle。 */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
@@ -54,17 +52,6 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, ID exte
      */
     protected BaseRepositoryImpl(Handle handle, String tenantId) {
         super(handle, tenantId);
-    }
-
-    /**
-     * 在本次调用内使用聚合的 save/update/delete 等便利方法，退出后恢复原来的仓储。
-     *
-     * @param <T> 作用域操作的结果类型
-     * @param action 在当前仓储作用域内执行的操作
-     * @return 作用域回调的返回值
-     */
-    public <T> T withRepository(Supplier<T> action) {
-        return RepositoryRegistry.withRepository(mapping.modelType(), this, action);
     }
 
     @Override

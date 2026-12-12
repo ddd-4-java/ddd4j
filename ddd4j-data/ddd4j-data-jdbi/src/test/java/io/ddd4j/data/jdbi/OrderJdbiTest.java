@@ -1,5 +1,7 @@
 package io.ddd4j.data.jdbi;
 
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
@@ -9,6 +11,7 @@ import io.ddd4j.annotation.orm.TenantId;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.jdbi.entity.TenantAwareEntity;
 import io.ddd4j.data.jdbi.repository.impl.BaseRepositoryImpl;
+import io.ddd4j.kit.lang.MappingKit;
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -48,6 +51,17 @@ class OrderJdbiTest {
         jdbi.useTransaction(handle -> {
             var configs = BaseRepositoryImpl.bind(Configurations.class, handle, "cfg-a");
             var other = BaseRepositoryImpl.bind(Configurations.class, handle, "cfg-b");
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "workRecord")).isEqualTo(WorkRecord.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", WorkRecord.class)).isEqualTo(WorkQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", WorkQuery.class)).isEqualTo(WorkRecord.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", WorkRecord.class)).isEqualTo(WorkRecord.class);
+            assertThatThrownBy(() -> RepositoryRegistry.repository(WorkRecord.class)).isInstanceOf(BizRuntimeException.class);
+            assertThat(configs.withRepository(() -> {
+                assertThat(RepositoryRegistry.repositoryForQuery(WorkQuery.class)).isSameAs(configs);
+                assertThat(other.withRepository(() -> RepositoryRegistry.repository(WorkRecord.class))).isSameAs(other);
+                return RepositoryRegistry.repository(WorkRecord.class);
+            })).isSameAs(configs);
+            assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(WorkQuery.class)).isInstanceOf(BizRuntimeException.class);
             configs.save(WorkRecord.record("unrelated", "default", null));
             var deleted = configs.save(WorkRecord.record("deleted", "default", null));
             configs.removeById(deleted.id());

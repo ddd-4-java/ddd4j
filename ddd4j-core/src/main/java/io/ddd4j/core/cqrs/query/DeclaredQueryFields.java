@@ -14,7 +14,9 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
+import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
 import io.ddd4j.kit.lang.ReflectKit;
 import org.apache.commons.lang3.reflect.FieldUtils;
 
@@ -40,8 +42,12 @@ final class DeclaredQueryFields {
             if (Objects.isNull(model)) {
                 return List.of();
             }
-            Set<String> properties = DomainModelHelper.getModelInfo(model, DeclaredQueryFields.class, name -> name).getFieldList().stream()
-                    .map(info -> info.getProperty()).collect(Collectors.toSet());
+            DomainModelInfo<?> modelInfo = DomainModelHelper.getModelInfo(model, DeclaredQueryFields.class, name -> name);
+            if (Objects.isNull(modelInfo)) {
+                return List.of();
+            }
+            Set<String> properties = Objects.requireNonNull(modelInfo).getFieldList().stream()
+                    .map(DomainFieldInfo::getProperty).collect(Collectors.toSet());
             var bindings = new ArrayList<Binding>();
             var seen = new HashSet<String>();
             for (Field field : FieldUtils.getAllFieldsList(type)) {
@@ -71,11 +77,17 @@ final class DeclaredQueryFields {
             throw new IllegalArgumentException("Declare the query model before using alternatives");
         }
         var metadata = DomainModelHelper.getModelInfo(model, DeclaredQueryFields.class, name -> name);
+        if (Objects.isNull(metadata)) {
+            throw new IllegalArgumentException("Declare the query model before using alternatives");
+        }
         var group = new LinkedHashMap<String, LambdaCondition>();
         values.forEach((name, value) -> {
             QueryField field = Objects.nonNull(metadata.findField(name)) ? new QueryField(name, "=") : QueryField.parse(name);
             if (Objects.isNull(metadata.findField(field.property())) || Objects.isNull(value)) {
                 throw new IllegalArgumentException("Expected a mapped field and a value: " + name);
+            }
+            if (field.emptyPattern(value)) {
+                return;
             }
             LambdaCondition condition = field.condition(model, value);
             if (condition.value() instanceof Collection<?> items && items.isEmpty()) {
@@ -95,7 +107,7 @@ final class DeclaredQueryFields {
         Class<?> modelType = Query.modelType(query.getClass());
         for (Binding binding : bindings) {
             Object value = ReflectKit.getFieldValue(query, binding.field);
-            if (Objects.nonNull(value)) {
+            if (Objects.nonNull(value) && !binding.predicate.emptyPattern(value)) {
                 LambdaCondition condition = binding.predicate.condition(modelType, value);
                 if (!(condition.value() instanceof Collection<?> items && items.isEmpty()) && !result.contains(condition)) {
                     result.add(condition);

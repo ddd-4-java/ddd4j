@@ -20,6 +20,7 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.StringEntityId;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.exception.BizRuntimeException;
+import io.ddd4j.kit.lang.MappingKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,34 @@ class RepositoryRegistryTest {
         RepositoryRegistry.unregister(Order.class);
         RepositoryRegistry.unregister(TestAggregate.class);
         RepositoryRegistry.unregisterQuery(OrderQuery.class);
+    }
+
+    @Test
+    void modelOnlyRegistrationMapsRowWithoutClaimingAnyQuery() {
+        RepositoryRegistry.register(Order.class, OrderRow.class, null, globalRepo);
+        assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);
+        assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "order")).isEqualTo(Order.class);
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Order.class)).isEqualTo(OrderRow.class);
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", OrderRow.class)).isEqualTo(Order.class);
+        assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(OrderQuery.class))
+                .isInstanceOf(BizRuntimeException.class);
+    }
+
+    @Test
+    void failedNestedScopeRestoresOuterQueryAndThenRemovesLocalRepository() {
+        RepositoryRegistry.withRepository(Order.class, globalRepo, () -> {
+            assertThatThrownBy(() -> RepositoryRegistry.withRepository(Order.class, threadRepo, () -> {
+                assertThat(new OrderQuery().repository()).isSameAs(threadRepo);
+                throw new IllegalStateException("rollback");
+            })).isInstanceOf(IllegalStateException.class).hasMessage("rollback");
+            assertThat(new OrderQuery().repository()).isSameAs(globalRepo);
+            return true;
+        });
+        assertThatThrownBy(() -> RepositoryRegistry.repository(Order.class)).isInstanceOf(BizRuntimeException.class);
+        assertThatThrownBy(() -> new OrderQuery().repository()).isInstanceOf(BizRuntimeException.class);
+    }
+
+    private static final class OrderRow {
     }
 
     @Test

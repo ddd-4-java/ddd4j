@@ -21,6 +21,7 @@ import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryOrder;
+import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainModel;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
@@ -30,7 +31,6 @@ import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.BeanKit;
-import io.ddd4j.kit.lang.MappingKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.Getter;
@@ -135,25 +135,15 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper must not be null");
         this.modelClass = Objects.requireNonNull(modelClass, "modelClass must not be null");
         this.persistenceClass = Objects.requireNonNull(persistenceClass, "persistenceClass must not be null");
-        this.queryClass = null;
+        this.queryClass = resolveClassArg(3);
         this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceClass, this::toColumn);
         registerToRegistry();
     }
 
-    /**
-     * inherit。
-     */
-    private void registerToRegistry() {
-        if (Objects.nonNull(modelClass) && Objects.nonNull(queryClass)) {
-            MappingKit.map("MODEL_NAME", StrKit.uncapitalize(modelClass.getSimpleName()), modelClass);
-            MappingKit.map("MODEL_QUERY", modelClass, queryClass);
-            MappingKit.map("MODEL_QUERY", queryClass, modelClass);
-            MappingKit.map("MODEL_PO", modelClass, persistenceClass);
-            MappingKit.map("MODEL_PO", persistenceClass, modelClass);
-            RepositoryRegistry.register(modelClass, queryClass, this);
-        } else if (Objects.nonNull(modelClass)) {
-            RepositoryRegistry.register(modelClass, this);
-        }
+    /** {@inheritDoc} */
+    @Override
+    public final void registerToRegistry() {
+        RepositoryRegistry.register(modelClass, persistenceClass, queryClass, this);
     }
 
     // ========================= Repository SPI 实现 =========================
@@ -458,19 +448,24 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     }
 
     private void fillRequested(Query<M> query, List<M> records) {
-        if (!records.isEmpty() && StrKit.isNotBlank(query.getFills())) {
+        if (!records.isEmpty() && query.shouldFill()) {
             fill(query, records);
         }
     }
 
     /**
-     * 通过<code>findList(query).stream()</code>、<code>findList(query)</code>处理当前调用。
+     * 带投影时在原生 Mapper 的可见行上统计。普通查询保留聚合映射与回填。
      *
      * @param query 交给查询处理器或仓储的查询条件
      * @return 此操作产生的<code>List&lt;Map&lt;String, Object&gt;&gt;</code>结果
      */
     @Override
     public List<Map<String, Object>> maps(Query<M> query) {
+        if (query.hasProjections()) {
+            var items = query.getProjections();
+            List<Map<String, Object>> results = queryMapper(query, 0, -1, false);
+            return results.stream().map(row -> QueryProjection.namedRow(items, row)).toList();
+        }
         return findList(query).stream()
                 .map(this::toMap)
                 .collect(java.util.stream.Collectors.toList());
@@ -538,6 +533,9 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      * @return 满足条件的持久化对象
      */
     protected List<P> selectRows(Query<M> query, long offset, long limit) {
+        if (Objects.nonNull(query)) {
+            query.requireEntityQuery();
+        }
         if (limit == 0) {
             return List.of();
         }
@@ -551,6 +549,9 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      * @return 数据库中的匹配记录数
      */
     protected long countRows(Query<M> query) {
+        if (Objects.nonNull(query)) {
+            query.requireEntityQuery();
+        }
         return this.<Long>queryMapper(query, 0, -1, true).get(0);
     }
 
@@ -563,7 +564,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         List<LambdaCondition> orders = count || Objects.isNull(query) ? List.of()
                 : QueryOrder.resolve(query, persistenceClass, name -> sortProperty(name, resultMap));
         var compiled = new MapperSelectQuery(session, base.getBoundSql(null), query, condition -> queryColumn(condition, resultMap),
-                offset, limit, count, orders, !count && limit >= 0
+                name -> domainColumn(name, resultMap), offset, limit, count, orders, !count && limit >= 0
                         ? columnForProperty(defaultSortProperty(resultMap), resultMap) : null);
         return compiled.execute(session, base, count);
     }
@@ -591,6 +592,10 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         if (condition.propertyRef().isPersistence()) {
             return columnForProperty(property, rows);
         }
+        return domainColumn(property, rows);
+    }
+
+    private String domainColumn(String property, ResultMap rows) {
         var info = domainModelInfo.findField(property);
         if (Objects.isNull(info)) {
             throw new IllegalArgumentException("Unknown domain query property: " + property);

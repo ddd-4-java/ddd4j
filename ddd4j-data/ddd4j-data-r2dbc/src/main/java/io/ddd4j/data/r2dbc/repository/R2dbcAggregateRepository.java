@@ -1,11 +1,15 @@
 package io.ddd4j.data.r2dbc.repository;
 
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.kit.lang.StrKit;
 import io.r2dbc.spi.Connection;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.context.Context;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -28,6 +32,7 @@ public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
     protected Connection connection;
     /** 业务事务绑定的租户标识，同时用于写入与可见性判断。 */
     protected String tenantId;
+    private Class<M> registeredModel;
 
     /** 供事务工厂创建空业务子类。 */
     protected R2dbcAggregateRepository() {
@@ -55,6 +60,47 @@ public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
         }
         this.connection = Objects.requireNonNull(connection, "connection");
         this.tenantId = tenantId;
+        registerToRegistry();
+    }
+
+    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
+    protected Class<? extends Query<M>> resolveQueryClass() {
+        return null;
+    }
+
+    /** 登记模型映射。响应式实例只能随订阅传递，不能注入同步仓储表。 */
+    public final void registerToRegistry() {
+        registeredModel = RepositoryRegistry.registerMappings(this, resolveQueryClass());
+    }
+
+    /**
+     * 通过 {@code publisher.contextWrite(repository::withRepository)} 绑定当前订阅。
+     * @param context 外层订阅上下文
+     * @return 仅当前上游可见的仓储作用域
+     */
+    public final Context withRepository(Context context) {
+        return context.put(RepositoryRegistry.key(registeredModel), this);
+    }
+
+    /**
+     * 按查询所属模型在订阅时查找仓储，不跨连接缓存实例。
+     * @param queryType 业务查询类型
+     * @param repositoryType 期望的响应式仓储类型
+     * @param <R> 响应式仓储
+     * @return 当前订阅的仓储，缺少绑定时发出错误信号
+     */
+    public static <R extends R2dbcAggregateRepository<?, ?, ?>> Mono<R> repositoryForQuery(
+            Class<? extends Query<?>> queryType, Class<R> repositoryType) {
+        return Mono.deferContextual(context -> {
+            Class<?> model = Query.modelType(queryType);
+            if (Objects.nonNull(model)) {
+                Object repository = context.getOrDefault(RepositoryRegistry.key(model), null);
+                if (repositoryType.isInstance(repository)) {
+                    return Mono.just(repositoryType.cast(repository));
+                }
+            }
+            return Mono.error(new BizRuntimeException("Reactive repository not found for query {}", queryType.getName()));
+        });
     }
 
     /**

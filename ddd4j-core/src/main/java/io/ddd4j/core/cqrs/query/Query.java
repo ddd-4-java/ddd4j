@@ -17,6 +17,7 @@ package io.ddd4j.core.cqrs.query;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.exception.BizRuntimeException;
@@ -26,7 +27,9 @@ import io.ddd4j.kit.lang.SFunction;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.*;
 import org.apache.commons.lang3.reflect.TypeUtils;
+import org.jspecify.annotations.NonNull;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
@@ -81,10 +84,12 @@ import java.util.*;
 public abstract class Query<M extends AggregateRoot<?>> implements Serializable {
 
     /** 保持 2.0.x 既有查询对象的 Java 序列化兼容性。 */
+    @Serial
     private static final long serialVersionUID = -6769426760371971293L;
+
     private static final ClassValue<Class<?>> MODEL_TYPES = new ClassValue<>() {
         @Override
-        protected Class<?> computeValue(Class<?> type) {
+        protected Class<?> computeValue(@NonNull Class<?> type) {
             return TypeUtils.getRawType(Query.class.getTypeParameters()[0], type);
         }
     };
@@ -146,6 +151,12 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     @ToString.Exclude
     @JsonIgnore
     private boolean ignoreTenantId = false;
+
+    /** 仅用于 map 和 maps 的领域统计项。 */
+    @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient List<QueryProjection> projections;
 
     /** 业务指定的备选条件，同名字段优先于关键词条件。 */
     @JsonIgnore
@@ -778,6 +789,118 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
+     * 为结果字段指定业务名称。
+     * @param <Q> 查询类型
+     * @param column 领域属性
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectAs(SFunction<M, ?> column, String alias) {
+        return project(QueryProjection.Kind.COLUMN, LambdaKit.resolve(column), alias);
+    }
+
+    /**
+     * 汇总数值字段，空集合遵循数据库 SUM 的空值语义。
+     * @param <Q> 查询类型
+     * @param column 数值属性
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectSum(SFunction<M, ? extends Number> column, String alias) {
+        return project(QueryProjection.Kind.SUM, LambdaKit.resolve(column), alias);
+    }
+
+    /**
+     * 统计匹配的行数。
+     * @param <Q> 查询类型
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectCount(String alias) {
+        return project(QueryProjection.Kind.COUNT, null, alias);
+    }
+
+    /**
+     * 统计属性值非空的行数。
+     * @param <Q> 查询类型
+     * @param column 领域属性
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectCount(SFunction<M, ?> column, String alias) {
+        return project(QueryProjection.Kind.COUNT, LambdaKit.resolve(column), alias);
+    }
+
+    private <Q extends Query<M>> Q project(QueryProjection.Kind kind, String property, String alias) {
+        var item = new QueryProjection(kind, property, alias);
+        if (Objects.isNull(projections)) {
+            projections = new ArrayList<>();
+        }
+        projections.add(item);
+        return (Q) this;
+    }
+
+    /** @return 是否声明了带别名的选列或汇总项 */
+    @JsonIgnore
+    public boolean hasProjections() {
+        return CollKit.isNotEmpty(projections);
+    }
+
+    /** 防止把统计结果误当成完整的业务聚合。 */
+    public void requireEntityQuery() {
+        if (hasProjections()) {
+            throw new IllegalArgumentException("Use map() or maps() for projected results");
+        }
+    }
+
+    /**
+     * 只解析业务属性。汇总中出现的普通列必须分组，以免不同数据库返回不同的值。
+     * @return 普通选择列和带别名的统计列
+     */
+    @JsonIgnore
+    public List<QueryProjection> getProjections() {
+        var items = new ArrayList<QueryProjection>();
+        for (String name : getSelectColumns()) {
+            items.add(new QueryProjection(QueryProjection.Kind.COLUMN, name, name));
+        }
+        if (!hasProjections()) {
+            return List.copyOf(items);
+        }
+        items.addAll(projections);
+        if (StrKit.hasText(having)) {
+            throw new IllegalArgumentException("Use a dedicated mapper for custom HAVING expressions");
+        }
+        Class<?> model = modelType(getClass());
+        if (Objects.isNull(model)) {
+            throw new IllegalArgumentException("Declare the query model before projecting");
+        }
+        var metadata = DomainModelHelper.getModelInfo(model, DeclaredQueryFields.class, name -> name);
+        var groups = new HashSet<>(getGroupByColumns());
+        if (groups.stream().anyMatch(name -> Objects.isNull(metadata.findField(name)))) {
+            throw new IllegalArgumentException("Group by a mapped domain property");
+        }
+        boolean grouped = !groups.isEmpty() || items.stream().anyMatch(item -> item.kind() != QueryProjection.Kind.COLUMN);
+        for (var order : getOrderByConditions()) {
+            if (!order.isOrderBy() || (grouped && (!order.propertyRef().isDomain() || !groups.contains(order.property())))) {
+                throw new IllegalArgumentException("Order a grouped result by its group fields");
+            }
+        }
+        var aliases = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (var item : items) {
+            if (!aliases.add(item.alias())) {
+                throw new IllegalArgumentException("Duplicate projection alias: " + item.alias());
+            }
+            if (Objects.nonNull(item.property()) && Objects.isNull(metadata.findField(item.property()))) {
+                throw new IllegalArgumentException("Unknown projection field: " + item.property());
+            }
+            if (grouped && item.kind() == QueryProjection.Kind.COLUMN && !groups.contains(item.property())) {
+                throw new IllegalArgumentException("Missing group field: " + item.property());
+            }
+        }
+        return List.copyOf(items);
+    }
+
+    /**
      * 添加分组查询条件。
      *
      * @param <Q>     具体查询子类型
@@ -928,6 +1051,15 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
+     * 业务查询可覆盖本方法，支持默认填充或以业务标志选择关联。
+     * @return 查询有结果时是否调用仓储的批量填充
+     */
+    @JsonIgnore
+    public boolean shouldFill() {
+        return StrKit.hasText(fills);
+    }
+
+    /**
      * 判断是否请求填充指定关联字段。
      *
      * @param fill 待检查的关联字段名
@@ -994,7 +1126,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
      */
     @JsonIgnore
     public boolean hasSelect() {
-        return CollKit.isNotEmpty(selectColumns);
+        return CollKit.isNotEmpty(selectColumns) || hasProjections();
     }
 
     /**
@@ -1149,7 +1281,6 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
      * @throws IllegalStateException 匹配结果超过一条
      */
     public Optional<M> findExactlyOne() {
-        this.with();
         List<M> matches = list();
         if (matches.size() > 1) {
             throw new IllegalStateException("Expected exactly one result for " + getClass().getSimpleName()

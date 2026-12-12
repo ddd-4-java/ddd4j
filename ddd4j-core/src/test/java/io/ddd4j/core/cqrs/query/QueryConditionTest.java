@@ -104,6 +104,26 @@ class QueryConditionTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void ignoresEmptySearchTermsAndDeduplicatesCsvAndCollectionFilters() {
+        var query = new SearchQuery();
+        query.idIn = "A, B,,A";
+        query.statusNotIn = List.of("cancelled", "paid", "cancelled");
+        query.statusLike = "";
+        assertThat(query.getWhereConditions()).extracting(LambdaCondition::value)
+                .containsExactlyInAnyOrder(List.of("A", "B"), List.of("cancelled", "paid"));
+        query.keyword("idLike,statusLike", "");
+        assertThat(query.getOrConditions()).isEmpty();
+        assertThatThrownBy(() -> new OrderQuery().selectCount("total").groupBy(Order::getStatus)
+                .orderByAsc(Order::getCreatedAt).getProjections()).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    static final class SearchQuery extends Query<Order> {
+        String idIn;
+        List<String> statusNotIn;
+        String statusLike;
+    }
+
     static class CommonQuery<T extends AggregateRoot<?>> extends Query<T> {
         String status;
     }

@@ -283,6 +283,16 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
     // ========================= 聚合填充 =========================
 
     /**
+     * 处理聚合主动发起的单条回填。默认复用批量扩展点，未覆盖批量方法时再逐条分派。
+     * 业务仓储只需实现一种 fill，适配器可按自身的单条和批量委派方向选择入口。
+     * @param query 查询条件
+     * @param model 发起回填的聚合
+     */
+    default void fillOne(Query<M> query, M model) {
+        fill(query, List.of(model));
+    }
+
+    /**
      * 数据聚合填充（从其他聚合补充数据到当前聚合根）。
      *
      * @param query 查询条件

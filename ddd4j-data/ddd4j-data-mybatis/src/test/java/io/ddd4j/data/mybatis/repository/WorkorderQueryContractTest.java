@@ -54,6 +54,11 @@ class WorkorderQueryContractTest {
 
             assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "config")).isEqualTo(Config.class);
             assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Config.class)).isEqualTo(ConfigQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", ConfigQuery.class)).isEqualTo(Config.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Config.class)).isEqualTo(ConfigRow.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", ConfigRow.class)).isEqualTo(Config.class);
+            assertThat(RepositoryRegistry.repository(Config.class)).isSameAs(configs);
+            assertThat(RepositoryRegistry.repositoryForQuery(ConfigQuery.class)).isSameAs(configs);
             var q = new ConfigQuery();
             q.setConfigCode("dispatch");
             var config = q.first();
@@ -119,6 +124,9 @@ class WorkorderQueryContractTest {
             var summary = new TechnicianQuery();
             summary.setShopId(8L);
             assertThat(summary.selectCount("quantity").map()).containsEntry("quantity", 4L);
+            var noRows = new TechnicianQuery();
+            noRows.setShopId(99L);
+            assertThat(noRows.selectSum(Technician::getAppointmentId, "total").map()).containsEntry("total", null);
 
             // 只提交变更字段，按编码筛选后仍可读到原编码，其他租户不受影响。
             q.setConfigCode("dispatch");

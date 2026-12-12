@@ -17,6 +17,13 @@ import java.util.Optional;
 public interface AggregateCrudRepository<M extends AggregateRoot<?>, ID extends Serializable> extends Repository<M, ID> {
 
     /**
+     * 登记模型、持久化类型及可选的默认查询。充血查询通过
+     * {@link RepositoryRegistry#repositoryForQuery(Class)} 查找当前仓储。
+     * 绑定具体事务或租户的实例只在宿主的仓储作用域内可见。
+     */
+    void registerToRegistry();
+
+    /**
      * 按主键获取可见聚合，未命中返回 null。
      *
      * @param id 主键

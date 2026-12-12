@@ -377,7 +377,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
     public <Q extends Query> void fill(Q query) {
         Repository repo = repository();
         if (Objects.nonNull(repo)) {
-            ((Repository) repo).fill(query, this);
+            repo.fillOne(query, this);
         }
     }
 

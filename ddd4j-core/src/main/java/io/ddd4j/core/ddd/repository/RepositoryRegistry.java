@@ -18,7 +18,11 @@ import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.model.DomainObjectMapper;
 import io.ddd4j.core.exception.BizRuntimeException;
+import io.ddd4j.kit.lang.MappingKit;
+import io.ddd4j.kit.lang.StrKit;
+import org.apache.commons.lang3.reflect.TypeUtils;
 
 import java.util.Map;
 import java.util.Objects;
@@ -94,6 +98,63 @@ public final class RepositoryRegistry {
      */
     public static String key(Class<?> modelClass) {
         return PREFIX + modelClass.getName();
+    }
+
+    /**
+     * 注册宿主管理的同步仓储及其类型映射。未声明具体 Query 时仅按聚合查找实例。
+     *
+     * @param modelClass 聚合类型
+     * @param persistenceClass 持久化类型
+     * @param queryClass 默认业务查询类型，可为空
+     * @param repository 宿主管理的仓储
+     * @param <M> 聚合类型
+     */
+    public static <M extends AggregateRoot<?>> void register(Class<M> modelClass, Class<?> persistenceClass,
+            Class<? extends Query<M>> queryClass, Repository<M, ?> repository) {
+        if (Objects.isNull(modelClass)) {
+            return;
+        }
+        registerMappings(modelClass, persistenceClass, queryClass);
+        if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
+            register(modelClass, queryClass, repository);
+        } else {
+            register(modelClass, repository);
+        }
+    }
+
+    /**
+     * 仅登记类型。持有租户、事务或连接的仓储不能作为进程级默认实例。
+     * @param modelClass 聚合类型
+     * @param persistenceClass 持久化类型
+     * @param queryClass 默认业务查询类型，可为空
+     */
+    public static void registerMappings(Class<?> modelClass, Class<?> persistenceClass,
+                                        Class<? extends Query> queryClass) {
+        MappingKit.map("MODEL_NAME", StrKit.uncapitalize(modelClass.getSimpleName()), modelClass);
+        if (Objects.nonNull(persistenceClass)) {
+            MappingKit.map("MODEL_PO", modelClass, persistenceClass);
+            MappingKit.map("MODEL_PO", persistenceClass, modelClass);
+        }
+        if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
+            MappingKit.map("MODEL_QUERY", modelClass, queryClass);
+            MappingKit.map("MODEL_QUERY", queryClass, modelClass);
+        }
+    }
+
+    /**
+     * 从仓储的映射泛型取得聚合与行类型，登记类型后返回作用域查找使用的聚合类型。
+     * @param mapper 当前仓储
+     * @param queryClass 默认业务查询类型，可为空
+     * @param <M> 聚合类型
+     * @return 聚合类型
+     */
+    @SuppressWarnings("unchecked")
+    public static <M extends AggregateRoot<?>> Class<M> registerMappings(
+            DomainObjectMapper<M, ?> mapper, Class<? extends Query<M>> queryClass) {
+        Class<?> model = TypeUtils.getRawType(DomainObjectMapper.class.getTypeParameters()[0], mapper.getClass());
+        Class<?> row = TypeUtils.getRawType(DomainObjectMapper.class.getTypeParameters()[1], mapper.getClass());
+        registerMappings(Objects.requireNonNull(model, "Unresolved aggregate type"), row, queryClass);
+        return (Class<M>) model;
     }
 
     /**

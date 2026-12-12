@@ -13,7 +13,7 @@
 
 业务调用以聚合根为参数。单条使用 `save`、`getById`、`saveOrUpdate`、`updateById`、`removeById`，集合使用 `saveBatch`、`listByIds`、`updateBatchById`、`saveOrUpdateBatch`、`removeByIds`。写入返回带主键的聚合，删除反映实际命中。同步查询缺失时 `getById` 返回 null，`getOptById` 返回空 Optional；R2DBC 查询以空信号表示。更新不能插入不可见记录。仓储的 `save`、`saveBatch` 专用于新增，更新未命中时同步返回 null，响应式查询和更新返回空。领域实例的 `aggregate.save()` 保留既有保存或更新语义。
 
-Jdbi 和 R2DBC 的单表仓储从子类泛型取得聚合、持久化行和主键类型，构造器只接收宿主事务中的 Handle 或 Connection 及当前租户。行类名去掉尾部 PO 后按驼峰转下划线生成表名，`@Table(name = "…")` 可指定实际表名。默认主键为数据库生成的 id；聚合预分配的主键使用 `@Id`。显式标记的主键由数据库生成时，同时标记 `@Id` 和 `@GeneratedValue(strategy = GenerationType.IDENTITY)`。同名字段沿约定转换，异名列可用 `@Column(name = "…")` 或 `@DomainField(column = …)` 声明。
+Jdbi 和 R2DBC 的单表仓储从子类泛型取得聚合、持久化行、默认查询和主键类型，构造器只接收宿主事务中的 Handle 或 Connection 及当前租户。行类名去掉尾部 PO 后按驼峰转下划线生成表名，`@Table(name = "…")` 可指定实际表名。默认主键为数据库生成的 id；聚合预分配的主键使用 `@Id`。显式标记的主键由数据库生成时，同时标记 `@Id` 和 `@GeneratedValue(strategy = GenerationType.IDENTITY)`。同名字段沿约定转换，异名列可用 `@Column(name = "…")` 或 `@DomainField(column = …)` 声明。
 
 Jdbi 和 R2DBC 直接持久化聚合时沿用标准订单的五个审计字段。独立 PO 按自身及父类声明的字段管理创建和更新审计。两种写法的查询、更新与逻辑删除都按租户及活动标记过滤，默认使用表中的 `tenant_id` 和 `deleted`。已有业务表可通过 `@TenantId`、`@OnCreate`、`@OnUpdate` 声明租户及时间字段，在 `deleted` 属性上用 `@Column(name = "del_flag")` 映射非标逻辑删除列。Java 的 `transient` 字段与标记 `@Transient` 的字段跳过持久化。两个适配器只取 Jakarta Persistence 注解元数据，Jdbi 与 R2DBC 继续执行 SQL。更新保留原记录的主键、租户和创建审计。
 
@@ -37,7 +37,19 @@ Spring 泛型领域事件沿用租户和策略键条件。延迟发布及 MQ 消
 
 ## 工单读取与提交后的应用行为
 
-- 业务 Query 默认仅在请求关联时触发批量回填。SOP 模板可以始终回填步骤，项目分类可以按查询标志决定是否回填。允许覆盖一次 `shouldFill()` 控制这类需求，空结果跳过回填，手工填充单个聚合也能复用批量实现。严格唯一查询的准备钩子只执行一次。
+- 业务 Query 默认仅在请求关联时触发批量回填。SOP 模板可以始终回填步骤，项目分类可以按查询标志决定是否回填。允许覆盖一次 `shouldFill()` 控制这类需求，空结果跳过回填，手工填充单个聚合也能复用批量实现，MyBatis-Plus 已有的单条回填重写仍生效。严格唯一查询的准备钩子只执行一次，保留既有查询基类的序列化版本。
 - 按一页订单编号查询未支付的笔数、应付合计，以及按日期、状态汇总时，使用领域方法引用和别名表达分组字段、COUNT 和 SUM，在数据库中汇总。分组与常规查询共用租户、逻辑删除和筛选条件。普通字段必须属于分组，别名不重复，拒绝 SQL 表达式作为别名。汇总走 map/maps，全量返回匹配分组，不套默认页大小，不触发实体回填。六种适配器沿用宿主事务，R2DBC 通过发布者返回结果。
 - 分页可逐条转换或整页替换记录，同时保留总数、当前页、大小及扩展统计。新旧页的扩展 Map 可独立修改，空页允许补充统计。
 - Spring 同步事务中的应用可显式选择提交后发布领域事件。真实事务提交才发布，回滚不发布，未进入事务时立即发布。保留原有立即发布的返回值与语义，不承诺跨进程可靠投递。
+- 工单使用逗号分隔字符串和集合传入 In/NotIn。声明式查询按输入顺序去重，忽略空的模糊搜索词，保留原等值查询语义。统计排序只允许分组字段，空结果的 SUM 保留空值。
+- MyBatis-Plus 中的报价列表按字段泛型读写，两个不同元素类型的列表不共享反序列化类型。按字段选择旧版空列表语义时，空列表写为 SQL NULL，数据库 NULL 或空白串读为可编辑空列表。其余 JSON 字段沿用框架原生处理器。
+- 通用 JSON 列表转换由 Easy4J 管理。原生 MyBatis 的 `mybatis-enhance-typehandler` 提供可选的空列表读取语义，既有 `ListTypeHandler` 读取空列仍返回 null。Plus 的 `mybatis-plus-enhance-extension` 复用字段泛型和原生 Jackson 配置。DDD4J 只在工单集成用例中消费上游类型，不保留处理器或转发类。
+
+## 聚合仓储注册
+
+同步适配器实现 `AggregateCrudRepository.registerToRegistry()`，R2DBC 提供同名入口并保持响应式。仓储取得类型后登记模型名和双向 Model/PO 映射。声明具体 Query 时登记双向 Model/Query 映射，不把通用 Query 当成业务查询。普通业务仓储仍允许空类。
+
+宿主管理的同步仓储支持按模型和已声明的 Query 查找同一实例。持有事务资源或固定租户的仓储只在当前作用域提供实例，嵌套及异常退出后恢复外层绑定。响应式实例随订阅传播，不向同步注册表泄漏连接。验收覆盖构造与工厂绑定、重复注册、查询反查、租户隔离及作用域退出。
+
+
+JPA、Panache、Jdbi 和 R2DBC 仓储统一声明 `<M, P, Q extends Query<M>, ID>`，MyBatis 两种实现保留首位 Mapper 泛型。具体查询类型由仓储泛型解析，不要求业务仓储覆写方法。仅使用 CRUD 时可显式声明 `Query<M>`，不得把公共基类写入业务查询索引。验证空类注册后能双向查找具体 Query，其他同模型的查询仍能在事务内执行，Jdbi 和 R2DBC 的主键类型取自 ID。

@@ -4,7 +4,6 @@ import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.panache.entity.TenantAwareEntity;
 import io.ddd4j.data.panache.repository.PanacheAggregateRepository;
 import io.ddd4j.data.relational.internal.JpaConditionalUpdate;
@@ -23,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 /**
  * 普通业务表的 Panache 仓储基类。实体映射和事务沿用宿主的 Panache 仓储。
@@ -64,15 +62,6 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
         String idProperty = entity.getId(entity.getIdType().getJavaType()).getName();
         base.bindRows(rows, idProperty, tenantId);
         return repository;
-    }
-
-    /**
-     * @param <T> 操作结果类型
-     * @param action 本次同步调用中的模型与查询操作
-     * @return 操作结果
-     */
-    public <T> T withRepository(Supplier<T> action) {
-        return RepositoryRegistry.withRepository(modelType, this, action);
     }
 
     /** {@inheritDoc} */

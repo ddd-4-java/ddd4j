@@ -224,8 +224,8 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
             var order = new StringJoiner(", ");
             for (var condition : query.getOrderByConditions()) {
                 String column = queryColumn(condition.propertyRef());
-                if (!condition.isOrderBy() || !groups.contains(column)) {
-                    throw new IllegalArgumentException("Expected ordering by a grouping field");
+                if (!condition.isOrderBy()) {
+                    throw new IllegalArgumentException("Invalid sort direction");
                 }
                 order.add(column + " " + condition.operator());
             }
@@ -295,7 +295,8 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
      * @return 当前事务中执行的更新语句
      */
     public String patchSql(M changes, Query<M> query, String tenantId, LocalDateTime now, List<Object> parameters) {
-        if (!query.hasConditions() || query.hasSet() || query.hasProjections()) {
+        query.requireEntityQuery();
+        if (!query.hasConditions() || query.hasSet()) {
             throw new IllegalArgumentException("A patch requires query predicates and supplies its own assignments");
         }
         var assignments = new StringJoiner(", ");

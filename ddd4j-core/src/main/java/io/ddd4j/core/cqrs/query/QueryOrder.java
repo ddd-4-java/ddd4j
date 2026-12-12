@@ -15,6 +15,7 @@
 package io.ddd4j.core.cqrs.query;
 
 import io.ddd4j.annotation.orm.OrderBy;
+import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.kit.lang.StrKit;
 
@@ -58,9 +59,12 @@ public final class QueryOrder {
             throw new IllegalArgumentException("Declare the query model before sorting");
         }
         var metadata = DomainModelHelper.getModelInfo(model, DeclaredQueryFields.class, name -> name);
+        if (Objects.isNull(metadata)) {
+            throw new IllegalArgumentException("Unknown domain model: " + model.getName());
+        }
         return parse(declarations, name -> {
             String property = Objects.nonNull(metadata.findField(name)) ? name : metadata.getFieldList().stream()
-                    .map(field -> field.getProperty())
+                    .map(DomainFieldInfo::getProperty)
                     .filter(key -> name.equals(StrKit.toUnderlineCase(key)))
                     .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown domain sort field: " + name));
             return new PropertyRef(PropertySpace.DOMAIN, model, property);

@@ -1,12 +1,13 @@
 package io.ddd4j.data.mybatisplus.repository;
 
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.data.mybatisplus.context.Ddd4jTenantContext;
 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
+import io.ddd4j.kit.lang.MappingKit;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.ibatis.annotations.Param;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -25,6 +27,7 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler;
 
 import java.util.List;
 import java.util.Map;
@@ -39,8 +42,7 @@ class WorkorderQueryContractTest {
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
             .withInitScript("workorder/query-contract.sql");
 
-    @Test
-    void emptyConfigRepositoryAndPagedTechnicianAppointments() {
+    private MybatisConfiguration configuration() {
         var configuration = new MybatisConfiguration();
         configuration.setMapUnderscoreToCamelCase(true);
         configuration.setEnvironment(new Environment("work", new JdbcTransactionFactory(),
@@ -48,6 +50,47 @@ class WorkorderQueryContractTest {
         configuration.addInterceptor(new Ddd4jMybatisConfigurer().tenant("tenant_id", table -> false).build());
         configuration.addMapper(ConfigMapper.class);
         configuration.addMapper(TechnicianMapper.class);
+        return configuration;
+    }
+
+    @Test
+    void mapsTwoListFieldsWithTheEnhanceHandler() {
+        var configuration = configuration();
+        configuration.addMapper(PricesMapper.class);
+        var tenants = new Ddd4jTenantContext();
+        try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession(false);
+             var current = tenants.open("a")) {
+            var mapper = session.getMapper(PricesMapper.class);
+            var row = new Prices();
+            row.setId(3L);
+            row.setProviders(List.of(new Provider(16)));
+            row.setRegions(List.of(new Region("HZ")));
+            assertThat(mapper.updateById(row)).isOne();
+            var reloaded = mapper.selectById(3L);
+            assertThat(reloaded.getProviders()).containsExactly(new Provider(16));
+            assertThat(reloaded.getRegions()).containsExactly(new Region("HZ"));
+            session.rollback();
+        }
+    }
+
+    record Provider(int price) {}
+    record Region(String city) {}
+
+    @Getter @Setter
+    @TableName(value = "work_config", autoResultMap = true)
+    static class Prices {
+        @TableId private Long id;
+        @TableField(value = "config_code", typeHandler = JsonListTypeHandler.class)
+        private List<Provider> providers;
+        @TableField(value = "config_value", typeHandler = JsonListTypeHandler.class)
+        private List<Region> regions;
+    }
+
+    interface PricesMapper extends BaseMapper<Prices> {}
+
+    @Test
+    void emptyConfigRepositoryAndPagedTechnicianAppointments() {
+        var configuration = configuration();
         var tenants = new Ddd4jTenantContext();
         try (var session = new MybatisSqlSessionFactoryBuilder().build(configuration).openSession(false); var current = tenants.open("a")) {
             var configs = new Configurations();
@@ -55,6 +98,13 @@ class WorkorderQueryContractTest {
             var technicians = new Technicians();
             technicians.setBaseMapper(session.getMapper(TechnicianMapper.class));
 
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "config")).isEqualTo(Config.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Config.class)).isEqualTo(ConfigQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", ConfigQuery.class)).isEqualTo(Config.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Config.class)).isEqualTo(ConfigRow.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", ConfigRow.class)).isEqualTo(Config.class);
+            assertThat(RepositoryRegistry.repository(Config.class)).isSameAs(configs);
+            assertThat(RepositoryRegistry.repositoryForQuery(ConfigQuery.class)).isSameAs(configs);
             var q = new ConfigQuery();
             q.setConfigCode("dispatch");
             var config = q.first();
@@ -128,6 +178,9 @@ class WorkorderQueryContractTest {
             var summary = new TechnicianQuery();
             summary.setShopId(8L);
             assertThat(summary.selectCount("quantity").map()).containsEntry("quantity", 4L);
+            var noRows = new TechnicianQuery();
+            noRows.setShopId(99L);
+            assertThat(noRows.selectSum(Technician::getAppointmentId, "total").map()).containsEntry("total", null);
 
             // 只提交变更字段，按编码筛选后仍可读到原编码，其他租户不受影响。
             q.setConfigCode("dispatch");

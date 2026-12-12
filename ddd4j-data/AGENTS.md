@@ -46,7 +46,11 @@ JPA、MyBatis、MyBatis-Plus、[Panache](ddd4j-data-panache/AGENTS.md)、[Jdbi](
 
 普通单表业务仓储可以只声明泛型，类体为空。MyBatis 与 MyBatis-Plus 由宿主装配 Mapper；JPA、Panache、Jdbi 和 R2DBC 在宿主事务中使用 `BaseRepositoryImpl.bind(仓储类型, 原生资源, tenantId)` 创建实例。同步的事务局部仓储可用 `withRepository(...)` 让 `Query.first()/page()` 和 `aggregate.update()` 在同一作用域执行。R2DBC 直接组合 `repo.findFirst(query)`、`repo.page(query)` 与 `repo.updateById(model)` 返回的发布者。[JPA](ddd4j-data-jpa/AGENTS.md) · [Panache](ddd4j-data-panache/AGENTS.md) · [MyBatis](ddd4j-data-mybatis/AGENTS.md) · [MyBatis-Plus](ddd4j-data-mybatisplus/AGENTS.md)
 
-查询子类声明与领域属性同名的字段即可筛选。例如 `configCode` 对应等值条件，`idIn` 对应一组主键。只有匹配领域属性且有值的字段才参与筛选，已有 Lambda 条件继续生效。分页和计数使用数据库中的匹配记录；需要关联时，调用方用 `fills("appointment")` 请求，技师仓储在 `fill` 中收集本页预约 ID，批量查回并挂到对应技师。响应式实现返回 `Mono<Void>` 将这次关联查询接入同一事务。[查询字段契约](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) · [MyBatis-Plus 工单场景](ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
+仓储初始化时通过 `registerToRegistry()` 登记模型名和双向 Model/PO 映射。MyBatis 和 MyBatis-Plus 从泛型取得 Query。JPA、Panache、Jdbi、R2DBC 允许同一模型使用多个 Query，需为通用入口指定默认查询时，覆盖 `resolveQueryClass()` 返回类常量即可。此方法在初始化时调用，不能读取尚未初始化的子类字段。已声明默认查询时同时登记双向 Model/Query 映射。
+
+实例可见范围取决于宿主。MyBatis、MyBatis-Plus 以及显式传入 EntityManager 的 JPA 构造器沿用全局注册，宿主应提供能按当前事务解析资源的代理。通过 `bind` 创建的 JPA、Panache、Jdbi 实例在 `repo.withRepository(query::list)` 内按模型解析，退出时恢复原绑定。R2DBC 可以直接调用仓储，也可在响应式链末端使用 `.contextWrite(repo::withRepository)`，上游用 `R2dbcAggregateRepository.repositoryForQuery(OrderQuery.class, Orders.class)` 获取当前订阅的仓储。同步注册表不能持有 Handle、固定租户或响应式连接。
+
+查询子类声明与领域属性同名的字段即可筛选。例如 `configCode` 对应等值条件，`idIn` 对应一组主键。只有匹配领域属性且有值的字段才参与筛选，已有 Lambda 条件继续生效。分页和计数使用数据库中的匹配记录；需要关联时，调用方用 `fills("appointment")` 请求，技师仓储在 `fill` 中收集本页预约 ID，批量查回并挂到对应技师。响应式实现返回 `Mono<Void>` 将这次关联查询接入同一事务。必须加载步骤的模板或有业务开关的分类查询可覆盖 `shouldFill()`，普通查询沿用默认行为。单表计数、求和与分组用 `selectCount`、`selectSum`、`groupBy` 在数据库中完成，走 `map/maps`，不触发实体回填。见[工单逐项迁移示例](../REFACTOR_MIGRATION.md#workorder-queries)。[查询字段契约](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) · [MyBatis-Plus 工单场景](ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
 
 [工单迁移与回归入口](../REFACTOR_MIGRATION.md#bmgw-2x)覆盖四个容易改变查询结果的约定。
 

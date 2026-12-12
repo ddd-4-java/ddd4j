@@ -14,8 +14,9 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import io.ddd4j.kit.lang.StrKit;
+
 import java.lang.reflect.Array;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
@@ -66,16 +67,22 @@ public record QueryField(String property, String operator) {
         return new LambdaCondition(ref, operator, value);
     }
 
+    /** 空的模糊搜索词不限制结果，普通等值条件仍可以匹配空字符串。 */
+    boolean emptyPattern(Object value) {
+        return StrKit.isEmpty(value) && operator.contains("LIKE");
+    }
+
     private static List<?> values(Object value) {
         if (Objects.isNull(value)) {
             return List.of();
         }
         if (value instanceof Collection<?> values) {
-            return new ArrayList<>(values);
+            return values.stream().distinct().toList();
         }
         if (value.getClass().isArray()) {
-            return IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).toList();
+            return IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).distinct().toList();
         }
-        return Arrays.stream(String.valueOf(value).split(",")).map(String::trim).filter(item -> !item.isEmpty()).toList();
+        return Arrays.stream(String.valueOf(value).split(",")).map(String::trim)
+                .filter(StrKit::isNotBlank).distinct().toList();
     }
 }

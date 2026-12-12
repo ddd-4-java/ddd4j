@@ -64,6 +64,60 @@ flowchart TD
 - 技师页用 `query.fills("appointment").page()` 选择关联。核对分页总数、实际预约查询次数和查询使用的 ID 集合，见 [MyBatis](ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java) 和 [MyBatis-Plus](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)。
 - 单表条件按属性声明。跨表统计、数据库特有函数、JSON 运算及复杂分组放在应用的专用 Mapper 或 XML 中。业务键由 MyBatis-Plus 仓储的 `@BizKey`、`getByKey`、`updateByKey` 处理。
 
+<a id="workorder-queries"></a>
+
+### 从工单业务选择最少的扩展代码
+
+先看一个需要读多行的例子。工单页的 `WorkOrderRepositoryImpl` 需要按本页订单号统计未支付补款。迁移时让 `WorkOrderSupQuery` 继承 `Query<WorkOrderSup>`，保留 `Collection<String> orderIdIn` 和 `Integer status` 两个条件字段。有了普通仓储，统计就能在本次回填中完成。
+
+```java
+List<Map<String, Object>> unpaidByOrder(Collection<String> orderIds) {
+    if (orderIds.isEmpty()) {
+        return List.of();
+    }
+    var query = new WorkOrderSupQuery();
+    query.setOrderIdIn(orderIds);
+    query.setStatus(0);
+    return query.selectAs(WorkOrderSup::getOrderId, "orderId")
+            .selectCount(WorkOrderSup::getId, "quantity")
+            .selectSum(WorkOrderSup::getPayTotal, "total")
+            .groupBy(WorkOrderSup::getOrderId)
+            .maps();
+}
+```
+
+空的声明式集合不会产生过滤条件，所以在取关联数据之前先判断本页是否有订单。数据库先按租户、有效行和查询条件筛选，再分组，返回所有匹配的组，不应用普通分页大小，也不触发实体回填。没有补款的订单没有分组行，业务层决定如何展示。只统计总笔数可用 `query.selectCount("quantity").map()`，指定字段时只计非空值。无分组的空集求和保留 `null`。金额和计数按各驱动的数值类型读取。
+
+同步适配器使用上面的 `maps()`。R2DBC 将同一份查询构造到 `groupBy(...)`，交给 `repo.maps(query)` 返回 `Flux`，取首行用 `repo.map(query)` 返回 `Mono`。继续组合到宿主的响应式事务中。[同步示例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java) · [响应式示例](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java)
+
+| 工单里实际发生的事 | 迁入 2.0.x 后业务开发者写什么 |
+| --- | --- |
+| 预约单用 `statusNotIn` 排除多个状态，搜索框有时为空 | 直接声明字段，逗号分隔的值或集合按顺序去重。空的模糊搜索条件忽略，等值条件保留原语义。 |
+| `OrderCompleteAppService` 取 SOP 模板后要校验步骤 | 在模板 Query 上覆盖 `shouldFill()` 返回 `true`，仓储实现一次批量 `fill`。调用方照常用 `first()`。 |
+| 服务分类按开关加载项目，技师页按需加载预约 | 前者覆盖 `shouldFill()` 返回 `Boolean.TRUE.equals(showProjectList) \|\| super.shouldFill()`。后者直接用 `fills("appointment")`。开关决定是否进入回填，具体加载哪些关联由仓储决定。空结果跳过回填。 |
+| `OrderIncomeAppService` 求合计，`WorkerUserAppService` 按状态统计 | 分别用 `selectSum(...).map()` 和 `selectAs(...).selectCount(...).groupBy(...).maps()`。普通列必须属于分组，别名只作为结果键。含条件函数的统计、联表及自定义 HAVING 留在专用 Mapper 或 XML。 |
+| 预约单和工单页面要把记录转成 VO，还要带上统计信息 | 单条转换用 `page.convert(this::toView)`，批量装配后用 `page.withRecords(views)`。新页继承总数、页码、页大小，独立持有扩展 Map。见 [PageTest](ddd4j-core/src/test/java/io/ddd4j/core/api/PageTest.java)。 |
+| 上门服务模板同一行有两种报价列表 | 从 `io.github.easy4j:mybatis-plus-enhance-extension` 导入 `com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler`。MyBatis-Plus 的 PO 启用 `@TableName(autoResultMap = true)`。在各自的 `List<具体类型>` 字段上标注 `@TableField(typeHandler = JsonListTypeHandler.class)`，复用字段泛型。旧表空列表写 SQL NULL，读 NULL 或空白串得到可修改的空列表。需要区别空数组与 NULL 的字段沿用原生 `JacksonTypeHandler`。 |
+| 预约派单与统计信号要等数据库提交 | Spring 同步事务中用 `event.publishAfterCommit()`，提交后发布，回滚丢弃，未进入事务时立即发布。回调沿用注册时的租户并恢复外层上下文。回调异常无法撤销已提交的写入。自定义多数据源事务、业务去重和跨进程投递仍由宿主处理。见 [事务用例](ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/event/SpringDomainEventTest.java)。 |
+
+旧业务中还有仅存在于 PO 的删除标记。使用框架的逻辑删除映射或仓储内的显式过滤，避免把持久化列暴露成任意可绑定的查询字段。
+
+#### 旧框架的其他引用怎样处理
+
+本次对照在工单主代码中找到 38 种旧包导入写法，含一项通配符。101 个仓储直接继承 `BaseRepositoryImpl`，其中 23 个声明了 `fill`。迁移时先保留那 23 个仓储实际需要的关联规则，其他仓储有自定义筛选、映射或写入逻辑时再逐项迁入。下表按用途合并导入项，列出需要做决策的差异。
+
+| 原引用 | 新版入口和迁移时要保留的行为 |
+| --- | --- |
+| `Model`、`Query`、`BaseRepository`、`BaseRepositoryImpl` | `AggregateRoot<ID>`、`Query<M>`、[仓储端口](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) 与各适配器基类。MyBatis-Plus 仓储泛型显式写出主键类型。同步业务需要整套常用 CRUD 时可使用 `AggregateCrudRepository`。 |
+| `OrderBy`、`TenantId`、`OnCreate`、`OnUpdate` | 元数据在 `io.ddd4j.annotation.orm`。旧 PO 有自己的字段映射时保留映射。使用可选审计基类时避免重复声明同一列。租户过滤、审计值来源和写入时机需要[接好宿主插件](ddd4j-data/ddd4j-data-mybatisplus/AGENTS.md)。 |
+| `JsonStringTypeHandler`、`ListTypeHandler` | 对象用原生 JSON 处理器，Plus 列表按上面的表约定选择。原生 MyBatis 可单独引入 `io.github.easy4j:mybatis-enhance-typehandler`，需要可编辑空列表时继承 `org.apache.ibatis.enhance.typehandler.JsonListTypeHandler<T>`，原有 `ListTypeHandler<T>` 仍读取为 null。若旧处理器有业务转换规则，应保留转换及对应样本。 |
+| `BizAssert`、`ServiceException`、`ValidateException`、`ResultCode`、`R`、`Page` | 工单里用到的九类断言都可从 [AssertKit](ddd4j-core/src/main/java/io/ddd4j/core/util/AssertKit.java) 调用。异常处理器匹配 `BizRuntimeException` 与校验异常，响应使用 Core 的 `R`、`Page`。旧 `ResultCode.FAIL` 是 500，新 [ApiCode.FAIL](ddd4j-core/src/main/java/io/ddd4j/core/api/ApiCode.java) 是 1。工单将默认业务失败映射成 400 的约定留在应用异常处理器，避免改变其他服务的返回码。 |
+| `IEnum`、`I18nKit`、`SpringContext` | 业务枚举沿用 `getCode()`、`getDesc()`。消息查询复用 Core 的 `I18nKit.get`，由宿主绑定消息源。依赖 Spring 容器的代码使用 Spring Runtime 的 `SpringContext`。 |
+| `BeanKit`、`JsonKit`、`kit.lang.*`、`StrKit`、`CollKit`、`ObjKit`、`ArrayKit`、`MapKit`、`TimeKit`、`NumKit`、`IdKit` | 通用处理复用 `io.ddd4j.kit.lang`，按使用的方法导入。对象映射和持久化 JSON 要核对空值、日期格式与目标泛型。 |
+| `RedisKit` | 抢单计数可用 `CacheKit.putIfAbsent`、`increment` 等操作。业务选择具备所需原子性的共享后端。并发抢占、扣减与失败补偿要按完整业务操作验证。 |
+| `AggregateController`、`RawResponse`、`Inside`、`FeignHeader`、`RequestContext` | 通用 CRUD、请求头及 Feign 适配在 WebMVC，原始响应使用 `io.ddd4j.annotation.api.RawResponse`。内部接口继续由宿主校验调用方身份与权限，使用 Sa-Token 时可按实际范围接入 `SaInternalCheck`。 |
+| `DomainEvent`、`MQEventListener` | 依赖同步处理结果的 Spring 调用保留 `publish()`。只需要提交后触发的信号再选 `publishAfterCommit()`。Broker 的消费入口使用 MQ 的 `@MQEventListener`，由宿主接入对应客户端。 |
+
 ### 写入与异步边界
 
 同步聚合的 `save(list)` 走保存或更新，`update(list)` 仅更新已有主键。仓储的 `saveBatch` 用于纯新增。MyBatis-Plus 的裸手动事务复用当前 Mapper，避免另开的批处理会话提前提交。[回滚用例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)

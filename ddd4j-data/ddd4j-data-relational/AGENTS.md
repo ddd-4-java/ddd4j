@@ -8,4 +8,4 @@
 
 维护者调整列识别或写入语义时，须同时核对同步与响应式订单用例，包括生成主键、业务主键、空值更新、租户隔离、逻辑删除和事务回滚。[Jdbi 订单用例](../ddd4j-data-jdbi/src/test/java/io/ddd4j/data/jdbi/OrderJdbiTest.java) · [R2DBC 订单用例](../ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java)
 
-声明字段与 Lambda 条件统一来自 Core 的 `Query.getWhereConditions()`。两个驱动对同一份条件生成过滤、排序、计数和分页语句，列名来自持久化元数据，条件值按驱动占位符绑定。关联装配由调用方按需选择，适配器等当前页主记录就绪后交给业务仓储。单表聚合查询读取完整行，需要投影或分组的查询走各驱动的专用读模型。
+声明字段与 Lambda 条件统一来自 Core 的 `Query.getWhereConditions()`。两个驱动对同一份条件生成过滤、排序、计数和分页语句，列名来自持久化元数据，条件值按驱动占位符绑定。关联装配由调用方按需选择，适配器等当前页主记录就绪后交给业务仓储。实体查询读取完整行。带别名的选列、计数、求和及分组由 `RowMapping` 生成统计列和分组条件，Jdbi 和 R2DBC 按选列位置取值。JPA 和 Panache 复用 `JpaCriteriaQueries.project`。统计查询沿用实体的可见范围，直接返回结果键值，无须构造聚合或回填关联。复杂联表和数据库特有表达式交给专用读模型。

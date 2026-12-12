@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.ObjectStreamClass;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,11 +71,15 @@ class QueryRichMethodsTest {
     }
 
     @Test
+    void keepsExistingQuerySerializationVersion() {
+        assertThat(ObjectStreamClass.lookup(Query.class).getSerialVersionUID()).isEqualTo(-6769426760371971293L);
+    }
+
+    @Test
     void strictLookupPreparesTheQueryOnce() {
         when(repository.findList(any())).thenReturn(List.of());
-        var prepared = org.mockito.Mockito.spy(query);
-        assertThat(prepared.findExactlyOne()).isEmpty();
-        verify(prepared).with();
+        assertThat(query.findExactlyOne()).isEmpty();
+        assertThat(query.prepared).isOne();
     }
 
     // =================== list() ===================
@@ -543,6 +548,13 @@ class QueryRichMethodsTest {
      * 测试用查询类（直接绑定 Repository）。
      */
     static final class TestQuery extends Query<TestAggregate> {
+        private int prepared;
+
+        @Override
+        public void with() {
+            prepared++;
+        }
+
         /**
          * 用于测试查询或事务效果的仓储实例。
          */

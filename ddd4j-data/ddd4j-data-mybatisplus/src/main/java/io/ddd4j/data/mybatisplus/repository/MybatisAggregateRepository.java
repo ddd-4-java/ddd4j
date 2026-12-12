@@ -32,6 +32,7 @@ import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryOrder;
+import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
@@ -40,7 +41,6 @@ import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.kit.lang.BeanKit;
-import io.ddd4j.kit.lang.MappingKit;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -125,7 +125,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     protected MybatisAggregateRepository() {
         this.configureTypes(resolveModelClass(), resolvePersistenceObjectClass(), resolveQueryClass());
-        this.registerToRepositoryRegistry();
+        this.registerToRegistry();
     }
 
     /**
@@ -136,7 +136,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     protected MybatisAggregateRepository(MP baseMapper) {
         this.configureTypes(resolveModelClass(), resolvePersistenceObjectClass(), resolveQueryClass());
         this.setBaseMapper(baseMapper);
-        this.registerToRepositoryRegistry();
+        this.registerToRegistry();
     }
 
     /**
@@ -149,7 +149,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     protected MybatisAggregateRepository(MP baseMapper, Class<M> modelClass, Class<P> persistenceObjectClass) {
         this.configureTypes(modelClass, persistenceObjectClass, resolveQueryClass());
         this.setBaseMapper(baseMapper);
-        this.registerToRepositoryRegistry();
+        this.registerToRegistry();
     }
 
     /**
@@ -228,14 +228,6 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
                 }
                 return null;
             });
-            MappingKit.map("MODEL_PO", modelClass, persistenceObjectClass);
-            MappingKit.map("MODEL_PO", persistenceObjectClass, modelClass);
-            if (Objects.nonNull(queryClass)) {
-                MappingKit.map("MODEL_QUERY", modelClass, queryClass);
-                MappingKit.map("MODEL_QUERY", queryClass, modelClass);
-            }
-            String modelClassName = StrKit.uncapitalize(modelClass.getSimpleName());
-            MappingKit.map("MODEL_NAME", modelClassName, modelClass);
         }
     }
 
@@ -264,20 +256,10 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return TableInfoHelper.initTableInfo(assistant, type);
     }
 
-    /**
-     * 注册本仓储到 {@link RepositoryRegistry}（充血查询反向索引）。
-     *
-     * <p>充血查询链路：{@code new XxxQuery().list()} → {@link Query#repository()} →
-     * {@link RepositoryRegistry#repositoryForQuery(Class)} → 通过 {@code Q.class} 找到本仓储。
-     */
-    protected void registerToRepositoryRegistry() {
-        Class<M> mc = modelClass;
-        Class<? extends Query<M>> qc = queryClass;
-        if (Objects.nonNull(mc) && Objects.nonNull(qc)) {
-            RepositoryRegistry.register(mc, qc, this);
-        } else if (Objects.nonNull(mc)) {
-            RepositoryRegistry.register(mc, this);
-        }
+    /** {@inheritDoc} */
+    @Override
+    public final void registerToRegistry() {
+        RepositoryRegistry.register(modelClass, persistenceObjectClass, queryClass, this);
     }
 
     /**
@@ -746,6 +728,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public Page<M> page(Query<M> query) {
+        query.requireEntityQuery();
         QueryWrapper<P> wrapper = getBaseWrapper(query);
         if (query.getSize() < 0) {
             List<M> records = convert(getBaseMapper().selectList(wrapper));
@@ -789,6 +772,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public Optional<M> findFirst(Query<M> query) {
+        query.requireEntityQuery();
         QueryWrapper<P> wrapper = getBaseWrapper(query);
         wrapper.last("LIMIT 1");
         List<P> persistenceObjects = getBaseMapper().selectList(wrapper);
@@ -796,7 +780,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             return Optional.empty();
         }
         M model = toModel(persistenceObjects.get(0));
-        if (StrKit.isNotBlank(query.getFills())) {
+        if (query.shouldFill()) {
             fill(query, model);
         }
         return Optional.of(model);
@@ -812,6 +796,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public List<M> findList(Query<M> query) {
+        query.requireEntityQuery();
         List<M> models = convert(getBaseMapper().selectList(getBaseWrapper(query)));
         fillIfNecessary(query, models);
         return models;
@@ -827,7 +812,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public List<Map<String, Object>> maps(Query<M> query) {
-        return getBaseMapper().selectMaps(getBaseWrapper(query));
+        var rows = getBaseMapper().selectMaps(getBaseWrapper(query));
+        if (!query.hasProjections()) {
+            return rows;
+        }
+        var projections = query.getProjections();
+        return rows.stream().map(row -> QueryProjection.namedRow(projections, row)).toList();
     }
 
     /**
@@ -998,8 +988,14 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         }
     }
 
+    /** Plus 的单条入口已委派给批量方法，先保留业务对单条方法的重写。 */
+    @Override
+    public void fillOne(Query<M> query, M model) {
+        fill(query, model);
+    }
+
     /**
-     * 接收<code>fill</code>回调，当前实现无需在此步骤更新状态。
+     * 将本次结果按设定的批大小交给关联处理器。
      *
      * @param query  查询条件
      * @param models 聚合根列表
@@ -1102,6 +1098,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     private QueryWrapper<P> filteredWrapper(Query<M> query) {
+        query.requireEntityQuery();
         // 保留业务子类对可见行的限制，计数与写入无需读页的排序。
         QueryWrapper<P> wrapper = getBaseWrapper(query);
         wrapper.getExpression().getOrderBy().clear();
@@ -1266,7 +1263,19 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param wrapper 接收生成 SQL 条件和排序的 MyBatis-Plus 查询包装器
      */
     private void applySelect(Query<M> query, QueryWrapper<P> wrapper) {
-        if (query.hasSelect()) {
+        if (query.hasProjections()) {
+            var columns = new ArrayList<String>();
+            for (var item : query.getProjections()) {
+                String field = Objects.isNull(item.property()) ? "*" : translateProperty(item.property());
+                String expression = switch (item.kind()) {
+                    case COLUMN -> field;
+                    case COUNT -> "COUNT(" + field + ")";
+                    case SUM -> "SUM(" + field + ")";
+                };
+                columns.add(expression + " AS p" + columns.size());
+            }
+            wrapper.select(columns.toArray(String[]::new));
+        } else if (query.hasSelect()) {
             wrapper.select(query.getSelectColumns().stream().map(this::translateProperty).toArray(String[]::new));
         }
     }
@@ -1348,7 +1357,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param models 本次写入或查询对应的领域模型列表
      */
     private void fillIfNecessary(Query<M> query, List<M> models) {
-        if (Objects.nonNull(models) && !models.isEmpty() && StrKit.isNotBlank(query.getFills())) {
+        if (Objects.nonNull(models) && !models.isEmpty() && query.shouldFill()) {
             fill(query, models);
         }
     }

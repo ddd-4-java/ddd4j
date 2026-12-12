@@ -10,7 +10,9 @@
 
 ## 空仓储与关联回填
 
-普通仓储通过泛型声明 Mapper、聚合、PO、Query、主键类型，可以保留空类体。宿主用 `setBaseMapper` 绑定会话 Mapper。配置查询对象声明 `configCode` 后，继承的 `first()` 将条件交给原生 QueryWrapper，返回的配置可直接 `update()`。仓储只在需要关联装配时覆盖批量 `fill`，例如 `fills("appointment").page()` 在主查询分页后按当前页技师的预约 ID 集合取数。默认 CRUD 沿用 MyBatis-Plus 的逻辑删除、租户和事务配置。[两条工单链路](src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
+普通仓储通过泛型声明 Mapper、聚合、PO、Query、主键类型，可以保留空类体。宿主用 `setBaseMapper` 绑定会话 Mapper。配置查询对象声明 `configCode` 后，继承的 `first()` 将条件交给原生 QueryWrapper，返回的配置可直接 `update()`。仓储只在需要关联装配时覆盖批量 `fill`，例如 `fills("appointment").page()` 在主查询分页后按当前页技师的预约 ID 集合取数。默认 CRUD 沿用 MyBatis-Plus 的逻辑删除、租户和事务配置。[工单查询与统计用例](src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
+
+JSON 字段优先用原生 `JacksonTypeHandler`。旧表约定空列表写 SQL NULL、NULL 读作可修改空列表时，在启用 `autoResultMap` 的 PO 上为具体的 `List<T>` 字段选用 `mybatis-plus-enhance-extension` 中的 `com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler`。元素类型由字段泛型提供，避免全局注册或为每种报价对象编写一个处理器。
 
 业务子类可以在 `getBaseWrapper` 收窄可见范围。计数、条件更新和删除必须保留该限制。多列投影一次传给 `select`，计数用 `COUNT(*)`。显式排序优先于 PO 默认顺序，分组 OR 整体与租户和普通条件取交集。
 

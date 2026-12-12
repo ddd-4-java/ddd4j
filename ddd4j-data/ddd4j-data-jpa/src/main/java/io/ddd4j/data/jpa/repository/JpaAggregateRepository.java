@@ -36,6 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.Serializable;
 import java.lang.reflect.AnnotatedElement;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -67,9 +68,11 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
      * 持久化对象类型。
      */
     protected final Class<P> persistenceClass;
+    private final boolean transactionScoped;
 
     /** 供宿主工厂创建仅在本次事务中使用的业务仓储。 */
     protected JpaAggregateRepository() {
+        transactionScoped = true;
         modelClass = JpaCriteriaQueries.type(getClass(), JpaAggregateRepository.class, 0);
         persistenceClass = JpaCriteriaQueries.type(getClass(), JpaAggregateRepository.class, 1);
     }
@@ -85,7 +88,32 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, ID e
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
         this.modelClass = Objects.requireNonNull(modelClass, "modelClass must not be null");
         this.persistenceClass = Objects.requireNonNull(persistenceClass, "persistenceClass must not be null");
-        RepositoryRegistry.register(modelClass, this);
+        transactionScoped = false;
+        registerToRegistry();
+    }
+
+    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
+    protected Class<? extends Query<M>> resolveQueryClass() {
+        return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public final void registerToRegistry() {
+        if (transactionScoped) {
+            RepositoryRegistry.registerMappings(modelClass, persistenceClass, resolveQueryClass());
+        } else {
+            RepositoryRegistry.register(modelClass, persistenceClass, resolveQueryClass(), this);
+        }
+    }
+
+    /**
+     * @param <T> 操作结果类型
+     * @param action 使用模型或查询对象快捷方法的同步操作
+     * @return 操作结果
+     */
+    public <T> T withRepository(Supplier<T> action) {
+        return RepositoryRegistry.withRepository(modelClass, this, action);
     }
 
     /**

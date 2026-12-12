@@ -1,13 +1,15 @@
 package io.ddd4j.data.jpa;
 
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.jpa.entity.AuditEntityBase;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl;
+import io.ddd4j.kit.lang.MappingKit;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManager;
@@ -112,6 +114,17 @@ class JpaOrderAuditMySQLTest {
             manager.getTransaction().begin();
             var configs = BaseRepositoryImpl.bind(Configs.class, manager, "work-a");
             var other = BaseRepositoryImpl.bind(Configs.class, manager, "work-b");
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "work")).isEqualTo(Work.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Work.class)).isEqualTo(ConfigQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", ConfigQuery.class)).isEqualTo(Work.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Work.class)).isEqualTo(WorkRow.class);
+            assertThatThrownBy(() -> RepositoryRegistry.repository(Work.class)).isInstanceOf(BizRuntimeException.class);
+            assertThat(configs.withRepository(() -> {
+                assertThat(RepositoryRegistry.repositoryForQuery(ConfigQuery.class)).isSameAs(configs);
+                assertThat(other.withRepository(() -> RepositoryRegistry.repository(Work.class))).isSameAs(other);
+                return RepositoryRegistry.repository(Work.class);
+            })).isSameAs(configs);
+            assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(ConfigQuery.class)).isInstanceOf(BizRuntimeException.class);
             var technicians = BaseRepositoryImpl.bind(Technicians.class, manager, "work-a");
             verifyWorkQueries(configs, other, technicians);
             manager.getTransaction().rollback();

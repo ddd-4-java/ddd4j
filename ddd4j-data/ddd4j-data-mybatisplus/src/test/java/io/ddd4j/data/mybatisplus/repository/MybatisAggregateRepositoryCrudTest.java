@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +71,24 @@ class MybatisAggregateRepositoryCrudTest {
     void setUp() {
         mapper = mock(OrderMapper.class);
         repository = new TestRepository(mapper);
+    }
+
+    @Test
+    void explicitAggregateFillHonoursSingleModelOverride() {
+        var order = new Order("1", "DRAFT", null);
+        var single = new TestRepository(mapper) {
+            @Override
+            public void fill(Query<Order> query, AggregateRoot<?> model) {
+                assertThat(model).isSameAs(order);
+                assertThat(order.getStatus()).isEqualTo("DRAFT");
+                order.setStatus("PAID");
+            }
+        };
+        String status = RepositoryRegistry.withRepository(Order.class, single, () -> {
+            order.fill(new OrderQuery());
+            return order.getStatus();
+        });
+        assertThat(status).isEqualTo("PAID");
     }
 
     // =================== findById ===================

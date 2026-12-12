@@ -1,8 +1,10 @@
 package io.ddd4j.data.jdbi.repository;
 
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.StrKit;
 import org.jdbi.v3.core.Handle;
 
@@ -13,6 +15,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.Optional;
 
 /**
@@ -28,6 +31,7 @@ public abstract class JdbiAggregateRepository<M extends AggregateRoot<ID>, P,
     protected Handle handle;
     /** 业务事务绑定的租户标识，同时用于写入与可见性判断。 */
     protected String tenantId;
+    private Class<M> registeredModel;
 
     /** 供事务工厂创建空业务子类。 */
     protected JdbiAggregateRepository() {
@@ -55,6 +59,29 @@ public abstract class JdbiAggregateRepository<M extends AggregateRoot<ID>, P,
         }
         this.handle = Objects.requireNonNull(handle, "handle");
         this.tenantId = tenantId;
+        registerToRegistry();
+    }
+
+    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
+    protected Class<? extends Query<M>> resolveQueryClass() {
+        return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public final void registerToRegistry() {
+        registeredModel = RepositoryRegistry.registerMappings(this, resolveQueryClass());
+    }
+
+    /**
+     * 在本次调用内使用聚合的 save/update/delete 等便利方法，退出后恢复原来的仓储。
+     *
+     * @param <T> 作用域操作的结果类型
+     * @param action 在当前仓储作用域内执行的操作
+     * @return 作用域回调的返回值
+     */
+    public <T> T withRepository(Supplier<T> action) {
+        return RepositoryRegistry.withRepository(registeredModel, this, action);
     }
 
     /** {@inheritDoc} */

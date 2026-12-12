@@ -18,7 +18,6 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.convert.Convert;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.data.relational.internal.JpaConditionalUpdate;
 import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
@@ -47,7 +46,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * 普通业务仓储的 JPA 继承入口，复用聚合仓储的对象映射、查询和批量操作。
@@ -88,6 +86,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID exten
         R repository = ReflectKit.newInstance(repositoryType);
         BaseRepositoryImpl<?, ?, ?> base = repository;
         base.bindTenant(manager, tenantId);
+        base.registerToRegistry();
         return repository;
     }
 
@@ -109,15 +108,6 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, ID exten
                         || column.equalsIgnoreCase(JpaCriteriaQueries.columnName(attr)))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Missing scope property "
                         + name + " on " + persistenceClass.getName()));
-    }
-
-    /**
-     * @param <T> 操作结果类型
-     * @param action 使用模型或查询对象快捷方法的同步操作
-     * @return 操作结果
-     */
-    public <T> T withRepository(Supplier<T> action) {
-        return RepositoryRegistry.withRepository(modelClass, this, action);
     }
 
     /**

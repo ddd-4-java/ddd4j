@@ -2,10 +2,12 @@ package io.ddd4j.data.panache.repository;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainObjectMapper;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.data.panache.entity.TenantAwareEntity;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.StrKit;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.persistence.LockModeType;
@@ -15,6 +17,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -33,6 +36,7 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
     private String visibleRow;
     /** 当前仓储绑定的业务租户。 */
     protected String tenantId;
+    private Class<M> registeredModel;
 
     /** 供宿主工厂通过无参业务仓储绑定资源。 */
     protected PanacheAggregateRepository() {
@@ -66,6 +70,27 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
         this.tenantId = tenantId;
         this.idProperty = idProperty;
         this.visibleRow = idProperty + " = ?1 and tenantId = ?2 and deleted = 0";
+        registerToRegistry();
+    }
+
+    /** @return 通用控制器使用的默认查询类型，按模型查找时可省略 */
+    protected Class<? extends Query<M>> resolveQueryClass() {
+        return null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public final void registerToRegistry() {
+        registeredModel = RepositoryRegistry.registerMappings(this, resolveQueryClass());
+    }
+
+    /**
+     * @param <T> 操作结果类型
+     * @param action 本次同步调用中的模型与查询操作
+     * @return 操作结果
+     */
+    public <T> T withRepository(Supplier<T> action) {
+        return RepositoryRegistry.withRepository(registeredModel, this, action);
     }
 
     /** {@inheritDoc} */
