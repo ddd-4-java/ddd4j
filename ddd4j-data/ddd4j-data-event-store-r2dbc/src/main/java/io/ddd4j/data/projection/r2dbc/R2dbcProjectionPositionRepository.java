@@ -50,8 +50,8 @@ import java.util.function.UnaryOperator;
  * 直接可传，且本模块保持零 r2dbc-pool 依赖。生命周期不入 SPI（ADR-0003）：
  * 连接按操作粒度 create／close，无隐式全局状态。
  *
- * <h3>表契约</h3>
- * <p>目标表 {@code ddd4j_projection_position} 与 -jpa/-panache/-jdbi 模块同构
+ * <h2>表契约</h2>
+ * <p>目标表 {@code ddd4j_projection_position} 与 -jpa/-panache/-mybatis 模块同构
  * （{@code stream_id VARCHAR(250)} 自然主键＋{@code next_event_number BIGINT}，
  * 无时间戳列——5.4 事件存储的 {@code created_at} OffsetDateTime 行类型实证课题
  * 在本表不出现），DDL 由集成方负责建表。save 的 upsert 用 H2 原生
@@ -81,7 +81,9 @@ public class R2dbcProjectionPositionRepository implements ProjectionPositionRepo
     private static final String MERGE_SQL = "merge into ddd4j_projection_position "
             + "(stream_id, next_event_number) key (stream_id) values ($1, $2)";
 
-    /** \u521b\u5efa\u4e8b\u4ef6\u5b58\u50a8 R2DBC \u8fde\u63a5\u7684\u5de5\u5382\u3002 */
+    /**
+     * 创建事件存储 R2DBC 连接的工厂。
+     */
     private final ConnectionFactory connectionFactory;
 
     /**

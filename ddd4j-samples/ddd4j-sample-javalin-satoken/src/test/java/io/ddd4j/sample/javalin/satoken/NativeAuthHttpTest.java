@@ -3,7 +3,6 @@ package io.ddd4j.sample.javalin.satoken;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.context.SaTokenContextForThreadLocal;
 
-import cn.dev33.satoken.SaManager;
 import cn.hutool.core.util.ReflectUtil;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

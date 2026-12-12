@@ -14,10 +14,10 @@
  */
 package io.ddd4j.data.projection.r2dbc;
 
-import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
-import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
+import io.ddd4j.core.cqrs.readmodel.*;
 import io.r2dbc.spi.ConnectionFactories;
 import io.r2dbc.spi.ConnectionFactory;
+import io.r2dbc.spi.R2dbcDataIntegrityViolationException;
 import io.r2dbc.spi.Statement;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,16 +26,22 @@ import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.function.UnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * {@link R2dbcProjectionPositionRepository} 纯 r2dbc-h2＋H2 全量契约集成测试
  * （Task 7.5，本地必跑轨）。
  *
  * <p>零容器：{@code ConnectionFactories.get("r2dbc:h2:mem:///...")} 直连 H2 内存库，
- * DDL 在 {@code @BeforeAll} 手工执行（表结构与 -jpa/-panache/-jdbi 模块同构——
+ * DDL 在 {@code @BeforeAll} 手工执行（表结构与 -jpa/-panache/-mybatis 模块同构——
  * {@code stream_id} 自然主键＋{@code next_event_number} 计数列，DDL parity；无时间戳
  * 列，故 5.4 事件存储的 {@code created_at} 行类型实证课题在本表不出现），零 mock
  * ——完整验证 core SPI 语义↔纯 {@code io.r2dbc.spi} Connection 原语的组装：响应式面
@@ -57,11 +63,13 @@ class ProjectionPositionR2dbcIT {
      */
     private static final String ORDER_SUMMARY = "order-summary";
 
-    /** \u4f5c\u4e3a\u5e93\u5b58\u6295\u5f71\u6d4b\u8bd5\u8f93\u5165\u6216\u6bd4\u8f83\u57fa\u51c6\u7684\u5feb\u7167\u6570\u636e\u3002 */
+    /**
+     * 作为库存投影测试输入或比较基准的快照数据。
+     */
     private static final String INVENTORY_SNAPSHOT = "inventory-snapshot";
 
     /**
-     * 与 -jpa/-panache/-jdbi 模块同构的 DDL（列集 parity：{@code stream_id}
+     * 与 -jpa/-panache/-mybatis 模块同构的 DDL（列集 parity：{@code stream_id}
      * VARCHAR(250) 自然主键＋{@code next_event_number} BIGINT 非空计数）。
      */
     private static final String DDL =
@@ -70,13 +78,19 @@ class ProjectionPositionR2dbcIT {
                     "  next_event_number bigint not null" +
                     ")";
 
-    /** \u4e3a\u53d7\u6d4b R2DBC \u7ec4\u4ef6\u63d0\u4f9b\u6570\u636e\u5e93\u8fde\u63a5\u7684\u5de5\u5382\u3002 */
+    /**
+     * 为受测 R2DBC 组件提供数据库连接的工厂。
+     */
     private static ConnectionFactory connectionFactory;
 
-    /** \u6d4b\u8bd5\u4f7f\u7528\u6216\u8bb0\u5f55\u7684\u591a\u6761\u6295\u5f71\u4f4d\u70b9\u3002 */
+    /**
+     * 测试使用或记录的多条投影位点。
+     */
     private R2dbcProjectionPositionRepository positions;
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>connectionFactory</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>connectionFactory</code>。
+     */
     @BeforeAll
     static void setUpDatabase() {
         connectionFactory = ConnectionFactories.get("r2dbc:h2:mem:///projectionit;DB_CLOSE_DELAY=-1");
@@ -101,7 +115,9 @@ class ProjectionPositionR2dbcIT {
                 connection -> Mono.from(connection.close()));
     }
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>positions</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>positions</code>。
+     */
     @BeforeEach
     void cleanPositions() {
         StepVerifier.create(executeUpdate("delete from ddd4j_projection_position", statement -> statement))
@@ -110,7 +126,9 @@ class ProjectionPositionR2dbcIT {
         positions = new R2dbcProjectionPositionRepository(connectionFactory);
     }
 
-    /** \u9a8c\u8bc1 saveIncrReadBack \u54cd\u5e94\u5f0f\u5b8c\u6574\u5faa\u73af \u5e94\u8de8\u4ed3\u50a8\u5b9e\u4f8b\u8bfb\u56de\u6700\u7ec8\u4f4d\u7f6e\u3002 */
+    /**
+     * 验证 saveIncrReadBack 响应式完整循环 应跨仓储实例读回最终位置。
+     */
     @Test
     void saveIncrReadBack_响应式完整循环_应跨仓储实例读回最终位置() {
         // 先落零位行（dispatcher 冷启动路径），断言 save 返回持久化后的不可变位置值
@@ -147,7 +165,79 @@ class ProjectionPositionR2dbcIT {
                 .verifyComplete();
     }
 
-    /** \u9a8c\u8bc1<code>position.getNextEventNumber()</code>\u4e3a\u96f6\u3002 */
+    /**
+     * 验证<code>streamId</code> 等于 <code>ORDER_SUMMARY</code>，<code>firstRun.runOnce(view)</code> 抛出 <code>R2dbcDataIntegrityViolationException.class</code>，<code>position.getNextEventNumber()</code> 等于 <code>17L</code>。
+     */
+    @Test
+    void restartsAtLastCommittedCheckpointWhenDatabaseRejectsAdvance() {
+        positions.save(new DefaultProjectionPosition(ORDER_SUMMARY, 11L));
+
+        List<Long> readOffsets = new ArrayList<>();
+        List<String> processed = new ArrayList<>();
+        EventChunkReader<String> reader = (streamId, offset, size, eventTypes) -> {
+            assertThat(streamId).isEqualTo(ORDER_SUMMARY);
+            readOffsets.add(offset);
+            return offset == 11L
+                    ? new EventChunk<>(Collections.singletonList("order-created"), 17L)
+                    : EventChunk.empty(offset);
+        };
+        ProjectionView<String> view = new ProjectionView<String>() {
+            @Override
+            public String getName() {
+                return ORDER_SUMMARY;
+            }
+
+            @Override
+            public String getCron() {
+                return "*/30 * * * * ?";
+            }
+
+            @Override
+            public Collection<String> getEventTypes() {
+                return Collections.singletonList("order-created");
+            }
+
+            @Override
+            public void handleEvents(Collection<String> events) {
+                processed.addAll(events);
+            }
+        };
+
+        ProjectionRunner<String> firstRun = new ProjectionRunner<>(new DefaultProjectionService(positions), reader);
+        StepVerifier.create(executeUpdate(
+                        "alter table ddd4j_projection_position add constraint CK_R2DBC_ADVANCE "
+                                + "check (next_event_number <> 17)", statement -> statement))
+                .expectComplete().verify(Duration.ofSeconds(5));
+        try {
+            assertThatThrownBy(() -> firstRun.runOnce(view))
+                    .isInstanceOf(R2dbcDataIntegrityViolationException.class)
+                    .hasMessageContaining("CK_R2DBC_ADVANCE");
+            assertThat(processed).containsExactly("order-created");
+            assertThat(new R2dbcProjectionPositionRepository(connectionFactory).findByStreamId(ORDER_SUMMARY))
+                    .hasValueSatisfying(position -> assertThat(position.getNextEventNumber()).isEqualTo(11L));
+        } finally {
+            StepVerifier.create(executeUpdate(
+                            "alter table ddd4j_projection_position drop constraint CK_R2DBC_ADVANCE",
+                            statement -> statement))
+                    .expectComplete().verify(Duration.ofSeconds(5));
+        }
+
+        R2dbcProjectionPositionRepository restarted = new R2dbcProjectionPositionRepository(connectionFactory);
+        ProjectionRunner<String> retry = new ProjectionRunner<>(new DefaultProjectionService(restarted), reader);
+        retry.runOnce(view);
+
+        R2dbcProjectionPositionRepository recovered = new R2dbcProjectionPositionRepository(connectionFactory);
+        ProjectionRunner<String> afterCommit = new ProjectionRunner<>(new DefaultProjectionService(recovered), reader);
+        afterCommit.runOnce(view);
+        assertThat(readOffsets).containsExactly(11L, 11L, 17L);
+        assertThat(processed).containsExactly("order-created", "order-created");
+        assertThat(recovered.findByStreamId(ORDER_SUMMARY))
+                .hasValueSatisfying(position -> assertThat(position.getNextEventNumber()).isEqualTo(17L));
+    }
+
+    /**
+     * 验证<code>position.getNextEventNumber()</code>为零。
+     */
     @Test
     void resetToZero_响应式推进后重置_应回退到0() {
         StepVerifier.create(positions.saveReactive(new DefaultProjectionPosition(ORDER_SUMMARY, 5L)))
@@ -163,7 +253,9 @@ class ProjectionPositionR2dbcIT {
                 .hasValueSatisfying(position -> assertThat(position.getNextEventNumber()).isZero());
     }
 
-    /** \u9a8c\u8bc1 resetToZero \u6d41\u4e0d\u5b58\u5728 \u5e94\u63d2\u5165\u96f6\u4f4d\u884c\u3002 */
+    /**
+     * 验证 resetToZero 流不存在 应插入零位行。
+     */
     @Test
     void resetToZero_流不存在_应插入零位行() {
         // 与 core InMemoryProjectionPositionRepository 同款语义：缺行 reset 后可读到 0
@@ -175,7 +267,9 @@ class ProjectionPositionR2dbcIT {
                 .verifyComplete();
     }
 
-    /** \u9a8c\u8bc1<code>position.getNextEventNumber()</code> \u7b49\u4e8e <code>3L</code>\uff0c<code>position.getNextEventNumber()</code>\u4e3a\u96f6\uff0c<code>positions.findAll()</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\u3002 */
+    /**
+     * 验证<code>position.getNextEventNumber()</code> 等于 <code>3L</code>，<code>position.getNextEventNumber()</code>为零，<code>positions.findAll()</code> 的大小为 <code>2</code>。
+     */
     @Test
     void 两个handler命名空间_同步SPI面_分别save后独立推进互不串扰() {
         positions.save(DefaultProjectionPosition.zero(ORDER_SUMMARY));
@@ -194,7 +288,9 @@ class ProjectionPositionR2dbcIT {
                 .containsExactlyInAnyOrder(ORDER_SUMMARY, INVENTORY_SNAPSHOT);
     }
 
-    /** \u9a8c\u8bc1<code>positions.findByStreamId(ORDER_SUMMARY)</code>\u4e3a\u7a7a\uff0c<code>saved.getStreamId()</code> \u7b49\u4e8e <code>ORDER_SUMMARY</code>\uff0c<code>positions.findAll()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>positions.findByStreamId(ORDER_SUMMARY)</code>为空，<code>saved.getStreamId()</code> 等于 <code>ORDER_SUMMARY</code>，<code>positions.findAll()</code>为空。
+     */
     @Test
     void save不存在则插入存在则更新_delete后不可见() {
         // save（缺行）→ MERGE INTO 插入（dispatcher 首次推进路径依赖的 upsert 语义）
