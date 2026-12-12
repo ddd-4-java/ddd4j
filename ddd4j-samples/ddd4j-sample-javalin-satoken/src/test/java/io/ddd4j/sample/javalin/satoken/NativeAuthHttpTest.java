@@ -4,7 +4,6 @@ import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.context.SaTokenContextForThreadLocal;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import cn.dev33.satoken.SaManager;
 import cn.hutool.core.util.ReflectUtil;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
