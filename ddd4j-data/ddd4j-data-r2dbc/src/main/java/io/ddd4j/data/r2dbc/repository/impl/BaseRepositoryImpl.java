@@ -4,8 +4,6 @@ import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.r2dbc.repository.R2dbcAggregateRepository;
-import io.ddd4j.data.relational.internal.RowMapping;
-import io.ddd4j.data.relational.internal.RowSelection;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.Result;
@@ -62,7 +60,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
 
     private void configureMapping() {
         String database = connection.getMetadata().getDatabaseProductName();
-        mapping = RowMapping.of(getClass(), BaseRepositoryImpl.class, bindMarkers(database));
+        mapping = new RowMapping<>(modelClass, persistenceObjectClass, idClass, bindMarkers(database));
     }
 
     /**
@@ -160,7 +158,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     public Flux<Map<String, Object>> maps(Query<M> query) {
         return Flux.defer(() -> {
-            var projection = mapping.project(query, tenantId);
+            RowSelection.Projection projection = mapping.project(query, tenantId);
             Statement statement = connection.createStatement(projection.sql());
             projection.bind(statement::bind);
             return Flux.from(statement.execute())
@@ -252,7 +250,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
                     : Mono.error(new IllegalStateException("Expected one inserted row")));
         }
         return Flux.from(statement.returnGeneratedValues(mapping.idColumn()).execute())
-                .concatMap(result -> result.map((data, metadata) -> data.get(0, mapping.idType()))).single();
+                .concatMap(result -> result.map((data, metadata) -> data.get(0, idClass))).single();
     }
 
     @Override

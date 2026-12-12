@@ -1,6 +1,8 @@
-package io.ddd4j.data.relational.internal;
+package io.ddd4j.data.jpa.repository.internal;
 
+import cn.hutool.core.bean.BeanDesc;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.PropDesc;
 import cn.hutool.core.util.ClassUtil;
 import io.ddd4j.annotation.orm.OnCreate;
 import io.ddd4j.annotation.orm.OnUpdate;
@@ -8,7 +10,9 @@ import io.ddd4j.annotation.orm.SystemId;
 import io.ddd4j.annotation.orm.TenantId;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
+import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.Column;
@@ -16,6 +20,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.TransactionRequiredException;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.metamodel.Attribute;
@@ -60,22 +65,22 @@ public final class JpaConditionalUpdate {
             throw new IllegalArgumentException("A patch requires query predicates and supplies its own assignments");
         }
         CriteriaBuilder cb = manager.getCriteriaBuilder();
-        var select = cb.createQuery(entity);
-        var root = select.from(entity);
-        var writable = root.getModel().getSingularAttributes().stream()
+        CriteriaQuery<P> select = cb.createQuery(entity);
+        Root<P> root = select.from(entity);
+        Map<String, SingularAttribute<? super P, ?>> writable = root.getModel().getSingularAttributes().stream()
                 .filter(JpaConditionalUpdate::writable)
                 .collect(Collectors.toMap(SingularAttribute::getName, Function.identity()));
         Map<SingularAttribute<?, ?>, Object> assignments = new LinkedHashMap<>();
         // 从聚合取值，避免新建 PO 时的默认值覆盖原行属性。
-        var fields = DomainModelHelper.getModelInfo(changes.getClass(), JpaConditionalUpdate.class, Function.identity());
-        for (var field : fields.getFieldList()) {
+        DomainModelInfo<?> fields = DomainModelHelper.getModelInfo(changes.getClass(), JpaConditionalUpdate.class, Function.identity());
+        for (DomainFieldInfo field : fields.getFieldList()) {
             Object value = ReflectKit.getFieldValue(changes, field.getField());
             if (Objects.isNull(value) || (field.getField().getType().isPrimitive()
                     && Objects.equals(value, ClassUtil.getPrimitiveDefaultValue(field.getField().getType())))) {
                 continue;
             }
             String name = JpaCriteriaQueries.property(manager, changes.getClass(), entity, field.getProperty());
-            var attribute = writable.get(name);
+            SingularAttribute<?, ?> attribute = writable.get(name);
             if (Objects.isNull(attribute)) {
                 continue;
             }
@@ -87,11 +92,11 @@ public final class JpaConditionalUpdate {
             throw new IllegalArgumentException("Conditional update requires a writable business field");
         }
         select.where(where.apply(cb, root).toArray(Predicate[]::new));
-        var rows = manager.createQuery(select).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList();
-        var bean = BeanUtil.getBeanDesc(entity);
+        List<P> rows = manager.createQuery(select).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList();
+        BeanDesc bean = BeanUtil.getBeanDesc(entity);
         assignments.forEach((attribute, value) -> {
             // Panache 增强实体通过 setter 记录脏属性，反射直接赋值会跳过该回调。
-            var property = bean.getProp(attribute.getName());
+            PropDesc property = bean.getProp(attribute.getName());
             if (Objects.nonNull(property) && Objects.nonNull(property.getSetter())) {
                 rows.forEach(row -> property.setValue(row, value));
             } else if (attribute.getJavaMember() instanceof Field field) {

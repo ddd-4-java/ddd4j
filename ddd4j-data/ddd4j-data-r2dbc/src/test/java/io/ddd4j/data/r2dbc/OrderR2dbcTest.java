@@ -3,7 +3,10 @@ package io.ddd4j.data.r2dbc;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.kit.lang.MappingKit;
+import io.ddd4j.annotation.orm.OnCreate;
+import io.ddd4j.annotation.orm.OnUpdate;
 import io.ddd4j.annotation.orm.OrderBy;
+import io.ddd4j.annotation.orm.TenantId;
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -14,7 +17,9 @@ import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.ConnectionFactories;
 import io.r2dbc.spi.ConnectionFactory;
 import io.r2dbc.spi.ConnectionFactoryOptions;
+import jakarta.persistence.Column;
 import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -229,6 +234,64 @@ class OrderR2dbcTest {
     }
 
     @Test
+    void workorderStyleRepositoryUsesMappedColumnsAndInheritedStringKey() {
+        ConnectionFactory factory = connectionFactory();
+        // 用订单表的可更新视图验证非标准列名。MySQL DDL 会隐式提交，须与业务事务分开。
+        String view = "create view work_config as select order_no as config_key, tenant_id as org_key, "
+                + "order_state as setting_val, created_time as filed_at, updated_time as changed_at, "
+                + "deleted as closed_flag, shop_id as owning_shop from trade_order";
+        Mono<Void> createView = Mono.usingWhen(factory.create(),
+                connection -> Flux.from(connection.createStatement(view).execute())
+                        .concatMap(result -> result.getRowsUpdated()).then(),
+                connection -> Mono.from(connection.close()));
+        Mono<Integer> result = new R2dbcTransactions(factory).execute(connection -> {
+            Configs configs = BaseRepositoryImpl.bind(Configs.class, connection, "business-a");
+            Configs other = BaseRepositoryImpl.bind(Configs.class, connection, "business-b");
+            WorkConfig draft = new WorkConfig();
+            draft.setKey("dispatch-mode");
+            draft.setOwnerShop(123L);
+            draft.setContent("CREATED");
+            return configs.save(draft).single()
+                    .doOnNext(saved -> assertThat(saved.id()).isEqualTo("dispatch-mode"))
+                    .then(configs.getById(draft.id()).single())
+                    .doOnNext(saved -> assertThat(saved.getContent()).isEqualTo("CREATED"))
+                    .then(configs.findDataById(draft.id()).single())
+                    .flatMap(row -> {
+                        assertThat(row.getOrganization()).isEqualTo("business-a");
+                        assertThat(row.getOwnerShop()).isNull();
+                        assertThat(row.getCreatedAt()).isNotNull();
+                        assertThat(row.getUpdatedAt()).isEqualTo(row.getCreatedAt());
+                        draft.setContent("CONFIRMED");
+                        return other.getById(draft.id()).hasElement()
+                                .doOnNext(found -> assertThat(found).isFalse())
+                                .then(other.updateById(draft).hasElement())
+                                .doOnNext(updated -> assertThat(updated).isFalse())
+                                .then(other.removeById(draft.id()).single())
+                                .doOnNext(removed -> assertThat(removed).isFalse())
+                                .then(configs.updateById(draft).single())
+                                .doOnNext(saved -> assertThat(saved.getContent()).isEqualTo("CONFIRMED"))
+                                .then(configs.findDataById(draft.id()).single())
+                                .doOnNext(updated -> {
+                                    assertThat(updated.getOwnerShop()).isNull();
+                                    assertThat(updated.getCreatedAt()).isEqualTo(row.getCreatedAt());
+                                    assertThat(updated.getUpdatedAt()).isAfterOrEqualTo(row.getUpdatedAt());
+                                });
+                    })
+                    .then(configs.removeById(draft.id()).single())
+                    .doOnNext(removed -> assertThat(removed).isTrue())
+                    .then(configs.getById(draft.id()).hasElement())
+                    .doOnNext(found -> assertThat(found).isFalse())
+                    .then(configs.updateById(draft).hasElement())
+                    .doOnNext(updated -> assertThat(updated).isFalse())
+                    .then(Mono.defer(() -> Flux.from(connection.createStatement(
+                                    "select deleted from trade_order where tenant_id = ? and order_no = ?")
+                            .bind(0, "business-a").bind(1, draft.id()).execute())
+                            .concatMap(rows -> rows.map((row, meta) -> row.get(0, Integer.class))).single()));
+        });
+        StepVerifier.create(createView.then(result)).expectNext(1).verifyComplete();
+    }
+
+    @Test
     void constructorOnlySubclassSupportsAggregateAndDataCrud() {
         var transactions = new R2dbcTransactions(connectionFactory());
         Mono<Void> crud = transactions.execute(connection -> {
@@ -361,6 +424,53 @@ class OrderR2dbcTest {
     private static Mono<Integer> query(Connection connection, String sql, long id) {
         return Flux.from(connection.createStatement(sql).bind(0, id).execute())
                 .flatMap(result -> result.map((row, meta) -> row.get(0, Integer.class))).single();
+    }
+
+    @Getter
+    @Setter
+    static final class WorkConfig extends AggregateRoot<String> {
+        private String key;
+        private String content;
+        private Long ownerShop;
+
+        @Override
+        public String id() {
+            return key;
+        }
+    }
+
+    @Getter
+    @Setter
+    static class WorkRow {
+        @Id
+        @Column(name = "config_key")
+        private String key;
+        @TenantId
+        @Column(name = "org_key")
+        private String organization;
+        @OnCreate
+        @Column(name = "filed_at")
+        private LocalDateTime createdAt;
+        @OnCreate
+        @OnUpdate
+        @Column(name = "changed_at")
+        private LocalDateTime updatedAt;
+    }
+
+    @Getter
+    @Setter
+    static final class WorkConfigPO extends WorkRow {
+        @Column(name = "setting_val")
+        private String content;
+        @Column(name = "owning_shop", insertable = false, updatable = false)
+        private Long ownerShop;
+        @Column(name = "closed_flag")
+        private Integer deleted;
+        @Transient
+        private List<String> displayLabels;
+    }
+
+    static final class Configs extends BaseRepositoryImpl<WorkConfig, WorkConfigPO, Query<WorkConfig>, String> {
     }
 
     @Getter

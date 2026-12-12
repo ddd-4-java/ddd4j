@@ -31,6 +31,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MappingKitTest {
 
     @Test
+    void removesOnlyTheExpectedMapping() {
+        String namespace = "conditional-remove";
+        MappingKit.map(namespace, SourceBean.class, TargetBean.class);
+        MappingKit.remove(namespace, SourceBean.class, String.class);
+        assertEquals(TargetBean.class, MappingKit.get(namespace, SourceBean.class));
+        assertTrue(MappingKit.remove(namespace, SourceBean.class, TargetBean.class));
+        assertNull(MappingKit.get(namespace, SourceBean.class));
+    }
+
+    @Test
     void isolatesMappingsByNamespace() {
         MappingKit.map("isolated-string-mapping", SourceBean.class, String.class);
         MappingKit.map("isolated-integer-mapping", SourceBean.class, Integer.class);

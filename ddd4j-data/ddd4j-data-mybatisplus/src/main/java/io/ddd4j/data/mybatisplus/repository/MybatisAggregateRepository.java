@@ -23,7 +23,6 @@ import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.core.toolkit.MybatisUtils;
-import com.baomidou.mybatisplus.core.toolkit.ReflectionKit;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import io.ddd4j.annotation.orm.*;
 import io.ddd4j.core.api.Page;
@@ -34,15 +33,13 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.model.DomainObjectMapper;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.StrKit;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -77,13 +74,13 @@ import java.util.stream.Collectors;
 @Slf4j
 @SuppressWarnings("unchecked")
 public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
-        implements DomainObjectMapper<M, P>, AggregateCrudRepository<M, ID> {
+        extends AbstractAggregateRepository<M, P, Q, ID>
+        implements AggregateCrudRepository<M, ID> {
 
     /**
      * MyBatis-Plus Mapper 实例（无 Spring 注入，业务方通过 {@code setBaseMapper(...)} 或构造器手动注入）。
      * 对应 MyBatis-Plus {@code CrudRepository.@Autowired M baseMapper} 的非 Spring 版本。
      */
-    @Setter
     protected MP baseMapper;
 
     /**
@@ -94,19 +91,6 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * 单批最大聚合数量，默认限制为 100，防止无界关联查询。
      */
     private int fillBatchSize = 100;
-
-    /**
-     * 仓储管理的聚合模型类型。
-     */
-    private Class<M> modelClass;
-    /**
-     * 映射到数据表的持久化对象类型。
-     */
-    private Class<P> persistenceObjectClass;
-    /**
-     * 当前仓储可处理的查询类型。
-     */
-    private Class<? extends Query<M>> queryClass;
 
     /**
      * Domain Model 元数据（充血查询翻译：Domain 字段名 → PO 列名）。
@@ -124,8 +108,8 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      *
      */
     protected MybatisAggregateRepository() {
-        this.configureTypes(resolveModelClass(), resolvePersistenceObjectClass(), resolveQueryClass());
-        this.registerToRegistry();
+        super(Scope.GLOBAL);
+        configureTable();
     }
 
     /**
@@ -134,9 +118,8 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param baseMapper MyBatis-Plus 映射器
      */
     protected MybatisAggregateRepository(MP baseMapper) {
-        this.configureTypes(resolveModelClass(), resolvePersistenceObjectClass(), resolveQueryClass());
-        this.setBaseMapper(baseMapper);
-        this.registerToRegistry();
+        this();
+        setBaseMapper(baseMapper);
     }
 
     /**
@@ -147,9 +130,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param persistenceObjectClass 持久化对象类型
      */
     protected MybatisAggregateRepository(MP baseMapper, Class<M> modelClass, Class<P> persistenceObjectClass) {
-        this.configureTypes(modelClass, persistenceObjectClass, resolveQueryClass());
-        this.setBaseMapper(baseMapper);
-        this.registerToRegistry();
+        super(Scope.GLOBAL, modelClass, persistenceObjectClass);
+        configureTable();
+        setBaseMapper(baseMapper);
     }
 
     /**
@@ -173,62 +156,24 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return buf.toString();
     }
 
-    /**
-     * 解析聚合根类型（泛型参数 M，索引 1；索引 0 是 Mapper 类型）。
-     *
-     * @return 聚合根模型类型
-     */
-    protected Class<M> resolveModelClass() {
-        return (Class<M>) ReflectionKit.getSuperClassGenericType(this.getClass(), MybatisAggregateRepository.class, 1);
-    }
-
-    /**
-     * 解析持久化对象类型（泛型参数 P，索引 2）。
-     *
-     * @return 持久化对象类型
-     */
-    protected Class<P> resolvePersistenceObjectClass() {
-        return (Class<P>) ReflectionKit.getSuperClassGenericType(this.getClass(), MybatisAggregateRepository.class, 2);
-    }
-
-    /**
-     * 解析查询对象类型（泛型参数 Q，索引 3）。
-     *
-     * @return 查询对象类型
-     */
-    protected Class<? extends Query<M>> resolveQueryClass() {
-        return (Class<? extends Query<M>>) ReflectionKit.getSuperClassGenericType(this.getClass(), MybatisAggregateRepository.class, 3);
-    }
-
-    /**
-     * 配置聚合根和持久化对象类型。
-     *
-     * @param modelClass             聚合根模型类型
-     * @param persistenceObjectClass 持久化对象类型
-     * @param queryClass             查询对象类型
-     */
-    protected final void configureTypes(Class<M> modelClass, Class<P> persistenceObjectClass, Class<? extends Query<M>> queryClass) {
-        this.modelClass = modelClass;
-        this.persistenceObjectClass = persistenceObjectClass;
-        this.queryClass = queryClass;
-        if (Objects.nonNull(modelClass) && Objects.nonNull(persistenceObjectClass)) {
-            // PO 元数据（auto-fill、bizKey、tenantId、tableLogic 等，委托给 MP TableInfoHelper）
-            this.tableInfo = resolveTableInfo(persistenceObjectClass);
-            // 充血查询 Domain→PO 字段映射元数据（缓存于 DomainModelHelper，零框架依赖）
-            this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceObjectClass, poProperty -> {
-                if (Objects.nonNull(tableInfo)) {
-                    if (Objects.equals(poProperty, tableInfo.getKeyProperty())) {
-                        return tableInfo.getKeyColumn();
-                    }
-                    for (TableFieldInfo tfi : tableInfo.getFieldList()) {
-                        if (tfi.getProperty().equals(poProperty)) {
-                            return tfi.getColumn();
-                        }
+    /** Mapper 专属列映射由 MyBatis-Plus 的 TableInfo 决定。 */
+    private void configureTable() {
+        // PO 元数据（auto-fill、bizKey、tenantId、tableLogic 等，委托给 MP TableInfoHelper）
+        this.tableInfo = resolveTableInfo(persistenceObjectClass);
+        // 充血查询 Domain→PO 字段映射元数据（缓存于 DomainModelHelper，零框架依赖）
+        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceObjectClass, poProperty -> {
+            if (Objects.nonNull(tableInfo)) {
+                if (Objects.equals(poProperty, tableInfo.getKeyProperty())) {
+                    return tableInfo.getKeyColumn();
+                }
+                for (TableFieldInfo tfi : tableInfo.getFieldList()) {
+                    if (tfi.getProperty().equals(poProperty)) {
+                        return tfi.getColumn();
                     }
                 }
-                return null;
-            });
-        }
+            }
+            return null;
+        });
     }
 
     /**
@@ -256,10 +201,13 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return TableInfoHelper.initTableInfo(assistant, type);
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public final void registerToRegistry() {
-        RepositoryRegistry.register(modelClass, persistenceObjectClass, queryClass, this);
+    /**
+     * 注入宿主管理的 Mapper 后，充血模型和查询才能使用本仓储。
+     * @param baseMapper 业务映射器
+     */
+    public final void setBaseMapper(MP baseMapper) {
+        this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper");
+        registerToRegistry();
     }
 
     /**
@@ -339,7 +287,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     protected String translateProperty(LambdaCondition condition) {
         Objects.requireNonNull(condition, "condition must not be null");
-        condition.propertyRef().requireCompatible(modelClass(), persistenceObjectClass());
+        condition.propertyRef().requireCompatible(modelClass, persistenceObjectClass);
         if (condition.propertyRef().isPersistence()) {
             return persistenceColumn(condition.property());
         }
@@ -362,7 +310,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
                 .map(TableFieldInfo::getColumn)
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Persistence property " + property
-                        + " does not exist on " + persistenceObjectClass().getName()));
+                        + " does not exist on " + persistenceObjectClass.getName()));
     }
 
     // ========================= MyBatis-Plus 原生 Wrapper API（CQRS 查询优势） =========================
@@ -395,24 +343,6 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     public QueryWrapper<P> queryWrapperIgnoreTenant() {
         return getDefaultWrapper(true);
-    }
-
-    /**
-     * 获取聚合根模型类型。
-     *
-     * @return 聚合根模型类型
-     */
-    protected Class<M> modelClass() {
-        return Objects.requireNonNull(modelClass, "modelClass must not be null");
-    }
-
-    /**
-     * 获取持久化对象类型。
-     *
-     * @return 持久化对象类型
-     */
-    protected Class<P> persistenceObjectClass() {
-        return Objects.requireNonNull(persistenceObjectClass, "persistenceObjectClass must not be null");
     }
 
     /**
@@ -823,7 +753,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     /**
      * 更新已经存在的记录。
      *
-     * <p>MyBatis 实现调用 <code>toPersistenceObject(modelClass().cast(aggregate))</code>。</p>
+     * <p>MyBatis 实现调用 <code>toPersistenceObject(modelClass.cast(aggregate))</code>。</p>
      *
      * @param aggregate 待处理聚合根
      * @param query     查询条件
@@ -832,7 +762,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     @Override
     public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
         Objects.requireNonNull(aggregate, "aggregate must not be null");
-        P persistenceObject = toPersistenceObject(modelClass().cast(aggregate));
+        P persistenceObject = toPersistenceObject(modelClass.cast(aggregate));
         updateFill(persistenceObject);
         boolean updated = SqlHelper.retBool(getBaseMapper().update(persistenceObject, filteredWrapper(query)));
         if (updated) {
@@ -974,7 +904,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     /**
      * 为目标对象填充此适配器负责的数据。
      *
-     * <p>MyBatis 实现调用 <code>modelClass().isInstance(model)</code>。</p>
+     * <p>MyBatis 实现调用 <code>modelClass.isInstance(model)</code>。</p>
      *
      * <p>单个聚合以只读列表交给批量填充扩展点；实现可以修改聚合字段。
      *
@@ -983,8 +913,8 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     @Override
     public void fill(Query<M> query, AggregateRoot<?> model) {
-        if (modelClass().isInstance(model)) {
-            fill(query, List.of(modelClass().cast(model)));
+        if (modelClass.isInstance(model)) {
+            fill(query, List.of(modelClass.cast(model)));
         }
     }
 
@@ -1015,7 +945,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     /**
      * 将持久化对象转换为领域模型。
      *
-     * <p>MyBatis 实现调用 <code>BeanKit.copy(persistenceObject, modelClass())</code>。</p>
+     * <p>MyBatis 实现调用 <code>BeanKit.copy(persistenceObject, modelClass)</code>。</p>
      *
      * @param persistenceObject persistence object
      * @return 由持久化数据构造的领域模型
@@ -1025,13 +955,13 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (Objects.isNull(persistenceObject)) {
             return null;
         }
-        return BeanKit.copy(persistenceObject, modelClass());
+        return BeanKit.copy(persistenceObject, modelClass);
     }
 
     /**
      * 将领域模型转换为仓储使用的持久化对象。
      *
-     * <p>MyBatis 实现调用 <code>BeanKit.copy(model, persistenceObjectClass())</code>。</p>
+     * <p>MyBatis 实现调用 <code>BeanKit.copy(model, persistenceObjectClass)</code>。</p>
      *
      * @param model domain model
      * @return 由领域模型生成的持久化对象
@@ -1041,7 +971,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (Objects.isNull(model)) {
             return null;
         }
-        return BeanKit.copy(model, persistenceObjectClass());
+        return BeanKit.copy(model, persistenceObjectClass);
     }
 
     /**
@@ -1156,7 +1086,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      * @param wrapper 接收生成条件的 MyBatis 查询封装器
      */
     private void applyOrderBy(Query<M> query, QueryWrapper<P> wrapper) {
-        var orders = QueryOrder.resolve(query, persistenceObjectClass(), this::sortProperty);
+        var orders = QueryOrder.resolve(query, persistenceObjectClass, this::sortProperty);
         boolean orderedByKey = false;
         for (LambdaCondition orderBy : orders) {
             String column = translateProperty(orderBy);
@@ -1374,7 +1304,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             fillContextValue(findFieldByProperty(ti, SystemId.class), persistenceObject, ThreadContext.get(ContextConstants.SYSTEM_ID));
             fillLogicDeleteValue(persistenceObject);
             // @OnCreate fields: 通过反射 PO 字段（保留原有 ddd4j 语义）
-            for (Field field : FieldUtils.getAllFieldsList(persistenceObjectClass())) {
+            for (Field field : FieldUtils.getAllFieldsList(persistenceObjectClass)) {
                 if (field.isAnnotationPresent(OnCreate.class)) {
                     fillDateField(field, persistenceObject, false);
                 }
@@ -1391,7 +1321,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     protected final void updateFill(P persistenceObject) {
         try {
-            for (Field field : FieldUtils.getAllFieldsList(persistenceObjectClass())) {
+            for (Field field : FieldUtils.getAllFieldsList(persistenceObjectClass)) {
                 if (field.isAnnotationPresent(OnUpdate.class)) {
                     fillDateField(field, persistenceObject, true);
                 }

@@ -19,8 +19,8 @@ import cn.hutool.core.convert.Convert;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
-import io.ddd4j.data.relational.internal.JpaConditionalUpdate;
-import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
+import io.ddd4j.data.jpa.repository.internal.JpaConditionalUpdate;
+import io.ddd4j.data.jpa.repository.internal.JpaCriteriaQueries;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.Column;
@@ -97,7 +97,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
         }
         entityManager = Objects.requireNonNull(manager, "manager");
         tenantId = tenant;
-        var entity = manager.getMetamodel().entity(persistenceClass);
+        var entity = manager.getMetamodel().entity(persistenceObjectClass);
         var attributes = entity.getSingularAttributes();
         tenantAttribute = scopeAttribute(attributes, "tenantId", "tenant_id");
         deletionAttribute = scopeAttribute(attributes, "deleted", "deleted");
@@ -108,16 +108,16 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
         return attributes.stream().filter(attr -> name.equals(attr.getName())
                         || column.equalsIgnoreCase(JpaCriteriaQueries.columnName(attr)))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Missing scope property "
-                        + name + " on " + persistenceClass.getName()));
+                        + name + " on " + persistenceObjectClass.getName()));
     }
 
     /**
      * @param entityManager 宿主提供的实体管理器
      * @param modelClass 聚合类型
-     * @param persistenceClass JPA 实体类型
+     * @param persistenceObjectClass JPA 实体类型
      */
-    protected BaseRepositoryImpl(EntityManager entityManager, Class<M> modelClass, Class<P> persistenceClass) {
-        super(entityManager, modelClass, persistenceClass);
+    protected BaseRepositoryImpl(EntityManager entityManager, Class<M> modelClass, Class<P> persistenceObjectClass) {
+        super(entityManager, modelClass, persistenceObjectClass);
     }
 
     /** {@inheritDoc} */
@@ -157,13 +157,13 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
         if (Objects.isNull(tenantId) || Objects.isNull(ids) || ids.isEmpty()) {
             return super.findByIds(ids);
         }
-        var entity = entityManager.getMetamodel().entity(persistenceClass);
+        var entity = entityManager.getMetamodel().entity(persistenceObjectClass);
         if (!entity.hasSingleIdAttribute()) {
             return ids.stream().distinct().map(this::findById).flatMap(Optional::stream).toList();
         }
         var cb = entityManager.getCriteriaBuilder();
-        var select = cb.createQuery(persistenceClass);
-        var root = select.from(persistenceClass);
+        var select = cb.createQuery(persistenceObjectClass);
+        var root = select.from(persistenceObjectClass);
         String key = entity.getId(entity.getIdType().getJavaType()).getName();
         select.where(visibility(cb, root), root.get(key).in(ids));
         return entityManager.createQuery(select).getResultList().stream().map(this::toModel).toList();
@@ -204,7 +204,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
         if (Objects.isNull(tenantId)) {
             return super.update(aggregate, query);
         }
-        return JpaConditionalUpdate.apply(entityManager, persistenceClass, modelClass.cast(aggregate), query,
+        return JpaConditionalUpdate.apply(entityManager, persistenceObjectClass, modelClass.cast(aggregate), query,
                 (cb, root) -> buildPredicates(cb, root, query));
     }
 
@@ -220,8 +220,8 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
             throw new IllegalArgumentException("Refusing to delete without query predicates");
         }
         var cb = entityManager.getCriteriaBuilder();
-        var select = cb.createQuery(persistenceClass);
-        var root = select.from(persistenceClass);
+        var select = cb.createQuery(persistenceObjectClass);
+        var root = select.from(persistenceObjectClass);
         select.where(buildPredicates(cb, root, query).toArray(Predicate[]::new));
         var rows = entityManager.createQuery(select).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList();
         rows.forEach(row -> setAttribute(row, deletionAttribute, Convert.convert(deletionAttribute.getJavaType(), 1)));
@@ -253,14 +253,14 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
             return Optional.empty();
         }
         if (Objects.isNull(tenantId)) {
-            return Optional.ofNullable(entityManager.find(persistenceClass, id));
+            return Optional.ofNullable(entityManager.find(persistenceObjectClass, id));
         }
         var cb = entityManager.getCriteriaBuilder();
-        var criteria = cb.createQuery(persistenceClass);
-        Root<P> root = criteria.from(persistenceClass);
+        var criteria = cb.createQuery(persistenceObjectClass);
+        Root<P> root = criteria.from(persistenceObjectClass);
         var conditions = new ArrayList<Predicate>();
         conditions.add(visibility(cb, root));
-        var entity = entityManager.getMetamodel().entity(persistenceClass);
+        var entity = entityManager.getMetamodel().entity(persistenceObjectClass);
         if (entity.hasSingleIdAttribute()) {
             conditions.add(cb.equal(root.get(entity.getId(entity.getIdType().getJavaType()).getName()), id));
         } else {
@@ -317,14 +317,14 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
      */
     protected void applyDataUpdate(P row, P managed) {
         for (SingularAttribute<? super P, ?> attribute :
-                entityManager.getMetamodel().entity(persistenceClass).getSingularAttributes()) {
+                entityManager.getMetamodel().entity(persistenceObjectClass).getSingularAttributes()) {
             if (attribute.equals(tenantAttribute) || attribute.equals(deletionAttribute) || !isWritable(attribute)) {
                 continue;
             }
             if (attribute.getJavaMember() instanceof Field field) {
                 ReflectKit.setFieldValue(managed, field, ReflectKit.getFieldValue(row, field));
             } else {
-                var property = BeanUtil.getBeanDesc(persistenceClass).getProp(attribute.getName());
+                var property = BeanUtil.getBeanDesc(persistenceObjectClass).getProp(attribute.getName());
                 property.setValue(managed, property.getValue(row));
             }
         }

@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * 关系型聚合仓储的日常 CRUD。写入结果保留领域类型及生成的标识。事务由业务宿主管理。
@@ -22,6 +23,19 @@ public interface AggregateCrudRepository<M extends AggregateRoot<?>, ID extends 
      * 绑定具体事务或租户的实例只在宿主的仓储作用域内可见。
      */
     void registerToRegistry();
+
+    /** @return 仓储负责的聚合类型 */
+    Class<M> resolveModelClass();
+
+    /**
+     * 在当前调用内使用本仓储，退出时恢复外层模型与查询的绑定。
+     * @param action 同步领域操作
+     * @param <T> 返回类型
+     * @return 操作结果
+     */
+    default <T> T withRepository(Supplier<T> action) {
+        return RepositoryRegistry.withRepository(resolveModelClass(), this, action);
+    }
 
     /**
      * 按主键获取可见聚合，未命中返回 null。

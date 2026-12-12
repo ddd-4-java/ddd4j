@@ -2,6 +2,8 @@
 
 ## 业务仓储继承入口
 
+本模块集中维护 [Criteria 查询与统计](src/main/java/io/ddd4j/data/jpa/repository/internal/JpaCriteriaQueries.java) 和[条件更新](src/main/java/io/ddd4j/data/jpa/repository/internal/JpaConditionalUpdate.java)。Panache 复用这两处实现。变更筛选、锁定或受管字段时，同时验证两套订单仓储。
+
 普通单表仓储可以是空类。泛型依次声明聚合、PO、默认查询和主键，宿主在当前事务中绑定仓储实例。使用 `bind` 时，实体提供 `tenantId` 和 `deleted` 两个 JPA 属性，或用 `@Column` 将其他属性映射到 `tenant_id` 和 `deleted`。仓储以当前租户及活动标记过滤查、改、删，新增由宿主租户决定归属。显式传入实体管理器和两种类型的既有构造入口继续沿用业务实体自己的删除与可见性策略。
 
 ```java

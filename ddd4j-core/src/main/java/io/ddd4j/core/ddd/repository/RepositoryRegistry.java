@@ -18,12 +18,11 @@ import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.model.DomainObjectMapper;
 import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.kit.lang.MappingKit;
 import io.ddd4j.kit.lang.StrKit;
-import org.apache.commons.lang3.reflect.TypeUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -84,6 +83,12 @@ public final class RepositoryRegistry {
      */
     private static final Map<Class<?>, Repository> QUERY_INSTANCES = new ConcurrentHashMap<>();
 
+    /** 仅多查询模型需要宿主显式选择默认类型。 */
+    private static final Map<Class<?>, Class<? extends Query>> DEFAULT_QUERIES = new ConcurrentHashMap<>();
+
+    /** 记录本注册表写入的查询类型，包含只登记类型的事务仓储，供 clear 精确清理。 */
+    private static final Map<Class<? extends Query>, Class<?>> QUERY_MODELS = new HashMap<>();
+
     /**
      * 限制调用方直接创建 <code>RepositoryRegistry</code> 实例。
      */
@@ -101,21 +106,21 @@ public final class RepositoryRegistry {
     }
 
     /**
-     * 从业务仓储的实际泛型解析默认查询，支持中间泛型基类。
-     * @param repositoryType 实际仓储类
-     * @param base 声明查询泛型的仓储基类
-     * @param index 查询类型在基类中的位置
-     * @param <M> 领域模型
-     * @return 业务查询类，声明 Query&lt;M&gt; 时返回公共基类供注册逻辑跳过
+     * 多个查询共用一个模型时，宿主在创建仓储之前指定通用控制器使用的默认查询。
+     * @param modelClass 聚合类型
+     * @param queryClass 默认业务查询
+     * @param <M> 聚合类型
      */
-    @SuppressWarnings("unchecked")
-    public static <M extends AggregateRoot<?>> Class<? extends Query<M>> resolveQueryClass(
-            Class<?> repositoryType, Class<?> base, int index) {
-        Class<?> type = TypeUtils.getRawType(base.getTypeParameters()[index], repositoryType);
-        if (Objects.isNull(type) || !Query.class.isAssignableFrom(type)) {
-            throw new IllegalArgumentException("Declare a query type on " + repositoryType.getName());
+    public static synchronized <M extends AggregateRoot<?>> void registerDefaultQuery(
+            Class<M> modelClass, Class<? extends Query<M>> queryClass) {
+        if (!Objects.requireNonNull(modelClass, "modelClass").equals(Query.modelType(queryClass))) {
+            throw new IllegalArgumentException("Default query must target " + modelClass.getName());
         }
-        return (Class<? extends Query<M>>) type;
+        Class<?> previous = DEFAULT_QUERIES.putIfAbsent(modelClass, queryClass);
+        if (Objects.nonNull(previous) && !previous.equals(queryClass)) {
+            throw new IllegalStateException("Default query already configured for " + modelClass.getName());
+        }
+        registerQueryMapping(modelClass, queryClass);
     }
 
     /**
@@ -135,7 +140,7 @@ public final class RepositoryRegistry {
         registerMappings(modelClass, persistenceClass, queryClass);
         if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
             register(modelClass, queryClass, repository);
-        } else {
+        } else if (isDefaultQuery(modelClass, queryClass)) {
             register(modelClass, repository);
         }
     }
@@ -146,33 +151,36 @@ public final class RepositoryRegistry {
      * @param persistenceClass 持久化类型
      * @param queryClass 默认业务查询类型，可为空
      */
-    public static void registerMappings(Class<?> modelClass, Class<?> persistenceClass,
-                                        Class<? extends Query> queryClass) {
+    public static synchronized void registerMappings(Class<?> modelClass, Class<?> persistenceClass,
+                                                     Class<? extends Query> queryClass) {
+        if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
+            registerQueryMapping(modelClass, queryClass);
+        }
         MappingKit.map("MODEL_NAME", StrKit.uncapitalize(modelClass.getSimpleName()), modelClass);
         if (Objects.nonNull(persistenceClass)) {
-            MappingKit.map("MODEL_PO", modelClass, persistenceClass);
+            if (isDefaultQuery(modelClass, queryClass)) {
+                MappingKit.map("MODEL_PO", modelClass, persistenceClass);
+            }
             MappingKit.map("MODEL_PO", persistenceClass, modelClass);
-        }
-        if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
-            MappingKit.map("MODEL_QUERY", modelClass, queryClass);
-            MappingKit.map("MODEL_QUERY", queryClass, modelClass);
         }
     }
 
-    /**
-     * 从仓储的映射泛型取得聚合与行类型，登记类型后返回作用域查找使用的聚合类型。
-     * @param mapper 当前仓储
-     * @param queryClass 默认业务查询类型，可为空
-     * @param <M> 聚合类型
-     * @return 聚合类型
-     */
-    @SuppressWarnings("unchecked")
-    public static <M extends AggregateRoot<?>> Class<M> registerMappings(
-            DomainObjectMapper<M, ?> mapper, Class<? extends Query<M>> queryClass) {
-        Class<?> model = TypeUtils.getRawType(DomainObjectMapper.class.getTypeParameters()[0], mapper.getClass());
-        Class<?> row = TypeUtils.getRawType(DomainObjectMapper.class.getTypeParameters()[1], mapper.getClass());
-        registerMappings(Objects.requireNonNull(model, "Unresolved aggregate type"), row, queryClass);
-        return (Class<M>) model;
+    private static boolean isDefaultQuery(Class<?> modelClass, Class<? extends Query> queryClass) {
+        Class<?> selected = DEFAULT_QUERIES.get(modelClass);
+        return Objects.isNull(selected) || selected.equals(queryClass);
+    }
+
+    /** 在注册锁内校验冲突，成功后再发布双向索引。 */
+    private static void registerQueryMapping(Class<?> modelClass, Class<? extends Query> queryClass) {
+        Class<?> selected = DEFAULT_QUERIES.get(modelClass);
+        Class<?> previous = MappingKit.get("MODEL_QUERY", modelClass);
+        if (Objects.isNull(selected) && Objects.nonNull(previous) && !previous.equals(queryClass)) {
+            throw new IllegalStateException("Multiple queries for " + modelClass.getName()
+                    + ". Select the default with RepositoryRegistry.registerDefaultQuery before registration.");
+        }
+        QUERY_MODELS.put(queryClass, modelClass);
+        MappingKit.map("MODEL_QUERY", modelClass, Objects.nonNull(selected) ? selected : queryClass);
+        MappingKit.map("MODEL_QUERY", queryClass, modelClass);
     }
 
     /**
@@ -200,7 +208,9 @@ public final class RepositoryRegistry {
      */
     public static <M extends AggregateRoot<?>> void register(
             Class<M> modelClass, Class<? extends Query> queryClass, Repository repository) {
-        register(modelClass, repository);
+        if (isDefaultQuery(modelClass, queryClass)) {
+            register(modelClass, repository);
+        }
         BaseContext.inject(key(queryClass), Repository.class, repository);
         QUERY_INSTANCES.put(queryClass, repository);
     }
@@ -343,7 +353,13 @@ public final class RepositoryRegistry {
      * <p>同时清除 {@link BaseContext} 中的注册项和静态 {@link #INSTANCES} / {@link #QUERY_INSTANCES} 映射。
      * 调用后所有通过 {@link #repository} / {@link #repositoryForQuery} 的查找将抛出异常。
      */
-    public static void clear() {
+    public static synchronized void clear() {
+        QUERY_MODELS.forEach((query, model) -> {
+            MappingKit.remove("MODEL_QUERY", query, model);
+            MappingKit.remove("MODEL_QUERY", model, query);
+        });
+        QUERY_MODELS.clear();
+        DEFAULT_QUERIES.clear();
         INSTANCES.keySet().forEach(clazz -> BaseContext.remove(key(clazz)));
         QUERY_INSTANCES.keySet().forEach(clazz -> BaseContext.remove(key(clazz)));
         INSTANCES.clear();

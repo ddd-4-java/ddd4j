@@ -75,40 +75,99 @@ class RepositoryRegistryTest {
     }
 
     @Test
+    void rejectsAmbiguousDefaultWithoutReplacingExistingQuery() {
+        RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OrderQuery.class);
+        assertThatThrownBy(() -> RepositoryRegistry.registerMappings(
+                Order.class, OrderRow.class, OtherOrderQuery.class))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("registerDefaultQuery");
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+    }
+
+    static final class OtherOrderQuery extends Query<Order> {
+    }
+
+    @Test
+    void explicitDefaultSurvivesEitherRegistrationOrder() {
+        RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class);
+        try {
+            RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OtherOrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+            RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OrderQuery.class);
+            RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OtherOrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OrderQuery.class)).isEqualTo(Order.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OtherOrderQuery.class)).isEqualTo(Order.class);
+        } finally {
+            RepositoryRegistry.clear();
+        }
+    }
+
+    @Test
+    void alternateQueryDoesNotReplaceDefaultRepositoryOrPersistenceType() {
+        RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class);
+        try {
+            RepositoryRegistry.register(Order.class, OrderRow.class, OrderQuery.class, globalRepo);
+            RepositoryRegistry.register(Order.class, OtherRow.class, OtherOrderQuery.class, threadRepo);
+            assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);
+            assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(globalRepo);
+            assertThat(RepositoryRegistry.repositoryForQuery(OtherOrderQuery.class)).isSameAs(threadRepo);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Order.class)).isEqualTo(OrderRow.class);
+        } finally {
+            RepositoryRegistry.clear();
+        }
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isNull();
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OtherOrderQuery.class)).isNull();
+    }
+
+    private static final class OtherRow {
+    }
+
+    @Test
     void resolvesQueryAcrossGenericRepositoryLevels() {
-        assertThat(RepositoryRegistry.resolveQueryClass(OrderQueries.class, QueryDeclaration.class, 0))
-                .isEqualTo(OrderQuery.class);
+        OrderQueries repository = new OrderQueries();
+        assertThat(repository.resolveModelClass()).isEqualTo(Order.class);
+        assertThat(repository.resolvePersistenceObjectClass()).isEqualTo(OrderRow.class);
+        assertThat(repository.resolveQueryClass()).isEqualTo(OrderQuery.class);
+        assertThat(repository.resolveIdClass()).isEqualTo(String.class);
     }
 
     @Test
     void missingQueryTypeFailsAtRegistration() {
-        assertThatThrownBy(() -> RepositoryRegistry.resolveQueryClass(QueryDeclaration.class, QueryDeclaration.class, 0))
+        assertThatThrownBy(Intermediate::new)
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining(QueryDeclaration.class.getName());
+                .hasMessageContaining(Intermediate.class.getName());
     }
 
     @Test
     void genericQueryBaseIsNeverRegisteredAsABusinessQuery() {
-        Class<? extends Query<Order>> type = RepositoryRegistry.resolveQueryClass(
-                CrudOnly.class, QueryDeclaration.class, 0);
-        assertThat(type).isEqualTo(Query.class);
-        RepositoryRegistry.register(Order.class, OrderRow.class, type, globalRepo);
-        assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);
+        CrudOnly repository = new CrudOnly();
+        assertThat(repository.resolveQueryClass()).isEqualTo(Query.class);
+        repository.registerToRegistry();
         assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Query.class)).isNull();
         assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(Query.class))
                 .isInstanceOf(BizRuntimeException.class);
     }
 
-    private abstract static class QueryDeclaration<Q extends Query<Order>> {
-    }
+    private static class Intermediate<Q extends Query<Order>>
+            extends AbstractAggregateRepository<Order, OrderRow, Q, String> {
+        @Override
+        public Order toModel(OrderRow row) {
+            return new Order(row.id);
+        }
 
-    private abstract static class Intermediate<Q extends Query<Order>> extends QueryDeclaration<Q> {
+        @Override
+        public OrderRow toPersistenceObject(Order order) {
+            OrderRow row = new OrderRow();
+            row.id = order.id();
+            return row;
+        }
     }
 
     private static final class OrderQueries extends Intermediate<OrderQuery> {
     }
 
-    private static final class CrudOnly extends QueryDeclaration<Query<Order>> {
+    private static final class CrudOnly extends Intermediate<Query<Order>> {
     }
 
     @Test
@@ -137,6 +196,7 @@ class RepositoryRegistryTest {
     }
 
     private static final class OrderRow {
+        private String id;
     }
 
     @Test

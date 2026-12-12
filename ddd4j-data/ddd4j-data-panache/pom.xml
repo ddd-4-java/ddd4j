@@ -13,8 +13,15 @@
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-data-relational</artifactId>
+            <artifactId>ddd4j-data-jpa</artifactId>
             <version>${revision}</version>
+            <!-- 只复用 JPA 查询与条件更新，Panache 不使用字段加密监听器。 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>io.ddd4j</groupId>
+                    <artifactId>ddd4j-data-crypto</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>

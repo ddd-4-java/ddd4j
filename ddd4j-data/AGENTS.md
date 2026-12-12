@@ -40,15 +40,17 @@ MQ Core 的 `MQOutboxStore`、`MQInboxStore` 和派发器定义投递协议，�
 | [JPA 消息存储](ddd4j-data-mq-store-jpa/AGENTS.md) | 追加使用业务 EntityManager；Spring Runtime 提供事务绑定的 writer、Inbox 与派发接线。 |
 | [R2DBC 消息存储](ddd4j-data-mq-store-r2dbc/AGENTS.md) | 响应式追加与去重使用传入的连接，短事务通过 ConnectionFactory 获取新连接。仅选择从已持久化的事件流转发时才用 Relay。 |
 
-## 六种普通业务表适配
+## 五种普通业务表适配
 
-JPA、MyBatis、MyBatis-Plus、[Panache](ddd4j-data-panache/AGENTS.md)、[Jdbi](ddd4j-data-jdbi/AGENTS.md) 和 [R2DBC](ddd4j-data-r2dbc/AGENTS.md) 都服务于当前业务状态。应用按数据库访问方式选择一个基础工件，业务所有的表和事务由宿主定义。六种适配共用五个审计字段和订单表验收用例。Panache 与 Jdbi 使用同步聚合仓储，R2DBC 保持响应式事务和数据访问链路。
+JPA、MyBatis、MyBatis-Plus、[Panache](ddd4j-data-panache/AGENTS.md) 和 [R2DBC](ddd4j-data-r2dbc/AGENTS.md) 都服务于当前业务状态。应用按数据库访问方式选择一个基础工件，业务所有的表和事务由宿主定义。五种适配共用五个审计字段和订单表验收用例。前四种使用同步聚合仓储，R2DBC 保持响应式事务和数据访问链路。
 
-普通单表业务仓储可以只声明泛型，类体为空。MyBatis 与 MyBatis-Plus 由宿主装配 Mapper；JPA、Panache、Jdbi 和 R2DBC 在宿主事务中使用 `BaseRepositoryImpl.bind(仓储类型, 原生资源, tenantId)` 创建实例。同步的事务局部仓储可用 `withRepository(...)` 让 `Query.first()/page()` 和 `aggregate.update()` 在同一作用域执行。R2DBC 直接组合 `repo.findFirst(query)`、`repo.page(query)` 与 `repo.updateById(model)` 返回的发布者。[JPA](ddd4j-data-jpa/AGENTS.md) · [Panache](ddd4j-data-panache/AGENTS.md) · [MyBatis](ddd4j-data-mybatis/AGENTS.md) · [MyBatis-Plus](ddd4j-data-mybatisplus/AGENTS.md)
+普通单表业务仓储可以只声明泛型，类体为空。MyBatis 与 MyBatis-Plus 由宿主装配 Mapper；JPA、Panache 和 R2DBC 在宿主事务中使用 `BaseRepositoryImpl.bind(仓储类型, 原生资源, tenantId)` 创建实例。同步的事务局部仓储可用 `withRepository(...)` 让 `Query.first()/page()` 和 `aggregate.update()` 在同一作用域执行。R2DBC 直接组合 `repo.findFirst(query)`、`repo.page(query)` 与 `repo.updateById(model)` 返回的发布者。[JPA](ddd4j-data-jpa/AGENTS.md) · [Panache](ddd4j-data-panache/AGENTS.md) · [MyBatis](ddd4j-data-mybatis/AGENTS.md) · [MyBatis-Plus](ddd4j-data-mybatisplus/AGENTS.md)
 
-仓储初始化时通过 `registerToRegistry()` 登记模型名、双向 Model/PO 和 Model/Query 映射。JPA、Panache、Jdbi、R2DBC 依次声明 `<M, P, Q, ID>`，两种 MyBatis 实现在最前面多一个 Mapper 类型。默认查询从具体仓储的 Q 泛型解析，业务子类无需重写解析方法。同一聚合可以有多个查询，通用控制器按模型名只查一个默认 Query，其他查询可按同一模型在当前事务作用域执行。限于 CRUD 的仓储可显式使用 `Query<M>`，公共基类不写入默认查询映射。
+五套仓储继承 [AbstractAggregateRepository](../ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/AbstractAggregateRepository.java)。JPA、Panache、R2DBC 依次声明 `<M, P, Q, ID>`，两种 MyBatis 实现在最前面多一个 Mapper 类型。公共基类按实际子类解析和缓存四种类型，适配器完成装配后调用 `registerToRegistry()`。R2DBC 内部的 RowMapping 直接接收模型、行类型和主键类型。仅使用 CRUD 时可声明 `Query<M>`，公共查询基类不写入业务查询索引。
 
-实例可见范围取决于宿主。MyBatis、MyBatis-Plus 以及显式传入 EntityManager 的 JPA 构造器沿用全局注册，宿主应提供能按当前事务解析资源的代理。通过 `bind` 创建的 JPA、Panache、Jdbi 实例在 `repo.withRepository(query::list)` 内按模型解析，退出时恢复原绑定。R2DBC 可以直接调用仓储，也可在响应式链末端使用 `.contextWrite(repo::withRepository)`，上游用 `R2dbcAggregateRepository.repositoryForQuery(OrderQuery.class, Orders.class)` 获取当前订阅的仓储。同步注册表不能持有 Handle、固定租户或响应式连接。
+同一模型只有一个业务查询时自动登记。多个仓储为同一模型声明不同 Q 时，宿主在创建仓储前指定默认查询，例如 `RepositoryRegistry.registerDefaultQuery(Work.class, ConfigQuery.class)`。通用控制器仍按模型名取得 ConfigQuery，TechnicianQuery 可反向查找 Work。漏配时第二个不同的 Query 会触发注册异常。若只是将不同条件传给同一仓储，无需为每个条件再注册一个仓储。
+
+实例可见范围取决于宿主。MyBatis、MyBatis-Plus 以及显式传入 EntityManager 的 JPA 构造器沿用全局注册，宿主应提供能按当前事务解析资源的代理。通过 `bind` 创建的 JPA 和 Panache 实例在 `repo.withRepository(query::list)` 内按模型解析，退出时恢复原绑定。R2DBC 可以直接调用仓储，也可在响应式链末端使用 `.contextWrite(repo::withRepository)`，上游用 `R2dbcAggregateRepository.repositoryForQuery(OrderQuery.class, Orders.class)` 获取当前订阅的仓储。同步注册表不能持有固定租户或响应式连接。
 
 查询子类声明与领域属性同名的字段即可筛选。例如 `configCode` 对应等值条件，`idIn` 对应一组主键。只有匹配领域属性且有值的字段才参与筛选，已有 Lambda 条件继续生效。分页和计数使用数据库中的匹配记录；需要关联时，调用方用 `fills("appointment")` 请求，技师仓储在 `fill` 中收集本页预约 ID，批量查回并挂到对应技师。响应式实现返回 `Mono<Void>` 将这次关联查询接入同一事务。必须加载步骤的模板或有业务开关的分类查询可覆盖 `shouldFill()`，普通查询沿用默认行为。单表计数、求和与分组用 `selectCount`、`selectSum`、`groupBy` 在数据库中完成，走 `map/maps`，不触发实体回填。见[工单逐项迁移示例](../REFACTOR_MIGRATION.md#workorder-queries)。[查询字段契约](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) · [MyBatis-Plus 工单场景](ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)
 
@@ -57,13 +59,13 @@ JPA、MyBatis、MyBatis-Plus、[Panache](ddd4j-data-panache/AGENTS.md)、[Jdbi](
 - `keyword("cityLike,serviceCityLike", city)` 与 `setOrs(...)` 产生同一组备选条件。读页、计数和条件写入都按“租户与活动行 AND 普通条件 AND（备选一 OR 备选二）”执行。自定义仓储同时消费 `getWhereConditions()` 和 `getOrConditions()`。
 - 普通行查询用 [QueryOrder](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/QueryOrder.java) 解析显式排序或 PO 的 `@OrderBy`。业务用 `orderBy("service_duration_desc")` 或 Lambda 选择顺序，适配器负责解析真实字段、稳定分页。默认顺序只影响这次读取。
 - 同步聚合的 `save(list)` 委托仓储的 `saveOrUpdateBatch`，`update(list)` 委托 `updateBatchById`。仓储的 `saveBatch` 保持纯新增。事务由宿主完成，批量失败时让异常向外传播。
-- 局部修改按业务条件限定目标。JPA、Panache、Jdbi 和 R2DBC 的绑定仓储拒绝空筛选，跳过未提供的字段、基础类型默认值、主键和租户等受管属性。显式写入零或 false 用包装类型。原生 MyBatis 审核 Mapper 的更新列，Plus 审核字段策略与作用范围。
+- 局部修改按业务条件限定目标。JPA、Panache 和 R2DBC 的绑定仓储拒绝空筛选，跳过未提供的字段、基础类型默认值、主键和租户等受管属性。显式写入零或 false 用包装类型。原生 MyBatis 审核 Mapper 的更新列，Plus 审核字段策略与作用范围。
 
 仓储按聚合类型提供 `save`（新增）、`getById`、`updateById`、`saveOrUpdate`、`removeById`。批量操作使用 `saveBatch`、`listByIds`、`updateBatchById`、`saveOrUpdateBatch`、`removeByIds`。新增返回带主键的模型，查询或更新缺失时同步返回 null，响应式返回空信号。同步查询也可用 `getOptById`。聚合实例原有的 `order.save()` 保留保存或更新语义。[同步聚合契约](../ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/AggregateCrudRepository.java)
 
 操作持久化行时直接调用仓储的 `insertData(row)`、`findDataById(id)`、`updateDataById(id, row)`、`deleteDataById(id)`。更新以显式传入的 `id` 为准。查询和更新未命中时，同步适配器返回空 `Optional`，R2DBC 返回空 `Mono`。删除返回实际命中行数。[JPA 行操作](ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/repository/impl/BaseRepositoryImpl.java) · [R2DBC 行操作](ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/repository/R2dbcAggregateRepository.java)
 
-Jdbi、R2DBC 的单表业务仓储从子类泛型识别聚合、持久化对象、默认查询和主键，宿主只需绑定当前事务资源与租户。例如 `TradeOrderPO` 对应 `trade_order`，非约定表名用 Jakarta Persistence 的 `@Table(name = "…")`。可无参重建的单表聚合也能直接充当行类型。直接持久化聚合沿用标准订单的五个审计字段。使用独立 PO 时，创建和更新审计取自身及父类声明的字段。两种方式的读、改、删均按租户和活动行过滤，默认列为 `tenant_id`、`deleted`。不可变聚合的构造和订单明细的写入由业务仓储扩展。[Jdbi 接入示例](ddd4j-data-jdbi/AGENTS.md) · [R2DBC 接入示例](ddd4j-data-r2dbc/AGENTS.md)
+R2DBC 的单表业务仓储从子类泛型识别聚合、持久化对象、默认查询和主键，宿主只需绑定当前事务资源与租户。例如 `TradeOrderPO` 对应 `trade_order`，非约定表名用 Jakarta Persistence 的 `@Table(name = "…")`。可无参重建的单表聚合也能直接充当行类型。直接持久化聚合沿用标准订单的五个审计字段。使用独立 PO 时，创建和更新审计取自身及父类声明的字段。两种方式的读、改、删均按租户和活动行过滤，默认列为 `tenant_id`、`deleted`。不可变聚合的构造和订单明细的写入由业务仓储扩展。[R2DBC 接入示例](ddd4j-data-r2dbc/AGENTS.md)
 
 写入参与调用方事务。更新只写各框架映射声明可写的业务字段和更新审计。显式清空可空列时，MyBatis 的 SQL 要绑定该参数，MyBatis-Plus 的该字段要允许写入 null。实体映射及 Mapper 继续负责表、租户和删除策略。[持久化适配规格](../docs/superpowers/specs/2026-12-12-data-business-persistence-adapters.md)
 

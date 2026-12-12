@@ -13,7 +13,7 @@
     <artifactId>ddd4j-data</artifactId>
     <packaging>pom</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>ddd4j 数据抽象聚合：（mybatis / mybatis-plus / panache / jpa）+ JDBC/JPA/R2DBC 消息存储及 crypto/external/logs 扩展。
+    <description>ddd4j 数据抽象聚合：（mybatis / mybatis-plus / panache / jpa / r2dbc）+ JDBC/JPA/R2DBC 消息存储及 crypto/external/logs 扩展。
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
@@ -25,7 +25,6 @@
         <module>ddd4j-data-event-store-esdb</module>
         <module>ddd4j-data-event-store-r2dbc</module>
         <module>ddd4j-data-external</module>
-        <module>ddd4j-data-jdbi</module>
         <module>ddd4j-data-jpa</module>
         <module>ddd4j-data-logs</module>
         <module>ddd4j-data-mq-store-jdbc</module>
@@ -35,7 +34,6 @@
         <module>ddd4j-data-mybatisplus</module>
         <module>ddd4j-data-panache</module>
         <module>ddd4j-data-r2dbc</module>
-        <module>ddd4j-data-relational</module>
     </modules>
 
 </project>

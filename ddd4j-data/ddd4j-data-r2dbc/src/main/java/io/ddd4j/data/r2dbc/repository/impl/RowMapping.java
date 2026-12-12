@@ -1,4 +1,4 @@
-package io.ddd4j.data.relational.internal;
+package io.ddd4j.data.r2dbc.repository.impl;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ClassUtil;
@@ -6,13 +6,16 @@ import io.ddd4j.annotation.orm.OnCreate;
 import io.ddd4j.annotation.orm.OnUpdate;
 import io.ddd4j.annotation.orm.SystemId;
 import io.ddd4j.annotation.orm.TenantId;
+import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.PropertyRef;
 import io.ddd4j.core.cqrs.query.PropertySpace;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryOrder;
+import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
+import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
@@ -22,14 +25,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import lombok.Value;
+import lombok.experimental.Accessors;
 import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.EnumUtils;
-import org.apache.commons.lang3.reflect.TypeUtils;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.lang.reflect.Type;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -47,12 +50,12 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * 从仓储泛型和 PO 字段声明生成单表读写语句。仅供同步和响应式驱动适配器内部使用。
+ * 从仓储泛型和 PO 字段声明生成单表读写语句。由当前 R2DBC 连接绑定参数。
  * @param <M> 聚合
  * @param <P> 持久化行
  * @param <ID> 主键
  */
-public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> {
+final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> {
     /** 单个 IN 查询的最大主键数。 */
     public static final int QUERY_BATCH_SIZE = 256;
 
@@ -71,33 +74,13 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
     private final String selectFrom;
 
     /**
-     * 由实际仓储子类解析 PO 及表元数据。
-     * @param <M> 聚合类型
-     * @param <P> 行类型
-     * @param <ID> 主键类型
-     * @param subclass 实际仓储类型
-     * @param base 依次声明模型、持久化行、查询、主键的仓储基类
-     * @param marker 按零起始位置生成驱动占位符
-     * @return 该仓储的行映射
+     * 复用仓储已解析的类型，按行属性构造参数化 SQL。
+     * @param modelType 聚合类型
+     * @param rowType 持久化行类型
+     * @param idType 主键类型
+     * @param marker 驱动的参数占位符
      */
-    public static <M extends AggregateRoot<ID>, P, ID extends Serializable> RowMapping<M, P, ID> of(
-            Class<?> subclass, Class<?> base, IntFunction<String> marker) {
-        var arguments = TypeUtils.getTypeArguments(subclass, base);
-        var types = base.getTypeParameters();
-        return new RowMapping<>(resolved(TypeUtils.unrollVariables(arguments, types[0])),
-                resolved(TypeUtils.unrollVariables(arguments, types[1])),
-                resolved(TypeUtils.unrollVariables(arguments, types[types.length - 1])), marker);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> Class<T> resolved(Type type) {
-        if (type instanceof Class<?> concrete) {
-            return (Class<T>) concrete;
-        }
-        throw new IllegalArgumentException("Repository requires concrete aggregate, persistence and key types");
-    }
-
-    private RowMapping(Class<M> modelType, Class<P> rowType, Class<ID> idType, IntFunction<String> marker) {
+    public RowMapping(Class<M> modelType, Class<P> rowType, Class<ID> idType, IntFunction<String> marker) {
         this.modelType = modelType;
         this.rowType = rowType;
         this.idType = idType;
@@ -107,12 +90,12 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
         String name = Objects.nonNull(naming) && StrKit.hasText(naming.name()) ? naming.name() : convention;
         table = Objects.nonNull(naming) && StrKit.hasText(naming.schema())
                 ? identifier(naming.schema()) + "." + identifier(name) : identifier(name);
-        var declared = DomainModelHelper.getModelInfo(rowType, RowMapping.class, StrKit::toUnderlineCase)
+        List<DomainFieldInfo> declared = DomainModelHelper.getModelInfo(rowType, RowMapping.class, StrKit::toUnderlineCase)
                 .getFieldList().stream().filter(info -> !info.getField().isAnnotationPresent(Transient.class)).toList();
         boolean namedKey = declared.stream().anyMatch(info -> info.getField().isAnnotationPresent(Id.class));
         boolean explicitTenant = declared.stream().anyMatch(info -> info.getField().isAnnotationPresent(TenantId.class));
         boolean direct = rowType.equals(modelType);
-        var mapped = new ArrayList<Property>();
+        List<Property> mapped = new ArrayList<Property>();
         for (DomainFieldInfo info : declared) {
             mapped.add(Property.declared(info, namedKey, explicitTenant, direct));
         }
@@ -134,8 +117,8 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
             throw new IllegalArgumentException("The tenant and assigned primary key must be insertable on " + table);
         }
         updatedTime = mapped.stream().filter(c -> c.role == Role.UPDATED_TIME && c.updatable()).findFirst().orElse(null);
-        var names = new HashSet<String>();
-        var roles = new HashSet<Role>();
+        HashSet<String> names = new HashSet<String>();
+        HashSet<Role> roles = new HashSet<Role>();
         for (Property column : mapped) {
             if (!names.add(column.name.toLowerCase(Locale.ROOT))
                     || (column.role != Role.BUSINESS && !roles.add(column.role))) {
@@ -151,7 +134,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
 
     private static Property complete(List<Property> fields, Role role, Class<?> type) {
         return fields.stream().filter(c -> c.role == role).findFirst().orElseGet(() -> {
-            var column = new Property(role.name().toLowerCase(Locale.ROOT), type, null, role, null);
+            Property column = new Property(role.name().toLowerCase(Locale.ROOT), type, null, role, null);
             fields.add(column);
             return column;
         });
@@ -198,13 +181,13 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
      * @return 两个驱动共用的投影语句与绑定参数
      */
     public RowSelection.Projection project(Query<M> query, String tenantId) {
-        var projections = query.getProjections();
+        List<QueryProjection> projections = query.getProjections();
         if (projections.isEmpty() || StrKit.hasText(query.getHaving())) {
             throw new IllegalArgumentException("Expected a projection without raw HAVING");
         }
-        var columns = new StringJoiner(", ");
-        var aliases = new ArrayList<String>();
-        for (var projection : projections) {
+        StringJoiner columns = new StringJoiner(", ");
+        List<String> aliases = new ArrayList<String>();
+        for (QueryProjection projection : projections) {
             String name = Objects.isNull(projection.property()) ? "*" : domainColumn(projection.property());
             columns.add(switch (projection.kind()) {
                 case COLUMN -> name;
@@ -213,16 +196,16 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
             });
             aliases.add(projection.alias());
         }
-        var values = new ArrayList<>();
+        List<Object> values = new ArrayList<>();
         String where = RowSelection.where(query, tenantId, visible(0), this::queryColumn, marker, values);
         String sql = "select " + columns + " from " + table + " where " + where;
-        var groups = query.getGroupByColumns().stream().map(this::domainColumn).toList();
+        List<String> groups = query.getGroupByColumns().stream().map(this::domainColumn).toList();
         if (!groups.isEmpty()) {
             sql += " group by " + String.join(", ", groups);
         }
         if (query.hasOrderBy()) {
-            var order = new StringJoiner(", ");
-            for (var condition : query.getOrderByConditions()) {
+            StringJoiner order = new StringJoiner(", ");
+            for (LambdaCondition condition : query.getOrderByConditions()) {
                 String column = queryColumn(condition.propertyRef());
                 if (!condition.isOrderBy()) {
                     throw new IllegalArgumentException("Invalid sort direction");
@@ -242,7 +225,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
         ref.requireCompatible(modelType, rowType);
         String property = ref.property();
         if (ref.isDomain()) {
-            var domain = DomainModelHelper.getModelInfo(modelType, RowSelection.class, Function.identity());
+            DomainModelInfo<M> domain = DomainModelHelper.getModelInfo(modelType, RowSelection.class, Function.identity());
             String mapped = domain.getPoColumn(property);
             if (Objects.nonNull(mapped)) {
                 property = mapped;
@@ -299,9 +282,9 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
         if (!query.hasConditions() || query.hasSet()) {
             throw new IllegalArgumentException("A patch requires query predicates and supplies its own assignments");
         }
-        var assignments = new StringJoiner(", ");
-        var assigned = new HashSet<String>();
-        var fields = DomainModelHelper.getModelInfo(modelType, RowSelection.class, Function.identity());
+        StringJoiner assignments = new StringJoiner(", ");
+        HashSet<String> assigned = new HashSet<String>();
+        DomainModelInfo<M> fields = DomainModelHelper.getModelInfo(modelType, RowSelection.class, Function.identity());
         for (DomainFieldInfo field : fields.getFieldList()) {
             Field source = field.getField();
             Object value = ReflectKit.getFieldValue(changes, source);
@@ -310,7 +293,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
                 continue;
             }
             String mapped = field.getPoColumn();
-            var target = update.stream().filter(col -> col.role == Role.BUSINESS)
+            Property target = update.stream().filter(col -> col.role == Role.BUSINESS)
                     .filter(col -> col.name.equals(mapped) || col.field.getName().equals(mapped))
                     .findFirst().orElse(null);
             if (Objects.isNull(target) || target.field.isAnnotationPresent(SystemId.class)
@@ -427,7 +410,7 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
      * @return 保持输入顺序的可见行
      */
     public List<P> inKeyOrder(List<ID> ids, List<P> rows) {
-        var byId = new HashMap<ID, P>();
+        HashMap<ID, P> byId = new HashMap<ID, P>();
         rows.forEach(row -> byId.put(rowId(row), row));
         return ids.stream().map(byId::get).filter(Objects::nonNull).toList();
     }
@@ -477,12 +460,6 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
         return key.field.isAnnotationPresent(Id.class) && !key.field.isAnnotationPresent(GeneratedValue.class);
     }
 
-    /** @return 聚合运行时类型 */
-    public Class<M> modelType() { return modelType; }
-
-    /** @return 主键运行时类型 */
-    public Class<ID> idType() { return idType; }
-
     /** @return 主键列名 */
     public String idColumn() { return key.name; }
 
@@ -499,7 +476,15 @@ public final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Seriali
 
     private enum Role { BUSINESS, ID, TENANT_ID, CREATED_TIME, UPDATED_TIME, CREATED_BY, UPDATED_BY, DELETED }
 
-    private record Property(String name, Class<?> type, Field field, Role role, Column mapping) {
+    @Value
+    @Accessors(fluent = true)
+    private static class Property {
+        String name;
+        Class<?> type;
+        Field field;
+        Role role;
+        Column mapping;
+
         private static Property declared(DomainFieldInfo info, boolean namedKey, boolean explicitTenant, boolean direct) {
             Field field = info.getField();
             Column mapping = field.getAnnotation(Column.class);

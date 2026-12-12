@@ -6,8 +6,8 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.panache.entity.TenantAwareEntity;
 import io.ddd4j.data.panache.repository.PanacheAggregateRepository;
-import io.ddd4j.data.relational.internal.JpaConditionalUpdate;
-import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
+import io.ddd4j.data.jpa.repository.internal.JpaConditionalUpdate;
+import io.ddd4j.data.jpa.repository.internal.JpaCriteriaQueries;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
@@ -20,7 +20,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -35,13 +34,9 @@ import java.util.Optional;
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends TenantAwareEntity,
         Q extends Query<M>, ID extends Serializable> extends PanacheAggregateRepository<M, P, Q, ID> {
-    private final Class<M> modelType;
-    private final Class<P> rowType;
 
-    /** 由宿主绑定资源时从仓储泛型推导聚合和实体类型。 */
+    /** 由宿主在当前事务内绑定行仓储。 */
     protected BaseRepositoryImpl() {
-        modelType = JpaCriteriaQueries.type(getClass(), BaseRepositoryImpl.class, 0);
-        rowType = JpaCriteriaQueries.type(getClass(), BaseRepositoryImpl.class, 1);
     }
 
     /**
@@ -59,7 +54,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
                                                             String tenantId) {
         R repository = ReflectKit.newInstance(repositoryType);
         BaseRepositoryImpl<M, P, ?, ID> base = repository;
-        var entity = rows.getEntityManager().getMetamodel().entity(base.rowType);
+        var entity = rows.getEntityManager().getMetamodel().entity(base.persistenceObjectClass);
         String idProperty = entity.getId(entity.getIdType().getJavaType()).getName();
         base.bindRows(rows, idProperty, tenantId);
         return repository;
@@ -90,7 +85,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
     @Override
     public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
         query.requireEntityQuery();
-        return JpaConditionalUpdate.apply(rows.getEntityManager(), rowType, modelType.cast(aggregate), query,
+        return JpaConditionalUpdate.apply(rows.getEntityManager(), persistenceObjectClass, modelClass.cast(aggregate), query,
                 (cb, root) -> predicates(cb, root, query));
     }
 
@@ -98,7 +93,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
     @Override
     public long count(Query<M> query) {
         query.requireEntityQuery();
-        return JpaCriteriaQueries.count(rows.getEntityManager(), rowType, (cb, root) -> predicates(cb, root, query));
+        return JpaCriteriaQueries.count(rows.getEntityManager(), persistenceObjectClass, (cb, root) -> predicates(cb, root, query));
     }
 
     /** {@inheritDoc} */
@@ -108,13 +103,13 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
             return super.maps(query);
         }
         var manager = rows.getEntityManager();
-        return JpaCriteriaQueries.project(manager, rowType, query,
-                name -> JpaCriteriaQueries.property(manager, modelType, rowType, name),
+        return JpaCriteriaQueries.project(manager, persistenceObjectClass, query,
+                name -> JpaCriteriaQueries.property(manager, modelClass, persistenceObjectClass, name),
                 this::mappedProperty, (cb, root) -> predicates(cb, root, query));
     }
 
     private List<M> read(Query<M> query, long offset, long limit, boolean paged) {
-        var records = JpaCriteriaQueries.rows(rows.getEntityManager(), rowType, query, this::mappedProperty,
+        var records = JpaCriteriaQueries.rows(rows.getEntityManager(), persistenceObjectClass, query, this::mappedProperty,
                 (cb, root) -> predicates(cb, root, query), offset, limit, paged).stream().map(this::toModel).toList();
         if (!records.isEmpty() && query.shouldFill()) {
             fill(query, records);
@@ -131,23 +126,21 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
     }
 
     private String mappedProperty(LambdaCondition condition) {
-        condition.propertyRef().requireCompatible(modelType, rowType);
+        condition.propertyRef().requireCompatible(modelClass, persistenceObjectClass);
         return condition.propertyRef().isPersistence() ? condition.property()
-                : JpaCriteriaQueries.property(rows.getEntityManager(), modelType, rowType, condition.property());
+                : JpaCriteriaQueries.property(rows.getEntityManager(), modelClass, persistenceObjectClass, condition.property());
     }
 
     /**
      * @param rows 宿主装配的 Panache 仓储
      * @param idProperty 实体主键属性名
      * @param tenantId 当前业务租户
-     * @param modelType 聚合类型，默认转换要求可无参构造
-     * @param rowType 实体类型，默认转换要求可无参构造
+     * @param modelClass 聚合类型，默认转换要求可无参构造
+     * @param persistenceObjectClass 实体类型，默认转换要求可无参构造
      */
     protected BaseRepositoryImpl(PanacheRepositoryBase<P, ID> rows, String idProperty, String tenantId,
-                                 Class<M> modelType, Class<P> rowType) {
-        super(rows, idProperty, tenantId);
-        this.modelType = Objects.requireNonNull(modelType, "modelType");
-        this.rowType = Objects.requireNonNull(rowType, "rowType");
+                                 Class<M> modelClass, Class<P> persistenceObjectClass) {
+        super(rows, idProperty, tenantId, modelClass, persistenceObjectClass);
     }
 
     /** {@inheritDoc} */
@@ -162,12 +155,12 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      */
     @Override
     public P toPersistenceObject(M aggregate) {
-        return BeanKit.copy(aggregate, rowType);
+        return BeanKit.copy(aggregate, persistenceObjectClass);
     }
 
     /** {@inheritDoc} */
     @Override
     public M toModel(P row) {
-        return BeanKit.copy(row, modelType);
+        return BeanKit.copy(row, modelClass);
     }
 }

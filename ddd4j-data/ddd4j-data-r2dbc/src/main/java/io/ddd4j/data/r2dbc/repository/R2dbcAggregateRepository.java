@@ -2,7 +2,7 @@ package io.ddd4j.data.r2dbc.repository;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.model.DomainObjectMapper;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.kit.lang.StrKit;
@@ -28,12 +28,12 @@ import java.util.Objects;
  * @param <ID> 聚合标识
  */
 public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
-        Q extends Query<M>, ID extends Serializable> implements DomainObjectMapper<M, P> {
+        Q extends Query<M>, ID extends Serializable>
+        extends AbstractAggregateRepository<M, P, Q, ID> {
     /** 供业务 SQL 使用的调用方连接。 */
     protected Connection connection;
     /** 业务事务绑定的租户标识，同时用于写入与可见性判断。 */
     protected String tenantId;
-    private Class<M> registeredModel;
 
     /** 供事务工厂创建空业务子类。 */
     protected R2dbcAggregateRepository() {
@@ -64,23 +64,13 @@ public abstract class R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
         registerToRegistry();
     }
 
-    /** @return 由具体业务仓储声明的默认查询类型 */
-    protected final Class<? extends Query<M>> resolveQueryClass() {
-        return RepositoryRegistry.resolveQueryClass(getClass(), R2dbcAggregateRepository.class, 2);
-    }
-
-    /** 登记模型映射。响应式实例只能随订阅传递，不能注入同步仓储表。 */
-    public final void registerToRegistry() {
-        registeredModel = RepositoryRegistry.registerMappings(this, resolveQueryClass());
-    }
-
     /**
      * 通过 {@code publisher.contextWrite(repository::withRepository)} 绑定当前订阅。
      * @param context 外层订阅上下文
      * @return 仅当前上游可见的仓储作用域
      */
     public final Context withRepository(Context context) {
-        return context.put(RepositoryRegistry.key(registeredModel), this);
+        return context.put(RepositoryRegistry.key(modelClass), this);
     }
 
     /**

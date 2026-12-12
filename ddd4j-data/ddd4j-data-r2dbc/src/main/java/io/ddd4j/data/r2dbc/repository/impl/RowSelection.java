@@ -1,9 +1,11 @@
-package io.ddd4j.data.relational.internal;
+package io.ddd4j.data.r2dbc.repository.impl;
 
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.PropertyRef;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.kit.lang.StrKit;
+import lombok.Value;
+import lombok.experimental.Accessors;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,9 +19,15 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 
 /** 单表主记录查询。计数与分页使用同一份租户、活动行及业务条件快照。 */
-public final class RowSelection {
+final class RowSelection {
     /** 分组结果按列位置读取，保留业务别名的大小写和数据库返回的空值。 */
-    public record Projection(String sql, List<Object> parameters, List<String> aliases) {
+    @Value
+    @Accessors(fluent = true)
+    static class Projection {
+        String sql;
+        List<Object> parameters;
+        List<String> aliases;
+
         /** @param bind 驱动的参数绑定函数，位置从零开始 */
         public void bind(BiConsumer<Integer, Object> bind) {
             RowSelection.bind(parameters, bind);
@@ -50,7 +58,7 @@ public final class RowSelection {
         }
         List<Object> values = new ArrayList<>();
         String where = where(query, tenantId, visibility, column, marker, values);
-        var order = new ArrayList<String>();
+        List<String> order = new ArrayList<String>();
         boolean ordersById = false;
         for (LambdaCondition condition : orders) {
             if (!condition.isOrderBy()) {
@@ -71,14 +79,14 @@ public final class RowSelection {
     static String where(Query<?> query, String tenantId, String visibility, Function<PropertyRef, String> column,
                         IntFunction<String> marker, List<Object> values) {
         values.add(tenantId);
-        var where = new StringJoiner(" and ").add(visibility);
+        StringJoiner where = new StringJoiner(" and ").add(visibility);
         for (LambdaCondition condition : query.getWhereConditions()) {
             where.add(predicate(column.apply(condition.propertyRef()), condition, marker, values));
         }
-        var alternatives = query.getOrConditions();
+        List<LambdaCondition> alternatives = query.getOrConditions();
         if (!alternatives.isEmpty()) {
-            var group = new StringJoiner(" or ", "(", ")");
-            for (var condition : alternatives) {
+            StringJoiner group = new StringJoiner(" or ", "(", ")");
+            for (LambdaCondition condition : alternatives) {
                 group.add(predicate(column.apply(condition.propertyRef()), condition, marker, values));
             }
             where.add(group.toString());
@@ -109,7 +117,7 @@ public final class RowSelection {
                 if (items.isEmpty()) {
                     yield include ? "1 = 0" : "1 = 1";
                 }
-                var placeholders = new StringJoiner(", ", "(", ")");
+                StringJoiner placeholders = new StringJoiner(", ", "(", ")");
                 for (Object item : items) {
                     placeholders.add(parameter(item, values, marker));
                 }

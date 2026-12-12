@@ -1,9 +1,10 @@
-package io.ddd4j.data.relational.internal;
+package io.ddd4j.data.jpa.repository.internal;
 
 import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryOrder;
+import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.Column;
@@ -18,10 +19,9 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Selection;
 import jakarta.persistence.metamodel.SingularAttribute;
-import org.apache.commons.lang3.reflect.TypeUtils;
 
 import java.lang.reflect.AnnotatedElement;
-import java.lang.reflect.Type;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -39,23 +39,6 @@ public final class JpaCriteriaQueries {
     }
 
     /**
-     * @param <T> 仓储声明的领域或实体类型
-     * @param repository 具体业务仓储
-     * @param base 声明泛型的仓储基类
-     * @param index 泛型位置
-     * @return 已解析的实际类
-     */
-    @SuppressWarnings("unchecked")
-    public static <T> Class<T> type(Class<?> repository, Class<?> base, int index) {
-        var arguments = TypeUtils.getTypeArguments(repository, base);
-        Type type = TypeUtils.unrollVariables(arguments, base.getTypeParameters()[index]);
-        if (type instanceof Class<?> concrete) {
-            return (Class<T>) concrete;
-        }
-        throw new IllegalArgumentException("Declare concrete repository types on " + repository.getName());
-    }
-
-    /**
      * 通过领域字段已有的映射声明取得 Criteria 需要的实体属性。
      * @param manager 当前实体管理器
      * @param model 领域模型
@@ -64,7 +47,7 @@ public final class JpaCriteriaQueries {
      * @return 映射后的实体属性名
      */
     public static String property(EntityManager manager, Class<?> model, Class<?> entity, String property) {
-        var field = ReflectKit.getField(model, property);
+        Field field = ReflectKit.getField(model, property);
         DomainField mapping = Objects.isNull(field) ? null : field.getAnnotation(DomainField.class);
         if (Objects.isNull(mapping)) {
             return property;
@@ -138,12 +121,12 @@ public final class JpaCriteriaQueries {
                                                          Function<String, String> property,
                                                          Function<LambdaCondition, String> orderProperty,
                                                          BiFunction<CriteriaBuilder, Root<P>, List<Predicate>> where) {
-        var projections = query.getProjections();
+        List<QueryProjection> projections = query.getProjections();
         CriteriaBuilder cb = manager.getCriteriaBuilder();
         CriteriaQuery<Tuple> criteria = cb.createTupleQuery();
         Root<P> root = criteria.from(entity);
-        var selections = new ArrayList<Selection<?>>();
-        for (var projection : projections) {
+        List<Selection<?>> selections = new ArrayList<Selection<?>>();
+        for (QueryProjection projection : projections) {
             String field = projection.property();
             Selection<?> item = switch (projection.kind()) {
                 case COLUMN -> root.get(property.apply(field));
@@ -155,7 +138,7 @@ public final class JpaCriteriaQueries {
         criteria.multiselect(selections);
         criteria.where(where.apply(cb, root).toArray(Predicate[]::new));
         if (query.hasGroupBy()) {
-            var groups = new ArrayList<Expression<?>>();
+            List<Expression<?>> groups = new ArrayList<Expression<?>>();
             for (String field : query.getGroupByColumns()) {
                 groups.add(root.get(property.apply(field)));
             }
@@ -163,9 +146,9 @@ public final class JpaCriteriaQueries {
         }
         order(criteria, cb, root, query, orderProperty);
         // 同一属性可在不同统计项中多次出现，按位置读取避免在共享的 Path 上覆盖别名。
-        var result = new ArrayList<Map<String, Object>>();
+        List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
         for (Tuple tuple : manager.createQuery(criteria).getResultList()) {
-            var row = new LinkedHashMap<String, Object>();
+            Map<String, Object> row = new LinkedHashMap<String, Object>();
             for (int i = 0; i < projections.size(); i++) {
                 row.put(projections.get(i).alias(), tuple.get(i));
             }
@@ -205,14 +188,14 @@ public final class JpaCriteriaQueries {
 
     private static void applyOrder(CriteriaQuery<?> criteria, CriteriaBuilder cb, Root<?> root, Query<?> query,
                                    Function<LambdaCondition, String> property, boolean paged) {
-        var orders = new ArrayList<Order>();
-        var orderedProperties = new HashSet<String>();
-        var ordering = QueryOrder.resolve(query, root.getJavaType(), token ->
+        List<Order> orders = new ArrayList<Order>();
+        HashSet<String> orderedProperties = new HashSet<String>();
+        List<LambdaCondition> ordering = QueryOrder.resolve(query, root.getJavaType(), token ->
                 root.getModel().getSingularAttributes().stream()
                         .filter(attr -> token.equals(attr.getName()) || token.equalsIgnoreCase(columnName(attr)))
                         .map(SingularAttribute::getName).findFirst()
                         .orElseThrow(() -> new IllegalArgumentException("Unknown default sort field: " + token)));
-        for (var condition : ordering) {
+        for (LambdaCondition condition : ordering) {
             String name = property.apply(condition);
             orderedProperties.add(name);
             orders.add("ASC".equals(condition.operator()) ? cb.asc(root.get(name)) : cb.desc(root.get(name)));
@@ -236,13 +219,13 @@ public final class JpaCriteriaQueries {
      */
     public static void filter(CriteriaBuilder cb, Root<?> root, List<Predicate> predicates,
                               Query<?> query, Function<LambdaCondition, String> property) {
-        for (var condition : query.getWhereConditions()) {
+        for (LambdaCondition condition : query.getWhereConditions()) {
             add(cb, root, predicates, condition, property.apply(condition));
         }
-        var alternatives = query.getOrConditions();
+        List<LambdaCondition> alternatives = query.getOrConditions();
         if (!alternatives.isEmpty()) {
-            var group = new ArrayList<Predicate>();
-            for (var condition : alternatives) {
+            List<Predicate> group = new ArrayList<Predicate>();
+            for (LambdaCondition condition : alternatives) {
                 add(cb, root, group, condition, property.apply(condition));
             }
             predicates.add(cb.or(group.toArray(Predicate[]::new)));

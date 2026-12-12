@@ -5,6 +5,7 @@ import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.data.mybatis.context.Ddd4jTenantContext;
 import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
@@ -29,6 +30,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers(disabledWithoutDocker = true)
 class WorkorderQueryContractTest {
@@ -47,7 +49,10 @@ class WorkorderQueryContractTest {
         configuration.addMapper(TechnicianMapper.class);
         var tenants = new Ddd4jTenantContext();
         try (var session = new SqlSessionFactoryBuilder().build(configuration).openSession(false); var current = tenants.open("a")) {
-            var configs = new Configurations();
+            Configurations configs = new Configurations();
+            assertThatThrownBy(() -> RepositoryRegistry.repository(Config.class)).isInstanceOf(BizRuntimeException.class);
+            assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(ConfigQuery.class))
+                    .isInstanceOf(BizRuntimeException.class);
             configs.setBaseMapper(session.getMapper(ConfigMapper.class));
             var technicians = new Technicians();
             technicians.setBaseMapper(session.getMapper(TechnicianMapper.class));

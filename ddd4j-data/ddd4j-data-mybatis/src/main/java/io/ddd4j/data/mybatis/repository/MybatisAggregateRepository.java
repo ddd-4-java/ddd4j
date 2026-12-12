@@ -24,17 +24,15 @@ import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainModel;
-import io.ddd4j.core.ddd.model.DomainObjectMapper;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
@@ -52,9 +50,7 @@ import org.apache.ibatis.session.SqlSession;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Proxy;
-import java.lang.reflect.Type;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -76,20 +72,9 @@ import java.util.*;
 @Slf4j
 @SuppressWarnings({"unchecked"})
 public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
-        implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P>, Serializable {
+        extends AbstractAggregateRepository<M, P, Q, ID>
+        implements AggregateCrudRepository<M, ID>, Serializable {
 
-    /**
-     * 聚合根模型类型。
-     */
-    protected final Class<M> modelClass;
-    /**
-     * 持久化对象类型。
-     */
-    protected final Class<P> persistenceClass;
-    /**
-     * 查询对象类型。
-     */
-    protected final Class<? extends Query<M>> queryClass;
     /**
      * 领域模型的属性映射信息。
      */
@@ -98,7 +83,6 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      * MyBatis 持久化映射器。
      */
     @Getter
-    @Setter
     protected MP baseMapper;
 
     // ========================= 构造器 =========================
@@ -107,11 +91,8 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      * 根据泛型参数推断模型与持久化对象类型。
      */
     protected MybatisAggregateRepository() {
-        this.modelClass = resolveClassArg(1);
-        this.persistenceClass = resolveClassArg(2);
-        this.queryClass = resolveClassArg(3);
-        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceClass, this::toColumn);
-        registerToRegistry();
+        super(Scope.GLOBAL);
+        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceObjectClass, this::toColumn);
     }
 
     /**
@@ -121,7 +102,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      */
     protected MybatisAggregateRepository(MP baseMapper) {
         this();
-        this.baseMapper = baseMapper;
+        setBaseMapper(baseMapper);
     }
 
     /**
@@ -129,21 +110,21 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      *
      * @param baseMapper       MyBatis 映射器
      * @param modelClass       聚合根模型类型
-     * @param persistenceClass 持久化对象类型
+     * @param persistenceObjectClass 持久化对象类型
      */
-    protected MybatisAggregateRepository(MP baseMapper, Class<M> modelClass, Class<P> persistenceClass) {
-        this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper must not be null");
-        this.modelClass = Objects.requireNonNull(modelClass, "modelClass must not be null");
-        this.persistenceClass = Objects.requireNonNull(persistenceClass, "persistenceClass must not be null");
-        this.queryClass = resolveClassArg(3);
-        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceClass, this::toColumn);
-        registerToRegistry();
+    protected MybatisAggregateRepository(MP baseMapper, Class<M> modelClass, Class<P> persistenceObjectClass) {
+        super(Scope.GLOBAL, modelClass, persistenceObjectClass);
+        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceObjectClass, this::toColumn);
+        setBaseMapper(baseMapper);
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public final void registerToRegistry() {
-        RepositoryRegistry.register(modelClass, persistenceClass, queryClass, this);
+    /**
+     * 注入宿主管理的 Mapper 后，充血模型和查询才能使用本仓储。
+     * @param baseMapper 业务映射器
+     */
+    public final void setBaseMapper(MP baseMapper) {
+        this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper");
+        registerToRegistry();
     }
 
     // ========================= Repository SPI 实现 =========================
@@ -562,7 +543,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         MappedStatement base = mappedStatement(session.getConfiguration(), mapperType, "selectList");
         var resultMap = base.getResultMaps().get(0);
         List<LambdaCondition> orders = count || Objects.isNull(query) ? List.of()
-                : QueryOrder.resolve(query, persistenceClass, name -> sortProperty(name, resultMap));
+                : QueryOrder.resolve(query, persistenceObjectClass, name -> sortProperty(name, resultMap));
         var compiled = new MapperSelectQuery(session, base.getBoundSql(null), query, condition -> queryColumn(condition, resultMap),
                 name -> domainColumn(name, resultMap), offset, limit, count, orders, !count && limit >= 0
                         ? columnForProperty(defaultSortProperty(resultMap), resultMap) : null);
@@ -575,7 +556,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
                 return field.getProperty();
             }
         }
-        return FieldUtils.getAllFieldsList(persistenceClass).stream().map(Field::getName)
+        return FieldUtils.getAllFieldsList(persistenceObjectClass).stream().map(Field::getName)
                 .filter(property -> name.equals(property) || name.equalsIgnoreCase(toColumn(property)))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown default sort field: " + name));
     }
@@ -583,11 +564,11 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     private String defaultSortProperty(ResultMap resultMap) {
         return resultMap.getIdResultMappings().stream().filter(m -> m.getFlags().contains(ResultFlag.ID))
                 .map(ResultMapping::getProperty).findFirst().orElseGet(() ->
-                        Objects.nonNull(FieldUtils.getField(persistenceClass, "id", true)) ? "id" : persistenceIdProperty());
+                        Objects.nonNull(FieldUtils.getField(persistenceObjectClass, "id", true)) ? "id" : persistenceIdProperty());
     }
 
     private String queryColumn(LambdaCondition condition, ResultMap rows) {
-        condition.propertyRef().requireCompatible(modelClass, persistenceClass);
+        condition.propertyRef().requireCompatible(modelClass, persistenceObjectClass);
         String property = condition.property();
         if (condition.propertyRef().isPersistence()) {
             return columnForProperty(property, rows);
@@ -611,7 +592,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     private String columnForProperty(String property, ResultMap rows) {
         String column = rows.getResultMappings().stream().filter(field -> property.equals(field.getProperty()))
                 .map(ResultMapping::getColumn).filter(Objects::nonNull).findFirst().orElseGet(() -> {
-                    if (Objects.isNull(FieldUtils.getField(persistenceClass, property, true))) {
+                    if (Objects.isNull(FieldUtils.getField(persistenceObjectClass, property, true))) {
                         throw new IllegalArgumentException("Unknown persistence query property: " + property);
                     }
                     return toColumn(property);
@@ -663,9 +644,9 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     /**
      * 将领域模型转换为仓储使用的持久化对象。
      *
-     * <p>MyBatis 实现调用 <code>BeanKit.copy(model, persistenceClass)</code>。</p>
+     * <p>MyBatis 实现调用 <code>BeanKit.copy(model, persistenceObjectClass)</code>。</p>
      *
-     * @param model 传给 <code>BeanKit.copy(model, persistenceClass)</code>
+     * @param model 传给 <code>BeanKit.copy(model, persistenceObjectClass)</code>
      * @return 由领域模型生成的持久化对象
      */
     @Override
@@ -673,7 +654,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         if (Objects.isNull(model)) {
             return null;
         }
-        return BeanKit.copy(model, persistenceClass);
+        return BeanKit.copy(model, persistenceObjectClass);
     }
 
     /**
@@ -864,7 +845,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
                 mappings = mappedStatement(configuration, mapperType, "selectList").getResultMaps();
             }
             for (ResultMap resultMap : mappings) {
-                if (persistenceClass.isAssignableFrom(resultMap.getType())) {
+                if (persistenceObjectClass.isAssignableFrom(resultMap.getType())) {
                     for (ResultMapping mapping : resultMap.getIdResultMappings()) {
                         // 未声明 ID 时 MyBatis 会将所有结果字段作为 idResultMappings，必须检查标志。
                         if (mapping.getFlags().contains(ResultFlag.ID) && StrKit.isNotBlank(mapping.getProperty())) {
@@ -940,28 +921,5 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
             }
         }
         return map;
-    }
-
-    /**
-     * 反射解析泛型参数的实际类型。
-     *
-     * @param index 泛型实参的索引
-     * @param <C>   解析得到的泛型实参类型
-     * @return 解析出的实参类型
-     */
-    private <C> Class<C> resolveClassArg(int index) {
-        Class<?> current = getClass();
-        while (Objects.nonNull(current) && current != MybatisAggregateRepository.class) {
-            Type superclass = current.getGenericSuperclass();
-            if (superclass instanceof ParameterizedType) {
-                ParameterizedType pt = (ParameterizedType) superclass;
-                Type[] args = pt.getActualTypeArguments();
-                if (index < args.length && args[index] instanceof Class) {
-                    return (Class<C>) args[index];
-                }
-            }
-            current = current.getSuperclass();
-        }
-        return null;
     }
 }

@@ -53,6 +53,18 @@ public final class MappingKit {
     }
 
     /**
+     * 仅当值仍与注册时一致才移除映射，保留其他组件后来写入的值。
+     * @param biz 业务标识
+     * @param key 已登记的键
+     * @param value 注册时的值
+     * @return 是否移除了对应关系
+     */
+    public boolean remove(String biz, Object key, Object value) {
+        Map<Object, Object> mappings = BEAN_MAPPINGS.get(biz);
+        return Objects.nonNull(mappings) && mappings.remove(key, value);
+    }
+
+    /**
      * 读取指定业务标识下的映射值。
      *
      * @param field  业务标识

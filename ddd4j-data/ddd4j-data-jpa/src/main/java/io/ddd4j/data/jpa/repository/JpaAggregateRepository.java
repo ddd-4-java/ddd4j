@@ -20,11 +20,10 @@ import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.model.DomainObjectMapper;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.BeanKit;
-import io.ddd4j.data.relational.internal.JpaCriteriaQueries;
+import io.ddd4j.data.jpa.repository.internal.JpaCriteriaQueries;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.LockModeType;
@@ -36,7 +35,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.Serializable;
 import java.lang.reflect.AnnotatedElement;
 import java.util.*;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -55,27 +53,16 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
-        implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P>, Serializable {
+        extends AbstractAggregateRepository<M, P, Q, ID>
+        implements AggregateCrudRepository<M, ID>, Serializable {
 
     /**
      * JPA 实体管理器。
      */
     protected EntityManager entityManager;
-    /**
-     * 领域模型类型。
-     */
-    protected final Class<M> modelClass;
-    /**
-     * 持久化对象类型。
-     */
-    protected final Class<P> persistenceClass;
-    private final boolean transactionScoped;
 
-    /** 供宿主工厂创建仅在本次事务中使用的业务仓储。 */
+    /** 事务工厂绑定实体管理器和租户后再登记类型。 */
     protected JpaAggregateRepository() {
-        transactionScoped = true;
-        modelClass = JpaCriteriaQueries.type(getClass(), JpaAggregateRepository.class, 0);
-        persistenceClass = JpaCriteriaQueries.type(getClass(), JpaAggregateRepository.class, 1);
     }
 
     /**
@@ -83,38 +70,12 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
      *
      * @param entityManager    JPA 实体管理器
      * @param modelClass       领域模型类型
-     * @param persistenceClass 持久化对象类型
+     * @param persistenceObjectClass 持久化对象类型
      */
-    protected JpaAggregateRepository(EntityManager entityManager, Class<M> modelClass, Class<P> persistenceClass) {
+    protected JpaAggregateRepository(EntityManager entityManager, Class<M> modelClass, Class<P> persistenceObjectClass) {
+        super(Scope.GLOBAL, modelClass, persistenceObjectClass);
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
-        this.modelClass = Objects.requireNonNull(modelClass, "modelClass must not be null");
-        this.persistenceClass = Objects.requireNonNull(persistenceClass, "persistenceClass must not be null");
-        transactionScoped = false;
         registerToRegistry();
-    }
-
-    /** @return 由具体业务仓储声明的默认查询类型 */
-    protected final Class<? extends Query<M>> resolveQueryClass() {
-        return RepositoryRegistry.resolveQueryClass(getClass(), JpaAggregateRepository.class, 2);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public final void registerToRegistry() {
-        if (transactionScoped) {
-            RepositoryRegistry.registerMappings(modelClass, persistenceClass, resolveQueryClass());
-        } else {
-            RepositoryRegistry.register(modelClass, persistenceClass, resolveQueryClass(), this);
-        }
-    }
-
-    /**
-     * @param <T> 操作结果类型
-     * @param action 使用模型或查询对象快捷方法的同步操作
-     * @return 操作结果
-     */
-    public <T> T withRepository(Supplier<T> action) {
-        return RepositoryRegistry.withRepository(modelClass, this, action);
     }
 
     /**
@@ -130,7 +91,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         if (Objects.isNull(id)) {
             return Optional.empty();
         }
-        return Optional.ofNullable(entityManager.find(persistenceClass, id)).map(this::toModel);
+        return Optional.ofNullable(entityManager.find(persistenceObjectClass, id)).map(this::toModel);
     }
 
     /**
@@ -150,7 +111,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     public M updateById(M aggregate) {
         Objects.requireNonNull(aggregate, "aggregate");
         if (Objects.isNull(aggregate.id()) || Objects.isNull(entityManager.find(
-                persistenceClass, aggregate.id(), LockModeType.PESSIMISTIC_WRITE))) {
+                persistenceObjectClass, aggregate.id(), LockModeType.PESSIMISTIC_WRITE))) {
             return null;
         }
         return toModel(entityManager.merge(toPersistenceObject(aggregate)));
@@ -166,7 +127,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         if (Objects.nonNull(updated)) {
             return updated;
         }
-        boolean generated = entityManager.getMetamodel().entity(persistenceClass).getSingularAttributes().stream()
+        boolean generated = entityManager.getMetamodel().entity(persistenceObjectClass).getSingularAttributes().stream()
                 .anyMatch(attribute -> attribute.isId() && ((AnnotatedElement) attribute.getJavaMember())
                         .isAnnotationPresent(GeneratedValue.class));
         if (generated) {
@@ -178,7 +139,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     /**
      * 按主键删除记录。
      *
-     * <p>JPA 实现调用 <code>entityManager.find(persistenceClass, id)</code>。</p>
+     * <p>JPA 实现调用 <code>entityManager.find(persistenceObjectClass, id)</code>。</p>
      *
      * @param id 聚合根标识
      */
@@ -189,7 +150,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
 
     @Override
     public boolean removeById(ID id) {
-        P row = Objects.isNull(id) ? null : entityManager.find(persistenceClass, id);
+        P row = Objects.isNull(id) ? null : entityManager.find(persistenceObjectClass, id);
         if (Objects.isNull(row)) {
             return false;
         }
@@ -210,14 +171,14 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         if (Objects.isNull(ids) || ids.isEmpty()) {
             return List.of();
         }
-        var entity = entityManager.getMetamodel().entity(persistenceClass);
+        var entity = entityManager.getMetamodel().entity(persistenceObjectClass);
         if (!entity.hasSingleIdAttribute()) {
             return ids.stream().distinct().map(this::findById).flatMap(Optional::stream).toList();
         }
         String idProperty = entity.getId(entity.getIdType().getJavaType()).getName();
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<P> query = cb.createQuery(persistenceClass);
-        Root<P> root = query.from(persistenceClass);
+        CriteriaQuery<P> query = cb.createQuery(persistenceObjectClass);
+        Root<P> root = query.from(persistenceObjectClass);
         query.select(root).where(root.get(idProperty).in(ids));
         return convert(entityManager.createQuery(query).getResultList());
     }
@@ -288,20 +249,20 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     }
 
     private String entityName() {
-        return entityManager.getMetamodel().entity(persistenceClass).getName();
+        return entityManager.getMetamodel().entity(persistenceObjectClass).getName();
     }
 
     /**
      * 读取满足条件的第一条记录。
      *
-     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)</code>。</p>
+     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + entityName() + " p", persistenceObjectClass)</code>。</p>
      *
      * @return 第一个匹配条件的结果
      */
     @Override
     public Optional<M> findFirst() {
         List<P> results = entityManager
-                .createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)
+                .createQuery("SELECT p FROM " + entityName() + " p", persistenceObjectClass)
                 .setMaxResults(1)
                 .getResultList();
         return results.isEmpty() ? Optional.empty() : Optional.ofNullable(results.get(0)).map(this::toModel);
@@ -310,14 +271,14 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     /**
      * 查询存储中符合条件的记录。
      *
-     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)</code>。</p>
+     * <p>JPA 实现调用 <code>entityManager.createQuery("SELECT p FROM " + entityName() + " p", persistenceObjectClass)</code>。</p>
      *
      * @return 满足条件的结果列表
      */
     @Override
     public List<M> findAll() {
         return convert(entityManager
-                .createQuery("SELECT p FROM " + entityName() + " p", persistenceClass)
+                .createQuery("SELECT p FROM " + entityName() + " p", persistenceObjectClass)
                 .getResultList());
     }
 
@@ -363,7 +324,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     @Override
     public long count(Query<M> query) {
         query.requireEntityQuery();
-        return JpaCriteriaQueries.count(entityManager, persistenceClass, (cb, root) -> buildPredicates(cb, root, query));
+        return JpaCriteriaQueries.count(entityManager, persistenceObjectClass, (cb, root) -> buildPredicates(cb, root, query));
     }
 
     /**
@@ -393,7 +354,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     }
 
     private List<M> read(Query<M> query, long offset, long limit, boolean paged) {
-        List<P> rows = JpaCriteriaQueries.rows(entityManager, persistenceClass, query, this::persistenceProperty,
+        List<P> rows = JpaCriteriaQueries.rows(entityManager, persistenceObjectClass, query, this::persistenceProperty,
                 (cb, root) -> buildPredicates(cb, root, query), offset, limit, paged);
         List<M> models = convert(rows);
         if (!models.isEmpty() && query.shouldFill()) {
@@ -413,12 +374,12 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     @Override
     public List<Map<String, Object>> maps(Query<M> query) {
         if (query.hasProjections()) {
-            return JpaCriteriaQueries.project(entityManager, persistenceClass, query, this::persistenceProperty,
+            return JpaCriteriaQueries.project(entityManager, persistenceObjectClass, query, this::persistenceProperty,
                     this::persistenceProperty, (cb, root) -> buildPredicates(cb, root, query));
         }
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
-        Root<P> root = cq.from(persistenceClass);
+        Root<P> root = cq.from(persistenceObjectClass);
         selectMapColumns(cq, root);
         applyWhere(cq, buildPredicates(cb, root, query));
         JpaCriteriaQueries.order(cq, cb, root, query, this::persistenceProperty);
@@ -435,7 +396,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
                     for (jakarta.persistence.TupleElement<?> element : tuple.getElements()) {
                         String alias = element.getAlias();
                         Object value = tuple.get(element);
-                        if ("id".equals(alias) && persistenceClass.isInstance(value)) {
+                        if ("id".equals(alias) && persistenceObjectClass.isInstance(value)) {
                             // IdClass 的复合主键由 JPA 按实体元模型还原。
                             value = entityManager.getEntityManagerFactory().getPersistenceUnitUtil().getIdentifier(value);
                         }
@@ -467,8 +428,8 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     public boolean deleteByQuery(Query<M> query) {
         query.requireEntityQuery();
         CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-        CriteriaDelete<P> criteriaDelete = criteriaBuilder.createCriteriaDelete(persistenceClass);
-        Root<P> root = criteriaDelete.from(persistenceClass);
+        CriteriaDelete<P> criteriaDelete = criteriaBuilder.createCriteriaDelete(persistenceObjectClass);
+        Root<P> root = criteriaDelete.from(persistenceObjectClass);
         List<Predicate> predicates = buildPredicates(criteriaBuilder, root, query);
         if (predicates.isEmpty()) {
             throw new IllegalArgumentException("Refusing to delete without query predicates");
@@ -498,7 +459,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
      * @return 对应的持久化属性名
      */
     protected String persistenceProperty(String domainProperty) {
-        return JpaCriteriaQueries.property(entityManager, modelClass, persistenceClass, domainProperty);
+        return JpaCriteriaQueries.property(entityManager, modelClass, persistenceObjectClass, domainProperty);
     }
 
     /**
@@ -509,7 +470,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
      */
     protected String persistenceProperty(LambdaCondition condition) {
         Objects.requireNonNull(condition, "condition must not be null");
-        condition.propertyRef().requireCompatible(modelClass, persistenceClass);
+        condition.propertyRef().requireCompatible(modelClass, persistenceObjectClass);
         if (condition.propertyRef().isPersistence()) {
             return condition.property();
         }
@@ -554,7 +515,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         try {
             predicates.add(criteriaBuilder.equal(root.get(property), value));
         } catch (IllegalArgumentException exception) {
-            log.debug("Persistence type {} has no {} property", persistenceClass.getName(), property);
+            log.debug("Persistence type {} has no {} property", persistenceObjectClass.getName(), property);
         }
     }
 
@@ -589,7 +550,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     /**
      * 将领域模型转换为仓储使用的持久化对象。
      *
-     * <p>JPA 实现调用 <code>BeanKit.copy(model, persistenceClass)</code>。</p>
+     * <p>JPA 实现调用 <code>BeanKit.copy(model, persistenceObjectClass)</code>。</p>
      *
      * @param model domain model
      * @return 由领域模型生成的持久化对象
@@ -599,7 +560,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         if (Objects.isNull(model)) {
             return null;
         }
-        return BeanKit.copy(model, persistenceClass);
+        return BeanKit.copy(model, persistenceObjectClass);
     }
 
     /**

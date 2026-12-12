@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +30,31 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
 class QueryConditionTest {
+
+    @Test
+    void queryValuesRetainAccessorsValidationAndJsonShape() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        QueryField field = QueryField.parse("statusNotIn");
+        assertThat(field.property()).isEqualTo("status");
+        assertThat(field.operator()).isEqualTo("NOT_IN");
+        String fieldJson = "{\"property\":\"status\",\"operator\":\"NOT_IN\"}";
+        assertThat(mapper.readTree(mapper.writeValueAsBytes(field))).isEqualTo(mapper.readTree(fieldJson));
+        assertThat(mapper.readValue(fieldJson, QueryField.class)).isEqualTo(field).hasSameHashCodeAs(field);
+        assertThat(field).hasToString("QueryField[property=status, operator=NOT_IN]");
+
+        QueryProjection count = new QueryProjection(QueryProjection.Kind.COUNT, null, "total");
+        String countJson = "{\"kind\":\"COUNT\",\"property\":null,\"alias\":\"total\"}";
+        assertThat(mapper.readTree(mapper.writeValueAsBytes(count))).isEqualTo(mapper.readTree(countJson));
+        assertThat(mapper.readValue(countJson, QueryProjection.class)).isEqualTo(count).hasSameHashCodeAs(count);
+        assertThat(count).hasToString("QueryProjection[kind=COUNT, property=null, alias=total]");
+        assertThatThrownBy(() -> new QueryProjection(QueryProjection.Kind.SUM, null, "sum"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> mapper.readValue(countJson.replace("total", "bad alias"), QueryProjection.class))
+                .hasRootCauseInstanceOf(IllegalArgumentException.class);
+        assertThat(QueryField.class.isRecord()).isFalse();
+        assertThat(QueryProjection.class.isRecord()).isFalse();
+    }
+
 
     @Test
     void declaredFieldsComposeWithExplicitConditionsWithoutAccumulatingOnReuse() {

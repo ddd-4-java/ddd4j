@@ -4,10 +4,9 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.model.DomainObjectMapper;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.data.panache.entity.TenantAwareEntity;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.StrKit;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.persistence.LockModeType;
@@ -17,7 +16,6 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Supplier;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -30,14 +28,15 @@ import java.util.function.Consumer;
  * @param <ID> 聚合标识
  */
 public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P extends TenantAwareEntity,
-        Q extends Query<M>, ID extends Serializable> implements AggregateCrudRepository<M, ID>, DomainObjectMapper<M, P> {
+        Q extends Query<M>, ID extends Serializable>
+        extends AbstractAggregateRepository<M, P, Q, ID>
+        implements AggregateCrudRepository<M, ID> {
     /** 当前宿主提供的 Panache 行仓储。 */
     protected PanacheRepositoryBase<P, ID> rows;
     private String idProperty;
     private String visibleRow;
     /** 当前仓储绑定的业务租户。 */
     protected String tenantId;
-    private Class<M> registeredModel;
 
     /** 供宿主工厂通过无参业务仓储绑定资源。 */
     protected PanacheAggregateRepository() {
@@ -49,6 +48,21 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
      * @param tenantId 当前业务租户
      */
     protected PanacheAggregateRepository(PanacheRepositoryBase<P, ID> rows, String idProperty, String tenantId) {
+        bindRows(rows, idProperty, tenantId);
+    }
+
+    /**
+     * 显式类型构造器沿用宿主传入的聚合与实体类型。
+     *
+     * @param rows 宿主注入的 Panache 行仓储
+     * @param idProperty 实体映射的主键属性名
+     * @param tenantId 当前业务租户
+     * @param modelClass 领域聚合类型
+     * @param persistenceObjectClass 持久化实体类型
+     */
+    protected PanacheAggregateRepository(PanacheRepositoryBase<P, ID> rows, String idProperty, String tenantId,
+                                         Class<M> modelClass, Class<P> persistenceObjectClass) {
+        super(Scope.SCOPED, modelClass, persistenceObjectClass);
         bindRows(rows, idProperty, tenantId);
     }
 
@@ -72,26 +86,6 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
         this.idProperty = idProperty;
         this.visibleRow = idProperty + " = ?1 and tenantId = ?2 and deleted = 0";
         registerToRegistry();
-    }
-
-    /** @return 由具体业务仓储声明的默认查询类型 */
-    protected final Class<? extends Query<M>> resolveQueryClass() {
-        return RepositoryRegistry.resolveQueryClass(getClass(), PanacheAggregateRepository.class, 2);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public final void registerToRegistry() {
-        registeredModel = RepositoryRegistry.registerMappings(this, resolveQueryClass());
-    }
-
-    /**
-     * @param <T> 操作结果类型
-     * @param action 本次同步调用中的模型与查询操作
-     * @return 操作结果
-     */
-    public <T> T withRepository(Supplier<T> action) {
-        return RepositoryRegistry.withRepository(registeredModel, this, action);
     }
 
     /** {@inheritDoc} */

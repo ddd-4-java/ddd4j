@@ -6,7 +6,7 @@ JSON 列表字段可由应用直接引入 `io.github.easy4j:mybatis-enhance-type
 
 业务仓储继承 [BaseRepositoryImpl](src/main/java/io/ddd4j/data/mybatis/repository/impl/BaseRepositoryImpl.java)，传入宿主绑定到 SQL 会话的 Mapper，直接调用仓储的 `insertData(row)`、`findDataById(id)`、`updateDataById(id, row)` 和 `deleteDataById(id)`。普通 Mapper 实现 [MybatisCrudMapper](src/main/java/io/ddd4j/data/mybatis/repository/MybatisCrudMapper.java)，在 XML 或注解中映射 `deleteById` 的逻辑或物理删除 SQL。更新字段、null 绑定和条件由原生 SQL 定义。普通业务仓储可以保留空类体，由宿主把当前会话的 Mapper 交给继承的 `setBaseMapper`。普通条件查询基于 Mapper 的无参 `selectList` SQL 和 ResultMap，基础查询须能作为派生表使用。数据库分页在 MySQL、MariaDB、SQLite 使用 LIMIT/OFFSET，其他数据库使用 SQL 标准 OFFSET/FETCH，专有方言可覆盖原生 SQL。原生 Mapper 在该 SQL 中保留表名、逻辑删除与业务可见性，租户拦截器照常执行。查询字段 `configCode` 自动映射为等值条件，筛选、排序、分页和计数在数据库执行。分组、投影或跨表查询可覆盖 `selectRows` 与 `countRows` 使用业务 XML。
 
-生产宿主创建并注册一个普通业务仓储，注入由宿主管理且能随当前事务取得会话的 Mapper。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理 Model 和 Query 注册。
+生产宿主通过构造器或 `setBaseMapper` 注入能随当前事务取得会话的 Mapper。无参构造只初始化元数据，绑定 Mapper 后才自动注册仓储实例。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理 Model 和 Query 注册。
 
 ## 把核心上下文带到原生 MyBatis
 

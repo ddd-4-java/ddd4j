@@ -4,7 +4,7 @@
 
 业务仓储继承 [BaseRepositoryImpl](src/main/java/io/ddd4j/data/mybatisplus/repository/impl/BaseRepositoryImpl.java)，传入宿主的 `BaseMapper`，直接调用仓储的 `insertData(row)`、`findDataById(id)`、`updateDataById(id, row)` 和 `deleteDataById(id)`。使用原生元数据设置更新目标主键，字段填充、租户拦截、乐观锁和逻辑删除沿用 Mapper 配置。允许显式写入 null 的业务列用 `@TableField(updateStrategy = FieldStrategy.ALWAYS)` 声明。
 
-生产宿主创建并注册一个普通业务仓储，注入由宿主管理且能随当前事务取得会话的 Mapper。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理 Model 和 Query 注册。
+生产宿主通过构造器或 `setBaseMapper` 注入能随当前事务取得会话的 Mapper。无参构造只初始化元数据，绑定 Mapper 后才自动注册仓储实例。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理 Model 和 Query 注册。
 
 裸 `openSession(false)` 的批写必须能被同一会话回滚。Plus 集合方法可能另开会话，三种批写入口在手动事务中沿用原 Mapper 的逐条操作。自动提交和托管会话沿用原有集合调用。修改批处理时用[独立会话读取回滚结果](src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)，同时核实新增记录消失和原值恢复。
 

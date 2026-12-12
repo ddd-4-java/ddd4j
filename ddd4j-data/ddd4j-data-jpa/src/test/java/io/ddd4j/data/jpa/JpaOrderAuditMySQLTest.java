@@ -112,6 +112,7 @@ class JpaOrderAuditMySQLTest {
     void emptyConfigRepositoryAndOptionalTechnicianPageFill() {
         try (var factory = orderSessionFactory(); var manager = factory.createEntityManager()) {
             manager.getTransaction().begin();
+            RepositoryRegistry.registerDefaultQuery(Work.class, ConfigQuery.class);
             var configs = BaseRepositoryImpl.bind(Configs.class, manager, "work-a");
             var other = BaseRepositoryImpl.bind(Configs.class, manager, "work-b");
             assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "work")).isEqualTo(Work.class);
@@ -126,6 +127,8 @@ class JpaOrderAuditMySQLTest {
             })).isSameAs(configs);
             assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(ConfigQuery.class)).isInstanceOf(BizRuntimeException.class);
             var technicians = BaseRepositoryImpl.bind(Technicians.class, manager, "work-a");
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Work.class)).isEqualTo(ConfigQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", TechnicianQuery.class)).isEqualTo(Work.class);
             verifyWorkQueries(configs, other, technicians);
             manager.getTransaction().rollback();
         }

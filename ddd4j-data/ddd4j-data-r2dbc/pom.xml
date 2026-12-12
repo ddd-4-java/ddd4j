@@ -13,8 +13,13 @@
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-data-relational</artifactId>
+            <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
+        </dependency>
+        <!-- 行映射仅读取表、列和主键注解。 -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
         </dependency>
         <dependency>
             <groupId>io.r2dbc</groupId>
