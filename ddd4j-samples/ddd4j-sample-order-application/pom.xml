@@ -35,7 +35,7 @@
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-mq-delivery-jpa</artifactId>
+            <artifactId>ddd4j-data-mq-store-jpa</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

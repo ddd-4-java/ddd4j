@@ -21,14 +21,16 @@ import lombok.NoArgsConstructor;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * \u5206\u9875\u6570\u636e\u5bf9\u8c61
- *   \u5b9e\u73b0\u96c6\u5408\u63a5\u53e3\uff0c\u96c6\u5408\u64cd\u4f5c\u7684\u662frecords\u5bf9\u8c61
+ * 分页数据对象
+ * 实现集合接口，集合操作的是records对象
+ *
+ * @param <T> 当前页记录类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @param <T> \u7531 Page \u5904\u7406\u7684\u6cdb\u578b\u7c7b\u578b
  */
 @Data
 @AllArgsConstructor
@@ -90,7 +92,7 @@ public class Page<T> implements Iterable<T> {
      * @return 空分页对象
      */
     public static <T> Page<T> empty() {
-        return new Page<>(new ArrayList<>(), 0L, 0L, 0L, Collections.emptyMap());
+        return Page.succeed(new ArrayList<>(), 0L, 0L, 0L);
     }
 
     /**
@@ -104,8 +106,9 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u5bf9\u5f53\u524d\u9875\u8bb0\u5f55\u63d0\u4f9b\u62c6\u5206\u8fed\u4ee3\u5668\u3002
-     * @return \u8bb0\u5f55\u5217\u8868\u7684\u62c6\u5206\u8fed\u4ee3\u5668\uff0c\u672a\u8bbe\u7f6e\u8bb0\u5f55\u65f6\u4e3a\u7a7a\u8fed\u4ee3\u5668
+     * 对当前页记录提供拆分迭代器。
+     *
+     * @return 记录列表的拆分迭代器，未设置记录时为空迭代器
      */
     @Override
     public Spliterator<T> spliterator() {
@@ -113,8 +116,9 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u5bf9\u5f53\u524d\u9875\u8bb0\u5f55\u6309\u5217\u8868\u987a\u5e8f\u6267\u884c\u7ed9\u5b9a\u64cd\u4f5c\u3002
-     * @param action \u63a5\u6536\u6bcf\u6761\u8bb0\u5f55\u7684\u64cd\u4f5c
+     * 对当前页记录按列表顺序执行给定操作。
+     *
+     * @param action 接收每条记录的操作
      */
     @Override
     public void forEach(Consumer<? super T> action) {
@@ -164,68 +168,69 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u9875\u662f\u5426\u5305\u542b\u6307\u5b9a\u96c6\u5408\u4e2d\u7684\u6240\u6709\u5143\u7d20\u3002
+     * 判断当前页是否包含指定集合中的所有元素。
      *
-     * @param c \u5f85\u68c0\u67e5\u96c6\u5408
-     * @return \u5168\u90e8\u5143\u7d20\u90fd\u5728\u5f53\u524d\u9875\u65f6\u4e3a true
+     * @param c 待检查集合
+     * @return 全部元素都在当前页时为 true
      */
     public boolean containsAll(Collection<?> c) {
         return Objects.nonNull(this.records) && this.records.containsAll(c);
     }
 
     /**
-     * \u5411\u5f53\u524d\u9875\u6dfb\u52a0\u6307\u5b9a\u96c6\u5408\u4e2d\u7684\u6240\u6709\u5143\u7d20\u3002
+     * 向当前页添加指定集合中的所有元素。
      *
-     * @param c \u5f85\u6dfb\u52a0\u96c6\u5408
-     * @return \u5f53\u524d\u9875\u8bb0\u5f55\u53d1\u751f\u53d8\u5316\u65f6\u4e3a true
+     * @param c 待添加集合
+     * @return 当前页记录发生变化时为 true
      */
     public boolean addAll(Collection<? extends T> c) {
         return Objects.nonNull(this.records) && this.records.addAll(c);
     }
 
     /**
-     * \u4ece\u5f53\u524d\u9875\u79fb\u9664\u6307\u5b9a\u96c6\u5408\u4e2d\u7684\u6240\u6709\u5143\u7d20\u3002
+     * 从当前页移除指定集合中的所有元素。
      *
-     * @param c \u5f85\u79fb\u9664\u96c6\u5408
-     * @return \u5f53\u524d\u9875\u8bb0\u5f55\u53d1\u751f\u53d8\u5316\u65f6\u4e3a true
+     * @param c 待移除集合
+     * @return 当前页记录发生变化时为 true
      */
     public boolean removeAll(Collection<?> c) {
         return Objects.nonNull(this.records) && this.records.removeAll(c);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u79fb\u9664\u5f53\u524d\u9875\u4e2d\u7684\u5143\u7d20\u3002
+     * 按条件移除当前页中的元素。
      *
-     * @param filter \u5143\u7d20\u7b5b\u9009\u6761\u4ef6
-     * @return \u5f53\u524d\u9875\u8bb0\u5f55\u53d1\u751f\u53d8\u5316\u65f6\u4e3a true
+     * @param filter 元素筛选条件
+     * @return 当前页记录发生变化时为 true
      */
     public boolean removeIf(Predicate<? super T> filter) {
         return Objects.nonNull(this.records) && this.records.removeIf(filter);
     }
 
     /**
-     * \u4ec5\u4fdd\u7559\u5f53\u524d\u9875\u4e2d\u5305\u542b\u5728\u6307\u5b9a\u96c6\u5408\u4e2d\u7684\u5143\u7d20\u3002
+     * 仅保留当前页中包含在指定集合中的元素。
      *
-     * @param c \u8981\u4fdd\u7559\u7684\u5143\u7d20\u96c6\u5408
-     * @return \u5f53\u524d\u9875\u8bb0\u5f55\u53d1\u751f\u53d8\u5316\u65f6\u4e3a true
+     * @param c 要保留的元素集合
+     * @return 当前页记录发生变化时为 true
      */
     public boolean retainAll(Collection<?> c) {
         return Objects.nonNull(this.records) && this.records.retainAll(c);
     }
 
     /**
-     * \u83b7\u53d6\u5f53\u524d\u9875\u6570\u636e\u7684\u6d41\u3002
+     * 获取当前页数据的流。
      *
-     * @return \u5f53\u524d\u9875\u6570\u636e\u7684\u6d41\uff1b\u8bb0\u5f55\u4e3a\u7a7a\u65f6\u4e3a\u7a7a\u6d41
+     * @return 当前页数据的流；记录为空时为空流
      */
     public Stream<T> stream() {
         return Objects.nonNull(this.records) ? this.records.stream() : Stream.empty();
     }
 
     /**
-     * \u5bf9\u5f53\u524d\u9875\u5404\u6761\u8bb0\u5f55\u6267\u884c\u56de\u8c03\uff0c\u5e76\u8fd4\u56de\u5f53\u524d\u9875\u4f9b\u94fe\u5f0f\u8c03\u7528\u3002
-     * @param action \u8bb0\u5f55\u5904\u7406\u56de\u8c03
-     * @return \u5f53\u524d\u9875\u5bf9\u8c61
+     * 对当前页各条记录执行回调，并返回当前页供链式调用。
+     *
+     * @param action 记录处理回调
+     * @return 当前页对象
      */
     public Page<T> peek(Consumer<? super T> action) {
         if (Objects.nonNull(this.records)) {
@@ -235,9 +240,36 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u8bbe\u7f6e\u5f53\u524d\u9875\u8bb0\u5f55\u3002
-     * @param records \u5f53\u524d\u9875\u8bb0\u5f55
-     * @return \u5f53\u524d\u9875\u5bf9\u8c61
+     * 按当前页顺序转换每条记录。新页保留分页信息和独立的扩展字段映射。
+     *
+     * @param mapper 单条记录的转换方法
+     * @param <R> 转换后的记录类型
+     * @return 转换后的新页
+     */
+    public <R> Page<R> convert(Function<? super T, ? extends R> mapper) {
+        Objects.requireNonNull(mapper, "mapper");
+        List<R> converted = new ArrayList<>(Objects.isNull(records) ? 0 : records.size());
+        forEach(record -> converted.add(mapper.apply(record)));
+        return withRecords(converted);
+    }
+
+    /**
+     * 使用整页批量处理后的记录生成新页。沿用原总数、页码和页大小，浅复制扩展统计。
+     *
+     * @param replacement 当前页的新记录
+     * @param <R> 新记录类型
+     * @return 使用给定列表的新页
+     */
+    public <R> Page<R> withRecords(List<R> replacement) {
+        return new Page<>(replacement, total, current, size,
+                Objects.isNull(extras) ? new HashMap<>() : new LinkedHashMap<>(extras));
+    }
+
+    /**
+     * 设置当前页记录。
+     *
+     * @param records 当前页记录
+     * @return 当前页对象
      */
     public Page<T> setRecords(List<T> records) {
         this.records = records;
@@ -245,9 +277,10 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u8bbe\u7f6e\u603b\u8bb0\u5f55\u6570\u3002
-     * @param total \u603b\u8bb0\u5f55\u6570
-     * @return \u5f53\u524d\u9875\u5bf9\u8c61
+     * 设置总记录数。
+     *
+     * @param total 总记录数
+     * @return 当前页对象
      */
     public Page<T> setTotal(long total) {
         this.total = total;
@@ -255,9 +288,10 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u8bbe\u7f6e\u6bcf\u9875\u5927\u5c0f\u3002
-     * @param size \u6bcf\u9875\u5927\u5c0f
-     * @return \u5f53\u524d\u9875\u5bf9\u8c61
+     * 设置每页大小。
+     *
+     * @param size 每页大小
+     * @return 当前页对象
      */
     public Page<T> setSize(long size) {
         this.size = size;
@@ -265,9 +299,10 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u8bbe\u7f6e\u5f53\u524d\u9875\u7801\u3002
-     * @param current \u5f53\u524d\u9875\u7801
-     * @return \u5f53\u524d\u9875\u5bf9\u8c61
+     * 设置当前页码。
+     *
+     * @param current 当前页码
+     * @return 当前页对象
      */
     public Page<T> setCurrent(long current) {
         this.current = current;
@@ -275,8 +310,9 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u83b7\u53d6\u6269\u5c55\u5b57\u6bb5\u6620\u5c04\uff0c\u9996\u6b21\u8bbf\u95ee\u65f6\u521b\u5efa\u7a7a\u6620\u5c04\u3002
-     * @return \u53ef\u5199\u7684\u6269\u5c55\u5b57\u6bb5\u6620\u5c04
+     * 获取扩展字段映射，首次访问时创建空映射。
+     *
+     * @return 可写的扩展字段映射
      */
     public Map<String, Object> extras() {
         if (Objects.isNull(extras)) {

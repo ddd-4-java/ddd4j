@@ -26,6 +26,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Objects;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -54,7 +55,7 @@ class SpringCommandBusTest {
     /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>context.close()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
     @AfterEach
     void tearDown() {
-        if (context != null) {
+        if (Objects.nonNull(context)) {
             context.close();
         }
     }

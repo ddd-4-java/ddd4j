@@ -37,11 +37,15 @@ Accepted（2026-12-02）
 - Inbox 以 `consumerId + messageId` 去重，去重标记与业务写入必须同事务；失败不 ACK，由 Broker 重投。
 - 延迟集成事件使用 Outbox `availableAt`，不把进程内 scheduler 当作持久化延迟保证。
 
-### 3. EventStoreDB 采用 Relay，不引入 XA
+2.0.x 按业务资源选择 `ddd4j-data-mq-store-{jpa,mybatis,mybatisplus,panache,r2dbc}`。五个工件与 EventStore 平级，共用 MQ Core 的消息身份、状态和重试策略。业务方无须配置领域事件存储。MyBatis 和 Plus 用业务会话，JPA 与 Panache 用业务持久化上下文，R2DBC 使用调用方连接。派发独立领取、确认和重排，Broker 调用安排在事务之外。
 
-- 领域事件成功追加到 EventStoreDB 后，Relay 按全局 position 读取、映射并等待 Broker ACK，再保存 checkpoint。
+两张消息表以自增 `id` 作为行主键。Outbox 以全局 `msg_id` 唯一，Inbox 以 `(consumer_id, msg_id)` 唯一。Outbox 从消息头记录租户，Inbox 记录消费上下文的租户，系统消息可以为空。Outbox 的状态编码固定为 0 待投递、1 已领取、2 已发布、3 已终止。重试按下一次可投递时间查找，已领取的消息按租约到期时间判断接管。Outbox 的逻辑删除行从派发候选中排除，Inbox 保留对已登记消息的去重约束。两表共用五个审计字段。
+
+### 3. 已持久化的事件流采用 Relay，不引入 XA
+
+- 领域事件成功追加到 EventStore 后，Relay 按全局 position 读取、映射并等待 Broker ACK，再保存 checkpoint。
 - 发送后、checkpoint 前崩溃允许重发，由稳定 messageId 与 Inbox 去重。
-- 不承诺 EventStoreDB 与业务数据库或 Broker 的全局恰好一次，也不引入 2PC。
+- 不承诺 EventStore 与业务数据库或 Broker 的全局恰好一次，也不引入 2PC。
 
 ### 4. 投影通过条件提交协议保证关系型一致性
 
@@ -65,7 +69,7 @@ Accepted（2026-12-02）
 ### 6. 兼容性与支持等级
 
 - `2.0.x` 中不删除旧 API，不静默改变 CommandBus 的“失败 R 也提交”等既有契约。
-- 新可靠性能力以独立端口和 opt-in 装配提供，样例区分简单 CQRS、可靠 Outbox 与 ESDB/Relay。
+- 新可靠性能力以独立端口和 opt-in 装配提供，样例区分简单 CQRS、可靠 Outbox 与 事件流 Relay。
 - 适配器分别声明 `core-supported / compatible / experimental`。SPI 存在不能证明事务、跨实例协调或真实 Broker 验证已完成。
 
 ## Consequences
@@ -81,8 +85,8 @@ Accepted（2026-12-02）
 
 - 需要新增生产持久化、调度、DDL、指标与真实故障测试，不能只提供接口。
 - Broker 与外部副作用仍是至少一次；消费方和外部系统必须幂等。
-- Spring+JPA 仍是关系型可靠投递的参考路径；ESDB、R2DBC 与外部 Boot 已有实现，但能力等级和验证范围以实施计划中的支持矩阵为准，不能自动宣称等价。
-- Relay 的生产调度、多实例互斥、ESDB + 真实 Broker 组合、WebFlux 全应用链及 poison-message 策略仍需按部署目标补齐；MySQL + Kafka/RabbitMQ 的可靠 Order、PostgreSQL 组件故障测试和 R2DBC + Kafka callback ACK 已通过，不能外推为所有后端与运行时等价。
+- Spring+JPA 仍是关系型可靠投递的参考路径；同步 Relay、R2DBC 与外部 Boot 已有实现，但能力等级和验证范围以实施计划中的支持矩阵为准，不能自动宣称等价。
+- Relay 的生产调度、多实例互斥、同步事件流 + 真实 Broker 组合、WebFlux 全应用链及 poison-message 策略仍需按部署目标补齐；MySQL + Kafka/RabbitMQ 的可靠 Order、PostgreSQL 组件故障测试和 R2DBC + Kafka callback ACK 已通过，不能外推为所有后端与运行时等价。
 
 ## Alternatives Considered
 
@@ -102,5 +106,5 @@ Accepted（2026-12-02）
 3. 投影视图/检查点失败回滚和双实例 expectedPosition 竞争测试。
 4. Kafka/RabbitMQ 原生 ACK、超时、重复投递与 poison-message 测试。
 5. Legacy Web 动态条件、CRUD 批量语义、租户与字段白名单回归测试。
-6. ESDB Relay 恢复及 R2DBC 非阻塞实现验证（在该阶段实施时）。
+6. 同步 Relay 恢复及 R2DBC 非阻塞实现验证（在该阶段实施时）。
 7. 现有 CommandBus、EventStore、ProjectionRunner、Quarkus durable 和 DomainEvent 序列化回归无破坏。

@@ -7,27 +7,35 @@
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-dependencies</artifactId>
         <version>3.0.x.20260630-SNAPSHOT</version>
+        <relativePath>../ddd4j-dependencies/pom.xml</relativePath>
     </parent>
 
     <artifactId>ddd4j-data</artifactId>
     <packaging>pom</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>ddd4j 数据抽象聚合：（mybatis / mybatis-plus / panache / jpa）+ crypto/external/logs/datascope 扩展。
+    <description>ddd4j 数据抽象聚合：（mybatis / mybatis-plus / panache / jpa / r2dbc）+ 配套事件与消息存储及 crypto/external/logs 扩展。
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <subprojects>
         <subproject>ddd4j-data-crypto</subproject>
-
-        <subproject>ddd4j-data-event-store-esdb</subproject>
-        <subproject>ddd4j-data-event-store-jdbi</subproject>
         <subproject>ddd4j-data-event-store-jpa</subproject>
+        <subproject>ddd4j-data-event-store-mybatis</subproject>
+        <subproject>ddd4j-data-event-store-mybatisplus</subproject>
         <subproject>ddd4j-data-event-store-panache</subproject>
         <subproject>ddd4j-data-event-store-r2dbc</subproject>
         <subproject>ddd4j-data-external</subproject>
         <subproject>ddd4j-data-jpa</subproject>
         <subproject>ddd4j-data-logs</subproject>
+        <subproject>ddd4j-data-mq-store-jpa</subproject>
+        <subproject>ddd4j-data-mq-store-mybatis</subproject>
+        <subproject>ddd4j-data-mq-store-mybatisplus</subproject>
+        <subproject>ddd4j-data-mq-store-panache</subproject>
+        <subproject>ddd4j-data-mq-store-r2dbc</subproject>
         <subproject>ddd4j-data-mybatis</subproject>
         <subproject>ddd4j-data-mybatisplus</subproject>
+        <subproject>ddd4j-data-panache</subproject>
+        <subproject>ddd4j-data-r2dbc</subproject>
     </subprojects>
+
 </project>

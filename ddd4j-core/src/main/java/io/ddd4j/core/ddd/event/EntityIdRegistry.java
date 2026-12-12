@@ -27,15 +27,15 @@ import java.util.function.Function;
  * 未注册的 {@code EntityType} 一律回退为 {@link StringEntityId}（保持与历史行为一致，
  * 序列化端只输出原始 value，类型在自定义场景下默认丢失）。
  *
- * <h2>注册时机</h2>
+ * <p><b>注册时机</b></p>
  * <p>建议在框架适配层（如 Spring {@code @PostConstruct}、Quarkus {@code @Startup}）
  * 注册；并发安全由 {@link ConcurrentHashMap} 保证。
  *
- * <h3>内置类型</h3>
+ * <p><b>内置类型</b></p>
  * <p>{@link StringEntityId}（type 名称 {@code "String"}）启动期自动注册，
  * 无需业务方重复注册。
  *
- * <h3>示例</h3>
+ * <p><b>示例</b></p>
  * <pre>{@code
  * // 启动期注册
  * EntityIdRegistry.register("OrderId", value -> new OrderId(OrderIdType.INSTANCE, value));
@@ -49,7 +49,9 @@ import java.util.function.Function;
  */
 public final class EntityIdRegistry {
 
-    /** \u4ece\u6587\u672c\u6062\u590d\u6307\u5b9a\u5b9e\u4f53\u6807\u8bc6\u7c7b\u578b\u7684\u5de5\u5382\u6620\u5c04\u3002 */
+    /**
+     * 从文本恢复指定实体标识类型的工厂映射。
+     */
     private static final Map<String, Function<String, EntityId>> FACTORIES = new ConcurrentHashMap<>();
 
     /**
@@ -62,7 +64,9 @@ public final class EntityIdRegistry {
         FACTORIES.put(STRING_ENTITY_TYPE, StringEntityId::new);
     }
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>EntityIdRegistry</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>EntityIdRegistry</code> 实例。
+     */
     private EntityIdRegistry() {
     }
 
@@ -77,7 +81,7 @@ public final class EntityIdRegistry {
      */
     public static void register(String typeName, Function<String, EntityId> factory) {
         Objects.requireNonNull(typeName, "typeName must not be null");
-        if (factory == null) {
+        if (Objects.isNull(factory)) {
             FACTORIES.remove(typeName);
         } else {
             FACTORIES.put(typeName, factory);
@@ -90,7 +94,7 @@ public final class EntityIdRegistry {
      * @param typeName 已注册的类型名
      */
     public static void unregister(String typeName) {
-        if (typeName != null && !STRING_ENTITY_TYPE.equals(typeName)) {
+        if (Objects.nonNull(typeName) && !STRING_ENTITY_TYPE.equals(typeName)) {
             // 保护内置 StringEntityId 不被清除
             FACTORIES.remove(typeName);
         }
@@ -105,7 +109,7 @@ public final class EntityIdRegistry {
      */
     public static EntityId valueOf(String typeName, String value) {
         Function<String, EntityId> factory = FACTORIES.get(typeName);
-        return factory == null ? null : factory.apply(value);
+        return Objects.isNull(factory) ? null : factory.apply(value);
     }
 
     /**
@@ -115,6 +119,6 @@ public final class EntityIdRegistry {
      * @return 已注册时 {@code true}
      */
     public static boolean isRegistered(String typeName) {
-        return typeName != null && FACTORIES.containsKey(typeName);
+        return Objects.nonNull(typeName) && FACTORIES.containsKey(typeName);
     }
 }

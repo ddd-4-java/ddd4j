@@ -1,5 +1,6 @@
 package io.ddd4j.sample.order.testkit;
 
+import io.ddd4j.kit.lang.StrKit;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,7 +78,7 @@ class SampleHttpTransportInterruptionTest {
                     peer.setSoTimeout(5000);
                     assertTrue(input.readLine().startsWith("GET /waiting "));
                     String header = input.readLine();
-                    while (header != null && !header.isEmpty()) {
+                    while (StrKit.hasLength(header)) {
                         header = input.readLine();
                     }
                     assertEquals("", header);

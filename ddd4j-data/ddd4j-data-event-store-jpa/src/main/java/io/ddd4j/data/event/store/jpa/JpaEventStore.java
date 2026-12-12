@@ -269,8 +269,8 @@ public class JpaEventStore implements EventStore {
                 entity.setPosition(repository.nextPosition());
                 entity.setEventType(event.getClass().getName());
                 entity.setEventId(event.getEventId().asString());
-                entity.setCorrelationId(event.getCorrelationId() == null ? null : event.getCorrelationId().asString());
-                entity.setCausationId(event.getCausationId() == null ? null : event.getCausationId().asString());
+                entity.setCorrelationId(Objects.isNull(event.getCorrelationId()) ? null : event.getCorrelationId().asString());
+                entity.setCausationId(Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString());
                 entity.setPayload(serializer.serialize(event));
                 entity.setTimestamp(event.getEventTimestamp().toInstant());
                 repository.save(entity);

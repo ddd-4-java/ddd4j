@@ -33,16 +33,19 @@ import java.util.function.BiFunction;
 @UtilityClass
 public final class MappingKit {
     // Bean容器
-    /** \u6309\u6620\u5c04\u540d\u79f0\u4fdd\u5b58\u7684\u5bf9\u8c61\u952e\u503c\u8f6c\u6362\u8868\u3002 */
+    /**
+     * 按映射名称保存的对象键值转换表。
+     */
     private final Map<String, Map<Object, Object>> BEAN_MAPPINGS = new ConcurrentHashMap<>();
 
     /**
-     * map() 方法。
-     * @param <K> 类型参数。
-     * @param <V> 类型参数。
-     * @param biz 字符串参数。
-     * @param key 幂等键。
-     * @param value 值。
+     * 为业务标识登记键值映射。
+     *
+     * @param biz   业务标识
+     * @param key   映射键
+     * @param value 映射值
+     * @param <K>   映射键类型
+     * @param <V>   映射值类型
      */
     public <K, V> void map(String biz, K key, V value) {
         Map<Object, Object> mappings = BEAN_MAPPINGS.computeIfAbsent(biz, k -> new ConcurrentHashMap<>());
@@ -50,12 +53,25 @@ public final class MappingKit {
     }
 
     /**
-     * get() 方法。
-     * @param <K> 类型参数。
-     * @param <V> 类型参数。
-     * @param field 字段名。
-     * @param source 序列化源对象。
-     * @return 方法执行结果。
+     * 仅当值仍与注册时一致才移除映射，保留其他组件后来写入的值。
+     * @param biz 业务标识
+     * @param key 已登记的键
+     * @param value 注册时的值
+     * @return 是否移除了对应关系
+     */
+    public boolean remove(String biz, Object key, Object value) {
+        Map<Object, Object> mappings = BEAN_MAPPINGS.get(biz);
+        return Objects.nonNull(mappings) && mappings.remove(key, value);
+    }
+
+    /**
+     * 读取指定业务标识下的映射值。
+     *
+     * @param field  业务标识
+     * @param source 映射键
+     * @param <K>    映射键类型
+     * @param <V>    映射值类型
+     * @return 对应映射值；不存在时返回 null
      */
     public static <K, V> V get(String field, K source) {
         Map<Object, Object> mappings = BEAN_MAPPINGS.get(field);

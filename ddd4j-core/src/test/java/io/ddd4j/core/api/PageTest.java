@@ -30,7 +30,40 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class PageTest {
 
-    /** \u9a8c\u8bc1<code>page.getTotal()</code>\u4e3a\u96f6\uff0c<code>page.getCurrent()</code>\u4e3a\u96f6\uff0c<code>page.getRecords()</code>\u4e3a\u7a7a\u3002 */
+    @Test
+    void convertAndReplaceRecordsRetainTotalsAndIndependentStatistics() {
+        var source = Page.succeed(List.of("A", "ABC"), 32L, 4L, 10L);
+        source.extras().put("pending", 5);
+
+        Page<Integer> lengths = source.convert(String::length);
+        Page<String> enriched = source.withRecords(List.of("A-预约", "ABC-预约"));
+
+        assertThat(lengths.getRecords()).containsExactly(1, 3);
+        assertThat(enriched.getRecords()).containsExactly("A-预约", "ABC-预约");
+        for (Page<?> result : List.of(lengths, enriched)) {
+            assertThat(result.getCurrent()).isEqualTo(4L);
+            assertThat(result.getSize()).isEqualTo(10L);
+            assertThat(result.getTotal()).isEqualTo(32L);
+            assertThat(result.extras()).containsEntry("pending", 5);
+            result.extras().put("pending", 0);
+        }
+        assertThat(source.extras()).containsEntry("pending", 5);
+        assertThat(source.getRecords()).containsExactly("A", "ABC");
+    }
+
+    @Test
+    void emptyPagesCanCarryStatisticsAndConvertWithoutRecords() {
+        Page<String> empty = Page.empty();
+        empty.extras().put("pending", 0);
+        assertThat(empty.convert(String::length).extras()).containsEntry("pending", 0);
+        var uninitialized = new Page<String>();
+        assertThat(uninitialized.convert(String::length).getRecords()).isEmpty();
+        assertThat(uninitialized.getExtras()).isNull();
+    }
+
+    /**
+     * 验证<code>page.getTotal()</code>为零，<code>page.getCurrent()</code>为零，<code>page.getRecords()</code>为空。
+     */
     @Test
     void empty_shouldHaveZeroTotalAndEmptyRecords() {
         Page<String> page = Page.empty();
@@ -42,7 +75,9 @@ class PageTest {
         assertThat(page.getRecords()).isEmpty();
     }
 
-    /** \u9a8c\u8bc1<code>page.getRecords()</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"a"</code>\u3001<code>"b"</code>\uff0c<code>page.getTotal()</code> \u7b49\u4e8e <code>2L</code>\uff0c<code>page.isEmpty()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>page.getRecords()</code> 按顺序仅包含 <code>"a"</code>、<code>"b"</code>，<code>page.getTotal()</code> 等于 <code>2L</code>，<code>page.isEmpty()</code>为假。
+     */
     @Test
     void succeed_shouldCarryRecordsAndTotal() {
         List<String> records = Arrays.asList("a", "b");
@@ -56,7 +91,9 @@ class PageTest {
         assertThat(page.isEmpty()).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>page.getCurrent()</code> \u7b49\u4e8e <code>2L</code>\uff0c<code>page.getSize()</code> \u7b49\u4e8e <code>20L</code>\uff0c<code>page.isEmpty()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>page.getCurrent()</code> 等于 <code>2L</code>，<code>page.getSize()</code> 等于 <code>20L</code>，<code>page.isEmpty()</code>为真。
+     */
     @Test
     void constructor_withCurrentAndSize_shouldInitEmptyRecords() {
         Page<String> page = new Page<>(2, 20);
@@ -67,7 +104,9 @@ class PageTest {
         assertThat(page.isEmpty()).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>page.getRecords()</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"x"</code>\u3002 */
+    /**
+     * 验证<code>page.getRecords()</code> 按顺序仅包含 <code>"x"</code>。
+     */
     @Test
     void add_shouldAppendElement() {
         Page<String> page = Page.<String>empty().setCurrent(1).setSize(10);
@@ -77,7 +116,9 @@ class PageTest {
         assertThat(page.getRecords()).containsExactly("x");
     }
 
-    /** \u9a8c\u8bc1<code>removed</code>\u4e3a\u771f\uff0c<code>page.getRecords()</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"b"</code>\u3002 */
+    /**
+     * 验证<code>removed</code>为真，<code>page.getRecords()</code> 按顺序仅包含 <code>"b"</code>。
+     */
     @Test
     void remove_shouldDeleteElement() {
         Page<String> page = Page.succeed(new ArrayList<>(Arrays.asList("a", "b")), 2L, 1L, 10L);
@@ -88,7 +129,9 @@ class PageTest {
         assertThat(page.getRecords()).containsExactly("b");
     }
 
-    /** \u9a8c\u8bc1<code>page.contains("a")</code>\u4e3a\u771f\uff0c<code>page.contains("z")</code>\u4e3a\u5047\uff0c<code>page.contains(null)</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>page.contains("a")</code>为真，<code>page.contains("z")</code>为假，<code>page.contains(null)</code>为假。
+     */
     @Test
     void contains_shouldDetectElement() {
         Page<String> page = Page.succeed(Collections.singletonList("a"), 1L, 1L, 10L);
@@ -98,7 +141,9 @@ class PageTest {
         assertThat(page.contains(null)).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>page.isEmpty()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>page.isEmpty()</code>为真。
+     */
     @Test
     void isEmpty_shouldBeTrueWhenRecordsNull() {
         Page<String> page = new Page<>();
@@ -107,7 +152,9 @@ class PageTest {
         assertThat(page.isEmpty()).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>result</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>page</code>\uff0c<code>collected</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"a"</code>\u3001<code>"b"</code>\u3002 */
+    /**
+     * 验证<code>result</code> 指向同一实例 <code>page</code>，<code>collected</code> 按顺序仅包含 <code>"a"</code>、<code>"b"</code>。
+     */
     @Test
     void peek_shouldApplyConsumerAndReturnSelf() {
         List<String> collected = new ArrayList<>();
@@ -119,7 +166,9 @@ class PageTest {
         assertThat(collected).containsExactly("a", "b");
     }
 
-    /** \u9a8c\u8bc1<code>page.getExtras()</code> \u542b\u5bf9\u5e94\u6761\u76ee <code>"key"</code>\u3001<code>"value"</code>\u3002 */
+    /**
+     * 验证<code>page.getExtras()</code> 含对应条目 <code>"key"</code>、<code>"value"</code>。
+     */
     @Test
     void extras_shouldLazilyInitMap() {
         Page<String> page = new Page<>();
@@ -129,7 +178,9 @@ class PageTest {
         assertThat(page.getExtras()).containsEntry("key", "value");
     }
 
-    /** \u9a8c\u8bc1<code>collected</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"a"</code>\u3001<code>"b"</code>\u3002 */
+    /**
+     * 验证<code>collected</code> 按顺序仅包含 <code>"a"</code>、<code>"b"</code>。
+     */
     @Test
     void stream_shouldExposeRecords() {
         Page<String> page = Page.succeed(Arrays.asList("a", "b"), 2L, 1L, 10L);
@@ -139,7 +190,9 @@ class PageTest {
         assertThat(collected).containsExactly("a", "b");
     }
 
-    /** \u9a8c\u8bc1<code>page.getRecords()</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"x"</code>\uff0c<code>page.getTotal()</code> \u7b49\u4e8e <code>1L</code>\uff0c<code>page.getSize()</code> \u7b49\u4e8e <code>5L</code>\u3002 */
+    /**
+     * 验证<code>page.getRecords()</code> 按顺序仅包含 <code>"x"</code>，<code>page.getTotal()</code> 等于 <code>1L</code>，<code>page.getSize()</code> 等于 <code>5L</code>。
+     */
     @Test
     void builderMethods_shouldChainCorrectly() {
         Page<String> page = Page.<String>empty()
@@ -153,7 +206,10 @@ class PageTest {
         assertThat(page.getCurrent()).isEqualTo(1L);
         assertThat(page.getSize()).isEqualTo(5L);
     }
-    /** \u9a8c\u8bc1<code>page.iterator()</code>\u975e\u7a7a\uff0c<code>page.iterator().hasNext()</code>\u4e3a\u5047\uff0c<code>visited</code>\u4e3a\u7a7a\u3002 */
+
+    /**
+     * 验证<code>page.iterator()</code>非空，<code>page.iterator().hasNext()</code>为假，<code>visited</code>为空。
+     */
     @Test
     void emptyPages_shouldSupportIterationAndStreams() {
         for (Page<String> page : Arrays.asList(new Page<String>(), Page.<String>empty())) {

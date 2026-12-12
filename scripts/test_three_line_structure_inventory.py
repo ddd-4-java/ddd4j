@@ -1866,7 +1866,7 @@ class ThreeLineInventoryTest(unittest.TestCase):
 
     def test_jdk21_container_and_webflux_test_api_adaptations_are_exact(self):
         cases = [
-            ("ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/MysqlEventStoreContainerSupport.java", [
+            ("ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MysqlEventStoreContainerSupport.java", [
                 ("import org.testcontainers.containers.MySQLContainer;", "import org.testcontainers.mysql.MySQLContainer;"),
                 ("static final MySQLContainer<?> MYSQL = new MySQLContainer<>(", "static final MySQLContainer MYSQL = new MySQLContainer("),
             ]),

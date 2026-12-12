@@ -17,7 +17,7 @@ package io.ddd4j.core.constant;
 /**
  * EventStore 持久化层共享常量。
  *
- * <p>跨 JPA / R2DBC / ESDB 三实现统一表名、列名与 ESDB 系统流前缀，
+ * <p>关系型事件存储共享表名与列名，
  * 避免魔法字面量散落在各运行时模块。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
@@ -73,17 +73,9 @@ public final class EventStoreConstants {
      */
     public static final String COLUMN_AGGREGATE_TYPE = "aggregate_type";
 
-    // ==================== ESDB ====================
     /**
-     * EventStoreDB 系统流前缀（以 {@code $} 开头的流 ID 为系统流）。
+     * 限制调用方直接创建 <code>EventStoreConstants</code> 实例。
      */
-    public static final String ESDB_SYSTEM_STREAM_PREFIX = "$";
-    /**
-     * ESDB readStream 默认最大读取条数。
-     */
-    public static final long ESDB_DEFAULT_READ_LIMIT = 4096L;
-
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>EventStoreConstants</code> \u5b9e\u4f8b\u3002 */
     private EventStoreConstants() {
     }
 }

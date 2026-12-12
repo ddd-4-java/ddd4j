@@ -2,7 +2,7 @@
 
 DDD4J 让同一个 Java 领域模型在不同框架下执行。以订单支付为例，Javalin 和 Spring 可以采用不同的 HTTP 入口、认证引擎和事务机制，订单是否可以确认、重复确认返回什么，仍由同一个订单聚合决定。框架提供表达和执行业务的契约，应用拥有业务规则，适配器负责把契约落实到实际容器、数据库和消息系统。更换宿主时，应当能指出哪一段需要重新装配，以及哪段领域代码可以原样使用。
 
-本指南适用于 DDD4J 三条发行线。各线的 JDK、Spring 和 API 基线见[三线兼容与依赖维护](#dependency-guide)。首次引入工件看 [README](README.md)。判断某项能力该放在 Core、Data 还是 runtime，先看 [现行架构与收敛设计](docs/architecture/architecture.md#architecture-convergence-20261118)，再进入目标模块的 `AGENTS.md`。当前任务的明确要求优先。
+本指南用于维护 `feature/2.0.x`（JDK 17、Spring 6）。首次引入工件看 [README](README.md)。判断某项能力该放在 Core、Data 还是 runtime，先看 [现行架构与收敛设计](docs/architecture/architecture.md#architecture-convergence-20261118)，再进入目标模块的 `AGENTS.md`。当前任务的明确要求优先。
 
 | 你手上的问题 | 直接入口 |
 |---|---|
@@ -39,10 +39,10 @@ flowchart LR
 |---|---|---|
 | 命令怎样选执行器？聚合怎样回放？ | [ddd4j-core](ddd4j-core/AGENTS.md) 拥有领域模型基类、总线路由、事件存储与投影契约 | 选一个实际 runtime 和业务执行器观察注册、返回和异常。修改共享 SPI 时也查 Data、MQ 或 Web 的实现。 |
 | 字段标记由谁解释？模型怎样取得 PO 字段名？ | [ddd4j-annotation](ddd4j-annotation/AGENTS.md) 声明标记，[ddd4j-kit](ddd4j-kit/AGENTS.md) 提供属性引用、映射和 JSON 等通用操作 | `DomainField` 由 Core 的 `DomainModelInfo` 解释，Data 把条件翻译为实际查询。Kit 的调用者决定业务字段和失败处理。 |
-| 保存订单、追加历史、记住视图进度分别改哪里？ | [ddd4j-data](ddd4j-data/AGENTS.md) 实现聚合映射、事件后端、检查点及数据扩展 | 当前状态查业务仓储，历史冲突查 `EventStore.append`，投影重启查 `streamId` 与位置仓储。沿调用方找到事务提交点。 |
+| 保存订单、追加历史、记住视图进度分别改哪里？ | [ddd4j-data](ddd4j-data/AGENTS.md) 实现聚合映射、事件后端、检查点、消息存储及数据扩展 | 当前状态查业务仓储，历史冲突查 `EventStore.append`，投影重启查 `streamId` 与位置仓储。沿调用方找到事务提交点。 |
 | 处理器从哪里发现？停机时谁取消调度？ | [ddd4j-runtime](ddd4j-runtime/AGENTS.md) 把 Core SPI 接入选定容器 | 从该容器的注册点、调度器和销毁回调追踪。框架专属事务、线程和资源所有权在此核对。 |
 | 谁认证、谁决定权限、谁清理请求？ | [ddd4j-auth](ddd4j-auth/AGENTS.md) 对接身份引擎和授权能力，[ddd4j-web](ddd4j-web/AGENTS.md) 协调请求策略、幂等与异常映射 | 从实际过滤器查到 `SubjectProvider` 和权限调用，再沿响应、异常或取消回调找清理点。 |
-| 请求重试、租约和重复消息如何处理？ | [ddd4j-cache](ddd4j-cache/AGENTS.md) 提供命名缓存和后端条件操作，[ddd4j-mq](ddd4j-mq/AGENTS.md) 提供消息协议、Outbox、Inbox 和 broker 适配 | HTTP 租约由 Web 结算。消费去重与业务写入是否同事务，要查 Inbox 存储与消费者。支付重试另由订单状态决定。 |
+| 请求重试、租约和重复消息如何处理？ | [ddd4j-cache](ddd4j-cache/AGENTS.md) 提供命名缓存和后端条件操作，[ddd4j-mq](ddd4j-mq/AGENTS.md) 提供消息协议、Outbox/Inbox 契约、派发协调和 broker 适配 | HTTP 租约由 Web 结算。消费去重与业务写入是否同事务，要查 Inbox 存储与消费者。支付重试另由订单状态决定。 |
 | 投影有进度却没有指标，或业务需要可选扩展？ | [ddd4j-metrics](ddd4j-metrics/AGENTS.md) 将投影回调写入 OTel `Meter`。[ddd4j-extensions](ddd4j-extensions/AGENTS.md) 提供 OTel span、MQ 观察器，以及 Excel、许可证、二维码、表达式、通知和插件工件 | 追到实际 runner 或 observer 的注入点。导出器、配置和资源关闭由选择实现的宿主管理。 |
 | 在哪里验证业务分层和真实宿主接入？ | [ddd4j-ddd-rules](ddd4j-ddd-rules/AGENTS.md) 定义 Clean / COLA 规则，[ddd4j-samples](ddd4j-samples/AGENTS.md) 提供共享订单和七种宿主入口 | 业务测试选择规则和待导入的编译类。订单启动模块直接消费 COLA。Core 与 runtime 的独立性测试和宿主 testkit 有各自的入口。 |
 | 改了版本或插件，哪些消费者真正受到影响？ | [ddd4j-bom](ddd4j-bom/AGENTS.md) 管 DDD4J 工件，[ddd4j-dependencies](ddd4j-dependencies/AGENTS.md) 管第三方版本，[ddd4j-parent](ddd4j-parent/AGENTS.md) 提供下游构建默认值 | 样例聚合继承 `parent → dependencies`，Core 直接继承 `dependencies`。仅 import BOM 的应用获得坐标管理，插件沿真实 parent 链继承。 |
@@ -109,10 +109,10 @@ flowchart LR
 | 实际装配 | 谁写视图、谁推进位置 | 失败后观察什么 |
 |---|---|---|
 | 默认 runner | 有事件才调用 `view.handleEvents`，下一位置变大才更新位置仓储。 | 视图异常会中止本轮推进。若视图已产生副作用而位置保存失败，重试可能再次处理同一批；原子性取决于它们是否加入同一事务。 |
-| 显式注入 `ProjectionCommitter` | runner 把预期旧位置、新位置和视图回调一起交给提交器。JPA 实现校验位置，在活动事务内处理视图与位置。 | `SUPERSEDED` 代表这批已被其他执行者越过，跳过视图工作。`FAILED` 走失败路径。同一 runner 的互斥只保护当前实例。[提交契约](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionCommitter.java) · [JPA 提交器](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitter.java) |
+| 显式注入 `ProjectionCommitter` | runner 把预期旧位置、新位置和视图回调一起交给提交器。JPA 实现校验位置，在活动事务内处理视图与位置。 | `SUPERSEDED` 代表这批已被其他执行者越过，跳过视图工作。`FAILED` 走失败路径。同一 runner 的互斥只保护当前实例。[提交契约](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionCommitter.java) · [JPA 提交器](ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitter.java) |
 | Quarkus `durable` | `QuarkusProjectionRunner.runOnce` 以 JTA 包住 Core 的运行过程，CDI 可提供 `ProjectionMetrics`。Core 在方法返回前发出完成回调，之后外层事务才有最终结果。 | 看持久化结果查视图与检查点。看指标查实际注入的实现和宿主 `Meter`。缺省回退 Noop，七个 runtime 均未直接引入 `ddd4j-metrics`。[Quarkus 事务入口](ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionRunner.java) · [指标口径](ddd4j-metrics/AGENTS.md) |
 
-怎样判断一次“位置没有前进”是否符合预期？JPA 的 PostgreSQL 用例先把位置写为 11，再让旧执行者按预期位置 7 申请推进到 19。断言要求结果为 `SUPERSEDED`、视图回调未执行、持久位置仍为 11。若竞争发生在视图写入期间，用例则断言抛出并发异常，回滚后保留另一个事务的进度。这个例子适用于装配了 JPA 条件提交器的路径。[两个竞争场景的断言](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java#L100)
+怎样判断一次“位置没有前进”是否符合预期？JPA 的 PostgreSQL 用例先把位置写为 11，再让旧执行者按预期位置 7 申请推进到 19。断言要求结果为 `SUPERSEDED`、视图回调未执行、持久位置仍为 11。若竞争发生在视图写入期间，用例则断言抛出并发异常，回滚后保留另一个事务的进度。这个例子适用于装配了 JPA 条件提交器的路径。[两个竞争场景的断言](ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java#L100)
 
 首次运行会产生默认位置值对象。Spring 的持久化适配器需要把它转换为自己的实体。多视图运行可以选择传播失败或按视图隔离，连续失败回调用于告警，实际调度和取消由宿主管理。[Spring 检查点转换](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java)
 
@@ -133,7 +133,7 @@ flowchart LR
 
 **ORM 适配。** 原生 MyBatis 与 MyBatis-Plus 适配在同一应用中二选一，两者有意使用相同根包及同职责类型名。分别复用 `io.github.easy4j:mybatis-enhance-extension` 与 `io.github.easy4j:mybatis-plus-enhance-extension`，不要在本仓库重造上游通用增强能力。依据见 [MyBatis 集成规格](docs/superpowers/specs/2026-11-24-mybatis-enhance-integration.md)。
 
-MyBatis-Plus 的 [Ddd4jMybatisConfigurer](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/config/Ddd4jMybatisConfigurer.java) 组织租户、权限、乐观锁、防全表更新删除、分页、可选加密与签名、结果回填及 SQL 观察；数据范围与自定义权限处理器入口互斥。[Ddd4jTenantContext](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/context/Ddd4jTenantContext.java) 将增强组件桥接到 DDD4J `ThreadContext`。涉及这些问题时先查接线与作用域，再改 Mapper。
+MyBatis-Plus 的 [Ddd4jMybatisConfigurer](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/config/Ddd4jMybatisConfigurer.java) 组织租户、权限、乐观锁、防全表更新删除、分页、可选加密与签名、结果回填及 SQL 观察；数据范围与自定义权限处理器入口互斥。[Ddd4jTenantContext](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/context/Ddd4jTenantContext.java) 将增强组件桥接到 DDD4J `ThreadContext`。涉及这些问题时先查接线与作用域，再改 Mapper。
 
 **Web、鉴权与请求上下文。** 一次受保护的请求跨过四个责任点。
 
@@ -144,7 +144,7 @@ MyBatis-Plus 的 [Ddd4jMybatisConfigurer](https://github.com/ddd-4-java/ddd4j/bl
 
 例如，某个受幂等保护的请求写出了 HTTP 409。MVC 的 `afterCompletion` 以「无异常且状态小于 400」判定成功，因此释放租约。WebFlux 的 `usingWhen` 按响应式终止信号结算，下游正常完成并写出 409 时走完成分支，异常或取消才释放。排查“同样的状态码为何重试行为不同”，要同时记录宿主、HTTP 状态和请求如何结束。[MVC 流程说明](docs/webmvc-flow.md) · [MVC 收尾实现](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/Ddd4jWebMvcInterceptor.java#L173) · [WebFlux 流程说明](docs/webflux-flow.md) · [WebFlux 收尾实现](ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/Ddd4jWebFluxFilter.java#L216)
 
-**工作单元与补偿。** [UnitOfWork](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/uow/UnitOfWork.java) 管理提交/回滚回调与状态；[Saga](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-core/src/main/java/io/ddd4j/core/cqrs/saga/Saga.java) 在内存中顺序执行、失败逆序补偿。它们本身不提供数据库事务管理或持久化工作流恢复。
+**工作单元与补偿。** [UnitOfWork](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/uow/UnitOfWork.java) 管理提交/回滚回调与状态；[Saga](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/saga/Saga.java) 在内存中顺序执行、失败逆序补偿。它们本身不提供数据库事务管理或持久化工作流恢复。
 
 <a id="payment-guide"></a>
 
@@ -183,7 +183,7 @@ sequenceDiagram
 
 **沿写路径找提交者。** `CatalogCommands` 把命令交给 `CatalogService.confirmPayment`。服务在租户事务内通过 `lockByOrderNo` 锁定订单，用聚合中的成交金额判断是否可确认。`CatalogDatabase` 持有 `SqlSession` 并提交。事务返回后，`CatalogService.change` 才发布领域事件，所以发布异常时订单可能已经确认。[命令执行器](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/executor/CatalogCommands.java) · [状态转换](ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/model/TradeOrder.java#L194) · [发布点](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java#L209) · [提交点](ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java#L77)
 
-**沿装配判断是否会产生 Outbox 记录。** 默认 `CatalogRuntime.assemble` 使用三参 `CatalogService`。可靠下单另有一条可选路径，需同时提供 `ReliableEventWriter`、事件映射器和非空目标。`place` 在事务回调里保存订单并调用 `writer.append`。支付确认走 `change`，即使下单启用了可靠写入，也不能据此期待支付生成 Outbox 记录。[默认装配](ddd4j-samples/ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java#L108) · [可选下单写入](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java#L158) · [写入失败的契约用例](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/ReliableCatalogServiceTest.java#L88)
+**沿装配判断是否会产生 Outbox 记录。** 默认 `CatalogRuntime.assemble` 使用三参 `CatalogService`。可靠下单另有一条可选路径，需同时提供 `ReliableEventWriter`、事件映射器和非空目标。`place` 在事务回调里保存订单并调用 `writer.append`。支付确认走 `change`，即使下单启用了可靠写入，也不能据此期待支付生成 Outbox 记录。[默认装配](ddd4j-samples/ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java#L108) · [可选下单写入](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java#L158) · [写入失败的契约用例](ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/ReliableCatalogServiceTest.java#L88)
 
 **按外部可见结果定位。** 以下是仓内 HTTP 探针对一张 2500 分订单规定的预期。前提是请求已获写权限，CQRS 场景在支付前已显式生成待支付快照。[支付与重试规格](docs/superpowers/specs/2026-11-25-catalog-trade-sample.md) · [探针输入和断言](ddd4j-samples/scripts/check_catalog_trade.py#L39)
 
@@ -216,7 +216,7 @@ sequenceDiagram
 | 容器发现、请求结束及清理 | [runtime-testkit](ddd4j-runtime/ddd4j-runtime-testkit/AGENTS.md) 和 [web-testkit](ddd4j-web/ddd4j-web-testkit/AGENTS.md) 提供共用契约，再选择目标框架的代理、原生请求或取消回调用例。改包时对照 [运行时目录检查](scripts/test_runtime_package_layout.py)。 |
 | 支付金额、同金额重试、事务后发布 | [CatalogTradeTest](ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java) 观察 MySQL 订单状态与事件。若只在单个宿主出错，再查该宿主的 HTTP 测试。 |
 | Clean / COLA 包规则与订单样例分层 | [架构自检脚本](scripts/verify-architecture.sh) 选择两个规则叶模块及上游。订单启动模块是下游，其 [CatalogArchitectureTest](ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java) 在全仓单测中检查生产类，并显式导入违规接口检验 COLA 规则能否识别领域依赖应用层。 |
-| 视图更新、检查点条件提交、指标 | [JPA 提交器数据库用例](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java) 观察视图与位置。指标口径另查 [OTel 指标用例](ddd4j-metrics/src/test/java/io/ddd4j/metrics/OpenTelemetryProjectionMetricsTest.java)。 |
+| 视图更新、检查点条件提交、指标 | [JPA 提交器数据库用例](ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java) 观察视图与位置。指标口径另查 [OTel 指标用例](ddd4j-metrics/src/test/java/io/ddd4j/metrics/OpenTelemetryProjectionMetricsTest.java)。 |
 
 命令从仓库根目录执行，使用 `./mvnw`。`-am` 构建上游；测试在消费模块时选择消费模块。下面第一条是定向回归，第二条用于受影响模块完整验证，不要求无关任务执行。
 
@@ -250,14 +250,14 @@ bash scripts/check-bom-alignment.sh
 | 分支 | JDK | Spring 基线 | Spring 适配器命名空间 |
 |---|---|---|---|
 | `feature/1.0.x` | 8 | 5.3.x | `javax` |
-| `feature/2.0.x` | 17 | 6.x | `jakarta` |
+| `feature/2.0.x`（本线） | 17 | 6.x | `jakarta` |
 | `feature/3.0.x` | 21 | 7.x | `jakarta` |
 
-各线工件的 `revision` 以目标发行线根 POM 为准。Servlet 对应 1.0.x 的 `javax.servlet` 4.x / Java EE 8，以及 2.0.x、3.0.x 的 `jakarta.servlet` 6.x；Jakarta EE 10 接入方还应核对具体宿主支持的 API 小版本。具体补丁版本、Wrapper、Servlet/JPA API 以各线 POM 和 `.mvn/` 为准。其他运行时按各自平台 BOM 核对，不能机械替换全部 `javax` / `jakarta`。
+本线根 POM 的 `revision` 为 `2.0.x.20260630-SNAPSHOT`。Servlet 对应 1.0.x 的 `javax.servlet` 4.x / Java EE 8，以及 2.0.x、3.0.x 的 `jakarta.servlet` 6.x；Jakarta EE 10 接入方还应核对具体宿主支持的 API 小版本。具体补丁版本、Wrapper、Servlet/JPA API 以各线 POM 和 `.mvn/` 为准。其他运行时按各自平台 BOM 核对，不能机械替换全部 `javax` / `jakarta`。
 
 - 当前分支修复不自动授权其他线；授权同步后保留各线基线，先同步行为与同义回归，再适配语法和依赖 API。需隔离时使用独立临时克隆，不扰动已有脏目录。
-- [三线映射策略](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/config/parity/three-line-policy.json) 的哈希锁定源码与验证依据。验证对应行为后只更新相关精确映射，不能仅刷新哈希、扩大排除或降低门禁来接受未经验证的差异。
-- 第三方版本集中维护在 [ddd4j-dependencies/pom.xml](ddd4j-dependencies/pom.xml)，家族归属见 [dependency-version-owners.policy](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/scripts/dependency-version-owners.policy)；必要时同步 [.github/dependency-policy.json](.github/dependency-policy.json)。属性、直接管理项、导入 BOM、模块实际依赖是不同层次，须检查有效模型和解析树。
+- [三线映射策略](config/parity/three-line-policy.json) 的哈希锁定源码与验证依据。验证对应行为后只更新相关精确映射，不能仅刷新哈希、扩大排除或降低门禁来接受未经验证的差异。
+- 第三方版本集中维护在 [ddd4j-dependencies/pom.xml](ddd4j-dependencies/pom.xml)，家族归属见 [dependency-version-owners.policy](scripts/dependency-version-owners.policy)；必要时同步 [.github/dependency-policy.json](.github/dependency-policy.json)。属性、直接管理项、导入 BOM、模块实际依赖是不同层次，须检查有效模型和解析树。
 - 依赖维护只在任务需要时进行。可用已有 Versions 插件查询候选，结合官方发行说明、元数据和安全公告，保持本线 JDK、命名空间、公共 API。默认稳定版本，拒绝新引入 preview / Alpha / Beta / RC / MD 候选；已确认使用的预发布依赖可做授权范围内的必要修复。
 - 版本变更验证属性布局、家族归属、实际解析和受影响回归。未被 reactor 使用的管理制品也须确认可解析性与 JDK 字节码基线，不能用聚合构建成功代替。
 - CVE 报告说明坐标、版本、上游来源、修复版本和命中范围，区分实际依赖、管理目录及重复命中。企业制品不可用或修复跨越兼容基线时记录阻塞并继续其他可修复项；不删元数据、不擅加豁免、不降低阈值。坐标迁移、依赖退出和自行回补须明确其影响。
@@ -267,9 +267,9 @@ bash scripts/check-bom-alignment.sh
 | 改动 | 到哪里找证据 |
 |---|---|
 | 新增可发布工件 | [BOM 对齐脚本](scripts/check-bom-alignment.sh) 检查 reactor 发布 JAR 和 DDD4J BOM 坐标。 |
-| Spring 家族升级 | [三线 Spring 门禁](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/.github/workflows/spring-version-alignment.yml) 固定各分支输入，使用对应 JDK 检查目标分支的有效 Maven 模型。 |
-| 2.0.x 同模块混版或字节码过高 | [依赖族门禁](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/.github/workflows/dependency-family-alignment.yml) 从属性归属、BOM 优先级追到消费模块的解析树与字节码。 |
-| 三线结构或行为差异 | [三线收敛工作流](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/.github/workflows/three-line-convergence.yml) 按各分支实际路径与映射收集证据。修复漂移时保留门禁和对应版本线的约束。 |
+| Spring 家族升级 | [三线 Spring 门禁](.github/workflows/spring-version-alignment.yml) 固定各分支输入，使用对应 JDK 检查目标分支的有效 Maven 模型。 |
+| 2.0.x 同模块混版或字节码过高 | [依赖族门禁](.github/workflows/dependency-family-alignment.yml) 从属性归属、BOM 优先级追到消费模块的解析树与字节码。 |
+| 三线结构或行为差异 | [三线收敛工作流](.github/workflows/three-line-convergence.yml) 按各分支实际路径与映射收集证据。修复漂移时保留门禁和对应版本线的约束。 |
 
 2.0.x 的属性和依赖族检查可从仓库根目录执行。
 
@@ -295,11 +295,11 @@ python3 scripts/verify_dependency_family_alignment.py --root . --output target/d
 | 要作的判断 | 仓内依据 | 如何使用 |
 |---|---|---|
 | 某项能力现属哪个工件，旧坐标是否还可接入 | [架构收敛设计](docs/architecture/architecture.md#architecture-convergence-20261118) · [三线实施计划 R00–R15](docs/superpowers/plans/2026-10-10-three-line-product-convergence.md#architecture-convergence-tasks-20261118) · [迁移说明](REFACTOR_MIGRATION.md) | 设计定义模块归属，R15 记录旧投影和 CQRS 构件退出，R14 跟踪整体验收。为新应用选坐标时核对当前线的模块 POM 和 BOM。 |
-| 当初如何决定分层、建模和多宿主策略 | [技术路线](docs/5、ddd4j-技术方案与路线.md) · [产品与版本规划](docs/6、ddd4j-产品与版本规划.md) · [领域模型](docs/7、ddd4j-领域模型设计.md) · [系统架构快照](docs/8、ddd4j-Architecture.zh_CN.md) | 这组文档标有 2026-09-24 的基线。例如，快照把运行时列为八项。现行运行时 POM 聚合七个生产实现和一个 testkit，Javalin 的容器接线在 Guice。修改职责边界还应查对应 [ADR](docs/adr/)。 |
+| 当初如何决定分层、建模和多宿主策略 | [技术路线](docs/5、ddd4j-技术方案与路线.md) · [产品与版本规划](docs/6、ddd4j-产品与版本规划.md) · [领域模型](docs/7、ddd4j-领域模型设计.md) · [系统架构快照](docs/8、ddd4j-Architecture.zh_CN.md) | 这组文档标有 2026-09-24 的基线。例如，快照把运行时列为八项。本线 POM 聚合七个生产实现和一个 testkit，Javalin 的容器接线在 Guice。修改职责边界还应查对应 [ADR](docs/adr/)。 |
 | 描述的是共同业务契约，还是某一条线的接入 | [CQRS/ES 基础契约](docs/cqrs-es-base-capabilities.md) · [Spring 三线门禁](docs/spring-version-alignment.md) · [JDK 17 依赖族](docs/dependency-family-alignment.md) · [1.0.x 差异](docs/1.0.x-module-differences.md) | 业务契约可以跨线复用。Java 语法、Servlet API、BOM 顺序和适配器依赖取自目标分支的有效模型。 |
 | 一份既有报告能证明什么 | [历史证据索引](docs/superpowers/historical-evidence-index.md) · [2.0.x 公开依赖遗留记录](docs/security/2.0.x-public-dependency-residuals.md) | 按报告记录的分支、提交和输入引用结论。漏洞快照将实际解析依赖和仅受 BOM 管理的坐标分开。说明新版本是否消除告警，需要将当前消费模块的解析结果与对应扫描对上。 |
 
-文档随它描述的责任更新。改变支付幂等键时，行为要求归交易规格，实际端点与事务归样例指南，只有跨模块边界变化才改根指南。改变某个宿主的投影装配时，在该 runtime 指南写明启用条件、持久进度以及失败后如何恢复。涉及三线共同正文时，先查逐字比对的文件清单，再按已授权的分支同步。对应断言应能区分默认和可选装配，交付记录保留本次实际执行的验证范围。[变更规格与计划](docs/superpowers/) · [三线文档门禁清单](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/scripts/verify-three-line-product-docs.py)
+文档随它描述的责任更新。改变支付幂等键时，行为要求归交易规格，实际端点与事务归样例指南，只有跨模块边界变化才改根指南。改变某个宿主的投影装配时，在该 runtime 指南写明启用条件、持久进度以及失败后如何恢复。涉及三线共同正文时，先查逐字比对的文件清单，再按已授权的分支同步。对应断言应能区分默认和可选装配，交付记录保留本次实际执行的验证范围。[变更规格与计划](docs/superpowers/) · [三线文档门禁清单](scripts/verify-three-line-product-docs.py)
 
 - 文档、Javadoc 和交付说明中文优先；公开说明按需同步英文镜像。架构及复杂流程用 Mermaid 表达主体、调用、数据和失败路径，不仅堆文字。
 - 独立可视化默认 HTML + SVG，放在 `html/{分类}/`；普通工程任务不强制绘图。白底、中文、圆角、自定义蓝绿橙配色，保持对比度；分层图默认左侧标层、右侧分组，间距按内容调整。

@@ -25,7 +25,8 @@ import io.ddd4j.core.ddd.event.StringEntityType;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
-import io.ddd4j.mq.delivery.jpa.OutboxRecordEntity;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import io.ddd4j.data.mq.store.jpa.OutboxRecordEntity;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.mq.integration.PublishResult;
 import io.ddd4j.mq.integration.ReliableEventWriter;
@@ -136,7 +137,9 @@ class SpringMQDeliveryIntegrationTest {
 
     private OutboxRecordEntity findOutbox(EntityManagerFactory factory, String messageId) {
         EntityManager entityManager = factory.createEntityManager();
-        OutboxRecordEntity result = entityManager.find(OutboxRecordEntity.class, messageId);
+        OutboxRecordEntity result = entityManager.createQuery(
+                        "select e from OutboxRecordEntity e where e.messageId = :messageId", OutboxRecordEntity.class)
+                .setParameter("messageId", messageId).getResultList().stream().findFirst().orElse(null);
         entityManager.close();
         return result;
     }
@@ -159,7 +162,7 @@ class SpringMQDeliveryIntegrationTest {
     private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean(JdbcDataSource dataSource) {
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
-        factoryBean.setPackagesToScan("io.ddd4j.mq.delivery.jpa");
+        factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa");
         factoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factoryBean.getJpaPropertyMap().put("hibernate.hbm2ddl.auto", "create-drop");
         factoryBean.afterPropertiesSet();

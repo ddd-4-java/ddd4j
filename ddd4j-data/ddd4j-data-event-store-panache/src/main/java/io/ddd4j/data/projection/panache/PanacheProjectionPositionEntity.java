@@ -20,6 +20,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.util.Objects;
+
 /**
  * 投影位置 Quarkus Panache 实体：以 active record 风格落地
  * {@code io.ddd4j.core.cqrs.readmodel.ProjectionPosition}（core 的
@@ -77,7 +79,7 @@ public class PanacheProjectionPositionEntity extends PanacheEntityBase {
         // 显式局部变量类型：继承自 PanacheEntityBase 的静态泛型 find 在链式调用下
         // javac 推断兜底为 PanacheEntityBase（-panache 事件存储模块同款经验）
         PanacheProjectionPositionEntity entity = find("streamId", streamId).firstResult();
-        if (entity == null) {
+        if (Objects.isNull(entity)) {
             entity = new PanacheProjectionPositionEntity();
             entity.streamId = streamId;
         }

@@ -82,6 +82,17 @@ class LegacyQueryBinderTest {
     }
 
     @Test
+    void businessSortAliasesStillRequireTheEndpointAllowList() {
+        var query = new LegacyQuery();
+        LegacyQueryBinder.bind(query, LegacyAggregate.class, Map.of("orderBys", "created_at_desc"), Set.of("createdAt"));
+        assertThat(query.getOrderByConditions()).extracting(LambdaCondition::property).containsExactly("createdAt");
+        assertThatThrownBy(() -> LegacyQueryBinder.bind(query, LegacyAggregate.class,
+                Map.of("orderBys", "created_at_desc,age_asc"), Set.of("createdAt")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(query.getOrderByConditions()).hasSize(1);
+    }
+
+    @Test
     void shouldRejectUnknownPropertyAndRawSqlFragments() {
         LegacyQuery unknown = new LegacyQuery();
         assertThatThrownBy(() -> LegacyQueryBinder.bind(unknown, LegacyAggregate.class,

@@ -17,13 +17,10 @@ package io.ddd4j.core.health;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.ddd4j.kit.lang.StrKit;
 import lombok.Getter;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * 多个 {@link ReadinessContributor} 的聚合结果。
@@ -37,9 +34,13 @@ import java.util.Objects;
 @Getter
 public final class ReadinessReport {
 
-    /** \u62a5\u544a\u4e2d\u7684\u6240\u6709\u5fc5\u8981\u68c0\u67e5\u662f\u5426\u5df2\u901a\u8fc7\u3002 */
+    /**
+     * 报告中的所有必要检查是否已通过。
+     */
     private final boolean ready;
-    /** \u6bcf\u4e2a\u5c31\u7eea\u8d21\u732e\u8005\u7684\u68c0\u67e5\u7ed3\u679c\u3002 */
+    /**
+     * 每个就绪贡献者的检查结果。
+     */
     private final List<ReadinessResult> results;
 
     /**
@@ -72,10 +73,10 @@ public final class ReadinessReport {
      */
     public static ReadinessReport check(Collection<? extends ReadinessContributor> contributors) {
         List<ReadinessResult> results = new ArrayList<>();
-        Collection<? extends ReadinessContributor> safe = contributors != null
+        Collection<? extends ReadinessContributor> safe = Objects.nonNull(contributors)
                 ? contributors : Collections.<ReadinessContributor>emptyList();
         for (ReadinessContributor contributor : safe) {
-            if (contributor != null) {
+            if (Objects.nonNull(contributor)) {
                 results.add(checkContributor(contributor));
             }
         }
@@ -90,20 +91,27 @@ public final class ReadinessReport {
     }
 
     /**
-     * \u6267\u884c\u7ec4\u4ef6\u5c31\u7eea\u68c0\u67e5\uff0c\u5e76\u628a\u68c0\u67e5\u5f02\u5e38\u6216\u7a7a\u7ed3\u679c\u8f6c\u6362\u6210\u5931\u8d25\u7ed3\u679c\u3002
-     * @param contributor \u53c2\u52a0\u5c31\u7eea\u72b6\u6001\u6c47\u603b\u7684\u7ec4\u4ef6
-     * @return \u7ec4\u4ef6\u7684\u68c0\u67e5\u7ed3\u679c\u6216\u5931\u8d25\u8bca\u65ad
+     * 执行组件就绪检查，并把检查异常或空结果转换成失败结果。
+     *
+     * @param contributor 参加就绪状态汇总的组件
+     * @return 组件的检查结果或失败诊断
      */
     private static ReadinessResult checkContributor(ReadinessContributor contributor) {
+        String reason;
         try {
             ReadinessResult result = contributor.check();
-            if (result != null) {
+            if (Objects.nonNull(result)) {
                 return result;
             }
-            return ReadinessResult.unavailable(contributor.getClass().getSimpleName(), "empty result");
+            reason = "empty result";
         } catch (RuntimeException exception) {
-            return ReadinessResult.unavailable(contributor.getClass().getSimpleName(), "check failed");
+            reason = "check failed";
         }
+        String name = contributor.getClass().getSimpleName();
+        if (StrKit.isBlank(name)) {
+            name = ReadinessContributor.class.getSimpleName();
+        }
+        return ReadinessResult.unavailable(name, reason);
     }
 
     /**

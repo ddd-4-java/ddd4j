@@ -12,12 +12,12 @@ import xml.etree.ElementTree as element_tree
 
 
 MODULES = ",".join((
-    "ddd4j-data/ddd4j-data-event-store-jdbi",
+    "ddd4j-data/ddd4j-data-event-store-mybatis",
     "ddd4j-data/ddd4j-data-event-store-jpa",
     "ddd4j-data/ddd4j-data-event-store-r2dbc",
 ))
 SHARED_TESTS = (
-    "JdbiEventStoreTest#appendMustNotMutateInputAggregateVersion"
+    "MybatisEventStoreTest#appendMustNotMutateInputAggregateVersion"
     "+readAllLimitMustBePositive+persistedTimestampMustComeFromEvent,"
     "JpaEventStoreTest#appendMustNotMutateInputAggregateVersion"
     "+readAllLimitMustBePositive+persistedTimestampMustComeFromEvent"
@@ -32,9 +32,9 @@ SHARED_TESTS = (
     "R2dbcAsyncEventStoreTest#readAllLimitMustBePositive+persistedTimestampMustComeFromEvent"
 )
 EXPECTED = {
-    ("io.ddd4j.data.event.store.jdbi.JdbiEventStoreTest", "appendMustNotMutateInputAggregateVersion"),
-    ("io.ddd4j.data.event.store.jdbi.JdbiEventStoreTest", "readAllLimitMustBePositive"),
-    ("io.ddd4j.data.event.store.jdbi.JdbiEventStoreTest", "persistedTimestampMustComeFromEvent"),
+    ("io.ddd4j.data.event.store.mybatis.MybatisEventStoreTest", "appendMustNotMutateInputAggregateVersion"),
+    ("io.ddd4j.data.event.store.mybatis.MybatisEventStoreTest", "readAllLimitMustBePositive"),
+    ("io.ddd4j.data.event.store.mybatis.MybatisEventStoreTest", "persistedTimestampMustComeFromEvent"),
     ("io.ddd4j.data.event.store.jpa.JpaEventStoreTest", "appendMustNotMutateInputAggregateVersion"),
     ("io.ddd4j.data.event.store.jpa.JpaEventStoreTest", "readAllLimitMustBePositive"),
     ("io.ddd4j.data.event.store.jpa.JpaEventStoreTest", "persistedTimestampMustComeFromEvent"),
@@ -50,7 +50,7 @@ EXPECTED = {
     ("io.ddd4j.data.event.store.r2dbc.R2dbcAsyncEventStoreTest", "persistedTimestampMustComeFromEvent"),
 }
 REPORTS = (
-    ("ddd4j-data/ddd4j-data-event-store-jdbi", "io.ddd4j.data.event.store.jdbi.JdbiEventStoreTest"),
+    ("ddd4j-data/ddd4j-data-event-store-mybatis", "io.ddd4j.data.event.store.mybatis.MybatisEventStoreTest"),
     ("ddd4j-data/ddd4j-data-event-store-jpa", "io.ddd4j.data.event.store.jpa.JpaEventStoreTest"),
     ("ddd4j-data/ddd4j-data-event-store-r2dbc", "io.ddd4j.data.event.store.r2dbc.R2dbcAsyncEventStoreTest"),
 )
@@ -62,10 +62,12 @@ def java_home(version: str) -> pathlib.Path:
 
 
 def observed_tests(root: pathlib.Path, suffix: str,
-                   started_ns: int) -> tuple[set[tuple[str, str]], list[str]]:
+                   started_ns: int, line: int = 1) -> tuple[set[tuple[str, str]], list[str]]:
     observed = set()
     invalid_reports = []
-    for module, class_name in REPORTS:
+    for source_module, contract_class in REPORTS:
+        module = source_module
+        class_name = contract_class
         relative = f"{module}/target/surefire-reports/TEST-{class_name}-{suffix}.xml"
         report = root / relative
         if not report.is_file():
@@ -89,7 +91,11 @@ def observed_tests(root: pathlib.Path, suffix: str,
                 invalid_reports.append(f"wrong-suffix:{relative}")
                 break
             actual_class = actual_class[:-len(marker)]
-            key = (actual_class, case.attrib.get("name", ""))
+            if actual_class != class_name:
+                invalid_reports.append(f"wrong-class:{relative}")
+                break
+            # 每条线先核对实际类名，比较时沿用固定行为标识。
+            key = (contract_class, case.attrib.get("name", ""))
             failed = any(child.tag in {"failure", "error", "skipped"} for child in case)
             if key in EXPECTED and not failed:
                 observed.add(key)
@@ -122,7 +128,7 @@ def main() -> int:
         completed = subprocess.run(command, cwd=root, env=environment, text=True, capture_output=True)
         log = args.output / f"line-{index}.log"
         log.write_text(completed.stdout + completed.stderr, encoding="utf-8")
-        observed, invalid_reports = observed_tests(root, suffix, started_ns)
+        observed, invalid_reports = observed_tests(root, suffix, started_ns, line=index)
         results.append({
             "line": index,
             "root": str(root),

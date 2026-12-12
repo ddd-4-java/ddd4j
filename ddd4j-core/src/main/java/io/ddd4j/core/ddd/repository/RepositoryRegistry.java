@@ -19,10 +19,14 @@ import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.exception.BizRuntimeException;
+import io.ddd4j.kit.lang.MappingKit;
+import io.ddd4j.kit.lang.StrKit;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -61,7 +65,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0
  */
-@SuppressWarnings({"unchecked", "rawtypes"})
+@SuppressWarnings({"rawtypes"})
 public final class RepositoryRegistry {
 
     /**
@@ -69,7 +73,9 @@ public final class RepositoryRegistry {
      */
     private static final String PREFIX = "ddd4j.repository.";
 
-    /** \u6309\u6ce8\u518c\u952e\u67e5\u627e\u5f53\u524d\u4ed3\u50a8\u5b9e\u4f8b\u7684\u6620\u5c04\u3002 */
+    /**
+     * 按注册键查找当前仓储实例的映射。
+     */
     private static final Map<Class<?>, Repository> INSTANCES = new ConcurrentHashMap<>();
 
     /**
@@ -77,7 +83,15 @@ public final class RepositoryRegistry {
      */
     private static final Map<Class<?>, Repository> QUERY_INSTANCES = new ConcurrentHashMap<>();
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>RepositoryRegistry</code> \u5b9e\u4f8b\u3002 */
+    /** 仅多查询模型需要宿主显式选择默认类型。 */
+    private static final Map<Class<?>, Class<? extends Query>> DEFAULT_QUERIES = new ConcurrentHashMap<>();
+
+    /** 记录本注册表写入的查询类型，包含只登记类型的事务仓储，供 clear 精确清理。 */
+    private static final Map<Class<? extends Query>, Class<?>> QUERY_MODELS = new HashMap<>();
+
+    /**
+     * 限制调用方直接创建 <code>RepositoryRegistry</code> 实例。
+     */
     private RepositoryRegistry() {
     }
 
@@ -92,6 +106,84 @@ public final class RepositoryRegistry {
     }
 
     /**
+     * 多个查询共用一个模型时，宿主在创建仓储之前指定通用控制器使用的默认查询。
+     * @param modelClass 聚合类型
+     * @param queryClass 默认业务查询
+     * @param <M> 聚合类型
+     */
+    public static synchronized <M extends AggregateRoot<?>> void registerDefaultQuery(
+            Class<M> modelClass, Class<? extends Query<M>> queryClass) {
+        if (!Objects.requireNonNull(modelClass, "modelClass").equals(Query.modelType(queryClass))) {
+            throw new IllegalArgumentException("Default query must target " + modelClass.getName());
+        }
+        Class<?> previous = DEFAULT_QUERIES.putIfAbsent(modelClass, queryClass);
+        if (Objects.nonNull(previous) && !previous.equals(queryClass)) {
+            throw new IllegalStateException("Default query already configured for " + modelClass.getName());
+        }
+        registerQueryMapping(modelClass, queryClass);
+    }
+
+    /**
+     * 注册宿主管理的同步仓储及其类型映射。未声明具体 Query 时仅按聚合查找实例。
+     *
+     * @param modelClass 聚合类型
+     * @param persistenceClass 持久化类型
+     * @param queryClass 默认业务查询类型，可为空
+     * @param repository 宿主管理的仓储
+     * @param <M> 聚合类型
+     */
+    public static <M extends AggregateRoot<?>> void register(Class<M> modelClass, Class<?> persistenceClass,
+            Class<? extends Query<M>> queryClass, Repository<M, ?> repository) {
+        if (Objects.isNull(modelClass)) {
+            return;
+        }
+        registerMappings(modelClass, persistenceClass, queryClass);
+        if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
+            register(modelClass, queryClass, repository);
+        } else if (isDefaultQuery(modelClass, queryClass)) {
+            register(modelClass, repository);
+        }
+    }
+
+    /**
+     * 仅登记类型。持有租户、事务或连接的仓储不能作为进程级默认实例。
+     * @param modelClass 聚合类型
+     * @param persistenceClass 持久化类型
+     * @param queryClass 默认业务查询类型，可为空
+     */
+    public static synchronized void registerMappings(Class<?> modelClass, Class<?> persistenceClass,
+                                                     Class<? extends Query> queryClass) {
+        if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
+            registerQueryMapping(modelClass, queryClass);
+        }
+        MappingKit.map("MODEL_NAME", StrKit.uncapitalize(modelClass.getSimpleName()), modelClass);
+        if (Objects.nonNull(persistenceClass)) {
+            if (isDefaultQuery(modelClass, queryClass)) {
+                MappingKit.map("MODEL_PO", modelClass, persistenceClass);
+            }
+            MappingKit.map("MODEL_PO", persistenceClass, modelClass);
+        }
+    }
+
+    private static boolean isDefaultQuery(Class<?> modelClass, Class<? extends Query> queryClass) {
+        Class<?> selected = DEFAULT_QUERIES.get(modelClass);
+        return Objects.isNull(selected) || selected.equals(queryClass);
+    }
+
+    /** 在注册锁内校验冲突，成功后再发布双向索引。 */
+    private static void registerQueryMapping(Class<?> modelClass, Class<? extends Query> queryClass) {
+        Class<?> selected = DEFAULT_QUERIES.get(modelClass);
+        Class<?> previous = MappingKit.get("MODEL_QUERY", modelClass);
+        if (Objects.isNull(selected) && Objects.nonNull(previous) && !previous.equals(queryClass)) {
+            throw new IllegalStateException("Multiple queries for " + modelClass.getName()
+                    + ". Select the default with RepositoryRegistry.registerDefaultQuery before registration.");
+        }
+        QUERY_MODELS.put(queryClass, modelClass);
+        MappingKit.map("MODEL_QUERY", modelClass, Objects.nonNull(selected) ? selected : queryClass);
+        MappingKit.map("MODEL_QUERY", queryClass, modelClass);
+    }
+
+    /**
      * 注册仓储实例到全局上下文。
      * <p>
      * 通常由框架适配层（Spring/Quarkus/Guice）在启动期调用。
@@ -100,7 +192,6 @@ public final class RepositoryRegistry {
      * @param repository 仓储实例
      * @param <M>        聚合根类型
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static <M extends AggregateRoot<?>> void register(
             Class<M> modelClass, Repository repository) {
         BaseContext.inject(key(modelClass), Repository.class, repository);
@@ -115,12 +206,41 @@ public final class RepositoryRegistry {
      * @param repository 仓储实例
      * @param <M>        聚合根类型
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static <M extends AggregateRoot<?>> void register(
             Class<M> modelClass, Class<? extends Query> queryClass, Repository repository) {
-        register(modelClass, repository);
+        if (isDefaultQuery(modelClass, queryClass)) {
+            register(modelClass, repository);
+        }
         BaseContext.inject(key(queryClass), Repository.class, repository);
         QUERY_INSTANCES.put(queryClass, repository);
+    }
+
+    /**
+     * 将同步仓储绑定到当前调用，支持嵌套、异常恢复和事务连接的正确作用域。
+     *
+     * @param <M> 领域聚合类型
+     * @param <T> 作用域操作的结果类型
+     * @param modelClass 当前聚合类型
+     * @param repository 仅在本次同步调用内可见的仓储
+     * @param action 在当前仓储作用域内执行的操作
+     * @return 作用域回调的返回值
+     */
+    public static <M extends AggregateRoot<?>, T> T withRepository(
+            Class<M> modelClass, Repository<M, ?> repository, Supplier<T> action) {
+        Objects.requireNonNull(repository, "repository");
+        Objects.requireNonNull(action, "action");
+        String key = key(modelClass);
+        Object previous = ThreadContext.get(key);
+        ThreadContext.inject(key, Repository.class, repository);
+        try {
+            return action.get();
+        } finally {
+            if (Objects.isNull(previous)) {
+                ThreadContext.remove(key);
+            } else {
+                ThreadContext.set(key, previous);
+            }
+        }
     }
 
     /**
@@ -133,7 +253,7 @@ public final class RepositoryRegistry {
      *   <li>静态 {@link #INSTANCES}（向后兼容）</li>
      * </ol>
      *
-     * @param <M> 聚合根类型
+     * @param <M>        聚合根类型
      * @param modelClass 聚合根类型
      * @return 仓储实例
      * @throws BizRuntimeException 未找到匹配的仓储
@@ -182,6 +302,14 @@ public final class RepositoryRegistry {
             return threadScoped.get();
         }
 
+        Class<?> modelType = Query.modelType(queryClass);
+        if (Objects.nonNull(modelType)) {
+            Optional<Repository> scopedModel = ThreadContext.get(key(modelType), Repository.class);
+            if (scopedModel.isPresent()) {
+                return scopedModel.get();
+            }
+        }
+
         Optional<Repository> globalScoped = BaseContext.get(spiKey, Repository.class)
                 .map(r -> (Repository) r);
         if (globalScoped.isPresent()) {
@@ -225,7 +353,13 @@ public final class RepositoryRegistry {
      * <p>同时清除 {@link BaseContext} 中的注册项和静态 {@link #INSTANCES} / {@link #QUERY_INSTANCES} 映射。
      * 调用后所有通过 {@link #repository} / {@link #repositoryForQuery} 的查找将抛出异常。
      */
-    public static void clear() {
+    public static synchronized void clear() {
+        QUERY_MODELS.forEach((query, model) -> {
+            MappingKit.remove("MODEL_QUERY", query, model);
+            MappingKit.remove("MODEL_QUERY", model, query);
+        });
+        QUERY_MODELS.clear();
+        DEFAULT_QUERIES.clear();
         INSTANCES.keySet().forEach(clazz -> BaseContext.remove(key(clazz)));
         QUERY_INSTANCES.keySet().forEach(clazz -> BaseContext.remove(key(clazz)));
         INSTANCES.clear();

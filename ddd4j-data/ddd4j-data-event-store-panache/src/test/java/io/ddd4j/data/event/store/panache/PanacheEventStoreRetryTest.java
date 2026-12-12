@@ -112,10 +112,10 @@ class PanacheEventStoreRetryTest {
     /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>em.isOpen()</code>\u3001<code>em.close()</code>\u3001<code>emf.isOpen()</code>\u3001<code>emf.close()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
     @AfterEach
     void tearDown() {
-        if (em != null && em.isOpen()) {
+        if (Objects.nonNull(em) && em.isOpen()) {
             em.close();
         }
-        if (emf != null && emf.isOpen()) {
+        if (Objects.nonNull(emf) && emf.isOpen()) {
             emf.close();
         }
     }
@@ -218,7 +218,7 @@ class PanacheEventStoreRetryTest {
          */
         @Override
         public String inspect(String sql) {
-            if (sql != null && sql.trim().toUpperCase().startsWith("INSERT")
+            if (Objects.nonNull(sql) && sql.trim().toUpperCase().startsWith("INSERT")
                     && insertCount.incrementAndGet() == 1) {
                 throw new PersistenceException(
                         "could not execute statement: Unique index uk_position violation");

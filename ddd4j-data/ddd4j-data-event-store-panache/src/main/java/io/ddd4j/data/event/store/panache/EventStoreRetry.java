@@ -14,12 +14,12 @@
  */
 package io.ddd4j.data.event.store.panache;
 
+import lombok.extern.slf4j.Slf4j;
 import jakarta.persistence.PersistenceException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -38,15 +38,16 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * @author ddd4j
  */
+@Slf4j
 final class EventStoreRetry {
 
     /** \u91cd\u8bd5\u7b56\u7565\u5141\u8bb8\u6267\u884c\u64cd\u4f5c\u7684\u9ed8\u8ba4\u6700\u5927\u6b21\u6570\u3002 */
     static final int DEFAULT_MAX_ATTEMPTS = 5;
     /** \u6307\u6570\u9000\u907f\u53ca\u968f\u673a\u6296\u52a8\u4f7f\u7528\u7684\u57fa\u51c6\u6beb\u79d2\u6570\u3002 */
     static final long BASE_DELAY_MILLIS = 10L;
-    /** \u7528\u4e8e\u8bb0\u5f55\u4e8b\u4ef6\u5b58\u50a8\u91cd\u8bd5\u548c\u5931\u8d25\u7684\u65e5\u5fd7\u8bb0\u5f55\u5668\u3002 */
-    private static final Logger LOG = LoggerFactory.getLogger(EventStoreRetry.class);
-    /** \u5f53\u524d\u7b56\u7565\u5141\u8bb8\u6267\u884c\u4e00\u6b21\u4e8b\u4ef6\u5199\u5165\u7684\u6700\u591a\u5c1d\u8bd5\u6b21\u6570\u3002 */
+    /**
+     * 当前策略允许执行一次事件写入的最多尝试次数。
+     */
     private final int maxAttempts;
     /** \u91cd\u8bd5\u76f8\u90bb\u5c1d\u8bd5\u4e4b\u95f4\u7684\u57fa\u7840\u5ef6\u65f6\uff0c\u5355\u4f4d\u4e3a\u6beb\u79d2\u3002 */
     private final long baseDelayMillis;
@@ -108,7 +109,7 @@ final class EventStoreRetry {
      * @return \u5f02\u5e38\u94fe\u5305\u542b\u5141\u8bb8\u91cd\u8bd5\u7684\u5f02\u5e38\u65f6\u8fd4\u56de true
      */
     static boolean isRetriable(Throwable t) {
-        if (t == null) {
+        if (Objects.isNull(t)) {
             return false;
         }
         // 乐观锁失败信号：立即抛
@@ -123,9 +124,9 @@ final class EventStoreRetry {
         //   1. SQLException 嵌套中的标准 SQL 关键字
         //   2. 任何 RuntimeException（含 PersistenceException）消息中的 uk_position
         Throwable current = t;
-        while (current != null) {
+        while (Objects.nonNull(current)) {
             String msg = current.getMessage();
-            if (msg != null) {
+            if (Objects.nonNull(msg)) {
                 String lower = msg.toLowerCase();
                 if (lower.contains("uk_position") || lower.contains("unique constraint")
                         || lower.contains("unique index") || lower.contains("duplicate key")
@@ -153,7 +154,7 @@ final class EventStoreRetry {
      */
     private static boolean containsCause(Throwable t, Class<? extends Throwable> target) {
         Throwable current = t;
-        while (current != null) {
+        while (Objects.nonNull(current)) {
             if (target.isInstance(current)) {
                 return true;
             }
@@ -179,7 +180,7 @@ final class EventStoreRetry {
      */
     private static boolean containsCauseByName(Throwable t, String simpleClassName) {
         Throwable current = t;
-        while (current != null) {
+        while (Objects.nonNull(current)) {
             if (current.getClass().getSimpleName().equals(simpleClassName)) {
                 return true;
             }
@@ -210,12 +211,12 @@ final class EventStoreRetry {
                     throw e;
                 }
                 if (attempt >= maxAttempts) {
-                    LOG.warn("EventStore {} exhausted {} attempts due to retriable exception",
+                    log.warn("EventStore {} exhausted {} attempts due to retriable exception",
                             operation, maxAttempts);
                     throw e;
                 }
                 long delay = computeDelay(attempt);
-                LOG.debug("EventStore {} attempt {}/{} failed retriably, retrying after {}ms",
+                log.debug("EventStore {} attempt {}/{} failed retriably, retrying after {}ms",
                         operation, attempt, maxAttempts, delay);
                 try {
                     sleeper.sleep(delay);
@@ -225,7 +226,7 @@ final class EventStoreRetry {
                 }
             }
         }
-        throw lastException != null ? lastException : new IllegalStateException("unreachable");
+        throw Objects.nonNull(lastException) ? lastException : new IllegalStateException("unreachable");
     }
 
     /**

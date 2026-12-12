@@ -31,7 +31,7 @@ import java.util.Objects;
 /**
  * 基于 Quarkus Hibernate ORM Panache 的强类型 {@link EventStore} 实现。
  *
- * <p>该实现与 JPA/JDBI adapter 共享 Core EventStore 契约：以聚合类型、聚合标识和
+ * <p>该实现与 JPA/MyBatis adapter 共享 Core EventStore 契约：以聚合类型、聚合标识和
  * 版本定位流，保存事件元数据，并在读取时按显式事件类型反序列化。位置号遵循共同契约的
  * 已有的唯一约束和重试策略，避免丢失并发恢复能力。
  */
@@ -119,8 +119,8 @@ public class PanacheEventStore implements EventStore {
                     entity.position = position++;
                     entity.eventType = event.getClass().getName();
                     entity.eventId = event.getEventId().asString();
-                    entity.correlationId = event.getCorrelationId() == null ? null : event.getCorrelationId().asString();
-                    entity.causationId = event.getCausationId() == null ? null : event.getCausationId().asString();
+                    entity.correlationId = Objects.isNull(event.getCorrelationId()) ? null : event.getCorrelationId().asString();
+                    entity.causationId = Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString();
                     entity.payload = serializer.serialize(event);
                     entity.timestamp = event.getEventTimestamp().toInstant();
                     entityManager.persist(entity);
@@ -226,7 +226,7 @@ public class PanacheEventStore implements EventStore {
                     .setParameter("aggregateType", aggregateType)
                     .setParameter("aggregateId", aggregateId)
                     .getSingleResult();
-            return count == null ? 0L : count;
+            return Objects.isNull(count) ? 0L : count;
         } catch (NoResultException exception) {
             return 0L;
         }
@@ -241,7 +241,7 @@ public class PanacheEventStore implements EventStore {
             Long maximum = entityManager.createQuery(
                             "SELECT COALESCE(MAX(e.position), 0) FROM PanacheStoredEventEntity e", Long.class)
                     .getSingleResult();
-            return (maximum == null ? 0L : maximum) + 1L;
+            return (Objects.isNull(maximum) ? 0L : maximum) + 1L;
         } catch (NoResultException exception) {
             return 1L;
         }

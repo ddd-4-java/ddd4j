@@ -33,7 +33,7 @@ fuin 的教训说明写死框架的代价（../reference/fuin-api-patterns/07-cq
 **ddd4j-data-\* 模块按能力拆分，每个能力点以「1 SPI＋多实现」覆盖全部运行时**：
 
 - 每个能力 1 个 SPI 接口，置于 ddd4j-core（或 ddd4j-data-{capability} 的 api 包），接口本身零框架依赖；
-- 持久化至少 4 套实现：JPA（Spring／Hibernate）、Panache（Quarkus）、JDBI（Javalin／Vert.x）、R2DBC（响应式）；
+- 2.0.x 的持久化实现包括 JPA、MyBatis、MyBatis-Plus、Panache 和 R2DBC。
 - 调度器 7 套：Spring／Quarkus／Micronaut／Helidon／Javalin／Vert.x／Dropwizard 各一份 `ViewScheduler` SPI
   实现，并发重入防护一并下沉到调度器实现（07 篇落地计划）；
 - 投影侧直接复用 ddd4j-core readmodel 既有 16 类（ProjectionRunner／ProjectionView／ProjectionService／EventChunkReader 等），4
@@ -48,8 +48,8 @@ fuin 的教训说明写死框架的代价（../reference/fuin-api-patterns/07-cq
 | Quarkus        | Panache  | @Scheduled               | Sync/Reactive |
 | Micronaut      | JPA      | @Scheduled               | Sync/Reactive |
 | Helidon        | JPA      | @Scheduled               | Sync          |
-| Javalin        | JDBI     | ScheduledExecutorService | Sync          |
-| Vert.x         | JDBI/JPA | Vertx setPeriodic        | Reactive      |
+| Javalin        | MyBatis（可选） | ScheduledExecutorService | Sync          |
+| Vert.x         | MyBatis/JPA（可选） | Vertx setPeriodic        | Reactive      |
 | Dropwizard     | JPA      | ScheduledExecutorService | Sync          |
 
 命令侧同理：7 个运行时适配器统一继承 `DefaultCommandBus`（ADR-0004），不复制 fuin 式按框架整份重写的路线；EventStore 按

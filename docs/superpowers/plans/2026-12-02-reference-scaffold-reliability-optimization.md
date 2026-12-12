@@ -129,7 +129,7 @@ flowchart TB
 
 ### 阶段 2：生产级 JPA Outbox/Inbox 与 Spring 纵向链路
 
-1. 新增 `ddd4j-mq-delivery-jpa`：`JpaMQOutboxStore`、`JpaMQInboxStore`、`JpaIntegrationEventWriter`、`OutboxRecordEntity`、`InboxRecordEntity` 与映射器。
+1. `ddd4j-data-mq-store-jpa` 提供 `JpaMQOutboxStore`、`JpaMQInboxStore`、`OutboxRecordEntity`、`InboxRecordEntity` 与映射器；Spring 的业务写入入口为 `SpringIntegrationEventWriter`。
 2. 复用 `JpaEventStore.participating/participatingManaged` 加入调用方事务；事务中禁止调用 Broker。
 3. 复用 `MQOutboxDispatcher` 和 `MQInboxProcessor`，实现：
    - 数据库原子 claim、`leaseOwner + leaseUntil`；
@@ -141,6 +141,8 @@ flowchart TB
 4. 表结构使用标准 DDL 与完整字段注释：Outbox 投递索引、Inbox 唯一约束、必要审计字段；不使用动态条件 DDL，不盲目增加业务表字段。
 5. 在 `ddd4j-runtime-spring` 只做事务/调度/生命周期接线，将 dispatcher 纳入 readiness 与现有 MQ 资源关闭；外部 Boot 仓库后续负责条件装配。
 6. Kafka/RabbitMQ 增加明确异常分类：可重试技术异常、不可重试业务异常、poison-message 的 DLQ/ACK-drop 策略、ACK 超时后的结果未知。新可靠入口必须显式返回或抛出可判断结果，旧 warn 路径保持兼容但标明 best-effort。
+
+2.0.x 后续接入原生 JDBC，在 Data 下与 JPA、R2DBC 并列发布三个消息存储工件。JDBC 以相同的消息表和 MQ Core 契约验收业务回滚、独立领取、租约接管、退避、死信重放及并发 Inbox 去重。工件与包名迁移见 [接入说明](../../../REFACTOR_MIGRATION.md#mq-store-2x)。
 
 ### 阶段 3：投影条件提交与跨实例正确性
 

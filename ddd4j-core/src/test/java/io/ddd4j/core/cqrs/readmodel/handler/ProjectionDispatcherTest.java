@@ -451,7 +451,7 @@ class ProjectionDispatcherTest {
                                                Collection<String> eventTypes) {
             calls.add(new ReadCall(streamId, fromEventNumber, chunkSize, List.copyOf(eventTypes)));
             EventChunk<DomainEvent<?>> chunk = script.poll();
-            return chunk != null ? chunk : EventChunk.empty(fromEventNumber);
+            return Objects.nonNull(chunk) ? chunk : EventChunk.empty(fromEventNumber);
         }
 
         /**

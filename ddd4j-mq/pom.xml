@@ -21,9 +21,7 @@
     <subprojects>
         <subproject>ddd4j-mq-core</subproject>
         <!-- JPA 可靠投递：Outbox/Inbox 生产持久化与短事务协调。 -->
-        <subproject>ddd4j-mq-delivery-jpa</subproject>
         <!-- R2DBC 可靠投递：业务连接内写入与响应式短事务协调。 -->
-        <subproject>ddd4j-mq-delivery-r2dbc</subproject>
         <subproject>ddd4j-mq-activemq</subproject>
         <subproject>ddd4j-mq-disruptor</subproject>
         <subproject>ddd4j-mq-kafka</subproject>

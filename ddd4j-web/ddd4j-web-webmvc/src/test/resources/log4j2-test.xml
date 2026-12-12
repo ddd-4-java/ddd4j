@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT"/>
+        <Console name="Probe" target="SYSTEM_OUT">
+            <PatternLayout pattern="%m%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <!-- 隔离 JVM 通过标准输出传递验收结果，保持消息原文。 -->
+        <Logger name="io.ddd4j.acceptance" level="info" additivity="false">
+            <AppenderRef ref="Probe"/>
+        </Logger>
+        <Root level="error">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

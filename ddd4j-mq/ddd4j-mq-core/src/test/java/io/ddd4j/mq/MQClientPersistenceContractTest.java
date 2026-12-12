@@ -1,6 +1,8 @@
 package io.ddd4j.mq;
 
+import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.BaseContext;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.event.MQEventSerialization;
 import io.ddd4j.mq.listener.MQListener;
@@ -9,10 +11,14 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -26,6 +32,47 @@ class MQClientPersistenceContractTest {
     @AfterEach
     void clearContext() {
         BaseContext.clear();
+    }
+
+    @Test
+    void nestedConsumptionRestoresTheCallingTenantEvenWhenTheInnerHandlerFails() throws Throwable {
+        MQClient client = client();
+        client.init(Collections.emptyList(), properties(), serialization(), message ->
+                assertEquals(message.getTenantId(), ThreadContext.get(ContextConstants.TENANT_ID)));
+        var failure = new IllegalStateException("inner handler");
+        var inner = listener(message -> {
+            assertNull(ThreadContext.get(ContextConstants.TENANT_ID));
+            assertFalse(ThreadContext.contains("outer"));
+            ThreadContext.set("inner", true);
+            throw failure;
+        });
+        var outer = listener(message -> {
+            assertEquals("orders", ThreadContext.get(ContextConstants.TENANT_ID));
+            assertFalse(ThreadContext.contains("request"));
+            ThreadContext.set("outer", true);
+            assertSame(failure, assertThrows(IllegalStateException.class, () -> client.consume(inner, event())));
+            assertEquals("orders", ThreadContext.get(ContextConstants.TENANT_ID));
+            assertFalse(ThreadContext.contains("inner"));
+            assertEquals(Boolean.TRUE, ThreadContext.get("outer"));
+        });
+        var order = event();
+        order.setTenantId("orders");
+        try (var scope = ThreadContext.open(Map.of(ContextConstants.TENANT_ID, "caller", "request", 1))) {
+            client.consume(outer, order, null);
+            assertEquals(Map.of(ContextConstants.TENANT_ID, "caller", "request", 1), ThreadContext.getResources());
+            assertSame(failure, assertThrows(IllegalStateException.class, () -> client.consume(inner, event(), null)));
+            assertEquals(Map.of(ContextConstants.TENANT_ID, "caller", "request", 1), ThreadContext.getResources());
+        }
+    }
+
+    public interface MessageHandler {
+        void handle(MQEvent event) throws Throwable;
+    }
+
+    private MQListener listener(MessageHandler handler) throws NoSuchMethodException {
+        return MQListener.builder().bean(handler).method(MessageHandler.class.getMethod("handle", MQEvent.class))
+                .topic("orders").tags("*").supports(Collections.singletonList("*"))
+                .group("test").namespace("").separator(".").build();
     }
 
     /**
@@ -56,11 +103,14 @@ class MQClientPersistenceContractTest {
         MQClient client = client();
         MQProperties properties = properties();
         client.init(Collections.<MQListener>emptyList(), properties, serialization(), event -> {
+            assertNull(ThreadContext.get(ContextConstants.TENANT_ID));
             throw new IllegalStateException("store unavailable");
         });
 
-        assertThrows(IllegalStateException.class,
-                () -> client.consume(listener(invoked), event(), null));
+        try (var scope = ThreadContext.open(Map.of(ContextConstants.TENANT_ID, "caller"))) {
+            assertThrows(IllegalStateException.class, () -> client.consume(listener(invoked), event(), null));
+            assertEquals("caller", ThreadContext.get(ContextConstants.TENANT_ID));
+        }
         assertFalse(invoked.get());
     }
 

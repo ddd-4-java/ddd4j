@@ -40,6 +40,7 @@ import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -95,10 +96,10 @@ class WebOtelSupportTest {
      */
     @AfterEach
     void tearDown() throws Exception {
-        if (tracerProvider != null) {
+        if (Objects.nonNull(tracerProvider)) {
             tracerProvider.close();
         }
-        if (exporter != null) {
+        if (Objects.nonNull(exporter)) {
             exporter.close();
         }
         resetOpenTelemetry();

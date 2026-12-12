@@ -68,10 +68,10 @@ class PanacheEventStoreTest {
     /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>entityManager.isOpen()</code>\u3001<code>entityManager.close()</code>\u3001<code>entityManagerFactory.isOpen()</code>\u3001<code>entityManagerFactory.close()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
     @AfterEach
     void tearDown() {
-        if (entityManager != null && entityManager.isOpen()) {
+        if (Objects.nonNull(entityManager) && entityManager.isOpen()) {
             entityManager.close();
         }
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }

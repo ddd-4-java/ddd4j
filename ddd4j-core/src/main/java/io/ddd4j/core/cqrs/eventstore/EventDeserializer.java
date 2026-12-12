@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 package io.ddd4j.core.cqrs.eventstore;
-import java.util.Map;
 
 import io.ddd4j.kit.lang.JsonKit;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -42,7 +42,9 @@ public final class EventDeserializer {
      */
     private static volatile ClassNameFilter filter = defaultFilter();
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>EventDeserializer</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>EventDeserializer</code> 实例。
+     */
     private EventDeserializer() {
     }
 
@@ -70,7 +72,7 @@ public final class EventDeserializer {
      * @throws NullPointerException filter 为 null 时
      */
     public static void setFilter(ClassNameFilter filter) {
-        if (filter == null) {
+        if (Objects.isNull(filter)) {
             throw new NullPointerException("filter must not be null");
         }
         EventDeserializer.filter = filter;
@@ -98,7 +100,7 @@ public final class EventDeserializer {
      * @return 格式合法时 {@code true}
      */
     public static boolean isValidClassName(String className) {
-        return className != null && VALID_CLASS_NAME.matcher(className).matches();
+        return Objects.nonNull(className) && VALID_CLASS_NAME.matcher(className).matches();
     }
 
     /**

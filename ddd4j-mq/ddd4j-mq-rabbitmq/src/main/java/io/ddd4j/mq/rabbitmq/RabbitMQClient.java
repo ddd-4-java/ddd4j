@@ -232,7 +232,7 @@ public class RabbitMQClient implements MQClient {
         } catch (IOException e) {
             // 部分初始化失败：清理已创建的 channel 避免孤立资源
             Channel leaked;
-            while ((leaked = channelPool.poll()) != null) {
+            while (Objects.nonNull(leaked = channelPool.poll())) {
                 closeChannel(leaked);
             }
             channelReturnHolder.clear();

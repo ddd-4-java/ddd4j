@@ -20,9 +20,11 @@ import io.ddd4j.core.ddd.event.AggregateRootId;
 import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.EntityId;
 import io.ddd4j.core.ddd.event.EventHandler;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.exception.BizRuntimeException;
+import org.jspecify.annotations.NonNull;
 
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
@@ -31,6 +33,9 @@ import java.util.*;
 
 /**
  * 聚合根基类，提供领域事件收集与可选的持久化便利方法。
+ *
+ * <p>普通领域模型可通过应用服务注入的仓储显式持久化，并在事务结束后处理领域事件。
+ * 这条路径无需在聚合内查找仓储，也无需启用事件重放。
  *
  * <p>本类支持两种使用模式，业务方应根据持久化策略选择其一，
  * <b>不应在同一聚合中混用</b>（见下方警告）。
@@ -42,14 +47,15 @@ import java.util.*;
  * <pre>{@code
  * // 实例方法
  * Order order = new Order(orderId, total);
- * order.save();         // ← OrderRepository.save(order)
+ * order.save();         // 关系仓储调用 saveOrUpdate，普通仓储调用 save
  * order.pay(amount);
  * order.update();       // ← OrderRepository.updateById(order)
  * order.saveOrUpdate(); // ← OrderRepository.insertOrUpdate(order)
  * order.delete();       // ← OrderRepository.delete(order)
  *
  * // 静态批量
- * AggregateRoot.save(orders);   // ← OrderRepository.saveAll(orders)
+ * AggregateRoot.save(orders);   // 关系仓储调用 saveOrUpdateBatch
+ * AggregateRoot.update(orders); // 关系仓储调用 updateBatchById
  * AggregateRoot.delete(query);  // ← OrderRepository.deleteByQuery(query)
  *
  * // 静态查询
@@ -110,16 +116,18 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
      */
     private static final ClassValue<ClassValue<Method>> EVENT_HANDLER_CACHE = new ClassValue<>() {
         @Override
-        protected ClassValue<Method> computeValue(Class<?> aggregateClass) {
+        protected ClassValue<Method> computeValue(@NonNull Class<?> aggregateClass) {
             return new ClassValue<>() {
                 @Override
-                protected Method computeValue(Class<?> eventClass) {
+                protected Method computeValue(@NonNull Class<?> eventClass) {
                     return resolveHandler(aggregateClass, eventClass);
                 }
             };
         }
     };
-    /** \u805a\u5408\u5f53\u524d\u5c1a\u672a\u6e05\u7406\u7684\u9886\u57df\u4e8b\u4ef6\u3002 */
+    /**
+     * 聚合当前尚未清理的领域事件。
+     */
     private transient List<DomainEvent<?>> domainEvents = new ArrayList<>();
 
     /**
@@ -131,11 +139,14 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
      * @return 处理器方法；两者均未命中时返回 {@code null}
      */
     private static Method resolveHandler(Class<?> aggregateClass, Class<?> eventClass) {
-        for (Class<?> current = aggregateClass; current != null && current != Object.class;
+        Objects.requireNonNull(aggregateClass, "aggregateClass");
+        Objects.requireNonNull(eventClass, "eventClass");
+        for (Class<?> current = aggregateClass; Objects.nonNull(current) && current != Object.class;
              current = current.getSuperclass()) {
             for (Method method : current.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(EventHandler.class)) {
                     Class<?>[] parameterTypes = method.getParameterTypes();
+                    Objects.requireNonNull(parameterTypes, "parameterTypes");
                     if (parameterTypes.length == 1 && parameterTypes[0].isAssignableFrom(eventClass)) {
                         method.setAccessible(true);
                         return method;
@@ -156,42 +167,52 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
     // ========================= 充血持久化（实例方法） =========================
 
     /**
-     * 批量保存。
-     * @param <M> 聚合根类型
+     * 批量保存。关系仓储沿用单个聚合的保存或更新语义，普通仓储逐个保存。
+     *
+     * @param <M>    聚合根类型
      * @param models 聚合根列表
-     * @return 保存结果；批量调用在列表非空时返回 true
+     * @return 关系仓储至少写入一条或普通仓储完成非空列表的保存时返回 true
      */
     public static <M extends AggregateRoot<?>> boolean save(List<M> models) {
         if (Objects.isNull(models) || models.isEmpty()) {
             return false;
         }
         Repository repo = RepositoryRegistry.repository(models.get(0).getClass());
-        for (AggregateRoot m : models) {
-            repo.save(m);
+        if (repo instanceof AggregateCrudRepository crud) {
+            return crud.saveOrUpdateBatch(models) > 0;
         }
+        models.forEach(repo::save);
         return true;
     }
 
     /**
-     * 批量更新（仅更新，不插入；逐条委托 {@code Repository.updateById}）。
-     * @param <M> 聚合根类型
+     * 批量按主键更新。关系仓储负责分批和统计命中数，普通仓储逐个更新。
+     *
+     * @param <M>    聚合根类型
      * @param models 聚合根列表
-     * @return 更新结果
+     * @return 至少命中一个聚合时返回 true
      */
     public static <M extends AggregateRoot<?>> boolean update(List<M> models) {
         if (Objects.isNull(models) || models.isEmpty()) {
             return false;
         }
         Repository repo = RepositoryRegistry.repository(models.get(0).getClass());
-        for (AggregateRoot m : models) {
-            repo.updateById(m);
+        if (repo instanceof AggregateCrudRepository crud) {
+            return crud.updateBatchById(models) > 0;
         }
-        return true;
+        int updated = 0;
+        for (M model : models) {
+            if (Objects.nonNull(repo.updateById(model))) {
+                updated++;
+            }
+        }
+        return updated > 0;
     }
 
     /**
      * 按查询条件删除。
-     * @param <Q> 查询条件类型
+     *
+     * @param <Q>   查询条件类型
      * @param query 查询条件
      * @return 至少删除一条记录时为 true
      */
@@ -203,10 +224,11 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 按 ID 查找。
-     * @param <M> 聚合根类型
-     * @param <ID> 聚合根标识类型
+     *
+     * @param <M>        聚合根类型
+     * @param <ID>       聚合根标识类型
      * @param modelClass 聚合根类型
-     * @param id 聚合根标识
+     * @param id         聚合根标识
      * @return 指定标识的聚合根
      */
     public static <M extends AggregateRoot<?>, ID extends Serializable>
@@ -217,7 +239,8 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 查找第一个。
-     * @param <M> 聚合根类型
+     *
+     * @param <M>        聚合根类型
      * @param modelClass 聚合根类型
      * @return 第一条聚合根
      */
@@ -228,7 +251,8 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 列出全部。
-     * @param <M> 聚合根类型
+     *
+     * @param <M>        聚合根类型
      * @param modelClass 聚合根类型
      * @return 全部聚合根
      */
@@ -241,10 +265,11 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 分页查询。
-     * @param <M> 聚合根类型
-     * @param <Q> 查询条件类型
+     *
+     * @param <M>        聚合根类型
+     * @param <Q>        查询条件类型
      * @param modelClass 聚合根类型
-     * @param query 查询条件
+     * @param query      查询条件
      * @return 分页查询结果
      */
     public static <M extends AggregateRoot<?>, Q extends Query>
@@ -256,9 +281,10 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 计数。
-     * @param <Q> 查询条件类型
+     *
+     * @param <Q>        查询条件类型
      * @param modelClass 聚合根类型
-     * @param query 查询条件
+     * @param query      查询条件
      * @return 匹配记录数
      */
     public static <Q extends Query> int count(Class<? extends AggregateRoot<?>> modelClass, Q query) {
@@ -269,9 +295,10 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 是否存在。
-     * @param <Q> 查询条件类型
+     *
+     * @param <Q>        查询条件类型
      * @param modelClass 聚合根类型
-     * @param query 查询条件
+     * @param query      查询条件
      * @return 存在匹配记录时为 true
      */
     public static <Q extends Query> boolean exist(Class<? extends AggregateRoot<?>> modelClass, Q query) {
@@ -282,15 +309,25 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 充血保存。
+     *
      * @param <M> 聚合根类型
      * @return 保存后的聚合根
      */
     public <M extends AggregateRoot<ID>> M save() {
-        return (M) repository().save(this);
+        return (M) saveAggregate(repository(), this);
+    }
+
+    /** 领域对象的 save 保留既有的保存或更新语义；关系仓储的服务层 save 专用于新增。 */
+    private static AggregateRoot<?> saveAggregate(Repository repository, AggregateRoot<?> aggregate) {
+        if (repository instanceof AggregateCrudRepository crud) {
+            return crud.saveOrUpdate(aggregate);
+        }
+        return repository.save(aggregate);
     }
 
     /**
      * 充血更新（仅按主键更新，不插入；委托 {@code Repository.updateById}）。
+     *
      * @param <M> 聚合根类型
      * @return 更新后的聚合根
      */
@@ -300,6 +337,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 充血保存或更新（主键存在则更新，否则插入；委托 {@code Repository.insertOrUpdate}）。
+     *
      * @param <M> 聚合根类型
      * @return 保存或更新后的聚合根
      */
@@ -316,7 +354,8 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 充血条件更新（按查询条件更新）。
-     * @param <Q> 查询条件类型
+     *
+     * @param <Q>   查询条件类型
      * @param query 查询条件
      * @return 至少更新一条记录时为 true
      */
@@ -331,13 +370,14 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 充血聚合填充（从其他聚合补充数据）。
-     * @param <Q> 查询条件类型
+     *
+     * @param <Q>   查询条件类型
      * @param query 查询条件
      */
     public <Q extends Query> void fill(Q query) {
         Repository repo = repository();
         if (Objects.nonNull(repo)) {
-            ((Repository) repo).fill(query, this);
+            repo.fillOne(query, this);
         }
     }
 
@@ -345,6 +385,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 注册领域事件。
+     *
      * @param event 领域事件
      */
     protected void registerEvent(DomainEvent<?> event) {
@@ -354,6 +395,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 返回未提交的领域事件（不可变视图）。
+     *
      * @return 未提交领域事件的不可变视图
      */
     public List<DomainEvent<?>> domainEvents() {
@@ -362,6 +404,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 返回并清空未提交的领域事件。
+     *
      * @return 取出的未提交领域事件
      */
     public List<DomainEvent<?>> pullDomainEvents() {
@@ -379,6 +422,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 是否存在未提交的领域事件。
+     *
      * @return 存在未提交领域事件时为 true
      */
     public boolean hasDomainEvents() {
@@ -386,8 +430,9 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
     }
 
     /**
-     * \u5728\u7b2c\u4e00\u6b21\u5199\u5165\u524d\u521d\u59cb\u5316\u9886\u57df\u4e8b\u4ef6\u5217\u8868\u3002
-     * @return \u5f53\u524d\u805a\u5408\u53ef\u5199\u5165\u7684\u9886\u57df\u4e8b\u4ef6\u5217\u8868
+     * 在第一次写入前初始化领域事件列表。
+     *
+     * @return 当前聚合可写入的领域事件列表
      */
     private List<DomainEvent<?>> mutableDomainEvents() {
         if (Objects.isNull(domainEvents)) {
@@ -405,37 +450,36 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
      * 并返回事件本身。找不到处理器时抛 {@link IllegalStateException}。
      *
      * @param event 领域事件
+     * @param <E>   领域事件类型
      * @return 传入的事件（链式调用便利）
      * @throws IllegalStateException 找不到对应事件类型的处理器，或反射调用失败
-     * @param <E> 领域事件类型
      */
     protected <E extends DomainEvent<?>> E apply(E event) {
         return apply(event, false);
     }
 
     /**
-     * \u4e8b\u4ef6\u5e94\u7528\u5185\u90e8\u5b9e\u73b0\u3002
+     * 事件应用内部实现。
      *
-     *  <p>\u53cd\u5c04\u6d3e\u53d1\u5230\u4e8b\u4ef6\u5904\u7406\u5668\uff08{@code @EventHandler} \u4f18\u5148\uff0c{@code on<Type>} \u56de\u9000\uff09\uff0c
-     *  \u5e76\u6ce8\u518c\u8fdb\u672a\u63d0\u4ea4\u4e8b\u4ef6\u5217\u8868\uff08\u627e\u4e0d\u5230\u5904\u7406\u5668\u65f6\u629b {@link IllegalStateException}\uff09\u3002
-     *  \u56de\u653e\u6a21\u5f0f\uff08{@code replay = true}\uff09\u4e0b\u8df3\u8fc7\u6807\u6709 {@code ignoreOnReplay = true} \u7684\u5904\u7406\u5668\u3002
-     * @param event \u9886\u57df\u4e8b\u4ef6
-     * @param replay \u662f\u5426\u5904\u4e8e\u5386\u53f2\u56de\u653e\uff08{@code loadFromHistory}\uff09
-     * @return \u4f20\u5165\u7684\u4e8b\u4ef6
-     * @throws IllegalStateException \u627e\u4e0d\u5230\u5bf9\u5e94\u4e8b\u4ef6\u7c7b\u578b\u7684\u5904\u7406\u5668\uff0c\u6216\u53cd\u5c04\u8c03\u7528\u5931\u8d25
+     * <p>反射派发到事件处理器（{@code @EventHandler} 优先，{@code on<Type>} 回退），
+     * 并注册进未提交事件列表（找不到处理器时抛 {@link IllegalStateException}）。
+     * 回放模式（{@code replay = true}）下跳过标有 {@code ignoreOnReplay = true} 的处理器。
      *
-     * @param <E> \u805a\u5408\u53ef\u5e94\u7528\u7684\u9886\u57df\u4e8b\u4ef6\u7c7b\u578b
+     * @param event  领域事件
+     * @param replay 是否处于历史回放（{@code loadFromHistory}）
+     * @param <E>    聚合可应用的领域事件类型
+     * @return 传入的事件
+     * @throws IllegalStateException 找不到对应事件类型的处理器，或反射调用失败
      */
     private <E extends DomainEvent<?>> E apply(E event, boolean replay) {
         Objects.requireNonNull(event, "event must not be null");
         EntityId rootSegment = event.getEntityIdPath().first();
-        if (!AggregateRootId.class.isInstance(rootSegment)) {
+        if (!(rootSegment instanceof AggregateRootId aggregateRootId)) {
             throw new IllegalStateException("Event path root segment must be an AggregateRootId: "
                     + rootSegment.asTypedString() + " (path: " + event.getEntityIdPath().asString()
                     + ", event: " + event.getClass().getName()
                     + ", aggregate: " + this.getClass().getName() + ")");
         }
-        AggregateRootId aggregateRootId = (AggregateRootId) rootSegment;
         ClassValue<Method> handlerCache = EVENT_HANDLER_CACHE.get(this.getClass());
         Method handler = handlerCache.get(event.getClass());
         if (Objects.isNull(handler)) {
@@ -510,6 +554,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
 
     /**
      * 通过 {@link RepositoryRegistry} 查找当前聚合根类型的仓储实例。
+     *
      * @return 当前聚合根类型的仓储
      */
     @SuppressWarnings("rawtypes")

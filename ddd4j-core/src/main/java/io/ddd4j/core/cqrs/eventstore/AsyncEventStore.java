@@ -25,7 +25,7 @@ import reactor.core.publisher.Mono;
  *
  * <p><b>定位</b>：与同步 {@link EventStore} <b>同包共居</b>的事件存储响应式轨道——
  * 同步与异步两份 SPI 唯一事实源都在本包（{@code io.ddd4j.core.cqrs.eventstore}），
- * 两轨方法语义一一对应，同步实现（-jpa / -r2dbc / -esdb）与响应式实现（后续演进）
+ * 两轨方法语义一一对应，同步实现与 R2DBC 响应式实现
  * 各自对号入座，无第二份定义。
  *
  * <p>与 {@link EventStore} 同四方法语义的 Project Reactor 版本：append 以
@@ -39,16 +39,16 @@ import reactor.core.publisher.Mono;
  * 轨道只有本接口这一份 Reactor 签名，不做同步签名的 CompletableFuture 复刻；
  * 需要阻塞语义的运行时直接用 {@link EventStore}。
  *
- * <h2>乐观锁</h2>
+ * <p><b>乐观锁</b></p>
  * <p>语义与同步 {@link EventStore} 完全一致：append 校验 {@code expectedVersion}
  * （期望的流当前版本号，空流为 0），不一致时以
  * {@link AggregateVersionConflictException} 错误信号终止（{@link Mono#error}）。
  * 实现须保证 append 的版本校验与写入在同一数据库事务内原子完成。
  *
- * <h3>实现</h3>
+ * <p><b>实现</b></p>
  * <ul>
- *   <li>同步轨道：-jpa / -r2dbc / -esdb 三个实现模块（{@link EventStore}）</li>
- *   <li>响应式轨道：具体实现（纯 {@code io.r2dbc.spi} 真响应式事务）为后续演进</li>
+ *   <li>同步轨道：JPA、MyBatis、MyBatis-Plus、Panache 与 R2DBC 阻塞桥（{@link EventStore}）</li>
+ *   <li>响应式轨道：{@code R2dbcAsyncEventStore} 通过 {@code io.r2dbc.spi} 管理响应式事务</li>
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>

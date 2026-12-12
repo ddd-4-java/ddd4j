@@ -1,5 +1,6 @@
 package io.ddd4j.web.webmvc.logs;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.web.webmvc.util.WebUtils;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -14,6 +15,7 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 /**
  * 没有日志依赖的真实 Spring MVC 初始化与请求分派入口。
  */
+@Slf4j(topic = "io.ddd4j.acceptance")
 public class WebMvcWithoutLogsProbe {
     /**
      * 调用 <code>Class.forName()</code>、<code>context.register()</code>、<code>servlet.init()</code> 执行当前夹具操作。
@@ -40,7 +42,7 @@ public class WebMvcWithoutLogsProbe {
             }
             WebUtils.getRemoteAddr(request);
             servlet.destroy();
-            System.out.println("R05_WEBMVC_WITHOUT_LOGS_OK initialized,dispatched,status=200,body=webmvc-ok");
+            log.info("R05_WEBMVC_WITHOUT_LOGS_OK initialized,dispatched,status=200,body=webmvc-ok");
         }
     }
 

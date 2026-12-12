@@ -13,42 +13,44 @@
  * limitations under the License.
  */
 package io.ddd4j.core.cqrs.query;
-import io.ddd4j.kit.lang.SFunction;
-import io.ddd4j.kit.lang.LambdaKit;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.kit.lang.CollKit;
+import io.ddd4j.kit.lang.LambdaKit;
+import io.ddd4j.kit.lang.SFunction;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.*;
+import org.apache.commons.lang3.reflect.TypeUtils;
+import org.jspecify.annotations.NonNull;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.*;
 
 /**
- * 持久化查询 DSL，支持 Lambda 条件、分页和通过仓储执行查询。业务查询输入可直接交给 {@link QueryHandler}。
+ * 持久化查询 DSL，支持 Lambda 条件、分页和使用仓储执行查询。
+ *
+ * <p>业务查询输入可直接交给 {@link QueryHandler}，无需继承此类。
+ * 只有构造动态持久化条件或使用仓储查询便利方法时才使用这个 DSL。
  *
  * <p>业务方继承此类后，直接通过 Lambda 引用领域模型字段构建查询条件：
  * <pre>{@code
  * public class OrderQuery extends Query<Order> {
- *     // 绑定仓储
- *     protected Repository repository() {
- *         return RepositoryRegistry.repository(Order.class);
- *     }
+ *     private String status;
  * }
  *
- * // 使用
+ * // 在宿主绑定的仓储作用域中执行
  * Page<Order> page = new OrderQuery()
- *     .paid()
- *     .orderNoContains("2024")
- *     .createdFrom(startTime)
- *     .newestFirst()
- *     .current(1).size(20)
- *     .page();
+ *     .eq(Order::getStatus, "PAID")
+ *     .keyword("orderNo,subOrderNo", number)
+ *     .orderByDesc(Order::getCreatedAt)
+ *     .current(1).size(20).page();
  *
  * List<Order> list = new OrderQuery()
  *     .eq(Order::getStatus, "ACTIVE")
@@ -77,10 +79,20 @@ import java.util.*;
  */
 @EqualsAndHashCode
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
 @SuppressWarnings({"unchecked", "rawtypes"})
 public abstract class Query<M extends AggregateRoot<?>> implements Serializable {
+
+    /** 保持 2.0.x 既有查询对象的 Java 序列化兼容性。 */
+    @Serial
+    private static final long serialVersionUID = -6769426760371971293L;
+
+    private static final ClassValue<Class<?>> MODEL_TYPES = new ClassValue<>() {
+        @Override
+        protected Class<?> computeValue(@NonNull Class<?> type) {
+            return TypeUtils.getRawType(Query.class.getTypeParameters()[0], type);
+        }
+    };
 
     // ========================= 分页参数 =========================
 
@@ -140,49 +152,164 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     @JsonIgnore
     private boolean ignoreTenantId = false;
 
+    /** 仅用于 map 和 maps 的领域统计项。 */
+    @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient List<QueryProjection> projections;
+
+    /** 业务指定的备选条件，同名字段优先于关键词条件。 */
+    @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient Map<String, LambdaCondition> alternatives;
+
+    /** 当前一次关键词查询生成的备选条件。 */
+    @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private transient Map<String, LambdaCondition> keywordConditions;
+
+    /**
+     * 按已有查询快照构造，保留原完整构造器的参数与顺序。
+     * @param current 页码
+     * @param size 每页大小
+     * @param having 分组过滤
+     * @param fills 关联请求
+     * @param conditions 过滤条件
+     * @param orderByConditions 排序条件
+     * @param setOperations 更新字段
+     * @param selectColumns 投影字段
+     * @param groupByColumns 分组字段
+     * @param ignoreTenantId 是否在已授权的范围忽略租户
+     */
+    public Query(long current, long size, String having, String fills, List<LambdaCondition> conditions,
+                 List<LambdaCondition> orderByConditions, List<LambdaCondition> setOperations,
+                 List<String> selectColumns, List<String> groupByColumns, boolean ignoreTenantId) {
+        this.current = current;
+        this.size = size;
+        this.having = having;
+        this.fills = fills;
+        this.conditions = conditions;
+        this.orderByConditions = orderByConditions;
+        this.setOperations = setOperations;
+        this.selectColumns = selectColumns;
+        this.groupByColumns = groupByColumns;
+        this.ignoreTenantId = ignoreTenantId;
+    }
+
+    /**
+     * 以同一个值匹配多个领域属性。字段可带 Like、In 等后缀，重复调用替换上一次关键词。
+     * @param <Q> 查询类型
+     * @param fields 逗号分隔的领域字段，例如 cityLike,serviceCityLike
+     * @param keyword 公共匹配值，null 表示清除关键词
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q keyword(String fields, Object keyword) {
+        var values = new LinkedHashMap<String, Object>();
+        if (Objects.nonNull(keyword)) {
+            for (String field : fields.split(",", -1)) {
+                values.put(field.trim(), keyword);
+            }
+        }
+        keywordConditions = DeclaredQueryFields.alternatives(getClass(), values);
+        return (Q) this;
+    }
+
+    /**
+     * 将成对的领域字段和值设为一组备选项。例如 ors("cateId", id, "cateId2In", ids)。
+     * @param <Q> 查询类型
+     * @param pairs 字段名和值交替排列
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q ors(Object... pairs) {
+        if (pairs.length % 2 != 0) {
+            throw new IllegalArgumentException("Expected field/value pairs");
+        }
+        var values = new LinkedHashMap<String, Object>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            if (!(pairs[i] instanceof String field)) {
+                throw new IllegalArgumentException("Expected a domain field");
+            }
+            values.put(field, pairs[i + 1]);
+        }
+        setOrs(values);
+        return (Q) this;
+    }
+
+    /**
+     * 替换当前备选条件。由业务代码构造，HTTP 入口仍需独立校验允许的字段。
+     * @param values 领域属性及值，空映射清除备选条件
+     */
+    @JsonIgnore
+    public void setOrs(Map<String, ?> values) {
+        alternatives = DeclaredQueryFields.alternatives(getClass(), values);
+    }
+
+    /**
+     * 返回须整体加括号后与普通条件取交集的 OR 组。
+     * @return 同一组备选条件，未指定时为空
+     */
+    @JsonIgnore
+    public List<LambdaCondition> getOrConditions() {
+        if (Objects.isNull(keywordConditions) || keywordConditions.isEmpty()) {
+            return Objects.isNull(alternatives) ? List.of() : List.copyOf(alternatives.values());
+        }
+        if (Objects.isNull(alternatives) || alternatives.isEmpty()) {
+            return List.copyOf(keywordConditions.values());
+        }
+        var group = new LinkedHashMap<>(keywordConditions);
+        group.putAll(alternatives);
+        return List.copyOf(group.values());
+    }
+
     // ========================= 条件构建 — 等于/不等于 =========================
 
     /**
-     * \u6dfb\u52a0\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加等于查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q eq(SFunction<M, ?> column, Object value) {
         return eq(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加等于查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q eq(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "=", value);
     }
 
     /**
-     * \u6dfb\u52a0\u4e0d\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加不等于查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q ne(SFunction<M, ?> column, Object value) {
         return ne(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u4e0d\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加不等于查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q ne(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "<>", value);
@@ -191,92 +318,100 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 条件构建 — 模糊匹配 =========================
 
     /**
-     * \u6dfb\u52a0\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加模糊匹配查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q like(SFunction<M, ?> column, Object value) {
         return like(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加模糊匹配查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q like(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "LIKE", value);
     }
 
     /**
-     * \u6dfb\u52a0\u5de6\u4fa7\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加左侧模糊匹配查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q likeLeft(SFunction<M, ?> column, Object value) {
         return likeLeft(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u5de6\u4fa7\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加左侧模糊匹配查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q likeLeft(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "LIKE_LEFT", value);
     }
 
     /**
-     * \u6dfb\u52a0\u53f3\u4fa7\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加右侧模糊匹配查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q likeRight(SFunction<M, ?> column, Object value) {
         return likeRight(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u53f3\u4fa7\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加右侧模糊匹配查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q likeRight(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "LIKE_RIGHT", value);
     }
 
     /**
-     * \u6dfb\u52a0\u975e\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加非模糊匹配查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q notLike(SFunction<M, ?> column, Object value) {
         return notLike(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u975e\u6a21\u7cca\u5339\u914d\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加非模糊匹配查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q notLike(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "NOT_LIKE", value);
@@ -285,118 +420,127 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 条件构建 — 大小比较 =========================
 
     /**
-     * \u6dfb\u52a0\u5927\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加大于查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q gt(SFunction<M, ?> column, Object value) {
         return gt(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u5927\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加大于查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q gt(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, ">", value);
     }
 
     /**
-     * \u6dfb\u52a0\u5927\u4e8e\u6216\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加大于或等于查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q ge(SFunction<M, ?> column, Object value) {
         return ge(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u5927\u4e8e\u6216\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加大于或等于查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q ge(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, ">=", value);
     }
 
     /**
-     * \u6dfb\u52a0\u5c0f\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加小于查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q lt(SFunction<M, ?> column, Object value) {
         return lt(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u5c0f\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加小于查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q lt(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "<", value);
     }
 
     /**
-     * \u6dfb\u52a0\u5c0f\u4e8e\u6216\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加小于或等于查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q le(SFunction<M, ?> column, Object value) {
         return le(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u5c0f\u4e8e\u6216\u7b49\u4e8e\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加小于或等于查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q le(boolean condition, SFunction<M, ?> column, Object value) {
         return addCondition(condition, column, "<=", value);
     }
 
     /**
-     * \u8303\u56f4\u67e5\u8be2\uff08BETWEEN \u8bed\u4e49\uff0c\u5c55\u5f00\u4e3a ge + le\uff09\u3002
+     * 范围查询（BETWEEN 语义，展开为 ge + le）。
      *
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param start \u8303\u56f4\u4e0b\u754c\uff0cnull \u65f6\u5ffd\u7565
-     * @param end \u8303\u56f4\u4e0a\u754c\uff0cnull \u65f6\u5ffd\u7565
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param start  范围下界，null 时忽略
+     * @param end    范围上界，null 时忽略
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q between(SFunction<M, ?> column, Object start, Object end) {
         return between(true, column, start, end);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u8303\u56f4\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param start \u8303\u56f4\u4e0b\u754c\uff0cnull \u65f6\u5ffd\u7565
-     * @param end \u8303\u56f4\u4e0a\u754c\uff0cnull \u65f6\u5ffd\u7565
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加范围查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param start     范围下界，null 时忽略
+     * @param end       范围上界，null 时忽略
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q between(boolean condition, SFunction<M, ?> column, Object start, Object end) {
         if (condition) {
@@ -413,23 +557,25 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 条件构建 — IN/NOT IN =========================
 
     /**
-     * \u6dfb\u52a0\u96c6\u5408\u5305\u542b\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param values \u5019\u9009\u503c\u96c6\u5408\uff1b\u4e3a\u7a7a\u65f6\u5ffd\u7565\u6761\u4ef6
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加集合包含查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param values 候选值集合；为空时忽略条件
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q in(SFunction<M, ?> column, Collection<?> values) {
         return in(true, column, values);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u96c6\u5408\u5305\u542b\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param values \u5019\u9009\u503c\u96c6\u5408\uff1b\u4e3a\u7a7a\u65f6\u5ffd\u7565\u6761\u4ef6
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加集合包含查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param values    候选值集合；为空时忽略条件
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q in(boolean condition, SFunction<M, ?> column, Collection<?> values) {
         return addCondition(condition && CollKit.isNotEmpty(values), column, "IN",
@@ -437,23 +583,25 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6dfb\u52a0\u96c6\u5408\u6392\u9664\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param values \u5019\u9009\u503c\u96c6\u5408\uff1b\u4e3a\u7a7a\u65f6\u5ffd\u7565\u6761\u4ef6
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加集合排除查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param values 候选值集合；为空时忽略条件
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q notIn(SFunction<M, ?> column, Collection<?> values) {
         return notIn(true, column, values);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u96c6\u5408\u6392\u9664\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param values \u5019\u9009\u503c\u96c6\u5408\uff1b\u4e3a\u7a7a\u65f6\u5ffd\u7565\u6761\u4ef6
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加集合排除查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param values    候选值集合；为空时忽略条件
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q notIn(boolean condition, SFunction<M, ?> column, Collection<?> values) {
         return addCondition(condition && CollKit.isNotEmpty(values), column, "NOT_IN",
@@ -463,42 +611,46 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 条件构建 — NULL 判断 =========================
 
     /**
-     * \u6dfb\u52a0\u4e3a\u7a7a\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加为空查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q isNull(SFunction<M, ?> column) {
         return isNull(true, column);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u4e3a\u7a7a\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加为空查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q isNull(boolean condition, SFunction<M, ?> column) {
         return addCondition(condition, column, "IS_NULL", null);
     }
 
     /**
-     * \u6dfb\u52a0\u975e\u7a7a\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加非空查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q isNotNull(SFunction<M, ?> column) {
         return isNotNull(true, column);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u975e\u7a7a\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加非空查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q isNotNull(boolean condition, SFunction<M, ?> column) {
         return addCondition(condition, column, "IS_NOT_NULL", null);
@@ -507,21 +659,36 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 排序 =========================
 
     /**
-     * \u6dfb\u52a0\u5347\u5e8f\u6392\u5e8f\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 用业务选择的排序键替换显式排序。先解析全部字段，任何字段无效时保留原顺序。
+     * @param <Q> 具体查询子类型
+     * @param orderBys 领域属性或下划线名称，如 service_duration_desc、price_asc
+     * @return 当前查询对象
+     */
+    public <Q extends Query<M>> Q orderBy(String... orderBys) {
+        if (Objects.nonNull(orderBys)) {
+            orderByConditions = QueryOrder.domain(modelType(getClass()), orderBys);
+        }
+        return (Q) this;
+    }
+
+    /**
+     * 添加升序排序查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q orderByAsc(SFunction<M, ?> column) {
         return orderByAsc(true, column);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u5347\u5e8f\u6392\u5e8f\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加升序排序查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q orderByAsc(boolean condition, SFunction<M, ?> column) {
         if (condition) {
@@ -531,21 +698,23 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6dfb\u52a0\u964d\u5e8f\u6392\u5e8f\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加降序排序查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q orderByDesc(SFunction<M, ?> column) {
         return orderByDesc(true, column);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u964d\u5e8f\u6392\u5e8f\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加降序排序查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q orderByDesc(boolean condition, SFunction<M, ?> column) {
         if (condition) {
@@ -557,23 +726,25 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 更新 SET 操作 =========================
 
     /**
-     * \u6dfb\u52a0\u66f4\u65b0\u8d4b\u503c\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加更新赋值查询条件。
+     *
+     * @param <Q>    具体查询子类型
+     * @param column 领域模型属性引用
+     * @param value  比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q set(SFunction<M, ?> column, Object value) {
         return set(true, column, value);
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u66f4\u65b0\u8d4b\u503c\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param column \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528
-     * @param value \u6bd4\u8f83\u503c\u6216\u66f4\u65b0\u503c
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加更新赋值查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param column    领域模型属性引用
+     * @param value     比较值或更新值
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q set(boolean condition, SFunction<M, ?> column, Object value) {
         if (condition) {
@@ -585,10 +756,11 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= SELECT / GROUP BY（Lambda） =========================
 
     /**
-     * \u6dfb\u52a0\u67e5\u8be2\u5b57\u6bb5\u9009\u62e9\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param columns \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528\u96c6\u5408
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 添加查询字段选择查询条件。
+     *
+     * @param <Q>     具体查询子类型
+     * @param columns 领域模型属性引用集合
+     * @return 当前查询对象，供链式调用
      */
     @SafeVarargs
     public final <Q extends Query<M>> Q select(SFunction<M, ?>... columns) {
@@ -596,11 +768,12 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u67e5\u8be2\u5b57\u6bb5\u9009\u62e9\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param columns \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528\u96c6\u5408
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加查询字段选择查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param columns   领域模型属性引用集合
+     * @return 当前查询对象，供链式调用
      */
     @SafeVarargs
     public final <Q extends Query<M>> Q select(boolean condition, SFunction<M, ?>... columns) {
@@ -616,10 +789,123 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6dfb\u52a0\u5206\u7ec4\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param columns \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528\u96c6\u5408
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 为结果字段指定业务名称。
+     * @param <Q> 查询类型
+     * @param column 领域属性
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectAs(SFunction<M, ?> column, String alias) {
+        return project(QueryProjection.Kind.COLUMN, LambdaKit.resolve(column), alias);
+    }
+
+    /**
+     * 汇总数值字段，空集合遵循数据库 SUM 的空值语义。
+     * @param <Q> 查询类型
+     * @param column 数值属性
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectSum(SFunction<M, ? extends Number> column, String alias) {
+        return project(QueryProjection.Kind.SUM, LambdaKit.resolve(column), alias);
+    }
+
+    /**
+     * 统计匹配的行数。
+     * @param <Q> 查询类型
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectCount(String alias) {
+        return project(QueryProjection.Kind.COUNT, null, alias);
+    }
+
+    /**
+     * 统计属性值非空的行数。
+     * @param <Q> 查询类型
+     * @param column 领域属性
+     * @param alias 结果键
+     * @return 当前查询
+     */
+    public <Q extends Query<M>> Q selectCount(SFunction<M, ?> column, String alias) {
+        return project(QueryProjection.Kind.COUNT, LambdaKit.resolve(column), alias);
+    }
+
+    private <Q extends Query<M>> Q project(QueryProjection.Kind kind, String property, String alias) {
+        var item = new QueryProjection(kind, property, alias);
+        if (Objects.isNull(projections)) {
+            projections = new ArrayList<>();
+        }
+        projections.add(item);
+        return (Q) this;
+    }
+
+    /** @return 是否声明了带别名的选列或汇总项 */
+    @JsonIgnore
+    public boolean hasProjections() {
+        return CollKit.isNotEmpty(projections);
+    }
+
+    /** 防止把统计结果误当成完整的业务聚合。 */
+    public void requireEntityQuery() {
+        if (hasProjections()) {
+            throw new IllegalArgumentException("Use map() or maps() for projected results");
+        }
+    }
+
+    /**
+     * 只解析业务属性。汇总中出现的普通列必须分组，以免不同数据库返回不同的值。
+     * @return 普通选择列和带别名的统计列
+     */
+    @JsonIgnore
+    public List<QueryProjection> getProjections() {
+        var items = new ArrayList<QueryProjection>();
+        for (String name : getSelectColumns()) {
+            items.add(new QueryProjection(QueryProjection.Kind.COLUMN, name, name));
+        }
+        if (!hasProjections()) {
+            return List.copyOf(items);
+        }
+        items.addAll(projections);
+        if (StrKit.hasText(having)) {
+            throw new IllegalArgumentException("Use a dedicated mapper for custom HAVING expressions");
+        }
+        Class<?> model = modelType(getClass());
+        if (Objects.isNull(model)) {
+            throw new IllegalArgumentException("Declare the query model before projecting");
+        }
+        var metadata = DomainModelHelper.getModelInfo(model, DeclaredQueryFields.class, name -> name);
+        var groups = new HashSet<>(getGroupByColumns());
+        if (groups.stream().anyMatch(name -> Objects.isNull(metadata.findField(name)))) {
+            throw new IllegalArgumentException("Group by a mapped domain property");
+        }
+        boolean grouped = !groups.isEmpty() || items.stream().anyMatch(item -> item.kind() != QueryProjection.Kind.COLUMN);
+        for (var order : getOrderByConditions()) {
+            if (!order.isOrderBy() || (grouped && (!order.propertyRef().isDomain() || !groups.contains(order.property())))) {
+                throw new IllegalArgumentException("Order a grouped result by its group fields");
+            }
+        }
+        var aliases = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (var item : items) {
+            if (!aliases.add(item.alias())) {
+                throw new IllegalArgumentException("Duplicate projection alias: " + item.alias());
+            }
+            if (Objects.nonNull(item.property()) && Objects.isNull(metadata.findField(item.property()))) {
+                throw new IllegalArgumentException("Unknown projection field: " + item.property());
+            }
+            if (grouped && item.kind() == QueryProjection.Kind.COLUMN && !groups.contains(item.property())) {
+                throw new IllegalArgumentException("Missing group field: " + item.property());
+            }
+        }
+        return List.copyOf(items);
+    }
+
+    /**
+     * 添加分组查询条件。
+     *
+     * @param <Q>     具体查询子类型
+     * @param columns 领域模型属性引用集合
+     * @return 当前查询对象，供链式调用
      */
     @SafeVarargs
     public final <Q extends Query<M>> Q groupBy(SFunction<M, ?>... columns) {
@@ -627,11 +913,12 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6309\u6761\u4ef6\u6dfb\u52a0\u5206\u7ec4\u67e5\u8be2\u6761\u4ef6\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param columns \u9886\u57df\u6a21\u578b\u5c5e\u6027\u5f15\u7528\u96c6\u5408
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 按条件添加分组查询条件。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param columns   领域模型属性引用集合
+     * @return 当前查询对象，供链式调用
      */
     @SafeVarargs
     public final <Q extends Query<M>> Q groupBy(boolean condition, SFunction<M, ?>... columns) {
@@ -647,11 +934,11 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u539f\u751f SQL HAVING\uff08\u76f4\u63a5\u900f\u4f20\u7ed9 ORM\uff0c\u914d\u5408 GROUP BY \u4f7f\u7528\uff09\u3002
+     * 原生 SQL HAVING（直接透传给 ORM，配合 GROUP BY 使用）。
      *
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param having \u539f\u751f SQL HAVING \u6761\u4ef6
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * @param <Q>    具体查询子类型
+     * @param having 原生 SQL HAVING 条件
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q having(String having) {
         this.setHaving(having);
@@ -661,10 +948,11 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 分页 / 隔离控制 =========================
 
     /**
-     * \u8bbe\u7f6e\u5f53\u524d\u9875\u7801\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param current \u5f53\u524d\u9875\u7801\uff0c\u4ece 1 \u5f00\u59cb
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 设置当前页码。
+     *
+     * @param <Q>     具体查询子类型
+     * @param current 当前页码，从 1 开始
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q current(long current) {
         this.setCurrent(current);
@@ -672,10 +960,11 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u8bbe\u7f6e\u6bcf\u9875\u6761\u6570\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param size \u6bcf\u9875\u6761\u6570\uff0c-1 \u8868\u793a\u4e0d\u5206\u9875
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 设置每页条数。
+     *
+     * @param <Q>  具体查询子类型
+     * @param size 每页条数，-1 表示不分页
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q size(long size) {
         this.setSize(size);
@@ -683,11 +972,12 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u8bbe\u7f6e\u6bcf\u9875\u6761\u6570\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param condition \u4e3a true \u65f6\u624d\u6dfb\u52a0\u6761\u4ef6
-     * @param size \u6bcf\u9875\u6761\u6570\uff0c-1 \u8868\u793a\u4e0d\u5206\u9875
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 设置每页条数。
+     *
+     * @param <Q>       具体查询子类型
+     * @param condition 为 true 时才添加条件
+     * @param size      每页条数，-1 表示不分页
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q size(boolean condition, long size) {
         if (condition) {
@@ -697,9 +987,10 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5ffd\u7565\u79df\u6237\u9694\u79bb\uff0c\u4ec5\u7528\u4e8e\u83b7\u6388\u6743\u7684\u8de8\u79df\u6237\u7ba1\u7406\u67e5\u8be2\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 忽略租户隔离，仅用于获授权的跨租户管理查询。
+     *
+     * @param <Q> 具体查询子类型
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q ignoreTenantId() {
         this.ignoreTenantId = true;
@@ -707,9 +998,10 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5173\u95ed\u5206\u9875\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 关闭分页。
+     *
+     * @param <Q> 具体查询子类型
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q ignorePage() {
         this.setSize(-1);
@@ -732,17 +1024,20 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     // ========================= 查询前钩子 =========================
 
-    /** \u67e5\u8be2\u6267\u884c\u524d\u94a9\u5b50\uff0c\u9ed8\u8ba4\u4e0d\u6267\u884c\u64cd\u4f5c\uff1b\u5b50\u7c7b\u53ef\u8986\u5199\u3002 */
+    /**
+     * 查询执行前钩子，默认不执行操作；子类可覆写。
+     */
     public void with() {
     }
 
     // ========================= 聚合填充 =========================
 
     /**
-     * \u8ffd\u52a0\u9700\u8981\u586b\u5145\u7684\u5173\u8054\u5b57\u6bb5\u3002
-     * @param <Q> \u5177\u4f53\u67e5\u8be2\u5b50\u7c7b\u578b
-     * @param fills \u9700\u8981\u586b\u5145\u7684\u5173\u8054\u5b57\u6bb5\u540d
-     * @return \u5f53\u524d\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u94fe\u5f0f\u8c03\u7528
+     * 追加需要填充的关联字段。
+     *
+     * @param <Q>   具体查询子类型
+     * @param fills 需要填充的关联字段名
+     * @return 当前查询对象，供链式调用
      */
     public <Q extends Query<M>> Q fills(String... fills) {
         if (Objects.nonNull(fills) && fills.length > 0) {
@@ -756,9 +1051,19 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u8bf7\u6c42\u586b\u5145\u6307\u5b9a\u5173\u8054\u5b57\u6bb5\u3002
-     * @param fill \u5f85\u68c0\u67e5\u7684\u5173\u8054\u5b57\u6bb5\u540d
-     * @return \u5305\u542b\u8be5\u5173\u8054\u5b57\u6bb5\u65f6\u4e3a true
+     * 业务查询可覆盖本方法，支持默认填充或以业务标志选择关联。
+     * @return 查询有结果时是否调用仓储的批量填充
+     */
+    @JsonIgnore
+    public boolean shouldFill() {
+        return StrKit.hasText(fills);
+    }
+
+    /**
+     * 判断是否请求填充指定关联字段。
+     *
+     * @param fill 待检查的关联字段名
+     * @return 包含该关联字段时为 true
      */
     public Boolean fill(String fill) {
         if (StrKit.isEmpty(this.fills)) {
@@ -768,8 +1073,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u59d4\u6258\u4ed3\u50a8\u586b\u5145\u67e5\u8be2\u7ed3\u679c\u4e2d\u7684\u5173\u8054\u5b57\u6bb5\u3002
-     * @param models \u5f85\u586b\u5145\u7684\u805a\u5408\u6839\u5217\u8868
+     * 委托仓储填充查询结果中的关联字段。
+     *
+     * @param models 待填充的聚合根列表
      */
     public void doFills(List<? extends AggregateRoot<?>> models) {
         if (CollKit.isEmpty(models)) {
@@ -784,17 +1090,19 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 条件访问器（供 Repository 读取） =========================
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5df2\u6709 WHERE \u6761\u4ef6\u3002
-     * @return \u5b58\u5728 WHERE \u6761\u4ef6\u65f6\u4e3a true
+     * 判断是否已有 WHERE 条件。
+     *
+     * @return 存在 WHERE 条件时为 true
      */
     @JsonIgnore
     public boolean hasConditions() {
-        return CollKit.isNotEmpty(conditions);
+        return !getWhereConditions().isEmpty() || !getOrConditions().isEmpty();
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5df2\u6709\u6392\u5e8f\u6761\u4ef6\u3002
-     * @return \u5b58\u5728\u6392\u5e8f\u6761\u4ef6\u65f6\u4e3a true
+     * 判断是否已有排序条件。
+     *
+     * @return 存在排序条件时为 true
      */
     @JsonIgnore
     public boolean hasOrderBy() {
@@ -802,8 +1110,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5df2\u6709\u66f4\u65b0\u8d4b\u503c\u64cd\u4f5c\u3002
-     * @return \u5b58\u5728\u66f4\u65b0\u64cd\u4f5c\u65f6\u4e3a true
+     * 判断是否已有更新赋值操作。
+     *
+     * @return 存在更新操作时为 true
      */
     @JsonIgnore
     public boolean hasSet() {
@@ -811,17 +1120,19 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5df2\u6307\u5b9a\u67e5\u8be2\u5b57\u6bb5\u3002
-     * @return \u5b58\u5728\u67e5\u8be2\u5b57\u6bb5\u65f6\u4e3a true
+     * 判断是否已指定查询字段。
+     *
+     * @return 存在查询字段时为 true
      */
     @JsonIgnore
     public boolean hasSelect() {
-        return CollKit.isNotEmpty(selectColumns);
+        return CollKit.isNotEmpty(selectColumns) || hasProjections();
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5df2\u6307\u5b9a\u5206\u7ec4\u5b57\u6bb5\u3002
-     * @return \u5b58\u5728\u5206\u7ec4\u5b57\u6bb5\u65f6\u4e3a true
+     * 判断是否已指定分组字段。
+     *
+     * @return 存在分组字段时为 true
      */
     @JsonIgnore
     public boolean hasGroupBy() {
@@ -829,17 +1140,20 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u83b7\u53d6 WHERE \u6761\u4ef6\u5217\u8868\uff1b\u672a\u8bbe\u7f6e\u65f6\u8fd4\u56de\u7a7a\u5217\u8868\u3002
-     * @return WHERE \u6761\u4ef6\u5217\u8868
+     * 合并显式条件和查询子类声明的非空领域属性。每次读取时取当前实例的字段值。
+     * 同名领域属性用等值比较，例如 configCode；idIn 等带后缀的属性转为对应运算。
+     *
+     * @return WHERE 条件列表
      */
     @JsonIgnore
     public List<LambdaCondition> getWhereConditions() {
-        return Objects.nonNull(conditions) ? conditions : Collections.emptyList();
+        return DeclaredQueryFields.conditions(this, Objects.nonNull(conditions) ? conditions : Collections.emptyList());
     }
 
     /**
-     * \u83b7\u53d6\u6392\u5e8f\u6761\u4ef6\u5217\u8868\uff1b\u672a\u8bbe\u7f6e\u65f6\u8fd4\u56de\u7a7a\u5217\u8868\u3002
-     * @return \u6392\u5e8f\u6761\u4ef6\u5217\u8868
+     * 获取排序条件列表；未设置时返回空列表。
+     *
+     * @return 排序条件列表
      */
     @JsonIgnore
     public List<LambdaCondition> getOrderByConditions() {
@@ -847,8 +1161,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u83b7\u53d6\u66f4\u65b0\u8d4b\u503c\u64cd\u4f5c\u5217\u8868\uff1b\u672a\u8bbe\u7f6e\u65f6\u8fd4\u56de\u7a7a\u5217\u8868\u3002
-     * @return \u66f4\u65b0\u8d4b\u503c\u64cd\u4f5c\u5217\u8868
+     * 获取更新赋值操作列表；未设置时返回空列表。
+     *
+     * @return 更新赋值操作列表
      */
     @JsonIgnore
     public List<LambdaCondition> getSetOperations() {
@@ -856,8 +1171,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u83b7\u53d6\u67e5\u8be2\u5b57\u6bb5\u5217\u8868\uff1b\u672a\u8bbe\u7f6e\u65f6\u8fd4\u56de\u7a7a\u5217\u8868\u3002
-     * @return \u67e5\u8be2\u5b57\u6bb5\u5217\u8868
+     * 获取查询字段列表；未设置时返回空列表。
+     *
+     * @return 查询字段列表
      */
     @JsonIgnore
     public List<String> getSelectColumns() {
@@ -865,8 +1181,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u83b7\u53d6\u5206\u7ec4\u5b57\u6bb5\u5217\u8868\uff1b\u672a\u8bbe\u7f6e\u65f6\u8fd4\u56de\u7a7a\u5217\u8868\u3002
-     * @return \u5206\u7ec4\u5b57\u6bb5\u5217\u8868
+     * 获取分组字段列表；未设置时返回空列表。
+     *
+     * @return 分组字段列表
      */
     @JsonIgnore
     public List<String> getGroupByColumns() {
@@ -876,8 +1193,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 分页计算 =========================
 
     /**
-     * \u8ba1\u7b97\u5206\u9875\u8d77\u59cb\u504f\u79fb\u3002
-     * @return \u5206\u9875\u8d77\u59cb\u504f\u79fb
+     * 计算分页起始偏移。
+     *
+     * @return 分页起始偏移
      */
     @JsonIgnore
     public long getStartIndex() {
@@ -885,8 +1203,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u8ba1\u7b97\u5206\u9875\u7ed3\u675f\u504f\u79fb\u3002
-     * @return \u5206\u9875\u7ed3\u675f\u504f\u79fb
+     * 计算分页结束偏移。
+     *
+     * @return 分页结束偏移
      */
     @JsonIgnore
     public long getEndIndex() {
@@ -896,8 +1215,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 充血查询方法 =========================
 
     /**
-     * \u6267\u884c\u5217\u8868\u67e5\u8be2\u3002
-     * @return \u5339\u914d\u7684\u805a\u5408\u6839\u5217\u8868
+     * 执行列表查询。
+     *
+     * @return 匹配的聚合根列表
      */
     public List<M> list() {
         this.with();
@@ -909,10 +1229,11 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6267\u884c\u5217\u8868\u67e5\u8be2\uff1b\u65e0\u7ed3\u679c\u65f6\u629b\u51fa\u4e1a\u52a1\u5f02\u5e38\u3002
-     * @param ifEmpty \u67e5\u8be2\u4e3a\u7a7a\u65f6\u7684\u9519\u8bef\u6d88\u606f
-     * @param params \u7528\u4e8e\u683c\u5f0f\u5316\u9519\u8bef\u6d88\u606f\u7684\u53c2\u6570
-     * @return \u5339\u914d\u7684\u805a\u5408\u6839\u5217\u8868
+     * 执行列表查询；无结果时抛出业务异常。
+     *
+     * @param ifEmpty 查询为空时的错误消息
+     * @param params  用于格式化错误消息的参数
+     * @return 匹配的聚合根列表
      */
     public List<M> list(String ifEmpty, Object... params) {
         List<M> list = list();
@@ -923,8 +1244,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6267\u884c\u5206\u9875\u67e5\u8be2\u3002
-     * @return \u5206\u9875\u67e5\u8be2\u7ed3\u679c
+     * 执行分页查询。
+     *
+     * @return 分页查询结果
      */
     public Page<M> page() {
         this.with();
@@ -936,10 +1258,11 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u6267\u884c\u5206\u9875\u67e5\u8be2\uff1b\u65e0\u7ed3\u679c\u65f6\u629b\u51fa\u4e1a\u52a1\u5f02\u5e38\u3002
-     * @param ifEmpty \u67e5\u8be2\u4e3a\u7a7a\u65f6\u7684\u9519\u8bef\u6d88\u606f
-     * @param params \u7528\u4e8e\u683c\u5f0f\u5316\u9519\u8bef\u6d88\u606f\u7684\u53c2\u6570
-     * @return \u5206\u9875\u67e5\u8be2\u7ed3\u679c
+     * 执行分页查询；无结果时抛出业务异常。
+     *
+     * @param ifEmpty 查询为空时的错误消息
+     * @param params  用于格式化错误消息的参数
+     * @return 分页查询结果
      */
     public Page<M> page(String ifEmpty, Object... params) {
         Page<M> p = page();
@@ -958,7 +1281,6 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
      * @throws IllegalStateException 匹配结果超过一条
      */
     public Optional<M> findExactlyOne() {
-        this.with();
         List<M> matches = list();
         if (matches.size() > 1) {
             throw new IllegalStateException("Expected exactly one result for " + getClass().getSimpleName()
@@ -982,8 +1304,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u4ee5 Optional \u8fd4\u56de\u7b2c\u4e00\u6761\u5339\u914d\u8bb0\u5f55\u3002
-     * @return \u7b2c\u4e00\u6761\u805a\u5408\u6839\u7684 Optional
+     * 以 Optional 返回第一条匹配记录。
+     *
+     * @return 第一条聚合根的 Optional
      */
     public Optional<M> oneOpt() {
         this.with();
@@ -995,18 +1318,20 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u4ee5 Optional \u8fd4\u56de\u7b2c\u4e00\u6761\u5339\u914d\u8bb0\u5f55\u3002
-     * @return \u7b2c\u4e00\u6761\u805a\u5408\u6839\u7684 Optional
+     * 以 Optional 返回第一条匹配记录。
+     *
+     * @return 第一条聚合根的 Optional
      */
     public Optional<M> firstOpt() {
         return oneOpt();
     }
 
     /**
-     * \u67e5\u8be2\u7b2c\u4e00\u6761\u5339\u914d\u8bb0\u5f55\uff1b\u65e0\u7ed3\u679c\u65f6\u629b\u51fa\u4e1a\u52a1\u5f02\u5e38\u3002
-     * @param ifNull \u67e5\u8be2\u65e0\u7ed3\u679c\u65f6\u7684\u9519\u8bef\u6d88\u606f
-     * @param params \u7528\u4e8e\u683c\u5f0f\u5316\u9519\u8bef\u6d88\u606f\u7684\u53c2\u6570
-     * @return \u7b2c\u4e00\u6761\u805a\u5408\u6839\uff0c\u672a\u5339\u914d\u65f6\u4e3a null
+     * 查询第一条匹配记录；无结果时抛出业务异常。
+     *
+     * @param ifNull 查询无结果时的错误消息
+     * @param params 用于格式化错误消息的参数
+     * @return 第一条聚合根，未匹配时为 null
      */
     public M one(String ifNull, Object... params) {
         M one = one();
@@ -1017,26 +1342,29 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u67e5\u8be2\u7b2c\u4e00\u6761\u5339\u914d\u8bb0\u5f55\u3002
-     * @return \u7b2c\u4e00\u6761\u805a\u5408\u6839\uff0c\u672a\u5339\u914d\u65f6\u4e3a null
+     * 查询第一条匹配记录。
+     *
+     * @return 第一条聚合根，未匹配时为 null
      */
     public M first() {
         return one();
     }
 
     /**
-     * \u67e5\u8be2\u7b2c\u4e00\u6761\u5339\u914d\u8bb0\u5f55\uff1b\u65e0\u7ed3\u679c\u65f6\u629b\u51fa\u4e1a\u52a1\u5f02\u5e38\u3002
-     * @param ifNull \u67e5\u8be2\u65e0\u7ed3\u679c\u65f6\u7684\u9519\u8bef\u6d88\u606f
-     * @param params \u7528\u4e8e\u683c\u5f0f\u5316\u9519\u8bef\u6d88\u606f\u7684\u53c2\u6570
-     * @return \u7b2c\u4e00\u6761\u805a\u5408\u6839\uff0c\u672a\u5339\u914d\u65f6\u4e3a null
+     * 查询第一条匹配记录；无结果时抛出业务异常。
+     *
+     * @param ifNull 查询无结果时的错误消息
+     * @param params 用于格式化错误消息的参数
+     * @return 第一条聚合根，未匹配时为 null
      */
     public M first(String ifNull, Object... params) {
         return one(ifNull, params);
     }
 
     /**
-     * \u7edf\u8ba1\u5339\u914d\u8bb0\u5f55\u6570\u3002
-     * @return \u5339\u914d\u8bb0\u5f55\u6570
+     * 统计匹配记录数。
+     *
+     * @return 匹配记录数
      */
     public long count() {
         this.with();
@@ -1048,25 +1376,28 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5b58\u5728\u5339\u914d\u8bb0\u5f55\u3002
-     * @return \u5b58\u5728\u5339\u914d\u8bb0\u5f55\u65f6\u4e3a true
+     * 判断是否存在匹配记录。
+     *
+     * @return 存在匹配记录时为 true
      */
     public boolean exists() {
         return count() > 0;
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5b58\u5728\u5339\u914d\u8bb0\u5f55\u3002
-     * @return \u5b58\u5728\u5339\u914d\u8bb0\u5f55\u65f6\u4e3a true
+     * 判断是否存在匹配记录。
+     *
+     * @return 存在匹配记录时为 true
      */
     public boolean exist() {
         return exists();
     }
 
     /**
-     * \u65ad\u8a00\u5b58\u5728\u5339\u914d\u8bb0\u5f55\uff1b\u65ad\u8a00\u5931\u8d25\u65f6\u629b\u51fa\u4e1a\u52a1\u5f02\u5e38\u3002
-     * @param ifNotExist \u4e0d\u5b58\u5728\u5339\u914d\u8bb0\u5f55\u65f6\u7684\u9519\u8bef\u6d88\u606f
-     * @param params \u7528\u4e8e\u683c\u5f0f\u5316\u9519\u8bef\u6d88\u606f\u7684\u53c2\u6570
+     * 断言存在匹配记录；断言失败时抛出业务异常。
+     *
+     * @param ifNotExist 不存在匹配记录时的错误消息
+     * @param params     用于格式化错误消息的参数
      */
     public void exist(String ifNotExist, Object... params) {
         if (!exist()) {
@@ -1075,17 +1406,19 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u4e0d\u5b58\u5728\u5339\u914d\u8bb0\u5f55\u3002
-     * @return \u4e0d\u5b58\u5728\u5339\u914d\u8bb0\u5f55\u65f6\u4e3a true
+     * 判断是否不存在匹配记录。
+     *
+     * @return 不存在匹配记录时为 true
      */
     public boolean notExist() {
         return !exist();
     }
 
     /**
-     * \u65ad\u8a00\u4e0d\u5b58\u5728\u5339\u914d\u8bb0\u5f55\uff1b\u65ad\u8a00\u5931\u8d25\u65f6\u629b\u51fa\u4e1a\u52a1\u5f02\u5e38\u3002
-     * @param ifExist \u5b58\u5728\u5339\u914d\u8bb0\u5f55\u65f6\u7684\u9519\u8bef\u6d88\u606f
-     * @param params \u7528\u4e8e\u683c\u5f0f\u5316\u9519\u8bef\u6d88\u606f\u7684\u53c2\u6570
+     * 断言不存在匹配记录；断言失败时抛出业务异常。
+     *
+     * @param ifExist 存在匹配记录时的错误消息
+     * @param params  用于格式化错误消息的参数
      */
     public void notExist(String ifExist, Object... params) {
         if (exist()) {
@@ -1096,8 +1429,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= Map 查询 =========================
 
     /**
-     * \u6267\u884c Map \u5217\u8868\u67e5\u8be2\u3002
-     * @return Map \u67e5\u8be2\u7ed3\u679c\u5217\u8868
+     * 执行 Map 列表查询。
+     *
+     * @return Map 查询结果列表
      */
     public List<Map<String, Object>> maps() {
         this.with();
@@ -1109,8 +1443,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u83b7\u53d6\u7b2c\u4e00\u6761 Map \u67e5\u8be2\u7ed3\u679c\u3002
-     * @return \u7b2c\u4e00\u6761 Map \u7ed3\u679c\uff0c\u672a\u5339\u914d\u65f6\u4e3a\u7a7a Map
+     * 获取第一条 Map 查询结果。
+     *
+     * @return 第一条 Map 结果，未匹配时为空 Map
      */
     public Map<String, Object> map() {
         List<Map<String, Object>> result = maps();
@@ -1123,8 +1458,18 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 仓储查找 =========================
 
     /**
-     * \u4ece\u6ce8\u518c\u8868\u67e5\u627e\u6b64\u67e5\u8be2\u7c7b\u578b\u7684\u4ed3\u50a8\u3002
-     * @return \u6b64\u67e5\u8be2\u7c7b\u578b\u7684\u4ed3\u50a8
+     * 解析具体查询声明的聚合类型，包括中间泛型基类。
+     * @param queryType 查询类型
+     * @return 领域类型；未声明具体泛型时返回 null
+     */
+    public static Class<?> modelType(Class<? extends Query> queryType) {
+        return MODEL_TYPES.get(queryType);
+    }
+
+    /**
+     * 从注册表查找此查询类型的仓储。
+     *
+     * @return 此查询类型的仓储
      */
     public Repository repository() {
         return RepositoryRegistry.repositoryForQuery(this.getClass());
@@ -1133,13 +1478,14 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     // ========================= 内部方法 =========================
 
     /**
-     * \u5728\u6761\u4ef6\u5f00\u542f\u4e14\u64cd\u4f5c\u6570\u7b26\u5408\u8fd0\u7b97\u7b26\u8981\u6c42\u65f6\u5199\u5165\u7b5b\u9009\u6761\u4ef6\u3002
-     * @param <Q> \u5f53\u524d\u67e5\u8be2\u7684\u8fd4\u56de\u7c7b\u578b
-     * @param condition \u662f\u5426\u8ffd\u52a0\u7b5b\u9009\u6761\u4ef6
-     * @param column \u8981\u7b5b\u9009\u7684\u5c5e\u6027\u5f15\u7528\u6216\u9886\u57df\u8bbf\u95ee\u5668
-     * @param operator \u6761\u4ef6\u8fd0\u7b97\u7b26
-     * @param value \u7528\u4e8e\u6bd4\u8f83\u7684\u7b5b\u9009\u503c
-     * @return \u652f\u6301\u94fe\u5f0f\u8c03\u7528\u7684\u5f53\u524d\u67e5\u8be2
+     * 在条件开启且操作数符合运算符要求时写入筛选条件。
+     *
+     * @param <Q>       当前查询的返回类型
+     * @param condition 是否追加筛选条件
+     * @param column    要筛选的属性引用或领域访问器
+     * @param operator  条件运算符
+     * @param value     用于比较的筛选值
+     * @return 支持链式调用的当前查询
      */
     private <Q extends Query<M>> Q addCondition(boolean condition, SFunction<M, ?> column, String operator, Object value) {
         return addCondition(condition, PropertyRef.domain(column), operator, value);
@@ -1180,10 +1526,11 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     }
 
     /**
-     * \u8ffd\u52a0\u7528\u4e8e\u66f4\u65b0\u6301\u4e45\u5316\u6570\u636e\u7684\u8d4b\u503c\u64cd\u4f5c\u3002
-     * @param property \u8981\u66f4\u65b0\u7684\u5c5e\u6027
-     * @param operator \u8d4b\u503c\u64cd\u4f5c\u7b26
-     * @param value \u5f85\u5199\u5165\u7684\u503c
+     * 追加用于更新持久化数据的赋值操作。
+     *
+     * @param property 要更新的属性
+     * @param operator 赋值操作符
+     * @param value    待写入的值
      */
     private void addSetOperation(PropertyRef property, String operator, Object value) {
         if (Objects.isNull(this.setOperations)) {

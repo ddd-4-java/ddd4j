@@ -1,5 +1,168 @@
 # 多平台接入与迁移
 
+<a id="bmgw-2x"></a>
+
+## 从 com.dddframework 迁入 2.0.x
+
+迁移时先挑一个最普通的业务写操作。工单配置按 `configCode` 查出一行、修改值、保存。业务仓储可以是空类，业务代码只需写配置的筛选和修改。另一个标准是带关联的分页。列表只展示技师时，无须查预约。页面请求预约时，仓储才按本页的预约 ID 批量查一次。
+
+### 哪些代码放在哪一层
+
+| 原组件 | 在 2.0.x 中从哪里接入 | 应用仍负责什么 |
+| --- | --- | --- |
+| `base-core` | [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) 承接 Model 的持久化入口。[Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 生成条件，[RepositoryRegistry](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/RepositoryRegistry.java) 按类型和当前作用域查仓储 | 业务状态变更、事务边界，选择立即发布或提交后发布 |
+| `base-data` | [五种关系仓储](ddd4j-data/AGENTS.md) 将同一查询转换为各自的条件。MyBatis-Plus 沿用上游结果回调与 [AggregateQueryResultFiller](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/AggregateQueryResultFiller.java) | 绑定会话、租户和实体映射。有跨表关联时实现批量 `fill` |
+| `base-web` | [AggregateController](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/AggregateController.java) 提供通用读写入口。[WebAccessPolicy](ddd4j-web/ddd4j-web-core/src/main/java/io/ddd4j/web/core/auth/WebAccessPolicy.java) 和 [响应包装](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/core/GlobalResponseRAdvice.java) 分别处理访问策略与响应格式 | 决定允许访问的模型、操作、字段与数据范围，按需用 `@RawResponse` 保留原响应 |
+| `base-mq` | [Spring 监听发现](ddd4j-mq/ddd4j-mq-spring/src/main/java/io/ddd4j/mq/spring/registry/MQListenerBeanPostProcessor.java) 注册监听方法。[MQClient.consume](ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/MQClient.java) 统一策略匹配、租户作用域、可选存储和调用 | 选择 [Broker 适配器](ddd4j-mq/AGENTS.md)，决定确认、重试和消费事务 |
+| `base-kit` | [Kit](ddd4j-kit/AGENTS.md) 提供基础工具。[CacheKit](ddd4j-cache/src/main/java/io/ddd4j/cache/CacheKit.java) 按业务名访问缓存，提供 `putIfAbsent` 和 `increment` 等操作 | 选择缓存后端、键空间、过期策略及原子性要求 |
+| `base-monitor` | [监控扩展](ddd4j-extensions/ddd4j-extension-monitor/AGENTS.md) 负责启动上报和机器人通知。就绪检查由运行时接入。[Metrics](ddd4j-metrics/AGENTS.md) 采集投影指标 | 配置通知目标、告警阈值和日志脱敏，按部署环境启用 |
+| `base-parent`、`base-bom` | [父工程](ddd4j-parent/pom.xml)、[工件 BOM](ddd4j-bom/pom.xml) 与[依赖版本管理](ddd4j-dependencies/pom.xml) 分开维护。[认证组件](ddd4j-auth/AGENTS.md) 和[运行示例](ddd4j-samples/AGENTS.md) 独立接入 | 按服务选择宿主，手机登录、第三方登录和令牌签发策略由应用配置 |
+
+### 工单查询怎样落到数据库
+
+下面以 MyBatis-Plus 为例。应用已提供 `Config`、`ConfigRow`、`ConfigMapper`，启动时将仓储绑定到能跟随事务的 Mapper。以下调用在同一租户和事务中执行。
+
+```java
+@Getter @Setter
+class ConfigQuery extends Query<Config> {
+    private String configCode;
+}
+
+class Configurations extends BaseRepositoryImpl<ConfigMapper, Config, ConfigRow, ConfigQuery, Long> {
+}
+
+class ConfigService {
+    void enableDispatch() {
+        var query = new ConfigQuery();
+        query.setConfigCode("dispatch");
+        var config = query.first("配置不存在");
+        config.setConfigValue("enabled");
+        config.update();
+    }
+}
+```
+
+普通业务仓储移除 Jdbi 适配和独立的关系映射工件。原先直接使用 Jdbi Handle 的业务需按宿主选择同步适配器并调整事务绑定。原 Jdbi 事件存储和投影检查点按下文迁入 MyBatis。
+
+五套仓储都由 Core 解析模型、PO、默认查询和主键类型。继承现有适配器的空仓储继续使用原泛型顺序。自定义仓储如曾覆盖 `resolveModelClass()`、`resolvePersistenceObjectClass()`、`resolveQueryClass()` 或 `registerToRegistry()`，改为声明具体泛型，移除这些覆写。直接实现 `AggregateCrudRepository` 的类需提供 `resolveModelClass()` 供同步作用域使用。通过无参构造创建两种 MyBatis 仓储时，应先调用 `setBaseMapper`，再使用模型和 Query 的快捷方法。
+
+如果多个仓储为同一模型声明不同的查询，需在初始化前显式选择通用控制器的默认查询，例如 `RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class)`。未选择时，遇到第二种查询会报错。按查询反查各自仓储的能力保留。
+
+`first()` 与 `one()` 都取第一行。业务要求至多一行时使用 `findExactlyOne()`，多行会报错，零行返回空的 `Optional`。预约单可用 `new AppointOrderQuery().keyword("orderId,subOrderNos", orderId).first()` 按任一编号查找。下图展示带有额外筛选的读页流程。
+
+```mermaid
+flowchart TD
+    Q["Query 声明字段与 Lambda 条件"] --> W["租户、活动行、普通条件 AND 整组备选条件"]
+    K["keyword 或 setOrs"] --> G["组内 OR，例如 cateId 等于一级分类或 cateId2 属于子分类集合"]
+    G --> W
+    W --> C["数据库计算总数"]
+    W --> S["显式排序优先，其次采用 PO 的 @OrderBy"]
+    S --> P["数据库取当前页"]
+    P --> F{"有记录且请求预约？"}
+    F -->|是| A["按当前页预约 ID 批量读取并回填"]
+    F -->|否| R["返回分页"]
+    A --> R
+    C --> R
+```
+
+- 按两个城市字段搜索可用 `keyword("cityLike,serviceCityLike", city)`。按不同值筛选可用 `setOrs(Map.of("cateId", id, "cateId2In", childIds))`。无子分类时只传一级分类。两种入口合并为同一个 OR 组，同名键以显式备选条件为准。
+- 商品页在业务白名单中选取 `service_duration_desc` 或 `price_asc`，交给 `query.orderBy(sort)`。框架按领域属性解析，再由仓储映射到列。未显式排序时，普通行查询读取 PO 上的 `@OrderBy("create_time_desc")`。HTTP 绑定仍按接口字段白名单校验，客户端不能直接提交任意 OR 组、SQL 片段或忽略租户的开关。
+- 技师页用 `query.fills("appointment").page()` 选择关联。核对分页总数、实际预约查询次数和查询使用的 ID 集合，见 [MyBatis](ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java) 和 [MyBatis-Plus](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)。
+- 单表条件按属性声明。跨表统计、数据库特有函数、JSON 运算及复杂分组放在应用的专用 Mapper 或 XML 中。业务键由 MyBatis-Plus 仓储的 `@BizKey`、`getByKey`、`updateByKey` 处理。
+
+<a id="workorder-queries"></a>
+
+### 从工单业务选择最少的扩展代码
+
+先看一个需要读多行的例子。工单页的 `WorkOrderRepositoryImpl` 需要按本页订单号统计未支付补款。迁移时让 `WorkOrderSupQuery` 继承 `Query<WorkOrderSup>`，保留 `Collection<String> orderIdIn` 和 `Integer status` 两个条件字段。有了普通仓储，统计就能在本次回填中完成。
+
+```java
+List<Map<String, Object>> unpaidByOrder(Collection<String> orderIds) {
+    if (orderIds.isEmpty()) {
+        return List.of();
+    }
+    var query = new WorkOrderSupQuery();
+    query.setOrderIdIn(orderIds);
+    query.setStatus(0);
+    return query.selectAs(WorkOrderSup::getOrderId, "orderId")
+            .selectCount(WorkOrderSup::getId, "quantity")
+            .selectSum(WorkOrderSup::getPayTotal, "total")
+            .groupBy(WorkOrderSup::getOrderId)
+            .maps();
+}
+```
+
+空的声明式集合不会产生过滤条件，所以在取关联数据之前先判断本页是否有订单。数据库先按租户、有效行和查询条件筛选，再分组，返回所有匹配的组，不应用普通分页大小，也不触发实体回填。没有补款的订单没有分组行，业务层决定如何展示。只统计总笔数可用 `query.selectCount("quantity").map()`，指定字段时只计非空值。无分组的空集求和保留 `null`。金额和计数按各驱动的数值类型读取。
+
+同步适配器使用上面的 `maps()`。R2DBC 将同一份查询构造到 `groupBy(...)`，交给 `repo.maps(query)` 返回 `Flux`，取首行用 `repo.map(query)` 返回 `Mono`。继续组合到宿主的响应式事务中。[同步示例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java) · [响应式示例](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java)
+
+| 工单里实际发生的事 | 迁入 2.0.x 后业务开发者写什么 |
+| --- | --- |
+| 预约单用 `statusNotIn` 排除多个状态，搜索框有时为空 | 直接声明字段，逗号分隔的值或集合按顺序去重。空的模糊搜索条件忽略，等值条件保留原语义。 |
+| `OrderCompleteAppService` 取 SOP 模板后要校验步骤 | 在模板 Query 上覆盖 `shouldFill()` 返回 `true`，仓储实现一次批量 `fill`。调用方照常用 `first()`。 |
+| 服务分类按开关加载项目，技师页按需加载预约 | 前者覆盖 `shouldFill()` 返回 `Boolean.TRUE.equals(showProjectList) \|\| super.shouldFill()`。后者直接用 `fills("appointment")`。开关决定是否进入回填，具体加载哪些关联由仓储决定。空结果跳过回填。 |
+| `OrderIncomeAppService` 求合计，`WorkerUserAppService` 按状态统计 | 分别用 `selectSum(...).map()` 和 `selectAs(...).selectCount(...).groupBy(...).maps()`。普通列必须属于分组，别名只作为结果键。含条件函数的统计、联表及自定义 HAVING 留在专用 Mapper 或 XML。 |
+| 预约单和工单页面要把记录转成 VO，还要带上统计信息 | 单条转换用 `page.convert(this::toView)`，批量装配后用 `page.withRecords(views)`。新页继承总数、页码、页大小，独立持有扩展 Map。见 [PageTest](ddd4j-core/src/test/java/io/ddd4j/core/api/PageTest.java)。 |
+| 上门服务模板同一行有两种报价列表 | 从 `io.github.easy4j:mybatis-plus-enhance-extension` 导入 `com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler`。MyBatis-Plus 的 PO 启用 `@TableName(autoResultMap = true)`。在各自的 `List<具体类型>` 字段上标注 `@TableField(typeHandler = JsonListTypeHandler.class)`，复用字段泛型。旧表空列表写 SQL NULL，读 NULL 或空白串得到可修改的空列表。需要区别空数组与 NULL 的字段沿用原生 `JacksonTypeHandler`。 |
+| 预约派单与统计信号要等数据库提交 | Spring 同步事务中用 `event.publishAfterCommit()`，提交后发布，回滚丢弃，未进入事务时立即发布。回调沿用注册时的租户并恢复外层上下文。回调异常无法撤销已提交的写入。自定义多数据源事务、业务去重和跨进程投递仍由宿主处理。见 [事务用例](ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/event/SpringDomainEventTest.java)。 |
+
+旧业务中还有仅存在于 PO 的删除标记。使用框架的逻辑删除映射或仓储内的显式过滤，避免把持久化列暴露成任意可绑定的查询字段。
+
+#### 旧框架的其他引用怎样处理
+
+本次对照在工单主代码中找到 38 种旧包导入写法，含一项通配符。101 个仓储直接继承 `BaseRepositoryImpl`，其中 23 个声明了 `fill`。迁移时先保留那 23 个仓储实际需要的关联规则，其他仓储有自定义筛选、映射或写入逻辑时再逐项迁入。下表按用途合并导入项，列出需要做决策的差异。
+
+| 原引用 | 新版入口和迁移时要保留的行为 |
+| --- | --- |
+| `Model`、`Query`、`BaseRepository`、`BaseRepositoryImpl` | `AggregateRoot<ID>`、`Query<M>`、[仓储端口](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) 与各适配器基类。MyBatis 和 MyBatis-Plus 使用 `<Mapper, M, P, Q, ID>`。JPA、Panache 和 R2DBC 的聚合仓储及 `BaseRepositoryImpl` 从 `<M, P, ID>` 改为 `<M, P, Q, ID>`，在主键前填入具体查询类型并移除旧的 `resolveQueryClass()` 覆写。同步业务需要整套常用 CRUD 时可使用 `AggregateCrudRepository`。 |
+| `OrderBy`、`TenantId`、`OnCreate`、`OnUpdate` | 元数据在 `io.ddd4j.annotation.orm`。旧 PO 有自己的字段映射时保留映射。使用可选审计基类时避免重复声明同一列。租户过滤、审计值来源和写入时机需要[接好宿主插件](ddd4j-data/ddd4j-data-mybatisplus/AGENTS.md)。 |
+| `JsonStringTypeHandler`、`ListTypeHandler` | 对象用原生 JSON 处理器，Plus 列表按上面的表约定选择。原生 MyBatis 可单独引入 `io.github.easy4j:mybatis-enhance-typehandler`，需要可编辑空列表时继承 `org.apache.ibatis.enhance.typehandler.JsonListTypeHandler<T>`，原有 `ListTypeHandler<T>` 仍读取为 null。若旧处理器有业务转换规则，应保留转换及对应样本。 |
+| `BizAssert`、`ServiceException`、`ValidateException`、`ResultCode`、`R`、`Page` | 工单里用到的九类断言都可从 [AssertKit](ddd4j-core/src/main/java/io/ddd4j/core/util/AssertKit.java) 调用。异常处理器匹配 `BizRuntimeException` 与校验异常，响应使用 Core 的 `R`、`Page`。旧 `ResultCode.FAIL` 是 500，新 [ApiCode.FAIL](ddd4j-core/src/main/java/io/ddd4j/core/api/ApiCode.java) 是 1。工单将默认业务失败映射成 400 的约定留在应用异常处理器，避免改变其他服务的返回码。 |
+| `IEnum`、`I18nKit`、`SpringContext` | 业务枚举沿用 `getCode()`、`getDesc()`。消息查询复用 Core 的 `I18nKit.get`，由宿主绑定消息源。依赖 Spring 容器的代码使用 Spring Runtime 的 `SpringContext`。 |
+| `BeanKit`、`JsonKit`、`kit.lang.*`、`StrKit`、`CollKit`、`ObjKit`、`ArrayKit`、`MapKit`、`TimeKit`、`NumKit`、`IdKit` | 通用处理复用 `io.ddd4j.kit.lang`，按使用的方法导入。对象映射和持久化 JSON 要核对空值、日期格式与目标泛型。 |
+| `RedisKit` | 抢单计数可用 `CacheKit.putIfAbsent`、`increment` 等操作。业务选择具备所需原子性的共享后端。并发抢占、扣减与失败补偿要按完整业务操作验证。 |
+| `AggregateController`、`RawResponse`、`Inside`、`FeignHeader`、`RequestContext` | 通用 CRUD、请求头及 Feign 适配在 WebMVC，原始响应使用 `io.ddd4j.annotation.api.RawResponse`。内部接口继续由宿主校验调用方身份与权限，使用 Sa-Token 时可按实际范围接入 `SaInternalCheck`。 |
+| `DomainEvent`、`MQEventListener` | 依赖同步处理结果的 Spring 调用保留 `publish()`。只需要提交后触发的信号再选 `publishAfterCommit()`。Broker 的消费入口使用 MQ 的 `@MQEventListener`，由宿主接入对应客户端。 |
+
+### 写入与异步边界
+
+同步聚合的 `save(list)` 走保存或更新，`update(list)` 仅更新已有主键。仓储的 `saveBatch` 用于纯新增。MyBatis-Plus 的裸手动事务复用当前 Mapper，避免另开的批处理会话提前提交。[回滚用例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)
+
+按门店批改时，用只携带修改值的聚合调用 `patch.update(query)`，明确传入门店条件。MyBatis 的更新列由 Mapper 决定，Plus 沿用字段更新策略。[JPA](ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java) 和 [Panache](ddd4j-data/ddd4j-data-panache/src/test/java/io/ddd4j/data/panache/OrderPanacheTest.java) 在事务内锁定可见实体，依靠脏检查与实体回调更新。[R2DBC](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java) 用 `repo.update(patch, query)` 返回 `Mono<Boolean>`，查询、填充和修改沿宿主连接组合。这三种绑定仓储跳过 null 和基本类型默认值，需要明确写入零或 false 的局部修改使用包装类型。
+
+Spring 应用可通过 [SpringDomainEvent](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/event/SpringDomainEvent.java) 的 `tenantIn` 与 `supports` 编写监听条件。延迟发布携带提交时的租户。消息消费使用消息自己的租户。两条路径在成功或异常退出时均恢复外层上下文。需要跨进程可靠投递时，将 Outbox 记录和业务写入纳入同一事务，参见下节。
+
+## 2.0.x 事件流、检查点与 Relay 迁移
+
+- `ddd4j-data-event-store-jdbi` 迁至 `ddd4j-data-event-store-mybatis`。`MybatisEventStore`、`MybatisProjectionPositionRepository` 接收 `SqlSessionFactory` 或当前非自动提交的 `SqlSession`。原事件表与位置表可沿用，先核对列名、主键、`uk_position` 和时间精度。Plus 工程可选择 `ddd4j-data-event-store-mybatisplus`，改传业务 `BaseMapper`。
+- `ddd4j-data-mq-store-jdbc` 的旧构造参数不再适用。MyBatis 传宿主会话，Plus 传业务 Mapper。两者沿用原消息表，同一全局 `msg_id` 仍代表同一条消息。宿主统一提交或回滚，禁止在另开的业务会话里登记消息。
+- `ddd4j-data-event-store-esdb` 与 `EsdbEventStore` 退出 2.0.x。同步 `IntegrationEventRelay`、`RelayCheckpointStore` 和 `RelayBatchResult` 迁入 `ddd4j-mq-core` 的 `io.ddd4j.mq.integration`。Relay 消费 `EventStore.readAll`，不连接 EventStoreDB。
+
+**已有 EventStoreDB 数据不能直接切换。** 原生流修订号从 0 开始，关系流版本从 1 开始。全局日志游标可能稀疏且包含系统流，不能当作关系表的 `position`。仓库未提供自动转换器，本次调整不读写线上数据。
+
+1. 停止旧端写入与 Relay，记录各流末尾、全局水位、投影和发送进度，保留可回退的备份与旧客户端。
+2. 按原始全局顺序导出目标业务流，排除系统流和其他应用的前缀。保留类型、原始标识、事件 ID、因果链、UTC 时间与载荷。检查截断、缺口及无法还原的类型，有异常先停止切换。
+3. 离线导入空目标库，逐流校验版本连续性、事件数和聚合重建结果，记录原始事件 ID 与新位置的对应关系。按各消费者最后已处理事件分别换算下一位置。无法确认投递边界时从保守位置重放，保留原 Inbox 去重记录。
+4. 核对视图、待发记录与重复消费结果，再切换读写和派发。新库产生新写入后回退须先对账并补齐增量，避免双写或丢事件。
+
+<a id="mq-store-2x"></a>
+
+## 2.0.x 消息存储坐标与实体扫描
+
+消息持久化工件位于 `ddd4j-data`。消费项目从同版本 `ddd4j-bom` 取得版本，按访问数据库的方式选用一个工件。
+
+| 使用方式 | 原 artifactId | 现行 artifactId | 实现包 |
+|---|---|---|---|
+| MyBatis | `ddd4j-data-mq-store-jdbc` | `ddd4j-data-mq-store-mybatis` | `io.ddd4j.data.mq.store.mybatis` |
+| MyBatis-Plus | 新增 | `ddd4j-data-mq-store-mybatisplus` | `io.ddd4j.data.mq.store.mybatisplus` |
+| Panache | 新增 | `ddd4j-data-mq-store-panache` | `io.ddd4j.data.mq.store.panache` |
+| JPA | `ddd4j-mq-delivery-jpa` | `ddd4j-data-mq-store-jpa` | `io.ddd4j.data.mq.store.jpa` |
+| R2DBC | `ddd4j-mq-delivery-r2dbc` | `ddd4j-data-mq-store-r2dbc` | `io.ddd4j.data.mq.store.r2dbc` |
+
+使用旧快照的项目须替换依赖坐标和 Java import，再重新编译。JPA 使用方还要把 `persistence.xml`、`@EntityScan` 或 `setPackagesToScan` 中的 `io.ddd4j.mq.delivery.jpa` 改为 `io.ddd4j.data.mq.store.jpa`。响应式 writer、Relay 及其发送与检查点接口一并迁至 R2DBC 新包。MQ Core 的同步投递接口仍从 `io.ddd4j.mq.delivery` 引用。
+
+可靠投递表为 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，MyBatis JAR 在 `META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL 建表脚本供宿主按需部署。本次在首版脚本部署前完成结构调整，适用于新建表。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [MyBatis 事务接入](ddd4j-data/ddd4j-data-mq-store-mybatis/AGENTS.md)
+
 ## 2.0.x 的运行时包迁移
 
 本次按[运行时目录标准](ddd4j-runtime/AGENTS.md#runtime-layout-standard)调整运行时装配的职责归属。Guice 注入模块集中在 `io.ddd4j.guice.module`，按 `Guice<职责>Module` 命名。基础与完整装配入口为 `GuiceDddModule`。Helidon 的 CDI 扩展及其 SPI 服务声明统一使用 `io.ddd4j.helidon.extension.Ddd4jHelidonExtension`。仓库内引用已切换到新包，外部代码按新包重新导入。Vert.x 与 Dropwizard 应用继续调用原投影入口，无需手动创建工厂。Spring 继续使用原配置类，Quarkus 的配置键与默认值不变。
@@ -49,16 +212,15 @@ Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `p
 Java 8 的 Quarkus CQRS 示例默认运行内存流程。持久模式的 `durable-order` 和 `durable`
 用法见 [Quarkus CQRS 示例](ddd4j-samples/ddd4j-sample-quarkus-cqrs/README.md)。
 
-持久位置仓储可按应用技术栈选择 JPA、Panache、Jdbi 或 R2DBC。EventStore 保留 ESDB、JPA、Panache、Jdbi 和
-R2DBC。按应用已有事务和一致性要求组合。只有读侧依赖独立投影的业务才需要同时运行对应的事件消费和更新逻辑。
+持久位置仓储和 EventStore 均可选择 JPA、MyBatis、MyBatis-Plus、Panache 或 R2DBC。按应用已有事务和一致性要求组合。只有读侧依赖独立投影的业务才需要同时运行对应的事件消费和更新逻辑。
 
 ## 投影与持久化选择
 
 七个框架按上表的 runtime 入口启用投影。采用 Handler 按事件类型分发时，从 `ddd4j-core` 的
-`io.ddd4j.core.cqrs.readmodel.handler` 接入。需要重启后续跑的应用按技术栈选择 JPA、Panache、Jdbi 或 R2DBC
+`io.ddd4j.core.cqrs.readmodel.handler` 接入。需要重启后续跑的应用按技术栈选择 JPA、MyBatis、MyBatis-Plus、Panache 或 R2DBC
 位置存储，沿用事件数据、视图标识与原位置。
 
-十二个独立投影模块已从 Java 8、17、21 的源码、构建清单和 BOM 直接退出。旧坐标、转接依赖及兼容 JAR 已退出。JPA、Panache、Jdbi、R2DBC
+十二个独立投影模块已从 Java 8、17、21 的源码、构建清单和 BOM 直接退出。旧坐标、转接依赖及兼容 JAR 已退出。JPA、Panache、R2DBC
 的位置存储由 `ddd4j-data-event-store-*` 对应构件提供，Spring Data 适配在 `ddd4j-runtime-spring`。Quarkus 使用 Panache
 位置仓储时，设置 `ddd4j.quarkus.cqrs.projection.position-store=panache`，并在 ORM 中选择实际使用的实体包。命令装配由对应的
 runtime 提供。七个旧 CQRS 构件随 R15
@@ -121,9 +283,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 
 ## 精确源码API与依赖快照
 
-本节列出迁移前的 API。源码链接固定到历史提交。下文的 `.superpowers/` 路径为当时检出的本地证据位置，Git 未跟踪对应制品。
-
-下列声明从当时的 21 个生产源文件提取（含公开/受保护构造器、工厂、生命周期及内部任务/句柄方法；内部类方法不表示外层类直接暴露该API）；逐文件原文、行号、POM及SHA-256位于 R00证据（`.superpowers/sdd/2026-10-10-three-line-product-convergence/R00-evidence/`）
+下列声明从当前21个生产源文件提取（含公开/受保护构造器、工厂、生命周期及内部任务/句柄方法；内部类方法不表示外层类直接暴露该API）；逐文件原文、行号、POM及SHA-256位于 [R00证据](.superpowers/sdd/2026-10-10-three-line-product-convergence/R00-evidence/)
 。隐式默认构造器及继承自DefaultCommandBus/ViewManager/ViewScheduler的方法继续保留，源码声明不是编译后二进制清单。
 
 ### M01 / ddd4j-data-cqrs-spring
@@ -131,7 +291,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-core (compile)`、`spring-context (compile)`、`spring-tx (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.cqrs.spring.SpringCommandBus`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-cqrs-spring/src/main/java/io/ddd4j/data/cqrs/spring/SpringCommandBus.java))：
+([源码](ddd4j-data/ddd4j-data-cqrs-spring/src/main/java/io/ddd4j/data/cqrs/spring/SpringCommandBus.java))：
 
 - `public SpringCommandBus(ApplicationContext context, CommandRegistry registry)`
 - `public <T> R<T> execute(Command command)`
@@ -142,7 +302,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.projection.spring.SpringProjectionScheduler`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-spring/src/main/java/io/ddd4j/data/projection/spring/SpringProjectionScheduler.java))：
+([源码](ddd4j-data/ddd4j-data-projection-spring/src/main/java/io/ddd4j/data/projection/spring/SpringProjectionScheduler.java))：
 
 - `public SpringProjectionScheduler(TaskScheduler taskScheduler)`
 - `public ViewScheduleHandle schedule(String viewName, String cron, Runnable task)`
@@ -154,7 +314,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - `public boolean isActive()`
 
 `io.ddd4j.data.projection.spring.SpringProjectionViewManager`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-spring/src/main/java/io/ddd4j/data/projection/spring/SpringProjectionViewManager.java))：
+([源码](ddd4j-data/ddd4j-data-projection-spring/src/main/java/io/ddd4j/data/projection/spring/SpringProjectionViewManager.java))：
 
 -
 
@@ -172,7 +332,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-core (compile)`、`javalin (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.cqrs.javalin.JavalinCommandBus`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-cqrs-javalin/src/main/java/io/ddd4j/data/cqrs/javalin/JavalinCommandBus.java))：
+([源码](ddd4j-data/ddd4j-data-cqrs-javalin/src/main/java/io/ddd4j/data/cqrs/javalin/JavalinCommandBus.java))：
 
 - `public static JavalinCommandBus create(Javalin app, Collection<CommandExecutor<?>> executors)`
 
@@ -181,7 +341,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-data-projection (compile)`、`javalin (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.projection.javalin.JavalinProjectionScheduler`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-javalin/src/main/java/io/ddd4j/data/projection/javalin/JavalinProjectionScheduler.java))：
+([源码](ddd4j-data/ddd4j-data-projection-javalin/src/main/java/io/ddd4j/data/projection/javalin/JavalinProjectionScheduler.java))：
 
 -
 
@@ -194,7 +354,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - `public boolean isActive()`
 
 `io.ddd4j.data.projection.javalin.JavalinProjectionViewManager`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-javalin/src/main/java/io/ddd4j/data/projection/javalin/JavalinProjectionViewManager.java))：
+([源码](ddd4j-data/ddd4j-data-projection-javalin/src/main/java/io/ddd4j/data/projection/javalin/JavalinProjectionViewManager.java))：
 
 -
 
@@ -210,7 +370,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-core (compile)`、`quarkus-arc (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.cqrs.quarkus.QuarkusCommandBus`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-cqrs-quarkus/src/main/java/io/ddd4j/data/cqrs/quarkus/QuarkusCommandBus.java))：
+([源码](ddd4j-data/ddd4j-data-cqrs-quarkus/src/main/java/io/ddd4j/data/cqrs/quarkus/QuarkusCommandBus.java))：
 
 - `public QuarkusCommandBus(Instance<CommandExecutor<?>> executors)`
 - `protected QuarkusCommandBus()`
@@ -220,7 +380,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-data-projection (compile)`、`quarkus-arc (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.projection.quarkus.QuarkusProjectionScheduler`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-quarkus/src/main/java/io/ddd4j/data/projection/quarkus/QuarkusProjectionScheduler.java))：
+([源码](ddd4j-data/ddd4j-data-projection-quarkus/src/main/java/io/ddd4j/data/projection/quarkus/QuarkusProjectionScheduler.java))：
 
 - `public ViewScheduleHandle schedule(String viewName, String cron, Runnable task)`
 - `public void run()`
@@ -228,7 +388,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - `public boolean isActive()`
 
 `io.ddd4j.data.projection.quarkus.QuarkusProjectionViewManager`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-quarkus/src/main/java/io/ddd4j/data/projection/quarkus/QuarkusProjectionViewManager.java))：
+([源码](ddd4j-data/ddd4j-data-projection-quarkus/src/main/java/io/ddd4j/data/projection/quarkus/QuarkusProjectionViewManager.java))：
 
 -
 
@@ -246,7 +406,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 `micronaut-runtime (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.cqrs.micronaut.MicronautCommandBus`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-cqrs-micronaut/src/main/java/io/ddd4j/data/cqrs/micronaut/MicronautCommandBus.java))：
+([源码](ddd4j-data/ddd4j-data-cqrs-micronaut/src/main/java/io/ddd4j/data/cqrs/micronaut/MicronautCommandBus.java))：
 
 - `public MicronautCommandBus(BeanContext context, CommandRegistry registry)`
 
@@ -256,7 +416,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.projection.micronaut.MicronautProjectionScheduler`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-micronaut/src/main/java/io/ddd4j/data/projection/micronaut/MicronautProjectionScheduler.java))：
+([源码](ddd4j-data/ddd4j-data-projection-micronaut/src/main/java/io/ddd4j/data/projection/micronaut/MicronautProjectionScheduler.java))：
 
 - `public MicronautProjectionScheduler()`
 - `public ViewScheduleHandle schedule(String viewName, String cron, Runnable task)`
@@ -265,7 +425,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - `public synchronized boolean isActive()`
 
 `io.ddd4j.data.projection.micronaut.MicronautProjectionViewManager`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-micronaut/src/main/java/io/ddd4j/data/projection/micronaut/MicronautProjectionViewManager.java))：
+([源码](ddd4j-data/ddd4j-data-projection-micronaut/src/main/java/io/ddd4j/data/projection/micronaut/MicronautProjectionViewManager.java))：
 
 - `public MicronautProjectionViewManager(ViewScheduler scheduler, ProjectionRunner<?> runner, BeanContext context)`
 - `protected MicronautProjectionViewManager()`
@@ -280,7 +440,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.cqrs.helidon.HelidonCommandBus`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-cqrs-helidon/src/main/java/io/ddd4j/data/cqrs/helidon/HelidonCommandBus.java))：
+([源码](ddd4j-data/ddd4j-data-cqrs-helidon/src/main/java/io/ddd4j/data/cqrs/helidon/HelidonCommandBus.java))：
 
 - `public HelidonCommandBus(HelidonServiceLoader<? extends CommandExecutor<?>> executors, CommandRegistry registry)`
 - `public static HelidonCommandBus discover(CommandRegistry registry)`
@@ -291,7 +451,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.projection.helidon.HelidonProjectionScheduler`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-helidon/src/main/java/io/ddd4j/data/projection/helidon/HelidonProjectionScheduler.java))：
+([源码](ddd4j-data/ddd4j-data-projection-helidon/src/main/java/io/ddd4j/data/projection/helidon/HelidonProjectionScheduler.java))：
 
 - `public void shutdown()`
 - `public ViewScheduleHandle schedule(String viewName, String cron, Runnable task)`
@@ -300,7 +460,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - `public boolean isActive()`
 
 `io.ddd4j.data.projection.helidon.HelidonProjectionViewManager`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-helidon/src/main/java/io/ddd4j/data/projection/helidon/HelidonProjectionViewManager.java))：
+([源码](ddd4j-data/ddd4j-data-projection-helidon/src/main/java/io/ddd4j/data/projection/helidon/HelidonProjectionViewManager.java))：
 
 -
 
@@ -316,7 +476,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-core (compile)`、`vertx-core (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.cqrs.vertx.VertxCommandBus`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-cqrs-vertx/src/main/java/io/ddd4j/data/cqrs/vertx/VertxCommandBus.java))：
+([源码](ddd4j-data/ddd4j-data-cqrs-vertx/src/main/java/io/ddd4j/data/cqrs/vertx/VertxCommandBus.java))：
 
 - `public static VertxCommandBus create(Vertx vertx, Collection<CommandExecutor<?>> executors)`
 
@@ -325,7 +485,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-data-projection (compile)`、`vertx-core (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.projection.vertx.VertxProjectionScheduler`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-vertx/src/main/java/io/ddd4j/data/projection/vertx/VertxProjectionScheduler.java))：
+([源码](ddd4j-data/ddd4j-data-projection-vertx/src/main/java/io/ddd4j/data/projection/vertx/VertxProjectionScheduler.java))：
 
 -
 
@@ -338,7 +498,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - `public boolean isActive()`
 
 `io.ddd4j.data.projection.vertx.VertxProjectionViewManager`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-vertx/src/main/java/io/ddd4j/data/projection/vertx/VertxProjectionViewManager.java))：
+([源码](ddd4j-data/ddd4j-data-projection-vertx/src/main/java/io/ddd4j/data/projection/vertx/VertxProjectionViewManager.java))：
 
 -
 
@@ -354,7 +514,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-core (compile)`、`dropwizard-core (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.cqrs.dropwizard.DropwizardCommandBus`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-cqrs-dropwizard/src/main/java/io/ddd4j/data/cqrs/dropwizard/DropwizardCommandBus.java))：
+([源码](ddd4j-data/ddd4j-data-cqrs-dropwizard/src/main/java/io/ddd4j/data/cqrs/dropwizard/DropwizardCommandBus.java))：
 
 - `public static DropwizardCommandBus create(Application<?> app, Collection<CommandExecutor<?>> executors)`
 
@@ -363,7 +523,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 当前直接依赖：`ddd4j-data-projection (compile)`、`dropwizard-core (compile)`。迁移后须用隔离消费者确认需要补充的显式依赖，不把依赖管理当作实际引入。
 
 `io.ddd4j.data.projection.dropwizard.DropwizardProjectionScheduler`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-dropwizard/src/main/java/io/ddd4j/data/projection/dropwizard/DropwizardProjectionScheduler.java))：
+([源码](ddd4j-data/ddd4j-data-projection-dropwizard/src/main/java/io/ddd4j/data/projection/dropwizard/DropwizardProjectionScheduler.java))：
 
 -
 
@@ -376,7 +536,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - `public boolean isActive()`
 
 `io.ddd4j.data.projection.dropwizard.DropwizardProjectionViewManager`
-([源码](https://github.com/ddd-4-java/ddd4j/blob/fda1e4b1f4768a7cb9342c42fc86aa29f355dd01/ddd4j-data/ddd4j-data-projection-dropwizard/src/main/java/io/ddd4j/data/projection/dropwizard/DropwizardProjectionViewManager.java))：
+([源码](ddd4j-data/ddd4j-data-projection-dropwizard/src/main/java/io/ddd4j/data/projection/dropwizard/DropwizardProjectionViewManager.java))：
 
 -
 
@@ -395,7 +555,8 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - Quarkus现有 `QuarkusCqrsProducer` 的@DefaultBean提供内存位置仓库/服务/Runner，缺读取器时Noop。此为旧行为，不冒充显式持久化模式通过。
 - Spring和Quarkus runtime已有JPA实体/仓库，不能简单复制到data引起重复实体扫描。旧Spring仓库构造依赖
   `JpaRepository<SpringJpaProjectionPosition,String>`；R04固定旧构造和扫描入口后统一实现。
-- 四种data位置存储：jpa、panache、jdbi、r2dbc；共同表名 `ddd4j_projection_position`，键 `stream_id`，位置 `next_event_number`
+- 以下为当时验收的历史范围，当前选择见本文 2.0.x 迁移说明。
+- 当时四种位置存储为 jpa、panache、jdbi、r2dbc；共同表名 `ddd4j_projection_position`，键 `stream_id`，位置 `next_event_number`
   。runtime历史映射须分别验证大小写/实体类型，不能仅按相同语义判断数据库可读。不得新增DDL、重置位置或默认重放。
 - 五种EventStore：esdb、jpa、panache、jdbi、r2dbc，全保留，位置存储与EventStore不强制成对。MQ/auth/扩展场景仅承接受影响回归；不删除有效场景。
 
@@ -411,7 +572,7 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 API、14个独立旧客户端JAR（42class）和11个旧格式样本。14探针在旧构件上编译/运行均成功；两个旧JPA/H2快照只读重开校验成功，哈希不变。探针为合成客户端，样本为旧实现生成的夹具，
 **不代表生产消费者、生产历史数据、候选兼容或平台验收**。构件构建跳过测试，仅用于冻结旧二进制。
 
-证据入口：基线报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R00-binary-report.md`）、审查（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R00-binary-review.md`）、固定输入（`.superpowers/sdd/2026-10-10-three-line-product-convergence/R00-evidence/binary-baseline/`）
+证据入口：[基线报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R00-binary-report.md)、[审查](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R00-binary-review.md)、[固定输入](.superpowers/sdd/2026-10-10-three-line-product-convergence/R00-evidence/binary-baseline/)
 。旧/候选使用各自 `maven-old/`、`maven-candidate/`；后续候选必须运行已冻结旧客户端字节，不重新编译，不覆盖旧 SNAPSHOT。样本包含
 checkpoint10/20、20条旧事件及11/19→sourceNext20的间隙输入。
 
@@ -462,7 +623,7 @@ Boot/平台 Bean 自动装配仍由接入层负责，本次未新增自动启用
 本片证明中立显式映射和旧 data Spring 测试上下文的单实体/单仓库，以及 Quarkus 立面显式映射；实际 Quarkus 自动发现与混合依赖扫描仍由
 R08/R13 验收。
 
-R04 证据见 报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R04-report.md`）：
+R04 证据见 [报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R04-report.md)：
 规定两模块 verify 734 测试通过（0 跳过），Quarkus 受影响契约 4 测试通过；无 Spring JVM 读取冻结旧 H2 副本，事件与 checkpoint
 同事务失败回滚、成功提交后关闭重开读回；
 已编译旧 reader/writer 字节直接在候选 JAR 上运行成功，旧输入哈希保持不变。
@@ -496,7 +657,7 @@ R05 的规定三模块 `-am verify` 在 JDK17 上通过 1,274 个测试，0 失�
 的日志执行，以及无日志依赖的 MVC 初始化/组件扫描/真实请求分派。
 四个旧公开/保护 API 描述符一致；一次编译的本地旧 API 探针原 class 字节在候选隔离运行时通过。
 日志边界通过不代表 R07 的 Guice 基础装配/ORM 可选化、实际生产接入、JDK8/21 或 R13 的完整新旧混合/回退矩阵已通过。
-详见 R05 报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R05-report.md`） 与 `R05-evidence/`。
+详见 [R05 报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R05-report.md) 与 `R05-evidence/`。
 
 ## R06 / M01—M02：Spring 运行时归属与兼容入口
 
@@ -521,8 +682,8 @@ R05 的规定三模块 `-am verify` 在 JDK17 上通过 1,274 个测试，0 失�
 R06 已通过独立审查及 Fix1 复审。显式入口识别 singleton、prototype 和自定义 scope 的已有 Bean，并保持不提前实例化。两个旧兼容
 JAR 仅含转接说明资源，资源不参与 Bean 激活。初轮 1,226 项 verify、15 项 JAR 激活组合及冻结旧客户端运行属于 Fix1 前构件证据；Fix1
 当前源码有 24 项定向回归。S01 以当前源码重新构建消费，完整新旧混合、三线和部署回退仍由 R13/R14
-验收。详见 R06 报告及修复时点（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R06-report.md`）
-与复审（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R06-fix1-review.md`）。
+验收。详见 [R06 报告及修复时点](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R06-report.md)
+与[复审](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R06-fix1-review.md)。
 
 ## S01：Spring 四类消费入口（2026-11-18）
 
@@ -531,7 +692,7 @@ JAR 仅含转接说明资源，资源不参与 Bean 激活。初轮 1,226 项 ve
 `/sample` 均已验证权限允许/拒绝及服务器请求清理，没有改变示例账号权限。
 
 外部 Boot、Easy4J 使用已有源版本构建的隔离候选依赖；未改 owning 仓库、切分支、覆盖全局 SNAPSHOT
-或发布。当前源码/包指纹和精确构建组合见 S01 报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S01-report.md`）
+或发布。当前源码/包指纹和精确构建组合见 [S01 报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S01-report.md)
 ，I1 修复后的两 auth JAR 证据独立保存，不与初轮构件混用。
 
 默认 WebFlux 为显式手动装配并复用外部 locale resolver；原生认证当前验收 MVC。PostgreSQL 证据覆盖提交/回滚和应用/EMF
@@ -563,15 +724,15 @@ running=true。cache、crypto、logs、mybatisplus、Javalin 在 runtime 的 POM
 
 回退使用 R07-before 快照恢复本批两个旧模块、runtime、经协调的共享命令钩子和测试，恢复旧 GAV
 解析即可；本批没有数据库迁移、分支操作、提交、发布或部署。当前测试、未重编译旧客户端及 JAR
-单一类提供者证据见 R07 报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R07-report.md`）
-。本批已通过独立审查及Fix1复审（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R07-fix1-review.md`）
+单一类提供者证据见 [R07 报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R07-report.md)
+。本批已通过独立审查及[Fix1复审](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R07-fix1-review.md)
 ：显式投影成功启动后才发布本实例
 SPI/GuiceContext，失败保留先前状态并释放本次调度资源。初轮1,227项是Fix1前证据；修复后runtime范围106项和当前JAR旧客户端回放通过。Javalin
 四类业务样例仍属于 S02，完整三线及混合/部署回退矩阵属于 R13/R14。
 
 ## S02：Guice/Javalin 四类消费入口（2026-11-18）
 
-四个既有模块已通过独立审查及 I1 复审（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S02-fix1-review.md`）
+四个既有模块已通过独立审查及 [I1 复审](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S02-fix1-review.md)
 。default 的 main 使用直接共享业务的 startBasic，不要求认证、命令总线或投影；旧 start/startJdbc 的入口与所有权行为保留。CQRS
 使用 R07 basic 与显式投影、既有 JDBC/Outbox/JPA EventStore/位置存储；源位置空洞、查询提交后检查点失败、重试及关闭重开均有真实
 PostgreSQL HTTP 证据。
@@ -583,7 +744,7 @@ Order 路由。
 Sa-Token/Shiro 使用原生引擎与共享 Order，保留既有 RBAC、DTO、折扣和 Goods。I1
 修复把权限选择放到实际匹配路由之后：普通与尾斜杠取消路径均验证无权限403且订单不变、有权限真实取消成功；Servlet finally
 清理保留。Sa-Token 内存示例关闭后台定时清扫并保留访问时过期，避免保存旧 DAO 时的 getter 意外创建线程；只读 nullable 旧 DAO
-与原生恢复行为见报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S02-report.md`）。
+与原生恢复行为见[报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S02-report.md)。
 
 初轮40模块/1,976项 verify 是后续 DAO/权限修复前证据；当前 auth 完整 verify
 为201+157项全通过，新两JAR权限探针与四入口运行时依赖打包检查分别保存，均实际关闭端口并自然退出。旧 RBAC
@@ -644,14 +805,14 @@ delegate；旧 GAV 混用时继续由旧 manager 负责唯一管线。
 
 除默认 verify 外，必须执行旧 projection 模块的 `mixed-durable-test` profile 原生回归；默认 verify 不覆盖该组合。精确命令和隔离方式见
 `ddd4j-data/ddd4j-data-projection-quarkus/src/test/README.md`。Fix1
-已通过独立复审（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R08-fix1-review.md`），I1/I2 均已关闭，新增
+已通过[独立复审](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R08-fix1-review.md)，I1/I2 均已关闭，新增
 Critical/Important 为0。普通回归74项通过，默认跳过的1个新增专属用例由附加 profile
 实际1/1执行闭合；当前JAR20条定点结果符合预期。初轮1,170项及冻结客户端4次运行仍保留原时点，未冒充修复后全量重跑。失败启动清理已有
 warning 留作后续 Minor，未声称解决；S03/R13/R14和native-image等原限制不变。
 
 ## S03：Quarkus 四类消费入口（2026-11-18）
 
-四个既有样例已通过独立审查（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S03-review.md`）
+四个既有样例已通过[独立审查](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S03-review.md)
 ，无阻塞发现。default原`/api/orders`保持，默认免强制Bearer；原策略可显式启用，原Web幂等缓存通过现有CacheKit装配。auth原
 `/orders`
 复用共享Order，保留DTO/币种/明细/折扣/Goods/RBAC；Shiro原匿名列表200是明确的只读兼容例外，写及详情仍原生鉴权。同步原生REST的成功、401/403、业务异常、退出和客户端取消均有只读清理观察，未代验任意异步线程传播。
@@ -660,7 +821,7 @@ CQRS原`/orders`、`/api/orders/query`为内存/缓存兼容路径；新增`/sam
 ID及真实source position；旧事件是失效通知，处理器读已提交订单快照，并非事件溯源重建。订单/Outbox本地事务、事件JTA及查询本地事务/checkpoint
 JTA各自边界保留，通过幂等重试覆盖查询已提交但检查点失败和Outbox确认回滚窗口，未宣称跨资源原子性。
 
-四样例有效244测试全部通过，规定构建与受影响续跑的历史失败原样保留。四个实际fast-jar、CQRS同库第二JVM共5次运行已验证HTTP/读模型/关闭；events3/next4/queries1重开不变，关闭为主动SIGTERM143及端口释放。47个内部运行依赖实例与当前reactor产物相同。详细命令、时间边界、源码/748实际JAR指纹与环境修正见报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S03-report.md`）
+四样例有效244测试全部通过，规定构建与受影响续跑的历史失败原样保留。四个实际fast-jar、CQRS同库第二JVM共5次运行已验证HTTP/读模型/关闭；events3/next4/queries1重开不变，关闭为主动SIGTERM143及端口释放。47个内部运行依赖实例与当前reactor产物相同。详细命令、时间边界、源码/748实际JAR指纹与环境修正见[报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S03-report.md)
 。默认/auth与支付幂等键仍为内存示例；多节点协调、跨进程幂等键、native-image、CI和生产未代验。模块README的一处Shiro登录表述矛盾作为非阻塞文档项留待最终收尾，代码的公开列表例外已验收。
 
 ### R09 / M07—M08：Micronaut 兼容委派（2026-11-18，已通过独立审查与 Fix1 复核）
@@ -688,7 +849,7 @@ JTA各自边界保留，通过幂等重试覆盖查询已提交但检查点失�
 Fix1 仅在旧 `ddd4j-data-projection-micronaut` POM 恢复原有 `ddd4j-data-projection` compile 依赖，确保旧消费者仍可使用
 `ProjectionHandler`、`ProjectionHandlerRegistry`、`ProjectionDispatcher`；新 runtime 不反向依赖 data。无 parent、仅声明该旧
 GAV 的独立消费者，真实 Maven 依赖闭包下先编译失败，再经单 POM 修复后 package/运行成功；未手工补 JAR 或借用冻结夹具总
-classpath。定点复审（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R09-fix1-review.md`）确认 I1 关闭，新增
+classpath。[定点复审](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R09-fix1-review.md)确认 I1 关闭，新增
 Critical/Important 为0。
 
 验证时点分开记录：规定构建702测试通过但 Javadoc 失败、文档修正续跑403（重叠16）；生命周期修复后72项通过；最后 DST
@@ -710,8 +871,8 @@ PostgreSQL/JPA/JDBC 验证跨资源幂等恢复，未声称 JTA/跨资源原子�
 有效聚合证据为248 suites/1,361
 tests，其中四样例9项；不同失败/续跑/仅导入整理后跳测试打包的时点保留。当前生产JAR46项HTTP断言、5次成功main关闭和容器/应用同库重开通过：订单PAID/20、检查点
 `micronaut-orders|4`
-保持。成功main均主动SIGTERM143，另一次旧动态端口启动失败exit1单列。全仓record检查与OWASP限制仍由R14处理，不以本批样例通过代替。详见报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S04-report.md`）
-及独立审查（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S04-review.md`）
+保持。成功main均主动SIGTERM143，另一次旧动态端口启动失败exit1单列。全仓record检查与OWASP限制仍由R14处理，不以本批样例通过代替。详见[报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S04-report.md)
+及[独立审查](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S04-review.md)
 。当前样例聚合29项=7共享+22入口，剩余6项认证入口由S05—S07交付。
 
 ## R10 / M09—M10 Helidon 迁移交付（2026-11-18，已通过独立审查）
@@ -748,7 +909,7 @@ tests，其中四样例9项；不同失败/续跑/仅导入整理后跳测试打
 
 R10 独立规格与质量审查通过，C0/I0/M1。验证时点为初版规定 verify 1,106项、取消修复后57项、最终 runtime/web
 41项；最终11次原生运行全部退出0，不将这些计数相加。借用调度器不被关闭有源码所有权分支依据，但现有关闭后 schedule/cancel
-探针尚不足以证明任务实际执行，强化断言保留至R14。旧基线客户端可运行也不代表新版本写入后切回旧构件的完整持久数据回退，该项保留至R13。S05四业务样例与全仓record/OWASP/三线/CI/生产仍开放。详见独立审查（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R10-review.md`）。
+探针尚不足以证明任务实际执行，强化断言保留至R14。旧基线客户端可运行也不代表新版本写入后切回旧构件的完整持久数据回退，该项保留至R13。S05四业务样例与全仓record/OWASP/三线/CI/生产仍开放。详见[独立审查](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R10-review.md)。
 
 ### S05：Helidon 四类样例（2026-11-18，已通过独立审查）
 
@@ -761,9 +922,9 @@ Runner和独立读表；查询无写侧回退，实际验证append/ack、query/c
 38模块规定verify一次成功，249 suites/1,342
 tests无失败/错误/跳过；后续nullable权限数据源恢复修复只复验两认证模块3项，当前四样例10项全通过。5个实际main、46次HTTP和同PostgreSQL容器/应用重开通过，检查点
 `helidon-orders|4`
-保持，5进程均SIGTERM143并关闭端口。源码/实际运行依赖指纹及验证时点见报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S05-report.md`）。
+保持，5进程均SIGTERM143并关闭端口。源码/实际运行依赖指纹及验证时点见[报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S05-report.md)。
 
-独立审查（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S05-review.md`）
+[独立审查](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S05-review.md)
 为C0/I0/M1：两认证各24次FINISHED是聚合记录，不能独立对应到断连请求；R14补该请求的专属完成信号和只读清理断言，不把聚合记录宣称为逐请求证明。产品cleanup无已发现缺陷。S04前身同一nullable数据源恢复问题另列最终定点修复；全仓record、OWASP、三线与CI继续开放。当前聚合31项=7共享+24场景，S06/S07仍需补4项认证入口并逐项验收。
 
 ## R11 / M11—M12 Vert.x 迁移交付（2026-11-18，已通过独立审查及复审）
@@ -811,8 +972,8 @@ callable、默认产品main及CQRS实际timer
 SQL锁下关闭证明通过。初轮六个main/38次HTTP为旧runtime时点；修复后两个产品main退出143、驱动0，原生timer在锁释放前close保持pending/checkpoint0，释放后读模型1行/checkpoint2才关闭。未重跑未变auth和上游，不把历史全量冒充新runtime全量。
 
 初轮普通Docker卷启动失败、错误busy409驱动断言、首次CQRS
-verbose日志被覆盖均保留；现有tmpfs仅证明同运行数据库上的JVM重开，不证明DB/容器重启。优雅关闭等待已接纳任务，没有永久阻塞任务的强制超时策略。完整来源/当前构件/命令/分层证据见报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S06-report.md`）
-和独立审查及复审（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S06-review.md`）
+verbose日志被覆盖均保留；现有tmpfs仅证明同运行数据库上的JVM重开，不证明DB/容器重启。优雅关闭等待已接纳任务，没有永久阻塞任务的强制超时策略。完整来源/当前构件/命令/分层证据见[报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S06-report.md)
+和[独立审查及复审](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S06-review.md)
 。本批最终C0/I0/M0；当前样例33项=7共享+26入口，Dropwizard仍缺两个认证入口，R12/S07及R00/R13—R15继续开放。
 
 ## R12 / M13—M14 Dropwizard 迁移（2026-11-18，已通过独立审查）
@@ -846,7 +1007,7 @@ owner与后任owner保护有测试。
 原生Jetty/Managed验证数据库锁阻塞HTTP、已进入timer和启动失败的资源顺序；采用原生5秒调度器/30秒Jetty关闭期限，未承诺超限仍完整排空。独立提交以消息ID去重、UPSERT及失败不推进位置恢复；单实例专用Order
 EventStore+Outbox、内存支付幂等和旧memory模式均明确标注，无新schema/字段/迁移。
 规定verify初轮1,339项后因Javadoc失败，修注释仅恢复三模块22项，去重253类/1,348项全部通过；四样例26项。当前四JAR的5次main
-JVM/36次HTTP通过，实际失败位置0→重试4→同库JVM重开PAID/4及timer推进；5进程SIGTERM143，tmpfs数据库不证明容器/断电恢复。源码、JAR/实际CP、日志与检查见报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S07-report.md`）、独立审查（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S07-review.md`）
+JVM/36次HTTP通过，实际失败位置0→重试4→同库JVM重开PAID/4及timer推进；5进程SIGTERM143，tmpfs数据库不证明容器/断电恢复。源码、JAR/实际CP、日志与检查见[报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S07-report.md)、[独立审查](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-S07-review.md)
 。C0/I0/M3：错误状态断言精度和两处平台注释留R14定点收尾，继承的版本告警归依赖治理。当前35模块=7共享+28框架场景；R00三线基线、R13完整兼容/回退、R14/R15整体门禁仍开放。未提交、推送或部署。
 
 ## R13：当前 JDK17 旧坐标、公开 API 和停机数据回退证据（2026-11-18，待独立审查）
@@ -875,25 +1036,25 @@ JVM/36次HTTP通过，实际失败位置0→重试4→同库JVM重开PAID/4及ti
 | M14 | ddd4j-data-projection-dropwizard         | 旧立面依赖 runtime-dropwizard，公开 ProjectionDispatcher 闭包保留                    | 新 Bundle.withProjection 显式接线；旧 factory 不自动注册 Managed，应用继续负责旧生命周期；持久层显式选择  |
 
 每个 M 的三种消费闭包与实际 JAR
-哈希见 consumer-closures.json（`.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/consumer-closures.json`）
+哈希见 [consumer-closures.json](.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/consumer-closures.json)
 ；14 个旧客户端原字节各在 old/mixed
-运行共28次，另做14份独立源码编译。21个旧公开类型的87条构造器/公开及受保护方法/字段等签名在候选含继承面均保留，详见 API比较（`.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/api-surface-comparison.json`）
+运行共28次，另做14份独立源码编译。21个旧公开类型的87条构造器/公开及受保护方法/字段等签名在候选含继承面均保留，详见 [API比较](.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/api-surface-comparison.json)
 。源兼容和二进制兼容分别计数，不用 relocation 声明替代运行。
 
 实际停机回退使用每平台一份旧 H2 库副本：候选 JpaEventStore 追加事件21并将旧位置10推进21；进程结束后，完整冻结旧 core、旧平台
 manager、旧 JPA EventStore/位置仓库读取候选
-JSON/Java序列化数据并追加22、推进21→22；再次切回候选追加23、推进22→23。7×3个阶段均通过，各阶段来源、数据哈希、关闭结果见 data-rollback-results.json（`.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/data-rollback-results.json`）
+JSON/Java序列化数据并追加22、推进21→22；再次切回候选追加23、推进22→23。7×3个阶段均通过，各阶段来源、数据哈希、关闭结果见 [data-rollback-results.json](.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/data-rollback-results.json)
 。所有数据库用 `IFEXISTS=TRUE`/`validate`，不建 schema/字段、不清零、不只用 SQL 查询代替旧实现。平台原生自动装配/定时上下文/单一任务另由当前
 JAR 原生探针验证；该数据链本身使用公开 manager 构造/工厂与显式事务，不能代替所有生产容器/后端验收。
 
 有界 auth-datascope 兼容桥已补齐：auth 显式编译依赖同版本 validation 扩展（2026-11-24 已合并原 data-datascope 模块），旧
 `auth.DataScopeProvider` 扩展中立接口并将其原默认非null策略委派到已有 `nonNullAllowed()`。旧 FQCN、default 方法、匿名实现、自定义策略及
 Spring Bean 名称/按旧类型解析保持；缺 provider 与 null 行为不变。旧 auth JAR/客户端先冻结，旧字节在候选运行通过；RED/GREEN
-和7个受影响测试见 R13报告（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R13-report.md`）。没有改变两种注解身份、两种
+和7个受影响测试见 [R13报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R13-report.md)。没有改变两种注解身份、两种
 License 格式或 validation 职责，data 仍不依赖 Spring。
 
-四种位置存储（JPA/Panache/Jdbi/R2DBC）和五种
-EventStore（ESDB/JPA/Panache/Jdbi/R2DBC）的现有场景及源码全部保留，见 9项保留清单（`.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/nine-storage-scenario-retention.json`）
+当时的四种位置存储（JPA/Panache/Jdbi/R2DBC）和五种
+EventStore（ESDB/JPA/Panache/Jdbi/R2DBC）的现有场景及源码全部保留，见 [9项保留清单](.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/nine-storage-scenario-retention.json)
 。本轮 source-install 的强制测试额外执行 JPA51项全绿（含 PostgreSQL8、MySQL3）、ESDB单测9项全绿，但ESDB
 IT容器启动失败1项，原始失败未隐藏且不计通过。JDK8/21基线、全真实后端、远端CI/安全门禁和主机/容器崩溃耐久性属于R14；本JDK17兼容批不替代它们，也不自行关闭总体退出旧实现门禁。
 
@@ -910,4 +1071,4 @@ C0/I0/M2，产物来源与冻结输入已核验。这里始终为七个 runtime 
 9 个旧模块生产源码与原提交存在差异。JDK8 客户端按首轮、第二轮和 M09 第三轮的最终成功结果汇总，夹具由同一工作快照构建的旧
 JPA 实现生成。
 
-基线供后续候选兼容和数据回退验证。生产数据、实际业务消费者及跨线平台验收仍以相应门禁的证据为准。独立审查及证据入口（`.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R00-cross-line-review.md`）
+基线供后续候选兼容和数据回退验证。生产数据、实际业务消费者及跨线平台验收仍以相应门禁的证据为准。[独立审查及证据入口](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R00-cross-line-review.md)

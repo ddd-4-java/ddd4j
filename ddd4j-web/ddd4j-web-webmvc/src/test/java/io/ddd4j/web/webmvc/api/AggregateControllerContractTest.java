@@ -16,6 +16,7 @@ package io.ddd4j.web.webmvc.api;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.MappingKit;
@@ -41,6 +42,48 @@ class AggregateControllerContractTest implements AggregateController {
     private static final String MODEL = "legacy-contract";
 
     private Repository<LegacyAggregate, Serializable> repository;
+
+    static class TypedController extends CRUDController<LegacyAggregate, LegacyQuery> {
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void typedControllerMustResolveRepositoryInEachRequestScope() {
+        var controller = new TypedController();
+        Repository<LegacyAggregate, Serializable> scoped = Mockito.mock(Repository.class);
+        controller.detail("first");
+        RepositoryRegistry.withRepository(LegacyAggregate.class, scoped, () -> controller.detail("second"));
+        controller.detail("third");
+
+        verify(repository).findById("first");
+        verify(scoped).findById("second");
+        verify(repository).findById("third");
+        verify(repository, never()).findById("second");
+    }
+
+    @Test
+    void typedControllerMustUseUpdateOnly() {
+        var aggregate = new LegacyAggregate();
+        new TypedController().update(aggregate);
+        verify(repository).updateById(aggregate);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void typedControllerUsesOneBatchAndKeepsBasicRepositorySupport() {
+        var controller = new TypedController();
+        var models = List.of(new LegacyAggregate(), new LegacyAggregate());
+        AggregateCrudRepository<LegacyAggregate, Serializable> scoped = Mockito.mock(AggregateCrudRepository.class);
+        RepositoryRegistry.withRepository(LegacyAggregate.class, scoped, () -> {
+            controller.saveBatch(models);
+            return null;
+        });
+        verify(scoped).saveBatch(models);
+        verify(scoped, never()).save(any());
+        controller.saveBatch(models);
+        models.forEach(model -> verify(repository).save(model));
+    }
 
     @BeforeEach
     @SuppressWarnings("unchecked")
