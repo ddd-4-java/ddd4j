@@ -309,7 +309,7 @@ class NativeAuthHttpTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>paid.path("orderState").asText()</code> \u7b49\u4e8e <code>"CONFIRMED"</code>\uff0c<code>driver.request("GET", ORDERS + id, null, Map.of()).path("paidAmountCent").asLong()</code> \u7b49\u4e8e <code>1000</code>\uff0c<code>anonymous.create("NOAUTH", Map.of())</code> \u629b\u51fa <code>SecurityException.class</code>\u3002 */
+    /** \u9a8c\u8bc1<code>paid.path("orderState").asText()</code> \u7b49\u4e8e <code>"CONFIRMED"</code>\uff0c<code>driver.request("GET", ORDERS + id, null, ImmutableMap.of()).path("paidAmountCent").asLong()</code> \u7b49\u4e8e <code>1000</code>\uff0c<code>anonymous.create("NOAUTH", ImmutableMap.of())</code> \u629b\u51fa <code>SecurityException.class</code>\u3002 */
     @Test
     void originalOrderRoutesUseSharedOrderAndMutateBusiness() {
         try (io.ddd4j.sample.javalin.shiro.JavalinShiroApplication.Application application = start(0)) {

@@ -15,23 +15,29 @@
 package io.ddd4j.data.mybatis.repository;
 
 import java.util.stream.Collectors;
-
+import lombok.val;
+import com.google.common.collect.ImmutableList;
+import io.ddd4j.annotation.orm.DomainField;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.cqrs.query.QueryOrder;
+import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainModel;
-import io.ddd4j.core.ddd.model.DomainObjectMapper;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
+import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.core.ddd.repository.Repository;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.kit.lang.BeanKit;
+import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.ibatis.binding.MapperMethod;
 import org.apache.ibatis.binding.MapperProxy;
@@ -47,12 +53,10 @@ import org.apache.ibatis.session.SqlSession;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
-import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Proxy;
-import java.lang.reflect.Type;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.Objects;
 
 /**
  * 原生 MyBatis 轨道的聚合仓储基类（五泛型，对齐 mybatisplus 模块）。
@@ -71,30 +75,27 @@ import java.util.Objects;
 @Slf4j
 @SuppressWarnings({"unchecked"})
 public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
-        implements Repository<M, ID>, DomainObjectMapper<M, P>, Serializable {
+        extends AbstractAggregateRepository<M, P, Q, ID>
+        implements AggregateCrudRepository<M, ID>, Serializable {
 
-    /** 聚合根模型类型。 */
-    protected final Class<M> modelClass;
-    /** 持久化对象类型。 */
-    protected final Class<P> persistenceClass;
-    /** 查询对象类型。 */
-    protected final Class<? extends Query<M>> queryClass;
-    /** 领域模型的属性映射信息。 */
+    /**
+     * 领域模型的属性映射信息。
+     */
     protected final DomainModelInfo<M> domainModelInfo;
-    /** MyBatis 持久化映射器。 */
+    /**
+     * MyBatis 持久化映射器。
+     */
     @Getter
-    @Setter
     protected MP baseMapper;
 
     // ========================= 构造器 =========================
 
-    /** 根据泛型参数推断模型与持久化对象类型。 */
+    /**
+     * 根据泛型参数推断模型与持久化对象类型。
+     */
     protected MybatisAggregateRepository() {
-        this.modelClass = resolveClassArg(1);
-        this.persistenceClass = resolveClassArg(2);
-        this.queryClass = resolveClassArg(3);
-        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceClass, this::toColumn);
-        registerToRegistry();
+        super(Scope.GLOBAL);
+        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceObjectClass, this::toColumn);
     }
 
     /**
@@ -104,32 +105,29 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      */
     protected MybatisAggregateRepository(MP baseMapper) {
         this();
-        this.baseMapper = baseMapper;
+        setBaseMapper(baseMapper);
     }
 
     /**
      * 使用显式模型类型和 MyBatis 映射器创建仓库。
      *
-     * @param baseMapper MyBatis 映射器
-     * @param modelClass 聚合根模型类型
-     * @param persistenceClass 持久化对象类型
+     * @param baseMapper       MyBatis 映射器
+     * @param modelClass       聚合根模型类型
+     * @param persistenceObjectClass 持久化对象类型
      */
-    protected MybatisAggregateRepository(MP baseMapper, Class<M> modelClass, Class<P> persistenceClass) {
-        this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper must not be null");
-        this.modelClass = Objects.requireNonNull(modelClass, "modelClass must not be null");
-        this.persistenceClass = Objects.requireNonNull(persistenceClass, "persistenceClass must not be null");
-        this.queryClass = null;
-        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceClass, this::toColumn);
-        registerToRegistry();
+    protected MybatisAggregateRepository(MP baseMapper, Class<M> modelClass, Class<P> persistenceObjectClass) {
+        super(Scope.GLOBAL, modelClass, persistenceObjectClass);
+        this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceObjectClass, this::toColumn);
+        setBaseMapper(baseMapper);
     }
 
-    /** inherit\u3002 */
-    private void registerToRegistry() {
-        if (Objects.nonNull(modelClass) && Objects.nonNull(queryClass)) {
-            RepositoryRegistry.register(modelClass, queryClass, this);
-        } else if (Objects.nonNull(modelClass)) {
-            RepositoryRegistry.register(modelClass, this);
-        }
+    /**
+     * 注入宿主管理的 Mapper 后，充血模型和查询才能使用本仓储。
+     * @param baseMapper 业务映射器
+     */
+    public final void setBaseMapper(MP baseMapper) {
+        this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper");
+        registerToRegistry();
     }
 
     // ========================= Repository SPI 实现 =========================
@@ -151,65 +149,82 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     }
 
     /**
-     * 写入或更新给定的领域对象或存储记录。
+     * 插入新聚合并回填生成字段。已有聚合通过 updateById 或 saveOrUpdate 写入。
      *
-     * <p>MyBatis 实现调用 <code>toPersistenceObject(aggregate)</code>。</p>
-     *
-     * @param aggregate 传给 <code>toPersistenceObject(aggregate)</code>
-     * @return 实际返回<code>toModel(po)</code>
+     * @param aggregate 待持久化的聚合
+     * @return 带主键的新聚合
      */
     @Override
     public M save(M aggregate) {
-        Objects.requireNonNull(aggregate, "aggregate must not be null");
-        P po = toPersistenceObject(aggregate);
-        insertFill(po);
-        if (shouldInsert(po)) {
-            baseMapper.insert(po);
-        } else {
-            updateFill(po);
-            baseMapper.updateById(po);
-        }
-        return toModel(po);
+        Objects.requireNonNull(aggregate, "aggregate");
+        P row = toPersistenceObject(aggregate);
+        return toModel(insertRow(row));
     }
 
     /**
-     * \u4ec5\u6309\u4e3b\u952e\u66f4\u65b0\uff08\u4e0d\u63d2\u5165\uff09\uff0c\u5bf9\u9f50 {@code BaseMapper.updateById}\u3002
+     * 校验 Mapper 的唯一主键映射，再执行插入及生成键回填。
      *
-     * @param aggregate \u5f85\u5199\u5165\u7684\u805a\u5408
-     * @return \u66f4\u65b0\u540e\u7684\u805a\u5408
+     * @param row 待插入的行
+     * @return 带主键的持久化行
+     */
+    protected P insertRow(P row) {
+        persistenceIdProperty();
+        insertFill(row);
+        baseMapper.insert(row);
+        return row;
+    }
+
+    /**
+     * 仅按主键更新（不插入），对齐 {@code BaseMapper.updateById}。
+     *
+     * @param aggregate 待写入的聚合
+     * @return 更新后的聚合
      */
     @Override
     public M updateById(M aggregate) {
-        Objects.requireNonNull(aggregate, "aggregate must not be null");
-        P po = toPersistenceObject(aggregate);
-        updateFill(po);
-        baseMapper.updateById(po);
-        return toModel(po);
+        Objects.requireNonNull(aggregate, "aggregate");
+        P row = toPersistenceObject(aggregate);
+        updateFill(row);
+        return Objects.nonNull(aggregate.id()) && baseMapper.updateById(row) > 0 ? toModel(row) : null;
     }
 
     /**
-     * \u4e3b\u952e\u5b58\u5728\u5219\u66f4\u65b0\uff0c\u5426\u5219\u63d2\u5165\uff08\u4e0e {@code save} \u540c\u4e3a upsert \u8bed\u4e49\uff09\u3002
+     * 主键存在则更新，否则插入。
      *
-     * @param aggregate \u5f85\u5199\u5165\u7684\u805a\u5408
-     * @return \u63d2\u5165\u6216\u66f4\u65b0\u540e\u7684\u805a\u5408
+     * @param aggregate 待写入的聚合
+     * @return 插入或更新后的聚合
      */
     @Override
     public M insertOrUpdate(M aggregate) {
-        return save(aggregate);
+        Objects.requireNonNull(aggregate, "aggregate");
+        P row = toPersistenceObject(aggregate);
+        if (shouldInsert(row)) {
+            insertFill(row);
+            baseMapper.insert(row);
+        } else {
+            updateFill(row);
+            if (baseMapper.updateById(row) == 0) {
+                return null;
+            }
+        }
+        return toModel(row);
     }
 
     /**
-     * \u6309\u6807\u8bc6\u5220\u9664\u3002
+     * 按标识删除。
      *
-     *  <p>\u5bf9\u6709\u6548\u4e3b\u952e\u8c03\u7528\u5177\u4f53\u4ed3\u50a8\u7ed1\u5b9a\u7684\u5220\u9664 SQL\u3002</p>
+     * <p>对有效主键调用具体仓储绑定的删除 SQL。</p>
      *
-     * @param id \u805a\u5408\u4e3b\u952e
+     * @param id 聚合主键
      */
     @Override
     public void deleteById(ID id) {
-        if (Objects.nonNull(id)) {
-            deleteRow(id);
-        }
+        removeById(id);
+    }
+
+    @Override
+    public boolean removeById(ID id) {
+        return Objects.nonNull(id) && deleteRow(id) > 0;
     }
 
     /**
@@ -225,16 +240,26 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         if (Objects.isNull(ids) || ids.isEmpty()) {
             return Collections.emptyList();
         }
-        return convert(baseMapper.selectBatchIds((Collection<? extends Serializable>) ids));
+        MetaObject proxy = mapperProxy();
+        if (Objects.nonNull(proxy)) {
+            Configuration config = ((SqlSession) proxy.getValue("sqlSession")).getConfiguration();
+            Class<?> type = (Class<?>) proxy.getValue("mapperInterface");
+            boolean mapped = config.hasStatement(type.getName() + ".selectBatchIds") || ClassUtils.getAllInterfaces(type)
+                    .stream().anyMatch(parent -> config.hasStatement(parent.getName() + ".selectBatchIds"));
+            if (!mapped && !ReflectKit.getPublicMethod(type, "selectBatchIds", Collection.class).isDefault()) {
+                return ids.stream().distinct().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toList());
+            }
+        }
+        return convert(baseMapper.selectBatchIds(ids));
     }
 
     /**
-     * \u6309\u6807\u8bc6\u6279\u91cf\u5220\u9664\u3002
+     * 按标识批量删除。
      *
-     *  <p>\u4e0e {@link #deleteById(Serializable)} \u76f8\u540c\uff0c\u5220\u9664 SQL \u5fc5\u987b\u7531\u4e1a\u52a1\u4ed3\u50a8\u663e\u5f0f\u5b9e\u73b0\u3002
+     * <p>与 {@link #deleteById(Serializable)} 相同，删除 SQL 必须由业务仓储显式实现。
      *
-     * @param ids \u5f85\u5220\u9664\u7684\u805a\u5408\u4e3b\u952e\u96c6\u5408
-     * @return \u5220\u9664\u64cd\u4f5c\u5f71\u54cd\u7684\u8bb0\u5f55\u6570
+     * @param ids 待删除的聚合主键集合
+     * @return 删除操作影响的记录数
      */
     @Override
     public int deleteByIds(Collection<ID> ids) {
@@ -255,16 +280,9 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     @Override
     public List<M> saveBatch(Collection<M> aggregates) {
         if (Objects.isNull(aggregates) || aggregates.isEmpty()) {
-            return Collections.emptyList();
+            return ImmutableList.of();
         }
-        List<M> result = new ArrayList<>(aggregates.size());
-        for (M aggregate : aggregates) {
-            P po = toPersistenceObject(aggregate);
-            insertFill(po);
-            baseMapper.insert(po);
-            result.add(toModel(po));
-        }
-        return result;
+        return ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.toList());
     }
 
     /**
@@ -284,8 +302,9 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         for (M aggregate : aggregates) {
             P po = toPersistenceObject(aggregate);
             updateFill(po);
-            baseMapper.updateById(po);
-            count++;
+            if (Objects.nonNull(aggregate.id())) {
+                count += baseMapper.updateById(po);
+            }
         }
         return count;
     }
@@ -305,8 +324,9 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         }
         int count = 0;
         for (M aggregate : aggregates) {
-            save(aggregate);
-            count++;
+            if (Objects.nonNull(insertOrUpdate(aggregate))) {
+                count++;
+            }
         }
         return count;
     }
@@ -364,7 +384,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         long size = query.getSize();
         long offset = size > 0 ? Math.multiplyExact(current - 1, size) : 0;
         List<M> records = convert(selectRows(query, offset, size));
-        fill(query, records);
+        fillRequested(query, records);
         return Page.succeed(records, countRows(query), current, size);
     }
 
@@ -392,7 +412,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     @Override
     public Optional<M> findFirst(Query<M> query) {
         List<M> list = convert(selectRows(Objects.requireNonNull(query, "query"), 0, 1));
-        fill(query, list);
+        fillRequested(query, list);
         return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
 
@@ -407,18 +427,29 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     @Override
     public List<M> findList(Query<M> query) {
         List<M> records = convert(selectRows(Objects.requireNonNull(query, "query"), 0, -1));
-        fill(query, records);
+        fillRequested(query, records);
         return records;
     }
 
+    private void fillRequested(Query<M> query, List<M> records) {
+        if (!records.isEmpty() && query.shouldFill()) {
+            fill(query, records);
+        }
+    }
+
     /**
-     * 通过<code>findList(query).stream()</code>、<code>findList(query)</code>处理当前调用。
+     * 带投影时在原生 Mapper 的可见行上统计。普通查询保留聚合映射与回填。
      *
      * @param query 交给查询处理器或仓储的查询条件
      * @return 此操作产生的<code>List&lt;Map&lt;String, Object&gt;&gt;</code>结果
      */
     @Override
     public List<Map<String, Object>> maps(Query<M> query) {
+        if (query.hasProjections()) {
+            val items = query.getProjections();
+            List<Map<String, Object>> results = queryMapper(query, 0, -1, false);
+            return results.stream().map(row -> QueryProjection.namedRow(items, row)).collect(Collectors.toList());
+        }
         return findList(query).stream()
                 .map(this::toMap)
                 .collect(java.util.stream.Collectors.toList());
@@ -430,20 +461,20 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      * <p>MyBatis 实现调用 <code>findList(query)</code>。</p>
      *
      * @param aggregate 传给 <code>toPersistenceObject((M)aggregate)</code>
-     * @param query 交给查询处理器或仓储的查询条件
-     * @return 实际返回<code>!targets.isEmpty()</code>
+     * @param query     交给查询处理器或仓储的查询条件
+     * @return Mapper 实际更新至少一行时为 true
      */
     @Override
     public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
-        // 默认行为：逐条匹配后更新
         List<M> targets = findList(query);
+        boolean updated = false;
         for (M target : targets) {
             P po = toPersistenceObject((M) aggregate);
             updateFill(po);
             setIdValue(po, target);
-            baseMapper.updateById(po);
+            updated |= baseMapper.updateById(po) > 0;
         }
-        return !targets.isEmpty();
+        return updated;
     }
 
     /**
@@ -479,22 +510,109 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
 
     /**
      * 执行业务 Mapper 的查询 SQL。实现须拒绝不能翻译的条件，并为分页指定稳定顺序。
-     * @param query 领域查询，null 表示无额外条件
+     *
+     * @param query  领域查询，null 表示无额外条件
      * @param offset 从零开始的偏移量
-     * @param limit 最大行数，负数表示不分页
+     * @param limit  最大行数，负数表示不分页
      * @return 满足条件的持久化对象
      */
-    protected abstract List<P> selectRows(Query<M> query, long offset, long limit);
+    protected List<P> selectRows(Query<M> query, long offset, long limit) {
+        if (Objects.nonNull(query)) {
+            query.requireEntityQuery();
+        }
+        if (limit == 0) {
+            return ImmutableList.of();
+        }
+        return queryMapper(query, offset, limit, false);
+    }
 
     /**
      * 用与 selectRows 相同的过滤条件统计可见记录，忽略分页参数。
+     *
      * @param query 领域查询，null 表示无额外条件
      * @return 数据库中的匹配记录数
      */
-    protected abstract long countRows(Query<M> query);
+    protected long countRows(Query<M> query) {
+        if (Objects.nonNull(query)) {
+            query.requireEntityQuery();
+        }
+        return this.<Long>queryMapper(query, 0, -1, true).get(0);
+    }
+
+    private <T> List<T> queryMapper(Query<M> query, long offset, long limit, boolean count) {
+        MetaObject proxy = Objects.requireNonNull(mapperProxy(), "Native conditional queries require a mapped selectList");
+        SqlSession session = (SqlSession) proxy.getValue("sqlSession");
+        Class<?> mapperType = (Class<?>) proxy.getValue("mapperInterface");
+        MappedStatement base = mappedStatement(session.getConfiguration(), mapperType, "selectList");
+        val resultMap = base.getResultMaps().get(0);
+        List<LambdaCondition> orders = count || Objects.isNull(query) ? ImmutableList.of()
+                : QueryOrder.resolve(query, persistenceObjectClass, name -> sortProperty(name, resultMap));
+        MapperSelectQuery compiled = new MapperSelectQuery(session, base.getBoundSql(null), query, condition -> queryColumn(condition, resultMap),
+                name -> domainColumn(name, resultMap), offset, limit, count, orders, !count && limit >= 0
+                        ? columnForProperty(defaultSortProperty(resultMap), resultMap) : null);
+        return compiled.execute(session, base, count);
+    }
+
+    private String sortProperty(String name, ResultMap resultMap) {
+        for (val field : resultMap.getResultMappings()) {
+            if (name.equalsIgnoreCase(field.getColumn())) {
+                return field.getProperty();
+            }
+        }
+        return FieldUtils.getAllFieldsList(persistenceObjectClass).stream().map(Field::getName)
+                .filter(property -> name.equals(property) || name.equalsIgnoreCase(toColumn(property)))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown default sort field: " + name));
+    }
+
+    private String defaultSortProperty(ResultMap resultMap) {
+        return resultMap.getIdResultMappings().stream().filter(m -> m.getFlags().contains(ResultFlag.ID))
+                .map(ResultMapping::getProperty).findFirst().orElseGet(() ->
+                        Objects.nonNull(FieldUtils.getField(persistenceObjectClass, "id", true)) ? "id" : persistenceIdProperty());
+    }
+
+    private String queryColumn(LambdaCondition condition, ResultMap rows) {
+        condition.propertyRef().requireCompatible(modelClass, persistenceObjectClass);
+        String property = condition.property();
+        if (condition.propertyRef().isPersistence()) {
+            return columnForProperty(property, rows);
+        }
+        return domainColumn(property, rows);
+    }
+
+    private String domainColumn(String property, ResultMap rows) {
+        val info = domainModelInfo.findField(property);
+        if (Objects.isNull(info)) {
+            throw new IllegalArgumentException("Unknown domain query property: " + property);
+        }
+        val mapping = info.getField().getAnnotation(DomainField.class);
+        if (Objects.nonNull(mapping) && StrKit.isNotBlank(mapping.column())) {
+            return checkedColumn(mapping.column());
+        }
+        return columnForProperty(Objects.nonNull(mapping) && StrKit.isNotBlank(mapping.poField())
+                ? mapping.poField() : persistenceProperty(property), rows);
+    }
+
+    private String columnForProperty(String property, ResultMap rows) {
+        String column = rows.getResultMappings().stream().filter(field -> property.equals(field.getProperty()))
+                .map(ResultMapping::getColumn).filter(Objects::nonNull).findFirst().orElseGet(() -> {
+                    if (Objects.isNull(FieldUtils.getField(persistenceObjectClass, property, true))) {
+                        throw new IllegalArgumentException("Unknown persistence query property: " + property);
+                    }
+                    return toColumn(property);
+                });
+        return checkedColumn(column);
+    }
+
+    private String checkedColumn(String column) {
+        if (!column.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+            throw new IllegalArgumentException("Invalid mapped query column: " + column);
+        }
+        return "visible_rows." + column;
+    }
 
     /**
      * 执行业务 Mapper 的单条删除 SQL。
+     *
      * @param id 非空主键
      * @return 受影响行数
      */
@@ -502,6 +620,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
 
     /**
      * 执行业务 Mapper 的批量删除 SQL。
+     *
      * @param ids 非空主键集合
      * @return 受影响行数
      */
@@ -528,9 +647,9 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     /**
      * 将领域模型转换为仓储使用的持久化对象。
      *
-     * <p>MyBatis 实现调用 <code>BeanKit.copy(model, persistenceClass)</code>。</p>
+     * <p>MyBatis 实现调用 <code>BeanKit.copy(model, persistenceObjectClass)</code>。</p>
      *
-     * @param model 传给 <code>BeanKit.copy(model, persistenceClass)</code>
+     * @param model 传给 <code>BeanKit.copy(model, persistenceObjectClass)</code>
      * @return 由领域模型生成的持久化对象
      */
     @Override
@@ -538,7 +657,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         if (Objects.isNull(model)) {
             return null;
         }
-        return BeanKit.copy(model, persistenceClass);
+        return BeanKit.copy(model, persistenceObjectClass);
     }
 
     /**
@@ -603,7 +722,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
             if (field.isAnnotationPresent(io.ddd4j.annotation.orm.OnCreate.class)
                     || field.isAnnotationPresent(io.ddd4j.annotation.orm.TenantId.class)
                     || field.isAnnotationPresent(io.ddd4j.annotation.orm.SystemId.class)) {
-                fillField(po, field);
+                fillField(po, field, false);
             }
         }
     }
@@ -619,21 +738,23 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         }
         for (Field field : FieldUtils.getAllFieldsList(po.getClass())) {
             if (field.isAnnotationPresent(io.ddd4j.annotation.orm.OnUpdate.class)) {
-                fillField(po, field);
+                fillField(po, field, true);
             }
         }
     }
 
     /**
-     * \u6309\u5b57\u6bb5\u7c7b\u578b\u548c\u6ce8\u89e3\u5199\u5165\u7f3a\u7701\u65f6\u95f4\u6216\u5f53\u524d\u79df\u6237\u4fe1\u606f\u3002
-     * @param po \u5f53\u524d\u8981\u5199\u5165\u6216\u586b\u5145\u7684\u6301\u4e45\u5316\u5bf9\u8c61
-     * @param field \u5f85\u5904\u7406\u7684 Java \u53cd\u5c04\u5b57\u6bb5
+     * 按字段类型和注解填充审计时间或当前租户信息。
+     *
+     * @param po    当前要写入或填充的持久化对象
+     * @param field 待处理的 Java 反射字段
+     * @param refreshTime 是否覆盖已有时间
      */
-    private void fillField(P po, Field field) {
+    private void fillField(P po, Field field, boolean refreshTime) {
         try {
             field.setAccessible(true);
-            if (field.getType() == LocalDateTime.class && Objects.isNull(field.get(po))) {
-                field.set(po, LocalDateTime.now());
+            if (field.getType() == LocalDateTime.class && (refreshTime || Objects.isNull(field.get(po)))) {
+                field.set(po, LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
             } else if (field.isAnnotationPresent(io.ddd4j.annotation.orm.TenantId.class)) {
                 String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
                 if (Objects.nonNull(tenantId) && Objects.isNull(field.get(po))) {
@@ -651,11 +772,12 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     }
 
     /**
-     * \u628a\u6587\u672c\u4e0a\u4e0b\u6587\u503c\u8f6c\u6362\u4e3a\u5b57\u6bb5\u58f0\u660e\u652f\u6301\u7684\u5b57\u7b26\u4e32\u6216\u6574\u6570\u7c7b\u578b\u3002
-     * @param po \u5f53\u524d\u8981\u5199\u5165\u6216\u586b\u5145\u7684\u6301\u4e45\u5316\u5bf9\u8c61
-     * @param field \u5f85\u5904\u7406\u7684 Java \u53cd\u5c04\u5b57\u6bb5
-     * @param value \u5f53\u524d\u6761\u4ef6\u64cd\u4f5c\u6570\u6216\u5f85\u5199\u5165\u5b57\u6bb5\u503c
-     * @throws IllegalAccessException \u65e0\u6cd5\u5199\u5165\u76ee\u6807\u53cd\u5c04\u5b57\u6bb5
+     * 把文本上下文值转换为字段声明支持的字符串或整数类型。
+     *
+     * @param po    当前要写入或填充的持久化对象
+     * @param field 待处理的 Java 反射字段
+     * @param value 当前条件操作数或待写入字段值
+     * @throws IllegalAccessException 无法写入目标反射字段
      */
     private void setContextValue(P po, Field field, String value) throws IllegalAccessException {
         if (field.getType() == String.class) {
@@ -697,9 +819,10 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     }
 
     /**
-     * \u5c06\u9886\u57df\u6a21\u578b\u4e3b\u952e\u590d\u5236\u5230\u6301\u4e45\u5316\u5bf9\u8c61\u7684\u4e3b\u952e\u5b57\u6bb5\u3002
-     * @param po \u5f53\u524d\u8981\u5199\u5165\u6216\u586b\u5145\u7684\u6301\u4e45\u5316\u5bf9\u8c61
-     * @param template \u63d0\u4f9b\u4e3b\u952e\u503c\u7684\u9886\u57df\u6a21\u578b
+     * 将领域模型主键复制到持久化对象的主键字段。
+     *
+     * @param po       当前要写入或填充的持久化对象
+     * @param template 提供主键值的领域模型
      */
     private void setIdValue(P po, M template) {
         Serializable id = Objects.requireNonNull(extractId(template), "Matched model must have an identity");
@@ -712,16 +835,20 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
      * @return ResultMap 的显式 ID 属性，或 insert 的 keyProperty；均未声明时兼容 id 约定
      */
     protected String persistenceIdProperty() {
-        if (Proxy.isProxyClass(baseMapper.getClass())
-                && Proxy.getInvocationHandler(baseMapper) instanceof MapperProxy) {
-            // MyBatis 没有公开 Mapper 对应的 SqlSession，使用其 MetaObject 读取代理上下文。
-            MetaObject proxy = SystemMetaObject.forObject(Proxy.getInvocationHandler(baseMapper));
+        MetaObject proxy = mapperProxy();
+        if (Objects.nonNull(proxy)) {
             Configuration configuration = ((SqlSession) proxy.getValue("sqlSession")).getConfiguration();
             Class<?> mapperType = (Class<?>) proxy.getValue("mapperInterface");
             Set<String> properties = new LinkedHashSet<>();
-            MappedStatement select = mappedStatement(configuration, mapperType, "selectById", Serializable.class);
-            for (ResultMap resultMap : select.getResultMaps()) {
-                if (persistenceClass.isAssignableFrom(resultMap.getType())) {
+            // 查询和局部更新不应要求业务额外声明 insert 或 selectById。
+            List<ResultMap> mappings = ImmutableList.of();
+            if (hasStatement(configuration, mapperType, "selectById")) {
+                mappings = mappedStatement(configuration, mapperType, "selectById", Serializable.class).getResultMaps();
+            } else if (hasStatement(configuration, mapperType, "selectList")) {
+                mappings = mappedStatement(configuration, mapperType, "selectList").getResultMaps();
+            }
+            for (ResultMap resultMap : mappings) {
+                if (persistenceObjectClass.isAssignableFrom(resultMap.getType())) {
                     for (ResultMapping mapping : resultMap.getIdResultMappings()) {
                         // 未声明 ID 时 MyBatis 会将所有结果字段作为 idResultMappings，必须检查标志。
                         if (mapping.getFlags().contains(ResultFlag.ID) && StrKit.isNotBlank(mapping.getProperty())) {
@@ -730,7 +857,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
                     }
                 }
             }
-            if (properties.isEmpty()) {
+            if (properties.isEmpty() && hasStatement(configuration, mapperType, "insert")) {
                 String[] keys = mappedStatement(configuration, mapperType, "insert", Object.class).getKeyProperties();
                 if (Objects.nonNull(keys)) {
                     Collections.addAll(properties, keys);
@@ -746,16 +873,31 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         return "id";
     }
 
+    private boolean hasStatement(Configuration configuration, Class<?> mapperType, String method) {
+        return configuration.hasStatement(mapperType.getName() + "." + method)
+                || ClassUtils.getAllInterfaces(mapperType).stream()
+                .anyMatch(parent -> configuration.hasStatement(parent.getName() + "." + method));
+    }
+
+    /** MyBatis Mapper 代理持有当前 SqlSession 和映射接口。 */
+    private MetaObject mapperProxy() {
+        if (Proxy.isProxyClass(baseMapper.getClass()) && Proxy.getInvocationHandler(baseMapper) instanceof MapperProxy) {
+            return SystemMetaObject.forObject(Proxy.getInvocationHandler(baseMapper));
+        }
+        return null;
+    }
+
     /**
-     * \u7531 MyBatis Mapper \u65b9\u6cd5\u53ca\u53c2\u6570\u7c7b\u578b\u5b9a\u4f4d\u5df2\u6ce8\u518c\u7684 SQL \u8bed\u53e5\u3002
-     * @param configuration \u5f53\u524d MyBatis \u6620\u5c04\u914d\u7f6e
-     * @param mapperType \u58f0\u660e\u6301\u4e45\u5316\u64cd\u4f5c\u7684 Mapper \u63a5\u53e3\u7c7b\u578b
-     * @param methodName \u8981\u67e5\u627e\u7684 Mapper \u65b9\u6cd5\u540d\u79f0
-     * @param parameterType Mapper \u65b9\u6cd5\u7684\u53c2\u6570\u7c7b\u578b
-     * @return \u89e3\u6790\u5f97\u5230\u7684 MyBatis \u8bed\u53e5\u914d\u7f6e
+     * 由 MyBatis Mapper 方法及参数类型定位已注册的 SQL 语句。
+     *
+     * @param configuration 当前 MyBatis 映射配置
+     * @param mapperType    声明持久化操作的 Mapper 接口类型
+     * @param methodName    要查找的 Mapper 方法名称
+     * @param parameterType Mapper 方法的参数类型
+     * @return 解析得到的 MyBatis 语句配置
      */
     private MappedStatement mappedStatement(Configuration configuration, Class<?> mapperType,
-                                             String methodName, Class<?> parameterType) {
+                                            String methodName, Class<?>... parameterType) {
         try {
             // 由 MyBatis 自身处理继承 Mapper 的 statement 命名空间。
             MapperMethod.SqlCommand command = new MapperMethod.SqlCommand(configuration, mapperType,
@@ -767,9 +909,10 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     }
 
     /**
-     * \u5c06\u805a\u5408\u5bf9\u8c61\u8f6c\u6362\u4e3a\u5b57\u6bb5\u540d\u548c\u503c\u7ec4\u6210\u7684\u6620\u5c04\u3002
-     * @param model \u5f85\u5904\u7406\u7684\u9886\u57df\u6a21\u578b
-     * @return \u805a\u5408\u7684\u5c5e\u6027\u6620\u5c04
+     * 将聚合对象转换为字段名和值组成的映射。
+     *
+     * @param model 待处理的领域模型
+     * @return 聚合的属性映射
      */
     private Map<String, Object> toMap(M model) {
         Map<String, Object> map = new LinkedHashMap<>();
@@ -781,28 +924,5 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
             }
         }
         return map;
-    }
-
-    /**
-     * \u53cd\u5c04\u89e3\u6790\u6cdb\u578b\u53c2\u6570\u7684\u5b9e\u9645\u7c7b\u578b\u3002
-     *
-     * @param index \u6cdb\u578b\u5b9e\u53c2\u7684\u7d22\u5f15
-     * @param <C> \u89e3\u6790\u5f97\u5230\u7684\u6cdb\u578b\u5b9e\u53c2\u7c7b\u578b
-     * @return \u89e3\u6790\u51fa\u7684\u5b9e\u53c2\u7c7b\u578b
-     */
-    private <C> Class<C> resolveClassArg(int index) {
-        Class<?> current = getClass();
-        while (Objects.nonNull(current) && current != MybatisAggregateRepository.class) {
-            Type superclass = current.getGenericSuperclass();
-            if (superclass instanceof ParameterizedType) {
-                ParameterizedType pt = (ParameterizedType) superclass;
-                Type[] args = pt.getActualTypeArguments();
-                if (index < args.length && args[index] instanceof Class) {
-                    return (Class<C>) args[index];
-                }
-            }
-            current = current.getSuperclass();
-        }
-        return null;
     }
 }

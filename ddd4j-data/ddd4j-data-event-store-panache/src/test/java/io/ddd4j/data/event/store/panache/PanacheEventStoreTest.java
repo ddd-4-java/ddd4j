@@ -4,6 +4,7 @@
  */
 package io.ddd4j.data.event.store.panache;
 
+import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -68,10 +69,10 @@ class PanacheEventStoreTest {
     /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>entityManager.isOpen()</code>\u3001<code>entityManager.close()</code>\u3001<code>entityManagerFactory.isOpen()</code>\u3001<code>entityManagerFactory.close()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
     @AfterEach
     void tearDown() {
-        if (entityManager != null && entityManager.isOpen()) {
+        if (Objects.nonNull(entityManager) && entityManager.isOpen()) {
             entityManager.close();
         }
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }
@@ -107,7 +108,7 @@ class PanacheEventStoreTest {
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\u3002 */
+    /** \u9a8c\u8bc1<code>eventStore.append(ORDER_TYPE, orderId, ImmutableList.of(new OrderCreatedEvent(orderId)), 0)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\u3002 */
     @Test
     void readWithVersionRangeAndConflictShouldFollowCoreContract() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-2");

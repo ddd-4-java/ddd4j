@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Verify five event and message store adapters
+        run: python3 -m unittest discover -s scripts -p test_data_store_matrix.py
       - name: Validate workflow syntax
         uses: reviewdog/action-actionlint@v1
         with:
@@ -268,7 +270,7 @@ jobs:
       - name: Run infrastructure and native Broker integration tests
         run: >-
           ./mvnw -U -Denforcer.skip=true -B
-          -pl ddd4j-cache,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-mq/ddd4j-mq-kafka,ddd4j-samples/ddd4j-sample-order-start,ddd4j-mq/ddd4j-mq-rabbitmq,ddd4j-mq/ddd4j-mq-nats,ddd4j-mq/ddd4j-mq-mqtt,ddd4j-mq/ddd4j-mq-mqtt-mica,ddd4j-mq/ddd4j-mq-activemq,ddd4j-mq/ddd4j-mq-pulsar,ddd4j-mq/ddd4j-mq-tdmq,ddd4j-mq/ddd4j-mq-rocketmq,ddd4j-mq/ddd4j-mq-redis-stream,ddd4j-mq/ddd4j-mq-sqs
+          -pl ddd4j-cache,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-mq/ddd4j-mq-kafka,ddd4j-samples/ddd4j-sample-order-start,ddd4j-data/ddd4j-data-event-store-jpa,ddd4j-data/ddd4j-data-event-store-mybatis,ddd4j-data/ddd4j-data-event-store-mybatisplus,ddd4j-data/ddd4j-data-event-store-panache,ddd4j-data/ddd4j-data-event-store-r2dbc,ddd4j-data/ddd4j-data-mq-store-jpa,ddd4j-data/ddd4j-data-mq-store-mybatis,ddd4j-data/ddd4j-data-mq-store-mybatisplus,ddd4j-data/ddd4j-data-mq-store-panache,ddd4j-data/ddd4j-data-mq-store-r2dbc,ddd4j-mq/ddd4j-mq-rabbitmq,ddd4j-mq/ddd4j-mq-nats,ddd4j-mq/ddd4j-mq-mqtt,ddd4j-mq/ddd4j-mq-mqtt-mica,ddd4j-mq/ddd4j-mq-activemq,ddd4j-mq/ddd4j-mq-pulsar,ddd4j-mq/ddd4j-mq-tdmq,ddd4j-mq/ddd4j-mq-rocketmq,ddd4j-mq/ddd4j-mq-redis-stream,ddd4j-mq/ddd4j-mq-sqs
           -am clean test
       - name: Run Redis Stream native causality tests
         shell: bash

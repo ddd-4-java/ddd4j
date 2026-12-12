@@ -15,7 +15,7 @@
 package io.ddd4j.spring.delivery;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.mq.delivery.jpa.JpaMQOutboxStore;
+import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.mq.integration.OutboxIntegrationEventWriter;
 import io.ddd4j.mq.integration.PublishResult;

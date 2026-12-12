@@ -14,6 +14,8 @@
  */
 package io.ddd4j.core.cqrs.readmodel.handler;
 
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.cqrs.readmodel.*;
@@ -156,7 +158,7 @@ class ProjectionDispatcherTest {
         assertThat(view.getStreamId()).isEqualTo("first");
         assertThat(view.getEventTypes()).containsExactly("OrderCreated");
         DomainEvent<?> event = new ProjectionHandlerRegistryTest.OrderCreated();
-        view.handleEvents(java.util.Arrays.asList(event));
+        view.handleEvents(ImmutableList.of(event));
         assertThat(handler.handled).containsExactly(event);
     }
 
@@ -166,11 +168,11 @@ class ProjectionDispatcherTest {
     @Test
     void sourceAwareRunPreservesGapPositionAndHistory() {
         ProjectionHandlerRegistryTest.RecordingHandler handler =
-                new ProjectionHandlerRegistryTest.RecordingHandler("gap", java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                new ProjectionHandlerRegistryTest.RecordingHandler("gap", ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
         positions.save(new DefaultProjectionPosition("gap", 10));
         DomainEvent<?> first = new ProjectionHandlerRegistryTest.OrderCreated();
         DomainEvent<?> second = new ProjectionHandlerRegistryTest.OrderCreated();
-        chunkReader.enqueue(new EventChunk<>(java.util.Arrays.asList(first, second), 20));
+        chunkReader.enqueue(new EventChunk<>(ImmutableList.of(first, second), 20));
         EventChunk<DomainEvent<?>> result = dispatcher.runOnce(handler);
         dispatcher.runOnce(handler);
         assertThat(result.getNextEventNumber()).isEqualTo(20);
@@ -186,24 +188,24 @@ class ProjectionDispatcherTest {
     @Test
     void failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition() {
         ProjectionHandlerRegistryTest.RecordingHandler first =
-                new ProjectionHandlerRegistryTest.RecordingHandler("first", java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                new ProjectionHandlerRegistryTest.RecordingHandler("first", ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
         ProjectionHandlerRegistryTest.RecordingHandler second =
-                new ProjectionHandlerRegistryTest.RecordingHandler("second", java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                new ProjectionHandlerRegistryTest.RecordingHandler("second", ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
         registry.register(first);
         registry.register(second);
         first.failWith(new IllegalStateException("business write failed"));
         service.updateProjectionPosition("first", 10);
         service.updateProjectionPosition("second", 10);
         DomainEvent<?> event = new ProjectionHandlerRegistryTest.OrderCreated();
-        chunkReader.enqueue(new EventChunk<>(java.util.Arrays.asList(event, event), 20));
-        chunkReader.enqueue(new EventChunk<>(java.util.Arrays.asList(event, event), 20));
+        chunkReader.enqueue(new EventChunk<>(ImmutableList.of(event, event), 20));
+        chunkReader.enqueue(new EventChunk<>(ImmutableList.of(event, event), 20));
         assertThrows(IllegalStateException.class,
                 () -> dispatcher.runByEvent(ProjectionHandlerRegistryTest.OrderCreated.class));
         assertThat(service.readProjectionPosition("first")).isEqualTo(10);
         assertThat(service.readProjectionPosition("second")).isEqualTo(20);
         assertThat(second.handled()).hasSize(2);
         first.failWith(null);
-        chunkReader.enqueue(new EventChunk<>(java.util.Arrays.asList(event, event), 20));
+        chunkReader.enqueue(new EventChunk<>(ImmutableList.of(event, event), 20));
         dispatcher.runOnce(first);
         assertThat(service.readProjectionPosition("first")).isEqualTo(20);
         assertThat(chunkReader.calls()).extracting(ScriptedChunkReader.ReadCall::fromEventNumber)
@@ -216,11 +218,11 @@ class ProjectionDispatcherTest {
     @Test
     void legacyBareEventKeepsCountPositionAndReadOnlyStreamDoesNotDispatch() {
         ProjectionHandlerRegistryTest.RecordingHandler handler =
-                new ProjectionHandlerRegistryTest.RecordingHandler("legacy", java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                new ProjectionHandlerRegistryTest.RecordingHandler("legacy", ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
         registry.register(handler);
         service.updateProjectionPosition("legacy", 10);
         DomainEvent<?> event = new ProjectionHandlerRegistryTest.OrderCreated();
-        chunkReader.enqueue(new EventChunk<>(java.util.Arrays.asList(event, event), 20));
+        chunkReader.enqueue(new EventChunk<>(ImmutableList.of(event, event), 20));
         List<DomainEvent<?>> events = dispatcher.chunkByEvent(ProjectionHandlerRegistryTest.OrderCreated.class)
                 .collectList().block();
         assertThat(service.readProjectionPosition("legacy")).isEqualTo(10);
@@ -235,7 +237,7 @@ class ProjectionDispatcherTest {
     @Test
     void adapterPreservesHandlerMetadata() {
         ProjectionHandlerRegistryTest.RecordingHandler handler =
-                new ProjectionHandlerRegistryTest.RecordingHandler("adapter", java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                new ProjectionHandlerRegistryTest.RecordingHandler("adapter", ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
         ProjectionView<DomainEvent<?>> view = dispatcher.asView(handler);
         assertThat(view.getName()).isEqualTo("adapter");
         assertThat(view.getStreamId()).isEqualTo("adapter");
@@ -250,7 +252,7 @@ class ProjectionDispatcherTest {
     @Test
     void chunkReaderReceivesImmutableEventTypeNames() {
         registry.register(new ProjectionHandlerRegistryTest.RecordingHandler(
-                "order-summary", java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class)));
+                "order-summary", ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class)));
         AtomicReference<Collection<String>> received = new AtomicReference<>();
         EventChunkReader<DomainEvent<?>> reader = (streamId, fromEventNumber, chunkSize, eventTypes) -> {
             received.set(eventTypes);
@@ -271,13 +273,13 @@ class ProjectionDispatcherTest {
     void chunkByEventEmitsOnlyRequestedTypeAndCompletesWhenExhausted() {
         ProjectionHandlerRegistryTest.RecordingHandler handler =
                 new ProjectionHandlerRegistryTest.RecordingHandler("order-summary",
-                        new java.util.LinkedHashSet<>(java.util.Arrays.asList(ProjectionHandlerRegistryTest.OrderCreated.class,
-                                ProjectionHandlerRegistryTest.OrderPaid.class)));
+                        ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class,
+                                ProjectionHandlerRegistryTest.OrderPaid.class));
         registry.register(handler);
         ProjectionHandlerRegistryTest.OrderCreated first = new ProjectionHandlerRegistryTest.OrderCreated();
         ProjectionHandlerRegistryTest.OrderPaid paid = new ProjectionHandlerRegistryTest.OrderPaid();
         ProjectionHandlerRegistryTest.OrderCreated second = new ProjectionHandlerRegistryTest.OrderCreated();
-        chunkReader.enqueue(new EventChunk<>(java.util.Arrays.asList(first, paid, second), 3));
+        chunkReader.enqueue(new EventChunk<>(ImmutableList.of(first, paid, second), 3));
         chunkReader.enqueue(EventChunk.empty(3));
 
         List<DomainEvent<?>> emitted = dispatcher
@@ -301,7 +303,7 @@ class ProjectionDispatcherTest {
     @Test
     void chunkByEventReturnsEmptyFluxForUnregisteredEventType() {
         registry.register(new ProjectionHandlerRegistryTest.RecordingHandler("order-summary",
-                java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class)));
+                ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class)));
 
         List<DomainEvent<?>> emitted = dispatcher
                 .chunkByEvent(ProjectionHandlerRegistryTest.OrderShipped.class)
@@ -318,7 +320,7 @@ class ProjectionDispatcherTest {
     @Test
     void chunkByEventContinuesFromPersistedPosition() {
         registry.register(new ProjectionHandlerRegistryTest.RecordingHandler("order-summary",
-                java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class)));
+                ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class)));
         positions.save(new DefaultProjectionPosition("order-summary", 7));
 
         dispatcher.chunkByEvent(ProjectionHandlerRegistryTest.OrderCreated.class)
@@ -335,7 +337,7 @@ class ProjectionDispatcherTest {
     void dispatchOneAppliesHandlerInOrderAndAdvancesPositionByOne() {
         ProjectionHandlerRegistryTest.RecordingHandler handler =
                 new ProjectionHandlerRegistryTest.RecordingHandler("order-summary",
-                        java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                        ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
         registry.register(handler);
         ProjectionHandlerRegistryTest.OrderCreated first = new ProjectionHandlerRegistryTest.OrderCreated();
         ProjectionHandlerRegistryTest.OrderCreated second = new ProjectionHandlerRegistryTest.OrderCreated();
@@ -358,7 +360,7 @@ class ProjectionDispatcherTest {
     void dispatchOneKeepsPositionWhenHandlerFails() {
         ProjectionHandlerRegistryTest.RecordingHandler handler =
                 new ProjectionHandlerRegistryTest.RecordingHandler("order-summary",
-                        java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                        ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
         handler.failWith(new IllegalStateException("projection boom"));
         registry.register(handler);
 
@@ -376,7 +378,7 @@ class ProjectionDispatcherTest {
     void dispatchOneRejectsNullArguments() {
         ProjectionHandlerRegistryTest.RecordingHandler handler =
                 new ProjectionHandlerRegistryTest.RecordingHandler("order-summary",
-                        java.util.Collections.singleton(ProjectionHandlerRegistryTest.OrderCreated.class));
+                        ImmutableSet.of(ProjectionHandlerRegistryTest.OrderCreated.class));
 
         assertThrows(NullPointerException.class,
                 () -> dispatcher.dispatchOne(null, handler));
@@ -438,7 +440,7 @@ class ProjectionDispatcherTest {
         /**
          * 读取调用指定的数据或事件流。
          *
-         * <p>测试夹具会调用 <code>calls.add(new ReadCall(streamId, fromEventNumber, chunkSize, new java.util.ArrayList<>(eventTypes)))</code>、<code>new java.util.ArrayList<>(eventTypes)</code>。</p>
+         * <p>测试夹具会调用 <code>calls.add(new ReadCall(streamId, fromEventNumber, chunkSize, ImmutableList.copyOf(eventTypes)))</code>、<code>ImmutableList.copyOf(eventTypes)</code>。</p>
          *
          * @param streamId        投影流 ID
          * @param fromEventNumber 起始事件号，包含该位置
@@ -449,9 +451,9 @@ class ProjectionDispatcherTest {
         @Override
         public EventChunk<DomainEvent<?>> read(String streamId, long fromEventNumber, int chunkSize,
                                                Collection<String> eventTypes) {
-            calls.add(new ReadCall(streamId, fromEventNumber, chunkSize, new java.util.ArrayList<>(eventTypes)));
+            calls.add(new ReadCall(streamId, fromEventNumber, chunkSize, ImmutableList.copyOf(eventTypes)));
             EventChunk<DomainEvent<?>> chunk = script.poll();
-            return chunk != null ? chunk : EventChunk.empty(fromEventNumber);
+            return Objects.nonNull(chunk) ? chunk : EventChunk.empty(fromEventNumber);
         }
 
         /**

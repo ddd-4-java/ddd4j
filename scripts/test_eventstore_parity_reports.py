@@ -31,9 +31,9 @@ RESOURCE_LOCAL_TESTS = {
      "participatingCustomRepositoryMustControlPositionAndPersistence"),
 }
 EXISTING_NINE_TESTS = {
-    ("io.ddd4j.data.event.store.jdbi.JdbiEventStoreTest", "appendMustNotMutateInputAggregateVersion"),
-    ("io.ddd4j.data.event.store.jdbi.JdbiEventStoreTest", "readAllLimitMustBePositive"),
-    ("io.ddd4j.data.event.store.jdbi.JdbiEventStoreTest", "persistedTimestampMustComeFromEvent"),
+    ("io.ddd4j.data.event.store.mybatis.MybatisEventStoreTest", "appendMustNotMutateInputAggregateVersion"),
+    ("io.ddd4j.data.event.store.mybatis.MybatisEventStoreTest", "readAllLimitMustBePositive"),
+    ("io.ddd4j.data.event.store.mybatis.MybatisEventStoreTest", "persistedTimestampMustComeFromEvent"),
     ("io.ddd4j.data.event.store.jpa.JpaEventStoreTest", "appendMustNotMutateInputAggregateVersion"),
     ("io.ddd4j.data.event.store.jpa.JpaEventStoreTest", "readAllLimitMustBePositive"),
     ("io.ddd4j.data.event.store.jpa.JpaEventStoreTest", "persistedTimestampMustComeFromEvent"),
@@ -89,6 +89,29 @@ class EventStoreParityReportsTest(unittest.TestCase):
         self.assertEqual(expected, eventstore_parity.EXPECTED)
         self.assertEqual([], invalid)
         self.assertEqual(16, len(observed))
+
+    def test_all_lines_require_current_mapper_report(self) -> None:
+        module, name = eventstore_parity.REPORTS[0]
+        report = self.root / module / "target/surefire-reports" / f"TEST-{name}-{self.suffix}.xml"
+        for line in (1, 2, 3):
+            with self.subTest(line=line):
+                self.write_reports(eventstore_parity.EXPECTED, class_suffix=self.suffix)
+                observed, invalid = eventstore_parity.observed_tests(self.root, self.suffix, 0, line=line)
+                self.assertEqual([], invalid)
+                self.assertEqual(eventstore_parity.EXPECTED, observed)
+                current = report.read_text()
+                report.unlink()
+                old = pathlib.Path(str(report).replace("mybatis", "jdbi").replace("Mybatis", "Jdbi"))
+                old.parent.mkdir(parents=True, exist_ok=True)
+                old.write_text(current.replace("mybatis", "jdbi").replace("Mybatis", "Jdbi"))
+                observed, invalid = eventstore_parity.observed_tests(self.root, self.suffix, 0, line=line)
+                self.assertEqual(1, len(invalid))
+                self.assertIn("MybatisEventStoreTest", invalid[0])
+                self.assertEqual(13, len(observed))
+                report.write_text(current.replace('classname="io.ddd4j.data.event.store.mybatis.Mybatis',
+                                                  'classname="io.ddd4j.data.event.store.jdbi.Jdbi'))
+                _, invalid = eventstore_parity.observed_tests(self.root, self.suffix, 0, line=line)
+                self.assertTrue(invalid)
 
     def test_rejects_stale_reports(self) -> None:
         self.write_reports(eventstore_parity.EXPECTED, class_suffix=self.suffix)

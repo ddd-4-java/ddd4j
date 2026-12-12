@@ -29,6 +29,7 @@ import java.io.OutputStreamWriter;
 import java.lang.reflect.Type;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 /**
  * 自定义 Jackson 2 {@link org.springframework.http.converter.HttpMessageConverter}。
@@ -106,7 +107,7 @@ public class CustomHttpMessageConverter extends AbstractGenericHttpMessageConver
      * @return HTTP \u6b63\u6587\u7f16\u7801\u4f7f\u7528\u7684\u5b57\u7b26\u96c6
      */
     private Charset getContentTypeCharset(@Nullable MediaType contentType) {
-        if (contentType != null && contentType.getCharset() != null) {
+        if (Objects.nonNull(contentType) && Objects.nonNull(contentType.getCharset())) {
             return contentType.getCharset();
         }
         return StandardCharsets.UTF_8;

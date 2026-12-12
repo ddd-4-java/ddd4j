@@ -17,7 +17,10 @@ package io.ddd4j.data.jpa;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import jakarta.persistence.EntityManager;
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.kit.lang.MappingKit;
+import javax.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +34,29 @@ import static org.mockito.Mockito.mock;
  */
 class JpaAggregateRepositoryTest {
 
-    /** \u9a8c\u8bc1<code>repository.property(query.getWhereConditions().get(0))</code> \u7b49\u4e8e <code>"orderStatus"</code>\u3002 */
+    @Test
+    void registersModelQueryAndRowForRichQueries() {
+        TestRepository repository = new TestRepository(mock(EntityManager.class));
+        try {
+            assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(repository);
+            RepositoryRegistry.unregisterQuery(OrderQuery.class);
+            repository.registerToRegistry();
+            assertThat(new OrderQuery().repository()).isSameAs(repository);
+            assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(repository);
+            assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "order")).isEqualTo(Order.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Order.class)).isEqualTo(OrderPO.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", OrderPO.class)).isEqualTo(Order.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OrderQuery.class)).isEqualTo(Order.class);
+        } finally {
+            RepositoryRegistry.unregisterQuery(OrderQuery.class);
+            RepositoryRegistry.unregister(Order.class);
+        }
+    }
+
+    /**
+     * 验证<code>repository.property(query.getWhereConditions().get(0))</code> 等于 <code>"orderStatus"</code>。
+     */
     @Test
     void domainPropertyShouldUseRepositoryMapping() {
         TestRepository repository = new TestRepository(mock(EntityManager.class));
@@ -40,7 +65,9 @@ class JpaAggregateRepositoryTest {
         assertThat(repository.property(query.getWhereConditions().get(0))).isEqualTo("orderStatus");
     }
 
-    /** \u9a8c\u8bc1<code>repository.property(query.getWhereConditions().get(0))</code> \u7b49\u4e8e <code>"orderStatus"</code>\u3002 */
+    /**
+     * 验证<code>repository.property(query.getWhereConditions().get(0))</code> 等于 <code>"orderStatus"</code>。
+     */
     @Test
     void persistenceScopeShouldUseJpaPropertyDirectly() {
         TestRepository repository = new TestRepository(mock(EntityManager.class));
@@ -50,7 +77,9 @@ class JpaAggregateRepositoryTest {
         assertThat(repository.property(query.getWhereConditions().get(0))).isEqualTo("orderStatus");
     }
 
-    /** \u9a8c\u8bc1<code>repository.property(condition)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>repository.property(condition)</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void persistenceScopeShouldRejectAnotherEntityType() {
         TestRepository repository = new TestRepository(mock(EntityManager.class));
@@ -63,21 +92,25 @@ class JpaAggregateRepositoryTest {
                 .hasMessageContaining("PERSISTENCE", OtherOrderPO.class.getName(), OrderPO.class.getName());
     }
 
-    /** \u5b9e\u73b0 <code>JpaAggregateRepository</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>property()</code>\u3001<code>persistenceProperty()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
-    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, String> {
+    /**
+     * 实现 <code>JpaAggregateRepository</code>，供测试调用 <code>property()</code>、<code>persistenceProperty()</code> 并观察结果。
+     */
+    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, OrderQuery, String> {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>TestRepository</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param entityManager \u7528\u4e8e\u521d\u59cb\u5316 <code>TestRepository</code> \u7684 <code>EntityManager</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
+         *
+         * @param entityManager 用于初始化 <code>TestRepository</code> 的 <code>EntityManager</code> 值
          */
         TestRepository(EntityManager entityManager) {
             super(entityManager, Order.class, OrderPO.class);
         }
 
         /**
-         * \u901a\u8fc7 <code>persistenceProperty()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param condition \u51b3\u5b9a\u672c\u6b21\u6d4b\u8bd5\u64cd\u4f5c\u6216\u65ad\u8a00\u662f\u5426\u6210\u7acb\u7684\u6761\u4ef6
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>persistenceProperty(condition)</code>
+         * 通过 <code>persistenceProperty()</code> 取得当前测试需要的结果。
+         *
+         * @param condition 决定本次测试操作或断言是否成立的条件
+         * @return 当前测试使用的结果，取自 <code>persistenceProperty(condition)</code>
          */
         String property(LambdaCondition condition) {
             return persistenceProperty(condition);
@@ -100,21 +133,30 @@ class JpaAggregateRepositoryTest {
         }
     }
 
-    /** \u8ba2\u5355\u6d4b\u8bd5\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u6784\u9020\u4ed3\u50a8\u68c0\u7d22\u6761\u4ef6\u3002 */
+    /**
+     * 订单测试查询对象，供构造仓储检索条件。
+     */
     static final class OrderQuery extends Query<Order> {
     }
 
-    /** \u4f9b\u6d4b\u8bd5\u9a8c\u8bc1\u4e8b\u4ef6\u5e94\u7528\u548c\u6301\u4e45\u5316\u7684\u805a\u5408\u6837\u672c\u3002 */
+    /**
+     * 供测试验证事件应用和持久化的聚合样本。
+     */
     static final class Order extends AggregateRoot<String> {
 
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private String id;
-        /** \u6d4b\u8bd5\u66ff\u8eab\u8fd4\u56de\u3001\u6a21\u62df\u6216\u6355\u83b7\u7684\u72b6\u6001\u3002 */
+        /**
+         * 测试替身返回、模拟或捕获的状态。
+         */
         private String status;
 
         /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @Override
         public String id() {
@@ -122,38 +164,49 @@ class JpaAggregateRepositoryTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>status</code> \u5b57\u6bb5\u3002
-         * @return <code>status</code> \u5b57\u6bb5
+         * 读取<code>status</code> 字段。
+         *
+         * @return <code>status</code> 字段
          */
         String status() {
             return status;
         }
     }
 
-    /** \u6301\u4e45\u5316\u5c42\u4f7f\u7528\u7684\u8ba2\u5355\u6d4b\u8bd5\u6570\u636e\u6a21\u578b\u3002 */
+    /**
+     * 持久化层使用的订单测试数据模型。
+     */
     static final class OrderPO {
 
-        /** \u5546\u54c1\u6216\u8ba2\u5355\u5408\u540c\u8981\u6c42\u68c0\u67e5\u7684\u8ba2\u5355\u72b6\u6001\u3002 */
+        /**
+         * 商品或订单合同要求检查的订单状态。
+         */
         private String orderStatus;
 
         /**
-         * \u8bfb\u53d6<code>orderStatus</code> \u5b57\u6bb5\u3002
-         * @return <code>orderStatus</code> \u5b57\u6bb5
+         * 读取<code>orderStatus</code> 字段。
+         *
+         * @return <code>orderStatus</code> 字段
          */
         String getOrderStatus() {
             return orderStatus;
         }
     }
 
-    /** \u5c06 <code>orderStatus</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>orderStatus</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
     static final class OtherOrderPO {
 
-        /** \u5546\u54c1\u6216\u8ba2\u5355\u5408\u540c\u8981\u6c42\u68c0\u67e5\u7684\u8ba2\u5355\u72b6\u6001\u3002 */
+        /**
+         * 商品或订单合同要求检查的订单状态。
+         */
         private String orderStatus;
 
         /**
-         * \u8bfb\u53d6<code>orderStatus</code> \u5b57\u6bb5\u3002
-         * @return <code>orderStatus</code> \u5b57\u6bb5
+         * 读取<code>orderStatus</code> 字段。
+         *
+         * @return <code>orderStatus</code> 字段
          */
         String getOrderStatus() {
             return orderStatus;

@@ -14,20 +14,19 @@
  */
 package io.ddd4j.web.webmvc.api;
 
-import java.util.Collections;
-import io.ddd4j.core.cqrs.query.PropertyRef;
-import io.ddd4j.core.cqrs.query.PropertySpace;
+import lombok.val;
+import com.google.common.collect.ImmutableSet;
 import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.cqrs.query.QueryField;
+import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import org.springframework.util.StringUtils;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -35,29 +34,14 @@ import java.util.Set;
 /**
  * 将早期字符串查询后缀转换成现有 Lambda/PropertyRef 查询条件。
  *
- * <p>绑定器只生成 ORM 无关的条件，不拼接 SQL。需要 OR、原生 SQL 或 JSON 表达式时，
- * 必须先由查询 AST 和对应 ORM 方言提供安全实现，不能退化成 AND 条件或字符串透传。</p>
+ * <p>绑定器只接受接口允许的属性。分组 OR 由业务代码根据请求构造，HTTP 参数不能直接传入
+ * 任意条件组、原生 SQL 或 JSON 表达式。</p>
  */
 public final class LegacyQueryBinder {
 
-    private static final Set<String> QUERY_CONTROL_FIELDS = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList("current", "size", "fills")));
-    private static final Set<String> UNSUPPORTED_FIELDS = Collections.unmodifiableSet(
-            new LinkedHashSet<>(Arrays.asList("select", "groupBy", "having", "ors", "keyword", "fields")));
-    private static final List<SuffixRule> RULES = Collections.unmodifiableList(Arrays.asList(
-            new SuffixRule("NotIn", "NOT_IN", ValueKind.COLLECTION),
-            new SuffixRule("NotLike", "NOT_LIKE", ValueKind.SINGLE),
-            new SuffixRule("MinEq", ">=", ValueKind.SINGLE),
-            new SuffixRule("MaxEq", "<=", ValueKind.SINGLE),
-            new SuffixRule("Start", ">=", ValueKind.SINGLE),
-            new SuffixRule("End", "<=", ValueKind.SINGLE),
-            new SuffixRule("LikeLeft", "LIKE_LEFT", ValueKind.SINGLE),
-            new SuffixRule("LikeRight", "LIKE_RIGHT", ValueKind.SINGLE),
-            new SuffixRule("Like", "LIKE", ValueKind.SINGLE),
-            new SuffixRule("Not", "<>", ValueKind.SINGLE),
-            new SuffixRule("Min", ">", ValueKind.SINGLE),
-            new SuffixRule("Max", "<", ValueKind.SINGLE),
-            new SuffixRule("In", "IN", ValueKind.COLLECTION)));
-
+    private static final Set<String> QUERY_CONTROL_FIELDS = ImmutableSet.of("current", "size", "fills");
+    private static final Set<String> UNSUPPORTED_FIELDS = ImmutableSet.of(
+            "select", "groupBy", "having", "ors", "keyword", "fields");
     private LegacyQueryBinder() {
     }
 
@@ -115,25 +99,11 @@ public final class LegacyQueryBinder {
      */
     private static void bindCondition(Query<?> query, Class<? extends AggregateRoot<?>> modelType,
                                       String key, Object value, Set<String> allowedProperties) {
-        if (key.endsWith("IsNull")) {
-            String property = requireAllowed(key.substring(0, key.length() - "IsNull".length()), allowedProperties);
-            String operator = Boolean.parseBoolean(String.valueOf(value)) ? "IS_NULL" : "IS_NOT_NULL";
-            query.addCondition(true, property(modelType, property), operator, null);
-            return;
-        }
-        for (SuffixRule rule : RULES) {
-            if (key.endsWith(rule.suffix)) {
-                String property = requireAllowed(key.substring(0, key.length() - rule.suffix.length()),
-                        allowedProperties);
-                Object conditionValue = rule.valueKind == ValueKind.COLLECTION ? collection(value) : value;
-                boolean hasCondition = !(conditionValue instanceof Collection<?>)
-                        || !((Collection<?>) conditionValue).isEmpty();
-                query.addCondition(hasCondition, property(modelType, property), rule.operator, conditionValue);
-                return;
-            }
-        }
-        String property = requireAllowed(key, allowedProperties);
-        query.addCondition(true, property(modelType, property), "=", value);
+        QueryField field = QueryField.parse(key);
+        requireAllowed(field.property(), allowedProperties);
+        val condition = field.condition(modelType, value);
+        boolean include = !(condition.value() instanceof Collection<?> && ((Collection<?>) condition.value()).isEmpty());
+        query.addCondition(include, condition.propertyRef(), condition.operator(), condition.value());
     }
 
     /**
@@ -144,65 +114,20 @@ public final class LegacyQueryBinder {
         if (Objects.isNull(value)) {
             return;
         }
-        for (String token : String.valueOf(value).split(",")) {
-            String orderBy = token.trim();
-            if (orderBy.isEmpty()) {
-                continue;
-            }
-            String lower = orderBy.toLowerCase();
-            boolean descending = lower.endsWith("_desc");
-            boolean ascending = lower.endsWith("_asc");
-            String property = orderBy;
-            if (descending) {
-                property = orderBy.substring(0, orderBy.length() - "_desc".length());
-            } else if (ascending) {
-                property = orderBy.substring(0, orderBy.length() - "_asc".length());
-            }
-            requireAllowed(property, allowedProperties);
-            query.addOrderBy(property(modelType, property), descending ? "DESC" : "ASC");
-        }
+        String[] keys = StringUtils.tokenizeToStringArray(String.valueOf(value), ",");
+        val orders = QueryOrder.domain(modelType, keys);
+        // 先校验整组排序键，后续键不允许时也不会留下前面的部分排序。
+        orders.forEach(order -> requireAllowed(order.property(), allowedProperties));
+        orders.forEach(order -> query.addOrderBy(order.propertyRef(), order.operator()));
     }
 
     /**
-     * 将逗号分隔字符串或集合统一为不可为空的候选值列表。
+     * 校验领域属性，未知字段直接失败。
      */
-    private static List<Object> collection(Object value) {
-        if (Objects.isNull(value)) {
-            return Collections.emptyList();
-        }
-        List<Object> values = new ArrayList<>();
-        if (value instanceof Collection<?>) {
-            values.addAll((Collection<?>) value);
-        } else if (value.getClass().isArray()) {
-            for (Object item : (Object[]) value) {
-                values.add(item);
-            }
-        } else {
-            for (String item : String.valueOf(value).split(",")) {
-                String trimmed = item.trim();
-                if (!trimmed.isEmpty()) {
-                    values.add(trimmed);
-                }
-            }
-        }
-        return values;
-    }
-
-    /**
-     * 校验领域属性并返回属性名，未知字段直接失败。
-     */
-    private static String requireAllowed(String property, Set<String> allowedProperties) {
+    private static void requireAllowed(String property, Set<String> allowedProperties) {
         if (!allowedProperties.contains(property)) {
             throw new IllegalArgumentException("Query property is not allowed: " + property);
         }
-        return property;
-    }
-
-    /**
-     * 使用领域类型构造类型化属性引用，避免反射执行客户端提供的方法。
-     */
-    private static <M extends AggregateRoot<?>> PropertyRef property(Class<M> modelType, String property) {
-        return new PropertyRef(PropertySpace.DOMAIN, modelType, property);
     }
 
     /**
@@ -218,26 +143,6 @@ public final class LegacyQueryBinder {
             return properties;
         } catch (IntrospectionException exception) {
             throw new IllegalArgumentException("Cannot inspect query properties for " + modelType.getName(), exception);
-        }
-    }
-
-    private enum ValueKind {
-        SINGLE,
-        COLLECTION
-    }
-
-    /**
-     * 单个后缀到操作符的不可变映射。
-     */
-    private static final class SuffixRule {
-        private final String suffix;
-        private final String operator;
-        private final ValueKind valueKind;
-
-        private SuffixRule(String suffix, String operator, ValueKind valueKind) {
-            this.suffix = suffix;
-            this.operator = operator;
-            this.valueKind = valueKind;
         }
     }
 }

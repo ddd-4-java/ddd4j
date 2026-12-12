@@ -274,9 +274,9 @@ public interface MQClient extends AutoCloseable {
         if (!event.supports(listener.supports())) {
             return;
         }
-        logger().info("Consume MQ [{}]: {}", listener.getRouteExpression(this.defaultConcat()), serialization().serialize(event));
-        try {
+        try (ThreadContext.Scope scope = ThreadContext.open(java.util.Collections.emptyMap())) {
             ThreadContext.set(ContextConstants.TENANT_ID, event.getTenantId());
+            logger().info("Consume MQ [{}]: {}", listener.getRouteExpression(this.defaultConcat()), serialization().serialize(event));
             // MQ 事件持久化
             MQProperties properties = properties();
             if (Objects.nonNull(properties) && properties.isPersist()) {
@@ -290,8 +290,6 @@ public interface MQClient extends AutoCloseable {
             listener.getMethod().invoke(listener.getBean(), event);
         } catch (Exception e) {
             throw Internals.unwrap(e);
-        } finally {
-            ThreadContext.clear();
         }
     }
 

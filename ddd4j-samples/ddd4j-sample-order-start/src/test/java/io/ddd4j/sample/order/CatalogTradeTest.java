@@ -81,7 +81,9 @@ class CatalogTradeTest {
         assertEquals(201, api.createGoods(tenant, "G1", goods).getStatus());
         assertEquals(409, api.createGoods(tenant, "another", goods).getStatus());
         assertEquals(404, api.goods(tenant, "another").getStatus());
-        assertEquals(404, api.goods(tenant + "x", "G1").getStatus());
+        Reply missingGoods = api.goods(tenant + "x", "G1");
+        assertEquals(404, missingGoods.getStatus());
+        assertEquals("记录不存在或规格在此门店不可售", missingGoods.getPayload().path("error").asText());
         JsonNode product = api.goods(tenant, "G1").getPayload();
         assertEquals(tenant, product.path("tenantId").asText());
         assertEquals("G1", product.path("spuCode").asText());
@@ -122,7 +124,9 @@ class CatalogTradeTest {
         assertEquals(201, cqrs.createGoods(tenant, "G1",
                 "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7} ").getStatus());
         assertEquals(201, cqrs.placeOrder(tenant, "O1", "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]} ").getStatus());
-        assertEquals(404, cqrs.order(tenant, "O1").getStatus());
+        Reply pending = cqrs.order(tenant, "O1");
+        assertEquals(404, pending.getStatus());
+        assertEquals("订单尚未投影", pending.getPayload().path("error").asText());
         assertEquals(404, cqrs.project(tenant + "x", "O1").getStatus());
         Reply projected = cqrs.project(tenant, "O1");
         assertEquals(200, projected.getStatus());

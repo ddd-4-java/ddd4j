@@ -64,7 +64,7 @@ class ProjectionHandlerRegistryTest {
         Optional<ProjectionHandler> found = registry.findHandler(OrderPaid.class);
 
         assertFalse(found.isPresent(),
-                "unregistered event type should yield Optional.empty() (dispatcher owns the fallback strategy)");
+                "unregistered event type should return Optional.empty() (dispatcher owns the fallback strategy)");
     }
 
     /**

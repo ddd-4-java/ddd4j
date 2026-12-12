@@ -4,6 +4,7 @@
  */
 package io.ddd4j.data.event.store.r2dbc;
 
+import com.google.common.collect.ImmutableList;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
@@ -71,7 +72,7 @@ class R2dbcEventStoreTest {
         assertThat(events.get(0).eventId()).isEqualTo(event.getEventId());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read("Invoice", orderId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\uff0c<code>eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\u3002 */
+    /** \u9a8c\u8bc1<code>eventStore.read("Invoice", orderId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\uff0c<code>eventStore.append(ORDER_TYPE, orderId, ImmutableList.of(new OrderCreatedEvent(orderId)), 0)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\u3002 */
     @Test
     void versionRangeAndAggregateTypeIsolationShouldFollowCoreContract() {
         TestAggregateRootId orderId = new TestAggregateRootId("shared");

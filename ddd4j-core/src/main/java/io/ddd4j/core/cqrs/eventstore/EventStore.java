@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.core.cqrs.eventstore;
 
 import io.ddd4j.core.ddd.event.AggregateRootId;
@@ -34,16 +33,16 @@ import java.util.List;
  *   <li>{@code readAll} 按全局 {@code position} 读取，补齐 esc-api 缺失的全局顺序</li>
  * </ul>
  *
- * <h3>乐观锁</h3>
+ * <p><b>乐观锁</b></p>
  * <p>append 时校验 {@code expectedVersion}（期望的流当前版本号，空流为 0），
  * 与实际版本不一致时抛 {@link AggregateVersionConflictException}。
  *
- * <h3>实现</h3>
+ * <p><b>实现</b></p>
  * <ul>
  *   <li>JPA：{@code ddd4j-data-event-store-jpa}</li>
  *   <li>Quarkus Panache：{@code ddd4j-data-event-store-panache}</li>
- *   <li>Javalin JDBI：{@code ddd4j-data-event-store-jdbi}</li>
- *   <li>响应式（Reactor 单轨）：{@code ddd4j-data-event-store-r2dbc} 走 {@code AsyncEventStore}</li>
+ *   <li>MyBatis 与 MyBatis-Plus 分别使用 {@code ddd4j-data-event-store-mybatis} 和 {@code ddd4j-data-event-store-mybatisplus}</li>
+ *   <li>R2DBC 提供阻塞桥和原生 {@code AsyncEventStore}</li>
  * </ul>
  * 生命周期不入 SPI：实现按各运行时容器惯例装配，无隐式 open。
  *
@@ -51,6 +50,7 @@ import java.util.List;
  * @since 2.0.x
  */
 public interface EventStore {
+
     /**
      * 追加事件到聚合流。
      *
@@ -63,8 +63,8 @@ public interface EventStore {
      * @param expectedVersion 期望的当前版本号（乐观锁，空流为 0）
      * @throws AggregateVersionConflictException 版本冲突
      */
-
-    void append(String aggregateType, AggregateRootId aggregateId, List<? extends DomainEvent<?>> events, long expectedVersion);
+    void append(String aggregateType, AggregateRootId aggregateId,
+                List<? extends DomainEvent<?>> events, long expectedVersion);
 
     /**
      * 读取聚合全部事件。
@@ -86,7 +86,8 @@ public interface EventStore {
      * @param toVersion     结束版本号（含）
      * @return 版本区间内的持久化事件，按版本升序
      */
-    List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId, long fromVersion, long toVersion);
+    List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId,
+                           long fromVersion, long toVersion);
 
     /**
      * 读取全局事件流（用于 projection）。
@@ -98,6 +99,5 @@ public interface EventStore {
      * @param limit        最大读取数量
      * @return position 升序的持久化事件
      */
-
     List<StoredEvent> readAll(long fromPosition, int limit);
 }

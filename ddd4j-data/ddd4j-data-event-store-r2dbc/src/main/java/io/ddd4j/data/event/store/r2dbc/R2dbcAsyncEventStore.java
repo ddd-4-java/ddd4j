@@ -382,8 +382,8 @@ public class R2dbcAsyncEventStore implements AsyncEventStore {
                         .bind(3, eventPosition)
                         .bind(4, event.getClass().getName())
                         .bind(5, event.getEventId().asString());
-                bindNullable(statement, 6, event.getCorrelationId() == null ? null : event.getCorrelationId().asString());
-                bindNullable(statement, 7, event.getCausationId() == null ? null : event.getCausationId().asString());
+                bindNullable(statement, 6, Objects.isNull(event.getCorrelationId()) ? null : event.getCorrelationId().asString());
+                bindNullable(statement, 7, Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString());
                 chain = chain.then(Mono.from(statement
                                 .bind(8, payloadSerializer.serialize(event))
                                 .bind(9, event.getEventTimestamp()
@@ -405,7 +405,7 @@ public class R2dbcAsyncEventStore implements AsyncEventStore {
      * @param value \u8981\u7ed1\u5b9a\u7684\u53ef\u7a7a\u5b57\u7b26\u4e32
      */
     private void bindNullable(Statement statement, int index, String value) {
-        if (value == null) {
+        if (Objects.isNull(value)) {
             statement.bindNull(index, String.class);
         } else {
             statement.bind(index, value);
@@ -426,7 +426,7 @@ public class R2dbcAsyncEventStore implements AsyncEventStore {
     private AsyncStoredEvent toAsyncStoredEvent(Row row, String aggregateType) {
         String aggregateIdString = row.get(EventStoreConstants.COLUMN_AGGREGATE_ID, String.class);
         String storedAggregateType = row.get(EventStoreConstants.COLUMN_AGGREGATE_TYPE, String.class);
-        String resolvedAggregateType = aggregateType != null ? aggregateType : storedAggregateType;
+        String resolvedAggregateType = Objects.nonNull(aggregateType) ? aggregateType : storedAggregateType;
         long version = row.get(EventStoreConstants.COLUMN_VERSION, Long.class);
         long position = row.get(EventStoreConstants.COLUMN_POSITION, Long.class);
         String eventType = row.get(EventStoreConstants.COLUMN_EVENT_TYPE, String.class);
@@ -436,7 +436,7 @@ public class R2dbcAsyncEventStore implements AsyncEventStore {
 
         DomainEvent<?> event = deserializePayload(payload, eventType);
         return new AsyncStoredEvent(
-                eventId != null ? EventId.valueOf(eventId) : event.getEventId(),
+                Objects.nonNull(eventId) ? EventId.valueOf(eventId) : event.getEventId(),
                 resolvedAggregateType,
                 parseAggregateId(aggregateIdString),
                 version,

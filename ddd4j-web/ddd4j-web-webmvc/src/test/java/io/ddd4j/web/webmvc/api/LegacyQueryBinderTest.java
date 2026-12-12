@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.webmvc.api;
 
+import lombok.val;
 import java.util.Collections;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableList;
@@ -83,6 +84,17 @@ class LegacyQueryBinderTest {
                     assertThat(condition.getOperator()).isEqualTo("DESC");
                 });
         assertThat(query.getWhereConditions()).isEmpty();
+    }
+
+    @Test
+    void businessSortAliasesStillRequireTheEndpointAllowList() {
+        val query = new LegacyQuery();
+        LegacyQueryBinder.bind(query, LegacyAggregate.class, ImmutableMap.of("orderBys", "created_at_desc"), ImmutableSet.of("createdAt"));
+        assertThat(query.getOrderByConditions()).extracting(LambdaCondition::property).containsExactly("createdAt");
+        assertThatThrownBy(() -> LegacyQueryBinder.bind(query, LegacyAggregate.class,
+                ImmutableMap.of("orderBys", "created_at_desc,age_asc"), ImmutableSet.of("createdAt")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(query.getOrderByConditions()).hasSize(1);
     }
 
     @Test

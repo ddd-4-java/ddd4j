@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.ddd.repository;
 
+import com.google.common.collect.ImmutableList;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -22,38 +23,11 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * 统一的领域仓储接口（对齐 MyBatis-Plus {@code BaseMapper} 全部常用方法）。
+ * 聚合仓储与持久化适配器的公共契约。
  *
- * <p>合并了旧 {@code Repository}（基础 CRUD）和 {@code RichRepository}（充血查询），
- * 因为 Lambda 改造后 {@link Query} 已绑定 PO 类型，无需区分两个接口。
- *
- * <h3>方法对照 BaseMapper</h3>
- * <table border="1">
- *   <caption>Repository 与 BaseMapper 方法对照</caption>
- *   <tr><th>BaseMapper</th><th>Repository</th><th>说明</th></tr>
- *   <tr><td colspan="3"><b>单条 CRUD</b></td></tr>
- *   <tr><td>selectById(id)</td><td>findById(ID)</td><td>按 ID 查询</td></tr>
- *   <tr><td>insert(T)</td><td>save(M)</td><td>插入</td></tr>
- *   <tr><td>updateById(T)</td><td>updateById(M)</td><td>按 ID 更新</td></tr>
- *   <tr><td>insertOrUpdate(T)</td><td>insertOrUpdate(M)</td><td>存在更新否插入</td></tr>
- *   <tr><td>deleteById(id)</td><td>deleteById(ID)</td><td>按 ID 删除</td></tr>
- *   <tr><td>deleteById(T)</td><td>delete(M)</td><td>按实体删除</td></tr>
- *   <tr><td colspan="3"><b>批量操作</b></td></tr>
- *   <tr><td>selectByIds(Collection)</td><td>findByIds(Collection&lt;ID&gt;)</td><td>批量查询</td></tr>
- *   <tr><td>deleteByIds(Collection)</td><td>deleteByIds(Collection&lt;ID&gt;)</td><td>批量删除</td></tr>
- *   <tr><td>insert(Collection)</td><td>saveBatch(Collection&lt;M&gt;)</td><td>批量插入</td></tr>
- *   <tr><td>updateById(Collection)</td><td>updateBatchById(Collection&lt;M&gt;)</td><td>批量更新</td></tr>
- *   <tr><td>insertOrUpdate(Collection)</td><td>insertOrUpdateBatch(Collection&lt;M&gt;)</td><td>批量保存或更新</td></tr>
- *   <tr><td colspan="3"><b>条件查询（Query&lt;P&gt; 替代 Wrapper）</b></td></tr>
- *   <tr><td>selectOne(Wrapper)</td><td>findFirst(Query)</td><td>查询单条</td></tr>
- *   <tr><td>selectList(Wrapper)</td><td>findList(Query)</td><td>查询列表</td></tr>
- *   <tr><td>selectCount(Wrapper)</td><td>count(Query)</td><td>条件计数</td></tr>
- *   <tr><td>selectPage(page, Wrapper)</td><td>page(Query)</td><td>分页查询</td></tr>
- *   <tr><td>selectMaps(Wrapper)</td><td>maps(Query)</td><td>查询 Map 列表</td></tr>
- *   <tr><td>exists(Wrapper)</td><td>exists(Query)</td><td>条件存在判断</td></tr>
- *   <tr><td>update(T, Wrapper)</td><td>update(M, Query)</td><td>条件更新</td></tr>
- *   <tr><td>delete(Wrapper)</td><td>deleteByQuery(Query)</td><td>条件删除</td></tr>
- * </table>
+ * <p>实现必须提供按标识读取和保存。业务层应通过具体聚合的仓储端口表达业务查询及事务要求。
+ * 分页、批量和条件操作属于适配器能力，直接使用前须确认实现支持。缺省抛出
+ * {@link UnsupportedOperationException} 的方法不属于最小实现契约。
  *
  * @param <M>  聚合根类型
  * @param <ID> 聚合根标识类型
@@ -67,23 +41,25 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 按标识查找聚合根（对应 {@code selectById}）。
-     * @param id 标识
-     * @return 查找的Optional
+     *
+     * @param id 聚合根标识
+     * @return 指定标识的聚合根
      */
     Optional<M> findById(ID id);
 
     /**
      * 保存聚合根，由具体实现定义新建和更新的语义。
      *
-     * @param aggregate 聚合根
+     * @param aggregate 待处理聚合根
      * @return 保存后的聚合根（包含自增字段）
      */
     M save(M aggregate);
 
     /**
      * 按主键更新（对应 {@code updateById}）。
-     * @param aggregate 聚合根
-     * @return 更新后的M
+     *
+     * @param aggregate 待处理聚合根
+     * @return 更新后的聚合根
      */
     default M updateById(M aggregate) {
         return save(aggregate);
@@ -91,8 +67,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 主键存在更新，否插入（对应 {@code insertOrUpdate}）。
-     * @param aggregate 聚合根
-     * @return 插入后的M
+     *
+     * @param aggregate 待处理聚合根
+     * @return 保存或更新后的聚合根
      */
     default M insertOrUpdate(M aggregate) {
         return save(aggregate);
@@ -100,8 +77,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 检查标识是否存在。
-     * @param id 标识
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @param id 聚合根标识
+     * @return 标识存在时为 true
      */
     default boolean existsById(ID id) {
         return findById(id).isPresent();
@@ -109,7 +87,8 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 按标识删除聚合根（对应 {@code deleteById}）。
-     * @param id 标识
+     *
+     * @param id 聚合根标识
      */
     default void deleteById(ID id) {
         throw new UnsupportedOperationException("deleteById is not supported by this repository");
@@ -117,7 +96,8 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 删除聚合根（对应 {@code deleteById(T)}）。
-     * @param aggregate 聚合根
+     *
+     * @param aggregate 待处理聚合根
      */
     default void delete(M aggregate) {
         if (Objects.nonNull(aggregate)) {
@@ -129,8 +109,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 按主键批量删除（对应 {@code deleteByIds}）。
-     * @param ids 标识集合
-     * @return 删除后的整型数值
+     *
+     * @param ids 聚合根标识集合
+     * @return 删除的记录数
      */
     default int deleteByIds(Collection<ID> ids) {
         throw new UnsupportedOperationException("deleteByIds is not supported by this repository");
@@ -138,8 +119,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 按主键批量查询（对应 {@code selectByIds}）。
-     * @param ids 标识集合
-     * @return 查找的List
+     *
+     * @param ids 聚合根标识集合
+     * @return 匹配的聚合根列表
      */
     default List<M> findByIds(Collection<ID> ids) {
         throw new UnsupportedOperationException("findByIds is not supported by this repository");
@@ -147,8 +129,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 批量保存（对应 {@code insert(Collection)}）。
-     * @param aggregates 聚合根集合
-     * @return 保存后的List
+     *
+     * @param aggregates 待处理聚合根集合
+     * @return 保存后的聚合根列表
      */
     default List<M> saveBatch(Collection<M> aggregates) {
         throw new UnsupportedOperationException("saveBatch is not supported by this repository");
@@ -156,8 +139,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 批量更新（对应 {@code updateById(Collection)}）。
-     * @param aggregates 聚合根集合
-     * @return 更新后的整型数值
+     *
+     * @param aggregates 待处理聚合根集合
+     * @return 更新的记录数
      */
     default int updateBatchById(Collection<M> aggregates) {
         throw new UnsupportedOperationException("updateBatchById is not supported by this repository");
@@ -165,8 +149,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 批量保存或更新（对应 {@code insertOrUpdate(Collection)}）。
-     * @param aggregates 聚合根集合
-     * @return 插入后的整型数值
+     *
+     * @param aggregates 待处理聚合根集合
+     * @return 保存或更新的记录数
      */
     default int insertOrUpdateBatch(Collection<M> aggregates) {
         throw new UnsupportedOperationException("insertOrUpdateBatch is not supported by this repository");
@@ -176,7 +161,8 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 查找第一个聚合根。
-     * @return 查找的Optional
+     *
+     * @return 第一条聚合根
      */
     default Optional<M> findFirst() {
         List<M> all = findAll();
@@ -185,7 +171,8 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 查找全部聚合根。
-     * @return 查找的List
+     *
+     * @return 全部聚合根
      */
     default List<M> findAll() {
         throw new UnsupportedOperationException("findAll is not supported by this repository");
@@ -193,7 +180,8 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 统计总数。
-     * @return 统计的长整型数值
+     *
+     * @return 记录数
      */
     default long count() {
         return findAll().size();
@@ -201,7 +189,8 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 是否存在记录。
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @return 存在记录时为 true
      */
     default boolean exists() {
         return count() > 0;
@@ -273,9 +262,10 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 按条件更新（对应 {@code update(T, Wrapper)}）。
-     * @param aggregate 聚合根
-     * @param query 查询条件
-     * @return 操作成功返回 true，否则返回 false
+     *
+     * @param aggregate 待处理聚合根
+     * @param query     查询条件
+     * @return 至少更新一条记录时为 true
      */
     default boolean update(AggregateRoot<?> aggregate, Query<M> query) {
         throw new UnsupportedOperationException("update(aggregate, query) is not supported by this repository");
@@ -283,8 +273,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 按条件删除（对应 {@code delete(Wrapper)}）。
+     *
      * @param query 查询条件
-     * @return 操作成功返回 true，否则返回 false
+     * @return 至少删除一条记录时为 true
      */
     default boolean deleteByQuery(Query<M> query) {
         throw new UnsupportedOperationException("deleteByQuery(query) is not supported by this repository");
@@ -293,9 +284,20 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
     // ========================= 聚合填充 =========================
 
     /**
-     * 数据聚合填充（从其他聚合补充数据到当前聚合根）。
+     * 处理聚合主动发起的单条回填。默认复用批量扩展点，未覆盖批量方法时再逐条分派。
+     * 业务仓储只需实现一种 fill，适配器可按自身的单条和批量委派方向选择入口。
      * @param query 查询条件
-     * @param model 模型对象
+     * @param model 发起回填的聚合
+     */
+    default void fillOne(Query<M> query, M model) {
+        fill(query, ImmutableList.of(model));
+    }
+
+    /**
+     * 数据聚合填充（从其他聚合补充数据到当前聚合根）。
+     *
+     * @param query 查询条件
+     * @param model 待填充聚合根
      */
     default void fill(Query<M> query, AggregateRoot<?> model) {
         // 默认空实现，业务方按需覆盖
@@ -303,8 +305,9 @@ public interface Repository<M extends AggregateRoot<?>, ID extends Serializable>
 
     /**
      * 数据批量聚合填充。
-     * @param query 查询条件
-     * @param models 模型集合
+     *
+     * @param query  查询条件
+     * @param models 聚合根列表
      */
     default void fill(Query<M> query, List<M> models) {
         for (M model : models) {

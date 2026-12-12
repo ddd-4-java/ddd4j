@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
@@ -142,7 +143,7 @@ class MQListenerLifecycleContractTest {
         /** \u8c03\u7528 <code>closeCount.compareAndSet()</code>\u3001<code>closed.add()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002 */
         @Override
         public void close() {
-            if (closeCount.compareAndSet(0, 1) && closed != null) {
+            if (closeCount.compareAndSet(0, 1) && Objects.nonNull(closed)) {
                 closed.add(impl);
             }
         }

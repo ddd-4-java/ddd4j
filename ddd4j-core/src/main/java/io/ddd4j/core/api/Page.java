@@ -21,6 +21,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -91,7 +92,7 @@ public class Page<T> implements Iterable<T> {
      * @return 空分页对象
      */
     public static <T> Page<T> empty() {
-        return new Page<>(new ArrayList<>(), 0L, 0L, 0L, Collections.emptyMap());
+        return Page.succeed(new ArrayList<>(), 0L, 0L, 0L);
     }
 
     /**
@@ -105,8 +106,9 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u5bf9\u5f53\u524d\u9875\u8bb0\u5f55\u63d0\u4f9b\u62c6\u5206\u8fed\u4ee3\u5668\u3002
-     * @return \u8bb0\u5f55\u5217\u8868\u7684\u62c6\u5206\u8fed\u4ee3\u5668\uff0c\u672a\u8bbe\u7f6e\u8bb0\u5f55\u65f6\u4e3a\u7a7a\u8fed\u4ee3\u5668
+     * 对当前页记录提供拆分迭代器。
+     *
+     * @return 记录列表的拆分迭代器，未设置记录时为空迭代器
      */
     @Override
     public Spliterator<T> spliterator() {
@@ -114,8 +116,9 @@ public class Page<T> implements Iterable<T> {
     }
 
     /**
-     * \u5bf9\u5f53\u524d\u9875\u8bb0\u5f55\u6309\u5217\u8868\u987a\u5e8f\u6267\u884c\u7ed9\u5b9a\u64cd\u4f5c\u3002
-     * @param action \u63a5\u6536\u6bcf\u6761\u8bb0\u5f55\u7684\u64cd\u4f5c
+     * 对当前页记录按列表顺序执行给定操作。
+     *
+     * @param action 接收每条记录的操作
      */
     @Override
     public void forEach(Consumer<? super T> action) {
@@ -234,6 +237,32 @@ public class Page<T> implements Iterable<T> {
             this.records.forEach(action);
         }
         return this;
+    }
+
+    /**
+     * 按当前页顺序转换每条记录。新页保留分页信息和独立的扩展字段映射。
+     *
+     * @param mapper 单条记录的转换方法
+     * @param <R> 转换后的记录类型
+     * @return 转换后的新页
+     */
+    public <R> Page<R> convert(Function<? super T, ? extends R> mapper) {
+        Objects.requireNonNull(mapper, "mapper");
+        List<R> converted = new ArrayList<>(Objects.isNull(records) ? 0 : records.size());
+        forEach(record -> converted.add(mapper.apply(record)));
+        return withRecords(converted);
+    }
+
+    /**
+     * 使用整页批量处理后的记录生成新页。沿用原总数、页码和页大小，浅复制扩展统计。
+     *
+     * @param replacement 当前页的新记录
+     * @param <R> 新记录类型
+     * @return 使用给定列表的新页
+     */
+    public <R> Page<R> withRecords(List<R> replacement) {
+        return new Page<>(replacement, total, current, size,
+                Objects.isNull(extras) ? new HashMap<>() : new LinkedHashMap<>(extras));
     }
 
     /**

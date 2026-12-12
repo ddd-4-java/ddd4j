@@ -21,6 +21,13 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 EXPECTED = ((8, "1.0.x"), (17, "2.0.x"), (21, "3.0.x"))
 SCENARIO_CASE_RENAMES = {
+    "EVENTSTORE-ESDB-NATIVE-CAUSALITY": {
+        "causalityMetadataRoundTripsThroughEventStoreDb": "causalityMetadataRoundTripsOnPostgres"
+    },
+    "MQ-RELAY-ESDB-RECOVERY": {
+        "relayAdvancesPastUnmatchedEventsOnRealEventStoreDb": "relayAdvancesPastUnmatchedEventsOnSqlEventStore",
+        "relayRecoversAfterBrokerFailureAndCatchesUpOnRealEventStoreDb": "relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore"
+    },
     "CORE-AUTH-REQUEST-JSON-TTL": {
         "sessionConfigJsonDistinguishesInheritedAndExplicitTimeout": "sessionConfigRoundTripDistinguishesInheritedAndPermanentTtl",
         "requestJsonPreservesOmittedTimeoutAndReadsLegacyFlatTimeout": "requestOmitsInheritedTimeoutAndPreservesExplicitFlatCompatibility"

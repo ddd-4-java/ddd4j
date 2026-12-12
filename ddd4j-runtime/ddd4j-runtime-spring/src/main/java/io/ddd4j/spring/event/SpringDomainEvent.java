@@ -14,12 +14,19 @@
  */
 package io.ddd4j.spring.event;
 
+import lombok.val;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.spring.context.SpringContext;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEvent;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.*;
 
@@ -63,8 +70,8 @@ public abstract class SpringDomainEvent<T> extends ApplicationEvent {
     public SpringDomainEvent(T source, Collection<?> supportKeys) {
         super(source);
         this.supportKeys = new HashSet<>();
-        for (Object key : supportKeys) {
-            this.supportKeys.add(String.valueOf(key));
+        if (Objects.nonNull(supportKeys)) {
+            supportKeys.stream().filter(Objects::nonNull).map(String::valueOf).forEach(this.supportKeys::add);
         }
     }
 
@@ -76,7 +83,29 @@ public abstract class SpringDomainEvent<T> extends ApplicationEvent {
      */
     public SpringDomainEvent(T source, Object supportKey) {
         super(source);
-        this.supportKeys = Collections.singleton(String.valueOf(supportKey));
+        this.supportKeys = Objects.isNull(supportKey) ? ImmutableSet.of() : Collections.singleton(String.valueOf(supportKey));
+    }
+
+    /**
+     * 供 Spring 事件监听条件按当前发布租户筛选。
+     *
+     * @param tenantIds 监听器接受的租户
+     * @return 有当前租户且命中任一指定租户时为真
+     */
+    public boolean tenantIn(String... tenantIds) {
+        String current = ThreadContext.get(ContextConstants.TENANT_ID);
+        return Objects.nonNull(current) && Objects.nonNull(tenantIds) && Arrays.asList(tenantIds).contains(current);
+    }
+
+    /**
+     * 供 Spring 事件监听条件按事件支持的策略筛选。
+     *
+     * @param keys 监听器接受的策略键
+     * @return 事件与监听器具有共同策略键时为真
+     */
+    public boolean supports(String... keys) {
+        return Objects.nonNull(supportKeys) && Objects.nonNull(keys)
+                && Arrays.stream(keys).filter(Objects::nonNull).anyMatch(supportKeys::contains);
     }
 
     /**
@@ -123,13 +152,41 @@ public abstract class SpringDomainEvent<T> extends ApplicationEvent {
     }
 
     /**
-     * 定时发布事件
+     * 在当前同步 Spring 事务提交后发布，回滚时不发布。无实际事务时立即发布。
+     * 提交回调仅传递注册时的租户。监听失败会向调用方传播，已提交的写入不会回滚。
+     *
+     * @throws IllegalStateException 当前事务未启用 Spring 事务同步
+     */
+    public void publishAfterCommit() {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            publish();
+            return;
+        }
+        String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                publishForTenant(tenantId);
+            }
+        });
+    }
+
+    /**
+     * 定时发布事件。只传递提交时的租户，监听结束或抛错后恢复调度线程的上下文。
      *
      * @param sendTime 发送时间
      */
     public void publishAt(Date sendTime) {
         ThreadPoolTaskScheduler taskScheduler = SpringContext.getBean("taskScheduler", ThreadPoolTaskScheduler.class);
-        taskScheduler.schedule(this::publish, sendTime.toInstant());
+        String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
+        taskScheduler.schedule(() -> publishForTenant(tenantId), sendTime.toInstant());
+    }
+
+    private void publishForTenant(String tenantId) {
+        try (val scope = ThreadContext.open(ImmutableMap.of())) {
+            ThreadContext.set(ContextConstants.TENANT_ID, tenantId);
+            publish();
+        }
     }
 
     /**

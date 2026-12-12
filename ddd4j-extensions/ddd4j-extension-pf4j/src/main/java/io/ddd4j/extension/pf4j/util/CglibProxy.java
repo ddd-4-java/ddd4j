@@ -14,6 +14,7 @@
  */
 package io.ddd4j.extension.pf4j.util;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cglib.proxy.Enhancer;
 import org.springframework.cglib.proxy.MethodInterceptor;
@@ -28,6 +29,7 @@ import java.lang.reflect.Method;
  *  <p>\u62e6\u622a\u76ee\u6807\u5bf9\u8c61\u7684\u65b9\u6cd5\u8c03\u7528\u5e76\u6253\u5370\u76d1\u542c\u65e5\u5fd7\uff0c\u7528\u4e8e\u63d2\u4ef6\u8c03\u7528\u94fe\u8def\u7684\u6f14\u793a\u4e0e\u8c03\u8bd5\u3002
  * @since 2.0.x
  */
+@Slf4j
 public class CglibProxy implements MethodInterceptor {
 
     /** \u62e6\u622a\u65b9\u6cd5\u8c03\u7528\u540e\u5b9e\u9645\u63a5\u6536\u8c03\u7528\u7684\u76ee\u6807\u5b9e\u4f8b\u3002 */
@@ -87,9 +89,9 @@ public class CglibProxy implements MethodInterceptor {
      */
     @Override
     public Object intercept(Object obj, Method method, Object[] arr, MethodProxy proxy) throws Throwable {
-        System.out.println("Cglib动态代理，监听开始！");
+        log.info("Cglib动态代理，监听开始！");
         Object invoke = method.invoke(target, arr);//方法执行，参数：target 目标对象 arr参数数组
-        System.out.println("Cglib动态代理，监听结束！");
+        log.info("Cglib动态代理，监听结束！");
         return invoke;
     }
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # 扫描范围：JDK8 反应堆内的全部模块目录
-DIRS=(ddd4j-annotation ddd4j-core ddd4j-data ddd4j-data-event-store-jpa ddd4j-data-event-store-jdbi ddd4j-data-event-store-r2dbc ddd4j-ddd ddd4j-extensions ddd4j-kit ddd4j-monitor ddd4j-mq ddd4j-web)
+DIRS=(ddd4j-*/)
 
 # 以下两个模块不在 JDK8 反应堆内（尚未完成 Java 8 移植，见 ddd4j-extensions/pom.xml 注释）；
 # 重新纳入反应堆时请删除这两条排除。
@@ -23,12 +23,30 @@ if rg -n -g '*.java' "${EXCLUDES[@]}" '^[[:space:]]*(public|protected|private)?[
   exit 1
 fi
 
-# Stream.toList()（Java 16）需排除 java.util.stream.Collectors.toList()（Java 8 合法）。
-# rg 的正则引擎不支持后顾断言，用管道过滤 Collectors 误报。
-if rg -n -g '*.java' "${EXCLUDES[@]}" '\b(Map|List|Set)\.of\(|\.isBlank\(\)|\.canAccess\(' "${DIRS[@]}" ||
-  rg -n -g '*.java' "${EXCLUDES[@]}" '\.toList\(\)' "${DIRS[@]}" | command grep -v 'Collectors\.toList()'; then
-  echo "Java 8 source compatibility violation: Java 9+ collection, String, reflection, or Stream APIs are present." >&2
-  exit 1
-fi
+# 复用 record 门禁的词法扫描，区分可执行 API 与 Javadoc 示例，兼顾跨行调用。
+python3 - <<'PYTHON'
+from pathlib import Path
+from scripts.check_no_records import tokens
+
+issues = []
+for file in Path('.').glob('ddd4j-*/**/src/**/*.java'):
+    if 'target' in file.parts:
+        continue
+    text = file.read_text(encoding='utf-8')
+    if not any(key in text for key in ('of', 'isBlank', 'canAccess', 'toList', '\\u')):
+        continue
+    stream = list(tokens(text))
+    for index, (token, line) in enumerate(stream):
+        if token != '(' or index < 2 or stream[index - 2][0] != '.':
+            continue
+        owner = stream[index - 3][0] if index >= 3 else ''
+        method = stream[index - 1][0]
+        empty = index + 1 < len(stream) and stream[index + 1][0] == ')'
+        if ((owner in {'Map', 'List', 'Set'} and method in {'of', 'copyOf'})
+                or empty and method in {'isBlank', 'canAccess', 'toList'} and (owner, method) not in {('Collectors', 'toList'), ('BusinessType', 'toList'), ('StrKit', 'isBlank')}):
+            issues.append(f'{file}:{line} Java 8 不支持 {owner}.{method}')
+if issues:
+    raise SystemExit('\n'.join(issues))
+PYTHON
 
 echo "PASS: Java 8 source compatibility"

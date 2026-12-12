@@ -130,7 +130,7 @@ flowchart TD
 
 ### R01：固定并保持原版简洁用法
 
-**Files:** `ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java`、`ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java`；测试沿用 `AggregateRootTest.java`、`QueryRichMethodsTest.java` 及 `ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepositoryCrudTest.java`。
+**Files:** `ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java`、`ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java`；测试沿用 `AggregateRootTest.java`、`QueryRichMethodsTest.java` 及 `../../../ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryCrudTest.java`。
 
 **Interfaces:** 保持现有模型、Query、RepositoryRegistry 的公开签名；本轮以现有用法回归为主，不主动重构 AggregateRoot/Query。只有具体 data 集成问题确实要求时，才作保持公开契约的最小修改。
 

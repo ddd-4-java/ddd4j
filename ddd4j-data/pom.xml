@@ -13,45 +13,29 @@
     <artifactId>ddd4j-data</artifactId>
     <packaging>pom</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>ddd4j 数据层聚合根：cqrs/projection/event-store 各框架实现 +
-        crypto/external/logs/mybatis/mybatisplus/jpa/datascope 扩展（与 2.0.x/3.0.x 拓扑对齐）。
+    <description>ddd4j 数据抽象聚合：（mybatis / mybatis-plus / panache / jpa / r2dbc）+ 配套事件与消息存储及 crypto/external/logs 扩展。
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
-    <!--
-        2026-09-04 ddd4j-data 转为 packaging=pom 聚合根（与 2.0.x/3.0.x 对齐）：
-        原 ddd4j-data 根 src 的 19 个共享类（annotation/config/typehandlers/旧版 BaseRepositoryImpl）
-        已删除——它们是过时代码：
-        - 6 个 orm 注解已被 ddd4j-annotation/orm 取代
-        - 10 个 typehandlers 已不再使用（MyBatis-Plus 集成移至 ddd4j-data-mybatisplus 子模块）
-        - 旧版 BaseRepositoryImpl 与 ddd4j-data-mybatisplus 子模块重复
-        子模块各自自包含，无外部共享代码需求。
-    -->
-
     <modules>
-        <!--
-            2026-09-05 补全：19 个子模块从 1240dd4c（pre-sync JDK8/javax 线）恢复并纳入 reactor。
-            历史记录：2026-09-05 曾因高线 Quarkus/Helidon 依赖不兼容而移除部分子模块。
-            三线收敛后已使用本线 Quarkus 1.13.7.Final 和 Helidon 1.4.19 恢复；
-            当前平台支持状态见 docs/1.0.x-module-differences.md。
-        -->
-        <!-- CQRS 框架无关契约与注册表已收敛到 ddd4j-core -->
-        <!-- cqrs 框架桥接 -->
-        <!-- event-store（javax.persistence / JDBI3 线） -->
+        <module>ddd4j-data-crypto</module>
         <module>ddd4j-data-event-store-jpa</module>
+        <module>ddd4j-data-event-store-mybatis</module>
+        <module>ddd4j-data-event-store-mybatisplus</module>
         <module>ddd4j-data-event-store-panache</module>
-        <module>ddd4j-data-event-store-jdbi</module>
-        <module>ddd4j-data-event-store-esdb</module>
         <module>ddd4j-data-event-store-r2dbc</module>
-        <!-- projection 核心 + 框架桥接 + 持久化 -->
-        <!-- 扩展 -->
+        <module>ddd4j-data-external</module>
+        <module>ddd4j-data-jpa</module>
+        <module>ddd4j-data-logs</module>
+        <module>ddd4j-data-mq-store-jpa</module>
+        <module>ddd4j-data-mq-store-mybatis</module>
+        <module>ddd4j-data-mq-store-mybatisplus</module>
+        <module>ddd4j-data-mq-store-panache</module>
+        <module>ddd4j-data-mq-store-r2dbc</module>
         <module>ddd4j-data-mybatis</module>
         <module>ddd4j-data-mybatisplus</module>
-        <module>ddd4j-data-crypto</module>
-        <module>ddd4j-data-logs</module>
-        <module>ddd4j-data-external</module>
-
-        <module>ddd4j-data-jpa</module>
+        <module>ddd4j-data-panache</module>
+        <module>ddd4j-data-r2dbc</module>
     </modules>
 
 </project>

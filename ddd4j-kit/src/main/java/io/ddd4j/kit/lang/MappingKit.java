@@ -33,16 +33,19 @@ import java.util.function.BiFunction;
 @UtilityClass
 public final class MappingKit {
     // Bean容器
-    /** \u6309\u6620\u5c04\u540d\u79f0\u4fdd\u5b58\u7684\u5bf9\u8c61\u952e\u503c\u8f6c\u6362\u8868\u3002 */
+    /**
+     * 按映射名称保存的对象键值转换表。
+     */
     private final Map<String, Map<Object, Object>> BEAN_MAPPINGS = new ConcurrentHashMap<>();
 
     /**
-     * \u4e3a\u4e1a\u52a1\u6807\u8bc6\u767b\u8bb0\u952e\u503c\u6620\u5c04\u3002
-     * @param biz \u4e1a\u52a1\u6807\u8bc6
-     * @param key \u6620\u5c04\u952e
-     * @param value \u6620\u5c04\u503c
-     * @param <K> \u6620\u5c04\u952e\u7c7b\u578b
-     * @param <V> \u6620\u5c04\u503c\u7c7b\u578b
+     * 为业务标识登记键值映射。
+     *
+     * @param biz   业务标识
+     * @param key   映射键
+     * @param value 映射值
+     * @param <K>   映射键类型
+     * @param <V>   映射值类型
      */
     public <K, V> void map(String biz, K key, V value) {
         Map<Object, Object> mappings = BEAN_MAPPINGS.computeIfAbsent(biz, k -> new ConcurrentHashMap<>());
@@ -50,12 +53,25 @@ public final class MappingKit {
     }
 
     /**
-     * \u8bfb\u53d6\u6307\u5b9a\u4e1a\u52a1\u6807\u8bc6\u4e0b\u7684\u6620\u5c04\u503c\u3002
-     * @param field \u4e1a\u52a1\u6807\u8bc6
-     * @param source \u6620\u5c04\u952e
-     * @param <K> \u6620\u5c04\u952e\u7c7b\u578b
-     * @param <V> \u6620\u5c04\u503c\u7c7b\u578b
-     * @return \u5bf9\u5e94\u6620\u5c04\u503c\uff1b\u4e0d\u5b58\u5728\u65f6\u8fd4\u56de null
+     * 仅当值仍与注册时一致才移除映射，保留其他组件后来写入的值。
+     * @param biz 业务标识
+     * @param key 已登记的键
+     * @param value 注册时的值
+     * @return 是否移除了对应关系
+     */
+    public boolean remove(String biz, Object key, Object value) {
+        Map<Object, Object> mappings = BEAN_MAPPINGS.get(biz);
+        return Objects.nonNull(mappings) && mappings.remove(key, value);
+    }
+
+    /**
+     * 读取指定业务标识下的映射值。
+     *
+     * @param field  业务标识
+     * @param source 映射键
+     * @param <K>    映射键类型
+     * @param <V>    映射值类型
+     * @return 对应映射值；不存在时返回 null
      */
     public static <K, V> V get(String field, K source) {
         Map<Object, Object> mappings = BEAN_MAPPINGS.get(field);

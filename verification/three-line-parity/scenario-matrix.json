@@ -1726,19 +1726,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/plugins/observation/SqlObservationJsonContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/plugins/observation/SqlObservationJsonContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/plugins/observation/SqlObservationJsonContractTest.java"
           ]
         }
       }
@@ -1850,85 +1850,85 @@
     },
     {
       "id": "DATA-JDBI-EVENTSTORE-H2-CONTRACT",
-      "description": "JDBI/H2 追加与强类型业务载荷回读、版本冲突、全局 position、因果列、空流及 payload 字符列三线对齐；回读聚合根 ID 按值相等且哈希一致；H2/PostgreSQL 新建表的 position 唯一约束名为 uk_position",
+      "description": "MyBatis/H2 追加与强类型业务载荷回读、版本冲突、全局 position、因果列、空流及 payload 字符列三线对齐；回读聚合根 ID 按值相等且哈希一致；H2/PostgreSQL 新建表的 position 唯一约束名为 uk_position",
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-jdbi-position-schema/report.json",
       "lastEvidenceSha256": "cfbd9dbf03b5c5829723bb79160b2e11495187369f3b06b2ed6d12e64375d3aa",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "DATA-JDBI-RETRY",
-      "description": "JDBI 事件存储版本冲突不重试，position 冲突重试后保留强类型事件，首次建表失败后下一次操作重试初始化",
+      "description": "MyBatis 事件存储版本冲突不重试，position 冲突重试后保留强类型事件，首次建表失败后下一次操作重试初始化",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiInitializationRetryTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisInitializationRetryTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiInitializationRetryTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisInitializationRetryTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiInitializationRetryTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisInitializationRetryTest.java"
           ]
         }
       }
     },
     {
       "id": "DATA-JDBI-RETRY-CLASSIFICATION",
-      "description": "JDBI 位置冲突可重试、普通 SQL 错误和乐观锁不重试、耗尽与中断传播，以及不含关键字时按异常类名识别",
+      "description": "MyBatis 位置冲突可重试、普通 SQL 错误和乐观锁不重试、耗尽与中断传播，以及不含关键字时按异常类名识别",
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-jdbi-retry-test-union/report.json",
       "lastEvidenceSha256": "b78b9ced0fe757954e10158fcd890ac941f3cf7c4c1136bdab4184d1a473f447",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryClassificationParityTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryClassificationParityTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryClassificationParityTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryClassificationParityTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryClassificationParityTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryClassificationParityTest.java"
           ]
         }
       }
@@ -2391,37 +2391,51 @@
     },
     {
       "id": "EVENTSTORE-ESDB-MALFORMED-METADATA",
-      "description": "ESDB 元数据为损坏 JSON 或 JSON null 时，读取在载荷反序列化前以一致的 IllegalStateException: Invalid ESDB event metadata 失败；Jackson 版本由各线自行适配。本地 mock 契约不代表真实 EventStoreDB 容器验收",
+      "description": "关系库在载荷反序列化前拒绝未知事件类型和缺失时间戳。原生 ESDB 元数据 JSON 格式已退役。",
       "lastEvidence": "/Users/wandl/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-15-esdb-metadata-contract/report.json",
       "lastEvidenceSha256": "7b6022000d509a58d11fba93718d69facda82558391d636fdb8b6dcc5edb7150",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
+          "nullPersistedTimestampMustFailInsteadOfInventingCurrentTime"
+        ],
+        "2.0.x": [
+          "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
+          "nullPersistedTimestampMustFailInsteadOfInventingCurrentTime"
+        ],
+        "3.0.x": [
+          "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
+          "nullPersistedTimestampMustFailInsteadOfInventingCurrentTime"
+        ]
       }
     },
     {
       "id": "EVENTSTORE-ESDB-NATIVE-CAUSALITY",
-      "description": "真实 EventStoreDB 存储后 correlationId 与 causationId 回读一致；三线按自身客户端依赖执行",
+      "description": "PostgreSQL 保存并读回 correlationId 和 causationId。",
       "caseNames": {
         "1.0.x": "causalityMetadataShouldRoundTripThroughBrokerStorage",
-        "2.0.x": "causalityMetadataRoundTripsThroughEventStoreDb",
-        "3.0.x": "causalityMetadataRoundTripsThroughEventStoreDb"
+        "2.0.x": "causalityMetadataRoundTripsOnPostgres",
+        "3.0.x": "causalityMetadataRoundTripsOnPostgres"
       },
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-12-post-pulsar-clean-verify/report.json",
       "lastEvidenceSha256": "53fc2d03d7112f03c958c5d68bf1ce6bd34973d729fde40b9708e3c97f95765f",
@@ -2429,26 +2443,26 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreContainerIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-ESDB-NATIVE-READ-RANGE-GLOBAL",
-      "description": "真实 EventStoreDB 中事件追加、版本区间读取及全局顺序读取；三线按自身客户端依赖执行",
+      "description": "PostgreSQL 按流版本闭区间读取，按关系表全局位置分页续读。",
       "caseNames": {
         "1.0.x": "appendReadRangeAndGlobalReadFollowStrongContract",
         "2.0.x": "appendReadRangeAndGlobalReadFollowStrongContract",
@@ -2460,26 +2474,26 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-ESDB-NATIVE-VERSION-CONFLICT",
-      "description": "真实 EventStoreDB 上过期 expectedVersion 被拒绝且不产生部分写入；三线按自身客户端依赖执行",
+      "description": "PostgreSQL 拒绝过期版本，整批事件都不能出现在流或全局读取中。",
       "caseNames": {
         "1.0.x": "appendWithStaleVersionShouldRejectWithoutPartialWrites",
         "2.0.x": "staleVersionRejectsWithoutPartialWrites",
@@ -2491,26 +2505,26 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreContainerIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-JDBI-UNKNOWN-EVENT-TYPE",
-      "description": "JDBI 读取持久化的未知 event_type 时三线均明确失败，不静默将领域事件载荷降级为 Map",
+      "description": "MyBatis 读取持久化的未知 event_type 时三线均明确失败，不静默将领域事件载荷降级为 Map",
       "caseNames": {
         "1.0.x": "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
         "2.0.x": "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
@@ -2522,51 +2536,51 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-JDBI-UTC-TIMESTAMP",
-      "description": "JDBI 在 H2、PostgreSQL、MySQL 中跨写入/读取进程默认时区持久化 UTC TIMESTAMP，并读回同一事件 Instant",
+      "description": "MyBatis 在 H2、PostgreSQL、MySQL 中跨写入/读取进程默认时区持久化 UTC TIMESTAMP，并读回同一事件 Instant",
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-13-jdbi-native-timezone/native-report.json",
       "lastEvidenceSha256": "c8713b7d2d6f66f3daa06f2d82f96c0f11be2c2bd15ce0485ec266ab169717dd",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiTimestampTimezoneContractTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreMysqlIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisTimestampTimezoneContractTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreMysqlIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiTimestampTimezoneContractTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreMysqlIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisTimestampTimezoneContractTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreMysqlIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiTimestampTimezoneContractTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreMysqlIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisTimestampTimezoneContractTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreMysqlIT.java"
           ]
         }
       }
@@ -3817,19 +3831,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
           ]
         }
       }
@@ -3839,7 +3853,7 @@
       "description": "分别覆盖 PostgreSQL 过期接管和拒绝旧持有者，Kafka 不可用触发重试后恢复，Broker 已收到但本地确认失败的到期重投。",
       "caseNames": {
         "1.0.x": {
-          "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java": [
+          "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
             "expiredLeaseRejectsPreviousOwnerOnPostgres"
           ],
           "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
@@ -3848,7 +3862,7 @@
           ]
         },
         "2.0.x": {
-          "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java": [
+          "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
             "expiredLeaseRejectsPreviousOwnerOnPostgres"
           ],
           "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
@@ -3857,7 +3871,7 @@
           ]
         },
         "3.0.x": {
-          "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java": [
+          "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
             "expiredLeaseRejectsPreviousOwnerOnPostgres"
           ],
           "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
@@ -3870,21 +3884,21 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
             "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
             "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
             "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
@@ -9180,19 +9194,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateBatchTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateBatchTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateBatchTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateBatchTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/repository/MybatisAggregateBatchTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateBatchTest.java"
           ]
         }
       }
@@ -9309,19 +9323,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
           ]
         }
       }
@@ -9353,19 +9367,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-r2dbc/src/test/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-r2dbc/src/test/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-mq/ddd4j-mq-delivery-r2dbc/src/test/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
           ]
         }
       }
@@ -9407,38 +9421,38 @@
     },
     {
       "id": "MQ-RELAY-ESDB-RECOVERY",
-      "description": "EventStoreDB relay 跳过未匹配事件，并在消息发送恢复后追平。",
+      "description": "通用 Relay 在 SQL 事件存储上跳过未匹配事件，发送失败不推进检查点，恢复后追平。",
       "caseNames": {
         "1.0.x": [
-          "relayAdvancesPastUnmatchedEventsOnRealEventStoreDb",
-          "relayRecoversAfterBrokerFailureAndCatchesUpOnRealEventStoreDb"
+          "relayAdvancesPastUnmatchedEventsOnSqlEventStore",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore"
         ],
         "2.0.x": [
-          "relayAdvancesPastUnmatchedEventsOnRealEventStoreDb",
-          "relayRecoversAfterBrokerFailureAndCatchesUpOnRealEventStoreDb"
+          "relayAdvancesPastUnmatchedEventsOnSqlEventStore",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore"
         ],
         "3.0.x": [
-          "relayAdvancesPastUnmatchedEventsOnRealEventStoreDb",
-          "relayRecoversAfterBrokerFailureAndCatchesUpOnRealEventStoreDb"
+          "relayAdvancesPastUnmatchedEventsOnSqlEventStore",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelayIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/IntegrationEventRelayIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelayIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/IntegrationEventRelayIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelayIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/IntegrationEventRelayIT.java"
           ]
         }
       }

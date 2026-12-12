@@ -185,17 +185,7 @@ public EventStore inMemoryEventStore() {
 }
 ```
 
-业务项目 **无需部署 EventStoreDB** 即可体验完整事件溯源。生产环境切换 KurrentDB：
-
-```yaml
-# application.yml
-ddd4j:
-  ddd:
-    eventstore:
-      type: kurrent
-      host: localhost
-      port: 2113
-```
+2.0.x 使用持久事件流时，按业务技术栈装配 [Data 的事件存储](../../ddd4j-data/AGENTS.md#事件存储怎样保护一次追加)。Spring 业务需要将事件追加纳入现有事务时，先核对实体管理器与事务的归属。原生 EventStoreDB 后端已退役，存量数据按[迁移说明](../../REFACTOR_MIGRATION.md)单独处理。
 
 ### 4.2 领域事件 Jackson 序列化
 
@@ -480,8 +470,8 @@ Spring Boot 应用可以在已有启动类上添加 `@Import(SpringCoreConfig.cl
 
 ## 十一、相关文档
 
-- [架构总览](../../docs/architecture/architecture.md)
-- [ddd-4-java 架构剖析](../../docs/superpowers/specs/2026-06-29-ddd-4-java-architecture-design.md)
-- [cqrs-4-java 架构剖析](../../docs/superpowers/specs/2026-07-02-cqrs-4-java-architecture-design.md)
-- [ddd-cqrs-4-java-example 架构剖析](../../docs/superpowers/specs/2026-07-02-ddd-cqrs-example-architecture-design.md)
-- [ddd4j SVG 架构图](../../docs/architecture/ddd4j_architecture.html)
+- [架构总览](../docs/architecture/architecture.md)
+- [ddd-4-java 架构剖析](../docs/architecture/ddd-4-java-architecture.md)
+- [cqrs-4-java 架构剖析](../docs/architecture/cqrs-4-java-architecture.md)
+- [ddd-cqrs-4-java-example 架构剖析](../docs/architecture/ddd-cqrs-4-java-example-architecture.md)
+- [ddd4j SVG 架构图](../docs/architecture/ddd4j_architecture.html)

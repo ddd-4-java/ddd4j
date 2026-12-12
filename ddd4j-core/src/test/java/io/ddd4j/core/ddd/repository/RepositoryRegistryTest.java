@@ -20,6 +20,7 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.StringEntityId;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.exception.BizRuntimeException;
+import io.ddd4j.kit.lang.MappingKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,21 +32,25 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 仓储注册表的聚合、查询、上下文优先级及清理契约测试。
  */
 class RepositoryRegistryTest {
 
-    /** \u7528\u4e8e\u6bd4\u8f83\u7ebf\u7a0b\u4f5c\u7528\u57df\u4e0e\u5168\u5c40\u670d\u52a1\u89e3\u6790\u4f18\u5148\u7ea7\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 用于比较线程作用域与全局服务解析优先级的仓储。
+     */
     private StubOrderRepository globalRepo;
-    /** \u7528\u6765\u9a8c\u8bc1\u8bf7\u6c42\u7ea7\u8986\u76d6\u4f18\u5148\u4e8e\u5168\u5c40\u6ce8\u518c\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 用来验证请求级覆盖优先于全局注册的仓储。
+     */
     private StubOrderRepository threadRepo;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>BaseContext.clear()</code>\u3001<code>ThreadContext.clear()</code>\u3001<code>RepositoryRegistry.unregister()</code>\u3001<code>RepositoryRegistry.unregisterQuery()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>BaseContext.clear()</code>、<code>ThreadContext.clear()</code>、<code>RepositoryRegistry.unregister()</code>、<code>RepositoryRegistry.unregisterQuery()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         BaseContext.clear();
@@ -57,7 +62,9 @@ class RepositoryRegistryTest {
         threadRepo = new StubOrderRepository("thread");
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code>\u3001<code>ThreadContext.clear()</code>\u3001<code>RepositoryRegistry.unregister()</code>\u3001<code>RepositoryRegistry.unregisterQuery()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code>、<code>ThreadContext.clear()</code>、<code>RepositoryRegistry.unregister()</code>、<code>RepositoryRegistry.unregisterQuery()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         BaseContext.clear();
@@ -67,14 +74,153 @@ class RepositoryRegistryTest {
         RepositoryRegistry.unregisterQuery(OrderQuery.class);
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.key(Order.class)</code> \u7b49\u4e8e <code>"ddd4j.repository." + Order.class.getName()</code>\u3002 */
+    @Test
+    void rejectsAmbiguousDefaultWithoutReplacingExistingQuery() {
+        RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OrderQuery.class);
+        assertThatThrownBy(() -> RepositoryRegistry.registerMappings(
+                Order.class, OrderRow.class, OtherOrderQuery.class))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("registerDefaultQuery");
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+    }
+
+    static final class OtherOrderQuery extends Query<Order> {
+    }
+
+    @Test
+    void explicitDefaultSurvivesEitherRegistrationOrder() {
+        RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class);
+        try {
+            RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OtherOrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+            RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OrderQuery.class);
+            RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OtherOrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OrderQuery.class)).isEqualTo(Order.class);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OtherOrderQuery.class)).isEqualTo(Order.class);
+        } finally {
+            RepositoryRegistry.clear();
+        }
+    }
+
+    @Test
+    void alternateQueryDoesNotReplaceDefaultRepositoryOrPersistenceType() {
+        RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class);
+        try {
+            RepositoryRegistry.register(Order.class, OrderRow.class, OrderQuery.class, globalRepo);
+            RepositoryRegistry.register(Order.class, OtherRow.class, OtherOrderQuery.class, threadRepo);
+            assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);
+            assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(globalRepo);
+            assertThat(RepositoryRegistry.repositoryForQuery(OtherOrderQuery.class)).isSameAs(threadRepo);
+            assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Order.class)).isEqualTo(OrderRow.class);
+        } finally {
+            RepositoryRegistry.clear();
+        }
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isNull();
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OtherOrderQuery.class)).isNull();
+    }
+
+    private static final class OtherRow {
+    }
+
+    @Test
+    void resolvesQueryAcrossGenericRepositoryLevels() {
+        OrderQueries repository = new OrderQueries();
+        assertThat(repository.resolveModelClass()).isEqualTo(Order.class);
+        assertThat(repository.resolvePersistenceObjectClass()).isEqualTo(OrderRow.class);
+        assertThat(repository.resolveQueryClass()).isEqualTo(OrderQuery.class);
+        assertThat(repository.resolveIdClass()).isEqualTo(String.class);
+    }
+
+    @Test
+    void missingQueryTypeFailsAtRegistration() {
+        assertThatThrownBy(Intermediate::new)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(Intermediate.class.getName());
+    }
+
+    @Test
+    void genericQueryBaseIsNeverRegisteredAsABusinessQuery() {
+        CrudOnly repository = new CrudOnly();
+        assertThat(repository.resolveQueryClass()).isEqualTo(Query.class);
+        repository.registerToRegistry();
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Query.class)).isNull();
+        assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(Query.class))
+                .isInstanceOf(BizRuntimeException.class);
+    }
+
+    private static class Intermediate<Q extends Query<Order>>
+            extends AbstractAggregateRepository<Order, OrderRow, Q, String> {
+        @Override
+        public Order toModel(OrderRow row) {
+            return new Order(row.id);
+        }
+
+        @Override
+        public OrderRow toPersistenceObject(Order order) {
+            OrderRow row = new OrderRow();
+            row.id = order.id();
+            return row;
+        }
+    }
+
+    private static final class OrderQueries extends Intermediate<OrderQuery> {
+    }
+
+    private static final class CrudOnly extends Intermediate<Query<Order>> {
+    }
+
+    @Test
+    void modelOnlyRegistrationMapsRowWithoutClaimingAnyQuery() {
+        RepositoryRegistry.register(Order.class, OrderRow.class, null, globalRepo);
+        assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);
+        assertThat(MappingKit.<String, Class<?>>get("MODEL_NAME", "order")).isEqualTo(Order.class);
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", Order.class)).isEqualTo(OrderRow.class);
+        assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_PO", OrderRow.class)).isEqualTo(Order.class);
+        assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(OrderQuery.class))
+                .isInstanceOf(BizRuntimeException.class);
+    }
+
+    @Test
+    void failedNestedScopeRestoresOuterQueryAndThenRemovesLocalRepository() {
+        RepositoryRegistry.withRepository(Order.class, globalRepo, () -> {
+            assertThatThrownBy(() -> RepositoryRegistry.withRepository(Order.class, threadRepo, () -> {
+                assertThat(new OrderQuery().repository()).isSameAs(threadRepo);
+                throw new IllegalStateException("rollback");
+            })).isInstanceOf(IllegalStateException.class).hasMessage("rollback");
+            assertThat(new OrderQuery().repository()).isSameAs(globalRepo);
+            return true;
+        });
+        assertThatThrownBy(() -> RepositoryRegistry.repository(Order.class)).isInstanceOf(BizRuntimeException.class);
+        assertThatThrownBy(() -> new OrderQuery().repository()).isInstanceOf(BizRuntimeException.class);
+    }
+
+    private static final class OrderRow {
+        private String id;
+    }
+
+    @Test
+    void queryUsesTransactionScopedModelRepositoryAndRestoresExplicitBinding() {
+        RepositoryRegistry.register(Order.class, OrderQuery.class, globalRepo);
+        RepositoryRegistry.withRepository(Order.class, threadRepo, () -> {
+            assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(threadRepo);
+            return true;
+        });
+        assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(globalRepo);
+    }
+
+    /**
+     * 验证<code>RepositoryRegistry.key(Order.class)</code> 等于 <code>"ddd4j.repository." + Order.class.getName()</code>。
+     */
     @Test
     void key_shouldUsePrefixWithClassName() {
         assertThat(RepositoryRegistry.key(Order.class))
                 .isEqualTo("ddd4j.repository." + Order.class.getName());
     }
 
-    /** \u9a8c\u8bc1<code>resolved</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\u3002 */
+    /**
+     * 验证<code>resolved</code> 指向同一实例 <code>globalRepo</code>。
+     */
     @Test
     void register_and_repository_shouldReturnSameInstance() {
         RepositoryRegistry.register(Order.class, globalRepo);
@@ -84,7 +230,9 @@ class RepositoryRegistryTest {
         assertThat(resolved).isSameAs(globalRepo);
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repository(Order.class)</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repository(Order.class)</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void repository_shouldThrowBizRuntimeExceptionWhenNotRegistered() {
         assertThatThrownBy(() -> RepositoryRegistry.repository(Order.class))
@@ -93,7 +241,9 @@ class RepositoryRegistryTest {
                 .hasMessageContaining("Register it via RepositoryRegistry.register(Order, repository)");
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void repositoryForQuery_shouldThrowWhenNotRegistered() {
         assertThatThrownBy(() -> RepositoryRegistry.repositoryForQuery(OrderQuery.class))
@@ -102,7 +252,9 @@ class RepositoryRegistryTest {
                 .hasMessageContaining("Register it via RepositoryRegistry.register(modelClass, OrderQuery, repository)");
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repository(Order.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\uff0c<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repository(Order.class)</code> 指向同一实例 <code>globalRepo</code>，<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> 指向同一实例 <code>globalRepo</code>。
+     */
     @Test
     void registerWithQuery_shouldResolveBothAggregateAndQuery() {
         RepositoryRegistry.register(Order.class, OrderQuery.class, globalRepo);
@@ -111,7 +263,9 @@ class RepositoryRegistryTest {
         assertThat(RepositoryRegistry.repositoryForQuery(OrderQuery.class)).isSameAs(globalRepo);
     }
 
-    /** \u9a8c\u8bc1<code>resolved</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>threadRepo</code>\u3002 */
+    /**
+     * 验证<code>resolved</code> 指向同一实例 <code>threadRepo</code>。
+     */
     @Test
     void threadContext_shouldOverrideBaseContext() {
         RepositoryRegistry.register(Order.class, globalRepo);
@@ -122,7 +276,9 @@ class RepositoryRegistryTest {
         assertThat(resolved).isSameAs(threadRepo);
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repository(Order.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\uff0c<code>RepositoryRegistry.repository(Order.class)</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repository(Order.class)</code> 指向同一实例 <code>globalRepo</code>，<code>RepositoryRegistry.repository(Order.class)</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void unregister_shouldRemoveFromContextAndStaticMap() {
         RepositoryRegistry.register(Order.class, globalRepo);
@@ -134,7 +290,9 @@ class RepositoryRegistryTest {
                 .isInstanceOf(BizRuntimeException.class);
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\uff0c<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> 指向同一实例 <code>globalRepo</code>，<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void unregisterQuery_shouldRemoveQueryMapping() {
         RepositoryRegistry.register(Order.class, OrderQuery.class, globalRepo);
@@ -146,7 +304,9 @@ class RepositoryRegistryTest {
                 .isInstanceOf(BizRuntimeException.class);
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repository(Order.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\uff0c<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\uff0c<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repository(Order.class)</code> 指向同一实例 <code>globalRepo</code>，<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> 指向同一实例 <code>globalRepo</code>，<code>RepositoryRegistry.repositoryForQuery(OrderQuery.class)</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void clear_shouldRemoveAllRegistrations() {
         RepositoryRegistry.register(Order.class, OrderQuery.class, globalRepo);
@@ -161,7 +321,9 @@ class RepositoryRegistryTest {
                 .isInstanceOf(BizRuntimeException.class);
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repository(Order.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>threadRepo</code>\uff0c<code>RepositoryRegistry.repository(Order.class)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>globalRepo</code>\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repository(Order.class)</code> 指向同一实例 <code>threadRepo</code>，<code>RepositoryRegistry.repository(Order.class)</code> 指向同一实例 <code>globalRepo</code>。
+     */
     @Test
     void repository_shouldFallbackToBaseContextAfterThreadRemoved() {
         RepositoryRegistry.register(Order.class, globalRepo);
@@ -175,22 +337,43 @@ class RepositoryRegistryTest {
 
     // ========================= Fixtures =========================
 
-    /** \u4f9b\u6d4b\u8bd5\u9a8c\u8bc1\u4e8b\u4ef6\u5e94\u7528\u548c\u6301\u4e45\u5316\u7684\u805a\u5408\u6837\u672c\u3002 */
+    /**
+     * 验证<code>RepositoryRegistry.repository(TestAggregate.class)</code> 与…为同一实例 <code>repository</code>，<code>RepositoryRegistry.repository(TestAggregate.class).findById(aggregate.id()).get()</code> 等于 <code>aggregate</code>，<code>RepositoryRegistry.repository(TestAggregate.class)</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
+    @Test
+    void shouldRegisterResolveAndUnregisterRepository() {
+        InMemoryRepository repository = new InMemoryRepository();
+        RepositoryRegistry.register(TestAggregate.class, repository);
+        assertSame(repository, RepositoryRegistry.repository(TestAggregate.class));
+        TestAggregate aggregate = new TestAggregate(new StringEntityId("a-1"));
+        repository.save(aggregate);
+        assertEquals(aggregate, RepositoryRegistry.repository(TestAggregate.class).findById(aggregate.id()).get());
+        RepositoryRegistry.unregister(TestAggregate.class);
+        assertThrows(BizRuntimeException.class, () -> RepositoryRegistry.repository(TestAggregate.class));
+    }
+
+    /**
+     * 供测试验证事件应用和持久化的聚合样本。
+     */
     static final class Order extends AggregateRoot<String> {
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private final String id;
 
         /**
-         * \u8bbe\u7f6e <code>id</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>Order</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param id \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6
+         * 设置 <code>id</code>，用于构造 <code>Order</code> 测试实例。
+         *
+         * @param id 标识当前测试对象的主键或事件标识
          */
         Order(String id) {
             this.id = id;
         }
 
         /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @Override
         public String id() {
@@ -198,27 +381,35 @@ class RepositoryRegistryTest {
         }
     }
 
-    /** \u8ba2\u5355\u6d4b\u8bd5\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u6784\u9020\u4ed3\u50a8\u68c0\u7d22\u6761\u4ef6\u3002 */
+    /**
+     * 订单测试查询对象，供构造仓储检索条件。
+     */
     static final class OrderQuery extends Query<Order> {
     }
 
-    /** \u63d0\u4f9b\u53ef\u63a7\u5236\u7684\u6570\u636e\u8bfb\u5199\u4ee5\u9a8c\u8bc1\u4ed3\u50a8\u8c03\u7528\u5951\u7ea6\u3002 */
+    /**
+     * 提供可控制的数据读写以验证仓储调用契约。
+     */
     static class StubOrderRepository implements Repository<Order, Serializable> {
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         final String name;
 
         /**
-         * \u8bbe\u7f6e <code>name</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>StubOrderRepository</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
+         * 设置 <code>name</code>，用于构造 <code>StubOrderRepository</code> 测试实例。
+         *
+         * @param name 当前测试指定的对象或属性名称
          */
         StubOrderRepository(String name) {
             this.name = name;
         }
 
         /**
-         * \u901a\u8fc7 <code>Optional.of()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Optional.of(new Order(String.valueOf(id)))</code>
+         * 通过 <code>Optional.of()</code> 取得当前测试需要的结果。
+         *
+         * @param id 当前要查找的测试记录标识
+         * @return 当前测试使用的结果，取自 <code>Optional.of(new Order(String.valueOf(id)))</code>
          */
         @Override
         public Optional<Order> findById(Serializable id) {
@@ -247,35 +438,28 @@ class RepositoryRegistryTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>RepositoryRegistry.repository(TestAggregate.class)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>repository</code>\uff0c<code>RepositoryRegistry.repository(TestAggregate.class).findById(aggregate.id()).get()</code> \u7b49\u4e8e <code>aggregate</code>\uff0c<code>RepositoryRegistry.repository(TestAggregate.class)</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
-    @Test
-    void shouldRegisterResolveAndUnregisterRepository() {
-        InMemoryRepository repository = new InMemoryRepository();
-        RepositoryRegistry.register(TestAggregate.class, repository);
-        assertSame(repository, RepositoryRegistry.repository(TestAggregate.class));
-        TestAggregate aggregate = new TestAggregate(new StringEntityId("a-1"));
-        repository.save(aggregate);
-        assertEquals(aggregate, RepositoryRegistry.repository(TestAggregate.class).findById(aggregate.id()).get());
-        RepositoryRegistry.unregister(TestAggregate.class);
-        assertThrows(BizRuntimeException.class, () -> RepositoryRegistry.repository(TestAggregate.class));
-    }
-
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\uff0c\u4f9b\u9a8c\u8bc1\u805a\u5408\u6807\u8bc6\u548c\u4ed3\u50a8\u6216\u4e8b\u4ef6\u5904\u7406\u884c\u4e3a\u3002 */
+    /**
+     * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     */
     private static final class TestAggregate extends AggregateRoot<StringEntityId> {
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private final StringEntityId id;
 
         /**
-         * \u8bbe\u7f6e <code>id</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestAggregate</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param id \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6
+         * 设置 <code>id</code>，用于构造 <code>TestAggregate</code> 测试实例。
+         *
+         * @param id 标识当前测试对象的主键或事件标识
          */
         private TestAggregate(StringEntityId id) {
             this.id = id;
         }
 
         /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @Override
         public StringEntityId id() {
@@ -283,15 +467,20 @@ class RepositoryRegistryTest {
         }
     }
 
-    /** \u63d0\u4f9b\u53ef\u63a7\u5236\u7684\u6570\u636e\u8bfb\u5199\u4ee5\u9a8c\u8bc1\u4ed3\u50a8\u8c03\u7528\u5951\u7ea6\u3002 */
+    /**
+     * 提供可控制的数据读写以验证仓储调用契约。
+     */
     private static final class InMemoryRepository implements Repository<TestAggregate, StringEntityId> {
-        /** \u5f53\u524d\u6d4b\u8bd5\u8bb0\u5f55\u7684\u5c5e\u6027\u503c\u6216\u6279\u91cf\u8f93\u5165\u96c6\u5408\u3002 */
+        /**
+         * 当前测试记录的属性值或批量输入集合。
+         */
         private final Map<StringEntityId, TestAggregate> values = new HashMap<StringEntityId, TestAggregate>();
 
         /**
-         * \u901a\u8fc7 <code>Optional.ofNullable()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Optional.ofNullable(values.get(id))</code>
+         * 通过 <code>Optional.ofNullable()</code> 取得当前测试需要的结果。
+         *
+         * @param id 当前要查找的测试记录标识
+         * @return 当前测试使用的结果，取自 <code>Optional.ofNullable(values.get(id))</code>
          */
         @Override
         public Optional<TestAggregate> findById(StringEntityId id) {

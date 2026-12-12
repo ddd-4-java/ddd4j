@@ -90,7 +90,7 @@ class NativeAuthHttpTest {
      * @param url \u72ec\u7acb\u6d4b\u8bd5\u670d\u52a1\u63a5\u6536\u8bf7\u6c42\u7684 URL
      * @param tenantId \u6d4b\u8bd5\u6570\u636e\u6240\u5c5e\u7684\u79df\u6237\u6807\u8bc6
      * @param headers \u5f53\u524d\u6d4b\u8bd5\u8bf7\u6c42\u643a\u5e26\u7684\u5934\u5b57\u6bb5
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>SampleHttpTransport.request(url, "GET", requestHeaders, Map.of(), null)</code>
+     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>SampleHttpTransport.request(url, "GET", requestHeaders, ImmutableMap.of(), null)</code>
      * @throws java.io.IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     private static SampleHttpTransport.Response readOrder(String url, String tenantId, Map<String, String> headers)
@@ -191,7 +191,7 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>driver.authenticatedPrincipal(writerToken)</code> \u7b49\u4e8e <code>"alice"</code>\uff0c<code>driver.authenticatedPrincipal(token)</code> \u7b49\u4e8e <code>"reader"</code>\uff0c<code>readOrder(url, driver.tenantId, Map.of()).statusCode()</code> \u7b49\u4e8e <code>401</code>\u3002
+     * \u9a8c\u8bc1<code>driver.authenticatedPrincipal(writerToken)</code> \u7b49\u4e8e <code>"alice"</code>\uff0c<code>driver.authenticatedPrincipal(token)</code> \u7b49\u4e8e <code>"reader"</code>\uff0c<code>readOrder(url, driver.tenantId, ImmutableMap.of()).statusCode()</code> \u7b49\u4e8e <code>401</code>\u3002
      * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
      */
     @Test

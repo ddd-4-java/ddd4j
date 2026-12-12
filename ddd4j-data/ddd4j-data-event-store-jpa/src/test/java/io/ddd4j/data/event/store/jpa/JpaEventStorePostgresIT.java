@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.constant.EventStoreConstants;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
@@ -302,7 +303,7 @@ class JpaEventStorePostgresIT {
         System.out.println("ATOMICITY_ROLLBACK_STATE=rolled-back");
     }
 
-    /** \u9a8c\u8bc1<code>participating.append("Order", aggregateId, List.of(new OrderCreatedEvent(aggregateId)), 0)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getMessage()</code> \u7b49\u4e8e <code>"forced failure after event flush"</code>\uff0c<code>tx.isActive()</code>\u4e3a\u5047\u3002 */
+    /** \u9a8c\u8bc1<code>participating.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getMessage()</code> \u7b49\u4e8e <code>"forced failure after event flush"</code>\uff0c<code>tx.isActive()</code>\u4e3a\u5047\u3002 */
     @Test
     void participatingFailureShouldMakeCaughtTransactionUncommittableWithoutPartialWrites() {
         TestAggregateRootId controlAggregateId = new TestAggregateRootId("order-tx-failure-control");
@@ -452,7 +453,7 @@ class JpaEventStorePostgresIT {
         }
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.append("Order", aggregateId, List.of(new OrderCreatedEvent(aggregateId)), 0)</code> \u629b\u51fa <code>io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code>\u4e3a\u96f6\uff0c<code>eventStore.read("Order", aggregateId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /** \u9a8c\u8bc1<code>eventStore.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0)</code> \u629b\u51fa <code>io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code>\u4e3a\u96f6\uff0c<code>eventStore.read("Order", aggregateId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
     @Test
     void appendWithStaleVersionShouldRejectOnPostgres() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-pg-2");

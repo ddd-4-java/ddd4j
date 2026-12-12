@@ -14,12 +14,17 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import lombok.val;
+import com.google.common.collect.ImmutableList;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * {@link Query} ORM 无关条件模型测试。
@@ -28,7 +33,137 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class QueryConditionTest {
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>query.getWhereConditions()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    @Test
+    void queryValuesRetainAccessorsValidationAndJsonShape() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        QueryField field = QueryField.parse("statusNotIn");
+        assertThat(field.property()).isEqualTo("status");
+        assertThat(field.operator()).isEqualTo("NOT_IN");
+        String fieldJson = "{\"property\":\"status\",\"operator\":\"NOT_IN\"}";
+        assertThat(mapper.readTree(mapper.writeValueAsBytes(field))).isEqualTo(mapper.readTree(fieldJson));
+        assertThat(mapper.readValue(fieldJson, QueryField.class)).isEqualTo(field).hasSameHashCodeAs(field);
+        assertThat(field).hasToString("QueryField[property=status, operator=NOT_IN]");
+
+        QueryProjection count = new QueryProjection(QueryProjection.Kind.COUNT, null, "total");
+        String countJson = "{\"kind\":\"COUNT\",\"property\":null,\"alias\":\"total\"}";
+        assertThat(mapper.readTree(mapper.writeValueAsBytes(count))).isEqualTo(mapper.readTree(countJson));
+        assertThat(mapper.readValue(countJson, QueryProjection.class)).isEqualTo(count).hasSameHashCodeAs(count);
+        assertThat(count).hasToString("QueryProjection[kind=COUNT, property=null, alias=total]");
+        assertThatThrownBy(() -> new QueryProjection(QueryProjection.Kind.SUM, null, "sum"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> mapper.readValue(countJson.replace("total", "bad alias"), QueryProjection.class))
+                .hasRootCauseInstanceOf(IllegalArgumentException.class);
+        assertThat(QueryField.class.getSuperclass()).isEqualTo(Object.class);
+        assertThat(QueryProjection.class.getSuperclass()).isEqualTo(Object.class);
+    }
+
+
+    @Test
+    void declaredFieldsComposeWithExplicitConditionsWithoutAccumulatingOnReuse() {
+        val query = new BusinessQuery();
+        query.status = "OPEN";
+        query.idIn = ImmutableList.of("A", "B");
+        query.current(2).size(1).fills("appointments");
+        query.isNotNull(Order::getCreatedAt);
+
+        assertThat(query.getWhereConditions())
+                .extracting(LambdaCondition::property, LambdaCondition::operator, LambdaCondition::value)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple("status", "=", "OPEN"),
+                        org.assertj.core.groups.Tuple.tuple("id", "IN", ImmutableList.of("A", "B")),
+                        org.assertj.core.groups.Tuple.tuple("createdAt", "IS_NOT_NULL", null));
+        query.status = "CLOSED";
+        query.idIn = null;
+        assertThat(query.getWhereConditions()).extracting(LambdaCondition::value)
+                .containsExactlyInAnyOrder("CLOSED", null);
+        val onlyFields = new BusinessQuery();
+        onlyFields.status = "ACTIVE";
+        assertThat(onlyFields.hasConditions()).isTrue();
+    }
+
+    @Test
+    void resolvesBusinessSortKeysWithoutAcceptingUnmappedColumnsOrPartialChanges() {
+        val query = new OrderQuery();
+        query.orderBy("created_at_desc", "status_asc");
+        assertThat(query.getOrderByConditions()).extracting(LambdaCondition::property, LambdaCondition::operator)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("createdAt", "DESC"),
+                        org.assertj.core.groups.Tuple.tuple("status", "ASC"));
+        query.orderBy("createdAt_asc");
+        assertThatThrownBy(() -> query.orderBy("id_asc", "not_mapped_desc"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> query.orderBy("lower(status)_desc"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(query.getOrderByConditions()).extracting(LambdaCondition::property).containsExactly("createdAt");
+    }
+
+    @Test
+    void matchesAlternativesAsOneGroupAndChecksEveryProperty() {
+        val query = new OrderQuery();
+        query.keyword("statusLike,id", "paid");
+        assertThat(query.hasConditions()).isTrue();
+        assertThat(query.getOrConditions()).extracting(LambdaCondition::operator).containsExactly("LIKE", "=");
+        query.keyword("statusLike,id", "new");
+        query.ors("statusLike", "fixed", "idIn", ImmutableList.of("A", "B"));
+        assertThat(query.getOrConditions()).extracting(LambdaCondition::value)
+                .containsExactlyInAnyOrder("fixed", ImmutableList.of("A", "B"), "new");
+        assertThat(query.getWhereConditions()).isEmpty();
+        assertThatThrownBy(() -> query.keyword("id,secret", "x"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> query.ors("status", "a", "id"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> query.ors("idIn", ImmutableList.of()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void groupedResultsRequireKnownNamesAndUnambiguousAliases() {
+        val query = new OrderQuery();
+        query.selectAs(Order::getStatus, "state").selectCount("quantity").groupBy(Order::getStatus);
+        assertThat(query.getProjections()).extracting(QueryProjection::alias).containsExactly("state", "quantity");
+        assertThat(query.hasSelect()).isTrue();
+        assertThatThrownBy(query::requireEntityQuery).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectAs(Order::getStatus, "state").selectCount("total")
+                .getProjections()).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectCount("total").selectCount("TOTAL").getProjections())
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectCount("count(*) as x").getProjections())
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OrderQuery().selectCount("total").having("count(*) > 1").getProjections())
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void ignoresEmptySearchTermsAndDeduplicatesCsvAndCollectionFilters() {
+        val query = new SearchQuery();
+        query.idIn = "A, B,,A";
+        query.statusNotIn = ImmutableList.of("cancelled", "paid", "cancelled");
+        query.statusLike = "";
+        assertThat(query.getWhereConditions()).extracting(LambdaCondition::value)
+                .containsExactlyInAnyOrder(ImmutableList.of("A", "B"), ImmutableList.of("cancelled", "paid"));
+        query.keyword("idLike,statusLike", "");
+        assertThat(query.getOrConditions()).isEmpty();
+        assertThatThrownBy(() -> new OrderQuery().selectCount("total").groupBy(Order::getStatus)
+                .orderByAsc(Order::getCreatedAt).getProjections()).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    static final class SearchQuery extends Query<Order> {
+        String idIn;
+        List<String> statusNotIn;
+        String statusLike;
+    }
+
+    static class CommonQuery<T extends AggregateRoot<?>> extends Query<T> {
+        String status;
+    }
+
+    static final class BusinessQuery extends CommonQuery<Order> {
+        List<String> idIn;
+        transient String clientNote = "not a filter";
+    }
+
+    /**
+     * 在测试框架中执行 <code>query.getWhereConditions()</code>，验证该场景。
+     */
     @Test
     void nullOperatorsShouldBeRecordedWithoutValue() {
         OrderQuery query = new OrderQuery()
@@ -40,7 +175,9 @@ class QueryConditionTest {
                 .containsExactly("IS_NULL", "IS_NOT_NULL");
     }
 
-    /** \u9a8c\u8bc1<code>query.getWhereConditions()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>query.getWhereConditions()</code>为空。
+     */
     @Test
     void valueOperatorShouldIgnoreNullValue() {
         OrderQuery query = new OrderQuery().eq(Order::getStatus, null);
@@ -48,7 +185,9 @@ class QueryConditionTest {
         assertThat(query.getWhereConditions()).isEmpty();
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>query.getWhereConditions()</code>\u3001<code>org.assertj.core.groups.Tuple.tuple()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>query.getWhereConditions()</code>、<code>org.assertj.core.groups.Tuple.tuple()</code>，验证该场景。
+     */
     @Test
     void richQueryMethodShouldComposeDomainConditions() {
         OrderQuery query = new OrderQuery().paid().createdAfter(LocalDateTime.of(2026, 1, 1, 0, 0));
@@ -61,7 +200,9 @@ class QueryConditionTest {
                 );
     }
 
-    /** \u9a8c\u8bc1<code>condition.propertyRef().space()</code> \u7b49\u4e8e <code>PropertySpace.PERSISTENCE</code>\uff0c<code>condition.property()</code> \u7b49\u4e8e <code>"createdAt"</code>\uff0c<code>query.getSize()</code> \u7b49\u4e8e <code>20</code>\u3002 */
+    /**
+     * 验证<code>condition.propertyRef().space()</code> 等于 <code>PropertySpace.PERSISTENCE</code>，<code>condition.property()</code> 等于 <code>"createdAt"</code>，<code>query.getSize()</code> 等于 <code>20</code>。
+     */
     @Test
     void persistenceScopeShouldKeepPoPropertySeparateFromDomainModel() {
         OrderQuery query = new OrderQuery();
@@ -88,45 +229,60 @@ class QueryConditionTest {
         assertThat(query.getSize()).isEqualTo(20);
     }
 
-    /** \u8ba2\u5355\u6d4b\u8bd5\u67e5\u8be2\u5bf9\u8c61\uff0c\u4f9b\u6784\u9020\u4ed3\u50a8\u68c0\u7d22\u6761\u4ef6\u3002 */
+    /**
+     * 订单测试查询对象，供构造仓储检索条件。
+     */
     static final class OrderQuery extends Query<Order> {
 
         /**
-         * \u901a\u8fc7 <code>eq()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>eq(Order::getStatus, "PAID")</code>
+         * 通过 <code>eq()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>eq(Order::getStatus, "PAID")</code>
          */
         OrderQuery paid() {
             return eq(Order::getStatus, "PAID");
         }
 
         /**
-         * \u901a\u8fc7 <code>ge()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param time \u4f20\u7ed9 <code>ge()</code> \u7684 <code>LocalDateTime</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>ge(Order::getCreatedAt, time)</code>
+         * 通过 <code>ge()</code> 取得当前测试需要的结果。
+         *
+         * @param time 传给 <code>ge()</code> 的 <code>LocalDateTime</code> 输入
+         * @return 当前测试使用的结果，取自 <code>ge(Order::getCreatedAt, time)</code>
          */
         OrderQuery createdAfter(LocalDateTime time) {
             return ge(Order::getCreatedAt, time);
         }
     }
 
-    /** \u4f9b\u6d4b\u8bd5\u9a8c\u8bc1\u4e8b\u4ef6\u5e94\u7528\u548c\u6301\u4e45\u5316\u7684\u805a\u5408\u6837\u672c\u3002 */
+    /**
+     * 供测试验证事件应用和持久化的聚合样本。
+     */
     static final class Order extends AggregateRoot<String> {
 
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private final String id;
-        /** \u6d4b\u8bd5\u66ff\u8eab\u8fd4\u56de\u3001\u6a21\u62df\u6216\u6355\u83b7\u7684\u72b6\u6001\u3002 */
+        /**
+         * 测试替身返回、模拟或捕获的状态。
+         */
         private final String status;
-        /** \u8bb0\u5f55\u521b\u5efa\u7684\u65f6\u95f4\u3002 */
+        /**
+         * 记录创建的时间。
+         */
         private final LocalDateTime createdAt;
-        /** \u8bb0\u5f55\u88ab\u903b\u8f91\u5220\u9664\u7684\u65f6\u95f4\u3002 */
+        /**
+         * 记录被逻辑删除的时间。
+         */
         private final LocalDateTime deletedAt;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>Order</code> \u5b9e\u4f8b\u3002
-         * @param id <code>id</code> \u5b57\u6bb5
-         * @param status <code>status</code> \u5b57\u6bb5
-         * @param createdAt \u8bb0\u5f55\u521b\u5efa\u7684\u65f6\u95f4
-         * @param deletedAt \u8bb0\u5f55\u88ab\u903b\u8f91\u5220\u9664\u7684\u65f6\u95f4
+         * 用给定值初始化 <code>Order</code> 实例。
+         *
+         * @param id        <code>id</code> 字段
+         * @param status    <code>status</code> 字段
+         * @param createdAt 记录创建的时间
+         * @param deletedAt 记录被逻辑删除的时间
          */
         Order(String id, String status, LocalDateTime createdAt, LocalDateTime deletedAt) {
             this.id = id;
@@ -136,8 +292,9 @@ class QueryConditionTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @Override
         public String id() {
@@ -145,59 +302,73 @@ class QueryConditionTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>status</code> \u5b57\u6bb5\u3002
-         * @return <code>status</code> \u5b57\u6bb5
+         * 读取<code>status</code> 字段。
+         *
+         * @return <code>status</code> 字段
          */
         String getStatus() {
             return status;
         }
 
         /**
-         * \u8bfb\u53d6\u8bb0\u5f55\u521b\u5efa\u7684\u65f6\u95f4\u3002
-         * @return \u8bb0\u5f55\u521b\u5efa\u7684\u65f6\u95f4
+         * 读取记录创建的时间。
+         *
+         * @return 记录创建的时间
          */
         LocalDateTime getCreatedAt() {
             return createdAt;
         }
 
         /**
-         * \u8bfb\u53d6\u8bb0\u5f55\u88ab\u903b\u8f91\u5220\u9664\u7684\u65f6\u95f4\u3002
-         * @return \u8bb0\u5f55\u88ab\u903b\u8f91\u5220\u9664\u7684\u65f6\u95f4
+         * 读取记录被逻辑删除的时间。
+         *
+         * @return 记录被逻辑删除的时间
          */
         LocalDateTime getDeletedAt() {
             return deletedAt;
         }
     }
 
-    /** \u6301\u4e45\u5316\u5c42\u4f7f\u7528\u7684\u8ba2\u5355\u6d4b\u8bd5\u6570\u636e\u6a21\u578b\u3002 */
+    /**
+     * 持久化层使用的订单测试数据模型。
+     */
     static final class OrderPO {
 
-        /** \u5546\u54c1\u6216\u8ba2\u5355\u5408\u540c\u8981\u6c42\u68c0\u67e5\u7684\u8ba2\u5355\u72b6\u6001\u3002 */
+        /**
+         * 商品或订单合同要求检查的订单状态。
+         */
         private String orderStatus;
-        /** \u8bb0\u5f55\u521b\u5efa\u7684\u65f6\u95f4\u3002 */
+        /**
+         * 记录创建的时间。
+         */
         private LocalDateTime createdAt;
-        /** \u8bb0\u5f55\u88ab\u903b\u8f91\u5220\u9664\u7684\u65f6\u95f4\u3002 */
+        /**
+         * 记录被逻辑删除的时间。
+         */
         private LocalDateTime deletedAt;
 
         /**
-         * \u8bfb\u53d6<code>orderStatus</code> \u5b57\u6bb5\u3002
-         * @return <code>orderStatus</code> \u5b57\u6bb5
+         * 读取<code>orderStatus</code> 字段。
+         *
+         * @return <code>orderStatus</code> 字段
          */
         String getOrderStatus() {
             return orderStatus;
         }
 
         /**
-         * \u8bfb\u53d6\u8bb0\u5f55\u521b\u5efa\u7684\u65f6\u95f4\u3002
-         * @return \u8bb0\u5f55\u521b\u5efa\u7684\u65f6\u95f4
+         * 读取记录创建的时间。
+         *
+         * @return 记录创建的时间
          */
         LocalDateTime getCreatedAt() {
             return createdAt;
         }
 
         /**
-         * \u8bfb\u53d6\u8bb0\u5f55\u88ab\u903b\u8f91\u5220\u9664\u7684\u65f6\u95f4\u3002
-         * @return \u8bb0\u5f55\u88ab\u903b\u8f91\u5220\u9664\u7684\u65f6\u95f4
+         * 读取记录被逻辑删除的时间。
+         *
+         * @return 记录被逻辑删除的时间
          */
         LocalDateTime getDeletedAt() {
             return deletedAt;
