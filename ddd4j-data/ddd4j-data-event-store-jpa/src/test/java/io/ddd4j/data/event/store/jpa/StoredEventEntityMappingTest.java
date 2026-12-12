@@ -1,5 +1,6 @@
 package io.ddd4j.data.event.store.jpa;
 
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.core.constant.EventStoreConstants;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

@@ -2,6 +2,8 @@
 
 ## 一批事件何时可见
 
+事件与投影仓储继承基础模块的 `MybatisStore<T>`，分别绑定 `mapper/EventMapper` 和投影包的 `mapper/PositionMapper`。Mapper 注册和独立会话提交归基础模块，过期版本判断和全局位置冲突重试归事件模块。
+
 [MybatisEventStore](src/main/java/io/ddd4j/data/event/store/mybatis/MybatisEventStore.java) 实现 Core 的 `EventStore`。普通订单 CRUD 不经过事件流。采用事件溯源时，`DefaultEventSourcingRepository` 将聚合类型、标识、待提交事件和读取时的版本交给这里。
 
 | 构造入参 | 表与事务 | 失败处理 |
@@ -13,7 +15,7 @@
 
 ## 追加、恢复与转发
 
-[EventMapper](src/main/java/io/ddd4j/data/event/store/mybatis/EventMapper.java) 先按 `aggregate_type + aggregate_id` 校验流版本，再从全局最大位置依次分配。联合主键保护版本，`uk_position` 仲裁跨流并发。时间按 UTC 保存，事件类型、ID、因果标识和 JSON 载荷一起写入。未知类型必须报错。
+[EventMapper](src/main/java/io/ddd4j/data/event/store/mybatis/mapper/EventMapper.java) 先按 `aggregate_type + aggregate_id` 校验流版本，再从全局最大位置依次分配。联合主键保护版本，`uk_position` 仲裁跨流并发。时间按 UTC 保存，事件类型、ID、因果标识和 JSON 载荷一起写入。未知类型必须报错。
 
 `read` 的版本范围两端都包含。`readAll` 包含起点，按位置排序。同步 Relay 由 MQ Core 提供，宿主负责发送端和检查点持久化，不能把投影视图的读取位置当作发送进度。
 

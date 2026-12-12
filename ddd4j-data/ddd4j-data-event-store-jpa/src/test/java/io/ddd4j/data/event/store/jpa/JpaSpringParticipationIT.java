@@ -5,6 +5,7 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.ddd.event.AggregateRootId;
 import io.ddd4j.core.ddd.event.DomainEvent;

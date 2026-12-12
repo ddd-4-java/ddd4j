@@ -14,6 +14,8 @@
  */
 package io.ddd4j.data.mq.store.r2dbc;
 
+import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
+import io.ddd4j.data.r2dbc.repository.R2dbcStore;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -35,7 +37,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 /**
@@ -44,12 +45,12 @@ import java.util.function.UnaryOperator;
  * <p>{@link #append(Connection, MQOutboxRecord)} 使用调用方已开启事务的连接；
  * 其余方法各自使用独立短事务，不在业务事务内等待 Broker。生产代码不使用 {@code block()}。</p>
  */
-public final class R2dbcMQOutboxStore {
+public final class R2dbcMQOutboxStore extends R2dbcStore {
 
     private static final String SELECT_COLUMNS = "msg_id, destination, message_body, message_headers, status, "
             + "next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time";
 
-    private final ConnectionFactory connectionFactory;
+    private final R2dbcTransactions transactions;
     private final ObjectMapper objectMapper;
 
     /**
@@ -68,7 +69,7 @@ public final class R2dbcMQOutboxStore {
      * @param objectMapper      仅用于消息头 JSON 的序列化器
      */
     public R2dbcMQOutboxStore(ConnectionFactory connectionFactory, ObjectMapper objectMapper) {
-        this.connectionFactory = Objects.requireNonNull(connectionFactory, "connectionFactory must not be null");
+        this.transactions = new R2dbcTransactions(Objects.requireNonNull(connectionFactory, "connectionFactory must not be null"));
         this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
     }
 
@@ -83,7 +84,7 @@ public final class R2dbcMQOutboxStore {
         Objects.requireNonNull(connection, "connection must not be null");
         Objects.requireNonNull(record, "record must not be null");
         return Mono.defer(() -> {
-            requireBusinessTransaction(connection, "append");
+            requireTransaction(connection, "append requires an active business transaction");
             return execute(connection, "insert into ddd4j_mq_outbox (msg_id, destination, message_body, message_headers, "
                             + "status, next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time, tenant_id) "
                             + "values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)", statement -> {
@@ -122,7 +123,7 @@ public final class R2dbcMQOutboxStore {
         if (limit < 1) {
             throw new IllegalArgumentException("limit must be greater than zero");
         }
-        return Flux.defer(() -> independent("claim", connection ->
+        return Flux.defer(() -> transactions.executeIndependent("claim", connection ->
                 candidateIds(connection, now, limit).flatMap(ids ->
                         Flux.fromIterable(ids)
                                 .concatMap(messageId -> claimOne(connection, messageId, leaseOwner, now, policy))
@@ -141,7 +142,7 @@ public final class R2dbcMQOutboxStore {
         Objects.requireNonNull(messageId, "messageId must not be null");
         Objects.requireNonNull(leaseOwner, "leaseOwner must not be null");
         Objects.requireNonNull(publishedAt, "publishedAt must not be null");
-        return independent("markPublished", connection -> execute(connection,
+        return transactions.executeIndependent("markPublished", connection -> execute(connection,
                 "update ddd4j_mq_outbox set status=$1, published_time=$2, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 "
                         + "and deleted=0 and lease_owner=$4 and status=$5 and lease_expire_time>=$2", statement -> statement
                         .bind(0, MQOutboxStatus.PUBLISHED.code())
@@ -168,7 +169,7 @@ public final class R2dbcMQOutboxStore {
         Objects.requireNonNull(leaseOwner, "leaseOwner must not be null");
         Objects.requireNonNull(failedAt, "failedAt must not be null");
         Objects.requireNonNull(policy, "policy must not be null");
-        return independent("reschedule", connection -> currentAttempts(connection, messageId, leaseOwner, failedAt)
+        return transactions.executeIndependent("reschedule", connection -> currentAttempts(connection, messageId, leaseOwner, failedAt)
                 .flatMap(attempts -> {
                     MQOutboxStatus nextStatus = policy.exhausted(attempts)
                             ? MQOutboxStatus.DEAD : MQOutboxStatus.PENDING;
@@ -204,7 +205,7 @@ public final class R2dbcMQOutboxStore {
     public Mono<Boolean> replay(String messageId, Instant availableAt) {
         Objects.requireNonNull(messageId, "messageId must not be null");
         Objects.requireNonNull(availableAt, "availableAt must not be null");
-        return independent("replay", connection -> execute(connection,
+        return transactions.executeIndependent("replay", connection -> execute(connection,
                 "update ddd4j_mq_outbox set status=$1, next_retry_time=$2, lease_owner=null, lease_expire_time=null, "
                         + "attempt_count=0, error_msg=null, published_time=null, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 and deleted=0 and status=$4",
                 statement -> statement.bind(0, MQOutboxStatus.PENDING.code())
@@ -303,45 +304,8 @@ public final class R2dbcMQOutboxStore {
         }
     }
 
-    private void requireBusinessTransaction(Connection connection, String operation) {
-        if (connection.isAutoCommit()) {
-            throw new IllegalStateException(operation + " requires an active business transaction");
-        }
-    }
-
-    private <T> Mono<T> independent(String operation, Function<Connection, Mono<T>> work) {
-        return Mono.usingWhen(connectionFactory.create(), connection -> {
-                    if (!connection.isAutoCommit()) {
-                        return Mono.error(new IllegalStateException(
-                                operation + " must run in an independent short transaction"));
-                    }
-                    return Mono.from(connection.beginTransaction())
-                            .then(Mono.defer(() -> work.apply(connection)))
-                            .flatMap(result -> Mono.from(connection.commitTransaction()).thenReturn(result));
-                },
-                connection -> Mono.from(connection.close()),
-                (connection, error) -> rollbackAndClose(connection),
-                this::rollbackAndClose);
-    }
-
-    private Mono<Void> rollbackAndClose(Connection connection) {
-        return Mono.defer(() -> Mono.from(connection.rollbackTransaction()))
-                .onErrorResume(ignored -> Mono.empty())
-                .then(Mono.defer(() -> Mono.from(connection.close())));
-    }
-
     private static Mono<Long> execute(Connection connection, String sql, UnaryOperator<Statement> binder) {
         return Mono.from(binder.apply(connection.createStatement(sql)).execute())
                 .flatMap(result -> Mono.from(result.getRowsUpdated()));
-    }
-
-    private static void bindNullable(Statement statement, int index, Object value, Class<?> type) {
-        if (Objects.isNull(value)) {
-            statement.bindNull(index, type);
-        } else if (value instanceof Instant instant) {
-            statement.bind(index, instant.atOffset(java.time.ZoneOffset.UTC));
-        } else {
-            statement.bind(index, value);
-        }
     }
 }

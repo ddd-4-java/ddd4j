@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.mq.store.r2dbc;
 
+import io.ddd4j.data.r2dbc.repository.R2dbcStore;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
@@ -28,7 +29,7 @@ import java.util.Objects;
 /**
  * 使用调用方同一 R2DBC 事务连接实现 Inbox 去重，复合唯一键由数据库最终裁决。
  */
-public final class R2dbcMQInboxStore {
+public final class R2dbcMQInboxStore extends R2dbcStore {
 
     /**
      * 在消费事务内记录首次消息，重复消息返回 false。
@@ -51,9 +52,7 @@ public final class R2dbcMQInboxStore {
         Objects.requireNonNull(processedAt, "processedAt must not be null");
         String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
         return Mono.defer(() -> {
-            if (connection.isAutoCommit()) {
-                throw new IllegalStateException("recordIfAbsent requires an active consumer transaction");
-            }
+            requireTransaction(connection, "recordIfAbsent requires an active consumer transaction");
             return Mono.from(connection.createStatement("select msg_id from ddd4j_mq_inbox "
                             + "where consumer_id=$1 and msg_id=$2")
                 .bind(0, consumerId)
@@ -71,11 +70,7 @@ public final class R2dbcMQInboxStore {
                             .bind(0, consumerId)
                             .bind(1, messageId)
                             .bind(2, processedAt.atOffset(ZoneOffset.UTC));
-                    if (Objects.isNull(tenantId)) {
-                        insert.bindNull(3, String.class);
-                    } else {
-                        insert.bind(3, tenantId);
-                    }
+                    bindNullable(insert, 3, tenantId, String.class);
                     return Mono.from(insert.execute())
                             .flatMap(result -> Mono.from(result.getRowsUpdated()))
                             .map(updated -> updated == 1L);

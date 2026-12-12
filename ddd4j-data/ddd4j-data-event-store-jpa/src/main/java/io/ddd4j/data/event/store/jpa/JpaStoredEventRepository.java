@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import java.util.List;
 
 /**
@@ -28,20 +29,20 @@ import java.util.List;
 public interface JpaStoredEventRepository {
 
     /**
-     * \u67e5\u8be2\u6307\u5b9a\u805a\u5408\u7684\u5f53\u524d\u6700\u5927\u7248\u672c\u53f7\u3002
-     * @param aggregateId \u805a\u5408\u6839\u6807\u8bc6
-     * @return \u5f53\u524d\u6700\u5927\u7248\u672c\u53f7\uff1b\u805a\u5408\u4e0d\u5b58\u5728\u65f6\u8fd4\u56de 0
+     * 查询指定聚合的当前最大版本号。
      *
-     * @param aggregateType \u805a\u5408\u7c7b\u578b
+     * @param aggregateType 聚合类型
+     * @param aggregateId   聚合根标识
+     * @return 当前最大版本号；聚合不存在时返回 0
      */
     long findCurrentVersion(String aggregateType, String aggregateId);
 
     /**
-     * \u6309\u7248\u672c\u5347\u5e8f\u67e5\u8be2\u6307\u5b9a\u805a\u5408\u7684\u5168\u90e8\u4e8b\u4ef6\u3002
-     * @param aggregateId \u805a\u5408\u6839\u6807\u8bc6
-     * @return \u4e8b\u4ef6\u5b9e\u4f53\u5217\u8868\uff08\u7248\u672c\u5347\u5e8f\uff09
+     * 按版本升序查询指定聚合的全部事件。
      *
-     * @param aggregateType \u805a\u5408\u7c7b\u578b
+     * @param aggregateType 聚合类型
+     * @param aggregateId   聚合根标识
+     * @return 事件实体列表（版本升序）
      */
     List<StoredEventEntity> findByAggregateTypeAndAggregateIdOrderByVersionAsc(String aggregateType, String aggregateId);
 
@@ -50,8 +51,8 @@ public interface JpaStoredEventRepository {
      *
      * @param aggregateType 聚合类型
      * @param aggregateId   聚合根标识
-     * @param fromVersion    起始版本号（包含）
-     * @param toVersion      结束版本号（包含）
+     * @param fromVersion   起始版本（包含）
+     * @param toVersion     结束版本（包含）
      * @return 事件实体列表（版本升序）
      */
     List<StoredEventEntity> findByAggregateTypeAndAggregateIdAndVersionBetweenOrderByVersionAsc(

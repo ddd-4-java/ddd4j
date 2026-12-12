@@ -70,6 +70,11 @@
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-panache</artifactId>
+            <version>3.0.x.20260630-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-quarkus</artifactId>
             <version>${revision}</version>
             <scope>test</scope>

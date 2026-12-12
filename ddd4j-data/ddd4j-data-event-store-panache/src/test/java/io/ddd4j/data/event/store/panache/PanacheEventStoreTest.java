@@ -4,6 +4,7 @@
  */
 package io.ddd4j.data.event.store.panache;
 
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.fasterxml.jackson.annotation.JsonCreator;

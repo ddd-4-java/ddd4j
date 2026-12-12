@@ -31,3 +31,16 @@ class DataStoreMatrixTest(unittest.TestCase):
             for dep in ET.parse(DATA / name / 'pom.xml').findall('./{*}dependencies/{*}dependency'):
                 if dep.findtext('{*}scope') != 'test':
                     self.assertNotIn('-store-', dep.findtext('{*}artifactId'))
+
+    def test_stores_compile_against_their_own_foundation(self):
+        for tech in TECH:
+            for family in ('event', 'mq'):
+                name = f'ddd4j-data-{family}-store-{tech}'
+                pom = ET.parse(DATA / name / 'pom.xml')
+                required = {dep.findtext('{*}artifactId')
+                            for dep in pom.findall('./{*}dependencies/{*}dependency')
+                            if dep.findtext('{*}groupId') == 'io.ddd4j'
+                            and dep.findtext('{*}scope', 'compile') == 'compile'
+                            and dep.findtext('{*}optional', 'false') == 'false'}
+                with self.subTest(module=name):
+                    self.assertIn(f'ddd4j-data-{tech}', required)

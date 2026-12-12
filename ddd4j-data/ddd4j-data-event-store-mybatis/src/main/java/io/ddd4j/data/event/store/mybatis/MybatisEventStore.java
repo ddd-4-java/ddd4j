@@ -14,6 +14,8 @@
  */
 package io.ddd4j.data.event.store.mybatis;
 
+import io.ddd4j.data.event.store.mybatis.mapper.EventMapper;
+import io.ddd4j.data.mybatis.repository.MybatisStore;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -33,8 +35,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /** 独立事务按批重试。传入业务会话时须预建表，失败由宿主回滚整笔业务。 */
-public class MybatisEventStore implements EventStore {
-    private final StoreSessions<EventMapper> sessions;
+public class MybatisEventStore extends MybatisStore<EventMapper> implements EventStore {
     private final EventStoreRetry retry;
     private final EventPayloadSerializer serializer;
     private volatile boolean initialized;
@@ -45,7 +46,7 @@ public class MybatisEventStore implements EventStore {
     }
 
     MybatisEventStore(SqlSessionFactory factory, EventStoreRetry retry) {
-        this(new StoreSessions<>(factory, null, EventMapper.class), retry,
+        this(factory, null, retry,
                 new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()));
     }
 
@@ -54,20 +55,21 @@ public class MybatisEventStore implements EventStore {
      * @param serializer 宿主事件序列化器
      */
     public MybatisEventStore(SqlSessionFactory factory, EventPayloadSerializer serializer) {
-        this(new StoreSessions<>(factory, null, EventMapper.class), new EventStoreRetry(), serializer);
+        this(factory, null, new EventStoreRetry(), serializer);
     }
 
     /** @param session 调用方负责提交和回滚的非自动提交会话 */
     public MybatisEventStore(SqlSession session) {
-        this(new StoreSessions<>(null, session, EventMapper.class), new EventStoreRetry(),
+        this(null, session, new EventStoreRetry(),
                 new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()));
     }
 
-    private MybatisEventStore(StoreSessions<EventMapper> sessions, EventStoreRetry retry, EventPayloadSerializer serializer) {
-        this.sessions = sessions;
+    private MybatisEventStore(SqlSessionFactory factory, SqlSession session, EventStoreRetry retry,
+                              EventPayloadSerializer serializer) {
+        super(factory, session, EventMapper.class);
         this.retry = Objects.requireNonNull(retry, "retry");
         this.serializer = Objects.requireNonNull(serializer, "serializer");
-        this.initialized = !sessions.independent();
+        this.initialized = !independent();
     }
 
     @Override
@@ -79,7 +81,7 @@ public class MybatisEventStore implements EventStore {
             return;
         }
         ensureInitialized();
-        if (!sessions.independent()) {
+        if (!independent()) {
             insertBatch(aggregateType, aggregateId.asString(), events, expectedVersion);
             return;
         }
@@ -96,7 +98,7 @@ public class MybatisEventStore implements EventStore {
     }
 
     private void insertBatch(String type, String id, List<? extends DomainEvent<?>> events, long expected) {
-        sessions.execute(mapper -> {
+        execute(mapper -> {
             long version = mapper.version(type, id);
             if (version != expected) {
                 throw new AggregateVersionConflictException(type, id, expected, version);
@@ -130,7 +132,7 @@ public class MybatisEventStore implements EventStore {
         Objects.requireNonNull(aggregateType, "aggregateType");
         Objects.requireNonNull(aggregateId, "aggregateId");
         ensureInitialized();
-        return sessions.execute(mapper -> mapper.read(aggregateType, aggregateId.asString(), fromVersion, toVersion)
+        return execute(mapper -> mapper.read(aggregateType, aggregateId.asString(), fromVersion, toVersion)
                 .stream().map(this::toStoredEvent).collect(Collectors.toList()));
     }
 
@@ -140,7 +142,7 @@ public class MybatisEventStore implements EventStore {
             throw new IllegalArgumentException("limit must be positive");
         }
         ensureInitialized();
-        return sessions.execute(mapper -> mapper.readAll(fromPosition, limit)
+        return execute(mapper -> mapper.readAll(fromPosition, limit)
                 .stream().map(this::toStoredEvent).collect(Collectors.toList()));
     }
 
@@ -148,7 +150,7 @@ public class MybatisEventStore implements EventStore {
         if (!initialized) {
             synchronized (this) {
                 if (!initialized) {
-                    sessions.execute(mapper -> {
+                    execute(mapper -> {
                         mapper.createTable();
                         return null;
                     });

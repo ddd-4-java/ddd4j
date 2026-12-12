@@ -22,7 +22,6 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.baomidou.mybatisplus.core.toolkit.MybatisUtils;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import io.ddd4j.annotation.orm.*;
 import io.ddd4j.core.api.Page;
@@ -45,11 +44,9 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.executor.BatchResult;
-import org.apache.ibatis.session.defaults.DefaultSqlSession;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -420,15 +417,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
 
     // 集合 Mapper 会另开批处理会话。裸手动事务需复用当前 Mapper，提交与回滚由宿主决定。
     private boolean usesManualTransaction() {
-        var session = MybatisUtils.getMapperProxy(getBaseMapper()).getSqlSession();
-        if (!(session instanceof DefaultSqlSession)) {
-            return false;
-        }
-        try {
-            return !session.getConnection().getAutoCommit();
-        } catch (SQLException e) {
-            throw new PersistenceException("Cannot determine transaction mode for batch writes", e);
-        }
+        return MapperSession.usesManualTransaction(getBaseMapper());
     }
 
     /**
@@ -453,7 +442,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      */
     private void completeBatch(List<P> values, List<M> models) {
         // 组件批量写入使用独立会话，清除原会话缓存以保证下一次查询可见。
-        MybatisUtils.getMapperProxy(getBaseMapper()).getSqlSession().clearCache();
+        MapperSession.current(getBaseMapper()).clearCache();
         for (int i = 0; i < values.size(); i++) {
             BeanKit.copy(toModel(values.get(i)), models.get(i));
         }

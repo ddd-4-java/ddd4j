@@ -1,5 +1,6 @@
 package io.ddd4j.data.r2dbc.transaction;
 
+import java.util.Optional;
 import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.ConnectionFactory;
 import reactor.core.publisher.Mono;
@@ -26,12 +27,31 @@ public final class R2dbcTransactions {
      * @return 事务执行结果
      */
     public <T> Mono<T> execute(Function<Connection, Mono<T>> work) {
+        return execute(null, work);
+    }
+
+    /**
+     * 使用独立连接执行事件追加或消息派发，不接管已经关闭自动提交的宿主事务。
+     * @param operation 用于报告事务冲突的操作名
+     * @param work 同一连接上的存储操作
+     * @param <T> 提交后返回的结果类型
+     * @return 包含提交和清理的响应式操作
+     */
+    public <T> Mono<T> executeIndependent(String operation, Function<Connection, Mono<T>> work) {
+        return execute(Objects.requireNonNull(operation, "operation"), work);
+    }
+
+    private <T> Mono<T> execute(String operation, Function<Connection, Mono<T>> work) {
         Objects.requireNonNull(work, "work");
         return Mono.usingWhen(Mono.defer(() -> Mono.from(connectionFactory.create())).map(TransactionConnection::new),
-                transaction -> disableAutoCommit(transaction)
+                transaction -> prepare(transaction, operation)
                         .then(Mono.defer(() -> Mono.from(transaction.connection.beginTransaction())))
-                        .then(Mono.defer(() -> work.apply(transaction.connection))),
-                this::commitAndClose,
+                        .then(Mono.defer(() -> work.apply(transaction.connection)))
+                        // 提交留在可取消的工作链中，空结果也要提交。取消提交时仍会进入回滚路径。
+                        .map(Optional::of).defaultIfEmpty(Optional.empty())
+                        .flatMap(result -> Mono.from(transaction.connection.commitTransaction()).thenReturn(result))
+                        .flatMap(Mono::justOrEmpty),
+                this::restoreAndClose,
                 (transaction, failure) -> rollbackAndClose(transaction).onErrorResume(cleanupFailure -> {
                     failure.addSuppressed(cleanupFailure);
                     return Mono.empty();
@@ -39,19 +59,20 @@ public final class R2dbcTransactions {
                 this::rollbackAndClose);
     }
 
-    private Mono<Void> disableAutoCommit(TransactionConnection transaction) {
+    private Mono<Void> prepare(TransactionConnection transaction, String operation) {
+        if (Objects.nonNull(operation) && !transaction.originalAutoCommit) {
+            return Mono.error(new IllegalStateException(operation + " must run in an independent short transaction"));
+        }
+        transaction.owned = true;
         return transaction.originalAutoCommit
                 ? Mono.defer(() -> Mono.from(transaction.connection.setAutoCommit(false)))
                 : Mono.empty();
     }
 
-    private Mono<Void> commitAndClose(TransactionConnection transaction) {
-        return Mono.defer(() -> Mono.from(transaction.connection.commitTransaction()))
-                .onErrorResume(failure -> failAfterCleanup(failure, rollbackAndClose(transaction)))
-                .then(restoreAndClose(transaction));
-    }
-
     private Mono<Void> rollbackAndClose(TransactionConnection transaction) {
+        if (!transaction.owned) {
+            return close(transaction.connection);
+        }
         return Mono.defer(() -> Mono.from(transaction.connection.rollbackTransaction()))
                 .onErrorResume(failure -> failAfterCleanup(failure, close(transaction.connection)))
                 .then(restoreAndClose(transaction));
@@ -79,6 +100,7 @@ public final class R2dbcTransactions {
     private static final class TransactionConnection {
         private final Connection connection;
         private final boolean originalAutoCommit;
+        private boolean owned;
 
         private TransactionConnection(Connection connection) {
             this.connection = connection;

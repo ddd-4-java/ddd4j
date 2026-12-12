@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.mq.store.jpa;
 
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;

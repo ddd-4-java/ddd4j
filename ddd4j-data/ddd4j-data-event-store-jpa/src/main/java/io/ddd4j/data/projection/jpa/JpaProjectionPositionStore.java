@@ -1,5 +1,6 @@
 package io.ddd4j.data.projection.jpa;
 
+import io.ddd4j.data.jpa.repository.JpaStore;
 import jakarta.persistence.EntityManager;
 
 import java.util.List;
@@ -12,11 +13,7 @@ import java.util.Optional;
  *
  * @param <E> 既有投影位置实体类型，具有 streamId 和 nextEventNumber 属性
  */
-public final class JpaProjectionPositionStore<E> {
-    /**
-     * 执行 JPA 查询和持久化操作的实体管理器。
-     */
-    private final EntityManager entityManager;
+public final class JpaProjectionPositionStore<E> extends JpaStore {
     /**
      * JPA 投影检查点实体的 Java 类型。
      */
@@ -34,7 +31,7 @@ public final class JpaProjectionPositionStore<E> {
      * @param entityName    可信映射中的 JPQL 实体名，不接收用户输入
      */
     public JpaProjectionPositionStore(EntityManager entityManager, Class<E> entityType, String entityName) {
-        this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+        super(entityManager);
         this.entityType = Objects.requireNonNull(entityType, "entityType must not be null");
         this.entityName = Objects.requireNonNull(entityName, "entityName must not be null");
     }

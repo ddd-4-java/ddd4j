@@ -187,7 +187,7 @@ class R2dbcEventStorePostgresIT {
     void tearDown() {
         EntityIdRegistry.unregister("Order");
         Connection connection = Mono.from(connectionFactory.create()).block();
-        if (connection != null) {
+        if (Objects.nonNull(connection)) {
             Mono.from(connection.createStatement("DROP TABLE IF EXISTS DDD4J_EVENT_STORE").execute()).block();
             Mono.from(connection.close()).block();
         }

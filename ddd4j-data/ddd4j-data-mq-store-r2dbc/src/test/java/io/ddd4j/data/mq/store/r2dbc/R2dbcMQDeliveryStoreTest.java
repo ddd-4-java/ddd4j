@@ -14,6 +14,8 @@
  */
 package io.ddd4j.data.mq.store.r2dbc;
 
+import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
+import io.r2dbc.spi.ConnectionFactoryMetadata;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.JsonNodeFactory;
 import io.ddd4j.core.ddd.event.DomainEvent;
@@ -81,6 +83,35 @@ class R2dbcMQDeliveryStoreTest {
                 """).block();
         outbox = new R2dbcMQOutboxStore(connectionFactory);
         inbox = new R2dbcMQInboxStore();
+    }
+
+    @Test
+    void independentWriteCommitsEvenWhenPublisherIsEmpty() {
+        R2dbcTransactions transactions = new R2dbcTransactions(connectionFactory);
+        StepVerifier.create(transactions.executeIndependent("append",
+                        connection -> outbox.append(connection, record("empty-result", NOW))))
+                .verifyComplete();
+        assertThat(count("ddd4j_mq_outbox")).isEqualTo(1);
+    }
+
+    @Test
+    void dispatchRefusesFactoryConnectionsAlreadyInTransaction() {
+        ConnectionFactory busy = new ConnectionFactory() {
+            @Override
+            public Mono<Connection> create() {
+                return Mono.from(connectionFactory.create())
+                        .flatMap(connection -> Mono.from(connection.beginTransaction()).thenReturn(connection));
+            }
+
+            @Override
+            public ConnectionFactoryMetadata getMetadata() {
+                return connectionFactory.getMetadata();
+            }
+        };
+        StepVerifier.create(new R2dbcMQOutboxStore(busy).claim("worker", NOW, 1, POLICY))
+                .expectErrorMatches(error -> error instanceof IllegalStateException
+                        && error.getMessage().contains("independent short transaction"))
+                .verify();
     }
 
     @Test

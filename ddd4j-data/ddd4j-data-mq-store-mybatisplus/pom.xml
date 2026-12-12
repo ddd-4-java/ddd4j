@@ -15,6 +15,11 @@
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-mybatisplus</artifactId>
+            <version>3.0.x.20260630-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mq-store-mybatis</artifactId>
             <version>3.0.x.20260630-SNAPSHOT</version>
         </dependency>

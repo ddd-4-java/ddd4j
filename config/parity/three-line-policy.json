@@ -51,9 +51,9 @@
     {
       "path": ".github/workflows/verify.yml",
       "sha256ByJdk": {
-        "8": "7df8c891ce131dc309afc4f7a15da15c049cf8c163eb7313a510971da75b04d2",
-        "17": "61e6574028e735186c92f142cde1259967280fdfd34ff1e63bbb90e9700f5b11",
-        "21": "29b862f63fc12c95c1c0858debdcaf42a795b86eb86d74b99a020cfb9ddb2518"
+        "8": "1e092ed0409a3b88c6b2a20c1eff2c441ceb3dc3e1945639c008a8afc4f96a3c",
+        "17": "ea7991cccc6d373484121785ef21850fbe599db79f55591257b1f61da2095e64",
+        "21": "ff921651ddf4f3325cb8dc69d7aafa3a5a41076c00c3f7b445473ca571ef6b56"
       },
       "evidence": "逐线 JDK 与 Easy4J 坐标由门禁独立验证。当前工作流保留覆盖率、许可证和 CVE 检查，同时执行各线商品交易与框架契约回归。"
     }
@@ -116,9 +116,9 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/resources/META-INF/persistence.xml",
       "sha256ByJdk": {
-        "8": "0f2a4624205069546f19761501dd7608696a0cfb81be2c7a81a471c9075ce8d6",
-        "17": "e7689e31dcb5db7be162f8416dfd4ab9b923f18bc2153af74278cf18bab7c269",
-        "21": "e7689e31dcb5db7be162f8416dfd4ab9b923f18bc2153af74278cf18bab7c269"
+        "8": "e9e21053a649a5cca3e8546ea2385fcd6c8fa1ea0e960aa35229a4e52f8c65df",
+        "17": "20e15e3f08e46c89f0fcf23ea36129ee138a966c8c3b898d88e0d5109710a40e",
+        "21": "20e15e3f08e46c89f0fcf23ea36129ee138a966c8c3b898d88e0d5109710a40e"
       },
       "evidence": "JDK 17/21 的 Jakarta JPA 测试使用 persistence.xml；JDK 8 javax JPA 测试使用程序化 Hibernate 配置，逐线哈希锁定"
     },
@@ -130,6 +130,15 @@
         "21": "812e2e963ab7109d7629568a8f082780654630920faeaf4ee76f508947cb5d37"
       },
       "evidence": "Quarkus 1.13 使用 Java EE CDI 2.0，现代 Quarkus 使用 Jakarta CDI 4.0，三线都采用 annotated bean discovery。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/resources/META-INF/persistence.xml",
+      "sha256ByJdk": {
+        "8": "0efb74f40f5549f2c54739d4f4d7cb751efe84ad1df452979239eee86903d6a0",
+        "17": "a3cd5b7be4337ae7f9d8503ae189e231b20546159799bcc1bcfddaa3abae3ae1",
+        "21": "a3cd5b7be4337ae7f9d8503ae189e231b20546159799bcc1bcfddaa3abae3ae1"
+      },
+      "evidence": "JpaMQDeliveryStoreTest 三线均通过。JPA 2.2 和 3.1 只允许规范版本和 JDBC 属性命名空间适配，实体清单与事务类型逐行一致。"
     }
   ],
   "platformDependencyConfigFiles": [
@@ -209,6 +218,18 @@
         "17": "b5112f071a17dbb2a7b19b92769e81ae46895feddcf23fd736178bfca3365334",
         "21": "01c43e58a85b08582c09445aa7d9f11e5db7f172c722fc7783428ba04612e9f2"
       }
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-panache/src/main/resources/META-INF/beans.xml",
+      "sha256": "eeda5bb2f3e034daa25fb64f2c7ff46c3055921f5e6bb012e5e575666f28ef6c",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/PanacheManagedEventStoreTest.java",
+      "assertion": "independent-transaction",
+      "testSha256ByJdk": {
+        "8": "eb5ed34a4d4d1a050fffb314a6e2c23dfa14ac2fcb3c612129013732c6301f7b",
+        "17": "96f733837e7820c2bb4042d0298e11aaed5bddc065483381fd02d61d41e3d3c3",
+        "21": "96f733837e7820c2bb4042d0298e11aaed5bddc065483381fd02d61d41e3d3c3"
+      },
+      "reason": "Quarkus 1 使用 CDI 的 REQUIRES_NEW 和 UserTransaction，高两线使用 QuarkusTransaction。三线容器测试均验证独立追加提交后恢复外层事务，外层回滚后仍能读回同一事件。"
     }
   ],
   "platformFilesOnlyOnJdk17": {
@@ -289,9 +310,9 @@
       "sha256": "90f631703676b6a95b3fbcadd9ee4a25d5f0dad464b0be84ff0795ef88398a4e",
       "counterpart": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStorePostgresIT.java",
       "counterpartSha256": [
-        "a3e3abe0c2ca34f143af90386ea6c4b00fe0cc1e20eb2debb371cc9879f830d2",
+        "036430b7d2ada4f842fac8163ebcb4dd97483e85367ad3665e2b21a02d400fba",
         "f54c223ff1c6acad93798114dfe8d894b1812662656005cbe522256b4b312a20",
-        "7ff8b912777b3884242112159a29453a3678fd1161be6fadb4d36aada24d51c4"
+        "9864f3f37e9a935c6329525ef2c39b9b4801ea423b704c5ebf3a9776fa92e838"
       ],
       "reason": "JDK 8 PostgreSQL 进程级单例容器夹具；高两线使用 @Container；三线 R2dbcEventStorePostgresIT 各 4 项真实 PostgreSQL 测试通过且无跳过"
     }
@@ -2367,9 +2388,9 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/projection/jpa/EntityManagerProjectionPositionRepository.java",
       "sourceSha256": [
-        "d67b34454acf4dbb87e72fa1dcae75d1a5406de63a92a4519129b35bc483fe7e",
-        "85f13e1d134cf4fd9a74dc662e8cf8c2f1f64e86c9d6d8fae27870a5bbb1aa8d",
-        "85f13e1d134cf4fd9a74dc662e8cf8c2f1f64e86c9d6d8fae27870a5bbb1aa8d"
+        "00a1c947a1f65f0e09d944a7a57753ef38cc9512490c93409619086df9b87252",
+        "7c842178acca00178de2e7ce5d931719cdf13cfc6d9a3b809de194b670ee8853",
+        "7c842178acca00178de2e7ce5d931719cdf13cfc6d9a3b809de194b670ee8853"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/EntityManagerProjectionPositionRepositoryTest.java",
       "testSha256ByJdk": {
@@ -2382,15 +2403,15 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/projection/jpa/JpaProjectionPositionStore.java",
       "sourceSha256": [
-        "68429a19aa815602675dc4ed16421df8b152024ff5c6b781d02099929de995dd",
-        "4d28edefbe2420de7dad3d38be08519dc28b25337aa3d543a60f831bc20e9d1a",
-        "4d28edefbe2420de7dad3d38be08519dc28b25337aa3d543a60f831bc20e9d1a"
+        "37dd660b2af7c07ec650aebdb1ce5e2a4885eea0e1cd36585616784b99c2e100",
+        "d0dbd8aa8130f749e9c99d856e77c677683d13e2b8f9a0eb6b59360b0499b820",
+        "d0dbd8aa8130f749e9c99d856e77c677683d13e2b8f9a0eb6b59360b0499b820"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/EntityManagerProjectionPositionRepositoryTest.java",
       "testSha256ByJdk": {
-        "8": "d4220fcef83c5c367ae4e1ae46a94d76a836ff18b2db90de948a5bfdfeee82db",
-        "17": "5773db816f4716dee29ad51fba316bb8a9c26cc4189947c95ee3aa1072dcbfec",
-        "21": "5773db816f4716dee29ad51fba316bb8a9c26cc4189947c95ee3aa1072dcbfec"
+        "8": "c7f5ca83cbb50cce78fea878878fbc910103f4c26a2a1e604bc8e661331f4112",
+        "17": "2714839e7b50dde6eb510b4b231e48280240938616199bfb64c578ad0f5ae0a2",
+        "21": "2714839e7b50dde6eb510b4b231e48280240938616199bfb64c578ad0f5ae0a2"
       },
       "reason": "三线共享相同查找、JPQL 查询、persist 或 merge、删除及位置重置逻辑。通过调用方适配器验证真实 H2 的提交重开、缺行创建、删除和异常回滚。Java 8 仅使用 javax.persistence 和 !Optional.isPresent，Java 17/21 使用 Jakarta Persistence 和 Optional.isEmpty。"
     },
@@ -2568,15 +2589,15 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java",
       "sourceSha256": [
-        "bf43b04927e9befdb544cbb1ce1675f3f98e242337b16da9f7c3793c570b515f",
-        "36123344c753e66d8b9e4f603aed3ef09f8bfef0bf6f017190329fd23270aadd",
-        "04295e8e26da7eb6360d5ae8515f2ba44e549597758faa33190648d8dfa9a1c4"
+        "303014031ab9fdb31e2f12e10cf2f9ea0dc5a2eea5bc36a4465502991841048f",
+        "9666f9adafae0aca1a2ca7d6ea79690d17ea58849b7d7cd50d4528eeec0e1407",
+        "28755bbd71f1368fbe9f68209ee102ab6867b6e3855fdf611e3a13f76db59538"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaEventStoreTest.java",
       "testSha256ByJdk": {
-        "8": "8aeb282bacf8f3e460e7dfca6b3a331b8a163c62d5fba21ed86eccddeb257dd2",
-        "17": "f8548b62a1e8d00027eef4809c43a164599c7160f2f152079766a1a9663794e1",
-        "21": "0671bd672e4ce359b9042d8365f72ea192add1da77be32a9b40e389858e3a4ea"
+        "8": "29d25d755efc4441915dacdd6c0bd9f023d33b7ee6780c5a8e223257206ee95b",
+        "17": "941061075573d9791525509acdd7cc74984a1bb945c546ea830ce0e3af3a832c",
+        "21": "05f55160f3e85f843ff3df91a449a2fbe27350c6fdda9a5340ea5d8d73afb58b"
       },
       "reason": "三线均用框架与宿主类加载器恢复事件，三个查询入口返回独立只读快照。JDK 8 使用只读集合包装，较高版本使用 Stream.toList()；事务测试覆盖本线 JPA 与 Jackson 依赖。"
     },
@@ -2662,34 +2683,34 @@
       "reason": "JDK 8 使用 Hutool HTTP，JDK 17/21 使用 java.net.http.HttpClient，Jackson 2/3 也各自适配；三线同五个 HTTP 契约场景验证端点、编码输入、非成功状态、业务错误和远端结果"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/StoredEventEntity.java",
+      "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/entity/StoredEventEntity.java",
       "sourceSha256": [
-        "50eb3257a3bc1e92270b1e6efaa32fe51c50ee4b3bd09ade6c56fb6c286148fe",
-        "48ceabe470a13bc8ab7858a6a70c3fb647703aac0129a2f8e31d630b6bebeb56",
-        "48ceabe470a13bc8ab7858a6a70c3fb647703aac0129a2f8e31d630b6bebeb56"
+        "9e76932a6f948ff9ef596768705df2fd53ebee2167f2abcd19e08311eb9cd24d",
+        "2ce37129bf86d5f40d26ae64004da2283a01a05a13f5bdba3e01bcaec5dd811c",
+        "2ce37129bf86d5f40d26ae64004da2283a01a05a13f5bdba3e01bcaec5dd811c"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/StoredEventEntityMappingTest.java",
       "testSha256ByJdk": {
-        "8": "afe3557a12f6375158fc39834798dde08d7fe1ba9b0df5933b97ad860b6fc8ad",
-        "17": "711d1d7c4e8b9072c8873a66e2ae5cca1415297a1f5a529adbaf74d11716c564",
-        "21": "711d1d7c4e8b9072c8873a66e2ae5cca1415297a1f5a529adbaf74d11716c564"
+        "8": "8592a55c1a6a35537a513b99b8aba8edd9b16861dd3b892f88b164167d066734",
+        "17": "160cc185f4d30bfd27d90416716509d6b57f7a062f91115a48431e2ec9ed229c",
+        "21": "4db66ab90b18d230e89bcb9c6d17437163079045be43ddf3684057974d3f2ed3"
       },
-      "reason": "Java 8 使用 javax.persistence 并显式声明实体名，高两线使用 jakarta.persistence 的同名默认值。本线 Hibernate 与 H2 实际建表及读写通过，三线映射断言核对实体名、聚合三字段主键、共享表和全局位置约束。"
+      "reason": "JDK 8 使用 javax.persistence，高两线使用 jakarta.persistence。三线用同名默认实体名，验证流复合主键、共享表和全局位置约束。"
     },
     {
       "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStore.java",
       "sourceSha256": [
-        "5baa3801f6a1aa512632b3e7293a9611ffa92283dd3703d3b18199cf67ee8293",
-        "da1eca9190c7ec32d066a94ae23d15fdcf2fc4d29177ba1c36553a5b139637d5",
-        "0f46b86de8ced5d72a598d9009a1d664168adaebe8219796ed22103d97bfa08e"
+        "19b58e38064985c33a94d0d3b7088d60dc6eba099740e5878270c18e481dfbde",
+        "5cadb781a26ebb53eb970548c0709aa15f761b4f002bde350bb5a5067f8366a0",
+        "3d349aaf9616c7798cae6c65d48b0f3160776d4b1b0e1e9a710b3adb0c3b6050"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStoreTest.java",
       "testSha256ByJdk": {
-        "8": "5b6ee143a0e8cb4bb6cd28ac7a8c83bcf250de185ef6a6be29b1d3b0c8ef7a0e",
-        "17": "5f9d57bf25a03cbf3d0515b208e88fe83e6ecc3a7c72c4198cdd8b5006c47086",
-        "21": "1591c94649814127355061ce3cf958180a2fd5206b8bad17637f91cc8f9fd568"
+        "8": "54bce44134bd1971d78f84a62132eabf4faf7adce226ece35c0b38b29267a5d1",
+        "17": "8964a672d1479c2e918be09ebf7811c806d9682268e48f14be0d61d9f9906458",
+        "21": "671f225922325af0a34c924d3f34beac0aa26051c6e2f96531b6a25a7e76dd30"
       },
-      "reason": "三线使用各自 Jackson 配置和 Java 类型判断语法。R2DBC 第二条 INSERT 失败或提交前取消后，H2 回归均验证整批回滚、连接释放、原版本重试和连续位置。"
+      "reason": "JDK 8 显式转换类型，高两线使用模式匹配。三线共享响应式事务边界，验证第二次插入失败或提交前取消后整批回滚、连接释放、原版本重试及位置连续性。"
     },
     {
       "path": "ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/error/GlobalErrorWebExceptionHandler.java",
@@ -2784,17 +2805,17 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/event/store/panache/PanacheEventStore.java",
       "sourceSha256": [
-        "cd4184df0bc69af03305cf9f777cb38e00731a9826855e0fef9ecdf4ecaab496",
-        "0f2f31dc5bcd75324dc6509a7b6ca7e9627d084ca65102d3d870f3c06a3111ec",
-        "ed1c9ec4e794c37cfec92d63576d168a1e51b0f43865e806d5af31509076cdb5"
+        "6fd6ba74ab0d3ae19fc55b4ed2402a5afe5e702625606fa9fe92988de4dfa3eb",
+        "af2f318563cc489380afc205e0576b974bcf5e36a55e6e02737062ba282ed1af",
+        "fcf6fa2d164b8f9ed805c5a43132459c730476ae4cdb11d12ba93d6eb33ca8ed"
       ],
       "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/PanacheEventStoreTest.java",
       "testSha256ByJdk": {
-        "8": "195e3950332019b740c9442d77311a7548b3c6d2b1ff58e067fa9b04f38dbead",
-        "17": "59a71a0e72b6b082d8952f834b0e4d2fb256c3ace2a966e8babbcaa7698450a5",
-        "21": "c351b8438f2f73d574b6ab4c07db26aa15f5bc09f97a74a626d6b3183337ebed"
+        "8": "e90263bf2f729668c652b57c306e8fc2646eb10b1e0cf90ef0c06f0749acf66d",
+        "17": "d28260305353d085d27727ae2ec01fecfc1855e43ff7ac019a703f934cb13b87",
+        "21": "ef14cf30e6a7cfb3ddabc2dd253e45eff8a431ea6d44508fa86d8161ac6cadf5"
       },
-      "reason": "跨线拒绝在调用方已开启的事务中追加，保留调用方已刷新的变更；失败批次自行回滚。各线通过真实 PostgreSQL 读取和本线 Hibernate/Jackson 适配的事务测试。"
+      "reason": "资源本地模式拒绝接管外层事务，失败批次自行回滚。容器入口每次追加在独立 JTA 事务内完成。JDK 8 使用只读集合包装，高两线使用 Stream.toList()。"
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-testkit/src/main/java/io/ddd4j/runtime/testkit/RuntimeContractAdapter.java",
@@ -4563,6 +4584,126 @@
         "21": "9bfb18483c02e72ef40d620cfddcf6dc8c3e74abcc1122c8977f7553d5c6bd81"
       },
       "reason": "Java 8 对 Object 事件采用 instanceof 加显式强转，Java 17/21 使用模式变量。三线用真实 Guava EventBus 验证普通事件、类型擦除后的领域事件，以及忽略空值。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-panache/src/main/java/io/ddd4j/data/panache/transaction/PanacheTransactions.java",
+      "sourceSha256": [
+        "c9983d9d2ce272456586fd1c1e92c56ea5bed65ced7fa95ce7dbbcb9404ed58f",
+        "d3ccd97fe7e0fc40115d808c0ae9a55bf51d3763c563a251f0724db3f5773052",
+        "d3ccd97fe7e0fc40115d808c0ae9a55bf51d3763c563a251f0724db3f5773052"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/PanacheManagedEventStoreTest.java",
+      "testSha256ByJdk": {
+        "8": "eb5ed34a4d4d1a050fffb314a6e2c23dfa14ac2fcb3c612129013732c6301f7b",
+        "17": "96f733837e7820c2bb4042d0298e11aaed5bddc065483381fd02d61d41e3d3c3",
+        "21": "96f733837e7820c2bb4042d0298e11aaed5bddc065483381fd02d61d41e3d3c3"
+      },
+      "reason": "Quarkus 1 使用 CDI 的 REQUIRES_NEW 和 UserTransaction，高两线使用 QuarkusTransaction。三线容器测试均验证独立追加提交后恢复外层事务，外层回滚后仍能读回同一事件。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/relay/R2dbcIntegrationEventRelay.java",
+      "sourceSha256": [
+        "eccb6c9646be1860130094cafa508981bcff38f6e1f6d6628e70df683ab5d7a2",
+        "eccb6c9646be1860130094cafa508981bcff38f6e1f6d6628e70df683ab5d7a2",
+        "e550fc8fc770abd7606f3e6e8b33786bed14d71f101899c002756f8d4f503ffb"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventRelayTest.java",
+      "testSha256ByJdk": {
+        "8": "dd457e5d9f6cbcf23c58fb52fefd422f16334491789f0a4ae8efbe73a422539e",
+        "17": "6bcdc9fd49955ac5157ead8a0696a6ebd9ebbd9adbde30dc26c88a86b7d824fd",
+        "21": "683cfa226ec46510c5bbe5854e3ff52ef949588421795dd7c82d4156a97845f6"
+      },
+      "reason": "JDK 21 引用 Jackson 3 ObjectMapper，其余两线使用 Jackson 2。三线验证取消和失败均不推进检查点。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQInboxStore.java",
+      "sourceSha256": [
+        "283b83a66b46385905a8e29cbdad2b1bb5050c13cf1c38e7448595589bf74574",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStoreTest.java",
+      "testSha256ByJdk": {
+        "8": "d25fd5fe9f5022edbd74c85cb1ecc168d199ef2930d2036a6be2aba53f891da3",
+        "17": "f2ab1a8a04bfae72f7ef7eedd5374382426d6a2c187820eb386d5655fb2cc015",
+        "21": "f2ab1a8a04bfae72f7ef7eedd5374382426d6a2c187820eb386d5655fb2cc015"
+      },
+      "reason": "JDK 8 使用普通字符串表达相同的 JPQL。消费去重键保持 consumerId 与 messageId，首次消费随外层回滚。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/OutboxRecordEntityMapper.java",
+      "sourceSha256": [
+        "6972dd7256a752e388cf30d290b52ee621731a17bd6c1d1e0d1ddab300e90461",
+        "cbf7abc7d8d4a8785feae81998633bd3b93d39ad1271b6bcca7399aa35e7ca28",
+        "c1a64b488481bcc54bc756f29547e3285ee8a59843d414076ad9bb33da8a324e"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStoreTest.java",
+      "testSha256ByJdk": {
+        "8": "d25fd5fe9f5022edbd74c85cb1ecc168d199ef2930d2036a6be2aba53f891da3",
+        "17": "f2ab1a8a04bfae72f7ef7eedd5374382426d6a2c187820eb386d5655fb2cc015",
+        "21": "f2ab1a8a04bfae72f7ef7eedd5374382426d6a2c187820eb386d5655fb2cc015"
+      },
+      "reason": "JDK 8 显式给出 TypeReference 类型并使用不可变空映射。三线校验消息实体映射、审计字段、重试及重放。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-mybatis/src/main/java/io/ddd4j/data/mq/store/mybatis/MybatisMQOutboxStore.java",
+      "sourceSha256": [
+        "9eef6f8f2906c40364d131a558c743175ebf4d50b16b27549a1a4dfb2dd18ccf",
+        "5b31d04c45468a1168fb27fc03904b41b880d5d4dc20d3b45c92b624a8398e70",
+        "7c03c8f22055bac33ca799220cee6191004f3ea039c72878464c84494beff9e1"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-mq-store-mybatis/src/test/java/io/ddd4j/data/mq/store/mybatis/MybatisMQStoreTest.java",
+      "testSha256ByJdk": {
+        "8": "6be832c03b06825d3c5cf916661fa4bee61a817fa6bb24b81a16343702bf6953",
+        "17": "6be832c03b06825d3c5cf916661fa4bee61a817fa6bb24b81a16343702bf6953",
+        "21": "6be832c03b06825d3c5cf916661fa4bee61a817fa6bb24b81a16343702bf6953"
+      },
+      "reason": "JDK 8 使用 ImmutableMap.of() 表示空消息头。三线验证损坏消息头导致整批领取回滚及并发领取。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQOutboxStore.java",
+      "sourceSha256": [
+        "6c504c7f6210978605c1ba484d53eed201a1660db3508a5a1ac22989cc0d6ad9",
+        "0c550c048d392e9295f547d8f68b21442d6398286625f406053b2cc7d28cefe2",
+        "d569f5f2ddd65e7632f69dc21807437618fa543ea359bc5c3ad9e31bef809ad3"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStoreTest.java",
+      "testSha256ByJdk": {
+        "8": "237df98fa1b1d3c0c28a3507ba570cf47dc65118843869360f7cfd22bd1f7fee",
+        "17": "83b576674b61e8afe0927960331816a51478a7d7f2f5a0c9658a589dd7317610",
+        "21": "9a5e76d3b583aa2ab70ea58deecc30b5bca0575f6287324dc07a6356eb3e2a3b"
+      },
+      "reason": "JDK 8 用转义换行保存相同的 SQL、绑定顺序和条件。三线验证过期租约转移和旧持有人无法重排。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java",
+      "sourceSha256": [
+        "9cd5b4b3c4b08de1a10afcb37275b528f766e63cf9eb77f731cd02bac3945f00",
+        "758b121bdf5af376c4e095ba5a0fb261a2406d81130fe4e3f9f12196b48f00c5",
+        "758b121bdf5af376c4e095ba5a0fb261a2406d81130fe4e3f9f12196b48f00c5"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryCrudTest.java",
+      "testSha256ByJdk": {
+        "8": "bdf1cb67451ced0ffe879bbee8ec41cd9930a897af18e311639fee8ab6092390",
+        "17": "5c8fd6bc292b09ecbb9004bc5267f7ebc8e5a21b462b6cd9c36cc34640f905dd",
+        "21": "5c8fd6bc292b09ecbb9004bc5267f7ebc8e5a21b462b6cd9c36cc34640f905dd"
+      },
+      "reason": "JDK 8 使用不可变集合、传统 switch 及显式类型转换。三线校验聚合映射、CRUD 及单条填充。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-panache/src/main/java/io/ddd4j/data/panache/repository/PanacheAggregateRepository.java",
+      "sourceSha256": [
+        "050c18527ff58176d5f01fd1357ccc57a72dd94318a89359b812e4c7c52e9b04",
+        "471ec9848310e4239ed2db7c531ac01df16768a6fc7869de9033b640961955ec",
+        "471ec9848310e4239ed2db7c531ac01df16768a6fc7869de9033b640961955ec"
+      ],
+      "evidence": "ddd4j-data/ddd4j-data-panache/src/test/java/io/ddd4j/data/panache/OrderPanacheTest.java",
+      "testSha256ByJdk": {
+        "8": "0961144deb3dc84e2df2c23d816d8e041dc190812caaba7c82396413c1313b77",
+        "17": "0ec095df42cfec487f27aeb3b5588d13c85b2cc9059860bfcc7cdf5a4d285d41",
+        "21": "0c69073d749dff24ee22506e9913417a8256f96e910a3345b828806f59416a1c"
+      },
+      "reason": "JDK 8 使用 ImmutableList 和不可变收集结果。三线订单回归覆盖审计、租户、更新及事务。"
     }
   ],
   "historicalDocumentSections": [
@@ -5151,9 +5292,9 @@
         "2714839e7b50dde6eb510b4b231e48280240938616199bfb64c578ad0f5ae0a2"
       ],
       "productionSha256": [
-        "d67b34454acf4dbb87e72fa1dcae75d1a5406de63a92a4519129b35bc483fe7e",
-        "85f13e1d134cf4fd9a74dc662e8cf8c2f1f64e86c9d6d8fae27870a5bbb1aa8d",
-        "85f13e1d134cf4fd9a74dc662e8cf8c2f1f64e86c9d6d8fae27870a5bbb1aa8d"
+        "00a1c947a1f65f0e09d944a7a57753ef38cc9512490c93409619086df9b87252",
+        "7c842178acca00178de2e7ce5d931719cdf13cfc6d9a3b809de194b670ee8853",
+        "7c842178acca00178de2e7ce5d931719cdf13cfc6d9a3b809de194b670ee8853"
       ],
       "testMethods": [
         "commitsSnapshotsAndResetAcrossFactoryRestart",
@@ -5474,9 +5615,9 @@
       "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStoreTest.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStore.java",
       "sourceSha256": [
-        "38a4aa719c34ea95c0319e8130d7268a6979ae9a9f7abf2ceb310f07a5751148",
+        "49f85ccd79f1326709cc9aa873a00a296bd4693448f986a44db879d9f1c17a7c",
         "36b89b4cac697ba81d94ee02d82848e640f5f18ad8c303e494b879267ea69e82",
-        "81195e045c1f814481c53e9d293789daa027ca7d87c888e10c5ae1c2c8242c96"
+        "b66ea83d7b87ac6e76e7c90d11df3b1875640194ffc5c69e4ffec2ce28e2c118"
       ],
       "productionSha256": [
         "4ca25f3994f29f8907678ccd83196c65eb21cb9ac4bffad0be8d8e9a33238bd1",
@@ -5677,14 +5818,14 @@
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaEventStoreIT.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java",
       "sourceSha256": [
-        "8716e69b9d65a732db2f2083aec320f21f0f04501a959314609a7dacb09d4b38",
-        "4179bb66a5dece32181f610bdd2551aaaf8ac9b94b761fb28043a28b76bb5af0",
-        "875f2b5b2b0b11eae174dd4ae4ef41df7d4e46327a9ea842aad52c4ef603dac8"
+        "4e5be78fa1e20c55526e8ebc76b4e197a83e873381f856bf8cc5f8ddb902a85c",
+        "eaee9a8c29a1ff1fae15d00d9de6b895b5fcb0c1723fbc23308f01f1421822b5",
+        "d6850184a492dc1024c2013083b5fc78e18319310735ac0ec53ce986530ed284"
       ],
       "productionSha256": [
-        "bf43b04927e9befdb544cbb1ce1675f3f98e242337b16da9f7c3793c570b515f",
-        "36123344c753e66d8b9e4f603aed3ef09f8bfef0bf6f017190329fd23270aadd",
-        "04295e8e26da7eb6360d5ae8515f2ba44e549597758faa33190648d8dfa9a1c4"
+        "303014031ab9fdb31e2f12e10cf2f9ea0dc5a2eea5bc36a4465502991841048f",
+        "9666f9adafae0aca1a2ca7d6ea79690d17ea58849b7d7cd50d4528eeec0e1407",
+        "28755bbd71f1368fbe9f68209ee102ab6867b6e3855fdf611e3a13f76db59538"
       ],
       "testMethods": [
         "setUp",
@@ -5699,14 +5840,14 @@
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaEventStoreMysqlIT.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java",
       "sourceSha256": [
-        "6df4a298be33d207458a9e8a6e8c8c932b83d065db45f7b1f58d977b6068fe18",
-        "f94aa14289e95d2a6a512e062bea1a6599b9400f8576c6d4d7eaf35dce9ec616",
-        "eb8623cbd516aa3c4a765bf77e99185fe128c29acfdd460fcfba46c67d6a224d"
+        "77fcc8b5a19ad3aba7c6a88172887eecb78bafd46a0d5ab734e6f8dbfae29301",
+        "0ed71d2feffd1d2b4a4b44fa109843f36ec1325eb77050b0679116d08b18704f",
+        "529d59186da29942a83f34c07d6b15fd0d75a27a24afcf1feee062e040163304"
       ],
       "productionSha256": [
-        "bf43b04927e9befdb544cbb1ce1675f3f98e242337b16da9f7c3793c570b515f",
-        "36123344c753e66d8b9e4f603aed3ef09f8bfef0bf6f017190329fd23270aadd",
-        "04295e8e26da7eb6360d5ae8515f2ba44e549597758faa33190648d8dfa9a1c4"
+        "303014031ab9fdb31e2f12e10cf2f9ea0dc5a2eea5bc36a4465502991841048f",
+        "9666f9adafae0aca1a2ca7d6ea79690d17ea58849b7d7cd50d4528eeec0e1407",
+        "28755bbd71f1368fbe9f68209ee102ab6867b6e3855fdf611e3a13f76db59538"
       ],
       "testMethods": [
         "setUp",
@@ -5721,14 +5862,14 @@
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaEventStorePostgresIT.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java",
       "sourceSha256": [
-        "44e9dc9fd20a192545d027985b0443d83b486a1d0ba25c55f74dfa5e4987a2c2",
-        "0ef27eee658a01f7e7b10fdfebc0e08f46c583ff64b05d5d6e84bb0394f80e0c",
-        "5ca83156fe57ec2bedc993bb5a343115e334830c65e831dcd41551c5160ad119"
+        "0462ad0cef89bd8030f048e72aea2a98e8821ae3534372ec59a3dbd94835777a",
+        "012af8d70c114fef916f81387244894bc3cf6718219c3844a75500487afe4685",
+        "99ba1c7553d16df332d709405897239308abbc13bc3c3a2c06395ad47c6c70ce"
       ],
       "productionSha256": [
-        "bf43b04927e9befdb544cbb1ce1675f3f98e242337b16da9f7c3793c570b515f",
-        "36123344c753e66d8b9e4f603aed3ef09f8bfef0bf6f017190329fd23270aadd",
-        "04295e8e26da7eb6360d5ae8515f2ba44e549597758faa33190648d8dfa9a1c4"
+        "303014031ab9fdb31e2f12e10cf2f9ea0dc5a2eea5bc36a4465502991841048f",
+        "9666f9adafae0aca1a2ca7d6ea79690d17ea58849b7d7cd50d4528eeec0e1407",
+        "28755bbd71f1368fbe9f68209ee102ab6867b6e3855fdf611e3a13f76db59538"
       ],
       "testMethods": [
         "positionLookupMustLeaveCallerTransactionsActive",
@@ -5748,9 +5889,9 @@
       "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStorePostgresIT.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStore.java",
       "sourceSha256": [
-        "a3e3abe0c2ca34f143af90386ea6c4b00fe0cc1e20eb2debb371cc9879f830d2",
+        "036430b7d2ada4f842fac8163ebcb4dd97483e85367ad3665e2b21a02d400fba",
         "f54c223ff1c6acad93798114dfe8d894b1812662656005cbe522256b4b312a20",
-        "7ff8b912777b3884242112159a29453a3678fd1161be6fadb4d36aada24d51c4"
+        "9864f3f37e9a935c6329525ef2c39b9b4801ea423b704c5ebf3a9776fa92e838"
       ],
       "productionSha256": [
         "4ca25f3994f29f8907678ccd83196c65eb21cb9ac4bffad0be8d8e9a33238bd1",
@@ -5771,14 +5912,14 @@
       "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/PanacheEventStorePostgresIT.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/event/store/panache/PanacheEventStore.java",
       "sourceSha256": [
-        "492aa09e012b4283f703b5b157c6e72596ac3971c75328998c8aaad33ace023f",
-        "4103b2d08d932dab17a64940d76feb8d48a0e2291ab8a526b6e619b31b8ccff7",
-        "38b28e32621df8516d77c3234c23ea320e23c48ca847ad30b09916c47d5fe66d"
+        "893d5963122119d3eadbb7de7b2f5ef27462f8b30edb6091b83da43d6ea20b36",
+        "3e4eecadca5f0891dd906c8ce32f7eb2648a259d8c48460388a0d60dd83f28c7",
+        "c7e8682dd5ba29d97bfa956de2d3619d8260de59ca24177666c18b98e8b8f89b"
       ],
       "productionSha256": [
-        "cd4184df0bc69af03305cf9f777cb38e00731a9826855e0fef9ecdf4ecaab496",
-        "0f2f31dc5bcd75324dc6509a7b6ca7e9627d084ca65102d3d870f3c06a3111ec",
-        "ed1c9ec4e794c37cfec92d63576d168a1e51b0f43865e806d5af31509076cdb5"
+        "6fd6ba74ab0d3ae19fc55b4ed2402a5afe5e702625606fa9fe92988de4dfa3eb",
+        "af2f318563cc489380afc205e0576b974bcf5e36a55e6e02737062ba282ed1af",
+        "fcf6fa2d164b8f9ed805c5a43132459c730476ae4cdb11d12ba93d6eb33ca8ed"
       ],
       "testMethods": [
         "setUp",
@@ -5854,14 +5995,14 @@
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaManagedParticipationTest.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java",
       "sourceSha256": [
-        "c36e46165a7b28788f7db08c2f44193eb9abb8fd4f33b08f7051e05836a93bae",
-        "c62d00eae58286f693f72b7e1e291f094daf01f025e5503c22468f0f46e26e1f",
-        "a4fcc93b6d4a65fbfbcf48d659942505115c06c764f815dbf30662428285b49f"
+        "3375d64d544f8a45f1c994553a07195091977db5bf612951d60951aad5ca674c",
+        "5614613b177705d95e68add18084757449d3d06eb3108fe6f3f6c7fe791ba3b5",
+        "08882279c620c240a12466d7e420d3c66f3829bc6b423abb52e3874672d341db"
       ],
       "productionSha256": [
-        "bf43b04927e9befdb544cbb1ce1675f3f98e242337b16da9f7c3793c570b515f",
-        "36123344c753e66d8b9e4f603aed3ef09f8bfef0bf6f017190329fd23270aadd",
-        "04295e8e26da7eb6360d5ae8515f2ba44e549597758faa33190648d8dfa9a1c4"
+        "303014031ab9fdb31e2f12e10cf2f9ea0dc5a2eea5bc36a4465502991841048f",
+        "9666f9adafae0aca1a2ca7d6ea79690d17ea58849b7d7cd50d4528eeec0e1407",
+        "28755bbd71f1368fbe9f68209ee102ab6867b6e3855fdf611e3a13f76db59538"
       ],
       "testMethods": [
         "managedFactoryConstructionMustNotRequireAnActiveTransaction",
@@ -5878,14 +6019,14 @@
       "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaSpringParticipationIT.java",
       "productionPath": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java",
       "sourceSha256": [
-        "4f71fa9c1ce01c17d11dcb8f9e3db182c7f8dc4bfa8dfc314245f2638e83c0cc",
-        "1dd5d1ef730302154a87867b6d43ead9d7ce532d58aa17690615f47d925809e7",
-        "721c5a05bdeb37db67378995d9edd57ae2ff121d87d87dd560b2dafe50473d31"
+        "28b3afa56958c625a6a9b8ffc1ba864ee76b97eb499e2dabde15a3ca21ab82a6",
+        "527d6fd448a418c017d8ee7c3243132dc88de97d01dc27df182fdd0699c0ede3",
+        "80634cfd02320c39f5cb08715bc8b086d290eb198dbdf769451f5d7bb8ee999a"
       ],
       "productionSha256": [
-        "bf43b04927e9befdb544cbb1ce1675f3f98e242337b16da9f7c3793c570b515f",
-        "36123344c753e66d8b9e4f603aed3ef09f8bfef0bf6f017190329fd23270aadd",
-        "04295e8e26da7eb6360d5ae8515f2ba44e549597758faa33190648d8dfa9a1c4"
+        "303014031ab9fdb31e2f12e10cf2f9ea0dc5a2eea5bc36a4465502991841048f",
+        "9666f9adafae0aca1a2ca7d6ea79690d17ea58849b7d7cd50d4528eeec0e1407",
+        "28755bbd71f1368fbe9f68209ee102ab6867b6e3855fdf611e3a13f76db59538"
       ],
       "testMethods": [
         "managedParticipationShouldCommitAllRowsAndKeepBusinessEntityManaged",
@@ -5904,9 +6045,9 @@
         "b6bf346dfca3fa09e00e85c21ec1e07f4d0f65a7e14e2e711a4d4842e17713ff"
       ],
       "productionSha256": [
-        "bf43b04927e9befdb544cbb1ce1675f3f98e242337b16da9f7c3793c570b515f",
-        "36123344c753e66d8b9e4f603aed3ef09f8bfef0bf6f017190329fd23270aadd",
-        "04295e8e26da7eb6360d5ae8515f2ba44e549597758faa33190648d8dfa9a1c4"
+        "303014031ab9fdb31e2f12e10cf2f9ea0dc5a2eea5bc36a4465502991841048f",
+        "9666f9adafae0aca1a2ca7d6ea79690d17ea58849b7d7cd50d4528eeec0e1407",
+        "28755bbd71f1368fbe9f68209ee102ab6867b6e3855fdf611e3a13f76db59538"
       ],
       "testMethods": [
         "managedParticipationShouldCommitAllRowsAndKeepBusinessEntityManaged",
@@ -6440,6 +6581,208 @@
         "bridgeRestoresLegacySubjectAndDataProvidersOnClose"
       ],
       "reason": "三线均使用真实 Spring 上下文验证主体 Bean 可选和关闭恢复；Java 8 显式声明局部变量类型，Java 17/21 使用 var。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/PanacheManagedEventStoreTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-panache/src/main/java/io/ddd4j/data/panache/transaction/PanacheTransactions.java",
+      "sourceSha256": [
+        "eb5ed34a4d4d1a050fffb314a6e2c23dfa14ac2fcb3c612129013732c6301f7b",
+        "96f733837e7820c2bb4042d0298e11aaed5bddc065483381fd02d61d41e3d3c3",
+        "96f733837e7820c2bb4042d0298e11aaed5bddc065483381fd02d61d41e3d3c3"
+      ],
+      "productionSha256": [
+        "c9983d9d2ce272456586fd1c1e92c56ea5bed65ced7fa95ce7dbbcb9404ed58f",
+        "d3ccd97fe7e0fc40115d808c0ae9a55bf51d3763c563a251f0724db3f5773052",
+        "d3ccd97fe7e0fc40115d808c0ae9a55bf51d3763c563a251f0724db3f5773052"
+      ],
+      "testMethods": [
+        "independentAppendSurvivesRollbackOfSuspendedTransaction"
+      ],
+      "reason": "Quarkus 1 使用 CDI 的 REQUIRES_NEW 和 UserTransaction，高两线使用 QuarkusTransaction。三线容器测试均验证独立追加提交后恢复外层事务，外层回滚后仍能读回同一事件。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStoreTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQInboxStore.java",
+      "sourceSha256": [
+        "d25fd5fe9f5022edbd74c85cb1ecc168d199ef2930d2036a6be2aba53f891da3",
+        "f2ab1a8a04bfae72f7ef7eedd5374382426d6a2c187820eb386d5655fb2cc015",
+        "f2ab1a8a04bfae72f7ef7eedd5374382426d6a2c187820eb386d5655fb2cc015"
+      ],
+      "productionSha256": [
+        "283b83a66b46385905a8e29cbdad2b1bb5050c13cf1c38e7448595589bf74574",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940"
+      ],
+      "testMethods": [
+        "setUp",
+        "tearDown",
+        "messageAuditUsesSharedMappingAndBulkUpdatesKeepCreationTime",
+        "outboxAppendMustJoinAndRollbackCallerTransaction",
+        "claimAndOwnershipMustSurviveExpiryWhileRejectingStaleOwner",
+        "exhaustedRecordMustBecomeDeadAndExplicitReplayMustResetDelivery",
+        "inboxMustDeduplicatePerConsumerAndRollbackFirstRecord",
+        "concurrentInboxInsertMustAllowOnlyOneFirstRecord"
+      ],
+      "reason": "JPA 命名空间和 JDK 集合工厂按平台调整，验证参与事务、领取、死信重放和并发消费去重。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStoreTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQOutboxStore.java",
+      "sourceSha256": [
+        "237df98fa1b1d3c0c28a3507ba570cf47dc65118843869360f7cfd22bd1f7fee",
+        "83b576674b61e8afe0927960331816a51478a7d7f2f5a0c9658a589dd7317610",
+        "9a5e76d3b583aa2ab70ea58deecc30b5bca0575f6287324dc07a6356eb3e2a3b"
+      ],
+      "productionSha256": [
+        "6c504c7f6210978605c1ba484d53eed201a1660db3508a5a1ac22989cc0d6ad9",
+        "0c550c048d392e9295f547d8f68b21442d6398286625f406053b2cc7d28cefe2",
+        "d569f5f2ddd65e7632f69dc21807437618fa543ea359bc5c3ad9e31bef809ad3"
+      ],
+      "testMethods": [
+        "setUp",
+        "independentWriteCommitsEvenWhenPublisherIsEmpty",
+        "dispatchRefusesFactoryConnectionsAlreadyInTransaction",
+        "writerAndInboxJoinCallerTransactionAndRollbackTogether",
+        "competingClaimHasOnlyOneOwnerAndOldOwnerCannotFinish",
+        "expiredLeaseCanBeTakenOverButPreviousOwnerCannotReschedule",
+        "deadLetterCanBeReplayedAndClaimedAgain",
+        "duplicateInboxMessageDoesNotRunConsumerAgain",
+        "appendRequiresTransactionInsteadOfAutoCommit"
+      ],
+      "reason": "各线使用等价的 SQL 字符串与集合构造，验证响应式连接所有权、并发领取、去重及重放。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/PanacheEventStoreRetryTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/event/store/panache/PanacheEventStore.java",
+      "sourceSha256": [
+        "53b5ee80fc16fba76f860973aa3ea078683bc2e1945216d95fb61477b8ec8b4c",
+        "4cb11049d5ce00b84a22cfee0302b6ea9969095094474b026289eb10ce4b2c23",
+        "59e0def0167b65c9b2c6e22f9a93dd65593706e239b1e87cb8003fb2eae0dc51"
+      ],
+      "productionSha256": [
+        "6fd6ba74ab0d3ae19fc55b4ed2402a5afe5e702625606fa9fe92988de4dfa3eb",
+        "af2f318563cc489380afc205e0576b974bcf5e36a55e6e02737062ba282ed1af",
+        "fcf6fa2d164b8f9ed805c5a43132459c730476ae4cdb11d12ba93d6eb33ca8ed"
+      ],
+      "testMethods": [
+        "setUpBase",
+        "tearDown",
+        "append_成功路径_不触发Sleeper",
+        "append_期望版本不匹配_强类型冲突异常_不触发重试_事务回滚",
+        "append_uk_position冲突_触发自动重试_最终成功",
+        "append_空事件列表_不触发Sleeper_不落库"
+      ],
+      "reason": "按各线持久化命名空间构造相同场景，验证版本冲突回滚及全局位置竞争重试。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/relay/R2dbcIntegrationEventRelay.java",
+      "sourceSha256": [
+        "37d6f0f519dd0d8632a16775a2459c344cab0ef11c63e15e280bdc92fdc260bc",
+        "b4206de624d4980a24f39020b75a7855127e639b15b94d5472e363070f334d29",
+        "910d848ed09251d9986b8e0464ad370730e0a1f372a5cdfe54a8b135172fea82"
+      ],
+      "productionSha256": [
+        "eccb6c9646be1860130094cafa508981bcff38f6e1f6d6628e70df683ab5d7a2",
+        "eccb6c9646be1860130094cafa508981bcff38f6e1f6d6628e70df683ab5d7a2",
+        "e550fc8fc770abd7606f3e6e8b33786bed14d71f101899c002756f8d4f503ffb"
+      ],
+      "testMethods": [
+        "setUp",
+        "tearDown",
+        "unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint"
+      ],
+      "reason": "按各线容器 API 运行 PostgreSQL 与 Kafka，验证失败保留原检查点及恢复后确认推进。"
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventRelayTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/relay/R2dbcIntegrationEventRelay.java",
+      "sourceSha256": [
+        "dd457e5d9f6cbcf23c58fb52fefd422f16334491789f0a4ae8efbe73a422539e",
+        "6bcdc9fd49955ac5157ead8a0696a6ebd9ebbd9adbde30dc26c88a86b7d824fd",
+        "683cfa226ec46510c5bbe5854e3ff52ef949588421795dd7c82d4156a97845f6"
+      ],
+      "productionSha256": [
+        "eccb6c9646be1860130094cafa508981bcff38f6e1f6d6628e70df683ab5d7a2",
+        "eccb6c9646be1860130094cafa508981bcff38f6e1f6d6628e70df683ab5d7a2",
+        "e550fc8fc770abd7606f3e6e8b33786bed14d71f101899c002756f8d4f503ffb"
+      ],
+      "testMethods": [
+        "checkpointAdvancesOnlyAfterReactiveAck",
+        "failedAckDoesNotSkipEventAndRestartResumesCheckpoint",
+        "unmatchedEventAdvancesWithoutSending",
+        "cancellationBeforeAckNeverAdvancesCheckpoint"
+      ],
+      "reason": "按 JDK 语言能力构造事件序列，验证异步确认、失败恢复与检查点推进。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/OutboxRecordEntityMapper.java",
+      "sourceSha256": [
+        "ae6b5f729b3405e4c33774b1e3e8fd179ef5c1d6763c9a0055cf264a6e5bf9a8",
+        "ee502c8ede80b311c461764bb2c7b3952c1778cdec361c77ccb8794fd6ba9ce9",
+        "26b1ec9592597d24df6af37147b472e36d07503169e39d44f599c5b08aa87c0c"
+      ],
+      "productionSha256": [
+        "6972dd7256a752e388cf30d290b52ee621731a17bd6c1d1e0d1ddab300e90461",
+        "cbf7abc7d8d4a8785feae81998633bd3b93d39ad1271b6bcca7399aa35e7ca28",
+        "c1a64b488481bcc54bc756f29547e3285ee8a59843d414076ad9bb33da8a324e"
+      ],
+      "testMethods": [
+        "disposeDataSource",
+        "writerMustRollbackWithCallerAndCommitWithCaller",
+        "springConfigurationMustDispatchAndCloseOwnedEntityManagers"
+      ],
+      "reason": "三线验证有无应用 ObjectMapper 两种派发、时间精度、事务回滚和连接释放。Jackson 2 显式关闭应用映射器的时间戳写入，Jackson 3 默认写字符串。"
+    },
+    {
+      "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQInboxStoreIntegrationTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQInboxStore.java",
+      "sourceSha256": [
+        "f0c2e40521ca5be3b849226e724ad100f2e43dac3d7f27cf707ab1e7116faf2f",
+        "a88518539709722b676088362360d08dde6dce8f1e8200b982c0ed12880e38b9",
+        "a88518539709722b676088362360d08dde6dce8f1e8200b982c0ed12880e38b9"
+      ],
+      "productionSha256": [
+        "283b83a66b46385905a8e29cbdad2b1bb5050c13cf1c38e7448595589bf74574",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940"
+      ],
+      "testMethods": [
+        "setUp",
+        "tearDown",
+        "rejectsUseOutsideConsumerTransaction",
+        "commitsBusinessAndMarkerOnceAndSkipsDuplicate",
+        "failedBusinessRollsBackMarkerAndBusinessState"
+      ],
+      "reason": "Spring 5、6、7 与 JPA 命名空间适配，验证消费事务与去重。"
+    },
+    {
+      "path": "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQInboxStore.java",
+      "sourceSha256": [
+        "17a234d0d304882fb926240e95bdebdc0938b3f3957d83f4a02bb5d7e38253ec",
+        "2b41cc9b903363f1dccc5b8dead5066205e3ce67a8a2700b8bac956fc2bdb904",
+        "0940cb7cf30769d68c0a799519c2020db36a26a64c7e5707db4a06422ba6b134"
+      ],
+      "productionSha256": [
+        "283b83a66b46385905a8e29cbdad2b1bb5050c13cf1c38e7448595589bf74574",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940",
+        "d493ac018ac0980b7d018218ae184eae1d1ba4e60e23c1544cf4d8f13ecbd940"
+      ],
+      "testMethods": [
+        "setUp",
+        "tearDown",
+        "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+        "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+        "rabbitUnroutableMessageReschedulesAndCanRecover",
+        "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+        "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+        "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+        "shouldRedeliverToKafkaAfterConfirmationIsLost",
+        "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim"
+      ],
+      "reason": "三线订单样例验证可靠投递、消费去重与恢复，使用本线 JPA 和序列化依赖。"
     }
   ],
   "platformTestHelperMappings": [

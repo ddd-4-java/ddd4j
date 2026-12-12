@@ -1,5 +1,7 @@
 package io.ddd4j.data.mq.store.mybatis;
 
+import io.ddd4j.data.mq.store.mybatis.mapper.MessageMapper;
+import io.ddd4j.data.mybatis.repository.MybatisStore;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import io.ddd4j.kit.lang.JsonKit;
@@ -13,45 +15,33 @@ import io.ddd4j.mq.message.MessageHeaders;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Function;
 
 /** 业务会话追加，派发在同一数据源的独立 MyBatis 会话中完成。 */
-public class MybatisMQOutboxStore implements MQOutboxStore {
+public class MybatisMQOutboxStore extends MybatisStore<MessageMapper> implements MQOutboxStore {
     private static final TypeReference<Map<String, String>> HEADER_TYPE = new TypeReference<Map<String, String>>() { };
-    private final SqlSession session;
     private final SqlSessionFactory dispatch;
 
     /** @param session 业务事务的 MyBatis 会话或宿主提供的会话代理 */
     public MybatisMQOutboxStore(SqlSession session) {
-        this.session = MybatisStoreTransactions.prepare(session);
-        this.dispatch = MybatisStoreTransactions.dispatch(session.getConfiguration());
+        super(null, session, MessageMapper.class);
+        this.dispatch = independentFactory();
     }
 
     @Override
     public void append(MQOutboxRecord record) {
         Objects.requireNonNull(record, "record");
         try {
-            MybatisStoreTransactions.transaction(session);
-            session.getMapper(MessageMapper.class).append(record,
+            transactionMapper().append(record,
                     JsonKit.DEFAULT_OBJECT_MAPPER.writeValueAsString(record.headers()), record.status().code(),
                     record.headers().get(MessageHeaders.HEADER_TENANT_ID));
-        } catch (SQLException | JacksonException failure) {
+        } catch (JacksonException failure) {
             throw new IllegalStateException("Cannot append message", failure);
-        }
-    }
-
-    private <T> T independent(Function<MessageMapper, T> work) {
-        try (SqlSession shortSession = dispatch.openSession(false)) {
-            T result = work.apply(shortSession.getMapper(MessageMapper.class));
-            shortSession.commit();
-            return result;
         }
     }
 
@@ -65,7 +55,7 @@ public class MybatisMQOutboxStore implements MQOutboxStore {
         }
         Objects.requireNonNull(now, "now must not be null");
         Objects.requireNonNull(policy, "policy must not be null");
-        return independent(mapper -> {
+        return executeIndependent(dispatch, mapper -> {
             List<MQOutboxRecord> claimed = new ArrayList<>();
             for (String id : mapper.due(now, limit)) {
                 if (mapper.claim(id, leaseOwner, now, now.plus(policy.leaseDuration())) == 1) {
@@ -79,7 +69,7 @@ public class MybatisMQOutboxStore implements MQOutboxStore {
     @Override
     public boolean markPublished(String messageId, String leaseOwner, Instant publishedAt) {
         requireLease(messageId, leaseOwner, publishedAt);
-        return independent(mapper -> mapper.publish(messageId, leaseOwner, publishedAt) == 1);
+        return executeIndependent(dispatch, mapper -> mapper.publish(messageId, leaseOwner, publishedAt) == 1);
     }
 
     @Override
@@ -87,7 +77,7 @@ public class MybatisMQOutboxStore implements MQOutboxStore {
                               MQDeliveryPolicy policy) {
         requireLease(messageId, leaseOwner, failedAt);
         Objects.requireNonNull(policy, "policy");
-        return independent(mapper -> {
+        return executeIndependent(dispatch, mapper -> {
             Integer attempts = mapper.attempts(messageId, leaseOwner, failedAt);
             if (Objects.isNull(attempts)) {
                 return false;
@@ -102,7 +92,7 @@ public class MybatisMQOutboxStore implements MQOutboxStore {
     public boolean replay(String messageId, Instant availableAt) {
         Objects.requireNonNull(messageId, "messageId");
         Objects.requireNonNull(availableAt, "availableAt");
-        return independent(mapper -> mapper.replay(messageId, availableAt) == 1);
+        return executeIndependent(dispatch, mapper -> mapper.replay(messageId, availableAt) == 1);
     }
 
     private static void requireLease(String messageId, String owner, Instant time) {

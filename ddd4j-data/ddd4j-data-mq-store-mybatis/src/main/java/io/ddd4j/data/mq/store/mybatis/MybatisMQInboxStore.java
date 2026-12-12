@@ -1,5 +1,7 @@
 package io.ddd4j.data.mq.store.mybatis;
 
+import io.ddd4j.data.mq.store.mybatis.mapper.MessageMapper;
+import io.ddd4j.data.mybatis.repository.MybatisStore;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
@@ -14,12 +16,11 @@ import java.time.Instant;
 import java.util.Objects;
 
 /** 使用消费事务保存点，让重复登记不影响该事务中的其他业务写入。 */
-public class MybatisMQInboxStore implements MQInboxStore {
-    private final SqlSession session;
+public class MybatisMQInboxStore extends MybatisStore<MessageMapper> implements MQInboxStore {
 
     /** @param session 当前消费事务的非自动提交会话，使用 SIMPLE 或 REUSE 执行器 */
     public MybatisMQInboxStore(SqlSession session) {
-        this.session = MybatisStoreTransactions.prepare(session);
+        super(null, session, MessageMapper.class);
     }
 
     @Override
@@ -29,10 +30,10 @@ public class MybatisMQInboxStore implements MQInboxStore {
         }
         Objects.requireNonNull(processedAt, "processedAt must not be null");
         try {
-            Connection connection = MybatisStoreTransactions.transaction(session);
+            Connection connection = transactionConnection();
             Savepoint beforeInsert = connection.setSavepoint();
             try {
-                int rows = session.getMapper(MessageMapper.class).receive(consumerId, messageId, processedAt,
+                int rows = transactionMapper().receive(consumerId, messageId, processedAt,
                         ThreadContext.get(ContextConstants.TENANT_ID));
                 if (rows != 1) {
                     connection.rollback(beforeInsert);

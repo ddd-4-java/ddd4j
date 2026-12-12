@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 
+import java.util.Objects;
 import java.util.List;
 import java.util.Map;
 
@@ -55,7 +56,7 @@ class R2dbcEventStoreTest {
     void tearDown() {
         EntityIdRegistry.unregister(TestAggregateRootId.TYPE_NAME);
         Connection connection = Mono.from(connectionFactory.create()).block();
-        if (connection != null) {
+        if (Objects.nonNull(connection)) {
             Mono.from(connection.createStatement("DROP TABLE IF EXISTS DDD4J_EVENT_STORE").execute()).block();
             Mono.from(connection.close()).block();
         }

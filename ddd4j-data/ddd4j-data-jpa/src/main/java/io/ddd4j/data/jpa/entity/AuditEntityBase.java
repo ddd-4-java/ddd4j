@@ -68,12 +68,19 @@ public abstract class AuditEntityBase {
     protected byte deleted;
 
     /**
+     * @return 表所使用的毫秒精度审计时间，业务表默认采用宿主本地时间
+     */
+    protected LocalDateTime auditTime() {
+        return LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    /**
      * 首次持久化时补齐创建时间，保留调用方提供的审计值。
      */
     @PrePersist
     protected void onCreate() {
         if (Objects.isNull(createdTime)) {
-            createdTime = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
+            createdTime = auditTime();
         }
     }
 
@@ -82,7 +89,7 @@ public abstract class AuditEntityBase {
      */
     @PreUpdate
     protected void onUpdate() {
-        updatedTime = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
+        updatedTime = auditTime();
     }
 
 }

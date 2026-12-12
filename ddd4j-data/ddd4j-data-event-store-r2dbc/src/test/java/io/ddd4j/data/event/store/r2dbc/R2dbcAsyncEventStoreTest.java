@@ -45,6 +45,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
+import java.util.Objects;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -101,7 +102,7 @@ class R2dbcAsyncEventStoreTest {
     void tearDown() {
         try {
             EntityIdRegistry.unregister(TestOrderId.TYPE_NAME);
-            if (sharedConnection != null) {
+            if (Objects.nonNull(sharedConnection)) {
                 Mono.from(sharedConnection.createStatement("DROP TABLE IF EXISTS DDD4J_EVENT_STORE").execute())
                         .flatMap(result -> Mono.from(result.getRowsUpdated()))
                         .block();

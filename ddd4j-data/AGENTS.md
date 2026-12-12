@@ -30,6 +30,33 @@ flowchart LR
     H -->|按事件块的下一起点推进| P
 ```
 
+## 在五套基础模块上扩展存储
+
+`ddd4j-data` 是 Maven 父 POM。每个技术后缀对应一个可独立使用的基础 JAR，事件与消息模块都直接依赖本技术的 JAR。只用普通仓储的应用不应因此加载事件表、Outbox 或 Inbox。
+
+| 基础模块 | 事件和消息实现从哪里获得能力 | 子模块保留的职责 |
+|---|---|---|
+| [JPA](ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/repository/JpaStore.java) | `JpaStore` 管理实体管理器引用、活动事务检查、独立事务提交和异常回滚 | `entity/` 中事件使用流复合键，消息继承 `AuditEntityBase`，各自保留生成主键和去重约束 |
+| [MyBatis](ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/repository/MybatisStore.java) | `MybatisStore<T>` 注册 Mapper，区分借用会话和自建会话 | `mapper/` 放事件追加、检查点更新和消息条件 SQL。消息 XML 跟随 Mapper 包路径 |
+| [MyBatis-Plus](ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MapperSession.java) | `MapperSession.current` 从业务 Mapper 取会话，与聚合仓储使用相同的代理解析 | Plus 入口继承对应 MyBatis 存储。租约、版本检查和保存点沿用一份 SQL，不能重新打开业务会话 |
+| [Panache](ddd4j-data-panache/src/main/java/io/ddd4j/data/panache/transaction/PanacheTransactions.java) | `PanacheTransactions` 区分宿主的 JTA 写入和需要挂起外层事务的操作 | 事件使用 `entity/` 下的 Panache 实体。消息继承 JPA 实现，CDI 注入事务作用域代理，派发由 Narayana 独立提交 |
+| [R2DBC](ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/transaction/R2dbcTransactions.java) | `R2dbcStore` 校验借用连接并绑定可空参数，`R2dbcTransactions` 负责独立事务和取消清理 | 异步事件追加与消息派发沿 Publisher 返回结果。消息模块的 `relay/` 按 Broker 确认推进读取位置 |
+
+业务仓储才使用 `BaseRepositoryImpl` 和 `RepositoryRegistry`。事件只能追加，消息状态只能按租约和状态条件变更。不要为复用 CRUD 给事件表添加业务主键、租户列或逻辑删除，也不要把投影位置写进消息去重表。
+
+### 2.0.x 迁包与验收
+
+存储构造入口保持原包名。直接引用下列类型的应用须调整 import 并重新编译，显式列举实体类的 `persistence.xml` 也要同步更新。
+
+| 原包 | 新增子包及迁入类型 |
+|---|---|
+| `io.ddd4j.data.event.store.jpa` | `entity` 下放 `StoredEventEntity`、`StoredEventEntityId` |
+| `io.ddd4j.data.event.store.panache` | `entity` 下放 `PanacheStoredEventEntity`、`PanacheStoredEventId` |
+| `io.ddd4j.data.mq.store.jpa` | `entity` 下放 `InboxRecordEntity`、`OutboxRecordEntity` 及共用映射。审计时间读取为 UTC 的 `LocalDateTime`，删除标记为 `byte`。租约、重试与投递时间仍为 `Instant` |
+| `io.ddd4j.data.mq.store.r2dbc` | `relay` 下放 `R2dbcIntegrationEventRelay`、`ReactiveIntegrationEventSender`、`ReactiveRelayCheckpointStore` |
+
+在仓库根目录运行 `python3 -m unittest discover -s scripts -p test_data_store_matrix.py` 检查模块、BOM 和依赖方向。Maven 编译全部存储后运行 `python3 scripts/verify-data-store-foundations.py` 检查生产代码的基础类型引用。两项检查都不能代替数据库事务与容器回归。
+
 ## 独立选择消息存储
 
 MQ Core 的 `MQOutboxStore`、`MQInboxStore` 和派发器定义同步投递协议。下列五个工件与事件存储平级，按业务写入使用的事务资源选择。普通 CRUD 应用可以直接接 Outbox，无需先接事件溯源。R2DBC 提供原生响应式入口。
@@ -81,7 +108,7 @@ R2DBC 的单表业务仓储从子类泛型识别聚合、持久化对象、默�
 | [ddd4j-data-mybatis](ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java) | 普通仓储继承 `BaseRepositoryImpl`，使用 Mapper 的无参 `selectList` 和结果映射生成条件查询、分页及计数。跨表或分组查询可覆盖 `selectRows/countRows` | 业务 Mapper 用注解或 XML 声明表、可见行及按主键删除的 SQL。宿主提供当前事务的 Mapper，长生命周期仓储使用能跟随事务的 Mapper 代理 |
 | [ddd4j-data-mybatisplus](ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java) | 同名仓储使用 Plus `BaseMapper` 和 Wrapper。保存后将 PO 对应的结果回填到传入聚合并返回该实例。`AggregateQueryResultFiller` 负责查询结果的关联回填 | 安装对应 Plus 配置器和 Mapper，沿用宿主会话与事务。Guice 的 `GuiceMybatisModule` 就在建立 `SqlSessionFactory` 时安装该配置器，并把取得的 Mapper 交给注册的仓储。[Guice 装配](../ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceMybatisModule.java) |
 
-两条 MyBatis 线有相同的 Java 包名和类名，包括 `repository`、`config.Ddd4jMybatisConfigurer`、`context.Ddd4jTenantContext` 和 `plugins.observation`，应用依赖选其中一个工件。通用插件与 SQL 处理复用对应的增强组件，Data 接入 DDD4J 的租户上下文、领域查询及观测。修改某条线时要核对调用方 POM，仅看 import 无法区分两种实现。[两种 MyBatis 的集成与迁移约定](README-mybatis-integration.md)
+原生 MyBatis 使用 `io.ddd4j.data.mybatis`，Plus 使用 `io.ddd4j.data.mybatisplus`。按业务 Mapper 类型选择宿主装配。Plus 存储通过原生存储复用 SQL，不要因此再装配一遍原生拦截器。[两种 MyBatis 的集成与迁移约定](README-mybatis-integration.md)
 
 **订单样例给出了业务事务的实际边界。** `CatalogService.place` 把用例交给 `TradeSession.Transactions.execute`。在 `ddd4j-sample-order-jdbc` 中，`CatalogDatabase.open` 建立原生 MyBatis 配置，执行回调时打开租户作用域与 `openSession(false)`，把该会话的 `CatalogMapper` 交给 `MybatisRepositories`。`session.orders().save` 在同一会话写入 `trade_order` 和 `trade_order_item`，回调成功后才 `session.commit()`。这里复用的是 Data 的配置器和租户上下文，主从表映射由样例自己的仓储实现。[应用用例](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java) · [会话与事务](../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java) · [订单与明细写入](../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/persistence/MybatisRepositories.java)
 

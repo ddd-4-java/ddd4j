@@ -106,6 +106,8 @@ jobs:
         run: bash scripts/install-ddd4j-boot4-web.sh
       - name: Run unit and adapter contracts
         run: ./mvnw -U -Denforcer.skip=true -B clean test -DskipITs
+      - name: Verify compiled event and MQ store foundation references
+        run: python3 scripts/verify-data-store-foundations.py
       - name: Verify shared MQ and Web version contracts
         run: >-
           python3 -m unittest -q

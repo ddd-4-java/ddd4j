@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.projection.jpa;
 
+import io.ddd4j.data.jpa.repository.JpaStore;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitResult;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitter;
 import io.ddd4j.core.cqrs.readmodel.ProjectionConcurrentModificationException;
@@ -29,9 +30,7 @@ import java.util.Objects;
  * <p>viewWork 执行后再次校验旧位置，发现并发推进时抛出异常强制整个事务回滚，
  * 防止已执行的视图副作用被错误提交。</p>
  */
-public final class JpaProjectionCommitter implements ProjectionCommitter {
-
-    private final EntityManager entityManager;
+public final class JpaProjectionCommitter extends JpaStore implements ProjectionCommitter {
 
     /**
      * 使用调用方当前事务绑定的实体管理器。
@@ -39,7 +38,7 @@ public final class JpaProjectionCommitter implements ProjectionCommitter {
      * @param entityManager 投影视图与检查点共享的实体管理器
      */
     public JpaProjectionCommitter(EntityManager entityManager) {
-        this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+        super(entityManager);
     }
 
     /**
@@ -53,9 +52,7 @@ public final class JpaProjectionCommitter implements ProjectionCommitter {
         if (expectedPosition < 0 || nextPosition < 0) {
             throw new IllegalArgumentException("projection positions must not be negative");
         }
-        if (!hasActiveBusinessTransaction()) {
-            throw new IllegalStateException("Projection commit requires an active transaction");
-        }
+        requireBusinessTransaction("Projection commit requires an active transaction");
         List<Long> positions = entityManager.createQuery(
                         "select p.nextEventNumber from ProjectionPositionEntity p where p.streamId = :streamId",
                         Long.class)
@@ -89,19 +86,5 @@ public final class JpaProjectionCommitter implements ProjectionCommitter {
             }
         }
         return ProjectionCommitResult.COMMITTED;
-    }
-
-    /**
-     * 同时兼容资源本地事务与 Spring/JTA 共享 EntityManager 的事务判定。
-     */
-    private boolean hasActiveBusinessTransaction() {
-        if (entityManager.isJoinedToTransaction()) {
-            return true;
-        }
-        try {
-            return entityManager.getTransaction().isActive();
-        } catch (IllegalStateException exception) {
-            return false;
-        }
     }
 }

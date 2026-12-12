@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="io.ddd4j.data.mq.store.mybatis.MessageMapper">
+<mapper namespace="io.ddd4j.data.mq.store.mybatis.mapper.MessageMapper">
     <insert id="append">
         INSERT INTO ddd4j_mq_outbox (msg_id, destination, message_body, message_headers, status,
             next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time, tenant_id)
@@ -31,7 +31,7 @@
             attempt_count = attempt_count + 1, updated_time = CURRENT_TIMESTAMP(3)
         WHERE msg_id = #{id} AND <include refid="eligible"/>
     </update>
-    <select id="load" resultType="io.ddd4j.data.mq.store.mybatis.MessageMapper$Row">
+    <select id="load" resultType="io.ddd4j.data.mq.store.mybatis.mapper.MessageMapper$Row">
         SELECT msg_id AS id, destination, message_body AS body, message_headers AS headers,
             next_retry_time AS availableAt, lease_owner AS owner, lease_expire_time AS leaseUntil,
             attempt_count AS attempts, error_msg AS lastError, published_time AS publishedAt

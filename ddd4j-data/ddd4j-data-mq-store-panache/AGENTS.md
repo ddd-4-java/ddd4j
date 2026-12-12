@@ -2,7 +2,11 @@
 
 ## Quarkus 的事务归属
 
-业务代码直接注入 `PanacheMQOutboxStore`、`PanacheMQInboxStore`。它们使用 CDI 注入的实体管理器代理，由 Quarkus 按当前事务选择持久化上下文。默认持久化单元需要包含 [JPA 消息实体](../ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/)，多持久化单元应用需确认实体与业务写入绑定到同一单元。
+两个 CDI 入口分别继承 JPA Inbox 和 Outbox。只用 `isJoinedToTransaction` 判断当前宿主事务，派发通过 Panache 基础层的 `PanacheTransactions.requiringNew` 执行。实体扫描应覆盖 `io.ddd4j.data.mq.store.jpa.entity`。
+
+[模块配置](src/main/resources/META-INF/microprofile-config.properties) 让 Quarkus 索引 `ddd4j-data-jpa`，以识别跨 JAR 的 `AuditEntityBase`。消息模块显式依赖完整 JPA 基础包，保证构建期可解析持久化监听器引用的类型。普通 Panache 仓储继续排除加密模块。不要把这项配置只放在测试资源里。
+
+业务代码直接注入 `PanacheMQOutboxStore`、`PanacheMQInboxStore`。它们使用 CDI 注入的实体管理器代理，由 Quarkus 按当前事务选择持久化上下文。默认持久化单元需要包含 [JPA 消息实体](../ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/entity/)，多持久化单元应用需确认实体与业务写入绑定到同一单元。
 
 | 操作 | 事务行为 |
 |---|---|

@@ -2,6 +2,8 @@
 
 ## 追加一批事件之前先确定事务的所有者
 
+事件入口与底层仓储都继承基础模块的 `JpaStore`。资源本地事务由 `inLocalTransaction` 提交，参与模式继续由宿主提交或回滚。`entity/StoredEventEntity` 和 `StoredEventEntityId` 共同定义流内唯一性，不能继承业务实体的单列主键。
+
 [JpaEventStore.append](src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java) 检查该聚合的当前版本，将这一批领域事件序列化成记录，并分配全局位置。构造方式决定失败后谁能回滚。默认实例管理本地事务。`participating` 要求已有活动的本地事务，[JpaEventStore.participatingManaged](src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java) 则接入已加入的托管事务。订单状态和事件要随同一业务事务回滚时，装配处的选择就是契约的一部分。
 
 对读侧，[JpaProjectionCommitter.commit](src/main/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitter.java) 在同一事务里执行视图回调并有条件地推进检查点。若已有更新者抢先推进，调用方需要识别过期或冲突结果。聚合的 expectedVersion、事件的全局位置、投影的 streamId 分别回答不同问题，不可互换。

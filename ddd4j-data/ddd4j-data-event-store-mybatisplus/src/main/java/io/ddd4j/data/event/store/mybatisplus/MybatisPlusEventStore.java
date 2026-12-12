@@ -1,7 +1,7 @@
 package io.ddd4j.data.event.store.mybatisplus;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.toolkit.MybatisUtils;
+import io.ddd4j.data.mybatisplus.repository.MapperSession;
 import io.ddd4j.data.event.store.mybatis.MybatisEventStore;
 import org.apache.ibatis.session.SqlSessionFactory;
 
@@ -10,7 +10,7 @@ public final class MybatisPlusEventStore extends MybatisEventStore {
 
     /** @param mapper 已绑定业务事务的 MyBatis-Plus Mapper 代理 */
     public MybatisPlusEventStore(BaseMapper<?> mapper) {
-        super(MybatisUtils.getMapperProxy(mapper).getSqlSession());
+        super(MapperSession.current(mapper));
     }
 
     /** @param factory 独立事务使用的 MyBatis-Plus 会话工厂 */

@@ -26,7 +26,7 @@ import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
 import org.springframework.orm.jpa.JpaTransactionManager;
-import io.ddd4j.data.mq.store.jpa.OutboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.mq.integration.PublishResult;
 import io.ddd4j.mq.integration.ReliableEventWriter;
@@ -100,7 +100,7 @@ class SpringMQDeliveryIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    void springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean hasApplicationMapper) {
+    void springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean hasApplicationMapper) throws Exception {
         LocalContainerEntityManagerFactoryBean factoryBean = entityManagerFactoryBean(dataSource);
         EntityManagerFactory actualFactory = factoryBean.getObject();
         TrackingEntityManagerFactory trackingFactory = new TrackingEntityManagerFactory(actualFactory);
@@ -125,7 +125,7 @@ class SpringMQDeliveryIntegrationTest {
             assertThat(dispatcher.dispatch("worker-1", 10, NOW).published()).isEqualTo(1);
 
             assertThat(sent).hasSize(1);
-            String payload = sent.getFirst().payload();
+            String payload = sent.get(0).payload();
             JsonNode timestamp = MAPPER.readTree(payload).path("occurredAt");
             if (hasApplicationMapper) {
                 assertThat(timestamp.stringValue()).isEqualTo(event.occurredAt().toString());

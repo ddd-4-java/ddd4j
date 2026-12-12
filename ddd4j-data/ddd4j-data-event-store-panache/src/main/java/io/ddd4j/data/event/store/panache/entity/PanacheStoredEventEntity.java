@@ -12,16 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.event.store.panache;
+package io.ddd4j.data.event.store.panache.entity;
 
+import io.ddd4j.data.event.store.panache.PanacheEventStore;
 import io.ddd4j.core.constant.EventStoreConstants;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.IdClass;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.*;
 
 import java.time.Instant;
 
@@ -35,7 +31,7 @@ import java.time.Instant;
  * <p><b>公有字段风格是 Panache 的刻意约定</b>：Quarkus Panache active record 模式
  * （继承 {@link PanacheEntityBase}）以公有字段直接承载列映射，省去 getter/setter 样板。
  *
- * <h2>主键设计</h2>
+ * <p><b>主键设计</b></p>
  * <p>复合主键 {@code (aggregate_type, aggregate_id, version)} 通过 {@link IdClass} 实现，
  * 保证同一聚合内的版本号唯一。{@code position} 为全局单调递增列（带唯一约束），
  * 由 {@link PanacheEventStore} 分配，用于全局分页读取。

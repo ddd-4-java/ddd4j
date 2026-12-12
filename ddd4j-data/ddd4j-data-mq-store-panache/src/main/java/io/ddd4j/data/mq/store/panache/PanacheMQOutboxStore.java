@@ -1,7 +1,7 @@
 package io.ddd4j.data.mq.store.panache;
 
 import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
-import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import jakarta.inject.Singleton;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -19,7 +19,12 @@ public class PanacheMQOutboxStore extends JpaMQOutboxStore {
     }
 
     @Override
+    protected void requireBusinessTransaction(String message) {
+        PanacheTransactions.requireJoined(entityManager, message);
+    }
+
+    @Override
     protected <T> T independent(String operation, Supplier<T> action) {
-        return QuarkusTransaction.requiringNew().call(action::get);
+        return PanacheTransactions.requiringNew(action);
     }
 }

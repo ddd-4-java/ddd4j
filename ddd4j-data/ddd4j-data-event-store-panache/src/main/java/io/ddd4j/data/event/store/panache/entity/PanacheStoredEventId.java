@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.event.store.panache;
+package io.ddd4j.data.event.store.panache.entity;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -28,25 +28,36 @@ import java.util.Objects;
  */
 public class PanacheStoredEventId implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
-    /** \u805a\u5408\u7c7b\u578b\u3002 */
+    /**
+     * 聚合类型。
+     */
     private String aggregateType;
-    /** \u805a\u5408\u6807\u8bc6\u3002 */
+    /**
+     * 聚合标识。
+     */
     private String aggregateId;
-    /** \u4e8b\u4ef6\u7248\u672c\u3002 */
+    /**
+     * 事件版本。
+     */
     private long version;
 
-    /** \u521b\u5efa\u7a7a\u7684\u590d\u5408\u4e3b\u952e\uff0c\u4f9b JPA \u4f7f\u7528\u3002 */
+    /**
+     * 创建空的复合主键，供 JPA 使用。
+     */
     public PanacheStoredEventId() {
     }
 
     /**
-     * \u521b\u5efa\u4e8b\u4ef6\u590d\u5408\u4e3b\u952e\u3002
-     * @param aggregateType \u805a\u5408\u7c7b\u578b
-     * @param aggregateId \u805a\u5408\u6807\u8bc6
-     * @param version \u4e8b\u4ef6\u7248\u672c
+     * 创建事件复合主键。
+     *
+     * @param aggregateType 聚合类型
+     * @param aggregateId   聚合标识
+     * @param version       事件版本
      */
     public PanacheStoredEventId(String aggregateType, String aggregateId, long version) {
         this.aggregateType = aggregateType;
@@ -55,33 +66,39 @@ public class PanacheStoredEventId implements Serializable {
     }
 
     /**
-     * 获取值。
-     * @return 结果字符串。
+     * 返回聚合标识。
+     *
+     * @return 聚合标识
      */
     public String getAggregateId() {
         return aggregateId;
     }
 
     /**
-     * 获取值。
-     * @return 结果字符串。
+     * 返回聚合类型。
+     *
+     * @return 聚合类型
      */
     public String getAggregateType() {
         return aggregateType;
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回事件版本。
+     *
+     * @return 事件版本
      */
     public long getVersion() {
         return version;
     }
 
     /**
-     * 判断与另一对象是否相等。
-     * @param o 比较对象。
-     * @return 相等返回 {@code true}，否则返回 {@code false}。
+     * 根据<code>aggregateType</code>、<code>aggregateId</code>、<code>version</code>比较对象的值是否相等。
+     *
+     * <p>只比较运行时类型相同的对象。</p>
+     *
+     * @param o 用来比较的另一个对象，允许为空
+     * @return 对象满足此实现的相等条件时为真
      */
     @Override
     public boolean equals(Object o) {
@@ -96,8 +113,9 @@ public class PanacheStoredEventId implements Serializable {
     }
 
     /**
-     * 返回对象哈希码。
-     * @return 哈希码。
+     * 用<code>aggregateType</code>、<code>aggregateId</code>、<code>version</code>计算哈希值。
+     *
+     * @return 由参与相等比较的状态计算出的哈希值
      */
     @Override
     public int hashCode() {

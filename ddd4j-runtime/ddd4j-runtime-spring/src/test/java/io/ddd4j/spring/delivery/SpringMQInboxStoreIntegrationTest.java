@@ -16,7 +16,7 @@ package io.ddd4j.spring.delivery;
 
 import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
 import io.ddd4j.mq.delivery.MQInboxProcessor;
-import io.ddd4j.data.mq.store.jpa.InboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.entity.InboxRecordEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.h2.jdbcx.JdbcDataSource;

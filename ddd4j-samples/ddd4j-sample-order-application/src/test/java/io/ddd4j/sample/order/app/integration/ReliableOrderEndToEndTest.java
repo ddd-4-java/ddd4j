@@ -40,7 +40,7 @@ import io.ddd4j.mq.delivery.MQOutboxDispatchResult;
 import io.ddd4j.mq.delivery.MQOutboxDispatcher;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
-import io.ddd4j.data.mq.store.jpa.OutboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.sample.order.app.CatalogService;
 import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
