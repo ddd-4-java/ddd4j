@@ -350,6 +350,25 @@ class ThreeLineConvergenceTest(unittest.TestCase):
             path.write_text(json.dumps(drifted), encoding="utf-8")
             self.assertEqual("FAIL", MODULE.scenario_matrix(base, roots)["status"])
 
+    def test_retired_esdb_names_require_exact_relational_successors(self):
+        """拒绝无关用例替代旧的因果元数据及批量冲突断言。"""
+        for scenario, former, successor in (
+            ("EVENTSTORE-ESDB-NATIVE-CAUSALITY", "causalityMetadataShouldRoundTripThroughBrokerStorage",
+             "causalityMetadataRoundTripsOnPostgres"),
+            ("EVENTSTORE-ESDB-NATIVE-VERSION-CONFLICT", "appendWithStaleVersionShouldRejectWithoutPartialWrites",
+             "staleVersionRejectsWithoutPartialWrites"),
+        ):
+            with self.subTest(scenario=scenario):
+                def row(case):
+                    return {"id": scenario,
+                            "lines": {v: {"status": "supported", "tests": ["StoreTest.java"]}
+                                      for _, v in MODULE.EXPECTED},
+                            "caseNames": {v: case for _, v in MODULE.EXPECTED}}
+
+                self.assertEqual([], MODULE.scenario_regressions([row(former)], [row(successor)]))
+                self.assertTrue(MODULE.scenario_regressions([row(former)], [row("unrelatedCase")]))
+                self.assertTrue(MODULE.scenario_regressions([row(successor)], [row(former)]))
+
     def test_scenario_baseline_rejects_identical_regressions_on_all_lines(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
