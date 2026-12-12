@@ -24,7 +24,8 @@ import io.ddd4j.core.ddd.event.StringEntityType;
 import io.ddd4j.mq.delivery.MQOutboxRecord;import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
-import org.springframework.orm.jpa.JpaTransactionManager;import io.ddd4j.mq.delivery.jpa.OutboxRecordEntity;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import io.ddd4j.data.mq.store.jpa.OutboxRecordEntity;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.mq.integration.PublishResult;
 import io.ddd4j.mq.integration.ReliableEventWriter;
@@ -142,7 +143,7 @@ class SpringMQDeliveryIntegrationTest {
     private static LocalContainerEntityManagerFactoryBean entityManagerFactoryBean(JdbcDataSource dataSource) {
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
-        factoryBean.setPackagesToScan("io.ddd4j.mq.delivery.jpa");
+        factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa");
         factoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factoryBean.getJpaPropertyMap().put("hibernate.hbm2ddl.auto", "create-drop");
         factoryBean.afterPropertiesSet();

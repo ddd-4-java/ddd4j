@@ -36,7 +36,7 @@ import io.ddd4j.mq.delivery.MQInboxProcessor;
 import io.ddd4j.mq.delivery.MQOutboxDispatchResult;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
-import io.ddd4j.mq.delivery.jpa.OutboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.OutboxRecordEntity;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.sample.order.app.CatalogService;
 import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
@@ -141,7 +141,7 @@ class ReliableOrderEndToEndTest {
                 MYSQL.getUsername(), MYSQL.getPassword());
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
-        factoryBean.setPackagesToScan("io.ddd4j.mq.delivery.jpa", "io.ddd4j.data.projection.jpa",
+        factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa", "io.ddd4j.data.projection.jpa",
                 "io.ddd4j.sample.order.app.integration");
         factoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factoryBean.getJpaPropertyMap().put("hibernate.hbm2ddl.auto", "create-drop");

@@ -20,7 +20,7 @@ import io.ddd4j.mq.delivery.MQOutboxDispatchResult;
 import io.ddd4j.mq.delivery.MQOutboxDispatcher;
 import io.ddd4j.mq.delivery.MQOutboxSender;
 import io.ddd4j.mq.delivery.NoopMQDeliveryObserver;
-import io.ddd4j.mq.delivery.jpa.JpaMQOutboxStore;
+import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 

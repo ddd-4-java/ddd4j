@@ -4,7 +4,7 @@
 
 业务代码用领域事件描述发生过的事。把事件交给另一个进程时，还要回答三个问题：用什么作为稳定的消息身份，什么时候算 broker 已接收，失败后从哪个位置继续。Kafka 的分区与 offset、RabbitMQ 的 channel 与 delivery tag、SQS 的可见性与 receipt handle 各有约束。DDD4J 把公共消息契约和投递协调放进 `mq-core`，由协议适配器使用真实客户端兑现语义，由应用决定公开哪些事件、怎么接入事务和如何处理重复交付。 [Core 领域事件发布接口](../ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/DomainEventPublisher.java) · [集成事件与可靠投递 ADR](../docs/adr/0007-integration-event-delivery-and-projection-commit.md)
 
-`ddd4j-mq` 是 Maven 聚合 POM，当前 `2.0.x` 下纳管 **17 个子工件**。其中有 Core、Spring 桥接、JPA 和 R2DBC 两种可靠存储，以及 13 个传输工件。消费方按需选工件。Core 依赖 `ddd4j-core`，具体协议依赖各自的 SDK，Spring 桥接遵循 Spring 6。Spring Boot 自动装配位于外部脚手架。实际模块以 reactor 和 POM 为准。 [聚合 POM](pom.xml) · [MQ Core POM](ddd4j-mq-core/pom.xml) · [Spring 桥接 POM](ddd4j-mq-spring/pom.xml) · [发布 BOM](../ddd4j-bom/pom.xml#L187)
+`ddd4j-mq` 是 Maven 聚合 POM，当前 `2.0.x` 下纳管 **15 个子工件**，包括 Core、Spring 桥接和 13 个传输工件。JDBC、JPA 和 R2DBC 消息存储分别由 Data 子模块提供。消费方按需选工件。Core 依赖 `ddd4j-core`，具体协议依赖各自的 SDK，Spring 桥接遵循 Spring 6。Spring Boot 自动装配位于外部脚手架。实际模块以 reactor 和 POM 为准。 [聚合 POM](pom.xml) · [MQ Core POM](ddd4j-mq-core/pom.xml) · [Spring 桥接 POM](ddd4j-mq-spring/pom.xml) · [发布 BOM](../ddd4j-bom/pom.xml#L187)
 
 ## 公共职责落在哪个包
 
@@ -17,7 +17,7 @@
 | Core `lifecycle` | 管理由客户端登记的资源、启动检查点、状态快照、错误归因和 readiness。由宿主调用启动和停止，资源按创建时的归属释放。 [生命周期包](ddd4j-mq-core/src/main/java/io/ddd4j/mq/lifecycle/) |
 | Core `integration` / `delivery` | `integration` 定义公开事件信封、映射和可重试的写入结果。`delivery` 定义 Outbox、Inbox、租约、重排、观察端口及协调器。真正的事务、持久化、派发触发点和 broker 回执来自应用装配。 [集成事件包](ddd4j-mq-core/src/main/java/io/ddd4j/mq/integration/) · [可靠投递包](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/) |
 | Spring `config` / `registry` | 显式配置纯 Spring 的属性与组件。Bean 后处理器收集监听方法，Registrar 在容器刷新时调用实际客户端，退出时关闭。 [Spring 指南](ddd4j-mq-spring/AGENTS.md) |
-| `delivery/jpa` 与 `delivery/r2dbc` | JPA 用调用方的 `EntityManager` 追加。R2DBC 借用调用方的业务 `Connection`，操作返回 `Mono`。两边分别管理领取和确认的短事务。 [JPA 指南](ddd4j-mq-delivery-jpa/AGENTS.md) · [R2DBC 指南](ddd4j-mq-delivery-r2dbc/AGENTS.md) |
+| Data 消息存储适配器 | JDBC 借用业务连接追加，派发器向数据源另借连接。JPA 用调用方的 `EntityManager` 追加。R2DBC 借用调用方的业务 `Connection`，操作返回 `Mono`。各自管理领取和确认的短事务。 [JDBC 指南](../ddd4j-data/ddd4j-data-mq-store-jdbc/AGENTS.md) · [JPA 指南](../ddd4j-data/ddd4j-data-mq-store-jpa/AGENTS.md) · [R2DBC 指南](../ddd4j-data/ddd4j-data-mq-store-r2dbc/AGENTS.md) |
 
 ## 普通发布和监听怎样穿过适配器
 
@@ -69,16 +69,17 @@ sequenceDiagram
 ### 发送、落库确认和消费提交各有失败窗口
 
 - **领取与发送。** `claim` 只领取到期记录或租约可接管的记录，领取时增加尝试次数。`MQOutboxDispatcher` 在领取事务之外调用 `MQOutboxSender.send`，由注入的 sender 负责等待原生回执。发送失败时尝试重排，达到策略上限进入 `DEAD`，可经存储的 `replay` 重新开放。`availableAt` 表达持久化记录最早可发送的时间。 [派发器](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxDispatcher.java#L86) · [发送端口](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxSender.java) · [存储契约](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxStore.java)
-- **发送成功但无法确认数据库状态。** `markPublished` 校验当前持有者。确认失败记入 `confirmationLost`，派发器不会把已发送的记录立刻重排。若记录仍在原租约下，过期后可被接管。同一事件可能被再次发送，也可能因超时而产生应用尚未得知的成功发送，消费方用稳定 ID 处理重复。 [派发确认分支](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxDispatcher.java#L100) · [JPA 条件更新](ddd4j-mq-delivery-jpa/src/main/java/io/ddd4j/mq/delivery/jpa/JpaMQOutboxStore.java)
-- **消费失败。** `MQInboxProcessor.process` 先按 `consumerId + messageId` 登记，已有记录则跳过业务回调。它依赖调用方用同一事务覆盖去重和业务写入，原生 ACK 也由消费方在事务完成后执行。当前 JPA 和 R2DBC 的并发首次登记可能产生唯一键冲突，异常交还上层事务处理。OTel 的观察器记录各分支，但其计数不代表外部事务或 broker 已提交。 [Inbox 协调器](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQInboxProcessor.java#L80) · [JPA 去重](ddd4j-mq-delivery-jpa/src/main/java/io/ddd4j/mq/delivery/jpa/JpaMQInboxStore.java) · [R2DBC 去重](ddd4j-mq-delivery-r2dbc/src/main/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQInboxStore.java) · [OTel 观察器](../ddd4j-extensions/ddd4j-extension-otel/src/main/java/io/ddd4j/extension/otel/OtelMQDeliveryObserver.java)
+- **发送成功但无法确认数据库状态。** `markPublished` 校验当前持有者。确认失败记入 `confirmationLost`，派发器不会把已发送的记录立刻重排。若记录仍在原租约下，过期后可被接管。同一事件可能被再次发送，也可能因超时而产生应用尚未得知的成功发送，消费方用稳定 ID 处理重复。 [派发确认分支](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxDispatcher.java#L100) · [JPA 条件更新](../ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQOutboxStore.java)
+- **消费失败。** `MQInboxProcessor.process` 先按 `consumerId + messageId` 登记，已有记录则跳过业务回调。它依赖调用方用同一事务覆盖去重和业务写入，原生 ACK 也由消费方在事务完成后执行。当前 JPA 和 R2DBC 的并发首次登记可能产生唯一键冲突，异常交还上层事务处理。OTel 的观察器记录各分支，但其计数不代表外部事务或 broker 已提交。 [Inbox 协调器](ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQInboxProcessor.java#L80) · [JPA 去重](../ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQInboxStore.java) · [R2DBC 去重](../ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQInboxStore.java) · [OTel 观察器](../ddd4j-extensions/ddd4j-extension-otel/src/main/java/io/ddd4j/extension/otel/OtelMQDeliveryObserver.java)
 
-### JPA、R2DBC 与事件流 Relay 如何选入口
+### JDBC、JPA、R2DBC 与事件流 Relay 如何选入口
 
 | 调用情境 | 当前接线 |
 |---|---|
+| 原生 JDBC 业务需要与 Outbox 同一事务 | `JdbcMQOutboxStore` 和 `JdbcMQInboxStore` 通过宿主提供的连接访问当前事务；派发器复用 MQ Core。 [JDBC 存储与事务](../ddd4j-data/ddd4j-data-mq-store-jdbc/AGENTS.md) |
 | Spring/JPA 业务需要与 Outbox 同一事务 | 显式接入 Spring Runtime 的 `SpringMQDeliveryConfig`。`SpringIntegrationEventWriter` 以 `REQUIRED` 参与匹配的外部事务，经共享 `EntityManager` 调用 JPA Outbox。`SpringOutboxDispatcher` 每轮取得独立 EntityManager 来派发。应用负责提供 sender、触发派发及接入消费事务。 [Spring 配置](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/delivery/SpringMQDeliveryConfig.java) · [事务内写入](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/delivery/SpringIntegrationEventWriter.java) · [Spring 派发入口](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/delivery/SpringOutboxDispatcher.java) |
-| 响应式业务需要与记录一起提交 | `R2dbcIntegrationEventWriter.append` 使用不自动提交的业务连接并返回 `Mono<PublishResult>`，Inbox 登记也借用业务连接。领取、确认和重排由 `R2dbcMQOutboxStore` 另开短事务，响应式错误或取消走回滚与释放。 [R2DBC 写入](ddd4j-mq-delivery-r2dbc/src/main/java/io/ddd4j/mq/delivery/r2dbc/R2dbcIntegrationEventWriter.java) · [R2DBC 存储](ddd4j-mq-delivery-r2dbc/src/main/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQOutboxStore.java) |
-| 领域事件已经存入 EventStoreDB 或异步事件存储 | ESDB 的 `IntegrationEventRelay` 和异步 `R2dbcIntegrationEventRelay` 从持久位置读取事件，复用信封映射并直接调用发送端口。有映射时等待发送成功再保存 `position + 1`，无映射也推进。发送与保存 checkpoint 分开，发送成功后保存失败会重读同一条。Relay 调度、checkpoint 的生命周期和同一消费流的协调由宿主装配。 [ESDB Relay](../ddd4j-data/ddd4j-data-event-store-esdb/src/main/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelay.java) · [R2DBC Relay](ddd4j-mq-delivery-r2dbc/src/main/java/io/ddd4j/mq/delivery/r2dbc/R2dbcIntegrationEventRelay.java) |
+| 响应式业务需要与记录一起提交 | `R2dbcIntegrationEventWriter.append` 使用不自动提交的业务连接并返回 `Mono<PublishResult>`，Inbox 登记也借用业务连接。领取、确认和重排由 `R2dbcMQOutboxStore` 另开短事务，响应式错误或取消走回滚与释放。 [R2DBC 写入](../ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventWriter.java) · [R2DBC 存储](../ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQOutboxStore.java) |
+| 领域事件已经存入 EventStoreDB 或异步事件存储 | ESDB 的 `IntegrationEventRelay` 和异步 `R2dbcIntegrationEventRelay` 从持久位置读取事件，复用信封映射并直接调用发送端口。有映射时等待发送成功再保存 `position + 1`，无映射也推进。发送与保存 checkpoint 分开，发送成功后保存失败会重读同一条。Relay 调度、checkpoint 的生命周期和同一消费流的协调由宿主装配。 [ESDB Relay](../ddd4j-data/ddd4j-data-event-store-esdb/src/main/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelay.java) · [R2DBC Relay](../ddd4j-data/ddd4j-data-mq-store-r2dbc/src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventRelay.java) |
 
 ## 按实际传输选择子模块
 
@@ -106,7 +107,7 @@ Kafka 的 `handleRecord` 和 RabbitMQ 的消费注册能帮助定位两类跨模
 |---|---|
 | 必需订阅回滚、可选订阅降级、并发注册与关闭归属 | [MQClientInitializationContractTest](ddd4j-mq-core/src/test/java/io/ddd4j/mq/MQClientInitializationContractTest.java) · [MQStartupStatusTest](ddd4j-mq-core/src/test/java/io/ddd4j/mq/lifecycle/MQStartupStatusTest.java) · [MQListenerLifecycleContractTest](ddd4j-mq-spring/src/test/java/io/ddd4j/mq/spring/registry/MQListenerLifecycleContractTest.java) |
 | 消息头、收件钩子、原生失败重投和订阅结果 | [MQEventHeaderMapTest](ddd4j-mq-core/src/test/java/io/ddd4j/mq/event/MQEventHeaderMapTest.java) · [MQClientPersistenceContractTest](ddd4j-mq-core/src/test/java/io/ddd4j/mq/MQClientPersistenceContractTest.java) · [KafkaConsumerBatchRetryTest](ddd4j-mq-kafka/src/test/java/io/ddd4j/mq/kafka/KafkaConsumerBatchRetryTest.java) · [RabbitMQ 容器往返](ddd4j-mq-rabbitmq/src/test/java/io/ddd4j/mq/rabbitmq/RabbitMQContainerIntegrationTest.java) |
-| 投递事务、租约接管和确认丢失 | [核心派发契约](ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java) · [核心 Inbox 契约](ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQInboxProcessorTest.java) · [JPA PostgreSQL 用例](ddd4j-mq-delivery-jpa/src/test/java/io/ddd4j/mq/delivery/jpa/JpaMQDeliveryStorePostgresIT.java) · [R2DBC PostgreSQL 用例](ddd4j-mq-delivery-r2dbc/src/test/java/io/ddd4j/mq/delivery/r2dbc/R2dbcMQDeliveryStorePostgresIT.java) |
+| 投递事务、租约接管和确认丢失 | [核心派发契约](ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java) · [核心 Inbox 契约](ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQInboxProcessorTest.java) · [JPA PostgreSQL 用例](../ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java) · [R2DBC PostgreSQL 用例](../ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStorePostgresIT.java) |
 | 跨模块装配与事件流恢复 | [Spring 配置集成](../ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java) · [MySQL 与 Kafka/RabbitMQ 可靠订单](../ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java) · [ESDB 与记录型 sender](../ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelayIT.java) · [R2DBC PostgreSQL 与 Kafka](../ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java) |
 
 公用契约变化时，核对实际消费者和涉及的原生协议。存储变更时，观察两笔事务的提交结果及后续重放。涉及 `*IT` 时用子模块 POM 的显式入口，并从报告确认实际执行的用例。容器夹具与云端实例的结果分别记录。当前 CI 的共享头检查和基础设施用例入口见仓库工作流。 [Verify 工作流](../.github/workflows/verify.yml)
@@ -123,7 +124,7 @@ Kafka 的 `handleRecord` 和 RabbitMQ 的消费注册能帮助定位两类跨模
 
 ```sh
 TESTCONTAINERS_HOST_OVERRIDE=127.0.0.1 ./mvnw \
-  -pl ddd4j-mq/ddd4j-mq-delivery-jpa,ddd4j-mq/ddd4j-mq-delivery-r2dbc -am \
+  -pl ddd4j-data/ddd4j-data-mq-store-jpa,ddd4j-data/ddd4j-data-mq-store-r2dbc -am \
   -Dtest='JpaMQDeliveryStore*,R2dbcMQDeliveryStore*,R2dbcIntegrationEventRelayTest' \
   -Dsurefire.failIfNoSpecifiedTests=false test
 ```

@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.enhance.annotation.datascope.DataScopePlus;
 import com.baomidou.mybatisplus.enhance.datascope.handler.DataScopeAnnotationHandler;
 import com.baomidou.mybatisplus.enhance.datascope.toolkit.DataScopeExpressions;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer;
+import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;

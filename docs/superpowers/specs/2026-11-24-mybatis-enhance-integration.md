@@ -26,6 +26,12 @@ DDD4J 2.0.x 对接 io.github.easy4j 两套增强组件，保持 core 无 ORM/Spr
 - mybatis-enhance SQL AST 与 DDD4J JSqlParser 5.3 兼容；不强制降级整个应用。
 - 使用真实 SqlSession/数据库验证两条链；记录数据库类型、跳过和失败，不以编译代替验收。
 
+## 业务表审计实体（2.0.x）
+
+两套适配各提供可选审计实体及带 `tenantId` 的扩展基类。字段与 JPA 对齐，采用 `createdBy`、`createdTime`、`updatedBy`、`updatedTime`、`deleted`。初始操作人和删除标记为 0，保留显式创建信息，普通新增的更新时间为空，已有记录更新时刷新毫秒精度的更新时间。具体业务实体继续选择原生主键策略，租户过滤沿用现有插件。
+
+原生 MyBatis 复用仓储填充，XML 或注解 SQL 负责列映射及逻辑删除谓词。MyBatis-Plus 新基类使用原生自动填充和 `@TableLogic`，每会话工厂注册一个 `MetaObjectHandler`。已有仓储填充服务于历史注解字段，同一字段只由一条路径填充。两条适配分别使用订单样例的 `trade_order` 迁移验证单条、批量、逻辑删除及跨租户写入。
+
 ## 边界
 按当前 2.0.x 开发，不提交、推送、发布，不改数据库；i18n、INSERT IGNORE、TypeHandler 按需开放，不默认开启。
 

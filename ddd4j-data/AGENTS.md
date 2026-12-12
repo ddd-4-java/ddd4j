@@ -1,14 +1,15 @@
 # ddd4j-data 数据适配指南
 
-`ddd4j-data` 解决的是领域模型如何落到具体存储，以及失败后从哪里恢复。订单可以从业务表还原，也可以由一条聚合事件流重放得到。读模型又有自己的恢复需求，同一批订单事件可以分别驱动履约视图和财务视图，两者各自保存进度。为此，Core 定义仓储、事件存储和投影契约，Data 实现模型映射、追加事件和持久化检查点，runtime 负责把实现接到容器事务、事件源和调度器。父工件是 `packaging=pom`，包含 11 个子模块，应用按所需能力选择具体 JAR。[模块清单](pom.xml) · [Core 契约](../ddd4j-core/AGENTS.md)
+`ddd4j-data` 解决的是领域模型如何落到具体存储，以及失败后从哪里恢复。订单可以从业务表还原，也可以由一条聚合事件流重放得到。读模型又有自己的恢复需求，同一批订单事件可以分别驱动履约视图和财务视图，两者各自保存进度。为此，Core 定义仓储、事件存储和投影契约，Data 实现模型映射、事件追加、检查点和 MQ 投递状态的持久化，runtime 负责把实现接到容器事务、事件源和调度器。父工件是 `packaging=pom`，包含 14 个子模块，应用按所需能力选择具体 JAR。[模块清单](pom.xml) · [Core 契约](../ddd4j-core/AGENTS.md)
 
-## 三种持久化边界
+## 四种持久化边界
 
 | 要回答的问题 | 以什么为准 | 谁决定写入成功 |
 |---|---|---|
 | 现在这个订单有哪些明细？ | 业务仓储按领域标识读取当前状态，负责模型与一张或多张业务表的映射 | 应用用例或宿主事务提交业务表。Mapper 返回、JPA `merge` 或 `flush` 都早于最终提交 |
 | 这个聚合为何变成这样？两个副本能否同时更新？ | `EventStore` 用 `(aggregateType, aggregateId)` 标识一条流，`version` 表示流内版本。写入携带读到的 `expectedVersion` | 事件后端校验版本并整批追加。JPA 还可以显式参加调用方事务 |
 | 这个读模型重启后从哪里继续？ | `ProjectionPositionRepository` 按投影 `streamId` 记录 `nextEventNumber`，即该投影下一次请求事件源的起点。视图数据由 `ProjectionView` 的实现写入 | 取决于视图写入和检查点更新是否使用同一事务，以及是否按旧位置条件更新 |
+| 哪些消息还要发送，哪个消费者已经处理过？ | Outbox 保存待发消息、租约和重试状态，Inbox 用消费者与消息标识共同去重 | 追加或登记借用当前业务事务，领取、确认与重排各自提交短事务。数据库提交后由 MQ 派发器发送 |
 
 例如某订单刚写完自己的第 3 个事件，这个事件在全局日志中的 `position` 可以是 108。按订单恢复时读取版本 1 到 3，跨订单消费时按全局位置顺序读取。投影保存的是读取器交回的**下一起点**，不能从订单版本或本批匹配的事件数推算。两个独立视图需要独立的检查点标识。[EventStore](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/EventStore.java) · [EventChunkReader](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/EventChunkReader.java) · [ProjectionRunner.runOnce](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/ProjectionRunner.java)
 
@@ -16,6 +17,9 @@
 flowchart LR
     A["业务用例"] --> B["业务仓储 / Repository"]
     B --> C["ORM 和业务表"]
+    A -->|同一笔业务事务| O["MQ Outbox 待发记录"]
+    M["MQ 派发器"] -->|领取与确认| O
+    M -->|事务外发送| K["Broker"]
     A --> D["EventSourcingRepository.add / update"]
     D --> E["EventStore.append 校验聚合版本"]
     E --> F["持久事件历史"]
@@ -26,6 +30,16 @@ flowchart LR
     H -->|按事件块的下一起点推进| P
 ```
 
+## 独立选择消息存储
+
+MQ Core 的 `MQOutboxStore`、`MQInboxStore` 和派发器定义投递协议，下面三个工件与事件存储平级。普通 CRUD 应用也可以在更新订单的同一事务中追加待发消息。应用按业务写入使用的资源选择一种实现。
+
+| 工件 | 写入与派发 |
+|---|---|
+| [JDBC 消息存储](ddd4j-data-mq-store-jdbc/AGENTS.md) | 同步追加与消费去重使用调用方的 JDBC 连接，派发通过数据源另借连接执行短事务。 |
+| [JPA 消息存储](ddd4j-data-mq-store-jpa/AGENTS.md) | 追加使用业务 EntityManager；Spring Runtime 提供事务绑定的 writer、Inbox 与派发接线。 |
+| [R2DBC 消息存储](ddd4j-data-mq-store-r2dbc/AGENTS.md) | 响应式追加与去重使用传入的连接，短事务通过 ConnectionFactory 获取新连接。仅选择从已持久化的事件流转发时才用 Relay。 |
+
 ## 聚合仓储怎样保存当前状态
 
 业务可以直接调用自己的仓储端口。选择 Core 的 `AggregateRoot.save()` 便利入口时，调用经 `RepositoryRegistry` 按聚合类型找到已注册的仓储。Core `Repository` 的基本契约是 `findById` 与 `save`，条件查询、批写和分页要看具体适配器和业务映射。以下三个 `save` 都处理当前状态，领域事件的追加与发布各有独立入口。[AggregateRoot](../ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) · [Repository](../ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java)
@@ -34,7 +48,7 @@ flowchart LR
 |---|---|---|
 | [ddd4j-data-jpa](ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/JpaAggregateRepository.java) | `JpaAggregateRepository` 构造时按模型注册。读取走 `EntityManager.find → toModel`，保存走 `toPersistenceObject → merge → toModel(managed)`。同包还有 ID 生成策略与租户实体基类 | 提供实体映射、匹配的主键与事务内的 `EntityManager`。批量保存末尾的 `flush` 仍由外层决定提交或回滚 |
 | [ddd4j-data-mybatis](ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java) | 原生 `MybatisAggregateRepository` 使用上游 `EnhanceMapper` 插入或按 ID 更新，返回从 PO 转换的模型。具体仓储实现 `selectRows/countRows/deleteRow/deleteRows` | 业务 Mapper 的注解或 XML 落实表、条件、删除主键及稳定排序。分页选择与总数查询要使用相同过滤条件。事务归持有 `SqlSession` 的调用方 |
-| [ddd4j-data-mybatisplus](ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java) | 同名仓储使用 Plus `BaseMapper` 和 Wrapper。保存后将 PO 对应的结果回填到传入聚合并返回该实例。`AggregateQueryResultFiller` 负责查询结果的关联回填 | 安装对应 Plus 配置器和 Mapper，沿用宿主会话与事务。Guice 的 `GuiceMybatisModule` 就在建立 `SqlSessionFactory` 时安装该配置器，并把取得的 Mapper 交给注册的仓储。[Guice 装配](../ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceMybatisModule.java) |
+| [ddd4j-data-mybatisplus](ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java) | 同名仓储使用 Plus `BaseMapper` 和 Wrapper。保存后将 PO 对应的结果回填到传入聚合并返回该实例。`AggregateQueryResultFiller` 负责查询结果的关联回填 | 安装对应 Plus 配置器和 Mapper，沿用宿主会话与事务。Guice 的 `GuiceMybatisModule` 就在建立 `SqlSessionFactory` 时安装该配置器，并把取得的 Mapper 交给注册的仓储。[Guice 装配](../ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceMybatisModule.java) |
 
 两条 MyBatis 线有相同的 Java 包名和类名，包括 `repository`、`config.Ddd4jMybatisConfigurer`、`context.Ddd4jTenantContext` 和 `plugins.observation`，应用依赖选其中一个工件。通用插件与 SQL 处理复用对应的增强组件，Data 接入 DDD4J 的租户上下文、领域查询及观测。修改某条线时要核对调用方 POM，仅看 import 无法区分两种实现。[两种 MyBatis 的集成与迁移约定](README-mybatis-integration.md)
 

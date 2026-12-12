@@ -1,5 +1,21 @@
 # 多平台接入与迁移
 
+<a id="mq-store-2x"></a>
+
+## 2.0.x 消息存储坐标与实体扫描
+
+消息持久化工件位于 `ddd4j-data`。消费项目从同版本 `ddd4j-bom` 取得版本，按访问数据库的方式选用一个工件。
+
+| 使用方式 | 原 artifactId | 现行 artifactId | 实现包 |
+|---|---|---|---|
+| JDBC | 首次提供 | `ddd4j-data-mq-store-jdbc` | `io.ddd4j.data.mq.store.jdbc` |
+| JPA | `ddd4j-mq-delivery-jpa` | `ddd4j-data-mq-store-jpa` | `io.ddd4j.data.mq.store.jpa` |
+| R2DBC | `ddd4j-mq-delivery-r2dbc` | `ddd4j-data-mq-store-r2dbc` | `io.ddd4j.data.mq.store.r2dbc` |
+
+使用旧快照的项目须替换依赖坐标和 Java import，再重新编译。JPA 使用方还要把 `persistence.xml`、`@EntityScan` 或 `setPackagesToScan` 中的 `io.ddd4j.mq.delivery.jpa` 改为 `io.ddd4j.data.mq.store.jpa`。响应式 writer、Relay 及其发送与检查点接口一并迁至 R2DBC 新包。MQ Core 的同步投递接口仍从 `io.ddd4j.mq.delivery` 引用。
+
+已有数据库继续使用 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，JDBC JAR 在 `META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL 建表脚本供宿主按需部署。已应用该迁移的数据库可直接沿用原有待发记录、租约和消费去重数据。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [JDBC 事务接入](ddd4j-data/ddd4j-data-mq-store-jdbc/AGENTS.md)
+
 ## 2.0.x 的运行时包迁移
 
 本次按[运行时目录标准](ddd4j-runtime/AGENTS.md#runtime-layout-standard)调整运行时装配的职责归属。Guice 注入模块集中在 `io.ddd4j.guice.module`，按 `Guice<职责>Module` 命名。基础与完整装配入口为 `GuiceDddModule`。Helidon 的 CDI 扩展及其 SPI 服务声明统一使用 `io.ddd4j.helidon.extension.Ddd4jHelidonExtension`。仓库内引用已切换到新包，外部代码按新包重新导入。Vert.x 与 Dropwizard 应用继续调用原投影入口，无需手动创建工厂。Spring 继续使用原配置类，Quarkus 的配置键与默认值不变。

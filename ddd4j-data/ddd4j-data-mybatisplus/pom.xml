@@ -95,6 +95,17 @@
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <testResource>
+                <directory>../../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/resources</directory>
+                <includes>
+                    <include>db/catalog-trade/V1_0_0__catalog_trade.sql</include>
+                </includes>
+            </testResource>
+        </testResources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

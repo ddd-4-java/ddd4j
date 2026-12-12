@@ -16,8 +16,8 @@ package io.ddd4j.spring.delivery;
 
 import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
 import io.ddd4j.mq.delivery.MQInboxProcessor;
-import io.ddd4j.mq.delivery.jpa.InboxRecordEntity;
-import io.ddd4j.mq.delivery.jpa.InboxRecordEntityId;
+import io.ddd4j.data.mq.store.jpa.InboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.InboxRecordEntityId;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.h2.jdbcx.JdbcDataSource;
@@ -57,7 +57,7 @@ class SpringMQInboxStoreIntegrationTest {
         dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
-        factoryBean.setPackagesToScan("io.ddd4j.mq.delivery.jpa", "io.ddd4j.data.projection.jpa");
+        factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa", "io.ddd4j.data.projection.jpa");
         factoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factoryBean.getJpaPropertyMap().put("hibernate.hbm2ddl.auto", "create-drop");
         factoryBean.afterPropertiesSet();

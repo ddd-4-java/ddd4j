@@ -53,7 +53,7 @@ flowchart RL
     Order["ddd4j-sample-order-domain"] --> Core
     Metrics["ddd4j-metrics"] --> Core
     Web["ddd4j-web-core"] --> Core
-    Delivery["ddd4j-mq-delivery-jpa"] --> MQ["ddd4j-mq-core"]
+    Delivery["ddd4j-data-mq-store-jpa"] --> MQ["ddd4j-mq-core"]
     MQ --> Core
     Core --> Annotation["ddd4j-annotation"]
     Core --> Kit["ddd4j-kit"]

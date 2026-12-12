@@ -17,7 +17,7 @@ package io.ddd4j.guice;
 import com.baomidou.mybatisplus.enhance.plugins.inner.QueryResultCallbackInterceptor;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.data.mybatis.repository.AggregateQueryResultFiller;
+import io.ddd4j.data.mybatisplus.repository.AggregateQueryResultFiller;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.cache.CacheKey;

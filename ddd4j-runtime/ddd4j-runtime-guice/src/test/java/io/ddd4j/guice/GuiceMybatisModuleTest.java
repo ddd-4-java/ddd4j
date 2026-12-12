@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice;
 
+import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.guice.module.GuiceMybatisModule;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -24,7 +25,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
+import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.ibatis.annotations.Param;
@@ -128,7 +129,7 @@ class GuiceMybatisModuleTest {
             statement.execute("CREATE TABLE tenant_entry(id INT PRIMARY KEY, tenant_id VARCHAR(40))");
             statement.execute("INSERT INTO tenant_entry VALUES(1, 'a'), (2, 'b')");
         }
-        Class<?> type = Class.forName("io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer");
+        Class<?> type = Class.forName("io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer");
         Object configurer = type.getConstructor().newInstance();
         type.getMethod("tenant", String.class, java.util.function.Predicate.class)
                 .invoke(configurer, "tenant_id", (java.util.function.Predicate<String>) table -> false);
@@ -174,7 +175,7 @@ class GuiceMybatisModuleTest {
                         cn.hutool.crypto.Mode.CBC, cn.hutool.crypto.Padding.PKCS5Padding,
                         new StaticCryptoKeyProvider(key));
         SqlSessionFactory factory = new GuiceMybatisModule(source).addMapper(CryptoMapper.class)
-                .enhancements(new io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer().encryption(handler).signature(true))
+                .enhancements(new Ddd4jMybatisConfigurer().encryption(handler).signature(true))
                 .sqlSessionFactory();
         try (SqlSession session = factory.openSession(true)) {
             CryptoMapper mapper = session.getMapper(CryptoMapper.class);

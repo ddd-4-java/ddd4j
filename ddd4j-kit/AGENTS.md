@@ -33,7 +33,7 @@
 
 ## 一次查询如何跨过模型登记、请求绑定和底层查询
 
-MyBatis-Plus `MybatisAggregateRepository.configureTypes` 从仓储确定的模型、持久化类型和查询类型建立映射。`MODEL_PO` 登记模型与 PO 的双向关系，存在查询类时登记 `MODEL_QUERY`，另以首字母小写的模型简名登记 `MODEL_NAME`。WebMVC `AggregateControllerSupport.query` 从 `MappingKit.get` 解析模型及查询类型，调用 `BeanKit.ofMap` 把 Map 转成查询对象，再由自己的 `LegacyQueryBinder` 绑定公开过滤条件。映射缺失、类型不符和允许暴露的字段，在这些消费方处理。 [MyBatis-Plus 类型登记](../ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java#L205) · [WebMVC 查询绑定](../ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/AggregateController.java#L281) · [过滤字段规则](../ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/LegacyQueryBinder.java)
+MyBatis-Plus `MybatisAggregateRepository.configureTypes` 从仓储确定的模型、持久化类型和查询类型建立映射。`MODEL_PO` 登记模型与 PO 的双向关系，存在查询类时登记 `MODEL_QUERY`，另以首字母小写的模型简名登记 `MODEL_NAME`。WebMVC `AggregateControllerSupport.query` 从 `MappingKit.get` 解析模型及查询类型，调用 `BeanKit.ofMap` 把 Map 转成查询对象，再由自己的 `LegacyQueryBinder` 绑定公开过滤条件。映射缺失、类型不符和允许暴露的字段，在这些消费方处理。 [MyBatis-Plus 类型登记](../ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java#L205) · [WebMVC 查询绑定](../ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/AggregateController.java#L281) · [过滤字段规则](../ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/LegacyQueryBinder.java)
 
 ```mermaid
 flowchart LR

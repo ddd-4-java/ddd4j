@@ -20,6 +20,12 @@
 
 普通聚合仓储与事件流仓储各自维护持久化契约。处理租户主键或字段监听器的问题时，先用普通实体读写定位。
 
+## 业务表审计与删除标记
+
+继承 [TenantAwareEntityBase](src/main/java/io/ddd4j/data/jpa/entity/TenantAwareEntityBase.java) 的实体共用 `created_by`、`created_time`、`updated_by`、`updated_time`、`deleted` 五列。业务表迁移负责列类型、默认值和数据库的 `ON UPDATE` 规则。接入已有业务表时先核对五列是否齐全。
+
+JPA 首次持久化时补齐毫秒精度的创建时间，已赋值的审计字段原样写入。新记录未赋值的更新时间为空，实体更新时由生命周期回调刷新。创建者和更新者由调用方写入，未提供时为 `0`。逻辑删除通过 `deleted` 保存 `0` 或 `1`，由具体业务仓储决定何时写标记、怎样过滤查询。
+
 ## 已有行为用例
 
 | 要核对的行为 | 对应用例 |

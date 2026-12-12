@@ -49,6 +49,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Proxy;
 import java.lang.reflect.Type;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
@@ -618,7 +619,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
             if (field.isAnnotationPresent(io.ddd4j.annotation.orm.OnCreate.class)
                     || field.isAnnotationPresent(io.ddd4j.annotation.orm.TenantId.class)
                     || field.isAnnotationPresent(io.ddd4j.annotation.orm.SystemId.class)) {
-                fillField(po, field);
+                fillField(po, field, false);
             }
         }
     }
@@ -634,22 +635,23 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         }
         for (Field field : FieldUtils.getAllFieldsList(po.getClass())) {
             if (field.isAnnotationPresent(io.ddd4j.annotation.orm.OnUpdate.class)) {
-                fillField(po, field);
+                fillField(po, field, true);
             }
         }
     }
 
     /**
-     * 按字段类型和注解写入缺省时间或当前租户信息。
+     * 按字段类型和注解填充审计时间或当前租户信息。
      *
      * @param po    当前要写入或填充的持久化对象
      * @param field 待处理的 Java 反射字段
+     * @param refreshTime 是否覆盖已有时间
      */
-    private void fillField(P po, Field field) {
+    private void fillField(P po, Field field, boolean refreshTime) {
         try {
             field.setAccessible(true);
-            if (field.getType() == LocalDateTime.class && Objects.isNull(field.get(po))) {
-                field.set(po, LocalDateTime.now());
+            if (field.getType() == LocalDateTime.class && (refreshTime || Objects.isNull(field.get(po)))) {
+                field.set(po, LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS));
             } else if (field.isAnnotationPresent(io.ddd4j.annotation.orm.TenantId.class)) {
                 String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
                 if (Objects.nonNull(tenantId) && Objects.isNull(field.get(po))) {

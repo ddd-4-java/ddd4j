@@ -15,7 +15,7 @@
 package io.ddd4j.spring.delivery;
 
 import io.ddd4j.mq.delivery.MQInboxStore;
-import io.ddd4j.mq.delivery.jpa.JpaMQInboxStore;
+import io.ddd4j.data.mq.store.jpa.JpaMQInboxStore;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.transaction.support.TransactionSynchronizationManager;

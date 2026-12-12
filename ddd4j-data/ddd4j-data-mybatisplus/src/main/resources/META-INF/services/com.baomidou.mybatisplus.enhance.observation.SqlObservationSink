@@ -1,1 +1,1 @@
-io.ddd4j.data.mybatis.plugins.observation.Ddd4jSqlObservationSink
+io.ddd4j.data.mybatisplus.plugins.observation.Ddd4jSqlObservationSink

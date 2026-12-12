@@ -39,10 +39,10 @@ flowchart LR
 |---|---|---|
 | 命令怎样选执行器？聚合怎样回放？ | [ddd4j-core](ddd4j-core/AGENTS.md) 拥有领域模型基类、总线路由、事件存储与投影契约 | 选一个实际 runtime 和业务执行器观察注册、返回和异常。修改共享 SPI 时也查 Data、MQ 或 Web 的实现。 |
 | 字段标记由谁解释？模型怎样取得 PO 字段名？ | [ddd4j-annotation](ddd4j-annotation/AGENTS.md) 声明标记，[ddd4j-kit](ddd4j-kit/AGENTS.md) 提供属性引用、映射和 JSON 等通用操作 | `DomainField` 由 Core 的 `DomainModelInfo` 解释，Data 把条件翻译为实际查询。Kit 的调用者决定业务字段和失败处理。 |
-| 保存订单、追加历史、记住视图进度分别改哪里？ | [ddd4j-data](ddd4j-data/AGENTS.md) 实现聚合映射、事件后端、检查点及数据扩展 | 当前状态查业务仓储，历史冲突查 `EventStore.append`，投影重启查 `streamId` 与位置仓储。沿调用方找到事务提交点。 |
+| 保存订单、追加历史、记住视图进度分别改哪里？ | [ddd4j-data](ddd4j-data/AGENTS.md) 实现聚合映射、事件后端、检查点、消息存储及数据扩展 | 当前状态查业务仓储，历史冲突查 `EventStore.append`，投影重启查 `streamId` 与位置仓储。沿调用方找到事务提交点。 |
 | 处理器从哪里发现？停机时谁取消调度？ | [ddd4j-runtime](ddd4j-runtime/AGENTS.md) 把 Core SPI 接入选定容器 | 从该容器的注册点、调度器和销毁回调追踪。框架专属事务、线程和资源所有权在此核对。 |
 | 谁认证、谁决定权限、谁清理请求？ | [ddd4j-auth](ddd4j-auth/AGENTS.md) 对接身份引擎和授权能力，[ddd4j-web](ddd4j-web/AGENTS.md) 协调请求策略、幂等与异常映射 | 从实际过滤器查到 `SubjectProvider` 和权限调用，再沿响应、异常或取消回调找清理点。 |
-| 请求重试、租约和重复消息如何处理？ | [ddd4j-cache](ddd4j-cache/AGENTS.md) 提供命名缓存和后端条件操作，[ddd4j-mq](ddd4j-mq/AGENTS.md) 提供消息协议、Outbox、Inbox 和 broker 适配 | HTTP 租约由 Web 结算。消费去重与业务写入是否同事务，要查 Inbox 存储与消费者。支付重试另由订单状态决定。 |
+| 请求重试、租约和重复消息如何处理？ | [ddd4j-cache](ddd4j-cache/AGENTS.md) 提供命名缓存和后端条件操作，[ddd4j-mq](ddd4j-mq/AGENTS.md) 提供消息协议、Outbox/Inbox 契约、派发协调和 broker 适配 | HTTP 租约由 Web 结算。消费去重与业务写入是否同事务，要查 Inbox 存储与消费者。支付重试另由订单状态决定。 |
 | 投影有进度却没有指标，或业务需要可选扩展？ | [ddd4j-metrics](ddd4j-metrics/AGENTS.md) 将投影回调写入 OTel `Meter`。[ddd4j-extensions](ddd4j-extensions/AGENTS.md) 提供 OTel span、MQ 观察器，以及 Excel、许可证、二维码、表达式、通知和插件工件 | 追到实际 runner 或 observer 的注入点。导出器、配置和资源关闭由选择实现的宿主管理。 |
 | 在哪里验证业务分层和真实宿主接入？ | [ddd4j-ddd-rules](ddd4j-ddd-rules/AGENTS.md) 定义 Clean / COLA 规则，[ddd4j-samples](ddd4j-samples/AGENTS.md) 提供共享订单和七种宿主入口 | 业务测试选择规则和待导入的编译类。订单启动模块直接消费 COLA。Core 与 runtime 的独立性测试和宿主 testkit 有各自的入口。 |
 | 改了版本或插件，哪些消费者真正受到影响？ | [ddd4j-bom](ddd4j-bom/AGENTS.md) 管 DDD4J 工件，[ddd4j-dependencies](ddd4j-dependencies/AGENTS.md) 管第三方版本，[ddd4j-parent](ddd4j-parent/AGENTS.md) 提供下游构建默认值 | 样例聚合继承 `parent → dependencies`，Core 直接继承 `dependencies`。仅 import BOM 的应用获得坐标管理，插件沿真实 parent 链继承。 |
@@ -133,7 +133,7 @@ flowchart LR
 
 **ORM 适配。** 原生 MyBatis 与 MyBatis-Plus 适配在同一应用中二选一，两者有意使用相同根包及同职责类型名。分别复用 `io.github.easy4j:mybatis-enhance-extension` 与 `io.github.easy4j:mybatis-plus-enhance-extension`，不要在本仓库重造上游通用增强能力。依据见 [MyBatis 集成规格](docs/superpowers/specs/2026-11-24-mybatis-enhance-integration.md)。
 
-MyBatis-Plus 的 [Ddd4jMybatisConfigurer](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/config/Ddd4jMybatisConfigurer.java) 组织租户、权限、乐观锁、防全表更新删除、分页、可选加密与签名、结果回填及 SQL 观察；数据范围与自定义权限处理器入口互斥。[Ddd4jTenantContext](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatis/context/Ddd4jTenantContext.java) 将增强组件桥接到 DDD4J `ThreadContext`。涉及这些问题时先查接线与作用域，再改 Mapper。
+MyBatis-Plus 的 [Ddd4jMybatisConfigurer](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/config/Ddd4jMybatisConfigurer.java) 组织租户、权限、乐观锁、防全表更新删除、分页、可选加密与签名、结果回填及 SQL 观察；数据范围与自定义权限处理器入口互斥。[Ddd4jTenantContext](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/context/Ddd4jTenantContext.java) 将增强组件桥接到 DDD4J `ThreadContext`。涉及这些问题时先查接线与作用域，再改 Mapper。
 
 **Web、鉴权与请求上下文。** 一次受保护的请求跨过四个责任点。
 
