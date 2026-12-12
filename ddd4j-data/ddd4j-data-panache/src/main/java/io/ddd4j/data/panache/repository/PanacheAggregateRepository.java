@@ -1,5 +1,6 @@
 package io.ddd4j.data.panache.repository;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import com.google.common.collect.ImmutableList;
 import cn.hutool.core.bean.BeanUtil;
@@ -135,7 +136,7 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
     /** {@inheritDoc} */
     @Override
     public List<M> saveBatch(Collection<M> aggregates) {
-        return ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.toList());
+        return ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /** {@inheritDoc} */
@@ -176,13 +177,13 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
     @Override
     public List<M> findAll() {
         return rows.list("tenantId = ?1 and deleted = 0 order by " + idProperty, tenantId)
-                .stream().map(this::toModel).collect(Collectors.toList());
+                .stream().map(this::toModel).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /** {@inheritDoc} */
     @Override
     public List<M> findByIds(Collection<ID> ids) {
-        return new LinkedHashSet<>(ImmutableList.copyOf(ids)).stream().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toList());
+        return new LinkedHashSet<>(ImmutableList.copyOf(ids)).stream().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**

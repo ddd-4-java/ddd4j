@@ -362,7 +362,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (usesManualTransaction()) {
             return AggregateCrudRepository.super.saveBatch(models);
         }
-        List<P> values = models.stream().map(this::toPersistenceObject).collect(Collectors.toList());
+        List<P> values = models.stream().map(this::toPersistenceObject).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         values.forEach(this::insertFill);
         affectedRows(getBaseMapper().insert(values));
         completeBatch(values, models);
@@ -384,7 +384,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (usesManualTransaction()) {
             return AggregateCrudRepository.super.updateBatchById(models);
         }
-        List<P> values = models.stream().map(this::toPersistenceObject).collect(Collectors.toList());
+        List<P> values = models.stream().map(this::toPersistenceObject).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         values.forEach(this::updateFill);
         int count = affectedRows(getBaseMapper().updateById(values));
         completeBatch(values, models);
@@ -406,7 +406,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (usesManualTransaction()) {
             return AggregateCrudRepository.super.insertOrUpdateBatch(models);
         }
-        List<P> values = models.stream().map(this::toPersistenceObject).collect(Collectors.toList());
+        List<P> values = models.stream().map(this::toPersistenceObject).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         // 沿用单个聚合保存的业务填充规则；不重新实现组件的主键读取或批量执行。
         for (int i = 0; i < models.size(); i++) {
             if (shouldInsert(models.get(i))) {
@@ -588,7 +588,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (Objects.isNull(ids) || ids.isEmpty()) {
             return ImmutableList.of();
         }
-        return getBaseMapper().selectByIds(ids).stream().map(this::toModel).collect(Collectors.toList());
+        return getBaseMapper().selectByIds(ids).stream().map(this::toModel).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     @Override
@@ -749,7 +749,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
             return rows;
         }
         val projections = query.getProjections();
-        return rows.stream().map(row -> QueryProjection.namedRow(projections, row)).collect(Collectors.toList());
+        return rows.stream().map(row -> QueryProjection.namedRow(projections, row)).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**
@@ -819,7 +819,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         if (batch.size() >= 100) {
             throw new IllegalArgumentException("批量更新的业务key不能大于100");
         }
-        List<P> values = batch.stream().map(this::toPersistenceObject).collect(Collectors.toList());
+        List<P> values = batch.stream().map(this::toPersistenceObject).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         boolean updated = true;
         for (P persistenceObject : values) {
             String key = getKeyValue(persistenceObject);

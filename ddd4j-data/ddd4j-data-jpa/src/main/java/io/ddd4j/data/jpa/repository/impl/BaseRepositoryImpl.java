@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.jpa.repository.impl;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import lombok.val;
 import com.google.common.collect.ImmutableSet;
@@ -162,14 +163,14 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<?>, P, Q extend
         }
         val entity = entityManager.getMetamodel().entity(persistenceObjectClass);
         if (!entity.hasSingleIdAttribute()) {
-            return ids.stream().distinct().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toList());
+            return ids.stream().distinct().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         }
         val cb = entityManager.getCriteriaBuilder();
         val select = cb.createQuery(persistenceObjectClass);
         val root = select.from(persistenceObjectClass);
         String key = entity.getId(entity.getIdType().getJavaType()).getName();
         select.where(visibility(cb, root), root.get(key).in(ids));
-        return entityManager.createQuery(select).getResultList().stream().map(this::toModel).collect(Collectors.toList());
+        return entityManager.createQuery(select).getResultList().stream().map(this::toModel).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /** {@inheritDoc} */

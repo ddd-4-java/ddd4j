@@ -1,5 +1,6 @@
 package io.ddd4j.data.panache.repository.impl;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import lombok.val;
 import io.ddd4j.core.api.Page;
@@ -112,7 +113,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
 
     private List<M> read(Query<M> query, long offset, long limit, boolean paged) {
         val records = JpaCriteriaQueries.rows(rows.getEntityManager(), persistenceObjectClass, query, this::mappedProperty,
-                (cb, root) -> predicates(cb, root, query), offset, limit, paged).stream().map(this::toModel).collect(Collectors.toList());
+                (cb, root) -> predicates(cb, root, query), offset, limit, paged).stream().map(this::toModel).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         if (!records.isEmpty() && query.shouldFill()) {
             fill(query, records);
         }

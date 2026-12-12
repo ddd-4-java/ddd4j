@@ -1,5 +1,6 @@
 package io.ddd4j.core.ddd.repository;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import com.google.common.collect.ImmutableList;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -96,7 +97,7 @@ public interface AggregateCrudRepository<M extends AggregateRoot<?>, ID extends 
      */
     @Override
     default List<M> saveBatch(Collection<M> aggregates) {
-        return ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.toList());
+        return ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**

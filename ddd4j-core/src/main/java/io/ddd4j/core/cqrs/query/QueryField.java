@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -124,12 +125,12 @@ public final class QueryField {
         }
         if (value instanceof Collection<?>) {
             Collection<?> values = (Collection<?>) value;
-            return values.stream().distinct().collect(Collectors.toList());
+            return values.stream().distinct().collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         }
         if (value.getClass().isArray()) {
-            return IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).distinct().collect(Collectors.toList());
+            return IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).distinct().collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         }
         return Arrays.stream(String.valueOf(value).split(",")).map(String::trim)
-                .filter(StrKit::isNotBlank).distinct().collect(Collectors.toList());
+                .filter(StrKit::isNotBlank).distinct().collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 }

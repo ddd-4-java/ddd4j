@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.mybatis.repository.impl;
 
+import java.util.Collections;
 import java.util.stream.Collectors;
 import lombok.val;
 import io.ddd4j.core.cqrs.query.Query;
@@ -128,7 +129,7 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
     @Override
     protected List<P> selectRows(Query<M> query, long offset, long limit) {
         if (Objects.isNull(query)) {
-            return baseMapper.selectList().stream().skip(offset).limit(limit < 0 ? Long.MAX_VALUE : limit).collect(Collectors.toList());
+            return baseMapper.selectList().stream().skip(offset).limit(limit < 0 ? Long.MAX_VALUE : limit).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         }
         return super.selectRows(query, offset, limit);
     }

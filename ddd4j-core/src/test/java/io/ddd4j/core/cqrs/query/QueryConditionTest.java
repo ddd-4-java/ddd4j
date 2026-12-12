@@ -33,6 +33,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class QueryConditionTest {
 
+    /** IN 查询固定建条件时的有序快照，避免后续修改影响多次复用。 */
+    @Test
+    void inConditionKeepsAnImmutableSnapshot() {
+        String[] codes = {"A", "B", "A"};
+        LambdaCondition condition = QueryField.parse("idIn").condition(Order.class, codes);
+        codes[0] = "C";
+        java.util.List<?> values = (java.util.List<?>) condition.value();
+        assertThat(values).isEqualTo(java.util.Arrays.asList("A", "B"));
+        assertThatThrownBy(values::clear).isInstanceOf(UnsupportedOperationException.class);
+    }
+
     @Test
     void queryValuesRetainAccessorsValidationAndJsonShape() throws Exception {
         ObjectMapper mapper = new ObjectMapper();

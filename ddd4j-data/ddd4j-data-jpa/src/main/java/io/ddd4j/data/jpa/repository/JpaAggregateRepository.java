@@ -175,7 +175,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         }
         val entity = entityManager.getMetamodel().entity(persistenceObjectClass);
         if (!entity.hasSingleIdAttribute()) {
-            return ids.stream().distinct().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toList());
+            return ids.stream().distinct().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         }
         String idProperty = entity.getId(entity.getIdType().getJavaType()).getName();
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
@@ -198,7 +198,7 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         if (Objects.isNull(aggregates) || aggregates.isEmpty()) {
             return ImmutableList.of();
         }
-        List<M> result = ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.toList());
+        List<M> result = ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         entityManager.flush();
         return result;
     }

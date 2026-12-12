@@ -247,7 +247,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
             boolean mapped = config.hasStatement(type.getName() + ".selectBatchIds") || ClassUtils.getAllInterfaces(type)
                     .stream().anyMatch(parent -> config.hasStatement(parent.getName() + ".selectBatchIds"));
             if (!mapped && !ReflectKit.getPublicMethod(type, "selectBatchIds", Collection.class).isDefault()) {
-                return ids.stream().distinct().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.toList());
+                return ids.stream().distinct().map(this::findById).filter(Optional::isPresent).map(Optional::get).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
             }
         }
         return convert(baseMapper.selectBatchIds(ids));
@@ -282,7 +282,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         if (Objects.isNull(aggregates) || aggregates.isEmpty()) {
             return ImmutableList.of();
         }
-        return ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.toList());
+        return ImmutableList.copyOf(aggregates).stream().map(this::save).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**
@@ -448,7 +448,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         if (query.hasProjections()) {
             val items = query.getProjections();
             List<Map<String, Object>> results = queryMapper(query, 0, -1, false);
-            return results.stream().map(row -> QueryProjection.namedRow(items, row)).collect(Collectors.toList());
+            return results.stream().map(row -> QueryProjection.namedRow(items, row)).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         }
         return findList(query).stream()
                 .map(this::toMap)

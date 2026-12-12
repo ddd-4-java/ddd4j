@@ -1,5 +1,6 @@
 package io.ddd4j.data.r2dbc.repository.impl;
 
+import java.util.Collections;
 import com.google.common.collect.ImmutableList;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ClassUtil;
@@ -92,7 +93,7 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         table = Objects.nonNull(naming) && StrKit.hasText(naming.schema())
                 ? identifier(naming.schema()) + "." + identifier(name) : identifier(name);
         List<DomainFieldInfo> declared = DomainModelHelper.getModelInfo(rowType, RowMapping.class, StrKit::toUnderlineCase)
-                .getFieldList().stream().filter(info -> !info.getField().isAnnotationPresent(Transient.class)).collect(Collectors.toList());
+                .getFieldList().stream().filter(info -> !info.getField().isAnnotationPresent(Transient.class)).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         boolean namedKey = declared.stream().anyMatch(info -> info.getField().isAnnotationPresent(Id.class));
         boolean explicitTenant = declared.stream().anyMatch(info -> info.getField().isAnnotationPresent(TenantId.class));
         boolean direct = rowType.equals(modelType);
@@ -127,9 +128,9 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
             }
         }
         columns = ImmutableList.copyOf(mapped);
-        insert = columns.stream().filter(Property::insertable).filter(c -> c != key || assignedIds()).collect(Collectors.toList());
+        insert = columns.stream().filter(Property::insertable).filter(c -> c != key || assignedIds()).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         update = columns.stream().filter(Property::updatable)
-                .filter(c -> c.role == Role.BUSINESS || c.role == Role.UPDATED_BY || c.role == Role.UPDATED_TIME).collect(Collectors.toList());
+                .filter(c -> c.role == Role.BUSINESS || c.role == Role.UPDATED_BY || c.role == Role.UPDATED_TIME).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         selectFrom = "select " + names(columns) + " from " + table + " where ";
     }
 
@@ -208,7 +209,7 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         List<Object> values = new ArrayList<>();
         String where = RowSelection.where(query, tenantId, visible(0), this::queryColumn, marker, values);
         String sql = "select " + columns + " from " + table + " where " + where;
-        List<String> groups = query.getGroupByColumns().stream().map(this::domainColumn).collect(Collectors.toList());
+        List<String> groups = query.getGroupByColumns().stream().map(this::domainColumn).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
         if (!groups.isEmpty()) {
             sql += " group by " + String.join(", ", groups);
         }
@@ -432,7 +433,7 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     public List<P> inKeyOrder(List<ID> ids, List<P> rows) {
         HashMap<ID, P> byId = new HashMap<ID, P>();
         rows.forEach(row -> byId.put(rowId(row), row));
-        return ids.stream().map(byId::get).filter(Objects::nonNull).collect(Collectors.toList());
+        return ids.stream().map(byId::get).filter(Objects::nonNull).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     /**
