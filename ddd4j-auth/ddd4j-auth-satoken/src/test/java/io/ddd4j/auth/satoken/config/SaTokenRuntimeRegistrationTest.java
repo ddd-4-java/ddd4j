@@ -38,7 +38,7 @@ class SaTokenRuntimeRegistrationTest {
      * 创建 <code>new ProbeDao</code> 供当前测试路径调用。
      *
      * @param failure 触发当前测试错误处理路径的失败
-     * @return 当前测试使用的结果，取自 <code>new ProbeDao(){ &#64;Override public void init() { super.init(); if (inits == 2) { throw failure; } } }</code>
+     * @return 当前测试使用的结果，取自 <code>new ProbeDao(){ @Override public void init() { super.init(); if (inits == 2) { throw failure; } } }</code>
      */
     private static ProbeDao failsFirstRestoration(IllegalStateException failure) {
         return new ProbeDao() {

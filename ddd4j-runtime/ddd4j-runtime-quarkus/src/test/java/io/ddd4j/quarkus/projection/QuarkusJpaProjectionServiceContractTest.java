@@ -37,7 +37,7 @@ import static org.mockito.Mockito.*;
 class QuarkusJpaProjectionServiceContractTest {
 
     /**
-     * 验证<code>QuarkusProjectionConfig.DEFAULT_CRON</code> 等于 <code>"*&#47;30 * * * * ?"</code>，<code>QuarkusProjectionConfig.CRON_KEY</code> 等于 <code>"ddd4j.quarkus.cqrs.projection.cron"</code>。
+     * 验证投影默认每 30 秒触发一次，调度表达式使用配置键 {@code ddd4j.quarkus.cqrs.projection.cron}。
      *
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */

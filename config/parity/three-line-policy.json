@@ -229,7 +229,7 @@
     {
       "path": "ddd4j-data/ddd4j-data-event-store-panache/src/main/resources/META-INF/beans.xml",
       "sha256": "eeda5bb2f3e034daa25fb64f2c7ff46c3055921f5e6bb012e5e575666f28ef6c",
-      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/ProjectionRepositoryCdiContractTest.java",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/ProjectionRepositoryCdiContractTest.java",
       "reason": "按发行线校验 Panache CDI 归档描述符，并用三线 Arc 集成测试验证投影仓储的应用作用域。",
       "testSha256ByJdk": {
         "8": "249ce607cf0d7f7865120d9d6dad08f6004e3afe4a868609c4ad4355b576b846",
@@ -1084,14 +1084,14 @@
       "reason": "同一组 Quarkus 资源生命周期契约测试仅按平台切换 CDI 注解命名空间"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/arch/ProjectionPanacheModuleIndependenceTest.java",
+      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/arch/ProjectionPanacheModuleIndependenceTest.java",
       "replacements": [
         {
           "from": "                            \"javax..\",",
           "to": "                            \"jakarta..\","
         }
       ],
-      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/arch/ProjectionPanacheModuleIndependenceTest.java",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/arch/ProjectionPanacheModuleIndependenceTest.java",
       "reason": "三线执行相同的 Projection Panache 模块依赖边界测试；JDK 8 的 Quarkus 使用 javax，JDK 17/21 使用 jakarta。仅允许该精确包名前缀替换，其他测试逻辑与说明逐字一致。"
     },
     {
@@ -4844,7 +4844,7 @@
       "reason": "JDK 8 使用普通字符串表达相同的 JPQL。消费去重键保持 consumerId 与 messageId，首次消费随外层回滚。"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/OutboxRecordEntityMapper.java",
+      "path": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/mapper/OutboxRecordEntityMapper.java",
       "sourceSha256": [
         "6972dd7256a752e388cf30d290b52ee621731a17bd6c1d1e0d1ddab300e90461",
         "cbf7abc7d8d4a8785feae81998633bd3b93d39ad1271b6bcca7399aa35e7ca28",
@@ -6329,8 +6329,8 @@
       "reason": "JDK 8 使用兼容集合与显式类型，按实际 PostgreSQL 用例验证追加版本及冲突。"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/projection/panache/QuarkusProjectionPositionRepository.java",
-      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusProjectionPositionRepositoryIT.java",
+      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/event/store/panache/repository/impl/QuarkusProjectionPositionRepository.java",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusProjectionPositionRepositoryIT.java",
       "sourceSha256": [
         "1ffe78e8213ec0265ee094a166c4a1da917e8c133bc6f4c90acab69aa24adfba",
         "733564e2c42ac7169387ba0b331bcba7db564bef9d9e0e67ad9ee0040b8dbaa0",
@@ -6815,7 +6815,7 @@
       "reason": "共同测试逐线覆盖默认公开路径、认证模式、幂等配置、setter 拷贝和空值。保留 Java 8 集合调用和原有测试文档。"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java",
+      "path": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java",
       "productionPath": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java",
       "sourceSha256": [
         "d7be8a9b3ecdabd821d6ca11c9c517782272665c4de84bc088141e88b76a1e3e",
@@ -8469,7 +8469,7 @@
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
-      "productionPath": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/OutboxRecordEntityMapper.java",
+      "productionPath": "ddd4j-data/ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/mapper/OutboxRecordEntityMapper.java",
       "sourceSha256": [
         "ae6b5f729b3405e4c33774b1e3e8fd179ef5c1d6763c9a0055cf264a6e5bf9a8",
         "ee502c8ede80b311c461764bb2c7b3952c1778cdec361c77ccb8794fd6ba9ce9",
@@ -8668,8 +8668,8 @@
       "reason": "低线使用兼容集合工厂构造事件批次，保留追加、并发冲突和重放断言。"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java",
-      "productionPath": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitter.java",
+      "path": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcProjectionCommitterPostgresIT.java",
+      "productionPath": "ddd4j-data/ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcProjectionCommitter.java",
       "sourceSha256": [
         "a92f91c8a9d312ad7352bdadf9034275d818b204996b4eaddb6f0f7c1a8a99e6",
         "a92f91c8a9d312ad7352bdadf9034275d818b204996b4eaddb6f0f7c1a8a99e6",

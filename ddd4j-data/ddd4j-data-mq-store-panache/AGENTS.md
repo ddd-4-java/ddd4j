@@ -2,6 +2,11 @@
 
 ## Quarkus 的事务归属
 
+两个 CDI 入口向 JPA 消息入口提供 [PanacheInboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/panache/repository/impl/PanacheInboxRecordRepositoryImpl.java)
+和 [PanacheOutboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/panache/repository/impl/PanacheOutboxRecordRepositoryImpl.java)。
+它们直接继承 Panache 的 `BaseRepositoryImpl`，同时满足 `PanacheAggregateRepository` 和 JPA 消息协议。
+插入由 Panache 父类检查 JTA 并持久化。重复键预查和派发条件更新复用 JPA 代码，消息标识仍全局唯一。
+
 两个 CDI 入口分别继承 JPA Inbox 和 Outbox。只用 `isJoinedToTransaction` 判断当前宿主事务，派发通过 Panache 基础层的
 `PanacheTransactions.requiringNew` 执行。实体扫描应覆盖 `io.ddd4j.data.mq.store.jpa.entity`。
 
@@ -21,6 +26,10 @@
 
 实体、状态转换、条件更新和租约归 [JPA 消息存储](../ddd4j-data-mq-store-jpa/AGENTS.md)。不得对容器管理的实体管理器启动资源本地事务。Broker
 发送、ACK 和调度由宿主与 MQ Core 协作处理。
+
+修改派发时先区分两处职责。`PanacheTransactions.requiringNew` 负责事务挂起和恢复，
+[JpaOutboxRecordRepositoryImpl](../ddd4j-data-mq-store-jpa/src/main/java/io/ddd4j/data/mq/store/jpa/repository/impl/JpaOutboxRecordRepositoryImpl.java) 负责消息标识、状态与租约条件。
+`expiredLeaseCannotOverwriteNewOwnerAfterOuterRollback` 验证外层事务回滚后，独立事务中的领取仍生效，旧持有者不能覆盖后继者。
 
 ## 验证
 

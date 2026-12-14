@@ -156,7 +156,7 @@ class BearerSubjectAuthenticatorTest {
      * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
      *
      * @param subject 用于隔离 <code>Subject</code> 调用并记录交互的测试替身
-     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
     private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {

@@ -156,6 +156,26 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
     }
 
     /**
+     * 判断是否使用事件或消息的专用映射。
+     *
+     * @return 专用仓储返回 true
+     */
+    protected final boolean isStorageRepository() {
+        return scope == Scope.STORAGE;
+    }
+
+    /**
+     * 在访问普通业务行前检查仓储用途，避免用通用 CRUD 绕过专用存储的事务条件。
+     *
+     * @throws UnsupportedOperationException 此实例只允许专用存储操作
+     */
+    protected final void requireBusinessCrud() {
+        if (isStorageRepository()) {
+            throw new UnsupportedOperationException("Use the event or message repository protocol");
+        }
+    }
+
+    /**
      * 登记双向类型映射。事务和响应式仓储实例由各自的作用域管理。
      */
     @SuppressWarnings("unchecked")
@@ -165,6 +185,8 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
                 throw new IllegalStateException("Global registration requires a synchronous repository");
             }
             RepositoryRegistry.register(modelClass, persistenceObjectClass, queryClass, (Repository<M, ID>) this);
+        } else if (isStorageRepository()) {
+            RepositoryRegistry.registerTypeMappings(modelClass, persistenceObjectClass, queryClass);
         } else {
             RepositoryRegistry.registerMappings(modelClass, persistenceObjectClass, queryClass);
         }
@@ -184,6 +206,10 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
         /**
          * 只登记类型，实例由当前事务或响应式订阅提供。
          */
-        SCOPED
+        SCOPED,
+        /**
+         * 事件与消息仓储仅绑定类型和专用写入协议，不能通过业务 CRUD 改写历史或租约。
+         */
+        STORAGE
     }
 }

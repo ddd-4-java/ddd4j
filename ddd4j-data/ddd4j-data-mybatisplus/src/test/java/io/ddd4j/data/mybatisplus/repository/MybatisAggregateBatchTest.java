@@ -12,6 +12,7 @@ import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.data.mybatisplus.repository.impl.AbstractMybatisAggregateRepository;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -297,7 +298,7 @@ class MybatisAggregateBatchTest {
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x
      */
-    public static class Repo extends MybatisAggregateRepository<Mapper, Model, Po, ModelQuery, Long> {
+    public static class Repo extends AbstractMybatisAggregateRepository<Mapper, Model, Po, ModelQuery, Long> {
         /**
          * 使用 <code>super()</code> 初始化 <code>Repo</code> 测试夹具。
          *
@@ -430,7 +431,7 @@ class MybatisAggregateBatchTest {
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x
      */
-    public static class TenantRepo extends MybatisAggregateRepository<TenantMapper, Model, TenantPo, ModelQuery, Long> {
+    public static class TenantRepo extends AbstractMybatisAggregateRepository<TenantMapper, Model, TenantPo, ModelQuery, Long> {
         /**
          * 使用指定的测试 Mapper 构造仓储。
          *

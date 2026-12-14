@@ -19,6 +19,14 @@ MySQL、MariaDB、SQLite 使用 LIMIT/OFFSET，其他数据库使用 SQL 标准 
 后才自动注册仓储实例。按请求打开的裸 `SqlSession` 及其 Mapper 只在该会话内有效；测试手工装配时，在独立生命周期内使用并在结束时清理
 Model 和 Query 注册。
 
+## 原生 Mapper 如何被两种存储复用
+
+`MybatisAggregateRepository` 是约束 `EnhanceMapper<P>`、模型、行、查询和 ID 的接口。
+[AbstractMybatisAggregateRepository](src/main/java/io/ddd4j/data/mybatis/repository/impl/AbstractMybatisAggregateRepository.java) 保留业务 CRUD 和映射实现。
+[事件仓储](../ddd4j-data-event-store-mybatis/AGENTS.md)和[消息仓储](../ddd4j-data-mq-store-mybatis/AGENTS.md)
+都从 `BaseRepositoryImpl` 取得行类型和当前 Mapper 的写入能力。追加允许会话延迟回报批处理计数，消费去重必须拿到即时行数，否则回退到保存点。
+不能将消费会话当作普通全局业务 Mapper 注册。
+
 ## 把核心上下文带到原生 MyBatis
 
 [Ddd4jMybatisConfigurer.build](src/main/java/io/ddd4j/data/mybatis/config/Ddd4jMybatisConfigurer.java)
@@ -26,7 +34,7 @@ Model 和 Query 注册。
 观测。租户回调在执行时从 [ThreadContext](../../ddd4j-core/src/main/java/io/ddd4j/core/context/ThreadContext.java) 读取
 tenant ID，同一个工厂能服务不同请求。签名依赖已配置的加密处理器。下游持有的是组装好的 MyBatis 拦截器，租户身份仍由请求或任务的作用域提供。
 
-[MybatisAggregateRepository.save](src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java)
+[AbstractMybatisAggregateRepository.save](src/main/java/io/ddd4j/data/mybatis/repository/impl/AbstractMybatisAggregateRepository.java)
 把模型转为持久化对象，填充新增审计后调用 Mapper 的 insert。更新由 `updateById` 或 `saveOrUpdate` 走更新填充。写入通过当前会话的业务
 Mapper 执行。修改 Mapper
 或共享配置时，订单样例的 [CatalogDatabase.open](../../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java)

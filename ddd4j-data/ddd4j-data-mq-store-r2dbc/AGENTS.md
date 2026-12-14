@@ -2,7 +2,10 @@
 
 ## 响应式业务事务怎样交接给派发器
 
-Inbox 和 Outbox 都继承 `R2dbcStore`，只在宿主传入的非自动提交连接上执行追加、登记。派发使用基础模块的
+两个记录仓储接口继承 `R2dbcAggregateRepository`，实现继承 `BaseRepositoryImpl`。
+`insertIfAbsent` 在当前连接检查消费键后插入，`insertData` 在订阅时生成待发行并绑定消息头。两者都走父类事务校验，不缓存某次订阅的连接。
+
+Inbox 和 Outbox 通过 `R2dbcTransactions.requireTransaction` 检查宿主连接，在同一事务执行追加和去重登记。派发使用基础模块的
 `R2dbcTransactions.executeIndependent`，拒绝已处于事务中的工厂连接。转发器及配套的发送和检查点接口统一放在 `relay/`。
 
 [R2dbcIntegrationEventWriter.append](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventWriter.java)
@@ -16,6 +19,10 @@ Publisher，让上游能等待完成、观察失败和取消。只创建 Publish
 
 提供响应式 inbox、outbox，并支持将事件流映射为等待 broker 确认的集成事件。业务事务中的投递记录、派发租约和事件 relay
 的检查点分别有自己的入口。
+
+[R2dbcInboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/r2dbc/repository/impl/R2dbcInboxRecordRepositoryImpl.java) 在传入的连接上登记消费键。
+[R2dbcOutboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/r2dbc/repository/impl/R2dbcOutboxRecordRepositoryImpl.java) 顺序领取到期消息并执行带持有者条件的更新。
+[OutboxRecordMapper](src/main/java/io/ddd4j/data/mq/store/r2dbc/mapper/OutboxRecordMapper.java) 在行回调中读取投递记录、状态和消息头。解码错误沿原 Publisher 返回，由派发事务回滚。
 
 ## 按改动定位源码
 

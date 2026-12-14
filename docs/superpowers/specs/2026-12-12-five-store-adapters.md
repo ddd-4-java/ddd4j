@@ -47,7 +47,23 @@ Data 聚合与 BOM 中只发布这五个技术后缀。
   ，两类实体放在 `entity`，两类仓储实现放在 `repository.impl`。生产代码、测试、实体扫描、架构规则与验收报告同步迁包，不保留旧包转接类。
 - `EntityManagerProjectionPositionRepository` 吸收 JpaProjectionPositionStore
   的操作，保留分离快照、缺行归零、事务内刷新和条件提交。检查点表、事务归属与事件追加规则不变。
-- CI 校验生产调用、直接依赖及退役类不得重现。验证自定义仓储、并发位置、事务失败、检查点竞争及宿主接线。事件仓储继承先落在 JPA。
+- CI 校验生产调用、直接依赖及退役类不得重现。验证自定义仓储、并发位置、事务失败、检查点竞争及宿主接线。JPA 的直接继承与实际调用是其余框架的验收基准。
+
+### 2.0.x 四套基础仓储的继承与调用
+
+- MyBatis、MyBatis-Plus、Panache 和 R2DBC 均由 `XxxAggregateRepository` 定义契约。`AbstractXxxAggregateRepository` 保留原有业务实现，`BaseRepositoryImpl` 继续支持业务子类直接继承。保留 Mapper 和主键泛型约束、原业务注册范围、事务与填充语义。R2DBC 查询和写入继续返回 Publisher。
+- 每套框架的事件、Inbox、Outbox 均提供明确绑定的仓储接口。接口直接继承本技术的契约，实现直接继承本技术的 `BaseRepositoryImpl` 并实现对应接口。入口必须真正使用这些仓储。Plus 可共享原生 SQL，Panache 可共享 JPA 的消息映射与条件更新。
+- 专用仓储复用父类写入能力，按原事务完成追加或登记。禁止经通用更新、删除、批量覆盖绕过事件版本、去重或派发租约。事务范围内的会话、连接或实体管理器不得注册为全局仓储。
+- CI 验证直接父接口、父类、泛型绑定、真实调用及业务回归。只有依赖、同名目录或仅持有委托对象均不足以通过。
+
+### 2.0.x 其余四套事件存储与五套消息存储
+
+- 事件及投影使用同一技术根包 `io.ddd4j.data.event.store.{framework}`。事件入口与条件提交器放在根包，实体、Mapper、仓储实现分别归入 `entity`、`mapper`、`repository.impl`。测试、CDI 引用、架构规则、报告路径一起迁移。
+- 事件入口负责序列化、版本冲突和事务编排。仓储负责实际读写。流版本按租户与类型化标识校验，位置在全表分配。MyBatis 会话、Panache JTA 与 R2DBC 订阅连接均不能发布为全局业务仓储。
+- 消息入口保留原构造方式和消息契约。数据库实现分离消息行映射和事务控制，全局消息键、去重保存点、条件领取和重试状态不变。MyBatis-Plus 借用业务 Mapper 会话并复用原生 Mapper，Panache 复用 JPA 实体和持久化实现，保留容器事务边界。
+- JPA、MyBatis 和 R2DBC 的消息入口经 `repository` 接口访问 `repository.impl` 中的 Inbox 和 Outbox 实现。MyBatis 分开维护两组 Mapper 与 XML。消费去重使用原会话的保存点，领取后的行解码失败应回滚整批领取。
+- 保留已有五套业务仓储实现和表结构。MyBatis 的事务与 Mapper 注册改用组合，R2DBC 的事务和参数绑定由基础模块提供。禁止恢复通用 `MybatisStore`、`R2dbcStore` 父类，禁止为补齐目录复制 SQL 或增加占位类型。
+- 按十个模块检查真实依赖、源码和字节码。回归覆盖五种实现共表续写、投影重启与抢占、消费回滚、独立派发、租约、重放、响应式取消及订单端到端投递。
 
 ### 2.0.x 事件表与租户
 

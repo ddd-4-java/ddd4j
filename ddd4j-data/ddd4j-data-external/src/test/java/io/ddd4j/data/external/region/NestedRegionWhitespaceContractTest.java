@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class NestedRegionWhitespaceContractTest {
 
     /**
-     * 验证<code>template.getLocationByIp("\u20038.8.8.8\u2003")</code> 等于 <code>"resolved"</code>，<code>lookupIp.get()</code> 等于 <code>"8.8.8.8"</code>。
+     * 验证查询前会去掉 IP 地址两端的全字宽空格（EM SPACE），底层服务收到 {@code 8.8.8.8}，查询结果为 {@code resolved}。
      */
     @Test
     void unicodeWhitespaceIsRemovedBeforeIpLookup() {

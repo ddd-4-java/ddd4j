@@ -159,10 +159,22 @@ public final class RepositoryRegistry {
      */
     public static synchronized void registerMappings(Class<?> modelClass, Class<?> persistenceClass,
                                                      Class<? extends Query> queryClass) {
+        registerTypeMappings(modelClass, persistenceClass, queryClass);
+        MappingKit.map("MODEL_NAME", StrKit.uncapitalize(modelClass.getSimpleName()), modelClass);
+    }
+
+    /**
+     * 仅以 Class 为键登记双向关系。存储适配器可拥有同名记录，不能抢占业务模型的短名称。
+     *
+     * @param modelClass 模型类型
+     * @param persistenceClass 持久化行类型
+     * @param queryClass 查询类型
+     */
+    static synchronized void registerTypeMappings(Class<?> modelClass, Class<?> persistenceClass,
+                                                 Class<? extends Query> queryClass) {
         if (Objects.nonNull(queryClass) && !Query.class.equals(queryClass)) {
             registerQueryMapping(modelClass, queryClass);
         }
-        MappingKit.map("MODEL_NAME", StrKit.uncapitalize(modelClass.getSimpleName()), modelClass);
         if (Objects.nonNull(persistenceClass)) {
             if (isDefaultQuery(modelClass, queryClass)) {
                 MappingKit.map("MODEL_PO", modelClass, persistenceClass);

@@ -102,8 +102,8 @@ class DropwizardProjectionSchedulerIT {
     }
 
     /**
-     * \u968f\u673a\u7aef\u53e3\u914d\u7f6e\uff08application/admin \u8fde\u63a5\u5668 port 0 \u2192 \u5185\u6838\u5206\u914d\u7a7a\u95f2\u7aef\u53e3\uff09\uff0c
-     * \u907f\u514d\u771f\u5b9e Jetty \u542f\u52a8\u649e\u56fa\u5b9a 8080/8081\u3002
+     * 将应用和管理连接器的端口都设为 0，由操作系统分配空闲端口，
+     * 避免 Jetty 启动时与占用 8080 或 8081 的服务冲突。
      *
      * @return 返回表达式 <code>configuration</code>
      */

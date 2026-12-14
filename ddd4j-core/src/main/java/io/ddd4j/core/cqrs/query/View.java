@@ -44,17 +44,17 @@ import java.util.Collection;
  *
  * <p><b>使用示例</b></p>
  * <pre>{@code
- * &#64;Entity
- * &#64;Table(name = "order_list_view")
+ * @Entity
+ * @Table(name = "order_list_view")
  * public class OrderListView implements View {
- *     &#64;Id private String orderId;
+ *     @Id private String orderId;
  *     private String status;
  *     private Money total;
  *
  *     // getters / setters
  *
  *     // 事件处理器（Spring/Quarkus 自动注册）
- *     &#64;EventHandler
+ *     @EventHandler
  *     public void on(OrderCreatedEvent event) {
  *         this.orderId = event.getOrderId().asString();
  *         this.status = "PENDING";

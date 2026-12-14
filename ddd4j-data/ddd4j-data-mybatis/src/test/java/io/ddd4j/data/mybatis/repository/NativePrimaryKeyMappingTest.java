@@ -2,6 +2,7 @@ package io.ddd4j.data.mybatis.repository;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.data.mybatis.repository.impl.AbstractMybatisAggregateRepository;
 import io.ddd4j.kit.lang.BeanKit;
 import lombok.Getter;
 import lombok.Setter;
@@ -171,14 +172,14 @@ class NativePrimaryKeyMappingTest {
     }
 
     /**
-     * 验证<code>conventional.extractId(po)</code> 等于 <code>901L</code>。
+     * 验证<code>conventional.primaryKey(po)</code> 等于 <code>901L</code>。
      */
     @Test
     void conventionalIdIsOnlyFallbackWhenNoKeyMetadataExists() {
         OrderRepository conventional = repositoryFor(ConventionalMapper.class);
         OrderPO po = repository.toPersistenceObject(order(101L, 901L, "ordinary"));
 
-        assertThat(conventional.extractId(po)).isEqualTo(901L);
+        assertThat(conventional.primaryKey(po)).isEqualTo(901L);
     }
 
     /**
@@ -441,7 +442,7 @@ class NativePrimaryKeyMappingTest {
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x
      */
-    static class OrderRepository extends MybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, Long> {
+    static class OrderRepository extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, Long> {
         /**
          * 使用 <code>super()</code> 初始化 <code>OrderRepository</code> 测试夹具。
          *
@@ -449,6 +450,16 @@ class NativePrimaryKeyMappingTest {
          */
         OrderRepository(OrderMapper mapper) {
             super(mapper, Order.class, OrderPO.class);
+        }
+
+        /**
+         * 从子类读取基础仓储解析的持久化主键。
+         *
+         * @param row 持久化行
+         * @return 解析出的主键
+         */
+        Serializable primaryKey(OrderPO row) {
+            return extractId(row);
         }
 
         /**

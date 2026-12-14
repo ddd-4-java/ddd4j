@@ -18,13 +18,17 @@ ID”的去重登记放回业务事务。故障排查应分别查业务回滚、
 提供持久化 inbox 与 outbox 的 JPA 实现。业务事务通过同一个 EntityManager 写入业务数据与待投消息。后台派发者通过租约领取记录，并在收到
 broker 确认后更新状态。
 
+[JpaInboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/jpa/repository/impl/JpaInboxRecordRepositoryImpl.java) 在消费事务内检查并登记消息。
+[JpaOutboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/jpa/repository/impl/JpaOutboxRecordRepositoryImpl.java) 负责插入、领取、确认、重排和重放的持久化条件。
+两个入口负责选择事务，Outbox 入口根据投递策略决定是否进入死信。只替换事务接入方式时复用同一组仓储。
+
 ## 按改动定位源码
 
 | 源码入口                                                                                           | 维护时关注的行为                                                                                                      |
 |----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
 | [JpaMQInboxStore](src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQInboxStore.java)                   | 在消费者事务内按消费方与消息标识登记。重复键与业务事务回滚要区分，否则失败的业务可能被错误跳过。                      |
 | [JpaMQOutboxStore](src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQOutboxStore.java)                 | 在业务写入使用的 EntityManager 事务内追加记录。派发端领取后应使用当前持有者更新状态，过期持有者不能完成新租约的记录。 |
-| [OutboxRecordEntityMapper](src/main/java/io/ddd4j/data/mq/store/jpa/OutboxRecordEntityMapper.java) | 核对实体与投递记录之间的状态、尝试次数、时间和消息字段。修映射时保留已落库记录的读取能力。                            |
+| [OutboxRecordEntityMapper](src/main/java/io/ddd4j/data/mq/store/jpa/mapper/OutboxRecordEntityMapper.java) | 核对实体与投递记录之间的状态、尝试次数、时间和消息字段。修映射时保留已落库记录的读取能力。                            |
 
 ## 排查顺序
 

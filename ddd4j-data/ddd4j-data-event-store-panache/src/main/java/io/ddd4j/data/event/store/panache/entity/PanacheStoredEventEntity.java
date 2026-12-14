@@ -15,8 +15,11 @@
 package io.ddd4j.data.event.store.panache.entity;
 
 import io.ddd4j.core.constant.EventStoreConstants;
+import io.ddd4j.data.jpa.entity.TenantAuditedRow;
 import io.ddd4j.data.panache.entity.AuditEntityBase;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.Instant;
 
@@ -34,7 +37,7 @@ import java.time.Instant;
         @UniqueConstraint(name = "uk_position", columnNames = EventStoreConstants.COLUMN_POSITION)
 })
 @IdClass(PanacheStoredEventId.class)
-public class PanacheStoredEventEntity extends AuditEntityBase {
+public class PanacheStoredEventEntity extends AuditEntityBase implements TenantAuditedRow {
 
     /**
      * 租户内唯一的事件行标识。
@@ -43,9 +46,9 @@ public class PanacheStoredEventEntity extends AuditEntityBase {
     @Column(name = "id", nullable = false)
     public Long id;
 
-    /**
-     * 所属租户。
-     */
+    /** 事件的租户列属于联合主键，不能覆盖普通业务实体中的非主键列。 */
+    @Getter
+    @Setter
     @Id
     @Column(name = "tenant_id", nullable = false, length = 32)
     public String tenantId;

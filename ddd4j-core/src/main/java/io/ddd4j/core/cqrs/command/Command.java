@@ -43,9 +43,9 @@ package io.ddd4j.core.cqrs.command;
  *     // getters
  * }
  *
- * &#64;ApplicationService
+ * @ApplicationService
  * public class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
- *     &#64;Override
+ *     @Override
  *     public R<?> execute(CreateOrderCommand cmd) {
  *         Order order = new Order(cmd.getOrderId(), cmd.getTotal());
  *         orderRepository.save(order);

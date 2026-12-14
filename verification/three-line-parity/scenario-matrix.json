@@ -2264,7 +2264,7 @@
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusProjectionPositionRepositoryIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusProjectionPositionRepositoryIT.java"
           ]
         },
         "3.0.x": {
@@ -2299,7 +2299,7 @@
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusLegacyJpaNativeTest.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusLegacyJpaNativeTest.java"
           ]
         },
         "3.0.x": {
@@ -2323,7 +2323,7 @@
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java"
           ]
         },
         "3.0.x": {
@@ -5087,7 +5087,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java",
             "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java",
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java"
           ]
         },
         "3.0.x": {
@@ -5129,7 +5129,7 @@
             "shouldPageViaQueryEndpoint",
             "shouldCountViaQueryEndpoint"
           ],
-          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java": [
+          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java": [
             "historicalPositionFailureRollbackRetryAndSingleScheduler",
             "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"
           ]
@@ -9292,7 +9292,7 @@
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
           ]
         },
         "3.0.x": {

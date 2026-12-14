@@ -42,7 +42,7 @@ Core，缺省回退为空实现，候选歧义会报错。应用若提供 `new O
 事务也有自己的结束点。Quarkus 的 `runOnce` 用 `@Transactional` 包住 `super.runOnce(view)`，Core 在方法内部调用
 `onRunCompleted`，随后控制权才返回外层事务拦截器。因此指标已记录、外层事务最终提交，是两个不同的观察时刻。要确认持久化结果，应读取相应的检查点和读模型。Panache
 的 durable
-用例展示了如何在失败和重试后分别检查这两者。[事务入口](../ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionRunner.java) · [检查点与读模型用例](../ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java)
+用例展示了如何在失败和重试后分别检查这两者。[事务入口](../ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionRunner.java) · [检查点与读模型用例](../ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java)
 
 ## Core 在什么时刻产生指标
 

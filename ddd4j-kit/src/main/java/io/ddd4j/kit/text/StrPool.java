@@ -177,7 +177,7 @@ public interface StrPool {
      */
     String HAT = "^";
     /**
-     * 固定文本 <code>&#123;</code>。
+     * 固定文本 <code>{</code>。
      */
     String LEFT_BRACE = "{";
     /**
@@ -337,11 +337,11 @@ public interface StrPool {
      */
     String ZERO = "0";
     /**
-     * 固定文本 <code>$&#123;</code>。
+     * 固定文本 <code>${</code>。
      */
     String DOLLAR_LEFT_BRACE = "${";
     /**
-     * 固定文本 <code>#&#123;</code>。
+     * 固定文本 <code>#{</code>。
      */
     String HASH_LEFT_BRACE = "#{";
     /**

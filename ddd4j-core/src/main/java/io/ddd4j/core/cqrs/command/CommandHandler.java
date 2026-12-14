@@ -29,14 +29,14 @@ import java.lang.annotation.*;
  *
  * <p><b>使用示例</b></p>
  * <pre>{@code
- * &#64;CommandHandler(CreateOrderCommand.class)
+ * @CommandHandler(CreateOrderCommand.class)
  * public class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
- *     &#64;Override
+ *     @Override
  *     public Set<Class<? extends Command>> supportedCommands() {
  *         return Set.of(CreateOrderCommand.class);
  *     }
  *
- *     &#64;Override
+ *     @Override
  *     public R<?> execute(CreateOrderCommand cmd) {
  *         // ...
  *         return R.ok();

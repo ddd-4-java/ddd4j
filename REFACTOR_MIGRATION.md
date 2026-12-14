@@ -161,6 +161,15 @@ Spring
 的 `tenantIn` 与 `supports` 编写监听条件。延迟发布携带提交时的租户。消息消费使用消息自己的租户。两条路径在成功或异常退出时均恢复外层上下文。需要跨进程可靠投递时，将
 Outbox 记录和业务写入纳入同一事务，参见下节。
 
+### 2.0.x 直接继承基础仓储的代码如何迁移
+
+MyBatis、MyBatis-Plus、Panache 与 R2DBC 的 `XxxAggregateRepository` 现为接口。原来已经继承 `repository.impl.BaseRepositoryImpl` 的业务仓储保留原泛型和构造方式，重新编译即可。
+直接继承旧抽象类的实现改为继承对应包下的 `repository.impl.AbstractXxxAggregateRepository`，需要默认行映射时优先选 `BaseRepositoryImpl`。业务接口使用 `extends XxxAggregateRepository<...>`，
+实现类使用 `extends BaseRepositoryImpl<...> implements 业务接口`。两套 MyBatis 的类型名相同，导入时区分 `data.mybatis` 与 `data.mybatisplus`。
+
+事件与消息调用方沿用原存储入口。不要通过业务 CRUD 直接更新事件版本、清空去重记录或接管租约。JPA 发件箱自定义仓储的 `insertData` 现须返回已写入的 `OutboxRecordEntity`。
+详见[基础仓储调用关系](ddd4j-data/AGENTS.md#事件和消息怎样复用基础仓储)。
+
 ## 2.0.x 事件流、检查点与 Relay 迁移
 
 - `ddd4j-data-event-store-jdbi` 迁至 `ddd4j-data-event-store-mybatis`。`MybatisEventStore`、

@@ -38,14 +38,14 @@ import java.util.Set;
  *
  * <pre>{@code
  * // 业务侧实现
- * &#64;ApplicationService
+ * @ApplicationService
  * public class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
- *     &#64;Override
+ *     @Override
  *     public Set<Class<? extends Command>> supportedCommands() {
  *         return Set.of(CreateOrderCommand.class);
  *     }
  *
- *     &#64;Override
+ *     @Override
  *     public R<?> execute(CreateOrderCommand cmd) {
  *         Order order = new Order(cmd.getOrderId(), cmd.getTotal());
  *         orderRepository.save(order);

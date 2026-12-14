@@ -49,7 +49,7 @@ class EventPayloadParityContractTest {
     }
 
     /**
-     * 验证<code>json.contains("\"&#64;class\"")</code>为假，<code>restored instanceof SampleEvent</code>为真。
+     * 验证<code>json.contains("\"@class\"")</code>为假，<code>restored instanceof SampleEvent</code>为真。
      *
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */

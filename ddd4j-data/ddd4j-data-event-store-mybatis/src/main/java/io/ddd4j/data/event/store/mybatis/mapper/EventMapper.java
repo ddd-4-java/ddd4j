@@ -1,15 +1,13 @@
 package io.ddd4j.data.event.store.mybatis.mapper;
 
 import cn.hutool.core.io.resource.ResourceUtil;
-import io.ddd4j.data.mybatis.entity.TenantAwareEntity;
-import lombok.Getter;
-import lombok.Setter;
+import io.ddd4j.data.event.store.mybatis.entity.StoredEventEntity;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.UpdateProvider;
+import org.apache.ibatis.enhance.mapper.EnhanceMapper;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -18,7 +16,7 @@ import java.util.List;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-public interface EventMapper {
+public interface EventMapper extends EnhanceMapper<StoredEventEntity> {
     /**
      * 事件字段及其属性别名。
      */
@@ -77,7 +75,7 @@ public interface EventMapper {
             + "(#{aggregateType}, #{aggregateId}, #{version}, #{position}, #{eventType}, #{eventId}, "
             + "#{correlationId}, #{causationId}, #{payload}, #{timestamp}, "
             + "#{tenantId}, #{id}, #{createdBy}, #{createdTime}, #{updatedBy}, #{deleted})")
-    int insert(Row row);
+    int insert(StoredEventEntity row);
 
     /**
      * 按版本范围顺序读取一个聚合流。
@@ -91,7 +89,7 @@ public interface EventMapper {
      */
     @Select("SELECT " + COLUMNS + " FROM DDD4J_EVENT_STORE WHERE tenant_id=#{tenant} AND aggregate_type=#{type} AND aggregate_id=#{id} "
             + "AND version BETWEEN #{start} AND #{end} ORDER BY version")
-    List<Row> read(@Param("tenant") String tenant, @Param("type") String type, @Param("id") String id,
+    List<StoredEventEntity> read(@Param("tenant") String tenant, @Param("type") String type, @Param("id") String id,
                    @Param("start") long start, @Param("end") long end);
 
     /**
@@ -103,60 +101,5 @@ public interface EventMapper {
      * @return 全局位置升序的事件行
      */
     @Select("SELECT " + COLUMNS + " FROM DDD4J_EVENT_STORE WHERE tenant_id=#{tenant} AND position >= #{start} ORDER BY position LIMIT #{limit}")
-    List<Row> readAll(@Param("tenant") String tenant, @Param("start") long start, @Param("limit") int limit);
-
-    /**
-     * 仅用于当前 Mapper 的行映射。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2.0.x
-     */
-    @Getter
-    @Setter
-    final class Row extends TenantAwareEntity {
-        /**
-         * 事件行雪花标识。
-         */
-        private Long id;
-        /**
-         * 聚合类型。
-         */
-        private String aggregateType;
-        /**
-         * 聚合根的类型化标识。
-         */
-        private String aggregateId;
-        /**
-         * 租户内的流版本。
-         */
-        private long version;
-        /**
-         * 跨租户的全局位置。
-         */
-        private long position;
-        /**
-         * 反序列化使用的领域事件类型。
-         */
-        private String eventType;
-        /**
-         * 事件标识。
-         */
-        private String eventId;
-        /**
-         * 关联标识。
-         */
-        private String correlationId;
-        /**
-         * 上游事件标识。
-         */
-        private String causationId;
-        /**
-         * 序列化后的事件载荷。
-         */
-        private String payload;
-        /**
-         * 事件发生时间。
-         */
-        private LocalDateTime timestamp;
-    }
+    List<StoredEventEntity> readAll(@Param("tenant") String tenant, @Param("start") long start, @Param("limit") int limit);
 }

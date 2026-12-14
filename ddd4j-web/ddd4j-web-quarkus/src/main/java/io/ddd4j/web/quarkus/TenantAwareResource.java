@@ -32,10 +32,10 @@ import java.util.function.Function;
  *
  * <h2>使用示例</h2>
  * <pre>
- * &#64;Path("/api/users")
+ * {@literal @}Path("/api/users")
  * public class UserResource extends TenantAwareResource {
  *
- *     &#64;GET
+ *     {@literal @}GET
  *     public R&lt;Page&lt;UserVo&gt;&gt; list() {
  *         String tenantId = getTenantId();
  *         String lang = getLang();

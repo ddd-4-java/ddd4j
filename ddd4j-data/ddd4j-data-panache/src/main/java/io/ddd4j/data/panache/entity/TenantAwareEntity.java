@@ -1,5 +1,6 @@
 package io.ddd4j.data.panache.entity;
 
+import io.ddd4j.data.jpa.entity.TenantAuditedRow;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
@@ -14,7 +15,7 @@ import lombok.Setter;
 @MappedSuperclass
 @Getter
 @Setter
-public abstract class TenantAwareEntity extends AuditEntityBase {
+public abstract class TenantAwareEntity extends AuditEntityBase implements TenantAuditedRow {
     /**
      * 业务行所属的租户。
      */

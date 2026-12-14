@@ -503,7 +503,7 @@ class VertxCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     }
 
     /**
-     * 验证<code>VertxProjectionScheduler.CronExpression.parse("*&#47;5 * * * * *").next(from)</code> 等于 <code>from.plusSeconds(5)</code>，<code>VertxProjectionScheduler.CronExpression.parse("5/120,59/2147483647 * * * * *").next(from)</code> 等于 <code>from.plusSeconds(5)</code>，<code>VertxProjectionScheduler.CronExpression.parse("*&#47;0 * * * * *")</code> 抛出 <code>IllegalArgumentException.class</code>。
+     * 验证按本地时间计算下一次触发。正步长大于秒字段范围时保留起点，零步长会被拒绝。
      */
     @Test
     void cronPreservesNumericDialectLocalClockAndMillionSecondWindow() {

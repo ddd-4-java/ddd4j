@@ -4,13 +4,15 @@ import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.data.jpa.entity.TenantAuditedRow;
 import io.ddd4j.data.jpa.repository.internal.JpaConditionalUpdate;
 import io.ddd4j.data.jpa.repository.internal.JpaCriteriaQueries;
 import io.ddd4j.data.panache.entity.TenantAwareEntity;
-import io.ddd4j.data.panache.repository.PanacheAggregateRepository;
+import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -20,6 +22,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -34,8 +37,33 @@ import java.util.Optional;
  * @since 2.0.x
  */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
-public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends TenantAwareEntity,
-        Q extends Query<M>, ID extends Serializable> extends PanacheAggregateRepository<M, P, Q, ID> {
+public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends TenantAuditedRow,
+        Q extends Query<M>, ID extends Serializable> extends AbstractPanacheAggregateRepository<M, P, Q, ID> {
+
+    /**
+     * 创建按专用协议读写的仓储。仅登记类型，禁止把事务资源注册为全局业务仓储。
+     *
+     * @param scope 专用存储的作用域
+     */
+    protected BaseRepositoryImpl(Scope scope) {
+        super(scope);
+        if (isStorageRepository()) {
+            registerToRegistry();
+        }
+    }
+
+    /**
+     * 使用调用方给定的持久化上下文写入专用行，保留复合主键或数据库生成主键。
+     *
+     * @param manager 当前事务的实体管理器
+     * @param row 事件或消息行
+     * @return 已加入持久化上下文的实体
+     */
+    protected final P insertData(EntityManager manager, P row) {
+        PanacheTransactions.requireJoined(manager, "An active transaction is required");
+        manager.persist(Objects.requireNonNull(row, "row"));
+        return row;
+    }
 
     /**
      * 由宿主在当前事务内绑定行仓储。
@@ -85,6 +113,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      */
     @Override
     public Optional<M> findFirst(Query<M> query) {
+        requireBusinessCrud();
         return read(query, 0, 1, false).stream().findFirst();
     }
 
@@ -93,6 +122,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      */
     @Override
     public List<M> findList(Query<M> query) {
+        requireBusinessCrud();
         return read(query, 0, -1, false);
     }
 
@@ -101,6 +131,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      */
     @Override
     public Page<M> page(Query<M> query) {
+        requireBusinessCrud();
         long current = Math.max(1L, query.getCurrent());
         long size = query.getSize();
         var page = read(query, size < 0 ? 0 : Math.multiplyExact(current - 1, size), size, size >= 0);
@@ -112,6 +143,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      */
     @Override
     public boolean update(AggregateRoot<?> aggregate, Query<M> query) {
+        requireBusinessCrud();
         query.requireEntityQuery();
         return JpaConditionalUpdate.apply(rows.getEntityManager(), persistenceObjectClass, modelClass.cast(aggregate), query,
                 (cb, root) -> predicates(cb, root, query));
@@ -122,6 +154,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      */
     @Override
     public long count(Query<M> query) {
+        requireBusinessCrud();
         query.requireEntityQuery();
         return JpaCriteriaQueries.count(rows.getEntityManager(), persistenceObjectClass, (cb, root) -> predicates(cb, root, query));
     }
@@ -131,6 +164,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
      */
     @Override
     public List<Map<String, Object>> maps(Query<M> query) {
+        requireBusinessCrud();
         if (!query.hasProjections()) {
             return super.maps(query);
         }

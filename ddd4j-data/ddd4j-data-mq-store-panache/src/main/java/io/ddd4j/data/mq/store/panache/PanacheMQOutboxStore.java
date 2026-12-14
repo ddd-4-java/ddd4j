@@ -1,6 +1,7 @@
 package io.ddd4j.data.mq.store.panache;
 
 import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
+import io.ddd4j.data.mq.store.panache.repository.impl.PanacheOutboxRecordRepositoryImpl;
 import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -10,6 +11,8 @@ import java.util.function.Supplier;
 
 /**
  * 追加使用 Panache 的当前持久化上下文，派发由 Narayana 挂起外层事务并独立提交。
+ *
+ * <p>通过 {@link PanacheOutboxRecordRepositoryImpl} 复用 JPA 条件操作。业务追加和独立派发共享实体管理器代理，由 JTA 决定当前事务。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -24,7 +27,7 @@ public class PanacheMQOutboxStore extends JpaMQOutboxStore {
      */
     @Inject
     public PanacheMQOutboxStore(EntityManager entityManager) {
-        super(entityManager);
+        super(entityManager, new PanacheOutboxRecordRepositoryImpl(entityManager));
     }
 
     /**

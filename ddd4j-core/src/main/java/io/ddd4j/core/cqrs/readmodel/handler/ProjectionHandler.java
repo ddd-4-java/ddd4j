@@ -41,15 +41,15 @@ import java.util.Collection;
  * <h2>使用示例（业务实现，阶段 8 sample 将给出完整版）</h2>
  * <pre>{@code
  * public class OrderSummaryHandler implements ProjectionHandler {
- *     &#64;Override
+ *     @Override
  *     public String getName() { return "order-summary"; }
  *
- *     &#64;Override
+ *     @Override
  *     public Collection<Class<? extends DomainEvent<?>>> eventTypes() {
  *         return Set.of(OrderCreated.class, OrderPaid.class);
  *     }
  *
- *     &#64;Override
+ *     @Override
  *     public void handle(DomainEvent<?> event) {
  *         // 单事件增量更新读模型（事务由业务 bean 自管，本 SPI 不包装）
  *     }

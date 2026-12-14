@@ -30,6 +30,18 @@ public final class R2dbcTransactions {
     }
 
     /**
+     * 检查调用方提供的连接是否允许事务写入。
+     *
+     * @param connection 调用方提供的连接
+     * @param message    误用自动提交连接时的操作提示
+     */
+    public static void requireTransaction(Connection connection, String message) {
+        if (connection.isAutoCommit()) {
+            throw new IllegalStateException(message);
+        }
+    }
+
+    /**
      * 每次订阅独立借用连接。正常结束提交，异常和取消回滚，三条路径都释放连接。
      *
      * @param work 使用同一连接完成的业务工作

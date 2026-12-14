@@ -31,7 +31,7 @@ import java.lang.annotation.Target;
  * public class Order extends AggregateRoot<OrderId> {
  *     private Money total;
  *
- *     &#64;EventHandler
+ *     @EventHandler
  *     public void on(OrderCreatedEvent event) {
  *         this.total = event.getTotal();
  *     }

@@ -29,6 +29,7 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.exception.BizRuntimeException;
+import io.ddd4j.data.mybatisplus.repository.impl.AbstractMybatisAggregateRepository;
 import io.ddd4j.kit.lang.BeanKit;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -570,7 +571,7 @@ class MybatisAggregateRepositoryMySQLTest {
      * @since 2.0.x
      */
     static final class BatchRepository
-            extends MybatisAggregateRepository<BatchMapper, BatchModel, BatchPo, BatchQuery, Long> {
+            extends AbstractMybatisAggregateRepository<BatchMapper, BatchModel, BatchPo, BatchQuery, Long> {
         /**
          * 使用 <code>super()</code> 初始化 <code>BatchRepository</code> 测试夹具。
          *
@@ -688,7 +689,7 @@ class MybatisAggregateRepositoryMySQLTest {
      * @since 2.0.x
      */
     static final class TestRepository
-            extends MybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
+            extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
@@ -1052,7 +1053,7 @@ class MybatisAggregateRepositoryMySQLTest {
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x
      */
-    static class IdentityRepository extends MybatisAggregateRepository<IdentityMapper, IdentityOrder, IdentityPO, IdentityQuery, Long> {
+    static class IdentityRepository extends AbstractMybatisAggregateRepository<IdentityMapper, IdentityOrder, IdentityPO, IdentityQuery, Long> {
         /**
          * 使用 <code>super()</code> 初始化 <code>IdentityRepository</code> 测试夹具。
          *

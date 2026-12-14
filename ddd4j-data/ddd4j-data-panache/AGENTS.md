@@ -33,3 +33,10 @@ null。
 宿主界定事务。仓储实例绑定当前租户，更新和删除先锁定租户内的活动记录。更新保留主键、租户和创建审计，更新时间由实体回调处理。订单用例使用
 Quarkus 和
 MySQL，验证仅声明构造器的子类可以实际写入和读取聚合、操作数据对象，以及批量操作、租户隔离和事务回滚。[订单契约](src/test/java/io/ddd4j/data/panache/OrderPanacheTest.java)
+
+## 容器内的事件和消息仓储
+
+[PanacheAggregateRepository](src/main/java/io/ddd4j/data/panache/repository/PanacheAggregateRepository.java)
+定义仓储契约，`AbstractPanacheAggregateRepository` 保留普通实体的租户绑定。专用仓储继承 `BaseRepositoryImpl`，持久化前检查当前实体管理器是否已加入事务。
+[事件](../ddd4j-data-event-store-panache/AGENTS.md)使用含租户的复合主键，[消息](../ddd4j-data-mq-store-panache/AGENTS.md)沿用 JPA 消息表生成主键。
+两类实体共用 `TenantAuditedRow` 读取租户和删除标志。不要向消息写入应用业务实体的租户赋值和逻辑删除规则。

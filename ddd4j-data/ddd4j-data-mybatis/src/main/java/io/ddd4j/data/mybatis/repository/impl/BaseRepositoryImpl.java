@@ -16,10 +16,10 @@ package io.ddd4j.data.mybatis.repository.impl;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.data.mybatis.repository.MybatisAggregateRepository;
 import io.ddd4j.data.mybatis.repository.MybatisCrudMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.enhance.mapper.EnhanceMapper;
+import org.apache.ibatis.executor.BatchExecutor;
 import org.apache.ibatis.reflection.SystemMetaObject;
 
 import java.io.Serializable;
@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
 
 /**
  * 业务方入口基类（对齐 mybatisplus 模块的 BaseRepositoryImpl）。
@@ -44,7 +45,45 @@ import java.util.Optional;
  */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
-        extends MybatisAggregateRepository<MP, M, P, Q, ID> {
+        extends AbstractMybatisAggregateRepository<MP, M, P, Q, ID> {
+
+    /**
+     * 创建按专用协议读写的仓储。仅登记类型，禁止把事务资源注册为全局业务仓储。
+     *
+     * @param scope 专用存储的作用域
+     */
+    protected BaseRepositoryImpl(Scope scope) {
+        super(scope);
+        if (isStorageRepository()) {
+            registerToRegistry();
+        }
+    }
+
+    /**
+     * 返回会话的实际写入计数，便于调用方在需要立即确认时回滚到保存点。
+     *
+     * @param row 当前协议的写入行
+     * @param insert 已绑定当前会话的语句
+     * @return Mapper 返回的计数，批处理时包含延迟执行标记
+     */
+    protected final int insertImmediate(P row, ToIntFunction<P> insert) {
+        return insert.applyAsInt(Objects.requireNonNull(row, "row"));
+    }
+
+    /**
+     * 在已选定的会话中写入一行，保留 MyBatis 批处理的延迟计数语义。
+     *
+     * @param row 由专用协议准备的行
+     * @param insert 当前会话的插入语句
+     * @return 已交给 Mapper 的行
+     */
+    protected final P insertData(P row, ToIntFunction<P> insert) {
+        int affected = insertImmediate(row, insert);
+        if (affected != 1 && affected != BatchExecutor.BATCH_UPDATE_RETURN_VALUE) {
+            throw new IllegalStateException("Expected one inserted row, got " + affected);
+        }
+        return row;
+    }
 
     /**
      * 供宿主在构造后注入 Mapper。
@@ -69,6 +108,7 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
      * @return 可见的数据对象，未命中返回空
      */
     public Optional<P> findDataById(ID id) {
+        requireBusinessCrud();
         return Objects.isNull(id) ? Optional.empty() : Optional.ofNullable(baseMapper.selectById(id));
     }
 
@@ -79,6 +119,7 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
      * @return 按 Mapper 配置回填生成主键的数据对象
      */
     public P insertData(P row) {
+        requireBusinessCrud();
         return insertRow(Objects.requireNonNull(row, "row"));
     }
 
@@ -90,6 +131,7 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
      * @return 更新后的数据对象，未命中返回空
      */
     public Optional<P> updateDataById(ID id, P row) {
+        requireBusinessCrud();
         Objects.requireNonNull(row, "row");
         if (Objects.isNull(id)) {
             return Optional.empty();
@@ -115,6 +157,7 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
      * @return 本次删除影响的行数
      */
     public int deleteDataById(ID id) {
+        requireBusinessCrud();
         return Objects.isNull(id) ? 0 : deleteRow(id);
     }
 

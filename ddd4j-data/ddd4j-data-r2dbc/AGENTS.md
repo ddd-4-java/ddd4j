@@ -37,12 +37,20 @@ SQL。[RowSelection](src/main/java/io/ddd4j/data/r2dbc/repository/impl/RowSelect
 字段与标记 `@Transient` 的字段排除在持久化之外。列名与 Java 属性不同可用 `@Column(name = "…")`，直接映射的聚合可用
 `@DomainField(column = "order_state")`。不可变构造或值对象通过独立 PO 与 `toPersistenceObject`、`toModel` 重建。行级操作可直接调用
 `insertData(row)`、`findDataById(id)`、`updateDataById(id, row)`、
-`deleteDataById(id)`。[行级操作](src/main/java/io/ddd4j/data/r2dbc/repository/R2dbcAggregateRepository.java)
+`deleteDataById(id)`。[行级操作](src/main/java/io/ddd4j/data/r2dbc/repository/impl/AbstractR2dbcAggregateRepository.java)
 
 直接持久化聚合沿用标准订单的五个审计字段。独立 PO 按自身及父类声明的字段管理创建和更新审计。查、改、删均按租户及活动标记过滤，默认列为
 `tenant_id`、`deleted`。已有业务表可通过 `@TenantId`、`@OnCreate`、`@OnUpdate` 标记实际租户和时间字段。逻辑删除列名称不同于
 `deleted` 时，在 `deleted` 属性上注明 `@Column(name = "del_flag")`
 。订单回归还覆盖取消事务后再次使用原唯一键写入。[订单契约](src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java)
+
+## 专用行与连接生命周期
+
+`R2dbcAggregateRepository` 是响应式接口，[AbstractR2dbcAggregateRepository](src/main/java/io/ddd4j/data/r2dbc/repository/impl/AbstractR2dbcAggregateRepository.java)
+保留业务连接与租户绑定。业务仓储用 `RowMapping` 生成表操作。[事件](../ddd4j-data-event-store-r2dbc/AGENTS.md)和[消息](../ddd4j-data-mq-store-r2dbc/AGENTS.md)
+仓储继承 `BaseRepositoryImpl`，每次写入显式接收连接、SQL 和参数绑定函数，订阅时校验事务。类型转换不要求先打开连接。
+[契约用例](../ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/StorageRepositoryContractTest.java)
+覆盖类型映射、实例隔离以及非法改写的错误信号。
 
 ## 配置查询和技师分页
 

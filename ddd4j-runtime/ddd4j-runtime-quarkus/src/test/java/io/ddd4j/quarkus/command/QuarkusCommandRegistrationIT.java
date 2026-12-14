@@ -127,7 +127,7 @@ class QuarkusCommandRegistrationIT {
     }
 
     /**
-     * \u6ca1\u6709\u6ce8\u518c\u6267\u884c\u5668\u7684\u547d\u4ee4\u6837\u672c\uff0c\u7528\u6765\u9a8c\u8bc1\u547d\u4ee4\u5206\u53d1\u8fb9\u754c\u3002
+     * 没有注册执行器的命令样本，用来验证命令分发边界。
      *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x

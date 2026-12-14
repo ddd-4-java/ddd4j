@@ -1,6 +1,7 @@
 package io.ddd4j.data.mq.store.jpa.entity;
 
 import io.ddd4j.data.jpa.entity.AuditEntityBase;
+import io.ddd4j.data.jpa.entity.TenantAuditedRow;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
@@ -22,7 +23,7 @@ import java.time.temporal.ChronoUnit;
 @AttributeOverride(name = "deleted", column = @Column(name = "deleted", nullable = false, columnDefinition = "SMALLINT"))
 @Getter
 @Setter
-public abstract class MessageStoreEntity extends AuditEntityBase {
+public abstract class MessageStoreEntity extends AuditEntityBase implements TenantAuditedRow {
 
     /**
      * 记录所属的租户标识。

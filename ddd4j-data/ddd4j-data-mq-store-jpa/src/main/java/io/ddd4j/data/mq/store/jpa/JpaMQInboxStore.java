@@ -18,6 +18,8 @@ import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.data.mq.store.jpa.entity.InboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.repository.JpaInboxRecordRepository;
+import io.ddd4j.data.mq.store.jpa.repository.impl.JpaInboxRecordRepositoryImpl;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.delivery.MQInboxStore;
 import jakarta.persistence.EntityManager;
@@ -41,13 +43,27 @@ public class JpaMQInboxStore implements MQInboxStore {
      */
     protected final EntityManager entityManager;
 
+    /** 仅操作当前持久化上下文中的消息记录。 */
+    private final JpaInboxRecordRepository repository;
+
     /**
      * 使用当前消费事务的实体管理器，调用方负责其生命周期和事务提交。
      *
      * @param entityManager 消费事务绑定的实体管理器
      */
     public JpaMQInboxStore(EntityManager entityManager) {
+        this(entityManager, new JpaInboxRecordRepositoryImpl(entityManager));
+    }
+
+    /**
+     * 由容器适配器提供绑定同一事务上下文的仓储。
+     *
+     * @param entityManager 业务持久化上下文
+     * @param repository 当前框架的消费去重仓储
+     */
+    protected JpaMQInboxStore(EntityManager entityManager, JpaInboxRecordRepository repository) {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+        this.repository = Objects.requireNonNull(repository, "repository");
     }
 
     /**
@@ -77,22 +93,8 @@ public class JpaMQInboxStore implements MQInboxStore {
         }
         Objects.requireNonNull(processedAt, "processedAt must not be null");
         requireBusinessTransaction("recordIfAbsent requires an active consumer transaction");
-        boolean duplicate = !entityManager.createQuery("""
-                        select e.id from InboxRecordEntity e
-                        where e.consumerId = :consumerId and e.messageId = :messageId
-                        """, Long.class)
-                .setParameter("consumerId", consumerId)
-                .setParameter("messageId", messageId)
-                .setMaxResults(1)
-                .getResultList().isEmpty();
-        if (duplicate) {
-            return false;
-        }
         InboxRecordEntity record = new InboxRecordEntity(consumerId, messageId, processedAt);
         record.setTenantId(ThreadContext.get(ContextConstants.TENANT_ID));
-        entityManager.persist(record);
-        entityManager.flush();
-        return true;
+        return repository.insertIfAbsent(record);
     }
-
 }

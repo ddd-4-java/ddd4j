@@ -3,6 +3,7 @@ package io.ddd4j.data.mybatis.repository;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.data.mybatis.repository.impl.AbstractMybatisAggregateRepository;
 import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.*;
@@ -337,7 +338,7 @@ class NativeQuerySqlTest {
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x
      */
-    static class TestRepository extends MybatisAggregateRepository<EntryMapper, Entry, Entry, Query<Entry>, Integer> {
+    static class TestRepository extends AbstractMybatisAggregateRepository<EntryMapper, Entry, Entry, Query<Entry>, Integer> {
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
          *

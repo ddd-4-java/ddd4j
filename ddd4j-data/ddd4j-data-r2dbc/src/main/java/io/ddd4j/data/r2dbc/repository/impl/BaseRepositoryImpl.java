@@ -3,7 +3,9 @@ package io.ddd4j.data.r2dbc.repository.impl;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.data.r2dbc.repository.R2dbcAggregateRepository;
+import io.ddd4j.data.r2dbc.repository.R2dbcStatements;
+import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
+import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.Result;
@@ -16,6 +18,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.IntFunction;
+import java.util.function.UnaryOperator;
 
 /**
  * 单表响应式仓储。在订阅时使用宿主的 R2DBC 连接，保留事务和取消信号。
@@ -29,7 +32,35 @@ import java.util.function.IntFunction;
  */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
-        extends R2dbcAggregateRepository<M, P, Q, ID> {
+        extends AbstractR2dbcAggregateRepository<M, P, Q, ID> {
+
+    /**
+     * 创建按专用协议读写的仓储。仅登记类型，禁止把事务资源注册为全局业务仓储。
+     *
+     * @param scope 专用存储的作用域
+     */
+    protected BaseRepositoryImpl(Scope scope) {
+        super(scope);
+        if (isStorageRepository()) {
+            registerToRegistry();
+        }
+    }
+
+    /**
+     * 在订阅时校验当前事务并执行专用插入语句，不借用其他连接。
+     *
+     * @param connection 当前事务连接
+     * @param sql 参数化插入语句
+     * @param binder 绑定本次写入的参数
+     * @return 受影响的行数
+     */
+    protected final Mono<Long> insertData(Connection connection, String sql, UnaryOperator<Statement> binder) {
+        return Mono.defer(() -> {
+            R2dbcTransactions.requireTransaction(connection, "An active transaction is required");
+            return R2dbcStatements.execute(connection, sql, binder);
+        });
+    }
+
     /**
      * 当前聚合及其数据行的映射定义。
      */
@@ -137,7 +168,10 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     @Override
     public Flux<M> list() {
-        return Flux.defer(() -> rows(connection.createStatement(mapping.listSql()).bind(0, tenantId)).map(this::toModel));
+        return Flux.defer(() -> {
+            requireBusinessCrud();
+            return rows(connection.createStatement(mapping.listSql()).bind(0, tenantId)).map(this::toModel);
+        });
     }
 
     /**
@@ -148,14 +182,17 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     @Override
     public Flux<M> findByIds(Collection<ID> ids) {
-        return Flux.defer(() -> Flux.fromIterable(List.copyOf(ids)).distinct().buffer(RowMapping.QUERY_BATCH_SIZE)
-                .concatMap(batch -> {
-                    Statement query = connection.createStatement(mapping.selectByIdsSql(batch.size())).bind(0, tenantId);
-                    for (int i = 0; i < batch.size(); i++) {
-                        query.bind(i + 1, batch.get(i));
-                    }
-                    return rows(query).collectList().flatMapIterable(result -> mapping.inKeyOrder(batch, result));
-                }).map(this::toModel));
+        return Flux.defer(() -> {
+            requireBusinessCrud();
+            return Flux.fromIterable(List.copyOf(ids)).distinct().buffer(RowMapping.QUERY_BATCH_SIZE)
+                    .concatMap(batch -> {
+                        Statement query = connection.createStatement(mapping.selectByIdsSql(batch.size())).bind(0, tenantId);
+                        for (int i = 0; i < batch.size(); i++) {
+                            query.bind(i + 1, batch.get(i));
+                        }
+                        return rows(query).collectList().flatMapIterable(result -> mapping.inKeyOrder(batch, result));
+                    }).map(this::toModel);
+        });
     }
 
     /**
@@ -175,7 +212,10 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      * @return 首条可见记录，未命中则为空
      */
     public Mono<M> findFirst(Query<M> query) {
-        return Flux.defer(() -> select(query, mapping.select(query, tenantId), 0, 1)).singleOrEmpty();
+        return Flux.defer(() -> {
+            requireBusinessCrud();
+            return select(query, mapping.select(query, tenantId), 0, 1);
+        }).singleOrEmpty();
     }
 
     /**
@@ -185,7 +225,10 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      * @return 当前租户可见的匹配聚合
      */
     public Flux<M> findList(Query<M> query) {
-        return Flux.defer(() -> select(query, mapping.select(query, tenantId), 0, -1));
+        return Flux.defer(() -> {
+            requireBusinessCrud();
+            return select(query, mapping.select(query, tenantId), 0, -1);
+        });
     }
 
     /**
@@ -195,7 +238,10 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      * @return 当前租户匹配的行数
      */
     public Mono<Long> count(Query<M> query) {
-        return Mono.defer(() -> count(mapping.select(query, tenantId)));
+        return Mono.defer(() -> {
+            requireBusinessCrud();
+            return count(mapping.select(query, tenantId));
+        });
     }
 
     /**
@@ -206,6 +252,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     public Mono<Page<M>> page(Query<M> query) {
         return Mono.defer(() -> {
+            requireBusinessCrud();
             RowSelection selection = mapping.select(query, tenantId);
             long size = query.getSize();
             if (size < 0) {
@@ -232,6 +279,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     public Flux<Map<String, Object>> maps(Query<M> query) {
         return Flux.defer(() -> {
+            requireBusinessCrud();
             RowSelection.Projection projection = mapping.project(query, tenantId);
             Statement statement = connection.createStatement(projection.sql());
             projection.bind(statement::bind);
@@ -303,6 +351,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     public Mono<Boolean> update(M aggregate, Query<M> query) {
         return Mono.defer(() -> {
+            requireBusinessCrud();
             requireTransaction();
             var values = new ArrayList<>();
             String sql = mapping.patchSql(aggregate, query, tenantId, now(), values);
@@ -322,7 +371,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     @Override
     public P toPersistenceObject(M aggregate) {
-        return mapping.toRow(aggregate);
+        return isStorageRepository() ? BeanKit.copy(aggregate, persistenceObjectClass) : mapping.toRow(aggregate);
     }
 
     /**
@@ -333,7 +382,7 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
      */
     @Override
     public M toModel(P row) {
-        return mapping.toModel(row);
+        return isStorageRepository() ? BeanKit.copy(row, modelClass) : mapping.toModel(row);
     }
 
     /**

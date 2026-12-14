@@ -247,7 +247,7 @@ JAR、冻结旧客户端和新旧投影混用退出交付范围。应用直接�
 公共 Handler、Registry 和 Dispatcher 归 `ddd4j-core`。JPA、Panache、Jdbi、R2DBC 位置存储随各自已有存储模块提供。Spring Data
 位置仓储归 Spring runtime，仍按需选择。默认应用直接读写业务仓储。CQRS 应用选择事件源与位置存储，沿用现有表结构和检查点。Quarkus
 通过 `ddd4j.quarkus.cqrs.projection.position-store=panache` 启用 Panache 位置仓储，并通过
-`quarkus.hibernate-orm.packages` 选择实际使用的实体包，例如仅选 `io.ddd4j.data.projection.panache` 用作位置存储。
+`quarkus.hibernate-orm.packages` 选择实际使用的实体包，在 2.0.x 中 `io.ddd4j.data.event.store.panache.entity` 同时包含事件与位置实体。启用位置仓储时应检查持久化单元实际扫描的实体及对应表。
 
 ### 七个独立 CQRS 模块退出
 

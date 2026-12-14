@@ -123,7 +123,7 @@ class EventPayloadSerializerTest {
     }
 
     /**
-     * 验证<code>json</code> 不包含 <code>"\"&#64;class\""</code>。
+     * 验证<code>json</code> 不包含 <code>"\"@class\""</code>。
      */
     @Test
     void serializedJsonDoesNotCarryPolymorphicClassMarker() {
@@ -147,7 +147,7 @@ class EventPayloadSerializerTest {
     }
 
     /**
-     * 验证<code>plainJson</code> 不包含 <code>"&#64;class"</code>。
+     * 验证<code>plainJson</code> 不包含 <code>"@class"</code>。
      *
      * @throws Exception 处理测试数据的序列化时失败
      */

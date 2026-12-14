@@ -10,7 +10,7 @@ import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.ddd.event.*;
-import io.ddd4j.data.projection.mybatisplus.MybatisPlusProjectionPositionRepository;
+import io.ddd4j.data.event.store.mybatisplus.repository.impl.MybatisPlusProjectionPositionRepository;
 import lombok.Data;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSession;

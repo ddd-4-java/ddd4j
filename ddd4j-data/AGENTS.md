@@ -42,30 +42,62 @@ JAR。只用普通仓储的应用不应因此加载事件表、Outbox 或 Inbox�
 | 基础模块                                                                                                     | 事件和消息实现从哪里获得能力                                                                          | 子模块保留的职责                                                                                                           |
 |--------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
 | [JPA](ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/repository/JpaAggregateRepository.java)                 | 宿主提供 `EntityManager`。`JpaAggregateRepository` 检查活动事务，独立执行时只提交或回滚自己开启的事务 | 事件实体继承 `TenantAwareEntity`，流版本和全局位置各有唯一约束。消息继承 `AuditEntityBase`，沿用消息表的生成主键和去重约束 |
-| [MyBatis](ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/repository/MybatisStore.java)               | `MybatisStore<T>` 注册 Mapper，区分借用会话和自建会话                                                 | `mapper/` 放事件追加、检查点更新和消息条件 SQL。消息 XML 跟随 Mapper 包路径                                                |
+| [MyBatis](ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/transaction/MybatisTransactions.java)               | `MybatisTransactions<T>` 注册 Mapper，区分借用会话和自建会话                                                 | `mapper/` 放事件追加、检查点更新和消息条件 SQL。消息 XML 跟随 Mapper 包路径                                                |
 | [MyBatis-Plus](ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MapperSession.java) | `MapperSession.current` 从业务 Mapper 取会话，与聚合仓储使用相同的代理解析                            | Plus 入口继承对应 MyBatis 存储。租约、版本检查和保存点沿用一份 SQL，不能重新打开业务会话                                   |
 | [Panache](ddd4j-data-panache/src/main/java/io/ddd4j/data/panache/transaction/PanacheTransactions.java)       | `PanacheTransactions` 区分宿主的 JTA 写入和需要挂起外层事务的操作                                     | 事件使用 `entity/` 下的 Panache 实体。消息继承 JPA 实现，CDI 注入事务作用域代理，派发由 Narayana 独立提交                  |
-| [R2DBC](ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/transaction/R2dbcTransactions.java)               | `R2dbcStore` 校验借用连接并绑定可空参数，`R2dbcTransactions` 负责独立事务和取消清理                   | 异步事件追加与消息派发沿 Publisher 返回结果。消息模块的 `relay/` 按 Broker 确认推进读取位置                                |
+| [R2DBC](ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/transaction/R2dbcTransactions.java)               | `R2dbcTransactions` 校验连接、管理独立事务与取消清理，`R2dbcStatements` 执行语句和绑定空值                   | 异步事件追加与消息派发沿 Publisher 返回结果。消息模块的 `relay/` 按 Broker 确认推进读取位置                                |
 
 JPA 事件仓储继承 `BaseRepositoryImpl`，复用条件查询、计数、插入及行到快照的映射。它按作用域登记类型，不能将持有某个事务
 `EntityManager` 的实例注册为全局仓储。追加需要校验流版本并分配全局位置。禁止用通用更新、删除或逻辑删除改写历史。MQ
 的租约、去重和投影检查点各自保留独立契约。
 
+### 事件和消息怎样复用基础仓储
+
+审查新增适配器时从入口构造器追到写入语句。以 Plus 发件箱为例，下面两条继承关系必须同时成立。只检查 Maven 依赖会漏掉入口仍然构造原生仓储的问题。
+
+```mermaid
+classDiagram
+    MybatisAggregateRepository <|-- MybatisPlusOutboxRecordRepository
+    MybatisAggregateRepository <|.. AbstractMybatisAggregateRepository
+    AbstractMybatisAggregateRepository <|-- BaseRepositoryImpl
+    BaseRepositoryImpl <|-- MybatisPlusOutboxRecordRepositoryImpl
+    MybatisPlusOutboxRecordRepository <|.. MybatisPlusOutboxRecordRepositoryImpl
+    MybatisPlusMQOutboxStore ..> MybatisPlusOutboxRecordRepositoryImpl : 按会话创建
+    MybatisPlusOutboxRecordRepositoryImpl ..> OutboxRecordMapper : 共用条件 SQL
+```
+
+图中 `MybatisAggregateRepository` 和 `BaseRepositoryImpl` 均来自 `io.ddd4j.data.mybatisplus`。MyBatis、Plus、Panache、R2DBC 的事件、Inbox、Outbox
+共 12 个具体仓储都使用本技术的父类，显式绑定记录、行、查询和主键。`Scope.STORAGE` 只登记基于 Class 的映射，不接管同名业务模型、不发布全局实例。
+业务操作继续走普通仓储。专用仓储分别执行版本校验、消费去重和租约条件更新，调用继承的通用更新或删除会被拒绝。投影检查点继续按 Core 的位置契约处理。
+
+[构建产物检查](../scripts/verify-data-store-foundations.py)核对生产类的直接父类型、完整泛型、构造调用与父类写入。
+[行为报告](../scripts/verify-jpa-repository-reports.py)另查共表、回滚、去重、并发派发及受限操作的具名用例。
+
 ### 2.0.x 迁包与验收
 
-JPA 事件和投影共用一个根包。迁移时更新 import、实体扫描和 `persistence.xml`，再重新编译。仅使用检查点的宿主按类型注册
+每个框架的事件与投影都归入 `io.ddd4j.data.event.store.{framework}`。原 `io.ddd4j.data.projection.*` 下的检查点仓储迁入
+`repository.impl`，实体归入 `entity`，提交器与事件入口同级。更新 import、实体扫描、`persistence.xml` 及按类名配置的注入点后重新编译。
+消息入口在 `io.ddd4j.data.mq.store.{framework}` 下。业务侧继续调用各自的 Inbox 和 Outbox，避免直接操作租约表。
+仅使用 JPA 检查点的宿主按类型注册
 `ProjectionPositionEntity`，避免扫描整个实体包时额外加载事件映射。
 
 | 根包                                                                    | 子包及类型                                                                                                                                                               |
 |-------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`io.ddd4j.data.event.store.jpa`](ddd4j-data-event-store-jpa/AGENTS.md) | 根包提供 `JpaEventStore` 与 `JpaProjectionCommitter`。`entity` 放事件实体、复合主键及检查点实体。`repository` 定义事件仓储接口，`repository.impl` 放事件与检查点仓储实现 |
-| `io.ddd4j.data.event.store.panache`                                     | `entity` 下放 `PanacheStoredEventEntity`、`PanacheStoredEventId`                                                                                                         |
-| `io.ddd4j.data.mq.store.jpa`                                            | `entity` 下放 `InboxRecordEntity`、`OutboxRecordEntity` 及共用映射。审计时间读取为 UTC 的 `LocalDateTime`，删除标记为 `byte`。租约、重试与投递时间仍为 `Instant`         |
-| `io.ddd4j.data.mq.store.r2dbc`                                          | `relay` 下放 `R2dbcIntegrationEventRelay`、`ReactiveIntegrationEventSender`、`ReactiveRelayCheckpointStore`                                                              |
+| [`io.ddd4j.data.event.store.mybatis`](ddd4j-data-event-store-mybatis/AGENTS.md) | `repository.impl` 中的两套仓储分别绑定 `EventMapper` 与 `PositionMapper`。事件行放在 `entity` |
+| [`io.ddd4j.data.event.store.mybatisplus`](ddd4j-data-event-store-mybatisplus/AGENTS.md) | 事件入口和检查点仓储从业务 Mapper 获取会话，事件使用 Plus 仓储，检查点沿用原生仓储，两者共享原生 SQL |
+| [`io.ddd4j.data.event.store.panache`](ddd4j-data-event-store-panache/AGENTS.md) | `entity` 放事件、复合主键与位置实体。`query.StoredEventQuery` 绑定租户和流标识，`repository.impl` 负责 JPQL 与 CDI 检查点仓储 |
+| [`io.ddd4j.data.event.store.r2dbc`](ddd4j-data-event-store-r2dbc/AGENTS.md) | 异步事件入口向仓储传入订阅所用连接，`R2dbcProjectionCommitter` 让视图与检查点共用单次提交 |
+| [`io.ddd4j.data.mq.store.jpa`](ddd4j-data-mq-store-jpa/AGENTS.md) | `entity` 放消息行，`mapper` 还原投递记录，`repository.impl` 执行去重和条件更新。UTC 审计时间用 `LocalDateTime`，删除标记用 `byte`，租约和投递时间用 `Instant` |
+| [`io.ddd4j.data.mq.store.mybatis`](ddd4j-data-mq-store-mybatis/AGENTS.md) | `repository.impl` 管理去重保存点和条件领取。`mapper` 中的两个接口分别加载同名 XML。状态和消息头映射归 `OutboxRecordEntityMapper` |
+| [`io.ddd4j.data.mq.store.mybatisplus`](ddd4j-data-mq-store-mybatisplus/AGENTS.md) | 两个入口创建 Plus 记录仓储，借用业务会话执行追加和去重，派发时重新绑定独立会话 |
+| [`io.ddd4j.data.mq.store.panache`](ddd4j-data-mq-store-panache/AGENTS.md) | CDI 注入持久化上下文，Panache 仓储复用 JPA 消息实体和条件更新。派发挂起外层 JTA 事务 |
+| [`io.ddd4j.data.mq.store.r2dbc`](ddd4j-data-mq-store-r2dbc/AGENTS.md) | `repository.impl` 在指定连接上读写，`mapper` 解码 Outbox 行。事件转发、发送与检查点接口保留在 `relay` |
 
-在仓库根目录运行 `python3 -m unittest discover -s scripts -p test_data_store_matrix.py` 检查模块、BOM 和依赖方向。Maven
-编译全部存储后运行 `python3 scripts/verify-data-store-foundations.py` 检查生产代码的基础类型引用和 JPA 调用。五个事件模块集成回归后运行
-`python3 scripts/verify-jpa-repository-reports.py`，核对继承、五种实现共表续写、租户隔离、并发和投影回滚的具名用例。
+在仓库根目录运行 `python3 -m unittest discover -s scripts -p test_data_store_matrix.py` 核对十个模块的目录、BOM 和依赖方向。
+Maven 编译后运行 `python3 scripts/verify-data-store-foundations.py` 核对生产入口的基础类型与仓储调用。
+集成回归后用 `python3 scripts/verify-jpa-repository-reports.py` 检查共表续写、租户隔离、检查点竞争、消息回滚与旧租约失效等具名用例。
+缺报告、跳过用例或测试失败均阻断验收。
 
 ## 独立选择消息存储
 
@@ -218,9 +250,9 @@ Relay
 | 后端与接入方           | 检查点由谁保存                                                                                                                                                                                                                            | 与视图共同提交的条件                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | JPA / Spring           | Data 的 `EntityManagerProjectionPositionRepository` 读写 `ProjectionPositionEntity`，`JpaProjectionCommitter` 要求已有活动事务。Spring 的 `SpringProjectionCommitter` 用 `TransactionTemplate` 取得事务绑定的 EntityManager 再委派给 Data | 位置服务与提交器须读写同一份检查点，视图也要使用该事务。原生 Spring 的 `SpringProjectionConfig` 使用应用提供的 Runner。同工作区的 Boot 工件 `ddd4j-boot-core` 在 `ddd4j.projection.durable.enabled=true` 且有实体工厂、事务管理器、位置服务和读取器时装配带提交器的 Runner。[位置仓储](ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/repository/impl/EntityManagerProjectionPositionRepository.java) · [Spring 提交器](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/SpringProjectionCommitter.java) · [Spring 调度装配](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java) |
-| Panache / Quarkus      | 配置 `ddd4j.quarkus.cqrs.projection.position-store=panache` 时，CDI 启用 `QuarkusProjectionPositionRepository`，写操作使用 Jakarta `@Transactional`                                                                                       | durable 模式的 `QuarkusProjectionRunner.runOnce` 通过 CDI 在整次运行外开启或加入 JTA，参与同一 JTA 的视图写入和位置更新可以一同回滚。Runner 使用三参数构造，未装配按旧位置比较更新的提交器；多实例并发仍要单独协调。[Panache 位置仓储](ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/projection/panache/QuarkusProjectionPositionRepository.java) · [Quarkus 运行入口](../ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionRunner.java)                                                                                                                                                                                         |
+| Panache / Quarkus      | 配置 `ddd4j.quarkus.cqrs.projection.position-store=panache` 时，CDI 启用 `QuarkusProjectionPositionRepository`，写操作使用 Jakarta `@Transactional`                                                                                       | durable 模式的 `QuarkusProjectionRunner.runOnce` 通过 CDI 在整次运行外开启或加入 JTA，参与同一 JTA 的视图写入和位置更新可以一同回滚。Runner 使用三参数构造，未装配按旧位置比较更新的提交器；多实例并发仍要单独协调。[Panache 位置仓储](ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/event/store/panache/repository/impl/QuarkusProjectionPositionRepository.java) · [Quarkus 运行入口](../ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionRunner.java)                                                                                                                                                                                         |
 | MyBatis / MyBatis-Plus | `MybatisProjectionPositionRepository` 与 `MybatisPlusProjectionPositionRepository` 使用 `ddd4j_projection_position` 保存下一位置，支持归零、删除和重启恢复。                                                                              | 与视图共用会话时由调用方提交。普通 `save` 不比较旧位置，多个竞争者仍需额外协调。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| R2DBC                  | `R2dbcProjectionPositionRepository` 提供响应式位置读写与阻塞式 Core 桥，普通保存使用 H2 风格的 MERGE。`R2dbcProjectionCommitter.commit` 另提供返回 `Mono` 的条件提交 API                                                                  | 提交器借一条连接开启事务，调用 `viewWork.apply(connection)` 后在同一连接条件推进位置，错误或取消时回滚。视图必须使用传入连接并把写操作串入返回的 Mono。它由响应式调用方显式组合，不能作为同步 Runner 的第四个构造参数。[R2DBC 位置仓储](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionPositionRepository.java) · [响应式提交器](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitter.java)                                                                                                                                                                                                        |
+| R2DBC                  | `R2dbcProjectionPositionRepository` 提供响应式位置读写与阻塞式 Core 桥，普通保存使用 H2 风格的 MERGE。`R2dbcProjectionCommitter.commit` 另提供返回 `Mono` 的条件提交 API                                                                  | 提交器借一条连接开启事务，调用 `viewWork.apply(connection)` 后在同一连接条件推进位置，错误或取消时回滚。视图必须使用传入连接并把写操作串入返回的 Mono。它由响应式调用方显式组合，不能作为同步 Runner 的第四个构造参数。[R2DBC 位置仓储](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/repository/impl/R2dbcProjectionPositionRepository.java) · [响应式提交器](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcProjectionCommitter.java)                                                                                                                                                                                                        |
 | MQ 同步转发            | [MQ Core 的 Relay](../ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/integration/IntegrationEventRelay.java) 使用宿主实现的 `RelayCheckpointStore` 记下待转发的下一位置。                                                               | 无映射或已获 ACK 时推进。发送后保存失败会重读，消费端仍需按消息标识去重。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 **同一订单有两种可以对照阅读的读侧入口。** 样例的 `CatalogApi.project → CatalogOrderView.rebuild`

@@ -15,6 +15,13 @@ Model 和 Query 注册。
 的逐条操作。自动提交和托管会话沿用原有集合调用。修改批处理时用[独立会话读取回滚结果](src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)
 ，同时核实新增记录消失和原值恢复。
 
+## 业务 Mapper 与框架表的边界
+
+[MybatisAggregateRepository](src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java)
+声明 Plus 契约。`AbstractMybatisAggregateRepository` 保留业务 Mapper 的注册、表元数据与批处理，`BaseRepositoryImpl` 提供普通行操作及专用插入。
+[事件](../ddd4j-data-event-store-mybatisplus/AGENTS.md)和[消息](../ddd4j-data-mq-store-mybatisplus/AGENTS.md)
+使用 Plus 仓储，`MapperSession.current` 从业务代理取得真实会话。专用写入使用该会话的事件或消息 Mapper，不能把订单 Mapper 强转成事件 Mapper。
+
 ## 空仓储与关联回填
 
 普通仓储通过泛型声明 Mapper、聚合、PO、Query、主键类型，可以保留空类体。宿主用 `setBaseMapper` 绑定会话 Mapper。配置查询对象声明
@@ -59,7 +66,7 @@ XML。线程池复用时覆盖成功和异常两种退出，下一任务都应�
 `tenant_id`。具体实体按实际表结构声明 `@TableId`。租户 SQL 仍通过现有 Configurer 装配，逻辑删除由 `@TableLogic` 交给
 BaseMapper，复杂 XML 查询应显式加入删除条件。
 
-使用新基类的会话工厂注册 [AuditMetaObjectHandler](src/main/java/io/ddd4j/data/mybatisplus/entity/AuditMetaObjectHandler.java)
+使用新基类的会话工厂注册 [AuditMetaObjectHandler](src/main/java/io/ddd4j/data/mybatisplus/plugins/handler/AuditMetaObjectHandler.java)
 。原生装配可在创建会话工厂前调用
 `GlobalConfigUtils.getGlobalConfig(configuration).setMetaObjectHandler(new AuditMetaObjectHandler())`
 。宿主已有处理器时，由其插入和更新回调委派审计字段，使用同一个注册位置。创建者、更新者由调用方赋值，首次插入可保留显式审计值，更新刷新时间到毫秒。

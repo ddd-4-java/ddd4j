@@ -11,11 +11,13 @@ import io.ddd4j.core.ddd.event.AggregateRootId;
 import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.EventId;
 import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
+import io.ddd4j.data.event.store.panache.query.StoredEventQuery;
+import io.ddd4j.data.event.store.panache.repository.PanacheStoredEventRepository;
+import io.ddd4j.data.event.store.panache.repository.impl.PanacheStoredEventRepositoryImpl;
 import io.ddd4j.data.jpa.id.SnowflakeIdGenerator;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.NoResultException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -41,6 +43,9 @@ public class PanacheEventStore implements EventStore {
      * 宿主提供并负责关闭的实体管理器。
      */
     protected final EntityManager entityManager;
+
+    /** 与事务入口共用同一个实体管理器的事件仓储。 */
+    private final PanacheStoredEventRepository repository;
 
     /**
      * 在数据库可重试故障后重新执行操作的策略。
@@ -97,6 +102,7 @@ public class PanacheEventStore implements EventStore {
     private PanacheEventStore(EntityManager entityManager, EventStoreRetry retry,
                               EventPayloadSerializer serializer, boolean managed) {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+        this.repository = new PanacheStoredEventRepositoryImpl(this.entityManager);
         this.managed = managed;
         this.retry = Objects.requireNonNull(retry, "retry must not be null");
         this.serializer = Objects.requireNonNull(serializer, "serializer must not be null");
@@ -132,26 +138,26 @@ public class PanacheEventStore implements EventStore {
             return;
         }
 
-        String tenantId = EventStoreTenant.current();
+        StoredEventQuery stream = StoredEventQuery.stream(aggregateType, aggregateId);
         retry.execute("append(" + aggregateType + ":" + aggregateId.asString() + ")", () -> {
             Supplier<Void> write = () -> {
                 entityManager.clear();
 
-                long actualVersion = findCurrentVersion(tenantId, aggregateType, aggregateId.asTypedString());
+                long actualVersion = repository.count(stream);
                 if (actualVersion != expectedVersion) {
                     throw new AggregateVersionConflictException(
                             aggregateType, aggregateId.asString(), expectedVersion, actualVersion);
                 }
 
                 long version = expectedVersion;
-                long position = nextPosition();
+                long position = repository.nextPosition();
                 for (DomainEvent<?> event : events) {
                     PanacheStoredEventEntity entity = new PanacheStoredEventEntity();
                     entity.id = SnowflakeIdGenerator.nextId();
-                    entity.tenantId = tenantId;
+                    entity.setTenantId(stream.getTenantId());
                     entity.setCreatedTime(LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS));
                     entity.aggregateType = aggregateType;
-                    entity.aggregateId = aggregateId.asTypedString();
+                    entity.aggregateId = stream.getAggregateId();
                     entity.version = ++version;
                     entity.position = position++;
                     entity.eventType = event.getClass().getName();
@@ -160,7 +166,7 @@ public class PanacheEventStore implements EventStore {
                     entity.causationId = Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString();
                     entity.payload = serializer.serialize(event);
                     entity.timestamp = event.getEventTimestamp().toInstant();
-                    entityManager.persist(entity);
+                    repository.insertData(entity);
                 }
 
                 entityManager.flush();
@@ -185,19 +191,7 @@ public class PanacheEventStore implements EventStore {
      */
     @Override
     public List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId) {
-        Objects.requireNonNull(aggregateType, "aggregateType must not be null");
-        Objects.requireNonNull(aggregateId, "aggregateId must not be null");
-        return entityManager.createQuery(
-                        "SELECT e FROM PanacheStoredEventEntity e WHERE e.tenantId = :tenant AND e.aggregateType = :aggregateType "
-                                + "AND e.aggregateId = :aggregateId ORDER BY e.version ASC",
-                        PanacheStoredEventEntity.class)
-                .setParameter("aggregateType", aggregateType)
-                .setParameter("tenant", EventStoreTenant.current())
-                .setParameter("aggregateId", aggregateId.asTypedString())
-                .getResultList()
-                .stream()
-                .map(this::toStoredEvent)
-                .toList();
+        return read(aggregateType, aggregateId, Long.MIN_VALUE, Long.MAX_VALUE);
     }
 
     /**
@@ -212,22 +206,8 @@ public class PanacheEventStore implements EventStore {
     @Override
     public List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId,
                                   long fromVersion, long toVersion) {
-        Objects.requireNonNull(aggregateType, "aggregateType must not be null");
-        Objects.requireNonNull(aggregateId, "aggregateId must not be null");
-        return entityManager.createQuery(
-                        "SELECT e FROM PanacheStoredEventEntity e WHERE e.tenantId = :tenant AND e.aggregateType = :aggregateType "
-                                + "AND e.aggregateId = :aggregateId AND e.version BETWEEN :fromVersion AND :toVersion "
-                                + "ORDER BY e.version ASC",
-                        PanacheStoredEventEntity.class)
-                .setParameter("aggregateType", aggregateType)
-                .setParameter("tenant", EventStoreTenant.current())
-                .setParameter("aggregateId", aggregateId.asTypedString())
-                .setParameter("fromVersion", fromVersion)
-                .setParameter("toVersion", toVersion)
-                .getResultList()
-                .stream()
-                .map(this::toStoredEvent)
-                .toList();
+        StoredEventQuery stream = StoredEventQuery.stream(aggregateType, aggregateId);
+        return repository.findList(stream, fromVersion, toVersion).stream().map(this::toStoredEvent).toList();
     }
 
     /**
@@ -239,60 +219,7 @@ public class PanacheEventStore implements EventStore {
      */
     @Override
     public List<StoredEvent> readAll(long fromPosition, int limit) {
-        if (limit <= 0) {
-            throw new IllegalArgumentException("limit must be positive");
-        }
-        return entityManager.createQuery(
-                        "SELECT e FROM PanacheStoredEventEntity e WHERE e.tenantId = :tenant AND e.position >= :fromPosition "
-                                + "ORDER BY e.position ASC",
-                        PanacheStoredEventEntity.class)
-                .setParameter("tenant", EventStoreTenant.current())
-                .setParameter("fromPosition", fromPosition)
-                .setMaxResults(limit)
-                .getResultList()
-                .stream()
-                .map(this::toStoredEvent)
-                .toList();
-    }
-
-    /**
-     * 统计该聚合已持久化的事件以获得当前版本。
-     *
-     * @param tenantId      当前租户
-     * @param aggregateType 聚合类型名称
-     * @param aggregateId   聚合根标识
-     * @return 用于乐观锁校验的聚合当前版本
-     */
-    private long findCurrentVersion(String tenantId, String aggregateType, String aggregateId) {
-        try {
-            Long count = entityManager.createQuery(
-                            "SELECT COUNT(e) FROM PanacheStoredEventEntity e WHERE e.tenantId = :tenant AND e.aggregateType = :aggregateType "
-                                    + "AND e.aggregateId = :aggregateId",
-                            Long.class)
-                    .setParameter("aggregateType", aggregateType)
-                    .setParameter("tenant", tenantId)
-                    .setParameter("aggregateId", aggregateId)
-                    .getSingleResult();
-            return Objects.isNull(count) ? 0L : count;
-        } catch (NoResultException exception) {
-            return 0L;
-        }
-    }
-
-    /**
-     * 在事件表最大全局位置的基础上生成下一位置。
-     *
-     * @return 准备写入事件的位置
-     */
-    private long nextPosition() {
-        try {
-            Long maximum = entityManager.createQuery(
-                            "SELECT COALESCE(MAX(e.position), 0) FROM PanacheStoredEventEntity e", Long.class)
-                    .getSingleResult();
-            return (Objects.isNull(maximum) ? 0L : maximum) + 1L;
-        } catch (NoResultException exception) {
-            return 1L;
-        }
+        return repository.findFromPosition(fromPosition, limit).stream().map(this::toStoredEvent).toList();
     }
 
     /**

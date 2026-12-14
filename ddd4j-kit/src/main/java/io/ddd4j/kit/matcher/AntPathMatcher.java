@@ -41,11 +41,11 @@ import java.util.regex.Pattern;
  * {@code com/tast.jsp} or {@code com/txst.jsp}</li>
  * <li>{@code com/*.jsp} &mdash; matches all {@code .jsp} files in the
  * {@code com} directory</li>
- * <li><code>com/&#42;&#42;/test.jsp</code> &mdash; matches all {@code test.jsp}
+ * <li><code>com/{@literal **}/test.jsp</code> &mdash; matches all {@code test.jsp}
  * files underneath the {@code com} path</li>
- * <li><code>org/springframework/&#42;&#42;/*.jsp</code> &mdash; matches all
+ * <li><code>org/springframework/{@literal **}/*.jsp</code> &mdash; matches all
  * {@code .jsp} files underneath the {@code org/springframework} path</li>
- * <li><code>org/&#42;&#42;/servlet/bla.jsp</code> &mdash; matches
+ * <li><code>org/{@literal **}/servlet/bla.jsp</code> &mdash; matches
  * {@code org/springframework/servlet/bla.jsp} but also
  * {@code org/springframework/testing/servlet/bla.jsp} and {@code org/servlet/bla.jsp}</li>
  * <li>{@code com/{filename:\\w+}.jsp} will match {@code com/test.jsp} and assign the value {@code test}
@@ -642,10 +642,10 @@ public class AntPathMatcher implements PathMatcher {
      * <tr><td>/hotels</td><td>/bookings</td><td>/hotels/bookings</td></tr>
      * <tr><td>/hotels</td><td>bookings</td><td>/hotels/bookings</td></tr>
      * <tr><td>/hotels/*</td><td>/bookings</td><td>/hotels/bookings</td></tr>
-     * <tr><td>/hotels/&#42;&#42;</td><td>/bookings</td><td>/hotels/&#42;&#42;/bookings</td></tr>
+     * <tr><td>/hotels/**</td><td>/bookings</td><td>/hotels/{@literal **}/bookings</td></tr>
      * <tr><td>/hotels</td><td>{hotel}</td><td>/hotels/{hotel}</td></tr>
      * <tr><td>/hotels/*</td><td>{hotel}</td><td>/hotels/{hotel}</td></tr>
-     * <tr><td>/hotels/&#42;&#42;</td><td>{hotel}</td><td>/hotels/&#42;&#42;/{hotel}</td></tr>
+     * <tr><td>/hotels/**</td><td>{hotel}</td><td>/hotels/{@literal **}/{hotel}</td></tr>
      * <tr><td>/*.html</td><td>/hotels.html</td><td>/hotels.html</td></tr>
      * <tr><td>/*.html</td><td>/hotels</td><td>/hotels.html</td></tr>
      * <tr><td>/*.html</td><td>/*.txt</td><td>{@code IllegalArgumentException}</td></tr>

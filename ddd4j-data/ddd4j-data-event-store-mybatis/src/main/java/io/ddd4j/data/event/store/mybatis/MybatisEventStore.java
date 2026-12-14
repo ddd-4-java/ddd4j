@@ -19,18 +19,18 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.cqrs.eventstore.*;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.mybatis.entity.StoredEventEntity;
 import io.ddd4j.data.event.store.mybatis.mapper.EventMapper;
-import io.ddd4j.data.mybatis.repository.MybatisStore;
-import io.ddd4j.kit.lang.IdKit;
-import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
+import io.ddd4j.data.event.store.mybatis.repository.StoredEventOperations;
+import io.ddd4j.data.event.store.mybatis.repository.impl.MybatisStoredEventRepositoryImpl;
+import io.ddd4j.data.mybatis.transaction.MybatisTransactions;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 
-import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 /**
@@ -39,7 +39,13 @@ import java.util.stream.Collectors;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-public class MybatisEventStore extends MybatisStore<EventMapper> implements EventStore {
+public class MybatisEventStore implements EventStore {
+
+    /** 仅独立会话允许初始化事件表和整批重试。 */
+    private final MybatisTransactions<EventMapper> transactions;
+    /** 使用同一会话策略的事件仓储。 */
+    private final StoredEventOperations repository;
+
     /**
      * 追加事件遇到并发冲突时使用的重试策略。
      */
@@ -69,7 +75,7 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
      * @param retry   事件追加冲突的重试策略
      */
     MybatisEventStore(SqlSessionFactory factory, EventStoreRetry retry) {
-        this(factory, null, retry,
+        this(new MybatisTransactions<>(factory, EventMapper.class), retry,
                 new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()));
     }
 
@@ -80,7 +86,7 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
      * @param serializer 宿主事件序列化器
      */
     public MybatisEventStore(SqlSessionFactory factory, EventPayloadSerializer serializer) {
-        this(factory, null, new EventStoreRetry(), serializer);
+        this(new MybatisTransactions<>(factory, EventMapper.class), new EventStoreRetry(), serializer);
     }
 
     /**
@@ -89,24 +95,52 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
      * @param session 调用方负责提交和回滚的非自动提交会话
      */
     public MybatisEventStore(SqlSession session) {
-        this(null, session, new EventStoreRetry(),
+        this(new MybatisTransactions<>(session, EventMapper.class), new EventStoreRetry(),
                 new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()));
+    }
+
+    /**
+     * 将宿主会话或独立事务交给对应框架的事件仓储。
+     *
+     * @param transactions 事件读写事务
+     * @param repositories 当前框架的仓储构造器
+     */
+    protected MybatisEventStore(MybatisTransactions<EventMapper> transactions,
+                                BiFunction<MybatisTransactions<EventMapper>, EventPayloadSerializer,
+                                        StoredEventOperations> repositories) {
+        this(transactions, new EventStoreRetry(),
+                new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()), repositories);
     }
 
     /**
      * 配置事件读写所用的会话和追加策略。
      *
-     * @param factory    独立事务使用的会话工厂
-     * @param session    调用方提供的 MyBatis 会话
+     * @param transactions 事件 Mapper 的会话与事务策略
      * @param retry      事件追加冲突的重试策略
      * @param serializer 事件载荷的序列化器
      */
-    private MybatisEventStore(SqlSessionFactory factory, SqlSession session, EventStoreRetry retry,
+    private MybatisEventStore(MybatisTransactions<EventMapper> transactions, EventStoreRetry retry,
                               EventPayloadSerializer serializer) {
-        super(factory, session, EventMapper.class);
+        this(transactions, retry, serializer, MybatisStoredEventRepositoryImpl::new);
+    }
+
+    /**
+     * 绑定仓储与重试策略，保证读写双方使用同一个序列化器。
+     *
+     * @param transactions 事件读写事务
+     * @param retry 追加冲突的重试策略
+     * @param serializer 载荷序列化器
+     * @param repositories 当前框架的仓储构造器
+     */
+    private MybatisEventStore(MybatisTransactions<EventMapper> transactions, EventStoreRetry retry,
+                              EventPayloadSerializer serializer,
+                              BiFunction<MybatisTransactions<EventMapper>, EventPayloadSerializer,
+                                      StoredEventOperations> repositories) {
+        this.transactions = transactions;
+        this.repository = repositories.apply(transactions, serializer);
         this.retry = Objects.requireNonNull(retry, "retry");
         this.serializer = Objects.requireNonNull(serializer, "serializer");
-        this.initialized = !independent();
+        this.initialized = !transactions.independent();
     }
 
     /**
@@ -126,13 +160,13 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
             return;
         }
         ensureInitialized();
-        if (!independent()) {
-            insertBatch(aggregateType, aggregateId.asTypedString(), events, expectedVersion);
+        if (!transactions.independent()) {
+            repository.insertBatch(aggregateType, aggregateId.asTypedString(), events, expectedVersion);
             return;
         }
         try {
             retry.execute("append(" + aggregateType + ")", () -> {
-                insertBatch(aggregateType, aggregateId.asTypedString(), events, expectedVersion);
+                repository.insertBatch(aggregateType, aggregateId.asTypedString(), events, expectedVersion);
                 return null;
             });
         } catch (RuntimeException failure) {
@@ -140,43 +174,6 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
         } catch (Exception failure) {
             throw new IllegalStateException("Event append failed", failure);
         }
-    }
-
-    /**
-     * 在同一事务内校验流版本并按顺序追加事件。
-     *
-     * @param type     事件所属的聚合类型
-     * @param id       事件所属的聚合标识
-     * @param events   按追加顺序排列的领域事件
-     * @param expected 追加前期望的流版本
-     */
-    private void insertBatch(String type, String id, List<? extends DomainEvent<?>> events, long expected) {
-        execute(mapper -> {
-            String tenant = EventStoreTenant.current();
-            long version = mapper.version(tenant, type, id);
-            if (version != expected) {
-                throw new AggregateVersionConflictException(type, new StoredAggregateId(id).asString(), expected, version);
-            }
-            long position = mapper.position();
-            for (DomainEvent<?> event : events) {
-                EventMapper.Row row = new EventMapper.Row();
-                row.setTenantId(tenant);
-                row.setId(IdKit.nextSnowflakeId());
-                row.setCreatedTime(LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS));
-                row.setAggregateType(type);
-                row.setAggregateId(id);
-                row.setVersion(++version);
-                row.setPosition(++position);
-                row.setEventType(event.getClass().getName());
-                row.setEventId(event.getEventId().asString());
-                row.setCorrelationId(Objects.isNull(event.getCorrelationId()) ? null : event.getCorrelationId().asString());
-                row.setCausationId(Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString());
-                row.setPayload(serializer.serialize(event));
-                row.setTimestamp(event.getEventTimestamp().withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
-                mapper.insert(row);
-            }
-            return null;
-        });
     }
 
     /**
@@ -205,8 +202,8 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
         Objects.requireNonNull(aggregateType, "aggregateType");
         Objects.requireNonNull(aggregateId, "aggregateId");
         ensureInitialized();
-        return execute(mapper -> mapper.read(EventStoreTenant.current(), aggregateType, aggregateId.asTypedString(), fromVersion, toVersion)
-                .stream().map(this::toStoredEvent).collect(Collectors.toList()));
+        return repository.findList(aggregateType, aggregateId.asTypedString(), fromVersion, toVersion)
+                .stream().map(this::toStoredEvent).collect(Collectors.toList());
     }
 
     /**
@@ -222,8 +219,8 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
             throw new IllegalArgumentException("limit must be positive");
         }
         ensureInitialized();
-        return execute(mapper -> mapper.readAll(EventStoreTenant.current(), fromPosition, limit)
-                .stream().map(this::toStoredEvent).collect(Collectors.toList()));
+        return repository.findFromPosition(fromPosition, limit)
+                .stream().map(this::toStoredEvent).collect(Collectors.toList());
     }
 
     /**
@@ -234,9 +231,8 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
             synchronized (this) {
                 if (!initialized) {
                     // 取得数据库类型后再打开建表会话，避免在单连接池中同时占用两条连接。
-                    String database = new VendorDatabaseIdProvider().getDatabaseId(
-                            independentFactory().getConfiguration().getEnvironment().getDataSource());
-                    execute(mapper -> {
+                    String database = transactions.databaseId();
+                    transactions.execute(mapper -> {
                         mapper.createTable(database);
                         return null;
                     });
@@ -252,7 +248,7 @@ public class MybatisEventStore extends MybatisStore<EventMapper> implements Even
      * @param row 待映射的数据行
      * @return 可交给事件读取方的历史记录
      */
-    private StoredEvent toStoredEvent(EventMapper.Row row) {
+    private StoredEvent toStoredEvent(StoredEventEntity row) {
         if (Objects.isNull(row.getTimestamp())) {
             throw new IllegalStateException("Missing persisted event timestamp");
         }

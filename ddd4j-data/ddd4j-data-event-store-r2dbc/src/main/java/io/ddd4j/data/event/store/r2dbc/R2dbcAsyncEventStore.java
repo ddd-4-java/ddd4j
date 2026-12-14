@@ -14,24 +14,22 @@
  */
 package io.ddd4j.data.event.store.r2dbc;
 
-import cn.hutool.core.io.resource.ResourceUtil;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.constant.ContextConstants;
-import io.ddd4j.core.constant.EventStoreConstants;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.AsyncEventStore;
 import io.ddd4j.core.cqrs.eventstore.AsyncStoredEvent;
 import io.ddd4j.core.cqrs.eventstore.EventStoreTenant;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
 import io.ddd4j.core.ddd.event.*;
-import io.ddd4j.data.r2dbc.repository.R2dbcStore;
+import io.ddd4j.data.event.store.r2dbc.entity.StoredEventEntity;
+import io.ddd4j.data.event.store.r2dbc.repository.R2dbcStoredEventRepository;
+import io.ddd4j.data.event.store.r2dbc.repository.impl.R2dbcStoredEventRepositoryImpl;
 import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
 import io.ddd4j.kit.lang.IdKit;
 import io.ddd4j.kit.text.StrPool;
 import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.ConnectionFactory;
-import io.r2dbc.spi.Row;
-import io.r2dbc.spi.Statement;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.util.context.ContextView;
@@ -70,54 +68,12 @@ import java.util.function.BiFunction;
  * {@link AsyncStoredEvent#payload()} 要求类型化 {@link DomainEvent}，不做 Map 回退。
  *
  * <p><b>时间戳</b></p>
- * <p>写入 {@code LocalDateTime.now()}，读取以系统时区还原 {@link ZonedDateTime}
- * （instant 语义不变）。
+ * <p>写入事件发生时间的 UTC 值，读取时以 UTC 恢复 {@link ZonedDateTime}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore {
-
-    /**
-     * 首次使用时创建事件表的数据库语句。
-     */
-    private static final String CREATE_TABLE_SQL =
-            ResourceUtil.readUtf8Str("io/ddd4j/schema/event-store/standard/create_event_store.sql");
-
-    /**
-     * 保留原有事件列的绑定顺序，末尾绑定租户、雪花标识和创建时间。
-     */
-    private static final String INSERT_SQL =
-            "INSERT INTO " + EventStoreConstants.TABLE_NAME
-                    + " (aggregate_id, aggregate_type, version, position, event_type, event_id, correlation_id, "
-                    + "causation_id, payload, timestamp, tenant_id, id, created_time, created_by, updated_by, deleted)"
-                    + " VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 0, 0, 0)";
-
-    /**
-     * 通过聚合类型、聚合标识和租户限定单条事件流的条件。
-     */
-    private static final String STREAM = " WHERE aggregate_type = $1 AND aggregate_id = $2 AND tenant_id = $3";
-    /**
-     * 读取指定租户聚合流当前版本的语句。
-     */
-    private static final String CURRENT_VERSION_SQL = "SELECT COUNT(*) FROM " + EventStoreConstants.TABLE_NAME + STREAM;
-
-    /**
-     * 全局位置由所有租户共享，不能附加租户过滤。
-     */
-    private static final String NEXT_POSITION_SQL =
-            "SELECT COALESCE(MAX(position), 0) FROM " + EventStoreConstants.TABLE_NAME;
-
-    /**
-     * 按版本范围读取聚合历史的语句。
-     */
-    private static final String READ_RANGE_SQL = "SELECT * FROM " + EventStoreConstants.TABLE_NAME + STREAM
-            + " AND version >= $4 AND version <= $5 ORDER BY version ASC";
-    /**
-     * 按全局位置读取事件批次的语句。
-     */
-    private static final String READ_ALL_SQL = "SELECT * FROM " + EventStoreConstants.TABLE_NAME
-            + " WHERE position >= $1 AND tenant_id = $2 ORDER BY position ASC LIMIT $3";
+public class R2dbcAsyncEventStore implements AsyncEventStore {
 
     /**
      * 创建事件存储 R2DBC 连接的工厂。
@@ -127,6 +83,8 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
      * 管理独立响应式事务与连接释放的执行器。
      */
     private final R2dbcTransactions transactions;
+    /** 只使用当前订阅绑定的连接执行读写的事件仓储。 */
+    private final R2dbcStoredEventRepository repository;
 
     /**
      * 编码及恢复领域事件负载的序列化器。
@@ -156,6 +114,7 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
     public R2dbcAsyncEventStore(ConnectionFactory connectionFactory, EventPayloadSerializer payloadSerializer) {
         this.connectionFactory = Objects.requireNonNull(connectionFactory, "connectionFactory must not be null");
         this.transactions = new R2dbcTransactions(connectionFactory);
+        this.repository = new R2dbcStoredEventRepositoryImpl();
         this.payloadSerializer = Objects.requireNonNull(payloadSerializer, "payloadSerializer must not be null");
     }
 
@@ -174,9 +133,9 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
     /**
      * 向指定聚合的事件流追加这一批领域事件。
      *
-     * <p>\u4e50\u89c2\u9501\u6821\u9a8c\u3001position \u5206\u914d\u4e0e\u5168\u90e8\u4e8b\u4ef6\u5199\u5165\u5728\u540c\u4e00\u4e8b\u52a1\u5185\u539f\u5b50\u5b8c\u6210\uff1b
-     * \u7248\u672c\u51b2\u7a81\u4ee5 {@link AggregateVersionConflictException} \u9519\u8bef\u4fe1\u53f7\u7ec8\u6b62\u5e76\u6574\u4f53\u56de\u6eda\u3002
-     * \u8ba2\u9605\u5728\u63d0\u4ea4\u524d\u53d6\u6d88\u65f6\uff0c\u56de\u6eda\u4e8b\u52a1\u540e\u518d\u91ca\u653e\u8fde\u63a5\u3002
+     * <p>在同一事务内校验流版本、分配全局位置并写入整批事件。
+     * 版本冲突时，整批回滚并发出 {@link AggregateVersionConflictException} 错误信号。
+     * 如果在提交前取消订阅，先回滚事务，再释放连接。</p>
      *
      * <p>R2DBC 实现调用 <code>events.collectList()</code>。</p>
      *
@@ -213,7 +172,7 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
                                 List<? extends DomainEvent<?>> events, long expectedVersion) {
         String aggregateIdString = aggregateId.asTypedString();
         return ensureInitialized().then(transactions.executeIndependent("append",
-                connection -> currentVersion(connection, tenant, aggregateType, aggregateIdString)
+                connection -> repository.count(connection, tenant, aggregateType, aggregateIdString)
                         .flatMap(actualVersion -> {
                             if (actualVersion != expectedVersion) {
                                 return Mono.error(new AggregateVersionConflictException(
@@ -253,16 +212,15 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
                                        long fromVersion, long toVersion) {
         Objects.requireNonNull(aggregateType, "aggregateType must not be null");
         Objects.requireNonNull(aggregateId, "aggregateId must not be null");
-        return select(READ_RANGE_SQL, aggregateType, (statement, tenant) -> statement
-                .bind(0, aggregateType).bind(1, aggregateId.asTypedString()).bind(2, tenant)
-                .bind(3, fromVersion).bind(4, toVersion));
+        return select((connection, tenant) -> repository.findList(connection, tenant, aggregateType,
+                aggregateId.asTypedString(), fromVersion, toVersion));
     }
 
     /**
      * 按全局位置读取用于投影或重放的存储事件。
      *
-     * <p>typed aggregate id \u7ecf {@link EntityIdRegistry} \u8fd8\u539f\uff1a\u81ea\u5b9a\u4e49 id \u7c7b\u578b\u9700\u5148\u6ce8\u518c\uff0c
-     * \u672a\u6ce8\u518c\u7c7b\u578b\u663e\u5f0f\u62a5\u9519\uff08\u9644\u6ce8\u518c\u6307\u5f15\uff09\u3002
+     * <p>通过 {@link EntityIdRegistry} 还原带类型的聚合标识。自定义标识类型需要提前注册，
+     * 否则读取会失败，错误信息中会给出注册指引。</p>
      *
      * <p>R2DBC 实现调用 <code>Flux.error(new IllegalArgumentException("limit must be positive"))</code>。</p>
      *
@@ -275,79 +233,37 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
         if (limit <= 0) {
             return Flux.error(new IllegalArgumentException("limit must be positive"));
         }
-        return select(READ_ALL_SQL, null, (statement, tenant) -> statement
-                .bind(0, fromPosition).bind(1, tenant).bind(2, limit));
+        return select((connection, tenant) -> repository.findFromPosition(connection, tenant, fromPosition, limit));
     }
 
     /**
-     * 查询结束、失败或订阅取消时均归还连接。
+     * 每次订阅解析租户并按需借用连接，读取失败、取消或结束都归还连接。
      *
-     * @param sql           要执行的参数化语句
-     * @param aggregateType 用于恢复事件的聚合类型
-     * @param bind          将参数绑定到查询语句的回调
-     * @return 按查询顺序发出的事件流
+     * @param read 使用订阅租户和同一连接的仓储查询
+     * @return 依照仓储顺序恢复的领域事件
      */
-    private Flux<AsyncStoredEvent> select(String sql, String aggregateType,
-                                          BiFunction<Statement, String, Statement> bind) {
+    private Flux<AsyncStoredEvent> select(BiFunction<Connection, String, Flux<StoredEventEntity>> read) {
         return Flux.deferContextual(context -> {
             String tenant = tenantId(context);
             return ensureInitialized().thenMany(Flux.usingWhen(
                     connectionFactory.create(),
-                    connection -> Flux.from(bind.apply(connection.createStatement(sql), tenant).execute())
-                            .concatMap(result -> result.map((row, metadata) -> toAsyncStoredEvent(row, aggregateType))),
+                    connection -> read.apply(connection, tenant).map(this::toAsyncStoredEvent),
                     connection -> Mono.from(connection.close())));
         });
     }
 
     /**
-     * 确保表已创建（懒初始化，幂等；并发下重复执行 {@code IF NOT EXISTS} 无害）。
+     * 使用与追加事务分开的连接初始化事件表，失败时允许重新初始化。
      *
-     * @return 在数据库初始化完成时结束的响应式信号
+     * @return 初始化完成信号
      */
     private Mono<Void> ensureInitialized() {
         if (initialized.get()) {
             return Mono.empty();
         }
-        return Mono.usingWhen(
-                        connectionFactory.create(),
-                        connection -> Mono.from(connection.createStatement(CREATE_TABLE_SQL).execute())
-                                .flatMap(result -> Mono.from(result.getRowsUpdated()))
-                                .then(),
-                        connection -> Mono.from(connection.close()),
-                        (connection, error) -> Mono.from(connection.close()),
+        return Mono.usingWhen(connectionFactory.create(), repository::initialize,
                         connection -> Mono.from(connection.close()))
-                .doOnSuccess(v -> initialized.set(true));
-    }
-
-    /**
-     * 在当前数据库连接中查询聚合的已写入版本。
-     *
-     * @param tenant            订阅绑定的租户
-     * @param connection        运行当前响应式 SQL 的数据库连接
-     * @param aggregateType     聚合类型名称
-     * @param aggregateIdString 事件表使用的字符串聚合标识
-     * @return 返回聚合当前版本的响应式结果
-     */
-    private Mono<Long> currentVersion(Connection connection, String tenant, String aggregateType, String aggregateIdString) {
-        return Mono.from(connection.createStatement(CURRENT_VERSION_SQL)
-                        .bind(0, aggregateType)
-                        .bind(1, aggregateIdString)
-                        .bind(2, tenant)
-                        .execute())
-                .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, Long.class))))
-                .defaultIfEmpty(0L);
-    }
-
-    /**
-     * 从事件表读取准备分配的下一全局位置。
-     *
-     * @param connection 运行当前响应式 SQL 的数据库连接
-     * @return 发出下一位置的响应式结果
-     */
-    private Mono<Long> nextPosition(Connection connection) {
-        return Mono.from(connection.createStatement(NEXT_POSITION_SQL).execute())
-                .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, Long.class))))
-                .defaultIfEmpty(0L);
+                .doOnSuccess(ignored -> initialized.set(true));
     }
 
     /**
@@ -364,72 +280,41 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
      */
     private Mono<Void> insertAll(Connection connection, String tenant, String aggregateType, String aggregateIdString,
                                  List<? extends DomainEvent<?>> events, long expectedVersion) {
-        return nextPosition(connection).flatMap(maxPosition -> {
-            long position = maxPosition + 1;
-            long version = expectedVersion + 1L;
-            Mono<Void> chain = Mono.empty();
-            for (DomainEvent<?> event : events) {
-                final long eventVersion = version;
-                final long eventPosition = position;
-                Statement statement = connection.createStatement(INSERT_SQL)
-                        .bind(0, aggregateIdString)
-                        .bind(1, aggregateType)
-                        .bind(2, eventVersion)
-                        .bind(3, eventPosition)
-                        .bind(4, event.getClass().getName())
-                        .bind(5, event.getEventId().asString());
-                bindNullable(statement, 6, Objects.isNull(event.getCorrelationId()) ? null : event.getCorrelationId().asString(), String.class);
-                bindNullable(statement, 7, Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString(), String.class);
-                chain = chain.then(Mono.from(statement
-                                .bind(8, payloadSerializer.serialize(event))
-                                .bind(9, event.getEventTimestamp()
-                                        .withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime())
-                                .bind(10, tenant)
-                                .bind(11, IdKit.nextSnowflakeId())
-                                .bind(12, LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS))
-                                .execute())
-                        .flatMap(result -> Mono.from(result.getRowsUpdated()))
-                        .then());
-                version++;
-                position++;
-            }
-            return chain;
-        });
+        return repository.nextPosition(connection).flatMap(firstPosition ->
+                Flux.fromIterable(events).index().concatMap(indexed -> {
+                    long index = indexed.getT1();
+                    DomainEvent<?> event = indexed.getT2();
+                    StoredEventEntity row = new StoredEventEntity();
+                    row.setId(IdKit.nextSnowflakeId());
+                    row.setTenantId(tenant);
+                    row.setCreatedTime(LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS));
+                    row.setAggregateId(aggregateIdString);
+                    row.setAggregateType(aggregateType);
+                    row.setVersion(expectedVersion + index + 1);
+                    row.setPosition(firstPosition + index);
+                    row.setEventType(event.getClass().getName());
+                    row.setEventId(event.getEventId().asString());
+                    row.setCorrelationId(Objects.isNull(event.getCorrelationId()) ? null : event.getCorrelationId().asString());
+                    row.setCausationId(Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString());
+                    row.setPayload(payloadSerializer.serialize(event));
+                    row.setTimestamp(event.getEventTimestamp().withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+                    return repository.insertData(connection, row);
+                }).then());
     }
 
     /**
-     * 将结果集行重建为 {@link AsyncStoredEvent}。
+     * 按事件行中的类型恢复载荷和因果标识。历史行缺少事件标识时沿用载荷标识。
      *
-     * <p>payload 经 {@link EventPayloadSerializer} 按 {@code event_type} 还原类型化
-     * {@link DomainEvent}；correlationId/causationId 从还原的事件元数据提取；
-     * typed aggregate id 经 {@link EntityIdRegistry} 还原（未注册类型报错并附指引）。
-     *
-     * @param row           当前行
-     * @param aggregateType 查询参数提供的聚合类型；{@code readAll} 场景为 {@code null}（取列值）
-     * @return 重建的异步存储事件
+     * @param row 已与驱动分离的事件行
+     * @return 带有流版本和全局位置的异步事件
      */
-    private AsyncStoredEvent toAsyncStoredEvent(Row row, String aggregateType) {
-        String aggregateIdString = row.get(EventStoreConstants.COLUMN_AGGREGATE_ID, String.class);
-        String storedAggregateType = row.get(EventStoreConstants.COLUMN_AGGREGATE_TYPE, String.class);
-        String resolvedAggregateType = Objects.nonNull(aggregateType) ? aggregateType : storedAggregateType;
-        long version = row.get(EventStoreConstants.COLUMN_VERSION, Long.class);
-        long position = row.get(EventStoreConstants.COLUMN_POSITION, Long.class);
-        String eventType = row.get(EventStoreConstants.COLUMN_EVENT_TYPE, String.class);
-        String payload = row.get(EventStoreConstants.COLUMN_PAYLOAD, String.class);
-        String eventId = row.get(EventStoreConstants.COLUMN_EVENT_ID, String.class);
-        LocalDateTime timestamp = row.get(EventStoreConstants.COLUMN_TIMESTAMP, LocalDateTime.class);
-
-        DomainEvent<?> event = deserializePayload(payload, eventType);
+    private AsyncStoredEvent toAsyncStoredEvent(StoredEventEntity row) {
+        DomainEvent<?> event = deserializePayload(row.getPayload(), row.getEventType());
         return new AsyncStoredEvent(
-                Objects.nonNull(eventId) ? EventId.valueOf(eventId) : event.getEventId(),
-                resolvedAggregateType,
-                parseAggregateId(aggregateIdString),
-                version,
-                position,
-                ZonedDateTime.of(timestamp, ZoneOffset.UTC),
-                event,
-                EventId.valueOf(row.get(EventStoreConstants.COLUMN_CORRELATION_ID, String.class)),
-                EventId.valueOf(row.get(EventStoreConstants.COLUMN_CAUSATION_ID, String.class)));
+                Objects.nonNull(row.getEventId()) ? EventId.valueOf(row.getEventId()) : event.getEventId(),
+                row.getAggregateType(), parseAggregateId(row.getAggregateId()), row.getVersion(), row.getPosition(),
+                ZonedDateTime.of(row.getTimestamp(), ZoneOffset.UTC), event,
+                EventId.valueOf(row.getCorrelationId()), EventId.valueOf(row.getCausationId()));
     }
 
     /**

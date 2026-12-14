@@ -6,6 +6,7 @@ import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.data.mybatis.context.Ddd4jTenantContext;
 import io.ddd4j.data.mybatis.entity.TenantAwareEntity;
+import io.ddd4j.data.mybatis.repository.impl.AbstractMybatisAggregateRepository;
 import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
 import lombok.Getter;
 import lombok.Setter;
@@ -437,7 +438,7 @@ class NativeOrderAuditMySQLTest {
      * @since 2.0.x
      */
     static final class OrderRepository
-            extends MybatisAggregateRepository<OrderMapper, Order, OrderRow, OrderQuery, Long> {
+            extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderRow, OrderQuery, Long> {
         /**
          * 将订单操作委托给测试会话中的 Mapper。
          *
