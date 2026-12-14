@@ -26,26 +26,39 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u901a\u8fc7 <code>application()</code>\u3001<code>app.before()</code>\u3001<code>expect()</code> \u9a8c\u8bc1 <code>DropwizardCatalogCqrsHttp</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>application()</code>、<code>app.before()</code>、<code>expect()</code> 验证 <code>DropwizardCatalogCqrsHttp</code> 的运行行为。
+ */
 @Testcontainers
 class DropwizardCatalogCqrsHttpTest {
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 MySQL 服务的容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
 
-    /** \u53d1\u9001\u5408\u540c\u6d4b\u8bd5\u8bf7\u6c42\u7684 HTTP \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 发送合同测试请求的 HTTP 客户端。
+     */
     private final HttpClient http = HttpClient.newHttpClient();
-    /** \u8d1f\u8d23\u8f6c\u6362\u6d4b\u8bd5\u6216\u534f\u8bae\u6b63\u6587\u4e2d JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 负责转换测试或协议正文中 JSON 数据的 Jackson 映射器。
+     */
     private final ObjectMapper json = new ObjectMapper();
-    /** \u4e1a\u52a1\u6570\u636e\u6216\u8ba4\u8bc1\u8bf7\u6c42\u6240\u5c5e\u7684\u6d4b\u8bd5\u79df\u6237\u3002 */
+    /**
+     * 业务数据或认证请求所属的测试租户。
+     */
     private final String tenant = UUID.randomUUID().toString().substring(0, 20);
 
-    /** \u8bb0\u5f55\u6837\u4f8b\u8ba2\u5355\u662f\u5426\u5df2\u7ecf\u786e\u8ba4\u4ed8\u6b3e\u3002 */
+    /**
+     * 记录样例订单是否已经确认付款。
+     */
     private final ConcurrentLinkedQueue<TradeOrderPaymentConfirmed> paid = new ConcurrentLinkedQueue<>();
 
     /**
-     * \u9a8c\u8bc1<code>paid.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>paid.element().getTenantId()</code> \u7b49\u4e8e <code>tenant</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>paid.size()</code> 等于 <code>1</code>，<code>paid.element().getTenantId()</code> 等于 <code>tenant</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void nativeServerRebuildsPaidOrderFromMySqlOnRestart() throws Exception {
@@ -152,9 +165,10 @@ class DropwizardCatalogCqrsHttpTest {
     }
 
     /**
-     * \u8c03\u7528 <code>expect()</code>\u3001<code>json.readTree()</code>\u3001<code>order.path()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param app \u4f20\u7ed9 <code>expect()</code> \u7684 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> \u8f93\u5165
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 调用 <code>expect()</code>、<code>json.readTree()</code>、<code>order.path()</code> 执行当前夹具操作。
+     *
+     * @param app 传给 <code>expect()</code> 的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 输入
+     * @throws Exception 处理测试数据的序列化时失败
      */
     private void projectAndCheck(DropwizardTestSupport<DropwizardCqrsConfiguration> app) throws Exception {
         expect(app, "POST", "/projections/orders/T001", 200, "");
@@ -164,8 +178,9 @@ class DropwizardCatalogCqrsHttpTest {
     }
 
     /**
-     * \u8c03\u7528 <code>config.setCatalogJdbcUrl()</code>\u3001<code>MYSQL.getJdbcUrl()</code>\u3001<code>config.setCatalogDbUser()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> \u7ed3\u679c
+     * 调用 <code>config.setCatalogJdbcUrl()</code>、<code>MYSQL.getJdbcUrl()</code>、<code>config.setCatalogDbUser()</code> 执行当前夹具操作。
+     *
+     * @return 提供给后续契约断言的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 结果
      */
     private DropwizardTestSupport<DropwizardCqrsConfiguration> application() {
         var config = new DropwizardCqrsConfiguration();
@@ -188,14 +203,15 @@ class DropwizardCatalogCqrsHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>response.body()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param app \u4f20\u7ed9 <code>HttpRequest.newBuilder()</code> \u7684 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> \u8f93\u5165
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param status \u5f53\u524d HTTP \u6216\u4e1a\u52a1\u6d41\u7a0b\u7684\u72b6\u6001
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>response.body()</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>response.body()</code> 取得当前测试需要的结果。
+     *
+     * @param app    传给 <code>HttpRequest.newBuilder()</code> 的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 输入
+     * @param method 发给被测服务的 HTTP 方法
+     * @param path   测试请求的资源路径或待访问文件路径
+     * @param status 当前 HTTP 或业务流程的状态
+     * @param body   当前请求或响应中要读取的正文
+     * @return 当前测试使用的结果，取自 <code>response.body()</code>
+     * @throws Exception 发起测试请求时失败
      */
     private String expect(DropwizardTestSupport<DropwizardCqrsConfiguration> app, String method,
                           String path, int status, String body) throws Exception {

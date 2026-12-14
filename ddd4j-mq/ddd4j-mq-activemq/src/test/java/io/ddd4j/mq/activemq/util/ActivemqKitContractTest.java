@@ -39,8 +39,9 @@ import static org.mockito.Mockito.when;
 class ActivemqKitContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>ActivemqKit.createDestination(session, "queue:work")</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>queue</code>\uff0c<code>ActivemqKit.createDestination(session, "topic:news")</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>topic</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>ActivemqKit.createDestination(session, "queue:work")</code> 与…为同一实例 <code>queue</code>，<code>ActivemqKit.createDestination(session, "topic:news")</code> 与…为同一实例 <code>topic</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void resolvesPhysicalDestinationAndJmsKind() throws Exception {
@@ -58,8 +59,9 @@ class ActivemqKitContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>ActivemqKit.extractPayload(text)</code> \u7b49\u4e8e <code>"\u8ba2\u5355"</code>\uff0c<code>ActivemqKit.extractPayload(bytes)</code> \u7b49\u4e8e <code>"\u8ba2\u5355"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>ActivemqKit.extractPayload(text)</code> 等于 <code>"订单"</code>，<code>ActivemqKit.extractPayload(bytes)</code> 等于 <code>"订单"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void extractsTextAndBytesPayload() throws Exception {
@@ -81,8 +83,9 @@ class ActivemqKitContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>ActivemqKit.stringProperty(message, "key")</code> \u7b49\u4e8e <code>"value"</code>\uff0c<code>ActivemqKit.messageIdOf(message)</code> \u7b49\u4e8e <code>"message-1"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>ActivemqKit.stringProperty(message, "key")</code> 等于 <code>"value"</code>，<code>ActivemqKit.messageIdOf(message)</code> 等于 <code>"message-1"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void safelyReadsHeadersAndReturnsDefaultsOnJmsErrors() throws Exception {

@@ -16,10 +16,14 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** 使用原生 Shiro Realm、Servlet Subject 绑定及 finally 恢复上下文。 */
+/**
+ * 使用原生 Shiro Realm、Servlet Subject 绑定及 finally 恢复上下文。
+ */
 @Configuration(proxyBeanMethods = false)
 public class ShiroConfiguration implements WebMvcConfigurer {
-    /** @return \u72ec\u7acb\u6f14\u793a\u5b89\u5168\u7ba1\u7406\u5668\uff1b\u5173\u95ed\u65f6\u91ca\u653e\u539f\u751f\u8d44\u6e90 */
+    /**
+     * @return 独立演示安全管理器；关闭时释放原生资源
+     */
     @Bean(destroyMethod = "destroy")
     public DefaultWebSecurityManager securityManager() {
         Ini ini = new Ini();
@@ -27,8 +31,8 @@ public class ShiroConfiguration implements WebMvcConfigurer {
         return new DefaultWebSecurityManager(new IniRealm(ini));
     }
     /**
-     * @param manager \u539f\u751f\u5b89\u5168\u7ba1\u7406\u5668
-     * @return \u771f\u6b63\u521b\u5efa\u53ca\u91ca\u653e\u8bf7\u6c42 Subject \u7684 Shiro \u8fc7\u6ee4\u5668
+     * @param manager 原生安全管理器
+     * @return 真正创建及释放请求 Subject 的 Shiro 过滤器
      */
     @Bean
     public FilterRegistrationBean<AbstractShiroFilter> shiroFilter(DefaultWebSecurityManager manager) {
@@ -39,8 +43,9 @@ public class ShiroConfiguration implements WebMvcConfigurer {
         return registration;
     }
     /**
-     * \u5411 Spring MVC \u6ce8\u518c\u5f53\u524d\u793a\u4f8b\u4f7f\u7528\u7684\u539f\u751f\u8ba4\u8bc1\u62e6\u622a\u5668\u3002
-     * @param registry Spring MVC \u7684\u62e6\u622a\u5668\u6ce8\u518c\u5668
+     * 向 Spring MVC 注册当前示例使用的原生认证拦截器。
+     *
+     * @param registry Spring MVC 的拦截器注册器
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

@@ -59,9 +59,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * 类型说明。
- * @author ddd4j
- * @since 3.0.x
+ * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
  */
 class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
 
@@ -76,16 +74,17 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
      * 由当前测试创建和释放的 Vert.x 运行环境。
      */
     private Vertx vertx;
-    /** \u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u5e76\u8d1f\u8d23\u91ca\u653e\u7684\u672c\u5730\u670d\u52a1\u3002 */
+    /**
+     * 当前测试启动并负责释放的本地服务。
+     */
     private HttpServer server;
-    /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 执行真实请求供公共 HTTP 合同断言使用的客户端。
+     */
     private WebContractClient contractClient;
 
     /**
-     * 基于 JDK HTTP 客户端的契约客户端，通过随机端口访问本地测试实例。
-     *
-     * @param httpClient 发起请求使用的 HTTP 客户端
-     * @param port 测试实例监听的端口
+     * 在当前 HTTP 框架中执行共用合同的客户端适配器。
      */
     private final static class VertxContractClient implements WebContractClient {
 
@@ -95,16 +94,19 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
         /** \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
         private final HttpClient httpClient;
 
-        /** \u5f53\u524d\u5939\u5177\u670d\u52a1\u7ed1\u5b9a\u7684\u672c\u5730\u7aef\u53e3\u3002 */
+        /**
+         * 当前夹具服务绑定的本地端口。
+         */
         private final int port;
 
         /**
-         * request() 方法。
-         * @param method 被调用的方法。
-         * @param path 路径。
-         * @param headers 消息头。
-         * @param body 字符串参数。
-         * @return 方法执行结果。
+         * 通过当前客户端发起 HTTP 请求。
+         *
+         * @param method  HTTP 方法
+         * @param path    请求路径
+         * @param headers 请求头
+         * @param body    请求体
+         * @return 响应快照
          */
         @Override
         public WebContractResponse request(String method, String path, Map<String, String> headers, String body) {
@@ -210,7 +212,9 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>CacheKit.build()</code>\u3001<code>mock()</code>\u3001<code>BaseContext.inject()</code>\u3001<code>provider()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         CacheKit.build("vertx-contract", 300L);
@@ -232,7 +236,9 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
         contractClient = new VertxContractClient(HttpClient.newHttpClient(), server.actualPort());
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>server.close()</code>\u3001<code>vertx.close()</code>\u3001<code>BaseContext.clear()</code>\u3001<code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>server.close()</code>、<code>vertx.close()</code>、<code>BaseContext.clear()</code>、<code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         if (Objects.nonNull(server)) {
@@ -249,8 +255,9 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * client() 方法。
-     * @return 方法执行结果。
+     * 返回发送测试请求所用的客户端。
+     *
+     * @return 实际返回<code>contractClient</code>，供调用方取得当前值
      */
     @Override
     protected WebContractClient client() {
@@ -258,8 +265,9 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * \u8c03\u7528 <code>router.get()</code>\u3001<code>context.json()</code>\u3001<code>R.ok()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param router \u4f20\u7ed9 <code>router.get()</code> \u7684 <code>Router</code> \u8f93\u5165
+     * 调用 <code>router.get()</code>、<code>context.json()</code>、<code>R.ok()</code> 执行当前夹具操作。
+     *
+     * @param router 传给 <code>router.get()</code> 的 <code>Router</code> 输入
      */
     private void registerContractRoutes(Router router) {
         router.get(WebContractPaths.SUCCESS).handler(context -> context.json(R.ok(Map.of("result", "ok"))));
@@ -288,9 +296,10 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * \u6784\u9020 <code>IllegalArgumentException</code>\u3001<code>SecurityException</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @param type \u7528\u6765\u89e3\u6790\u3001\u68c0\u67e5\u6216\u6784\u9020\u6d4b\u8bd5\u5bf9\u8c61\u7684 Java \u7c7b\u578b
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>Throwable</code> \u7ed3\u679c
+     * 构造 <code>IllegalArgumentException</code>、<code>SecurityException</code> 作为当前测试的输入或结果。
+     *
+     * @param type 用来解析、检查或构造测试对象的 Java 类型
+     * @return 提供给后续契约断言的 <code>Throwable</code> 结果
      */
     private Throwable error(String type) {
         return switch (type) {
@@ -306,10 +315,11 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
     }
 
         /**
-         * \u521b\u5efa <code>new SubjectProvider</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @param subject \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>Subject</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
-         */
+     * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
+     *
+     * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     */
         private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {
             /**

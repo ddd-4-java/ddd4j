@@ -34,7 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** \u5b9e\u73b0 <code>AbstractRuntimeContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>createRuntime()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+/**
+ * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
+ */
 class Ddd4jVertxRuntimeTest extends AbstractRuntimeContractTest {
 
     @Test

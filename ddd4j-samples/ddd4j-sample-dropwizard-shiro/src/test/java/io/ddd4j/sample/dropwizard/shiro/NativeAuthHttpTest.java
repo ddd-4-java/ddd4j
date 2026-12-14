@@ -37,33 +37,52 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @Testcontainers
 class NativeAuthHttpTest {
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 MySQL 服务的容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
-    /** \u7528\u4f8b\u67e5\u8be2\u6216\u5199\u5165\u6570\u636e\u65f6\u4f7f\u7528\u7684\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 用例查询或写入数据时使用的租户标识。
+     */
     static final String TENANT = "dropwizard-auth";
-    /** \u7528\u4e8e\u533a\u5206\u8ba2\u5355\u8def\u7531\u3001\u6d88\u606f\u4e3b\u9898\u6216\u6295\u5f71\u4e8b\u4ef6\u6d41\u7684\u6d4b\u8bd5\u540d\u79f0\u3002 */
+    /**
+     * 用于区分订单路由、消息主题或投影事件流的测试名称。
+     */
     static final String ORDERS = "/orders/catalog/orders/";
-    /** \u5546\u54c1\u6d4b\u8bd5\u6240\u4f7f\u7528\u7684\u8def\u7531\u6216\u4e1a\u52a1\u7f16\u7801\u3002 */
+    /**
+     * 商品测试所使用的路由或业务编码。
+     */
     static final String GOODS = """
             {"spuName":"Book","skuCode":"S1","skuName":"Edition","shopId":7,"salePriceCent":500}
             """;
-    /** \u6d4b\u8bd5\u8ba2\u5355\u7684\u56fa\u5b9a\u6807\u8bc6\uff0c\u7528\u4e8e\u7ec4\u7ec7\u548c\u67e5\u8be2\u6d4b\u8bd5\u6570\u636e\u3002 */
+    /**
+     * 测试订单的固定标识，用于组织和查询测试数据。
+     */
     static final String ORDER = """
             {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
             """;
-    /** \u8d1f\u8d23\u8f6c\u6362\u6d4b\u8bd5\u6216\u534f\u8bae\u6b63\u6587\u4e2d JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 负责转换测试或协议正文中 JSON 数据的 Jackson 映射器。
+     */
     private final ObjectMapper mapper = new ObjectMapper();
-    /** \u53d1\u9001\u4e0e\u63a5\u6536\u6d4b\u8bd5\u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 发送与接收测试请求的客户端。
+     */
     private final HttpClient client = HttpClient.newHttpClient();
-    /** \u6309\u8bf7\u6c42\u6216\u4e1a\u52a1\u6807\u8bc6\u8bb0\u5f55\u5b8c\u6210\u548c\u4e0a\u4e0b\u6587\u6e05\u7406\u7ed3\u679c\u3002 */
+    /**
+     * 按请求或业务标识记录完成和上下文清理结果。
+     */
     private final Map<String, Boolean> completions = new ConcurrentHashMap<>();
-    /** \u672c\u5730\u6d4b\u8bd5\u670d\u52a1\u7684\u57fa\u7840\u5730\u5740\u3002 */
+    /**
+     * 本地测试服务的基础地址。
+     */
     private String base;
 
     /**
-     * \u8c03\u7528 <code>CatalogRuntime.start()</code>\u3001<code>MYSQL.getDriverClassName()</code>\u3001<code>MYSQL.getJdbcUrl()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>CatalogEndpoints</code> \u7ed3\u679c
+     * 调用 <code>CatalogRuntime.start()</code>、<code>MYSQL.getDriverClassName()</code>、<code>MYSQL.getJdbcUrl()</code> 执行当前夹具操作。
+     *
+     * @return 提供给后续契约断言的 <code>CatalogEndpoints</code> 结果
      */
     static CatalogEndpoints catalog() {
         return CatalogRuntime.start(new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
@@ -71,8 +90,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>catalog</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>catalog</code>
+     * 读取 <code>catalog</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>catalog</code>
      */
     private static CatalogEndpoints seedCatalog() {
         var catalog = catalog();
@@ -82,9 +102,10 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u8c03\u7528 <code>Proxy.newProxyInstance()</code>\u3001<code>CatalogEndpoints.class.getClassLoader()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param observer \u63a5\u6536\u6d4b\u8bd5\u72b6\u6001\u6216\u6e05\u7406\u7ed3\u679c\u7684\u89c2\u5bdf\u56de\u8c03
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>CatalogEndpoints</code> \u7ed3\u679c
+     * 调用 <code>Proxy.newProxyInstance()</code>、<code>CatalogEndpoints.class.getClassLoader()</code> 执行当前夹具操作。
+     *
+     * @param observer 接收测试状态或清理结果的观察回调
+     * @return 提供给后续契约断言的 <code>CatalogEndpoints</code> 结果
      */
     private static CatalogEndpoints observing(InvocationHandler observer) {
         return (CatalogEndpoints) Proxy.newProxyInstance(CatalogEndpoints.class.getClassLoader(),
@@ -92,33 +113,36 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>start()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param orders \u4f20\u7ed9 <code>start()</code> \u7684 <code>CatalogEndpoints</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>start(orders, 0)</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>start()</code> 取得当前测试需要的结果。
+     *
+     * @param orders 传给 <code>start()</code> 的 <code>CatalogEndpoints</code> 输入
+     * @return 当前测试使用的结果，取自 <code>start(orders, 0)</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private io.dropwizard.testing.DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders) throws Exception {
         return start(orders, 0);
     }
 
     /**
-     * \u901a\u8fc7 <code>start()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param orders \u4f20\u7ed9 <code>start()</code> \u7684 <code>CatalogEndpoints</code> \u8f93\u5165
-     * @param port \u6d4b\u8bd5\u670d\u52a1\u76d1\u542c\u7684\u672c\u5730\u7aef\u53e3
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>start(orders, port, new AuthConfiguration())</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>start()</code> 取得当前测试需要的结果。
+     *
+     * @param orders 传给 <code>start()</code> 的 <code>CatalogEndpoints</code> 输入
+     * @param port   测试服务监听的本地端口
+     * @return 当前测试使用的结果，取自 <code>start(orders, port, new AuthConfiguration())</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private io.dropwizard.testing.DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders, int port) throws Exception {
         return start(orders, port, new AuthConfiguration());
     }
 
     /**
-     * \u8bfb\u53d6 <code>support</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param orders \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>CatalogEndpoints</code> \u53c2\u6570 <code>orders</code>
-     * @param port \u6d4b\u8bd5\u670d\u52a1\u76d1\u542c\u7684\u672c\u5730\u7aef\u53e3
-     * @param config \u5f53\u524d\u7528\u4f8b\u88c5\u914d\u6846\u67b6\u65f6\u4f7f\u7528\u7684\u914d\u7f6e
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>support</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 读取 <code>support</code> 供当前测试使用。
+     *
+     * @param orders 本次调用使用的 <code>CatalogEndpoints</code> 参数 <code>orders</code>
+     * @param port   测试服务监听的本地端口
+     * @param config 当前用例装配框架时使用的配置
+     * @return 当前测试使用的结果，取自 <code>support</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders, int port, AuthConfiguration config) throws Exception {
         var server = (io.dropwizard.core.server.DefaultServerFactory) config.getServerFactory();
@@ -140,14 +164,15 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>requestWithHeaders()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param token \u4ece\u6d4b\u8bd5\u767b\u5f55\u83b7\u5f97\u7684\u4f1a\u8bdd\u51ed\u636e
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>requestWithHeaders(method, path, Objects.isNull(token) ? Map.of() : Map.of("Authorization", "Bearer " + token), body, id)</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>requestWithHeaders()</code> 取得当前测试需要的结果。
+     *
+     * @param method 发给被测服务的 HTTP 方法
+     * @param path   测试请求的资源路径或待访问文件路径
+     * @param token  从测试登录获得的会话凭据
+     * @param body   当前请求或响应中要读取的正文
+     * @param id     当前要查找的测试记录标识
+     * @return 当前测试使用的结果，取自 <code>requestWithHeaders(method, path, Objects.isNull(token) ? Map.of() : Map.of("Authorization", "Bearer " + token), body, id)</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private HttpResponse<String> request(String method, String path, String token, String body, String id) throws Exception {
         return requestWithHeaders(method, path, Objects.isNull(token) ? Map.of()
@@ -155,14 +180,15 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>requestWithHeaders()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param credentials \u4f20\u7ed9 <code>requestWithHeaders()</code> \u7684 <code>Map&lt;String, String&gt;</code> \u8f93\u5165
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>requestWithHeaders(client, method, path, credentials, body, id)</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>requestWithHeaders()</code> 取得当前测试需要的结果。
+     *
+     * @param method      发给被测服务的 HTTP 方法
+     * @param path        测试请求的资源路径或待访问文件路径
+     * @param credentials 传给 <code>requestWithHeaders()</code> 的 <code>Map&lt;String, String&gt;</code> 输入
+     * @param body        当前请求或响应中要读取的正文
+     * @param id          当前要查找的测试记录标识
+     * @return 当前测试使用的结果，取自 <code>requestWithHeaders(client, method, path, credentials, body, id)</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private HttpResponse<String> requestWithHeaders(String method, String path, Map<String, String> credentials,
                                                     String body, String id) throws Exception {
@@ -170,14 +196,15 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>requestWithHeaders()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param credentials \u4f20\u7ed9 <code>requestWithHeaders()</code> \u7684 <code>Map&lt;String, String&gt;</code> \u8f93\u5165
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>requestWithHeaders(isolatedClient, method, path, credentials, body, id)</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>requestWithHeaders()</code> 取得当前测试需要的结果。
+     *
+     * @param method      发给被测服务的 HTTP 方法
+     * @param path        测试请求的资源路径或待访问文件路径
+     * @param credentials 传给 <code>requestWithHeaders()</code> 的 <code>Map&lt;String, String&gt;</code> 输入
+     * @param body        当前请求或响应中要读取的正文
+     * @param id          当前要查找的测试记录标识
+     * @return 当前测试使用的结果，取自 <code>requestWithHeaders(isolatedClient, method, path, credentials, body, id)</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private HttpResponse<String> requestOnFreshConnection(String method, String path, Map<String, String> credentials,
                                                           String body, String id) throws Exception {
@@ -187,15 +214,16 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u8c03\u7528 <code>HttpRequest.newBuilder()</code>\u3001<code>URI.create()</code>\u3001<code>Duration.ofSeconds()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param transport \u4f20\u7ed9 <code>transport.send()</code> \u7684 <code>HttpClient</code> \u8f93\u5165
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param credentials \u4f20\u7ed9 <code>credentials.forEach()</code> \u7684 <code>Map&lt;String, String&gt;</code> \u8f93\u5165
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>HttpResponse&lt;String&gt;</code> \u7ed3\u679c
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 调用 <code>HttpRequest.newBuilder()</code>、<code>URI.create()</code>、<code>Duration.ofSeconds()</code> 执行当前夹具操作。
+     *
+     * @param transport   传给 <code>transport.send()</code> 的 <code>HttpClient</code> 输入
+     * @param method      发给被测服务的 HTTP 方法
+     * @param path        测试请求的资源路径或待访问文件路径
+     * @param credentials 传给 <code>credentials.forEach()</code> 的 <code>Map&lt;String, String&gt;</code> 输入
+     * @param body        当前请求或响应中要读取的正文
+     * @param id          当前要查找的测试记录标识
+     * @return 提供给后续契约断言的 <code>HttpResponse&lt;String&gt;</code> 结果
+     * @throws Exception 发起测试请求时失败
      */
     private HttpResponse<String> requestWithHeaders(HttpClient transport, String method, String path,
                                                     Map<String, String> credentials, String body, String id) throws Exception {
@@ -208,10 +236,11 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>mapper.readTree()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param user \u4f20\u7ed9 <code>request()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>mapper.readTree(response.body()).path("token").asText()</code>
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 通过 <code>mapper.readTree()</code> 取得当前测试需要的结果。
+     *
+     * @param user 传给 <code>request()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>mapper.readTree(response.body()).path("token").asText()</code>
+     * @throws Exception 处理测试数据的序列化时失败
      */
     private String login(String user) throws Exception {
         var response = request("POST", "/auth/login", null, "{\"username\":\"" + user + "\",\"password\":\"sample-password\"}", "login-" + user);
@@ -220,8 +249,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>denied.statusCode()</code> \u7b49\u4e8e <code>403</code>\uff0c<code>catalog.order(TENANT, "denied").getStatus()</code> \u7b49\u4e8e <code>404</code>\uff0c<code>completions.get(key)</code> \u7b49\u4e8e <code>Boolean.TRUE</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u3001\u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>denied.statusCode()</code> 等于 <code>403</code>，<code>catalog.order(TENANT, "denied").getStatus()</code> 等于 <code>404</code>，<code>completions.get(key)</code> 等于 <code>Boolean.TRUE</code>。
+     *
+     * @throws Exception 等待并发操作、处理测试数据的序列化时失败
      */
     @Test
     void nativeCredentialsPermissionsLogoutAndBusinessFailure() throws Exception {
@@ -259,8 +289,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>wrongMethod.getResponseCode()</code> \u7b49\u4e8e <code>405</code>\uff0c<code>mapper.readTree(body).path("code").asInt()</code> \u7b49\u4e8e <code>405</code>\uff0c<code>allow</code>\u975e\u7a7a\u3002
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u3001\u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>wrongMethod.getResponseCode()</code> 等于 <code>405</code>，<code>mapper.readTree(body).path("code").asInt()</code> 等于 <code>405</code>，<code>allow</code>非空。
+     *
+     * @throws Exception 准备或读取夹具文件、处理测试数据的序列化时失败
      */
     @Test
     void unsupportedOrderMethodPreservesNativeAllowHeader() throws Exception {
@@ -291,8 +322,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>created.statusCode()</code> \u7b49\u4e8e <code>201</code>\uff0c<code>orderId.isEmpty()</code>\u4e3a\u5047\uff0c<code>request("GET", path, writerToken, null, "remaining-writer").statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u3001\u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>created.statusCode()</code> 等于 <code>201</code>，<code>orderId.isEmpty()</code>为假，<code>request("GET", path, writerToken, null, "remaining-writer").statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 反射访问被测成员、处理测试数据的序列化时失败
      */
     @Test
     void bearerSchemeCaseDoesNotChangeOrderAuthorization() throws Exception {
@@ -343,14 +375,15 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u6838\u5bf9<code>actual.statusCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>principal.get()</code> \u7b49\u4e8e <code>"reader"</code>\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param token \u4ece\u6d4b\u8bd5\u767b\u5f55\u83b7\u5f97\u7684\u4f1a\u8bdd\u51ed\u636e
-     * @param authorizationPrefix \u4f20\u7ed9 <code>requestOnFreshConnection()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param requestId \u7528\u4e8e\u68c0\u67e5\u8bf7\u6c42\u5934\u53ca\u54cd\u5e94\u5bf9\u5e94\u5173\u7cfb\u7684\u6807\u8bc6
-     * @param canonical \u4f20\u7ed9 <code>assertEquals()</code> \u7684 <code>HttpResponse&lt;String&gt;</code> \u8f93\u5165
-     * @param principal \u4f20\u7ed9 <code>principal.set()</code> \u7684 <code>AtomicReference&lt;String&gt;</code> \u8f93\u5165
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 核对<code>actual.statusCode()</code> 等于 <code>200</code>，<code>principal.get()</code> 等于 <code>"reader"</code>。
+     *
+     * @param path                测试请求的资源路径或待访问文件路径
+     * @param token               从测试登录获得的会话凭据
+     * @param authorizationPrefix 传给 <code>requestOnFreshConnection()</code> 的 <code>String</code> 输入
+     * @param requestId           用于检查请求头及响应对应关系的标识
+     * @param canonical           传给 <code>assertEquals()</code> 的 <code>HttpResponse&lt;String&gt;</code> 输入
+     * @param principal           传给 <code>principal.set()</code> 的 <code>AtomicReference&lt;String&gt;</code> 输入
+     * @throws Exception 处理测试数据的序列化时失败
      */
     private void assertSameOrder(String path, String token, String authorizationPrefix, String requestId,
                                  HttpResponse<String> canonical, AtomicReference<String> principal) throws Exception {
@@ -363,8 +396,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>Thread.currentThread().getName().contains("dw-")</code>\u4e3a\u771f\uff0c<code>io.ddd4j.core.util.SubjectKit.getSubject().isAuthenticated()</code>\u4e3a\u771f\uff0c<code>catalog.order(TENANT, "HELD").getStatus()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u3001\u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u3001\u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>Thread.currentThread().getName().contains("dw-")</code>为真，<code>io.ddd4j.core.util.SubjectKit.getSubject().isAuthenticated()</code>为真，<code>catalog.order(TENANT, "HELD").getStatus()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 准备或读取夹具文件、反射访问被测成员、等待并发操作时失败
      */
     @Test
     void disconnectedRequestFinishesBeforeNativeOwnerStops() throws Exception {
@@ -404,8 +438,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>CacheKit.getCache(name)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\uff0c<code>CacheKit.get(name, "caller-entry")</code> \u7b49\u4e8e <code>"loaded"</code>\u3002
-     * @throws Exception \u88c5\u914d\u8fd0\u884c\u6d4b\u8bd5\u6240\u9700\u7684\u7ec4\u4ef6\u65f6\u5931\u8d25
+     * 验证<code>CacheKit.getCache(name)</code> 与…为同一实例 <code>caller</code>，<code>CacheKit.get(name, "caller-entry")</code> 等于 <code>"loaded"</code>。
+     *
+     * @throws Exception 装配运行测试所需的组件时失败
      */
     @Test
     void shutdownPreservesCallerReplacementAndLoadingCache() throws Exception {
@@ -432,8 +467,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>login("alice").isEmpty()</code>\u4e3a\u5047\uff0c<code>SubjectKit.subjectProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>previousProvider</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>login("alice").isEmpty()</code>为假，<code>SubjectKit.subjectProvider</code> 与…为同一实例 <code>previousProvider</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void disabledCacheStillRunsAndStopsNativeAuth() throws Exception {
@@ -452,8 +488,9 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>start(catalog(), occupied.getLocalPort())</code> \u629b\u51fa <code>Exception.class</code>\uff0c<code>io.ddd4j.core.util.SubjectKit.subjectProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>prior</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>start(catalog(), occupied.getLocalPort())</code> 抛出 <code>Exception.class</code>，<code>io.ddd4j.core.util.SubjectKit.subjectProvider</code> 与…为同一实例 <code>prior</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void failedBindRestoresPriorSubjectOwner() throws Exception {

@@ -11,33 +11,44 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.Path;
 
-/** Quarkus \u5546\u54c1\u4ea4\u6613 HTTP \u5165\u53e3\uff0c\u63a5\u5165\u793a\u4f8b\u7684\u547d\u4ee4\u603b\u7ebf\u53ca\u8ba2\u5355\u6295\u5f71\u3002 */
+/**
+ * Quarkus 商品交易 HTTP 入口，接入示例的命令总线及订单投影。
+ */
 @io.quarkus.runtime.Startup
 @Singleton
 @Path("/orders/catalog")
 public class CatalogTradeResource extends CatalogCqrsResource {
-    /** \u8ba2\u5355\u5e42\u7b49\u62e6\u622a\u5668\u67e5\u8be2\u7684\u672c\u5730\u7f13\u5b58\u540d\u79f0\u3002 */
+    /**
+     * 订单幂等拦截器查询的本地缓存名称。
+     */
     private static final String CACHE_NAME = "ddd4j-web-idempotency";
-    /** \u5f53\u524d\u8d44\u6e90\u521b\u5efa\u4e14\u8d1f\u8d23\u6ce8\u9500\u7684\u5e42\u7b49\u8bf7\u6c42\u7f13\u5b58\u3002 */
+    /**
+     * 当前资源创建且负责注销的幂等请求缓存。
+     */
     private Cache<String, Object> ownedCache;
 
     /**
-     * \u4f7f\u7528\u7ed9\u5b9a\u547d\u4ee4\u6267\u884c\u5668\u548c\u547d\u4ee4\u603b\u7ebf\u88c5\u914d\u5546\u54c1\u4ea4\u6613\u5165\u53e3\u3002
-     * @param executor \u6ce8\u518c\u5230\u547d\u4ee4\u603b\u7ebf\u7684\u5546\u54c1\u4ea4\u6613\u547d\u4ee4\u6267\u884c\u5668
-     * @param commands \u793a\u4f8b\u6846\u67b6\u88c5\u914d\u7684\u547d\u4ee4\u603b\u7ebf
+     * 使用给定命令执行器和命令总线装配商品交易入口。
+     *
+     * @param executor 注册到命令总线的商品交易命令执行器
+     * @param commands 示例框架装配的命令总线
      */
     @Inject
     public CatalogTradeResource(CatalogCommandExecutor executor, CommandBus commands) {
         super(new CatalogCqrs(executor.api(), commands));
     }
 
-    /** \u6ce8\u518c\u5904\u7406\u5e42\u7b49\u8bf7\u6c42\u7684\u672c\u5730\u7f13\u5b58\uff0c\u4fdd\u7559\u672c\u8d44\u6e90\u521b\u5efa\u7684\u7f13\u5b58\u5f15\u7528\u3002 */
+    /**
+     * 注册处理幂等请求的本地缓存，保留本资源创建的缓存引用。
+     */
     @PostConstruct
     void registerIdempotencyCache() {
         ownedCache = CacheKit.buildLocalIfAbsent(CACHE_NAME, 300L);
     }
 
-    /** \u4ec5\u6ce8\u9500\u7531\u672c\u8d44\u6e90\u6ce8\u518c\u7684\u5e42\u7b49\u8bf7\u6c42\u7f13\u5b58\u3002 */
+    /**
+     * 仅注销由本资源注册的幂等请求缓存。
+     */
     @PreDestroy
     void closeIdempotencyCache() {
         CacheKit.unregisterLocalIfOwned(CACHE_NAME, ownedCache);

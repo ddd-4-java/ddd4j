@@ -49,21 +49,23 @@ import java.util.Objects;
 @Slf4j
 public final class JavalinSample {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>JavalinSample</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>JavalinSample</code> 实例。
+     */
     private JavalinSample() {
     }
 
-    /** @param args \u542f\u52a8\u53c2\u6570 */
+    /**
+     * @param args 启动参数
+     */
     public static void main(String[] args) {
         JavalinApplication application = startBasic(Integer.getInteger("sample.port", 7000));
         log.info("Javalin catalog trade started at http://localhost:{}", application.app().port());
     }
 
     /**
-     * 执行 <code>start</code>，调用 <code>CatalogRuntime.start</code>。
-     *
-     * @param port HTTP \u76d1\u542c\u7aef\u53e3
-     * @return \u5df2\u542f\u52a8\u7684 Javalin \u5e94\u7528
+     * @param port HTTP 监听端口
+     * @return 已启动的 Javalin 应用
      */
     public static JavalinApplication start(int port) {
         return start(port, CatalogRuntime.start(), true);
@@ -80,11 +82,12 @@ public final class JavalinSample {
     }
 
     /**
-     * \u88c5\u914d\u5546\u54c1\u4ea4\u6613\u8def\u7531\u5e76\u542f\u52a8 Javalin\uff0c\u53ef\u542f\u7528\u5185\u5b58\u8ba4\u8bc1\u6f14\u793a\u3002
-     * @param port \u76d1\u542c\u7aef\u53e3
-     * @param catalog \u5df2\u88c5\u914d\u7684\u5546\u54c1\u4ea4\u6613\u64cd\u4f5c
-     * @param demoAuth \u662f\u5426\u542f\u7528\u5185\u5b58\u8ba4\u8bc1\u6f14\u793a
-     * @return \u6301\u6709 HTTP \u670d\u52a1\u548c\u8fd0\u884c\u8d44\u6e90\u7684\u5e94\u7528\u5b9e\u4f8b
+     * 装配商品交易路由并启动 Javalin，可启用内存认证演示。
+     *
+     * @param port     监听端口
+     * @param catalog  已装配的商品交易操作
+     * @param demoAuth 是否启用内存认证演示
+     * @return 持有 HTTP 服务和运行资源的应用实例
      */
     public static JavalinApplication start(int port, CatalogEndpoints catalog, boolean demoAuth) {
         DomainEventPublisher eventPublisher = new GuiceDomainEventPublisher(new EventBus("catalog-trade"));
@@ -126,9 +129,10 @@ public final class JavalinSample {
     }
 
     /**
-     * \u505c\u6b62 Javalin \u5e94\u7528\u5e76\u91ca\u653e\u5f53\u524d\u793a\u4f8b\u7684\u7ec4\u4ef6\u6ce8\u518c\u3002
-     * @param app \u5f53\u524d\u62e5\u6709\u8def\u7531\u7684 Javalin \u5e94\u7528
-     * @param spiScope \u6301\u6709\u5e94\u7528\u6240\u6ce8\u518c\u5e95\u5c42\u7ec4\u4ef6\u7684\u4f5c\u7528\u57df
+     * 停止 Javalin 应用并释放当前示例的组件注册。
+     *
+     * @param app      当前拥有路由的 Javalin 应用
+     * @param spiScope 持有应用所注册底层组件的作用域
      */
     private static void stop(Javalin app, SpiRegistrationScope spiScope) {
         try (ThreadContext.Scope callerContext = ThreadContext.open();
@@ -144,21 +148,25 @@ public final class JavalinSample {
      */
     public final static class JavalinApplication implements AutoCloseable {
 
-        /** \u5f53\u524d\u793a\u4f8b\u62e5\u6709\u7684 Javalin \u5e94\u7528\u3002 */
+        /**
+         * 当前示例拥有的 Javalin 应用。
+         */
         private final Javalin app;
 
-        /** \u5f53\u524d\u793a\u4f8b\u7b7e\u53d1\u6216\u8fd4\u56de\u5ba2\u6237\u7aef\u7684\u4f1a\u8bdd\u4ee4\u724c\u3002 */
+        /**
+         * 当前示例签发或返回客户端的会话令牌。
+         */
         private final String token;
 
-        /** \u7ba1\u7406\u5f53\u524d\u793a\u4f8b\u6216\u6d4b\u8bd5\u6240\u62e5\u6709\u7684 SPI \u6ce8\u518c\u8d44\u6e90\u3002 */
+        /**
+         * 管理当前示例或测试所拥有的 SPI 注册资源。
+         */
         private final SpiRegistrationScope spiScope;
 
         /**
-         * 初始化 <code>JavalinApplication</code> 使用的 <code>app</code>、<code>token</code>、<code>spiScope</code>。
-         *
-         * @param app Javalin \u670d\u52a1\u5b9e\u4f8b
-         * @param token \u6f14\u793a\u767b\u5f55\u4ee4\u724c
-         * @param spiScope SPI \u6ce8\u518c\u4f5c\u7528\u57df
+         * @param app      Javalin 服务实例
+         * @param token    演示登录令牌
+         * @param spiScope SPI 注册作用域
          */
         public JavalinApplication(Javalin app, String token, SpiRegistrationScope spiScope) {
             Objects.requireNonNull(app, "app must not be null");
@@ -179,17 +187,23 @@ public final class JavalinSample {
             stop(app, spiScope);
         }
 
-        /** @return Javalin \u670d\u52a1\u5b9e\u4f8b */
+        /**
+         * @return Javalin 服务实例
+         */
         public Javalin app() {
             return app;
         }
 
-        /** @return \u6f14\u793a\u767b\u5f55\u4ee4\u724c */
+        /**
+         * @return 演示登录令牌
+         */
         public String token() {
             return token;
         }
 
-        /** @return SPI \u6ce8\u518c\u4f5c\u7528\u57df */
+        /**
+         * @return SPI 注册作用域
+         */
         public SpiRegistrationScope spiScope() {
             return spiScope;
         }

@@ -51,7 +51,9 @@ import java.util.stream.Collectors;
  */
 public class AuthorizationController {
 
-    /** \u6267\u884c\u57fa\u4e8e\u89d2\u8272\u7684\u6388\u6743\u4e0e\u5206\u914d\u64cd\u4f5c\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 执行基于角色的授权与分配操作的应用服务。
+     */
     private final RbacService rbacService;
 
     /**
@@ -67,10 +69,10 @@ public class AuthorizationController {
     // ============================ User CRUD ============================
 
     /**
-     * \u6570\u7ec4 \u2192 Set \u8f6c\u6362\uff08\u4fdd\u7559\u987a\u5e8f\uff09\u3002
+     * 数组 → Set 转换（保留顺序）。
      *
-     * @param arr \u5f85\u8f6c\u6362\u7684\u6570\u7ec4
-     * @return \u6570\u7ec4\u4e2d\u7684\u4e0d\u540c\u5143\u7d20\u7ec4\u6210\u7684\u96c6\u5408
+     * @param arr 待转换的数组
+     * @return 数组中的不同元素组成的集合
      */
     private static Set<String> toSet(String[] arr) {
         if (Objects.isNull(arr)) {
@@ -84,9 +86,10 @@ public class AuthorizationController {
     }
 
     /**
-     * \u628a\u8d26\u53f7\u5b9e\u4f53\u6620\u5c04\u4e3a\u4e0d\u542b\u53e3\u4ee4\u7684\u5bf9\u5916\u7ed3\u679c\u3002
-     * @param user \u5f85\u4fdd\u5b58\u6216\u5bf9\u5916\u8fd4\u56de\u7684\u8d26\u53f7\u5b9e\u4f53
-     * @return \u8d26\u53f7\u5c55\u793a\u5bf9\u8c61
+     * 把账号实体映射为不含口令的对外结果。
+     *
+     * @param user 待保存或对外返回的账号实体
+     * @return 账号展示对象
      */
     private static UserView toUserView(User user) {
         return new UserView(user.loginId(), user.displayName(),
@@ -95,18 +98,20 @@ public class AuthorizationController {
     }
 
     /**
-     * \u628a\u89d2\u8272\u5b9e\u4f53\u53ca\u5176\u5206\u914d\u6743\u9650\u6620\u5c04\u4e3a\u5bf9\u5916\u7ed3\u679c\u3002
-     * @param role \u5f85\u4fdd\u5b58\u6216\u5bf9\u5916\u8fd4\u56de\u7684\u89d2\u8272\u5b9e\u4f53
-     * @return \u89d2\u8272\u5c55\u793a\u5bf9\u8c61
+     * 把角色实体及其分配权限映射为对外结果。
+     *
+     * @param role 待保存或对外返回的角色实体
+     * @return 角色展示对象
      */
     private static RoleView toRoleView(Role role) {
         return new RoleView(role.code(), role.name(), new LinkedHashSet<>(role.permissions()));
     }
 
     /**
-     * \u628a\u6743\u9650\u5b9e\u4f53\u6620\u5c04\u4e3a\u5bf9\u5916\u8fd4\u56de\u7684\u6743\u9650\u8bf4\u660e\u3002
-     * @param permission \u5f85\u4fdd\u5b58\u6216\u5bf9\u5916\u8fd4\u56de\u7684\u6743\u9650\u5b9e\u4f53
-     * @return \u6743\u9650\u5c55\u793a\u5bf9\u8c61
+     * 把权限实体映射为对外返回的权限说明。
+     *
+     * @param permission 待保存或对外返回的权限实体
+     * @return 权限展示对象
      */
     private static PermissionView toPermissionView(Permission permission) {
         return new PermissionView(permission.code(), permission.description());
@@ -303,10 +308,10 @@ public class AuthorizationController {
     }
 
     /**
-     * \u6821\u9a8c\u5f53\u524d\u4f1a\u8bdd\u662f\u5426\u4e3a admin \u89d2\u8272\uff0c\u5426\u5219\u76f4\u63a5\u8fd4\u56de 403 \u54cd\u5e94\u3002
+     * 校验当前会话是否为 admin 角色，否则直接返回 403 响应。
      *
-     * @param ctx \u7528\u4e8e\u8bfb\u53d6\u8ba4\u8bc1\u4e0a\u4e0b\u6587\u7684\u5f53\u524d\u8bf7\u6c42
-     * @return \u5f53\u524d\u4e3b\u4f53\u62e5\u6709\u7ba1\u7406\u5458\u89d2\u8272\u65f6\u8fd4\u56de true\uff0c\u62d2\u7edd\u8bf7\u6c42\u540e\u8fd4\u56de false
+     * @param ctx 用于读取认证上下文的当前请求
+     * @return 当前主体拥有管理员角色时返回 true，拒绝请求后返回 false
      */
     private boolean requireAdmin(Context ctx) {
         if (!SubjectKit.hasRole("admin")) {
@@ -325,23 +330,35 @@ public class AuthorizationController {
     @NoArgsConstructor
     public static class CreateUserRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u7528\u6765\u8bc6\u522b\u8d26\u53f7\u7684\u767b\u5f55\u6807\u8bc6\u3002 */
+        /**
+         * 用来识别账号的登录标识。
+         */
         private String loginId;
 
-        /** \u5f53\u524d\u767b\u5f55\u6216\u8d26\u53f7\u521b\u5efa\u8bf7\u6c42\u63d0\u4f9b\u7684\u53e3\u4ee4\u3002 */
+        /**
+         * 当前登录或账号创建请求提供的口令。
+         */
         @ToString.Exclude
         private String password;
 
-        /** \u8d26\u53f7\u5728\u793a\u4f8b\u63a5\u53e3\u4e2d\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 账号在示例接口中使用的显示名称。
+         */
         private String displayName;
 
-        /** \u5f53\u524d\u8d26\u53f7\u6301\u6709\u6216\u5f85\u5206\u914d\u7684\u89d2\u8272\u7f16\u7801\u3002 */
+        /**
+         * 当前账号持有或待分配的角色编码。
+         */
         private String[] roles;
 
-        /** \u5f53\u524d\u89d2\u8272\u6216\u4e3b\u4f53\u5173\u8054\u7684\u6743\u9650\u7f16\u7801\u3002 */
+        /**
+         * 当前角色或主体关联的权限编码。
+         */
         private String[] permissions;
 
         /**
@@ -421,20 +438,30 @@ public class AuthorizationController {
     @NoArgsConstructor
     public static class UpdateUserRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u8d26\u53f7\u5728\u793a\u4f8b\u63a5\u53e3\u4e2d\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 账号在示例接口中使用的显示名称。
+         */
         private String displayName;
 
-        /** \u5f53\u524d\u767b\u5f55\u6216\u8d26\u53f7\u521b\u5efa\u8bf7\u6c42\u63d0\u4f9b\u7684\u53e3\u4ee4\u3002 */
+        /**
+         * 当前登录或账号创建请求提供的口令。
+         */
         @ToString.Exclude
         private String password;
 
-        /** \u5f53\u524d\u8d26\u53f7\u6301\u6709\u6216\u5f85\u5206\u914d\u7684\u89d2\u8272\u7f16\u7801\u3002 */
+        /**
+         * 当前账号持有或待分配的角色编码。
+         */
         private String[] roles;
 
-        /** \u5f53\u524d\u89d2\u8272\u6216\u4e3b\u4f53\u5173\u8054\u7684\u6743\u9650\u7f16\u7801\u3002 */
+        /**
+         * 当前角色或主体关联的权限编码。
+         */
         private String[] permissions;
 
         /**
@@ -502,16 +529,24 @@ public class AuthorizationController {
     @NoArgsConstructor
     public static class CreateRoleRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+        /**
+         * 当前请求或结果使用的业务编码。
+         */
         private String code;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 当前请求或结果使用的显示名称。
+         */
         private String name;
 
-        /** \u5f53\u524d\u89d2\u8272\u6216\u4e3b\u4f53\u5173\u8054\u7684\u6743\u9650\u7f16\u7801\u3002 */
+        /**
+         * 当前角色或主体关联的权限编码。
+         */
         private String[] permissions;
 
         /**
@@ -567,13 +602,19 @@ public class AuthorizationController {
     @NoArgsConstructor
     public static class UpdateRoleRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 当前请求或结果使用的显示名称。
+         */
         private String name;
 
-        /** \u5f53\u524d\u89d2\u8272\u6216\u4e3b\u4f53\u5173\u8054\u7684\u6743\u9650\u7f16\u7801\u3002 */
+        /**
+         * 当前角色或主体关联的权限编码。
+         */
         private String[] permissions;
 
         /**
@@ -617,13 +658,19 @@ public class AuthorizationController {
     @NoArgsConstructor
     public static class CreatePermissionRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+        /**
+         * 当前请求或结果使用的业务编码。
+         */
         private String code;
 
-        /** \u5f53\u524d\u89d2\u8272\u6216\u6743\u9650\u5b9a\u4e49\u7684\u8bf4\u660e\u3002 */
+        /**
+         * 当前角色或权限定义的说明。
+         */
         private String description;
 
         /**
@@ -665,19 +712,29 @@ public class AuthorizationController {
      */
     public final static class UserView {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u7528\u6765\u8bc6\u522b\u8d26\u53f7\u7684\u767b\u5f55\u6807\u8bc6\u3002 */
+        /**
+         * 用来识别账号的登录标识。
+         */
         private final String loginId;
 
-        /** \u8d26\u53f7\u5728\u793a\u4f8b\u63a5\u53e3\u4e2d\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 账号在示例接口中使用的显示名称。
+         */
         private final String displayName;
 
-        /** \u5f53\u524d\u8d26\u53f7\u6301\u6709\u6216\u5f85\u5206\u914d\u7684\u89d2\u8272\u7f16\u7801\u3002 */
+        /**
+         * 当前账号持有或待分配的角色编码。
+         */
         private final Set<String> roles;
 
-        /** \u5bf9\u5916\u8fd4\u56de\u7684\u8d26\u53f7\u6743\u9650\u7f16\u7801\u96c6\u5408\u3002 */
+        /**
+         * 对外返回的账号权限编码集合。
+         */
         private final Set<String> permissions;
 
         /**
@@ -696,22 +753,30 @@ public class AuthorizationController {
             this.permissions = permissions;
         }
 
-        /** @return \u767b\u5f55\u6807\u8bc6 */
+        /**
+         * @return 登录标识
+         */
         public String getLoginId() {
             return loginId;
         }
 
-        /** @return \u663e\u793a\u540d\u79f0 */
+        /**
+         * @return 显示名称
+         */
         public String getDisplayName() {
             return displayName;
         }
 
-        /** @return \u89d2\u8272\u7f16\u7801\u96c6\u5408 */
+        /**
+         * @return 角色编码集合
+         */
         public Set<String> getRoles() {
             return roles;
         }
 
-        /** @return \u6743\u9650\u7f16\u7801\u96c6\u5408 */
+        /**
+         * @return 权限编码集合
+         */
         public Set<String> getPermissions() {
             return permissions;
         }
@@ -807,16 +872,24 @@ public class AuthorizationController {
      */
     public final static class RoleView {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+        /**
+         * 当前请求或结果使用的业务编码。
+         */
         private final String code;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 当前请求或结果使用的显示名称。
+         */
         private final String name;
 
-        /** \u5bf9\u5916\u8fd4\u56de\u7684\u89d2\u8272\u6743\u9650\u7f16\u7801\u96c6\u5408\u3002 */
+        /**
+         * 对外返回的角色权限编码集合。
+         */
         private final Set<String> permissions;
 
         /**
@@ -833,17 +906,23 @@ public class AuthorizationController {
             this.permissions = permissions;
         }
 
-        /** @return \u89d2\u8272\u7f16\u7801 */
+        /**
+         * @return 角色编码
+         */
         public String getCode() {
             return code;
         }
 
-        /** @return \u89d2\u8272\u540d\u79f0 */
+        /**
+         * @return 角色名称
+         */
         public String getName() {
             return name;
         }
 
-        /** @return \u6743\u9650\u7f16\u7801\u96c6\u5408 */
+        /**
+         * @return 权限编码集合
+         */
         public Set<String> getPermissions() {
             return permissions;
         }
@@ -928,13 +1007,19 @@ public class AuthorizationController {
      */
     public final static class PermissionView {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+        /**
+         * 当前请求或结果使用的业务编码。
+         */
         private final String code;
 
-        /** \u5bf9\u5916\u8fd4\u56de\u7684\u6743\u9650\u63cf\u8ff0\u3002 */
+        /**
+         * 对外返回的权限描述。
+         */
         private final String description;
 
         /**
@@ -949,12 +1034,16 @@ public class AuthorizationController {
             this.description = description;
         }
 
-        /** @return \u6743\u9650\u7f16\u7801 */
+        /**
+         * @return 权限编码
+         */
         public String getCode() {
             return code;
         }
 
-        /** @return \u6743\u9650\u63cf\u8ff0 */
+        /**
+         * @return 权限描述
+         */
         public String getDescription() {
             return description;
         }

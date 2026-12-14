@@ -65,9 +65,9 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
     public static final String SESSION_KEY_CONFIG = "ddd4j:auth:sessionConfig";
 
     /**
-     * \u5f53\u524d\u7ebf\u7a0b\u7ed1\u5b9a\u7684 Shiro Subject\u3002
+     * 当前线程绑定的 Shiro Subject。
      *
-     * @return \u5f53\u524d\u7ebf\u7a0b\u4e0a\u7684 Shiro \u4e3b\u4f53
+     * @return 当前线程上的 Shiro 主体
      */
     private Subject shiroSubject() {
         try {
@@ -115,7 +115,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>getPrincipal()</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>     AuthPrincipal 子类型
      * @param loginId 登录账号 ID
      * @return 给定登录标识关联的主体
      */
@@ -138,7 +138,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>getPrincipal()</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>        AuthPrincipal 子类型
      * @param tokenValue 会话凭证（Token / SessionId）
      * @return 给定令牌关联的主体
      */
@@ -153,7 +153,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>getPrincipal()</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>   AuthPrincipal 子类型
      * @param token 会话凭证
      * @return 实际返回<code>getPrincipal()</code>
      */
@@ -184,7 +184,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>isPermitted(permission)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId    用户账号 ID
      * @param permission 权限标识
      * @return 请求的权限被授予时为真
      */
@@ -219,7 +219,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>isPermitted(permissions)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 请求的权限被授予时为真
      */
@@ -253,7 +253,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>isPermittedAll(permissions)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 所有请求权限都被授予时为真
      */
@@ -291,7 +291,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>isPermittedAny(permissions)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 至少有一项请求权限被授予时为真
      */
@@ -321,7 +321,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>hasRole(roleIdentifier)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId        用户账号 ID
      * @param roleIdentifier 角色标识
      * @return 具有指定角色时为真
      */
@@ -356,7 +356,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>hasRoles(roleIdentifiers)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 实际返回<code>hasRoles(roleIdentifiers)</code>
      */
@@ -394,7 +394,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>hasAnyRole(roleIdentifiers)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 至少具有一个指定角色时为真
      */
@@ -425,7 +425,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>hasAllRole(roleIdentifiers)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 具有全部指定角色时为真
      */
@@ -497,7 +497,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      *
      * <p>Shiro 实现调用 <code>isTrustDeviceId(deviceId)</code>。</p>
      *
-     * @param userId 用户 ID
+     * @param userId   用户 ID
      * @param deviceId 设备标识
      * @return 实际返回<code>isTrustDeviceId(deviceId)</code>
      */
@@ -564,7 +564,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
      * <p>Shiro 实现调用 <code>shiroSubject()</code>。</p>
      *
      * @param tokenValue 会话凭证
-     * @param key 扩展属性键
+     * @param key        扩展属性键
      * @return 根据执行路径返回<code>session.getAttribute(key)</code>、<code>null</code>
      */
     @Override

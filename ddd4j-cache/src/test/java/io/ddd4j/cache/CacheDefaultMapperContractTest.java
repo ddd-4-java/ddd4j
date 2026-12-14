@@ -14,12 +14,15 @@ import java.lang.reflect.Proxy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** \u9a8c\u8bc1\u7f13\u5b58\u9002\u914d\u5668\u7684\u9ed8\u8ba4 JSON \u6620\u5c04\u5668\u7701\u7565\u7a7a\u5c5e\u6027\u3002 */
+/**
+ * 验证缓存适配器的默认 JSON 映射器省略空属性。
+ */
 class CacheDefaultMapperContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>json</code> \u5305\u542b <code>"present"</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u3001\u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>json</code> 包含 <code>"present"</code>。
+     *
+     * @throws Exception 反射访问被测成员、处理测试数据的序列化时失败
      */
     @Test
     void adapterDefaultMappersOmitNullProperties() throws Exception {
@@ -42,10 +45,11 @@ class CacheDefaultMapperContractTest {
     }
 
     /**
-     * \u521b\u5efa\u6307\u5b9a\u63a5\u53e3\u7684\u52a8\u6001\u4ee3\u7406\u4f9b\u7f13\u5b58\u9002\u914d\u5668\u6784\u9020\u4f7f\u7528\u3002
-     * @param <T> \u5ba2\u6237\u7aef\u63a5\u53e3\u7c7b\u578b
-     * @param type \u4ee3\u7406\u5b9e\u73b0\u7684\u5ba2\u6237\u7aef\u63a5\u53e3
-     * @return \u65e0\u9700\u5b9e\u9645\u7f51\u7edc\u8fde\u63a5\u7684\u5ba2\u6237\u7aef\u4ee3\u7406
+     * 创建指定接口的动态代理供缓存适配器构造使用。
+     *
+     * @param <T>  客户端接口类型
+     * @param type 代理实现的客户端接口
+     * @return 无需实际网络连接的客户端代理
      */
     @SuppressWarnings("unchecked")
     private static <T> T client(Class<T> type) {
@@ -55,11 +59,14 @@ class CacheDefaultMapperContractTest {
                 });
     }
 
-    /** \u540c\u65f6\u63d0\u4f9b\u6709\u503c\u5c5e\u6027\u548c\u7f3a\u5931\u5c5e\u6027\u7684\u5e8f\u5217\u5316\u6d4b\u8bd5\u6837\u672c\u3002 */
+    /**
+     * 同时提供有值属性和缺失属性的序列化测试样本。
+     */
     public static final class NullableValue {
 
         /**
-         * \u4e3a\u5f53\u524d\u7528\u4f8b\u63d0\u4f9b\u56fa\u5b9a\u7684 <code>getPresent</code> \u8fd4\u56de\u503c\u3002
+         * 为当前用例提供固定的 <code>getPresent</code> 返回值。
+         *
          * @return <code>"value"</code>
          */
         public String getPresent() {
@@ -67,7 +74,8 @@ class CacheDefaultMapperContractTest {
         }
 
         /**
-         * \u4e3a\u5f53\u524d\u7528\u4f8b\u63d0\u4f9b\u56fa\u5b9a\u7684 <code>getMissing</code> \u8fd4\u56de\u503c\u3002
+         * 为当前用例提供固定的 <code>getMissing</code> 返回值。
+         *
          * @return <code>null</code>
          */
         public String getMissing() {

@@ -21,23 +21,34 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-/** \u901a\u8fc7 <code>start()</code>\u3001<code>app.addApplicationListener()</code>\u3001<code>payload.getPayload()</code> \u9a8c\u8bc1 <code>SpringCatalogCqrsHttp</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>start()</code>、<code>app.addApplicationListener()</code>、<code>payload.getPayload()</code> 验证 <code>SpringCatalogCqrsHttp</code> 的运行行为。
+ */
 @Testcontainers
 class SpringCatalogCqrsHttpTest {
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 MySQL 服务的容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
 
-    /** \u53d1\u9001\u5408\u540c\u6d4b\u8bd5\u8bf7\u6c42\u7684 HTTP \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 发送合同测试请求的 HTTP 客户端。
+     */
     private final HttpClient http = HttpClient.newHttpClient();
-    /** \u8d1f\u8d23\u8f6c\u6362\u6d4b\u8bd5\u6216\u534f\u8bae\u6b63\u6587\u4e2d JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 负责转换测试或协议正文中 JSON 数据的 Jackson 映射器。
+     */
     private final ObjectMapper json = new ObjectMapper();
-    /** \u4e1a\u52a1\u6570\u636e\u6216\u8ba4\u8bc1\u8bf7\u6c42\u6240\u5c5e\u7684\u6d4b\u8bd5\u79df\u6237\u3002 */
+    /**
+     * 业务数据或认证请求所属的测试租户。
+     */
     private final String tenant = UUID.randomUUID().toString().substring(0, 20);
 
     /**
-     * \u9a8c\u8bc1<code>app.getBeansOfType(CommandBus.class).size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>events.size()</code> \u7b49\u4e8e <code>1</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>app.getBeansOfType(CommandBus.class).size()</code> 等于 <code>1</code>，<code>events.size()</code> 等于 <code>1</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables() throws Exception {
@@ -101,8 +112,9 @@ class SpringCatalogCqrsHttpTest {
     }
 
     /**
-     * \u8c03\u7528 <code>SpringApplication.run()</code>\u3001<code>MYSQL.getJdbcUrl()</code>\u3001<code>MYSQL.getUsername()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>ServletWebServerApplicationContext</code> \u7ed3\u679c
+     * 调用 <code>SpringApplication.run()</code>、<code>MYSQL.getJdbcUrl()</code>、<code>MYSQL.getUsername()</code> 执行当前夹具操作。
+     *
+     * @return 提供给后续契约断言的 <code>ServletWebServerApplicationContext</code> 结果
      */
     private ConfigurableWebServerApplicationContext start() {
         return (ConfigurableWebServerApplicationContext) SpringApplication.run(SpringCqrsSampleApplication.class,

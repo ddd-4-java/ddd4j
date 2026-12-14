@@ -36,19 +36,19 @@ import java.util.Objects;
 public final class ActivemqKit {
 
     /**
-     * \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>ActivemqKit</code> \u5b9e\u4f8b\u3002
+     * 限制调用方直接创建 <code>ActivemqKit</code> 实例。
      */
     private ActivemqKit() {
     }
 
     /**
-     * \u62fc\u63a5\u7269\u7406\u5730\u5740\uff1a{@code namespace.topic[.tag]}\uff0c
-     *  \u652f\u6301 {@code queue:} / {@code topic:} \u524d\u7f00\u5f3a\u5236\u7c7b\u578b\u3002
+     * 拼接物理地址：{@code namespace.topic[.tag]}，
+     * 支持 {@code queue:} / {@code topic:} 前缀强制类型。
      *
-     * @param namespace \u6d88\u606f\u547d\u540d\u7a7a\u95f4
-     * @param topic \u4e3b\u9898\u540d\u79f0
-     * @param tag \u6d88\u606f\u6807\u7b7e
-     * @return \u7269\u7406\u76ee\u7684\u5730\u540d\u79f0
+     * @param namespace 消息命名空间
+     * @param topic     主题名称
+     * @param tag       消息标签
+     * @return 物理目的地名称
      */
     public static String resolvePhysical(String namespace, String topic, String tag) {
         String base = StrKit.hasText(topic) ? topic : "ddd4j.default.topic";
@@ -59,12 +59,12 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u6839\u636e\u7269\u7406\u5730\u5740\u524d\u7f00\u521b\u5efa JMS Destination\u3002
+     * 根据物理地址前缀创建 JMS Destination。
      *
-     * @param session JMS \u4f1a\u8bdd
-     * @param physical \u7269\u7406\u76ee\u7684\u5730\u540d\u79f0
-     * @return JMS \u76ee\u7684\u5730
-     * @throws JMSException \u521b\u5efa\u76ee\u7684\u5730\u5931\u8d25\u65f6\u629b\u51fa
+     * @param session  JMS 会话
+     * @param physical 物理目的地名称
+     * @return JMS 目的地
+     * @throws JMSException 创建目的地失败时抛出
      */
     public static Destination createDestination(Session session, String physical) throws JMSException {
         if (physical.startsWith("queue:")) {
@@ -77,11 +77,11 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u4ece JMS Message \u63d0\u53d6 payload \u5b57\u7b26\u4e32\uff08\u517c\u5bb9 BytesMessage / TextMessage\uff09\u3002
+     * 从 JMS Message 提取 payload 字符串（兼容 BytesMessage / TextMessage）。
      *
-     * @param message JMS \u6d88\u606f
-     * @return \u6d88\u606f\u6587\u672c
-     * @throws JMSException \u8bfb\u53d6\u6d88\u606f\u5931\u8d25\u65f6\u629b\u51fa
+     * @param message JMS 消息
+     * @return 消息文本
+     * @throws JMSException 读取消息失败时抛出
      */
     public static String extractPayload(Message message) throws JMSException {
         if (message instanceof BytesMessage bm) {
@@ -97,11 +97,11 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u5b89\u5168\u8bfb\u53d6 JMS String \u5c5e\u6027\uff08\u5f02\u5e38\u8fd4\u56de null\uff09\u3002
+     * 安全读取 JMS String 属性（异常返回 null）。
      *
-     * @param message JMS \u6d88\u606f
-     * @param key \u5c5e\u6027\u540d
-     * @return \u5c5e\u6027\u503c\uff1b\u8bfb\u53d6\u5931\u8d25\u65f6\u8fd4\u56de {@code null}
+     * @param message JMS 消息
+     * @param key     属性名
+     * @return 属性值；读取失败时返回 {@code null}
      */
     public static String stringProperty(Message message, String key) {
         try {
@@ -112,10 +112,10 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u8bfb\u53d6 JMS MessageID\uff0c\u5f02\u5e38\u8fd4\u56de null\u3002
+     * 读取 JMS MessageID，异常返回 null。
      *
-     * @param message JMS \u6d88\u606f
-     * @return \u6d88\u606f\u6807\u8bc6\uff1b\u8bfb\u53d6\u5931\u8d25\u65f6\u8fd4\u56de {@code null}
+     * @param message JMS 消息
+     * @return 消息标识；读取失败时返回 {@code null}
      */
     public static String messageIdOf(Message message) {
         try {
@@ -126,10 +126,10 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u8bfb\u53d6 JMS CorrelationID\uff0c\u5f02\u5e38\u8fd4\u56de null\u3002
+     * 读取 JMS CorrelationID，异常返回 null。
      *
-     * @param message JMS \u6d88\u606f
-     * @return \u5173\u8054\u6807\u8bc6\uff1b\u8bfb\u53d6\u5931\u8d25\u65f6\u8fd4\u56de {@code null}
+     * @param message JMS 消息
+     * @return 关联标识；读取失败时返回 {@code null}
      */
     public static String correlationIdOf(Message message) {
         try {
@@ -140,10 +140,10 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u628a JMS MessageID \u54c8\u5e0c\u4e3a long \u6295\u9012\u6807\u7b7e\uff0c\u5f02\u5e38\u8fd4\u56de 0\u3002
+     * 把 JMS MessageID 哈希为 long 投递标签，异常返回 0。
      *
-     * @param message JMS \u6d88\u606f
-     * @return \u6d88\u606f\u6807\u8bc6\u7684\u54c8\u5e0c\u503c\uff1b\u8bfb\u53d6\u5931\u8d25\u65f6\u8fd4\u56de 0
+     * @param message JMS 消息
+     * @return 消息标识的哈希值；读取失败时返回 0
      */
     public static long messageIdHash(Message message) {
         try {

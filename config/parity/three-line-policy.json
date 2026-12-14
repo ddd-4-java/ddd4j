@@ -286,14 +286,14 @@
         "21": "9955cae7a19bb5c04c0f03a1dc1f2d5c7511c167d01c305cd56e5f24a7585e25"
       },
       "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/io/ddd4j/sample/dropwizard/NativeDefaultTest.java": {
-        "8": "9117c3ca29e761c07b9469f078ab8105e536c517458580a99c0f8c627b6f1975",
+        "8": "75ceff42bf87bf90a887332e862ab6af83e3e6d020992bc767d42269a95f763a",
         "17": "4662af42ca59c0af6b744c9659e81696d76270e8a9ee9fc8937bda94d2f241fd",
-        "21": "47707847f1589e80fbb946ed891e0b73129529b4e146659265d555e88285c371"
+        "21": "4662af42ca59c0af6b744c9659e81696d76270e8a9ee9fc8937bda94d2f241fd"
       },
       "ddd4j-samples/ddd4j-sample-dropwizard/src/main/java/io/ddd4j/sample/dropwizard/DropwizardOrderApplication.java": {
-        "8": "a9d2eb6dd812508f5b1e4b6d86a51b335c9272179676a9153106ba03123b4485",
+        "8": "5cf2bfb62d00320a422c20813d9753db4b210c74b60496119af2f062433ec9df",
         "17": "6d4ad8f617d8c89886556b1d72b1f7d8831e0a0337caed1dea529a2842caa080",
-        "21": "7d8a5d749888cab4733905f609d73bf2f3b86fed0d5cca84e0a0928ae58cd882"
+        "21": "6d4ad8f617d8c89886556b1d72b1f7d8831e0a0337caed1dea529a2842caa080"
       },
       "ddd4j-samples/ddd4j-sample-dropwizard/src/main/resources/dropwizard-order.yml": {
         "8": "45f8f54b9a41f11a7a1f6d5f7a57135c69b0820f9843938e75ae308356185495",
@@ -1934,7 +1934,7 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/util/BeanKit.java",
       "sourceSha256": [
-        "c4cb2c58c91f64f8ca9bcafbc028f8f72ea082e1a87396959ad4b4ac6e1fa8b2",
+        "7396562063117dc43a31f5d2e7ab0d784b22258c057c81d51c71881711d381bd",
         "e960070aadee59dc00816c455c7ec5433e745c20dfc09b0afe7182b34c868121",
         "e960070aadee59dc00816c455c7ec5433e745c20dfc09b0afe7182b34c868121"
       ],
@@ -1945,9 +1945,9 @@
     {
       "path": "ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/DefaultWebFluxConfiguration.java",
       "sourceSha256": [
-        "4ba910d61a36f29ded9193594ab32f4b938f9adb3fb4af7cc981649738e66eee",
+        "1925a1cf28667b26a1e12ed2dc3bcd179adb706c79539807a2ab065379142d5d",
         "94608b9e8ba8a3fcb2cd0775bb0d9d29ca11ad348d4d0a4c3290444e0d74a182",
-        "4a0fe28f5e43461856bed2c9c7274ad3953580d405f73b07dad7d391325b21bf"
+        "94608b9e8ba8a3fcb2cd0775bb0d9d29ca11ad348d4d0a4c3290444e0d74a182"
       ],
       "evidence": "ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/DefaultWebFluxConfigurationRequestContextTest.java",
       "reason": "Java 8 使用本线 Reactor contextWrite 保持 Easy4J 的 ServerWebExchange、请求和响应键。Java 17/21 使用本线 Easy4J 默认过滤器。三线真实 Reactor 测试核对下游对象身份、外层键保留和作用域退出。",
@@ -1960,15 +1960,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/java/io/ddd4j/sample/helidon/satoken/SaHttpContext.java",
       "sourceSha256": [
-        "0c3a24ef367e951fd83cdef680f4be29c6b559382a131f020f43b6194e506c58",
+        "1ff7cc60167e255c90e22d0bd2afefda0b8eab55005747512dcf6838d17630cf",
         "c1caa515ccaf41e75c00e3a9e46dc83cd2a9343d1227028a94690b8c63c7ea59",
-        "e13669f473b1cd39aedc8e1bd2147b92633f784e5f90b42a4ae875301880ca10"
+        "c1caa515ccaf41e75c00e3a9e46dc83cd2a9343d1227028a94690b8c63c7ea59"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/test/java/io/ddd4j/sample/helidon/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "ce39d62e431605779af1170851a453a0ff16adbf8972ebc6948f23a270e8f342",
+        "8": "f803d54ab7486f06d4996c34fcbee85c4996350a79730f3da88f0ba0291cf2d0",
         "17": "f0e8b80b571254cde05f3c816d7a5d37f53a759b044c22bd69ca6eb5a7327e8a",
-        "21": "118de03ce253b99e137b59497319d83b4b6218c40575719459a8a9b138141708"
+        "21": "a88980e3ce773a82d1348445aad58b9972ac1c04fb9f76df85be6161e5530ad7"
       },
       "reason": "Java 8 的 Helidon 1 Jersey 请求属性不支持删除，SaStorage 使用请求作用域内的 Map。高两线使用 Jakarta 请求属性。三线真实 HTTP 共同验证 Bearer 鉴权、主体查询、退出失效和断连恢复。测试的客户端、集合写法和 JSON 构造遵循本线 JDK 与 Jackson API。"
     },
@@ -1981,9 +1981,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "dfd15881a025f87ba2aa173c7d2010212e3c8bb7630238620ded88657cc4b252",
+        "8": "5a26d9f1ccec530780cfef2ce4ff3395b5ee19ee5695692f89c19eedbafca7d9",
         "17": "2e48f2e5e326a5f335384ef4398348e5ded3008a7f63070ba8357b8691fda13a",
-        "21": "c25f2913c5544cdb311eba7270f4611107cd9cd979c7f29b93e17b4b44b5b342"
+        "21": "56d991df07dd2dd6b9810ac5eb1a45d33515999de8faeb45717b3945ebb1d613"
       },
       "reason": "Java 8 Jersey 使用 javax，Java 17 和 21 使用 Jakarta。三线通过真实 HTTP 的订单鉴权、三种 Bearer 写法、退出失效和断连清理。测试的客户端、集合写法和 JSON 构造遵循本线 JDK 与 Jackson API。"
     },
@@ -1996,9 +1996,9 @@
         "9ead747cc54e3dcb276afe122520a9f76398a3eb35365531c8d516aea925e9a8"
       ],
       "testSha256ByJdk": {
-        "8": "f7abbe5bd0d7aa3bed7d225af359f966b07ddce697c9328ca5a3f0513a08eaeb",
+        "8": "01dfde9d1f6db824d64fa80ce357f17ee9d8fcb24e927cbc4711b6a6f9bb3e2f",
         "17": "cec5de9b610a29b87a2aa72f5b52e8c3aba6dd6c4386f15cd37c6b89fa1ed6cd",
-        "21": "442798a8e085cee954afc11a5624ccaa76f9e52e5ad6898be4de4dd79e47036c"
+        "21": "4739b72cc6d1801128ca41417a5addb42c62e2b9357b00f6a73858cfafcb613e"
       },
       "reason": "低线在已匹配的控制器上使用 Micronaut 3 方法拦截器，高线使用 Micronaut 4 路由过滤器。三线均以原生 HTTP 验证未匹配路由、参数校验顺序、Bearer 方案与订单权限。",
       "jdk8Source": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuthInterceptor.java"
@@ -2012,9 +2012,9 @@
         "7cecd52c81dc9bba52b175133c824ddd2e013825dd15a8a5aa9a444c555d7fcb"
       ],
       "testSha256ByJdk": {
-        "8": "054861a6399250b7463ad240d90584d6c8e2d9c3b24a4ff4ba4c83c41ff9bf9b",
+        "8": "64a4a697229b998103889aa8835e07a93dade89d99a6050a5d5499fbc163aeba",
         "17": "b9ef0fb6519015a6a3f67e2a7aee9a9ece2d5ebf99933ab8540200b148bc7da1",
-        "21": "599dd51ebcbf9070e9f3502a5f161f0d28719a55e4781be68b88ccd881080688"
+        "21": "99459e73afa1d3c46100029bbfdffc8765ba620d52c1f8419d64048e379a0f3f"
       },
       "reason": "低线在已匹配的控制器上使用 Micronaut 3 方法拦截器，高线使用 Micronaut 4 路由过滤器。三线均以原生 HTTP 验证未匹配路由、参数校验顺序、Bearer 方案与订单权限。",
       "jdk8Source": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthInterceptor.java"
@@ -2022,30 +2022,30 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard/src/main/java/io/ddd4j/sample/dropwizard/DropwizardOrderApplication.java",
       "sourceSha256": [
-        "a9d2eb6dd812508f5b1e4b6d86a51b335c9272179676a9153106ba03123b4485",
+        "5cf2bfb62d00320a422c20813d9753db4b210c74b60496119af2f062433ec9df",
         "6d4ad8f617d8c89886556b1d72b1f7d8831e0a0337caed1dea529a2842caa080",
-        "7d8a5d749888cab4733905f609d73bf2f3b86fed0d5cca84e0a0928ae58cd882"
+        "6d4ad8f617d8c89886556b1d72b1f7d8831e0a0337caed1dea529a2842caa080"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard/src/test/java/io/ddd4j/sample/dropwizard/NativeDefaultTest.java",
       "testSha256ByJdk": {
-        "8": "9117c3ca29e761c07b9469f078ab8105e536c517458580a99c0f8c627b6f1975",
+        "8": "75ceff42bf87bf90a887332e862ab6af83e3e6d020992bc767d42269a95f763a",
         "17": "4662af42ca59c0af6b744c9659e81696d76270e8a9ee9fc8937bda94d2f241fd",
-        "21": "47707847f1589e80fbb946ed891e0b73129529b4e146659265d555e88285c371"
+        "21": "4662af42ca59c0af6b744c9659e81696d76270e8a9ee9fc8937bda94d2f241fd"
       },
       "reason": "三线运行相同默认订单、显式 Bearer、缓存管理与启动回滚。Dropwizard 2 和高两线分别使用本线 Application、Bootstrap、Environment 包，三线均通过原生服务验证。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRuntimeConfig.java",
       "sourceSha256": [
-        "5647a4b56535b10be6d0bf4468616ed7be4121faf405be593d08dab834653ac7",
+        "4e744adfbdd14399a6ce0a0da8e64292f00fdaf130d8ffb8f5273f66badc94b7",
         "fa80098cbed3d7ed0c66ed46596f9a87955ba30deee52ec90eb939193f37f8af",
-        "642d28466db7d4cc1edc433106eb55c83f5056fbe4d32c01c99e497f4dded5f1"
+        "fa80098cbed3d7ed0c66ed46596f9a87955ba30deee52ec90eb939193f37f8af"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/test/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRuntimeOwnershipTest.java",
       "testSha256ByJdk": {
-        "8": "152c11caea96879fead6af19782134eee5086e7d2ed428c7ffbca95b2b077f47",
+        "8": "3c5c0ec6e9e69f40baaca1a3c25eab83e8824d209e1dbfe0eb46ac637ff040a0",
         "17": "3c5c0ec6e9e69f40baaca1a3c25eab83e8824d209e1dbfe0eb46ac637ff040a0",
-        "21": "152c11caea96879fead6af19782134eee5086e7d2ed428c7ffbca95b2b077f47"
+        "21": "3c5c0ec6e9e69f40baaca1a3c25eab83e8824d209e1dbfe0eb46ac637ff040a0"
       },
       "reason": "三线保留本线 CDI/Jakarta 命名空间和类型写法。真实 Shiro SDK 测试分别验证线程绑定与进程管理器不同、后续调用方接管两种场景，只释放本应用创建的管理器。"
     },
@@ -2112,90 +2112,90 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/main/java/io/ddd4j/sample/dropwizard/satoken/NativeAuth.java",
       "sourceSha256": [
-        "3a476828c42faaf564d36a571463758de8c08239df9240e3e5c191a00b01860b",
+        "5a2c98af10b590cee53bc48d95919ac8f5917e90959ef7ba3c827bf0fac91626",
         "b56041e64cfdd28c876c765ae9b12c0584296e4db95ae89dc00e67d7d9b16551",
-        "45dae9b32f8bd6d3cc176d0b6bf651257af9eaf71d8530f651f096454c486e95"
+        "b56041e64cfdd28c876c765ae9b12c0584296e4db95ae89dc00e67d7d9b16551"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthOwnershipTest.java",
       "testSha256ByJdk": {
-        "8": "a704e4ad81d2e0164b285a42450ae67fa1916148e2f75abcab6d46e894e844c6",
+        "8": "44e04d21aa92bf8ae6a55af9c6e2bd73c34985dfbd84cddd6d8579bbbd56bb56",
         "17": "6be20cab5646acb37c915accb68502ed178abc0e7dc57aea77f6c9e7f6280db2",
-        "21": "7e0e99c1bd3a7cc6e2d64abf01e1e3dbf1380d9dc39d7f722475625f035deb8c"
+        "21": "6be20cab5646acb37c915accb68502ed178abc0e7dc57aea77f6c9e7f6280db2"
       },
       "reason": "Java 8 使用 Guava 集合和显式类型。三线原生验证凭证完整性、登录、角色权限、会话退出，以及前任与替换引擎的所有权恢复。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/main/java/io/ddd4j/sample/dropwizard/satoken/DropwizardSaTokenApplication.java",
       "sourceSha256": [
-        "52916f4e9644fed3570e1ac1c226cd5feb54491204e56b6a2be47f752a29e15c",
+        "b4376fc6fd0992476dda3a1ab2a7d5a4d3ac517500a935a59d63d08c4ea9abab",
         "6e7ec17570465e258a7c62ff271c19c6f7031869da1b15b9b5e34a5b45132c57",
-        "3c9d48370982ac86f17561ada4d170af8eab9355edcda8c5ecf85c9b9df15ac3"
+        "6e7ec17570465e258a7c62ff271c19c6f7031869da1b15b9b5e34a5b45132c57"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "1b9c2ad9bb7be193c0b74f5d7dfdfdc80a4d578af5c31ff6613286dc6c54da2c",
+        "8": "3f3b212a4c118663745aa72c2fc3a7e6b45701ecf43e0c69350dec245a919bf6",
         "17": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6",
-        "21": "4616fd8b27aaf3e54def8f353e8d2d1c796aea7a9a85a14a98e3380874ec3bf3"
+        "21": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6"
       },
       "reason": "三线实际鉴权与关闭测试覆盖原生框架入口、可选 Web 幂等缓存和调用方缓存归属，按本线 Dropwizard 和 Jersey 版本适配。真实独立 HTTP 连接覆盖 Bearer 大小写、分隔空格和登出撤销。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/main/java/io/ddd4j/sample/dropwizard/satoken/NativeRequestFilter.java",
       "sourceSha256": [
-        "e2596f46a0499a4b87ed1087905f7730dfe2f016d3a86e17252b612c57b3b4fe",
+        "c132ea9030a80f498d24f5273be222d1c9d68049b3658ec6ffe07034d409aa6c",
         "b676dda97d37fe9d683f1e11ec5df62ab6fdcf25c9c9c9a676d1a025d948e853",
-        "204663181d27e80b66af89b5d482c7db338b37feafb263534711f4c98d27b3ed"
+        "b676dda97d37fe9d683f1e11ec5df62ab6fdcf25c9c9c9a676d1a025d948e853"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "1b9c2ad9bb7be193c0b74f5d7dfdfdc80a4d578af5c31ff6613286dc6c54da2c",
+        "8": "3f3b212a4c118663745aa72c2fc3a7e6b45701ecf43e0c69350dec245a919bf6",
         "17": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6",
-        "21": "4616fd8b27aaf3e54def8f353e8d2d1c796aea7a9a85a14a98e3380874ec3bf3"
+        "21": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6"
       },
       "reason": "使用各线 javax 或 Jakarta Servlet 类型及局部变量写法。三线真实请求通过原生过滤器，验证权限或业务失败后工作线程上下文恢复。真实独立 HTTP 连接覆盖 Bearer 大小写和登出撤销。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/main/java/io/ddd4j/sample/dropwizard/shiro/NativeAuth.java",
       "sourceSha256": [
-        "a449321cc216d8e9233fd19448a1de2f48533111ea8ab0d57a0e71309fcaaeaf",
+        "72567b8a188acf4d51566f40edfd79c6d1da66ffa275eacbc01e3c471e00a82c",
         "810093b84342bd3e15831033dcaa516b54be8468ab42234d150f00a5ea950ebd",
-        "2b34a7d9becc61744d682d4262358aacdcb25f8d4b420865e3acb75fb72c667a"
+        "810093b84342bd3e15831033dcaa516b54be8468ab42234d150f00a5ea950ebd"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthOwnershipTest.java",
       "testSha256ByJdk": {
-        "8": "2b6383ffa9dcbac62e9645ee8402d4ac5a4b37946b7eb3f9bc7884e20b922d1c",
+        "8": "59b3305df99224625411b5c0ad12da7f99fec2658aaa72f2e11abe434274e606",
         "17": "7fe5c5ef387336a568869253775af857a6e9fc9f1d6788f6c86352a7c65b3b5f",
-        "21": "c6230b2641cebdd7e0aeb875d8e00d114903ef3087f948d28a5eb8bec01e60f4"
+        "21": "7fe5c5ef387336a568869253775af857a6e9fc9f1d6788f6c86352a7c65b3b5f"
       },
       "reason": "Java 8 使用 Guava 集合和显式类型。三线原生验证凭证完整性、登录、角色权限、会话退出，以及前任与替换引擎的所有权恢复。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/main/java/io/ddd4j/sample/dropwizard/shiro/DropwizardShiroApplication.java",
       "sourceSha256": [
-        "b9ab41d0d8f1b9c0ed098429aa28f3390802996cd17050b27ef1227f4e03eab6",
+        "47390fffaa0e64f79eee661b55b2ddfc65f24b13213fb5529d98f2a6e26b2583",
         "629487e55941fc50de86e0ad90122c7ff0c18c33338aef5cb9aecbc9d15f9e4c",
-        "5fa621ab6d100e7109f931aa3372a041e702e8fd885051ac96ab3abe7f878220"
+        "629487e55941fc50de86e0ad90122c7ff0c18c33338aef5cb9aecbc9d15f9e4c"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "36bb137be0652487ea56e043be0be7e692f740692ae5234b1fb3b0b61b3598fc",
+        "8": "a0a22163bfa45ec552c696d6f4944bc9e35aa1ffffc96cb5c5892cfdbdf1ad4d",
         "17": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847",
-        "21": "bbc6334cf912acb9715fdafbeab5db2b4ef8c31f3636f0ec78478f7fd18cc3c8"
+        "21": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847"
       },
       "reason": "三线实际鉴权与关闭测试覆盖原生框架入口、可选 Web 幂等缓存和调用方缓存归属，按本线 Dropwizard 和 Jersey 版本适配。真实独立 HTTP 连接覆盖 Bearer 大小写、分隔空格和登出撤销。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/main/java/io/ddd4j/sample/dropwizard/shiro/NativeRequestFilter.java",
       "sourceSha256": [
-        "e293b6b71aa941b9984372857ffda675291e9883c05a8b6d7f8c9ec5eb937c20",
+        "6dce057eed919dcc856761bad220feec59ea837bc4d504fee3ee826b5f605801",
         "d79f1327ac2f06c5a6a13d56b540fab7aede7bbb07782b2465c9c08a72a535a5",
-        "5cc7be89bc302a404a7828276a474b64d4ecbe8cce2ffd4323e5188f22e650cb"
+        "d79f1327ac2f06c5a6a13d56b540fab7aede7bbb07782b2465c9c08a72a535a5"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "36bb137be0652487ea56e043be0be7e692f740692ae5234b1fb3b0b61b3598fc",
+        "8": "a0a22163bfa45ec552c696d6f4944bc9e35aa1ffffc96cb5c5892cfdbdf1ad4d",
         "17": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847",
-        "21": "bbc6334cf912acb9715fdafbeab5db2b4ef8c31f3636f0ec78478f7fd18cc3c8"
+        "21": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847"
       },
       "reason": "使用各线 javax 或 Jakarta Servlet 类型及局部变量写法。三线真实请求通过原生过滤器，验证权限或业务失败后工作线程上下文恢复。真实独立 HTTP 连接覆盖 Bearer 大小写和登出撤销。"
     },
@@ -2208,78 +2208,78 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "36bb137be0652487ea56e043be0be7e692f740692ae5234b1fb3b0b61b3598fc",
+        "8": "a0a22163bfa45ec552c696d6f4944bc9e35aa1ffffc96cb5c5892cfdbdf1ad4d",
         "17": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847",
-        "21": "bbc6334cf912acb9715fdafbeab5db2b4ef8c31f3636f0ec78478f7fd18cc3c8"
+        "21": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847"
       },
       "reason": "使用本线请求类型和显式或推导的 Shiro Subject.Builder。三线真实会话读写和被拒绝请求验证原生 Subject 及业务上下文在工作完成时恢复。真实独立 HTTP 连接覆盖 Bearer 大小写、分隔空格和登出撤销。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx-satoken/src/main/java/io/ddd4j/sample/vertx/satoken/NativeAuth.java",
       "sourceSha256": [
-        "e92bd4db66f282c810ae1ea437da80959dae9169c6c5a5f60f4402bd3ae408fa",
+        "3efadd02dfc976eefb214c6dc0a0cfeaec800f0d4867b2377711fb8d0db04aad",
         "3186da293dc06827c1dd1a0f1b2c2150ba7d0b7be0795f6defc05b32167dbfe9",
-        "16586a2c70dcbeae59b34e54c70f2f9c7d9facfcbe574ff7de53050dace030c8"
+        "f6d622abb6902d535f2c1db3cccdf34ff7ce35de4be69c64358d0e714712fa77"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-vertx-satoken/src/test/java/io/ddd4j/sample/vertx/satoken/NativeAuthOwnershipTest.java",
       "testSha256ByJdk": {
-        "8": "3893cfea60fe15783103d89328b4e5ba6940982e40b43744deb862cb01a7faa2",
+        "8": "a4ca8b3f6f1f163804162b8512c773dad551121a636f0f832520f8e29df9dc8d",
         "17": "3142cb4480e8a03f089f7a850d76da5973dffab74dfde38849b93b51d0fa1c60",
-        "21": "747549b44f3066b8a9a283932c28251f69458111c4adc569b38e1a2a19c3e74b"
+        "21": "3142cb4480e8a03f089f7a850d76da5973dffab74dfde38849b93b51d0fa1c60"
       },
       "reason": "Java 8 使用 Guava 集合和显式类型。三线原生验证凭证完整性、登录、角色权限、会话退出，以及前任与替换引擎的所有权恢复。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx-satoken/src/main/java/io/ddd4j/sample/vertx/satoken/VertxSaTokenApplication.java",
       "sourceSha256": [
-        "2f92cf7af9533a9f09da8abb59f4a29cb50557c6da3876f8b34144e049342f8f",
+        "688bd0d5d44cc1d30c0d142aa9ea6ad008c3e8e43e825a3133d873546709e613",
         "cf90539980cdcd830451e109352e05608e0f1745f5931bf5831754edb4e8d760",
-        "27edd5d510ac57cffc4b9abb564f080f958c9e14c99f4b03f344f2a251d259a7"
+        "a1ad6b4f01240bea92924a6a9e602c181fdeed9c20096c7ec1c28ee7b54f6e59"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-vertx-satoken/src/test/java/io/ddd4j/sample/vertx/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "fb44cc0c6abf452fd367ad837402c3ba998d7ad8864a6a3ae61a1384b51ddd4f",
+        "8": "8571eba65743f6231552e9e96e133255c8d4d8917f70ac2d493c100cc71d30de",
         "17": "5f18a6a285d10510e9eac3c63df8065b6d14ac2d4463b820735b5e65de19d07f",
-        "21": "9e0353533361e695e1eca157597ff99cdb5f423ae3e239b2b6d117aa4e16ed29"
+        "21": "5f18a6a285d10510e9eac3c63df8065b6d14ac2d4463b820735b5e65de19d07f"
       },
       "reason": "沿用各线原生框架入口、Java 8 集合及显式类型，三线真实 HTTP 验证权限、业务错误后清理、断连请求结束再关闭和启动失败后的原所有者恢复。校验 Bearer 方案大小写、分隔空格和实际工作线程主体。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx-shiro/src/main/java/io/ddd4j/sample/vertx/shiro/NativeAuth.java",
       "sourceSha256": [
-        "1a32a74dc4ff4b7190457c903ccaaebb272422a22fb9e29007eb96c16038536f",
+        "b91c7a60405686990a862673a7d5684e6d332f8e2ef2fa2ae909836a0c85f6ec",
         "97dbbb07cb7fb6f97fe19bd62fb0bbe9794f23aa0dd603ee80409595997ba25f",
-        "2b7031eefb3678b28d4e7131c71458f3856b912f80c8f1dcf3e41d52246f0896"
+        "97dbbb07cb7fb6f97fe19bd62fb0bbe9794f23aa0dd603ee80409595997ba25f"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-vertx-shiro/src/test/java/io/ddd4j/sample/vertx/shiro/NativeAuthOwnershipTest.java",
       "testSha256ByJdk": {
-        "8": "cbfae0b15ffb2fdab653360910402802e491fd8762518d27c0bd2a8efc7606de",
+        "8": "b28f4db0ec2cde6c7efd6d618d2f596bfc37b154380b63445638ee6d7045dfbe",
         "17": "af8b62a9d76cff860d094f694d0cb5de2067a6b3d2294a44870ba94ef87a6346",
-        "21": "f0c3da899ae24b73b47a99f2377d98a699abd8b7963dddee5ff61c46f23820c0"
+        "21": "af8b62a9d76cff860d094f694d0cb5de2067a6b3d2294a44870ba94ef87a6346"
       },
       "reason": "Java 8 使用 Guava 集合和显式类型。三线原生验证凭证完整性、登录、角色权限、会话退出，以及前任与替换引擎的所有权恢复。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx-shiro/src/main/java/io/ddd4j/sample/vertx/shiro/VertxShiroApplication.java",
       "sourceSha256": [
-        "d4dddefc67d765b56b26471b6cf1f9777cc8d8a0504bdeb6d99997b37ee57ced",
+        "663f5baec7a5a0720e8c6ae48589f8bf5a2b84730cd3bcce9c02366ae8f4f83e",
         "c7954d6414261ae30f6ae64f89a14c081e59fd498f504f02e58cc13b83b74b41",
-        "510e253885a166e23c1c8ce7ad8fdb4c7c17f3a3337372cf5a2dad0a79797f35"
+        "c7954d6414261ae30f6ae64f89a14c081e59fd498f504f02e58cc13b83b74b41"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-vertx-shiro/src/test/java/io/ddd4j/sample/vertx/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "b7fa050f1b54e2660cbaab6aab69aa64a9e5955ae3062825f1ab9af79304a64b",
+        "8": "2fbeca29cb3a6d50f368b838451df3d17a316468fe8f961621497e34d4665229",
         "17": "63ae670b2b6a2f157fa48a72e52bc28c6e9609a45bcf17d7dfb89c7e7126be75",
-        "21": "b382095eb5f0508f793a942365e4d739d5f387b177567b0a099b1bf74b49b839"
+        "21": "63ae670b2b6a2f157fa48a72e52bc28c6e9609a45bcf17d7dfb89c7e7126be75"
       },
       "reason": "沿用各线原生框架入口、Java 8 集合及显式类型，三线真实 HTTP 验证权限、业务错误后清理、断连请求结束再关闭和启动失败后的原所有者恢复。校验 Bearer 方案大小写、分隔空格和实际工作线程主体。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/rbac/controller/AuthorizationController.java",
       "sourceSha256": [
-        "46f75ea2f0003235c925634f1cbbbe0398b56b3267186bda5d90659839005afc",
         "8c2fdbc0ecc47ea792da2ce11d10b878a36d3a1f611fc0717ec66825cca17c63",
-        "ae29de2cda7d9416abe05c9a31fa34f83d0bc233a431140f323b830dc96b60b4"
+        "8c2fdbc0ecc47ea792da2ce11d10b878a36d3a1f611fc0717ec66825cca17c63",
+        "8c2fdbc0ecc47ea792da2ce11d10b878a36d3a1f611fc0717ec66825cca17c63"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/controller/UserRequestContractTest.java",
       "reason": "Java 8 使用 Lombok 及 Java8Maps，高两线显式实现。三线用户请求不在 toString 输出密码，用户、角色、权限的 Bean／组件、数组和值哈希契约通过。",
@@ -2308,9 +2308,9 @@
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/command/SpringCommandBusTest.java",
       "testSha256ByJdk": {
-        "8": "b28489296d005abb3173be75aea89eda9977eae8f581432e7d3edd2f4bdee131",
-        "17": "4dfbaaf152d6ad61e2399944db8cf9b50b4b83fdfcb5385d464c2fe25c4f365d",
-        "21": "db82157e29f7912f1ce30b211bb8cfd315253031540016393422571438d9fd72"
+        "8": "5fb03d8a54a02326de2a7e7451b97a9774779dcc765621e7e1b042b8721e2e36",
+        "17": "fa6b3852db98f3d6171535a11b1bdeedd71f96bbf3dea0c6c439db7ed1d6716e",
+        "21": "fa6b3852db98f3d6171535a11b1bdeedd71f96bbf3dea0c6c439db7ed1d6716e"
       },
       "reason": "各线统一命令路由、显式注册表和事务入口。JDK 8 使用 Java 8 只读集合快照；只在允许 SLF4J 的 2.x 输出已发现的命令类型数。通过组件扫描、注册表和事务回归验证实际分发。"
     },
@@ -2475,7 +2475,7 @@
       "sourceSha256": [
         "4fbfb6633acd57798501b00d85188e23799b1471e09cc0d06690cb34f9a104e3",
         "368654a8287ecab228a742a29fb330203b8d8d856326c543e9a880937b935cbc",
-        "bfe77c52eb238f63dc49af72b8db650cc5942c200c7dc61a3b64397250566073"
+        "368654a8287ecab228a742a29fb330203b8d8d856326c543e9a880937b935cbc"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/order/web/OrderControllerTest.java",
       "testSha256ByJdk": {
@@ -2488,15 +2488,15 @@
     {
       "path": "ddd4j-web/ddd4j-web-vertx/src/main/java/io/ddd4j/web/vertx/Ddd4jVertxWeb.java",
       "sourceSha256": [
-        "4161ca26a215581f069a3ed9d61087f088f6d9c3030f80d3924a6f85b9590dd6",
+        "ae67e8ffb907d0da0063c2e9a2a64ad903af0ae1385c4f6322d11a88431bc4ef",
         "77cdf385ac6e86ed153726ddb71ab4d229fcf7893928c3d57469a32b4290d99e",
-        "e6e9aa13ce9a357278bd70387c3d784bb870081626c1cddaebc74582fec303f4"
+        "cb6c5d47afe630a754e912dbfc537a3ef99eb48e9cba9dc641a2d9337b8ecf9c"
       ],
       "evidence": "ddd4j-web/ddd4j-web-vertx/src/test/java/io/ddd4j/web/vertx/Ddd4jVertxWebContractTest.java",
       "testSha256ByJdk": {
-        "8": "fecc0d4f4f9d80da562e469b6a3f52b4f5c367991653d10ff46c615e7ecb4225",
+        "8": "96158e30d7c0ace7e9691b7a109929db2d5ef4cce95f007bd2cb95fc334e1203",
         "17": "1f569e3022d1485c48324a2c70e3580f29ea4c83844520c74d872a888f2120f1",
-        "21": "b113109ad00f66908b6e3d0e480aa56e3ef63452ba173322e3c72f14c5b1eceb"
+        "21": "19cfafe190a4ff9e7dd351d65986bcf10b1a889e113d074cb6b1b1ecd99fb9b9"
       },
       "reason": "三线原生 Web 契约一致。请求提前响应后，Vert.x 工作线程释放迟到的幂等租约，业务未派发。JDK 8 和高两线保留各自集合、Optional 及日志写法。"
     },
@@ -2509,9 +2509,9 @@
       ],
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/ThreeLineWebParityTest.java",
       "testSha256ByJdk": {
-        "8": "23f925b4c61f4d6db33cde4acd677c7cc45c64bde6131c70f3d833199a6a1353",
+        "8": "f01124bc6d50a5f1afc33c75c1eaf36dc62be173faa3783ece084dba69559ea7",
         "17": "a2e808866ffb9e8fcfd7df48cd6b3186fcafacfd2395ae9f4cedf7fdbdaf71ff",
-        "21": "fa273c1ab9a4e2465cb0f88e4c9c88353b32823aad4a000d76a01f5992e82262"
+        "21": "0ea1eac2832372ebceb6e3425b040975f9832553d1ddd993d15016dfb452a539"
       },
       "reason": "三线 WebMVC 配置生产逻辑去掉平台导入及 Javadoc 后逐行一致；空 WebSocket 列表不再进入遍历分支。各线保留 javax/jakarta 与 Jackson 2/3 类型，ThreeLineWebParityTest 各 4 项通过；源码与测试按 SHA-256 锁定。"
     },
@@ -2524,9 +2524,9 @@
       ],
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/error/GlobalExceptionHandlerTest.java",
       "testSha256ByJdk": {
-        "8": "ab75766f1a002e267de83c823c33e67be918eb4b024719838241640764c4ed35",
+        "8": "50f7fc098dc1fadc77c41a308cb72852fecc3df7b86f7e0deb4821b1533b1f88",
         "17": "d5f4107e0c18b334f4563fa45287509a97f3384b216ad551ae5f2e54c92ead98",
-        "21": "738c5eb6dd36af25af089796c0cea82717b411b2891d872bafe86cfc8437523f"
+        "21": "efed4924a90a63433d61d28533e827735ed5a5af1b510b22185427d774ad52d2"
       },
       "reason": "三线保留共同异常映射与响应契约。JDK 8 保留 Spring 5 MVC 异常元数据和已发布构造器，高两线按 Spring 6/7 API 适配。GlobalExceptionHandlerTest 在 JDK 8/17/21 各通过 18/17/18 项，覆盖 Jackson 异常只登记一次和 405 业务响应。"
     },
@@ -2539,40 +2539,40 @@
       ],
       "evidence": "ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinWebContractTest.java",
       "testSha256ByJdk": {
-        "8": "678d3d2c4e20784c11e93c4463ee7294fb1a09b7d94c10e361851dd2d0c0f804",
+        "8": "9648447f1355553edcd91787aff1196279d654cbaf5b424540ffd4a66727bdf3",
         "17": "39513cedaae3b299d4a55e8e4b9c14ddb4ee4782b1a45e1d733e0afb984294bb",
-        "21": "2dbf7427ad68ddd89f09982b330bc5ddf8fb65177109130e2755a32404de671c"
+        "21": "f948d7fd87e57661fdb09fc4104a1ded220907638f8f98c44eabf1b5d8792888"
       },
       "reason": "按对应 Javalin 版本注册过滤器和路由，三线默认从 Servlet 连接读取对端地址。JDK 8 真实 HTTP 请求验证自定义 Javalin IP 解析器不能覆盖该地址。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/goods/domain/GoodsQuery.java",
       "sourceSha256": [
-        "ff8858d06c71c6b4f885c197e888633d6945afb665d31ebfdf93adbb086ea917",
+        "4a5d1223aa132cd6d2d85d5b22e938aa0e63ca923a29326d1be2d382dec546c6",
         "bfa9543b2d80e8ce3e0e84fc192b4f3d20866d62ba52a8b6987039ec4fc429e8",
-        "4f3dc1fbb144d6dfbc3e7599d2546e136a28cf648a5953f20f747dda57ac57ef"
+        "bfa9543b2d80e8ce3e0e84fc192b4f3d20866d62ba52a8b6987039ec4fc429e8"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/domain/GoodsQueryContractTest.java",
       "reason": "三线商品排序白名单、方向和非法字段忽略行为相同；JDK 8 保留传统 switch，JDK 17/21 保留箭头 switch。逐线源码与 2 项共同排序契约测试由 SHA-256 锁定。",
       "testSha256ByJdk": {
-        "8": "774dc1d930ef425daecc57ca017dfa448d2fa4baa1eb93ef23b8fc1d4f40f56f",
+        "8": "b565b0d4c96a83fc5d65a822993428d945d329c92db3b75fe5f682b3a8255f9c",
         "17": "b565b0d4c96a83fc5d65a822993428d945d329c92db3b75fe5f682b3a8255f9c",
-        "21": "774dc1d930ef425daecc57ca017dfa448d2fa4baa1eb93ef23b8fc1d4f40f56f"
+        "21": "b565b0d4c96a83fc5d65a822993428d945d329c92db3b75fe5f682b3a8255f9c"
       }
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/goods/domain/GoodsQuery.java",
       "sourceSha256": [
-        "9fffac85ccb53440e453a57de2fb9fec01d75182e74c73c9e4581b5b4921d71a",
+        "6ea5c4ffc110f334ac50c5af80f69c9c461b2dd11e82705b699eb3882cad425b",
         "e3dd230e2a1e0bf74e8b9ec24153b72a566428df9a38b4b39b1defcc0a19a93a",
-        "ef0e10c6d17d7229ad839108e8073b9587819ee3eca30ba2baad0103ccbdca72"
+        "e3dd230e2a1e0bf74e8b9ec24153b72a566428df9a38b4b39b1defcc0a19a93a"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/domain/GoodsQueryContractTest.java",
       "reason": "三线商品排序白名单、方向和非法字段忽略行为相同；JDK 8 保留传统 switch，JDK 17/21 保留箭头 switch。逐线源码与 2 项共同排序契约测试由 SHA-256 锁定。",
       "testSha256ByJdk": {
-        "8": "aff2c40ea1fe0c776c9894eec9b8f27d14138a47a1afb85aa24c0ebe072818b5",
+        "8": "f5bba706ee06bace19fc9c199fd9ce9f9376247dc4f450943715401523250302",
         "17": "f5bba706ee06bace19fc9c199fd9ce9f9376247dc4f450943715401523250302",
-        "21": "aff2c40ea1fe0c776c9894eec9b8f27d14138a47a1afb85aa24c0ebe072818b5"
+        "21": "f5bba706ee06bace19fc9c199fd9ce9f9376247dc4f450943715401523250302"
       }
     },
     {
@@ -2585,53 +2585,53 @@
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/domain/GoodsQueryContractTest.java",
       "reason": "三线商品排序白名单、方向和非法字段忽略行为相同；JDK 8 保留传统 switch，JDK 17/21 保留箭头 switch。逐线源码与 2 项共同排序契约测试由 SHA-256 锁定。",
       "testSha256ByJdk": {
-        "8": "57d3928472e6f58485ecc5df2b7484402d4bf442fa31a3dbe478c6037da94f97",
+        "8": "b69d8bea307da4f35877a9f76f4a32b1d0fee6b8fa2fa227f06cbec5f09ef3bf",
         "17": "b69d8bea307da4f35877a9f76f4a32b1d0fee6b8fa2fa227f06cbec5f09ef3bf",
-        "21": "57d3928472e6f58485ecc5df2b7484402d4bf442fa31a3dbe478c6037da94f97"
+        "21": "b69d8bea307da4f35877a9f76f4a32b1d0fee6b8fa2fa227f06cbec5f09ef3bf"
       }
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/main/java/io/ddd4j/sample/quarkus/shiro/goods/domain/GoodsQuery.java",
       "sourceSha256": [
-        "57c01788e185aa46793d25a7f6ccef6a9fda9f59981a983e790810cf2fc3c731",
+        "c31be0ae72b8baa571ad6d416db325d16e41da8675aef625bff48a76c13b2bf3",
         "e969cdc3130083eb6b35516c394e2062a7748ba584b10fd4f2c9d1433b819394",
-        "ee93e83c032fb4034f27bf7e76bed3f293e18d5bfc5d7408d1062a212f750ddd"
+        "e969cdc3130083eb6b35516c394e2062a7748ba584b10fd4f2c9d1433b819394"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/test/java/io/ddd4j/sample/quarkus/shiro/goods/domain/GoodsQueryContractTest.java",
       "reason": "三线商品排序白名单、方向和非法字段忽略行为相同；JDK 8 保留传统 switch，JDK 17/21 保留箭头 switch。逐线源码与 2 项共同排序契约测试由 SHA-256 锁定。",
       "testSha256ByJdk": {
-        "8": "96659d4298f5c4a27197b508af82d11e1992d862a649fbb19611f42c0e2e900f",
+        "8": "1b0e223265d85691f968794c291a3332e16e589dd96e623b0b547a7868a16792",
         "17": "1b0e223265d85691f968794c291a3332e16e589dd96e623b0b547a7868a16792",
-        "21": "96659d4298f5c4a27197b508af82d11e1992d862a649fbb19611f42c0e2e900f"
+        "21": "1b0e223265d85691f968794c291a3332e16e589dd96e623b0b547a7868a16792"
       }
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/main/java/io/ddd4j/sample/quarkus/satoken/goods/domain/GoodsQuery.java",
       "sourceSha256": [
-        "993f3383aca90c478a764474246891b9599e717412d364d2a342eea30fe126c3",
+        "477ca195b907d6c47d3b9ee45678f35c4d49eb92cfedeca2770e71251a149e7a",
         "c60740f67cba708e956f3fc6e9131b667e3b4964afdfaf8777674b45c66ff4cf",
-        "ac96a54f09600a7edbdf1c4ff0f813e294ab5aaf25a21fef940ff1b30576f5de"
+        "c60740f67cba708e956f3fc6e9131b667e3b4964afdfaf8777674b45c66ff4cf"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/test/java/io/ddd4j/sample/quarkus/satoken/goods/domain/GoodsQueryContractTest.java",
       "reason": "三线商品排序白名单、方向和非法字段忽略行为相同；JDK 8 保留传统 switch，JDK 17/21 保留箭头 switch。逐线源码与 2 项共同排序契约测试由 SHA-256 锁定。",
       "testSha256ByJdk": {
-        "8": "9de027dda3f2e7b92429e1c86a2185c7de53a33022a55e2e8ef5fabc75bb3aa2",
+        "8": "08b2ef1f1a67bc35c4fabd941bb00878c4ef94ea65f12221b703a441dd00207e",
         "17": "08b2ef1f1a67bc35c4fabd941bb00878c4ef94ea65f12221b703a441dd00207e",
-        "21": "9de027dda3f2e7b92429e1c86a2185c7de53a33022a55e2e8ef5fabc75bb3aa2"
+        "21": "08b2ef1f1a67bc35c4fabd941bb00878c4ef94ea65f12221b703a441dd00207e"
       }
     },
     {
       "path": "ddd4j-web/ddd4j-web-testkit/src/main/java/io/ddd4j/web/testkit/AbstractWebContractTest.java",
       "sourceSha256": [
-        "b69e61b01789619bc82d1bd8d47ea3f3338c0ab634ec752fb2dca44bdba5f33e",
+        "7bed63157269f5179225342b33217b1c092214ca3103d90adcf7c31b354174ad",
         "1c809435b5870e0e4b5592586553bbfae7d96118d1b795239b8da3686b056f41",
-        "094c8519f0e3c4f9937cfe62533de9a0069812992f270d452443081928e4571e"
+        "ec2d8015137b47111a824edb5b7ca136ce3bf0cba5f99dd1b87088300cf0833e"
       ],
       "evidence": "ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinWebContractTest.java",
       "testSha256ByJdk": {
-        "8": "678d3d2c4e20784c11e93c4463ee7294fb1a09b7d94c10e361851dd2d0c0f804",
+        "8": "9648447f1355553edcd91787aff1196279d654cbaf5b424540ffd4a66727bdf3",
         "17": "39513cedaae3b299d4a55e8e4b9c14ddb4ee4782b1a45e1d733e0afb984294bb",
-        "21": "2dbf7427ad68ddd89f09982b330bc5ddf8fb65177109130e2755a32404de671c"
+        "21": "f948d7fd87e57661fdb09fc4104a1ded220907638f8f98c44eabf1b5d8792888"
       },
       "reason": "三线 Web testkit 的成功响应、认证、上下文与幂等性契约相同；JDK 8 使用 Collections，JDK 17/21 使用 Map.of，JDK 21 使用 Jackson 3。逐线源码及继承基类的 Javalin Web 契约测试由 SHA-256 锁定。"
     },
@@ -2645,9 +2645,9 @@
       "evidence": "ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/Ddd4jVertxRuntimeTest.java",
       "reason": "原生 Vert.x 运行时的启动、上下文传播和关闭由三线共同测试验证。Java 8 的默认就绪集合使用 Collections.emptyList，高两线使用 List.of。 三线原生回归覆盖 LinkageError 启动失败的资源或 SPI 回退，原异常身份保持。",
       "testSha256ByJdk": {
-        "8": "365822f89bb0ec457534af19d552122c8a6ea369d3e1eb8ea4ea5d73e786f488",
+        "8": "55e803e8ba8bbaf196b9fb8170558ad06d8faf03d11f4c1c28757c47a24d4919",
         "17": "8986327aeda948b20bb72f55f380d13a68b6c36141364cbf5637c63b60bc38d4",
-        "21": "5393781ea2b0e71885641472185177d998b83f2edba626d24f8c0d7d6360021d"
+        "21": "8986327aeda948b20bb72f55f380d13a68b6c36141364cbf5637c63b60bc38d4"
       }
     },
     {
@@ -2683,69 +2683,69 @@
     {
       "path": "ddd4j-data/ddd4j-data-external/src/main/java/io/ddd4j/data/external/region/BaiduRegionTemplate.java",
       "sourceSha256": [
-        "1fc6896eb45a7de79d3c2dad3d3fa9a49e5e90633c8d21097ba7e00d3777c7d6",
+        "8b2a7a2eb29a6b5202c0e16b31eaaab3db152123538294c26ae1e33cff62787e",
         "ec781a63fccae414a41f07bba40ecfa91ee04152452bf2913db20b5e103972fa",
-        "c208f3ca7856fbb2982c6e9ef05c436701cb4f3f2924d126a60844206e98912f"
+        "969fdfd3e46139f8309cb79db3cff2e39e0a29686c17c6daabb55c02e0bc7866"
       ],
       "evidence": "ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/region/BaiduRegionHttpContractTest.java",
       "reason": "JDK 8 使用 Hutool HTTP，JDK 17/21 使用 java.net.http.HttpClient；三线同一 HTTP 契约测试验证 IP 校验、成功响应缓存与到期时间、供应商及 HTTP 错误不缓存",
       "testSha256ByJdk": {
-        "8": "9d2ab910ecc94bee5733122c6915201022aa393aa81473f8841926ecda03701a",
+        "8": "fa404cd521c7a7e4205056919404c7fb40afa86c912c0641065e74da34f91518",
         "17": "ae593eb0b654c66f7a3c33c1656fc6dadb8912c43f18de9d3bb4f4dd2535efcf",
-        "21": "9d2ab910ecc94bee5733122c6915201022aa393aa81473f8841926ecda03701a"
+        "21": "fa404cd521c7a7e4205056919404c7fb40afa86c912c0641065e74da34f91518"
       }
     },
     {
       "path": "ddd4j-data/ddd4j-data-external/src/main/java/io/ddd4j/data/external/region/PconlineRegionTemplate.java",
       "sourceSha256": [
-        "557146fe84602c4265d00e65aa64147bd3eb6f761002346d9263b92066027c87",
-        "136ce521862a9acb32e0a4acb9347ed3c1d08d3afaf59246d5c00a9bccea5bbf",
-        "fa932f92c2641d5bb3756ca4d34b459dec0aa47d7e5cacc4da81351b0f4062e2"
+        "c9a232bd0322160092eb6d985ec232d73983ab1c3a078f52cc8cba3d4ee521fd",
+        "9cb3392b648c8f68d6e4fcc531009c0eb1e898bb5766cb06a0ad3a23d58104ac",
+        "028ce17b3f58ab9539332de78e4e4719e4ac91c47ea580c68fc433a21f4e9cb9"
       ],
       "evidence": "ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/region/PconlineRegionHttpContractTest.java",
       "reason": "JDK 8 使用 Hutool HTTP 与谓词裁剪，保留 trim 的 ASCII 控制字符兼容，并补齐现代 Unicode 空白；JDK 17/21 使用 JDK HTTP 客户端与 String.strip。三线同一回环 HTTP 契约验证 IP 校验、缓存、失败回退与 Unicode 空白",
       "testSha256ByJdk": {
-        "8": "d5d82394a27dcb2786306278e8a89271924ec8c3c7c7bcf4832bd0886fab090e",
+        "8": "c2f1f61807c6c472bb803e9eb27fe6073f4db89252336a07c367140a03198c3c",
         "17": "6b8974a9198ee94e9153865105199312e112eff8a8140adc486205d5ddd2d8d1",
-        "21": "d5d82394a27dcb2786306278e8a89271924ec8c3c7c7bcf4832bd0886fab090e"
+        "21": "c2f1f61807c6c472bb803e9eb27fe6073f4db89252336a07c367140a03198c3c"
       }
     },
     {
       "path": "ddd4j-data/ddd4j-data-external/src/main/java/io/ddd4j/data/external/weather/WeatherTemplate.java",
       "sourceSha256": [
-        "e79794423541b28cd0f9bae2fdc5015bc21aeb748a78e88ff6ac216d4ff15738",
+        "41bd384b6e35c005c76b6d86583819453065e3028e338d706d3be1fd78798103",
         "b9d2e8d0d0c560f616719a6d17b08fb2c6921753a7c0ae77ac758e7eff9d359c",
-        "2cf67dc04e75490f7c0b43d4a7ea306c1b11b6b2292d7787c8cd805f7d8921f2"
+        "46a68ef33c49302ba3332233f5a0de2ce3680ead50b37e53d129c3261a2ded25"
       ],
       "evidence": "ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/weather/WeatherTemplateHttpContractTest.java",
       "reason": "JDK 8 使用 Hutool HTTP，JDK 17/21 使用 java.net.http.HttpClient；三线同一 HTTP 契约测试验证天气响应解析、成功缓存和失败不缓存",
       "testSha256ByJdk": {
-        "8": "d15924dd2aa8783c1f3ee7014057b31d53511e992af0949247bdfb559de7e73b",
+        "8": "b4ee141898c81d0a9459b0700f66fd4792ac4d88be6702470e9fbab1e078aaa4",
         "17": "4325262b5b5db222746287c59ccdc975e12e4226c9bfc875b5d4d1ab7ffe891c",
-        "21": "d15924dd2aa8783c1f3ee7014057b31d53511e992af0949247bdfb559de7e73b"
+        "21": "b4ee141898c81d0a9459b0700f66fd4792ac4d88be6702470e9fbab1e078aaa4"
       }
     },
     {
       "path": "ddd4j-data/ddd4j-data-external/src/main/java/io/ddd4j/data/external/geo/GeoBaiduTemplate.java",
       "sourceSha256": [
-        "9a318c5af8d02697f240edb43666c755801629b37eadc25dfdcab576bb943e88",
+        "0f972ef9ab29c8fe485ad5eb5c748f2560257bced98c6796b6b44780e947847e",
         "30b2c7ff7b6034be48e6b2edad84cd24629ea95d2a7a004acc6c29adf22c5f41",
-        "d7ff8bbc831cc5690639916dead63ea8cdf377c3ddf5caadc3b2e6a28628e16b"
+        "284340d4973940dada296f6735fd1a277fcff1ddf8c77f1a82a44d99a274d26b"
       ],
       "evidence": "ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/geo/GeoBaiduHttpContractTest.java",
       "reason": "JDK 8 使用 Hutool HTTP，JDK 17/21 使用 java.net.http.HttpClient；三线同一 HTTP 契约测试验证地址编码、坐标和 IP 解析、非成功响应以及供应商错误",
       "testSha256ByJdk": {
-        "8": "74e9f36b17e415284015d18d526ebc99a5bd95ec18cac62fcac1210e6d115c2c",
+        "8": "05a1fbdaa2286b0ea1f86e33d360cb54d37c44368f16d9d739a7fa4237e77cfc",
         "17": "9b28650c20b6bfba295fae4967dc95c41cc603544a0d32f0d10ee455fd7a8522",
-        "21": "74e9f36b17e415284015d18d526ebc99a5bd95ec18cac62fcac1210e6d115c2c"
+        "21": "05a1fbdaa2286b0ea1f86e33d360cb54d37c44368f16d9d739a7fa4237e77cfc"
       }
     },
     {
       "path": "ddd4j-mq/ddd4j-mq-rocketmq/src/main/java/io/ddd4j/mq/rocketmq/RocketMQClient.java",
       "sourceSha256": [
-        "036ab8d7475f8754ef4a6e8c5d28119333e27d4b6f264fa9ca0f418b2e51c33b",
+        "157b692366066e512fc49e2b7fd324d3236629bf1b1a082d73f0c7c0a20d439b",
         "57da82a20559e476ca1ec5f2e7400425d60aee9b32b139fc80464dd336e1979b",
-        "8b44a046935d04db90330d65c5ab1f97ab1405c0bdd87b01c971c93cc7cc1a5f"
+        "57da82a20559e476ca1ec5f2e7400425d60aee9b32b139fc80464dd336e1979b"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-rocketmq/src/test/java/io/ddd4j/mq/rocketmq/RocketMQPartitionKeyContractTest.java",
       "reason": "JDK 8 的分区键策略使用普通 switch，JDK 17/21 使用等价 switch 表达式；三线同一无 broker 契约测试验证全部五种策略及空事件回退",
@@ -2765,23 +2765,23 @@
       "evidence": "ddd4j-mq/ddd4j-mq-mqtt-mica/src/test/java/io/ddd4j/mq/mqttmica/MicaMqttPropertiesContractTest.java",
       "reason": "JDK 8 使用普通 switch，JDK 17/21 使用 switch 表达式；三线同一契约测试验证 QoS 0/1/2/未知值回退、客户端 ID 前缀和唯一性",
       "testSha256ByJdk": {
-        "8": "9632576d73343b67425ec0cd4784a8c813ec4529e5f43c30c72ea5c46fceec58",
+        "8": "8c90c528dc3066e95f610d824907d8862c69c2e7a905851a09df24fe5344330a",
         "17": "f83ef2fe5f7747987129bda28d616d7f0b2b4f924d3e923b134fbc9e44a028ba",
-        "21": "9632576d73343b67425ec0cd4784a8c813ec4529e5f43c30c72ea5c46fceec58"
+        "21": "8c90c528dc3066e95f610d824907d8862c69c2e7a905851a09df24fe5344330a"
       }
     },
     {
       "path": "ddd4j-data/ddd4j-data-crypto/src/main/java/io/ddd4j/data/crypto/strategy/FlksecCryptoStrategy.java",
       "sourceSha256": [
-        "241d6c2ef113435c067de54b4fb4b27e9574883ca6035fb8a0214710dbe7c323",
+        "2a97c3247590160215c60d0066d0b4f5467068fa1dae7ff1e2a0502bb25cda8a",
         "b70aa11972b72bdd85461b298a0f31e93914f9264fd8bfe92516379744911347",
-        "f56365b55f424864be6367289005bf63b80538a8f232ffe7a613f055765a7fbd"
+        "b04e1659f91ae6e4b82c937991753b48be5237aa29c15128872fa6b12d6cde68"
       ],
       "evidence": "ddd4j-data/ddd4j-data-crypto/src/test/java/io/ddd4j/data/crypto/strategy/FlksecCryptoHttpContractTest.java",
       "testSha256ByJdk": {
-        "8": "0aedbc14f45b953136f6ab881044dfcf254fa9f8ba9e150fc618f46b2b174be6",
+        "8": "ce680f072055fecf678723740b7ea166e01dea1b0c9e502552d351ef6a746bf8",
         "17": "ce026ea1f8dbc0ba6e733ff8a27b8f5da8e7fc95f9aa5f95a0074be78d6a945f",
-        "21": "af0a8993ee1db4f68bf56a2b35a8085a202e0b6bd9003f0dc2ec70dcd214f1ad"
+        "21": "fe2df468abfca46ab7bfb43f9ab6d98b77747a583ece96f11332af8a6c83f75e"
       },
       "reason": "JDK 8 使用 Hutool HTTP，JDK 17/21 使用 java.net.http.HttpClient，Jackson 2/3 也各自适配；三线同五个 HTTP 契约场景验证端点、编码输入、非成功状态、业务错误和远端结果"
     },
@@ -2818,15 +2818,15 @@
     {
       "path": "ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/error/GlobalErrorWebExceptionHandler.java",
       "sourceSha256": [
-        "6c66f2220a6e8da6bca65bfbe3547cd87a6eb8a48ba775fcd0780fa576329df8",
+        "d678f76015b17980467a9a468f7ba6d3ef629a50aaaf080ea199da4552e0d4fa",
         "b1c281149e2114656e7e72b0e2d5079ae54178d329ac20867059ce980f8ecda9",
-        "2f4a0c0ce8cc9c094d804ce9345df6422c193af84c70590a1f91eeafa7902d38"
+        "d1642817ddfa5f61218d1e5235e30bbeb58a057f78512ff6e47758b3c71d70bf"
       ],
       "evidence": "ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/Ddd4jWebFluxContractTest.java",
       "testSha256ByJdk": {
-        "8": "e9f817ac90c882f87ced61718e175b2902283511e37e48cc738dc5bbc3a41879",
+        "8": "3da4be098dbd379f4ec592f0254f1832b0c11adeade82107807497ca386ce53a",
         "17": "6890fe22ea2642fdc8307a4668f6e5d23a48c67f657b0341712be55e3166e5db",
-        "21": "d8f68621e8fff6c53f938700d6073c0a1e0e17377566aeb38bacae47848c510c"
+        "21": "0a2d9b58aad3f5d22ddc2955e8bcc705ee88595936137bd71768d12438ba8b69"
       },
       "reason": "Spring 5 WebFlux 以 setRawStatusCode 表示未枚举状态，Spring 6/7 用 HttpStatusCode.valueOf。三线用各自原生响应 API 断言实际 599 状态及对应响应体，并复验既有标准错误状态。 现用原生异常处理链和 OTel SDK 捕获同一请求的状态属性。"
     },
@@ -2970,7 +2970,7 @@
       "sourceSha256": [
         "420f256968a848a128f7706c5da457755d2bb56429ab2ec17d023bcae40d8736",
         "fc45a293767c9397f3c6bbc2b6b058de65ad9e8e27fa4ad703c1bb98d0dbb97d",
-        "5aeb36bce21d57dba4b0d7a98d86dbb28a7899367dd544d602a251fd6308d18a"
+        "fc45a293767c9397f3c6bbc2b6b058de65ad9e8e27fa4ad703c1bb98d0dbb97d"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-testkit/src/test/java/io/ddd4j/runtime/testkit/RuntimeFixturesContractTest.java",
       "reason": "JDK 8 使用不可修改集合包装，高两线使用 List.of 和 Map.of；三线共同测试锁定就绪项及服务注册表的内容和不可修改行为",
@@ -2998,9 +2998,9 @@
     {
       "path": "ddd4j-mq/ddd4j-mq-kafka/src/main/java/io/ddd4j/mq/kafka/KafkaMessageAcknowledgment.java",
       "sourceSha256": [
-        "6c1496549960e6d70e98c5391113b5f664114c90c6056548b4027598cb8950cc",
+        "c2c2c1937c48e054720a0e37f6627008f7c385430a70d78d935aecf6c161043e",
         "29ecf89fcd48ee42a0095903de192139ac2b5b02aa9d856706b9c32453c7728f",
-        "3cfef092b952d7def7b28404ff74548fdf5043aebc52087dd036b0c10343a92c"
+        "29ecf89fcd48ee42a0095903de192139ac2b5b02aa9d856706b9c32453c7728f"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-kafka/src/test/java/io/ddd4j/mq/kafka/KafkaAcknowledgmentContractTest.java",
       "reason": "三线共同测试验证 Kafka 确认提交准确分区及下一偏移量、提交失败保持可重试和稳定消息 ID；JDK 8 使用 singletonMap，高两线使用 Map.of，提交语义一致",
@@ -3118,15 +3118,15 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/repository/GuiceInMemoryProjectionPositionRepository.java",
       "sourceSha256": [
-        "6c82d9d9fb12d50d3bace935e1a6f949cd2ecd3c8db083d8e677c2a9462619c0",
+        "4063b81c56cdc180f5748afa0045336cee4392ab2e77b417c71990033c63600c",
         "33eda9d6de3d1f015c4e2fe98dbfb4dc48c50835211e0b3a3481ef36775df5c3",
-        "8197a81653277b44b2676d9e06cc72a6ca683597113862963042d7c77f0c3d8d"
+        "33eda9d6de3d1f015c4e2fe98dbfb4dc48c50835211e0b3a3481ef36775df5c3"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/repository/GuiceInMemoryProjectionPositionRepositoryTest.java",
       "testSha256ByJdk": {
-        "8": "89d504b0e3137ad56f7e39f084a6496303005f658ff147bca339f0a31985a44d",
+        "8": "7c41039e1f6ae6bb27a394787296c7625bd963e1f989a55ddfcb3950e8a03e43",
         "17": "8c2924eb0478aee911c85a4f07edd54d65c2112aa7fa4e94e580e67fe21e2be5",
-        "21": "89d504b0e3137ad56f7e39f084a6496303005f658ff147bca339f0a31985a44d"
+        "21": "7c41039e1f6ae6bb27a394787296c7625bd963e1f989a55ddfcb3950e8a03e43"
       },
       "reason": "JDK 8 包装不可修改副本，高两线使用 List.copyOf/Map.copyOf，保留各线原有列表查询 API。相同测试验证仓库清空后快照仍独立、不可修改。"
     },
@@ -3163,15 +3163,15 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/repository/jpa/QuarkusJpaProjectionPosition.java",
       "sourceSha256": [
-        "2abe0e3a219a1e329e81efa6e97c7f23282cba397a497861311dd18cd3356057",
+        "3f715aa4c7333f7cd77e1a6ac247b68de13b593dfd498ad0725d934f1a036f6d",
         "249b2a56652faf39d2f0b158a6d682c17594e3a6845a7980e3702fb1432d9bda",
-        "b76af3ca3028816adfd2512e45bad547dadafb5132f20b54f6e5a7859070d9a6"
+        "249b2a56652faf39d2f0b158a6d682c17594e3a6845a7980e3702fb1432d9bda"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/repository/jpa/QuarkusJpaProjectionPositionTest.java",
       "testSha256ByJdk": {
-        "8": "dc0191f3ef4a789563ce987cdc0accb3a033c42adec1fbad7e0bcdcf2e9ac570",
+        "8": "f4d4cad129439d2c7feef279064c43034d205080706f9ce9f949570d9561147b",
         "17": "57fd5aa60611380126ef284470c8bcab35b041b4ad4867e0d869729a19b2f30b",
-        "21": "dc0191f3ef4a789563ce987cdc0accb3a033c42adec1fbad7e0bcdcf2e9ac570"
+        "21": "f4d4cad129439d2c7feef279064c43034d205080706f9ce9f949570d9561147b"
       },
       "reason": "投影位置与历史表列契约三线一致。Java 8 使用 javax.persistence，高两线使用 jakarta.persistence 和 @Serial。三线原生反射测试核对表列和命名空间，原生 ArC/JPA 测试验证现有位置的持久化和复用。"
     },
@@ -3193,16 +3193,16 @@
     {
       "path": "ddd4j-mq/ddd4j-mq-spring/src/main/java/io/ddd4j/mq/spring/registry/MQListenerBeanPostProcessor.java",
       "sourceSha256": [
-        "f345427c3f3a305ed7bd9ed643b17c63a03c494413cf97130a8c5eba6b3a9582",
+        "f3c1356af0a25da154db7e950762bd2fb63a942bb7d5b8e6ceb1ae9ac7035e8f",
         "629ab30bbfda9b04355a0fbb984f00e21f60bf110aae74ac1ad930af3e29155a",
-        "6567e308d3d4562e92d4eb4c31ebb5879d5f8eb04575143ee52c3f11828c3075"
+        "629ab30bbfda9b04355a0fbb984f00e21f60bf110aae74ac1ad930af3e29155a"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-spring/src/test/java/io/ddd4j/mq/spring/registry/SpringMqBridgeContractTest.java",
       "reason": "三线共同测试验证监听器发现、supports 默认值、不可变快照及后续注册隔离；JDK 8 的集合拷贝与高两线 List.copyOf/List.of 语法差异由源码哈希锁定",
       "testSha256ByJdk": {
-        "8": "5c13e54a186a4e0376b413b917fd970f8a22c42eb7489986e37448e5ccfe8b8a",
+        "8": "ce3f4822d85bb78732095c8cf04d88bb1571515309d26f4af89315b7528dc1c9",
         "17": "67c31385254a046d14543ddf82d3fa6c072861e0464f31aaad16b57fad819293",
-        "21": "5c13e54a186a4e0376b413b917fd970f8a22c42eb7489986e37448e5ccfe8b8a"
+        "21": "ce3f4822d85bb78732095c8cf04d88bb1571515309d26f4af89315b7528dc1c9"
       }
     },
     {
@@ -3223,31 +3223,31 @@
     {
       "path": "ddd4j-extensions/ddd4j-extension-excel/src/main/java/io/ddd4j/extension/excel/fill/ExcelFiller.java",
       "sourceSha256": [
-        "1b3e8a8ba566143dd489f234f6014d3865af361d65329828da125113ccc0f579",
+        "049b22a5acc3fdab48ba5f136df27d4ad34a3a58dba13d8f9d1def730bd20824",
         "c559f393a14dd7b665d1f72504fbebc5407535efcc02afdeb96ab1f252b00049",
-        "6fef11c0d54a1cbf545539f9d1814e463197d07bbb0a93fe90804e0cbd25713e"
+        "c559f393a14dd7b665d1f72504fbebc5407535efcc02afdeb96ab1f252b00049"
       ],
       "evidence": "ddd4j-extensions/ddd4j-extension-excel/src/test/java/io/ddd4j/extension/excel/fill/ExcelFillerTemplateStreamContractTest.java",
       "reason": "三线共同测试验证模板流重读、ByteArrayInputStream 复用与原流关闭归属；JDK 8 手工拷贝和高两线 readAllBytes 语法差异由源码哈希锁定",
       "testSha256ByJdk": {
-        "8": "1e91e4afcdb9771d5b70bf7c325c28975d1d3530532367a4983d647ecf8486fe",
+        "8": "e9c123b1ae205db2717aa2e2a3069c8486f33c0b4f67b67b5168051af6819795",
         "17": "0da34f97a607a63b8faf539eae7b50b49f02966d32ebcad67b3edcbe7d52b2d4",
-        "21": "1e91e4afcdb9771d5b70bf7c325c28975d1d3530532367a4983d647ecf8486fe"
+        "21": "e9c123b1ae205db2717aa2e2a3069c8486f33c0b4f67b67b5168051af6819795"
       }
     },
     {
       "path": "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/event/CdiDomainEventPublisher.java",
       "sourceSha256": [
-        "a442e9dd5adff904443ee3cf5f340bf4f01aad8a496c3e409e8c4be8010b0631",
+        "4f5d8d0909d06859329d6ec4e8534998febd28c014f100ec11183145d86f0364",
         "00949b38357cd68a1463652af26537962475980d65177ffdfa784448e42620a6",
-        "bf924cf66eecc4c9ac2a3d5d6086446fc57361e2e7804c8b265cfc0c29a97831"
+        "00949b38357cd68a1463652af26537962475980d65177ffdfa784448e42620a6"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/event/CdiDomainEventPublisherContractTest.java",
       "reason": "三线共同测试验证 DomainEvent、普通对象与 null 的 CDI 发布契约；JDK 8 javax 与高两线 jakarta 命名空间及 instanceof 语法、对应 @since 版本差异由源码哈希锁定",
       "testSha256ByJdk": {
-        "8": "5287aa2e9f7aee43e836543c4d83be999e3be3b1a7e6730017a4679433f19d16",
+        "8": "c81b34274aa6c3f451b0c4b420c756d4764ba85af68a6e38d1422e41e4e93854",
         "17": "a8604765bc79471ffaf18a3be8fb00e4535649bff9a5a7ba505b2f85375c8d1d",
-        "21": "5287aa2e9f7aee43e836543c4d83be999e3be3b1a7e6730017a4679433f19d16"
+        "21": "c81b34274aa6c3f451b0c4b420c756d4764ba85af68a6e38d1422e41e4e93854"
       }
     },
     {
@@ -3260,9 +3260,9 @@
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/config/MessageSourceConfigurationPropertiesContractTest.java",
       "reason": "三线共同测试覆盖消息源默认值、每个实例独立可变的 basename 列表和 setter 行为；JDK 8 singletonList 与高两线 List.of 的初始化语法差异由源码哈希锁定",
       "testSha256ByJdk": {
-        "8": "2ed3d705d5f07e53197f98a34d5d04014d9a4408a2ddfe0d31c2cf6f36f37807",
+        "8": "8566833a91ba9aaf4db8c3a4d29acd0243027e04eae750516e5a4c808d6c990d",
         "17": "3676321239d58bbf48fdc0728551e13367f74070bac4e67cd7e92e640dc5d67f",
-        "21": "2ed3d705d5f07e53197f98a34d5d04014d9a4408a2ddfe0d31c2cf6f36f37807"
+        "21": "8566833a91ba9aaf4db8c3a4d29acd0243027e04eae750516e5a4c808d6c990d"
       }
     },
     {
@@ -3275,9 +3275,9 @@
       "evidence": "ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/config/MessageSourceConfigurationPropertiesContractTest.java",
       "reason": "三线共同测试覆盖消息源默认值、每个实例独立可变的 basename 列表和 setter 行为；JDK 8 singletonList 与高两线 List.of 的初始化语法差异由源码哈希锁定",
       "testSha256ByJdk": {
-        "8": "4693ae8fb5f6984e6cd2f55fded6e273ea2e419c094113fa2d19c1cc04cee3b6",
+        "8": "20b6afe1fbc204709f65118b2322031d0bf9a3c6b4572f37591b1185a83920a9",
         "17": "7d6fc38f62355a5a28d1873f2bbd24505a3f61cda886b525d165ff88497d403f",
-        "21": "4693ae8fb5f6984e6cd2f55fded6e273ea2e419c094113fa2d19c1cc04cee3b6"
+        "21": "20b6afe1fbc204709f65118b2322031d0bf9a3c6b4572f37591b1185a83920a9"
       }
     },
     {
@@ -3313,9 +3313,9 @@
     {
       "path": "ddd4j-ddd-rules/ddd4j-ddd-rules-cola/src/main/java/io/ddd4j/ddd/cola/checker/ColaArchitectureChecker.java",
       "sourceSha256": [
-        "beafd3c4670152bbbc1356e45682cf4942e15268936506260fb12dda19016467",
+        "cbb8a1bc7e164a7e2e373fc395d18210df7aa0b8ce1b9f90d441c9de93793405",
         "68e4e3bc0ce1e3c878fba21981b554885f67824eee1be36334fd2d34ee574935",
-        "14de5e2ebc9113f556ec35c4cd43c19e0710b11ce873322c80987bffc8755f86"
+        "34a03e7ddde338982a16aee3a4cb0c40175dc643c66b2058c19fd07c5a96b047"
       ],
       "evidence": "ddd4j-ddd-rules/ddd4j-ddd-rules-cola/src/test/java/io/ddd4j/ddd/cola/ColaArchitectureStructureContractTest.java",
       "reason": "三线按 domain/adapter/application/infrastructure 顺序报告缺失目录，并返回逐字相同且无尾换行的目录说明；JDK 8 StringBuilder 与高两线文本块及未使用的推荐子包集合写法差异由源码哈希锁定",
@@ -3328,9 +3328,9 @@
     {
       "path": "ddd4j-ddd-rules/ddd4j-ddd-rules-clean/src/main/java/io/ddd4j/ddd/clean/checker/CleanArchitectureChecker.java",
       "sourceSha256": [
-        "bb7da1502f348c7c3dbac17a8ce7fb0fb6878f5e26d6578a66507e354346ad9f",
+        "73c97ad657a0f47fc04d8d0f4b6319f7bb9cb682efa22eaf404948e3dc5ceb8b",
         "d25cfcd3a1ed5d6980bc73f2de4d9067348fb0399c610cb30e98c81b56caf13e",
-        "39bf45d1e7184729c4b6c39f7a1d703e9c42c54e92cae51806eab2189c82846a"
+        "af20ccecb737e328b04a300f061d65447cc3e6c43e68c9eaa7f4042a96144b2b"
       ],
       "evidence": "ddd4j-ddd-rules/ddd4j-ddd-rules-clean/src/test/java/io/ddd4j/ddd/clean/CleanArchitectureStructureContractTest.java",
       "reason": "三线按 domain/application/adapter/infrastructure 顺序报告缺失目录，并返回逐字相同且无尾换行的目录说明；JDK 8 StringBuilder 与高两线文本块以及未使用的推荐子包集合实现差异由源码哈希锁定",
@@ -3454,9 +3454,9 @@
     {
       "path": "ddd4j-core/src/main/java/io/ddd4j/core/health/RuntimeReadinessRegistry.java",
       "sourceSha256": [
-        "c5da33508c2b112c6084914014b96ebab53660b844888221afafc98fcd261c79",
+        "5c4e6aa53910cda48b5e895c573ddc926358ece2c6d6c5226bc7bd90d296d468",
         "76dacdec468d6177228486f807d603d4053568b22ad5774020df1d5c821fb631",
-        "dbe8beae8520db22c67186a0da8102e1283c7aa35f18f8742702efe656b198c7"
+        "76dacdec468d6177228486f807d603d4053568b22ad5774020df1d5c821fb631"
       ],
       "evidence": "ddd4j-core/src/test/java/io/ddd4j/core/health/RuntimeReadinessRegistryTest.java",
       "reason": "JDK 8 使用 Collections.emptyList 与 unmodifiableList(new ArrayList)，JDK 17/21 使用 List.of 与 List.copyOf；注册表过滤 null，三线共同测试锁定快照不可变与就绪汇总契约",
@@ -3606,9 +3606,9 @@
       "evidence": "ddd4j-web/ddd4j-web-core/src/test/java/io/ddd4j/web/core/idempotency/CacheIdempotencyGuardTest.java",
       "reason": "JDK 8 使用 Duration.getSeconds，高两线使用 Duration.toSeconds；共同测试锁定租约申请、续期及完成后的缓存过期行为",
       "testSha256ByJdk": {
-        "8": "bbd5a30e9cc2c9d7ad83b8730bed0382c1225584d28f262f1f293dee596829ab",
+        "8": "4473e4a2397a256db36c3cfc90c8f3898f42f22858331327564d7b6453438f3c",
         "17": "cc22df4b8f29d6be2b43ce36539117c639a3a97cb7284a1f846361e074bea97f",
-        "21": "1bb7133fda31741eb97823a545fb8aacdce889fc8af4d32da9fa2cacc2394a5d"
+        "21": "1046e4ef174ac4f733e7c24f1ef2964bbd30bebfd32608181c548c6bd0092f33"
       }
     },
     {
@@ -3665,9 +3665,9 @@
     {
       "path": "ddd4j-auth/ddd4j-auth-shiro/src/main/java/io/ddd4j/auth/shiro/subject/ShiroSubject.java",
       "sourceSha256": [
-        "915218297fb739d75a82fa2bb867fd7f9f3ae3de0419763342fc9dbdf2a7e0e1",
+        "ee57dd08e398d438b40b1712f8aeeedcfdff3f05c6a0e06f128833012e81d5a1",
         "a33f6a03625c041dd4daec7b629e6abe562dcea4b3c5b63c9c707c533a19a2d6",
-        "915218297fb739d75a82fa2bb867fd7f9f3ae3de0419763342fc9dbdf2a7e0e1"
+        "ee57dd08e398d438b40b1712f8aeeedcfdff3f05c6a0e06f128833012e81d5a1"
       ],
       "evidence": "ddd4j-auth/ddd4j-auth-shiro/src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectTest.java",
       "reason": "JDK 8 在 kickout 中对 DefaultSecurityManager 使用显式 instanceof 与强转；高两线使用模式匹配，登录 ID 匹配时登出及其他情况保持原行为，三线共同 Subject 测试通过",
@@ -3687,9 +3687,9 @@
       "evidence": "ddd4j-auth/ddd4j-auth-security/src/test/java/io/ddd4j/auth/security/subject/SecuritySubjectTest.java",
       "reason": "JDK 8 对 AuthUserDetails 使用显式 instanceof 与强转，以 Arrays.asList() 构造空权限列表；高两线使用模式匹配与 List.of()，三线共同 Subject 测试通过",
       "testSha256ByJdk": {
-        "8": "ddc452d85cd3f340382fc233b1e3ffa905afa7e62d98a45fedbe5f278e5d5955",
+        "8": "659977352903d597a70d5a025fff33d1b30e76b13e75ab47b1bbc9b22f3800e2",
         "17": "659977352903d597a70d5a025fff33d1b30e76b13e75ab47b1bbc9b22f3800e2",
-        "21": "ddc452d85cd3f340382fc233b1e3ffa905afa7e62d98a45fedbe5f278e5d5955"
+        "21": "659977352903d597a70d5a025fff33d1b30e76b13e75ab47b1bbc9b22f3800e2"
       }
     },
     {
@@ -3740,24 +3740,24 @@
     {
       "path": "ddd4j-kit/src/main/java/io/ddd4j/kit/lang/LambdaKit.java",
       "sourceSha256": [
-        "156d3c2107cc1ebd444a6d644eee047295ea9ace62a9f274c725699232d379f7",
+        "7384d45d7fe6bceb5334b84898a793a567f5fe3385cebaf1c4d676007ae184c8",
         "336f4d9568a69af27392ebfdede1b5ce3c5eb26f0c1fc9bb2ef900cc881baad1",
-        "686e82931ed64bb381a4604f6afd801c65ed32014e06fb2cafc33c871065b669"
+        "336f4d9568a69af27392ebfdede1b5ce3c5eb26f0c1fc9bb2ef900cc881baad1"
       ],
       "evidence": "ddd4j-kit/src/test/java/io/ddd4j/kit/lang/LambdaKitContractTest.java",
       "reason": "JDK 8 显式 instanceof/转换与 JDK 17/21 模式匹配提取 SerializedLambda；共同测试验证属性名、声明类型、布尔 getter 和无效输入",
       "testSha256ByJdk": {
-        "8": "3990388b11d2d413248e1ac3d615876a08375609a92b16ef77f9e2895c0b923e",
+        "8": "e2581cbeb6cf6f6b08cc8ff495ca513fbba1c9cdd8683e270219a1fc1b49dfda",
         "17": "ecfecae106c16923c6398759810b25d2b4c94d26d4df19ebe1d2b9043c9d9618",
-        "21": "3990388b11d2d413248e1ac3d615876a08375609a92b16ef77f9e2895c0b923e"
+        "21": "e2581cbeb6cf6f6b08cc8ff495ca513fbba1c9cdd8683e270219a1fc1b49dfda"
       }
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthorizationController.java",
       "sourceSha256": [
-        "cee027237547388a3d1010d21f0ebf720ca40e12a49888ea82125d650c4fab36",
+        "37ffb58a32806fe63de91d756fb44e39e3c8b5aeabb9eb5df8efcb600255b27f",
         "4911e37ca4d68bdcfd4b653e4b3f76c9acbb17f8f33f6ac8e2c81178b6e67de4",
-        "4bf34c8b1dcbc9e620c186475ad40093804ec58415f88b803aad6440af8a5301"
+        "4911e37ca4d68bdcfd4b653e4b3f76c9acbb17f8f33f6ac8e2c81178b6e67de4"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthorizationRequestContractTest.java",
       "reason": "Java 8 使用 Lombok 请求值方法和 Java8Maps，高两线显式请求实现与 Map.of。用户密码在 toString 中排除，业务请求 JSON、Bean 组件访问和值语义通过三线验证。",
@@ -3815,46 +3815,46 @@
     {
       "path": "ddd4j-cache/src/main/java/io/ddd4j/cache/lettuce/LettuceCache.java",
       "sourceSha256": [
-        "e6670b346df99801353a6679459be08e87dfb9dfdaef1ae69d8492e528171611",
         "11dd23e42d705d54c69ba7ae15f196384b500391cb7175ccaf508c9e3c237946",
-        "3a8793678a569ab905ec70c81cab3b8df5ff5b94e7d0a5fdd7a57edd13b1a2e3"
+        "11dd23e42d705d54c69ba7ae15f196384b500391cb7175ccaf508c9e3c237946",
+        "08217b7a9f2b9c00cd079fee43fcc3caf52c05c6c700f435131f132e3b6deed7"
       ],
       "evidence": "ddd4j-cache/src/test/java/io/ddd4j/cache/CacheDefaultMapperContractTest.java",
       "reason": "三线共同测试验证默认映射器均省略 null 字段；Jackson 2 使用 defaultPropertyInclusion，Jackson 3 使用 changeDefaultPropertyInclusion，逐文件源码和测试 SHA-256 锁定",
       "testSha256ByJdk": {
-        "8": "2a00b484851e15c528d8840d01c5bb9ac440d9b63ab5bbcf39b4373c484e3b8f",
+        "8": "0117c7d06d74b5024c84c0e278f551406911f2ee0f4d8c89eb240d37eee2c100",
         "17": "f39f54a6d349fd928c00c20ea2a61aa1056bf080031b80ca6f61bfab5519509d",
-        "21": "2a00b484851e15c528d8840d01c5bb9ac440d9b63ab5bbcf39b4373c484e3b8f"
+        "21": "0117c7d06d74b5024c84c0e278f551406911f2ee0f4d8c89eb240d37eee2c100"
       }
     },
     {
       "path": "ddd4j-cache/src/main/java/io/ddd4j/cache/memcached/MemcachedCache.java",
       "sourceSha256": [
-        "0a7b36f786d48a8b16e0007772006f2fb31c71a777cbf6e6c54a5103ba6cd5b6",
         "cc6d230843405d308c8ee5deccdde1759d56eb06e7e01798c33bd9e758c004f5",
-        "1f92c78d999d2308bbc1c1b4e8338e160038be58785e6962108c680daac5bd8c"
+        "cc6d230843405d308c8ee5deccdde1759d56eb06e7e01798c33bd9e758c004f5",
+        "9da9885b92937d97514ea92752087399094e84b46c7f166c6b94b593ea3262ba"
       ],
       "evidence": "ddd4j-cache/src/test/java/io/ddd4j/cache/CacheDefaultMapperContractTest.java",
       "reason": "三线共同测试验证默认映射器均省略 null 字段；Jackson 2 使用 defaultPropertyInclusion，Jackson 3 使用 changeDefaultPropertyInclusion，逐文件源码和测试 SHA-256 锁定",
       "testSha256ByJdk": {
-        "8": "2a00b484851e15c528d8840d01c5bb9ac440d9b63ab5bbcf39b4373c484e3b8f",
+        "8": "0117c7d06d74b5024c84c0e278f551406911f2ee0f4d8c89eb240d37eee2c100",
         "17": "f39f54a6d349fd928c00c20ea2a61aa1056bf080031b80ca6f61bfab5519509d",
-        "21": "2a00b484851e15c528d8840d01c5bb9ac440d9b63ab5bbcf39b4373c484e3b8f"
+        "21": "0117c7d06d74b5024c84c0e278f551406911f2ee0f4d8c89eb240d37eee2c100"
       }
     },
     {
       "path": "ddd4j-cache/src/main/java/io/ddd4j/cache/redisson/RedissonCache.java",
       "sourceSha256": [
-        "d78ff47c355cc78cc5a88388c7e03e95fb5daa16625d64026ba17da95295d048",
-        "3da332f4c1a16d0ae4d043b495e085f8d3b5f1060a1ae0b3dffef1df15f0a52b",
-        "e73b27a28f07f65e89c916dbf117f933427dd4b51759df2542e3d223d8ee80bd"
+        "7cd58df792cf5baeb082116bd8415916aab30102b798197ca0ab925aa8553e87",
+        "7cd58df792cf5baeb082116bd8415916aab30102b798197ca0ab925aa8553e87",
+        "806e6237748b7a5572011cbfde5f36e475e4f1ce491f3f076abee2f7e19ddefb"
       ],
       "evidence": "ddd4j-cache/src/test/java/io/ddd4j/cache/CacheDefaultMapperContractTest.java",
       "reason": "三线共同测试验证默认映射器均省略 null 字段；Jackson 2 使用 defaultPropertyInclusion，Jackson 3 使用 changeDefaultPropertyInclusion，逐文件源码和测试 SHA-256 锁定",
       "testSha256ByJdk": {
-        "8": "2a00b484851e15c528d8840d01c5bb9ac440d9b63ab5bbcf39b4373c484e3b8f",
+        "8": "0117c7d06d74b5024c84c0e278f551406911f2ee0f4d8c89eb240d37eee2c100",
         "17": "f39f54a6d349fd928c00c20ea2a61aa1056bf080031b80ca6f61bfab5519509d",
-        "21": "2a00b484851e15c528d8840d01c5bb9ac440d9b63ab5bbcf39b4373c484e3b8f"
+        "21": "0117c7d06d74b5024c84c0e278f551406911f2ee0f4d8c89eb240d37eee2c100"
       }
     },
     {
@@ -3875,9 +3875,9 @@
     {
       "path": "ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/MQClient.java",
       "sourceSha256": [
-        "ca7fd90dfea3c19057ce4bc88accb2c9d4605915d9acbbb78d300d40b8cd9c3a",
-        "9f2e06b0362ca122dd8b75319583a4fc33c0143235db6ec5505cc7fde143389e",
-        "8729513648266d0f6e3a59431dcb7b11b8f32262b109cd72054e6037296e656f"
+        "970d720a4ab0c44031962be610c555807eedeee404c9e9d427bbe35196f9b6a1",
+        "bf3dfe296c232c6db50bdf97f6f02b459b0b5b4cd4d2e6876832c624e8e4a659",
+        "e2cad8f2768429bc36d0dba08d8967ac2c03fd71c0c45aa66f769210ccc85db4"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/MQClientInitializationContractTest.java",
       "additionalEvidence": [
@@ -3900,15 +3900,15 @@
     {
       "path": "ddd4j-mq/ddd4j-mq-activemq/src/main/java/io/ddd4j/mq/activemq/ActiveMQClient.java",
       "sourceSha256": [
-        "daa30033eaf82a2f2b043bf0c9dc486ff3b6d2626b3dfb0b5a7c12d5a70f4157",
+        "04b22d00bc014aff67039e0d0e093563342b254b1e6157f29e11ea486bc32416",
         "ea3d8b17e0f98a940d3eca9475182fdd5963e86ffce67a2e77cffb90968c1b6b",
-        "3cfb7df56dfff95d2bdab5383417fae3592ec8d2922559b01771c5d74eddffdc"
+        "c25b579c376289b34b447118fa1eaaf7ff1a874828f806f7ec8256e4215a95fa"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-activemq/src/test/java/io/ddd4j/mq/activemq/ArtemisContainerIntegrationTest.java",
       "testSha256ByJdk": {
-        "8": "4cbc9c955b62fce791334256419b632951ebcdce492bc6ef283d81a30ba798b5",
+        "8": "56fc13652ba8f43a52ab4ee949580e9c5bf5e3fa75289fe2c3b36027c563abf1",
         "17": "740f6115af6115336a77915cd7a223e5813441ab7d3dc13ff72a2374ee7d074a",
-        "21": "82122b8c49828ba927e10b7d19e6a62eca05870b33ae9f39f4a257f76b7afa8c"
+        "21": "6e8ad2b4c2839ede1a4c4de74f002aa4e60ce667f110d5903eb757ed2444329e"
       },
       "additionalEvidence": [
         {
@@ -3921,24 +3921,24 @@
     {
       "path": "ddd4j-mq/ddd4j-mq-activemq/src/main/java/io/ddd4j/mq/activemq/util/ActivemqKit.java",
       "sourceSha256": [
-        "2dd42d8d2e410f3d6702516f06ccba3e873151642a709a7f910e119343abc42c",
+        "82a60ba48b4d4248cca4f0664eca2bee963b9586fd85395fb0833345ac635f1c",
         "2de1ada6363af34d64f47ba78cd62d9a6dbf85a0c0b97231c481c8da2e765730",
-        "ca7ea7e0e170086fb79fca0a9e04dcd7ece5aa3ef43247c3e14fb4ff11ce3991"
+        "e830be63e24fdf8321ab729223ac8336602e9a9e9463ff07aac1b0fe012b4a22"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-activemq/src/test/java/io/ddd4j/mq/activemq/util/ActivemqKitContractTest.java",
       "testSha256ByJdk": {
-        "8": "5c06c7e4cbc6d9dad81cdd1d75811c006af7bdcfb9d2093b70f38a75d9def44d",
+        "8": "46e236681d0986841ca336c4a0af9c47cc17b26f6ae5066f1736f6111a33f519",
         "17": "e2dc8ac3c6671d0a77df2c29c948b27f3507c4414b1bcae0574b95778482523d",
-        "21": "7da2f3bd1f959a3edcca02a8858d2d7935ff77ad171fb6cc2a1644f73daf6136"
+        "21": "a80f654add781c57f12eb897dc0ef077bb40fc46e0355e577575e20ed175c1fc"
       },
       "reason": "JDK 8 使用 javax.jms 与显式 instanceof 转型，JDK 17/21 使用 jakarta.jms 与模式匹配；三线各三项目的地、UTF-8 payload、JMS 消息头及异常回退契约测试验证等价行为"
     },
     {
       "path": "ddd4j-mq/ddd4j-mq-pulsar/src/main/java/io/ddd4j/mq/pulsar/PulsarMQClient.java",
       "sourceSha256": [
-        "bf2aaed5219b1597b45b8b8fde4de5a4dbb163007b45d11c3ef11561b0eea2a4",
+        "2088928e2f572500bf2967d3542ebf4709762a638e99b9bf9a1cd426f31bb383",
         "75ef42f2cb5771645afeb801a1aee1ad540e1d94bd21ef58e79ac4234c277524",
-        "5a7fe7611044029c2731d17b6eeb59a4b05c8819d4854483c9baa396b6f24044"
+        "ef86afe1a4b9461bf6906578261a410c896dc94457803c5649a07677a6b7e613"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarPartitionKeyContractTest.java",
       "reason": "JDK 8 的传统 switch 与 JDK 17/21 的 switch 表达式均实现 NONE、TAG、TENANT、TAG_TENANT、CUSTOM 五种路由键策略；三线同一测试验证策略结果、空事件和缺失字段，逐线源码与共同测试哈希锁定",
@@ -3951,9 +3951,9 @@
     {
       "path": "ddd4j-kit/src/main/java/io/ddd4j/kit/lang/JsonKit.java",
       "sourceSha256": [
-        "57400a17bf0aa564902f8c8630112c84de8c2a12f7178d9eb5255bb98de6a80e",
+        "0f22018092f745ec2db774cbdc52b9bb7ddf7a721bba5897f2136b5aee864423",
         "33e326a2a34ab1790d50f3e1da77e4b89fbd0aefa0c6b37280140b1a49c65b6c",
-        "4381e9ace3dfb94436e4e282e43e69c4055a9b6ccf7559e448ddd429ec23f728"
+        "33edb8ded1d5537736cb258b507af1156705afed5ba4f972238d103110179f3f"
       ],
       "evidence": "ddd4j-kit/src/test/java/io/ddd4j/kit/lang/JsonKitPublicContractTest.java",
       "additionalEvidence": [
@@ -3968,9 +3968,9 @@
       ],
       "reason": "JDK 8/17 使用 Jackson 2，JDK 21 使用 Jackson 3；三线保留各自的 ObjectMapper、JsonNode 和时间序列化 API，共同测试验证 10 项公开日期、类型和转换契约。源码与三组测试逐文件 SHA-256 锁定；编译 API 和整体验收仍由独立门禁验证",
       "testSha256ByJdk": {
-        "8": "3d692697ae85d79a022699e9ee0128dfe5782b1c99c61bb483a50284aa1ebb2f",
+        "8": "4e0a80e4cfb5de161e8da39139f248b8982505f056408d47f03de836e3ce715d",
         "17": "50119952acce16da9ebed8e0c5b1934cb78235704cf0bd6b2d5abee051639c89",
-        "21": "3d692697ae85d79a022699e9ee0128dfe5782b1c99c61bb483a50284aa1ebb2f"
+        "21": "4e0a80e4cfb5de161e8da39139f248b8982505f056408d47f03de836e3ce715d"
       }
     },
     {
@@ -3991,15 +3991,15 @@
     {
       "path": "ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/Ddd4jWebFluxFilter.java",
       "sourceSha256": [
-        "3a5d0f43b64da127fe6824cedb15bc61a2657d1ba4f926821346ea340756cd63",
+        "490cd0eac6fa6b8f35a4d4accc50dc0e50b0172483611dc891febbda527836e1",
         "94595fb28525ca63929b1aa8ca6fb52cfbeeede70c78db4da29d5cba78a7f1a0",
-        "def634c428613b76f67de826e0d528db58eb9023b7fc6af00cf083fbb2046e8a"
+        "d6ae265f8cc7b288da924a1471e2b3cd537e7276d6a56fa212b5b1f13a7bc4bd"
       ],
       "evidence": "ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/Ddd4jWebFluxHttpContractTest.java",
       "testSha256ByJdk": {
-        "8": "c4273106679f5ac1ca661c3e2f8cf55dc58cf7271f9a479d3e6acfb42fc82b57",
+        "8": "5bbdde988ffcc8837b7ccae8ceb5bd79d19a7c74daa9653f70d20f09ae083292",
         "17": "eb537a1408ed0c9f1383a74f114ea5b8035aac72c86e73548219988870be0d78",
-        "21": "e59125eb95abedb4162def1aa74f6a9295bf2a0989beb2c53e674dd38bb191eb"
+        "21": "287c8b3dcbeb182ae4f96b7770e20c21bb2161f5a4dade1d3b5b891e3a781729"
       },
       "reason": "WebFlux 请求过滤、认证和幂等流程通过三线原生 HTTP 契约。JDK 8 用 Optional.isPresent/get，高两线用 isEmpty/orElseThrow。三线无追踪 span 时均跳过请求属性写入，保留公开请求、Reactor 请求上下文及原业务异常。已用省略 OTel API 和扩展的 JVM 实际运行。 Spring 5 读取原始数字状态，Spring 6/7 读取 HttpStatusCode。三线 Spring 异常处理链实际 599 与 OTel 状态属性一致，且 span 标为 ERROR。",
       "additionalEvidence": [
@@ -4018,48 +4018,48 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/GoodsResourceTest.java",
       "testSha256ByJdk": {
-        "8": "e5f0e111145303bffd311866bfc6fe1093b780809c16d2ffcb405f69e8d1b3e3",
+        "8": "507bb686b2c1b5770405ba0f367f562446ee012602d4769eed3678bdea9b087a",
         "17": "0177b51fecff8961a6f0d20f3f2052ed3f8a1120deed3b385e9ed5b51f102df7",
-        "21": "b8d51b6f3168e69a288bc3e32b3ad5f8f92736740a289de31837f86c910a06f9"
+        "21": "0177b51fecff8961a6f0d20f3f2052ed3f8a1120deed3b385e9ed5b51f102df7"
       },
       "reason": "三线 goods 应用服务的业务语句一致；JDK 8 样例以手动装配，JDK 17/21 使用 jakarta.inject.Inject；各线资源 HTTP 契约 53 项通过，中文方法文档对齐"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/rbac/application/RbacService.java",
       "sourceSha256": [
-        "a9e71fbae3b3b975a5ba253c308b6c92ac8cee87ce39602c79000132bb99a2bb",
+        "58370584f9b2ade2565b94b6a6f8409fcfa18c034bcd25d8fa2620185280e9f8",
         "31d55eb1712982fd464564fbfd7c4849610fa077c6a6e0ab68b15b9f747c07ba",
-        "fcc0516840b6c4aa2637edcf2d376b7ca7cb1cba2937513309d3ddef4186c74c"
+        "31d55eb1712982fd464564fbfd7c4849610fa077c6a6e0ab68b15b9f747c07ba"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/rbac/web/AuthorizationControllerTest.java",
       "testSha256ByJdk": {
-        "8": "7eb4e106f22d77d672ef6f96914b84545b3cda57780880a814439ab948f5a3cb",
+        "8": "c678b28c75228e149d44f4b75bf2c5e09f3ea22bd0fcb004639a3e850d6186cc",
         "17": "70c7965833b8f1a615f2a20f177dc717556def0dae05455ad7d0ff387e33f932",
-        "21": "b6d01857c8291dd91f75d20bfc3acd4651e80d46f3f9aa14117312715fe33001"
+        "21": "70c7965833b8f1a615f2a20f177dc717556def0dae05455ad7d0ff387e33f932"
       },
       "reason": "三线 RBAC 登录及角色权限业务逻辑一致；JDK 8 使用 Optional.isPresent 与 Collections.emptyList，高两线使用 isEmpty 与 List.of；授权/认证定向测试覆盖 HTTP 契约，中文业务文档对齐"
     },
     {
       "path": "ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/Ddd4jWebMvcInterceptor.java",
       "sourceSha256": [
-        "558fb957505d7f2da941ab7bd9add3ac8b2b50b4133aa43875a6d70637de6901",
+        "15ebb13276df0399c32c0ca269c3f76f33531a7001157bb8a4eb00ea5d11a162",
         "049f4907d8f0a2c7303376acfdbe1deed529e0f05910b3ebb972b8d3ed729e12",
         "049f4907d8f0a2c7303376acfdbe1deed529e0f05910b3ebb972b8d3ed729e12"
       ],
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/Ddd4jWebMvcInterceptorTest.java",
       "testSha256ByJdk": {
-        "8": "26835e22cf888b21a6e608e50bdb1c65d64b4b0ab1df61171e33284a1db35a53",
+        "8": "e749e761e63f102f79a11bc68c61c707017d4feece293ff9714fd45594db7628",
         "17": "e035dfb87d73d4ba8842c378080d2af8ad9b234b05a94f06686b8de0fd9e0718",
-        "21": "1bfb6ca5f8602502fab1f89f37b03039c1c9738efc92dc2ba3837f6328936b92"
+        "21": "5afa656a9c754f3ff3fe7249afeee7369224544c1d8a6095670a99fa5a57d906"
       },
       "reason": "三线 Web MVC 拦截器请求上下文、头部提取与幂等作用域行为相同；JDK 8 使用显式 instanceof/强转，JDK 17/21 使用模式匹配，辅助方法顺序和设置属性顺序无对外差异"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/rbac/RbacConfig.java",
       "sourceSha256": [
-        "6b5bc0e1ff8fb794d4ba6a833352741b92a70bce3c62d0d544be98d927f82ab0",
+        "354528c05f1fb890ef0c31722c60828516ca3f99b3160e957f27ef2ae59b81d2",
         "b87767f7c124193cdd00960d807a7b394cc9b1b8f84eb82eb8be0677a9c0aef3",
-        "60ae9aa73ec1afab4227cac44019c4896edcfb965be94ad322c17411e12afb35"
+        "b87767f7c124193cdd00960d807a7b394cc9b1b8f84eb82eb8be0677a9c0aef3"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/RbacConfigContractTest.java",
       "reason": "三线 RBAC 种子数据、不可变角色/权限快照与权限顺序契约一致；JDK 8 使用 Arrays.asList、Collections 与防御性副本，JDK 17/21 使用 List.of、Set.of、List.copyOf；三线相同的契约测试 2/2 与认证控制器测试 37/37 通过。逐线源码及测试 SHA-256 锁定。",
@@ -4072,15 +4072,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/rbac/service/RbacService.java",
       "sourceSha256": [
-        "c39766f54c624b551f47de8f84f7cb49a76adba87b5bca12c399b73d6db90deb",
+        "03e656f791e3d17c0e5894e383df74a3e7267feee8fef114ce81c95e661ae360",
         "b827bc501de07cffdea2dc6d5a539ea8cc37b30113135a012a68d679fa94c567",
-        "066b99c0c6fce3f2bf22cd21253c0f90c13076c44a962dc49fa49d9e671e39ac"
+        "b827bc501de07cffdea2dc6d5a539ea8cc37b30113135a012a68d679fa94c567"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/web/AuthControllerTest.java",
       "testSha256ByJdk": {
-        "8": "00f5b80b7d9c1f8c60820e281bfd60f0c6af1d0aa5df8eb83e445a6e2fee3b00",
+        "8": "b50851c6b6b23ce06b8f48a18f0a5fdef87f5a366ffbfbedbe87e0e2e6ae852f",
         "17": "0f3899e13586c59b9ffb995ccb695d948b503efb3f5d4bc87fe6c6901b607ed4",
-        "21": "c41680f7f7033dcd488daee01736484407ee26cfdbca0678c2142961acf30721"
+        "21": "0f3899e13586c59b9ffb995ccb695d948b503efb3f5d4bc87fe6c6901b607ed4"
       },
       "reason": "三线 Javalin Shiro RBAC 服务的用户、角色、权限 CRUD 和最终权限计算逻辑及 Javadoc 一致；JDK 8 使用 !Optional.isPresent()，JDK 17/21 使用 Optional.isEmpty()。每线 37 项认证/授权控制器测试通过，源码与测试 SHA-256 锁定。"
     },
@@ -4102,30 +4102,30 @@
     {
       "path": "ddd4j-web/ddd4j-web-dropwizard/src/main/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardRequestFilter.java",
       "sourceSha256": [
-        "73f5dfb47d3f07038bebfa8a896d4ae7aae5857e94d87c6e08998d7ea15501db",
+        "086457d9181a9e368bb7d599ff2dbd74a7321cac55043d4e6bdc079b0071219a",
         "7edfef6669eaed8f8e7b96a1c3a8cdfc0389c7868e912390859e857ceef74a60",
-        "69e97f7ce5f09e8d823768fbba4190e625c6d97564c0a4961fd99950f7b02f75"
+        "63bcb3c7176e6a8d373dfd2e66544a1c3d00fc90ddc24d126a1f683f484ef903"
       ],
       "evidence": "ddd4j-web/ddd4j-web-dropwizard/src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardWebContractTest.java",
       "testSha256ByJdk": {
-        "8": "650b442ad287cc49dedf36f6d5822a1836114a5b876a2909ef99cc348e85eefa",
+        "8": "8dc01be0e873ae30178ae328aec5dbbcb70bc06ded8ea7d4c575b04715fc3f62",
         "17": "469f533e90df70b1753fd985387dce566b182983ece09c58a5ca401fa7787774",
-        "21": "42be9598a8687d13ac77d8dc3e665fad158dfac94b88da7e840e670cd9bf9430"
+        "21": "81df4c3f3ac35ad16341ef3bd168a885df533b71ddcb5df835ece02391561741"
       },
       "reason": "三线使用同一认证、上下文和幂等请求契约。JDK 8 使用 javax 命名空间，高两线使用 jakarta，导入和构造器文档以本轮测试指纹核对。"
     },
     {
       "path": "ddd4j-web/ddd4j-web-dropwizard/src/main/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardExceptionMapper.java",
       "sourceSha256": [
-        "dcca4bee19d8702d34f1f79b8805ae8232f464738d8093f7a72483f8015b5ab2",
+        "dd45dcebd098c47cda081ee5f9f11b493443d29b7b2c10b8b1c01a033ff17c6e",
         "1b0baef984076369fa6a1ad973aad9d2688079c06ce50e036601a7367670bfc8",
-        "f9ffea2e1d9d10c45ee55154f42c9d556709ec17e581df0559a4e8b9e932ed40"
+        "1b0baef984076369fa6a1ad973aad9d2688079c06ce50e036601a7367670bfc8"
       ],
       "evidence": "ddd4j-web/ddd4j-web-dropwizard/src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardWebContractTest.java",
       "testSha256ByJdk": {
-        "8": "650b442ad287cc49dedf36f6d5822a1836114a5b876a2909ef99cc348e85eefa",
+        "8": "8dc01be0e873ae30178ae328aec5dbbcb70bc06ded8ea7d4c575b04715fc3f62",
         "17": "469f533e90df70b1753fd985387dce566b182983ece09c58a5ca401fa7787774",
-        "21": "42be9598a8687d13ac77d8dc3e665fad158dfac94b88da7e840e670cd9bf9430"
+        "21": "81df4c3f3ac35ad16341ef3bd168a885df533b71ddcb5df835ece02391561741"
       },
       "reason": "三线统一异常翻译和 HTTP 状态保留。JDK 8 使用 javax 和显式转换，高两线使用 jakarta 和模式匹配，三线均通过原生 Web 契约。 405 继续返回原 JSON 结构并转发原生 Allow，经两种认证样例的原生 HTTP 回归覆盖。"
     },
@@ -4162,9 +4162,9 @@
     {
       "path": "ddd4j-web/ddd4j-web-helidon/src/main/java/io/ddd4j/web/helidon/Ddd4jHelidonRequestFilter.java",
       "sourceSha256": [
-        "f0e74945b7848e54a3f3f1587626616228fdb0527a4aecdc4d9f5ffad1eefcb6",
+        "2ea8bfedd695bf8edca9f8fc05fbf502c1fcce272bfa275ad690efe6273f6395",
         "bc32fde59b9b7763a6d980b94ab2e41a90258611e2f16ad0b0cae692bbdd52fe",
-        "4fa8aa06ecea12a3d1842ad6920459c6957927dd921e27d87a064d0bc29a1dbe"
+        "bb05edf77a3d359a05f07d8189093018d1f32f97549ae3c9feb5b953941e2f2f"
       ],
       "evidence": "ddd4j-web/ddd4j-web-helidon/src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebContractTest.java",
       "testSha256ByJdk": {
@@ -4222,16 +4222,16 @@
     {
       "path": "ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/DefaultWebFluxConfigurer.java",
       "sourceSha256": [
-        "03c96e0e1445165bdd300a38c5a3569830b686033649da9ad0ae4a672dd27490",
+        "894eccae52ca6988f33889a137fc56d191af98ec20d5d7e1e07d231a25754d6d",
         "d3d053b04021c5f0ad6753eecee990fb213963dd35787af6abe0381c7ece8983",
-        "8fa48256ec5fb5b0cc4867db8e29e889bc113ffbfe60badf85a80310d6faa4dd"
+        "d3d053b04021c5f0ad6753eecee990fb213963dd35787af6abe0381c7ece8983"
       ],
       "evidence": "ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/DefaultWebFluxConfigurerContractTest.java",
       "reason": "三线 /webjars/** 均注册版本无关资源解析器；JDK 8 的 Spring 5 使用 WebJarsResourceResolver，JDK 17/21 的 Spring 6/7 使用 LiteWebJarsResourceResolver 和 webjars-locator-lite。相同定向测试逐线通过，源码及测试哈希锁定。",
       "testSha256ByJdk": {
-        "8": "b04f2bffea719dd4b7989283f78ada69b3db3ed6188db2a664e5b0f6acf56ae4",
+        "8": "e0b18787c0252ed75526bbbaa51ce941f58d0f8537b56bc747acc18f6e8f4c01",
         "17": "e883eb39928a7d4548432060ae18a7cee5085ef82bca8490f7b99b42a48000c0",
-        "21": "b04f2bffea719dd4b7989283f78ada69b3db3ed6188db2a664e5b0f6acf56ae4"
+        "21": "e0b18787c0252ed75526bbbaa51ce941f58d0f8537b56bc747acc18f6e8f4c01"
       }
     },
     {
@@ -4252,15 +4252,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/main/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCqrsApplication.java",
       "sourceSha256": [
-        "093f92172a282c2adef8399849147125057cf75d2ca0e90df09c61070d080bb3",
+        "c44ddc27a53545ea44984bba3b8c5c98e41ce67ab2ad264debe819c9f073d8e0",
         "c5d308dc3a43d28a3f6f6e2a7432b4565557b78ab0b2782e6cf7ab71a56a09da",
-        "0d10b4924e3c064af1829e5b709523cdadde49dc8b5d878d90a6d5faab49c027"
+        "e48d2ce3275c511c7b013a2ac7175018f916c897330c7d3228a6c20831fa73ce"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "3977d3b0578bebb79fab42606903d3972b01cafe860a47b13dbf6f23c607ec55",
+        "8": "3c330febdcb33ec968e6cf0b0fdae3e47556e4f8c06af1703071d8b06e335e11",
         "17": "25643d85852990bdd879ee81457b2b105c9b49da5b5367919730cdd476b81cca",
-        "21": "79270540e25c42335e1e42020292036fa1fd4a0adfbbfd05dcd8dfbeeda7ebb7"
+        "21": "25643d85852990bdd879ee81457b2b105c9b49da5b5367919730cdd476b81cca"
       },
       "reason": "三线启动原生服务，提交支付后重启并从 MySQL 重建投影。JDK 8 使用旧 Dropwizard 包和显式类型，只有 JDK 17 需要显式装配兼容请求日志。"
     },
@@ -4288,15 +4288,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-vertx/src/main/java/io/ddd4j/sample/vertx/VertxOrderRoutes.java",
       "sourceSha256": [
-        "94e797555839d26c834f01e8f36143f9f21e4edc5ced48eb1b120c6ac867f7f4",
+        "7abe4905bd1090606abc525664fad6870e944cdce98b1fa4032c3ba5b5502a9d",
         "2d20e62d7532174f8bede711d33d71850f70d66bd0600fdd71f4244d0bb27a10",
-        "9016c6f1cb033a1c6a0ff1cdfadf707b7796d79dc240219bc83d9b8751c79dce"
+        "f1f0a061548beba4922ad9d4a231535d9e6b1d384fee8ea85ac7b37698dfced9"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-vertx/src/test/java/io/ddd4j/sample/vertx/VertxOrderRoutesTest.java",
       "testSha256ByJdk": {
-        "8": "6ac9dfe2d70e3f07ddadb735915cee63e4cade414843c7dd677be099ffe8e5a4",
+        "8": "6b236971b5cba345e62529d02d1a930a7879edd051054e5f541e109640274aa6",
         "17": "7b3497ccf73b4b132183896ba45a70cad0875d16bebc960b978d2481fde416b3",
-        "21": "ac9cd3ac2463ed0c90fc98795b21ee7483dd911206cd0686c91202090052fae9"
+        "21": "1ea18c5a9df954954e8a31d31707ea4f14c81b52eed7f83286c33ecc6db91b2f"
       },
       "additionalEvidence": [
         {
@@ -4316,17 +4316,17 @@
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/config/AuthModuleInjectionContractTest.java",
       "reason": "生产逻辑相同，Java 8 使用 javax.inject，Java 17/21 使用 jakarta.inject，注释有所不同。三线 Guice 装配各四项原生测试及同批商品和订单资源回归通过。",
       "testSha256ByJdk": {
-        "8": "7201a269e16f687ae2358fe8097db121090cc933d222680e0a3d1f31db612bca",
+        "8": "6c67d30678cc9fdf28193d959f7bf61c0121495c5a279e15ed0719300781158a",
         "17": "6c67d30678cc9fdf28193d959f7bf61c0121495c5a279e15ed0719300781158a",
-        "21": "7201a269e16f687ae2358fe8097db121090cc933d222680e0a3d1f31db612bca"
+        "21": "6c67d30678cc9fdf28193d959f7bf61c0121495c5a279e15ed0719300781158a"
       }
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/main/java/io/ddd4j/sample/quarkus/shiro/rbac/RbacConfig.java",
       "sourceSha256": [
-        "6b8780547ce2d02515bf8e59c00fbd47148be12e1604b287277bc34b5c614ef0",
+        "d342e94325a87a8a5377c02a1798e0b05b5ba0a794678c8692d5c6363c8d3795",
         "39946c7af57483a66e3113509a74dad4713dfbef50d6ce33465d3f70bebe27d4",
-        "f50bb9b8786de3b705adf9a467809999c97c8718d67ed0b938991bf26f3df942"
+        "39946c7af57483a66e3113509a74dad4713dfbef50d6ce33465d3f70bebe27d4"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/test/java/io/ddd4j/sample/quarkus/shiro/RbacResourceTest.java",
       "testSha256ByJdk": {
@@ -4422,13 +4422,13 @@
       "sourceSha256": [
         "0cda9b38b2fa9fafa02973416b6bdd52f3851ba8f15e11cc003f55191ef9b589",
         "b6d1eaccbfde88f8621fb176d2ee1588eed1e935ca5cc09ff35b369f79412510",
-        "b251c03813c6ea9e318c04f17a580a6c76a410af5ed615814e5c2bcda2d7cc71"
+        "b6d1eaccbfde88f8621fb176d2ee1588eed1e935ca5cc09ff35b369f79412510"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c1fcc238a620b54f12aefdcba5aa38392cf6981f0191d663d6eb03c75147e83c",
+        "8": "185a6ea97668bc9931564dd89f0935c157f91c6e27d49b994efb518a087ef34a",
         "17": "8b3043065ca6a783cd77a2e0a5912826dea0a6b80ce449f058e4286a0c55b611",
-        "21": "4aa26d953656e8c8dabc84b215c478f57bfa018d72a2a5366480296f09e3f25e"
+        "21": "281ea2b0cee555cc93028177c99ac10a1b9b17a7b302639cb2a1045b65e8a3be"
       },
       "reason": "Java 8 在 Javalin 4 路由处理器中执行订单鉴权。Java 17/21 使用 Javalin 7 已匹配端点和过滤器。三线实际启动现行样例并验证相同的订单 401/403 JSON、订单状态、上下文和启动清理。未匹配路径、未注册方法及原认证入口另有 28 组原生基线对照。",
       "additionalEvidence": [
@@ -4441,15 +4441,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/rbac/controller/AuthenticationController.java",
       "sourceSha256": [
-        "840b65dd0075175567d54faad7472c270cf220d84dc2dd16e4afab371d85c19b",
+        "a55d12003ecff1b94567fae6e5013e4ceae50aa78f9de18146713f4e00b9788f",
         "651a2cfe19a41ce9c531edba9f7ae3c9f71d404f6a5f5e56af1fad9d8638255a",
-        "edc40695df96a7c63018d3a683b9b7b2fa09f12df432940086463c5ca57276ef"
+        "651a2cfe19a41ce9c531edba9f7ae3c9f71d404f6a5f5e56af1fad9d8638255a"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/web/AuthControllerTest.java",
       "testSha256ByJdk": {
-        "8": "00f5b80b7d9c1f8c60820e281bfd60f0c6af1d0aa5df8eb83e445a6e2fee3b00",
+        "8": "b50851c6b6b23ce06b8f48a18f0a5fdef87f5a366ffbfbedbe87e0e2e6ae852f",
         "17": "0f3899e13586c59b9ffb995ccb695d948b503efb3f5d4bc87fe6c6901b607ed4",
-        "21": "c41680f7f7033dcd488daee01736484407ee26cfdbca0678c2142961acf30721"
+        "21": "0f3899e13586c59b9ffb995ccb695d948b503efb3f5d4bc87fe6c6901b607ed4"
       },
       "reason": "三线 Shiro 登录 DTO 的 Jackson 属性、认证端点与文档一致；JDK 8 使用 Java8Maps 和 Collections.emptySet，高线使用 Map.of/Set.of，保持不可变非空映射契约。三线认证 HTTP 测试各 37 项通过，源码和逐线测试哈希锁定。"
     },
@@ -4462,7 +4462,7 @@
       ],
       "evidence": "ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautExceptionHandlerTest.java",
       "testSha256ByJdk": {
-        "8": "60795e51b786756146a7b8d2a1094d38b97e4c04c840387083270d31bebfbdae",
+        "8": "e7faa3b89feb489fa36111682b7258b3e45b595e811a2a22e77fb4f0cb6ca28c",
         "17": "e48af87ba2aba50826e7ae13504de5a3a11a3e121acfcff3d45804f4c2a70b78",
         "21": "e48af87ba2aba50826e7ae13504de5a3a11a3e121acfcff3d45804f4c2a70b78"
       },
@@ -4473,13 +4473,13 @@
       "sourceSha256": [
         "a19c0cefb3c70cd0ddf97f8ad0b9805b8204b653563314199443fd689f9e06c7",
         "aa90f69f374b60eaef3120f39fb5dbf5cac979f143d82b161e0afb4021153ce7",
-        "b87b5179cf85818e42535008a08878a88910b1e4be57432a106ed5a3581c5de8"
+        "aa90f69f374b60eaef3120f39fb5dbf5cac979f143d82b161e0afb4021153ce7"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "eb6b0dde48755f88cb70e59d55d20f1c59d41aea4ddb5bde83effb7d934e3b02",
+        "8": "f08eb453d466ace02704f5d5d65cd56dddbffc1f7d0c31daed07892700633f76",
         "17": "6f39dd371744f4dbb4ba04ccc115fbb5b4e6908eb6954e5b97de8b695318b0ff",
-        "21": "1352eb76692fca68fb8bc8bdbfaa70fdce5cf1c782a61356c4cdbc704124fa50"
+        "21": "32d86b7d7e4438f5fb3bcb190ad4c826e5f8b27805b16d409590c4939dfd6f10"
       },
       "reason": "Java 8 在 Javalin 4 路由处理器中执行订单鉴权。Java 17/21 使用 Javalin 7 已匹配端点和过滤器。三线实际启动现行样例并验证相同的订单 401/403 JSON、订单状态、上下文和启动清理。未匹配路径、未注册方法及原认证入口另有 28 组原生基线对照。"
     },
@@ -4627,9 +4627,9 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java",
       "testSha256ByJdk": {
-        "8": "f441d5c077f4aed76752d6a766c0935963cc446aeff0e4cf8a67900a09e97674",
+        "8": "6486f6346a469730c030040ae20b92074d99efc97b51ef34f4c0c917c885df45",
         "17": "38a7b67a0d02b1abb3852bf74b6b7614a0a04d73724fdc7a62654259af6df602",
-        "21": "e25723e7ee192c8126a320b53fdc49ef3fcc186d5913b2370eec4468cff3ecd1"
+        "21": "0f24bae8c99cb246b4dd659e70b54dd831b753da140cae063d34630b4ed38a36"
       },
       "reason": "三线按各自 Jackson 版本验收相同 SQL 字段及禁用 Bean getter 自动发现时的往返。Java 8 额外执行自定义 MixIn 隐藏及改名 SQL 字段。"
     },
@@ -4651,90 +4651,90 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-spring-satoken/src/main/java/io/ddd4j/sample/spring/satoken/NativeAuthExceptionHandler.java",
       "sourceSha256": [
-        "be624f8bbbb8936a9e2d69911198d84f04c5ed60ff867221962a496969f512ae",
+        "dd8d20bd7f1869d90f8cc3c828b425357bc5d399d5003304dd525213f7cc746a",
         "63c750ccd46eff0be068c6339a176fb1b357dedef0e65b455be06883acb6068e",
-        "509b9bd2ca035706dcb617ad863ec87922bbb8a7997f221fc09956441e851c32"
+        "7b6554d1c928aee117ff5a0f9bec8f22152b05d93498fb0bb7dea9f8f58b5df2"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-satoken/src/test/java/io/ddd4j/sample/spring/satoken/SpringSatokenHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c2c73def8ae7ecea20e4eb04c8bf0b720e37de6fc796e92b5fc50b14ab7235aa",
+        "8": "a6eb5f4a17b335856baa66e41c771e9f6aaddb272b38b1f05f8cc6a6eeeaa212",
         "17": "e9af6b2f00c07cc9e0835ad48903d781673ab370e1685d602597a21d2074c705",
-        "21": "0edc279a37378cb237143f44fd4358fa8ef883b44d746bcaa8c49cebe2597d8b"
+        "21": "a22e77a2bede8cac3874ecc3455cd96d520fc95ca7d2e406a1f42c41433a54bb"
       },
       "reason": "Spring 5 的 ResponseStatusException.getStatus 与 Spring 6/7 的 getStatusCode 返回同一 HTTP 状态，原生认证与授权错误分派保持一致。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-spring-satoken/src/main/java/io/ddd4j/sample/spring/satoken/SaTokenConfiguration.java",
       "sourceSha256": [
-        "c724034b53a54b547c7178100b13b7607c35df47a2832f24a792c041d7720365",
+        "88f04721cd9128a177b7fe8b763e793a688b337da825604d76765e02e82d502f",
         "4c68b85719c364d650040783c958644275977762ec672efd8286fd40ddce1d73",
-        "f9ab3f3498d25bc80e0794939c656d1209fc90af53d3a4856631213aa8117121"
+        "ec17dc2b53bee6175b85c20a0399effa3542a49df777b4ca6d696b790e8b3755"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-satoken/src/test/java/io/ddd4j/sample/spring/satoken/SpringSatokenHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c2c73def8ae7ecea20e4eb04c8bf0b720e37de6fc796e92b5fc50b14ab7235aa",
+        "8": "a6eb5f4a17b335856baa66e41c771e9f6aaddb272b38b1f05f8cc6a6eeeaa212",
         "17": "e9af6b2f00c07cc9e0835ad48903d781673ab370e1685d602597a21d2074c705",
-        "21": "0edc279a37378cb237143f44fd4358fa8ef883b44d746bcaa8c49cebe2597d8b"
+        "21": "a22e77a2bede8cac3874ecc3455cd96d520fc95ca7d2e406a1f42c41433a54bb"
       },
       "reason": "Java 8 使用 javax Servlet 和 Guava ImmutableList，Java 17/21 使用 Jakarta Servlet 和 List.of。访问规则、角色值和请求清理验收保持一致。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-spring-shiro/src/main/java/io/ddd4j/sample/spring/shiro/AuthenticationController.java",
       "sourceSha256": [
-        "0c3ae6273a52c44ca7e6865cfef3adf9a231422fe569128dee83504e7c531df4",
+        "1c7082859d88f1f7722f3f6241a08ef037eaf10fbb41bcf3bb1b97e68a63704f",
         "a0aa4e6987392d7eba870bc1b6aff9b3c97a4d9a063c34562398f46519ea6ce9",
-        "8e46f589d448cc144ebc8853455c7d3c284f2f4a0fa0b8ebc4e4fdad36f1a013"
+        "32d3f97c1a023d83c9056aa21e432684cbdb9caf245d02a171c2c15b9e340dec"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-shiro/src/test/java/io/ddd4j/sample/spring/shiro/SpringShiroHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c6e7d2a57824d41c84fed66266e5f4cd41b1ad1fdb188094ab4a8706a4798418",
+        "8": "c1e15d5b2b06f19467218ce1c25e5257036ebf090a2c3f1942e1243d48fde671",
         "17": "5467a6d98035d3e090e8e1181d84cc026dbb9ec8cf57be1b81d2447f74f6524c",
-        "21": "b6ddf515cb1c14716a4b30e85113c24b7af30a8fab082c6f6ecdab2f1f97313a"
+        "21": "37b490ebe236e2265b5f4e89d7815db387022f4dac56b0680629627912c5b573"
       },
       "reason": "Java 8 显式声明 Shiro Subject，Java 17/21 使用局部变量类型推断。原生登录、会话主体和退出验证一致。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-spring-shiro/src/main/java/io/ddd4j/sample/spring/shiro/NativeAuthExceptionHandler.java",
       "sourceSha256": [
-        "f95bbc476b1a5836497002155efb19c412f2e9c893673f2ea3763f4d1e467507",
+        "0b2c287f6ed55075822f00ba94e2a41cd66b546fbaeb0b48f6f8bae4f630d4c8",
         "d83e8e164e098cd5211cb610dbdeba57fac6032e2c94d3118fd05af918e45764",
-        "2756f378b8974e80a1fde67b118165e2677e7d2088ee2280e4256cc1aaa18702"
+        "34d899ab1b2ced83ff842f07e157591afd6cc7fc7b6ae2497950dfe75288b8aa"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-shiro/src/test/java/io/ddd4j/sample/spring/shiro/SpringShiroHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c6e7d2a57824d41c84fed66266e5f4cd41b1ad1fdb188094ab4a8706a4798418",
+        "8": "c1e15d5b2b06f19467218ce1c25e5257036ebf090a2c3f1942e1243d48fde671",
         "17": "5467a6d98035d3e090e8e1181d84cc026dbb9ec8cf57be1b81d2447f74f6524c",
-        "21": "b6ddf515cb1c14716a4b30e85113c24b7af30a8fab082c6f6ecdab2f1f97313a"
+        "21": "37b490ebe236e2265b5f4e89d7815db387022f4dac56b0680629627912c5b573"
       },
       "reason": "Spring 5 的 ResponseStatusException.getStatus 与 Spring 6/7 的 getStatusCode 返回同一 HTTP 状态，原生认证与授权错误分派保持一致。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-spring-shiro/src/main/java/io/ddd4j/sample/spring/shiro/ShiroConfiguration.java",
       "sourceSha256": [
-        "8889d276bc357e066769c3de963f037d12315b44a5f3bb571abb11d44437daad",
+        "f367c72804904933713aec21e989a9977e7be410edcfd5b18cad78e71ad5c468",
         "e2b55516c4eee2cd877a613a9d52d3c568609dae10f0c22b83c5dbbd6de12eeb",
-        "b2a42c423d49482ce601142b56370d9fd7559885fce418272483d68b1d150fef"
+        "88dbb6d9c02d1023fd0618e6d347717ff78e6ff28b70dcf93933de255f26488d"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-shiro/src/test/java/io/ddd4j/sample/spring/shiro/SpringShiroHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c6e7d2a57824d41c84fed66266e5f4cd41b1ad1fdb188094ab4a8706a4798418",
+        "8": "c1e15d5b2b06f19467218ce1c25e5257036ebf090a2c3f1942e1243d48fde671",
         "17": "5467a6d98035d3e090e8e1181d84cc026dbb9ec8cf57be1b81d2447f74f6524c",
-        "21": "b6ddf515cb1c14716a4b30e85113c24b7af30a8fab082c6f6ecdab2f1f97313a"
+        "21": "37b490ebe236e2265b5f4e89d7815db387022f4dac56b0680629627912c5b573"
       },
       "reason": "Java 8 使用 javax Servlet 与显式 Shiro Subject 类型，Java 17/21 使用 Jakarta Servlet 和局部变量类型推断。Realm、访问规则和请求清理验收一致。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-spring-shiro/src/main/java/io/ddd4j/sample/spring/shiro/SpringShiroSampleApplication.java",
       "sourceSha256": [
-        "b22ce352ec6d9a2fa46e47924527e5488a4f50090cf23e86ab2b2b20c5822789",
+        "5efd75259a1f90204820a2de819e12d60f85443631fc93b08351360ba7322d6f",
         "853488c9bd8defc9f2aef58d2042ec08c207434fca677c8748bdbfec35889c39",
-        "22bac389c4d873a483997153a600d77b195503a3521ccd8e6920cefe07b1a40d"
+        "853488c9bd8defc9f2aef58d2042ec08c207434fca677c8748bdbfec35889c39"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-shiro/src/test/java/io/ddd4j/sample/spring/shiro/SpringShiroHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c6e7d2a57824d41c84fed66266e5f4cd41b1ad1fdb188094ab4a8706a4798418",
+        "8": "c1e15d5b2b06f19467218ce1c25e5257036ebf090a2c3f1942e1243d48fde671",
         "17": "5467a6d98035d3e090e8e1181d84cc026dbb9ec8cf57be1b81d2447f74f6524c",
-        "21": "b6ddf515cb1c14716a4b30e85113c24b7af30a8fab082c6f6ecdab2f1f97313a"
+        "21": "37b490ebe236e2265b5f4e89d7815db387022f4dac56b0680629627912c5b573"
       },
       "reason": "Java 8 的 Boot 2.7 样例运行时含 Spring JDBC 和 Hikari，内存样例排除数据源自动配置。Java 17/21 的样例运行包无该 JDBC/Hikari 组合。各线 HTTP 场景按预期启动和完成。"
     },
@@ -4771,9 +4771,9 @@
     {
       "path": "ddd4j-mq/ddd4j-mq-rabbitmq/src/main/java/io/ddd4j/mq/rabbitmq/RabbitMQClient.java",
       "sourceSha256": [
-        "c7288b885d9b4e8a64449111fb0082fe6ac5545c7c809c39e1e90e50686a2a9d",
+        "9d6e392823618db70ccaee785940cc5fb5541b0c08c1074e5fb5aa36a9bec956",
         "a8a3976aa3491fb6bd4ef157739bd0f337beec7b54d57f55d684d4fa88434a7a",
-        "c7288b885d9b4e8a64449111fb0082fe6ac5545c7c809c39e1e90e50686a2a9d"
+        "9d6e392823618db70ccaee785940cc5fb5541b0c08c1074e5fb5aa36a9bec956"
       ],
       "evidence": "ddd4j-mq/ddd4j-mq-rabbitmq/src/test/java/io/ddd4j/mq/rabbitmq/RabbitMQConsumerStartupTest.java",
       "testSha256ByJdk": {
@@ -4793,9 +4793,9 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
       "reason": "三个构造入口均保留；三线原生 HTTP 测试从 Application 入口装配总线，验证支付与重建投影。JDK 8 使用旧 Dropwizard、JAX-RS 包和单元素集合，17/21 使用新版 API。",
       "testSha256ByJdk": {
-        "8": "3977d3b0578bebb79fab42606903d3972b01cafe860a47b13dbf6f23c607ec55",
+        "8": "3c330febdcb33ec968e6cf0b0fdae3e47556e4f8c06af1703071d8b06e335e11",
         "17": "25643d85852990bdd879ee81457b2b105c9b49da5b5367919730cdd476b81cca",
-        "21": "79270540e25c42335e1e42020292036fa1fd4a0adfbbfd05dcd8dfbeeda7ebb7"
+        "21": "25643d85852990bdd879ee81457b2b105c9b49da5b5367919730cdd476b81cca"
       }
     },
     {
@@ -5341,7 +5341,7 @@
     {
       "path": "ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/listener/MQListener.java",
       "sourceSha256": [
-        "aad90b8300ad36a1e90f3b9da079b8f4cce218e2d46b0ac038c494e3c4dbf5f1",
+        "987996147d629a032cfde7d4faeede337d318d38746bd28a031a0eda51763b9b",
         "0906f9cbdd85e9ebf72fb881bbeb7463250696dda69b9ae41053d52aad74517c",
         "0906f9cbdd85e9ebf72fb881bbeb7463250696dda69b9ae41053d52aad74517c"
       ],
@@ -5422,9 +5422,9 @@
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java",
       "testSha256ByJdk": {
-        "8": "72468c9ecbf59a974a380249741b36b0ac9a4be6f6b4a654ba69db9b1ac5fe90",
-        "17": "44f3f1251059358bd9910f9609d2d77dcd502d1d2953f810f72875abaa865d0a",
-        "21": "6bf702d28252a48e669334ee69a23adf56ca698d1b3201e54bf08a9b7144ecd7"
+        "8": "286bd7f48a7b7d2896c115cb869be85c64771259d16444a94349516007d63e1f",
+        "17": "8af29cbf4d5eb104d099008bda328bf3e444a5c98fb9267be19bb8f18de9ae7b",
+        "21": "8430a042692ea5560e5152afc0591f67654aef113ac6297cb1fc6fa4a0f6100f"
       },
       "reason": "JDK 8 使用等价的空白处理，验证 Quarkus 调度模式和启动配置。"
     },
@@ -5446,9 +5446,9 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/event/SpringDomainEvent.java",
       "sourceSha256": [
-        "75c3bed04ba501dbd04969565da6fb630b5e9a6313ebbe6736a2c4d6b187ed49",
+        "a091e9d8f4b979ccabad64b0b99425b4c778ea11a4fd3b1274f2284c9b178f93",
         "2c19a1b0749c25cb5d374a38e8f3ea0ae86a323ae93744f9c5650624456fdfae",
-        "831a9d8f4f21f6c8ed8071f2e61baa8103fb58518f12a4f7cc430fa50b013bfa"
+        "2c19a1b0749c25cb5d374a38e8f3ea0ae86a323ae93744f9c5650624456fdfae"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/event/SpringDomainEventTest.java",
       "testSha256ByJdk": {
@@ -5461,9 +5461,9 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/i18n/SpringI18nProvider.java",
       "sourceSha256": [
-        "26f03a44620703b5c1b7146f01de95d8929d6d37d32c3122e6a86d76ee961e78",
+        "40178317f2ef1da73ad2850d74970cdc08a04a482a094eba00bb434cf8907cf3",
         "949e8dd257ffb2118e81d3e76d3ca5f3e8d77b0f82cf4e90802429e164cc259b",
-        "88c85f447b0446f778d9057b18931baaf7813c60b0f9a7a0776bf10fa7536cff"
+        "5e9e10475a5b0424d249c93a15d87e862538beccc2173c9679e014cee1af7349"
       ],
       "evidence": "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/i18n/SpringI18nProviderContractTest.java",
       "testSha256ByJdk": {
@@ -5476,7 +5476,7 @@
     {
       "path": "ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/scheduler/SpringProjectionScheduler.java",
       "sourceSha256": [
-        "cda5d8710c7ae438d827b92c9baa7f0e82f2bb41ee9ec578f37836d274bb908c",
+        "e2953ade3ee0276d94d8ca289d08805937ec7c657f50e0bce665026c9d1fa9af",
         "3378d93216a6913bd350d7d5bd81cb5469159a1af5913e0e7824fb6b42e438ee",
         "3378d93216a6913bd350d7d5bd81cb5469159a1af5913e0e7824fb6b42e438ee"
       ],
@@ -5506,103 +5506,103 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/main/java/io/ddd4j/sample/dropwizard/satoken/AuthConfiguration.java",
       "sourceSha256": [
-        "484d1572b35dc18f965ded886821ea54e81ee693fb71c10453adef0431e2a423",
+        "3a377c9c8530b08c08ca8d61e28674daa00be68f03514c5095da61d1ac38d1ae",
         "cf8b08d5fd32e902a5643561f8670cbe3fa559e2b2900447e5025939dce7ca2f",
         "cf8b08d5fd32e902a5643561f8670cbe3fa559e2b2900447e5025939dce7ca2f"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "1b9c2ad9bb7be193c0b74f5d7dfdfdc80a4d578af5c31ff6613286dc6c54da2c",
+        "8": "3f3b212a4c118663745aa72c2fc3a7e6b45701ecf43e0c69350dec245a919bf6",
         "17": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6",
-        "21": "4616fd8b27aaf3e54def8f353e8d2d1c796aea7a9a85a14a98e3380874ec3bf3"
+        "21": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6"
       },
       "reason": "Dropwizard 低线用显式资源类型、不可变集合及传统分支，保持登录、鉴权、订单权限与清理。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/main/java/io/ddd4j/sample/dropwizard/satoken/AuthenticationResource.java",
       "sourceSha256": [
-        "f833fc1f32b21606a7c2f45b1e9bf83f5c6a70eb326ce0d07fc97af5748b0948",
+        "f45445e3bdbc7757df6d2f755ea8c0722d4dca12f457fd21be70b274819e0070",
         "a8354b7b3b81d3a25b5f97ed2e89d123a1b7d08a1a5bf4b12fcd5c4c1709db2f",
-        "0a0140c8efbd840b89ecc92a8f97c524504316c426070aa647d8a8fc7eba01dd"
+        "c35e7836c60889347f38b4ee87d7933178e793f6a53340bdb887b16e33cb9610"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "1b9c2ad9bb7be193c0b74f5d7dfdfdc80a4d578af5c31ff6613286dc6c54da2c",
+        "8": "3f3b212a4c118663745aa72c2fc3a7e6b45701ecf43e0c69350dec245a919bf6",
         "17": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6",
-        "21": "4616fd8b27aaf3e54def8f353e8d2d1c796aea7a9a85a14a98e3380874ec3bf3"
+        "21": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6"
       },
       "reason": "Dropwizard 低线用显式资源类型、不可变集合及传统分支，保持登录、鉴权、订单权限与清理。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/main/java/io/ddd4j/sample/dropwizard/satoken/CatalogTradeResource.java",
       "sourceSha256": [
-        "42f3d12877338196ebcb148c13d08f397355d3507b67aa5ca7c74c20f047f47d",
+        "e890b6422c1c532bdd68edb54949982f0d0ede5be3e518bb4189034aa094d779",
         "db0469557185d811fbf9064bc689d86ccef50458a83ad229306ef8327e407a7c",
-        "8cb7b883328c96c7425186ccd7c6e176f775fc3f80fef8359b969c018d16080d"
+        "a98dda3195c77dad2af9c9f73192209ba48c9285daf5251b0f6250b9ce7d64c7"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "1b9c2ad9bb7be193c0b74f5d7dfdfdc80a4d578af5c31ff6613286dc6c54da2c",
+        "8": "3f3b212a4c118663745aa72c2fc3a7e6b45701ecf43e0c69350dec245a919bf6",
         "17": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6",
-        "21": "4616fd8b27aaf3e54def8f353e8d2d1c796aea7a9a85a14a98e3380874ec3bf3"
+        "21": "1e5434e21fd21164be91d136d4d222ed1a7d8c992422eeb7fdd73708a810faf6"
       },
       "reason": "Dropwizard 低线用显式资源类型、不可变集合及传统分支，保持登录、鉴权、订单权限与清理。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/main/java/io/ddd4j/sample/dropwizard/shiro/AuthConfiguration.java",
       "sourceSha256": [
-        "5ce985d8660c0c22ef5704d5898100abeb1df900ceea8c40426c70b28f294692",
+        "4c0bbcf6c5bfc05d11981df16cee0a475bf239f37a26118c0b38a333d12a6adf",
         "67b3387dbdabb15cb40a024a6a11813045c36be83cdd6f02c81dbeb801718b5e",
         "67b3387dbdabb15cb40a024a6a11813045c36be83cdd6f02c81dbeb801718b5e"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "36bb137be0652487ea56e043be0be7e692f740692ae5234b1fb3b0b61b3598fc",
+        "8": "a0a22163bfa45ec552c696d6f4944bc9e35aa1ffffc96cb5c5892cfdbdf1ad4d",
         "17": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847",
-        "21": "bbc6334cf912acb9715fdafbeab5db2b4ef8c31f3636f0ec78478f7fd18cc3c8"
+        "21": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847"
       },
       "reason": "Dropwizard 低线用显式资源类型、不可变集合及传统分支，保持登录、鉴权、订单权限与清理。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/main/java/io/ddd4j/sample/dropwizard/shiro/AuthenticationResource.java",
       "sourceSha256": [
-        "a491c1f3bf99d44eb5987876e9289cd694e7b7f538dddaf9b7e22b231bf7349f",
+        "56c093f5bd0d1f4551a425fd68bc4c8e6f04f145fc4454cef71b9f3d56202d2e",
         "783fbacad92b20fd1540ebed25b0f965123cff5c1a78c7b53a27bfd9a0494dad",
-        "aeaf274a542112ad7979a9d4ea742b4d84610971992db11da084ac811e7c83fe"
+        "4dbcfa5ebf895c50f7bea9bdf8bb73dcbe5b9aa832f2ddca2dd77966266ae77c"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "36bb137be0652487ea56e043be0be7e692f740692ae5234b1fb3b0b61b3598fc",
+        "8": "a0a22163bfa45ec552c696d6f4944bc9e35aa1ffffc96cb5c5892cfdbdf1ad4d",
         "17": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847",
-        "21": "bbc6334cf912acb9715fdafbeab5db2b4ef8c31f3636f0ec78478f7fd18cc3c8"
+        "21": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847"
       },
       "reason": "Dropwizard 低线用显式资源类型、不可变集合及传统分支，保持登录、鉴权、订单权限与清理。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/main/java/io/ddd4j/sample/dropwizard/shiro/CatalogTradeResource.java",
       "sourceSha256": [
-        "01598e761b229140e80db1dd2ea5c44e9c7ad71ef1825dd720420db9bb42fc9d",
+        "5e4e3f90841f4f4b286fa61498b16b6d2f5327c91b15786cea1e4c1ed0e21ec3",
         "ac00676b0e17638b9c86fa6097fc648c981a11397be28425cf09537d6fc8a478",
-        "f75381a73ad93cf79f31a263a18d044bfff935ad39b1a266a8f2ab867c263159"
+        "8f9749887aaae4fd7bf65b0ea0e3e732b16744e4c9aedf822fc7fa5103c6a24d"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "36bb137be0652487ea56e043be0be7e692f740692ae5234b1fb3b0b61b3598fc",
+        "8": "a0a22163bfa45ec552c696d6f4944bc9e35aa1ffffc96cb5c5892cfdbdf1ad4d",
         "17": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847",
-        "21": "bbc6334cf912acb9715fdafbeab5db2b4ef8c31f3636f0ec78478f7fd18cc3c8"
+        "21": "8c62634b5f4bb5ad6c5d042f1809482e7dac65e2a23ee125fa2b409c479ad847"
       },
       "reason": "Dropwizard 低线用显式资源类型、不可变集合及传统分支，保持登录、鉴权、订单权限与清理。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/main/java/io/ddd4j/sample/helidon/cqrs/CatalogTradeResource.java",
       "sourceSha256": [
-        "1d503e6da53996d61b84076ce30261b085e3ecb576bb06b42200ac0ab533e66c",
+        "adc10af66b877c7621f524d003b29794c02d05a0defa3017b71d5b95ae67f8cd",
         "6313d97eff3eb0f72319b79b1a1ef6322b6742ed7af010b7cd52189c5a2e7290",
-        "7eb57c3b77c654f2ab91d67f04bc0510dec70bdf15b356dae221d51ba2ff5395"
+        "2a23b7f4a21c43fa048093da2391df2973048fe431885938e567a1dfa3deb58c"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "3c5c325ac9a0911c6326edee5cbe34b346372e68aa392284148c81cad04c97ad",
+        "8": "502a9f966715216fbb2a2c3551d652dd34a9bd4131f704603034a32956b09d41",
         "17": "a5b8c82f34c5a0b3cfadd51b9fc355a6dac51d00568b8f931a9d3510a53e3476",
         "21": "a5b8c82f34c5a0b3cfadd51b9fc355a6dac51d00568b8f931a9d3510a53e3476"
       },
@@ -5611,13 +5611,13 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/main/java/io/ddd4j/sample/helidon/cqrs/HelidonCqrsJaxRsApplication.java",
       "sourceSha256": [
-        "6c72d64fd58022f48f23ef41117b915911d09728fd56b50b9992772027616568",
+        "687f936e6e4fbd35d7a4db9b6bb6c11bd4c50063c39962a8519c959ab0eb9213",
         "691f7e705676263274f92aa2fd1c07474eb94dceda63f3c45f32004e47f329a2",
-        "992c7dd6f5ae431e8771e0ee93f8a8a8a24435522f5284d6c3d8744b609df793"
+        "691f7e705676263274f92aa2fd1c07474eb94dceda63f3c45f32004e47f329a2"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "3c5c325ac9a0911c6326edee5cbe34b346372e68aa392284148c81cad04c97ad",
+        "8": "502a9f966715216fbb2a2c3551d652dd34a9bd4131f704603034a32956b09d41",
         "17": "a5b8c82f34c5a0b3cfadd51b9fc355a6dac51d00568b8f931a9d3510a53e3476",
         "21": "a5b8c82f34c5a0b3cfadd51b9fc355a6dac51d00568b8f931a9d3510a53e3476"
       },
@@ -5626,193 +5626,193 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/java/io/ddd4j/sample/helidon/satoken/AuthenticationResource.java",
       "sourceSha256": [
-        "faeeeb455dcfb78028225767eb49e6bf21d968baaf0b06ce2a0815dde6c4816c",
+        "1c57431ca8d9f462174e9b1e391ef9c53e2cac68dea98c6fd275980197200a71",
         "7bddab882eb5f1e9f4bef3485042770fa17a450a63ec22187f429e8004c00ea5",
         "7bddab882eb5f1e9f4bef3485042770fa17a450a63ec22187f429e8004c00ea5"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/test/java/io/ddd4j/sample/helidon/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "ce39d62e431605779af1170851a453a0ff16adbf8972ebc6948f23a270e8f342",
+        "8": "f803d54ab7486f06d4996c34fcbee85c4996350a79730f3da88f0ba0291cf2d0",
         "17": "f0e8b80b571254cde05f3c816d7a5d37f53a759b044c22bd69ca6eb5a7327e8a",
-        "21": "118de03ce253b99e137b59497319d83b4b6218c40575719459a8a9b138141708"
+        "21": "a88980e3ce773a82d1348445aad58b9972ac1c04fb9f76df85be6161e5530ad7"
       },
       "reason": "低线 Helidon 使用 javax 和显式上下文类型，保留 Sa-Token 登录、订单鉴权与上下文释放。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/java/io/ddd4j/sample/helidon/satoken/CatalogTradeResource.java",
       "sourceSha256": [
-        "d8c95678125127dc45b3a262b0e5d881c62ee1bdc747eb5f05ca6c8f718ef61e",
+        "763aa6abe03dee75dc7396ea319b937d7e3ab18481685824d94ee08ba1a0b086",
         "daba3ffaa8a558f71c8058f67f308d879597e092e79f47fc8c8ee58067bcf24d",
-        "6dedb6d06fa848c7405bf9513ffbd3c2ed5ddfcfa056cd00fe54cf026f1ae7e3"
+        "635ffa324f9f76a8c45dcf6cb42bbcf55176e52ace73516fa1eb568ae04e39d8"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/test/java/io/ddd4j/sample/helidon/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "ce39d62e431605779af1170851a453a0ff16adbf8972ebc6948f23a270e8f342",
+        "8": "f803d54ab7486f06d4996c34fcbee85c4996350a79730f3da88f0ba0291cf2d0",
         "17": "f0e8b80b571254cde05f3c816d7a5d37f53a759b044c22bd69ca6eb5a7327e8a",
-        "21": "118de03ce253b99e137b59497319d83b4b6218c40575719459a8a9b138141708"
+        "21": "a88980e3ce773a82d1348445aad58b9972ac1c04fb9f76df85be6161e5530ad7"
       },
       "reason": "低线 Helidon 使用 javax 和显式上下文类型，保留 Sa-Token 登录、订单鉴权与上下文释放。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/java/io/ddd4j/sample/helidon/satoken/HelidonSaTokenApplication.java",
       "sourceSha256": [
-        "18d68f3bba1406c3561aac9d29be1422c867bc7205bc6873fd1d369157bafbbc",
+        "306b1ec5d8968e2bfbab2ecb41f98bd20220137e1539ab411c8029a98ffd92af",
         "111a9ee6638e860c8e6204988b62eb40d5eb2f9bd014405cb4baedd35b01fadd",
         "111a9ee6638e860c8e6204988b62eb40d5eb2f9bd014405cb4baedd35b01fadd"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/test/java/io/ddd4j/sample/helidon/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "ce39d62e431605779af1170851a453a0ff16adbf8972ebc6948f23a270e8f342",
+        "8": "f803d54ab7486f06d4996c34fcbee85c4996350a79730f3da88f0ba0291cf2d0",
         "17": "f0e8b80b571254cde05f3c816d7a5d37f53a759b044c22bd69ca6eb5a7327e8a",
-        "21": "118de03ce253b99e137b59497319d83b4b6218c40575719459a8a9b138141708"
+        "21": "a88980e3ce773a82d1348445aad58b9972ac1c04fb9f76df85be6161e5530ad7"
       },
       "reason": "低线 Helidon 使用 javax 和显式上下文类型，保留 Sa-Token 登录、订单鉴权与上下文释放。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/java/io/ddd4j/sample/helidon/satoken/NativeAuth.java",
       "sourceSha256": [
-        "0ec4a0cff97cecff8dc731bc275999bab522638d1b38bd1db8ffcc91e1acc20b",
+        "b29428621f50fceec56516c8b84ae5266dad5fea51891b5e857daedc9a241bc6",
         "d857c31dc8c446254910ed1f744339161d53800cb82def6d763000d437ff431d",
         "d857c31dc8c446254910ed1f744339161d53800cb82def6d763000d437ff431d"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/test/java/io/ddd4j/sample/helidon/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "ce39d62e431605779af1170851a453a0ff16adbf8972ebc6948f23a270e8f342",
+        "8": "f803d54ab7486f06d4996c34fcbee85c4996350a79730f3da88f0ba0291cf2d0",
         "17": "f0e8b80b571254cde05f3c816d7a5d37f53a759b044c22bd69ca6eb5a7327e8a",
-        "21": "118de03ce253b99e137b59497319d83b4b6218c40575719459a8a9b138141708"
+        "21": "a88980e3ce773a82d1348445aad58b9972ac1c04fb9f76df85be6161e5530ad7"
       },
       "reason": "低线 Helidon 使用 javax 和显式上下文类型，保留 Sa-Token 登录、订单鉴权与上下文释放。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/java/io/ddd4j/sample/helidon/satoken/NativeAuthFilter.java",
       "sourceSha256": [
-        "fcb147ac834e4e7a0678202758705b2aa3277c9406667b5843033769f925fbd9",
+        "7be069f1bd9e38ab4369688bc3de82d5556a9fa931b1c9e0e9248488c484a60f",
         "289a480d30573c087bb6060dbda26684198fac0cfc82f6216877e6e7528a7d23",
         "289a480d30573c087bb6060dbda26684198fac0cfc82f6216877e6e7528a7d23"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/test/java/io/ddd4j/sample/helidon/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "ce39d62e431605779af1170851a453a0ff16adbf8972ebc6948f23a270e8f342",
+        "8": "f803d54ab7486f06d4996c34fcbee85c4996350a79730f3da88f0ba0291cf2d0",
         "17": "f0e8b80b571254cde05f3c816d7a5d37f53a759b044c22bd69ca6eb5a7327e8a",
-        "21": "118de03ce253b99e137b59497319d83b4b6218c40575719459a8a9b138141708"
+        "21": "a88980e3ce773a82d1348445aad58b9972ac1c04fb9f76df85be6161e5530ad7"
       },
       "reason": "低线 Helidon 使用 javax 和显式上下文类型，保留 Sa-Token 登录、订单鉴权与上下文释放。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/main/java/io/ddd4j/sample/helidon/shiro/AuthenticationResource.java",
       "sourceSha256": [
-        "2b1448f1e796b04f35a829f8c66ffbc52156fe3cd5a5d42bb722a4d11a75d1ca",
+        "311c9bae213ed7586650832c4b089deca1e3106f70f08b4c244453d969f93aba",
         "330b716dcb039861765c20a78837fdb461d23f1bc75241309d33452196459f17",
         "330b716dcb039861765c20a78837fdb461d23f1bc75241309d33452196459f17"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "dfd15881a025f87ba2aa173c7d2010212e3c8bb7630238620ded88657cc4b252",
+        "8": "5a26d9f1ccec530780cfef2ce4ff3395b5ee19ee5695692f89c19eedbafca7d9",
         "17": "2e48f2e5e326a5f335384ef4398348e5ded3008a7f63070ba8357b8691fda13a",
-        "21": "c25f2913c5544cdb311eba7270f4611107cd9cd979c7f29b93e17b4b44b5b342"
+        "21": "56d991df07dd2dd6b9810ac5eb1a45d33515999de8faeb45717b3945ebb1d613"
       },
       "reason": "低线 Helidon 使用 javax 和只读集合，核对 Shiro 主体、订单授权与资源关闭。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/main/java/io/ddd4j/sample/helidon/shiro/CatalogTradeResource.java",
       "sourceSha256": [
-        "7e0ba195886833c3416bdf0205500190df07c6895eba746d2d5e6c256a57b1dd",
+        "a8c969b4fb023d83783a6af7035c3e46945f6921c55b609538bf1c6558659ffe",
         "1e5d056ac922ce8b49f09c169c48778db64833444f5a7735d1b058411f9d69f4",
-        "bd6adc6288348e80c5c357d47ad2cf0604fe58e8eb4bfb62a1a0b5f0bc522f4c"
+        "e93e7e703c26f532096499dd2be104a356b3cb620ffb6d3cfa703d8e7e9427d8"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "dfd15881a025f87ba2aa173c7d2010212e3c8bb7630238620ded88657cc4b252",
+        "8": "5a26d9f1ccec530780cfef2ce4ff3395b5ee19ee5695692f89c19eedbafca7d9",
         "17": "2e48f2e5e326a5f335384ef4398348e5ded3008a7f63070ba8357b8691fda13a",
-        "21": "c25f2913c5544cdb311eba7270f4611107cd9cd979c7f29b93e17b4b44b5b342"
+        "21": "56d991df07dd2dd6b9810ac5eb1a45d33515999de8faeb45717b3945ebb1d613"
       },
       "reason": "低线 Helidon 使用 javax 和只读集合，核对 Shiro 主体、订单授权与资源关闭。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/main/java/io/ddd4j/sample/helidon/shiro/HelidonShiroApplication.java",
       "sourceSha256": [
-        "11f0588d2bdd3c5defcfe8a8d0c2293c6bd268008746d5d0ea4064c5be51cab9",
+        "f678710a53dab988190fc6bf9bc9a226646aace26edc9131af6d3e373b06b17d",
         "3fc3508b89f2e3acbca3cc95e8e39e2b4663fc0d5bfd6d67a6566f7503a222c2",
         "3fc3508b89f2e3acbca3cc95e8e39e2b4663fc0d5bfd6d67a6566f7503a222c2"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "dfd15881a025f87ba2aa173c7d2010212e3c8bb7630238620ded88657cc4b252",
+        "8": "5a26d9f1ccec530780cfef2ce4ff3395b5ee19ee5695692f89c19eedbafca7d9",
         "17": "2e48f2e5e326a5f335384ef4398348e5ded3008a7f63070ba8357b8691fda13a",
-        "21": "c25f2913c5544cdb311eba7270f4611107cd9cd979c7f29b93e17b4b44b5b342"
+        "21": "56d991df07dd2dd6b9810ac5eb1a45d33515999de8faeb45717b3945ebb1d613"
       },
       "reason": "低线 Helidon 使用 javax 和只读集合，核对 Shiro 主体、订单授权与资源关闭。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/main/java/io/ddd4j/sample/helidon/shiro/NativeAuth.java",
       "sourceSha256": [
-        "1fe669b4f7f3be5d7f8fdc72103062af40490acce6c0e3ed748b30cb73e3b800",
+        "e8cb641cc4849fc956e465d31b139571e8db5ef0d2182214c62e853352120467",
         "8e8fa651fac9a7216c43904480a90dfe371f0b9087db099491b806808802f049",
         "8e8fa651fac9a7216c43904480a90dfe371f0b9087db099491b806808802f049"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon-shiro/src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "dfd15881a025f87ba2aa173c7d2010212e3c8bb7630238620ded88657cc4b252",
+        "8": "5a26d9f1ccec530780cfef2ce4ff3395b5ee19ee5695692f89c19eedbafca7d9",
         "17": "2e48f2e5e326a5f335384ef4398348e5ded3008a7f63070ba8357b8691fda13a",
-        "21": "c25f2913c5544cdb311eba7270f4611107cd9cd979c7f29b93e17b4b44b5b342"
+        "21": "56d991df07dd2dd6b9810ac5eb1a45d33515999de8faeb45717b3945ebb1d613"
       },
       "reason": "低线 Helidon 使用 javax 和只读集合，核对 Shiro 主体、订单授权与资源关闭。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-helidon/src/main/java/io/ddd4j/sample/helidon/HelidonOrderApplication.java",
       "sourceSha256": [
-        "90f39a7b4201ede897950eaa3ab78eef07bd9cf547889bd837d02777f67094ee",
+        "1633f5b7add02a7ea3a70b54660283dd8f90a02ce1ddb7d57ec39d0b419da644",
         "9f12cfe2914eb0fcfc358bf86e0e05f1aaea2a0e03aeb31145099bace848f3ae",
-        "ed2585b32ad683b32d4ed81f90efb3401839af2c81f4f1a5ca84d2bedcc36fde"
+        "9f12cfe2914eb0fcfc358bf86e0e05f1aaea2a0e03aeb31145099bace848f3ae"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-helidon/src/test/java/io/ddd4j/sample/helidon/NativeBasicOrderTest.java",
       "testSha256ByJdk": {
-        "8": "b4968cb6daa29acd7375f91d97412af314b245d23f77eada6519cd391999840a",
+        "8": "e77d15acedac22c349b79011af75c7ac717d349805906940128203718394244b",
         "17": "fbd38b3cbd4e0b96e41db9d01623e4c56cfcc8b68230b9ec425f01caf90c51ad",
-        "21": "75e2e04b8965445fb5ed61a362bf5e1ee695c3ec20e5f738f0ad3d67e2716915"
+        "21": "fbd38b3cbd4e0b96e41db9d01623e4c56cfcc8b68230b9ec425f01caf90c51ad"
       },
       "reason": "Helidon 在低线显式装配 JAX-RS 资源集合，验证同一订单入口。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/NativeAuthLifecycle.java",
       "sourceSha256": [
-        "6d7aa20d6dff8d7ee42bdb5a9a3bbcdbed632db9965c63d198c3b074e8a31745",
+        "1b30f02e171c2a58f36817eddfbc3dc2f61c88dba140d584a2b8bc2501555031",
         "7666078773f338e6501d3922ab26663e9d4cac656ec9cc052055062b7fd02d76",
         "7666078773f338e6501d3922ab26663e9d4cac656ec9cc052055062b7fd02d76"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthLifecycleTest.java",
       "testSha256ByJdk": {
-        "8": "a3a3d34a57aae2e784449d22e08dd9445202605164fc0a8f2638fad7ec356a27",
+        "8": "a118d76bdcad096972a158a2be505b897a93cd77fe4e0cf50fce81c14d594767",
         "17": "77e5098572dfba45da54227a72399d3968582135b6771b20c9dacca32f5259ce",
-        "21": "0725e030f8e752a6ece1d5693373955bae0c91baef07b16ac62304077f38ce29"
+        "21": "77e5098572dfba45da54227a72399d3968582135b6771b20c9dacca32f5259ce"
       },
       "reason": "Javalin 4 在旧钩子上执行相同的鉴权和清理，低线显式转换上下文，高线使用框架匹配回调。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/NativeAuthLifecycle.java",
       "sourceSha256": [
-        "9a1708c8c0b58059839ddac4bd3614ff6174960e5e0767e463d58ef535098cff",
+        "27206eacac9d63eb51a0645f0f31184e845a4a3ddb2e1c028e64f5f6037a997e",
         "df18cd89c2c1d82dc78360093dd0c97db7c62d9694354f171feda03b88b844a7",
         "df18cd89c2c1d82dc78360093dd0c97db7c62d9694354f171feda03b88b844a7"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthLifecycleTest.java",
       "testSha256ByJdk": {
-        "8": "17d86dca07ebdc24af48141127b6823cb3a6e517f2a3903b476eb14af54f7f5f",
+        "8": "d6e011aeb8302ffcad2641b690bd47fc7892a4d6d9a0e09890a7a026ef7ecc31",
         "17": "a689690d1eccc4a85fff68eaa29e9b6b4c82dc3c63022aed742b387b4438494f",
-        "21": "94641d81dfa0b860dcf7bf5f3d0594ac30c63d0be120fcc4e80e964240a4aea5"
+        "21": "a689690d1eccc4a85fff68eaa29e9b6b4c82dc3c63022aed742b387b4438494f"
       },
       "reason": "Javalin 4 在旧钩子上执行相同的鉴权和清理，低线显式转换上下文，高线使用框架匹配回调。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/main/java/io/ddd4j/sample/micronaut/cqrs/CatalogTradeController.java",
       "sourceSha256": [
-        "f2e22ca483a44e371cd833bfac296ae9a2723a2733832719b4ab334c4d03aef4",
+        "e3168f6b8fa10bd968236d7ee8a032c2647178f5f5410f2b4a0a530e994c4911",
         "6853ca0d91b274945a48ac2f0dcc1aac55ce52835f1869eccd265e34586a7859",
         "6853ca0d91b274945a48ac2f0dcc1aac55ce52835f1869eccd265e34586a7859"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "07d489233ae539e2a9bbc5e2fa09d4a720d2152f96abc8593b97bdbaf71fe640",
+        "8": "9ea5cba78ba59c0d4199876362feac1429977ddd510b6bce97423415a49ce89e",
         "17": "925e966593408f658bb46cf234c9a927a71182fb63250c0c8230c86d1e3b4ea7",
         "21": "925e966593408f658bb46cf234c9a927a71182fb63250c0c8230c86d1e3b4ea7"
       },
@@ -5821,120 +5821,120 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/AuthenticationController.java",
       "sourceSha256": [
-        "18b14b00e8b09bfc69519af45ccb586e7968ddc281dd744fd7a43fce7eb4e79c",
+        "2c5e3a5a63ccf8f4741e1fd70176b7fdcbb6d8ae8996bbe12d2a0c736c68b106",
         "9cecd84fc828eb7906d5d94d6b2674043fbf24564b8f91a76b0097d22b5f50fc",
         "9cecd84fc828eb7906d5d94d6b2674043fbf24564b8f91a76b0097d22b5f50fc"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "f7abbe5bd0d7aa3bed7d225af359f966b07ddce697c9328ca5a3f0513a08eaeb",
+        "8": "01dfde9d1f6db824d64fa80ce357f17ee9d8fcb24e927cbc4711b6a6f9bb3e2f",
         "17": "cec5de9b610a29b87a2aa72f5b52e8c3aba6dd6c4386f15cd37c6b89fa1ed6cd",
-        "21": "442798a8e085cee954afc11a5624ccaa76f9e52e5ad6898be4de4dd79e47036c"
+        "21": "4739b72cc6d1801128ca41417a5addb42c62e2b9357b00f6a73858cfafcb613e"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/CatalogTradeController.java",
       "sourceSha256": [
-        "26a0e2dafe5fd22ce40842c38f86a1d213c8d57f96b56c4b8b872fc470da9216",
+        "22ea73240d6132adef979516242b42bb2076622cdbaab32e394f33796eeaffaf",
         "e16f02835676299ac2aa3719a1f4862b0197a10aa4da64ce7a4ec12dc87e1aa7",
-        "3b3fc32e30d8fe646c925345fe5651843245377eaa9da7e5f8bdd152c7ca21a9"
+        "1219af3161b37dc94fb46e46580ec181c6fd3e4659fcd3a89be57964da6dd834"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "f7abbe5bd0d7aa3bed7d225af359f966b07ddce697c9328ca5a3f0513a08eaeb",
+        "8": "01dfde9d1f6db824d64fa80ce357f17ee9d8fcb24e927cbc4711b6a6f9bb3e2f",
         "17": "cec5de9b610a29b87a2aa72f5b52e8c3aba6dd6c4386f15cd37c6b89fa1ed6cd",
-        "21": "442798a8e085cee954afc11a5624ccaa76f9e52e5ad6898be4de4dd79e47036c"
+        "21": "4739b72cc6d1801128ca41417a5addb42c62e2b9357b00f6a73858cfafcb613e"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuth.java",
       "sourceSha256": [
-        "6c421b9aba8a0fd424d5c7e01865c483d93612c8f67be910824928a6be1eba1a",
+        "10ca747b5eb380f92165b1cca017841e948bf4a3827fdea62710850ee501d260",
         "f43fffff815d44cd5c9f33b7811c010e8e1ec5ef2d16508b414a2074b6d50a0e",
         "f43fffff815d44cd5c9f33b7811c010e8e1ec5ef2d16508b414a2074b6d50a0e"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "f7abbe5bd0d7aa3bed7d225af359f966b07ddce697c9328ca5a3f0513a08eaeb",
+        "8": "01dfde9d1f6db824d64fa80ce357f17ee9d8fcb24e927cbc4711b6a6f9bb3e2f",
         "17": "cec5de9b610a29b87a2aa72f5b52e8c3aba6dd6c4386f15cd37c6b89fa1ed6cd",
-        "21": "442798a8e085cee954afc11a5624ccaa76f9e52e5ad6898be4de4dd79e47036c"
+        "21": "4739b72cc6d1801128ca41417a5addb42c62e2b9357b00f6a73858cfafcb613e"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeContext.java",
       "sourceSha256": [
-        "9c073b0abdfc3f5c466fca4a0bbaa585b27051ea2e1e3e4ced8f4ee86680a1e7",
+        "b0db8b1948dd7a9ea1807492c03d322dd273cd3a11eb7e4ab308440f0c90ecd7",
         "3634d55a94c34d2a1c573adb370fe8e6e097b2b27851dcca4d1a15698285eb68",
         "3634d55a94c34d2a1c573adb370fe8e6e097b2b27851dcca4d1a15698285eb68"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-satoken/src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "f7abbe5bd0d7aa3bed7d225af359f966b07ddce697c9328ca5a3f0513a08eaeb",
+        "8": "01dfde9d1f6db824d64fa80ce357f17ee9d8fcb24e927cbc4711b6a6f9bb3e2f",
         "17": "cec5de9b610a29b87a2aa72f5b52e8c3aba6dd6c4386f15cd37c6b89fa1ed6cd",
-        "21": "442798a8e085cee954afc11a5624ccaa76f9e52e5ad6898be4de4dd79e47036c"
+        "21": "4739b72cc6d1801128ca41417a5addb42c62e2b9357b00f6a73858cfafcb613e"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/AuthenticationController.java",
       "sourceSha256": [
-        "c585f8654c4a557c43fc04674cef482325c24ab4cc4a78df0663d46f43c9dab1",
+        "c07731811eabea040839340cfab4ed45ec1b61f14a154cd42bbed0448b0a8e0d",
         "6a7507b8344d8fdae8953cc83fad63884583d72bcacba89f42a4dc4fd2d9a45f",
         "6a7507b8344d8fdae8953cc83fad63884583d72bcacba89f42a4dc4fd2d9a45f"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/test/java/io/ddd4j/sample/micronaut/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "054861a6399250b7463ad240d90584d6c8e2d9c3b24a4ff4ba4c83c41ff9bf9b",
+        "8": "64a4a697229b998103889aa8835e07a93dade89d99a6050a5d5499fbc163aeba",
         "17": "b9ef0fb6519015a6a3f67e2a7aee9a9ece2d5ebf99933ab8540200b148bc7da1",
-        "21": "599dd51ebcbf9070e9f3502a5f161f0d28719a55e4781be68b88ccd881080688"
+        "21": "99459e73afa1d3c46100029bbfdffc8765ba620d52c1f8419d64048e379a0f3f"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/CatalogTradeController.java",
       "sourceSha256": [
-        "a6992bfc3d2e222e3d68f9de64e47c4e6b7d5cae33fd517cbd175a1252cb7802",
+        "3afdbe252a7cebf526447c94220a589bf34295a80dc9e4528b44d5a3cbea9ba2",
         "c1a8f96d03fbfbae16f1d684d1bbd7f06f00e7e129bba7fa29a8da65b11ae4e5",
-        "bad9a876d20af1da0986e1f98d3c191e59c5369f2e8be0e8dc0ae4e5cd276f21"
+        "15c761b972488f7f8a1bed3610f5b91f8ef8bb9a0b31e018f7dd1d8e2b0195e7"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/test/java/io/ddd4j/sample/micronaut/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "054861a6399250b7463ad240d90584d6c8e2d9c3b24a4ff4ba4c83c41ff9bf9b",
+        "8": "64a4a697229b998103889aa8835e07a93dade89d99a6050a5d5499fbc163aeba",
         "17": "b9ef0fb6519015a6a3f67e2a7aee9a9ece2d5ebf99933ab8540200b148bc7da1",
-        "21": "599dd51ebcbf9070e9f3502a5f161f0d28719a55e4781be68b88ccd881080688"
+        "21": "99459e73afa1d3c46100029bbfdffc8765ba620d52c1f8419d64048e379a0f3f"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuth.java",
       "sourceSha256": [
-        "dace35bb6a1970967eec726987220447b9cc68fee5aafd9f518d63481da358f0",
+        "1a50e9a8963e0231da84d928f1820e8f0121a9c9551a7af0d7f491f8c0d7471c",
         "dbfdbf05067ca55283022383fd1f0e6ab8720272bafd88ce347627d369dec712",
         "dbfdbf05067ca55283022383fd1f0e6ab8720272bafd88ce347627d369dec712"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/test/java/io/ddd4j/sample/micronaut/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "054861a6399250b7463ad240d90584d6c8e2d9c3b24a4ff4ba4c83c41ff9bf9b",
+        "8": "64a4a697229b998103889aa8835e07a93dade89d99a6050a5d5499fbc163aeba",
         "17": "b9ef0fb6519015a6a3f67e2a7aee9a9ece2d5ebf99933ab8540200b148bc7da1",
-        "21": "599dd51ebcbf9070e9f3502a5f161f0d28719a55e4781be68b88ccd881080688"
+        "21": "99459e73afa1d3c46100029bbfdffc8765ba620d52c1f8419d64048e379a0f3f"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeContext.java",
       "sourceSha256": [
-        "a00ee1b06cbaed6e170869d064084411274b09bcd2484a5109585515265bba06",
+        "4788b0212565f1fa2f526d29d51e0aa6badcecb61f039db84d9892112a16d4b0",
         "f89841aabae31fba64b32a481076acd025277d6e435620429b5a1cc64b7b1a58",
         "f89841aabae31fba64b32a481076acd025277d6e435620429b5a1cc64b7b1a58"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-micronaut-shiro/src/test/java/io/ddd4j/sample/micronaut/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
-        "8": "054861a6399250b7463ad240d90584d6c8e2d9c3b24a4ff4ba4c83c41ff9bf9b",
+        "8": "64a4a697229b998103889aa8835e07a93dade89d99a6050a5d5499fbc163aeba",
         "17": "b9ef0fb6519015a6a3f67e2a7aee9a9ece2d5ebf99933ab8540200b148bc7da1",
-        "21": "599dd51ebcbf9070e9f3502a5f161f0d28719a55e4781be68b88ccd881080688"
+        "21": "99459e73afa1d3c46100029bbfdffc8765ba620d52c1f8419d64048e379a0f3f"
       },
       "reason": "旧版 Micronaut 通过拦截器和显式上下文恢复跨线程主体，高线使用传播接口。验证业务鉴权与请求结束隔离。"
     },
@@ -5986,13 +5986,13 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/executor/CatalogCommands.java",
       "sourceSha256": [
-        "714f0b2cff174bea6b71d188886436564de5cf55ca29073ba176ac6c50d94da0",
+        "297145fd92c127097fc74a7fd26136e3482a38d33048f47ccb1e2a38e18a8070",
         "7b53ba1775e29acdb10b8bf1bda099d80e0869429bc009c9c9133ac054faf0e5",
         "7b53ba1775e29acdb10b8bf1bda099d80e0869429bc009c9c9133ac054faf0e5"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java",
       "testSha256ByJdk": {
-        "8": "d0e4459127ef2e0329f21d53ddd6683b026b71d5aa6c1c2432b1b5c2465ca975",
+        "8": "2a3596cf2114fbf07f98ccf533edfbf55ffab1daf5c692c48dd61c6d38202474",
         "17": "07c78f0088dd49afe1159b154c6e159b641f928e19c70fdb42d71a3abdee209f",
         "21": "07c78f0088dd49afe1159b154c6e159b641f928e19c70fdb42d71a3abdee209f"
       },
@@ -6001,7 +6001,7 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/projection/CatalogOrderView.java",
       "sourceSha256": [
-        "17b4c7b8daa5893f63177a041a6c9ddc5b69537942f737cf9866872e35b3b2b3",
+        "f1cfa2b017d04a080639df1f1596dbc953c0cf03b65e8a7bd06d6310115816cd",
         "4b5ece9ac797157b55763d94795678901ed884f861cecf0c542658644d1d29a6",
         "4b5ece9ac797157b55763d94795678901ed884f861cecf0c542658644d1d29a6"
       ],
@@ -6016,7 +6016,7 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/projection/TradeOrderSnapshot.java",
       "sourceSha256": [
-        "068209176f17f832e1f814fb15f9c9e996d8209664a18dc63b555d2b494bcd39",
+        "819ce3036dac67cbe12777f253c8874870290e329bcdf00a4f1141b5e2f2f380",
         "63396eb3accb3447501ab3da5d518c0fa780f6354511add3caec9096b1395066",
         "63396eb3accb3447501ab3da5d518c0fa780f6354511add3caec9096b1395066"
       ],
@@ -6106,7 +6106,7 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java",
       "sourceSha256": [
-        "05d68fbfd852e94916428fdec2ac5d89385244b31be3f26a836a84199e8cc235",
+        "b4eb3a1ec964e4bc218c36b4083a2a79ffb4b553d39647a99ac27907da6c80bd",
         "875765e226b957fbcbe0b02d23b885f6998657ab0e38e06839db2e54e7a90bb1",
         "875765e226b957fbcbe0b02d23b885f6998657ab0e38e06839db2e54e7a90bb1"
       ],
@@ -6121,7 +6121,7 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/TradeEventLog.java",
       "sourceSha256": [
-        "58373a03525648497cff1de83b7f383fc42cf290f6f5b2b5b7e078c2c950ad65",
+        "aefee5f6bba51e3372d4181005d7c7ff54611ba1cda55711db6ceb065ec0ec11",
         "38188c23b40884b537cda4b2c77c0ff1ea17eadcdfb9d40a55eebe6e1b3dc03d",
         "38188c23b40884b537cda4b2c77c0ff1ea17eadcdfb9d40a55eebe6e1b3dc03d"
       ],
@@ -6136,28 +6136,28 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/main/java/io/ddd4j/sample/quarkus/cqrs/CatalogTradeResource.java",
       "sourceSha256": [
-        "455c26b9a5eb7816c616e8d5554772832ea7ed7a42857438352045ce4fed580a",
+        "b46943816713a00d8ceb9a27f45a52f921daa49522dca24e48ad9267dea1fb94",
         "47065aedead65eb574f4f3c79d3c4128493c3e5b7891c3248f40290cbdffe068",
-        "41380a3ad18fc639d17cbffd72c0d618c76be6630e0a32c7fcfc668e72cfc439"
+        "922bf99ee0e2b0f55e3e6f848af8b365a15f01d6cfb75c7d9ee064c9b8b0d640"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "1fefb2351bacd0ccc59b76bff37b3b2b2072068074c8f64085ae33c953f367cb",
+        "8": "06e2b2dc166f03ec6cf751b036c6bd99f2e75a970dc1c6bd8a05654cbe2dee0a",
         "17": "e800c0f9e750a15937a2988d9fe7aefddc3e7b13344f1b622b57c5e266fb0e22",
-        "21": "88a5f8bee961f5695685dd91e176522e870141ca0bfb280dc93f735df0a2210f"
+        "21": "e800c0f9e750a15937a2988d9fe7aefddc3e7b13344f1b622b57c5e266fb0e22"
       },
       "reason": "Quarkus 1 的 JAX-RS 构造参数需要显式 @Context，保留命令分派与真实 HTTP 断言。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/main/java/io/ddd4j/sample/quarkus/satoken/CatalogTradeResource.java",
       "sourceSha256": [
-        "14f178890fa7aae9bd1c9129bf924ed92974ef603523cfafb37b74b641a8332b",
+        "5190390d72e5ab7dbc8ece352b03b3acbbb87e57eafbad165fbdbddf59b43dce",
         "a6bd471c397cac4c387f547c8d8df69da4bd046a5f19734aa8c7b09a8cc204bf",
-        "97b8f2fc269f17b390cd514b46b312d3de1170f6b270c950993289625ed6cff7"
+        "b247bf8dd2f5b6044ae4e823f39d8a6e99183c909e883b26f573148301e40885"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/test/java/io/ddd4j/sample/quarkus/satoken/NativeSharedOrderAuthTest.java",
       "testSha256ByJdk": {
-        "8": "ff0d3ee575733b2b8f280f05f9f7aa3f0cb864ca67e9dce38bb496f6a42906b0",
+        "8": "e41284455a4213867ee740e502747d192eddb7e38c9ce726d30198d809d2aa7d",
         "17": "4028001c98673524304063b9ea2bf6ac062a02766cdcfcbf1b4cdc099d8569e1",
         "21": "4028001c98673524304063b9ea2bf6ac062a02766cdcfcbf1b4cdc099d8569e1"
       },
@@ -6166,13 +6166,13 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/main/java/io/ddd4j/sample/quarkus/satoken/config/SaTokenRequestFilter.java",
       "sourceSha256": [
-        "815c6b1c29e275a82295cb17ee6ef2fe0583025798741de670f7a1e37ed9fe7a",
+        "8856eb9dbf20b7561d20555b57cd2102eb332076f3b737a1c68697f85e975685",
         "6cf6acbbd7f52f32cda2eca8317628f82642be6c29a56f7df08080f5bb9cb01d",
         "6cf6acbbd7f52f32cda2eca8317628f82642be6c29a56f7df08080f5bb9cb01d"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/test/java/io/ddd4j/sample/quarkus/satoken/NativeSharedOrderAuthTest.java",
       "testSha256ByJdk": {
-        "8": "ff0d3ee575733b2b8f280f05f9f7aa3f0cb864ca67e9dce38bb496f6a42906b0",
+        "8": "e41284455a4213867ee740e502747d192eddb7e38c9ce726d30198d809d2aa7d",
         "17": "4028001c98673524304063b9ea2bf6ac062a02766cdcfcbf1b4cdc099d8569e1",
         "21": "4028001c98673524304063b9ea2bf6ac062a02766cdcfcbf1b4cdc099d8569e1"
       },
@@ -6181,13 +6181,13 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/main/java/io/ddd4j/sample/quarkus/satoken/goods/web/GoodsQueryResource.java",
       "sourceSha256": [
-        "96649ff4609dbaa90cbf92452d9f09070dc85616330f694773672335b787864b",
+        "8180f3ef0a5d02eb01d9850fa96d1359134b16300bb61f9f3ef5f660d7d07504",
         "d94b3b2ef964149e175ce142888854732a9235c3e540e7d84c32c00b966d3610",
         "d94b3b2ef964149e175ce142888854732a9235c3e540e7d84c32c00b966d3610"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/test/java/io/ddd4j/sample/quarkus/satoken/NativeOrderAuthTest.java",
       "testSha256ByJdk": {
-        "8": "f56e372e5f0b48de1ad400bf7b2dca6b93c696f2fb23420f68b30337e512f5de",
+        "8": "6a63ac005e1ab1ce2701b3ab115bc152ff88953e8392333f4967277297d02c2a",
         "17": "9eb9374740d04b5f2949ba067ffdc229d9861bd4e5de598f1def5869d80eab82",
         "21": "e34691ed28c34f7706594337234e5a766aa01d337171ed25dc388632aadc88d7"
       },
@@ -6196,13 +6196,13 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/main/java/io/ddd4j/sample/quarkus/satoken/goods/web/GoodsResource.java",
       "sourceSha256": [
-        "82719dcdfa22d767a63ea49cde577bf0a8ef1f28412171dac126f1b9f48cd1ce",
+        "bc416d375cbe6abe699b68aae61574e3f3fe42e7f8e0e5cbe37b508d8a11d912",
         "c50f895612d1d96ca5af175ec01242ea0c44305203165fd26ca0b99b929b54a4",
         "c50f895612d1d96ca5af175ec01242ea0c44305203165fd26ca0b99b929b54a4"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/test/java/io/ddd4j/sample/quarkus/satoken/NativeOrderAuthTest.java",
       "testSha256ByJdk": {
-        "8": "f56e372e5f0b48de1ad400bf7b2dca6b93c696f2fb23420f68b30337e512f5de",
+        "8": "6a63ac005e1ab1ce2701b3ab115bc152ff88953e8392333f4967277297d02c2a",
         "17": "9eb9374740d04b5f2949ba067ffdc229d9861bd4e5de598f1def5869d80eab82",
         "21": "e34691ed28c34f7706594337234e5a766aa01d337171ed25dc388632aadc88d7"
       },
@@ -6211,45 +6211,45 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/main/java/io/ddd4j/sample/quarkus/shiro/CatalogTradeResource.java",
       "sourceSha256": [
-        "e8d11b09dce6da0014c70bb6b89c2e9e6701b882be78ed39334cf36c3bc46798",
+        "9908d85acc087a86559dee60fdd3c96efb6573aec1f9d0c63359f5ff7c84f422",
         "06f9259ecc947b78e3cda33ae450ef72ed6f67e0723b53ec34586d64749d8cfa",
-        "cc7e2ce8c60d3f9c02691b465c59e2912568d1855e55e28148a8ed8575800644"
+        "88601dd03dad01566d903ab18b734fe0bbd512cc268f7c4b25d9aaf112fdf301"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/test/java/io/ddd4j/sample/quarkus/shiro/NativeSharedOrderAuthTest.java",
       "testSha256ByJdk": {
-        "8": "664cc94e63828f8fe9ab8f2b134741ccb28b868a00fc0eee24b8ff030fd585b7",
+        "8": "aa172e1ca86a9d6f18b3489c3df1cbe036c02cf75169b33dd213281a0bd1983d",
         "17": "ea8f682730dd71c49a4952bec7e459185e46d68602650cf91f1e6939979841fa",
-        "21": "53dca45e74f15995dd1cdcacaa3a0f9507b9b3719bb08f8cf3b65b8d6f832f11"
+        "21": "ea8f682730dd71c49a4952bec7e459185e46d68602650cf91f1e6939979841fa"
       },
       "reason": "低线使用经典 RESTEasy 释放 Shiro 主体，高线使用响应式上下文，核对请求隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRequestFilter.java",
       "sourceSha256": [
-        "a3b72e1babe193a7db5f019ddcb03d21c0eb8fbf780b21081fb00e8f3779ec74",
+        "892841c2f7ee4a23876641ce814aa3f3227d4b93fd9a10ddb91048b202ce13d7",
         "2a393e7224c5afcab1adfa546fb950a35495aa257b14963047805e10314ac7e3",
         "2a393e7224c5afcab1adfa546fb950a35495aa257b14963047805e10314ac7e3"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/test/java/io/ddd4j/sample/quarkus/shiro/NativeSharedOrderAuthTest.java",
       "testSha256ByJdk": {
-        "8": "664cc94e63828f8fe9ab8f2b134741ccb28b868a00fc0eee24b8ff030fd585b7",
+        "8": "aa172e1ca86a9d6f18b3489c3df1cbe036c02cf75169b33dd213281a0bd1983d",
         "17": "ea8f682730dd71c49a4952bec7e459185e46d68602650cf91f1e6939979841fa",
-        "21": "53dca45e74f15995dd1cdcacaa3a0f9507b9b3719bb08f8cf3b65b8d6f832f11"
+        "21": "ea8f682730dd71c49a4952bec7e459185e46d68602650cf91f1e6939979841fa"
       },
       "reason": "低线使用经典 RESTEasy 释放 Shiro 主体，高线使用响应式上下文，核对请求隔离。"
     },
     {
       "path": "ddd4j-samples/ddd4j-sample-quarkus/src/main/java/io/ddd4j/sample/quarkus/CatalogTradeResource.java",
       "sourceSha256": [
-        "cd758325cab953f6c4a1a9440725f65f663ca9da139795ecc5e87bc78d061fbc",
+        "5801976ec977b5c06ee8e9906321c9d7f7f640181e17b346a26ddf91bab4e88a",
         "aa2f6ccfb15bbc6494e7ca7923343ebb19403bbeb9995ca07e0d37d404531d49",
-        "aaeb0656e9054c4046d058e28f8b3beb7840bb022e4964d9eb8fed95c3bd0680"
+        "cba23c82d4f59ba9cba49e3047e34e8fa83918d426d19f903dbe1eb91b69ccc3"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/QuarkusCatalogHttpTest.java",
       "testSha256ByJdk": {
-        "8": "e680739ab09c3a1c74a66ba25bf157f4a2d0185a2be29b9c5507ff110faa80e2",
+        "8": "58354a2b52dafa9d56879eff3c9ed85c2c0f10d325c09600e7f49c38c8bfb8de",
         "17": "bad3102cb00c0501e245504f92cde750bc31e315b430c86626e03d994673f315",
-        "21": "eb00f8e0c7bbd4e3c6159c4d741429dc041c23a8167dd5b4d1c2307e69ea23c1"
+        "21": "bad3102cb00c0501e245504f92cde750bc31e315b430c86626e03d994673f315"
       },
       "reason": "Quarkus 1 显式注入 JAX-RS 参数，高线由 CDI 解析。验证订单与租户的 HTTP 边界。"
     },
@@ -6258,13 +6258,13 @@
       "sourceSha256": [
         "9a15ead1efe48e6fd198124a5fe08bf1c42791136e8d2459ab67d3ce0b8f0c19",
         "9a15ead1efe48e6fd198124a5fe08bf1c42791136e8d2459ab67d3ce0b8f0c19",
-        "8e47fb8b49d6ba1aa0c2a4d1719ac53d8a7b651b99b9474b38a9549a211448ea"
+        "5e8f852a511b5586d6645fcfb0a103548e2ebb1d60ac921d762e017ac56f53fe"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "519a009e42f4760ce323084097fa4e524bd083015e8bf019e330af54ac0cc676",
+        "8": "aa541dfac297f715e6d77de5f6c0422af9be2300e307fa643dadcfeece164b8c",
         "17": "413b754e4b8fc94d8aece3c293657783115dc660ab4b6d140049d00cdebf33d3",
-        "21": "39dd753b77e29c274c170072b50d71abef98a06a7cb1e1e00846f07cae063173"
+        "21": "8a28b2e3277e8dad3e2a2bdeb810521315ac3bc024281ba4766bb8d44e3be962"
       },
       "reason": "Spring Boot 4 的自动配置包及 Jackson 3 响应写出不同，保持订单 JSON、HTTP 状态和投影结果。"
     },
@@ -6273,13 +6273,13 @@
       "sourceSha256": [
         "4e1d614a0c2137569a822da099a5ce8d42fece865891bef0bc02775dc089a467",
         "4e1d614a0c2137569a822da099a5ce8d42fece865891bef0bc02775dc089a467",
-        "ed612ac028d39f48c52e3c8711da3b95d42928d3ee8f0d74602eface2a964365"
+        "0771db3b6f55a51abc632e3521da7174d556279914edc63e20ef26e6019f7505"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java",
       "testSha256ByJdk": {
-        "8": "519a009e42f4760ce323084097fa4e524bd083015e8bf019e330af54ac0cc676",
+        "8": "aa541dfac297f715e6d77de5f6c0422af9be2300e307fa643dadcfeece164b8c",
         "17": "413b754e4b8fc94d8aece3c293657783115dc660ab4b6d140049d00cdebf33d3",
-        "21": "39dd753b77e29c274c170072b50d71abef98a06a7cb1e1e00846f07cae063173"
+        "21": "8a28b2e3277e8dad3e2a2bdeb810521315ac3bc024281ba4766bb8d44e3be962"
       },
       "reason": "Spring Boot 4 的自动配置包及 Jackson 3 响应写出不同，保持订单 JSON、HTTP 状态和投影结果。"
     },
@@ -6288,13 +6288,13 @@
       "sourceSha256": [
         "2969b428f864060085aef887bff39f3e78b791927dd75835d1a7bd26ac9c599e",
         "2969b428f864060085aef887bff39f3e78b791927dd75835d1a7bd26ac9c599e",
-        "cb80d83732ca333969725c727e51b94828e1757f3b23bf14d1ec38326f177e02"
+        "bd1005096ee5bc65ca95afac6a2e6b11c45555e3fb656b9830e1c5af4f5942b4"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-satoken/src/test/java/io/ddd4j/sample/spring/satoken/SpringSatokenHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c2c73def8ae7ecea20e4eb04c8bf0b720e37de6fc796e92b5fc50b14ab7235aa",
+        "8": "a6eb5f4a17b335856baa66e41c771e9f6aaddb272b38b1f05f8cc6a6eeeaa212",
         "17": "e9af6b2f00c07cc9e0835ad48903d781673ab370e1685d602597a21d2074c705",
-        "21": "0edc279a37378cb237143f44fd4358fa8ef883b44d746bcaa8c49cebe2597d8b"
+        "21": "a22e77a2bede8cac3874ecc3455cd96d520fc95ca7d2e406a1f42c41433a54bb"
       },
       "reason": "Spring 7 显式写出 JSON 保持 Jackson 2 的字段和状态，验证登录与订单权限。"
     },
@@ -6303,13 +6303,13 @@
       "sourceSha256": [
         "13ae3d3a1930217a21c6492a023cc36c7dbcf6cf17d6c63f5d2c14246f8ec3a5",
         "13ae3d3a1930217a21c6492a023cc36c7dbcf6cf17d6c63f5d2c14246f8ec3a5",
-        "1e5cbdca0581e7c120bd624786e29c3075483659f54906f0cf088d03b0fd2894"
+        "31571cd186ae658cd7a868d385df118aedce436658f696ab253b70826221d524"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-spring-shiro/src/test/java/io/ddd4j/sample/spring/shiro/SpringShiroHttpTest.java",
       "testSha256ByJdk": {
-        "8": "c6e7d2a57824d41c84fed66266e5f4cd41b1ad1fdb188094ab4a8706a4798418",
+        "8": "c1e15d5b2b06f19467218ce1c25e5257036ebf090a2c3f1942e1243d48fde671",
         "17": "5467a6d98035d3e090e8e1181d84cc026dbb9ec8cf57be1b81d2447f74f6524c",
-        "21": "b6ddf515cb1c14716a4b30e85113c24b7af30a8fab082c6f6ecdab2f1f97313a"
+        "21": "37b490ebe236e2265b5f4e89d7815db387022f4dac56b0680629627912c5b573"
       },
       "reason": "Spring 7 显式写出 JSON 保持 Jackson 2 的字段和状态，验证 Shiro 权限边界。"
     },
@@ -6367,9 +6367,9 @@
         "733564e2c42ac7169387ba0b331bcba7db564bef9d9e0e67ad9ee0040b8dbaa0"
       ],
       "testSha256ByJdk": {
-        "8": "617b915701b14a2d2e068df66105d51815aa16246fbc1e1324e661978370938c",
+        "8": "bfd161a0a0eb27d5d1bd86fc2ba767ef44adc5384c487dee70f460146b3cdb0c",
         "17": "903e39e5f618579bd6fc07b843b2b4a68f64e6df82659aba99e47a03e6abc40f",
-        "21": "ea0e90c88c599f129a8e98781e8d2737025d91703a44c24435c406e0a170b7d8"
+        "21": "6926822c86075582c534b7f234e4ce47151de326a10b91a441f16667f7892da3"
       },
       "reason": "旧版 Quarkus 的条件配置和 javax 持久化接口不同，保持投影位置的隔离和更新语义。"
     },
@@ -6427,7 +6427,7 @@
         "cec97ad5ba23e4fca6e8c03468cc589740be7d59a7eb885c7aa6705d6140f286"
       ],
       "testSha256ByJdk": {
-        "8": "3bcb6989fc3ead2afb7984d53366414b23fd880f4dcfe3722c01384b3ac6608f",
+        "8": "780185d8ede766434c070fd136b067236bc7af68a8f0edd7f454726d430f9b83",
         "17": "fd1e3b5a84ef20fc5579621b5a789c46d43f035260a0a15324cb861e9f5eeeb9",
         "21": "9c96a6f4334e85397ad8b9de2c877a7cc324cf3979123bacafb2183fcf434cdf"
       },
@@ -6810,9 +6810,9 @@
       ],
       "contractPath": "ddd4j-web/ddd4j-web-testkit/src/main/java/io/ddd4j/web/testkit/AbstractWebContractTest.java",
       "contractSha256ByJdk": {
-        "8": "b69e61b01789619bc82d1bd8d47ea3f3338c0ab634ec752fb2dca44bdba5f33e",
+        "8": "7bed63157269f5179225342b33217b1c092214ca3103d90adcf7c31b354174ad",
         "17": "1c809435b5870e0e4b5592586553bbfae7d96118d1b795239b8da3686b056f41",
-        "21": "094c8519f0e3c4f9937cfe62533de9a0069812992f270d452443081928e4571e"
+        "21": "ec2d8015137b47111a824edb5b7ca136ce3bf0cba5f99dd1b87088300cf0833e"
       },
       "testMethods": [
         "shouldExposeStableSuccessAndCreatedEnvelopes",
@@ -8214,9 +8214,9 @@
       ],
       "contractPath": "ddd4j-web/ddd4j-web-testkit/src/main/java/io/ddd4j/web/testkit/AbstractWebContractTest.java",
       "contractSha256ByJdk": {
-        "8": "b69e61b01789619bc82d1bd8d47ea3f3338c0ab634ec752fb2dca44bdba5f33e",
+        "8": "7bed63157269f5179225342b33217b1c092214ca3103d90adcf7c31b354174ad",
         "17": "1c809435b5870e0e4b5592586553bbfae7d96118d1b795239b8da3686b056f41",
-        "21": "094c8519f0e3c4f9937cfe62533de9a0069812992f270d452443081928e4571e"
+        "21": "ec2d8015137b47111a824edb5b7ca136ce3bf0cba5f99dd1b87088300cf0833e"
       },
       "testMethods": [
         "shouldExposeStableSuccessAndCreatedEnvelopes",
@@ -8243,9 +8243,9 @@
       ],
       "contractPath": "ddd4j-web/ddd4j-web-testkit/src/main/java/io/ddd4j/web/testkit/AbstractWebContractTest.java",
       "contractSha256ByJdk": {
-        "8": "b69e61b01789619bc82d1bd8d47ea3f3338c0ab634ec752fb2dca44bdba5f33e",
+        "8": "7bed63157269f5179225342b33217b1c092214ca3103d90adcf7c31b354174ad",
         "17": "1c809435b5870e0e4b5592586553bbfae7d96118d1b795239b8da3686b056f41",
-        "21": "094c8519f0e3c4f9937cfe62533de9a0069812992f270d452443081928e4571e"
+        "21": "ec2d8015137b47111a824edb5b7ca136ce3bf0cba5f99dd1b87088300cf0833e"
       },
       "testMethods": [
         "shouldExposeStableSuccessAndCreatedEnvelopes",
@@ -8272,9 +8272,9 @@
       ],
       "contractPath": "ddd4j-web/ddd4j-web-testkit/src/main/java/io/ddd4j/web/testkit/AbstractWebContractTest.java",
       "contractSha256ByJdk": {
-        "8": "b69e61b01789619bc82d1bd8d47ea3f3338c0ab634ec752fb2dca44bdba5f33e",
+        "8": "7bed63157269f5179225342b33217b1c092214ca3103d90adcf7c31b354174ad",
         "17": "1c809435b5870e0e4b5592586553bbfae7d96118d1b795239b8da3686b056f41",
-        "21": "094c8519f0e3c4f9937cfe62533de9a0069812992f270d452443081928e4571e"
+        "21": "ec2d8015137b47111a824edb5b7ca136ce3bf0cba5f99dd1b87088300cf0833e"
       },
       "testMethods": [
         "shouldExposeStableSuccessAndCreatedEnvelopes",
@@ -8873,9 +8873,9 @@
       "path": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/config/Ddd4jMybatisConfigurerEncryptionTest.java",
       "productionPath": "ddd4j-data/ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/config/Ddd4jMybatisConfigurer.java",
       "sourceSha256": [
-        "2dff5130269e95ca2c657604a2c4e348f1c1fe8c9296e4e77a582784db535370",
+        "6557e84cd50d77482bb38929708690472a3b341bf4fabafe259a236f6c1654c2",
         "d93dcc0fd58924db4d3d438fa30ed6ebe5f1df1b087d664ba68787618cf87c2d",
-        "d8c5b991a6a3cf7d4c88b1f54cbca8eac557cd7b6ee31d7c5c6a4aef353d3123"
+        "d8cbb5214b72dbdcbc3edaf8adf4eab749eab7f1364e0e63f529a0c6d4b4266b"
       ],
       "productionSha256": [
         "e1bed2a0d6494ab9a7a9dfd61309bdff84e112cac68cebad9415de32a3438d39",
@@ -8891,7 +8891,7 @@
       "path": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSinkTest.java",
       "productionPath": "ddd4j-data/ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/plugins/observation/Ddd4jSqlObservationSink.java",
       "sourceSha256": [
-        "e8fe3ff8b9711a6ad01ec9a4f7ada90b25beb00cd1fa8bc9fd3dae2250ce6cf8",
+        "1e54fe5a2a9bac7f62f6cca6c32c74ca44c37217b8119b2ffd919f39de783e36",
         "5dfa48ec36cdfda80fc4a1e02c17e95594f21cab40f5f8756acd422b6a298ade",
         "5dfa48ec36cdfda80fc4a1e02c17e95594f21cab40f5f8756acd422b6a298ade"
       ],
@@ -9119,14 +9119,14 @@
       "path": "ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java",
       "productionPath": "ddd4j-mq/ddd4j-mq-pulsar/src/main/java/io/ddd4j/mq/pulsar/PulsarMQClient.java",
       "sourceSha256": [
-        "b448d3d4e42ec05bfc3feca99838048c75b6eec5d6b2043cecc38880a08f12e6",
+        "47fc12892bed814e7a8957856660bde2fe34a2de76008fd95a7986068f48cd6e",
         "abfe7d6c879f10a6bf4ea207a5b07b557f54a1e6e567387217bcce01886e118c",
-        "15954f645b8b0d4d0e74d1e01c56e163c0caa4f0034bae2af74ce98dd2a8f2d6"
+        "55beeeafbb2d2962775a178c70c3357a274813fd825f7387c527d0d45282d86c"
       ],
       "productionSha256": [
-        "bf2aaed5219b1597b45b8b8fde4de5a4dbb163007b45d11c3ef11561b0eea2a4",
+        "2088928e2f572500bf2967d3542ebf4709762a638e99b9bf9a1cd426f31bb383",
         "75ef42f2cb5771645afeb801a1aee1ad540e1d94bd21ef58e79ac4234c277524",
-        "5a7fe7611044029c2731d17b6eeb59a4b05c8819d4854483c9baa396b6f24044"
+        "ef86afe1a4b9461bf6906578261a410c896dc94457803c5649a07677a6b7e613"
       ],
       "testMethods": [
         "clearContext",
@@ -9139,14 +9139,14 @@
       "path": "ddd4j-mq/ddd4j-mq-rocketmq/src/test/java/io/ddd4j/mq/rocketmq/RocketMQNativeIntegrationTest.java",
       "productionPath": "ddd4j-mq/ddd4j-mq-rocketmq/src/main/java/io/ddd4j/mq/rocketmq/RocketMQClient.java",
       "sourceSha256": [
-        "4721adfb8eefe660f3c4a4bae6787ba4182ed86fd692072e224ae7a63f0edbb6",
+        "f840b22d7e09d673695de539d3b8dc8d5b3b1a9fb5ab560a7ea3d66cf833dc6b",
         "735228b9cc0b2ea554ce3c204374bd599e8bcaf768446c34b72c1a809ba08ade",
-        "ded840b38bcc3d435a67ff6a3f1f0268a1a388492e6ee2d47ee97edda0a7fc96"
+        "4119e310eb5c26ea11a32fb5d40a1ea4df13d4dfd53d450579bda1f113ed437c"
       ],
       "productionSha256": [
-        "036ab8d7475f8754ef4a6e8c5d28119333e27d4b6f264fa9ca0f418b2e51c33b",
+        "157b692366066e512fc49e2b7fd324d3236629bf1b1a082d73f0c7c0a20d439b",
         "57da82a20559e476ca1ec5f2e7400425d60aee9b32b139fc80464dd336e1979b",
-        "8b44a046935d04db90330d65c5ab1f97ab1405c0bdd87b01c971c93cc7cc1a5f"
+        "57da82a20559e476ca1ec5f2e7400425d60aee9b32b139fc80464dd336e1979b"
       ],
       "testMethods": [
         "clearContext",
@@ -9197,9 +9197,9 @@
       "path": "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/HelidonServerBootTest.java",
       "productionPath": "ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java",
       "sourceSha256": [
-        "cef210ebbb58c28bebacffd54b20e9482fbab19f372abefe82f04d66b2610e28",
+        "47acca4954a9d49c207df6635cbbea69d22832f4bcc87a847f3a73d1ad9e4711",
         "444d639960818ffc0ee197a3950ac070a22550974ca3d08e8150a611f9fde520",
-        "f6bc6f34e59b9cf6d698fdfd6cb3381988564ec49f97e41c02f2b49b918997d7"
+        "444d639960818ffc0ee197a3950ac070a22550974ca3d08e8150a611f9fde520"
       ],
       "productionSha256": [
         "5bfc7c011b80237cd55f8ecdad7716af51d76753606a10f54861bda1601346c9",
@@ -9272,12 +9272,12 @@
       "path": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/test/java/io/ddd4j/sample/helidon/satoken/NativeAuthOwnershipTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/java/io/ddd4j/sample/helidon/satoken/NativeAuth.java",
       "sourceSha256": [
-        "6a8f45e0a9f91109bb2a03562a7cfff3066db7292eaf120e704ed1eea1a6329e",
+        "39f84d8f3ec009d28ac38ce62ba50a614ec8a6187368c89794460fddd1f18cd3",
         "2b7ee5f6dc354e3123934a7eeb73f813bcc906d85492c15810ab80dbd825efb6",
-        "ffa658c54e90c14b4ddf07ef2683d035abd8a5d93c82a5e9616afa2d7a0417ea"
+        "2b7ee5f6dc354e3123934a7eeb73f813bcc906d85492c15810ab80dbd825efb6"
       ],
       "productionSha256": [
-        "0ec4a0cff97cecff8dc731bc275999bab522638d1b38bd1db8ffcc91e1acc20b",
+        "b29428621f50fceec56516c8b84ae5266dad5fea51891b5e857daedc9a241bc6",
         "d857c31dc8c446254910ed1f744339161d53800cb82def6d763000d437ff431d",
         "d857c31dc8c446254910ed1f744339161d53800cb82def6d763000d437ff431d"
       ],
@@ -9295,12 +9295,12 @@
       "path": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/rbac/web/Java8MapsContractTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-javalin-satoken/src/main/java/io/ddd4j/sample/javalin/satoken/NativeAuthLifecycle.java",
       "sourceSha256": [
-        "6e8cf138f283ec5100229876c24280d5ee998357ad556cf97eae999d7fbd070d",
+        "a3de32a703516b38fee9bbff69ba280289ac00686cc87f9303f5fc845ae56fbe",
         "811c9a9228eadcbdb70c4d021cb3dc1a5e6c86f9ff20a4e6c3759e2e903ae581",
-        "0e983f49cdadcc204605d23bdb2b3b0f396b5e16517f1f1d8939c0526679edd2"
+        "811c9a9228eadcbdb70c4d021cb3dc1a5e6c86f9ff20a4e6c3759e2e903ae581"
       ],
       "productionSha256": [
-        "6d7aa20d6dff8d7ee42bdb5a9a3bbcdbed632db9965c63d198c3b074e8a31745",
+        "1b30f02e171c2a58f36817eddfbc3dc2f61c88dba140d584a2b8bc2501555031",
         "7666078773f338e6501d3922ab26663e9d4cac656ec9cc052055062b7fd02d76",
         "7666078773f338e6501d3922ab26663e9d4cac656ec9cc052055062b7fd02d76"
       ],
@@ -9316,12 +9316,12 @@
       "path": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/rbac/controller/Java8MapsContractTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-javalin-shiro/src/main/java/io/ddd4j/sample/javalin/shiro/NativeAuthLifecycle.java",
       "sourceSha256": [
-        "14867c52cf93cbb912e334a9166d349e0a0eb5bbaaaffa99ed2add963a0acccc",
+        "a883cabba90a7ee8d51243bb176182387faf99cd0505d7bc6892211dedb4b1d9",
         "023edd176b76bf57546aecc32a3707dc34949ac1382c6ffc1ae73cf75f2ca1d5",
-        "b301f97c992ecb2c2b40fb7f1686a80eeb105e777daad297ac62ef2945b8568d"
+        "023edd176b76bf57546aecc32a3707dc34949ac1382c6ffc1ae73cf75f2ca1d5"
       ],
       "productionSha256": [
-        "9a1708c8c0b58059839ddac4bd3614ff6174960e5e0767e463d58ef535098cff",
+        "27206eacac9d63eb51a0645f0f31184e845a4a3ddb2e1c028e64f5f6037a997e",
         "df18cd89c2c1d82dc78360093dd0c97db7c62d9694354f171feda03b88b844a7",
         "df18cd89c2c1d82dc78360093dd0c97db7c62d9694354f171feda03b88b844a7"
       ],
@@ -9337,14 +9337,14 @@
       "path": "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/JavalinBasicContractTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-javalin/src/main/java/io/ddd4j/sample/javalin/JavalinSample.java",
       "sourceSha256": [
-        "7b253d8c6c4b0de9a246babdec4a85acbb61115fd7666a55b4f483ed38489228",
+        "87f4e6abf351c7c353e6383c889751c728ef3fda5be3b4cd217429ec84e3b80f",
         "80baa00413640c24494cbf77d2b224e795853d7cc4bab0292b989765a8c04004",
         "80baa00413640c24494cbf77d2b224e795853d7cc4bab0292b989765a8c04004"
       ],
       "productionSha256": [
         "4fbfb6633acd57798501b00d85188e23799b1471e09cc0d06690cb34f9a104e3",
         "368654a8287ecab228a742a29fb330203b8d8d856326c543e9a880937b935cbc",
-        "bfe77c52eb238f63dc49af72b8db650cc5942c200c7dc61a3b64397250566073"
+        "368654a8287ecab228a742a29fb330203b8d8d856326c543e9a880937b935cbc"
       ],
       "testMethods": [
         "offersAnUnauthenticatedBasicLifecycle",
@@ -9356,14 +9356,14 @@
       "path": "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/JavalinEntryContractTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-javalin/src/main/java/io/ddd4j/sample/javalin/JavalinSample.java",
       "sourceSha256": [
-        "2e2cf8fe662ea02c6139c0795d9977c7cce8ca51e3f661dfbad2838c886b31db",
+        "6a8a00a1821e0361edcf80250d668d2f7bf0739ee12d61ac13e4d0aff211ce11",
         "ff4651b70cf5e1839aead90b6687b0660ae6a713d52617cac2dcc2e65dd08876",
-        "519e9553ce00fb378001aa8e3765ec884ec4ea646b14fa535c21dd08331dc153"
+        "ff4651b70cf5e1839aead90b6687b0660ae6a713d52617cac2dcc2e65dd08876"
       ],
       "productionSha256": [
         "4fbfb6633acd57798501b00d85188e23799b1471e09cc0d06690cb34f9a104e3",
         "368654a8287ecab228a742a29fb330203b8d8d856326c543e9a880937b935cbc",
-        "bfe77c52eb238f63dc49af72b8db650cc5942c200c7dc61a3b64397250566073"
+        "368654a8287ecab228a742a29fb330203b8d8d856326c543e9a880937b935cbc"
       ],
       "testMethods": [
         "anonymousEntryPersistsOrdersAcrossRestarts",
@@ -9394,12 +9394,12 @@
       "path": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/test/java/io/ddd4j/sample/quarkus/shiro/NativeOrderAuthTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-quarkus-shiro/src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRequestFilter.java",
       "sourceSha256": [
-        "ef1c29b21cb4aa8aca3a47724622c1eb79a0438a0ec3654c2caa0600fcde6d73",
+        "fa61fba9f10dd5f322854a73a89364ba736ebf871c1d4ca5bdd6bd8bb195fec2",
         "253817ab007ba3687a3aaeef34a845357def47b787a754f357aa05722be48c37",
         "e8fc4db47b9c75dc627bc662e710013aa09d5039c1badafb6f54b9effaf73d8b"
       ],
       "productionSha256": [
-        "a3b72e1babe193a7db5f019ddcb03d21c0eb8fbf780b21081fb00e8f3779ec74",
+        "892841c2f7ee4a23876641ce814aa3f3227d4b93fd9a10ddb91048b202ce13d7",
         "2a393e7224c5afcab1adfa546fb950a35495aa257b14963047805e10314ac7e3",
         "2a393e7224c5afcab1adfa546fb950a35495aa257b14963047805e10314ac7e3"
       ],
@@ -9414,14 +9414,14 @@
       "path": "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/BasicOrderHttpTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-quarkus/src/main/java/io/ddd4j/sample/quarkus/CatalogTradeResource.java",
       "sourceSha256": [
-        "b7e6bd9076552dd19e3031166953b7392e99b61a09463aa697779bebbeb326e6",
+        "c07fcad25c16bb823a3623b6dd32c28208cd5155dece7b4312f648d5dc432557",
         "8adbf56968a25b9fd76d609ef4ac75ab095f94eb60a21a1cafc214b887400f5a",
         "8adbf56968a25b9fd76d609ef4ac75ab095f94eb60a21a1cafc214b887400f5a"
       ],
       "productionSha256": [
-        "cd758325cab953f6c4a1a9440725f65f663ca9da139795ecc5e87bc78d061fbc",
+        "5801976ec977b5c06ee8e9906321c9d7f7f640181e17b346a26ddf91bab4e88a",
         "aa2f6ccfb15bbc6494e7ca7923343ebb19403bbeb9995ca07e0d37d404531d49",
-        "aaeb0656e9054c4046d058e28f8b3beb7840bb022e4964d9eb8fed95c3bd0680"
+        "cba23c82d4f59ba9cba49e3047e34e8fa83918d426d19f903dbe1eb91b69ccc3"
       ],
       "testMethods": [
         "sharedOrderIsDirectlyCallableWithoutAuthentication",
@@ -9433,7 +9433,7 @@
       "path": "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SampleReactiveConfigurationContractTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-spring/src/main/java/io/ddd4j/sample/spring/SampleReactiveConfiguration.java",
       "sourceSha256": [
-        "23f6620260e37b3a1638a59002020fe7e7e534580b070afc19ad3bc90181b593",
+        "f2f0439e9c0f13b4b5f86ef6e70a3f274933e43bf7dd7e6913abecd1dfaca33d",
         "8ccc6a60f23cccf68cb9837f4f73bc7267a4df60cde85210d3460451e36f1e02",
         "8ccc6a60f23cccf68cb9837f4f73bc7267a4df60cde85210d3460451e36f1e02"
       ],
@@ -9453,7 +9453,7 @@
       "path": "ddd4j-samples/ddd4j-sample-vertx/src/test/java/io/ddd4j/sample/vertx/VertxBasicMainTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-vertx/src/main/java/io/ddd4j/sample/vertx/VertxOrderApplication.java",
       "sourceSha256": [
-        "fb64ac78be582178b6381dc47c8f3f79643eb587f0de9d65b11c4bfb36b22f90",
+        "c42df1778ed3252d6e58fc1ee5d46be9aa1dcf9639e62a9d51d9008a08086a1a",
         "b9cc410ee74614b55ffde60c70e9e0bc96a5ed4b7f658634422c664d4e8f69f8",
         "b9cc410ee74614b55ffde60c70e9e0bc96a5ed4b7f658634422c664d4e8f69f8"
       ],
@@ -9476,7 +9476,7 @@
       "sourceSha256": [
         "5dc9ffa48120063c603c6582777c73a3f41779b1bf09f08d431e37ad18468bfa",
         "f78ec35d73e544d3090b64bd619df39089a5604b033dd9da0d3cba625125d837",
-        "43c2a1379637945a1b40e8d251ab12d34785062996244212c3b29e781c06b2a1"
+        "e502632d317efdbceee8d7ed3dd377201f8596c13f2d8a81de89a3f4ce043434"
       ],
       "productionSha256": [
         "c00b27923f16d8607d2f17713ae48fa1fcfa35095ec18462ce4c58a27c7a9bf6",
@@ -9495,12 +9495,12 @@
       "sourceSha256": [
         "10b20b2a20f031e635f149277677dc2588fe021f1282a3a48d73c1a8b6f34f31",
         "10b20b2a20f031e635f149277677dc2588fe021f1282a3a48d73c1a8b6f34f31",
-        "0f27e8711137c10e16728a4c9f50f964342ae6370188b85d282c1597c6c29b34"
+        "3e98f7a8faffff65b288dcf06ac12a6d70c8b08ba290c94e6382bb8ec752de40"
       ],
       "productionSha256": [
-        "4161ca26a215581f069a3ed9d61087f088f6d9c3030f80d3924a6f85b9590dd6",
+        "ae67e8ffb907d0da0063c2e9a2a64ad903af0ae1385c4f6322d11a88431bc4ef",
         "77cdf385ac6e86ed153726ddb71ab4d229fcf7893928c3d57469a32b4290d99e",
-        "e6e9aa13ce9a357278bd70387c3d784bb870081626c1cddaebc74582fec303f4"
+        "cb6c5d47afe630a754e912dbfc537a3ef99eb48e9cba9dc641a2d9337b8ecf9c"
       ],
       "testMethods": [
         "responseEndMustCloseOtelScopeOnEventLoop"
@@ -9513,7 +9513,7 @@
       "sourceSha256": [
         "cd95959f976d27b9804ebae4c428b0d777c0467e14faa7a9ec9cde2efa127229",
         "cd95959f976d27b9804ebae4c428b0d777c0467e14faa7a9ec9cde2efa127229",
-        "258be3897a05a2812a9d3fbf1bfd0e99923d4c39b4d603dc6da99fea7329eacc"
+        "dcf69f1e9200ebdaa8c3d5097e966803890500b0b30220232b02b62dd332a339"
       ],
       "productionSha256": [
         "ee45019059936ea7796c39b659998c347cdd727f54ab23e469780be827a441cc",
@@ -9603,9 +9603,9 @@
       "path": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/error/ValidationExceptionParityTest.java",
       "productionPath": "ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/error/GlobalExceptionHandler.java",
       "sourceSha256": [
-        "620200513aa658a5d4fc6d5f9bf23c6159e5d574bb1caffdb08941c0d5789269",
+        "50ef8d918d3b2b105057a9ea8c5f6881aa03ac62b88b270bb27cf7589d5e9395",
         "c5cc8ff604a16e913f5a523db29415a6d22e373825e9a8ee5c7b9506177c8159",
-        "2c6a7ae57e2e93b4db341ed46a89ef73b33d17464163839c35e4f36e9edcac60"
+        "8ccb8e2ea792430957959dfde8f858e85a7c010d598ef2518246579744adec11"
       ],
       "productionSha256": [
         "6bd85800e6c94adfa7826044720129b4bfdf0ed0d658cbbd85d10375317e9443",

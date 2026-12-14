@@ -55,22 +55,38 @@ import java.util.function.Function;
 @Slf4j
 public final class Ddd4jVertxWeb {
 
-    /** \u4fdd\u5b58 Vert.x \u8bf7\u6c42\u5904\u7406\u72b6\u6001\u548c\u6e05\u7406\u53e5\u67c4\u7684\u952e\u3002 */
+    /**
+     * 保存 Vert.x 请求处理状态和清理句柄的键。
+     */
     private static final String STATE_KEY = Ddd4jVertxWeb.class.getName() + ".state";
-    /** \u4fdd\u5b58\u6846\u67b6\u8bf7\u6c42\u670d\u52a1\u7aef Span \u7684\u952e\u3002 */
+    /**
+     * 保存框架请求服务端 Span 的键。
+     */
     private static final String OTEL_SPAN_KEY = Ddd4jVertxWeb.class.getName() + ".otelSpan";
 
-    /** \u6839\u636e\u6846\u67b6\u8bf7\u6c42\u5143\u6570\u636e\u88c5\u914d\u5171\u7528 Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 根据框架请求元数据装配共用 Web 请求上下文。
+     */
     private final WebRequestContextFactory contextFactory;
-    /** \u5f00\u542f\u548c\u5173\u95ed\u5f53\u524d Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 开启和关闭当前 Web 请求上下文的组件。
+     */
     private final WebRequestLifecycle requestLifecycle;
-    /** \u5c06\u6846\u67b6\u5f02\u5e38\u6620\u5c04\u4e3a\u7edf\u4e00 WebError \u7684\u8f6c\u6362\u5668\u3002 */
+    /**
+     * 将框架异常映射为统一 WebError 的转换器。
+     */
     private final WebExceptionTranslator exceptionTranslator;
-    /** \u5728\u8bf7\u6c42\u5904\u7406\u9636\u6bb5\u83b7\u53d6\u53ca\u91ca\u653e\u5e42\u7b49\u4fdd\u62a4\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 在请求处理阶段获取及释放幂等保护的组件。
+     */
     private final Optional<WebIdempotencyLifecycle> idempotencyLifecycle;
-    /** \u5c06 Vert.x \u5e94\u7528\u7ed3\u679c\u5199\u6210 HTTP JSON \u6b63\u6587\u7684\u7f16\u7801\u5668\u3002 */
+    /**
+     * 将 Vert.x 应用结果写成 HTTP JSON 正文的编码器。
+     */
     private final Function<Object, String> jsonEncoder;
-    /** \u63d0\u4f9b\u4f9d\u8d56\u5c31\u7eea\u72b6\u6001\u7684 Web \u7aef\u70b9\u3002 */
+    /**
+     * 提供依赖就绪状态的 Web 端点。
+     */
     private final ReadinessEndpoint readinessEndpoint;
 
     /**
@@ -100,11 +116,11 @@ public final class Ddd4jVertxWeb {
     /**
      * 使用指定 Web 组件和默认就绪注册表创建适配器。
      *
-     * @param contextFactory 请求上下文工厂
-     * @param requestLifecycle 请求生命周期
-     * @param exceptionTranslator 异常翻译器
+     * @param contextFactory       请求上下文工厂
+     * @param requestLifecycle     请求生命周期
+     * @param exceptionTranslator  异常翻译器
      * @param idempotencyLifecycle 幂等生命周期，可为空
-     * @param jsonEncoder JSON 编码器
+     * @param jsonEncoder          JSON 编码器
      */
     public Ddd4jVertxWeb(WebRequestContextFactory contextFactory, WebRequestLifecycle requestLifecycle,
                          WebExceptionTranslator exceptionTranslator,
@@ -117,12 +133,12 @@ public final class Ddd4jVertxWeb {
     /**
      * 使用指定 Web 组件和就绪注册表创建适配器。
      *
-     * @param contextFactory 请求上下文工厂
-     * @param requestLifecycle 请求生命周期
-     * @param exceptionTranslator 异常翻译器
+     * @param contextFactory       请求上下文工厂
+     * @param requestLifecycle     请求生命周期
+     * @param exceptionTranslator  异常翻译器
      * @param idempotencyLifecycle 幂等生命周期，可为空
-     * @param jsonEncoder JSON 编码器
-     * @param readinessRegistry 就绪注册表
+     * @param jsonEncoder          JSON 编码器
+     * @param readinessRegistry    就绪注册表
      */
     public Ddd4jVertxWeb(WebRequestContextFactory contextFactory, WebRequestLifecycle requestLifecycle,
                          WebExceptionTranslator exceptionTranslator,
@@ -141,9 +157,10 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * \u6536\u96c6 HTTP \u8bf7\u6c42\u4e2d\u53ef\u7528\u7684\u5934\u540d\u79f0\u53ca\u5176\u503c\u3002
-     * @param context \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42\u6216\u4ea4\u6362\u4e0a\u4e0b\u6587
-     * @return \u4f9b\u8bf7\u6c42\u4e0a\u4e0b\u6587\u8bfb\u53d6\u7684\u8bf7\u6c42\u5934\u6620\u5c04
+     * 收集 HTTP 请求中可用的头名称及其值。
+     *
+     * @param context 当前框架 HTTP 请求或交换上下文
+     * @return 供请求上下文读取的请求头映射
      */
     private static Map<String, String> extractHeaders(RoutingContext context) {
         Map<String, String> headers = new HashMap<>();
@@ -158,9 +175,10 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * \u6fc0\u6d3b\u670d\u52a1\u7aef\u8ddf\u8e2a\u4e0a\u4e0b\u6587\u540e\u8fd0\u884c\u5f53\u524d\u56de\u8c03\u5e76\u91ca\u653e\u4f5c\u7528\u57df\u3002
-     * @param span \u5f53\u524d\u8bf7\u6c42\u7684\u8ddf\u8e2a Span
-     * @param action \u9700\u8981\u5728\u5df2\u6fc0\u6d3b\u8ddf\u8e2a\u4e0a\u4e0b\u6587\u4e2d\u6267\u884c\u7684\u64cd\u4f5c
+     * 激活服务端跟踪上下文后运行当前回调并释放作用域。
+     *
+     * @param span   当前请求的跟踪 Span
+     * @param action 需要在已激活跟踪上下文中执行的操作
      */
     private static void runWithSpan(Object span, Runnable action) {
         AutoCloseable scope = WebOtelSupport.activate(span);
@@ -188,8 +206,9 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * \u5c06\u5f53\u524d\u8fd0\u884c\u65f6\u5c31\u7eea\u72b6\u6001\u5199\u5165 Vert.x \u54cd\u5e94\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 将当前运行时就绪状态写入 Vert.x 响应。
+     *
+     * @param context 当前框架调用所携带的请求上下文
      */
     private void readiness(RoutingContext context) {
         ReadinessResponse response = readinessEndpoint.readiness();
@@ -293,10 +312,11 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * \u6309\u8def\u7531\u8bbf\u95ee\u7b56\u7565\u89e3\u6790\u4e3b\u4f53\u5e76\u53d6\u5f97\u9700\u8981\u7684\u5e42\u7b49\u4fdd\u62a4\u3002
-     * @param routingContext \u5f53\u524d Vert.x \u8def\u7531\u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @param requestContext \u5f53\u524d HTTP \u8bf7\u6c42\u5df2\u7ecf\u89e3\u6790\u7684 DDD4J \u4e0a\u4e0b\u6587
-     * @return \u8ba4\u8bc1\u4e0e\u53ef\u7528\u5e42\u7b49\u4f5c\u7528\u57df\u7684\u7ec4\u5408
+     * 按路由访问策略解析主体并取得需要的幂等保护。
+     *
+     * @param routingContext 当前 Vert.x 路由请求上下文
+     * @param requestContext 当前 HTTP 请求已经解析的 DDD4J 上下文
+     * @return 认证与可用幂等作用域的组合
      */
     private AuthenticationResult authenticate(RoutingContext routingContext, WebRequestContext requestContext) {
         Optional<BearerSubjectAuthenticator.Authentication> authentication = requestLifecycle.authenticateInScope(requestContext);
@@ -307,9 +327,10 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * \u4ece\u6846\u67b6\u8bf7\u6c42\u63d0\u53d6\u79df\u6237\u3001\u8ddf\u8e2a\u6807\u8bc6\u3001\u8ba4\u8bc1\u548c\u8def\u7531\u4fe1\u606f\uff0c\u7ec4\u88c5\u5171\u7528\u4e0a\u4e0b\u6587\u3002
-     * @param context \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42
-     * @return \u4f9b\u4e0a\u4e0b\u6587\u548c\u8ba4\u8bc1\u5904\u7406\u94fe\u4f7f\u7528\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 从框架请求提取租户、跟踪标识、认证和路由信息，组装共用上下文。
+     *
+     * @param context 当前框架 HTTP 请求
+     * @return 供上下文和认证处理链使用的请求上下文
      */
     private WebRequestContext createContext(RoutingContext context) {
         Locale locale = Objects.isNull(context.preferredLanguage())
@@ -328,8 +349,9 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * \u6839\u636e\u6700\u7ec8\u54cd\u5e94\u7ed3\u675f\u8ddf\u8e2a\u5e76\u6e05\u7406 Vert.x \u8bf7\u6c42\u4f5c\u7528\u57df\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 根据最终响应结束跟踪并清理 Vert.x 请求作用域。
+     *
+     * @param context 当前框架调用所携带的请求上下文
      */
     private void finish(RoutingContext context) {
         RequestState state = context.remove(STATE_KEY);
@@ -350,23 +372,25 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * 认证阶段的处理结果，聚合主体认证结果与幂等作用域。
-     *
-     * @param authentication 主体认证结果，未认证时为空
-     * @param idempotencyScope 本次请求持有的幂等作用域，无幂等键时为空
+     * 保存 Vert.x 当前请求的认证结果及已取得的幂等作用域。
      */
     private static final class AuthenticationResult {
 
-        /** \u5f53\u524d\u8bf7\u6c42\u7684\u8ba4\u8bc1\u7ed3\u679c\uff0c\u516c\u5f00\u8def\u7531\u53ef\u4ee5\u4e0d\u643a\u5e26\u4e3b\u4f53\u3002 */
+        /**
+         * 当前请求的认证结果，公开路由可以不携带主体。
+         */
         private final Optional<BearerSubjectAuthenticator.Authentication> authentication;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u53d6\u5f97\u7684\u5e42\u7b49\u5904\u7406\u4f5c\u7528\u57df\u3002 */
+        /**
+         * 当前请求取得的幂等处理作用域。
+         */
         private final Optional<WebIdempotencyLifecycle.Scope> idempotencyScope;
 
         /**
-         * \u5c06\u8fdb\u5165\u8def\u7531\u524d\u53d6\u5f97\u7684\u8ba4\u8bc1\u7ed3\u679c\u548c\u5e42\u7b49\u4f5c\u7528\u57df\u4e00\u8d77\u4fdd\u5b58\u3002
-         * @param authentication \u5f53\u524d\u8bf7\u6c42\u5df2\u53d6\u5f97\u7684\u8ba4\u8bc1\u7ed3\u679c
-         * @param idempotencyScope \u5f53\u524d\u8bf7\u6c42\u83b7\u53d6\u7684\u53ef\u9009\u5e42\u7b49\u4f5c\u7528\u57df
+         * 将进入路由前取得的认证结果和幂等作用域一起保存。
+         *
+         * @param authentication   当前请求已取得的认证结果
+         * @param idempotencyScope 当前请求获取的可选幂等作用域
          */
         private AuthenticationResult(Optional<BearerSubjectAuthenticator.Authentication> authentication,
                                      Optional<WebIdempotencyLifecycle.Scope> idempotencyScope) {
@@ -375,16 +399,18 @@ public final class Ddd4jVertxWeb {
         }
 
         /**
-         * \u8bfb\u53d6<code>authentication</code> \u5b57\u6bb5\u3002
-         * @return <code>authentication</code> \u5b57\u6bb5
+         * 读取<code>authentication</code> 字段。
+         *
+         * @return <code>authentication</code> 字段
          */
         private Optional<BearerSubjectAuthenticator.Authentication> authentication() {
             return authentication;
         }
 
         /**
-         * \u8bfb\u53d6<code>idempotencyScope</code> \u5b57\u6bb5\u3002
-         * @return <code>idempotencyScope</code> \u5b57\u6bb5
+         * 读取<code>idempotencyScope</code> 字段。
+         *
+         * @return <code>idempotencyScope</code> 字段
          */
         private Optional<WebIdempotencyLifecycle.Scope> idempotencyScope() {
             return idempotencyScope;
@@ -393,33 +419,43 @@ public final class Ddd4jVertxWeb {
     }
 
     /**
-     * 单次请求的处理状态，记录失败标记与幂等作用域，请求结束时统一完成或释放。
+     * 在一次 HTTP 请求的处理阶段之间保存幂等状态及清理进度。
      */
     private static final class RequestState {
 
-        /** \u5f53\u524d\u8bf7\u6c42\u53d6\u5f97\u7684\u5e42\u7b49\u5904\u7406\u4f5c\u7528\u57df\u3002 */
+        /**
+         * 当前请求取得的幂等处理作用域。
+         */
         private WebIdempotencyLifecycle.Scope idempotencyScope;
-        /** \u5f53\u524d\u8bf7\u6c42\u5904\u7406\u94fe\u662f\u5426\u5df2\u7ecf\u62a5\u544a\u5931\u8d25\u3002 */
+        /**
+         * 当前请求处理链是否已经报告失败。
+         */
         private boolean failed;
-        /** \u6807\u8bb0\u5f53\u524d\u8bf7\u6c42\u7684\u5e42\u7b49\u4f5c\u7528\u57df\u662f\u5426\u5df2\u7ecf\u5173\u95ed\u3002 */
+        /**
+         * 标记当前请求的幂等作用域是否已经关闭。
+         */
         private boolean idempotencyClosed;
 
         /**
-         * \u8bbe\u7f6e<code>idempotencyScope</code> \u5b57\u6bb5\u3002
-         * @param scope \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>idempotencyScope</code> 字段。
+         *
+         * @param scope 要写入的值
          */
         private void idempotencyScope(WebIdempotencyLifecycle.Scope scope) {
             this.idempotencyScope = scope;
         }
 
-        /** \u6807\u8bb0\u5f53\u524d\u8bf7\u6c42\u4e0d\u80fd\u4ee5\u6210\u529f\u72b6\u6001\u5b8c\u6210\u5e42\u7b49\u5904\u7406\u3002 */
+        /**
+         * 标记当前请求不能以成功状态完成幂等处理。
+         */
         private void failed() {
             failed = true;
         }
 
         /**
-         * \u6309\u8bf7\u6c42\u6700\u7ec8\u72b6\u6001\u5173\u95ed\u5e42\u7b49\u53ca\u5176\u4ed6\u8bf7\u6c42\u4f5c\u7528\u57df\u3002
-         * @param successful \u8bf7\u6c42\u662f\u5426\u6309\u6b63\u5e38\u4e1a\u52a1\u7ed3\u679c\u5b8c\u6210
+         * 按请求最终状态关闭幂等及其他请求作用域。
+         *
+         * @param successful 请求是否按正常业务结果完成
          */
         private void close(boolean successful) {
             if (idempotencyClosed) {

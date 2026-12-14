@@ -76,7 +76,9 @@ public class PconlineRegionTemplate {
      * HTTP 客户端
      */
     private final HttpClient httpClient;
-    /** \u5f53\u524d\u5730\u533a\u67e5\u8be2\u9002\u914d\u5668\u4f7f\u7528\u7684\u8bf7\u6c42\u5730\u5740\u6a21\u677f\u3002 */
+    /**
+     * 当前地区查询适配器使用的请求地址模板。
+     */
     private final String urlTemplate;
     /**
      * 缓存服务
@@ -92,14 +94,17 @@ public class PconlineRegionTemplate {
         this(httpClient, RegionCache.none());
     }
 
-    /** \u4f7f\u7528\u9ed8\u8ba4 HTTP \u5ba2\u6237\u7aef\u4e14\u4e0d\u542f\u7528\u7f13\u5b58\u3002 */
+    /**
+     * 使用默认 HTTP 客户端且不启用缓存。
+     */
     public PconlineRegionTemplate() {
         this(HttpClient.newHttpClient(), RegionCache.none());
     }
 
     /**
-     * \u4f7f\u7528\u9ed8\u8ba4 HTTP \u5ba2\u6237\u7aef\u53ca\u6307\u5b9a\u7f13\u5b58\u3002
-     * @param regionCache \u5730\u533a\u67e5\u8be2\u7f13\u5b58
+     * 使用默认 HTTP 客户端及指定缓存。
+     *
+     * @param regionCache 地区查询缓存
      */
     public PconlineRegionTemplate(RegionCache regionCache) {
         this(HttpClient.newHttpClient(), regionCache);
@@ -116,9 +121,10 @@ public class PconlineRegionTemplate {
     }
 
     /**
-     * \u88c5\u914d\u4f7f\u7528\u592a\u5e73\u6d0b\u7f51\u7edc\u63a5\u53e3\u67e5\u8be2 IP \u5f52\u5c5e\u5730\u533a\u7684\u5b9e\u73b0\u3002
-     * @param regionCache \u8bfb\u53d6\u548c\u7f13\u5b58 IP \u5730\u533a\u67e5\u8be2\u7ed3\u679c\u7684\u7ec4\u4ef6
-     * @param urlTemplate \u53ef\u66ff\u6362\u7684\u5730\u533a\u67e5\u8be2\u5730\u5740\u6a21\u677f
+     * 装配使用太平洋网络接口查询 IP 归属地区的实现。
+     *
+     * @param regionCache 读取和缓存 IP 地区查询结果的组件
+     * @param urlTemplate 可替换的地区查询地址模板
      */
     PconlineRegionTemplate(RegionCache regionCache, String urlTemplate) {
         this(HttpClient.newHttpClient(), regionCache, urlTemplate);
@@ -137,9 +143,10 @@ public class PconlineRegionTemplate {
     }
 
     /**
-     * main() 方法。
-     * @param args 命令行参数。
-     * @throws IOException 打开文件流失败时抛出。
+     * 演示 IP 地区查询。
+     *
+     * @param args 命令行参数
+     * @throws IOException 查询失败时抛出
      */
     public static void main(String[] args) throws IOException {
 
@@ -150,20 +157,22 @@ public class PconlineRegionTemplate {
     }
 
     /**
-     * \u6e05\u9664\u5730\u533a\u670d\u52a1\u8fd4\u56de\u503c\u7684\u9996\u5c3e\u7a7a\u767d\u5e76\u4fdd\u7559\u7a7a\u5f15\u7528\u3002
-     * @param value \u5730\u533a\u670d\u52a1\u8fd4\u56de\u7684\u5b57\u7b26\u4e32
-     * @return \u6e05\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 清除地区服务返回值的首尾空白并保留空引用。
+     *
+     * @param value 地区服务返回的字符串
+     * @return 清理后的字符串
      */
     private static String trimWhitespace(String value) {
         return Objects.isNull(value) ? null : value.strip();
     }
 
     /**
-     * IP\u5730\u5740\u89e3\u6790\uff1ahttp://whois.pconline.com.cn/ipJson.jsp?json=true&amp;ip=183.128.136.82
-     * @return {"ip":"110.137.48.237","pro":"","proCode":"999999","city":"","cityCode":"0","region":"","regionCode":"0","addr":" \u5370\u5ea6\u5c3c\u897f\u4e9a","regionNames":"","err":"noprovince"}
-     * @throws NullPointerException ip \u4e3a null \u65f6\u629b\u51fa
-     * @throws IllegalArgumentException ip \u4e0d\u662f\u5408\u6cd5 IPv4 \u5730\u5740\u65f6\u629b\u51fa
-     * @param ip \u5f85\u67e5\u8be2\u7684 IPv4 \u5730\u5740
+     * IP 地址解析，例如 {@code http://whois.pconline.com.cn/ipJson.jsp?json=true&amp;ip=183.128.136.82}。
+     *
+     * @param ip 待查询的 IPv4 地址
+     * @return 地区数据；无结果时为空
+     * @throws NullPointerException 当 ip 为 null 时抛出
+     * @throws IllegalArgumentException 当 ip 不是合法的 IPv4 地址时抛出
      */
     public Optional<JSONObject> getLocationByIp(String ip) {
         // 1、检查ip有效性
@@ -311,9 +320,10 @@ public class PconlineRegionTemplate {
     }
 
     /**
-     * 判断布尔状态。
-     * @param ip 字符串参数。
-     * @return 判断结果。
+     * 判断指定 IP 是否属于中国大陆。
+     *
+     * @param ip 待查询的 IP 地址
+     * @return 属于中国大陆时为 true
      */
     public boolean isMainlandIp(String ip) {
         try {

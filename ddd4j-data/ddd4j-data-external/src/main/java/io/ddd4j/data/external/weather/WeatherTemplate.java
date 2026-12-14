@@ -67,7 +67,9 @@ public class WeatherTemplate {
      */
     private final HttpClient httpClient;
 
-    /** \u5929\u6c14\u670d\u52a1\u8bf7\u6c42\u4f7f\u7528\u7684\u5730\u5740\u6a21\u677f\u3002 */
+    /**
+     * 天气服务请求使用的地址模板。
+     */
     private final String weatherUrlTemplate;
 
     /**
@@ -80,8 +82,9 @@ public class WeatherTemplate {
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u63a5\u53e3\u5730\u5740\u6a21\u677f\u521b\u5efa\u5929\u6c14\u67e5\u8be2\u5ba2\u6237\u7aef\u3002
-     * @param weatherUrlTemplate \u5929\u6c14\u63a5\u53e3\u8bf7\u6c42\u5730\u5740\u6a21\u677f
+     * 使用指定接口地址模板创建天气查询客户端。
+     *
+     * @param weatherUrlTemplate 天气接口请求地址模板
      */
     WeatherTemplate(String weatherUrlTemplate) {
         this(HttpClient.newHttpClient(), weatherUrlTemplate);
@@ -97,7 +100,9 @@ public class WeatherTemplate {
         this.weatherUrlTemplate = Objects.requireNonNull(weatherUrlTemplate, "weatherUrlTemplate must not be null");
     }
 
-    /** \u4f7f\u7528\u9ed8\u8ba4 HTTP \u5ba2\u6237\u7aef\u521b\u5efa\u5929\u6c14\u67e5\u8be2\u5668\u3002 */
+    /**
+     * 使用默认 HTTP 客户端创建天气查询器。
+     */
     public WeatherTemplate() {
         this(HttpClient.newHttpClient());
     }

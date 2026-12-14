@@ -49,7 +49,7 @@ public class CdiDomainEventPublisher implements DomainEventPublisher {
      *
      * <p>此实现调用 <code>log.warn("Attempted to publish null domain event")</code>。</p>
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>        实体标识类型
      * @param domainEvent 传给 <code>log.debug("Publishing domain event: {}", domainEvent.getClass().getSimpleName())</code>
      */
     @Override

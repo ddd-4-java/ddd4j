@@ -17,14 +17,17 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  */
 class NativeAuthOwnershipTest {
     /**
-     * \u8c03\u7528 <code>ReflectUtil.getStaticFieldValue()</code>\u3001<code>ReflectUtil.getField()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>SecurityManager</code> \u7ed3\u679c
+     * 调用 <code>ReflectUtil.getStaticFieldValue()</code>、<code>ReflectUtil.getField()</code> 执行当前夹具操作。
+     *
+     * @return 提供给后续契约断言的 <code>SecurityManager</code> 结果
      */
     private SecurityManager current() {
         return (SecurityManager) ReflectUtil.getStaticFieldValue(Objects.requireNonNull(ReflectUtil.getField(SecurityUtils.class, "securityManager")));
     }
 
-    /** \u9a8c\u8bc1<code>current()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>previous</code>\uff0c<code>current()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>replacement</code>\u3002 */
+    /**
+     * 验证<code>current()</code> 与…为同一实例 <code>previous</code>，<code>current()</code> 与…为同一实例 <code>replacement</code>。
+     */
     @Test
     void restoresPreviousAndPreservesReplacement() {
         var previous = current();
@@ -43,7 +46,9 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>current()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\u3002 */
+    /**
+     * 验证<code>current()</code> 与…为同一实例 <code>caller</code>。
+     */
     @Test
     void leavesCallerProcessManagerInstalledWhileRunning() {
         SecurityManager previous = current();
@@ -62,7 +67,9 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>ThreadContext.getSecurityManager()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>app.manager()</code>\uff0c<code>ThreadContext.getSubject()</code> \u4e0e\u2026\u4e3a\u4e0d\u540c\u7684\u5b9e\u4f8b <code>previous</code>\uff0c<code>ThreadContext.getSubject()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>replacement</code>\u3002 */
+    /**
+     * 验证<code>ThreadContext.getSecurityManager()</code> 与…为同一实例 <code>app.manager()</code>，<code>ThreadContext.getSubject()</code> 与…为不同的实例 <code>previous</code>，<code>ThreadContext.getSubject()</code> 与…为同一实例 <code>replacement</code>。
+     */
     @Test
     void restoresWorkerBindingsAndPreservesLaterOwners() {
         SecurityManager originalManager = ThreadContext.getSecurityManager();

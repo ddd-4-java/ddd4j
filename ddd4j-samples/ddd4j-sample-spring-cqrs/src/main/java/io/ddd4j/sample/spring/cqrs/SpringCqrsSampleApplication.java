@@ -11,7 +11,9 @@ import org.springframework.context.annotation.Import;
 @Import(SpringCommandConfig.class)
 @SpringBootApplication(excludeName = "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
 public class SpringCqrsSampleApplication {
-    /** @param args Spring Boot \u542f\u52a8\u53c2\u6570 */
+    /**
+     * @param args Spring Boot 启动参数
+     */
     public static void main(String[] args) {
         SpringApplication.run(SpringCqrsSampleApplication.class, args);
     }

@@ -71,18 +71,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * 验证 <code>Ddd4jWebFluxContract</code> 在 <code>shouldWriteCustomHttpStatus</code>、<code>shouldReleaseIdempotencyLease</code> 等场景中的行为。
  */
 class Ddd4jWebFluxContractTest {
 
-    /** \u4e3a\u6d4b\u8bd5\u6536\u96c6 OpenTelemetry \u8ddf\u8e2a\u4fe1\u606f\u7684\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 为测试收集 OpenTelemetry 跟踪信息的提供器。
+     */
     private SdkTracerProvider tracerProvider;
 
     /**
-     * \u8c03\u7528 <code>GlobalOpenTelemetry.resetForTest()</code>\u3001<code>Class.forName()</code>\u3001<code>ddd4jOtel.getDeclaredField()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 调用 <code>GlobalOpenTelemetry.resetForTest()</code>、<code>Class.forName()</code>、<code>ddd4jOtel.getDeclaredField()</code> 执行当前夹具操作。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     private static void resetOpenTelemetry() throws Exception {
         GlobalOpenTelemetry.resetForTest();
@@ -98,8 +99,9 @@ class Ddd4jWebFluxContractTest {
     }
 
     /**
-     * \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>resetOpenTelemetry()</code>\u3001<code>SdkTracerProvider.builder()</code>\u3001<code>OpenTelemetrySdk.builder()</code>\u3001<code>ContextPropagators.create()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 测试执行前执行 <code>resetOpenTelemetry()</code>、<code>SdkTracerProvider.builder()</code>、<code>OpenTelemetrySdk.builder()</code>、<code>ContextPropagators.create()</code> 完成资源准备。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @BeforeEach
     void setUpOpenTelemetry() throws Exception {
@@ -112,8 +114,9 @@ class Ddd4jWebFluxContractTest {
     }
 
     /**
-     * \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>tracerProvider.close()</code>\u3001<code>resetOpenTelemetry()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 测试结束后执行 <code>tracerProvider.close()</code>、<code>resetOpenTelemetry()</code> 完成资源回收或状态恢复。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @AfterEach
     void tearDownOpenTelemetry() throws Exception {
@@ -123,7 +126,9 @@ class Ddd4jWebFluxContractTest {
         resetOpenTelemetry();
     }
 
-    /** \u9a8c\u8bc1<code>requestContext</code>\u975e\u7a7a\uff0c<code>requestContext.tenantId()</code> \u7b49\u4e8e <code>"tenant-a"</code>\uff0c<code>exchange.getResponse().getHeaders().getFirst(WebHeaders.REQUEST_ID)</code> \u7b49\u4e8e <code>requestContext.requestId()</code>\u3002 */
+    /**
+     * 验证<code>requestContext</code>非空，<code>requestContext.tenantId()</code> 等于 <code>"tenant-a"</code>，<code>exchange.getResponse().getHeaders().getFirst(WebHeaders.REQUEST_ID)</code> 等于 <code>requestContext.requestId()</code>。
+     */
     @Test
     void shouldPropagateRequestThroughReactorContext() {
         Ddd4jWebFluxFilter filter = new Ddd4jWebFluxFilter(new BearerSubjectAuthenticator(),
@@ -141,7 +146,9 @@ class Ddd4jWebFluxContractTest {
         assertEquals(requestContext.requestId(), exchange.getResponse().getHeaders().getFirst(WebHeaders.REQUEST_ID));
     }
 
-    /** \u9a8c\u8bc1<code>exchange.getResponse().getStatusCode()</code> \u7b49\u4e8e <code>HttpStatus.BAD_REQUEST</code>\uff0c<code>body</code>\u975e\u7a7a\uff0c<code>body.contains("400")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>exchange.getResponse().getStatusCode()</code> 等于 <code>HttpStatus.BAD_REQUEST</code>，<code>body</code>非空，<code>body.contains("400")</code>为真。
+     */
     @Test
     void shouldUseTranslatedHttpStatusAndResponseBody() {
         GlobalErrorWebExceptionHandler handler = new GlobalErrorWebExceptionHandler(new GlobalErrorAttributes(),
@@ -157,7 +164,11 @@ class Ddd4jWebFluxContractTest {
         assertTrue(body.contains("400"));
     }
 
-    /** 验证<code>body</code>非空，<code>body.contains("599")</code>为真，<code>body.contains("custom status")</code>为真。 */
+    /**
+     * 验证<code>exchange.getResponse().getStatusCode().value()</code> 等于 <code>599</code>，<code>body</code>非空，<code>span.getStatus().getStatusCode()</code> 等于 <code>StatusCode.ERROR</code>。
+     *
+     * @throws Exception 等待并发操作时失败
+     */
     @Test
     void shouldWriteCustomHttpStatusWithoutLosingErrorBody() {
         GlobalErrorWebExceptionHandler handler = new GlobalErrorWebExceptionHandler(new GlobalErrorAttributes(),
@@ -173,8 +184,9 @@ class Ddd4jWebFluxContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>headers.get("traceparent")</code> \u7b49\u4e8e <code>"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"</code>\uff0c<code>headers.get("X-Multi")</code> \u7b49\u4e8e <code>"first"</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>headers.get("traceparent")</code> 等于 <code>"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"</code>，<code>headers.get("X-Multi")</code> 等于 <code>"first"</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -193,7 +205,9 @@ class Ddd4jWebFluxContractTest {
         assertEquals("first", headers.get("X-Multi"));
     }
 
-    /** \u9a8c\u8bc1<code>Ddd4jOtel.isAvailable()</code>\u4e3a\u771f\uff0c<code>assemblyThreadLeaked</code>\u4e3a\u5047\uff0c<code>Span.current().getSpanContext().isValid()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>Ddd4jOtel.isAvailable()</code>为真，<code>assemblyThreadLeaked</code>为假，<code>Span.current().getSpanContext().isValid()</code>为假。
+     */
     @Test
     void shouldActivateServerSpanOnlyAtWebFluxChainBoundary() {
         assertTrue(Ddd4jOtel.isAvailable());
@@ -217,8 +231,9 @@ class Ddd4jWebFluxContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>firstContext.get()</code>\u975e\u7a7a\uff0c<code>firstContext.get().tenantId()</code> \u7b49\u4e8e <code>"tenant-a"</code>\uff0c<code>Ddd4jWebFluxContext.currentSubject().block()</code>\u4e3a\u7a7a\u3002
-     * @throws InterruptedException \u7b49\u5f85\u6d4b\u8bd5\u64cd\u4f5c\u65f6\u88ab\u4e2d\u65ad
+     * 验证<code>firstContext.get()</code>非空，<code>firstContext.get().tenantId()</code> 等于 <code>"tenant-a"</code>，<code>Ddd4jWebFluxContext.currentSubject().block()</code>为空。
+     *
+     * @throws InterruptedException 等待测试操作时被中断
      */
     @Test
     void shouldReleaseIdempotencyLeaseAndRequestContextOnCancellation() throws InterruptedException {
@@ -272,8 +287,9 @@ class Ddd4jWebFluxContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>acquiring.await(3, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>acquired.await(3, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>released.await(3, TimeUnit.SECONDS)</code>\u4e3a\u771f\u3002
-     * @throws InterruptedException \u7b49\u5f85\u6d4b\u8bd5\u64cd\u4f5c\u65f6\u88ab\u4e2d\u65ad
+     * 验证<code>acquiring.await(3, TimeUnit.SECONDS)</code>为真，<code>acquired.await(3, TimeUnit.SECONDS)</code>为真，<code>released.await(3, TimeUnit.SECONDS)</code>为真。
+     *
+     * @throws InterruptedException 等待测试操作时被中断
      */
     @Test
     void shouldReleaseIdempotencyLeaseWhenCancelledDuringAcquisition() throws InterruptedException {
@@ -325,7 +341,9 @@ class Ddd4jWebFluxContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>captured.get()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>subject</code>\uff0c<code>anonymousHasSubject.get()</code>\u4e3a\u5047\uff0c<code>Ddd4jWebFluxContext.currentSubject().block()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>captured.get()</code> 与…为同一实例 <code>subject</code>，<code>anonymousHasSubject.get()</code>为假，<code>Ddd4jWebFluxContext.currentSubject().block()</code>为空。
+     */
     @Test
     void shouldClearAuthenticatedSubjectAfterCancellationAndRejectMissingBearer() {
         Subject subject = mock(Subject.class);

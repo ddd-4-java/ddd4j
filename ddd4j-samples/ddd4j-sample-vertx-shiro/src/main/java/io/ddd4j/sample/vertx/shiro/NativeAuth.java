@@ -21,24 +21,22 @@ import java.util.Set;
  */
 
 public class NativeAuth implements AutoCloseable {
-    /** \u5f53\u524d\u793a\u4f8b\u5b89\u88c5\u5e76\u8d1f\u8d23\u5173\u95ed\u7684 Shiro \u5b89\u5168\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 当前示例安装并负责关闭的 Shiro 安全管理器。
+     */
     private final DefaultSecurityManager owned = new DefaultSecurityManager(new SampleRealm());
 
     /**
-     * 读取<code>owned</code> 的当前值。
-     *
-     * @return \u672c\u6837\u4f8b\u62e5\u6709\u7684\u5f15\u64ce
+     * @return 本样例拥有的引擎
      */
     public SecurityManager manager() {
         return owned;
     }
 
     /**
-     * 执行 <code>login</code>，调用 <code>subject.ShiroSubjectProvider</code>、<code>AuthRequest.of</code>、<code>auth.AuthPrincipal</code>。
-     *
-     * @param username \u8d26\u53f7
-     * @param password \u51ed\u8bc1
-     * @return \u539f\u751f\u4f1a\u8bdd\u6807\u8bc6
+     * @param username 账号
+     * @param password 凭证
+     * @return 原生会话标识
      */
     public String login(String username, String password) {
         if (Objects.isNull(username)) {
@@ -62,7 +60,9 @@ public class NativeAuth implements AutoCloseable {
         owned.destroy();
     }
 
-    /** \u6839\u636e\u793a\u4f8b\u7528\u6237\u53ca\u8ba2\u5355\u6743\u9650\u6267\u884c\u539f\u751f Shiro \u8ba4\u8bc1\u4e0e\u6388\u6743\u3002 */
+    /**
+     * 根据示例用户及订单权限执行原生 Shiro 认证与授权。
+     */
     private static final class SampleRealm extends AuthorizingRealm {
         /**
          * 根据登录凭据查找供 Shiro 校验的身份信息。

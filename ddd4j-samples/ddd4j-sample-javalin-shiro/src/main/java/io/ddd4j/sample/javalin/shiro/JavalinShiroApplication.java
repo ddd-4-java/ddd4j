@@ -92,10 +92,8 @@ public class JavalinShiroApplication {
     }
 
     /**
-     * 执行 <code>start</code>，调用 <code>CatalogRuntime.start</code>。
-     *
-     * @param port HTTP \u7aef\u53e3
-     * @return \u53ef\u5173\u95ed\u7684\u771f\u5b9e\u5e94\u7528
+     * @param port HTTP 端口
+     * @return 可关闭的真实应用
      */
     public static Application start(int port) {
         return start(port, ignored -> {
@@ -251,18 +249,23 @@ public class JavalinShiroApplication {
      * 可关闭的实际 Javalin/Guice 应用句柄。
      */
     public static final class Application implements AutoCloseable {
-        /** \u5f53\u524d\u793a\u4f8b\u62e5\u6709\u548c\u5173\u95ed\u539f\u751f\u8ba4\u8bc1\u8d44\u6e90\u7684\u751f\u547d\u5468\u671f\u7ec4\u4ef6\u3002 */
+        /**
+         * 当前示例拥有和关闭原生认证资源的生命周期组件。
+         */
         private final NativeAuthLifecycle lifecycle;
 
         /**
-         * \u628a\u8ba4\u8bc1\u751f\u547d\u5468\u671f\u5173\u8054\u5230\u53ef\u505c\u6b62\u7684 Javalin \u5e94\u7528\u5305\u88c5\u5668\u3002
-         * @param lifecycle \u7531\u5f53\u524d\u5e94\u7528\u6301\u6709\u5e76\u5728\u5173\u95ed\u65f6\u56de\u6536\u7684\u8ba4\u8bc1\u751f\u547d\u5468\u671f
+         * 把认证生命周期关联到可停止的 Javalin 应用包装器。
+         *
+         * @param lifecycle 由当前应用持有并在关闭时回收的认证生命周期
          */
         private Application(NativeAuthLifecycle lifecycle) {
             this.lifecycle = lifecycle;
         }
 
-        /** @return \u5b9e\u9645 HTTP \u5e94\u7528 */
+        /**
+         * @return 实际 HTTP 应用
+         */
         public Javalin app() {
             return lifecycle.app();
         }

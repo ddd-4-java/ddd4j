@@ -17,12 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 三线加密服务在各自 HTTP 和 Jackson 适配下的本地请求与结果契约。 */
+/**
+ * 三线加密服务在各自 HTTP 和 Jackson 适配下的本地请求与结果契约。
+ */
 class FlksecCryptoHttpContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>restored</code> \u7b49\u4e8e <code>"restored"</code>\u3002
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 验证<code>restored</code> 等于 <code>"restored"</code>。
+     *
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     @Test
     void decryptUsesRemotePlaintextRatherThanInputCiphertext() throws IOException {
@@ -42,8 +45,9 @@ class FlksecCryptoHttpContractTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>HttpServer.create()</code>\u3001<code>server.createContext()</code>\u3001<code>reply()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 在测试框架中执行 <code>HttpServer.create()</code>、<code>server.createContext()</code>、<code>reply()</code>，验证该场景。
+     *
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     @Test
     void encryptAndHmacUseExpectedEndpointsAndRemoteResult() throws IOException {
@@ -68,8 +72,9 @@ class FlksecCryptoHttpContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BizRuntimeException.class</code>\uff0c<code>error.getMessage()</code> \u7b49\u4e8e <code>"invalid-key"</code>\u3002
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 验证被测调用 抛出 <code>BizRuntimeException.class</code>，<code>error.getMessage()</code> 等于 <code>"invalid-key"</code>。
+     *
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     @Test
     void remoteBusinessErrorIsPropagated() throws IOException {
@@ -87,8 +92,9 @@ class FlksecCryptoHttpContractTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>HttpServer.create()</code>\u3001<code>server.createContext()</code>\u3001<code>reply()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 在测试框架中执行 <code>HttpServer.create()</code>、<code>server.createContext()</code>、<code>reply()</code>，验证该场景。
+     *
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     @Test
     void encodedInputIsSentForEncryptAndHmac() throws IOException {
@@ -116,8 +122,9 @@ class FlksecCryptoHttpContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BizRuntimeException.class</code>\u3002
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 验证被测调用 抛出 <code>BizRuntimeException.class</code>。
+     *
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     @Test
     void nonSuccessHttpStatusIsReportedForEveryEndpoint() throws IOException {
@@ -145,9 +152,10 @@ class FlksecCryptoHttpContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new FlksecCryptoStrategy</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param server \u4f20\u7ed9 <code>String.valueOf()</code> \u7684 <code>HttpServer</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new FlksecCryptoStrategy(new ObjectMapper(), "127.0.0.1", String.valueOf(server.getAddress().getPort()), "http")</code>
+     * 创建 <code>new FlksecCryptoStrategy</code> 供当前测试路径调用。
+     *
+     * @param server 传给 <code>String.valueOf()</code> 的 <code>HttpServer</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new FlksecCryptoStrategy(new ObjectMapper(), "127.0.0.1", String.valueOf(server.getAddress().getPort()), "http")</code>
      */
     private FlksecCryptoStrategy strategy(HttpServer server) {
         return new FlksecCryptoStrategy(new ObjectMapper(), "127.0.0.1",
@@ -155,12 +163,13 @@ class FlksecCryptoHttpContractTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>server</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param response \u5f53\u524d\u8bf7\u6c42\u5df2\u6536\u5230\u7684\u54cd\u5e94
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>server</code>
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 读取 <code>server</code> 供当前测试使用。
+     *
+     * @param path     测试请求的资源路径或待访问文件路径
+     * @param response 当前请求已收到的响应
+     * @param body     当前请求或响应中要读取的正文
+     * @return 当前测试使用的结果，取自 <code>server</code>
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     private HttpServer server(String path, String response, AtomicReference<String> body) throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -170,23 +179,25 @@ class FlksecCryptoHttpContractTest {
     }
 
     /**
-     * \u8c03\u7528 <code>reply()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param exchange \u5f53\u524d HTTP \u8bf7\u6c42\u53ca\u54cd\u5e94\u4ea4\u6362\u5bf9\u8c61
-     * @param response \u5f53\u524d\u8bf7\u6c42\u5df2\u6536\u5230\u7684\u54cd\u5e94
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 调用 <code>reply()</code> 执行当前夹具操作。
+     *
+     * @param exchange 当前 HTTP 请求及响应交换对象
+     * @param response 当前请求已收到的响应
+     * @param body     当前请求或响应中要读取的正文
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     private void reply(HttpExchange exchange, String response, AtomicReference<String> body) throws IOException {
         reply(exchange, response, body, 200);
     }
 
     /**
-     * \u8c03\u7528 <code>exchange.getRequestBody()</code>\u3001<code>body.set()</code>\u3001<code>Math.max()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param exchange \u5f53\u524d HTTP \u8bf7\u6c42\u53ca\u54cd\u5e94\u4ea4\u6362\u5bf9\u8c61
-     * @param response \u5f53\u524d\u8bf7\u6c42\u5df2\u6536\u5230\u7684\u54cd\u5e94
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param status \u5f53\u524d HTTP \u6216\u4e1a\u52a1\u6d41\u7a0b\u7684\u72b6\u6001
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 调用 <code>exchange.getRequestBody()</code>、<code>body.set()</code>、<code>Math.max()</code> 执行当前夹具操作。
+     *
+     * @param exchange 当前 HTTP 请求及响应交换对象
+     * @param response 当前请求已收到的响应
+     * @param body     当前请求或响应中要读取的正文
+     * @param status   当前 HTTP 或业务流程的状态
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     private void reply(HttpExchange exchange, String response, AtomicReference<String> body, int status) throws IOException {
         byte[] request = new byte[4096];

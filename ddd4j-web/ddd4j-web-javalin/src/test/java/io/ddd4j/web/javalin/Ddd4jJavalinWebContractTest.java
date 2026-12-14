@@ -65,9 +65,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * 类型说明。
- * @author ddd4j
- * @since 3.0.x
+ * 验证 <code>Ddd4jJavalinWeb</code> 在<code>readinessEndpointReflectsRegistry</code>等操作中的行为契约。
  */
 class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
 
@@ -82,16 +80,17 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
      * 由当前测试启动和关闭的应用实例。
      */
     private Javalin app;
-    /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 执行真实请求供公共 HTTP 合同断言使用的客户端。
+     */
     private WebContractClient contractClient;
-    /** \u6c47\u603b\u5f53\u524d\u7ec4\u4ef6\u5c31\u7eea\u72b6\u6001\u7684\u6ce8\u518c\u8868\u3002 */
+    /**
+     * 汇总当前组件就绪状态的注册表。
+     */
     private RuntimeReadinessRegistry readinessRegistry;
 
     /**
-     * 基于 JDK HTTP 客户端的契约客户端，通过随机端口访问本地测试实例。
-     *
-     * @param httpClient 发起请求使用的 HTTP 客户端
-     * @param port 测试实例监听的端口
+     * 在当前 HTTP 框架中执行共用合同的客户端适配器。
      */
     private final static class JavalinContractClient implements WebContractClient {
 
@@ -101,16 +100,19 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
         /** \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
         private final HttpClient httpClient;
 
-        /** \u5f53\u524d\u5939\u5177\u670d\u52a1\u7ed1\u5b9a\u7684\u672c\u5730\u7aef\u53e3\u3002 */
+        /**
+         * 当前夹具服务绑定的本地端口。
+         */
         private final int port;
 
         /**
-         * request() 方法。
-         * @param method 被调用的方法。
-         * @param path 路径。
-         * @param headers 消息头。
-         * @param body 字符串参数。
-         * @return 方法执行结果。
+         * 通过当前客户端发起 HTTP 请求。
+         *
+         * @param method  HTTP 方法
+         * @param path    请求路径
+         * @param headers 请求头
+         * @param body    请求体
+         * @return 响应快照
          */
         @Override
         public WebContractResponse request(String method, String path, Map<String, String> headers, String body) {
@@ -201,7 +203,9 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>CacheKit.build()</code>\u3001<code>mock()</code>\u3001<code>BaseContext.inject()</code>\u3001<code>provider()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         CacheKit.build("javalin-contract", 300L);
@@ -224,7 +228,9 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
         contractClient = new JavalinContractClient(HttpClient.newHttpClient(), app.port());
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>app.stop()</code>\u3001<code>ThreadContext.clear()</code>\u3001<code>BaseContext.clear()</code>\u3001<code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>app.stop()</code>、<code>ThreadContext.clear()</code>、<code>BaseContext.clear()</code>、<code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         if (Objects.nonNull(app)) {
@@ -239,15 +245,18 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * client() 方法。
-     * @return 方法执行结果。
+     * 返回发送测试请求所用的客户端。
+     *
+     * @return 实际返回<code>contractClient</code>，供调用方取得当前值
      */
     @Override
     protected WebContractClient client() {
         return contractClient;
     }
 
-    /** \u9a8c\u8bc1<code>ready.status()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>ready.body()</code> \u5305\u542b <code>"\"ready\":true"</code>\uff0c<code>unavailable.body()</code> \u5305\u542b <code>"\"ready\":false"</code>\u3002 */
+    /**
+     * 验证<code>ready.status()</code> 等于 <code>200</code>，<code>ready.body()</code> 包含 <code>"\"ready\":true"</code>，<code>unavailable.body()</code> 包含 <code>"\"ready\":false"</code>。
+     */
     @Test
     void readinessEndpointReflectsRegistryWithoutLeakingDetails() {
         WebContractResponse ready = client().request("GET", ReadinessEndpoint.PATH, Collections.emptyMap(), null);
@@ -297,10 +306,11 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
     }
 
         /**
-         * \u521b\u5efa <code>new SubjectProvider</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @param subject \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>Subject</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
-         */
+     * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
+     *
+     * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     */
         private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {
             /**

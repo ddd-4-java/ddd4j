@@ -21,22 +21,26 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class NativeAuthOwnershipTest {
     /**
-     * \u8c03\u7528 <code>ReflectUtil.getStaticFieldValue()</code>\u3001<code>ReflectUtil.getField()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>(SaTokenDao)ReflectUtil.getStaticFieldValue(ReflectUtil.getField(SaManager.class, "saTokenDao"))</code>
+     * 调用 <code>ReflectUtil.getStaticFieldValue()</code>、<code>ReflectUtil.getField()</code> 执行当前夹具操作。
+     *
+     * @return 当前测试使用的结果，取自 <code>(SaTokenDao)ReflectUtil.getStaticFieldValue(ReflectUtil.getField(SaManager.class, "saTokenDao"))</code>
      */
     private static SaTokenDao currentDao() {
         return (SaTokenDao) ReflectUtil.getStaticFieldValue(ReflectUtil.getField(SaManager.class, "saTokenDao"));
     }
 
     /**
-     * \u8c03\u7528 <code>ReflectUtil.getStaticFieldValue()</code>\u3001<code>ReflectUtil.getField()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>(StpInterface)ReflectUtil.getStaticFieldValue(ReflectUtil.getField(SaManager.class, "stpInterface"))</code>
+     * 调用 <code>ReflectUtil.getStaticFieldValue()</code>、<code>ReflectUtil.getField()</code> 执行当前夹具操作。
+     *
+     * @return 当前测试使用的结果，取自 <code>(StpInterface)ReflectUtil.getStaticFieldValue(ReflectUtil.getField(SaManager.class, "stpInterface"))</code>
      */
     private static StpInterface currentPermissions() {
         return (StpInterface) ReflectUtil.getStaticFieldValue(ReflectUtil.getField(SaManager.class, "stpInterface"));
     }
 
-    /** \u9a8c\u8bc1<code>SaManager.getSaTokenContext().getModelBox()</code> \u4e0e\u2026\u4e3a\u4e0d\u540c\u7684\u5b9e\u4f8b <code>before</code>\uff0c<code>SaManager.getSaTokenContext().getModelBox()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>before</code>\u3002 */
+    /**
+     * 验证<code>SaManager.getSaTokenContext().getModelBox()</code> 与…为不同的实例 <code>before</code>，<code>SaManager.getSaTokenContext().getModelBox()</code> 与…为同一实例 <code>before</code>。
+     */
     @Test
     void nestedWorkerScopesRestoreTheExactEnclosingRequest() {
         NativeAuth app = new NativeAuth();
@@ -53,15 +57,18 @@ class NativeAuthOwnershipTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>ReflectUtil.getStaticFieldValue()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>ReflectUtil.getStaticFieldValue(Objects.requireNonNull(ReflectUtil.getField(SaManager.class, name)))</code>
+     * 通过 <code>ReflectUtil.getStaticFieldValue()</code> 取得当前测试需要的结果。
+     *
+     * @param name 当前测试指定的对象或属性名称
+     * @return 当前测试使用的结果，取自 <code>ReflectUtil.getStaticFieldValue(Objects.requireNonNull(ReflectUtil.getField(SaManager.class, name)))</code>
      */
     private Object field(String name) {
         return ReflectUtil.getStaticFieldValue(Objects.requireNonNull(ReflectUtil.getField(SaManager.class, name)));
     }
 
-    /** \u9a8c\u8bc1<code>SaManager.config</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>config</code>\uff0c<code>field("stpInterface")</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>permissions</code>\uff0c<code>SubjectKit.dataProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>data</code>\u3002 */
+    /**
+     * 验证<code>SaManager.config</code> 与…为同一实例 <code>config</code>，<code>field("stpInterface")</code> 与…为同一实例 <code>permissions</code>，<code>SubjectKit.dataProvider</code> 与…为同一实例 <code>data</code>。
+     */
     @Test
     void restoresExactNullableOwners() {
         var config = SaManager.config;
@@ -78,7 +85,9 @@ class NativeAuthOwnershipTest {
         assertSame(data, SubjectKit.dataProvider);
     }
 
-    /** \u9a8c\u8bc1<code>SaManager.config</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>replacement</code>\uff0c<code>field("stpInterface")</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>null</code>\uff0c<code>SubjectKit.dataProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>null</code>\u3002 */
+    /**
+     * 验证<code>SaManager.config</code> 与…为同一实例 <code>replacement</code>，<code>field("stpInterface")</code> 与…为同一实例 <code>null</code>，<code>SubjectKit.dataProvider</code> 与…为同一实例 <code>null</code>。
+     */
     @Test
     void preservesReplacementOwner() {
         var originalConfig = SaManager.config;
@@ -101,7 +110,9 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>currentDao()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\uff0c<code>caller.get("caller-session")</code> \u7b49\u4e8e <code>"kept"</code>\uff0c<code>caller.destructions</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>currentDao()</code> 与…为同一实例 <code>caller</code>，<code>caller.get("caller-session")</code> 等于 <code>"kept"</code>，<code>caller.destructions</code> 等于 <code>0</code>。
+     */
     @Test
     void preservesCallerDaoAndItsData() {
         SaTokenDao previous = currentDao();
@@ -126,7 +137,9 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>currentDao()</code>\u4e3a\u7a7a\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>SubjectKit.dataProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>provider</code>\u3002 */
+    /**
+     * 验证<code>currentDao()</code>为空，被测调用 抛出 <code>IllegalStateException.class</code>，<code>SubjectKit.dataProvider</code> 与…为同一实例 <code>provider</code>。
+     */
     @Test
     void rollsBackWhenNativeDaoRegistrationFails() {
         assertNull(currentDao());
@@ -160,7 +173,9 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>currentDao()</code>\u4e3a\u7a7a\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>SubjectKit.dataProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>provider</code>\u3002 */
+    /**
+     * 验证<code>currentDao()</code>为空，被测调用 抛出 <code>IllegalStateException.class</code>，<code>SubjectKit.dataProvider</code> 与…为同一实例 <code>provider</code>。
+     */
     @Test
     void completesCleanupWhenPermissionListenerFailsOnClose() {
         assertNull(currentDao());
@@ -196,20 +211,30 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u8bb0\u5f55 DAO \u64cd\u4f5c\uff0c\u4f9b\u6d4b\u8bd5\u9a8c\u8bc1\u8c03\u7528\u6b21\u6570\u6216\u53c2\u6570\u3002 */
+    /**
+     * 记录 DAO 操作，供测试验证调用次数或参数。
+     */
     private static final class TrackingDao extends SaTokenDaoDefaultImpl {
-        /** \u8bb0\u5f55\u4f1a\u8bdd\u5b58\u50a8\u6267\u884c\u521d\u59cb\u5316\u7684\u6b21\u6570\u3002 */
+        /**
+         * 记录会话存储执行初始化的次数。
+         */
         private int initializations;
-        /** \u8ddf\u8e2a\u5f53\u524d\u5939\u5177\u8d44\u6e90\u88ab\u9500\u6bc1\u7684\u6b21\u6570\u3002 */
+        /**
+         * 跟踪当前夹具资源被销毁的次数。
+         */
         private int destructions;
 
-        /** \u8bb0\u5f55\u5f53\u524d\u4f1a\u8bdd\u5b58\u50a8\u6267\u884c\u4e86\u4e00\u6b21\u521d\u59cb\u5316\uff0c\u7528\u4e8e\u68c0\u67e5\u91cd\u590d\u88c5\u914d\u3002 */
+        /**
+         * 记录当前会话存储执行了一次初始化，用于检查重复装配。
+         */
         @Override
         public void init() {
             initializations++;
         }
 
-        /** \u8c03\u7528 <code>delete()</code>\u3001<code>super.destroy()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002 */
+        /**
+         * 调用 <code>delete()</code>、<code>super.destroy()</code> 执行当前夹具操作。
+         */
         @Override
         public void destroy() {
             destructions++;

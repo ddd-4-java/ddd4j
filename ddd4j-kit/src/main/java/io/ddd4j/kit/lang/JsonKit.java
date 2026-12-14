@@ -59,7 +59,9 @@ import java.util.*;
 @Slf4j(topic = "### DDD4J-KIT : JsonKit ###")
 public class JsonKit {
 
-    /** 日期时间格式模板。 */
+    /**
+     * 日期时间格式模板。
+     */
     public static final String YYYYMMDDHHMMSS = "yyyy-MM-dd HH:mm:ss";
     /**
      * Redis ObjectMapper（带 DefaultTyping，用于 Redis 序列化）
@@ -70,18 +72,28 @@ public class JsonKit {
      */
     public static final TypeReference<String> STRING_TYPE = new TypeReference<String>() {
     };
-    /** 整数 JSON 类型引用。 */
+    /**
+     * 整数 JSON 类型引用。
+     */
     public static final TypeReference<Integer> INTEGER_TYPE = new TypeReference<Integer>() {
     };
-    /** 长整数 JSON 类型引用。 */
+    /**
+     * 长整数 JSON 类型引用。
+     */
     public static final TypeReference<Long> LONG_TYPE = new TypeReference<Long>() {
     };
-    /** 双精度 JSON 类型引用。 */
+    /**
+     * 双精度 JSON 类型引用。
+     */
     public static final TypeReference<Double> DOUBLE_TYPE = new TypeReference<Double>() {
     };
-    /** \u53ea\u542b\u5e74\u6708\u65e5\u7684\u517c\u5bb9\u65e5\u671f\u683c\u5f0f\u3002 */
+    /**
+     * 只含年月日的兼容日期格式。
+     */
     private static final String DATE_PATTERN = "yyyy-MM-dd";
-    /** \u542b\u5e74\u6708\u65e5\u53ca\u79d2\u7684\u517c\u5bb9\u65e5\u671f\u65f6\u95f4\u683c\u5f0f\u3002 */
+    /**
+     * 含年月日及秒的兼容日期时间格式。
+     */
     private static final String TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
     /**
      * 默认 ObjectMapper（用于普通 JSON 序列化）
@@ -136,7 +148,7 @@ public class JsonKit {
      *
      * @param datePattern     日期格式模式串
      * @param dateTimePattern 日期时间格式模式串
-     * @param timePattern      时间格式模式串
+     * @param timePattern     时间格式模式串
      * @return 按指定模式序列化时间类型的 ObjectMapper 实例
      */
     public static ObjectMapper buildObjectMapper(String datePattern, String dateTimePattern, String timePattern) {
@@ -282,7 +294,7 @@ public class JsonKit {
      *
      * @param object JSON 字符串或已转换的目标对象
      * @param clazz  目标类型
-     * @param <T> 目标类型
+     * @param <T>    目标类型
      * @return 转换后的对象；输入为空、空白或解析失败时返回 null
      */
     public static <T> T toObject(Object object, Class<T> clazz) {
@@ -310,7 +322,7 @@ public class JsonKit {
      *
      * @param object   JSON 字符串或已转换的目标对象
      * @param javaType 目标 Java 类型
-     * @param <T> 目标类型
+     * @param <T>      目标类型
      * @return 转换后的对象；输入为空、空白或解析失败时返回 null
      */
     public static <T> T toObject(Object object, JavaType javaType) {
@@ -338,7 +350,7 @@ public class JsonKit {
      *
      * @param object   JSON 数组字符串或已转换的列表
      * @param beanType 列表元素类型
-     * @param <T> 列表元素类型
+     * @param <T>      列表元素类型
      * @return 转换后的列表；输入为 null 时返回空列表，为空白字符串时返回 null
      */
     public static <T> List<T> toList(Object object, Class<T> beanType) {
@@ -367,7 +379,7 @@ public class JsonKit {
      *
      * @param object        JSON 字符串或已转换的目标对象
      * @param typeReference 目标类型引用
-     * @param <T> 目标类型
+     * @param <T>           目标类型
      * @return 转换后的对象；输入为空、空白或解析失败时返回 null
      */
     public static <T> T toPojo(Object object, TypeReference<T> typeReference) {
@@ -452,7 +464,7 @@ public class JsonKit {
      *
      * @param value     源对象
      * @param valueType 目标类型
-     * @param <T> 目标类型
+     * @param <T>       目标类型
      * @return 转换后的对象
      */
     public static <T> T toType(Object value, Class<T> valueType) {
@@ -477,9 +489,10 @@ public class JsonKit {
     }
 
     /**
-     * \u6309 JSON \u6570\u5b57\u3001\u5e03\u5c14\u3001\u6587\u672c\u6216\u5176\u4ed6\u8282\u70b9\u7c7b\u578b\u53d6\u51fa Java \u503c\u3002
-     * @param childNode \u5f85\u8f6c\u6362\u7684 Jackson \u6811\u8282\u70b9
-     * @return JSON \u8282\u70b9\u5bf9\u5e94\u7684 Java \u503c
+     * 按 JSON 数字、布尔、文本或其他节点类型取出 Java 值。
+     *
+     * @param childNode 待转换的 Jackson 树节点
+     * @return JSON 节点对应的 Java 值
      */
     private static Object getNodeValue(JsonNode childNode) {
         return childNode.isBigDecimal() ? childNode.decimalValue() : childNode.isDouble() ? childNode.asDouble() :
@@ -487,18 +500,23 @@ public class JsonKit {
                         childNode.isInt() ? childNode.asInt() : childNode.isBoolean() ? childNode.asBoolean() : childNode.asText();
     }
 
-    /** \u89e3\u6790\u79d2\u7ea7\u548c\u6beb\u79d2\u7ea7\u65f6\u95f4\u6587\u672c\uff0c\u7f3a\u5c11\u5c0f\u6570\u90e8\u5206\u65f6\u8865\u9f50\u6beb\u79d2\u3002 */
+    /**
+     * 解析秒级和毫秒级时间文本，缺少小数部分时补齐毫秒。
+     */
     private static class BaseSimpleDateFormat extends SimpleDateFormat {
-        /** \u4f7f\u7528\u5e26\u6beb\u79d2\u7684\u65e5\u671f\u65f6\u95f4\u6a21\u5f0f\u521d\u59cb\u5316\u683c\u5f0f\u5668\u3002 */
+        /**
+         * 使用带毫秒的日期时间模式初始化格式器。
+         */
         public BaseSimpleDateFormat() {
             super("yyyy-MM-dd HH:mm:ss.SSS");
         }
 
         /**
-         * \u5728\u7f3a\u5c11\u6beb\u79d2\u540e\u7f00\u7684\u79d2\u7ea7\u6587\u672c\u4e0a\u8865\u96f6\uff0c\u518d\u4ea4\u7ed9\u65e5\u671f\u65f6\u95f4\u683c\u5f0f\u5668\u89e3\u6790\u3002
-         * @param source \u79d2\u7ea7\u6216\u6beb\u79d2\u7ea7\u65e5\u671f\u65f6\u95f4\u6587\u672c
-         * @return \u89e3\u6790\u540e\u7684\u65e5\u671f
-         * @throws ParseException \u6587\u672c\u4e0d\u80fd\u6309\u65e5\u671f\u65f6\u95f4\u6a21\u5f0f\u89e3\u6790
+         * 在缺少毫秒后缀的秒级文本上补零，再交给日期时间格式器解析。
+         *
+         * @param source 秒级或毫秒级日期时间文本
+         * @return 解析后的日期
+         * @throws ParseException 文本不能按日期时间模式解析
          */
         public Date parse(String source) throws ParseException {
             if (source.length() == 19) {

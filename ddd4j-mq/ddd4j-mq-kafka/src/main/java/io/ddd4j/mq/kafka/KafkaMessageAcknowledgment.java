@@ -48,18 +48,24 @@ public class KafkaMessageAcknowledgment implements Acknowledgment {
      */
     public static final String HEADER_KAFKA_RECORD = "ddd4j.kafka.record";
 
-    /** \u5f53\u524d\u5de5\u4f5c\u7ebf\u7a0b\u8f6e\u8be2\u3001\u6d88\u8d39\u6216\u63d0\u4ea4\u4f4d\u70b9\u65f6\u4f7f\u7528\u7684\u539f\u751f\u6d88\u8d39\u8005\u3002 */
+    /**
+     * 当前工作线程轮询、消费或提交位点时使用的原生消费者。
+     */
     private final Consumer<?, ?> consumer;
-    /** \u5f53\u524d\u786e\u8ba4\u52a8\u4f5c\u5173\u8054\u7684 Kafka \u539f\u751f\u8bb0\u5f55\u3002 */
+    /**
+     * 当前确认动作关联的 Kafka 原生记录。
+     */
     private final ConsumerRecord<?, ?> record;
-    /** \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002 */
+    /**
+     * 记录已确认消息的状态或结果。
+     */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
      * 创建 Kafka 消息确认句柄。
      *
      * @param consumer Kafka 消费者
-     * @param record 待确认的 Kafka 记录
+     * @param record   待确认的 Kafka 记录
      */
     public KafkaMessageAcknowledgment(Consumer<?, ?> consumer, ConsumerRecord<?, ?> record) {
         this.consumer = Objects.requireNonNull(consumer, "Kafka Consumer is required");
@@ -182,7 +188,7 @@ public class KafkaMessageAcknowledgment implements Acknowledgment {
      * <p>Kafka 实现调用 <code>ack(multiple)</code>。</p>
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
@@ -223,7 +229,7 @@ public class KafkaMessageAcknowledgment implements Acknowledgment {
      *
      * <p>Kafka 实现调用 <code>Optional.empty()</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>        类型参数
      * @param nativeType 原生类型
      * @return 根据执行路径返回<code>Optional.empty()</code>、<code>Optional.of(nativeType.cast(consumer))</code>、<code>Optional.of(nativeType.cast(record))</code>
      */
@@ -242,9 +248,10 @@ public class KafkaMessageAcknowledgment implements Acknowledgment {
     }
 
     /**
-     * \u8bfb\u53d6 Kafka \u8bb0\u5f55\u4e2d\u6307\u5b9a\u952e\u7684\u6d88\u606f\u5934\u3002
-     * @param key \u5f85\u67e5\u8be2\u7684\u6d88\u606f\u5934\u6216\u5c5e\u6027\u540d\u79f0
-     * @return \u89e3\u6790\u5f97\u5230\u7684\u6d88\u606f\u5934\u503c
+     * 读取 Kafka 记录中指定键的消息头。
+     *
+     * @param key 待查询的消息头或属性名称
+     * @return 解析得到的消息头值
      */
     private String header(String key) {
         Header header = record.headers().lastHeader(key);

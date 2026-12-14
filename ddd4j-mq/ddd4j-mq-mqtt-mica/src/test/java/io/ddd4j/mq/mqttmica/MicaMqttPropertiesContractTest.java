@@ -21,10 +21,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 验证三线 Mica MQTT 配置的可观察契约。 */
+/**
+ * 验证三线 Mica MQTT 配置的可观察契约。
+ */
 class MicaMqttPropertiesContractTest {
 
-    /** \u9a8c\u8bc1<code>properties.mqttQoS()</code> \u7b49\u4e8e <code>MqttQoS.QOS1</code>\uff0c<code>properties.mqttQoS()</code> \u7b49\u4e8e <code>MqttQoS.QOS0</code>\uff0c<code>properties.mqttQoS()</code> \u7b49\u4e8e <code>MqttQoS.QOS2</code>\u3002 */
+    /**
+     * 验证<code>properties.mqttQoS()</code> 等于 <code>MqttQoS.QOS1</code>，<code>properties.mqttQoS()</code> 等于 <code>MqttQoS.QOS0</code>，<code>properties.mqttQoS()</code> 等于 <code>MqttQoS.QOS2</code>。
+     */
     @Test
     void qosMapsKnownValuesAndFallsBackToLevelOne() {
         MicaMqttProperties properties = new MicaMqttProperties();
@@ -37,7 +41,9 @@ class MicaMqttPropertiesContractTest {
         assertEquals(MqttQoS.QOS1, properties.mqttQoS());
     }
 
-    /** \u9a8c\u8bc1<code>first.startsWith("orders-")</code>\u4e3a\u771f\uff0c<code>second.startsWith("orders-")</code>\u4e3a\u771f\uff0c<code>properties.newClientId().startsWith("ddd4j-mica-")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>first.startsWith("orders-")</code>为真，<code>second.startsWith("orders-")</code>为真，<code>properties.newClientId().startsWith("ddd4j-mica-")</code>为真。
+     */
     @Test
     void clientIdUsesConfiguredPrefixAndRemainsUnique() {
         MicaMqttProperties properties = new MicaMqttProperties();

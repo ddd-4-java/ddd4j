@@ -43,7 +43,7 @@ import java.util.function.Consumer;
  *
  * <p><b>核心流程</b></p>
  * <ol>
- *   <li><b>发布</b>：{@link #initProducer(MQProperties)} 返回 {@link Consumer<MQEvent>}，
+ *   <li><b>发布</b>：{@link #initProducer(MQProperties)} 返回 {@link Consumer}{@code <MQEvent>}，
  *       由 {@link #init(List, MQProperties, MQEventSerialization, MQEventStorer)} 注册到 {@link BaseContext}
  *       key 为 {@link MQEvent#MQ_EVENT_PUBLISHER}。{@link MQEvent#publish()} 通过该 Consumer 推送到底层生产者</li>
  *   <li><b>消费</b>：{@link #initConsumer(MQListener, MQProperties)} 建立原生消费者，
@@ -100,7 +100,7 @@ public interface MQClient extends AutoCloseable {
      * 整体初始化：注册依赖 → 初始化生产者 → 注册所有消费者。
      *
      * <p>由框架适配层（如 ddd4j-mq-spring）在应用就绪时调用。本方法会把 {@link #initProducer} 返回的
-     * {@link Consumer<MQEvent>} 注册到 {@link BaseContext}，{@link MQEvent#publish()} 通过它推送消息。
+     * {@link Consumer}{@code <MQEvent>} 注册到 {@link BaseContext}，{@link MQEvent#publish()} 通过它推送消息。
      *
      * @param listeners     已扫描好的监听器列表
      * @param properties    MQ 配置（同时注册到 {@link BaseContext}，供 MQEvent 读 defaultTopic）
@@ -198,7 +198,7 @@ public interface MQClient extends AutoCloseable {
     /**
      * 初始化生产者，返回 MQ 事件的发布函数。
      *
-     * <p>返回的 {@link Consumer<MQEvent>} 会被注册到 {@link BaseContext}，
+     * <p>返回的 {@link Consumer}{@code <MQEvent>} 会被注册到 {@link BaseContext}，
      * {@link MQEvent#publish()} 调用 {@code consumer.accept(event)} 把消息推送到 broker 生产者。
      *
      * @param properties MQ 配置
@@ -333,6 +333,7 @@ public interface MQClient extends AutoCloseable {
      * 消费单个 MQ 事件（核心消费逻辑，由各 {@code initConsumer} 实现内调用）。
      *
      * <p>统一完成：策略匹配 → 租户注入 → 持久化 → 反射调用 {@code @MQEventListener} 方法 → 异常解包。
+     * 消费只使用当前消息的租户，退出时恢复外层调用的上下文，包括嵌套消费和异常路径。
      * 调用方在 consume 返回或抛异常后，根据 {@link Acknowledgment} 决定 ack/nack/requeue/DLQ。
      *
      * @param listener 监听器定义
