@@ -14,6 +14,7 @@
  */
 package io.ddd4j.mq.activemq;
 
+import io.ddd4j.mq.activemq.util.ActivemqKit;
 import io.ddd4j.mq.MQProperties;
 import io.ddd4j.mq.delivery.MQDeliveryHeaders;
 import io.ddd4j.mq.event.MQEvent;
@@ -197,5 +198,12 @@ class ActiveMQAdapterContractTest {
      */
     @SuppressWarnings("unused")
     private void listenerMethod() {
+    }
+
+    /** 空白主题回退到默认目的地，字面量 NULL 保留为调用方指定的主题名。 */
+    @Test
+    void resolvesBlankAndLiteralTopicNames() {
+        assertEquals("ddd4j.default.topic", ActivemqKit.resolvePhysical(" ", "\t", " "));
+        assertEquals("NULL", ActivemqKit.resolvePhysical(null, "NULL", null));
     }
 }

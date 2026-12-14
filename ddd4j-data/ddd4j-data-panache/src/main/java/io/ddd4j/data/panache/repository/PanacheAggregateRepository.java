@@ -1,5 +1,6 @@
 package io.ddd4j.data.panache.repository;
 
+import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
 import io.ddd4j.core.cqrs.query.Query;
@@ -277,8 +278,6 @@ public abstract class PanacheAggregateRepository<M extends AggregateRoot<ID>, P 
     }
 
     private void requireTransaction() {
-        if (!rows.getEntityManager().isJoinedToTransaction()) {
-            throw new IllegalStateException("A caller-managed Panache transaction is required");
-        }
+        PanacheTransactions.requireJoined(rows.getEntityManager(), "A caller-managed Panache transaction is required");
     }
 }

@@ -62,7 +62,7 @@ class CommandRegistryTest {
         registry.register(new CreateOrderCmdExe());
 
         assertNull(registry.findExecutor(CancelOrderCommand.class),
-                "unregistered command type should yield null (bus layer owns the missing-executor error)");
+                "unregistered command type should return null (bus layer owns the missing-executor error)");
     }
 
     /**

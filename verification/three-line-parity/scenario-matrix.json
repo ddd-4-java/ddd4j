@@ -1713,11 +1713,13 @@
         ],
         "2.0.x": [
           "jsonRoundTripPreservesObservationFields",
-          "jsonRoundTripWithOnlyExplicitJsonProperties"
+          "jsonRoundTripWithOnlyExplicitJsonProperties",
+          "beanGetterCustomizationStillHidesOrRenamesSql"
         ],
         "3.0.x": [
           "jsonRoundTripPreservesObservationFields",
-          "jsonRoundTripWithOnlyExplicitJsonProperties"
+          "jsonRoundTripWithOnlyExplicitJsonProperties",
+          "beanGetterCustomizationStillHidesOrRenamesSql"
         ]
       },
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-mybatisplus-sql-observation-json/report.json",
@@ -1726,19 +1728,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/plugins/observation/SqlObservationJsonContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/plugins/observation/SqlObservationJsonContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatis/plugins/observation/SqlObservationJsonContractTest.java"
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/plugins/observation/SqlObservationJsonContractTest.java"
           ]
         }
       }
@@ -1850,85 +1852,85 @@
     },
     {
       "id": "DATA-JDBI-EVENTSTORE-H2-CONTRACT",
-      "description": "JDBI/H2 追加与强类型业务载荷回读、版本冲突、全局 position、因果列、空流及 payload 字符列三线对齐；回读聚合根 ID 按值相等且哈希一致；H2/PostgreSQL 新建表的 position 唯一约束名为 uk_position",
+      "description": "MyBatis/H2 追加与强类型业务载荷回读、版本冲突、全局 position、因果列、空流及 payload 字符列三线对齐；回读聚合根 ID 按值相等且哈希一致；H2/PostgreSQL 新建表的 position 唯一约束名为 uk_position",
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-jdbi-position-schema/report.json",
       "lastEvidenceSha256": "cfbd9dbf03b5c5829723bb79160b2e11495187369f3b06b2ed6d12e64375d3aa",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "DATA-JDBI-RETRY",
-      "description": "JDBI 事件存储版本冲突不重试，position 冲突重试后保留强类型事件，首次建表失败后下一次操作重试初始化",
+      "description": "MyBatis 事件存储版本冲突不重试，position 冲突重试后保留强类型事件，首次建表失败后下一次操作重试初始化",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiInitializationRetryTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisInitializationRetryTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiInitializationRetryTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisInitializationRetryTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiInitializationRetryTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisInitializationRetryTest.java"
           ]
         }
       }
     },
     {
       "id": "DATA-JDBI-RETRY-CLASSIFICATION",
-      "description": "JDBI 位置冲突可重试、普通 SQL 错误和乐观锁不重试、耗尽与中断传播，以及不含关键字时按异常类名识别",
+      "description": "MyBatis 位置冲突可重试、普通 SQL 错误和乐观锁不重试、耗尽与中断传播，以及不含关键字时按异常类名识别",
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-jdbi-retry-test-union/report.json",
       "lastEvidenceSha256": "b78b9ced0fe757954e10158fcd890ac941f3cf7c4c1136bdab4184d1a473f447",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryClassificationParityTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryClassificationParityTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryClassificationParityTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryClassificationParityTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/EventStoreRetryClassificationParityTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/EventStoreRetryClassificationParityTest.java"
           ]
         }
       }
@@ -2274,6 +2276,41 @@
       }
     },
     {
+      "id": "DATA-QUARKUS-POSITION-STORE-SELECTION",
+      "description": "Quarkus 原生 JPA 位点读写共享位置值，选择 JPA 时 CDI 不再注册 Panache 仓储。",
+      "caseNames": {
+        "1.0.x": [
+          "oldEntityMappingAndSharedPositionRemainCompatibleWithoutSpring"
+        ],
+        "2.0.x": [
+          "oldEntityMappingAndSharedPositionRemainCompatibleWithoutSpring"
+        ],
+        "3.0.x": [
+          "oldEntityMappingAndSharedPositionRemainCompatibleWithoutSpring"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusLegacyJpaNativeTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusLegacyJpaNativeTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusLegacyJpaNativeTest.java"
+          ]
+        }
+      }
+    },
+    {
       "id": "DATA-QUARKUS-PROJECTION",
       "description": "Quarkus 投影调度、启动关闭事件与 ViewManager 生命周期",
       "lines": {
@@ -2356,37 +2393,51 @@
     },
     {
       "id": "EVENTSTORE-ESDB-MALFORMED-METADATA",
-      "description": "ESDB 元数据为损坏 JSON 或 JSON null 时，读取在载荷反序列化前以一致的 IllegalStateException: Invalid ESDB event metadata 失败；Jackson 版本由各线自行适配。本地 mock 契约不代表真实 EventStoreDB 容器验收",
+      "description": "关系库在载荷反序列化前拒绝未知事件类型和缺失时间戳。原生 ESDB 元数据 JSON 格式已退役。",
       "lastEvidence": "/Users/wandl/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-15-esdb-metadata-contract/report.json",
       "lastEvidenceSha256": "7b6022000d509a58d11fba93718d69facda82558391d636fdb8b6dcc5edb7150",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
+          "nullPersistedTimestampMustFailInsteadOfInventingCurrentTime"
+        ],
+        "2.0.x": [
+          "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
+          "nullPersistedTimestampMustFailInsteadOfInventingCurrentTime"
+        ],
+        "3.0.x": [
+          "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
+          "nullPersistedTimestampMustFailInsteadOfInventingCurrentTime"
+        ]
       }
     },
     {
       "id": "EVENTSTORE-ESDB-NATIVE-CAUSALITY",
-      "description": "真实 EventStoreDB 存储后 correlationId 与 causationId 回读一致；三线按自身客户端依赖执行",
+      "description": "PostgreSQL 保存并读回 correlationId 和 causationId。",
       "caseNames": {
-        "1.0.x": "causalityMetadataShouldRoundTripThroughBrokerStorage",
-        "2.0.x": "causalityMetadataRoundTripsThroughEventStoreDb",
-        "3.0.x": "causalityMetadataRoundTripsThroughEventStoreDb"
+        "1.0.x": "causalityMetadataRoundTripsOnPostgres",
+        "2.0.x": "causalityMetadataRoundTripsOnPostgres",
+        "3.0.x": "causalityMetadataRoundTripsOnPostgres"
       },
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-12-post-pulsar-clean-verify/report.json",
       "lastEvidenceSha256": "53fc2d03d7112f03c958c5d68bf1ce6bd34973d729fde40b9708e3c97f95765f",
@@ -2394,26 +2445,26 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreContainerIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-ESDB-NATIVE-READ-RANGE-GLOBAL",
-      "description": "真实 EventStoreDB 中事件追加、版本区间读取及全局顺序读取；三线按自身客户端依赖执行",
+      "description": "PostgreSQL 按流版本闭区间读取，按关系表全局位置分页续读。",
       "caseNames": {
         "1.0.x": "appendReadRangeAndGlobalReadFollowStrongContract",
         "2.0.x": "appendReadRangeAndGlobalReadFollowStrongContract",
@@ -2425,28 +2476,28 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-ESDB-NATIVE-VERSION-CONFLICT",
-      "description": "真实 EventStoreDB 上过期 expectedVersion 被拒绝且不产生部分写入；三线按自身客户端依赖执行",
+      "description": "PostgreSQL 拒绝过期版本，整批事件都不能出现在流或全局读取中。",
       "caseNames": {
-        "1.0.x": "appendWithStaleVersionShouldRejectWithoutPartialWrites",
+        "1.0.x": "staleVersionRejectsWithoutPartialWrites",
         "2.0.x": "staleVersionRejectsWithoutPartialWrites",
         "3.0.x": "staleVersionRejectsWithoutPartialWrites"
       },
@@ -2456,26 +2507,26 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreContainerIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-esdb/src/test/java/io/ddd4j/data/event/store/esdb/EsdbEventStoreIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-JDBI-UNKNOWN-EVENT-TYPE",
-      "description": "JDBI 读取持久化的未知 event_type 时三线均明确失败，不静默将领域事件载荷降级为 Map",
+      "description": "MyBatis 读取持久化的未知 event_type 时三线均明确失败，不静默将领域事件载荷降级为 Map",
       "caseNames": {
         "1.0.x": "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
         "2.0.x": "unknownPersistedEventTypeMustFailInsteadOfReturningMap",
@@ -2487,51 +2538,51 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreTest.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreTest.java"
           ]
         }
       }
     },
     {
       "id": "EVENTSTORE-JDBI-UTC-TIMESTAMP",
-      "description": "JDBI 在 H2、PostgreSQL、MySQL 中跨写入/读取进程默认时区持久化 UTC TIMESTAMP，并读回同一事件 Instant",
+      "description": "MyBatis 在 H2、PostgreSQL、MySQL 中跨写入/读取进程默认时区持久化 UTC TIMESTAMP，并读回同一事件 Instant",
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-13-jdbi-native-timezone/native-report.json",
       "lastEvidenceSha256": "c8713b7d2d6f66f3daa06f2d82f96c0f11be2c2bd15ce0485ec266ab169717dd",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiTimestampTimezoneContractTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreMysqlIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisTimestampTimezoneContractTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreMysqlIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiTimestampTimezoneContractTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreMysqlIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisTimestampTimezoneContractTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreMysqlIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiTimestampTimezoneContractTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStorePostgresIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/JdbiEventStoreMysqlIT.java"
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisTimestampTimezoneContractTest.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStorePostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MybatisEventStoreMysqlIT.java"
           ]
         }
       }
@@ -3403,258 +3454,456 @@
     },
     {
       "id": "ORDER-APPLICATION-VALUE-JSON",
-      "description": "订单应用命令、读模型、Outbox 结果与消息的 JSON 往返及 UTC 时间字段",
+      "description": "以当前方向验证契约，JSON 请求体做真实下单命令的往返，读模型只输出 JSON 并由真实数据库场景断言当前快照字段，MQ 的 Outbox 结果与消息（含 UTC 时刻、租约与头部）往返。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/application/OrderApplicationValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java",
+            "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java",
+            "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/application/OrderApplicationValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java",
+            "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java",
+            "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/application/OrderApplicationValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java",
+            "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java",
+            "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+            "startupAndRestartPreserveTenantScopedOrderSnapshots",
+            "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
+          ],
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java": [
+            "dispatchOutcomeRoundTripKeepsAllFiveCounters"
+          ],
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java": [
+            "snapshotRoundTripKeepsLeaseAndMessageHeaders"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+            "startupAndRestartPreserveTenantScopedOrderSnapshots",
+            "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
+          ],
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java": [
+            "dispatchOutcomeRoundTripKeepsAllFiveCounters"
+          ],
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java": [
+            "snapshotRoundTripKeepsLeaseAndMessageHeaders"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+            "startupAndRestartPreserveTenantScopedOrderSnapshots",
+            "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
+          ],
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java": [
+            "dispatchOutcomeRoundTripKeepsAllFiveCounters"
+          ],
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java": [
+            "snapshotRoundTripKeepsLeaseAndMessageHeaders"
           ]
         }
       }
     },
     {
       "id": "ORDER-JDBC-SCHEDULED-OUTBOX",
-      "description": "三线在各自 JDK 下定时运行可靠 Outbox 工作器，发布失败后继续调度并可关闭；真实 PostgreSQL/Redis/Kafka 订单闭环由工作器触发投递",
+      "description": "旧定时工作器已退役。当前 Spring 宿主显式驱动派发，Bean 装配测试断言派发创建的真实 EntityManager 全数关闭，独立 MySQL/Kafka 验证失败后由后续轮次恢复投递并应用投影。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/ReliableOrderOutboxWorkerTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/ReliableOrderOutboxWorkerTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/ReliableOrderOutboxWorkerTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       },
-      "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-order-outbox-worker/report.json",
-      "lastEvidenceSha256": "4aba8fa83543f8b64e9a3dd99cbcafca0ecc1cde41625bf4505afab3032d1f1d"
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        }
+      }
     },
     {
       "id": "ORDER-JDBC-ATOMICITY",
-      "description": "真实 PostgreSQL 事务中订单写入后、Outbox 写入后或读模型写入后故障，订单、Outbox 与读模型一起回滚",
+      "description": "当前写入事务在真实 MySQL 一并回滚订单和 Outbox，独立消费事务一并回滚 Inbox、投影和检查点，随后可重试提交。旧同步读模型已退役，按现有两个事务边界验收。 Spring 真实 JPA 另外断言写入 Outbox 后外层事务抛错会撤销消息，独立成功提交才留下记录。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/JdbcOrderAtomicityTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java",
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/JdbcOrderAtomicityTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java",
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/JdbcOrderAtomicityTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java",
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java"
           ]
         }
       },
-      "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-order-write-rollback/report.json",
-      "lastEvidenceSha256": "f088da21ca071170b331c70ae136593ed956cc2e9079204308e57b48f198fd60"
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+            "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
+            "writerMustRollbackWithCallerAndCommitWithCaller"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+            "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
+            "writerMustRollbackWithCallerAndCommitWithCaller"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+            "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
+            "writerMustRollbackWithCallerAndCommitWithCaller"
+          ]
+        }
+      }
     },
     {
       "id": "ORDER-PAYMENT-COMPLETION-FAILURE",
-      "description": "支付已提交但幂等完成失败时保留键，同键重试不产生重复支付事件；提交前失败可释放重试",
+      "description": "旧 Redis 支付键和幂等完成端口已退役。当前真实 MySQL 的交易快照定义可重放语义。提交前金额不符保留待支付且无事件，提交后通知确实抛异常，独立查询看见提交，按同订单同金额重试返回相同快照且不再通知。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/OrderApplicationContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/OrderApplicationContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/OrderApplicationContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice",
+          "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
+        ],
+        "2.0.x": [
+          "paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice",
+          "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
+        ],
+        "3.0.x": [
+          "paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice",
+          "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
+        ]
       }
     },
     {
       "id": "ORDER-QUERY-FALLBACK",
-      "description": "读模型缺失订单时按 ID 回退写模型，返回支付状态、金额、订单号和标识的共同契约",
-      "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-order-query-fallback/report.json",
-      "lastEvidenceSha256": "0b86098b97d8d1c492869c75ddc9afb4d35dcb58c0cc51dcf5d784a735f21ae4",
+      "description": "同一可观察目标由当前明确的路由和投影重建提供。真实 MySQL 上提交写模型后投影查询先返回 404，显式投影及重启重建后返回与直接交易查询相同的完整快照，并保留租户边界。自动回退及按 ID 查询已退役。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/OrderApplicationContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/OrderApplicationContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/OrderApplicationContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables",
+          "startupAndRestartPreserveTenantScopedOrderSnapshots"
+        ],
+        "2.0.x": [
+          "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables",
+          "startupAndRestartPreserveTenantScopedOrderSnapshots"
+        ],
+        "3.0.x": [
+          "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables",
+          "startupAndRestartPreserveTenantScopedOrderSnapshots"
+        ]
       }
     },
     {
       "id": "OUTBOX-CONFIRMATION-EXCEPTION",
-      "description": "Broker 已发送后确认抛错保留租约、到期接管并按至少一次语义重投",
+      "description": "同时覆盖 Core 中确认返回 false 与抛错的分支，以及 Broker 实际接收后 JPA 确认抛异常、强制等待到期和真实 Kafka 重投同一消息。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java",
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java": [
+            "dispatch_shouldNotifyFailureWhenLeaseConfirmationIsLost",
+            "dispatch_shouldKeepLeaseWhenConfirmationThrowsAfterSend"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java": [
+            "dispatch_shouldNotifyFailureWhenLeaseConfirmationIsLost",
+            "dispatch_shouldKeepLeaseWhenConfirmationThrowsAfterSend"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java": [
+            "dispatch_shouldNotifyFailureWhenLeaseConfirmationIsLost",
+            "dispatch_shouldKeepLeaseWhenConfirmationThrowsAfterSend"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
         }
       }
     },
     {
       "id": "OUTBOX-JDBC-CAUSAL-HEADERS",
-      "description": "真实 PostgreSQL 持久化与重新领取 Outbox 消息后保留 correlationId 和 causationId 原生消息头；三线分别使用本线 Jackson 依赖",
-      "caseNames": {
-        "1.0.x": "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim",
-        "2.0.x": "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim",
-        "3.0.x": "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim"
-      },
-      "lines": {
-        "1.0.x": {
-          "status": "supported",
-          "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
-          ]
-        },
-        "2.0.x": {
-          "status": "supported",
-          "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
-          ]
-        },
-        "3.0.x": {
-          "status": "supported",
-          "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
-          ]
-        }
-      }
-    },
-    {
-      "id": "OUTBOX-JDBC-CONCURRENT-LEASE",
-      "description": "真实 PostgreSQL 上两个实例并发领取同一待发消息，仅一个获得有效租约，非持有者不可确认",
-      "caseNames": {
-        "1.0.x": "concurrentOwnersMustNotClaimTheSameActiveLease",
-        "2.0.x": "concurrentOwnersMustNotClaimTheSameActiveLease",
-        "3.0.x": "concurrentOwnersMustNotClaimTheSameActiveLease"
-      },
-      "lines": {
-        "1.0.x": {
-          "status": "supported",
-          "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
-          ]
-        },
-        "2.0.x": {
-          "status": "supported",
-          "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
-          ]
-        },
-        "3.0.x": {
-          "status": "supported",
-          "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
-          ]
-        }
-      }
-    },
-    {
-      "id": "OUTBOX-REDELIVERY",
-      "description": "租约接管、发送重试与确认丢失",
+      "description": "Spring 写入当前 JPA Outbox，在真实 MySQL 经领取读回两个因果头并由 Kafka 原生消息头发出，反序列化信封也完全相等。原样例的 PostgreSQL 手写 JDBC 已退役，当前持久化走 JPA。",
       "caseNames": {
         "1.0.x": [
-          "shouldTransferExpiredLeaseAndRejectStaleOwner",
-          "shouldRetryFailedSendAndPublishToKafka",
-          "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim"
         ],
         "2.0.x": [
-          "shouldTransferExpiredLeaseAndRejectStaleOwner",
-          "shouldRetryFailedSendAndPublishToKafka",
-          "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim"
         ],
         "3.0.x": [
-          "shouldTransferExpiredLeaseAndRejectStaleOwner",
-          "shouldRetryFailedSendAndPublishToKafka",
-          "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-jdbc/src/test/java/io/ddd4j/sample/order/jdbc/OrderInfrastructureRoundTripTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "OUTBOX-JDBC-CONCURRENT-LEASE",
+      "description": "真实 PostgreSQL 上保持原并发领取约束，当前 JPA 端口只允许一个持有者领取（真实双线程）且过期接管后原持有者确认被拒绝。",
+      "caseNames": {
+        "1.0.x": [
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ],
+        "2.0.x": [
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ],
+        "3.0.x": [
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "OUTBOX-REDELIVERY",
+      "description": "分别覆盖 PostgreSQL 过期接管和拒绝旧持有者，Kafka 不可用触发重试后恢复，Broker 已收到但本地确认失败的到期重投。",
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
+            "expiredLeaseRejectsPreviousOwnerOnPostgres"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
+            "expiredLeaseRejectsPreviousOwnerOnPostgres"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
+            "expiredLeaseRejectsPreviousOwnerOnPostgres"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+            "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+            "shouldRedeliverToKafkaAfterConfirmationIsLost"
+          ]
+        }
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       }
@@ -3948,79 +4197,79 @@
     },
     {
       "id": "SAMPLE-DROPWIZARD-CQRS-ORDER-REQUEST-JSON",
-      "description": "Dropwizard CQRS 使用原生 Jackson 按 orderNo、buyerId、buyerName 读写同一个订单请求。",
+      "description": "现行 Dropwizard 下单请求用 Jackson 往返门店、商品规格和数量。序列化后不输出入口托管的订单编号及租户，三线实际运行零跳过。",
       "caseNames": {
         "1.0.x": [
-          "requestReadsAndWritesTheOrderFields"
+          "catalogOrderRequestRoundTripsCurrentFields"
         ],
         "2.0.x": [
-          "requestReadsAndWritesTheOrderFields"
+          "catalogOrderRequestRoundTripsCurrentFields"
         ],
         "3.0.x": [
-          "requestReadsAndWritesTheOrderFields"
+          "catalogOrderRequestRoundTripsCurrentFields"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/web/CreateOrderRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/web/CreateOrderRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/web/CreateOrderRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-DROPWIZARD-CQRS-DURABLE-REQUEST-FIELDS",
-      "description": "持久订单创建和添加明细转换有效命令，未知字段在命令分派前拒绝。",
+      "description": "Dropwizard 由原生 HTTP 路径和租户提供订单标识，下单时一起持久化明细，顶层及明细内部的未知字段在写入前均返回 400。",
       "caseNames": {
         "1.0.x": [
-          "createDispatchesConvertedCommandAndReturnsCreatedOrderId",
-          "lineDispatchesConvertedCommandUsingPathOrderId",
-          "createRejectsUnknownFieldBeforeDispatch",
-          "lineRejectsUnknownFieldBeforeDispatch"
+          "nativeOrderUsesRequestPathAndTenant",
+          "nativeOrderPersistsInlineItemQuantity",
+          "nativeOrderRejectsUnknownTopLevelFieldBeforeWriting",
+          "nativeOrderRejectsUnknownItemFieldBeforeWriting"
         ],
         "2.0.x": [
-          "createDispatchesConvertedCommandAndReturnsCreatedOrderId",
-          "lineDispatchesConvertedCommandUsingPathOrderId",
-          "createRejectsUnknownFieldBeforeDispatch",
-          "lineRejectsUnknownFieldBeforeDispatch"
+          "nativeOrderUsesRequestPathAndTenant",
+          "nativeOrderPersistsInlineItemQuantity",
+          "nativeOrderRejectsUnknownTopLevelFieldBeforeWriting",
+          "nativeOrderRejectsUnknownItemFieldBeforeWriting"
         ],
         "3.0.x": [
-          "createDispatchesConvertedCommandAndReturnsCreatedOrderId",
-          "lineDispatchesConvertedCommandUsingPathOrderId",
-          "createRejectsUnknownFieldBeforeDispatch",
-          "lineRejectsUnknownFieldBeforeDispatch"
+          "nativeOrderUsesRequestPathAndTenant",
+          "nativeOrderPersistsInlineItemQuantity",
+          "nativeOrderRejectsUnknownTopLevelFieldBeforeWriting",
+          "nativeOrderRejectsUnknownItemFieldBeforeWriting"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/persistent/PersistentOrderRequestFieldsTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/persistent/PersistentOrderRequestFieldsTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/persistent/PersistentOrderRequestFieldsTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         }
       }
@@ -4068,67 +4317,102 @@
     },
     {
       "id": "SAMPLE-DROPWIZARD-CQRS-ORDER-VALUE",
-      "description": "Dropwizard CQRS 订单命令保留组件访问器、Bean getter、值相等、三线一致的 hashCode、toString 与 JSON 往返",
+      "description": "Dropwizard 当前请求的商品项经原生 Jackson 往返，宿主路由提供订单号码，共享命令保留值相等、哈希和值字段 JSON 往返。",
       "caseNames": {
-        "1.0.x": [
-          "commandKeepsBeanAndComponentAccessorsAndValueSemantics",
-          "commandKeepsJsonRoundTrip",
-          "requestKeepsMutableBeanAndComponentAccessors"
-        ],
-        "2.0.x": [
-          "commandKeepsBeanAndComponentAccessorsAndValueSemantics",
-          "commandKeepsJsonRoundTrip",
-          "requestKeepsMutableBeanAndComponentAccessors"
-        ],
-        "3.0.x": [
-          "commandKeepsBeanAndComponentAccessorsAndValueSemantics",
-          "commandKeepsJsonRoundTrip",
-          "requestKeepsMutableBeanAndComponentAccessors"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java": [
+            "catalogOrderRequestRoundTripsCurrentFields"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java": [
+            "catalogOrderRequestRoundTripsCurrentFields"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java": [
+            "catalogOrderRequestRoundTripsCurrentFields"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardOrderValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardOrderValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardOrderValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-HELIDON-CQRS",
-      "description": "Helidon 订单 CQRS 真实 HTTP 创建、投影查询与重复编号冲突",
+      "description": "原生 HTTP 创建订单、真实 MySQL 重复号 409、已支付投影查询及同库重开重建。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonOrderCqrsIT.java"
+            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonOrderCqrsIT.java"
+            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonOrderCqrsIT.java"
+            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ],
+        "2.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ],
+        "3.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ]
       }
     },
     {
@@ -4157,118 +4441,323 @@
     },
     {
       "id": "SAMPLE-JAVALIN-DTO-GETTER-VALUE",
-      "description": "Javalin Sa-Token/Shiro CreateOrderRequest 与 UpdateGoodsRequest 的三线可继承、对称 canEqual 相等、覆写 getter 影响 equals/hashCode，保持本线依赖和 Jackson 适配",
-      "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-13-javalin-dto-getter-report.json",
-      "lastEvidenceSha256": "1c430d1022917d9327ccab769da829d6cbb0f3a43f82403338da7d33fa85a1e5",
+      "description": "两个认证宿主的现行商品 DTO 继续断言覆写 getter 影响 equals/hashCode，旧 CreateOrderRequest 已移除，不能保留它的可继承性契约。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
             "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/CreateOrderRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/CreateOrderRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
             "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/CreateOrderRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/CreateOrderRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
             "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/CreateOrderRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/CreateOrderRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-DTO-SUBCLASS-VALUE",
-      "description": "Javalin Sa-Token/Shiro 公开请求 DTO 三线可继承；基类/子类双向值相等、覆写 getter 影响 equals/hashCode 且本线 JSON 可往返，保留各线 Jackson/JDK 适配",
-      "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-13-javalin-dto-subclass-report.json",
-      "lastEvidenceSha256": "9a16bf2e1e508269ea3f1f623d4ea06ff0e3e2e0ec1d7bf28147e38e0302c1ed",
+      "description": "两个认证宿主现行商品 DTO 保有对称子类相等及 JSON 往返。旧独立添加明细请求已被下单时提交 items 替代。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/AddOrderLineRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/AddOrderLineRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/AddOrderLineRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/AddOrderLineRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/AddOrderLineRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/AddOrderLineRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-ERROR",
-      "description": "Javalin 缺失查询错误码",
+      "description": "原生 HTTP 下商品查询及订单投影缺失，断言状态 404 和文本错误诊断。旧字符串 code 字段和缺失返回 HTTP 200 的旧路由在现行 API 已移除。 三线定向实际运行，零跳过。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/MissingQueryCodeContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/MissingQueryCodeContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/MissingQueryCodeContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "missingCatalogQueriesReturnNotFoundWithTextDiagnostic"
+        ],
+        "2.0.x": [
+          "missingCatalogQueriesReturnNotFoundWithTextDiagnostic"
+        ],
+        "3.0.x": [
+          "missingCatalogQueriesReturnNotFoundWithTextDiagnostic"
+        ]
       }
     },
     {
       "id": "SAMPLE-JAVALIN-GOODS-DTO",
-      "description": "Javalin 商品请求的 Bean 与组件访问器、可变操作、值语义及 JSON 往返",
+      "description": "现行 Javalin 一般样例商品创建/更新用例覆盖组件访问器和 JSON 往返，两个认证样例的商品请求用例覆盖 Bean、修改值、equals/hashCode 以及字段。旧 CQRS 自有同构 DTO 已移除。 1.x、3.x clean verify 和 2.x 定向隔离运行均已通过，零跳过。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/goods/web/GoodsRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/goods/web/GoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/goods/web/GoodsRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/goods/web/GoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/goods/web/GoodsRequestContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/goods/web/GoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/goods/web/GoodsRequestContractTest.java": [
+            "createRequestKeepsFluentAccessorsAndJsonFields",
+            "updateRequestKeepsFluentAccessorsAndJsonFields"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/goods/web/GoodsRequestContractTest.java": [
+            "createRequestKeepsFluentAccessorsAndJsonFields",
+            "updateRequestKeepsFluentAccessorsAndJsonFields"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin/src/test/java/io/ddd4j/sample/javalin/goods/web/GoodsRequestContractTest.java": [
+            "createRequestKeepsFluentAccessorsAndJsonFields",
+            "updateRequestKeepsFluentAccessorsAndJsonFields"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/CreateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "remainsSubclassableWithSymmetricValueEquality",
+            "roundTripsCurrentLineJsonMapper",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/goods/web/dto/UpdateGoodsRequestContractTest.java": [
+            "supportsBeanAndComponentAccessorsWithStableValueBehavior",
+            "usesOverriddenBeanAccessorForValueComparison"
           ]
         }
       }
@@ -4304,126 +4793,193 @@
     },
     {
       "id": "SAMPLE-JAVALIN-MONEY",
-      "description": "Javalin 订单金额归一化、币种约束、三线一致的哈希值语义、JSON 与 Java 序列化",
+      "description": "当前三个 Javalin 宿主从真实订单验证支付金额和明细价格为整数分值、支付前后金额一致且投影在重启后读回。旧 Money 对象的 Java 序列化已随该类型退役。",
       "caseNames": {
-        "1.0.x": [
-          "amount_shouldNormalizeAndPreserveValueAndJsonContract",
-          "javaSerialization_shouldRestoreValidatedValue"
-        ],
-        "2.0.x": [
-          "amount_shouldNormalizeAndPreserveValueAndJsonContract",
-          "javaSerialization_shouldRestoreValidatedValue"
-        ],
-        "3.0.x": [
-          "amount_shouldNormalizeAndPreserveValueAndJsonContract",
-          "javaSerialization_shouldRestoreValidatedValue"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/domain/model/MoneyContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/domain/model/MoneyContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/domain/model/MoneyContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-ORDER-COMMAND",
-      "description": "Javalin 订单创建与加行命令的 Bean/组件访问器、三线一致的哈希值语义及 JSON 往返",
+      "description": "现行 Javalin 原生 HTTP 以一个下单命令接收全部明细，校验共享命令的值相等及订单项 JSON 往返。",
       "caseNames": {
-        "1.0.x": [
-          "createOrder_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract",
-          "addLine_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract"
-        ],
-        "2.0.x": [
-          "createOrder_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract",
-          "addLine_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract"
-        ],
-        "3.0.x": [
-          "createOrder_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract",
-          "addLine_shouldExposeBeanAndComponentAccessorsWithValueAndJsonContract"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
+            "orderItemRoundTripsSkuAndQuantity"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
+            "orderItemRoundTripsSkuAndQuantity"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
+            "orderItemRoundTripsSkuAndQuantity"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/application/OrderCommandContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/application/OrderCommandContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/application/OrderCommandContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-ORDER-DTO",
-      "description": "Javalin 订单响应与请求 DTO 的 Bean/组件访问器、值语义及 JSON 往返",
+      "description": "下单请求以现行共享命令形式经过 Jackson 往返保留 equals/hashCode；真实 Javalin HTTP 验证订单创建响应、支付投影与明细。旧 Bean/组件双访问器已移除。 三线真实宿主均通过，零跳过。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/web/OrderDtoContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/web/OrderDtoContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/web/OrderDtoContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ],
+        "2.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ],
+        "3.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ]
       }
     },
     {
       "id": "SAMPLE-JAVALIN-ORDER-QUERY-DTO",
-      "description": "Javalin 订单查询响应 DTO 的 Bean/组件访问器、值语义及 JSON 往返",
+      "description": "Javalin 原生 HTTP 查询投影验证订单身份、租户、金额及明细，由真实 MySQL 重开并重建，整个 JSON 快照值相等。旧查询 DTO 的 Bean/组件双访问器已移除。 三线真实宿主均通过，零跳过。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/web/OrderQueryResponseContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/web/OrderQueryResponseContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/order/web/OrderQueryResponseContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ],
+        "2.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ],
+        "3.0.x": [
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
+        ]
       }
     },
     {
@@ -4457,26 +5013,37 @@
     },
     {
       "id": "SAMPLE-MICRONAUT-CQRS",
-      "description": "Micronaut 命令创建、事件投影、读模型查询及重复订单冲突",
+      "description": "原生命令发现、HTTP 创建订单、MySQL 重复号 409、事件发布及投影查询与重建。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautOrderCqrsIT.java"
+            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautOrderCqrsIT.java"
+            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautOrderCqrsIT.java"
+            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java"
           ]
         }
+      },
+      "caseNames": {
+        "1.0.x": [
+          "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables"
+        ],
+        "2.0.x": [
+          "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables"
+        ],
+        "3.0.x": [
+          "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables"
+        ]
       }
     },
     {
@@ -4505,57 +5072,154 @@
     },
     {
       "id": "SAMPLE-QUARKUS-CQRS",
-      "description": "Quarkus CQRS 样例的订单事件、Goods 查询、Order 读模型和缓存 HTTP 流程",
+      "description": "Quarkus 原生 HTTP 下商品查询、支付事件去重、订单快照显式重建。商品 CRUD 保留原生 HTTP 验证，投影检查点重试和命令事务在 Panache 宿主验证。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/event/OrderEventTest.java",
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/goods/GoodsQueryTest.java",
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/order/OrderCQRSQueryTest.java"
+            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java",
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/event/OrderEventTest.java",
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/goods/GoodsQueryTest.java",
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/order/OrderCQRSQueryTest.java"
+            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java",
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/event/OrderEventTest.java",
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/goods/GoodsQueryTest.java",
-            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/order/OrderCQRSQueryTest.java"
+            "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java",
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java": [
+            "nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView"
+          ],
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java": [
+            "shouldCreateGoodsViaRest",
+            "shouldUpdateGoodsViaRest",
+            "shouldDeleteViaRest",
+            "shouldListViaQueryEndpoint",
+            "shouldPageViaQueryEndpoint",
+            "shouldCountViaQueryEndpoint"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java": [
+            "historicalPositionFailureRollbackRetryAndSingleScheduler",
+            "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java": [
+            "nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView"
+          ],
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java": [
+            "shouldCreateGoodsViaRest",
+            "shouldUpdateGoodsViaRest",
+            "shouldDeleteViaRest",
+            "shouldListViaQueryEndpoint",
+            "shouldPageViaQueryEndpoint",
+            "shouldCountViaQueryEndpoint"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java": [
+            "historicalPositionFailureRollbackRetryAndSingleScheduler",
+            "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java": [
+            "nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView"
+          ],
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java": [
+            "shouldCreateGoodsViaRest",
+            "shouldUpdateGoodsViaRest",
+            "shouldDeleteViaRest",
+            "shouldListViaQueryEndpoint",
+            "shouldPageViaQueryEndpoint",
+            "shouldCountViaQueryEndpoint"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java": [
+            "historicalPositionFailureRollbackRetryAndSingleScheduler",
+            "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-QUARKUS-ORDINARY",
-      "description": "Quarkus 普通样例的 Order 业务流、Goods CRUD/CQRS HTTP 及 SPI 装配",
+      "description": "现行原生 bearer 订单状态流和重复支付事件去重，验证 Core SPI 装配。同一宿主的 GoodsResourceTest 继续覆盖商品 CRUD 和富查询 HTTP。 1.x、3.x clean verify 和 2.x 定向隔离运行均已通过，零跳过。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/OrderResourceTest.java",
+            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/QuarkusCatalogHttpTest.java",
             "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/OrderResourceTest.java",
+            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/QuarkusCatalogHttpTest.java",
             "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/OrderResourceTest.java",
+            "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/QuarkusCatalogHttpTest.java",
             "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/QuarkusCatalogHttpTest.java": [
+            "runtimeRegistersCoreSpis",
+            "nativeBearerAndCdiEventProtectTheFourTableTransaction"
+          ],
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java": [
+            "shouldCreateGoodsViaRest",
+            "shouldUpdateGoodsViaRest",
+            "shouldDeleteViaRest",
+            "shouldListViaQueryEndpoint",
+            "shouldPageViaQueryEndpoint",
+            "shouldCountViaQueryEndpoint"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/QuarkusCatalogHttpTest.java": [
+            "runtimeRegistersCoreSpis",
+            "nativeBearerAndCdiEventProtectTheFourTableTransaction"
+          ],
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java": [
+            "shouldCreateGoodsViaRest",
+            "shouldUpdateGoodsViaRest",
+            "shouldDeleteViaRest",
+            "shouldListViaQueryEndpoint",
+            "shouldPageViaQueryEndpoint",
+            "shouldCountViaQueryEndpoint"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/QuarkusCatalogHttpTest.java": [
+            "runtimeRegistersCoreSpis",
+            "nativeBearerAndCdiEventProtectTheFourTableTransaction"
+          ],
+          "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java": [
+            "shouldCreateGoodsViaRest",
+            "shouldUpdateGoodsViaRest",
+            "shouldDeleteViaRest",
+            "shouldListViaQueryEndpoint",
+            "shouldPageViaQueryEndpoint",
+            "shouldCountViaQueryEndpoint"
           ]
         }
       }
@@ -5224,54 +5888,106 @@
     },
     {
       "id": "SAMPLE-JAVALIN-AUTH-ORDER-JSON",
-      "description": "Javalin Sa-Token 和 Shiro 样例的订单响应及订单行在本线 Jackson 下完成 JSON 往返",
+      "description": "两个真实认证宿主用现行下单 JSON 建单并查询，验证订单号、支付状态、明细数量、明细分值和已支付分值。旧 OrderResponse 的独立类型已移除。 三条线均在各自 JDK 的隔离 Maven reactor 中真实运行，零跳过。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/OrderResponseJsonContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/OrderResponseJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/OrderResponseJsonContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/OrderResponseJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/web/dto/OrderResponseJsonContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/web/dto/OrderResponseJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-AUTH-ORDER-COMMAND-JSON",
-      "description": "Javalin Sa-Token 与 Shiro 样例的创建订单和添加订单行命令在本线 Jackson 下完成 JSON 往返",
+      "description": "两个真实认证宿主通过 Jackson 序列化共享 PlaceTradeOrderCmd 和 TradeOrderItemCmd，经原生 HTTP 转回应用命令，验证两件成交、500 分单价和 1000 分总额。旧分步命令已合为一个含明细的下单入口。 三条线均在各自 JDK 的隔离 Maven reactor 中真实运行，零跳过。",
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/application/OrderCommandJsonContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/application/OrderCommandJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/application/OrderCommandJsonContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/application/OrderCommandJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/order/application/OrderCommandJsonContractTest.java",
-            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/order/application/OrderCommandJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java"
+          ]
+        }
+      },
+      "caseNames": {
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-satoken/src/test/java/io/ddd4j/sample/javalin/satoken/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
+          ],
+          "ddd4j-samples/ddd4j-sample-javalin-shiro/src/test/java/io/ddd4j/sample/javalin/shiro/NativeAuthHttpTest.java": [
+            "originalOrderRoutesUseSharedOrderAndMutateBusiness"
           ]
         }
       }
@@ -5442,19 +6158,19 @@
     },
     {
       "id": "SAMPLE-HTTP-DRIVER-BAD-JSON-CAUSE",
-      "description": "样例两种 HTTP 驱动在真实回环收到损坏的 JSON 时保持 IllegalStateException 和原始解析异常",
+      "description": "现行 HTTP 传输在真实回环保留损坏的 JSON 信封及裸错误正文和实际状态。退役驱动的 JSON 解析和异常包装已移出传输层。",
       "caseNames": {
         "1.0.x": [
-          "envelopeDriverWrapsMalformedJsonWithItsCause",
-          "bareDriverWrapsMalformedJsonWithItsCause"
+          "transportKeepsMalformedEnvelopeResponse",
+          "transportKeepsMalformedBareErrorResponse"
         ],
         "2.0.x": [
-          "envelopeDriverWrapsMalformedJsonWithItsCause",
-          "bareDriverWrapsMalformedJsonWithItsCause"
+          "transportKeepsMalformedEnvelopeResponse",
+          "transportKeepsMalformedBareErrorResponse"
         ],
         "3.0.x": [
-          "envelopeDriverWrapsMalformedJsonWithItsCause",
-          "bareDriverWrapsMalformedJsonWithItsCause"
+          "transportKeepsMalformedEnvelopeResponse",
+          "transportKeepsMalformedBareErrorResponse"
         ]
       },
       "lines": {
@@ -5480,20 +6196,20 @@
     },
     {
       "id": "SAMPLE-HTTP-DRIVER-INTERRUPTION",
-      "description": "三线样例 HTTP 保留中断标记和异常原因，并在等待响应时关闭实际回环连接",
+      "description": "现行 HTTP 传输在调用前、等待响应头及响应正文阶段保留中断标记和异常原因，等待响应时关闭真实回环连接。",
       "caseNames": {
         "1.0.x": [
-          "nativeDriversRestoreInterruptAndKeepTheOriginalCause",
+          "interruptPreservesCauseWhileReadingResponseBody",
           "nativePublicTransportConvertsInterruptionToIoAndRestoresFlag",
           "interruptClosesActiveConnectionBeforeThePeerResponds"
         ],
         "2.0.x": [
-          "nativeDriversRestoreInterruptAndKeepTheOriginalCause",
+          "interruptPreservesCauseWhileReadingResponseBody",
           "nativePublicTransportConvertsInterruptionToIoAndRestoresFlag",
           "interruptClosesActiveConnectionBeforeThePeerResponds"
         ],
         "3.0.x": [
-          "nativeDriversRestoreInterruptAndKeepTheOriginalCause",
+          "interruptPreservesCauseWhileReadingResponseBody",
           "nativePublicTransportConvertsInterruptionToIoAndRestoresFlag",
           "interruptClosesActiveConnectionBeforeThePeerResponds"
         ]
@@ -5521,82 +6237,154 @@
     },
     {
       "id": "SAMPLE-SPRING-DURABLE-CQRS-SHARED-EVENT-SOURCE",
-      "description": "Spring 持久订单投影越过非订单事件，按原始事件页尾保存位置；无效订单事件回滚本批且保留先前读模型和检查点",
+      "description": "Spring CQRS 经原生 HTTP 处理缺失订单、支付及交易表快照重建。已退役的 HTTP 事件源所依赖的稀疏位置和失败回滚，在现行 Core、PostgreSQL 和 Spring Runner 分别验收。",
       "caseNames": {
-        "1.0.x": [
-          "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure",
-          "danglingOrderRollsBackProjectionThroughHttp",
-          "absentProjectionAndOutboxWiringUseNativeHttp",
-          "emptyCommandResultsUseCommonMissingOrderMessage"
-        ],
-        "2.0.x": [
-          "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure",
-          "danglingOrderRollsBackProjectionThroughHttp",
-          "absentProjectionAndOutboxWiringUseNativeHttp",
-          "emptyCommandResultsUseCommonMissingOrderMessage"
-        ],
-        "3.0.x": [
-          "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure",
-          "danglingOrderRollsBackProjectionThroughHttp",
-          "absentProjectionAndOutboxWiringUseNativeHttp",
-          "emptyCommandResultsUseCommonMissingOrderMessage"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java": [
+            "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables",
+            "missingOrderCommandsDoNotCreateAProjection"
+          ],
+          "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java": [
+            "sourceAwareRunPreservesGapPositionAndHistory",
+            "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+            "postgresViewFailureRollsBackBothChanges"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java": [
+            "runnerMustRollbackViewAndCheckpointWhenViewFails"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java": [
+            "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables",
+            "missingOrderCommandsDoNotCreateAProjection"
+          ],
+          "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java": [
+            "sourceAwareRunPreservesGapPositionAndHistory",
+            "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+            "postgresViewFailureRollsBackBothChanges"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java": [
+            "runnerMustRollbackViewAndCheckpointWhenViewFails"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java": [
+            "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables",
+            "missingOrderCommandsDoNotCreateAProjection"
+          ],
+          "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java": [
+            "sourceAwareRunPreservesGapPositionAndHistory",
+            "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+            "postgresViewFailureRollsBackBothChanges"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java": [
+            "runnerMustRollbackViewAndCheckpointWhenViewFails"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCqrsHttpPersistenceTest.java"
+            "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java",
+            "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java",
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCqrsHttpPersistenceTest.java"
+            "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java",
+            "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java",
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCqrsHttpPersistenceTest.java"
+            "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java",
+            "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java",
+            "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-DURABLE-CQRS-SHARED-EVENT-SOURCE",
-      "description": "Javalin 持久订单投影越过非订单事件，按原始事件页尾保存位置；无效订单事件回滚本批且保留先前读模型和检查点",
+      "description": "Javalin 原生 HTTP 重建交易表快照并验证同库重启；旧样例共享事件源已退役，现行 Core 验证稀疏位置、失败恢复及未注册事件类型，PostgreSQL 验证事务回滚。",
       "caseNames": {
-        "1.0.x": [
-          "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure",
-          "projectionEventTypesRemainEmptyForNullLookup"
-        ],
-        "2.0.x": [
-          "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure",
-          "projectionEventTypesRemainEmptyForNullLookup"
-        ],
-        "3.0.x": [
-          "sourcePagesConsumeOnlyOrdersAndRetainPriorStateOnFailure",
-          "projectionEventTypesRemainEmptyForNullLookup"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java": [
+            "sourceAwareRunPreservesGapPositionAndHistory",
+            "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition",
+            "chunkByEventReturnsEmptyFluxForUnregisteredEventType"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+            "postgresViewFailureRollsBackBothChanges"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java": [
+            "sourceAwareRunPreservesGapPositionAndHistory",
+            "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition",
+            "chunkByEventReturnsEmptyFluxForUnregisteredEventType"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+            "postgresViewFailureRollsBackBothChanges"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java": [
+            "sourceAwareRunPreservesGapPositionAndHistory",
+            "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition",
+            "chunkByEventReturnsEmptyFluxForUnregisteredEventType"
+          ],
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+            "postgresViewFailureRollsBackBothChanges"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/SharedCqrsHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/SharedCqrsHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/SharedCqrsHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
           ]
         }
       }
@@ -5641,122 +6429,163 @@
     },
     {
       "id": "SAMPLE-SPRING-DEFAULT-POSTGRES-REOPEN",
-      "description": "默认 Spring 样例真实 PostgreSQL 事务与同库应用重开",
+      "description": "默认 Spring MVC 和 WebFlux 使用真实 MySQL。原生 HTTP 创建及支付后，同数据库关闭和重开应用仍能读到已提交的支付金额。",
       "caseNames": {
-        "1.0.x": "defaultPersistenceSurvivesApplicationReopen",
-        "2.0.x": "defaultPersistenceSurvivesApplicationReopen",
-        "3.0.x": "defaultPersistenceSurvivesApplicationReopen"
+        "1.0.x": [
+          "mvc",
+          "webflux"
+        ],
+        "2.0.x": [
+          "mvc",
+          "webflux"
+        ],
+        "3.0.x": [
+          "mvc",
+          "webflux"
+        ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderPostgresTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderPostgresTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderPostgresTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-ORDER-EXPLICIT-JSON-FIELDS",
-      "description": "共享订单命令、读模型和 Outbox 值在关闭 Bean getter 自动发现时保留 JSON 字段，Java 8 保持既有 MixIn 隐藏和改名行为",
+      "description": "已退役的订单 DTO 和 buyerName MixIn 无现行入口。新具名场景在实际生产路径验证所有现行商品及订单项字段、真实交易投影快照、请求体不能覆盖租户和订单号，以及 Outbox 值在关闭自动 getter 发现后由显式构造器读入并按正常生产 mapper 输出。原 MixIn 能力只记录为旧 DTO 特性。",
       "caseNames": {
-        "1.0.x": [
-          "createCommandRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "addLineRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "readModelRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "dispatchResultRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "outboxMessageRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "beanGetterMixInsStillHideOrRenameTheBuyerName"
-        ],
-        "2.0.x": [
-          "createCommandRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "addLineRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "readModelRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "dispatchResultRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "outboxMessageRetainsAllFieldsWithBeanDiscoveryDisabled"
-        ],
-        "3.0.x": [
-          "createCommandRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "addLineRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "readModelRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "dispatchResultRetainsAllFieldsWithBeanDiscoveryDisabled",
-          "outboxMessageRetainsAllFieldsWithBeanDiscoveryDisabled"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "goodsCommandRoundTripsPublicBodyProperties",
+            "orderItemRoundTripsSkuAndQuantity",
+            "dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery",
+            "outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery",
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+            "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "goodsCommandRoundTripsPublicBodyProperties",
+            "orderItemRoundTripsSkuAndQuantity",
+            "dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery",
+            "outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery",
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+            "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+            "goodsCommandRoundTripsPublicBodyProperties",
+            "orderItemRoundTripsSkuAndQuantity",
+            "dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery",
+            "outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery",
+            "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
+          ],
+          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+            "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/application/OrderExplicitJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/application/OrderExplicitJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/application/OrderExplicitJsonContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-CQRS-DEFAULT-SCHEDULED-WIRING",
-      "description": "Javalin 无 JDBC 时保留旧订单入口；显式持久模式用 Guice 后台调度投影、维持独立路由与同库重开",
+      "description": "现行 Javalin 总是使用交易表、显式快照；旧无 JDBC 模式与 Guice 定时模式并存的双入口已退役。 Guice 真实 runtime 独立覆盖显式调度接线、位置恢复和关闭。",
       "caseNames": {
-        "1.0.x": [
-          "defaultModeKeepsAnonymousLegacyOrderRoutesAndOmitsDurableRoutes",
-          "scheduledDurableModeProjectsWithoutManualTriggerAndKeepsLegacyStoreSeparate"
-        ],
-        "2.0.x": [
-          "defaultModeKeepsAnonymousLegacyOrderRoutesAndOmitsDurableRoutes",
-          "scheduledDurableModeProjectsWithoutManualTriggerAndKeepsLegacyStoreSeparate"
-        ],
-        "3.0.x": [
-          "defaultModeKeepsAnonymousLegacyOrderRoutesAndOmitsDurableRoutes",
-          "scheduledDurableModeProjectsWithoutManualTriggerAndKeepsLegacyStoreSeparate"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java": [
+            "explicitProjectionRestoresFrozenPositionProcessesEventsAndClosesTasks"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java": [
+            "explicitProjectionRestoresFrozenPositionProcessesEventsAndClosesTasks"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
+            "nativeServerRebuildsPaymentSnapshotAfterRestart"
+          ],
+          "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java": [
+            "explicitProjectionRestoresFrozenPositionProcessesEventsAndClosesTasks"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsWiringContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsWiringContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsWiringContractTest.java"
+            "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
+            "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/projection/GuiceCqrsRuntimeContractTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-JAVALIN-CQRS-REJECTS-INVALID-JDBC-URL",
-      "description": "Javalin CQRS 主入口拒绝仅含不换行空格的非法 JDBC URL，保留驱动错误和非零退出状态",
+      "description": "Javalin CQRS 独立 JVM 将仅含不换行空格的 JDBC URL 视为缺失配置，输出明确诊断并以非零状态退出。",
       "caseNames": {
         "1.0.x": "refusesNonBreakingSpaceJdbcUrlWithoutFallingBackToMemory",
         "2.0.x": "refusesNonBreakingSpaceJdbcUrlWithoutFallingBackToMemory",
@@ -6054,105 +6883,105 @@
     },
     {
       "id": "SAMPLE-HELIDON-CQRS-DEFAULT-ROUTES",
-      "description": "Helidon CQRS 默认仅启用内存订单。生产入口验证两条持久路径尚未注册，内存订单返回创建成功。",
+      "description": "现行 Helidon 总是连接交易表并挂载当前投影路由。旧默认内存业务与按开关注册持久路由已移除。",
       "caseNames": {
         "1.0.x": [
-          "disabledProjectionLeavesDurableRoutesUnregistered"
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
         ],
         "2.0.x": [
-          "disabledProjectionLeavesDurableRoutesUnregistered"
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
         ],
         "3.0.x": [
-          "disabledProjectionLeavesDurableRoutesUnregistered"
+          "nativeServerRebuildsPaymentSnapshotAfterRestart"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/NativeCqrsModeTest.java"
+            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/NativeCqrsModeTest.java"
+            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/NativeCqrsModeTest.java"
+            "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-MICRONAUT-CQRS-DEFAULT-DISCOVERY",
-      "description": "Micronaut CQRS 默认模式发现容器注册的命令，内存订单可创建，持久路由和数据源按需装配。",
+      "description": "仍断言 Micronaut 命令总线由容器发现且仅一个、旧根订单路由未注册；旧默认内存命令与可选 JDBC 已退役。",
       "caseNames": {
         "1.0.x": [
-          "defaultModeDiscoversCommandsWithoutDurableRoutes"
+          "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables"
         ],
         "2.0.x": [
-          "defaultModeDiscoversCommandsWithoutDurableRoutes"
+          "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables"
         ],
         "3.0.x": [
-          "defaultModeDiscoversCommandsWithoutDurableRoutes"
+          "nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/NativeDefaultCqrsModeTest.java"
+            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/NativeDefaultCqrsModeTest.java"
+            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/NativeDefaultCqrsModeTest.java"
+            "ddd4j-samples/ddd4j-sample-micronaut-cqrs/src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java"
           ]
         }
       }
     },
     {
       "id": "SAMPLE-DROPWIZARD-CQRS-MEMORY-RESTART",
-      "description": "Dropwizard CQRS 同一应用由持久模式重启到内存模式时关闭旧 JPA 工厂及旧路由，内存业务可用。",
+      "description": "存在真实 Dropwizard 服务器 MySQL 同库重开和显式快照重建，已无通过重启降到内存模式、释放 JPA 工厂的宿主模式。",
       "caseNames": {
         "1.0.x": [
-          "reusedApplicationDropsDurableRoutesWhenRestartedWithoutJdbc"
+          "nativeServerRebuildsPaidOrderFromMySqlOnRestart"
         ],
         "2.0.x": [
-          "reusedApplicationDropsDurableRoutesWhenRestartedWithoutJdbc"
+          "nativeServerRebuildsPaidOrderFromMySqlOnRestart"
         ],
         "3.0.x": [
-          "reusedApplicationDropsDurableRoutesWhenRestartedWithoutJdbc"
+          "nativeServerRebuildsPaidOrderFromMySqlOnRestart"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/persistent/PersistentOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/persistent/PersistentOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/persistent/PersistentOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java"
           ]
         }
       }
@@ -6235,35 +7064,35 @@
     },
     {
       "id": "SAMPLE-VERTX-CQRS-ORDER-IDENTITY-JSON",
-      "description": "Vert.x CQRS 实际仓储生成的聚合 ID 可经现有 JSON 格式读回，并定位同一事件流。",
+      "description": "当前 Vert.x CQRS 通过原生事件总线发布支付事件，同 MySQL 重开后显式重建投影，HTTP JSON 保持租户、订单号及金额。旧事件流 ID JSON 协议已退役。",
       "caseNames": {
         "1.0.x": [
-          "storedOrderIdentitySurvivesJsonRoundTrip"
+          "nativeBusPublishesCommittedPaymentAndProjectionRebuildsAfterRestart"
         ],
         "2.0.x": [
-          "storedOrderIdentitySurvivesJsonRoundTrip"
+          "nativeBusPublishesCommittedPaymentAndProjectionRebuildsAfterRestart"
         ],
         "3.0.x": [
-          "storedOrderIdentitySurvivesJsonRoundTrip"
+          "nativeBusPublishesCommittedPaymentAndProjectionRebuildsAfterRestart"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/repository/EventSourcingOrderRepositoryContractTest.java"
+            "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/VertxCatalogCqrsHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/repository/EventSourcingOrderRepositoryContractTest.java"
+            "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/VertxCatalogCqrsHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/repository/EventSourcingOrderRepositoryContractTest.java"
+            "ddd4j-samples/ddd4j-sample-vertx-cqrs/src/test/java/io/ddd4j/sample/vertx/cqrs/VertxCatalogCqrsHttpTest.java"
           ]
         }
       }
@@ -6726,8 +7555,11 @@
       "description": "认证请求 JSON 区分省略有效期和显式永久，保留登录标识和旧顶层 timeout 的读入语义。",
       "caseNames": {
         "1.0.x": [
-          "sessionConfigJsonDistinguishesInheritedAndExplicitTimeout",
-          "requestJsonPreservesOmittedTimeoutAndReadsLegacyFlatTimeout"
+          "sessionConfigRoundTripDistinguishesInheritedAndPermanentTtl",
+          "requestOmitsInheritedTimeoutAndPreservesExplicitFlatCompatibility",
+          "strictRequestRoundTripPreservesLoginIdAndTimeoutPresence",
+          "strictRequestTreatsComputedLoginIdAsReadOnly",
+          "positiveTimeoutSurvivesRequestRoundTrip"
         ],
         "2.0.x": [
           "sessionConfigRoundTripDistinguishesInheritedAndPermanentTtl",
@@ -7426,35 +8258,35 @@
     },
     {
       "id": "SAMPLE-ORDER-QUERY-VALUE-WITHOUT-STATUS",
-      "description": "共享订单查询反序列化省略状态的 JSON 时保留空状态，三线产生相同的值哈希和文本。",
+      "description": "现行查询从路由构造，只含租户和订单号，没有旧可空 status，实际值语义、跨线 hash 和文本、JSON 不包含 status 或 orderState 均精确断言。",
       "caseNames": {
         "1.0.x": [
-          "orderQueryRetainsValueContractWhenJsonOmitsStatus"
+          "tradeOrderQueryRetainsValueContractWithoutStatus"
         ],
         "2.0.x": [
-          "orderQueryRetainsValueContractWhenJsonOmitsStatus"
+          "tradeOrderQueryRetainsValueContractWithoutStatus"
         ],
         "3.0.x": [
-          "orderQueryRetainsValueContractWhenJsonOmitsStatus"
+          "tradeOrderQueryRetainsValueContractWithoutStatus"
         ]
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-domain/src/test/java/io/ddd4j/sample/order/domain/OrderDomainValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-domain/src/test/java/io/ddd4j/sample/order/domain/OrderDomainValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-domain/src/test/java/io/ddd4j/sample/order/domain/OrderDomainValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
           ]
         }
       }
@@ -8238,6 +9070,443 @@
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "WEB-CRUD-REPOSITORY-WRITE",
+      "description": "Web CRUD 通过对应的新增、仅更新和批量仓储入口执行写入。",
+      "caseNames": {
+        "1.0.x": [
+          "updateBatchMustUseBatchUpdatePortInsteadOfIndividualSaves",
+          "updateMustUseUpdateOnlyInsteadOfUpsert",
+          "saveBatchMustUseBatchPortInsteadOfIndividualSaves",
+          "saveMustUseExplicitUpsert"
+        ],
+        "2.0.x": [
+          "updateBatchMustUseBatchUpdatePortInsteadOfIndividualSaves",
+          "updateMustUseUpdateOnlyInsteadOfUpsert",
+          "saveBatchMustUseBatchPortInsteadOfIndividualSaves",
+          "saveMustUseExplicitUpsert"
+        ],
+        "3.0.x": [
+          "updateBatchMustUseBatchUpdatePortInsteadOfIndividualSaves",
+          "updateMustUseUpdateOnlyInsteadOfUpsert",
+          "saveBatchMustUseBatchPortInsteadOfIndividualSaves",
+          "saveMustUseExplicitUpsert"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/AggregateControllerContractTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/AggregateControllerContractTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/AggregateControllerContractTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "WEB-QUERY-STRICT-UNIQUE",
+      "description": "严格唯一查询拒绝多条记录，现有首条查询契约保持兼容。",
+      "caseNames": {
+        "1.0.x": [
+          "findExactlyOneMustRejectMultipleRowsButKeepLegacyFirstSemantics"
+        ],
+        "2.0.x": [
+          "findExactlyOneMustRejectMultipleRowsButKeepLegacyFirstSemantics"
+        ],
+        "3.0.x": [
+          "findExactlyOneMustRejectMultipleRowsButKeepLegacyFirstSemantics"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/LegacyQueryBinderTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/LegacyQueryBinderTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/api/LegacyQueryBinderTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "DATA-MYBATISPLUS-AGGREGATE-BATCH",
+      "description": "MyBatis-Plus 批量修改使用业务键、保留填充，并验证 JDBC 失败不会被当作成功。",
+      "caseNames": {
+        "1.0.x": [
+          "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
+          "updateBatchCountsActualRowsAndPreservesUpdateFill",
+          "deleteByKeyAndBatchDeleteUseBusinessKeyWrapper",
+          "saveBatchCopiesGeneratedIdsAndCreateFieldsBackToAggregates",
+          "updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels",
+          "nullElementsAreRejectedBeforeWriting",
+          "fillUsesBoundedBatchesAndPropagatesFailures",
+          "upsertDelegatesLongAndInheritedIdsToComponent",
+          "emptyBatchesDoNotTouchMapper",
+          "rejectsBusinessKeyBatchesWithoutRequiredTenant"
+        ],
+        "2.0.x": [
+          "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
+          "updateBatchCountsActualRowsAndPreservesUpdateFill",
+          "deleteByKeyAndBatchDeleteUseBusinessKeyWrapper",
+          "saveBatchCopiesGeneratedIdsAndCreateFieldsBackToAggregates",
+          "updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels",
+          "nullElementsAreRejectedBeforeWriting",
+          "fillUsesBoundedBatchesAndPropagatesFailures",
+          "upsertDelegatesLongAndInheritedIdsToComponent",
+          "emptyBatchesDoNotTouchMapper",
+          "rejectsBusinessKeyBatchesWithoutRequiredTenant"
+        ],
+        "3.0.x": [
+          "failedJdbcStatementCannotBeReportedAsSuccessfulCount",
+          "updateBatchCountsActualRowsAndPreservesUpdateFill",
+          "deleteByKeyAndBatchDeleteUseBusinessKeyWrapper",
+          "saveBatchCopiesGeneratedIdsAndCreateFieldsBackToAggregates",
+          "updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels",
+          "nullElementsAreRejectedBeforeWriting",
+          "fillUsesBoundedBatchesAndPropagatesFailures",
+          "upsertDelegatesLongAndInheritedIdsToComponent",
+          "emptyBatchesDoNotTouchMapper",
+          "rejectsBusinessKeyBatchesWithoutRequiredTenant"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateBatchTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateBatchTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateBatchTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "PROJECTION-JPA-CONDITIONAL-COMMIT-POSTGRES",
+      "description": "JPA 以真实 PostgreSQL 验证过期批次、竞争回滚、视图失败和首次提交。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresPositionAdvanceDuringViewWorkRollsBackView",
+          "stalePostgresPositionSkipsViewWork",
+          "postgresViewFailureRollsBackBothChanges",
+          "firstCommitInsertsPostgresViewAndCheckpointTogether"
+        ],
+        "2.0.x": [
+          "postgresPositionAdvanceDuringViewWorkRollsBackView",
+          "stalePostgresPositionSkipsViewWork",
+          "postgresViewFailureRollsBackBothChanges",
+          "firstCommitInsertsPostgresViewAndCheckpointTogether"
+        ],
+        "3.0.x": [
+          "postgresPositionAdvanceDuringViewWorkRollsBackView",
+          "stalePostgresPositionSkipsViewWork",
+          "postgresViewFailureRollsBackBothChanges",
+          "firstCommitInsertsPostgresViewAndCheckpointTogether"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "PROJECTION-R2DBC-CONDITIONAL-COMMIT-POSTGRES",
+      "description": "R2DBC 以真实 PostgreSQL 验证过期批次、竞争回滚及视图与检查点原子提交。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresStalePositionSkipsViewWork",
+          "postgresCommitUpdatesViewAndCheckpointTogether",
+          "postgresConcurrentAdvanceRollsBackViewWork",
+          "postgresViewFailureRollsBackBothChanges"
+        ],
+        "2.0.x": [
+          "postgresStalePositionSkipsViewWork",
+          "postgresCommitUpdatesViewAndCheckpointTogether",
+          "postgresConcurrentAdvanceRollsBackViewWork",
+          "postgresViewFailureRollsBackBothChanges"
+        ],
+        "3.0.x": [
+          "postgresStalePositionSkipsViewWork",
+          "postgresCommitUpdatesViewAndCheckpointTogether",
+          "postgresConcurrentAdvanceRollsBackViewWork",
+          "postgresViewFailureRollsBackBothChanges"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-JPA-OUTBOX-INBOX-POSTGRES",
+      "description": "JPA 投递存储在真实 PostgreSQL 验证 Inbox 去重及 Outbox 认领与租约。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresInboxAllowsOnlyOneConcurrentFirstRecord",
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ],
+        "2.0.x": [
+          "postgresInboxAllowsOnlyOneConcurrentFirstRecord",
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ],
+        "3.0.x": [
+          "postgresInboxAllowsOnlyOneConcurrentFirstRecord",
+          "twoWorkersCanOnlyClaimOnePostgresRecord",
+          "expiredLeaseRejectsPreviousOwnerOnPostgres"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-R2DBC-OUTBOX-INBOX-POSTGRES",
+      "description": "R2DBC 投递存储在真实 PostgreSQL 验证认领、恢复、去重与调用方回滚。",
+      "caseNames": {
+        "1.0.x": [
+          "postgresCompetingClaimHasOnlyOneOwner",
+          "postgresExpiredLeaseAndDeadReplayRecover",
+          "postgresInboxDeduplicatesPerConsumer",
+          "postgresWriterAndInboxRollbackWithCallerTransaction"
+        ],
+        "2.0.x": [
+          "postgresCompetingClaimHasOnlyOneOwner",
+          "postgresExpiredLeaseAndDeadReplayRecover",
+          "postgresInboxDeduplicatesPerConsumer",
+          "postgresWriterAndInboxRollbackWithCallerTransaction"
+        ],
+        "3.0.x": [
+          "postgresCompetingClaimHasOnlyOneOwner",
+          "postgresExpiredLeaseAndDeadReplayRecover",
+          "postgresInboxDeduplicatesPerConsumer",
+          "postgresWriterAndInboxRollbackWithCallerTransaction"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-mq-store-r2dbc/src/test/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQDeliveryStorePostgresIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-RELAY-R2DBC-POSTGRES-KAFKA",
+      "description": "真实 Kafka 不可用时保留 PostgreSQL 检查点，重连后的原生发送确认推动检查点。",
+      "caseNames": {
+        "1.0.x": [
+          "unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint"
+        ],
+        "2.0.x": [
+          "unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint"
+        ],
+        "3.0.x": [
+          "unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcIntegrationEventRelayPostgresKafkaIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-RELAY-ESDB-RECOVERY",
+      "description": "通用 Relay 在 SQL 事件存储上跳过未匹配事件，发送失败不推进检查点，恢复后追平。",
+      "caseNames": {
+        "1.0.x": [
+          "relayAdvancesPastUnmatchedEventsOnSqlEventStore",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore"
+        ],
+        "2.0.x": [
+          "relayAdvancesPastUnmatchedEventsOnSqlEventStore",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore"
+        ],
+        "3.0.x": [
+          "relayAdvancesPastUnmatchedEventsOnSqlEventStore",
+          "relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/IntegrationEventRelayIT.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/IntegrationEventRelayIT.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/IntegrationEventRelayIT.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ORDER-NATIVE-RELIABLE-DELIVERY",
+      "description": "真实 MySQL、Kafka 与 RabbitMQ 验证订单投递去重、事务回滚、重投与连接恢复。",
+      "caseNames": {
+        "1.0.x": [
+          "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+          "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+          "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+          "rabbitUnroutableMessageReschedulesAndCanRecover",
+          "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+          "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes"
+        ],
+        "2.0.x": [
+          "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+          "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+          "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+          "rabbitUnroutableMessageReschedulesAndCanRecover",
+          "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+          "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes"
+        ],
+        "3.0.x": [
+          "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+          "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+          "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+          "rabbitUnroutableMessageReschedulesAndCanRecover",
+          "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+          "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       }

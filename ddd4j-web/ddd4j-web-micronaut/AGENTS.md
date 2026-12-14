@@ -24,12 +24,12 @@ HTTP 上下文同时承载请求与主体。改远端地址来源时使用 Micro
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 缺少远端地址时的回退值 | [Ddd4jMicronautRemoteAddressContractTest](src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautRemoteAddressContractTest.java) · `absentRemoteAddressUsesUnknown` |
-| 未授权异常转换为对外响应 | [Ddd4jMicronautExceptionHandlerTest](src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautExceptionHandlerTest.java) · `handleTranslatesUnauthorized` |
+| 缺少远端地址时的回退值 | [Ddd4jMicronautRemoteAddressContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautRemoteAddressContractTest.java) · `absentRemoteAddressUsesUnknown` |
+| 未授权异常转换为对外响应 | [Ddd4jMicronautExceptionHandlerTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautExceptionHandlerTest.java) · `handleTranslatesUnauthorized` |
 
 ## 回归
 
-优先运行 [Ddd4jMicronautRemoteAddressContractTest](src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautRemoteAddressContractTest.java)、[Ddd4jMicronautExceptionHandlerTest](src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautExceptionHandlerTest.java)。
+优先运行 [Ddd4jMicronautRemoteAddressContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautRemoteAddressContractTest.java)、[Ddd4jMicronautExceptionHandlerTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-micronaut/src/test/java/io/ddd4j/web/micronaut/Ddd4jMicronautExceptionHandlerTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

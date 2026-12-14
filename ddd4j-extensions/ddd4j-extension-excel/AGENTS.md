@@ -25,11 +25,11 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 导出的工作簿可读回相同数据 | [ExcelKitTest](src/test/java/io/ddd4j/extension/excel/ExcelKitTest.java) · `export_then_read_should_return_same_data` |
-| 输入流复用及原流的关闭权 | [ExcelFillerTemplateStreamContractTest](src/test/java/io/ddd4j/extension/excel/fill/ExcelFillerTemplateStreamContractTest.java) · `byteArrayStreamIsReusedAndOtherStreamsAreBufferedWithoutClosingSource` |
+| 输入流复用及原流的关闭权 | [ExcelFillerTemplateStreamContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-extensions/ddd4j-extension-excel/src/test/java/io/ddd4j/extension/excel/fill/ExcelFillerTemplateStreamContractTest.java) · `byteArrayStreamIsReusedAndOtherStreamsAreBufferedWithoutClosingSource` |
 
 ## 回归
 
-优先运行 [ExcelKitTest](src/test/java/io/ddd4j/extension/excel/ExcelKitTest.java)、[ExcelFillerTemplateStreamContractTest](src/test/java/io/ddd4j/extension/excel/fill/ExcelFillerTemplateStreamContractTest.java)。
+优先运行 [ExcelKitTest](src/test/java/io/ddd4j/extension/excel/ExcelKitTest.java)、[ExcelFillerTemplateStreamContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-extensions/ddd4j-extension-excel/src/test/java/io/ddd4j/extension/excel/fill/ExcelFillerTemplateStreamContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

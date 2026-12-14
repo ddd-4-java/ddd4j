@@ -1,5 +1,6 @@
 package io.ddd4j.sample.quarkus.cqrs;
 
+import jakarta.inject.Singleton;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
@@ -14,7 +15,7 @@ import java.util.Set;
 /**
  * 将共用商品交易命令处理器注册到示例运行框架的命令总线。
  */
-@jakarta.inject.Singleton
+@Singleton
 public class CatalogCommandExecutor implements CommandExecutor<Command> {
     /**
      * 与具体框架无关的商品交易 HTTP 操作。

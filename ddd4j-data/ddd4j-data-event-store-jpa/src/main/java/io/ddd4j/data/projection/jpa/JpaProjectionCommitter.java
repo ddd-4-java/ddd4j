@@ -18,6 +18,8 @@ import io.ddd4j.core.cqrs.readmodel.ProjectionCommitResult;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitter;
 import io.ddd4j.core.cqrs.readmodel.ProjectionConcurrentModificationException;
 import io.ddd4j.core.cqrs.readmodel.ProjectionWork;
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
+import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
 import jakarta.persistence.EntityManager;
 
 import java.util.List;
@@ -31,6 +33,7 @@ import java.util.Objects;
  */
 public final class JpaProjectionCommitter implements ProjectionCommitter {
 
+    /** 宿主提供并负责关闭的实体管理器。 */
     private final EntityManager entityManager;
 
     /**
@@ -53,9 +56,7 @@ public final class JpaProjectionCommitter implements ProjectionCommitter {
         if (expectedPosition < 0 || nextPosition < 0) {
             throw new IllegalArgumentException("projection positions must not be negative");
         }
-        if (!hasActiveBusinessTransaction()) {
-            throw new IllegalStateException("Projection commit requires an active transaction");
-        }
+        JpaAggregateRepository.requireTransaction(entityManager, "Projection commit requires an active transaction");
         List<Long> positions = entityManager.createQuery(
                         "select p.nextEventNumber from ProjectionPositionEntity p where p.streamId = :streamId",
                         Long.class)
@@ -89,19 +90,5 @@ public final class JpaProjectionCommitter implements ProjectionCommitter {
             }
         }
         return ProjectionCommitResult.COMMITTED;
-    }
-
-    /**
-     * 同时兼容资源本地事务与 Spring/JTA 共享 EntityManager 的事务判定。
-     */
-    private boolean hasActiveBusinessTransaction() {
-        if (entityManager.isJoinedToTransaction()) {
-            return true;
-        }
-        try {
-            return entityManager.getTransaction().isActive();
-        } catch (IllegalStateException exception) {
-            return false;
-        }
     }
 }

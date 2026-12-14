@@ -1,5 +1,6 @@
 package io.ddd4j.spring.projection;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
@@ -10,6 +11,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 /**
  * 隔离 JVM 的基础 Spring 启动探针；类路径明确移除 JPA 与事件存储构件。
  */
+@Slf4j
 public final class BasicSpringProcess {
     /**
      * 限制调用方直接创建 <code>BasicSpringProcess</code> 实例。
@@ -57,6 +59,6 @@ public final class BasicSpringProcess {
                 throw new AssertionError("Unexpected project package: " + projectPackage);
             }
         }
-        System.out.println("BASIC_SPRING_READY_WITHOUT_JPA_OR_EVENTSTORE");
+        log.info("BASIC_SPRING_READY_WITHOUT_JPA_OR_EVENTSTORE");
     }
 }

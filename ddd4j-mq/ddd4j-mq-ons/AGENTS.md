@@ -23,12 +23,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 消费者启动失败后可用新生产者重试 | [OnsRollbackRetryTest](src/test/java/io/ddd4j/mq/ons/OnsRollbackRetryTest.java) · `requiredConsumerFailureAllowsRetryWithNewOwnedProducer` |
-| 自建 producer 启动失败后的回收 | [OnsProducerLifecycleTest](src/test/java/io/ddd4j/mq/ons/OnsProducerLifecycleTest.java) · `failedOwnedProducerStartShutsDownCreatedProducer` |
+| 消费者启动失败后可用新生产者重试 | [OnsRollbackRetryTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/OnsRollbackRetryTest.java) · `requiredConsumerFailureAllowsRetryWithNewOwnedProducer` |
+| 自建 producer 启动失败后的回收 | [OnsProducerLifecycleTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/OnsProducerLifecycleTest.java) · `failedOwnedProducerStartShutsDownCreatedProducer` |
 
 ## 回归
 
-优先运行 [OnsRollbackRetryTest](src/test/java/io/ddd4j/mq/ons/OnsRollbackRetryTest.java)、[OnsProducerLifecycleTest](src/test/java/io/ddd4j/mq/ons/OnsProducerLifecycleTest.java)、[ConsumerGroupParityTest](src/test/java/io/ddd4j/mq/ons/ConsumerGroupParityTest.java)。
+优先运行 [OnsRollbackRetryTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/OnsRollbackRetryTest.java)、[OnsProducerLifecycleTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/OnsProducerLifecycleTest.java)、[ConsumerGroupParityTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/ConsumerGroupParityTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

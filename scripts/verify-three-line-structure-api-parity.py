@@ -52,7 +52,7 @@ HELIDON_CDI_SERVICE_NAMES = (
     HELIDON_CDI_SERVICE_PREFIX + "jakarta.enterprise.inject.spi.Extension",
 )
 HELIDON_CDI_PROVIDER = b"io.ddd4j.helidon.Ddd4jHelidonExtension\n"
-HELIDON_CDI_PROVIDER_JDK17 = b"io.ddd4j.helidon.extension.Ddd4jHelidonExtension\n"
+HELIDON_CDI_MOVED_PROVIDER = b"io.ddd4j.helidon.extension.Ddd4jHelidonExtension\n"
 
 
 def run(*command: str) -> str:
@@ -222,16 +222,26 @@ def cdi_descriptor_platform_match(path: str, roots: list[pathlib.Path]) -> bool:
     return True
 
 
-def helidon_cdi_service_platform_match(path: str, roots: list[pathlib.Path]) -> bool:
+def helidon_cdi_service_platform_match(path: str, roots: list[pathlib.Path], moves) -> bool:
     """按 JDK 验证 Helidon CDI 服务文件名和扩展实现的完整类名。"""
-    if path not in HELIDON_CDI_SERVICE_NAMES:
+    prefix = "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/resources/META-INF/services/"
+    sample_names = (prefix + "javax.enterprise.inject.spi.Extension",
+                    prefix + "jakarta.enterprise.inject.spi.Extension")
+    sample = path in sample_names
+    if not sample and path not in HELIDON_CDI_SERVICE_NAMES:
         return False
-    legacy, modern = HELIDON_CDI_SERVICE_NAMES
+    legacy, modern = sample_names if sample else HELIDON_CDI_SERVICE_NAMES
+    source = ("ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/"
+              "io/ddd4j/helidon/Ddd4jHelidonExtension.java")
+    extension_paths = moves.get(source)
     for index, root in enumerate(roots):
         expected = legacy if index == 0 else modern
         unexpected = modern if index == 0 else legacy
         try:
-            provider = HELIDON_CDI_PROVIDER_JDK17 if index == 1 else HELIDON_CDI_PROVIDER
+            relocated = ("/extension/" in extension_paths[index]) if extension_paths else index == 1
+            provider = HELIDON_CDI_MOVED_PROVIDER if relocated else HELIDON_CDI_PROVIDER
+            if sample:
+                provider = b"io.ddd4j.sample.helidon.cqrs.HelidonCatalogCqrsHttpTest$TradeEventObserverExtension\n"
             if (root / expected).read_bytes() != provider:
                 return False
         except OSError:
@@ -281,10 +291,51 @@ def validate_platform_dependency_config_files(
     return validated
 
 
+MQ_PERSISTENCE = "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/resources/META-INF/persistence.xml"
+
+
+def validate_mq_persistence(roots: list[pathlib.Path]) -> None:
+    """除 JPA 规范版本和命名空间外，消息测试的实体、事务与连接配置必须逐行相同。"""
+    legacy, current, latest = [(root / MQ_PERSISTENCE).read_text(encoding="utf-8") for root in roots]
+    expected = current
+    for modern, old in (("https://jakarta.ee/xml/ns/persistence", "http://xmlns.jcp.org/xml/ns/persistence"),
+                        ("persistence_3_1.xsd", "persistence_2_2.xsd"),
+                        ('version="3.1"', 'version="2.2"'),
+                        ("jakarta.persistence.jdbc.", "javax.persistence.jdbc.")):
+        if modern not in current:
+            raise ValueError(f"invalid JPA 3.1 descriptor: {MQ_PERSISTENCE}")
+        expected = expected.replace(modern, old)
+    if latest != current or legacy != expected:
+        raise ValueError(f"MQ persistence configuration differs: {MQ_PERSISTENCE}")
+
+
+BASIC_QUARKUS_CONFIG = "ddd4j-samples/ddd4j-sample-quarkus/src/main/resources/application.properties"
+LEGACY_QUARTZ_SUFFIX = (
+    "\n# 基础示例只装配商品交易，跳过旧版运行时的 Quartz CDI 组件。\n"
+    "quarkus.arc.exclude-types=io.ddd4j.quarkus.scheduler.QuarkusViewScheduler,"
+    "io.ddd4j.quarkus.projection.QuarkusJpaProjectionService\n"
+)
+
+
+def basic_quarkus_config_matches(roots: list[pathlib.Path]) -> bool:
+    """基础订单样例只允许 Quarkus 1 追加指定的 Quartz 排除项，其他配置逐字节一致。"""
+    try:
+        legacy, current, latest = [(root / BASIC_QUARKUS_CONFIG).read_bytes() for root in roots]
+    except OSError:
+        return False
+    return (bool(current) and current == latest and b"quarkus.arc.exclude-types" not in current
+            and legacy == current + LEGACY_QUARTZ_SUFFIX.encode("utf-8"))
+
+
 def validate_platform_build_config_files(
         mappings: list[dict], snapshots: list[dict[str, str]]) -> dict[str, dict]:
     """只豁免精确锁定的逐线构建配置与框架资源。"""
-    allowed = {".mvn/jvm.config", ".mvn/maven.config",
+    allowed = {MQ_PERSISTENCE,
+               "ddd4j-samples/ddd4j-sample-spring/src/main/resources/application-catalog-reactive.properties",
+               "ddd4j-data/ddd4j-data-mq-store-panache/src/test/resources/application.properties",
+               "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/resources/META-INF/microprofile-config.properties",
+               "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/resources/application.properties",
+               ".mvn/jvm.config", ".mvn/maven.config",
                ".mvn/wrapper/maven-wrapper.properties",
                ".mvn/wrapper/MavenWrapperDownloader.java",
                "config/apache-2.0-header.txt",
@@ -871,7 +922,17 @@ def validate_platform_cdi_resources_only_on_jdk8(items: list[dict],
                            for jdk, file in zip(jdks, tests))):
             raise ValueError(f"stale JDK 8-only CDI descriptor evidence: {source}")
         assertion = item.get("assertion", "scope")
-        if assertion == "scope":
+        # Quarkus 1 只在基础模块发现独立事务拦截器，高两线直接使用 QuarkusTransaction。
+        transaction_descriptor = "ddd4j-data/ddd4j-data-panache/src/main/resources/META-INF/beans.xml"
+        if source == transaction_descriptor:
+            expected_test = ("ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/"
+                             "data/event/store/panache/PanacheManagedEventStoreTest.java")
+            if assertion != "independent-transaction" or test != expected_test:
+                raise ValueError(f"missing Panache transaction evidence: {source}")
+            markers = ("@QuarkusTest", "independentAppendSurvivesRollbackOfSuspendedTransaction()",
+                       "store.append(", "assertTrue(entityManager.isJoinedToTransaction())",
+                       ".rollback();", "assertEquals(event.getEventId(), store.read(")
+        elif assertion == "scope":
             markers = ("@QuarkusTest", "Arc.container()", "ApplicationScoped")
         elif assertion == "available":
             markers = ("@QuarkusTest", "Arc.container()", "isAvailable()")
@@ -1228,10 +1289,13 @@ def guice_module_rename(original, relocated, scope):
     return relocated.stem == target and relocated.parent == original.parent
 
 
-def validate_runtime_package_moves(moves, roots):
+def validate_runtime_package_moves(moves, roots, moved_on_all_lines=()):
     """固定各线上的 Java 类名和包位置，拒绝旧类和新类同时存在。"""
     paths = {}
     claimed = set()
+    synced = set(moved_on_all_lines)
+    if len(synced) != len(moved_on_all_lines) or not synced <= moves.keys():
+        raise ValueError("invalid common runtime package moves")
     pattern = r"(ddd4j-runtime/ddd4j-runtime-(\w+)/src/(main|test)/java/io/ddd4j/\2/)(?:\w+/)*\w+\.java"
     for old, new in moves.items():
         original, relocated = pathlib.PurePosixPath(old), pathlib.PurePosixPath(new)
@@ -1243,7 +1307,7 @@ def validate_runtime_package_moves(moves, roots):
                 or old == new or {old, new} & claimed):
             raise ValueError(f"invalid runtime package move: {old} -> {new}")
         claimed.update((old, new))
-        paths[old] = (old, new, old)
+        paths[old] = (new, new, new) if old in synced else (old, new, old)
         for root, actual in zip(roots, paths[old]):
             alternate = new if actual == old else old
             java_file = root / actual
@@ -1264,17 +1328,24 @@ def validate_runtime_package_moves(moves, roots):
 
 
 def validate_runtime_retirements(entries, roots):
-    """JDK 17 移除的入口必须消失。其余两线的实现和本线替代证据分别锁定。"""
+    """锁定各发行线的退役路径、替代实现和源码证据。"""
     retired = {}
+    jdks = ("8", "17", "21")
     for item in entries:
         path, replacement = item["path"], item["replacementOnJdk17"]
+        replaced = item.get("replacedOn", ["17"])
         pattern = r"(ddd4j-runtime/ddd4j-runtime-quarkus/src/(main|test)/java/io/ddd4j/quarkus/)(?:\w+/)*\w+\.java"
         match = re.fullmatch(pattern, path)
         if (not match or not re.fullmatch(pattern, replacement) or not replacement.startswith(match[1])
-                or path == replacement or path in retired or not item["reason"] or (roots[1] / path).exists()):
+                or path == replacement or path in retired or not item["reason"]
+                or not isinstance(replaced, list) or "17" not in replaced
+                or len(set(replaced)) != len(replaced) or not set(replaced) <= set(jdks)):
             raise ValueError(f"invalid runtime retirement: {path}")
-        for root, actual, jdk in zip(roots, (path, replacement, path), ("8", "17", "21")):
+        for root, jdk in zip(roots, jdks):
+            actual = replacement if jdk in replaced else path
             file = root / actual
+            if jdk in replaced and (root / path).exists():
+                raise ValueError(f"retired runtime source on JDK {jdk}: {path}")
             if not file.is_file() or hashlib.sha256(file.read_bytes()).hexdigest() != item["sha256ByJdk"][jdk]:
                 raise ValueError(f"stale JDK {jdk} runtime retirement evidence: {actual}")
         retired[path] = replacement
@@ -1290,7 +1361,8 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
     if policy.get("schemaVersion") != 1:
         raise ValueError("unsupported three-line policy schema")
-    moves = validate_runtime_package_moves(policy.get("runtimePackageMovesOnJdk17", {}), roots)
+    moves = validate_runtime_package_moves(policy.get("runtimePackageMovesOnJdk17", {}), roots,
+                                           policy.get("runtimePackageMovesOnAllLines", ()))
     retired = validate_runtime_retirements(policy.get("runtimeRetirementsOnJdk17", []), roots)
     validate_type_mappings(policy.get("typeMappings", []), roots)
     validate_platform_api_mappings(platform_api_mappings(policy), roots)
@@ -1337,9 +1409,12 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
     if errors:
         raise ValueError("\n".join(errors))
     dependency_configs, build_configs, tool_scripts, workflow_configs = configuration_mappings
+    if MQ_PERSISTENCE in build_configs:
+        validate_mq_persistence(roots)
     rows = []
     new_paths = {paths[1] for paths in moves.values()}
-    for path in sorted(set().union(*(snapshot.keys() for snapshot in snapshots)) - new_paths):
+    candidate_paths = set(moves).union(*(snapshot.keys() for snapshot in snapshots))
+    for path in sorted(candidate_paths - new_paths):
         actual_paths = runtime_paths(path, moves)
         values = [snapshot.get(actual) for snapshot, actual in zip(snapshots, actual_paths)]
         if values[0] == values[1] == values[2]:
@@ -1349,7 +1424,7 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
         evidence = ""
         if path in retired:
             status = "PLATFORM_ADAPTED"
-            evidence = "JDK 17 replacement: " + retired[path]
+            evidence = "runtime replacement: " + retired[path]
         elif category == "historical-document":
             status = "HISTORICAL"
         elif (category in ("product-document", "other")
@@ -1369,6 +1444,9 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
         elif path in dependency_configs:
             status = "PLATFORM_CONFIG"
             evidence = dependency_configs[path]["evidence"]
+        elif path == BASIC_QUARKUS_CONFIG and basic_quarkus_config_matches(roots):
+            status = "PLATFORM_CONFIG"
+            evidence = "Quarkus 1 excludes exactly the two legacy Quartz beans from the basic order sample"
         elif path in build_configs:
             status = "PLATFORM_CONFIG"
             evidence = build_configs[path]["evidence"]
@@ -1382,7 +1460,7 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
               and cdi_descriptor_platform_match(path, roots)):
             status = "PLATFORM_ADAPTED"
             evidence = "current CDI beans.xml: annotated discovery, empty body and exact Java EE/Jakarta EE schema"
-        elif helidon_cdi_service_platform_match(path, roots):
+        elif helidon_cdi_service_platform_match(path, roots, moves):
             status = "PLATFORM_ADAPTED"
             evidence = "current Helidon CDI SPI: exact provider and javax/Jakarta filename transition"
         elif path in platform and values[0] is None and values[1] is not None and values[2] is not None:
@@ -1644,10 +1722,10 @@ def validate_platform_content_mappings(mappings, roots: list[pathlib.Path]) -> d
             ("ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java",
              'new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:2.10.6"))\n            .withStartupTimeout(Duration.ofSeconds(60));',
              'new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:4.2.4"))\n            .withTmpFs(Map.of("/pulsar/data", "rw,mode=1777", "/pulsar/logs", "rw,mode=1777"));', ("2.0.x", "3.0.x")),
-            ("ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/MysqlEventStoreContainerSupport.java",
+            ("ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MysqlEventStoreContainerSupport.java",
              "import org.testcontainers.containers.MySQLContainer;",
              "import org.testcontainers.mysql.MySQLContainer;", ("3.0.x",)),
-            ("ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/MysqlEventStoreContainerSupport.java",
+            ("ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MysqlEventStoreContainerSupport.java",
              "static final MySQLContainer<?> MYSQL = new MySQLContainer<>(",
              "static final MySQLContainer MYSQL = new MySQLContainer(", ("3.0.x",)),
             ("ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/ApiVersionWebFilterTest.java",
@@ -1959,11 +2037,13 @@ def validate_platform_syntax_mappings(mappings, roots: list[pathlib.Path], moves
                     or low_source != source.removesuffix("Filter.java") + "Interceptor.java"
                     or (roots[0] / source).exists() or any((root / low_source).exists() for root in roots[1:])):
                 raise ValueError(f"invalid JDK 8 authentication source: {low_source}")
+        sources = list(runtime_paths(path, moves))
+        sources[0] = mapping.get("jdk8Source", sources[0])
         if (path.is_absolute() or ".." in path.parts or "*" in source
                 or "/src/main/java/" not in source or source in by_path
                 or evidence.is_absolute() or ".." in evidence.parts or "*" in test
                 or "/src/test/java/" not in test
-                or not all((root / (low_source if index == 0 else runtime_paths(path, moves)[index])).is_file()
+                or not all((root / sources[index]).is_file()
                            and (root / runtime_paths(evidence, moves)[index]).is_file()
                            for index, root in enumerate(roots))
                 or not isinstance(hashes, list) or len(hashes) != 3

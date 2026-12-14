@@ -24,12 +24,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| HTTP 失败后位置查询的返回值 | [GeoBaiduHttpContractTest](src/test/java/io/ddd4j/data/external/geo/GeoBaiduHttpContractTest.java) · `failedHttpResponseReturnsEmptyLocation` |
-| 提供方或 HTTP 出错时不缓存错误结果 | [BaiduRegionHttpContractTest](src/test/java/io/ddd4j/data/external/region/BaiduRegionHttpContractTest.java) · `providerErrorAndHttpFailureAreNotCached` |
+| HTTP 失败后位置查询的返回值 | [GeoBaiduHttpContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/geo/GeoBaiduHttpContractTest.java) · `failedHttpResponseReturnsEmptyLocation` |
+| 提供方或 HTTP 出错时不缓存错误结果 | [BaiduRegionHttpContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/region/BaiduRegionHttpContractTest.java) · `providerErrorAndHttpFailureAreNotCached` |
 
 ## 回归
 
-优先运行 [GeoBaiduHttpContractTest](src/test/java/io/ddd4j/data/external/geo/GeoBaiduHttpContractTest.java)、[BaiduRegionHttpContractTest](src/test/java/io/ddd4j/data/external/region/BaiduRegionHttpContractTest.java)。
+优先运行 [GeoBaiduHttpContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/geo/GeoBaiduHttpContractTest.java)、[BaiduRegionHttpContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-external/src/test/java/io/ddd4j/data/external/region/BaiduRegionHttpContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

@@ -74,8 +74,8 @@ public class GuiceDomainEventPublisher implements DomainEventPublisher {
      */
     @Override
     public void publish(Object event) {
-        if (event instanceof DomainEvent<?> domainEvent) {
-            publish(domainEvent);
+        if (event instanceof DomainEvent<?>) {
+            publish((DomainEvent<?>) event);
         } else if (Objects.nonNull(event)) {
             log.debug("Publishing Guice event: {}", event.getClass().getSimpleName());
             eventBus.post(event);

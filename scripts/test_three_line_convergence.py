@@ -64,48 +64,63 @@ class ThreeLineConvergenceTest(unittest.TestCase):
         del checks[name]
         self.assertEqual("BLOCKED", MODULE.combined_status(checks, "verify", True))
 
-    def test_jdk8_quarkus_durable_sample_requires_fresh_profile_report(self):
-        module = "ddd4j-samples/ddd4j-sample-quarkus-cqrs"
-        java_class = "io.ddd4j.sample.quarkus.cqrs.NativeSharedCqrsTest"
-        method = "durableSourceProjectionFailureRetryAndSparsePosition"
-        for mode in ("missing", "default", "stale", "skipped", "wrong-case", "native"):
+    def test_jdk8_quarkus_durable_sample_requires_all_current_reports(self):
+        catalog_module = "ddd4j-samples/ddd4j-sample-quarkus-cqrs"
+        storage_module = "ddd4j-data/ddd4j-data-event-store-panache"
+        catalog = "io.ddd4j.sample.quarkus.cqrs.QuarkusCatalogCqrsHttpTest"
+        storage = "io.ddd4j.data.projection.panache.QuarkusDurableProjectionIT"
+        postgres = "io.ddd4j.data.event.store.panache.PanacheEventStorePostgresIT"
+        catalog_case = "nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView"
+        storage_cases = ["historicalPositionFailureRollbackRetryAndSingleScheduler",
+                         "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"]
+        postgres_case = "payloadColumnShouldUseTextAndRoundTripTypedEvent"
+        for mode in ("missing-http", "missing-storage", "missing-postgres", "stale", "skipped", "wrong-case", "native"):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 stage = root / "evidence"
                 stage.mkdir()
-                target = "target" if mode == "default" else "target/durable-order"
-                directory = root / module / target / "surefire-reports"
-                directory.mkdir(parents=True)
-                report = directory / f"TEST-{java_class}.xml"
 
-                def run_profile(name, command, output, checks, cwd, env):
+                def reports_for(module, java_class, cases, skipped=False, stale=False):
+                    directory = root / module / "target/surefire-reports"
+                    directory.mkdir(parents=True, exist_ok=True)
+                    report = directory / f"TEST-{java_class}.xml"
+                    entries = "".join(
+                        f'<testcase name="{case}" classname="{java_class}">'
+                        + ('<skipped/>' if skipped else '') + '</testcase>' for case in cases)
+                    report.write_text(
+                        f'<testsuite name="{java_class}" tests="{len(cases)}" failures="0"'
+                        f' errors="0" skipped="{len(cases) if skipped else 0}">'
+                        + entries + '</testsuite>', encoding="utf-8")
+                    if stale:
+                        os.utime(report, ns=(1, 1))
+
+                def run_current(name, command, output, checks, cwd, env):
                     self.assertEqual(root, cwd)
-                    self.assertIn("-Pdurable-order", command)
-                    self.assertIn(f"-Dtest={java_class}", command)
+                    self.assertIn(f"{catalog_module},{storage_module}", command)
+                    self.assertIn(f"-Dtest={catalog}#{catalog_case},{storage}#"
+                                  + "+".join(storage_cases) + f",{postgres}#{postgres_case}", command)
                     self.assertIn("-am", command)
                     self.assertEqual("test", command[-1])
                     self.assertNotIn("clean", command)
-                    if mode != "missing":
-                        case = "anotherMethod" if mode == "wrong-case" else method
-                        skipped = int(mode == "skipped")
-                        report.write_text(
-                            f'<testsuite name="{java_class}" tests="1" failures="0" errors="0" skipped="{skipped}">'
-                            f'<testcase name="{case}" classname="{java_class}">'
-                            + ('<skipped/>' if skipped else '') + '</testcase></testsuite>',
-                            encoding="utf-8")
-                        if mode == "stale":
-                            os.utime(report, ns=(1, 1))
+                    if mode != "missing-http":
+                        reports_for(catalog_module, catalog, [catalog_case])
+                    if mode != "missing-storage":
+                        cases = [storage_cases[0], "anotherMethod"] if mode == "wrong-case" else storage_cases
+                        reports_for(storage_module, storage, cases,
+                                    skipped=mode == "skipped", stale=mode == "stale")
+                    if mode != "missing-postgres":
+                        reports_for(storage_module, postgres, [postgres_case])
                     checks[name] = {"status": "PASS", "artifacts": {}}
                     return True
 
                 checks = {}
-                with patch.object(MODULE, "execute", side_effect=run_profile):
+                with patch.object(MODULE, "execute", side_effect=run_current):
                     MODULE.verify_quarkus_sample_durable(root, stage, checks, {})
                 result = checks["quarkus-durable-sample-8"]
                 self.assertEqual("PASS" if mode == "native" else "FAIL", result["status"])
                 if mode == "native":
-                    self.assertEqual(1, result["testReports"]["executedTests"])
-                    self.assertEqual(1, len(result["artifacts"]))
+                    self.assertEqual(4, result["testReports"]["executedTests"])
+                    self.assertEqual(3, len(result["artifacts"]))
 
     def test_jdk8_mybatis_mysql_is_required(self):
         name = "mybatisplus-mysql-8"
@@ -115,13 +130,18 @@ class ThreeLineConvergenceTest(unittest.TestCase):
         del checks[name]
         self.assertEqual("BLOCKED", MODULE.combined_status(checks, "verify", True))
 
-    def test_jdk8_mybatis_mysql_requires_eight_fresh_named_cases_and_keeps_xml(self):
+    def test_jdk8_mybatis_mysql_requires_sixteen_fresh_named_cases_and_keeps_xml(self):
         module = "ddd4j-data/ddd4j-data-mybatisplus"
-        java_class = "io.ddd4j.data.mybatis.repository.MybatisAggregateRepositoryMySQLTest"
+        java_class = "io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepositoryMySQLTest"
         cases = ("saveInsertsNewAggregate", "updateByIdUpdatesExistingOnly",
                  "updateByIdDoesNotInsertWhenAbsent", "insertOrUpdateBehavesAsUpsert",
                  "deleteByIdRemovesRow", "originalModelAndQueryUsagePersistsWithoutCqrsInfrastructure",
-                 "originalQueriesConvertAndFillPersistedModels", "originalQueriesScopeRowsToCurrentTenant")
+                 "originalQueriesConvertAndFillPersistedModels", "originalQueriesScopeRowsToCurrentTenant",
+                 "domainAndPersistenceQueriesUseAnnotatedPrimaryKeyColumn",
+                 "listConversionUsesExistingDomainObjectMapper", "longInheritedIdsSupportBatchInsertUpdateAndUpsert",
+                 "manualTransactionRollsBackRepositoryAndAggregateBatches",
+                 "failedBatchRollsBackEarlierStatements", "batchOperationsPreserveNamedIdentityAndMappedBackfill",
+                 "conditionalUpdateAndDeleteUseMappedIdentity", "namedInheritedKeyIsMappedBackToOriginalDomainObject")
         for mode in ("missing", "stale", "skipped", "wrong-case", "extra-case", "maven-failure", "native"):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
@@ -165,7 +185,7 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                 result = checks[name]
                 self.assertEqual("PASS" if mode == "native" else "FAIL", result["status"])
                 if mode in ("native", "maven-failure"):
-                    self.assertEqual(8, result["testReports"]["executedTests"])
+                    self.assertEqual(16, result["testReports"]["executedTests"])
                     saved = stage / f"{name}-{report.name}"
                     self.assertEqual(report.read_bytes(), saved.read_bytes())
                     self.assertEqual(MODULE.sha256(saved), result["artifacts"][saved.name])
@@ -226,7 +246,7 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                 (root / "pom.xml").touch()
                 (root / "mvnw").touch()
             policy = base / "policy.json"
-            policy.touch()
+            policy.write_text("{}", encoding="utf-8")
 
             def fake_execute(name, command, stage, checks, **kwargs):
                 passed = not name.startswith("capacity-")
@@ -331,6 +351,25 @@ class ThreeLineConvergenceTest(unittest.TestCase):
             path.write_text(json.dumps(drifted), encoding="utf-8")
             self.assertEqual("FAIL", MODULE.scenario_matrix(base, roots)["status"])
 
+    def test_retired_esdb_names_require_exact_relational_successors(self):
+        """拒绝无关用例替代旧的因果元数据及批量冲突断言。"""
+        for scenario, former, successor in (
+            ("EVENTSTORE-ESDB-NATIVE-CAUSALITY", "causalityMetadataShouldRoundTripThroughBrokerStorage",
+             "causalityMetadataRoundTripsOnPostgres"),
+            ("EVENTSTORE-ESDB-NATIVE-VERSION-CONFLICT", "appendWithStaleVersionShouldRejectWithoutPartialWrites",
+             "staleVersionRejectsWithoutPartialWrites"),
+        ):
+            with self.subTest(scenario=scenario):
+                def row(case):
+                    return {"id": scenario,
+                            "lines": {v: {"status": "supported", "tests": ["StoreTest.java"]}
+                                      for _, v in MODULE.EXPECTED},
+                            "caseNames": {v: case for _, v in MODULE.EXPECTED}}
+
+                self.assertEqual([], MODULE.scenario_regressions([row(former)], [row(successor)]))
+                self.assertTrue(MODULE.scenario_regressions([row(former)], [row("unrelatedCase")]))
+                self.assertTrue(MODULE.scenario_regressions([row(successor)], [row(former)]))
+
     def test_scenario_baseline_rejects_identical_regressions_on_all_lines(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
@@ -426,7 +465,7 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                 (root / "pom.xml").touch()
                 (root / "mvnw").touch()
             policy = base / "policy.json"
-            policy.touch()
+            policy.write_text("{}", encoding="utf-8")
             baseline = base / "pinned.json"
             for phase in ("inventory", "verify"):
                 for condition in ("missing", "invalid", "valid", "drift"):
@@ -539,6 +578,29 @@ class ThreeLineConvergenceTest(unittest.TestCase):
             self.assertEqual(1, repeated["uniqueReports"])
             self.assertEqual(2, repeated["executedTests"])
 
+    def test_scheduled_outbox_requires_both_application_mapper_variants(self):
+        path = SOURCE.parent.parent / "verification/three-line-parity/scenario-matrix.json"
+        scenario = next(row for row in json.loads(path.read_text(encoding="utf-8"))["scenarios"]
+                        if row["id"] == "ORDER-JDBC-SCHEDULED-OUTBOX")
+        source = ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/"
+                  "SpringMQDeliveryIntegrationTest.java")
+        method = "springConfigurationMustDispatchAndCloseOwnedEntityManagers"
+        cases = [method + "(boolean)[1]", method + "(boolean)[2]"]
+        previous = json.loads(json.dumps(scenario))
+        for version in ("1.0.x", "2.0.x", "3.0.x"):
+            self.assertEqual(cases, MODULE.required_cases_for_file(scenario, version, source))
+            if version != "3.0.x":
+                previous["caseNames"][version][source] = [method]
+        self.assertEqual([], MODULE.scenario_regressions([previous], [scenario]))
+        for version in ("1.0.x", "2.0.x", "3.0.x"):
+            for missing in cases:
+                with self.subTest(version=version, missing=missing):
+                    reduced = json.loads(json.dumps(scenario))
+                    reduced["caseNames"][version][source].remove(missing)
+                    reduced["caseNames"][version][source].append("unrelatedCase")
+                    issues = MODULE.scenario_regressions([previous], [reduced])
+                    self.assertTrue(any(missing in issue for issue in issues), issues)
+
     def test_scenario_execution_requires_the_mapped_case_not_only_its_class(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -573,6 +635,40 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                 '</testsuite>', encoding="utf-8")
             self.assertEqual("PASS", MODULE.scenario_test_reports(
                 root, scenarios, "2.0.x", 0)["status"])
+
+    def test_scenario_requires_each_named_case_in_its_own_test_class(self):
+        first = "core/src/test/java/example/FirstTest.java"
+        second = "storage/src/test/java/example/SecondTest.java"
+        versions = [version for _, version in MODULE.EXPECTED]
+        scenario = {
+            "id": "CORE-AND-STORAGE",
+            "lines": {version: {"status": "supported", "tests": [first, second]} for version in versions},
+            "caseNames": {version: {first: ["firstCase"], second: ["secondCase"]} for version in versions},
+        }
+        data = {"scenarios": [scenario]}
+        self.assertEqual(([scenario], []), MODULE.validate_scenarios(data))
+        del scenario["caseNames"]["2.0.x"][second]
+        with self.assertRaisesRegex(ValueError, "each mapped test file"):
+            MODULE.validate_scenarios(data)
+        scenario["caseNames"]["2.0.x"][second] = ["secondCase"]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            def write_report(module, class_name, case_name):
+                reports = root / module / "target/surefire-reports"
+                reports.mkdir(parents=True, exist_ok=True)
+                (reports / f"TEST-{class_name}.xml").write_text(
+                    f'<testsuite name="{class_name}" tests="1">'
+                    f'<testcase name="{case_name}" classname="{class_name}"/>'
+                    '</testsuite>', encoding="utf-8")
+
+            write_report("core", "example.FirstTest", "secondCase")
+            write_report("storage", "example.SecondTest", "firstCase")
+            result = MODULE.scenario_test_reports(root, [scenario], "2.0.x", 0)
+            self.assertEqual("FAIL", result["status"])
+            self.assertEqual(2, len(result["issues"]))
+            write_report("core", "example.FirstTest", "firstCase")
+            write_report("storage", "example.SecondTest", "secondCase")
+            self.assertEqual("PASS", MODULE.scenario_test_reports(root, [scenario], "2.0.x", 0)["status"])
 
     def test_scenario_execution_rejects_inconsistent_or_unrelated_xml(self):
         with tempfile.TemporaryDirectory() as temporary:

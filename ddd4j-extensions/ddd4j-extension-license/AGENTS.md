@@ -25,11 +25,11 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 许可签发、安装、校验及结果缓存 | [LicenseKitTest](src/test/java/io/ddd4j/extension/license/LicenseKitTest.java) · `shouldGenerateInstallVerifyAndCacheLicenseEndToEnd` |
-| 缺少机器序列号时报告许可不匹配 | [CustomLicenseManagerContractTest](src/test/java/io/ddd4j/extension/license/manager/CustomLicenseManagerContractTest.java) · `missingMachineSerialNumberReportsLicenseMismatch` |
+| 缺少机器序列号时报告许可不匹配 | [CustomLicenseManagerContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-extensions/ddd4j-extension-license/src/test/java/io/ddd4j/extension/license/manager/CustomLicenseManagerContractTest.java) · `missingMachineSerialNumberReportsLicenseMismatch` |
 
 ## 回归
 
-优先运行 [LicenseKitTest](src/test/java/io/ddd4j/extension/license/LicenseKitTest.java)、[CustomLicenseManagerContractTest](src/test/java/io/ddd4j/extension/license/manager/CustomLicenseManagerContractTest.java)。
+优先运行 [LicenseKitTest](src/test/java/io/ddd4j/extension/license/LicenseKitTest.java)、[CustomLicenseManagerContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-extensions/ddd4j-extension-license/src/test/java/io/ddd4j/extension/license/manager/CustomLicenseManagerContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

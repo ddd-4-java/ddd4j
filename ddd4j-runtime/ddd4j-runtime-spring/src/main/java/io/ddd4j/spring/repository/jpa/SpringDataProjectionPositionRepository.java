@@ -14,7 +14,7 @@
  */
 package io.ddd4j.spring.repository.jpa;
 
-import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
+import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

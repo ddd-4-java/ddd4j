@@ -8,7 +8,7 @@
 
 Helidon MP 的 CDI 扩展、配置与显式投影。Helidon MP 依赖 CDI Extension 的发现和生命周期，SE 由应用显式创建组件。两条入口共享核心契约，装配方式与资源所有权分别核实。
 
-本指南适用于 2.0.x（JDK 17）。MP 扩展入口见 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+按[三线兼容与依赖维护](../../AGENTS.md#dependency-guide)核对目标发行线的 JDK 和宿主 API。MP 扩展入口见 [Ddd4jHelidonExtension](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -21,7 +21,7 @@ flowchart TB
 
 ### CDI 部署完成后如何组装与回收
 
-[Ddd4jHelidonExtension.start](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 观察 `AfterDeploymentValidation`。[HelidonBeanResolver](src/main/java/io/ddd4j/helidon/extension/HelidonBeanResolver.java) 帮它选择 CDI Bean，已有 `CommandBus` 会被采用，否则以发现的命令执行器构建默认总线。扩展注册 readiness，启动 [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)，再按显式配置启动视图管理器。任一步失败都会进入该扩展的停止路径。
+[Ddd4jHelidonExtension.start](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 观察 `AfterDeploymentValidation`。[HelidonBeanResolver](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/HelidonBeanResolver.java) 帮它选择 CDI Bean，已有 `CommandBus` 会被采用，否则以发现的命令执行器构建默认总线。扩展注册 readiness，启动 [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)，再按显式配置启动视图管理器。任一步失败都会进入该扩展的停止路径。
 
 CDI 查到的 Bean 引用及其创建上下文由扩展按生命周期管理。请求主体则在请求发生时查找。修改扩展发现、默认实现或关闭逻辑时，沿这条部署链找所有者。HTTP 请求与响应的成对清理可对照 [Ddd4jHelidonResponseFilter](../../ddd4j-web/ddd4j-web-helidon/src/main/java/io/ddd4j/web/helidon/Ddd4jHelidonResponseFilter.java)，其生命周期只覆盖一次请求。
 
@@ -31,21 +31,21 @@ CDI 查到的 Bean 引用及其创建上下文由扩展按生命周期管理。�
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| CDI 回调与引用管理 | [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)、[HelidonBeanResolver](src/main/java/io/ddd4j/helidon/extension/HelidonBeanResolver.java) | 按部署解析原始及泛型 Bean 并去重。扩展停止或启动失败时取回本次持有的创建上下文，逐一释放 |
-| MP 容器入口 | [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)、[Ddd4jHelidonConfig](src/main/java/io/ddd4j/helidon/Ddd4jHelidonConfig.java) | 核实服务注册、配置键及 CDI 启停阶段 |
-| 运行时与命令 | [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)、[HelidonCommandBus](src/main/java/io/ddd4j/helidon/command/HelidonCommandBus.java) | 区分 CDI 中已有总线与独立工厂 |
-| 显式投影 | [HelidonProjectionViewManager](src/main/java/io/ddd4j/helidon/projection/HelidonProjectionViewManager.java)、[HelidonProjectionScheduler](src/main/java/io/ddd4j/helidon/scheduler/HelidonProjectionScheduler.java) | 核实视图来源、持久位置和调度所有权 |
+| CDI 回调与引用管理 | [Ddd4jHelidonExtension](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)、[HelidonBeanResolver](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/HelidonBeanResolver.java) | 按部署解析原始及泛型 Bean 并去重。扩展停止或启动失败时取回本次持有的创建上下文，逐一释放 |
+| MP 容器入口 | [Ddd4jHelidonExtension](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)、[Ddd4jHelidonConfig](src/main/java/io/ddd4j/helidon/Ddd4jHelidonConfig.java) | 核实服务注册、配置键及 CDI 启停阶段 |
+| 运行时与命令 | [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)、[HelidonCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/command/HelidonCommandBus.java) | 区分 CDI 中已有总线与独立工厂 |
+| 显式投影 | [HelidonProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/projection/HelidonProjectionViewManager.java)、[HelidonProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/scheduler/HelidonProjectionScheduler.java) | 核实视图来源、持久位置和调度所有权 |
 | 就绪检查 | [HelidonReadinessHealthCheck](src/main/java/io/ddd4j/helidon/health/HelidonReadinessHealthCheck.java) | 核实扩展登记的注册表和实际健康报告 |
 
 ## 三、本模块的六项职责与行为契约
 
 | 必备目录 | 负责的行为 | 主要契约或实现 | 本模块源码 |
 |---|---|---|---|
-| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [HelidonCommandBus](src/main/java/io/ddd4j/helidon/command/HelidonCommandBus.java) |
-| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher` | [HelidonDomainEventPublisher](src/main/java/io/ddd4j/helidon/event/HelidonDomainEventPublisher.java) |
+| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [HelidonCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/command/HelidonCommandBus.java) |
+| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher` | [HelidonDomainEventPublisher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/event/HelidonDomainEventPublisher.java) |
 | `i18n` | 解析语言和消息，装配框架消息源 | `I18nProvider` | [HelidonI18nProvider](src/main/java/io/ddd4j/helidon/i18n/HelidonI18nProvider.java) |
-| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [HelidonProjectionViewManager](src/main/java/io/ddd4j/helidon/projection/HelidonProjectionViewManager.java) |
-| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [HelidonProjectionScheduler](src/main/java/io/ddd4j/helidon/scheduler/HelidonProjectionScheduler.java) |
+| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [HelidonProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/projection/HelidonProjectionViewManager.java) |
+| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [HelidonProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/scheduler/HelidonProjectionScheduler.java) |
 | `subject` | 取得请求身份并接入配置的认证后端 | `SubjectProvider` | [HelidonSubjectProvider](src/main/java/io/ddd4j/helidon/subject/HelidonSubjectProvider.java) |
 
 MP 通过 BeanManager 的 CDI 事件能力发布领域事件，SE 路径按实际工厂与应用接线核实。
@@ -56,7 +56,7 @@ MP 通过 BeanManager 的 CDI 事件能力发布领域事件，SE 路径按实�
 
 ## 四、Helidon 的装配入口与生命周期
 
-MP 通过 [Ddd4jHelidonExtension](src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 接入 CDI 生命周期，由 [Extension 服务文件](src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension) 注册。运行时装配、启动与释放逻辑均在 `extension`。根包还保留 `Ddd4jHelidonConfig` 与 `Ddd4jHelidonRuntime`。
+MP 通过 [Ddd4jHelidonExtension](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 接入 CDI 生命周期，由 [Extension 服务文件](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension) 注册。运行时装配、启动与释放逻辑均在 `extension`。根包还保留 `Ddd4jHelidonConfig` 与 `Ddd4jHelidonRuntime`。
 
 MP 使用 `ddd4j.cqrs.projection.enabled=true` 显式启用投影并提供事件来源、持久位置和视图。SE 保留公开工厂和应用手动接线。扩展启动失败时释放已取得的引用，关闭多个资源时保留首个失败并继续释放余项。移动扩展类时必须同步 SPI 文件中的完整类名。
 
@@ -70,7 +70,7 @@ MP 使用 `ddd4j.cqrs.projection.enabled=true` 显式启用投影并提供事件
 
 MP 显式设置 `ddd4j.cqrs.projection.enabled=true` 后，检查应用提供的事件来源、持久位置与业务视图。SE 由应用手动装配并管理生命周期。启动失败要回滚已取得的运行时引用，关闭多个资源时保留首个失败并继续释放其余资源。
 
-相关实现见 [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)、[HelidonProjectionViewManager](src/main/java/io/ddd4j/helidon/projection/HelidonProjectionViewManager.java)、[HelidonProjectionScheduler](src/main/java/io/ddd4j/helidon/scheduler/HelidonProjectionScheduler.java)。
+相关实现见 [Ddd4jHelidonRuntime](src/main/java/io/ddd4j/helidon/Ddd4jHelidonRuntime.java)、[HelidonProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/projection/HelidonProjectionViewManager.java)、[HelidonProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/scheduler/HelidonProjectionScheduler.java)。
 
 ```mermaid
 flowchart TB
@@ -161,17 +161,17 @@ io.ddd4j.helidon
 
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
-| 扩展生命周期 | [Ddd4jHelidonExtensionTest](src/test/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtensionTest.java)、[HelidonServerBootTest](src/test/java/io/ddd4j/helidon/HelidonServerBootTest.java) | 原生发现、已有 Bean、失败回滚与清理顺序 |
-| 配置和持久投影 | [Ddd4jHelidonConfigTest](src/test/java/io/ddd4j/helidon/Ddd4jHelidonConfigTest.java)、[HelidonExplicitProjectionTest](src/test/java/io/ddd4j/helidon/HelidonExplicitProjectionTest.java) | 缺少配置和显式启用但无存储的场景 |
-| 命令与事件 | [HelidonCommandBusTest](src/test/java/io/ddd4j/helidon/command/HelidonCommandBusTest.java)、[HelidonDomainEventPublisherTest](src/test/java/io/ddd4j/helidon/event/HelidonDomainEventPublisherTest.java) | 执行器来源和领域事件交付 |
+| 扩展生命周期 | [Ddd4jHelidonExtensionTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtensionTest.java)、[HelidonServerBootTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/HelidonServerBootTest.java) | 原生发现、已有 Bean、失败回滚与清理顺序 |
+| 配置和持久投影 | [Ddd4jHelidonConfigTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/Ddd4jHelidonConfigTest.java)、[HelidonExplicitProjectionTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/HelidonExplicitProjectionTest.java) | 缺少配置和显式启用但无存储的场景 |
+| 命令与事件 | [HelidonCommandBusTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/command/HelidonCommandBusTest.java)、[HelidonDomainEventPublisherTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/event/HelidonDomainEventPublisherTest.java) | 执行器来源和领域事件交付 |
 | 运行时与健康 | [Ddd4jHelidonRuntimeTest](src/test/java/io/ddd4j/helidon/Ddd4jHelidonRuntimeTest.java)、[Ddd4jHelidonReadinessHealthCheckTest](src/test/java/io/ddd4j/helidon/health/Ddd4jHelidonReadinessHealthCheckTest.java) | 默认贡献者与报告映射 |
-| 投影契约 | [HelidonCqrsRuntimeContractTest](src/test/java/io/ddd4j/helidon/projection/HelidonCqrsRuntimeContractTest.java) | 检查点、调度与视图启停 |
+| 投影契约 | [HelidonCqrsRuntimeContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/projection/HelidonCqrsRuntimeContractTest.java) | 检查点、调度与视图启停 |
 
 ### 10.2 目录与消费方检查
 
 [布局脚本](../../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../../.github/workflows/verify.yml)，检查本模块六项必备职责、部分类型归属、空目录、旧包残留与物理路径。第九节中的职责边界、容器发现和资源所有权还需结合源码与本模块用例判断。
 
-调整公开依赖时核对[本模块独立消费 POM](../ddd4j-runtime-testkit/src/test/resources/convergence-consumers/helidon/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
+调整公开依赖时核对[本模块独立消费 POM](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/helidon/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
 
 ### 10.3 验证命令
 

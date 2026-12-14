@@ -22,6 +22,7 @@ import io.ddd4j.mq.message.MessageHeaders;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -132,7 +133,7 @@ class RabbitMQAdapterContractTest {
             }).when(ch).addReturnListener(any(ReturnCallback.class));
             doAnswer(invocation -> {
                 ReturnCallback callback = listenerByChannel.get(ch);
-                if (callback != null) {
+                if (Objects.nonNull(callback)) {
                     AMQP.BasicProperties returnedProperties = new AMQP.BasicProperties.Builder()
                             .messageId("message-unroutable")
                             .build();

@@ -52,7 +52,7 @@ flowchart LR
     Retry --> Dispatcher
 ```
 
-[`OrderApplicationService`](../../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/application/OrderApplicationService.java) 是共享订单应用入口；[`MQOutboxDispatcher`](../../ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxDispatcher.java) 负责已持久化消息的调度。需要数据库原子性的场景必须注入并验证真实事务端口；默认的非事务构造路径不能证明订单与 Outbox 同事务。Broker 原生行为、容器启动、云服务和生产环境分别验收，不因模块或样例存在而自动视为已验证。
+[`CatalogService`](../../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java) 是共享订单应用入口；[`MQOutboxDispatcher`](../../ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxDispatcher.java) 负责已持久化消息的调度。需要数据库原子性的场景必须注入并验证真实事务端口；默认的非事务构造路径不能证明订单与 Outbox 同事务。Broker 原生行为、容器启动、云服务和生产环境分别验收，不因模块或样例存在而自动视为已验证。
 
 ## 构建与验证入口
 

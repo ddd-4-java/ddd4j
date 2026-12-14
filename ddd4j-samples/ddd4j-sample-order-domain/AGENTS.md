@@ -2,7 +2,7 @@
 
 ## 同一笔支付由哪个对象决定结果
 
-[TradeOrder.confirmPayment](src/main/java/io/ddd4j/sample/order/domain/model/TradeOrder.java) 接收分值金额和支付时间。待支付订单只有在实付等于总额扣商家优惠后才能确认。首次成功返回带有 [TradeOrderPaymentConfirmed](src/main/java/io/ddd4j/sample/order/domain/event/TradeOrderPaymentConfirmed.java) 的新订单。已确认且金额相同的重复调用直接返回原对象。其他状态或金额冲突由 [TradeOrderStateConflict](src/main/java/io/ddd4j/sample/order/domain/exception/TradeOrderStateConflict.java) 表达。这项约定同时决定了下游应该更新几次、发布几次事件。
+[TradeOrder.confirmPayment](src/main/java/io/ddd4j/sample/order/domain/model/TradeOrder.java) 接收分值金额和支付时间。待支付订单只有在实付等于总额扣商家优惠后才能确认。首次成功返回带有 [TradeOrderPaymentConfirmed](src/main/java/io/ddd4j/sample/order/domain/event/TradeOrderPaymentConfirmed.java) 的新订单。已确认且金额相同的重复调用直接返回原对象。其他状态或金额冲突由 [TradeOrderStateConflict](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/exception/TradeOrderStateConflict.java) 表达。这项约定同时决定了下游应该更新几次、发布几次事件。
 
 [CatalogService.confirmPayment](../ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java) 在仓储事务里装载聚合并调用这个方法。HTTP 幂等键能挡住部分重复请求，领域判断仍对所有调用者成立，包括命令执行器。修改金额、状态或重复支付规则，应先在这里定义合法转换，再让持久化和 API 适配消费结果。
 

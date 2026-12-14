@@ -44,7 +44,7 @@ Config saved = configs.withRepository(() -> {
 
 ## 排查顺序
 
-普通聚合仓储与事件流仓储各自维护持久化契约。处理租户主键或字段监听器的问题时，先用普通实体读写定位。
+[JPA 事件仓储](../ddd4j-data-event-store-jpa/AGENTS.md) 通过 `BaseRepositoryImpl` 复用行插入、条件计数和映射。`JpaAggregateRepository.findList(query, limit)` 保留查询排序并限制结果数，供游标读取使用。事件仓储限制历史改写，普通业务仓储仍可更新与逻辑删除。`requireTransaction` 校验参与事务，`executeIndependent` 只管理自行开启的本地事务，两者都不负责关闭宿主的 `EntityManager`。
 
 ## 业务表审计与删除标记
 

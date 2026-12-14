@@ -92,7 +92,7 @@ class DropwizardCommandBusTest {
      */
     @AfterAll
     static void stopDropwizard() {
-        if (support != null) {
+        if (Objects.nonNull(support)) {
             support.after();
         }
     }

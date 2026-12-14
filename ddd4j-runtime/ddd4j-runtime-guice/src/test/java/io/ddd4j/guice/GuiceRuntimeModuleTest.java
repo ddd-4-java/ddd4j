@@ -15,6 +15,7 @@
 package io.ddd4j.guice;
 
 
+import java.util.Arrays;
 import io.ddd4j.guice.module.GuiceCacheModule;
 import io.ddd4j.guice.module.GuiceCryptoModule;
 import io.ddd4j.guice.module.GuiceDddModule;
@@ -187,7 +188,10 @@ class GuiceRuntimeModuleTest {
     @Test
     void i18nProviderResolvesBundles() {
         Injector injector = Guice.createInjector(GuiceDddModule.basic());
-        RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class), injector.getInstance(SubjectProvider.class));
+        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
+            RuntimeFixtures.assertRequestProviders(injector.getInstance(I18nProvider.class),
+                    injector.getInstance(SubjectProvider.class));
+        }
         GuiceI18nProvider provider = new GuiceI18nProvider();
 
         assertEquals("Plain message", provider.getMessage("plain"));
@@ -242,7 +246,7 @@ class GuiceRuntimeModuleTest {
             publisher.publish(domainEvent);
             publisher.publish((Object) null);
 
-            assertEquals(List.of(plainEvent, domainEvent), received);
+            assertEquals(Arrays.asList(plainEvent, domainEvent), received);
         }
     }
 

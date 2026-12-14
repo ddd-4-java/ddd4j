@@ -37,7 +37,7 @@ place 在事务里读取商品并保存订单，事务成功返回后发布 Trad
 |---|---|
 | [CatalogService](src/main/java/io/ddd4j/sample/order/app/CatalogService.java) | 从应用操作追到事务、聚合读取和仓储写入。检查异常时记录本次操作涉及哪些聚合。 |
 | [CatalogCommands](src/main/java/io/ddd4j/sample/order/app/executor/CatalogCommands.java) | 写请求的数据形态由命令约定。调整字段时，同时看调用端如何构造和应用服务如何消费。 |
-| [TradeOrderIntegrationEventMapper](src/main/java/io/ddd4j/sample/order/app/integration/TradeOrderIntegrationEventMapper.java) | 领域事件对外暴露时在这里映射。改变集成事件载荷先核对事件类型、标识和下游读取字段。 |
+| [TradeOrderIntegrationEventMapper](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/integration/TradeOrderIntegrationEventMapper.java) | 领域事件对外暴露时在这里映射。改变集成事件载荷先核对事件类型、标识和下游读取字段。 |
 
 ## 排查顺序
 

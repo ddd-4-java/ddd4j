@@ -346,7 +346,8 @@ public class CatalogApi implements CatalogEndpoints {
         } catch (TradeOrderStateConflict ex) {
             return reply(409, Map.of("error", ex.getMessage()));
         } catch (NoSuchElementException ex) {
-            return reply(404, Map.of("error", ex.getMessage()));
+            String message = Optional.ofNullable(ex.getMessage()).orElse("记录不存在或规格在此门店不可售");
+            return reply(404, Map.of("error", message));
         } catch (DuplicateTradeKey ex) {
             return reply(409, Map.of("error", ex.getMessage()));
         }

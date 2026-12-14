@@ -126,13 +126,13 @@ public final class MQClientLifecycle implements AutoCloseable {
             try {
                 resource.closeAction.run();
             } catch (RuntimeException exception) {
-                if (aggregate == null) {
+                if (Objects.isNull(aggregate)) {
                     aggregate = new IllegalStateException("Failed to close one or more MQ resources");
                 }
                 aggregate.addSuppressed(new IllegalStateException(resource.name, exception));
             }
         }
-        if (aggregate != null) {
+        if (Objects.nonNull(aggregate)) {
             throw aggregate;
         }
     }

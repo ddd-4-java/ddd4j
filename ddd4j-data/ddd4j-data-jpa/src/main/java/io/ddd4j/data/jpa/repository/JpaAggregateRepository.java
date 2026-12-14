@@ -22,9 +22,10 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
-import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.data.jpa.repository.internal.JpaCriteriaQueries;
+import io.ddd4j.kit.lang.BeanKit;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.Tuple;
@@ -35,6 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.Serializable;
 import java.lang.reflect.AnnotatedElement;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -76,6 +78,63 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
         super(Scope.GLOBAL, modelClass, persistenceObjectClass);
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
         registerToRegistry();
+    }
+
+    /**
+     * 允许已加入的托管事务或活动的资源本地事务。仅支持 JTA 的调用方需单独检查是否加入事务。
+     * @param entityManager 当前工作单元
+     * @param message 缺少事务时的诊断信息
+     */
+    public static void requireTransaction(EntityManager entityManager, String message) {
+        Objects.requireNonNull(entityManager, "entityManager must not be null");
+        if (!hasActiveBusinessTransaction(entityManager)) {
+            throw new IllegalStateException(message);
+        }
+    }
+
+    private static boolean hasActiveBusinessTransaction(EntityManager entityManager) {
+        if (entityManager.isJoinedToTransaction()) {
+            return true;
+        }
+        try {
+            return entityManager.getTransaction().isActive();
+        } catch (IllegalStateException exception) {
+            return false;
+        }
+    }
+
+    /**
+     * 只提交自己开启的事务。检测到宿主事务时，在执行任何写入之前拒绝操作。
+     * @param entityManager 未开启本地事务的实体管理器
+     * @param conflict 活动事务与当前操作冲突时的诊断信息
+     * @param action 本次独立操作
+     * @param <T> 返回类型
+     * @return 提交成功后的结果
+     */
+    public static <T> T executeIndependent(EntityManager entityManager, String conflict, Supplier<T> action) {
+        Objects.requireNonNull(entityManager, "entityManager must not be null");
+        Objects.requireNonNull(action, "action must not be null");
+        EntityTransaction transaction = entityManager.getTransaction();
+        if (transaction.isActive()) {
+            throw new IllegalStateException(conflict);
+        }
+        try {
+            transaction.begin();
+            T result = action.get();
+            transaction.commit();
+            return result;
+        } catch (RuntimeException | Error failure) {
+            try {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+            } catch (RuntimeException | Error cleanup) {
+                if (failure != cleanup) {
+                    failure.addSuppressed(cleanup);
+                }
+            }
+            throw failure;
+        }
     }
 
     /**
@@ -351,6 +410,19 @@ public abstract class JpaAggregateRepository<M extends AggregateRoot<?>, P, Q ex
     @Override
     public List<M> findList(Query<M> query) {
         return read(query, 0, -1, false);
+    }
+
+    /**
+     * 按游标查询指定数量的对象。沿用普通条件和排序，无需额外统计总数。
+     * @param query 包含游标边界及排序的查询
+     * @param limit 最大返回条数
+     * @return 满足条件的领域对象
+     */
+    public List<M> findList(Query<M> query, int limit) {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("limit must be positive");
+        }
+        return read(query, 0, limit, false);
     }
 
     private List<M> read(Query<M> query, long offset, long limit, boolean paged) {

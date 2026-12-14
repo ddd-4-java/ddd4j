@@ -33,6 +33,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.Set;
 
@@ -95,7 +96,7 @@ class DropwizardCommandBusIT {
     /** 释放测试资源，调用 <code>support.after</code>。 */
     @AfterAll
     static void stopDropwizard() {
-        if (support != null) {
+        if (Objects.nonNull(support)) {
             support.after();
         }
     }

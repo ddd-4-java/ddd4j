@@ -5,6 +5,7 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.ddd.event.*;
 import io.ddd4j.data.event.store.jpa.fixture.TransactionBusinessEntity;
@@ -143,7 +144,7 @@ class JpaSpringParticipationIT {
     private static long eventCount(EntityManager verifier, String id) {
         return verifier.createQuery(
                         "select count(e) from StoredEventEntity e where e.aggregateId = :aggregateId", Long.class)
-                .setParameter("aggregateId", id)
+                .setParameter("aggregateId", new TestAggregateRootId(id).asTypedString())
                 .getSingleResult();
     }
 

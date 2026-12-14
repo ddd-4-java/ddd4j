@@ -1,16 +1,13 @@
 # 三线历史证据索引
 
-历史报告保留在原所属发布线。本页只定位来源，不把历史结论作为本轮收敛的验证结果。
+历史报告可从各来源版本的 Git 提交查阅。本页只定位来源，不把历史结论作为本轮收敛的验证结果。
 
-三线保留的 `.superpowers/`、`docs/superpowers/`、fuin API 参考文档中的历史记录，
+各线曾记录在 `.superpowers/`、`docs/superpowers/`、fuin API 参考文档中的历史资料，
 以及 1.0.x 的定期生态架构分析、Cloud/Shiro/TrueLicense 审计和 3.0.x 的 2026-09 发版说明，
-统一列在[逐文件历史证据索引](../../verification/three-line-parity/historical-evidence-index.json)。
-正在执行的[三线产品收敛计划](plans/2026-10-10-three-line-product-convergence.md)持续更新，不属于不可变历史证据，因此不收入该 JSON 索引；计划原文仍在三条分支保留。
-索引记录所属线、原路径、最后修改提交及时间、内容 SHA-256；各线原文仍在原分支。
-这些按时间和检出状态写成的审计、迁移证据与发版说明只保留在来源线；当前支持范围、依赖版本和验收状态须以本轮检查及现行产品文档为准。
-执行 `python3 scripts/build-historical-evidence-index.py --roots ROOT8 ROOT17 ROOT21
---output verification/three-line-parity/historical-evidence-index.json --check`
-可核对索引是否随历史资料变化而更新。
+统一列在[逐文件历史证据索引](https://github.com/ddd-4-java/ddd4j/blob/feature/2.0.x/verification/three-line-parity/historical-evidence-index.json)。
+正在执行的[三线产品收敛计划](plans/2026-10-10-three-line-product-convergence.md)持续更新，不属于不可变历史证据，因此不收入该 JSON 索引；当前四个分支使用同一计划正文。
+索引记录所属线、原路径、最后修改提交及时间、内容 SHA-256。各线历史差异及移出当前树的记录可按来源提交和路径查阅。当前支持范围、依赖版本和验收状态以现行产品文档及对应验证结果为准。
+验收时从 `feature/2.0.x` 的仓库根执行三线收敛检查。检查器从三线策略读取冻结提交，逐项核对索引中的来源提交、日期与内容哈希。
 
 | 资料 | 原所属线 | 可定位的版本与路径 | 本轮状态 |
 |---|---|---|---|
@@ -19,22 +16,22 @@
 | 2026-10-06 生态架构检出分析 | 1.0.x | `fafcbbde0c1b955a09561275de4f2f3564263a00` 的 `docs/ECOSYSTEM-ARCHITECTURE.md`；文件 SHA-256 `e38f3dcbe4f2703c7eb3d80e47f10c03b7a2aec8bdd0f6545e47cae6db040aa1` | 特定日期、特定本地检出与外部仓库版本的历史分析；不作为本轮三线支持矩阵或当前版本事实源。 |
 
 
-八篇 fuin API 模式参考文档的 `## 落地计划` 是按发布线保留的历史任务记录。以下摘要仅锁定这些段落；其余产品正文在三线逐字比对。
+八篇 fuin API 模式参考文档的 `## 落地计划` 是按发布线形成的历史任务记录。以下摘要记录文档对齐前各线的历史段落；当前正文按 2.0.x 基线统一。
 
 | 资料 | 原所属线 | 可定位的版本与路径 | 本轮状态 |
 |---|---|---|---|
-| `docs/reference/fuin-api-patterns/01-aggregate-root.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `4795412de4121eab8a2c1fbd6441c82d09705fe5e482dfd8793a03fb3cef659e`；`2.0.x` 段落 SHA-256 `3e4d342fa9e0ab82e478b1e82415a8c64394842d1caa372f4465602d41e51a71`；`3.0.x` 段落 SHA-256 `3e4d342fa9e0ab82e478b1e82415a8c64394842d1caa372f4465602d41e51a71` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
-| `docs/reference/fuin-api-patterns/02-entity-id-path.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `5c9c6565578fc9a8db544a63ebb1306f9525fbbef836a08d5b097bd66c941bba`；`2.0.x` 段落 SHA-256 `6b8669b58e3a94abc5a90aeae1e867dc6ccec5b9b300e6e419a28d0fd98e57a0`；`3.0.x` 段落 SHA-256 `6b8669b58e3a94abc5a90aeae1e867dc6ccec5b9b300e6e419a28d0fd98e57a0` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
-| `docs/reference/fuin-api-patterns/03-domain-event.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `a9bbb812395039ccfc53552fb1d2567ff9f0af5efb7a9514c85b02fbbc231265`；`2.0.x` 段落 SHA-256 `01efff68dacc9b6d46dfa44f7c3ec117fd42ad7e42f123f9a63da95cf47db399`；`3.0.x` 段落 SHA-256 `01efff68dacc9b6d46dfa44f7c3ec117fd42ad7e42f123f9a63da95cf47db399` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
-| `docs/reference/fuin-api-patterns/04-event-sourcing-repository.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `16c9855433a0a0224053a251405bde822633205e2ac4d00a1e1755d1278bcfe6`；`2.0.x` 段落 SHA-256 `8aa18a9794310b9fa469212a006adc0353af42f7c16ac0cf026c53fcd5726f71`；`3.0.x` 段落 SHA-256 `8aa18a9794310b9fa469212a006adc0353af42f7c16ac0cf026c53fcd5726f71` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
-| `docs/reference/fuin-api-patterns/05-event-store.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `b0b6281b0ede461c9f1938a890e11e4c22aeb09cbaa80839b7381009c05cc84f`；`2.0.x` 段落 SHA-256 `15724914698fa85143f7d1aa463b053e2e2a0b7404dbff73f832e775616335f8`；`3.0.x` 段落 SHA-256 `15724914698fa85143f7d1aa463b053e2e2a0b7404dbff73f832e775616335f8` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
-| `docs/reference/fuin-api-patterns/06-cqrs-command.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `ae94fb29e3633261a28842aab524681de5a3e085a77ca8e3695847f0fe665a58`；`2.0.x` 段落 SHA-256 `3f1f256e82e1f40f9a784298ef446e81a713c6ea64650d2d16f5d30127ffd9c0`；`3.0.x` 段落 SHA-256 `3f1f256e82e1f40f9a784298ef446e81a713c6ea64650d2d16f5d30127ffd9c0` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
-| `docs/reference/fuin-api-patterns/07-cqrs-projection.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `ba838667e2f8aebe83a54233a9ec7e7646276b4f06c78651d2930050ddd2a630`；`2.0.x` 段落 SHA-256 `f10ea0b4328a07455cd09f09578f9c6f3b02e9a9ea8971f0c1a8e0bf462e7d76`；`3.0.x` 段落 SHA-256 `f10ea0b4328a07455cd09f09578f9c6f3b02e9a9ea8971f0c1a8e0bf462e7d76` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
-| `docs/reference/fuin-api-patterns/08-architecture-test.md` | 各线原文保留 | `1.0.x` 段落 SHA-256 `973ba482ae8238a9212669fc7a6b2e434bade327c7d0103292b0b04486b52094`；`2.0.x` 段落 SHA-256 `694c175ce136bd6c818c7c3652d21ca868677e9855f11ad58eda6153541442f0`；`3.0.x` 段落 SHA-256 `694c175ce136bd6c818c7c3652d21ca868677e9855f11ad58eda6153541442f0` | 仅允许锁定的历史任务段落不同；共同正文逐字一致，完成状态不作为本轮验收。 |
+| `docs/reference/fuin-api-patterns/01-aggregate-root.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `4795412de4121eab8a2c1fbd6441c82d09705fe5e482dfd8793a03fb3cef659e`；`2.0.x` 段落 SHA-256 `3e4d342fa9e0ab82e478b1e82415a8c64394842d1caa372f4465602d41e51a71`；`3.0.x` 段落 SHA-256 `3e4d342fa9e0ab82e478b1e82415a8c64394842d1caa372f4465602d41e51a71` | 历史任务完成状态不能用作本轮验收。 |
+| `docs/reference/fuin-api-patterns/02-entity-id-path.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `5c9c6565578fc9a8db544a63ebb1306f9525fbbef836a08d5b097bd66c941bba`；`2.0.x` 段落 SHA-256 `6b8669b58e3a94abc5a90aeae1e867dc6ccec5b9b300e6e419a28d0fd98e57a0`；`3.0.x` 段落 SHA-256 `6b8669b58e3a94abc5a90aeae1e867dc6ccec5b9b300e6e419a28d0fd98e57a0` | 历史任务完成状态不能用作本轮验收。 |
+| `docs/reference/fuin-api-patterns/03-domain-event.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `a9bbb812395039ccfc53552fb1d2567ff9f0af5efb7a9514c85b02fbbc231265`；`2.0.x` 段落 SHA-256 `01efff68dacc9b6d46dfa44f7c3ec117fd42ad7e42f123f9a63da95cf47db399`；`3.0.x` 段落 SHA-256 `01efff68dacc9b6d46dfa44f7c3ec117fd42ad7e42f123f9a63da95cf47db399` | 历史任务完成状态不能用作本轮验收。 |
+| `docs/reference/fuin-api-patterns/04-event-sourcing-repository.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `16c9855433a0a0224053a251405bde822633205e2ac4d00a1e1755d1278bcfe6`；`2.0.x` 段落 SHA-256 `8aa18a9794310b9fa469212a006adc0353af42f7c16ac0cf026c53fcd5726f71`；`3.0.x` 段落 SHA-256 `8aa18a9794310b9fa469212a006adc0353af42f7c16ac0cf026c53fcd5726f71` | 历史任务完成状态不能用作本轮验收。 |
+| `docs/reference/fuin-api-patterns/05-event-store.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `b0b6281b0ede461c9f1938a890e11e4c22aeb09cbaa80839b7381009c05cc84f`；`2.0.x` 段落 SHA-256 `15724914698fa85143f7d1aa463b053e2e2a0b7404dbff73f832e775616335f8`；`3.0.x` 段落 SHA-256 `15724914698fa85143f7d1aa463b053e2e2a0b7404dbff73f832e775616335f8` | 历史任务完成状态不能用作本轮验收。 |
+| `docs/reference/fuin-api-patterns/06-cqrs-command.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `ae94fb29e3633261a28842aab524681de5a3e085a77ca8e3695847f0fe665a58`；`2.0.x` 段落 SHA-256 `3f1f256e82e1f40f9a784298ef446e81a713c6ea64650d2d16f5d30127ffd9c0`；`3.0.x` 段落 SHA-256 `3f1f256e82e1f40f9a784298ef446e81a713c6ea64650d2d16f5d30127ffd9c0` | 历史任务完成状态不能用作本轮验收。 |
+| `docs/reference/fuin-api-patterns/07-cqrs-projection.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `ba838667e2f8aebe83a54233a9ec7e7646276b4f06c78651d2930050ddd2a630`；`2.0.x` 段落 SHA-256 `f10ea0b4328a07455cd09f09578f9c6f3b02e9a9ea8971f0c1a8e0bf462e7d76`；`3.0.x` 段落 SHA-256 `f10ea0b4328a07455cd09f09578f9c6f3b02e9a9ea8971f0c1a8e0bf462e7d76` | 历史任务完成状态不能用作本轮验收。 |
+| `docs/reference/fuin-api-patterns/08-architecture-test.md` | 各线的历史提交 | `1.0.x` 段落 SHA-256 `973ba482ae8238a9212669fc7a6b2e434bade327c7d0103292b0b04486b52094`；`2.0.x` 段落 SHA-256 `694c175ce136bd6c818c7c3652d21ca868677e9855f11ad58eda6153541442f0`；`3.0.x` 段落 SHA-256 `694c175ce136bd6c818c7c3652d21ca868677e9855f11ad58eda6153541442f0` | 历史任务完成状态不能用作本轮验收。 |
 
 ## Javadoc 填充历史记录
 
-这些文件是各线当时的扫描、批次与填充过程记录，不作为本轮 Javadoc 或产品收敛验收。原文件仅存在于所属发布线，以下链接固定到产生该文件的历史提交。
+这些文件是各线当时的扫描、批次与填充过程记录，不作为本轮 Javadoc 或产品收敛验收。以下链接固定到来源提交。
 
 | 文件 | 原所属线与时间 | 历史来源 | 文件 SHA-256 |
 |---|---|---|---|
@@ -76,11 +73,11 @@
 | `javadoc-fill-report-17.md` | 3.0.x；2026-10-10T18:12:52+08:00 | [原始文件](https://github.com/ddd-4-java/ddd4j/blob/2af17377ea3d3c2ce007241a5634fc6be00cb309/docs/verification/javadoc-fill-report-17.md) | `7e5c186212bf85312d100990bc9046200af63dfd19855caadca5cd1a8c5a26a6` |
 | `javadoc-fill-report-18.md` | 3.0.x；2026-10-10T18:12:52+08:00 | [原始文件](https://github.com/ddd-4-java/ddd4j/blob/2af17377ea3d3c2ce007241a5634fc6be00cb309/docs/verification/javadoc-fill-report-18.md) | `0d587b48ad4363d07aa1066cba0018e2cb95e4f500cfc458e2c156ca3604f983` |
 
-另外两份原始验证记录只保留在所属线；它们记录旧批次的输入和结果，不证明当前分支的 Javadoc 或品牌门禁已通过。
+另外两份原始验证记录可在所属线的历史提交查阅。它们记录旧批次的输入和结果，不证明当前分支的 Javadoc 或品牌门禁已通过。
 
 | 文件 | 原所属线与时间 | 历史来源 | 文件 SHA-256 |
 |---|---|---|---|
 | `redline-cleanup-evidence-20261009.txt` | 1.0.x；2026-10-09T12:33:43+08:00 | [原始文件](https://github.com/ddd-4-java/ddd4j/blob/d975d8b7d9f39abd131768b9e9e9fadb7b2b77f7/docs/verification/redline-cleanup-evidence-20261009.txt) | `41f3562e83261139b572a12a3d2ab5859cec519cc1d1f3e04a1ab0bf87778928` |
 | `javadoc-gaps-raw.txt` | 3.0.x；2026-10-10T18:12:52+08:00 | [原始文件](https://github.com/ddd-4-java/ddd4j/blob/2af17377ea3d3c2ce007241a5634fc6be00cb309/docs/verification/javadoc-gaps-raw.txt) | `b28862c26f150bcd1bf92de1c49f4b11413a91bfdac7c6e090aa65d63e0268e5` |
 
-其余既往规格、计划与报告保留各线原路径和 Git 历史。新增历史资料时，应在此补入所属线、版本、路径和文件摘要。
+其余既往规格、计划与报告可按各线原路径和 Git 提交查阅。新增历史资料时，应在此补入所属线、版本、路径和文件摘要。

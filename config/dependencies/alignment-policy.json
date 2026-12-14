@@ -1029,7 +1029,7 @@
   "unsupported": {
     "org.graalvm.sdk:nativeimage": {
       "8": {
-        "reason": "Google BOM 间接管理的构件包含 Java 11 基础字节码。Java 8 的 Maven Enforcer 拒绝将其直接或间接加入依赖树。",
+        "reason": "Google BOM 间接管理的构件包含 Java 11 基础字节码。Java 8 默认 reactor 未声明该 SDK，依赖对齐检查拒绝将其声明为本线支持的依赖。",
         "requires_jdk": 11
       }
     },

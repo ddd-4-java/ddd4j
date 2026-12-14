@@ -1,5 +1,7 @@
 package io.ddd4j.sample.quarkus.satoken;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.restassured.specification.RequestSpecification;
 
@@ -23,8 +25,8 @@ final class CatalogTradeFixture {
     /**
      * 当前合同或仓储操作所使用的订单样本。
      */
-    static final Map<String, Object> ORDER = Map.of("shopId", 7,
-            "items", List.of(Map.of("skuCode", "SKU-1", "quantity", 2)));
+    static final Map<String, Object> ORDER = ImmutableMap.of("shopId", 7,
+            "items", ImmutableList.of(ImmutableMap.of("skuCode", "SKU-1", "quantity", 2)));
 
     /**
      * 限制调用方直接创建 <code>CatalogTradeFixture</code> 实例。
@@ -38,9 +40,7 @@ final class CatalogTradeFixture {
      * @param catalog 传给 <code>catalog.createGoods()</code> 的 <code>CatalogApi</code> 输入
      */
     static void seed(CatalogApi catalog) {
-        var result = catalog.createGoods(TENANT, "BOOK", """
-                {"spuName":"Book","skuCode":"SKU-1","skuName":"Edition","shopId":7,"salePriceCent":1250}
-                """);
+        io.ddd4j.sample.order.adapter.http.Reply result = catalog.createGoods(TENANT, "BOOK", "{\"spuName\":\"Book\",\"skuCode\":\"SKU-1\",\"skuName\":\"Edition\",\"shopId\":7,\"salePriceCent\":1250}\n");
         assertTrue(result.getStatus() == 201 || result.getStatus() == 409, result.getBody());
     }
 

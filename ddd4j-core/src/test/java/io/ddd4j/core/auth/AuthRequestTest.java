@@ -241,4 +241,19 @@ class AuthRequestTest {
 
         assertThat(request.getRealm()).isEqualTo("user");
     }
+
+    /**
+     * 显式设置的正数秒数应写入顶层，并在读回后仍覆盖默认会话策略。
+     *
+     * @throws Exception 登录请求读写失败时抛出
+     */
+    @Test
+    void positiveTimeoutSurvivesRequestRoundTrip() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode json = mapper.valueToTree(AuthRequest.of("actual").setTimeout(120));
+        assertThat(json.get("timeout").asLong()).isEqualTo(120L);
+        AuthRequest restored = mapper.treeToValue(json, AuthRequest.class);
+        assertThat(restored.getSessionConfig().hasTimeoutOverride()).isTrue();
+        assertThat(restored.getTimeout()).isEqualTo(120L);
+    }
 }

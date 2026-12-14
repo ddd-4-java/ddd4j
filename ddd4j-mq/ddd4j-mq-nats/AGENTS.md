@@ -24,11 +24,11 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 持久发布失败时阻止回退为非持久发送 | [NatsAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/nats/NatsAcknowledgmentContractTest.java) · `shouldFailInsteadOfFallingBackToNonDurableCorePublish` |
-| 按配置建连并取得 JetStream 发布确认 | [NatsJetStreamIntegrationTest](src/test/java/io/ddd4j/mq/nats/NatsJetStreamIntegrationTest.java) · `natsPropertiesConnectsAndJetStreamAcknowledgesPublish` |
+| 按配置建连并取得 JetStream 发布确认 | [NatsJetStreamIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-nats/src/test/java/io/ddd4j/mq/nats/NatsJetStreamIntegrationTest.java) · `natsPropertiesConnectsAndJetStreamAcknowledgesPublish` |
 
 ## 回归
 
-优先运行 [NatsAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/nats/NatsAcknowledgmentContractTest.java)、[NatsJetStreamIntegrationTest](src/test/java/io/ddd4j/mq/nats/NatsJetStreamIntegrationTest.java)。
+优先运行 [NatsAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/nats/NatsAcknowledgmentContractTest.java)、[NatsJetStreamIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-nats/src/test/java/io/ddd4j/mq/nats/NatsJetStreamIntegrationTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

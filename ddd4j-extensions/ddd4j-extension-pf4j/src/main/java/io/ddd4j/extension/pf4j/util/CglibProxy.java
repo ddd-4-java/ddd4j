@@ -14,6 +14,7 @@
  */
 package io.ddd4j.extension.pf4j.util;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cglib.proxy.Enhancer;
 import org.springframework.cglib.proxy.MethodInterceptor;
@@ -28,6 +29,7 @@ import java.lang.reflect.Method;
  *
  * @since 2.0.x
  */
+@Slf4j
 public class CglibProxy implements MethodInterceptor {
 
     /**
@@ -92,9 +94,9 @@ public class CglibProxy implements MethodInterceptor {
     //重写拦截方法
     @Override
     public Object intercept(Object obj, Method method, Object[] arr, MethodProxy proxy) throws Throwable {
-        System.out.println("Cglib动态代理，监听开始！");
+        log.info("Cglib动态代理，监听开始！");
         Object invoke = method.invoke(target, arr);//方法执行，参数：target 目标对象 arr参数数组
-        System.out.println("Cglib动态代理，监听结束！");
+        log.info("Cglib动态代理，监听结束！");
         return invoke;
     }
 

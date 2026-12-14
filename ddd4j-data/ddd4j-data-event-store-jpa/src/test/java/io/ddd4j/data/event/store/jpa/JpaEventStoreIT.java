@@ -4,6 +4,7 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
@@ -66,7 +67,7 @@ class JpaEventStoreIT {
      */
     @AfterAll
     static void closeEntityManagerFactory() {
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }

@@ -14,6 +14,7 @@
  */
 package io.ddd4j.extension.pf4j.util;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 
 import java.lang.reflect.InvocationHandler;
@@ -27,6 +28,7 @@ import java.lang.reflect.Proxy;
  *
  * @since 2.0.x
  */
+@Slf4j
 public class JdkProxy implements InvocationHandler {
 
     /**
@@ -79,9 +81,9 @@ public class JdkProxy implements InvocationHandler {
      */
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-        System.out.println("JDK动态代理，监听开始！");
+        log.info("JDK动态代理，监听开始！");
         Object result = method.invoke(target, args);
-        System.out.println("JDK动态代理，监听结束！");
+        log.info("JDK动态代理，监听结束！");
         return result;
     }
 

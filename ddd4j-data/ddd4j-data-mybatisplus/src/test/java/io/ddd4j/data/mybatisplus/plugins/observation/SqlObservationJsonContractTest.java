@@ -1,6 +1,8 @@
 package io.ddd4j.data.mybatisplus.plugins.observation;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
@@ -53,5 +55,33 @@ class SqlObservationJsonContractTest {
      */
     @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
     private abstract static class ExplicitProperties {
+    }
+
+    /** 验证应用自定义 MixIn 时可以隐藏或改名 SQL 字段。 */
+    @Test
+    void beanGetterCustomizationStillHidesOrRenamesSql() {
+        SqlObservation observation = new SqlObservation("id", "select 1", 1L, null);
+        ObjectMapper hidden = JsonMapper.builder().addMixIn(SqlObservation.class, HiddenSql.class).build();
+        ObjectMapper renamed = JsonMapper.builder().addMixIn(SqlObservation.class, RenamedSql.class).build();
+
+        assertThat(hidden.valueToTree(observation).has("sql")).isFalse();
+        assertThat(renamed.valueToTree(observation).path("statementSql").asText()).isEqualTo("select 1");
+        assertThat(renamed.valueToTree(observation).has("sql")).isFalse();
+    }
+
+    private abstract static class HiddenSql {
+        @JsonIgnore
+        abstract String getSql();
+
+        @JsonIgnore
+        abstract String sql();
+    }
+
+    private abstract static class RenamedSql {
+        @JsonProperty("statementSql")
+        abstract String getSql();
+
+        @JsonProperty("statementSql")
+        abstract String sql();
     }
 }

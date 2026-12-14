@@ -240,7 +240,7 @@ mvn -pl ddd4j/ddd4j-samples/ddd4j-sample-javalin-cqrs test
 
 | 示例实现                                  | 生产替换                                                                |
 |-------------------------------------------|-------------------------------------------------------------------------|
-| `InMemoryOrderRepository`                 | MyBatis-Plus / JDBI / Hibernate                                         |
+| `InMemoryOrderRepository`                 | MyBatis-Plus / MyBatis / Hibernate                                         |
 | `InMemoryGoodsRepository`                 | 同上                                                                    |
 | `OrderCacheService` / `GoodsCacheService` | 替换为 Caffeine / Redis / Redisson 后端（业务代码通过 `CacheKit` 解耦） |
 | `NoOpDomainEventPublisher`                | Guava EventBus / Reactor Sinks / Akka Actor                             |

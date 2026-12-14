@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import lombok.EqualsAndHashCode;
 import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
@@ -34,7 +35,30 @@ import java.util.stream.Collectors;
 
 /** 缓存查询类到领域属性的映射。字段值每次执行时从当前查询实例读取。 */
 final class DeclaredQueryFields {
-    private record Binding(Field field, QueryField predicate) {}
+    @EqualsAndHashCode
+    private static final class Binding {
+        private final Field field;
+        private final QueryField predicate;
+
+        Binding(Field field, QueryField predicate) {
+            this.field = field;
+            this.predicate = predicate;
+        }
+
+        public Field field() {
+            return field;
+        }
+
+        public QueryField predicate() {
+            return predicate;
+        }
+
+        @Override
+        public String toString() {
+            return "Binding[field=" + field + ", predicate=" + predicate + "]";
+        }
+    }
+
     private static final ClassValue<List<Binding>> BINDINGS = new ClassValue<>() {
         @Override
         protected List<Binding> computeValue(Class<?> type) {
@@ -106,9 +130,9 @@ final class DeclaredQueryFields {
         List<LambdaCondition> result = new ArrayList<>(explicit);
         Class<?> modelType = Query.modelType(query.getClass());
         for (Binding binding : bindings) {
-            Object value = ReflectKit.getFieldValue(query, binding.field);
-            if (Objects.nonNull(value) && !binding.predicate.emptyPattern(value)) {
-                LambdaCondition condition = binding.predicate.condition(modelType, value);
+            Object value = ReflectKit.getFieldValue(query, binding.field());
+            if (Objects.nonNull(value) && !binding.predicate().emptyPattern(value)) {
+                LambdaCondition condition = binding.predicate().condition(modelType, value);
                 if (!(condition.value() instanceof Collection<?> items && items.isEmpty()) && !result.contains(condition)) {
                     result.add(condition);
                 }

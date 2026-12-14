@@ -24,11 +24,11 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 因果头写入原生消息属性 | [SqsAdapterContractTest](src/test/java/io/ddd4j/mq/sqs/SqsAdapterContractTest.java) · `shouldPublishFrozenCausalityHeadersAsNativeAttributes` |
-| SQS 发布、接收及删除消息 | [SqsBrokerIntegrationTest](src/test/java/io/ddd4j/mq/sqs/SqsBrokerIntegrationTest.java) · `publishesConsumesAndDeletesMessageThroughSqsProtocol` |
+| SQS 发布、接收及删除消息 | [SqsBrokerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-sqs/src/test/java/io/ddd4j/mq/sqs/SqsBrokerIntegrationTest.java) · `publishesConsumesAndDeletesMessageThroughSqsProtocol` |
 
 ## 回归
 
-优先运行 [SqsAdapterContractTest](src/test/java/io/ddd4j/mq/sqs/SqsAdapterContractTest.java)、[SqsBrokerIntegrationTest](src/test/java/io/ddd4j/mq/sqs/SqsBrokerIntegrationTest.java)。
+优先运行 [SqsAdapterContractTest](src/test/java/io/ddd4j/mq/sqs/SqsAdapterContractTest.java)、[SqsBrokerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-sqs/src/test/java/io/ddd4j/mq/sqs/SqsBrokerIntegrationTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

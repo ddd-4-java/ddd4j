@@ -2,9 +2,11 @@
 
 ## 响应式业务事务怎样交接给派发器
 
+Inbox 和 Outbox 都继承 `R2dbcStore`，只在宿主传入的非自动提交连接上执行追加、登记。派发使用基础模块的 `R2dbcTransactions.executeIndependent`，拒绝已处于事务中的工厂连接。转发器及配套的发送和检查点接口统一放在 `relay/`。
+
 [R2dbcIntegrationEventWriter.append](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventWriter.java) 把待发记录交给 [R2dbcMQOutboxStore.append](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQOutboxStore.java)，沿用调用方传入的 `Connection`。[R2dbcMQInboxStore.recordIfAbsent](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQInboxStore.java) 同样要求业务事务，保证去重标识和业务处理共享提交结果。派发端领取、完成和重排使用独立的连接及事务，按记录的持有者更新状态。
 
-[R2dbcIntegrationEventRelay.relayOnce](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventRelay.java) 提供另一条接入路径。它从检查点读取异步事件流，顺序执行映射、发送和检查点保存。新增 I/O 必须接入返回的 Publisher，让上游能等待完成、观察失败和取消。只创建 Publisher 就向上报告发送成功会改变恢复位置。
+[R2dbcIntegrationEventRelay.relayOnce](src/main/java/io/ddd4j/data/mq/store/r2dbc/relay/R2dbcIntegrationEventRelay.java) 提供另一条接入路径。它从检查点读取异步事件流，顺序执行映射、发送和检查点保存。新增 I/O 必须接入返回的 Publisher，让上游能等待完成、观察失败和取消。只创建 Publisher 就向上报告发送成功会改变恢复位置。
 
 提供响应式 inbox、outbox，并支持将事件流映射为等待 broker 确认的集成事件。业务事务中的投递记录、派发租约和事件 relay 的检查点分别有自己的入口。
 
@@ -14,7 +16,7 @@
 |---|---|
 | [R2dbcMQInboxStore](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQInboxStore.java) | 核对去重键以及调用方传入连接的事务边界。消费事务回滚后同一消息应有机会再次处理。 |
 | [R2dbcMQOutboxStore](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcMQOutboxStore.java) | 与业务写入处于同一事务时，使用接收 Connection 的追加入口。领取、标记已发布和重排均要沿订阅链追到数据库。 |
-| [R2dbcIntegrationEventRelay](src/main/java/io/ddd4j/data/mq/store/r2dbc/R2dbcIntegrationEventRelay.java) | 从读取事件追到发布及保存检查点。特别检查发送失败、取消订阅和没有对应集成事件三条路径。 |
+| [R2dbcIntegrationEventRelay](src/main/java/io/ddd4j/data/mq/store/r2dbc/relay/R2dbcIntegrationEventRelay.java) | 从读取事件追到发布及保存检查点。特别检查发送失败、取消订阅和没有对应集成事件三条路径。 |
 
 ## 排查顺序
 

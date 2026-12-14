@@ -203,7 +203,7 @@ class NativeQuerySqlTest {
         /**
          * 测试 SQL 共用的筛选语句片段。
          */
-        String FILTER = " FROM native_entry <if test='min != null'>WHERE id &gt; #{min}</if>";
+        String FILTER = " FROM native_entry <if test='min neq null'>WHERE id &gt; #{min}</if>";
 
         /**
          * 构造 <code>AssertionError</code> 作为当前测试的输入或结果。

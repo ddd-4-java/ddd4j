@@ -60,7 +60,7 @@ class GoodsResourceTest {
     @BeforeAll
     static void startApp() {
         app = TestSupport.start();
-        baseUrl = "http://localhost:" + app.port();
+        baseUrl = "http://" + TestSupport.LOOPBACK_HOST + ":" + app.port();
         httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     }
 
@@ -104,7 +104,7 @@ class GoodsResourceTest {
     void resetServerState() {
         app.stop();
         app = TestSupport.start();
-        baseUrl = "http://localhost:" + app.port();
+        baseUrl = "http://" + TestSupport.LOOPBACK_HOST + ":" + app.port();
     }
 
     /**

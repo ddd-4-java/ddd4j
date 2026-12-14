@@ -11,7 +11,7 @@ DDD4J 的不同宿主需要共享读写接口，同时保留对缓存位置和�
 | 何时建缓存、用哪个库或连接、什么时候关闭 | 应用或 Runtime 装配。远端适配器从构造参数取得已创建的客户端或命令对象，创建连接的一方管理其生命周期 |
 | 哪个请求可重试、缓存命中后仍需做什么校验 | 消费方决定。Web 确定幂等作用域和请求完成时机，天气组件决定如何回源，许可证组件验证证书 |
 
-当前 `2.0.x` 使用 JDK 17。模块以一个 JAR 提供适配器，依赖 Core 和 Kit，Caffeine 为默认且随模块引入的后端。Guava、Hutool Cache、Jedis、Lettuce、Redisson、XMemcached 与 JetCache core 在本模块 POM 声明为可选依赖。使用这些适配器的宿主应在自己的依赖与装配中明确选择客户端。修改默认后端或公共入口时，基础调用路径应能在只有默认后端的消费工程中初始化。 [模块 POM](pom.xml) · [分支依赖约定](../AGENTS.md#6-三线兼容与依赖维护)
+各线使用各自的 JDK 和客户端版本。模块以一个 JAR 提供适配器，依赖 Core 和 Kit，Caffeine 为默认且随模块引入的后端。Guava、Hutool Cache、Jedis、Lettuce、Redisson、XMemcached 与 JetCache core 在本模块 POM 声明为可选依赖。使用这些适配器的宿主应在自己的依赖与装配中明确选择客户端。修改默认后端或公共入口时，基础调用路径应能在只有默认后端的消费工程中初始化。 [模块 POM](pom.xml) · [分支依赖约定](../AGENTS.md#6-三线兼容与依赖维护)
 
 ## CacheKit 管的是注册关系，缓存实例管的是条目
 
@@ -30,7 +30,7 @@ DDD4J 的不同宿主需要共享读写接口，同时保留对缓存位置和�
 
 Dropwizard 普通交易样例在 `Managed.start` 调用 `buildLocalIfAbsent`，并保留返回值。这个方法在普通表上用 `computeIfAbsent`，已有普通注册或发现同名加载注册时返回 `null`，用以表示借用。`Managed.stop` 将持有的实例传给 `unregisterLocalIfOwned`。只有普通表当前值与该实例是同一个对象时才移除。新实例替换后，旧持有者退出时会保留新实例。同名加载注册始终由其自己的注册者管理。普通表和加载表分别维护，增加跨表并发写入时应检查两张表的可见性。 [CacheKit 所有权入口](src/main/java/io/ddd4j/cache/CacheKit.java#L175) · [Dropwizard 样例的 Managed](../ddd4j-samples/ddd4j-sample-dropwizard/src/main/java/io/ddd4j/sample/dropwizard/DropwizardOrderApplication.java#L75)
 
-Guice 的 `GuiceCacheModule.configure` 是另一条装配路径。它设置静态默认类型，依次处理按秒创建、自定义 builder、外部注册。后面的同名普通注册可以覆盖前面的注册，模块自身没有成对的退出钩子。调查多个 Injector 的相互影响时，应沿这些注册写入追踪当前实例。 [GuiceCacheModule](../ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCacheModule.java#L107)
+Guice 的 `GuiceCacheModule.configure` 是另一条装配路径。它设置静态默认类型，依次处理按秒创建、自定义 builder、外部注册。后面的同名普通注册可以覆盖前面的注册，模块自身没有成对的退出钩子。调查多个 Injector 的相互影响时，应沿这些注册写入追踪当前实例。 [GuiceCacheModule](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCacheModule.java#L107)
 
 ## 选后端要看操作、失效方式和数据位置
 
@@ -97,8 +97,8 @@ sequenceDiagram
 | 修改范围 | 已有证据与观察点 |
 |---|---|
 | 注册、替换、关闭 | 从 `concurrentBuildersReturnExactlyOneOwnedRegistration`、`releasingOldOwnerPreservesReplacementAndItsData`、`releasingOrdinaryCacheExposesAndBorrowsSameNameLoadingCache` 检查唯一持有者、保留新数据以及普通层撤销后的加载层可见性。[CacheKitTest](src/test/java/io/ddd4j/cache/CacheKitTest.java) |
-| 本地条件更新或计数 | 区分基础 `compareAndSet`、`CasCache` 条件操作与 `AtomicCache`。前者已有 Caffeine 与 Guava 的当前值和更新结果对照，计数与库存用例在 Caffeine 自身。[LocalCacheCasParityTest](src/test/java/io/ddd4j/cache/local/LocalCacheCasParityTest.java) · [CaffeineCacheTest](src/test/java/io/ddd4j/cache/local/CaffeineCacheTest.java) |
-| 远端数据与过期 | 默认映射器契约覆盖 Lettuce、Redisson、XMemcached 的空属性编码。Lettuce 使用真实 Redis 核对对象往返、写入 TTL、删除及前缀隔离，Testcontainers 无 Docker 时会跳过。涉及其他客户端或 Redis 条件命令时，验证实际采用的客户端和操作。[CacheDefaultMapperContractTest](src/test/java/io/ddd4j/cache/CacheDefaultMapperContractTest.java) · [LettuceCacheRedisTest](src/test/java/io/ddd4j/cache/lettuce/LettuceCacheRedisTest.java) |
+| 本地条件更新或计数 | 区分基础 `compareAndSet`、`CasCache` 条件操作与 `AtomicCache`。前者已有 Caffeine 与 Guava 的当前值和更新结果对照，计数与库存用例在 Caffeine 自身。[LocalCacheCasParityTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-cache/src/test/java/io/ddd4j/cache/local/LocalCacheCasParityTest.java) · [CaffeineCacheTest](src/test/java/io/ddd4j/cache/local/CaffeineCacheTest.java) |
+| 远端数据与过期 | 默认映射器契约覆盖 Lettuce、Redisson、XMemcached 的空属性编码。Lettuce 使用真实 Redis 核对对象往返、写入 TTL、删除及前缀隔离，Testcontainers 无 Docker 时会跳过。涉及其他客户端或 Redis 条件命令时，验证实际采用的客户端和操作。[CacheDefaultMapperContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-cache/src/test/java/io/ddd4j/cache/CacheDefaultMapperContractTest.java) · [LettuceCacheRedisTest](src/test/java/io/ddd4j/cache/lettuce/LettuceCacheRedisTest.java) |
 | HTTP 幂等 | 检查未注册和能力不足、租约值匹配、重复占用、释放与过期。需要确认 HTTP 状态或线程收尾时，沿实际 Web 模块入口补证。[CacheIdempotencyGuardTest](../ddd4j-web/ddd4j-web-core/src/test/java/io/ddd4j/web/core/idempotency/CacheIdempotencyGuardTest.java) |
 
 纯文档调整核对链接、符号和主张是否仍与当前源码一致。实现变更需要验证时，从仓库根目录选取对应入口。缓存 CI 的容器用例由仓库工作流纳入。 [Verify 工作流](../.github/workflows/verify.yml#L258)

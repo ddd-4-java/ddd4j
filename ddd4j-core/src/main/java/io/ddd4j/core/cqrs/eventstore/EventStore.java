@@ -41,8 +41,8 @@ import java.util.List;
  * <ul>
  *   <li>JPA：{@code ddd4j-data-event-store-jpa}</li>
  *   <li>Quarkus Panache：{@code ddd4j-data-event-store-panache}</li>
- *   <li>Javalin JDBI：{@code ddd4j-data-event-store-jdbi}</li>
- *   <li>响应式（Reactor 单轨）：{@code ddd4j-data-event-store-r2dbc} 走 {@code AsyncEventStore}</li>
+ *   <li>MyBatis 与 MyBatis-Plus 分别使用 {@code ddd4j-data-event-store-mybatis} 和 {@code ddd4j-data-event-store-mybatisplus}</li>
+ *   <li>R2DBC 提供阻塞桥和原生 {@code AsyncEventStore}</li>
  * </ul>
  * 生命周期不入 SPI：实现按各运行时容器惯例装配，无隐式 open。
  *

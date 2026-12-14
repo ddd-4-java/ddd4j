@@ -26,6 +26,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Objects;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -60,7 +61,7 @@ class SpringCommandBusTest {
      */
     @AfterEach
     void tearDown() {
-        if (context != null) {
+        if (Objects.nonNull(context)) {
             context.close();
         }
     }
@@ -246,7 +247,7 @@ class SpringCommandBusTest {
     }
 
     /**
-     * 为测试容器启用需要显式选择的投影配置。
+     * 向测试容器显式导入 Spring 命令总线配置。
      */
     @Configuration(proxyBeanMethods = false)
     @org.springframework.context.annotation.Import(io.ddd4j.spring.config.SpringCommandConfig.class)

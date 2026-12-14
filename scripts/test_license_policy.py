@@ -16,6 +16,17 @@ from license_policy import (
 
 class LicensePolicyTest(unittest.TestCase):
 
+    def test_normalizes_mpl_1_1_upstream_name(self):
+        self.assertEqual("MPL-1.1", normalize_license("Mozilla Public License Version 1.1"))
+        self.assertNotEqual("MPL-1.1", normalize_license("Mozilla Public License Version 1.0"))
+
+    def test_legacy_apache_requires_review_and_mozilla_version_is_preserved(self):
+        for declaration in ("Apache-1.1", "The Apache Software License, Version 1.1"):
+            self.assertEqual("Apache-1.1", normalize_license(declaration))
+            entry = InventoryEntry("oro:oro:2.0.8", (declaration,), "oro")
+            self.assertTrue(verify_policy([entry], {}))
+        self.assertEqual("MPL-1.1", normalize_license("Mozilla Public License Version 1.1"))
+
     def test_blocks_apache_1_1_without_treating_it_as_apache_2(self):
         coordinate = "oro:oro:2.0.8"
         for name in ("Apache-1.1", "The Apache Software License, Version 1.1"):

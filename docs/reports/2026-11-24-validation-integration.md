@@ -23,8 +23,8 @@
 - 本次落实直接集成和去重，数据权限默认策略及上游异常原因丢失问题仍是独立待处理项；没有在本轮修改授权行为。
 - 未提交、推送、发布或运行 CI。上游本轮未改动；上游 131 项测试为前一轮证据。
 
-证据：[本轮构建日志](2026-11-24-validation-integration/direct-integration-clean-verify.log)、
-[结构与运行验证摘要](2026-11-24-validation-integration/direct-integration-evidence.json)。
+证据：本轮构建日志（`2026-11-24-validation-integration/direct-integration-clean-verify.log`）、
+结构与运行验证摘要（`2026-11-24-validation-integration/direct-integration-evidence.json`）。
 
 ## 修正前交付结果
 
@@ -91,15 +91,17 @@ flowchart TD
 
 ## 验证证据
 
+文中的 `.log` 及 JSON 证据路径为当时的本地文件，Git 未跟踪这些文件。
+
 1. 红灯：新增两项整合测试均因真实目标缺失失败。旧 DDD4J 上传对象不能被 Easy4j 注解接受；
-   Easy4j 的 PDF 内容 provider 拒绝标记未进入 DDD4J 流程。[日志](2026-11-24-validation-integration/tdd-red.log)
+   Easy4j 的 PDF 内容 provider 拒绝标记未进入 DDD4J 流程。日志（`2026-11-24-validation-integration/tdd-red.log`）
 2. 上游 `JAVA_HOME=<Corretto 17.0.21> mvn -o clean install`：**131 项测试，0 失败、0 错误、0 跳过**。
    保留原 122 项，并增加公共引擎结果、边界、兼容策略、SPI、异常及业务回调测试。
-   [日志](2026-11-24-validation-integration/easy4j-clean-install.log)
+   日志（`2026-11-24-validation-integration/easy4j-clean-install.log`）
 3. DDD4J `./mvnw -o -pl :ddd4j-extension-validation,:ddd4j-auth-datascope,:ddd4j-extension-otel -am clean verify`：
    **12 个 Maven 项目成功，903 项测试，0 失败、0 错误、0 跳过**。
    annotation 26、kit 76、core 591、mq-core 91、validation 19、OTel 96、auth-datascope 4。
-   Javadoc 严格配置未放宽。[日志](2026-11-24-validation-integration/ddd4j-clean-verify.log)
+   Javadoc 严格配置未放宽。日志（`2026-11-24-validation-integration/ddd4j-clean-verify.log`）
 4. `python3 scripts/check_no_records.py` 通过；检查器自测 7 项通过。两仓 `git diff --check` 通过。
 5. 检查最终 validation JAR 包含原三个 DataScope 类；旧模块目录已经消失；测试 classpath 不含旧 datascope JAR。
    消费的上游 JAR 与本次构建 JAR 的 SHA-256 一致：

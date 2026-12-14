@@ -26,12 +26,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 加解密往返以及解密失败时保留输入 | [Ddd4jFieldCryptoHandlerContractTest](src/test/java/io/ddd4j/data/crypto/handler/Ddd4jFieldCryptoHandlerContractTest.java) · `encryptsDecryptsAndPreservesInputWhenDecryptFails` |
-| 远端返回的业务错误能够传给调用方 | [FlksecCryptoHttpContractTest](src/test/java/io/ddd4j/data/crypto/strategy/FlksecCryptoHttpContractTest.java) · `remoteBusinessErrorIsPropagated` |
+| 加解密往返以及解密失败时保留输入 | [Ddd4jFieldCryptoHandlerContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-crypto/src/test/java/io/ddd4j/data/crypto/handler/Ddd4jFieldCryptoHandlerContractTest.java) · `encryptsDecryptsAndPreservesInputWhenDecryptFails` |
+| 远端返回的业务错误能够传给调用方 | [FlksecCryptoHttpContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-crypto/src/test/java/io/ddd4j/data/crypto/strategy/FlksecCryptoHttpContractTest.java) · `remoteBusinessErrorIsPropagated` |
 
 ## 回归
 
-优先运行 [Ddd4jFieldCryptoHandlerContractTest](src/test/java/io/ddd4j/data/crypto/handler/Ddd4jFieldCryptoHandlerContractTest.java)、[FlksecCryptoHttpContractTest](src/test/java/io/ddd4j/data/crypto/strategy/FlksecCryptoHttpContractTest.java)。
+优先运行 [Ddd4jFieldCryptoHandlerContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-crypto/src/test/java/io/ddd4j/data/crypto/handler/Ddd4jFieldCryptoHandlerContractTest.java)、[FlksecCryptoHttpContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-data/ddd4j-data-crypto/src/test/java/io/ddd4j/data/crypto/strategy/FlksecCryptoHttpContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

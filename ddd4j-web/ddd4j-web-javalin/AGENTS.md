@@ -24,12 +24,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 请求失败时保留稳定的 HTTP 方法维度 | [BaseHandlerFailureEventTest](src/test/java/io/ddd4j/web/javalin/BaseHandlerFailureEventTest.java) · `publishesRequestFailureWithStableHttpMethod` |
-| 请求结束后释放 OTel 作用域 | [Ddd4jJavalinOtelScopeTest](src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinOtelScopeTest.java) · `requestCompletionMustCloseOtelScope` |
+| 请求失败时保留稳定的 HTTP 方法维度 | [BaseHandlerFailureEventTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/BaseHandlerFailureEventTest.java) · `publishesRequestFailureWithStableHttpMethod` |
+| 请求结束后释放 OTel 作用域 | [Ddd4jJavalinOtelScopeTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinOtelScopeTest.java) · `requestCompletionMustCloseOtelScope` |
 
 ## 回归
 
-优先运行 [BaseHandlerFailureEventTest](src/test/java/io/ddd4j/web/javalin/BaseHandlerFailureEventTest.java)、[Ddd4jJavalinOtelScopeTest](src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinOtelScopeTest.java)。
+优先运行 [BaseHandlerFailureEventTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/BaseHandlerFailureEventTest.java)、[Ddd4jJavalinOtelScopeTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-javalin/src/test/java/io/ddd4j/web/javalin/Ddd4jJavalinOtelScopeTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

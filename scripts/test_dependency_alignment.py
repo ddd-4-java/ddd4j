@@ -14,12 +14,29 @@ def pom(artifact='demo', version='1', group='example'):
     </dependencies></dependencyManagement></project>'''
 
 
+JDK17 = "<java.version>17</java.version>" in (Path(__file__).parents[1] / "pom.xml").read_text()
+
+
 class DependencyAlignmentTest(unittest.TestCase):
+    def test_swagger_legacy_integrations_do_not_claim_unpublished_release_candidates(self):
+        policy_path = Path(__file__).parents[1] / 'config/dependencies/alignment-policy.json'
+        policy = json.loads(policy_path.read_text(encoding='utf-8'))
+        artifacts = ('swagger-hibernate-validations', 'swagger-jaxrs',
+                     'swagger-jersey-jaxrs', 'swagger-jersey2-jaxrs', 'swagger-servlet')
+        for artifact in artifacts:
+            coordinate = 'io.swagger:' + artifact
+            for jdk in (('17',) if JDK17 else ('8', '17')):
+                self.assertIn(jdk, policy['unsupported'].get(coordinate, {}), coordinate)
+
     def test_jdk8_shardingsphere_uses_published_553_parser_coordinates(self):
         policy = json.loads((Path(__file__).parents[1] /
                              'config/dependencies/alignment-policy.json').read_text(encoding='utf-8'))
         for dialect in ('mysql', 'opengauss', 'oracle', 'postgresql', 'sql92', 'sqlserver'):
             prefix = 'org.apache.shardingsphere:shardingsphere-parser-sql-'
+            if not JDK17:
+                self.assertNotIn('8', policy['replacements'].get(prefix + dialect, {}))
+                self.assertIn(prefix + dialect, policy['baseline_components'])
+                continue
             replacement = policy['replacements'][prefix + dialect]['8']
             self.assertEqual([prefix + 'engine-' + dialect], replacement['coordinates'])
 
@@ -143,6 +160,10 @@ class DependencyAlignmentTest(unittest.TestCase):
                      'swagger-jersey-jaxrs', 'swagger-jersey2-jaxrs', 'swagger-servlet')
         for artifact in artifacts:
             coordinate = 'io.swagger:' + artifact
+            if not JDK17:
+                self.assertIn('8', policy['unsupported'][coordinate])
+                self.assertNotIn('8', policy['dependency_versions'].get(coordinate, {}))
+                continue
             self.assertEqual('1.6.14', policy['dependency_versions'][coordinate]['8'])
             self.assertNotIn('8', policy['unsupported'].get(coordinate, {}))
             self.assertIn('17', policy['unsupported'].get(coordinate, {}), coordinate)

@@ -234,5 +234,3 @@ class PerformanceReportTest(unittest.TestCase):
             self.assertEqual(invalid.returncode, 1, invalid.stdout + invalid.stderr)
             self.assertFalse((output / "performance/performance-report.json").exists())
             self.assertEqual(unrelated.read_text(), "retained")
-
-

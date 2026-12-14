@@ -14,13 +14,12 @@
  */
 package io.ddd4j.web.error;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.core.api.R;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
 import io.ddd4j.web.core.error.WebError;
 import io.ddd4j.web.core.error.WebExceptionTranslator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 
@@ -39,12 +38,8 @@ import java.util.Objects;
  * {@code Response}、Micronaut {@code HttpResponse} 等）与框架特定异常的预处理
  * （覆盖 {@link #doTranslate(Throwable)}）。
  */
+@Slf4j
 public abstract class BaseErrorConfiguration {
-
-    /**
-     * 当前组件使用的日志记录器。
-     */
-    private static final Logger LOG = LoggerFactory.getLogger(BaseErrorConfiguration.class);
 
     /**
      * 将执行异常转换成共用 Web 错误的组件。
@@ -152,7 +147,7 @@ public abstract class BaseErrorConfiguration {
      */
     protected void logUnhandled(Throwable throwable, WebError error) {
         if (isServerError(error)) {
-            LOG.error("Unhandled {} request failure", frameworkName(), throwable);
+            log.error("Unhandled {} request failure", frameworkName(), throwable);
         }
     }
 

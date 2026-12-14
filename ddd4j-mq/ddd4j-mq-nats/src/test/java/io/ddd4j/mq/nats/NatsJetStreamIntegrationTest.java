@@ -38,6 +38,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -399,7 +400,7 @@ class NatsJetStreamIntegrationTest {
          * @param event 交给被测入口处理的测试领域事件
          */
         public void handle(MQEvent event) {
-            tags.add(event.getTag() == null ? "<none>" : event.getTag());
+            tags.add(Objects.isNull(event.getTag()) ? "<none>" : event.getTag());
             received.countDown();
         }
     }

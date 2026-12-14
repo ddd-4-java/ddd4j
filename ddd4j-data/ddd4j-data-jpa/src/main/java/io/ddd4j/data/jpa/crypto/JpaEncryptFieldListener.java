@@ -40,14 +40,14 @@ import java.util.ServiceLoader;
  * {@link ServiceLoader} 延迟发现 {@link CryptoStrategy} 实现；若发现多个则取第一个，
  * 若未发现则加解密静默跳过（与无加密场景兼容）。</p>
  *
- * <pre>{@code
- * @Entity
- * @EntityListeners(JpaEncryptFieldListener.class)
+ * <pre><code>
+ * &#64;Entity
+ * &#64;EntityListeners(JpaEncryptFieldListener.class)
  * public class UserEntity {
- *     @EncryptField
+ *     &#64;EncryptField
  *     private String phone;
  * }
- * }</pre>
+ * </code></pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0

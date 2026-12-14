@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scope": [
     ".superpowers",
     "docs/superpowers",
@@ -13,13 +13,18 @@
     "docs/architecture/shiro-real-provider-audit.md",
     "docs/migrations/truelicense4-framework-consumer-audit.md"
   ],
+  "sourceCommits": {
+    "1.0.x": "80d23705fd4916f24ee004c387333aa67c34666e",
+    "2.0.x": "cf11a91eef4e05bfc99feffe2ddfbe409dc9be93",
+    "3.0.x": "76293352b00d4ed5930670afda93d54175f47bab"
+  },
   "entries": [
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/blocker-fix-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "068f2a1c6e1c81b15ac09e612fca41309283bbbfdadaaa1b5737e6109fa141a0"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "f9a843f537dc0841da207c7490c83473b99745799d7bc305ef97b1a9f2221e1a"
     },
     {
       "line": "1.0.x",
@@ -73,9 +78,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/optimize-contract-report.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "b5ac02aabf790c8c19400786a034b3c2d466917c216890a6b2e65e7f81f72fbe"
+      "sourceCommit": "dca1c01fd60d226e14c755c9224a3fc32e957d08",
+      "sourceTime": "2026-11-29T14:39:31+08:00",
+      "sha256": "7036a0ad03fd17734c90cab353725d7946b74edd3614c445380bdf12133e3686"
     },
     {
       "line": "1.0.x",
@@ -94,23 +99,23 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/optimize-guice-report.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "f1ed04a5c1fd0645daee06ac4e5e58ae321d09643405874a408f0c3cc48923ca"
+      "sourceCommit": "dca1c01fd60d226e14c755c9224a3fc32e957d08",
+      "sourceTime": "2026-11-29T14:39:31+08:00",
+      "sha256": "2be498dc117dbe455161e635d9df61a585cfe3fe4c70aa561ed5ea44eb56cdae"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/optimize-otel-guice-report.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "8a1409631c839f2730db7c8ab7a834e21eacae53d11597d8fd9b593f4ad794f9"
+      "sourceCommit": "dca1c01fd60d226e14c755c9224a3fc32e957d08",
+      "sourceTime": "2026-11-29T14:39:31+08:00",
+      "sha256": "19156ae5479b54186b75bf99a20a80dc4483e85a1c03a12aea5f5ae9d562a688"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/optimize-quarkus-report.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "d47abde26bca7e1a37dd3340fe6acb77ef239ee38230221d3ae8e4cccae94e96"
+      "sourceCommit": "dca1c01fd60d226e14c755c9224a3fc32e957d08",
+      "sourceTime": "2026-11-29T14:39:31+08:00",
+      "sha256": "2e9ed76e4b0bcac773f3157dda61c7d893cebe72885f143006cedb0ed72cddca"
     },
     {
       "line": "1.0.x",
@@ -122,16 +127,16 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/optimize-spring-report.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "9d37a7ed61896c476b456f149644d63bd583e040a030e4576ba76588d173a8a6"
+      "sourceCommit": "dca1c01fd60d226e14c755c9224a3fc32e957d08",
+      "sourceTime": "2026-11-29T14:39:31+08:00",
+      "sha256": "f95133c1d7f5c408f8a9bde3ec0635977035dfb15c6622de771af654db851c40"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/optimize-status-report.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "214676bdf9d6e1afa47d498fcc573d8960047a50294e75acf15f9eb2fd8944ef"
+      "sourceCommit": "dca1c01fd60d226e14c755c9224a3fc32e957d08",
+      "sourceTime": "2026-11-29T14:39:31+08:00",
+      "sha256": "020c9925638f887ff687fd23b007e8e976eee7ebfcaae3558e7a11fb08465451"
     },
     {
       "line": "1.0.x",
@@ -150,9 +155,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-0.1-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "4e3e038e88e4ea2e4db00d8e5aa8ab6be35a516e7cae11f5d87139800a6daab2"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "5980fb32ffd5ad80c2465bfe157dac86efb724857590e31189be3fbdb97432d7"
     },
     {
       "line": "1.0.x",
@@ -164,16 +169,16 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-0.1-report.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "f69929b35eacf2f71ab53a041e19b60f9ba1aab7a843f2383b8a8e89d16b77f8"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "aac1eff7cd9fbb5c75a22dd6a124d4f0d9e584a077d800492b8d022524ebf1a1"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-0.2-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "a64b49a39abd4a5c44a68e23173f17ac3be5c48fa33edaab2af6c46ea206ac23"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "acd97ccf39f959bea80b2fc6f0f28de3894f91d6659fa24b74c7d79fde0722ed"
     },
     {
       "line": "1.0.x",
@@ -185,9 +190,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-0.3-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "15180f8891c2a58c9dbc147eb92a60681824ffce53cc60cc2363dbe67264a7dc"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "e331a1a8997cfc01d1e099288e0649fd3f5d7bc6363af8a4425345ab832df5ab"
     },
     {
       "line": "1.0.x",
@@ -199,9 +204,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-0.4-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "b602e72841f1ed00ac7c7c2133a61c7d8f0f76cba0c2f856c3776393f8593a12"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "269729904f1834da7c322682844673886c592a7b9b8b170440d5115c2ac023c8"
     },
     {
       "line": "1.0.x",
@@ -213,16 +218,16 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-0.4-report.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "15543525fd54f28103d1e1f166f2e615d7149a7f20263802ee5104ceb8abd5e4"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "8904471b95823d98c15c795582bf87cb7c22e0bdb998555878052b894e4a15a3"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.1-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "542e8284cf7137a2e49fbc10b59125a5ca2a049dcc32525e7e8d6494c5592170"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "6255ab44d3c9b307808258429736fc361c8d46a511204df9724c739bd5a9c458"
     },
     {
       "line": "1.0.x",
@@ -234,9 +239,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.10-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "6ae06c80aeff31cbcdf1d3b0a86ffcf83839e7e8c2fbc2e40dc7e23a74fdee1d"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "78e6fd0a51e3a5dc0e516ccb6586ccdf89eb4343c3a167387dcd4a09cd7d0b5c"
     },
     {
       "line": "1.0.x",
@@ -248,23 +253,23 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.2-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "3441cdb6ac2d3c914fb39b11b71cd1d1b5942afd4e8ee7e2151b8deae230eb5f"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "ed8d4d5d881ca37aea305f26d58609f9d52a587289478752d70a3c591a493fd1"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.2-report.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "1030bf66864cc60a2896751efbff65134b8612de87db390538b435de501c0dbe"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "81e4112960074f0d5c5802e4d9474bd5a8b067e5c56032b53cfcce599cdbf5bc"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.3-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "d45dc6328658b796f77d1ca9a0899b79a410b1924d5c193f0c13f1354c7cccf7"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "211cb66a2b252b2aca33ae5b20270891882d490330b6f4659cab83a12e59a8ba"
     },
     {
       "line": "1.0.x",
@@ -276,23 +281,23 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.4-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "f8153a07c645dc53193587823ca33771e8fb80c52b69b7d76c238b4be9c1de96"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "892ab1020bc8ff7196a9e5c32eda7fea661d95c3ab712c2121a678cd4416082a"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.4-report.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "e6cd1d62af1afbe6266ade194b88fd42a34f7266021baf5495e3e5a2cf52fcda"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "e6912aa8233c3fef2dfd12f6ed5d4881383de922cdec415dd250f206a956d217"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.5-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "e2e8c70e002b07492931d1d04b09c68a26c66f578a67a87760ab7ab57c6da641"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "120e1118f66869dae49123c86421f0ec51ffe7c6271996cf8981ad1bb0125f2b"
     },
     {
       "line": "1.0.x",
@@ -304,9 +309,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.6-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "e29be01d8bf281df5c8c12a57eb0b2f599cc58bee3a9d299e4ee14834ed2b583"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "92c09b2a54818fab1e4ef35201ec3bfb3a5f3a98f6c936b637da8d02b35bf182"
     },
     {
       "line": "1.0.x",
@@ -318,9 +323,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.7-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "26d555cc3936da8ffc1e165bac83fe69aaa4d785da11337c12232a5eb46c7e98"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "f71ef977d6fb3b251240abefb2efcbef877f3c049260263e245fb1e100ee5040"
     },
     {
       "line": "1.0.x",
@@ -332,9 +337,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.8-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "2e714eab3720f08c2171158f0464de283576589b19f8f1b8ba05a5a6441825f5"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "5b1b355d1a03d42ca2f72e9b0b8b798fa70f077c4d254225bfe8053f89798bc5"
     },
     {
       "line": "1.0.x",
@@ -346,9 +351,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-1.9-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "26b78d8349e3420943648179a8270ac237403dc695c63abd7f4095ebcdacde83"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "969c9fae8b95bfe41d28e7ab946293fc5ee60934b25fee0cbbe63d9b5837d92d"
     },
     {
       "line": "1.0.x",
@@ -360,23 +365,23 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-2.1-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "cd4f1120be16a82d3c7dbbe47cb56400fa96175d44b70f1d3e68ebb427cf5bd1"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "4a6beac735b5d634984aced2b6f56027bfff851146cc9bd19422f334d05abce9"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-2.1-report.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "8679528f1a90e352387a985c3c8869e30e3747ea52682252f76515b1d1140cdc"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "3ab07d4324a28d15e99ac40de3e200cf12e428cbee415f6a6bcaf24b3c9f7554"
     },
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-2.2-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "0550f1363a2e0d5b8b20f51f8454bc89fedb21c559786c150f0ad3f03d114c44"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "e5eb87272c17e3e2fc73a143c15d9856017861f37b3d590cc6bb25befea35bcb"
     },
     {
       "line": "1.0.x",
@@ -388,9 +393,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-2.3-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "3a4f739c68520c7af0f1cde21faf1f7fe03a12b7415b1242aa29d96675fffcc4"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "0c98ddffa00e2e0b428ef6b2688242f82a717ec57aa142d7296bf4b9260504b4"
     },
     {
       "line": "1.0.x",
@@ -402,9 +407,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-2.4-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "a71e198945d16812d00ff25a1be8d89f4f95661eb4c5627a6e9c40fd07eeaef5"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "44783a35c9ef838ec082d28567270d24ec947be5bdeea29f27415a754d74afd3"
     },
     {
       "line": "1.0.x",
@@ -416,9 +421,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-2.5-brief.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "d0ce3e4aa49baf3ebb29ded6031e4ee8bb016de41187786748f3775a368603c8"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "e49ea12282dbca4c28a70db9e0ac86f2e4dfaee2b8d22ce3edbd496060485a5a"
     },
     {
       "line": "1.0.x",
@@ -430,9 +435,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-3.1-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "4f1b833c08c13a93c9da4cba7b64d790760a17e6dea35477a9f23b423b50f8a6"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "144eddf5f3ada94f38bf1893e237e62f964237cb81c9a9e799a67e40ca707c5b"
     },
     {
       "line": "1.0.x",
@@ -444,9 +449,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-3.2-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "865cec10c7187b06aeb82a524c5378d8dd448883d9d01e55ff3dfbb9f5400d78"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "43e90596edbdfd2789b2db082d21fc8b2d9dfe74b5c3de42e5466e6ff9d2277c"
     },
     {
       "line": "1.0.x",
@@ -458,9 +463,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-3.3-brief.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "f95ffcde6bac1776091e58093860b4d1414fdacb0c4ed0f55797c09fba5bf90a"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "849c2265a14787094cc10031e57f644a53db5e6c5777b08cf7a883acd3d7589e"
     },
     {
       "line": "1.0.x",
@@ -521,9 +526,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-4.4-report.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "78b1a491d19e8d55ad7c67a39c774f7d22f6d8de6dc6b030bb0dd710b865fe61"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "80062a6c839463812574697b03a5baf746b543f5e934b019a0624fe700f5a044"
     },
     {
       "line": "1.0.x",
@@ -780,9 +785,9 @@
     {
       "line": "1.0.x",
       "path": ".superpowers/sdd/2026-08-24-multi-runtime-self-implementation/task-9.1-9.3-brief.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "6c1efb6adb13070a94b7c79052334159115952479c748455d522e0e67e5961dc"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "fc1e0fefe529e19604913132eb02afe95fb2ec4dd7e05ae38af58882603c6bb2"
     },
     {
       "line": "1.0.x",
@@ -794,16 +799,16 @@
     {
       "line": "1.0.x",
       "path": "docs/architecture/cloud-agents-migration-evidence.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "c89f45c59129fc71b0c46d3b609481110d919faab2c4f959f9cc7ec58f919e34"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "dda391e71040860e3a9af897d0ae12cc7e8cd8d82f6a89ba50dad9a5e1658bbc"
     },
     {
       "line": "1.0.x",
       "path": "docs/architecture/cloud-exception-contract-audit.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "5154acbaeb50e4b837b561c467319f59a4e5ef49a92632f13dc6f80a6fcd26ad"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "2ac4035d1ca42c66ac14ea72158b565c1d775ada002649e1806ef98ef535bf38"
     },
     {
       "line": "1.0.x",
@@ -822,16 +827,16 @@
     {
       "line": "1.0.x",
       "path": "docs/architecture/shiro-real-provider-audit.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "d367655cf3d90a279fec35d1f6376420d24446b8543691ddd64a176e7397db83"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "1334efb11f7bc40df320b68815747d7dae45cf4341ff21d98be5d8fd63f449af"
     },
     {
       "line": "1.0.x",
       "path": "docs/migrations/truelicense4-framework-consumer-audit.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "286251a4f6bcfcb541998f497b4555f5b1ba8c4839db8914fda4c293b2206057"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "ce556bd61e961c89e08dd744dce870e0d068c5b320f307f42c5b57d306860c2a"
     },
     {
       "line": "1.0.x",
@@ -941,16 +946,16 @@
     {
       "line": "1.0.x",
       "path": "docs/superpowers/plans/2026-08-24-fuin-reference-self-implementation.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "2ac1b9345c2dcf71b4923ae2fd1b40b22d3c560b279254fb2abed9c7d722ecec"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "20076d704505db50f4560f331ff57a7a9cbb997e94ba6eab44b8cba59950b98e"
     },
     {
       "line": "1.0.x",
       "path": "docs/superpowers/plans/2026-08-24-multi-runtime-self-implementation.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "5e29d28d088528930385f5a0e590d18b729b1c9918e3db7e54bf3ca7628d447a"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "752dec1a1f1f3897e826b40684c5a32ab5732041649c6a3508a3432826586fbd"
     },
     {
       "line": "1.0.x",
@@ -976,9 +981,9 @@
     {
       "line": "1.0.x",
       "path": "docs/superpowers/plans/2026-09-07-three-line-parity-convergence.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "e15ec019a29dd1e9583c5892791f092d6f1867224b1bd075350b51181729ac03"
+      "sourceCommit": "dca1c01fd60d226e14c755c9224a3fc32e957d08",
+      "sourceTime": "2026-11-29T14:39:31+08:00",
+      "sha256": "5aaa81fef88714ec206f91eb2dda00ee9d62b53b2bfec4a1698414ea3ce17da1"
     },
     {
       "line": "1.0.x",
@@ -997,9 +1002,9 @@
     {
       "line": "1.0.x",
       "path": "docs/superpowers/plans/2026-09-08-explicit-jpa-transaction-participation.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "7e7cffe1f45831edc66f05dc810c20c16df3e0eb2ccca0988367433eef10a970"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "082adba8d5dc09bbeb2910c4e8613a28c753f60dd230ef40aceed4160a236b63"
     },
     {
       "line": "1.0.x",
@@ -1011,16 +1016,16 @@
     {
       "line": "1.0.x",
       "path": "docs/superpowers/plans/2026-09-10-license-gate-hardening.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "f8fe653117d0a4fa78c5ace99ca7d2a7e780998170328c17c7e3d58c7d4415bc"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "225493f1bb23cece4c162fa3198dcb264d4b21725dd0bf421c4e186fea86d149"
     },
     {
       "line": "1.0.x",
       "path": "docs/superpowers/plans/2026-09-10-mq-startup-lifecycle.md",
-      "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
-      "sourceTime": "2026-10-10T12:59:18+08:00",
-      "sha256": "9233b49514f2fe3eb2684671d84d034e08330de4caae8bd256d70e942419cb39"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "8273355def751b422c776cb4bc4bcd4930e210029dc374632dae51068c8d27b4"
     },
     {
       "line": "1.0.x",
@@ -1028,6 +1033,20 @@
       "sourceCommit": "f74cad8cce71be0162bdd432cb6d42bf97e10891",
       "sourceTime": "2026-10-10T12:59:18+08:00",
       "sha256": "d596648f0319f00ae0cdefe348ad8d3c1f4daca6941075c0469a19eb30b94fa9"
+    },
+    {
+      "line": "1.0.x",
+      "path": "docs/superpowers/plans/2026-11-24-mybatis-enhance-integration.md",
+      "sourceCommit": "3298503da0a4bdd051d6b5b56d1a019ad23de26e",
+      "sourceTime": "2026-11-25T11:31:00+08:00",
+      "sha256": "8e6dce9b83f86a544171693981d5ba0407623ef1dbdecf64a2796afe0f9e455b"
+    },
+    {
+      "line": "1.0.x",
+      "path": "docs/superpowers/plans/2026-11-24-validation-integration.md",
+      "sourceCommit": "b552df74f128450c0ff891ef2f2d6a45483fe93d",
+      "sourceTime": "2026-11-26T23:42:32+08:00",
+      "sha256": "8d69c4d6e41920611292400f327b54bbf73fce7505d2cab81586366c58fe955f"
     },
     {
       "line": "1.0.x",
@@ -1074,9 +1093,9 @@
     {
       "line": "1.0.x",
       "path": "docs/superpowers/specs/2026-07-01-ddd4j-full-architecture-review-design.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "340236b3621d28ba8e5c2cdf5ed0caaf5d7d20cc787371229a00a902bb5b6501"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "175557fc9d7fa443c6b4a5993c3501537a45fc9ed6061ef554120037862e53cb"
     },
     {
       "line": "1.0.x",
@@ -1144,9 +1163,9 @@
     {
       "line": "1.0.x",
       "path": "docs/superpowers/specs/2026-09-06-three-line-parity.md",
-      "sourceCommit": "5ba105c6c4be20312186c5f215dc9717c7396dba",
-      "sourceTime": "2026-10-10T02:51:17+08:00",
-      "sha256": "1045accf70599d2c0eff2e75f8669b1a4a3d543ecff2d8ab1864075b795deebc"
+      "sourceCommit": "03be68d24cd2b5638e6463139e9be45a8e640663",
+      "sourceTime": "2026-11-27T21:45:42+08:00",
+      "sha256": "08ecd5ab192399676aad6d82c055e75bef80ebcc0f44c914fbfac22f8ba9447b"
     },
     {
       "line": "1.0.x",
@@ -1186,9 +1205,9 @@
     {
       "line": "1.0.x",
       "path": "docs/superpowers/specs/2026-09-15-ddd4j-family-logo-system-design.md",
-      "sourceCommit": "fafcbbde0c1b955a09561275de4f2f3564263a00",
-      "sourceTime": "2026-10-10T01:46:25+08:00",
-      "sha256": "41b131061c541ad6721388ce541b4df573e867d8150b0af2945019ff5b5030e2"
+      "sourceCommit": "b7b229eb0929bab0240d4329bacec38b5c27df28",
+      "sourceTime": "2026-10-15T01:48:04+08:00",
+      "sha256": "e1e8f47fee04b1b5c80ed7266858fd1b198f2ec63a75aa8e4dd2c5d8942182f6"
     },
     {
       "line": "1.0.x",
@@ -1196,6 +1215,41 @@
       "sourceCommit": "7dd68022eea8b725e2d3041d0d9588d88988989b",
       "sourceTime": "2026-10-10T14:05:25+08:00",
       "sha256": "c86ed12bed9aa5e95c98d4c12121ac3f8937040dee59fba61a1b196f5f434af6"
+    },
+    {
+      "line": "1.0.x",
+      "path": "docs/superpowers/specs/2026-11-24-mybatis-enhance-integration.md",
+      "sourceCommit": "3298503da0a4bdd051d6b5b56d1a019ad23de26e",
+      "sourceTime": "2026-11-25T11:31:00+08:00",
+      "sha256": "f5de9715c8dba43fe32b50aafed5ae28841a19b54aef286839b8630a1b56f2a8"
+    },
+    {
+      "line": "1.0.x",
+      "path": "docs/superpowers/specs/2026-11-24-validation-integration.md",
+      "sourceCommit": "49a54c0243832ade7a220e7a6f72f628f76ed451",
+      "sourceTime": "2026-11-25T21:51:14+08:00",
+      "sha256": "b5e948dc9fceae041d697a77aea77e26012686b4618985b8e69e89dfa38f5950"
+    },
+    {
+      "line": "1.0.x",
+      "path": "docs/superpowers/specs/2026-11-25-catalog-trade-sample.md",
+      "sourceCommit": "fedd1f709cf5ea7c5e56f5a55daefe1f3686500f",
+      "sourceTime": "2026-11-27T23:57:41+08:00",
+      "sha256": "62c926520c02f1b4ae4a961b0c02d481b51518a5d63e7141cc8eb16a8dafc4f3"
+    },
+    {
+      "line": "1.0.x",
+      "path": "docs/superpowers/specs/2026-11-29-mapping-kit.md",
+      "sourceCommit": "2b03ebe2957fd0d3112f44817eab9f3193521962",
+      "sourceTime": "2026-11-29T23:41:01+08:00",
+      "sha256": "a17d569a95813910a31e71e13c95383044100b653edb8faee0b45aeb8c104dca"
+    },
+    {
+      "line": "1.0.x",
+      "path": "docs/superpowers/specs/2026-11-30-java8-cve-gate-audit.md",
+      "sourceCommit": "9ec97913b9c3c303b90b99e35343a9764292091a",
+      "sourceTime": "2026-12-01T07:00:38+08:00",
+      "sha256": "1ec22ef106aadf2a1da5e61fdff0d21c1e91985054e24ec3c21061e8cb35ee61"
     },
     {
       "line": "2.0.x",
@@ -1235,9 +1289,9 @@
     {
       "line": "2.0.x",
       "path": "docs/reference/fuin-api-patterns/06-cqrs-command.md",
-      "sourceCommit": "d848eb550f477d4ef6927465eb6e329dd7c85e7a",
-      "sourceTime": "2026-10-10T01:48:18+08:00",
-      "sha256": "db3a6d461f9019367e7da93a4064e8094ab65b2a4789b01a027582f3a6105e6b"
+      "sourceCommit": "7d540b838e3c4326de419450a399f37980cc1ef1",
+      "sourceTime": "2026-11-27T16:33:08+08:00",
+      "sha256": "bd7d8c6521b9e597f4e846c3420f6d55524da374bf95eac3b119c5683ba44867"
     },
     {
       "line": "2.0.x",
@@ -1333,16 +1387,23 @@
     {
       "line": "2.0.x",
       "path": "docs/superpowers/plans/2026-11-24-mybatis-enhance-integration.md",
-      "sourceCommit": "85a6dbac7658c1a2de2b79172219f98394af345e",
-      "sourceTime": "2026-11-24T19:21:51+08:00",
-      "sha256": "30f9d7916fbcf1fff5b8c2f7cc0be20add5053de543892026f620a5ed71d8c81"
+      "sourceCommit": "d094fa53cefebed501875cf2d456b7b79cb1a8d7",
+      "sourceTime": "2026-11-25T11:31:01+08:00",
+      "sha256": "59cd63570f20eda7ccbe9bed47c304613c355817995a77f14286e7b4d69e0c1f"
     },
     {
       "line": "2.0.x",
       "path": "docs/superpowers/plans/2026-11-24-validation-integration.md",
-      "sourceCommit": "85a6dbac7658c1a2de2b79172219f98394af345e",
-      "sourceTime": "2026-11-24T19:21:51+08:00",
-      "sha256": "092004b54012a818606d528c56b378164fa33d5b6164d64aa3ffa54cfa0f7867"
+      "sourceCommit": "2e6e94c2cf8c207e2f90f05737a0784f4614e905",
+      "sourceTime": "2026-11-26T23:42:33+08:00",
+      "sha256": "2e05d02c6d40208fa342552f0414669707d13dd74c6a9bf38efdf16345e70681"
+    },
+    {
+      "line": "2.0.x",
+      "path": "docs/superpowers/plans/2026-12-02-reference-scaffold-reliability-optimization.md",
+      "sourceCommit": "ce00230ff3a1bbf3270803532ce2f1db2f10d466",
+      "sourceTime": "2026-12-10T18:21:19+08:00",
+      "sha256": "98ce2f7b855c8df8054f17160eaee50802678e65af154fe7237d35762a9e33bc"
     },
     {
       "line": "2.0.x",
@@ -1403,16 +1464,16 @@
     {
       "line": "2.0.x",
       "path": "docs/superpowers/specs/2026-07-02-annotation-architecture-design.md",
-      "sourceCommit": "d848eb550f477d4ef6927465eb6e329dd7c85e7a",
-      "sourceTime": "2026-10-10T01:48:18+08:00",
-      "sha256": "d195bd9eb3a5c3ca3faa32e813d1f61cc60937c9a7461baba3f70f1e2be9d382"
+      "sourceCommit": "227b9abcee1d698ca3950ce9a28e97ee61dd1c34",
+      "sourceTime": "2026-12-11T11:36:56+08:00",
+      "sha256": "8f4e29702cae0d34c87d0bd3c8c1db7fb1b6bf5a375d8d0ddc41bca6a3f62f91"
     },
     {
       "line": "2.0.x",
       "path": "docs/superpowers/specs/2026-07-02-cqrs-4-java-architecture-design.md",
-      "sourceCommit": "d848eb550f477d4ef6927465eb6e329dd7c85e7a",
-      "sourceTime": "2026-10-10T01:48:18+08:00",
-      "sha256": "36186caf2de717d1c43c79c257f85dfe5e9bd94222e5cef344ba821618cea2d5"
+      "sourceCommit": "7d540b838e3c4326de419450a399f37980cc1ef1",
+      "sourceTime": "2026-11-27T16:33:08+08:00",
+      "sha256": "d8891209b53a67ffa00a9743f7ebb256f91e83001bd310a42a1d007e9cd91c43"
     },
     {
       "line": "2.0.x",
@@ -1445,9 +1506,9 @@
     {
       "line": "2.0.x",
       "path": "docs/superpowers/specs/2026-08-03-cloud-mq-rc-evidence-design.md",
-      "sourceCommit": "d848eb550f477d4ef6927465eb6e329dd7c85e7a",
-      "sourceTime": "2026-10-10T01:48:18+08:00",
-      "sha256": "526a2c4b298dec37aabd0239171f7c8a15bdada0bd77149103f729f641e93fc8"
+      "sourceCommit": "cb1dbfe85ad7cab34b08f36aa9b977c640687af1",
+      "sourceTime": "2026-11-25T09:20:07+08:00",
+      "sha256": "996b41ebc176668c6edf226b2a9f5c1667e9ca44e754f2c98633b1998319d33d"
     },
     {
       "line": "2.0.x",
@@ -1459,9 +1520,9 @@
     {
       "line": "2.0.x",
       "path": "docs/superpowers/specs/2026-09-06-three-line-parity.md",
-      "sourceCommit": "85a6dbac7658c1a2de2b79172219f98394af345e",
-      "sourceTime": "2026-11-24T19:21:51+08:00",
-      "sha256": "0abeb7e72d02f30086bdc137fe1eaa17275fed48a320b70dd93b54bf1bc79db8"
+      "sourceCommit": "20b3b2969437285ad09ea560842c67db610395c6",
+      "sourceTime": "2026-11-27T21:45:42+08:00",
+      "sha256": "835b09f2a0cf8a091ace397e1346a4846fa491fdbece6d3e0f90954f35df0477"
     },
     {
       "line": "2.0.x",
@@ -1487,23 +1548,44 @@
     {
       "line": "2.0.x",
       "path": "docs/superpowers/specs/2026-11-17-jdk17-dependency-alignment.md",
-      "sourceCommit": "85a6dbac7658c1a2de2b79172219f98394af345e",
-      "sourceTime": "2026-11-24T19:21:51+08:00",
-      "sha256": "cb63b831a79c600601bf899cfd209321c9a987a0103b8ea01521f9b7c2778b82"
+      "sourceCommit": "2e7aa1ef39fd332e89a9420caf9d29e642d41b2e",
+      "sourceTime": "2026-11-28T18:01:47+08:00",
+      "sha256": "d66d4aa21c73c637b92773a292170414612f079d2291cd679bf3b6ab9200026f"
     },
     {
       "line": "2.0.x",
       "path": "docs/superpowers/specs/2026-11-24-mybatis-enhance-integration.md",
-      "sourceCommit": "85a6dbac7658c1a2de2b79172219f98394af345e",
-      "sourceTime": "2026-11-24T19:21:51+08:00",
-      "sha256": "4f53248229cd45edd04786cfcc5ce4aa5864d0376cad738223d482c5561b081e"
+      "sourceCommit": "d094fa53cefebed501875cf2d456b7b79cb1a8d7",
+      "sourceTime": "2026-11-25T11:31:01+08:00",
+      "sha256": "70a6b7b2277e84f89f2921fe592327b911c7e1351cf691042ee26b8d0896b126"
     },
     {
       "line": "2.0.x",
       "path": "docs/superpowers/specs/2026-11-24-validation-integration.md",
-      "sourceCommit": "85a6dbac7658c1a2de2b79172219f98394af345e",
-      "sourceTime": "2026-11-24T19:21:51+08:00",
-      "sha256": "393a77a2958b54002fd5aff7b9dd57bf31602984b77772896efdfc26d011772b"
+      "sourceCommit": "a8d2baf52441fe65084967962c3f4396a69a1eed",
+      "sourceTime": "2026-11-25T21:51:14+08:00",
+      "sha256": "63880092e8b0300722b88e62a8a164b357dbf3f14b5a74327d6dfdfd60f0d70c"
+    },
+    {
+      "line": "2.0.x",
+      "path": "docs/superpowers/specs/2026-11-25-catalog-trade-sample.md",
+      "sourceCommit": "2c1208016bab7fb3fd2ec5c1ef74fe4d7fc3b880",
+      "sourceTime": "2026-11-27T23:57:41+08:00",
+      "sha256": "e147ba0ea8476bea49668d7df4cde812f218d3c0b063cf81d800a618f5ffd8d0"
+    },
+    {
+      "line": "2.0.x",
+      "path": "docs/superpowers/specs/2026-11-29-mapping-kit.md",
+      "sourceCommit": "3bab284ca0f6286ca19b5f8d6632e82d67c4431f",
+      "sourceTime": "2026-11-29T23:40:59+08:00",
+      "sha256": "a17d569a95813910a31e71e13c95383044100b653edb8faee0b45aeb8c104dca"
+    },
+    {
+      "line": "2.0.x",
+      "path": "docs/superpowers/specs/2026-11-30-java17-cve-gate-audit.md",
+      "sourceCommit": "526625fbd4bd0078865015aa16b6403292369d2d",
+      "sourceTime": "2026-11-30T16:42:37+08:00",
+      "sha256": "e1944d72f5bfc8c91ce69bb0ed2f0c5b5c749268f050abf43762aaa8d6888014"
     },
     {
       "line": "3.0.x",
@@ -1647,6 +1729,20 @@
     },
     {
       "line": "3.0.x",
+      "path": "docs/superpowers/plans/2026-11-24-mybatis-enhance-integration.md",
+      "sourceCommit": "bf02899e54cb35af0eb76c9bf5cf9224498b4a2b",
+      "sourceTime": "2026-11-25T11:31:01+08:00",
+      "sha256": "fd80d2d6e697182410afd53db3cfb308f7e46d2212c8d5aa5f09871dd73de91d"
+    },
+    {
+      "line": "3.0.x",
+      "path": "docs/superpowers/plans/2026-11-24-validation-integration.md",
+      "sourceCommit": "e0e3342d66d83231a89122101b8c513d4093ec62",
+      "sourceTime": "2026-11-26T23:42:33+08:00",
+      "sha256": "41fa55496b303ce7820fc982d71e9b6c8b799af2360632e8d079e4b78e1b8c04"
+    },
+    {
+      "line": "3.0.x",
       "path": "docs/superpowers/specs/2026-06-29-ddd-4-java-architecture-design.md",
       "sourceCommit": "f558881115e4bc38a46af6dcaaf44333812050b4",
       "sourceTime": "2026-10-10T02:55:04+08:00",
@@ -1725,9 +1821,9 @@
     {
       "line": "3.0.x",
       "path": "docs/superpowers/specs/2026-07-02-satoken-auth-design.md",
-      "sourceCommit": "c63cdf1073ec5202d817108e4b75c2eeb9791824",
-      "sourceTime": "2026-11-20T00:20:12+08:00",
-      "sha256": "f43e39451b34e300d86d0c113c98d6f3c31053f1d03a9fc8678d777ff81f434e"
+      "sourceCommit": "f558881115e4bc38a46af6dcaaf44333812050b4",
+      "sourceTime": "2026-10-10T02:55:04+08:00",
+      "sha256": "d3553eba20e320a9a6f486c8a02bc8f9a57abbff15d3f34b39e6d01cb5e979bb"
     },
     {
       "line": "3.0.x",
@@ -1760,9 +1856,9 @@
     {
       "line": "3.0.x",
       "path": "docs/superpowers/specs/2026-09-06-three-line-parity.md",
-      "sourceCommit": "101b306545081fff2997d51b57c6698a021a77fe",
-      "sourceTime": "2026-10-15T20:54:04+08:00",
-      "sha256": "3dce7deb998a6e64a6a8b4596d716c0bb84d925d38e2ad721a54296f4c70b706"
+      "sourceCommit": "d59398f50ea1ac9458a69ab591db49bc59bc4c5a",
+      "sourceTime": "2026-11-27T21:45:42+08:00",
+      "sha256": "08ecd5ab192399676aad6d82c055e75bef80ebcc0f44c914fbfac22f8ba9447b"
     },
     {
       "line": "3.0.x",
@@ -1784,6 +1880,34 @@
       "sourceCommit": "2223a853061c53599a4f89cd06b90ab15fece51d",
       "sourceTime": "2026-10-10T14:08:41+08:00",
       "sha256": "da1c22a9045c897a1c961be614f0c1b27c6b316cf4972d9664c55028a68c763d"
+    },
+    {
+      "line": "3.0.x",
+      "path": "docs/superpowers/specs/2026-11-24-mybatis-enhance-integration.md",
+      "sourceCommit": "bf02899e54cb35af0eb76c9bf5cf9224498b4a2b",
+      "sourceTime": "2026-11-25T11:31:01+08:00",
+      "sha256": "1cc6384607f64f688d7318838c5b9c732e8e507980fa94704002fadbaeeca1ab"
+    },
+    {
+      "line": "3.0.x",
+      "path": "docs/superpowers/specs/2026-11-24-validation-integration.md",
+      "sourceCommit": "5767dbb65d276d110d4e74fddc52c243c3d61e38",
+      "sourceTime": "2026-11-25T21:51:14+08:00",
+      "sha256": "53f5f86dc1b9020c3f8b565f71995dae15cf26cb0cb89e0d13e11355365bcee2"
+    },
+    {
+      "line": "3.0.x",
+      "path": "docs/superpowers/specs/2026-11-25-catalog-trade-sample.md",
+      "sourceCommit": "c07da29174314c63c2ae078aa124e3cc4a2bb0af",
+      "sourceTime": "2026-11-27T23:57:41+08:00",
+      "sha256": "c3e9255676ef4669e14a286c3ec886c3f92a885c4da916cbc254890c5eaceaff"
+    },
+    {
+      "line": "3.0.x",
+      "path": "docs/superpowers/specs/2026-11-29-mapping-kit.md",
+      "sourceCommit": "20e5703f1c2423f9105176f1b150aa404390f033",
+      "sourceTime": "2026-11-29T23:41:01+08:00",
+      "sha256": "a17d569a95813910a31e71e13c95383044100b653edb8faee0b45aeb8c104dca"
     }
   ]
 }

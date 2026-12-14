@@ -27,11 +27,11 @@ Sa-Token 和 Shiro 后端可以在各种容器中使用。Spring 工程还需要
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 初始化后注册实际主体提供器 | [SubjectRegistrarTest](src/test/java/io/ddd4j/auth/spring/SubjectRegistrarTest.java) · `shouldRegisterSubjectProviderAfterInitialization` |
-| Spring 分派认证失败时使用显式或默认消息 | [SaTokenExceptionDispatchContractTest](src/test/java/io/ddd4j/auth/spring/SaTokenExceptionDispatchContractTest.java) · `springDispatchesAuthenticationFailureWithExplicitOrDefaultMessage` |
+| Spring 分派认证失败时使用显式或默认消息 | [SaTokenExceptionDispatchContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-spring/src/test/java/io/ddd4j/auth/spring/SaTokenExceptionDispatchContractTest.java) · `springDispatchesAuthenticationFailureWithExplicitOrDefaultMessage` |
 
 ## 回归
 
-优先运行 [SubjectRegistrarTest](src/test/java/io/ddd4j/auth/spring/SubjectRegistrarTest.java)、[SaTokenExceptionDispatchContractTest](src/test/java/io/ddd4j/auth/spring/SaTokenExceptionDispatchContractTest.java)。
+优先运行 [SubjectRegistrarTest](src/test/java/io/ddd4j/auth/spring/SubjectRegistrarTest.java)、[SaTokenExceptionDispatchContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-spring/src/test/java/io/ddd4j/auth/spring/SaTokenExceptionDispatchContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -82,13 +83,13 @@ class DropwizardProjectionSchedulerIT {
     /** 释放测试资源，调用 <code>viewManager.isRunning</code>、<code>viewManager.stop</code>、<code>scheduler.shutdown</code>。 */
     @AfterAll
     static void stopDropwizard() {
-        if (viewManager != null && viewManager.isRunning()) {
+        if (Objects.nonNull(viewManager) && viewManager.isRunning()) {
             viewManager.stop();
         }
-        if (scheduler != null) {
+        if (Objects.nonNull(scheduler)) {
             scheduler.shutdown();
         }
-        if (support != null) {
+        if (Objects.nonNull(support)) {
             support.after();
         }
     }

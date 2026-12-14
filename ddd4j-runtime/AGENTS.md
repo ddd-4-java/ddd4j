@@ -1,6 +1,6 @@
 # ddd4j-runtime
 
-本指南适用于 [ddd4j-runtime](pom.xml) 下七个生产运行时和共享测试模块。修改前先读[仓库指南](../AGENTS.md)和对应模块的指引。当前分支为 2.0.x，遵守 JDK 17、Spring 6 的兼容要求。
+本指南适用于 [ddd4j-runtime](pom.xml) 下七个生产运行时和共享测试模块。修改前先读[仓库指南](../AGENTS.md)和对应模块的指引。按[三线兼容与依赖维护](../AGENTS.md#dependency-guide)核对目标发行线的 JDK、Spring 和宿主 API。
 
 **新增实现、调整包结构和审查目录时，必须遵守[第九节「运行时目录标准」](#runtime-layout-standard)。** 第二至七节记录当前实现，第八节区分待治理项与必须保留的框架差异。变更既有入口时同步修改所有实际引用和原生注册点。
 
@@ -57,9 +57,9 @@ Spring MVC 和 WebFlux 共用 Spring Runtime，Javalin 使用 Guice 接线。聚
 
 ### 七种容器共同交付什么
 
-把同一笔订单命令交给不同容器时，业务仍依赖 Core 的命令接口。Spring 在 [SpringCommandBus.afterSingletonsInstantiated](ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/command/SpringCommandBus.java) 收集执行器，Guice 在 [GuiceCommandModule.commandBus](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCommandModule.java) 枚举绑定。Dropwizard 则从 Bundle 的执行器集合组装总线。适配器决定“容器里有哪些执行器、何时可用”，业务命令与执行结果的含义由核心契约和业务实现决定。
+把同一笔订单命令交给不同容器时，业务仍依赖 Core 的命令接口。Spring 在 [SpringCommandBus.afterSingletonsInstantiated](ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/command/SpringCommandBus.java) 收集执行器，Guice 在 [GuiceCommandModule.commandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceCommandModule.java) 枚举绑定。Dropwizard 则从 Bundle 的执行器集合组装总线。适配器决定“容器里有哪些执行器、何时可用”，业务命令与执行结果的含义由核心契约和业务实现决定。
 
-投影让这个边界更明显。[VertxProjectionFactory.borrowed](ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 接受宿主提供的调度器，[Ddd4jHelidonExtension.start](ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 从 CDI 解析显式启用的视图管理器。视图、事件来源与检查点要在装配处会合，调度器和容器引用还须有明确的关闭者。第九节据此划分目录，定位职责时先追入口与资源所有者。
+投影让这个边界更明显。[VertxProjectionFactory.borrowed](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 接受宿主提供的调度器，[Ddd4jHelidonExtension.start](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java) 从 CDI 解析显式启用的视图管理器。视图、事件来源与检查点要在装配处会合，调度器和容器引用还须有明确的关闭者。第九节据此划分目录，定位职责时先追入口与资源所有者。
 
 ## 二、七种运行时的目录现状与演进
 
@@ -139,9 +139,9 @@ Spring、Quarkus、Guice 保留了组合注解、上下文和检查点适配等�
 
 ### 4.3 Guice 与 Javalin
 
-[GuiceDddModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceDddModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
+[GuiceDddModule](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceDddModule.java) 负责绑定。Guice 提供依赖注入，Javalin 提供 HTTP 接入，两者共用此运行时。
 
-- `GuiceDddModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [GuiceProjectionModule](ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)，并绑定事件读取器和位置仓储。
+- `GuiceDddModule.basic()` 安装核心 SPI 和命令能力，不安装投影、存储或 ORM。显式投影可组合 [GuiceProjectionModule](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceProjectionModule.java)，并绑定事件读取器和位置仓储。
 - 完整模块的 `configure()` 默认绑定内存仓储，`ViewManager` 和 `ViewScheduler` 同时绑定到 `GuiceViewManager` 单例。因而当前 `scheduler` 下只有 Javalin 专属调度实现。拆分时要保留单例、线程池、调度取消和关闭语义。
 - Javalin 的命令、投影和调度入口分别位于 `command/javalin/JavalinCommandBus`、`projection/javalin/JavalinProjectionViewManager`、`scheduler/javalin/JavalinProjectionScheduler`。保留显式工厂及专属子包。
 - 基础、命令、投影、JDBC、扫描绑定及可选能力 Module 的实现都在 `module`。应用从该包直接引用对应的 Module。变更绑定或 provider 签名时核实基础 Injector 的可选依赖隔离。
@@ -150,7 +150,7 @@ Spring、Quarkus、Guice 保留了组合注解、上下文和检查点适配等�
 
 [Ddd4jMicronautFactory](ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 负责运行时启动、就绪注册表和关闭回调。`command/MicronautCommandFactory` 与 `event/MicronautEventFactory` 通过 `@Requires(missingBeans = …)` 提供缺省命令注册表、总线与事件发布器。国际化、主体和投影工厂也保留在各自的职责包。
 
-[MicronautProjectionFactory](ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java) 受 `ddd4j.cqrs.projection.enabled=true` 控制。启用时由应用提供唯一的真实事件读取器和持久位置仓储，按条件装配服务、运行器、调度器和管理器。未启用时基础上下文仍可建立。注意首次提交、后续任务交错及部分启动失败时的资源释放和 SPI 恢复。
+[MicronautProjectionFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java) 受 `ddd4j.cqrs.projection.enabled=true` 控制。启用时由应用提供唯一的真实事件读取器和持久位置仓储，按条件装配服务、运行器、调度器和管理器。未启用时基础上下文仍可建立。注意首次提交、后续任务交错及部分启动失败时的资源释放和 SPI 恢复。
 
 ### 4.5 Vert.x
 
@@ -160,7 +160,7 @@ Spring、Quarkus、Guice 保留了组合注解、上下文和检查点适配等�
 
 ### 4.6 Helidon
 
-Helidon MP 的 CDI 扩展负责注册 Bean、启动运行时和关闭时释放引用。扩展实现位于 `extension`，服务描述符记录其完整类名。根包保留 `Ddd4jHelidonConfig` 和 `Ddd4jHelidonRuntime`。参见 [扩展实现](ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)和 [SPI 声明](ddd4j-runtime-helidon/src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension)。
+Helidon MP 的 CDI 扩展负责注册 Bean、启动运行时和关闭时释放引用。扩展实现位于 `extension`，服务描述符记录其完整类名。根包保留 `Ddd4jHelidonConfig` 和 `Ddd4jHelidonRuntime`。参见 [扩展实现](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java)和 [SPI 声明](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-helidon/src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension)。
 
 MP 使用 `ddd4j.cqrs.projection.enabled=true` 显式启用投影并提供事件来源、持久位置和视图。SE 保留公开工厂和应用手动接线。扩展启动失败时释放已取得的引用，关闭多个资源时保留首个失败并继续释放余项。移动扩展类时必须同步 SPI 文件中的完整类名。
 

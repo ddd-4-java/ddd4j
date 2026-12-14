@@ -24,12 +24,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 响应值的哈希与文本表示契约 | [WebContractResponseValueContractTest](src/test/java/io/ddd4j/web/testkit/WebContractResponseValueContractTest.java) · `responseValueHasTheSameHashAndTextOnEveryLine` |
-| 原生 Spring 工厂注入应用提供器并保留标准约束 | [DataPermissionSpringIntegrationTest](src/test/java/io/ddd4j/web/testkit/validation/DataPermissionSpringIntegrationTest.java) · `nativeSpringFactoryInjectsApplicationProviderAndKeepsStandardConstraints` |
+| 响应值的哈希与文本表示契约 | [WebContractResponseValueContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/WebContractResponseValueContractTest.java) · `responseValueHasTheSameHashAndTextOnEveryLine` |
+| 原生 Spring 工厂注入应用提供器并保留标准约束 | [DataPermissionSpringIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/DataPermissionSpringIntegrationTest.java) · `nativeSpringFactoryInjectsApplicationProviderAndKeepsStandardConstraints` |
 
 ## 回归
 
-优先运行 [WebContractResponseValueContractTest](src/test/java/io/ddd4j/web/testkit/WebContractResponseValueContractTest.java)、[DataPermissionSpringIntegrationTest](src/test/java/io/ddd4j/web/testkit/validation/DataPermissionSpringIntegrationTest.java)。
+优先运行 [WebContractResponseValueContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/WebContractResponseValueContractTest.java)、[DataPermissionSpringIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-testkit/src/test/java/io/ddd4j/web/testkit/validation/DataPermissionSpringIntegrationTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

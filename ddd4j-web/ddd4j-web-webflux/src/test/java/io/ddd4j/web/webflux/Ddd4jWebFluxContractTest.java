@@ -63,6 +63,7 @@ import java.lang.reflect.Method;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -148,7 +149,7 @@ class Ddd4jWebFluxContractTest {
      */
     @AfterEach
     void tearDownOpenTelemetry() throws Exception {
-        if (tracerProvider != null) {
+        if (Objects.nonNull(tracerProvider)) {
             tracerProvider.close();
         }
         resetOpenTelemetry();

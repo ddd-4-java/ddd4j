@@ -42,7 +42,7 @@ class ConfigService {
 }
 ```
 
-普通业务仓储移除 Jdbi 适配和独立的关系映射工件。原先直接使用 Jdbi Handle 的业务需按宿主选择同步适配器并调整事务绑定。Jdbi 事件存储和投影检查点保持原有接入方式。
+普通业务仓储移除 Jdbi 适配和独立的关系映射工件。原先直接使用 Jdbi Handle 的业务需按宿主选择同步适配器并调整事务绑定。原 Jdbi 事件存储和投影检查点按下文迁入 MyBatis。
 
 五套仓储都由 Core 解析模型、PO、默认查询和主键类型。继承现有适配器的空仓储继续使用原泛型顺序。自定义仓储如曾覆盖 `resolveModelClass()`、`resolvePersistenceObjectClass()`、`resolveQueryClass()` 或 `registerToRegistry()`，改为声明具体泛型，移除这些覆写。直接实现 `AggregateCrudRepository` 的类需提供 `resolveModelClass()` 供同步作用域使用。通过无参构造创建两种 MyBatis 仓储时，应先调用 `setBaseMapper`，再使用模型和 Query 的快捷方法。
 
@@ -132,6 +132,19 @@ List<Map<String, Object>> unpaidByOrder(Collection<String> orderIds) {
 
 Spring 应用可通过 [SpringDomainEvent](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/event/SpringDomainEvent.java) 的 `tenantIn` 与 `supports` 编写监听条件。延迟发布携带提交时的租户。消息消费使用消息自己的租户。两条路径在成功或异常退出时均恢复外层上下文。需要跨进程可靠投递时，将 Outbox 记录和业务写入纳入同一事务，参见下节。
 
+## 2.0.x 事件流、检查点与 Relay 迁移
+
+- `ddd4j-data-event-store-jdbi` 迁至 `ddd4j-data-event-store-mybatis`。`MybatisEventStore`、`MybatisProjectionPositionRepository` 接收 `SqlSessionFactory` 或当前非自动提交的 `SqlSession`。原事件表与位置表可沿用，先核对列名、主键、`uk_position` 和时间精度。Plus 工程可选择 `ddd4j-data-event-store-mybatisplus`，改传业务 `BaseMapper`。
+- `ddd4j-data-mq-store-jdbc` 的旧构造参数不再适用。MyBatis 传宿主会话，Plus 传业务 Mapper。两者沿用原消息表，同一全局 `msg_id` 仍代表同一条消息。宿主统一提交或回滚，禁止在另开的业务会话里登记消息。
+- `ddd4j-data-event-store-esdb` 与 `EsdbEventStore` 退出 2.0.x。同步 `IntegrationEventRelay`、`RelayCheckpointStore` 和 `RelayBatchResult` 迁入 `ddd4j-mq-core` 的 `io.ddd4j.mq.integration`。Relay 消费 `EventStore.readAll`，不连接 EventStoreDB。
+
+**已有 EventStoreDB 数据不能直接切换。** 原生流修订号从 0 开始，关系流版本从 1 开始。全局日志游标可能稀疏且包含系统流，不能当作关系表的 `position`。仓库未提供自动转换器，本次调整不读写线上数据。
+
+1. 停止旧端写入与 Relay，记录各流末尾、全局水位、投影和发送进度，保留可回退的备份与旧客户端。
+2. 按原始全局顺序导出目标业务流，排除系统流和其他应用的前缀。保留类型、原始标识、事件 ID、因果链、UTC 时间与载荷。检查截断、缺口及无法还原的类型，有异常先停止切换。
+3. 离线导入空目标库，逐流校验版本连续性、事件数和聚合重建结果，记录原始事件 ID 与新位置的对应关系。按各消费者最后已处理事件分别换算下一位置。无法确认投递边界时从保守位置重放，保留原 Inbox 去重记录。
+4. 核对视图、待发记录与重复消费结果，再切换读写和派发。新库产生新写入后回退须先对账并补齐增量，避免双写或丢事件。
+
 <a id="mq-store-2x"></a>
 
 ## 2.0.x 消息存储坐标与实体扫描
@@ -140,13 +153,15 @@ Spring 应用可通过 [SpringDomainEvent](ddd4j-runtime/ddd4j-runtime-spring/sr
 
 | 使用方式 | 原 artifactId | 现行 artifactId | 实现包 |
 |---|---|---|---|
-| JDBC | 首次提供 | `ddd4j-data-mq-store-jdbc` | `io.ddd4j.data.mq.store.jdbc` |
+| MyBatis | `ddd4j-data-mq-store-jdbc` | `ddd4j-data-mq-store-mybatis` | `io.ddd4j.data.mq.store.mybatis` |
+| MyBatis-Plus | 新增 | `ddd4j-data-mq-store-mybatisplus` | `io.ddd4j.data.mq.store.mybatisplus` |
+| Panache | 新增 | `ddd4j-data-mq-store-panache` | `io.ddd4j.data.mq.store.panache` |
 | JPA | `ddd4j-mq-delivery-jpa` | `ddd4j-data-mq-store-jpa` | `io.ddd4j.data.mq.store.jpa` |
 | R2DBC | `ddd4j-mq-delivery-r2dbc` | `ddd4j-data-mq-store-r2dbc` | `io.ddd4j.data.mq.store.r2dbc` |
 
 使用旧快照的项目须替换依赖坐标和 Java import，再重新编译。JPA 使用方还要把 `persistence.xml`、`@EntityScan` 或 `setPackagesToScan` 中的 `io.ddd4j.mq.delivery.jpa` 改为 `io.ddd4j.data.mq.store.jpa`。响应式 writer、Relay 及其发送与检查点接口一并迁至 R2DBC 新包。MQ Core 的同步投递接口仍从 `io.ddd4j.mq.delivery` 引用。
 
-可靠投递表为 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，JDBC JAR 在 `META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL 建表脚本供宿主按需部署。本次在首版脚本部署前完成结构调整，适用于新建表。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [JDBC 事务接入](ddd4j-data/ddd4j-data-mq-store-jdbc/AGENTS.md)
+可靠投递表为 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，MyBatis JAR 在 `META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL 建表脚本供宿主按需部署。本次在首版脚本部署前完成结构调整，适用于新建表。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [MyBatis 事务接入](ddd4j-data/ddd4j-data-mq-store-mybatis/AGENTS.md)
 
 ## 2.0.x 的运行时包迁移
 
@@ -197,13 +212,12 @@ Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `p
 Java 8 的 Quarkus CQRS 示例默认运行内存流程。持久模式的 `durable-order` 和 `durable`
 用法见 [Quarkus CQRS 示例](ddd4j-samples/ddd4j-sample-quarkus-cqrs/README.md)。
 
-持久位置仓储可按应用技术栈选择 JPA、Panache、Jdbi 或 R2DBC。EventStore 保留 ESDB、JPA、Panache、Jdbi 和
-R2DBC。按应用已有事务和一致性要求组合。只有读侧依赖独立投影的业务才需要同时运行对应的事件消费和更新逻辑。
+持久位置仓储和 EventStore 均可选择 JPA、MyBatis、MyBatis-Plus、Panache 或 R2DBC。按应用已有事务和一致性要求组合。只有读侧依赖独立投影的业务才需要同时运行对应的事件消费和更新逻辑。
 
 ## 投影与持久化选择
 
 七个框架按上表的 runtime 入口启用投影。采用 Handler 按事件类型分发时，从 `ddd4j-core` 的
-`io.ddd4j.core.cqrs.readmodel.handler` 接入。需要重启后续跑的应用按技术栈选择 JPA、Panache、Jdbi 或 R2DBC
+`io.ddd4j.core.cqrs.readmodel.handler` 接入。需要重启后续跑的应用按技术栈选择 JPA、MyBatis、MyBatis-Plus、Panache 或 R2DBC
 位置存储，沿用事件数据、视图标识与原位置。
 
 十二个独立投影模块已从 Java 8、17、21 的源码、构建清单和 BOM 直接退出。旧坐标、转接依赖及兼容 JAR 已退出。JPA、Panache、R2DBC
@@ -541,7 +555,8 @@ M01—M14。其他已认可模块仅承接必要改动；R01回归现有用法�
 - Quarkus现有 `QuarkusCqrsProducer` 的@DefaultBean提供内存位置仓库/服务/Runner，缺读取器时Noop。此为旧行为，不冒充显式持久化模式通过。
 - Spring和Quarkus runtime已有JPA实体/仓库，不能简单复制到data引起重复实体扫描。旧Spring仓库构造依赖
   `JpaRepository<SpringJpaProjectionPosition,String>`；R04固定旧构造和扫描入口后统一实现。
-- 四种data位置存储：jpa、panache、jdbi、r2dbc；共同表名 `ddd4j_projection_position`，键 `stream_id`，位置 `next_event_number`
+- 以下为当时验收的历史范围，当前选择见本文 2.0.x 迁移说明。
+- 当时四种位置存储为 jpa、panache、jdbi、r2dbc；共同表名 `ddd4j_projection_position`，键 `stream_id`，位置 `next_event_number`
   。runtime历史映射须分别验证大小写/实体类型，不能仅按相同语义判断数据库可读。不得新增DDL、重置位置或默认重放。
 - 五种EventStore：esdb、jpa、panache、jdbi、r2dbc，全保留，位置存储与EventStore不强制成对。MQ/auth/扩展场景仅承接受影响回归；不删除有效场景。
 
@@ -584,9 +599,12 @@ checkpoint10/20、20条旧事件及11/19→sourceNext20的间隙输入。
 
 ## R04 JPA 持久化边界与兼容裁定（2026-11-18）
 
-公共 JPA 操作归 `ddd4j-data-projection-jpa`：新入口 `EntityManagerProjectionPositionRepository(EntityManager)`
-无需 Spring 容器，使用既有 `ProjectionPositionEntity`；`JpaProjectionPositionStore<E>` 供中立入口和 Quarkus 旧仓库共同执行
-JPA 操作。
+**2.0.x 当前迁移说明**　中立检查点仓储已归入 `ddd4j-data-event-store-jpa`。从 `io.ddd4j.data.projection.jpa` 下的 `repository.impl` 导入 `EntityManagerProjectionPositionRepository`，从 `entity` 导入 `ProjectionPositionEntity`，同步更正实体扫描或 `persistence.xml`。仓储直接操作实体，原表和流标识保持不变。
+事件仓储已迁到 `io.ddd4j.data.event.store.jpa.repository` 和其 `impl` 子包。旧的 `implements JpaStoredEventRepository` 改为继承抽象仓储或默认实现。原流版本查询、事件列表查询和行保存改用 `count`、`findList` 及 `insertData`。自定义位置策略需在追加事务内实现 `lockLatestPosition()` 与 `nextPosition()`。共享事务入口位于 `io.ddd4j.data.jpa.repository.JpaAggregateRepository`。
+
+**升级前先处理事件表。** JPA、MyBatis、MyBatis-Plus、Panache、R2DBC 共用租户复合主键和类型化聚合标识。旧表不能依靠启动建表自动升级，存量数据须按[事件表迁移步骤](ddd4j-data/schema/event-store/README.md)核实归属并回填。检查点和 MQ 表结构保持不变。
+
+以下记录 R04 当时的兼容边界。中立入口使用既有 `ProjectionPositionEntity`，无需 Spring 容器。
 调用方管理 EntityManager、事务和线程范围；写操作要求已加入事务，失败时由调用方回滚。中立仓库 flush 写入但不提交、关闭或清空整个上下文。
 
 旧 `JpaProjectionPositionRepository(SpringDataProjectionPositionRepository)`、其 Spring Data 接口、`@Repository` Bean
@@ -1038,7 +1056,7 @@ Spring Bean 名称/按旧类型解析保持；缺 provider 与 null 行为不变
 和7个受影响测试见 [R13报告](.superpowers/sdd/2026-10-10-three-line-product-convergence/task-R13-report.md)。没有改变两种注解身份、两种
 License 格式或 validation 职责，data 仍不依赖 Spring。
 
-四种位置存储（JPA/Panache/Jdbi/R2DBC）和五种
+当时的四种位置存储（JPA/Panache/Jdbi/R2DBC）和五种
 EventStore（ESDB/JPA/Panache/Jdbi/R2DBC）的现有场景及源码全部保留，见 [9项保留清单](.superpowers/sdd/2026-10-10-three-line-product-convergence/R13-evidence/nine-storage-scenario-retention.json)
 。本轮 source-install 的强制测试额外执行 JPA51项全绿（含 PostgreSQL8、MySQL3）、ESDB单测9项全绿，但ESDB
 IT容器启动失败1项，原始失败未隐藏且不计通过。JDK8/21基线、全真实后端、远端CI/安全门禁和主机/容器崩溃耐久性属于R14；本JDK17兼容批不替代它们，也不自行关闭总体退出旧实现门禁。

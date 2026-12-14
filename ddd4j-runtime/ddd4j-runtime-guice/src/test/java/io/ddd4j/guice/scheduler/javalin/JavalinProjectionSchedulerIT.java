@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,7 +66,7 @@ class JavalinProjectionSchedulerIT {
     /** 释放测试资源，调用 <code>app.stop</code>。 */
     @AfterEach
     void stopJavalin() {
-        if (app != null) {
+        if (Objects.nonNull(app)) {
             app.stop();
         }
     }

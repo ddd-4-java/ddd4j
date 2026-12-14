@@ -8,7 +8,7 @@
 
 Vert.x EventBus 的本地分发、命令和投影生命周期。应用负责传入 Vert.x 实例和命令执行器。运行时提供显式工厂、本地 EventBus 分发和投影调度。调用方保留 Vert.x 实例的关闭责任。
 
-本指南适用于 2.0.x（JDK 17）。显式运行时入口见 [Ddd4jVertxRuntime](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+按[三线兼容与依赖维护](../../AGENTS.md#dependency-guide)核对目标发行线的 JDK 和宿主 API。显式运行时入口见 [Ddd4jVertxRuntime](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -21,9 +21,9 @@ flowchart TB
 
 ### Vert.x 实例、投影调度器与工作线程各归谁
 
-[Ddd4jVertxRuntime.create](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java) 建立基础运行时。要让视图消费事件，沿 [Ddd4jVertxRuntime.createWithProjection](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java) 显式提供检查点仓储、事件读取器和视图。[VertxProjectionFactory.owned](src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 用 Vert.x 创建管理器所需调度资源，[VertxProjectionFactory.borrowed](src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 接受宿主现有的调度器。关闭时应尊重这两种资源来源。
+[Ddd4jVertxRuntime.create](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java) 建立基础运行时。要让视图消费事件，沿 [Ddd4jVertxRuntime.createWithProjection](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java) 显式提供检查点仓储、事件读取器和视图。[VertxProjectionFactory.owned](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 用 Vert.x 创建管理器所需调度资源，[VertxProjectionFactory.borrowed](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) 接受宿主现有的调度器。关闭时应尊重这两种资源来源。
 
-显式传给 [VertxCommandBus.create](src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) 的执行器决定命令映射，[VertxDomainEventPublisher](src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java) 将领域事件接到 EventBus。这条本地发布路径和从可恢复游标重读事件的投影路径有不同的输入。有在线订阅者并不说明重启后能补齐视图。
+显式传给 [VertxCommandBus.create](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) 的执行器决定命令映射，[VertxDomainEventPublisher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java) 将领域事件接到 EventBus。这条本地发布路径和从可恢复游标重读事件的投影路径有不同的输入。有在线订阅者并不说明重启后能补齐视图。
 
 ## 二、本模块源码与变更入口
 
@@ -31,21 +31,21 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| 持久投影装配 | [VertxProjectionFactory](src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) | `owned` 由管理器持有调度器，`borrowed` 借用应用调度器。保留对仓储与读取器的校验，由 Runtime 负责挂接及启停 |
-| 运行时与命令 | [Ddd4jVertxRuntime](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java)、[VertxCommandBus](src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) | 确认调用方提供的实例与执行器快照 |
-| 本地事件 | [VertxDomainEventPublisher](src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java)、[LocalEventMessageCodec](src/main/java/io/ddd4j/vertx/event/LocalEventMessageCodec.java) | 跟踪 EventBus 本地消息与 Codec 名称 |
+| 持久投影装配 | [VertxProjectionFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionFactory.java) | `owned` 由管理器持有调度器，`borrowed` 借用应用调度器。保留对仓储与读取器的校验，由 Runtime 负责挂接及启停 |
+| 运行时与命令 | [Ddd4jVertxRuntime](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java)、[VertxCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) | 确认调用方提供的实例与执行器快照 |
+| 本地事件 | [VertxDomainEventPublisher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java)、[LocalEventMessageCodec](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/event/LocalEventMessageCodec.java) | 跟踪 EventBus 本地消息与 Codec 名称 |
 | 请求服务 | [VertxI18nRegistration](src/main/java/io/ddd4j/vertx/i18n/VertxI18nRegistration.java)、[VertxSubjectProvider](src/main/java/io/ddd4j/vertx/subject/VertxSubjectProvider.java) | 核实请求覆盖和关闭后的服务恢复 |
-| 投影 | [VertxProjectionViewManager](src/main/java/io/ddd4j/vertx/projection/VertxProjectionViewManager.java)、[VertxProjectionScheduler](src/main/java/io/ddd4j/vertx/scheduler/VertxProjectionScheduler.java) | 定位 timer、worker、异步完成和取消 |
+| 投影 | [VertxProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionViewManager.java)、[VertxProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/scheduler/VertxProjectionScheduler.java) | 定位 timer、worker、异步完成和取消 |
 
 ## 三、本模块的六项职责与行为契约
 
 | 必备目录 | 负责的行为 | 主要契约或实现 | 本模块源码 |
 |---|---|---|---|
-| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [VertxCommandBus](src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) |
-| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher`、`LocalEventMessageCodec` | [VertxDomainEventPublisher](src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java) |
+| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [VertxCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java) |
+| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher`、`LocalEventMessageCodec` | [VertxDomainEventPublisher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/event/VertxDomainEventPublisher.java) |
 | `i18n` | 解析语言和消息，装配框架消息源 | `I18nProvider` | [VertxI18nProvider](src/main/java/io/ddd4j/vertx/i18n/VertxI18nProvider.java) |
-| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [VertxProjectionViewManager](src/main/java/io/ddd4j/vertx/projection/VertxProjectionViewManager.java) |
-| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [VertxProjectionScheduler](src/main/java/io/ddd4j/vertx/scheduler/VertxProjectionScheduler.java) |
+| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [VertxProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionViewManager.java) |
+| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [VertxProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/scheduler/VertxProjectionScheduler.java) |
 | `subject` | 取得请求身份并接入配置的认证后端 | `SubjectProvider` | [VertxSubjectProvider](src/main/java/io/ddd4j/vertx/subject/VertxSubjectProvider.java) |
 
 通过本地 EventBus 和 `LocalEventMessageCodec` 传递事件。先区分本地交付与跨进程链路，本地交付不要求网络 Codec。
@@ -68,7 +68,7 @@ flowchart TB
 
 `createWithProjection(...)` 用传入的仓储与读取器构造投影运行器。保留 `VertxProjectionScheduler.create(vertx, views, runner)` 对传入实例的使用。timer 触发后在 worker 执行投影，失败交给 Vert.x 异常处理器，关闭时取消后续触发。
 
-相关实现见 [Ddd4jVertxRuntime](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java)、[VertxProjectionViewManager](src/main/java/io/ddd4j/vertx/projection/VertxProjectionViewManager.java)、[VertxProjectionScheduler](src/main/java/io/ddd4j/vertx/scheduler/VertxProjectionScheduler.java)。
+相关实现见 [Ddd4jVertxRuntime](src/main/java/io/ddd4j/vertx/Ddd4jVertxRuntime.java)、[VertxProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/projection/VertxProjectionViewManager.java)、[VertxProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/scheduler/VertxProjectionScheduler.java)。
 
 ```mermaid
 flowchart TB
@@ -158,15 +158,15 @@ io.ddd4j.vertx
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
 | 基础工厂 | [Ddd4jVertxRuntimeTest](src/test/java/io/ddd4j/vertx/Ddd4jVertxRuntimeTest.java) | 默认提供器登记、关闭及原状态恢复 |
-| 命令快照 | [VertxCommandBusTest](src/test/java/io/ddd4j/vertx/command/VertxCommandBusTest.java) | 同步路由、重复实例、相等执行器与未知命令 |
-| 本地事件 | [VertxDomainEventPublisherTest](src/test/java/io/ddd4j/vertx/event/VertxDomainEventPublisherTest.java) | 无需网络 Codec 的本地交付 |
-| 投影与资源 | [VertxCqrsRuntimeContractTest](src/test/java/io/ddd4j/vertx/projection/VertxCqrsRuntimeContractTest.java) | 异步完成、取消、停止和重启后的行为 |
+| 命令快照 | [VertxCommandBusTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/command/VertxCommandBusTest.java) | 同步路由、重复实例、相等执行器与未知命令 |
+| 本地事件 | [VertxDomainEventPublisherTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/event/VertxDomainEventPublisherTest.java) | 无需网络 Codec 的本地交付 |
+| 投影与资源 | [VertxCqrsRuntimeContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/test/java/io/ddd4j/vertx/projection/VertxCqrsRuntimeContractTest.java) | 异步完成、取消、停止和重启后的行为 |
 
 ### 10.2 目录与消费方检查
 
 [布局脚本](../../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../../.github/workflows/verify.yml)，检查本模块六项必备职责、部分类型归属、空目录、旧包残留与物理路径。第九节中的职责边界、容器发现和资源所有权还需结合源码与本模块用例判断。
 
-调整公开依赖时核对[本模块独立消费 POM](../ddd4j-runtime-testkit/src/test/resources/convergence-consumers/vertx/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
+调整公开依赖时核对[本模块独立消费 POM](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/vertx/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
 
 ### 10.3 验证命令
 

@@ -24,12 +24,12 @@ Spring Security 的匿名 token 也可出现在 SecurityContext 中，读取到 
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 未登录时主体接口返回的默认值 | [SecuritySubjectTest](src/test/java/io/ddd4j/auth/security/subject/SecuritySubjectTest.java) · `defaultsWhenNotLoggedIn` |
-| 认证异常对应 HTTP 401 | [SecurityExceptionHandlerTest](src/test/java/io/ddd4j/auth/security/handler/SecurityExceptionHandlerTest.java) · `authenticationExceptionReturns401` |
+| 未登录时主体接口返回的默认值 | [SecuritySubjectTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-security/src/test/java/io/ddd4j/auth/security/subject/SecuritySubjectTest.java) · `defaultsWhenNotLoggedIn` |
+| 认证异常对应 HTTP 401 | [SecurityExceptionHandlerTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-security/src/test/java/io/ddd4j/auth/security/handler/SecurityExceptionHandlerTest.java) · `authenticationExceptionReturns401` |
 
 ## 回归
 
-优先运行 [SecuritySubjectTest](src/test/java/io/ddd4j/auth/security/subject/SecuritySubjectTest.java)、[SecurityExceptionHandlerTest](src/test/java/io/ddd4j/auth/security/handler/SecurityExceptionHandlerTest.java)。
+优先运行 [SecuritySubjectTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-security/src/test/java/io/ddd4j/auth/security/subject/SecuritySubjectTest.java)、[SecurityExceptionHandlerTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-security/src/test/java/io/ddd4j/auth/security/handler/SecurityExceptionHandlerTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

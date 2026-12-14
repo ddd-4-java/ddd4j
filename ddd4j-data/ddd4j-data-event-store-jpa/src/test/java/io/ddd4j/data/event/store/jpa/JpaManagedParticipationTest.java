@@ -16,9 +16,12 @@ package io.ddd4j.data.event.store.jpa;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
@@ -54,7 +57,7 @@ class JpaManagedParticipationTest {
      * @param joined     传给 <code>Proxy.newProxyInstance()</code> 的 <code>boolean</code> 输入
      * @param accesses   传给 <code>Proxy.newProxyInstance()</code> 的 <code>AtomicInteger</code> 输入
      * @param flushCalls 传给 <code>Proxy.newProxyInstance()</code> 的 <code>AtomicInteger</code> 输入
-     * @return 根据测试条件返回的可能值，包括 <code>joined</code>、<code>emptyQuery()</code>
+     * @return 根据测试条件返回的可能值，包括 <code>joined</code>
      */
     private static EntityManager entityManager(boolean joined, AtomicInteger accesses, AtomicInteger flushCalls) {
         return (EntityManager) Proxy.newProxyInstance(EntityManager.class.getClassLoader(),
@@ -63,10 +66,6 @@ class JpaManagedParticipationTest {
                     if ("isJoinedToTransaction".equals(name)) {
                         accesses.incrementAndGet();
                         return joined;
-                    }
-                    if ("createQuery".equals(name)) {
-                        accesses.incrementAndGet();
-                        return emptyQuery();
                     }
                     if ("flush".equals(name)) {
                         accesses.incrementAndGet();
@@ -86,25 +85,6 @@ class JpaManagedParticipationTest {
                         return proxy == arguments[0];
                     }
                     throw new AssertionError("Unexpected EntityManager call: " + name);
-                });
-    }
-
-    /**
-     * 按 <code>("setMaxResults".equals(name) || "setLockMode".equals(name))</code> 等实际条件选择当前用例返回的结果。
-     *
-     * @return 根据测试条件返回的可能值，包括 <code>proxy</code>、<code>Collections.emptyList()</code>
-     */
-    private static TypedQuery<?> emptyQuery() {
-        return (TypedQuery<?>) Proxy.newProxyInstance(TypedQuery.class.getClassLoader(),
-                new Class<?>[]{TypedQuery.class}, (proxy, method, arguments) -> {
-                    String name = method.getName();
-                    if ("setMaxResults".equals(name) || "setLockMode".equals(name)) {
-                        return proxy;
-                    }
-                    if ("getResultList".equals(name)) {
-                        return Collections.emptyList();
-                    }
-                    throw new AssertionError("Unexpected query call: " + name);
                 });
     }
 
@@ -197,6 +177,20 @@ class JpaManagedParticipationTest {
         assertEquals(1, flushCalls.get());
     }
 
+    @Test
+    void customRepositoryLocksOnceBeforeAllocatingPositionsForTheBatch() {
+        RecordingRepository repository = new RecordingRepository();
+        JpaEventStore store = JpaEventStore.participatingManaged(
+                entityManager(true, new AtomicInteger(), new AtomicInteger()), repository, serializer(),
+                () -> fail("Unexpected rollback"));
+        TestAggregateRootId id = new TestAggregateRootId("batch");
+        store.append(ORDER_TYPE, id, Collections.emptyList(), 0);
+        assertEquals(0, repository.lockCalls);
+        store.append(ORDER_TYPE, id, List.of(new TestEvent(), new TestEvent()), 0);
+        assertEquals(1, repository.lockCalls);
+        assertEquals(2, repository.savedEvents);
+    }
+
     /**
      * 验证<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("repository-failure"))</code> 抛出 <code>RuntimeException.class</code>，<code>failure</code> 与…为同一实例 <code>original</code>，<code>failure.getSuppressed()[0]</code> 与…为同一实例 <code>markerFailure</code>。
      */
@@ -226,7 +220,7 @@ class JpaManagedParticipationTest {
         RuntimeException original = new IllegalStateException("serializer failure");
         AtomicInteger markerCalls = new AtomicInteger();
         RecordingRepository repository = new RecordingRepository();
-        StoredEventEntity entity = new StoredEventEntity();
+        StoredEventRecord entity = new StoredEventRecord();
         entity.setEventType(TestEvent.class.getName());
         entity.setPayload("{}");
         repository.readResults = Collections.singletonList(entity);
@@ -250,7 +244,7 @@ class JpaManagedParticipationTest {
     /**
      * 记录仓储操作，供测试核对命令或投影写入。
      */
-    private static final class RecordingRepository implements JpaStoredEventRepository {
+    private static final class RecordingRepository extends JpaStoredEventRepository {
 
         /**
          * 测试事件读操作要报告或记录的失败。
@@ -259,76 +253,35 @@ class JpaManagedParticipationTest {
         /**
          * 保存用例从事件或仓储读回的结果。
          */
-        private List<StoredEventEntity> readResults = Collections.emptyList();
+        private List<StoredEventRecord> readResults = Collections.emptyList();
         /**
          * 内存存储实际收到的领域事件。
          */
         private int savedEvents;
+        private int lockCalls;
 
-        /**
-         * 查询指定聚合事件流的当前版本。
-         *
-         * @param aggregateType 聚合类型
-         * @param aggregateId   聚合根标识
-         * @return 实际返回<code>0</code>，供调用方取得当前值
-         */
         @Override
-        public long findCurrentVersion(String aggregateType, String aggregateId) {
+        public void lockLatestPosition() {
+            lockCalls++;
+        }
+
+        @Override
+        public long count(Query<StoredEventRecord> query) {
             return 0;
         }
 
-        /**
-         * 按版本升序查询指定聚合的事件记录。
-         *
-         * @param aggregateType 聚合类型
-         * @param aggregateId   聚合根标识
-         * @return 实际返回<code>readResults</code>，供调用方取得当前值
-         */
         @Override
-        public List<StoredEventEntity> findByAggregateTypeAndAggregateIdOrderByVersionAsc(
-                String aggregateType, String aggregateId) {
+        public List<StoredEventRecord> findList(Query<StoredEventRecord> query) {
             if (Objects.nonNull(readFailure)) {
                 throw readFailure;
             }
             return readResults;
         }
 
-        /**
-         * 按版本升序查询指定聚合在给定版本范围内的事件记录。
-         *
-         * @param aggregateType 聚合类型
-         * @param aggregateId   聚合根标识
-         * @param fromVersion   起始版本（包含）
-         * @param toVersion     结束版本（包含）
-         * @return 实际返回<code>readResults</code>，供调用方取得当前值
-         */
         @Override
-        public List<StoredEventEntity> findByAggregateTypeAndAggregateIdAndVersionBetweenOrderByVersionAsc(
-                String aggregateType, String aggregateId, long fromVersion, long toVersion) {
-            return readResults;
-        }
-
-        /**
-         * 按全局位置升序读取起点及其后的事件记录。
-         *
-         * @param fromPosition 起始 position（包含）
-         * @param limit        最大返回条数
-         * @return 实际返回<code>readResults</code>，供调用方取得当前值
-         */
-        @Override
-        public List<StoredEventEntity> findByPositionGreaterThanEqualOrderByPositionAsc(
-                long fromPosition, int limit) {
-            return readResults;
-        }
-
-        /**
-         * 写入或更新给定的领域对象或存储记录。
-         *
-         * @param entity 事件实体
-         */
-        @Override
-        public void save(StoredEventEntity entity) {
+        public StoredEventEntity insertData(StoredEventEntity entity) {
             savedEvents++;
+            return entity;
         }
 
         /**
@@ -338,6 +291,7 @@ class JpaManagedParticipationTest {
          */
         @Override
         public long nextPosition() {
+            assertEquals(1, lockCalls, "Position must be locked before allocation");
             return savedEvents + 1L;
         }
     }

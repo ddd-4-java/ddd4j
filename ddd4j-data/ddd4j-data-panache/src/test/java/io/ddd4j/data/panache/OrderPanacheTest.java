@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -475,7 +476,7 @@ class OrderPanacheTest {
             OrderRow row = new OrderRow();
             row.orderNo = order.number;
             row.state = order.state;
-            row.setCreatedBy(order.id() == null ? 11L : 99L);
+            row.setCreatedBy(Objects.isNull(order.id()) ? 11L : 99L);
             row.setUpdatedBy(order.actor);
             row.setCreatedTime(CREATED);
             return row;

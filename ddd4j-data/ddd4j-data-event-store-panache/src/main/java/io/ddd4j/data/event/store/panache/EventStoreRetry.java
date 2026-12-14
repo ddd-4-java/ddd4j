@@ -14,12 +14,12 @@
  */
 package io.ddd4j.data.event.store.panache;
 
+import lombok.extern.slf4j.Slf4j;
 import jakarta.persistence.PersistenceException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -38,6 +38,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
+@Slf4j
 final class EventStoreRetry {
 
     /**
@@ -48,10 +49,6 @@ final class EventStoreRetry {
      * 指数退避及随机抖动使用的基准毫秒数。
      */
     static final long BASE_DELAY_MILLIS = 10L;
-    /**
-     * 用于记录事件存储重试和失败的日志记录器。
-     */
-    private static final Logger LOG = LoggerFactory.getLogger(EventStoreRetry.class);
     /**
      * 当前策略允许执行一次事件写入的最多尝试次数。
      */
@@ -124,7 +121,7 @@ final class EventStoreRetry {
      * @return 异常链包含允许重试的异常时返回 true
      */
     static boolean isRetriable(Throwable t) {
-        if (t == null) {
+        if (Objects.isNull(t)) {
             return false;
         }
         // 乐观锁失败信号：立即抛
@@ -139,9 +136,9 @@ final class EventStoreRetry {
         //   1. SQLException 嵌套中的标准 SQL 关键字
         //   2. 任何 RuntimeException（含 PersistenceException）消息中的 uk_position
         Throwable current = t;
-        while (current != null) {
+        while (Objects.nonNull(current)) {
             String msg = current.getMessage();
-            if (msg != null) {
+            if (Objects.nonNull(msg)) {
                 String lower = msg.toLowerCase();
                 if (lower.contains("uk_position") || lower.contains("unique constraint")
                         || lower.contains("unique index") || lower.contains("duplicate key")
@@ -170,7 +167,7 @@ final class EventStoreRetry {
      */
     private static boolean containsCause(Throwable t, Class<? extends Throwable> target) {
         Throwable current = t;
-        while (current != null) {
+        while (Objects.nonNull(current)) {
             if (target.isInstance(current)) {
                 return true;
             }
@@ -196,7 +193,7 @@ final class EventStoreRetry {
      */
     private static boolean containsCauseByName(Throwable t, String simpleClassName) {
         Throwable current = t;
-        while (current != null) {
+        while (Objects.nonNull(current)) {
             if (current.getClass().getSimpleName().equals(simpleClassName)) {
                 return true;
             }
@@ -227,12 +224,12 @@ final class EventStoreRetry {
                     throw e;
                 }
                 if (attempt >= maxAttempts) {
-                    LOG.warn("EventStore {} exhausted {} attempts due to retriable exception",
+                    log.warn("EventStore {} exhausted {} attempts due to retriable exception",
                             operation, maxAttempts);
                     throw e;
                 }
                 long delay = computeDelay(attempt);
-                LOG.debug("EventStore {} attempt {}/{} failed retriably, retrying after {}ms",
+                log.debug("EventStore {} attempt {}/{} failed retriably, retrying after {}ms",
                         operation, attempt, maxAttempts, delay);
                 try {
                     sleeper.sleep(delay);
@@ -242,7 +239,7 @@ final class EventStoreRetry {
                 }
             }
         }
-        throw lastException != null ? lastException : new IllegalStateException("unreachable");
+        throw Objects.nonNull(lastException) ? lastException : new IllegalStateException("unreachable");
     }
 
     /**

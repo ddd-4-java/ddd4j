@@ -30,6 +30,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -194,10 +195,10 @@ class NativeOrderAuditMySQLTest {
         model.setId(id);
         model.setOrderNo(UUID.randomUUID().toString());
         model.setOrderState(orderState);
-        model.setCreatedBy(id == null ? 11L : 99L);
-        model.setCreatedTime(id == null ? ORIGINAL : ORIGINAL.plusDays(1));
+        model.setCreatedBy(Objects.isNull(id) ? 11L : 99L);
+        model.setCreatedTime(Objects.isNull(id) ? ORIGINAL : ORIGINAL.plusDays(1));
         model.setUpdatedBy(actor);
-        if (id != null) {
+        if (Objects.nonNull(id)) {
             model.setUpdatedTime(ORIGINAL);
         }
         return model;

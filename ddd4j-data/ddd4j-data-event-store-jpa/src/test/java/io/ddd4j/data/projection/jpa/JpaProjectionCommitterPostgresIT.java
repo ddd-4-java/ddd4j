@@ -16,6 +16,7 @@ package io.ddd4j.data.projection.jpa;
 
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitResult;
 import io.ddd4j.core.cqrs.readmodel.ProjectionConcurrentModificationException;
+import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;

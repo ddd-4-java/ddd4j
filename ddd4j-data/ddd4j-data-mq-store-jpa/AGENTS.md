@@ -2,6 +2,8 @@
 
 ## 业务事务负责追加，派发事务负责领取
 
+两个存储使用宿主提供的 `EntityManager`，通过 `JpaAggregateRepository.requireTransaction` 检查业务事务。Outbox 独立派发由 `executeIndependent` 管理本地事务，Panache 入口保留 JTA 事务校验。`entity/MessageStoreEntity` 继承 JPA 基础模块的 `AuditEntityBase`，只补租户检索列与消息表时钟和列类型映射。数据库生成行 ID，Outbox 按消息标识去重，Inbox 按消费方和消息标识去重。批量 JPQL 不触发实体回调，更新语句必须显式刷新 UTC 毫秒审计时间。
+
 [JpaMQOutboxStore.append](src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQOutboxStore.java) 使用业务方的 `EntityManager`，要求已有活动事务。这样聚合写入和待发记录可共同提交。随后核心 [MQOutboxDispatcher.dispatch](../../ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxDispatcher.java) 调用 [JpaMQOutboxStore.claim](src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQOutboxStore.java)，在独立事务内领取可投递记录并设置租约。发送结束后由当前持有者标记发布或重排。租约超时后，旧持有者不能覆盖新持有者的进度。
 
 接收侧 [JpaMQInboxStore.recordIfAbsent](src/main/java/io/ddd4j/data/mq/store/jpa/JpaMQInboxStore.java) 把“消费方 + 消息 ID”的去重登记放回业务事务。故障排查应分别查业务回滚、领取人的租约和 broker 是否已经接收。数据库实体的状态只回答前两类问题。

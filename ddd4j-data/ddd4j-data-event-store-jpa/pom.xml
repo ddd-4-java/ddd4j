@@ -21,6 +21,11 @@
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-jpa</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
@@ -40,6 +45,13 @@
         </dependency>
 
         <!-- ======== Test ======== -->
+        <!-- 只在 PostgreSQL 集成测试中验证与真实 JPA Outbox 共用业务事务。 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-mq-store-jpa</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
@@ -99,6 +111,15 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>../schema/event-store</directory>
+                <targetPath>io/ddd4j/schema/event-store</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

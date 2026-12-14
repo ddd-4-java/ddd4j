@@ -50,7 +50,7 @@ flowchart TD
 
 ## 规则维护者和使用方各负责什么
 
-- **修改依赖方向时，改规则定义。** `rules/` 持有可独立执行的 `ArchRule` 常量和注解工厂。涉及 Clean 服务定位或集成消息时，已有契约测试将 `ServiceLocatorDomain`、`IntegrationEventDomain` 作为反例，将只依赖端口的 `PortDomain` 作为正例。修改包谓词要同时保留“允许的依赖能通过”和“禁止的依赖确实被捕获”两种证据。[Clean 规则契约测试](ddd4j-ddd-rules-clean/src/test/java/io/ddd4j/ddd/clean/CleanDDDLayerRulesContractTest.java)
+- **修改依赖方向时，改规则定义。** `rules/` 持有可独立执行的 `ArchRule` 常量和注解工厂。涉及 Clean 服务定位或集成消息时，已有契约测试将 `ServiceLocatorDomain`、`IntegrationEventDomain` 作为反例，将只依赖端口的 `PortDomain` 作为正例。修改包谓词要同时保留“允许的依赖能通过”和“禁止的依赖确实被捕获”两种证据。[Clean 规则契约测试](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-ddd-rules/ddd4j-ddd-rules-clean/src/test/java/io/ddd4j/ddd/clean/CleanDDDLayerRulesContractTest.java)
 - **选择规则、包根和失败点，由使用方负责。** 可以像订单样例一样直接调用常量，也可继承 `test/` 中随工件发布的 JUnit 基类。Clean 基类声明八条、COLA 基类声明五条 `@ArchTest`，均允许 `allowEmptyShould(true)`。采用基类时应指定业务包根，并确认关键类型进入扫描范围。还需校验注解落包时，再用实际注解声明相应规则。仓内两个 `ArchitectureSelfTest` 各自扫描规则工件自身的生产包，业务包由各自的消费测试覆盖。[Clean 自检范围](ddd4j-ddd-rules-clean/src/test/java/io/ddd4j/ddd/clean/CleanArchitectureSelfTest.java) · [COLA 自检范围](ddd4j-ddd-rules-cola/src/test/java/io/ddd4j/ddd/cola/ColaArchitectureSelfTest.java)
 - **诊断工程目录时，使用 `checker/`。** 两个 `check(sourceRoot)` 都按 `basePackage` 找到目录，检查 `domain`、`application`、`adapter`、`infrastructure` 四层。COLA 还要求 `application` 下至少有 `executor`、`query`、`service` 之一。随后尝试从 `sourceRoot/../classes`（存在时）或原路径导入编译类，并排除测试。导入成功后只运行本组前三条领域禁令，以及构造器已指定的实体、领域服务、应用服务、仓储注解检查。规则抛出的断言被收集为字符串返回，调用方决定如何处理。导入为空或失败时可能只完成目录检查，空的违规清单不足以证明业务类已接受检查。[Clean 检查器](ddd4j-ddd-rules-clean/src/main/java/io/ddd4j/ddd/clean/checker/CleanArchitectureChecker.java#L152) · [COLA 检查器](ddd4j-ddd-rules-cola/src/main/java/io/ddd4j/ddd/cola/checker/ColaArchitectureChecker.java#L154)
 

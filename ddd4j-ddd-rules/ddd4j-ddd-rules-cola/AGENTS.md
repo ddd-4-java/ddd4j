@@ -23,12 +23,12 @@ COLA 应用采用自己的分层命名。先按当前样例的包路径验证命
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 目录诊断输出包含准确层级且无尾换行 | [ColaArchitectureStructureContractTest](src/test/java/io/ddd4j/ddd/cola/ColaArchitectureStructureContractTest.java) · `expectedStructureHasExactTextWithoutTrailingLineBreak` |
+| 目录诊断输出包含准确层级且无尾换行 | [ColaArchitectureStructureContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-ddd-rules/ddd4j-ddd-rules-cola/src/test/java/io/ddd4j/ddd/cola/ColaArchitectureStructureContractTest.java) · `expectedStructureHasExactTextWithoutTrailingLineBreak` |
 | 拒绝其他租户的聚合子项 | [CatalogArchitectureTest](../../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java) · `aggregatesRejectChildrenFromAnotherTenant` |
 
 ## 回归
 
-优先运行 [ColaArchitectureSelfTest](src/test/java/io/ddd4j/ddd/cola/ColaArchitectureSelfTest.java)、[ColaArchitectureStructureContractTest](src/test/java/io/ddd4j/ddd/cola/ColaArchitectureStructureContractTest.java)。
+优先运行 [ColaArchitectureSelfTest](src/test/java/io/ddd4j/ddd/cola/ColaArchitectureSelfTest.java)、[ColaArchitectureStructureContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-ddd-rules/ddd4j-ddd-rules-cola/src/test/java/io/ddd4j/ddd/cola/ColaArchitectureStructureContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

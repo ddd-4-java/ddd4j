@@ -14,6 +14,8 @@
  */
 package io.ddd4j.data.mq.store.jpa;
 
+import io.ddd4j.data.mq.store.jpa.entity.InboxRecordEntity;
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
@@ -29,9 +31,10 @@ import java.util.Objects;
  * <p>普通重复按业务唯一键查询；并发首次写入由数据库唯一约束最终裁决。
  * 唯一键异常会向外传播，使消费重试，而不是把并发冲突吞掉后继续业务。</p>
  */
-public final class JpaMQInboxStore implements MQInboxStore {
+public class JpaMQInboxStore implements MQInboxStore {
 
-    private final EntityManager entityManager;
+    /** 宿主提供并负责关闭的实体管理器。 */
+    protected final EntityManager entityManager;
 
     /**
      * 使用当前消费事务的实体管理器，调用方负责其生命周期和事务提交。
@@ -40,6 +43,11 @@ public final class JpaMQInboxStore implements MQInboxStore {
      */
     public JpaMQInboxStore(EntityManager entityManager) {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
+    }
+
+    /** @param message 事务缺失时的提示，Panache 子类仅允许已加入的 JTA 事务 */
+    protected void requireBusinessTransaction(String message) {
+        JpaAggregateRepository.requireTransaction(entityManager, message);
     }
 
     /**
@@ -54,9 +62,7 @@ public final class JpaMQInboxStore implements MQInboxStore {
             throw new IllegalArgumentException("messageId must not be blank");
         }
         Objects.requireNonNull(processedAt, "processedAt must not be null");
-        if (!hasActiveBusinessTransaction()) {
-            throw new IllegalStateException("recordIfAbsent requires an active consumer transaction");
-        }
+        requireBusinessTransaction("recordIfAbsent requires an active consumer transaction");
         boolean duplicate = !entityManager.createQuery("""
                         select e.id from InboxRecordEntity e
                         where e.consumerId = :consumerId and e.messageId = :messageId
@@ -75,17 +81,4 @@ public final class JpaMQInboxStore implements MQInboxStore {
         return true;
     }
 
-    /**
-     * 同时兼容资源本地事务与 Spring/JTA 共享 EntityManager 的事务判定。
-     */
-    private boolean hasActiveBusinessTransaction() {
-        if (entityManager.isJoinedToTransaction()) {
-            return true;
-        }
-        try {
-            return entityManager.getTransaction().isActive();
-        } catch (IllegalStateException exception) {
-            return false;
-        }
-    }
 }

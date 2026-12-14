@@ -3,6 +3,8 @@ package io.ddd4j.data.projection.jpa;
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
+import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.projection.jpa.repository.impl.EntityManagerProjectionPositionRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.cfg.Configuration;

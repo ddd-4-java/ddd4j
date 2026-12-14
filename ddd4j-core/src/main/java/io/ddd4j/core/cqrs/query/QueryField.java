@@ -14,6 +14,9 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.EqualsAndHashCode;
 import io.ddd4j.kit.lang.StrKit;
 
 import java.lang.reflect.Array;
@@ -27,10 +30,41 @@ import java.util.stream.IntStream;
 
 /**
  * 把声明式查询字段或经过白名单检查的 HTTP 条件映射到已有条件模型。
- * @param property 领域属性名
- * @param operator 条件运算符
  */
-public record QueryField(String property, String operator) {
+@EqualsAndHashCode
+public final class QueryField {
+    private final String property;
+    private final String operator;
+
+    /**
+     * 创建查询字段与运算符的映射。
+     * @param property 领域属性名
+     * @param operator 条件运算符
+     */
+    @JsonCreator
+    public QueryField(@JsonProperty("property") String property,
+                      @JsonProperty("operator") String operator) {
+        this.property = property;
+        this.operator = operator;
+    }
+
+    /** @return 领域属性名 */
+    @JsonProperty("property")
+    public String property() {
+        return property;
+    }
+
+    /** @return 条件运算符 */
+    @JsonProperty("operator")
+    public String operator() {
+        return operator;
+    }
+
+    @Override
+    public String toString() {
+        return "QueryField[property=" + property + ", operator=" + operator + "]";
+    }
+
     private static final Map<String, String> SUFFIXES = Map.ofEntries(
             Map.entry("NotIn", "NOT_IN"), Map.entry("NotLike", "NOT_LIKE"),
             Map.entry("MinEq", ">="), Map.entry("MaxEq", "<="), Map.entry("Start", ">="),
@@ -57,7 +91,7 @@ public record QueryField(String property, String operator) {
      * @return WHERE 条件
      */
     public LambdaCondition condition(Class<?> modelType, Object value) {
-        var ref = new PropertyRef(PropertySpace.DOMAIN, modelType, property);
+        PropertyRef ref = new PropertyRef(PropertySpace.DOMAIN, modelType, property);
         if ("IS_NULL".equals(operator)) {
             return new LambdaCondition(ref, Boolean.parseBoolean(String.valueOf(value)) ? "IS_NULL" : "IS_NOT_NULL", null);
         }

@@ -25,11 +25,11 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 目录诊断输出的最后一行 | [CleanArchitectureStructureContractTest](src/test/java/io/ddd4j/ddd/clean/CleanArchitectureStructureContractTest.java) · `expectedStructureEndsAtLastDirectoryWithoutTrailingLineBreak` |
+| 目录诊断输出的最后一行 | [CleanArchitectureStructureContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-ddd-rules/ddd4j-ddd-rules-clean/src/test/java/io/ddd4j/ddd/clean/CleanArchitectureStructureContractTest.java) · `expectedStructureEndsAtLastDirectoryWithoutTrailingLineBreak` |
 
 ## 回归
 
-优先运行 [CleanArchitectureSelfTest](src/test/java/io/ddd4j/ddd/clean/CleanArchitectureSelfTest.java)、[CleanArchitectureStructureContractTest](src/test/java/io/ddd4j/ddd/clean/CleanArchitectureStructureContractTest.java)。
+优先运行 [CleanArchitectureSelfTest](src/test/java/io/ddd4j/ddd/clean/CleanArchitectureSelfTest.java)、[CleanArchitectureStructureContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-ddd-rules/ddd4j-ddd-rules-clean/src/test/java/io/ddd4j/ddd/clean/CleanArchitectureStructureContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

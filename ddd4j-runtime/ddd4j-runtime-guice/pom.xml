@@ -127,6 +127,7 @@
                         <include>**/*Tests.java</include>
                         <include>**/*TestCase.java</include>
                         <include>**/JavalinCommandBusIT.java</include>
+                        <include>**/*IT.java</include>
                     </includes>
                     <systemPropertyVariables>
                         <slf4j.provider>org.apache.logging.slf4j.SLF4JServiceProvider</slf4j.provider>

@@ -23,12 +23,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 必需客户端初始化失败使容器刷新失败 | [MQListenerLifecycleContractTest](src/test/java/io/ddd4j/mq/spring/registry/MQListenerLifecycleContractTest.java) · `requiredClientInitializationFailureEscapesContextRefresh` |
+| 必需客户端初始化失败使容器刷新失败 | [MQListenerLifecycleContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-spring/src/test/java/io/ddd4j/mq/spring/registry/MQListenerLifecycleContractTest.java) · `requiredClientInitializationFailureEscapesContextRefresh` |
 | 监听器发现与 broker 投递协议的职责边界 | [SpringMqBridgeContractTest](src/test/java/io/ddd4j/mq/spring/registry/SpringMqBridgeContractTest.java) · `shouldDiscoverListenerWithoutDefiningBrokerMessageSemantics` |
 
 ## 回归
 
-优先运行 [MQListenerLifecycleContractTest](src/test/java/io/ddd4j/mq/spring/registry/MQListenerLifecycleContractTest.java)、[SpringMqBridgeContractTest](src/test/java/io/ddd4j/mq/spring/registry/SpringMqBridgeContractTest.java)。
+优先运行 [MQListenerLifecycleContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-spring/src/test/java/io/ddd4j/mq/spring/registry/MQListenerLifecycleContractTest.java)、[SpringMqBridgeContractTest](src/test/java/io/ddd4j/mq/spring/registry/SpringMqBridgeContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

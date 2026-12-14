@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.core.context;
 
+import io.ddd4j.kit.lang.StrKit;
 import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
@@ -24,6 +25,23 @@ import static org.junit.jupiter.api.Assertions.*;
  * 请求上下文构建与请求 ID 解析的兼容契约。
  */
 class WebRequestContextFactoryTest {
+
+    /** 跳过通配符和被拒绝的语言，按权重选择首个具体语言。 */
+    @Test
+    void selectsPreferredConcreteLanguage() {
+        assertEquals(Locale.GERMANY, WebRequestContextFactory.preferredLocale(
+                "en-US;q=0.2, *;q=1, de-DE;q=0.9, fr;q=0"));
+    }
+
+    /** 缺失、无效或没有可接受具体语言的请求均沿用应用默认语言。 */
+    @Test
+    void fallsBackWhenNoConcreteLanguageIsAcceptable() {
+        Locale fallback = Locale.getDefault();
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale(null));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("  "));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("de;q=bad"));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("*, fr;q=0"));
+    }
 
     /**
      * 可重复查找同一测试记录的固定标识。
@@ -86,12 +104,12 @@ class WebRequestContextFactoryTest {
     }
 
     /**
-     * 验证<code>context.requestId().trim().isEmpty()</code>为假。
+     * 验证请求 ID 去除首尾空格后仍有内容。
      */
     @Test
     void defaultFactoryUsesDefaults() {
         WebRequestContextFactory factory = new WebRequestContextFactory();
         WebRequestContext context = factory.create(requestData(null));
-        assertFalse(context.requestId().trim().isEmpty());
+        assertTrue(StrKit.hasLength(context.requestId().trim()));
     }
 }

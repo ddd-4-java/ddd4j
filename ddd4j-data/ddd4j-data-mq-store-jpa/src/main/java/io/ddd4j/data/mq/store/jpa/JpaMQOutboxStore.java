@@ -14,16 +14,17 @@
  */
 package io.ddd4j.data.mq.store.jpa;
 
+import io.ddd4j.data.mq.store.jpa.entity.MessageStoreEntity;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
 import io.ddd4j.mq.delivery.MQOutboxStore;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -35,9 +36,10 @@ import java.util.function.Supplier;
  * <p>{@link #append} 必须加入业务事务；其他入口使用独立短事务，保证 Broker
  * 调用不会长期占用业务数据库锁。旧 owner 不能确认或重排已被接管的消息。</p>
  */
-public final class JpaMQOutboxStore implements MQOutboxStore {
+public class JpaMQOutboxStore implements MQOutboxStore {
 
-    private final EntityManager entityManager;
+    /** 宿主提供并负责关闭的实体管理器。 */
+    protected final EntityManager entityManager;
 
     /**
      * 使用当前操作绑定的实体管理器；本类不作为跨线程共享实例使用。
@@ -48,15 +50,18 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
     }
 
+    /** @param message 事务缺失时的提示，Panache 子类仅允许已加入的 JTA 事务 */
+    protected void requireBusinessTransaction(String message) {
+        JpaAggregateRepository.requireTransaction(entityManager, message);
+    }
+
     /**
      * 在调用方业务事务中持久化待投递记录，失败时由调用方整体回滚。
      */
     @Override
     public void append(MQOutboxRecord record) {
         Objects.requireNonNull(record, "record must not be null");
-        if (!hasActiveBusinessTransaction()) {
-            throw new IllegalStateException("append requires an active business transaction");
-        }
+        requireBusinessTransaction("append requires an active business transaction");
         entityManager.persist(OutboxRecordEntityMapper.toEntity(record));
         entityManager.flush();
     }
@@ -96,7 +101,7 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
                         .setParameter("owner", leaseOwner)
                         .setParameter("until", now.plus(policy.leaseDuration()))
                         .setParameter("rowId", rowId)
-                        .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
+                        .setParameter("updatedTime", MessageStoreEntity.utcNow())
                         .setParameter("pending", MQOutboxStatus.PENDING)
                         .setParameter("now", now)
                         .executeUpdate();
@@ -122,7 +127,7 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
                         "update OutboxRecordEntity e set e.status = :published, e.publishedAt = :publishedAt, e.updatedTime = :updatedTime "
                                 + "where e.messageId = :messageId and e.deleted = 0 and e.leaseOwner = :owner "
                                 + "and e.status = :leased and e.leaseUntil >= :publishedAt")
-                .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
+                .setParameter("updatedTime", MessageStoreEntity.utcNow())
                 .setParameter("published", MQOutboxStatus.PUBLISHED)
                 .setParameter("publishedAt", publishedAt)
                 .setParameter("messageId", messageId)
@@ -163,7 +168,7 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
                                     + "e.leaseOwner = null, e.leaseUntil = null, e.lastError = :lastError, e.updatedTime = :updatedTime "
                                     + "where e.messageId = :messageId and e.deleted = 0 and e.leaseOwner = :owner "
                                     + "and e.status = :leased and e.leaseUntil >= :failedAt and e.attempts = :attempts")
-                    .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
+                    .setParameter("updatedTime", MessageStoreEntity.utcNow())
                     .setParameter("status", nextStatus)
                     .setParameter("availableAt", nextAvailableAt)
                     .setParameter("lastError", lastError)
@@ -188,7 +193,7 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
                                 + "e.leaseOwner = null, e.leaseUntil = null, e.attempts = 0, "
                                 + "e.lastError = null, e.publishedAt = null, e.updatedTime = :updatedTime "
                                 + "where e.messageId = :messageId and e.deleted = 0 and e.status = :dead")
-                .setParameter("updatedTime", Instant.now().truncatedTo(ChronoUnit.MILLIS))
+                .setParameter("updatedTime", MessageStoreEntity.utcNow())
                 .setParameter("pending", MQOutboxStatus.PENDING)
                 .setParameter("availableAt", availableAt)
                 .setParameter("messageId", messageId)
@@ -197,37 +202,14 @@ public final class JpaMQOutboxStore implements MQOutboxStore {
     }
 
     /**
-     * 同时兼容资源本地事务与 Spring/JTA 共享 EntityManager 的事务判定。
+     * 在独立短事务中执行操作并提交，失败时完整回滚。JTA 适配器可覆盖事务边界。
+     * @param operation 操作名
+     * @param action 需要事务保护的读写
+     * @param <T> 返回值类型
+     * @return 操作结果
      */
-    private boolean hasActiveBusinessTransaction() {
-        if (entityManager.isJoinedToTransaction()) {
-            return true;
-        }
-        try {
-            return entityManager.getTransaction().isActive();
-        } catch (IllegalStateException exception) {
-            return false;
-        }
-    }
-
-    /**
-     * 在独立短事务中执行操作并提交，失败时完整回滚。
-     */
-    private <T> T independent(String operation, Supplier<T> action) {
-        EntityTransaction transaction = entityManager.getTransaction();
-        if (transaction.isActive()) {
-            throw new IllegalStateException(operation + " must run in an independent short transaction");
-        }
-        transaction.begin();
-        try {
-            T result = action.get();
-            transaction.commit();
-            return result;
-        } catch (RuntimeException | Error failure) {
-            if (transaction.isActive()) {
-                transaction.rollback();
-            }
-            throw failure;
-        }
+    protected <T> T independent(String operation, Supplier<T> action) {
+        return JpaAggregateRepository.executeIndependent(entityManager,
+                operation + " must run in an independent short transaction", action);
     }
 }

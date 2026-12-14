@@ -6,10 +6,13 @@ package io.ddd4j.data.event.store.panache;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -25,11 +28,33 @@ import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Panache EventStore 的 H2 强类型契约测试。
  */
 class PanacheEventStoreTest {
+    /** 同一连接工厂同时服务两个租户，按流读取仅返回当前租户，游标在表内唯一。 */
+    @Test
+    void tenantStreamsAreIndependentWithGlobalPositions() throws Exception {
+        TestAggregateRootId id = new TestAggregateRootId("shared:tenant");
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append("Order", id, List.of(new OrderCreatedEvent(id)), 0);
+            long first = eventStore.readAll(0, 10).get(0).position();
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            assertTrue(eventStore.read("Order", id).isEmpty());
+            assertTrue(eventStore.read("Order", id, 1, 2).isEmpty());
+            assertTrue(eventStore.readAll(0, 10).isEmpty());
+            eventStore.append("Order", id, List.of(new OrderCreatedEvent(id)), 0);
+            assertEquals(1, eventStore.readAll(0, 10).size());
+            assertTrue(eventStore.read("Order", id, 1, 1).get(0).position() > first);
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            assertEquals(first, eventStore.readAll(0, 10).get(0).position());
+        }
+    }
+
 
     /**
      * 测试事件流中使用的聚合类型名称。
@@ -72,10 +97,10 @@ class PanacheEventStoreTest {
      */
     @AfterEach
     void tearDown() {
-        if (entityManager != null && entityManager.isOpen()) {
+        if (Objects.nonNull(entityManager) && entityManager.isOpen()) {
             entityManager.close();
         }
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }

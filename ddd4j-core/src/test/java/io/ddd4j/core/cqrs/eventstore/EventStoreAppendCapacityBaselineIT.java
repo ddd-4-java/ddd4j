@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.cqrs.eventstore;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.core.ddd.event.*;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.DefaultEventSourcingRepository;
@@ -48,6 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 手工基线（非 JMH）：先预热后测量、关闭输出干扰；用于版本间回归对比，不用于绝对值宣称。
  * 默认不参与构建（类名 *IT 后缀），以 {@code -Dtest=EventStoreAppendCapacityBaselineIT} 显式运行。
  */
+@Slf4j
 class EventStoreAppendCapacityBaselineIT {
 
     /**
@@ -128,8 +130,8 @@ class EventStoreAppendCapacityBaselineIT {
         try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
             writer.write(json);
         }
-        System.out.println("CAPACITY_BASELINE_WRITTEN=" + target.toAbsolutePath());
-        System.out.println(json);
+        log.info("CAPACITY_BASELINE_WRITTEN=" + target.toAbsolutePath());
+        log.info(json);
         for (Metric metric : metrics) {
             assertTrue(metric.samples.length == SAMPLES, "sample count must match");
         }

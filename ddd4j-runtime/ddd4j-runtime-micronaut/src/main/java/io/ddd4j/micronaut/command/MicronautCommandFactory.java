@@ -47,7 +47,7 @@ public class MicronautCommandFactory {
      */
     @Singleton
     @Requires(missingBeans = CommandBus.class)
-    CommandBus commandBus(BeanContext context, CommandRegistry registry) {
+    MicronautCommandBus commandBus(BeanContext context, CommandRegistry registry) {
         return new MicronautCommandBus(context, registry);
     }
 }

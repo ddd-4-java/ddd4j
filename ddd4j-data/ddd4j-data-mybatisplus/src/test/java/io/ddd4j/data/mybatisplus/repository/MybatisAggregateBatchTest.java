@@ -7,6 +7,9 @@ import com.baomidou.mybatisplus.core.toolkit.MybatisUtils;
 import io.ddd4j.annotation.orm.BizKey;
 import io.ddd4j.annotation.orm.OnCreate;
 import io.ddd4j.annotation.orm.OnUpdate;
+import io.ddd4j.annotation.orm.TenantId;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import lombok.Getter;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import java.io.Serializable;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -29,6 +33,7 @@ import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.*;
@@ -209,6 +214,28 @@ class MybatisAggregateBatchTest {
         verify(mapper, times(2)).delete(any());
     }
 
+    /**
+     * 需要租户的业务键批量查询和删除缺少租户上下文时，在访问 Mapper 前失败。
+     */
+    @Test
+    void rejectsBusinessKeyBatchesWithoutRequiredTenant() {
+        TenantMapper mapper = mock(TenantMapper.class);
+        TenantRepo repo = new TenantRepo(mapper);
+        List<Serializable> keys = Arrays.asList("first", "second");
+
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.remove(ContextConstants.TENANT_ID);
+            assertAll(
+                    () -> assertThatThrownBy(() -> repo.listByKey(keys))
+                            .isInstanceOf(IllegalStateException.class)
+                            .hasMessage("Business-key operations require a tenant context"),
+                    () -> assertThatThrownBy(() -> repo.deleteByKeys(keys))
+                            .isInstanceOf(IllegalStateException.class)
+                            .hasMessage("Business-key operations require a tenant context"),
+                    () -> verifyNoInteractions(mapper));
+        }
+    }
+
     @Test
     void fillUsesBoundedBatchesAndPropagatesFailures() {
         Repo repo = new Repo(mock(Mapper.class));
@@ -340,5 +367,30 @@ class MybatisAggregateBatchTest {
          */
         @OnUpdate
         private LocalDateTime updatedAt;
+    }
+
+    /** 标有租户字段的业务键持久化测试对象。 */
+    @Getter
+    @Setter
+    public static class TenantPo extends Po {
+        /** 业务数据所属租户。 */
+        @TenantId
+        private String tenantId;
+    }
+
+    /** 验证租户业务键操作是否访问 Mapper。 */
+    public interface TenantMapper extends BaseMapper<TenantPo> {
+    }
+
+    /** 使用带租户字段的持久化对象验证批量接口。 */
+    public static class TenantRepo extends MybatisAggregateRepository<TenantMapper, Model, TenantPo, ModelQuery, Long> {
+        /**
+         * 使用指定的测试 Mapper 构造仓储。
+         *
+         * @param mapper 租户持久化映射器
+         */
+        TenantRepo(TenantMapper mapper) {
+            super(mapper);
+        }
     }
 }

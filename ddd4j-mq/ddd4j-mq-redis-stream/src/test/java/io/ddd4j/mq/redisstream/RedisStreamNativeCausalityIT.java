@@ -15,6 +15,7 @@ import redis.clients.jedis.resps.StreamEntry;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -43,7 +44,7 @@ class RedisStreamNativeCausalityIT {
     @SuppressWarnings("unchecked")
     void nativeStreamFieldsCoverAbsentSingleAndBothCausalityIds() {
         String url = System.getProperty("ddd4j.redis.native.url");
-        assertTrue(url != null && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
+        assertTrue(Objects.nonNull(url) && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
         RedisStreamMQProperties properties = new RedisStreamMQProperties();
         properties.setUrl(url);
         properties.setEnabled(true);
@@ -114,7 +115,7 @@ class RedisStreamNativeCausalityIT {
     @SuppressWarnings("unchecked")
     void nativeConsumerRestoresCausalityFromStreamFields() throws Exception {
         String url = System.getProperty("ddd4j.redis.native.url");
-        assertTrue(url != null && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
+        assertTrue(Objects.nonNull(url) && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
         RedisStreamMQProperties properties = new RedisStreamMQProperties();
         properties.setUrl(url);
         properties.setEnabled(true);
@@ -165,7 +166,7 @@ class RedisStreamNativeCausalityIT {
     @SuppressWarnings("unchecked")
     void failedDeliveryRemainsPendingUntilSuccessfulRetry() throws Exception {
         String url = System.getProperty("ddd4j.redis.native.url");
-        assertTrue(url != null && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
+        assertTrue(Objects.nonNull(url) && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
         RedisStreamMQProperties properties = new RedisStreamMQProperties();
         properties.setUrl(url);
         properties.setEnabled(true);
@@ -222,7 +223,7 @@ class RedisStreamNativeCausalityIT {
     @SuppressWarnings("unchecked")
     void configuredConsumerNameIsVisibleInNativeConsumerGroup() throws Exception {
         String url = System.getProperty("ddd4j.redis.native.url");
-        assertTrue(url != null && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
+        assertTrue(Objects.nonNull(url) && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
         RedisStreamMQProperties properties = new RedisStreamMQProperties();
         properties.setUrl(url);
         properties.setEnabled(true);
@@ -278,7 +279,7 @@ class RedisStreamNativeCausalityIT {
     @SuppressWarnings("unchecked")
     void anotherConsumerCanClaimIdlePendingDelivery() throws Exception {
         String url = System.getProperty("ddd4j.redis.native.url");
-        assertTrue(url != null && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
+        assertTrue(Objects.nonNull(url) && url.startsWith("redis://"), "需指定隔离 Redis 的 -Dddd4j.redis.native.url");
         String namespace = "ddd4j-native-" + UUID.randomUUID();
         RedisStreamMQProperties firstProperties = new RedisStreamMQProperties();
         firstProperties.setUrl(url);

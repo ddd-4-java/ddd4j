@@ -21,7 +21,7 @@ import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
 import io.ddd4j.core.cqrs.readmodel.ProjectionService;
 import io.ddd4j.core.cqrs.readmodel.ProjectionView;
-import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
+import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.h2.jdbcx.JdbcDataSource;

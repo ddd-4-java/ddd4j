@@ -156,6 +156,14 @@ class ThreeLineProductDocsTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("5、ddd4j-技术方案与路线.md", report["differences"])
 
+    def test_all_lines_may_retire_a_redirect_together(self):
+        name = "8、ddd4j-Architecture.zh_CN.md"
+        for root in self.roots:
+            (root / name).unlink()
+        result, report = self.check()
+        self.assertEqual(0, result.returncode, report)
+        self.assertNotIn(name, report["documents"])
+
     def test_absent_middle_redirects_pass_without_dangling_links(self):
         names = ("5、ddd4j-技术方案与路线.md", "6、ddd4j-产品与版本规划.md",
                  "7、ddd4j-领域模型设计.md", "8、ddd4j-Architecture.zh_CN.md")

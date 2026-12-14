@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice.command.javalin;
 
+import java.util.Objects;
 import com.google.inject.Guice;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.CommandBus;
@@ -77,7 +78,7 @@ class JavalinCommandBusIT {
      */
     @AfterEach
     void stopJavalin() {
-        if (app != null) {
+        if (Objects.nonNull(app)) {
             app.stop();
         }
     }

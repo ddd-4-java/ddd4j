@@ -36,6 +36,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -132,13 +133,13 @@ class RocketMQNativeIntegrationTest {
      */
     @AfterAll
     static void stopBroker() {
-        if (broker != null) {
+        if (Objects.nonNull(broker)) {
             broker.stop();
         }
-        if (nameServer != null) {
+        if (Objects.nonNull(nameServer)) {
             nameServer.stop();
         }
-        if (network != null) {
+        if (Objects.nonNull(network)) {
             network.close();
         }
     }

@@ -24,12 +24,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| CDI 实际发现请求过滤器 | [Ddd4jQuarkusFilterCdiContractTest](src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusFilterCdiContractTest.java) · `filterIsDiscoveredByCdi` |
-| 幂等收尾失败仍释放请求作用域 | [Ddd4jQuarkusOtelScopeTest](src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusOtelScopeTest.java) · `idempotencyCompletionFailureMustStillCloseRequestScopes` |
+| CDI 实际发现请求过滤器 | [Ddd4jQuarkusFilterCdiContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-quarkus/src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusFilterCdiContractTest.java) · `filterIsDiscoveredByCdi` |
+| 幂等收尾失败仍释放请求作用域 | [Ddd4jQuarkusOtelScopeTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-quarkus/src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusOtelScopeTest.java) · `idempotencyCompletionFailureMustStillCloseRequestScopes` |
 
 ## 回归
 
-优先运行 [Ddd4jQuarkusFilterCdiContractTest](src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusFilterCdiContractTest.java)、[Ddd4jQuarkusOtelScopeTest](src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusOtelScopeTest.java)。
+优先运行 [Ddd4jQuarkusFilterCdiContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-quarkus/src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusFilterCdiContractTest.java)、[Ddd4jQuarkusOtelScopeTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-quarkus/src/test/java/io/ddd4j/web/quarkus/Ddd4jQuarkusOtelScopeTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

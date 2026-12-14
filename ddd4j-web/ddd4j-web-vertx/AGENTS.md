@@ -23,12 +23,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 服务器提前返回时释放工作线程上的未用租约 | [Ddd4jVertxEarlyResponseTest](src/test/java/io/ddd4j/web/vertx/Ddd4jVertxEarlyResponseTest.java) · `serverSideEarlyResponseReleasesUnusedLeaseOnWorker` |
+| 服务器提前返回时释放工作线程上的未用租约 | [Ddd4jVertxEarlyResponseTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-vertx/src/test/java/io/ddd4j/web/vertx/Ddd4jVertxEarlyResponseTest.java) · `serverSideEarlyResponseReleasesUnusedLeaseOnWorker` |
 | 请求首选语言的解析 | [Ddd4jVertxWebContractTest](src/test/java/io/ddd4j/web/vertx/Ddd4jVertxWebContractTest.java) · `resolvesPreferredRequestLanguage` |
 
 ## 回归
 
-优先运行 [Ddd4jVertxEarlyResponseTest](src/test/java/io/ddd4j/web/vertx/Ddd4jVertxEarlyResponseTest.java)、[Ddd4jVertxWebContractTest](src/test/java/io/ddd4j/web/vertx/Ddd4jVertxWebContractTest.java)。
+优先运行 [Ddd4jVertxEarlyResponseTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-vertx/src/test/java/io/ddd4j/web/vertx/Ddd4jVertxEarlyResponseTest.java)、[Ddd4jVertxWebContractTest](src/test/java/io/ddd4j/web/vertx/Ddd4jVertxWebContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

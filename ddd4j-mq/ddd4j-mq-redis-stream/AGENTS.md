@@ -24,12 +24,12 @@ Jedis、Lettuce、Redisson 分别实现同一个操作接口。切换驱动时�
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 从 Stream 字段恢复消费因果信息 | [RedisStreamNativeCausalityIT](src/test/java/io/ddd4j/mq/redisstream/RedisStreamNativeCausalityIT.java) · `nativeConsumerRestoresCausalityFromStreamFields` |
+| 从 Stream 字段恢复消费因果信息 | [RedisStreamNativeCausalityIT](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-redis-stream/src/test/java/io/ddd4j/mq/redisstream/RedisStreamNativeCausalityIT.java) · `nativeConsumerRestoresCausalityFromStreamFields` |
 | XACK 失败后可使用同一确认对象重试 | [RedisStreamBrokerAdapterTest](src/test/java/io/ddd4j/mq/redisstream/RedisStreamBrokerAdapterTest.java) · `failedXackMustRemainRetryableOnSameAcknowledgment` |
 
 ## 回归
 
-优先运行 [RedisStreamBrokerAdapterTest](src/test/java/io/ddd4j/mq/redisstream/RedisStreamBrokerAdapterTest.java)、[RedisStreamRecordJsonContractTest](src/test/java/io/ddd4j/mq/redisstream/RedisStreamRecordJsonContractTest.java)。
+优先运行 [RedisStreamBrokerAdapterTest](src/test/java/io/ddd4j/mq/redisstream/RedisStreamBrokerAdapterTest.java)、[RedisStreamRecordJsonContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-redis-stream/src/test/java/io/ddd4j/mq/redisstream/RedisStreamRecordJsonContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

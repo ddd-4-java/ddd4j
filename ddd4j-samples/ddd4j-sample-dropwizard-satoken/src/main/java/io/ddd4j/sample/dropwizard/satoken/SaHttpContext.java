@@ -1,5 +1,6 @@
 package io.ddd4j.sample.dropwizard.satoken;
 
+import jakarta.servlet.http.Cookie;
 import cn.dev33.satoken.context.model.SaRequest;
 import cn.dev33.satoken.context.model.SaResponse;
 import cn.dev33.satoken.context.model.SaStorage;
@@ -165,7 +166,7 @@ final class SaHttpContext implements SaRequest {
      */
     @Override
     public String getCookieValue(String name) {
-        return java.util.Arrays.stream(java.util.Optional.ofNullable(request.getCookies()).orElse(new jakarta.servlet.http.Cookie[0])).filter(cookie -> name.equals(cookie.getName())).map(jakarta.servlet.http.Cookie::getValue).findFirst().orElse(null);
+        return java.util.Arrays.stream(java.util.Optional.ofNullable(request.getCookies()).orElse(new Cookie[0])).filter(cookie -> name.equals(cookie.getName())).map(Cookie::getValue).findFirst().orElse(null);
     }
 
     /**

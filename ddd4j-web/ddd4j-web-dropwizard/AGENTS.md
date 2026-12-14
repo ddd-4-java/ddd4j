@@ -25,11 +25,11 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 启动时实际注册过滤器与异常映射器 | [Ddd4jDropwizardWebBundleTest](src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardWebBundleTest.java) · `runRegistersFiltersAndExceptionMappers` |
-| 写响应头失败后恢复外层上下文并允许重试 | [Ddd4jDropwizardOtelScopeTest](src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardOtelScopeTest.java) · `headerWriteFailureRestoresOuterContextAndAllowsRetry` |
+| 写响应头失败后恢复外层上下文并允许重试 | [Ddd4jDropwizardOtelScopeTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-dropwizard/src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardOtelScopeTest.java) · `headerWriteFailureRestoresOuterContextAndAllowsRetry` |
 
 ## 回归
 
-优先运行 [Ddd4jDropwizardWebBundleTest](src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardWebBundleTest.java)、[Ddd4jDropwizardOtelScopeTest](src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardOtelScopeTest.java)。
+优先运行 [Ddd4jDropwizardWebBundleTest](src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardWebBundleTest.java)、[Ddd4jDropwizardOtelScopeTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-dropwizard/src/test/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardOtelScopeTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

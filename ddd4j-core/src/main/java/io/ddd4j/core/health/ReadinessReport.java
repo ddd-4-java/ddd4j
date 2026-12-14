@@ -73,10 +73,10 @@ public final class ReadinessReport {
      */
     public static ReadinessReport check(Collection<? extends ReadinessContributor> contributors) {
         List<ReadinessResult> results = new ArrayList<>();
-        Collection<? extends ReadinessContributor> safe = contributors != null
+        Collection<? extends ReadinessContributor> safe = Objects.nonNull(contributors)
                 ? contributors : Collections.<ReadinessContributor>emptyList();
         for (ReadinessContributor contributor : safe) {
-            if (contributor != null) {
+            if (Objects.nonNull(contributor)) {
                 results.add(checkContributor(contributor));
             }
         }

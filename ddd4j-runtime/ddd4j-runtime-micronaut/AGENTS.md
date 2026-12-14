@@ -8,7 +8,7 @@
 
 Micronaut Bean 工厂、投影调度及启停。通过 BeanContext、条件工厂和销毁回调管理能力。区分未启用投影的基础上下文、默认 Bean 和应用提供的替代 Bean。
 
-本指南适用于 2.0.x（JDK 17）。Bean 工厂见 [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+按[三线兼容与依赖维护](../../AGENTS.md#dependency-guide)核对目标发行线的 JDK 和宿主 API。Bean 工厂见 [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -25,7 +25,7 @@ flowchart TB
 
 [Ddd4jMicronautFactory.runtime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 从 BeanContext 取得核心服务及 readiness 贡献者，先校验显式投影配置，仅在开启时解析 `ViewManager`，然后创建并启动 [Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java)。[Ddd4jMicronautRuntime.start](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java) 先启动可选 manager，再注册核心服务和主体。中途失败会走关闭路径并保留原始错误。
 
-[MicronautCommandFactory](src/main/java/io/ddd4j/micronaut/command/MicronautCommandFactory.java) 负责向容器提供命令总线与注册表。排查命令没有匹配执行器应从工厂及注册来源查起，投影启动失败则看显式配置和 manager 的依赖。HTTP 请求线程上的身份传播由 Web 模块处理，不在这些单例工厂里缓存。
+[MicronautCommandFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/command/MicronautCommandFactory.java) 负责向容器提供命令总线与注册表。排查命令没有匹配执行器应从工厂及注册来源查起，投影启动失败则看显式配置和 manager 的依赖。HTTP 请求线程上的身份传播由 Web 模块处理，不在这些单例工厂里缓存。
 
 ## 二、本模块源码与变更入口
 
@@ -33,21 +33,21 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| 默认命令与事件 | [MicronautCommandFactory](src/main/java/io/ddd4j/micronaut/command/MicronautCommandFactory.java)、[MicronautEventFactory](src/main/java/io/ddd4j/micronaut/event/MicronautEventFactory.java) | 分别检查注册表、总线和发布器是否缺失。应用提供其中一个 Bean 时，其他默认 Bean 仍按条件装配 |
+| 默认命令与事件 | [MicronautCommandFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/command/MicronautCommandFactory.java)、[MicronautEventFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/event/MicronautEventFactory.java) | 分别检查注册表、总线和发布器是否缺失。应用提供其中一个 Bean 时，其他默认 Bean 仍按条件装配 |
 | 基础 Bean | [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java)、[Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java) | 检查启动、就绪注册表和销毁回调顺序 |
 | 消息与身份 | [MicronautI18nFactory](src/main/java/io/ddd4j/micronaut/i18n/MicronautI18nFactory.java)、[MicronautSubjectFactory](src/main/java/io/ddd4j/micronaut/subject/MicronautSubjectFactory.java) | 跟随各自能力检查容器消息源和认证后端 |
-| 投影 Bean | [MicronautProjectionFactory](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java)、[MicronautProjectionViewManager](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java) | 先检查开关，再检查候选 Bean |
-| 调度与健康 | [MicronautProjectionScheduler](src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java)、[MicronautReadinessHealthIndicator](src/main/java/io/ddd4j/micronaut/health/MicronautReadinessHealthIndicator.java) | 核实重调度、关闭和就绪状态 |
+| 投影 Bean | [MicronautProjectionFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java)、[MicronautProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java) | 先检查开关，再检查候选 Bean |
+| 调度与健康 | [MicronautProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java)、[MicronautReadinessHealthIndicator](src/main/java/io/ddd4j/micronaut/health/MicronautReadinessHealthIndicator.java) | 核实重调度、关闭和就绪状态 |
 
 ## 三、本模块的六项职责与行为契约
 
 | 必备目录 | 负责的行为 | 主要契约或实现 | 本模块源码 |
 |---|---|---|---|
-| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [MicronautCommandBus](src/main/java/io/ddd4j/micronaut/command/MicronautCommandBus.java) |
-| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher` | [MicronautDomainEventPublisher](src/main/java/io/ddd4j/micronaut/event/MicronautDomainEventPublisher.java) |
+| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [MicronautCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/command/MicronautCommandBus.java) |
+| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher` | [MicronautDomainEventPublisher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/event/MicronautDomainEventPublisher.java) |
 | `i18n` | 解析语言和消息，装配框架消息源 | `I18nProvider` | [MicronautI18nProvider](src/main/java/io/ddd4j/micronaut/i18n/MicronautI18nProvider.java) |
-| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [MicronautProjectionViewManager](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java) |
-| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [MicronautProjectionScheduler](src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java) |
+| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [MicronautProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java) |
+| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [MicronautProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java) |
 | `subject` | 取得请求身份并接入配置的认证后端 | `SubjectProvider` | [MicronautSubjectProvider](src/main/java/io/ddd4j/micronaut/subject/MicronautSubjectProvider.java) |
 
 通过 Micronaut 事件发布机制分发，检查默认发布器与用户提供的 Bean 是否符合条件装配规则。
@@ -60,7 +60,7 @@ flowchart TB
 
 [Ddd4jMicronautFactory](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautFactory.java) 负责运行时启动、就绪注册表和关闭回调。`command/MicronautCommandFactory` 与 `event/MicronautEventFactory` 通过 `@Requires(missingBeans = …)` 提供缺省命令注册表、总线与事件发布器。国际化、主体和投影工厂也保留在各自的职责包。
 
-[MicronautProjectionFactory](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java) 受 `ddd4j.cqrs.projection.enabled=true` 控制。启用时由应用提供唯一的真实事件读取器和持久位置仓储，按条件装配服务、运行器、调度器和管理器。未启用时基础上下文仍可建立。注意首次提交、后续任务交错及部分启动失败时的资源释放和 SPI 恢复。
+[MicronautProjectionFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java) 受 `ddd4j.cqrs.projection.enabled=true` 控制。启用时由应用提供唯一的真实事件读取器和持久位置仓储，按条件装配服务、运行器、调度器和管理器。未启用时基础上下文仍可建立。注意首次提交、后续任务交错及部分启动失败时的资源释放和 SPI 恢复。
 
 运行时对象见 [Ddd4jMicronautRuntime](src/main/java/io/ddd4j/micronaut/Ddd4jMicronautRuntime.java)。核对初始化、资源持有和关闭时，沿该对象追到调用方，区分容器托管的资源和应用传入的资源。
 
@@ -72,7 +72,7 @@ flowchart TB
 
 关闭 `ddd4j.cqrs.projection.enabled` 时基础上下文仍能建立。启用时由应用提供唯一的真实事件读取器与持久位置仓储。核实 `@Requires` 条件、调度器的 `shutdown` 与管理器的 `stop` 回调，覆盖部分启动失败时的资源回收。
 
-相关实现见 [MicronautProjectionFactory](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java)、[MicronautProjectionViewManager](src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java)、[MicronautProjectionScheduler](src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java)。
+相关实现见 [MicronautProjectionFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionFactory.java)、[MicronautProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/projection/MicronautProjectionViewManager.java)、[MicronautProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/scheduler/MicronautProjectionScheduler.java)。
 
 ```mermaid
 flowchart TB
@@ -163,7 +163,7 @@ io.ddd4j.micronaut
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
 | 运行时启停 | [Ddd4jMicronautRuntimeTest](src/test/java/io/ddd4j/micronaut/Ddd4jMicronautRuntimeTest.java) | 部分启动失败、清理异常及原异常身份 |
-| 投影调度 | [MicronautProjectionSchedulerRaceTest](src/test/java/io/ddd4j/micronaut/scheduler/MicronautProjectionSchedulerRaceTest.java) | 首个 Future 不覆盖已重新安排的任务 |
+| 投影调度 | [MicronautProjectionSchedulerRaceTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-micronaut/src/test/java/io/ddd4j/micronaut/scheduler/MicronautProjectionSchedulerRaceTest.java) | 首个 Future 不覆盖已重新安排的任务 |
 | CQRS 契约 | [MicronautCqrsRuntimeContractTest](src/test/java/io/ddd4j/micronaut/projection/MicronautCqrsRuntimeContractTest.java) | 命令、位置读写和管理器状态 |
 | 就绪指示器 | [Ddd4jMicronautReadinessHealthIndicatorTest](src/test/java/io/ddd4j/micronaut/health/Ddd4jMicronautReadinessHealthIndicatorTest.java) | 就绪、不可用与报告内容 |
 
@@ -171,7 +171,7 @@ io.ddd4j.micronaut
 
 [布局脚本](../../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../../.github/workflows/verify.yml)，检查本模块六项必备职责、部分类型归属、空目录、旧包残留与物理路径。第九节中的职责边界、容器发现和资源所有权还需结合源码与本模块用例判断。
 
-调整公开依赖时核对[本模块独立消费 POM](../ddd4j-runtime-testkit/src/test/resources/convergence-consumers/micronaut/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
+调整公开依赖时核对[本模块独立消费 POM](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/micronaut/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
 
 ### 10.3 验证命令
 

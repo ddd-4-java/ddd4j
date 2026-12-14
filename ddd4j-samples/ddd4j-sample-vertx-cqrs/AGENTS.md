@@ -2,7 +2,7 @@
 
 ## Vert.x Router 把同一个 CQRS 对象交给三种请求
 
-[VertxCqrsApplication](src/main/java/io/ddd4j/sample/vertx/cqrs/VertxCqrsApplication.java) 用当前 Vert.x 实例和 `CatalogCqrs.executor(api)` 调用 [VertxCommandBus.create](../../ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java)，将形成的总线和 API 放进 [CatalogCqrs](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java)，路由闭包沿用同一实例。命令提交由总线分派。查询使用快照。重建读取已写入的订单生成快照。
+[VertxCqrsApplication](src/main/java/io/ddd4j/sample/vertx/cqrs/VertxCqrsApplication.java) 用当前 Vert.x 实例和 `CatalogCqrs.executor(api)` 调用 [VertxCommandBus.create](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-vertx/src/main/java/io/ddd4j/vertx/command/VertxCommandBus.java)，将形成的总线和 API 放进 [CatalogCqrs](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java)，路由闭包沿用同一实例。命令提交由总线分派。查询使用快照。重建读取已写入的订单生成快照。
 
 因此重启后应连接原数据库再显式重建，不能以一个新的 HTTP 进程仍返回旧快照为前提。端点执行完之前，Vert.x 的 future、HTTP 应答与同步命令返回各有一次完成时机。
 

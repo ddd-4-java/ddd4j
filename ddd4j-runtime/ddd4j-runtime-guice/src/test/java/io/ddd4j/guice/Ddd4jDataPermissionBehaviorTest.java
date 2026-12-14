@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 import java.sql.Statement;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -46,7 +47,7 @@ class Ddd4jDataPermissionBehaviorTest {
     void structuredPermissionUsesTheSameExecutionChain() throws Exception {
         verify(new Ddd4jMybatisConfigurer().dataPermission(new DataScopeAnnotationHandler(
                         (table, where, id, annotation) -> DataScopeExpressions.eq(
-                                table.getAlias() == null ? null : table.getAlias().getName(), "dept_id", 10))),
+                                Objects.isNull(table.getAlias()) ? null : table.getAlias().getName(), "dept_id", 10))),
                 "structured_scope");
     }
 

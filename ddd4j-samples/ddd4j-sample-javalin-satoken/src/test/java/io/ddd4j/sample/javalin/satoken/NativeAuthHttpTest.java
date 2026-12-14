@@ -10,6 +10,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
+import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.sample.order.client.command.TradeOrderItemCmd;
 import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.ddd4j.sample.order.testkit.AuthSampleDriver;
 import io.ddd4j.sample.order.testkit.SampleContractAssertions;
@@ -370,10 +372,28 @@ class NativeAuthHttpTest {
             var anonymous = new Driver(base, Map.of());
             String token = anonymous.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText();
             var driver = new Driver(base, Map.of("ddd4j-token", token));
-            String id = driver.create("AUTH-ORDER-" + UUID.randomUUID(), Map.of());
+            String id = "AUTH-ORDER-" + UUID.randomUUID();
+            TradeOrderItemCmd item = new TradeOrderItemCmd();
+            item.setSkuCode("SKU-1");
+            item.setQuantity(2L);
+            PlaceTradeOrderCmd command = new PlaceTradeOrderCmd();
+            command.setShopId(7L);
+            command.setItems(List.of(item));
+            JsonNode placed = driver.request("POST", ORDERS + id, command, Map.of());
+            assertEquals(id, placed.path("orderNo").asText());
+            assertEquals("AWAITING_PAYMENT", placed.path("orderState").asText());
+            assertTrue(placed.path("grossAmountCent").isIntegralNumber());
+            assertEquals(1000, placed.path("grossAmountCent").asLong());
             var paid = driver.request("POST", ORDERS + id + "/payment", Map.of("paidAmountCent", 1000), Map.of());
             assertEquals("CONFIRMED", paid.path("orderState").asText());
-            assertEquals(1000, driver.request("GET", ORDERS + id, null, Map.of()).path("paidAmountCent").asLong());
+            JsonNode queried = driver.request("GET", ORDERS + id, null, Map.of());
+            assertEquals(id, queried.path("orderNo").asText());
+            assertTrue(queried.path("paidAmountCent").isIntegralNumber());
+            assertEquals(1000, queried.path("paidAmountCent").asLong());
+            assertEquals(1, queried.path("items").size());
+            assertEquals(2, queried.at("/items/0/quantity").asLong());
+            assertTrue(queried.at("/items/0/unitPriceCent").isIntegralNumber());
+            assertEquals(500, queried.at("/items/0/unitPriceCent").asLong());
             assertThrows(SecurityException.class, () -> anonymous.create("NOAUTH", Map.of()));
             assertEquals("BOOK", driver.request("GET", GOODS + "BOOK", null, Map.of()).path("spuCode").asText());
         }
@@ -437,7 +457,7 @@ class NativeAuthHttpTest {
             assertEquals("10001", http.request("GET", "/auth/me", null, Map.of("ddd4j-token", token)).path("loginId").asText());
             assertSame(owner, io.ddd4j.core.util.SubjectKit.subjectProvider);
             assertSame(injector, io.ddd4j.guice.context.GuiceContext.getInjector());
-            assertFalse(http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText().isBlank());
+            assertTrue(StrKit.hasText(http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText()));
         }
         assertSame(previous, io.ddd4j.core.util.SubjectKit.subjectProvider);
     }

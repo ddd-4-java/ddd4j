@@ -23,7 +23,7 @@ flowchart TD
 |---|---|
 | [Ddd4jWebFluxFilter](src/main/java/io/ddd4j/web/webflux/Ddd4jWebFluxFilter.java) | 沿过滤链追到响应提交、错误与取消。上下文恢复和资源释放要按订阅生命周期检查。 |
 | [Ddd4jWebFluxContext](src/main/java/io/ddd4j/web/webflux/Ddd4jWebFluxContext.java) | 需要跨异步边界传递的请求值，从响应式上下文追到消费端。避免仅凭当前线程上的值判断。 |
-| [ApiVersionWebFilter](src/main/java/io/ddd4j/web/webflux/ApiVersionWebFilter.java) | 版本解析在过滤链中发生。检查变更后下游订阅者是否仍能读到选定版本。 |
+| [ApiVersionWebFilter](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-webflux/src/main/java/io/ddd4j/web/webflux/ApiVersionWebFilter.java) | 版本解析在过滤链中发生。检查变更后下游订阅者是否仍能读到选定版本。 |
 
 ## 排查顺序
 
@@ -33,12 +33,12 @@ flowchart TD
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 两种版本来源都缺失时选择默认版本 | [ApiVersionWebFilterTest](src/test/java/io/ddd4j/web/webflux/ApiVersionWebFilterTest.java) · `filterFallsBackToDefaultVersionWhenBothMissing` |
+| 两种版本来源都缺失时选择默认版本 | [ApiVersionWebFilterTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/ApiVersionWebFilterTest.java) · `filterFallsBackToDefaultVersionWhenBothMissing` |
 | 请求首选语言的解析 | [Ddd4jWebFluxHttpContractTest](src/test/java/io/ddd4j/web/webflux/Ddd4jWebFluxHttpContractTest.java) · `resolvesPreferredRequestLanguage` |
 
 ## 回归
 
-优先运行 [ApiVersionWebFilterTest](src/test/java/io/ddd4j/web/webflux/ApiVersionWebFilterTest.java)、[Ddd4jWebFluxHttpContractTest](src/test/java/io/ddd4j/web/webflux/Ddd4jWebFluxHttpContractTest.java)、[Ddd4jWebFluxOptionalTracingTest](src/test/java/io/ddd4j/web/webflux/Ddd4jWebFluxOptionalTracingTest.java)。
+优先运行 [ApiVersionWebFilterTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/ApiVersionWebFilterTest.java)、[Ddd4jWebFluxHttpContractTest](src/test/java/io/ddd4j/web/webflux/Ddd4jWebFluxHttpContractTest.java)、[Ddd4jWebFluxOptionalTracingTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-webflux/src/test/java/io/ddd4j/web/webflux/Ddd4jWebFluxOptionalTracingTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

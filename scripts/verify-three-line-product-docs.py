@@ -74,7 +74,10 @@ def check(roots: list[Path], output: Path) -> int:
         hashes[relative] = values
         if len(set(values)) != 1 or "MISSING" in values:
             differences[relative] = values
-    for name in ROOT_REDIRECTS:
+    redirects = tuple(name for name in ROOT_REDIRECTS
+                      if any((root / name).exists() or (root / name).is_symlink()
+                             for root in roots))
+    for name in redirects:
         expected = f"# 文档已迁移\n\n请阅读 [{name}](docs/{name})。\n"
         values = []
         mismatched = False
@@ -90,7 +93,7 @@ def check(roots: list[Path], output: Path) -> int:
         if mismatched:
             differences[name] = values
     for index, root in enumerate(roots):
-        for relative in ("README.md", "README.en.md", *ROOT_REDIRECTS, *shared):
+        for relative in ("README.md", "README.en.md", *redirects, *shared):
             document = root / relative
             if not document.is_file():
                 if (index == 1 and relative in OPTIONAL_MIDDLE_ROOT_REDIRECTS

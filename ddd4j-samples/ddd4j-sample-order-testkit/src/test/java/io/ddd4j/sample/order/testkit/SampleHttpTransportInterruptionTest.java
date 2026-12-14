@@ -1,5 +1,6 @@
 package io.ddd4j.sample.order.testkit;
 
+import io.ddd4j.kit.lang.StrKit;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -87,7 +88,7 @@ class SampleHttpTransportInterruptionTest {
                     peer.setSoTimeout(5000);
                     assertTrue(input.readLine().startsWith("GET /waiting "));
                     String header = input.readLine();
-                    while (header != null && !header.isEmpty()) {
+                    while (StrKit.hasLength(header)) {
                         header = input.readLine();
                     }
                     assertEquals("", header);
@@ -123,6 +124,46 @@ class SampleHttpTransportInterruptionTest {
                 caller.join(5000);
                 peer.join(5000);
             }
+        }
+    }
+
+    /** 验证已接收响应头、正文尚未写出时仍保留原始中断原因和线程标记。 */
+    @Test
+    void interruptPreservesCauseWhileReadingResponseBody() throws Exception {
+        CountDownLatch headersSent = new CountDownLatch(1);
+        CountDownLatch allowBody = new CountDownLatch(1);
+        server.createContext("/delayed-body", exchange -> {
+            try {
+                exchange.sendResponseHeaders(200, 1);
+                exchange.getResponseBody().flush();
+                headersSent.countDown();
+                if (allowBody.await(5, TimeUnit.SECONDS)) {
+                    exchange.getResponseBody().write('x');
+                }
+            } catch (InterruptedException failure) {
+                Thread.currentThread().interrupt();
+            } finally {
+                exchange.close();
+            }
+        });
+
+        FutureTask<Boolean> callerResult = new FutureTask<>(() -> {
+            IOException failure = assertThrows(IOException.class, () -> SampleHttpTransport.request(
+                    url + "/delayed-body", "GET", Collections.emptyMap(), Collections.emptyMap(), null));
+            assertTrue(failure.getCause() instanceof InterruptedException);
+            return Thread.currentThread().isInterrupted();
+        });
+        Thread caller = new Thread(callerResult, "sample-http-response-body-caller");
+        caller.setDaemon(true);
+        caller.start();
+        try {
+            assertTrue(headersSent.await(5, TimeUnit.SECONDS));
+            caller.interrupt();
+            assertTrue(callerResult.get(3, TimeUnit.SECONDS));
+        } finally {
+            allowBody.countDown();
+            caller.interrupt();
+            caller.join(5000);
         }
     }
 }

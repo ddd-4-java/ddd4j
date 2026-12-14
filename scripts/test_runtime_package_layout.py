@@ -1,9 +1,11 @@
 """检查七个运行时的职责目录；只要求已有能力，不创建空包凑齐结构。"""
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 RUNTIME = Path(__file__).resolve().parents[1] / "ddd4j-runtime"
+JDK17 = "<java.version>17</java.version>" in (RUNTIME.parent / "pom.xml").read_text()
 FRAMEWORKS = ("guice", "spring", "quarkus", "micronaut", "helidon", "vertx", "dropwizard")
 ROLES = ("command", "event", "i18n", "subject", "projection", "scheduler")
 REPOSITORY_FRAMEWORKS = ("guice", "spring", "quarkus")
@@ -23,8 +25,8 @@ ROOT_TYPES = {
     "micronaut": {"Ddd4jMicronautFactory", "Ddd4jMicronautRuntime"},
     "vertx": {"Ddd4jVertxRuntime"},
     "helidon": {"Ddd4jHelidonConfig", "Ddd4jHelidonRuntime"},
-    "dropwizard": {"Ddd4jBundle", "Ddd4jDropwizardRuntime",
-                   "Ddd4jLogbackAccessRequestLogFactory", "Ddd4jLogbackAccessRequestLayout"},
+    "dropwizard": {"Ddd4jBundle", "Ddd4jDropwizardRuntime"} | (
+        {"Ddd4jLogbackAccessRequestLogFactory", "Ddd4jLogbackAccessRequestLayout"} if JDK17 else set()),
 }
 
 
@@ -33,6 +35,18 @@ def has_implementation(directory):
 
 
 class RuntimePackageLayoutTest(unittest.TestCase):
+    def test_default_runtime_suite_includes_unit_and_integration_tests(self):
+        for framework in FRAMEWORKS:
+            with self.subTest(framework=framework):
+                project = ET.parse(RUNTIME / f"ddd4j-runtime-{framework}/pom.xml")
+                plugins = project.findall("./{*}build/{*}plugins/{*}plugin")
+                surefire = [p for p in plugins if p.findtext("{*}artifactId") == "maven-surefire-plugin"]
+                self.assertEqual(1, len(surefire))
+                patterns = {entry.text for entry in surefire[0].findall(
+                    "./{*}configuration/{*}includes/{*}include")}
+                self.assertIn("**/*Test.java", patterns)
+                self.assertIn("**/*IT.java", patterns)
+
     def test_role_packages_contain_implementations(self):
         for framework in FRAMEWORKS:
             root = RUNTIME / f"ddd4j-runtime-{framework}" / "src/main/java/io/ddd4j" / framework
@@ -74,7 +88,8 @@ class RuntimePackageLayoutTest(unittest.TestCase):
             for entry in entries:
                 with self.subTest(framework=framework, entry=entry):
                     self.assertTrue((root / (entry + ".java")).is_file())
-        spi = RUNTIME / "ddd4j-runtime-helidon/src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension"
+        namespace = "javax" if "<java.version>1.8</java.version>" in (RUNTIME.parent / "pom.xml").read_text() else "jakarta"
+        spi = RUNTIME / f"ddd4j-runtime-helidon/src/main/resources/META-INF/services/{namespace}.enterprise.inject.spi.Extension"
         self.assertEqual(["io.ddd4j.helidon.extension.Ddd4jHelidonExtension"], spi.read_text().splitlines())
 
     def test_guice_modules_are_in_module_package(self):

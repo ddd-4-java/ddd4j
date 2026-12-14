@@ -8,7 +8,7 @@
 
 三个产物的 39 个公开类、构造器、方法与 JVM descriptor 经 `javap -public -s` 比较，输出完全相同。验证脚本分别使用实际 JDK
 17 / 21 加载新坐标，并与旧坐标在 JDK 21
-上的行为比较。探针源码见 [ZxingCompatibilityProbe.java](../../scripts/dependency_alignment/ZxingCompatibilityProbe.java)。
+上的行为比较。探针源码见 [ZxingCompatibilityProbe.java](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/scripts/dependency_alignment/ZxingCompatibilityProbe.java)。
 
 | 输入                               | 解码       | 尺寸      | 格式      |
 |------------------------------------|------------|-----------|-----------|

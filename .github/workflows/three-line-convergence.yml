@@ -72,16 +72,19 @@ jobs:
         with:
           ref: ${{ steps.revisions.outputs.sha_1 }}
           path: line-8
+          fetch-depth: 0
       - name: Check out JDK 17 line at fixed SHA
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.revisions.outputs.sha_2 }}
           path: line-17
+          fetch-depth: 0
       - name: Check out JDK 21 line at fixed SHA
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.revisions.outputs.sha_3 }}
           path: line-21
+          fetch-depth: 0
 
       - name: Set up all line JDKs
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -116,6 +119,9 @@ jobs:
           scripts/test_workflow_line_baseline.py
           scripts/test_platform_cdi_resources.py
           scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_package_move_requires_each_physical_source_and_pinned_evidence
+          scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_common_package_move_still_requires_each_physical_source
+          scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_helidon_migration_checks_both_cdi_descriptor_names
+          scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_runtime_retirement_checks_replacement_and_rejects_old_sources
           scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_missing_production_type_and_test_are_both_open
           scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_changed_error_code_fails_inventory_gate
           scripts.test_three_line_structure_inventory.ThreeLineInventoryTest.test_old_target_class_does_not_count_as_current_api

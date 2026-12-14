@@ -24,11 +24,11 @@ Paho 客户端处理 QoS 消息时，handler 抛错后不能提前确认。用�
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 拒绝不支持的操作后仍可正常确认 | [MqttAdapterContractTest](src/test/java/io/ddd4j/mq/mqtt/MqttAdapterContractTest.java) · `shouldRejectUnsupportedOperationsWithoutAcknowledgingAndAllowAck` |
-| 收发保留载荷标识，注入客户端由调用方持有 | [MqttContainerIntegrationTest](src/test/java/io/ddd4j/mq/mqtt/MqttContainerIntegrationTest.java) · `publishesAndConsumesPayloadIdWithoutTakingOwnershipOfInjectedClient` |
+| 收发保留载荷标识，注入客户端由调用方持有 | [MqttContainerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-mqtt/src/test/java/io/ddd4j/mq/mqtt/MqttContainerIntegrationTest.java) · `publishesAndConsumesPayloadIdWithoutTakingOwnershipOfInjectedClient` |
 
 ## 回归
 
-优先运行 [MqttAdapterContractTest](src/test/java/io/ddd4j/mq/mqtt/MqttAdapterContractTest.java)、[MqttContainerIntegrationTest](src/test/java/io/ddd4j/mq/mqtt/MqttContainerIntegrationTest.java)。
+优先运行 [MqttAdapterContractTest](src/test/java/io/ddd4j/mq/mqtt/MqttAdapterContractTest.java)、[MqttContainerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-mqtt/src/test/java/io/ddd4j/mq/mqtt/MqttContainerIntegrationTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

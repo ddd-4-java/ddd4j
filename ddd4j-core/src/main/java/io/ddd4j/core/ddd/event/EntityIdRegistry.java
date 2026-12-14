@@ -81,7 +81,7 @@ public final class EntityIdRegistry {
      */
     public static void register(String typeName, Function<String, EntityId> factory) {
         Objects.requireNonNull(typeName, "typeName must not be null");
-        if (factory == null) {
+        if (Objects.isNull(factory)) {
             FACTORIES.remove(typeName);
         } else {
             FACTORIES.put(typeName, factory);
@@ -94,7 +94,7 @@ public final class EntityIdRegistry {
      * @param typeName 已注册的类型名
      */
     public static void unregister(String typeName) {
-        if (typeName != null && !STRING_ENTITY_TYPE.equals(typeName)) {
+        if (Objects.nonNull(typeName) && !STRING_ENTITY_TYPE.equals(typeName)) {
             // 保护内置 StringEntityId 不被清除
             FACTORIES.remove(typeName);
         }
@@ -109,7 +109,7 @@ public final class EntityIdRegistry {
      */
     public static EntityId valueOf(String typeName, String value) {
         Function<String, EntityId> factory = FACTORIES.get(typeName);
-        return factory == null ? null : factory.apply(value);
+        return Objects.isNull(factory) ? null : factory.apply(value);
     }
 
     /**
@@ -119,6 +119,6 @@ public final class EntityIdRegistry {
      * @return 已注册时 {@code true}
      */
     public static boolean isRegistered(String typeName) {
-        return typeName != null && FACTORIES.containsKey(typeName);
+        return Objects.nonNull(typeName) && FACTORIES.containsKey(typeName);
     }
 }

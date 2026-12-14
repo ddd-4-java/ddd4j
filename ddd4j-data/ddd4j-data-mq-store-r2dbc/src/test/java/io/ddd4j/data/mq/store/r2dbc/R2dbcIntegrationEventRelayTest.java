@@ -14,6 +14,9 @@
  */
 package io.ddd4j.data.mq.store.r2dbc;
 
+import io.ddd4j.data.mq.store.r2dbc.relay.ReactiveRelayCheckpointStore;
+import io.ddd4j.data.mq.store.r2dbc.relay.ReactiveIntegrationEventSender;
+import io.ddd4j.data.mq.store.r2dbc.relay.R2dbcIntegrationEventRelay;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.cqrs.eventstore.AsyncEventStore;
 import io.ddd4j.core.cqrs.eventstore.AsyncStoredEvent;

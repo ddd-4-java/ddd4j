@@ -23,12 +23,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 等待原生连接就绪后才订阅 | [MicaMqttConnectionReadinessTest](src/test/java/io/ddd4j/mq/mqttmica/MicaMqttConnectionReadinessTest.java) · `waitsForNativeClientConnectionBeforeSubscription` |
+| 等待原生连接就绪后才订阅 | [MicaMqttConnectionReadinessTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-mqtt-mica/src/test/java/io/ddd4j/mq/mqttmica/MicaMqttConnectionReadinessTest.java) · `waitsForNativeClientConnectionBeforeSubscription` |
 | 不支持重新入队时保留本次确认机会 | [MicaMqttAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/mqttmica/MicaMqttAcknowledgmentContractTest.java) · `requeueRequestsFailWithoutClaimingAcknowledgment` |
 
 ## 回归
 
-优先运行 [MicaMqttConnectionReadinessTest](src/test/java/io/ddd4j/mq/mqttmica/MicaMqttConnectionReadinessTest.java)、[MicaMqttAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/mqttmica/MicaMqttAcknowledgmentContractTest.java)。
+优先运行 [MicaMqttConnectionReadinessTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-mqtt-mica/src/test/java/io/ddd4j/mq/mqttmica/MicaMqttConnectionReadinessTest.java)、[MicaMqttAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/mqttmica/MicaMqttAcknowledgmentContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

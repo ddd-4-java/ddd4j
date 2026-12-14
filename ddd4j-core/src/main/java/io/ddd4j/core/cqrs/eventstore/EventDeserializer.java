@@ -16,6 +16,7 @@ package io.ddd4j.core.cqrs.eventstore;
 
 import io.ddd4j.kit.lang.JsonKit;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -71,7 +72,7 @@ public final class EventDeserializer {
      * @throws NullPointerException filter 为 null 时
      */
     public static void setFilter(ClassNameFilter filter) {
-        if (filter == null) {
+        if (Objects.isNull(filter)) {
             throw new NullPointerException("filter must not be null");
         }
         EventDeserializer.filter = filter;
@@ -99,7 +100,7 @@ public final class EventDeserializer {
      * @return 格式合法时 {@code true}
      */
     public static boolean isValidClassName(String className) {
-        return className != null && VALID_CLASS_NAME.matcher(className).matches();
+        return Objects.nonNull(className) && VALID_CLASS_NAME.matcher(className).matches();
     }
 
     /**

@@ -132,7 +132,7 @@ ddd4j 维护 **三条 JDK 发布线**。跨线一致性以各分支当前提交�
 | `ddd4j-core`         | **纯 Java 契约层**  | `AggregateRoot` `Repository<M,ID>` `Query<T>`（Lambda 充血查询）`Page` `R` `DomainEvent` `EventSourcingRepository` `SFunction` `LambdaKit` |
 | `ddd4j-kit`          | 工具箱              | 继承式增强 Hutool，Cache / Lang / Web 工具                                                                                            |
 | `ddd4j-ddd-rules`    | DDD 架构规范检查    | `CleanDDDLayerRules` `ColaDDDLayerRules`（ArchUnit）                                                                                  |
-| `ddd4j-data`         | 数据层抽象          | 三 ORM 轨道 + 加密 / 数据权限 / 外部服务 / 日志                                                                                       |
+| `ddd4j-data`         | 数据层抽象          | 五套聚合仓储、事件及消息存储 + 加密 / 数据权限 / 外部服务 / 日志                                                                                       |
 | `ddd4j-mq`           | 消息队列抽象        | `MQBrokerAdapter` SPI + Spring 桥接 + 12 个 Broker 实现                                                                               |
 | `ddd4j-web`          | Web 层抽象          | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard 适配                                                 |
 | `ddd4j-auth`         | 认证授权抽象        | `Subject` SPI + Sa-Token / Security / Shiro 实现                                                                                      |
@@ -154,14 +154,17 @@ ddd4j 维护 **三条 JDK 发布线**。跨线一致性以各分支当前提交�
 |----ddd4j-ddd-rules
 |------ddd4j-ddd-rules-clean              # Clean Architecture 规则
 |------ddd4j-ddd-rules-cola               # COLA 菱形架构规则
-|----ddd4j-data                           # 数据抽象（三 ORM 轨道）
+|----ddd4j-data                           # 数据抽象（五套聚合仓储、事件及消息存储）
 |------ddd4j-data-mybatisplus              # MyBatis-Plus 实现
 |------ddd4j-data-mybatis                 # 纯 MyBatis 实现
 |------ddd4j-data-jpa                     # JPA Criteria 实现
+|------ddd4j-data-panache                 # Quarkus Panache 实现
+|------ddd4j-data-r2dbc                   # 响应式业务仓储
 |------ddd4j-data-crypto                  # 加解密策略
 |------ddd4j-data-external                # 外部服务
 |------ddd4j-data-logs                    # API 操作日志
-|------ddd4j-data-event-store-*           # 事件存储及同技术投影位置存储（ESDB 仅事件存储）
+|------ddd4j-data-event-store-*           # 事件存储及投影检查点
+|------ddd4j-data-mq-store-*              # Inbox 与 Outbox
 |----ddd4j-mq                             # 消息队列抽象
 |------ddd4j-mq-core                      # 纯 Java MQ SPI
 |------ddd4j-mq-spring                    # Spring Messaging 桥接
@@ -267,9 +270,11 @@ ddd4j 在 CI 测试阶段验证核心边界。商品交易示例还对编译后�
 
 ### 9.3 选择持久化能力
 
+`feature/2.0.x` 为三类存储提供相同的五个后缀。以 MyBatis-Plus 为例，业务表用 `ddd4j-data-mybatisplus`，需要按事件重建聚合时再选 `ddd4j-data-event-store-mybatisplus`，需要与业务同事务投递消息时选 `ddd4j-data-mq-store-mybatisplus`。事件流与消息存储可独立使用。详见[事务边界](ddd4j-data/AGENTS.md)和[旧坐标与数据迁移](REFACTOR_MIGRATION.md#mq-store-2x)。
+
 `Repository<M, ID>` 要求实现 `findById` 和 `save`。批量、分页和条件写入由具体实现决定。业务端口只声明用例需要的方法。需要动态 Lambda 条件时再使用持久化 `Query<M>`，需要访问 PO 字段时限定在 `withPO(...)` 作用域。Active Record 入口与仓储注册表适用于明确选择该用法的项目。
 
-事件重放使用 `EventStore` 和 `EventSourcingRepository`。使用 `AsyncEventStore` 或响应式投影方法时，请显式引入 Reactor，R2DBC 适配器已经声明该依赖。商品交易的示例投影从订单快照重建，ESDB 重放和 MQ 投递分别由组件测试验收。
+事件重放使用 `EventStore` 和 `EventSourcingRepository`。使用 `AsyncEventStore` 或响应式投影方法时，请显式引入 Reactor，R2DBC 适配器已经声明该依赖。商品交易的示例投影从订单快照重建，事件流重放和 MQ 投递分别由组件测试验收。
 
 ### 9.4 业务项目继承父 POM
 

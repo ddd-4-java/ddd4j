@@ -1,5 +1,6 @@
 package io.ddd4j.sample.helidon.satoken;
 
+import lombok.extern.slf4j.Slf4j;
 import cn.dev33.satoken.stp.StpUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
@@ -40,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 服务端只读观测：HTTP 认证授权、业务失败、原生线程边界及断连后结束。
  */
 @Testcontainers
+@Slf4j
 class NativeAuthHttpTest {
     /**
      * 为当前集成测试提供独立 MySQL 服务的容器。
@@ -196,7 +198,7 @@ class NativeAuthHttpTest {
             }
             assertTrue(HELD_FINISHED.get(10, TimeUnit.SECONDS), "held request FINISHED must observe native and DDD cleanup");
             assertFalse(CLEAN.contains(false), THREADS.toString());
-            System.out.println("S05 satoken server cleanup observations=" + CLEAN.size() + " enter/exit=" + THREADS);
+            log.info("S05 satoken server cleanup observations=" + CLEAN.size() + " enter/exit=" + THREADS);
         } finally {
             server.stop();
         }
@@ -204,7 +206,7 @@ class NativeAuthHttpTest {
         assertSame(previousNative, nativeOwner());
         assertFalse(FINISHED.isEmpty());
         assertFalse(FINISHED.contains(false));
-        System.out.println("S05 FINISHED observations=" + FINISHED.size());
+        log.info("S05 FINISHED observations=" + FINISHED.size());
     }
 
     /**

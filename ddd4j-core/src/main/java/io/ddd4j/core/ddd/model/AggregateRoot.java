@@ -141,7 +141,7 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
     private static Method resolveHandler(Class<?> aggregateClass, Class<?> eventClass) {
         Objects.requireNonNull(aggregateClass, "aggregateClass");
         Objects.requireNonNull(eventClass, "eventClass");
-        for (Class<?> current = aggregateClass; current != null && current != Object.class;
+        for (Class<?> current = aggregateClass; Objects.nonNull(current) && current != Object.class;
              current = current.getSuperclass()) {
             for (Method method : current.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(EventHandler.class)) {

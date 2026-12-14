@@ -147,7 +147,7 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
         if (Objects.isNull(models) || models.isEmpty()) {
             return;
         }
-        var current = getRepository();
+        Repository<M, Serializable> current = getRepository();
         if (current instanceof AggregateCrudRepository<?, ?>) {
             current.saveBatch(models);
         } else {

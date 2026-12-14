@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Field;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -98,7 +99,7 @@ class Ddd4jJavalinOtelScopeTest {
             assertTrue(activeDuringHandler.get());
             assertFalse(activeAfterDdd4jCompletion.get());
         } finally {
-            if (app != null) {
+            if (Objects.nonNull(app)) {
                 app.stop();
             }
             tracerProvider.close();

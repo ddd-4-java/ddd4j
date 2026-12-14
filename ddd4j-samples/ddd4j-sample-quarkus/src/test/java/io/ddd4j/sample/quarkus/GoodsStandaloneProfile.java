@@ -1,5 +1,6 @@
 package io.ddd4j.sample.quarkus;
 
+import java.util.Collections;
 import io.quarkus.test.junit.QuarkusTestProfile;
 
 import java.util.Map;
@@ -9,12 +10,12 @@ import java.util.Map;
  */
 public final class GoodsStandaloneProfile implements QuarkusTestProfile {
     /**
-     * 通过 <code>Map.of()</code> 取得当前测试需要的结果。
+     * 通过 <code>Collections.singletonMap()</code> 取得当前测试需要的结果。
      *
-     * @return 当前测试使用的结果，取自 <code>Map.of("sample.goods.standalone", "true")</code>
+     * @return 当前测试使用的结果，取自 <code>Collections.singletonMap("sample.goods.standalone", "true")</code>
      */
     @Override
     public Map<String, String> getConfigOverrides() {
-        return Map.of("sample.goods.standalone", "true");
+        return Collections.singletonMap("sample.goods.standalone", "true");
     }
 }

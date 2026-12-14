@@ -14,7 +14,7 @@
  */
 package io.ddd4j.spring.repository.jpa;
 
-import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
+import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;

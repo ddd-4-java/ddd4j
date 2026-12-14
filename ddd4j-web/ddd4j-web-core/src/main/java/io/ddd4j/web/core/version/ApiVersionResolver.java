@@ -14,10 +14,9 @@
  */
 package io.ddd4j.web.core.version;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.context.WebRequestContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -41,12 +40,8 @@ import java.util.regex.Pattern;
  * @see ApiVersion
  * @see ApiVersionDispatchPolicy
  */
+@Slf4j
 public final class ApiVersionResolver {
-
-    /**
-     * 当前组件使用的日志记录器。
-     */
-    private static final Logger LOG = LoggerFactory.getLogger(ApiVersionResolver.class);
 
     /**
      * 路径版本段形态：完整的 v2、v2.1、v2.1.0 段（大小写不敏感，前后无多余内容）。
@@ -151,13 +146,13 @@ public final class ApiVersionResolver {
             if (mode == ApiVersionMode.STRICT) {
                 throw new ApiVersionRejectedException("illegal api version value: " + trimmed);
             }
-            LOG.debug("illegal api version header falls back to default version: header={}, default={}",
+            log.debug("illegal api version header falls back to default version: header={}, default={}",
                     trimmed, defaultVersion);
             return new ApiVersionResult(defaultVersion, ApiVersionSource.DEFAULT, defaultVersion.toString());
         }
         String pathSegment = findPathVersionSegment(path);
         if (StrKit.isNotBlank(pathSegment) && !ApiVersion.parse(pathSegment).equals(headerParsed)) {
-            LOG.debug("api version header differs from path segment, header wins: header={}, path={}",
+            log.debug("api version header differs from path segment, header wins: header={}, path={}",
                     headerParsed, pathSegment);
         }
         return new ApiVersionResult(headerParsed, ApiVersionSource.HEADER, trimmed);

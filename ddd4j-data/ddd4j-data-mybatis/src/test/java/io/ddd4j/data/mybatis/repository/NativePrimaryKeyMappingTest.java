@@ -242,8 +242,8 @@ class NativePrimaryKeyMappingTest {
          * @return 插入操作影响的行数
          */
         @Override
-        @Insert("<script>INSERT INTO order_identity(<if test='orderKey != null'>order_pk,</if> id, name)"
-                + " VALUES(<if test='orderKey != null'>#{orderKey},</if> #{id}, #{name})</script>")
+        @Insert("<script>INSERT INTO order_identity(<if test='orderKey neq null'>order_pk,</if> id, name)"
+                + " VALUES(<if test='orderKey neq null'>#{orderKey},</if> #{id}, #{name})</script>")
         @Options(useGeneratedKeys = true, keyProperty = "orderKey", keyColumn = "order_pk")
         int insert(OrderPO entity);
 
@@ -264,7 +264,7 @@ class NativePrimaryKeyMappingTest {
          * @return 与查询匹配的映射结果
          */
         @Select("<script>SELECT order_pk, id, name FROM order_identity"
-                + "<if test='key != null'> WHERE order_pk = #{key}</if> ORDER BY order_pk</script>")
+                + "<if test='key neq null'> WHERE order_pk = #{key}</if> ORDER BY order_pk</script>")
         @ResultMap("identity")
         List<OrderPO> selectRows(@Param("key") Long key);
 

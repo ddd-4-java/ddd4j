@@ -157,7 +157,7 @@ public final class EntityIdPath implements Serializable {
         String typeName = segment.substring(0, separatorIndex);
         String value = segment.substring(separatorIndex + 1);
         EntityId id = EntityIdRegistry.valueOf(typeName, value);
-        if (id == null) {
+        if (Objects.isNull(id)) {
             // 未注册类型回退为 StringEntityId（与历史行为一致）
             id = new StringEntityId(value);
         }

@@ -154,8 +154,7 @@ public final class Ddd4jHelidonExtension implements Extension {
                     Bean<?> bean = manager.resolve(manager.getBeans(Subject.class));
                     Subject subject = (Subject) manager.getReference(bean, Subject.class, context);
                     return (RequestSubject) () -> subject;
-                })
-                .destroyWith((instance, context) -> context.release());
+                });
     }
 
     private Supplier<Subject> subjectLookup(BeanManager manager) {

@@ -24,12 +24,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 公共路径配置去除条目两端空白 | [Ddd4jHelidonWebConfigurationContractTest](src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebConfigurationContractTest.java) · `publicPathsTrimWhitespaceAroundEntries` |
+| 公共路径配置去除条目两端空白 | [Ddd4jHelidonWebConfigurationContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-helidon/src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebConfigurationContractTest.java) · `publicPathsTrimWhitespaceAroundEntries` |
 | 请求首选语言的解析 | [Ddd4jHelidonWebContractTest](src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebContractTest.java) · `resolvesPreferredRequestLanguage` |
 
 ## 回归
 
-优先运行 [Ddd4jHelidonWebConfigurationContractTest](src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebConfigurationContractTest.java)、[Ddd4jHelidonWebContractTest](src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebContractTest.java)。
+优先运行 [Ddd4jHelidonWebConfigurationContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-web/ddd4j-web-helidon/src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebConfigurationContractTest.java)、[Ddd4jHelidonWebContractTest](src/test/java/io/ddd4j/web/helidon/Ddd4jHelidonWebContractTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

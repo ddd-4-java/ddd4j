@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.event.store.r2dbc;
 
+import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.constant.EventStoreConstants;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.AsyncStoredEvent;
@@ -32,6 +33,7 @@ import reactor.test.StepVerifier;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,6 +59,27 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @since 3.0.x
  */
 class R2dbcAsyncEventStoreTest {
+    /** 同一 Publisher 被不同租户订阅时，写入、流读取和重放的边界一致。 */
+    @Test
+    void tenantIsBoundAtSubscriptionAndPositionIsGlobal() {
+        TestOrderId id = new TestOrderId("shared:tenant");
+        Mono<Void> append = eventStore.append(AGGREGATE_TYPE, id, Flux.just(new OrderCreatedEvent(id, "tenant")), 0);
+        append.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a")).block();
+        StepVerifier.create(eventStore.read(AGGREGATE_TYPE, id)
+                .contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-b"))).verifyComplete();
+        append.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-b")).block();
+        Flux<AsyncStoredEvent> replay = eventStore.readAll(0, 10);
+        long first = replay.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a"))
+                .single().block().position();
+        long second = replay.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-b"))
+                .single().block().position();
+        assertThat(second).isGreaterThan(first);
+        StepVerifier.create(eventStore.read(AGGREGATE_TYPE, id, 1, 1)
+                .contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a")))
+                .expectNextCount(1).verifyComplete();
+        StepVerifier.create(replay).verifyComplete();
+    }
+
 
     /**
      * 测试事件流中使用的聚合类型名称。
@@ -97,7 +120,7 @@ class R2dbcAsyncEventStoreTest {
     void tearDown() {
         try {
             EntityIdRegistry.unregister(TestOrderId.TYPE_NAME);
-            if (sharedConnection != null) {
+            if (Objects.nonNull(sharedConnection)) {
                 Mono.from(sharedConnection.createStatement("DROP TABLE IF EXISTS DDD4J_EVENT_STORE").execute())
                         .flatMap(result -> Mono.from(result.getRowsUpdated()))
                         .block();

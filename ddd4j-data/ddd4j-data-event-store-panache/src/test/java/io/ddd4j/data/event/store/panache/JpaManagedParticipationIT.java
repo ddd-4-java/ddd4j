@@ -256,7 +256,7 @@ class JpaManagedParticipationIT {
                 JpaManagedOutboxEntity outbox = verifier.find(JpaManagedOutboxEntity.class, id);
                 long eventCount = verifier.createQuery(
                                 "select count(e) from StoredEventEntity e where e.aggregateId = :aggregateId", Long.class)
-                        .setParameter("aggregateId", id)
+                        .setParameter("aggregateId", new TestAggregateRootId(id).asTypedString())
                         .getSingleResult();
                 return new DatabaseState(
                         Objects.isNull(business) ? null : business.getValue(),

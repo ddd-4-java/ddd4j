@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.event.store.panache;
 
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
@@ -122,10 +123,10 @@ class PanacheEventStoreRetryTest {
      */
     @AfterEach
     void tearDown() {
-        if (em != null && em.isOpen()) {
+        if (Objects.nonNull(em) && em.isOpen()) {
             em.close();
         }
-        if (emf != null && emf.isOpen()) {
+        if (Objects.nonNull(emf) && emf.isOpen()) {
             emf.close();
         }
     }
@@ -248,7 +249,7 @@ class PanacheEventStoreRetryTest {
          */
         @Override
         public String inspect(String sql) {
-            if (sql != null && sql.trim().toUpperCase().startsWith("INSERT")
+            if (Objects.nonNull(sql) && sql.trim().toUpperCase().startsWith("INSERT")
                     && insertCount.incrementAndGet() == 1) {
                 throw new PersistenceException(
                         "could not execute statement: Unique index uk_position violation");

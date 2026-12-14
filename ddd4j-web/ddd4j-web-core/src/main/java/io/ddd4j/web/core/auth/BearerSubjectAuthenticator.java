@@ -105,7 +105,7 @@ public final class BearerSubjectAuthenticator {
         if (Objects.isNull(principal)) {
             throw new WebStatusException(401, "Bearer token is invalid or expired");
         }
-        Subject requestSubject = subject instanceof TokenScopedSubject scoped ? scoped.forToken(token) : subject;
+        Subject requestSubject = subject instanceof TokenScopedSubject ? ((TokenScopedSubject) subject).forToken(token) : subject;
         return new Authentication(token, principal, requestSubject);
     }
 

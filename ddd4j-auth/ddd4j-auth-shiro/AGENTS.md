@@ -23,12 +23,12 @@ ShiroSubject 将权限判断委托给当前 Shiro 主体。含 loginId 的 isPer
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 未登录时主体接口返回的默认值 | [ShiroSubjectTest](src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectTest.java) · `defaultsWhenNotLoggedIn` |
+| 未登录时主体接口返回的默认值 | [ShiroSubjectTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-shiro/src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectTest.java) · `defaultsWhenNotLoggedIn` |
 | 主体提供器返回 Shiro 实现 | [ShiroSubjectProviderTest](src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectProviderTest.java) · `getSubject_shouldReturnShiroSubjectInstance` |
 
 ## 回归
 
-优先运行 [ShiroSubjectTest](src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectTest.java)、[ShiroSubjectProviderTest](src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectProviderTest.java)。
+优先运行 [ShiroSubjectTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-auth/ddd4j-auth-shiro/src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectTest.java)、[ShiroSubjectProviderTest](src/test/java/io/ddd4j/auth/shiro/subject/ShiroSubjectProviderTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

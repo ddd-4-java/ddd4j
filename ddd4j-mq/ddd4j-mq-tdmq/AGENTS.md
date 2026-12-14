@@ -24,11 +24,11 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 确认回调失败后可重试 | [TdmqAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/tdmq/TdmqAcknowledgmentContractTest.java) · `failedCallbackLeavesAcknowledgmentRetryable` |
-| 已关闭的生产句柄拒绝发送 | [TdmqClientLifecycleTest](src/test/java/io/ddd4j/mq/tdmq/TdmqClientLifecycleTest.java) · `producerHandleRejectsPublishAfterClose` |
+| 已关闭的生产句柄拒绝发送 | [TdmqClientLifecycleTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-tdmq/src/test/java/io/ddd4j/mq/tdmq/TdmqClientLifecycleTest.java) · `producerHandleRejectsPublishAfterClose` |
 
 ## 回归
 
-优先运行 [TdmqAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/tdmq/TdmqAcknowledgmentContractTest.java)、[TdmqClientLifecycleTest](src/test/java/io/ddd4j/mq/tdmq/TdmqClientLifecycleTest.java)。
+优先运行 [TdmqAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/tdmq/TdmqAcknowledgmentContractTest.java)、[TdmqClientLifecycleTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-tdmq/src/test/java/io/ddd4j/mq/tdmq/TdmqClientLifecycleTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

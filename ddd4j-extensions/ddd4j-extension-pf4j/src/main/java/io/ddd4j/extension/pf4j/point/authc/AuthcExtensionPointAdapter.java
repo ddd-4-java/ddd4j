@@ -16,11 +16,11 @@ package io.ddd4j.extension.pf4j.point.authc;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.pf4j.PluginRuntimeException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.util.StringUtils;
 
 import java.util.Enumeration;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 认证扩展点默认适配器。
@@ -50,11 +50,6 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      */
     public static final String BEARER_PREFIX = "Bearer ";
     /**
-     * PF4J 认证扩展适配器的日志记录器。
-     */
-    private static final Logger log = LoggerFactory.getLogger(AuthcExtensionPointAdapter.class);
-
-    /**
      * 从请求中获取认证令牌。
      *
      * <p>此实现调用 <code>request.getHeader(AUTHORIZATION_HEADER)</code>。</p>
@@ -66,16 +61,16 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      */
     @Override
     public String getToken(HttpServletRequest request, Map<String, Object> params) throws PluginRuntimeException {
-        if (request == null) {
+        if (Objects.isNull(request)) {
             return null;
         }
         String authHeader = request.getHeader(AUTHORIZATION_HEADER);
-        if (authHeader != null && authHeader.startsWith(BEARER_PREFIX)) {
+        if (Objects.nonNull(authHeader) && authHeader.startsWith(BEARER_PREFIX)) {
             return authHeader.substring(BEARER_PREFIX.length()).trim();
         }
         // 兜底：尝试从 query parameter 提取
         String tokenParam = request.getParameter("token");
-        if (tokenParam != null && !tokenParam.trim().isEmpty()) {
+        if (Objects.nonNull(tokenParam) && StringUtils.hasLength(tokenParam.trim())) {
             return tokenParam.trim();
         }
         return null;
@@ -92,14 +87,14 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      */
     @Override
     public void handleHeader(HttpServletRequest request, Map<String, Object> params) throws PluginRuntimeException {
-        if (request == null || params == null) {
+        if (Objects.isNull(request) || Objects.isNull(params)) {
             return;
         }
         // 默认实现：将所有自定义 Header（X- 前缀）拷贝到 params
         Enumeration<String> headerNames = request.getHeaderNames();
-        while (headerNames != null && headerNames.hasMoreElements()) {
+        while (Objects.nonNull(headerNames) && headerNames.hasMoreElements()) {
             String name = headerNames.nextElement();
-            if (name != null && name.toLowerCase().startsWith("x-")) {
+            if (Objects.nonNull(name) && name.toLowerCase().startsWith("x-")) {
                 params.putIfAbsent(name, request.getHeader(name));
             }
         }
@@ -116,15 +111,15 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      */
     @Override
     public void handleRequest(HttpServletRequest request, Map<String, Object> params) throws PluginRuntimeException {
-        if (request == null || params == null) {
+        if (Objects.isNull(request) || Objects.isNull(params)) {
             return;
         }
         // 默认实现：将请求参数拷贝到 params
         Map<String, String[]> paramMap = request.getParameterMap();
-        if (paramMap != null) {
+        if (Objects.nonNull(paramMap)) {
             for (Map.Entry<String, String[]> entry : paramMap.entrySet()) {
                 String[] values = entry.getValue();
-                if (values != null && values.length > 0) {
+                if (Objects.nonNull(values) && values.length > 0) {
                     params.putIfAbsent(entry.getKey(), values.length == 1 ? values[0] : values);
                 }
             }

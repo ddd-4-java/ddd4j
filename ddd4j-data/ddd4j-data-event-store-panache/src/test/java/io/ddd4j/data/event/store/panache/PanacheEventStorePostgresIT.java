@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.event.store.panache;
 
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
@@ -86,10 +87,10 @@ class PanacheEventStorePostgresIT {
      */
     @AfterEach
     void tearDown() {
-        if (entityManager != null && entityManager.isOpen()) {
+        if (Objects.nonNull(entityManager) && entityManager.isOpen()) {
             entityManager.close();
         }
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }

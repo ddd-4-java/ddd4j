@@ -8,7 +8,7 @@
 
 Quarkus CDI 命令路由与上下文生命周期。Arc 管理 Bean 生命周期。框架通过 CDI 发现命令执行器与领域事件处理器，初始化与销毁由容器事件驱动。业务可提供替代 Bean。
 
-本指南适用于 2.0.x（JDK 17）。运行时入口见 [Ddd4jQuarkusRuntime](src/main/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntime.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+按[三线兼容与依赖维护](../../AGENTS.md#dependency-guide)核对目标发行线的 JDK 和宿主 API。运行时入口见 [Ddd4jQuarkusRuntime](src/main/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntime.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -31,7 +31,7 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| 投影配置 | [QuarkusProjectionConfig](src/main/java/io/ddd4j/quarkus/config/QuarkusProjectionConfig.java) | 构建期选择和运行期装配使用同一组键。保留默认关闭、原 cron 默认值及引导任务校验时机 |
+| 投影配置 | [QuarkusProjectionConfig](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/config/QuarkusProjectionConfig.java) | 构建期选择和运行期装配使用同一组键。保留默认关闭、原 cron 默认值及引导任务校验时机 |
 | 启动与上下文 | [DddInitializer](src/main/java/io/ddd4j/quarkus/DddInitializer.java)、[Ddd4jQuarkusRuntime](src/main/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntime.java)、[DddContextInitializer](src/main/java/io/ddd4j/quarkus/context/DddContextInitializer.java) | 观察容器事件，核实上下文注册和销毁回调 |
 | Bean 与命令 | [DomainService](src/main/java/io/ddd4j/quarkus/annotation/ddd/DomainService.java)、[QuarkusCommandBus](src/main/java/io/ddd4j/quarkus/command/QuarkusCommandBus.java) | 检查实际发现、替代 Bean 与迟到执行器 |
 | 投影选择 | [QuarkusCqrsProducer](src/main/java/io/ddd4j/quarkus/projection/QuarkusCqrsProducer.java)、[QuarkusJpaViewManager](src/main/java/io/ddd4j/quarkus/projection/QuarkusJpaViewManager.java)、[QuarkusProjectionViewManager](src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionViewManager.java) | 确认构建期模式、视图管理器和来源 |
@@ -166,17 +166,17 @@ io.ddd4j.quarkus
 
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
-| CDI 生命周期 | [DddInitializerLifecycleTest](src/test/java/io/ddd4j/quarkus/DddInitializerLifecycleTest.java)、[QuarkusStereotypeDiscoveryTest](src/test/java/io/ddd4j/quarkus/annotation/ddd/QuarkusStereotypeDiscoveryTest.java)、[Ddd4jQuarkusRuntimeTest](src/test/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntimeTest.java) | 启动、重复注册、销毁回调及原有提供器恢复 |
-| 命令路由 | [QuarkusCommandBusOverrideTest](src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusOverrideTest.java)、[QuarkusCommandBusTest](src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusTest.java) | 替代 Bean、重复注册、延迟发现与缓存 |
-| 投影选择 | [QuarkusBasicRuntimeTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusBasicRuntimeTest.java)、[QuarkusDisabledProjectionTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusDisabledProjectionTest.java)、[QuarkusLegacyCronExecutionTest](src/test/java/io/ddd4j/quarkus/scheduler/QuarkusLegacyCronExecutionTest.java)、[QuarkusCqrsRuntimeContractTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusCqrsRuntimeContractTest.java) | 基础、禁用、历史 cron 与 CQRS 路径分别验证 |
-| 任务所有权 | [QuartzProjectionOwnershipTest](src/test/java/io/ddd4j/quarkus/scheduler/QuartzProjectionOwnershipTest.java)、[QuarkusRuntimeLifecycleTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java) | 提交失败、取消重试及启停 |
+| CDI 生命周期 | [DddInitializerLifecycleTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/DddInitializerLifecycleTest.java)、[QuarkusStereotypeDiscoveryTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/annotation/ddd/QuarkusStereotypeDiscoveryTest.java)、[Ddd4jQuarkusRuntimeTest](src/test/java/io/ddd4j/quarkus/Ddd4jQuarkusRuntimeTest.java) | 启动、重复注册、销毁回调及原有提供器恢复 |
+| 命令路由 | [QuarkusCommandBusOverrideTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusOverrideTest.java)、[QuarkusCommandBusTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/command/QuarkusCommandBusTest.java) | 替代 Bean、重复注册、延迟发现与缓存 |
+| 投影选择 | [QuarkusBasicRuntimeTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusBasicRuntimeTest.java)、[QuarkusDisabledProjectionTest](src/test/java/io/ddd4j/quarkus/projection/QuarkusDisabledProjectionTest.java)、[QuarkusLegacyCronExecutionTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/scheduler/QuarkusLegacyCronExecutionTest.java)、[QuarkusCqrsRuntimeContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusCqrsRuntimeContractTest.java) | 基础、禁用、历史 cron 与 CQRS 路径分别验证 |
+| 任务所有权 | [QuartzProjectionOwnershipTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/scheduler/QuartzProjectionOwnershipTest.java)、[QuarkusRuntimeLifecycleTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/io/ddd4j/quarkus/projection/QuarkusRuntimeLifecycleTest.java) | 提交失败、取消重试及启停 |
 | 健康检查 | [QuarkusReadinessHealthCheckTest](src/test/java/io/ddd4j/quarkus/health/QuarkusReadinessHealthCheckTest.java) | 就绪状态与对外报告 |
 
 ### 10.2 目录与消费方检查
 
 [布局脚本](../../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../../.github/workflows/verify.yml)，检查本模块六项必备职责、已有仓储目录、部分类型归属、空目录、旧包残留与物理路径。第九节中的职责边界、容器发现和资源所有权还需结合源码与本模块用例判断。
 
-调整公开依赖时核对[本模块独立消费 POM](../ddd4j-runtime-testkit/src/test/resources/convergence-consumers/quarkus/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
+调整公开依赖时核对[本模块独立消费 POM](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/quarkus/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
 
 ### 10.3 验证命令
 

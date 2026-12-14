@@ -7,7 +7,7 @@
 | 要回答的问题 | 以什么为准 | 谁决定写入成功 |
 |---|---|---|
 | 现在这个订单有哪些明细？ | 业务仓储按领域标识读取当前状态，负责模型与一张或多张业务表的映射 | 应用用例或宿主事务提交业务表。Mapper 返回、JPA `merge` 或 `flush` 都早于最终提交 |
-| 这个聚合为何变成这样？两个副本能否同时更新？ | `EventStore` 用 `(aggregateType, aggregateId)` 标识一条流，`version` 表示流内版本。写入携带读到的 `expectedVersion` | 事件后端校验版本并整批追加。JPA 还可以显式参加调用方事务 |
+| 这个聚合为何变成这样？两个副本能否同时更新？ | `EventStore` 在当前租户内用 `(aggregateType, aggregateId)` 标识一条流，`version` 表示流内版本。写入携带读到的 `expectedVersion` | 事件后端校验版本并整批追加。JPA、MyBatis 和 MyBatis-Plus 也支持显式加入调用方事务 |
 | 这个读模型重启后从哪里继续？ | `ProjectionPositionRepository` 按投影 `streamId` 记录 `nextEventNumber`，即该投影下一次请求事件源的起点。视图数据由 `ProjectionView` 的实现写入 | 取决于视图写入和检查点更新是否使用同一事务，以及是否按旧位置条件更新 |
 | 哪些消息还要发送，哪个消费者已经处理过？ | Outbox 保存待发消息、租约和重试状态，Inbox 用消费者与消息标识共同去重 | 追加或登记借用当前业务事务，领取、确认与重排各自提交短事务。数据库提交后由 MQ 派发器发送 |
 
@@ -30,13 +30,43 @@ flowchart LR
     H -->|按事件块的下一起点推进| P
 ```
 
+## 在五套基础模块上扩展存储
+
+`ddd4j-data` 是 Maven 父 POM。每个技术后缀对应一个可独立使用的基础 JAR，事件与消息模块都直接依赖本技术的 JAR。只用普通仓储的应用不应因此加载事件表、Outbox 或 Inbox。
+
+| 基础模块 | 事件和消息实现从哪里获得能力 | 子模块保留的职责 |
+|---|---|---|
+| [JPA](ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/repository/JpaAggregateRepository.java) | 宿主提供 `EntityManager`。`JpaAggregateRepository` 检查活动事务，独立执行时只提交或回滚自己开启的事务 | 事件实体继承 `TenantAwareEntity`，流版本和全局位置各有唯一约束。消息继承 `AuditEntityBase`，沿用消息表的生成主键和去重约束 |
+| [MyBatis](ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/repository/MybatisStore.java) | `MybatisStore<T>` 注册 Mapper，区分借用会话和自建会话 | `mapper/` 放事件追加、检查点更新和消息条件 SQL。消息 XML 跟随 Mapper 包路径 |
+| [MyBatis-Plus](ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MapperSession.java) | `MapperSession.current` 从业务 Mapper 取会话，与聚合仓储使用相同的代理解析 | Plus 入口继承对应 MyBatis 存储。租约、版本检查和保存点沿用一份 SQL，不能重新打开业务会话 |
+| [Panache](ddd4j-data-panache/src/main/java/io/ddd4j/data/panache/transaction/PanacheTransactions.java) | `PanacheTransactions` 区分宿主的 JTA 写入和需要挂起外层事务的操作 | 事件使用 `entity/` 下的 Panache 实体。消息继承 JPA 实现，CDI 注入事务作用域代理，派发由 Narayana 独立提交 |
+| [R2DBC](ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/transaction/R2dbcTransactions.java) | `R2dbcStore` 校验借用连接并绑定可空参数，`R2dbcTransactions` 负责独立事务和取消清理 | 异步事件追加与消息派发沿 Publisher 返回结果。消息模块的 `relay/` 按 Broker 确认推进读取位置 |
+
+JPA 事件仓储继承 `BaseRepositoryImpl`，复用条件查询、计数、插入及行到快照的映射。它按作用域登记类型，不能将持有某个事务 `EntityManager` 的实例注册为全局仓储。追加需要校验流版本并分配全局位置。禁止用通用更新、删除或逻辑删除改写历史。MQ 的租约、去重和投影检查点各自保留独立契约。
+
+### 2.0.x 迁包与验收
+
+存储构造入口保持原包名。直接引用下列类型的应用须调整 import 并重新编译，显式列举实体类的 `persistence.xml` 也要同步更新。
+
+| 原包 | 新增子包及迁入类型 |
+|---|---|
+| `io.ddd4j.data.event.store.jpa` | `entity` 下放 `StoredEventEntity`、`StoredEventEntityId`，`repository` 下放 `JpaStoredEventRepository`，`repository.impl` 下放 `JpaStoredEventRepositoryImpl` |
+| `io.ddd4j.data.projection.jpa` | `entity.ProjectionPositionEntity` 和 `repository.impl.EntityManagerProjectionPositionRepository`，投影提交入口仍在原包 |
+| `io.ddd4j.data.event.store.panache` | `entity` 下放 `PanacheStoredEventEntity`、`PanacheStoredEventId` |
+| `io.ddd4j.data.mq.store.jpa` | `entity` 下放 `InboxRecordEntity`、`OutboxRecordEntity` 及共用映射。审计时间读取为 UTC 的 `LocalDateTime`，删除标记为 `byte`。租约、重试与投递时间仍为 `Instant` |
+| `io.ddd4j.data.mq.store.r2dbc` | `relay` 下放 `R2dbcIntegrationEventRelay`、`ReactiveIntegrationEventSender`、`ReactiveRelayCheckpointStore` |
+
+在仓库根目录运行 `python3 -m unittest discover -s scripts -p test_data_store_matrix.py` 检查模块、BOM 和依赖方向。Maven 编译全部存储后运行 `python3 scripts/verify-data-store-foundations.py` 检查生产代码的基础类型引用和 JPA 调用。五个事件模块集成回归后运行 `python3 scripts/verify-jpa-repository-reports.py`，核对继承、五种实现共表续写、租户隔离、并发和投影回滚的具名用例。
+
 ## 独立选择消息存储
 
-MQ Core 的 `MQOutboxStore`、`MQInboxStore` 和派发器定义投递协议，下面三个工件与事件存储平级。普通 CRUD 应用也可以在更新订单的同一事务中追加待发消息。应用按业务写入使用的资源选择一种实现。
+MQ Core 的 `MQOutboxStore`、`MQInboxStore` 和派发器定义同步投递协议。下列五个工件与事件存储平级，按业务写入使用的事务资源选择。普通 CRUD 应用可以直接接 Outbox，无需先接事件溯源。R2DBC 提供原生响应式入口。
 
 | 工件 | 写入与派发 |
 |---|---|
-| [JDBC 消息存储](ddd4j-data-mq-store-jdbc/AGENTS.md) | 同步追加与消费去重使用调用方的 JDBC 连接，派发通过数据源另借连接执行短事务。 |
+| [MyBatis 消息存储](ddd4j-data-mq-store-mybatis/AGENTS.md) | 用业务 `SqlSession` 执行追加和去重。派发使用同一数据源的独立会话。 |
+| [MyBatis-Plus 消息存储](ddd4j-data-mq-store-mybatisplus/AGENTS.md) | 从 `BaseMapper` 代理取得业务会话，沿用 MyBatis 的条件更新和租约规则。 |
+| [Panache 消息存储](ddd4j-data-mq-store-panache/AGENTS.md) | CDI 注入事务作用域的实体管理器。追加和登记跟随业务事务，Narayana 为派发开启新事务。 |
 | [JPA 消息存储](ddd4j-data-mq-store-jpa/AGENTS.md) | 追加使用业务 EntityManager；Spring Runtime 提供事务绑定的 writer、Inbox 与派发接线。 |
 | [R2DBC 消息存储](ddd4j-data-mq-store-r2dbc/AGENTS.md) | 响应式追加与去重使用传入的连接，短事务通过 ConnectionFactory 获取新连接。仅选择从已持久化的事件流转发时才用 Relay。 |
 
@@ -79,7 +109,7 @@ R2DBC 的单表业务仓储从子类泛型识别聚合、持久化对象、默�
 | [ddd4j-data-mybatis](ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/repository/MybatisAggregateRepository.java) | 普通仓储继承 `BaseRepositoryImpl`，使用 Mapper 的无参 `selectList` 和结果映射生成条件查询、分页及计数。跨表或分组查询可覆盖 `selectRows/countRows` | 业务 Mapper 用注解或 XML 声明表、可见行及按主键删除的 SQL。宿主提供当前事务的 Mapper，长生命周期仓储使用能跟随事务的 Mapper 代理 |
 | [ddd4j-data-mybatisplus](ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java) | 同名仓储使用 Plus `BaseMapper` 和 Wrapper。保存后将 PO 对应的结果回填到传入聚合并返回该实例。`AggregateQueryResultFiller` 负责查询结果的关联回填 | 安装对应 Plus 配置器和 Mapper，沿用宿主会话与事务。Guice 的 `GuiceMybatisModule` 就在建立 `SqlSessionFactory` 时安装该配置器，并把取得的 Mapper 交给注册的仓储。[Guice 装配](../ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/module/GuiceMybatisModule.java) |
 
-两条 MyBatis 线有相同的 Java 包名和类名，包括 `repository`、`config.Ddd4jMybatisConfigurer`、`context.Ddd4jTenantContext` 和 `plugins.observation`，应用依赖选其中一个工件。通用插件与 SQL 处理复用对应的增强组件，Data 接入 DDD4J 的租户上下文、领域查询及观测。修改某条线时要核对调用方 POM，仅看 import 无法区分两种实现。[两种 MyBatis 的集成与迁移约定](README-mybatis-integration.md)
+原生 MyBatis 使用 `io.ddd4j.data.mybatis`，Plus 使用 `io.ddd4j.data.mybatisplus`。按业务 Mapper 类型选择宿主装配。Plus 存储通过原生存储复用 SQL，不要因此再装配一遍原生拦截器。[两种 MyBatis 的集成与迁移约定](README-mybatis-integration.md)
 
 **订单样例给出了业务事务的实际边界。** `CatalogService.place` 把用例交给 `TradeSession.Transactions.execute`。在 `ddd4j-sample-order-jdbc` 中，`CatalogDatabase.open` 建立原生 MyBatis 配置，执行回调时打开租户作用域与 `openSession(false)`，把该会话的 `CatalogMapper` 交给 `MybatisRepositories`。`session.orders().save` 在同一会话写入 `trade_order` 和 `trade_order_item`，回调成功后才 `session.commit()`。这里复用的是 Data 的配置器和租户上下文，主从表映射由样例自己的仓储实现。[应用用例](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java) · [会话与事务](../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java) · [订单与明细写入](../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/persistence/MybatisRepositories.java)
 
@@ -89,6 +119,8 @@ R2DBC 的单表业务仓储从子类泛型识别聚合、持久化对象、默�
 
 按历史恢复聚合的算法只有一份，在 Core 的 `DefaultEventSourcingRepository`。Data 的五种实现接在 `EventStore` 端口后面。后端负责期望版本、整批持久化、事件载荷与读取顺序，聚合怎样应用事件由领域模型决定。[事件溯源仓储实现](../ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/DefaultEventSourcingRepository.java)
 
+五种适配器在同一张 `DDD4J_EVENT_STORE` 上读写。`(tenant_id, id)` 定位一行，`(tenant_id, aggregate_type, aggregate_id, version)` 保护租户内的历史。`aggregate_id` 保留 `asTypedString()` 的类型前缀。`position` 在所有租户间唯一，`readAll` 只能读取当前租户的事件。例如租户 A 读到位置 1、3，下一次读取从 4 开始。切换租户时必须切换投影或 Relay 的检查点标识。[共表契约与存量迁移](schema/event-store/README.md) · [五种实现交替追加同一条流](ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/SharedEventTableTest.java)
+
 - **新建**时，`add` 取得聚合的待提交事件，以 `expectedVersion=0` 追加到空流。
 - **恢复与更新**时，`read(id)` 按流内版本升序取回事件，`read(id, version)` 读取闭区间 `[1, version]`，然后通过 `loadFromHistory` 恢复并记录这一个聚合实例的加载版本。`update` 用该版本追加，两个同 ID 实例保留各自的版本。对于从未被本仓储跟踪的实例，当前实现回读流的最新版本，这条路径无法发现外部快照原本已过期。
 - **失败和重试**取决于追加结果。版本落后时按 `AggregateVersionConflictException` 处理，重新加载后再作业务决定。仓储在 `append` 返回后才清除待提交事件、推进实例的内存版本。若 `append` 参加外层事务而外层随后回滚，重试应重新加载聚合，沿用旧实例会丢失已经清掉的待提交事件。
@@ -96,10 +128,10 @@ R2DBC 的单表业务仓储从子类泛型识别聚合、持久化对象、默�
 | 事件存储子模块 | 追加在哪里提交 | 影响选型的实现细节 |
 |---|---|---|
 | [ddd4j-data-event-store-jpa](ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaEventStore.java) | 默认构造使用独立的资源本地事务，非空追加要求入口没有活动事务。`participating` 要求已有本地事务，失败标记 rollback-only。`participatingManaged` 要求 EntityManager 已加入宿主事务，失败调用传入的回滚标记回调 | 两种参与模式都只 `flush`，最终提交归外层。业务实体、事件和关系库 Outbox 要一起提交，须使用同一事务绑定的资源。JPA 实体、版本查询和全局位置分配在 `event.store.jpa` |
-| [ddd4j-data-event-store-panache](ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/event/store/panache/PanacheEventStore.java) | 非空追加由 `PanacheEventStore` 管理本地 `EntityTransaction`，入口若已有活动事务会被拒绝。一次追加里的校验、位置分配和写入一起提交，失败回滚 | 位置唯一约束竞争有受限重试。此工件内的 Quarkus 托管事务用例实际调用的是 `JpaEventStore.participatingManaged`，不能据此认定 Panache 追加参加 JTA。[用例源码](ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/JpaManagedParticipationIT.java) |
-| [ddd4j-data-event-store-jdbi](ddd4j-data-event-store-jdbi/src/main/java/io/ddd4j/data/event/store/jdbi/JdbiEventStore.java) | `append → EventStoreRetry.execute → jdbi.useTransaction`，在回调的一个 Handle 上校验流版本、分配全局位置并写全批 | 追加入口接收事件和期望版本，未提供接收业务 Handle 的重载。从另一个仓储已开启事务，不能推得两次写入共用 Handle |
+| [ddd4j-data-event-store-panache](ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/event/store/panache/PanacheEventStore.java) | 普通构造器自行开启本地事务。`managed` 每次尝试都开启独立 JTA 事务。 | 位置唯一约束竞争有受限重试。需要与宿主 JTA 一起提交时，使用 [JpaEventStore.participatingManaged](ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/JpaManagedParticipationIT.java)。 |
+| [MyBatis](ddd4j-data-event-store-mybatis/AGENTS.md) | 工厂模式每批独立提交。会话模式要求已建表并由业务统一回滚。 | 流版本检查与整批追加在同一会话。全局位置唯一冲突只有在独立模式下才能重新分配并整批重试。 |
 | [ddd4j-data-event-store-r2dbc](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStore.java) | `R2dbcAsyncEventStore` 在订阅时向 `ConnectionFactory` 借连接，自行开启并提交追加事务，错误或取消时回滚、释放连接 | 响应式调用使用 `AsyncEventStore`。同工件的同步 `R2dbcEventStore` 委派后调用 `.block()`。追加 API 与下文接收当前连接的投影视图回调具有不同的事务边界。[同步桥](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStore.java) |
-| [ddd4j-data-event-store-esdb](ddd4j-data-event-store-esdb/src/main/java/io/ddd4j/data/event/store/esdb/EsdbEventStore.java) | 一批事件通过一次 `appendToStream` 写入同一原生流。期望版本 0 映射到 `noStream`，版本 n 映射到 revision n−1，原生版本冲突转换为 Core 异常 | 聚合历史按 revision 分页，全局读取按日志位点分页、过滤系统流及前缀外记录。对外的 `StoredEvent.position` 取提交偏移。关系库写入、Broker 确认各有各的提交结果 |
+| [MyBatis-Plus](ddd4j-data-event-store-mybatisplus/AGENTS.md) | 传入业务 `BaseMapper` 时参与它的会话，传工厂时独立提交。 | 沿用 MyBatis 表与事件映射。宿主的业务租户插件需区分基础设施表与业务表。 |
 
 `read(type, id, fromVersion, toVersion)` 按聚合版本读取，`readAll(fromPosition, limit)` 从**包含起点**的全局位置读取。若用持久事件驱动投影，应用通过 `EventChunkReader` 把存储位置、事件过滤和下一起点映射成 `EventChunk`。引入某个事件存储 JAR 只提供后端实现，选择哪条流、怎样构成视图批次仍取决于读取器。[事件存储契约](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/EventStore.java) · [事件块](../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/readmodel/EventChunk.java)
 
@@ -112,11 +144,11 @@ R2DBC 的单表业务仓储从子类泛型识别聚合、持久化对象、默�
 
 | 后端与接入方 | 检查点由谁保存 | 与视图共同提交的条件 |
 |---|---|---|
-| JPA / Spring | Data 的 `EntityManagerProjectionPositionRepository` 读写 `ProjectionPositionEntity`，`JpaProjectionCommitter` 要求已有活动事务。Spring 的 `SpringProjectionCommitter` 用 `TransactionTemplate` 取得事务绑定的 EntityManager 再委派给 Data | 位置服务与提交器须读写同一份检查点，视图也要使用该事务。原生 Spring 的 `SpringProjectionConfig` 使用应用提供的 Runner。同工作区的 Boot 工件 `ddd4j-boot-core` 在 `ddd4j.projection.durable.enabled=true` 且有实体工厂、事务管理器、位置服务和读取器时装配带提交器的 Runner。[位置仓储](ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/projection/jpa/EntityManagerProjectionPositionRepository.java) · [Spring 提交器](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/SpringProjectionCommitter.java) · [Spring 调度装配](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java) |
+| JPA / Spring | Data 的 `EntityManagerProjectionPositionRepository` 读写 `ProjectionPositionEntity`，`JpaProjectionCommitter` 要求已有活动事务。Spring 的 `SpringProjectionCommitter` 用 `TransactionTemplate` 取得事务绑定的 EntityManager 再委派给 Data | 位置服务与提交器须读写同一份检查点，视图也要使用该事务。原生 Spring 的 `SpringProjectionConfig` 使用应用提供的 Runner。同工作区的 Boot 工件 `ddd4j-boot-core` 在 `ddd4j.projection.durable.enabled=true` 且有实体工厂、事务管理器、位置服务和读取器时装配带提交器的 Runner。[位置仓储](ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/projection/jpa/repository/impl/EntityManagerProjectionPositionRepository.java) · [Spring 提交器](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/SpringProjectionCommitter.java) · [Spring 调度装配](../ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java) |
 | Panache / Quarkus | 配置 `ddd4j.quarkus.cqrs.projection.position-store=panache` 时，CDI 启用 `QuarkusProjectionPositionRepository`，写操作使用 Jakarta `@Transactional` | durable 模式的 `QuarkusProjectionRunner.runOnce` 通过 CDI 在整次运行外开启或加入 JTA，参与同一 JTA 的视图写入和位置更新可以一同回滚。Runner 使用三参数构造，未装配按旧位置比较更新的提交器；多实例并发仍要单独协调。[Panache 位置仓储](ddd4j-data-event-store-panache/src/main/java/io/ddd4j/data/projection/panache/QuarkusProjectionPositionRepository.java) · [Quarkus 运行入口](../ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/projection/QuarkusProjectionRunner.java) |
-| JDBI | `JdbiProjectionPositionRepository` 通过 `withHandle/useHandle` 读写位置，保存和归零使用 H2 的 `MERGE INTO … KEY` | 这条 SQL 的原子性限于位置行。将它与独立提交的业务视图组合时，仍需处理重读；接入其他数据库也要核对方言。[JDBI 位置仓储](ddd4j-data-event-store-jdbi/src/main/java/io/ddd4j/data/projection/jdbi/JdbiProjectionPositionRepository.java) |
+| MyBatis / MyBatis-Plus | `MybatisProjectionPositionRepository` 与 `MybatisPlusProjectionPositionRepository` 使用 `ddd4j_projection_position` 保存下一位置，支持归零、删除和重启恢复。 | 与视图共用会话时由调用方提交。普通 `save` 不比较旧位置，多个竞争者仍需额外协调。 |
 | R2DBC | `R2dbcProjectionPositionRepository` 提供响应式位置读写与阻塞式 Core 桥，普通保存使用 H2 风格的 MERGE。`R2dbcProjectionCommitter.commit` 另提供返回 `Mono` 的条件提交 API | 提交器借一条连接开启事务，调用 `viewWork.apply(connection)` 后在同一连接条件推进位置，错误或取消时回滚。视图必须使用传入连接并把写操作串入返回的 Mono。它由响应式调用方显式组合，不能作为同步 Runner 的第四个构造参数。[R2DBC 位置仓储](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionPositionRepository.java) · [响应式提交器](ddd4j-data-event-store-r2dbc/src/main/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitter.java) |
-| ESDB / MQ 转发 | ESDB 工件提供 `RelayCheckpointStore` 端口，由应用提供存储，专门记录集成事件转发的下一全局位置。该工件没有实现视图的 `ProjectionPositionRepository` | `IntegrationEventRelay.relayOnce` 依次读取、映射、调用 `MQOutboxSender.send`，获得 ACK 后保存 `stored.position()+1`。未映射事件直接推进。ACK 到保存之间崩溃会重发，需稳定消息 ID 和消费方去重；此链直接发送，不先插入关系库 Outbox。[Relay](ddd4j-data-event-store-esdb/src/main/java/io/ddd4j/data/event/store/esdb/IntegrationEventRelay.java) · [Relay 进度契约](ddd4j-data-event-store-esdb/src/main/java/io/ddd4j/data/event/store/esdb/RelayCheckpointStore.java) |
+| MQ 同步转发 | [MQ Core 的 Relay](../ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/integration/IntegrationEventRelay.java) 使用宿主实现的 `RelayCheckpointStore` 记下待转发的下一位置。 | 无映射或已获 ACK 时推进。发送后保存失败会重读，消费端仍需按消息标识去重。 |
 
 **同一订单有两种可以对照阅读的读侧入口。** 样例的 `CatalogApi.project → CatalogOrderView.rebuild` 按租户与订单号重新查询已提交订单，覆盖内存中的快照。持久化路径可以从集成用例 `ReliableOrderEndToEndTest.consumePayload` 追踪。它在外层 Spring 事务中先由 `MQInboxProcessor` 去重，再调用带 `SpringProjectionCommitter` 的 Runner。视图通过共享实体管理器写订单投影行，因此 Inbox、视图和检查点能随同一事务提交或回滚。[快照入口](../ddd4j-samples/ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogApi.java) · [快照重建](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/projection/CatalogOrderView.java) · [集成用例源码](../ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java)
 

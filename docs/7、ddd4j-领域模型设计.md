@@ -182,7 +182,7 @@ public interface EventStore {
 }
 ```
 
-5 个实现（JPA / JDBI / R2DBC / ESDB / Panache）。`EventPayloadSerializer`（`io.ddd4j.core.cqrs.eventstore.jackson`）负责
+5 个实现（JPA / MyBatis / MyBatis-Plus / Panache / R2DBC）。`EventPayloadSerializer`（`io.ddd4j.core.cqrs.eventstore.jackson`）负责
 payload 序列化；三线用 Jackson 2 或 Jackson 3 翻译。
 
 ### 2.5 `CommandBus` 与 `ProjectionRunner`
@@ -227,9 +227,9 @@ sequenceDiagram
 |:-------------------------------------------|:---------------------------------------------|:----------------------------------------|:-----------------|
 | `InMemoryEventStore`                       | `ddd4j-core/cqrs/eventstore/`                | 内存                                    | 测试 / 单进程    |
 | `JpaEventStore`                            | `ddd4j-data/ddd4j-data-event-store-jpa/`     | JPA（H2 / MySQL / PostgreSQL / Oracle） | 已有 JPA 工程    |
-| `JdbiEventStore`                           | `ddd4j-data/ddd4j-data-event-store-jdbi/`    | JDBI（直 SQL）                          | 高性能 OLTP      |
+| `MybatisEventStore` | `ddd4j-data/ddd4j-data-event-store-mybatis/` | MyBatis | 独立事务或业务会话 |
 | `R2dbcEventStore` / `R2dbcAsyncEventStore` | `ddd4j-data/ddd4j-data-event-store-r2dbc/`   | R2DBC（响应式）                         | WebFlux / Vert.x |
-| `EsdbEventStore`                           | `ddd4j-data/ddd4j-data-event-store-esdb/`    | KurrentDB / EventStoreDB                | 专用 ES DB       |
+| `MybatisPlusEventStore` | `ddd4j-data/ddd4j-data-event-store-mybatisplus/` | MyBatis-Plus | 通过业务 Mapper 加入事务 |
 | `PanacheEventStore`                        | `ddd4j-data/ddd4j-data-event-store-panache/` | Quarkus Panache（active record）        | Quarkus          |
 
 ## 5. 投影调度与位置存储
@@ -249,7 +249,8 @@ sequenceDiagram
 | 位置存储 | 所在构件 |
 |:---|:---|
 | JPA | `ddd4j-data-event-store-jpa` |
-| Jdbi | `ddd4j-data-event-store-jdbi` |
+| MyBatis | `ddd4j-data-event-store-mybatis` |
+| MyBatis-Plus | `ddd4j-data-event-store-mybatisplus` |
 | R2DBC | `ddd4j-data-event-store-r2dbc` |
 | Panache | `ddd4j-data-event-store-panache` |
 | Spring Data JPA | `ddd4j-runtime-spring` |

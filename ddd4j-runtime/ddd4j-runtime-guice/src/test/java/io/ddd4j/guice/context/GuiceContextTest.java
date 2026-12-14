@@ -22,6 +22,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -184,7 +185,7 @@ class GuiceContextTest {
     @Test
     void getPropertyReadsEnvironmentVariables() {
         String home = System.getenv("HOME");
-        if (home != null) {
+        if (Objects.nonNull(home)) {
             assertEquals(home, GuiceContext.getProperty("HOME"));
         }
     }

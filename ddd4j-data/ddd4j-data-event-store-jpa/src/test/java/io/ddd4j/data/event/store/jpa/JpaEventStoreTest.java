@@ -15,11 +15,19 @@
 package io.ddd4j.data.event.store.jpa;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.query.StoredEventQuery;
+import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
+import io.ddd4j.data.event.store.jpa.repository.impl.JpaStoredEventRepositoryImpl;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -31,6 +39,7 @@ import java.net.URLClassLoader;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -79,7 +88,7 @@ class JpaEventStoreTest {
      */
     @AfterAll
     static void closeEntityManagerFactory() {
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }
@@ -107,6 +116,92 @@ class JpaEventStoreTest {
         entityManager.close();
     }
 
+    /** 直接通过基础仓储定位复合主键，校验审计和全部改写入口。 */
+    @Test
+    void inheritedCrudReadsTenantKeyButCannotRewriteEventHistory() {
+        TestAggregateRootId aggregateId = new TestAggregateRootId("same:id");
+        JpaStoredEventRepository repository = new JpaStoredEventRepositoryImpl(entityManager);
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append(ORDER_TYPE, aggregateId, List.of(new OrderCreatedEvent("created")), 0);
+            StoredEventRecord record = repository.findFirst().orElseThrow();
+            assertEquals(aggregateId.asTypedString(), record.getAggregateId());
+            assertEquals("shop-a", record.id().getTenantId());
+            assertTrue(record.id().getId() > 0);
+            entityManager.clear();
+            StoredEventEntity row = repository.findDataById(record.id()).orElseThrow();
+            assertEquals(record.id(), entityManagerFactory.getPersistenceUnitUtil().getIdentifier(row));
+            assertEquals(0L, row.getCreatedBy());
+            assertNotNull(row.getCreatedTime());
+            assertEquals(0L, row.getUpdatedBy());
+            assertNull(row.getUpdatedTime());
+            assertEquals(0, row.getDeleted());
+            assertEquals(record.id(), repository.getById(record.id()).id());
+
+            StoredEventQuery stream = StoredEventQuery.stream(ORDER_TYPE, record.getAggregateId());
+            EntityTransaction tx = entityManager.getTransaction();
+            tx.begin();
+            try {
+                assertThrows(UnsupportedOperationException.class, () -> repository.save(record));
+                assertThrows(UnsupportedOperationException.class, () -> repository.saveOrUpdate(record));
+                assertThrows(UnsupportedOperationException.class, () -> repository.updateById(record));
+                assertThrows(UnsupportedOperationException.class, () -> repository.updateDataById(record.id(), row));
+                assertThrows(UnsupportedOperationException.class, () -> repository.update(record, stream));
+                assertThrows(UnsupportedOperationException.class, () -> repository.deleteByQuery(stream));
+                assertThrows(UnsupportedOperationException.class, () -> repository.removeById(record.id()));
+                assertThrows(UnsupportedOperationException.class, () -> repository.deleteByIds(List.of(record.id())));
+            } finally {
+                tx.rollback();
+            }
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            assertTrue(repository.findDataById(record.id()).isEmpty());
+            assertTrue(repository.findByIds(List.of(record.id())).isEmpty());
+            assertTrue(repository.findFirst().isEmpty());
+            assertTrue(repository.findAll().isEmpty());
+            assertEquals(0, repository.count());
+            stream.ignoreTenantId();
+            assertTrue(repository.findList(stream).isEmpty());
+            assertEquals(0, repository.page(stream).getTotal());
+            assertTrue(repository.maps(stream).isEmpty());
+            assertThrows(IllegalArgumentException.class, () -> repository.insertData(row));
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            assertEquals(1L, repository.count());
+            assertEquals(1L, eventStore.read(ORDER_TYPE, aggregateId).get(0).version());
+        }
+    }
+
+    /** 同一存储实例跨请求复用时，租户内版本独立，读取受限，位置跨租户递增。 */
+    @Test
+    void sameAggregateAcrossTenantsHasIndependentVersionsAndGlobalPositions() {
+        TestAggregateRootId id = new TestAggregateRootId("shared");
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("a")), 0);
+            long first = eventStore.readAll(0, 10).get(0).position();
+
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            assertTrue(eventStore.read(ORDER_TYPE, id).isEmpty());
+            assertTrue(eventStore.read(ORDER_TYPE, id, 1, 2).isEmpty());
+            assertTrue(eventStore.readAll(0, 10).isEmpty());
+            eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("b")), 0);
+            StoredEvent second = eventStore.read(ORDER_TYPE, id, 1, 1).get(0);
+            assertEquals(1L, second.version());
+            assertTrue(second.position() > first);
+            assertEquals("b", ((OrderCreatedEvent) second.payload()).getFact());
+            assertThrows(AggregateVersionConflictException.class,
+                    () -> eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("stale")), 0));
+
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("a2")), 1);
+            List<StoredEvent> visible = eventStore.readAll(0, 10);
+            assertEquals(2, visible.size());
+            assertEquals("a", ((OrderCreatedEvent) visible.get(0).payload()).getFact());
+            assertEquals(2L, visible.get(1).version());
+            assertTrue(visible.get(1).position() > second.position());
+        }
+        assertTrue(eventStore.readAll(0, 10).isEmpty());
+    }
+
     /**
      * 验证<code>saved[0]</code>非空，<code>entityManager.contains(saved[0])</code>为假。
      */
@@ -115,9 +210,9 @@ class JpaEventStoreTest {
         StoredEventEntity[] saved = new StoredEventEntity[1];
         JpaStoredEventRepository repository = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public void save(StoredEventEntity entity) {
+            public StoredEventEntity insertData(StoredEventEntity entity) {
                 saved[0] = entity;
-                super.save(entity);
+                return super.insertData(entity);
             }
         };
         JpaEventStore independent = new JpaEventStore(entityManager, repository);
@@ -351,7 +446,7 @@ class JpaEventStoreTest {
     void customRepositoryMustControlVersionConflict() {
         JpaStoredEventRepository custom = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public long findCurrentVersion(String aggregateType, String aggregateId) {
+            public long count(Query<StoredEventRecord> query) {
                 return 7L;
             }
         };
@@ -375,9 +470,9 @@ class JpaEventStoreTest {
             }
 
             @Override
-            public void save(StoredEventEntity entity) {
-                entity.setAggregateId("routed-stream");
-                super.save(entity);
+            public StoredEventEntity insertData(StoredEventEntity entity) {
+                entity.setAggregateId(new TestAggregateRootId("routed-stream").asTypedString());
+                return super.insertData(entity);
             }
         };
         EventStore customized = new JpaEventStore(entityManager, custom);
@@ -403,20 +498,12 @@ class JpaEventStoreTest {
         assertEquals(1, eventStore.read(ORDER_TYPE, orderId).size());
         JpaStoredEventRepository custom = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public List<StoredEventEntity> findByAggregateTypeAndAggregateIdOrderByVersionAsc(
-                    String aggregateType, String aggregateId) {
+            public List<StoredEventRecord> findList(Query<StoredEventRecord> query) {
                 return Collections.emptyList();
             }
 
             @Override
-            public List<StoredEventEntity> findByAggregateTypeAndAggregateIdAndVersionBetweenOrderByVersionAsc(
-                    String aggregateType, String aggregateId, long fromVersion, long toVersion) {
-                return Collections.emptyList();
-            }
-
-            @Override
-            public List<StoredEventEntity> findByPositionGreaterThanEqualOrderByPositionAsc(
-                    long fromPosition, int limit) {
+            public List<StoredEventRecord> findList(Query<StoredEventRecord> query, int limit) {
                 return Collections.emptyList();
             }
         };
@@ -620,9 +707,9 @@ class JpaEventStoreTest {
             }
 
             @Override
-            public void save(StoredEventEntity entity) {
-                entity.setAggregateId("participating-routed-stream");
-                super.save(entity);
+            public StoredEventEntity insertData(StoredEventEntity entity) {
+                entity.setAggregateId(new TestAggregateRootId("participating-routed-stream").asTypedString());
+                return super.insertData(entity);
             }
         };
         JpaEventStore participating = JpaEventStore.participating(entityManager, custom,

@@ -93,7 +93,7 @@ Spring Data JPA 和 Persistence API 的传递依赖。Java 17 和 21 分别使�
 使用数据库保存投影进度的应用，在自身配置中声明适配器。原先通过组件扫描加载适配器的应用，升级时加入以下配置。已有实体或 Spring Data 仓储扫描配置的应用，将对应包并入已有扫描范围即可。
 
 ```java
-import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
+import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
 import io.ddd4j.spring.repository.jpa.JpaProjectionPositionRepository;
 import io.ddd4j.spring.repository.jpa.SpringDataProjectionPositionRepository;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -185,17 +185,7 @@ public EventStore inMemoryEventStore() {
 }
 ```
 
-业务项目 **无需部署 EventStoreDB** 即可体验完整事件溯源。生产环境切换 KurrentDB：
-
-```yaml
-# application.yml
-ddd4j:
-  ddd:
-    eventstore:
-      type: kurrent
-      host: localhost
-      port: 2113
-```
+2.0.x 使用持久事件流时，按业务技术栈装配 [Data 的事件存储](../../ddd4j-data/AGENTS.md#事件存储怎样保护一次追加)。Spring 业务需要将事件追加纳入现有事务时，先核对实体管理器与事务的归属。原生 EventStoreDB 后端已退役，存量数据按[迁移说明](../../REFACTOR_MIGRATION.md)单独处理。
 
 ### 4.2 领域事件 Jackson 序列化
 

@@ -24,11 +24,11 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | 负确认向 broker 请求重新消费 | [RocketAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/rocketmq/RocketAcknowledgmentContractTest.java) · `shouldRequestBrokerReconsumeOnNack` |
-| 监听失败后原生 broker 重新交付 | [RocketMQNativeIntegrationTest](src/test/java/io/ddd4j/mq/rocketmq/RocketMQNativeIntegrationTest.java) · `failedListenerIsRedeliveredByNativeBroker` |
+| 监听失败后原生 broker 重新交付 | [RocketMQNativeIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-rocketmq/src/test/java/io/ddd4j/mq/rocketmq/RocketMQNativeIntegrationTest.java) · `failedListenerIsRedeliveredByNativeBroker` |
 
 ## 回归
 
-优先运行 [RocketAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/rocketmq/RocketAcknowledgmentContractTest.java)、[RocketMQNativeIntegrationTest](src/test/java/io/ddd4j/mq/rocketmq/RocketMQNativeIntegrationTest.java)。
+优先运行 [RocketAcknowledgmentContractTest](src/test/java/io/ddd4j/mq/rocketmq/RocketAcknowledgmentContractTest.java)、[RocketMQNativeIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-rocketmq/src/test/java/io/ddd4j/mq/rocketmq/RocketMQNativeIntegrationTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

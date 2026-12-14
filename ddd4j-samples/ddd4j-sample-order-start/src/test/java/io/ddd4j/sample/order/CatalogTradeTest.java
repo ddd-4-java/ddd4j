@@ -9,8 +9,10 @@ import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.ddd.event.EntityId;
 import io.ddd4j.core.ddd.event.NoopDomainEventPublisher;
+import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
+import io.ddd4j.sample.order.adapter.http.Reply;
 import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
 import io.ddd4j.sample.order.domain.exception.DuplicateTradeKey;
 import io.ddd4j.sample.order.domain.model.GoodsSku;
@@ -76,7 +78,7 @@ class CatalogTradeTest {
                      """);
              var result = statement.executeQuery()) {
             while (result.next()) {
-                assertFalse(result.getString("COLUMN_COMMENT").isBlank(), result.getString("TABLE_NAME"));
+                assertTrue(StrKit.hasText(result.getString("COLUMN_COMMENT")), result.getString("TABLE_NAME"));
                 counts.merge(result.getString("TABLE_NAME"), 1, Integer::sum);
             }
         }
@@ -122,7 +124,9 @@ class CatalogTradeTest {
         assertEquals(201, api.createGoods(tenant, "G1", goods).getStatus());
         assertEquals(409, api.createGoods(tenant, "another", goods).getStatus());
         assertEquals(404, api.goods(tenant, "another").getStatus());
-        assertEquals(404, api.goods(tenant + "x", "G1").getStatus());
+        Reply missingGoods = api.goods(tenant + "x", "G1");
+        assertEquals(404, missingGoods.getStatus());
+        assertEquals("记录不存在或规格在此门店不可售", missingGoods.getPayload().path("error").asText());
         var product = api.goods(tenant, "G1").getPayload();
         assertEquals(tenant, product.path("tenantId").asText());
         assertEquals("G1", product.path("spuCode").asText());
@@ -169,7 +173,9 @@ class CatalogTradeTest {
         assertEquals(201, cqrs.placeOrder(tenant, "O1", """
                 {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
                 """).getStatus());
-        assertEquals(404, cqrs.order(tenant, "O1").getStatus());
+        Reply pending = cqrs.order(tenant, "O1");
+        assertEquals(404, pending.getStatus());
+        assertEquals("订单尚未投影", pending.getPayload().path("error").asText());
         assertEquals(404, cqrs.project(tenant + "x", "O1").getStatus());
         var projected = cqrs.project(tenant, "O1");
         assertEquals(200, projected.getStatus());
@@ -227,6 +233,43 @@ class CatalogTradeTest {
         assertEquals(tenant, event.getTenantId());
         assertEquals("O1", event.getOrderNo());
         assertEquals(2500, event.getPaidAmountCent());
+    }
+
+    /** 支付已提交后通知失败，同金额重试读取已支付快照且不会再次发布支付事件。 */
+    @Test
+    void paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice() {
+        String tenant = UUID.randomUUID().toString().substring(0, 24);
+        UnpooledDataSource source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
+                MYSQL.getUsername(), MYSQL.getPassword());
+        List<DomainEvent<?>> paymentNotifications = new ArrayList<>();
+        CatalogApi api = CatalogRuntime.start(source, new DomainEventPublisher() {
+            @Override
+            public <ID extends EntityId> void publish(DomainEvent<ID> event) {
+                if (event instanceof TradeOrderPaymentConfirmed) {
+                    paymentNotifications.add(event);
+                    throw new IllegalStateException("payment notification failed after commit");
+                }
+            }
+        });
+        assertEquals(201, api.createGoods(tenant, "G1",
+                "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}")
+                .getStatus());
+        assertEquals(201, api.placeOrder(tenant, "O1",
+                "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}").getStatus());
+
+        assertEquals(409, api.confirmPayment(tenant, "O1", 2499L).getStatus());
+        assertEquals("AWAITING_PAYMENT", api.order(tenant, "O1").getPayload().path("orderState").asText());
+        assertEquals(0, paymentNotifications.size());
+        IllegalStateException failure = assertThrows(IllegalStateException.class,
+                () -> api.confirmPayment(tenant, "O1", 2500L));
+        assertEquals("payment notification failed after commit", failure.getMessage());
+
+        CatalogApi reader = CatalogRuntime.start(source, new NoopDomainEventPublisher());
+        assertEquals("CONFIRMED", reader.order(tenant, "O1").getPayload().path("orderState").asText());
+        assertEquals(2500, reader.order(tenant, "O1").getPayload().path("paidAmountCent").asLong());
+        assertEquals(200, api.confirmPayment(tenant, "O1", 2500L).getStatus());
+        assertEquals(reader.order(tenant, "O1").getPayload(), api.confirmPayment(tenant, "O1", 2500L).getPayload());
+        assertEquals(1, paymentNotifications.size());
     }
 
     /**

@@ -1,5 +1,7 @@
 package io.ddd4j.web.testkit.validation;
 
+import jakarta.validation.Validator;
+import jakarta.validation.Configuration;
 import io.github.easy4j.validation.constraints.FileNotEmpty;
 import io.github.easy4j.validation.constraints.RequiresDataPermissions;
 import io.github.easy4j.validation.constraintvalidators.RequiresDataPermissionsValidator;
@@ -47,7 +49,7 @@ class DataPermissionValidationIntegrationTest {
      */
     @Test
     void realValidationUsesCustomProviderAlongsideEasy4jFileConstraint() {
-        var configuration = Validation.byDefaultProvider().configure()
+        Configuration<?> configuration = Validation.byDefaultProvider().configure()
                 .messageInterpolator(new ParameterMessageInterpolator());
         ConstraintValidatorFactory defaults = configuration.getDefaultConstraintValidatorFactory();
         ConstraintValidatorFactory permissions = new ConstraintValidatorFactory() {
@@ -68,7 +70,7 @@ class DataPermissionValidationIntegrationTest {
             }
         };
         try (ValidatorFactory factory = configuration.constraintValidatorFactory(permissions).buildValidatorFactory()) {
-            var validator = factory.getValidator();
+            Validator validator = factory.getValidator();
             assertThat(validator.validate(new Request("allowed", "%PDF-1.7"))).isEmpty();
             assertThat(validator.validate(new Request("denied", "%PDF-1.7")))
                     .singleElement().satisfies(v -> {

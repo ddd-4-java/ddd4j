@@ -41,7 +41,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * （Task 7.5，本地必跑轨）。
  *
  * <p>零容器：{@code ConnectionFactories.get("r2dbc:h2:mem:///...")} 直连 H2 内存库，
- * DDL 在 {@code @BeforeAll} 手工执行（表结构与 -jpa/-panache/-jdbi 模块同构——
+ * DDL 在 {@code @BeforeAll} 手工执行（表结构与 -jpa/-panache/-mybatis 模块同构——
  * {@code stream_id} 自然主键＋{@code next_event_number} 计数列，DDL parity；无时间戳
  * 列，故 5.4 事件存储的 {@code created_at} 行类型实证课题在本表不出现），零 mock
  * ——完整验证 core SPI 语义↔纯 {@code io.r2dbc.spi} Connection 原语的组装：响应式面
@@ -69,7 +69,7 @@ class ProjectionPositionR2dbcIT {
     private static final String INVENTORY_SNAPSHOT = "inventory-snapshot";
 
     /**
-     * 与 -jpa/-panache/-jdbi 模块同构的 DDL（列集 parity：{@code stream_id}
+     * 与 -jpa/-panache/-mybatis 模块同构的 DDL（列集 parity：{@code stream_id}
      * VARCHAR(250) 自然主键＋{@code next_event_number} BIGINT 非空计数）。
      */
     private static final String DDL =

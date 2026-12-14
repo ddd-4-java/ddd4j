@@ -2,7 +2,7 @@
 
 ## Jersey 注册的资源就是这份读模型的入口
 
-[DropwizardCqrsApplication.run](src/main/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCqrsApplication.java) 根据应用配置创建共享 API 并向 Jersey 注册 [CatalogTradeResource](src/main/java/io/ddd4j/sample/dropwizard/cqrs/CatalogTradeResource.java)。资源构造函数把 `CatalogCqrs.executor(api)` 接到 [DropwizardCommandBus](../../ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/command/DropwizardCommandBus.java)，再用该总线与 API 创建 [CatalogCqrs](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java)。它以资源实例持有命令和读模型的协作关系。
+[DropwizardCqrsApplication.run](src/main/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCqrsApplication.java) 根据应用配置创建共享 API 并向 Jersey 注册 [CatalogTradeResource](src/main/java/io/ddd4j/sample/dropwizard/cqrs/CatalogTradeResource.java)。资源构造函数把 `CatalogCqrs.executor(api)` 接到 [DropwizardCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/command/DropwizardCommandBus.java)，再用该总线与 API 创建 [CatalogCqrs](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java)。它以资源实例持有命令和读模型的协作关系。
 
 新订单可在写侧提交后暂时读不到快照，显式 `project` 会从同一业务数据重建它。调整应用对象或资源构造时，不要让每次 GET 都重建 CQRS 实例，否则即使 JDBC 连接正确，前一次请求建立的快照也无法被后续请求使用。
 

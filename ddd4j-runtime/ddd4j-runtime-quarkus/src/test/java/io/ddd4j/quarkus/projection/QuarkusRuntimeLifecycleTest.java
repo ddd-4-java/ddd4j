@@ -57,9 +57,7 @@ class QuarkusRuntimeLifecycleTest {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /**
-     * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
-     */
+    /** 使用独立的 Quarkus 测试容器，避免关闭事件停止其他套件中的投影。 */
     public static class LegacyCronProfile implements QuarkusTestProfile {
         /**
          * 通过 <code>Collections.singletonMap()</code> 取得当前测试需要的结果。

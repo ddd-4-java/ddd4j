@@ -84,6 +84,8 @@ jobs:
 
       - name: Verify BOM publication contract
         run: ./scripts/check-bom-alignment.sh
+      - name: Verify five event and message store adapters
+        run: python3 -m unittest discover -s scripts -p test_data_store_matrix.py
       - name: Verify Java style guardrails
         run: ./scripts/verify-java-style.sh
       - name: Verify release worktree state
@@ -104,12 +106,16 @@ jobs:
         run: bash scripts/install-ddd4j-boot-web.sh
       - name: Run unit and adapter contracts
         run: ./mvnw -U -Denforcer.skip=true -B clean test -DskipITs
+      - name: Verify compiled event and MQ store foundation references
+        run: python3 scripts/verify-data-store-foundations.py
       - name: Verify shared MQ and Web version contracts
         run: >-
           python3 -m unittest -q
           scripts/test_mq_event_header_map.py
           scripts/test_mq_publisher_causality.py
           scripts/test_web_api_version_context.py
+      - name: Verify five event stores, JPA repository, transaction and checkpoint reports
+        run: python3 scripts/verify-jpa-repository-reports.py
       - name: Verify JPA MySQL container test execution
         run: python3 scripts/verify-jpa-mysql-test-report.py
       - name: Verify build did not write generated files to source control
@@ -262,7 +268,7 @@ jobs:
       - name: Run infrastructure and native Broker integration tests
         run: >-
           ./mvnw -U -Denforcer.skip=true -B
-          -pl ddd4j-cache,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-mq/ddd4j-mq-kafka,ddd4j-samples/ddd4j-sample-order-start,ddd4j-data/ddd4j-data-event-store-esdb,ddd4j-mq/ddd4j-mq-rabbitmq,ddd4j-mq/ddd4j-mq-nats,ddd4j-mq/ddd4j-mq-mqtt,ddd4j-mq/ddd4j-mq-mqtt-mica,ddd4j-mq/ddd4j-mq-activemq,ddd4j-mq/ddd4j-mq-pulsar,ddd4j-mq/ddd4j-mq-tdmq,ddd4j-mq/ddd4j-mq-rocketmq,ddd4j-mq/ddd4j-mq-redis-stream,ddd4j-mq/ddd4j-mq-sqs
+          -pl ddd4j-cache,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-mq/ddd4j-mq-kafka,ddd4j-samples/ddd4j-sample-order-start,ddd4j-data/ddd4j-data-event-store-jpa,ddd4j-data/ddd4j-data-event-store-mybatis,ddd4j-data/ddd4j-data-event-store-mybatisplus,ddd4j-data/ddd4j-data-event-store-panache,ddd4j-data/ddd4j-data-event-store-r2dbc,ddd4j-data/ddd4j-data-mq-store-jpa,ddd4j-data/ddd4j-data-mq-store-mybatis,ddd4j-data/ddd4j-data-mq-store-mybatisplus,ddd4j-data/ddd4j-data-mq-store-panache,ddd4j-data/ddd4j-data-mq-store-r2dbc,ddd4j-mq/ddd4j-mq-rabbitmq,ddd4j-mq/ddd4j-mq-nats,ddd4j-mq/ddd4j-mq-mqtt,ddd4j-mq/ddd4j-mq-mqtt-mica,ddd4j-mq/ddd4j-mq-activemq,ddd4j-mq/ddd4j-mq-pulsar,ddd4j-mq/ddd4j-mq-tdmq,ddd4j-mq/ddd4j-mq-rocketmq,ddd4j-mq/ddd4j-mq-redis-stream,ddd4j-mq/ddd4j-mq-sqs
           -am clean test
       - name: Run Redis Stream native causality tests
         shell: bash

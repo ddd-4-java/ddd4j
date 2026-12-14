@@ -5,6 +5,7 @@
  */
 package io.ddd4j.dropwizard;
 
+import lombok.extern.slf4j.Slf4j;
 import ch.qos.logback.access.common.spi.IAccessEvent;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
@@ -20,7 +21,6 @@ import io.dropwizard.request.logging.LogbackAccessRequestLogFactory;
 import io.dropwizard.request.logging.RequestLogFactory;
 import io.dropwizard.request.logging.async.AsyncAccessEventAppenderFactory;
 import org.eclipse.jetty.server.RequestLog;
-import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 
@@ -28,6 +28,7 @@ import java.util.Objects;
  * 适配 Logback 1.6 的默认访问日志工厂，沿用 Dropwizard 的输出与异步处理组件。
  * 上游 build 将布局工厂写死，覆盖此入口只替换布局，保留原有 Appender 配置。
  */
+@Slf4j(topic = "http.request")
 public final class Ddd4jLogbackAccessRequestLogFactory extends LogbackAccessRequestLogFactory {
 
     /**
@@ -56,7 +57,7 @@ public final class Ddd4jLogbackAccessRequestLogFactory extends LogbackAccessRequ
      */
     @Override
     public RequestLog build(String name) {
-        Logger logger = (Logger) LoggerFactory.getLogger("http.request");
+        Logger logger = (Logger) log;
         logger.setAdditive(false);
         LoggerContext context = logger.getLoggerContext();
         LogbackAccessRequestLog requestLog = new LogbackAccessRequestLog();

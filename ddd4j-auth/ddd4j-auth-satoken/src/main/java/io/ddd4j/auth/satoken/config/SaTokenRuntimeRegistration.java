@@ -472,7 +472,7 @@ public final class SaTokenRuntimeRegistration implements AutoCloseable {
         if (failure instanceof RuntimeException) {
             throw (RuntimeException) failure;
         }
-        if (failure != null) {
+        if (Objects.nonNull(failure)) {
             throw (Error) failure;
         }
     }

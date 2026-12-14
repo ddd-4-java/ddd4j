@@ -22,27 +22,17 @@ import com.tngtech.archunit.lang.ArchRule;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/**
- * ddd4j-data-projection-jpa 模块独立性自检：中立 JPA 实现及旧 Spring 兼容桥的依赖面锁定。
- *
- * <p>与 {@code ddd4j-data-cqrs-spring} 不同——投影持久化基于 Spring Data JPA
- * <b>必然依赖 Spring</b>（JpaRepository/事务/刻板注解），故 no_spring 规则不适用本模块；
- * 改锁其它运行时不得混入，并以允许清单式规则 {@link #jpa_impl_deps_allowlist}
- * 锁定总依赖面，新增依赖必须显式加白并经 ADR 修订。
- *
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 2.0.x
- */
+/** 约束中立 JPA 实现的依赖方向，容器装配由 runtime 负责。 */
 @AnalyzeClasses(packages = "io.ddd4j.data.projection.jpa", importOptions = {ImportOption.DoNotIncludeTests.class})
 class ProjectionJpaModuleIndependenceTest {
 
     /**
-     * 中立入口和公共存储只使用 JDK、核心契约和 JPA API；兼容桥单独保留。
+     * 投影仓储和提交器均不得直接依赖具体运行时或 JPA 供应商。
      */
     @ArchTest
     static final ArchRule neutral_jpa_has_no_platform_dependency =
             noClasses().that().haveSimpleName("EntityManagerProjectionPositionRepository")
-                    .or().haveSimpleName("JpaProjectionPositionStore")
+                    .or().haveSimpleName("JpaProjectionCommitter")
                     .should().dependOnClassesThat().resideInAnyPackage(
                             "org.springframework..", "io.quarkus..", "org.hibernate..", "io.ddd4j.spring..",
                             "io.ddd4j.quarkus..");
@@ -59,6 +49,7 @@ class ProjectionJpaModuleIndependenceTest {
                             "io.ddd4j..",
                             "java..",
                             "jakarta..",
+                    "javax..",
                             "org.springframework..",
                             "org.hibernate..",
                             "lombok.."

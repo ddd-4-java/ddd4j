@@ -30,7 +30,7 @@
 | 要核对的行为 | 对应用例 |
 |---|---|
 | Servlet 与响应式两种启动模式的交易 HTTP 契约 | [SpringOrderHttpTest](src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java) · `mvc`、`webflux` |
-| 所有交易路由的响应式返回类型 | [CatalogTradeReactiveContractTest](src/test/java/io/ddd4j/sample/spring/CatalogTradeReactiveContractTest.java) · `allTradeRoutesReturnMonoOfResponseEntity` |
+| 所有交易路由的响应式返回类型 | [CatalogTradeReactiveContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/CatalogTradeReactiveContractTest.java) · `allTradeRoutesReturnMonoOfResponseEntity` |
 
 ## 从实际入口验收
 

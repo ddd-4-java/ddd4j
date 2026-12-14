@@ -200,3 +200,5 @@ demos/**/*.mp4
 
 # 三线依赖清单与兼容证据需要纳入版本管理。
 !config/dependencies/*.json
+!/scripts/patches/boot-2.7-javadoc.diff
+/.video_agent/plugin_root

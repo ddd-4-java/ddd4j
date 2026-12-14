@@ -23,12 +23,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 配置的路由策略如何选择分区键 | [PulsarPartitionKeyContractTest](src/test/java/io/ddd4j/mq/pulsar/PulsarPartitionKeyContractTest.java) · `routesByConfiguredStrategy` |
-| 监听失败后原生 broker 重新交付 | [PulsarContainerIntegrationTest](src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java) · `failedListenerIsRedeliveredByNativeBroker` |
+| 配置的路由策略如何选择分区键 | [PulsarPartitionKeyContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarPartitionKeyContractTest.java) · `routesByConfiguredStrategy` |
+| 监听失败后原生 broker 重新交付 | [PulsarContainerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java) · `failedListenerIsRedeliveredByNativeBroker` |
 
 ## 回归
 
-优先运行 [PulsarPartitionKeyContractTest](src/test/java/io/ddd4j/mq/pulsar/PulsarPartitionKeyContractTest.java)、[PulsarContainerIntegrationTest](src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java)。
+优先运行 [PulsarPartitionKeyContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarPartitionKeyContractTest.java)、[PulsarContainerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-pulsar/src/test/java/io/ddd4j/mq/pulsar/PulsarContainerIntegrationTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

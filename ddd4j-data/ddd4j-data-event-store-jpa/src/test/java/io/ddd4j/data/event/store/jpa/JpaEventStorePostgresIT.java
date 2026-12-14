@@ -20,13 +20,22 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.data.event.store.jpa.fixture.TransactionBusinessEntity;
 import io.ddd4j.data.event.store.jpa.fixture.TransactionOutboxEntity;
+import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
+import io.ddd4j.data.event.store.jpa.repository.impl.JpaStoredEventRepositoryImpl;
+import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
+import io.ddd4j.mq.delivery.MQOutboxRecord;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.RollbackException;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.*;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -34,6 +43,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.sql.Connection;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -46,6 +56,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * PostgreSQL 容器轨：验证 JPA EventStore 的真实 DDL 与 CLOB 读回。
  */
 @Testcontainers(disabledWithoutDocker = true)
+@Slf4j
 class JpaEventStorePostgresIT {
 
     /**
@@ -86,6 +97,7 @@ class JpaEventStorePostgresIT {
         configuration.addAnnotatedClass(StoredEventEntity.class);
         configuration.addAnnotatedClass(TransactionBusinessEntity.class);
         configuration.addAnnotatedClass(TransactionOutboxEntity.class);
+        configuration.addAnnotatedClass(OutboxRecordEntity.class);
         entityManagerFactory = configuration.buildSessionFactory();
     }
 
@@ -94,7 +106,7 @@ class JpaEventStorePostgresIT {
      */
     @AfterAll
     static void closeEntityManagerFactory() {
-        if (entityManagerFactory != null && entityManagerFactory.isOpen()) {
+        if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
             entityManagerFactory.close();
         }
     }
@@ -114,7 +126,7 @@ class JpaEventStorePostgresIT {
             org.junit.jupiter.api.Assertions.assertTrue(first.getTransaction().isActive());
             org.junit.jupiter.api.Assertions.assertTrue(second.getTransaction().isActive());
             // 诊断输出不作为原子分配断言；记录两个尚未提交的事务所读候选值。
-            System.out.println("POSITION_CANDIDATES=" + firstCandidate + "," + secondCandidate);
+            log.info("POSITION_CANDIDATES=" + firstCandidate + "," + secondCandidate);
         } finally {
             if (first.getTransaction().isActive()) {
                 first.getTransaction().rollback();
@@ -152,8 +164,8 @@ class JpaEventStorePostgresIT {
 
             JpaStoredEventRepository secondRepository = new JpaStoredEventRepositoryImpl(second) {
                 @Override
-                public long findCurrentVersion(String aggregateType, String aggregateId) {
-                    long version = super.findCurrentVersion(aggregateType, aggregateId);
+                public long count(Query<StoredEventRecord> query) {
+                    long version = super.count(query);
                     versionRead.countDown();
                     return version;
                 }
@@ -228,6 +240,7 @@ class JpaEventStorePostgresIT {
             cleanupTx.begin();
             cleanup.createQuery("DELETE FROM TransactionBusinessEntity").executeUpdate();
             cleanup.createQuery("DELETE FROM TransactionOutboxEntity").executeUpdate();
+            cleanup.createQuery("DELETE FROM OutboxRecordEntity").executeUpdate();
             cleanup.createQuery("DELETE FROM StoredEventEntity").executeUpdate();
             cleanupTx.commit();
         } finally {
@@ -235,6 +248,46 @@ class JpaEventStorePostgresIT {
                 cleanupTx.rollback();
             }
             cleanup.close();
+        }
+    }
+
+    /** 同一业务标识在回滚后可以重试，提交后新连接才能同时读到业务行、事件和待发消息。 */
+    @Test
+    void realOutboxAndEventAppendShareCallerRollbackAndRetry() {
+        String id = "order-shared-tx";
+        TestAggregateRootId aggregateId = new TestAggregateRootId(id);
+        JpaEventStore events = JpaEventStore.participating(entityManager);
+        JpaMQOutboxStore outbox = new JpaMQOutboxStore(entityManager);
+        MQOutboxRecord message = MQOutboxRecord.pending(id, "orders", "{}", Collections.emptyMap(), Instant.now());
+        EntityTransaction tx = entityManager.getTransaction();
+        for (int attempt = 0; attempt < 2; attempt++) {
+            tx.begin();
+            entityManager.persist(new TransactionBusinessEntity(id, "created"));
+            outbox.append(message);
+            events.append("Order", aggregateId, List.of(new OrderCreatedEvent(aggregateId)), 0L);
+            assertTrue(tx.isActive());
+            assertSharedRows(id, 0L);
+            if (attempt == 0) {
+                tx.rollback();
+                assertSharedRows(id, 0L);
+            } else {
+                tx.commit();
+                assertSharedRows(id, 1L);
+            }
+        }
+    }
+
+    private void assertSharedRows(String id, long expected) {
+        try (EntityManager reader = entityManagerFactory.createEntityManager()) {
+            assertEquals(expected, reader.createQuery(
+                    "select count(b) from TransactionBusinessEntity b where b.id = :id", Long.class)
+                    .setParameter("id", id).getSingleResult());
+            assertEquals(expected, reader.createQuery(
+                    "select count(e) from StoredEventEntity e where e.aggregateId = :id", Long.class)
+                    .setParameter("id", new TestAggregateRootId(id).asTypedString()).getSingleResult());
+            assertEquals(expected, reader.createQuery(
+                    "select count(m) from OutboxRecordEntity m where m.messageId = :id", Long.class)
+                    .setParameter("id", id).getSingleResult());
         }
     }
 
@@ -264,7 +317,7 @@ class JpaEventStorePostgresIT {
 
         assertAtomicState("ATOMICITY_COMMIT_AFTER", "b-commit", "o-commit", aggregateId,
                 1L, 1L, 1L, "after");
-        System.out.println("ATOMICITY_COMMIT_STATE=committed");
+        log.info("ATOMICITY_COMMIT_STATE=committed");
     }
 
     /**
@@ -291,7 +344,7 @@ class JpaEventStorePostgresIT {
                 0L, 0L, 0L, null);
         assertAtomicState("ATOMICITY_ROLLBACK_CONTROL", "b-rollback-control", "o-rollback-control",
                 controlAggregateId, 1L, 1L, 1L, "control");
-        System.out.println("ATOMICITY_ROLLBACK_STATE=rolled-back");
+        log.info("ATOMICITY_ROLLBACK_STATE=rolled-back");
     }
 
     /**
@@ -305,8 +358,8 @@ class JpaEventStorePostgresIT {
         EntityTransaction tx = entityManager.getTransaction();
         JpaStoredEventRepositoryImpl failingRepository = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public void save(StoredEventEntity storedEvent) {
-                super.save(storedEvent);
+            public StoredEventEntity insertData(StoredEventEntity storedEvent) {
+                super.insertData(storedEvent);
                 entityManager.flush();
                 throw new IllegalStateException("forced failure after event flush");
             }
@@ -336,7 +389,7 @@ class JpaEventStorePostgresIT {
                 0L, 0L, 0L, null);
         assertAtomicState("ATOMICITY_FAILURE_CONTROL", "b-failure-control", "o-failure-control",
                 controlAggregateId, 1L, 1L, 1L, "control");
-        System.out.println("ATOMICITY_FAILURE_COMMIT="
+        log.info("ATOMICITY_FAILURE_COMMIT="
                 + (Objects.isNull(rollback) ? "rolled-back-without-exception" : rollback.getClass().getSimpleName()));
     }
 
@@ -360,7 +413,7 @@ class JpaEventStorePostgresIT {
     /**
      * 核对<code>observer.createNativeQuery("show transaction_isolation").getSingleResult()</code> 等于 <code>"read committed"</code>，<code>businessCount</code> 等于 <code>expectedBusiness</code>。
      *
-     * @param label                 传给 <code>System.out.println()</code> 的 <code>String</code> 输入
+     * @param label                 事务验收结果的输出标签
      * @param businessId            传给 <code>observer.createQuery()</code> 的 <code>String</code> 输入
      * @param outboxId              传给 <code>observer.createQuery()</code> 的 <code>String</code> 输入
      * @param aggregateId           用于定位被测聚合的标识
@@ -389,7 +442,7 @@ class JpaEventStorePostgresIT {
                             "select count(e) from StoredEventEntity e where e.aggregateType = :aggregateType"
                                     + " and e.aggregateId = :aggregateId", Long.class)
                     .setParameter("aggregateType", "Order")
-                    .setParameter("aggregateId", aggregateId.asString())
+                    .setParameter("aggregateId", aggregateId.asTypedString())
                     .getSingleResult();
             assertEquals(expectedBusiness, businessCount);
             assertEquals(expectedOutbox, outboxCount);
@@ -400,7 +453,7 @@ class JpaEventStorePostgresIT {
             } else {
                 assertEquals(expectedBusinessValue, business.getValue());
             }
-            System.out.println(label + "=business:" + businessCount + ",event:" + eventCount
+            log.info(label + "=business:" + businessCount + ",event:" + eventCount
                     + ",outbox:" + outboxCount + ",businessValue:"
                     + (Objects.isNull(business) ? "null" : business.getValue()));
             observerTx.commit();

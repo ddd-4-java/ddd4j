@@ -63,7 +63,7 @@ import java.util.function.Function;
 public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicCache<String, V> {
 
     /**
-     * Lua 库存扣减脚本（-1=售罄, -2=不足, -3=未初始化, -4=非法参数, >=0=剩余）
+     * Lua 库存扣减脚本（-1=售罄, -2=不足, -3=未初始化, -4=非法参数, {@code >=0} 表示剩余量）
      */
     private static final String STOCK_DECR_SCRIPT =
             "if (redis.call('EXISTS', KEYS[1]) == 1) then " +
@@ -396,7 +396,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>redissonClient.getAtomicLong(key(key)).addAndGet(delta)</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 增量（必须 >= 0）
+     * @param delta 增量（必须不小于零）
      * @return 实际返回<code>redissonClient.getAtomicLong(key(key)).addAndGet(delta)</code>
      */
     @Override
@@ -413,7 +413,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * <p>Redisson 实现调用 <code>increment(key, delta)</code>。</p>
      *
      * @param key     缓存键
-     * @param delta   增量（必须 >= 0）
+     * @param delta   增量（必须不小于零）
      * @param seconds 过期时间（秒），仅对首次创建有效
      * @return 实际返回<code>result</code>
      */
@@ -431,7 +431,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>redissonClient.getAtomicLong(key(key)).addAndGet(-delta)</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 减量（必须 >= 0）
+     * @param delta 减量（必须不小于零）
      * @return 实际返回<code>redissonClient.getAtomicLong(key(key)).addAndGet(-delta)</code>
      */
     @Override
@@ -448,7 +448,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>redissonClient.getScript()</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 增量（必须 >= 0）
+     * @param delta 增量（必须不小于零）
      * @return 递增后的值
      */
     @Override
@@ -471,7 +471,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>incrementFloat(key, -delta)</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 减量（必须 >= 0）
+     * @param delta 减量（必须不小于零）
      * @return 实际返回<code>incrementFloat(key, -delta)</code>
      */
     @Override
@@ -488,7 +488,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * <p>Redisson 实现调用 <code>redissonClient.getScript()</code>。</p>
      *
      * @param key      缓存键
-     * @param quantity 扣减数量（必须 > 0）
+     * @param quantity 扣减数量（必须大于零）
      * @return {@code >= 0} 剩余库存；负数表示失败（见返回值约定）
      */
     @Override
@@ -505,7 +505,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      * <p>Redisson 实现调用 <code>redissonClient.getScript()</code>。</p>
      *
      * @param key      缓存键
-     * @param quantity 回补数量（必须 > 0）
+     * @param quantity 回补数量（必须大于零）
      * @return {@code >= 0} 回补后的库存；负数表示失败
      */
     @Override

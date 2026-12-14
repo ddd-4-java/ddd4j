@@ -19,6 +19,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-r2dbc</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-core</artifactId>
         </dependency>
@@ -88,6 +93,15 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>../schema/event-store</directory>
+                <targetPath>io/ddd4j/schema/event-store</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <!-- surefire 默认不含 *IT.java；本模块的纯 r2dbc-h2+H2 集成测试随 test 阶段执行，
                  需在父配置（**/*Test.java 之外）追加 IT 模式。 -->

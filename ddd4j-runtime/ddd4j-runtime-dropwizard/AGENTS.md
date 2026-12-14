@@ -8,7 +8,7 @@
 
 Dropwizard Bundle 的资源注册、就绪检查与关闭。Bundle 将应用提供的资源注册到 `Environment`，通过 Managed 管理运行时启停和关闭，原生健康检查单独注册。保留公开 Bundle 接入方式和外部资源所有权。
 
-本指南适用于 2.0.x（JDK 17）。Bundle 入口见 [Ddd4jBundle](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+按[三线兼容与依赖维护](../../AGENTS.md#dependency-guide)核对目标发行线的 JDK 和宿主 API。Bundle 入口见 [Ddd4jBundle](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -21,7 +21,7 @@ flowchart TB
 
 ### Bundle 组装，Environment 管启停
 
-[Ddd4jBundle.run](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java) 用宿主传入的监听器和执行器组装发布器、命令总线和主体。启用投影时由 [DropwizardProjectionFactory.create](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionFactory.java) 创建视图管理器。随后它把 `ddd4j-readiness` 注册到 healthChecks，并把 [Ddd4jDropwizardRuntime](src/main/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntime.java) 交给 `environment.lifecycle().manage`。此时 Bundle 已组装完毕，实际启停由 Dropwizard 生命周期驱动。
+[Ddd4jBundle.run](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java) 用宿主传入的监听器和执行器组装发布器、命令总线和主体。启用投影时由 [DropwizardProjectionFactory.create](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionFactory.java) 创建视图管理器。随后它把 `ddd4j-readiness` 注册到 healthChecks，并把 [Ddd4jDropwizardRuntime](src/main/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntime.java) 交给 `environment.lifecycle().manage`。此时 Bundle 已组装完毕，实际启停由 Dropwizard 生命周期驱动。
 
 添加外部依赖时，在 Bundle 入口表明谁提供、谁关闭。添加命令时，把执行器交给现有集合。Jersey 资源和 HTTP 过滤器由 [Ddd4jDropwizardWebBundle](../../ddd4j-web/ddd4j-web-dropwizard/src/main/java/io/ddd4j/web/dropwizard/Ddd4jDropwizardWebBundle.java) 注册，调用业务和管理运行时各有自己的安装入口。
 
@@ -31,21 +31,21 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| 持久投影装配 | [DropwizardProjectionFactory](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionFactory.java) | `withProjection(...)` 时校验依赖并保存视图快照，`run(...)` 时按 Environment 创建管理器，借用的调度器由调用方关闭 |
+| 持久投影装配 | [DropwizardProjectionFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionFactory.java) | `withProjection(...)` 时校验依赖并保存视图快照，`run(...)` 时按 Environment 创建管理器，借用的调度器由调用方关闭 |
 | 应用接入 | [Ddd4jBundle](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java)、[Ddd4jDropwizardRuntime](src/main/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntime.java) | 从 Bundle.run 追到运行时注册和 Managed 启停 |
-| 事件与命令 | [DropwizardDomainEventPublisher](src/main/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisher.java)、[DropwizardCommandBus](src/main/java/io/ddd4j/dropwizard/command/DropwizardCommandBus.java) | 核实监听器、执行器集合与快照 |
-| 显式投影 | [DropwizardProjectionViewManager](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java)、[DropwizardProjectionScheduler](src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java) | 检查创建时机和自有、借用调度资源的边界 |
-| 访问日志 | [Ddd4jLogbackAccessRequestLogFactory](src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory.java)、[Ddd4jLogbackAccessRequestLayout](src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLayout.java) | 检查配置应用时机和外部类名引用 |
+| 事件与命令 | [DropwizardDomainEventPublisher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisher.java)、[DropwizardCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/command/DropwizardCommandBus.java) | 核实监听器、执行器集合与快照 |
+| 显式投影 | [DropwizardProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java)、[DropwizardProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java) | 检查创建时机和自有、借用调度资源的边界 |
+| 访问日志 | [Ddd4jLogbackAccessRequestLogFactory](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactory.java)、[Ddd4jLogbackAccessRequestLayout](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLayout.java) | 检查配置应用时机和外部类名引用 |
 
 ## 三、本模块的六项职责与行为契约
 
 | 必备目录 | 负责的行为 | 主要契约或实现 | 本模块源码 |
 |---|---|---|---|
-| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [DropwizardCommandBus](src/main/java/io/ddd4j/dropwizard/command/DropwizardCommandBus.java) |
-| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher` | [DropwizardDomainEventPublisher](src/main/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisher.java) |
+| `command` | 发现和注册命令执行器、适配容器调用入口，复用公共路由 | `CommandBus`、`DefaultCommandBus` | [DropwizardCommandBus](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/command/DropwizardCommandBus.java) |
+| `event` | 发布领域事件，按需注册处理器、适配本地消息编解码 | `DomainEventPublisher` | [DropwizardDomainEventPublisher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisher.java) |
 | `i18n` | 解析语言和消息，装配框架消息源 | `I18nProvider` | [DropwizardI18nProvider](src/main/java/io/ddd4j/dropwizard/i18n/DropwizardI18nProvider.java) |
-| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [DropwizardProjectionViewManager](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java) |
-| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [DropwizardProjectionScheduler](src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java) |
+| `projection` | 装配投影运行器，管理视图及其启停 | `ViewManager`、`ProjectionRunner` | [DropwizardProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java) |
+| `scheduler` | 创建、执行、取消调度任务，释放自有调度资源 | `ViewScheduler`、框架调度器 | [DropwizardProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java) |
 | `subject` | 取得请求身份并接入配置的认证后端 | `SubjectProvider` | [DropwizardSubjectProvider](src/main/java/io/ddd4j/dropwizard/subject/DropwizardSubjectProvider.java) |
 
 通过 `DropwizardDomainEventPublisher` 将事件交给已注册的监听器，按 Bundle 接收到的处理器集合检查注册。
@@ -70,7 +70,7 @@ flowchart TB
 
 显式读侧使用 `withProjection(...)` 传入位置仓储、读取器与视图。缺少 reader 或 repository 时应在分配资源、修改全局状态之前失败。创建投影管理器时核实调度器由应用提供还是由 Environment 创建。
 
-相关实现见 [Ddd4jBundle](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java)、[DropwizardProjectionViewManager](src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java)、[DropwizardProjectionScheduler](src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java)。
+相关实现见 [Ddd4jBundle](src/main/java/io/ddd4j/dropwizard/Ddd4jBundle.java)、[DropwizardProjectionViewManager](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/projection/DropwizardProjectionViewManager.java)、[DropwizardProjectionScheduler](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/scheduler/DropwizardProjectionScheduler.java)。
 
 ```mermaid
 flowchart TB
@@ -87,7 +87,7 @@ flowchart TB
 
 ## 六、就绪状态与原生健康检查
 
-`environment.healthChecks().register(...)` 注册名为 `ddd4j-readiness` 的检查，数据来自装配后的运行时。对外区分就绪与不可用，报告不得泄露底层异常详情。生产类已改名为 `DropwizardReadinessHealthCheck`，现有测试类仍保留 `Ddd4j` 前缀。本模块的原生适配见 [DropwizardReadinessHealthCheck](src/main/java/io/ddd4j/dropwizard/health/DropwizardReadinessHealthCheck.java)。
+`environment.healthChecks().register(...)` 注册名为 `ddd4j-readiness` 的检查，数据来自装配后的运行时。对外区分就绪与不可用，报告不得泄露底层异常详情。生产类已改名为 `DropwizardReadinessHealthCheck`，现有测试类仍保留 `Ddd4j` 前缀。本模块的原生适配见 [DropwizardReadinessHealthCheck](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/main/java/io/ddd4j/dropwizard/health/DropwizardReadinessHealthCheck.java)。
 
 在 `Environment` 中注册检查后，将同一个运行时交给生命周期管理器。保留外部名称 `ddd4j-readiness`。默认无贡献者、不可用报告、原始异常脱敏应分别核实。
 
@@ -160,17 +160,17 @@ io.ddd4j.dropwizard
 
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
-| Bundle 与资源 | [Ddd4jBundleTest](src/test/java/io/ddd4j/dropwizard/Ddd4jBundleTest.java)、[Ddd4jBundleCollectionContractTest](src/test/java/io/ddd4j/dropwizard/Ddd4jBundleCollectionContractTest.java) | 缺失依赖前置失败、快照、单个 Managed 和部分启动回滚 |
-| 运行时与就绪 | [Ddd4jDropwizardRuntimeTest](src/test/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntimeTest.java)、[Ddd4jDropwizardReadinessHealthCheckTest](src/test/java/io/ddd4j/dropwizard/health/Ddd4jDropwizardReadinessHealthCheckTest.java) | 原 SPI 恢复、不可用报告和异常脱敏 |
-| 事件与命令 | [DropwizardDomainEventPublisherTest](src/test/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisherTest.java)、[DropwizardCommandBusTest](src/test/java/io/ddd4j/dropwizard/command/DropwizardCommandBusTest.java) | 监听器调用与命令路由 |
-| 投影与调度 | [DropwizardCqrsRuntimeContractTest](src/test/java/io/ddd4j/dropwizard/projection/DropwizardCqrsRuntimeContractTest.java) | 停止时等待在途任务、重启及借用调度器可用性 |
-| 日志配置 | [Ddd4jLogbackAccessRequestLogFactoryTest](src/test/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactoryTest.java) | 访问日志工厂的配置兼容性 |
+| Bundle 与资源 | [Ddd4jBundleTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jBundleTest.java)、[Ddd4jBundleCollectionContractTest](src/test/java/io/ddd4j/dropwizard/Ddd4jBundleCollectionContractTest.java) | 缺失依赖前置失败、快照、单个 Managed 和部分启动回滚 |
+| 运行时与就绪 | [Ddd4jDropwizardRuntimeTest](src/test/java/io/ddd4j/dropwizard/Ddd4jDropwizardRuntimeTest.java)、[Ddd4jDropwizardReadinessHealthCheckTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/health/Ddd4jDropwizardReadinessHealthCheckTest.java) | 原 SPI 恢复、不可用报告和异常脱敏 |
+| 事件与命令 | [DropwizardDomainEventPublisherTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/event/DropwizardDomainEventPublisherTest.java)、[DropwizardCommandBusTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/command/DropwizardCommandBusTest.java) | 监听器调用与命令路由 |
+| 投影与调度 | [DropwizardCqrsRuntimeContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/projection/DropwizardCqrsRuntimeContractTest.java) | 停止时等待在途任务、重启及借用调度器可用性 |
+| 日志配置 | [Ddd4jLogbackAccessRequestLogFactoryTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-dropwizard/src/test/java/io/ddd4j/dropwizard/Ddd4jLogbackAccessRequestLogFactoryTest.java) | 访问日志工厂的配置兼容性 |
 
 ### 10.2 目录与消费方检查
 
 [布局脚本](../../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../../.github/workflows/verify.yml)，检查本模块六项必备职责、部分类型归属、空目录、旧包残留与物理路径。第九节中的职责边界、容器发现和资源所有权还需结合源码与本模块用例判断。
 
-调整公开依赖时核对[本模块独立消费 POM](../ddd4j-runtime-testkit/src/test/resources/convergence-consumers/dropwizard/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
+调整公开依赖时核对[本模块独立消费 POM](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/dropwizard/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
 
 ### 10.3 验证命令
 

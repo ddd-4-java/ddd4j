@@ -116,6 +116,29 @@ class HistoricalEvidenceContentTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("indexed documents have uncommitted changes", result.stderr)
 
+    def test_frozen_index_verifies_removed_history_at_its_original_commit(self):
+        commits = [self.git(root, "rev-parse", "HEAD").decode().strip() for root in self.roots]
+        result = self.run_index("--source-shas", *commits)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.copy_index()
+        for root in self.roots:
+            self.git(root, "rm", "--", self.ARCHIVED_PLAN)
+            self.commit(root)
+
+        result = self.run_index("--check-content")
+        self.assertEqual(0, result.returncode, result.stderr)
+        current = [self.git(root, "rev-parse", "HEAD").decode().strip() for root in self.roots]
+        result = self.run_index("--check-content", "--expected-source-shas", *current)
+        self.assertEqual(1, result.returncode, result.stderr)
+        result = self.run_index("--check-content", "--expected-source-shas", *commits)
+        self.assertEqual(0, result.returncode, result.stderr)
+        document = json.loads(self.output.read_text(encoding="utf-8"))
+        document["entries"].pop()
+        self.output.write_text(json.dumps(document), encoding="utf-8")
+        self.copy_index()
+        result = self.run_index("--check-content")
+        self.assertEqual(1, result.returncode, result.stderr)
+
     def test_staged_deletion_cannot_hide_committed_archive_from_index(self):
         self.git(self.roots[1], "rm", "--", self.ARCHIVED_PLAN)
         index = json.loads(self.output.read_text(encoding="utf-8"))

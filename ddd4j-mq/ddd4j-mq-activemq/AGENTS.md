@@ -23,12 +23,12 @@
 
 | 要核对的行为 | 对应用例 |
 |---|---|
-| 设置工厂客户端标识时读取前缀的时机 | [ActiveMQClientIdConfigurationTest](src/test/java/io/ddd4j/mq/activemq/ActiveMQClientIdConfigurationTest.java) · `readsClientIdPrefixOnceWhenSettingFactoryClientId` |
-| 处理失败后重投并保留消息标识 | [ArtemisContainerIntegrationTest](src/test/java/io/ddd4j/mq/activemq/ArtemisContainerIntegrationTest.java) · `failedHandlerIsRedeliveredAndPublishedMessageKeepsItsId` |
+| 设置工厂客户端标识时读取前缀的时机 | [ActiveMQClientIdConfigurationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-activemq/src/test/java/io/ddd4j/mq/activemq/ActiveMQClientIdConfigurationTest.java) · `readsClientIdPrefixOnceWhenSettingFactoryClientId` |
+| 处理失败后重投并保留消息标识 | [ArtemisContainerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-activemq/src/test/java/io/ddd4j/mq/activemq/ArtemisContainerIntegrationTest.java) · `failedHandlerIsRedeliveredAndPublishedMessageKeepsItsId` |
 
 ## 回归
 
-优先运行 [ActiveMQClientIdConfigurationTest](src/test/java/io/ddd4j/mq/activemq/ActiveMQClientIdConfigurationTest.java)、[ArtemisContainerIntegrationTest](src/test/java/io/ddd4j/mq/activemq/ArtemisContainerIntegrationTest.java)。
+优先运行 [ActiveMQClientIdConfigurationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-activemq/src/test/java/io/ddd4j/mq/activemq/ActiveMQClientIdConfigurationTest.java)、[ArtemisContainerIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-mq/ddd4j-mq-activemq/src/test/java/io/ddd4j/mq/activemq/ArtemisContainerIntegrationTest.java)。
 
 从仓库根目录可先执行以下定向回归，再用第二条命令检查整个模块。
 

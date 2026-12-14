@@ -14,6 +14,7 @@
  */
 package io.ddd4j.auth.satoken.subject;
 
+import io.ddd4j.core.auth.AuthRequest;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.dao.SaTokenDao;
@@ -821,5 +822,80 @@ class SaTokenSubjectLifecycleTest {
                 .setSessionConfig(mobile).setPrincipal(principal(account)));
         assertNotNull(subject().verify(desktopToken));
         assertNotNull(subject().verify(mobileToken));
+    }
+
+    @Test
+    void omittedSessionTimeoutUsesConfiguredTtl() {
+        SaManager.getConfig().setTimeout(300);
+        String token = login("ttl-default");
+
+        long ttl = StpUtil.stpLogic.getTokenTimeout(token);
+        assertTrue(ttl > 0 && ttl <= 300, "Expected configured finite TTL, got " + ttl);
+    }
+
+    @Test
+    void explicitPermanentAndFiniteTimeoutsOverrideSdkTimeout() {
+        SaManager.getConfig().setTimeout(300);
+        String permanentToken = subject().login(AuthRequest.of("ttl-permanent")
+                .setSessionConfig(new AuthSessionConfig().setTimeout(-1)));
+        String finiteToken = subject().login(AuthRequest.of("ttl-finite")
+                .setSessionConfig(new AuthSessionConfig().setTimeout(600)));
+
+        assertEquals(SaTokenDao.NEVER_EXPIRE, StpUtil.stpLogic.getTokenTimeout(permanentToken));
+        long finiteTtl = StpUtil.stpLogic.getTokenTimeout(finiteToken);
+        assertTrue(finiteTtl > 300 && finiteTtl <= 600, "Expected explicit finite TTL, got " + finiteTtl);
+    }
+
+    @Test
+    void providerUsesRegisteredRealmForSessionsAndAccountOperations() {
+        String realm = "lifecycle-registered-realm";
+        String loginId = "lifecycle-shared-account";
+        StpLogic realmLogic = new StpLogic(realm);
+        try {
+            Subject realmSubject = new SaTokenSubjectProvider().getSubject(realm);
+            String realmToken = realmSubject.login(AuthRequest.of(loginId)
+                    .setPrincipal(principal(loginId).setUserId("realm-user")));
+            String defaultToken = login(loginId);
+
+            assertTrue(realmLogic.isLogin(loginId));
+            assertEquals("realm-user", realmSubject.getPrincipalByLoginId(loginId).getUserId());
+            assertNull(realmSubject.verify(defaultToken));
+            assertNull(subject().verify(realmToken));
+            realmSubject.disable(loginId, 60);
+            assertTrue(realmSubject.isDisabled(loginId));
+            assertFalse(subject().isDisabled(loginId));
+            realmSubject.untieDisable(loginId);
+            assertFalse(realmSubject.isDisabled(loginId));
+            realmSubject.logout(loginId);
+            assertNull(realmSubject.verify(realmToken));
+            assertNotNull(subject().verify(defaultToken));
+        } finally {
+            SaManager.removeStpLogic(realm);
+        }
+    }
+
+    @Test
+    void trustedDeviceLookupUsesTheSelectedRealmAndLoginAccount() {
+        String realm = "lifecycle-device-realm";
+        String loginId = "lifecycle-device-account";
+        String realmDeviceId = "lifecycle-realm-device";
+        String defaultDeviceId = "lifecycle-default-device";
+        try {
+            Subject realmSubject = new SaTokenSubjectProvider().getSubject(realm);
+            subject().login(AuthRequest.of(loginId).setPrincipal(principal(loginId))
+                    .setSessionConfig(new AuthSessionConfig().setDeviceId(defaultDeviceId)));
+            realmSubject.login(AuthRequest.of(loginId).setPrincipal(principal(loginId))
+                    .setSessionConfig(new AuthSessionConfig().setDeviceId(realmDeviceId)));
+
+            assertTrue(realmSubject.isTrustDeviceId(realmDeviceId));
+            assertTrue(realmSubject.isTrustDeviceId(loginId, realmDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId(defaultDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId(loginId, defaultDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId("user-" + loginId, realmDeviceId));
+            assertTrue(subject().isTrustDeviceId(loginId, defaultDeviceId));
+            assertFalse(subject().isTrustDeviceId(loginId, realmDeviceId));
+        } finally {
+            SaManager.removeStpLogic(realm);
+        }
     }
 }

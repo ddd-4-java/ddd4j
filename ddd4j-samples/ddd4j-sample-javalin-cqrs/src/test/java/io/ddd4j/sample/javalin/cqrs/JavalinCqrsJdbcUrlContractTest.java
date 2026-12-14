@@ -110,4 +110,10 @@ class JavalinCqrsJdbcUrlContractTest {
             }
         }
     }
+
+    /** 仅含不换行空格的配置与缺失 URL 一样，使启动进程非零退出。 */
+    @Test
+    void refusesNonBreakingSpaceJdbcUrlWithoutFallingBackToMemory() throws Exception {
+        assertStartupFailure("\u00a0", "缺少环境变量 CATALOG_JDBC_URL");
+    }
 }

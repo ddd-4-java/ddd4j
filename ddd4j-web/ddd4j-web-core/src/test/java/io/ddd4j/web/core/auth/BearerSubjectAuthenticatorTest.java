@@ -24,7 +24,7 @@ import io.ddd4j.web.core.context.WebRequestContext;
 import io.ddd4j.web.core.context.WebContextScope;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
-import java.util.Set;
+import java.util.Collections;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.subject.Subject;
@@ -114,9 +114,9 @@ class BearerSubjectAuthenticatorTest {
         InMemorySubjectProvider provider = new InMemorySubjectProvider(backend);
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, provider);
         String first = backend.login(AuthRequest.of("runtime-a").setPrincipal(new AuthPrincipal()
-                .setLoginId("runtime-a").setPerms(Set.of("read"))));
+                .setLoginId("runtime-a").setPerms(Collections.singleton("read"))));
         String second = backend.login(AuthRequest.of("runtime-b").setPrincipal(new AuthPrincipal()
-                .setLoginId("runtime-b").setPerms(Set.of("write"))));
+                .setLoginId("runtime-b").setPerms(Collections.singleton("write"))));
         try {
             BearerSubjectAuthenticator authenticator = new BearerSubjectAuthenticator();
             Subject a = authenticator.authenticateSubject("Bearer " + first).subject();

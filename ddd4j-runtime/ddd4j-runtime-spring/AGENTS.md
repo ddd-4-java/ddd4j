@@ -8,7 +8,7 @@
 
 Spring Bean 发现、命令事务与投影调度。Spring MVC 与 WebFlux 共用这个运行时。Spring Framework 的 SPI 实现和配置留在本模块，Spring Boot 自动装配由外部 starter 承担，见[模块边界说明](README.md)。
 
-本指南适用于 2.0.x（JDK 17、Spring 6）。配置入口见 [SpringCoreConfig](src/main/java/io/ddd4j/spring/config/SpringCoreConfig.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
+按[三线兼容与依赖维护](../../AGENTS.md#dependency-guide)核对目标发行线的 JDK 和宿主 API。配置入口见 [SpringCoreConfig](src/main/java/io/ddd4j/spring/config/SpringCoreConfig.java)，依赖与作用域见[模块 POM](pom.xml)。命令路由与投影算法复用 `ddd4j-core`，本模块负责容器适配及资源管理。
 
 ```mermaid
 flowchart TB
@@ -31,11 +31,11 @@ flowchart TB
 
 | 修改范围 | 源码入口 | 先确认的行为 |
 |---|---|---|
-| 缺省 Bean 条件 | [MissingBeanCondition](src/main/java/io/ddd4j/spring/config/MissingBeanCondition.java) | 命令总线、投影调度器和管理器共用注册阶段判断。保留各自的 `@Conditional` 类型，不提前初始化 FactoryBean |
+| 缺省 Bean 条件 | [MissingBeanCondition](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/config/MissingBeanCondition.java) | 命令总线、投影调度器和管理器共用注册阶段判断。保留各自的 `@Conditional` 类型，不提前初始化 FactoryBean |
 | 基础配置 | [SpringCoreConfig](src/main/java/io/ddd4j/spring/config/SpringCoreConfig.java)、[SpringCommandConfig](src/main/java/io/ddd4j/spring/config/SpringCommandConfig.java)、[SpringProjectionConfig](src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java) | 基础 SPI、单例完成后的命令发现、投影调度分开装配 |
 | 上下文和注解 | [SpringContextBridge](src/main/java/io/ddd4j/spring/context/SpringContextBridge.java)、[AnnotationFusionVerifier](src/main/java/io/ddd4j/spring/annotation/AnnotationFusionVerifier.java) | 检查上下文桥接、组合注解和扫描范围 |
-| 投影位置 | [JpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepository.java)、[SpringJpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java) | 先确定实际实体与 Spring Data 仓储，再检查位置转换 |
-| 事件交付 | [SpringMQDeliveryConfig](src/main/java/io/ddd4j/spring/delivery/SpringMQDeliveryConfig.java)、[SpringMQInboxStore](src/main/java/io/ddd4j/spring/delivery/SpringMQInboxStore.java)、[SpringOutboxDispatcher](src/main/java/io/ddd4j/spring/delivery/SpringOutboxDispatcher.java) | 区分消息装配、去重记录与待发送事件的调度 |
+| 投影位置 | [JpaProjectionPositionRepository](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepository.java)、[SpringJpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java) | 先确定实际实体与 Spring Data 仓储，再检查位置转换 |
+| 事件交付 | [SpringMQDeliveryConfig](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/delivery/SpringMQDeliveryConfig.java)、[SpringMQInboxStore](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/delivery/SpringMQInboxStore.java)、[SpringOutboxDispatcher](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/delivery/SpringOutboxDispatcher.java) | 区分消息装配、去重记录与待发送事件的调度 |
 
 ## 三、本模块的六项职责与行为契约
 
@@ -71,7 +71,7 @@ flowchart TB
 
 显式入口接收已装配的 `ProjectionRunner`，另有两条 Spring Data JPA 位置存储路径。先核对实体扫描范围和实际选中的仓储，再检查首次位置对象转换、保存、重启续读。不得把两个实体包一起扩大扫描。
 
-相关实现见 [SpringProjectionConfig](src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java)、[JpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepository.java)、[SpringJpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java)、[SpringProjectionCommitter](src/main/java/io/ddd4j/spring/projection/SpringProjectionCommitter.java)。
+相关实现见 [SpringProjectionConfig](src/main/java/io/ddd4j/spring/config/SpringProjectionConfig.java)、[JpaProjectionPositionRepository](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/repository/jpa/JpaProjectionPositionRepository.java)、[SpringJpaProjectionPositionRepository](src/main/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionRepository.java)、[SpringProjectionCommitter](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/projection/SpringProjectionCommitter.java)。
 
 ```mermaid
 flowchart TB
@@ -173,16 +173,16 @@ io.ddd4j.spring
 | 变更范围 | 用例入口 | 需要验证的行为 |
 |---|---|---|
 | 命令与事务 | [SpringCommandBusTest](src/test/java/io/ddd4j/spring/command/SpringCommandBusTest.java)、[SpringCommandTransactionTest](src/test/java/io/ddd4j/spring/command/SpringCommandTransactionTest.java) | 发现和显式注册均覆盖成功、业务失败返回及抛异常 |
-| 检查点与事务 | [SpringProjectionCommitterIntegrationTest](src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java)、[SpringJpaProjectionPositionDatabaseTest](src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionDatabaseTest.java) | 已推进时跳过、失败回滚、首次落库和重启续读 |
-| 容器与核心 SPI | [SpringRuntimeContractTest](src/test/java/io/ddd4j/spring/context/SpringRuntimeContractTest.java)、[SpringCoreConfigReadinessContractTest](src/test/java/io/ddd4j/spring/config/SpringCoreConfigReadinessContractTest.java)、[SpringI18nProviderContractTest](src/test/java/io/ddd4j/spring/i18n/SpringI18nProviderContractTest.java) | 上下文恢复、贡献者顺序及消息源 |
-| 投影与可选依赖 | [SpringCqrsRuntimeContractTest](src/test/java/io/ddd4j/spring/projection/SpringCqrsRuntimeContractTest.java)、[SpringOptionalClasspathTest](src/test/java/io/ddd4j/spring/projection/SpringOptionalClasspathTest.java) | 视图启停及可选类路径 |
-| 消息交付 | [SpringMQDeliveryIntegrationTest](src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java)、[SpringMQInboxStoreIntegrationTest](src/test/java/io/ddd4j/spring/delivery/SpringMQInboxStoreIntegrationTest.java) | 按变更范围检查交付和去重记录 |
+| 检查点与事务 | [SpringProjectionCommitterIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java)、[SpringJpaProjectionPositionDatabaseTest](src/test/java/io/ddd4j/spring/repository/legacy/SpringJpaProjectionPositionDatabaseTest.java) | 已推进时跳过、失败回滚、首次落库和重启续读 |
+| 容器与核心 SPI | [SpringRuntimeContractTest](src/test/java/io/ddd4j/spring/context/SpringRuntimeContractTest.java)、[SpringCoreConfigReadinessContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/config/SpringCoreConfigReadinessContractTest.java)、[SpringI18nProviderContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/i18n/SpringI18nProviderContractTest.java) | 上下文恢复、贡献者顺序及消息源 |
+| 投影与可选依赖 | [SpringCqrsRuntimeContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringCqrsRuntimeContractTest.java)、[SpringOptionalClasspathTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringOptionalClasspathTest.java) | 视图启停及可选类路径 |
+| 消息交付 | [SpringMQDeliveryIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java)、[SpringMQInboxStoreIntegrationTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQInboxStoreIntegrationTest.java) | 按变更范围检查交付和去重记录 |
 
 ### 10.2 目录与消费方检查
 
 [布局脚本](../../scripts/test_runtime_package_layout.py) 已接入 [verify 工作流](../../.github/workflows/verify.yml)，检查本模块六项必备职责、已有仓储目录、部分类型归属、空目录、旧包残留与物理路径。第九节中的职责边界、容器发现和资源所有权还需结合源码与本模块用例判断。
 
-调整公开依赖时核对[本模块独立消费 POM](../ddd4j-runtime-testkit/src/test/resources/convergence-consumers/spring/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
+调整公开依赖时核对[本模块独立消费 POM](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/spring/new/pom.xml)，避免聚合工程的测试类路径掩盖遗漏。
 
 ### 10.3 验证命令
 

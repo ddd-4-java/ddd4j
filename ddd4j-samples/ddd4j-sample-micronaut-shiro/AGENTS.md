@@ -2,7 +2,7 @@
 
 ## 传播的是本次 Shiro Subject
 
-[NativeAuthFilter](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthFilter.java) 取 Bearer 凭据，在 Micronaut 的 `PropagatedContext` 中放入 [NativeContext](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeContext.java)，再执行权限判断及下游交易。[NativeSubjectConfiguration](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeSubjectConfiguration.java) 接入核心主体门面。容器中持有同一个 provider，每个请求仍应恢复自己的原生 Subject。
+[NativeAuthFilter](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthFilter.java) 取 Bearer 凭据，在 Micronaut 的 `PropagatedContext` 中放入 [NativeContext](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeContext.java)，再执行权限判断及下游交易。[NativeSubjectConfiguration](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeSubjectConfiguration.java) 接入核心主体门面。容器中持有同一个 provider，每个请求仍应恢复自己的原生 Subject。
 
 [AuthenticationController](src/main/java/io/ddd4j/sample/micronaut/shiro/AuthenticationController.java) 的登录产生可用于后续请求的凭据，登出使其失效。遇到一个用户看到另一个用户身份，先追传播元素在进入/退出线程时怎样绑定和恢复，再看 Realm 中的权限数据。不要在共享交易方法里重新登录。
 
@@ -14,7 +14,7 @@
 
 | 源码入口 | 维护时关注的行为 |
 |---|---|
-| [NativeAuthFilter](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthFilter.java) | 从请求进入过滤器到放行或拒绝，核对请求方法、路由及 Bearer 凭据。 |
+| [NativeAuthFilter](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-micronaut-shiro/src/main/java/io/ddd4j/sample/micronaut/shiro/NativeAuthFilter.java) | 从请求进入过滤器到放行或拒绝，核对请求方法、路由及 Bearer 凭据。 |
 | [NativeContext](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeContext.java) | 跟踪原生主体在请求内的建立及恢复。复用线程后身份错误时，保留前一请求的退出路径。 |
 | [NativeSubjectConfiguration](src/main/java/io/ddd4j/sample/micronaut/shiro/NativeSubjectConfiguration.java) | 从 Micronaut 装配追到实际提供当前主体的后端。 |
 

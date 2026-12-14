@@ -46,6 +46,39 @@ class ThreeLineInventoryTest(unittest.TestCase):
         result, _ = self.run_checker("inventory")
         self.assertNotEqual(0, result.returncode)
 
+    def test_common_package_move_still_requires_each_physical_source(self):
+        base = "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/"
+        old, new = base + "Ddd4jGuiceModule.java", base + "module/GuiceDddModule.java"
+        source = "package io.ddd4j.guice.module;\nclass GuiceDddModule {}"
+        for root in self.roots:
+            self.write(root, new, source)
+        policy = json.loads(self.policy.read_text())
+        policy["runtimePackageMovesOnJdk17"] = {old: new}
+        policy["runtimePackageMovesOnAllLines"] = [old]
+        evidence = ("ddd4j-runtime/ddd4j-runtime-guice/src/test/java/"
+                    "io/ddd4j/guice/GuiceRuntimeModuleTest.java")
+        test = "package io.ddd4j.guice;\nclass GuiceRuntimeModuleTest {}"
+        for root in self.roots:
+            self.write(root, evidence, test)
+        policy["platformSyntaxMappings"] = [{
+            "path": old, "sourceSha256": [hashlib.sha256(source.encode()).hexdigest()] * 3,
+            "evidence": evidence, "testSha256": hashlib.sha256(test.encode()).hexdigest(),
+            "reason": "Guice modules use the same package on all three lines",
+        }]
+        self.policy.write_text(json.dumps(policy))
+
+        result, _ = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+
+        self.write(self.roots[0], old, "package io.ddd4j.guice;\nclass Ddd4jGuiceModule {}")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("invalid runtime package", result.stderr)
+        (self.roots[0] / old).unlink()
+
+        self.write(self.roots[2], new, "package io.ddd4j.guice.module;\nclass WrongModule {}")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("invalid renamed class", result.stderr)
+
     def test_inherited_web_contract_requires_each_line_contract_hash(self):
         test = "ddd4j-web/demo/src/test/java/example/AdapterWebContractTest.java"
         contract = "ddd4j-web/testkit/src/main/java/example/AbstractWebContractTest.java"
@@ -229,6 +262,27 @@ class ThreeLineInventoryTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("stale platform tool script", result.stderr)
 
+    def test_sample_observer_requires_exact_provider_and_only_current_namespace(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        prefix = "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/resources/META-INF/services/"
+        legacy = prefix + "javax.enterprise.inject.spi.Extension"
+        modern = prefix + "jakarta.enterprise.inject.spi.Extension"
+        provider = "io.ddd4j.sample.helidon.cqrs.HelidonCatalogCqrsHttpTest$TradeEventObserverExtension\n"
+        self.write(self.roots[0], legacy, provider)
+        for root in self.roots[1:]:
+            self.write(root, modern, provider)
+        for path in (legacy, modern):
+            self.assertTrue(checker.helidon_cdi_service_platform_match(path, self.roots, {}))
+        self.write(self.roots[1], legacy, provider)
+        self.assertFalse(checker.helidon_cdi_service_platform_match(modern, self.roots, {}))
+        (self.roots[1] / legacy).unlink()
+        self.write(self.roots[2], modern, provider + "other.Extension\n")
+        self.assertFalse(checker.helidon_cdi_service_platform_match(legacy, self.roots, {}))
+        (self.roots[2] / modern).unlink()
+        self.assertFalse(checker.helidon_cdi_service_platform_match(modern, self.roots, {}))
+
     def test_helidon_cdi_service_descriptor_tracks_namespace_without_missing_provider(self):
         prefix = "ddd4j-runtime/ddd4j-runtime-helidon/src/main/resources/META-INF/services/"
         legacy = prefix + "javax.enterprise.inject.spi.Extension"
@@ -256,6 +310,58 @@ class ThreeLineInventoryTest(unittest.TestCase):
         (self.roots[1] / modern).unlink()
         self.assertEqual("OPEN", status(legacy))
         self.assertEqual("OPEN", status(modern))
+
+    def test_helidon_migration_checks_both_cdi_descriptor_names(self):
+        base = "ddd4j-runtime/ddd4j-runtime-helidon/src/"
+        old = base + "main/java/io/ddd4j/helidon/Ddd4jHelidonExtension.java"
+        new = base + "main/java/io/ddd4j/helidon/extension/Ddd4jHelidonExtension.java"
+        services = base + "main/resources/META-INF/services/"
+        legacy = services + "javax.enterprise.inject.spi.Extension"
+        modern = services + "jakarta.enterprise.inject.spi.Extension"
+        provider = "io.ddd4j.helidon.extension.Ddd4jHelidonExtension"
+        for root, descriptor in zip(self.roots, (legacy, modern, modern)):
+            self.write(root, new, "package io.ddd4j.helidon.extension;\nclass Ddd4jHelidonExtension {}")
+            self.write(root, descriptor, provider + "\n")
+        policy = json.loads(self.policy.read_text())
+        policy["runtimePackageMovesOnJdk17"] = {old: new}
+        policy["runtimePackageMovesOnAllLines"] = [old]
+        self.policy.write_text(json.dumps(policy))
+
+        result, output = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = json.loads((output / "inventory.json").read_text())["differences"]
+        self.assertEqual("PLATFORM_ADAPTED", next(row["status"] for row in rows if row["path"] == legacy))
+        self.write(self.roots[0], legacy, "io.ddd4j.helidon.Ddd4jHelidonExtension\n")
+        result, output = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+        rows = json.loads((output / "inventory.json").read_text())["differences"]
+        self.assertEqual("OPEN", next(row["status"] for row in rows if row["path"] == legacy))
+
+    def test_runtime_retirement_checks_replacement_and_rejects_old_sources(self):
+        base = "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/"
+        old = base + "i18n/I18nHelper.java"
+        new = base + "i18n/QuarkusI18nProvider.java"
+        replacement = "package io.ddd4j.quarkus.i18n;\nclass QuarkusI18nProvider {}"
+        for root in self.roots:
+            self.write(root, new, replacement)
+        policy = json.loads(self.policy.read_text())
+        policy["runtimeRetirementsOnJdk17"] = [{
+            "path": old, "replacementOnJdk17": new, "replacedOn": ["8", "17", "21"],
+            "sha256ByJdk": dict.fromkeys(("8", "17", "21"), hashlib.sha256(replacement.encode()).hexdigest()),
+            "reason": "All runtime lines share the same replacement",
+        }]
+        self.policy.write_text(json.dumps(policy))
+        result, _ = self.run_checker("inventory")
+        self.assertEqual(0, result.returncode, result.stderr)
+
+        self.write(self.roots[0], new, replacement + "\n// changed")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("stale JDK 8 runtime retirement evidence", result.stderr)
+
+        self.write(self.roots[0], new, replacement)
+        self.write(self.roots[2], old, "class I18nHelper {}")
+        result, _ = self.run_checker("inventory")
+        self.assertIn("retired runtime source on JDK 21", result.stderr)
 
     def test_known_cdi_descriptors_allow_only_namespace_and_schema_transition(self):
         paths = {
@@ -1137,6 +1243,26 @@ class ThreeLineInventoryTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn(f"invalid platform build config mapping: {neighbor}", result.stderr)
 
+    def test_basic_quarkus_sample_only_excludes_legacy_projection_beans(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        path = checker.BASIC_QUARKUS_CONFIG
+        current = "ddd4j.quarkus.web.bearer-required=false\n"
+        for root in self.roots:
+            self.write(root, path, current)
+        self.write(self.roots[0], path, current + checker.LEGACY_QUARTZ_SUFFIX)
+        self.assertTrue(checker.basic_quarkus_config_matches(self.roots))
+        for change in ("quarkus.arc.exclude-types=example.Other\n",
+                       "ddd4j.quarkus.cqrs.projection.mode=durable\n"):
+            self.write(self.roots[0], path, current + checker.LEGACY_QUARTZ_SUFFIX + change)
+            self.assertFalse(checker.basic_quarkus_config_matches(self.roots))
+        self.write(self.roots[0], path, current + checker.LEGACY_QUARTZ_SUFFIX)
+        self.write(self.roots[2], path, current + "other.setting=true\n")
+        self.assertFalse(checker.basic_quarkus_config_matches(self.roots))
+        (self.roots[1] / path).unlink()
+        self.assertFalse(checker.basic_quarkus_config_matches(self.roots))
+
     def test_quarkus_cqrs_packaged_config_requires_exact_path_and_hashes(self):
         path = "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/main/resources/application.properties"
         neighbor = path.replace("sample-quarkus-cqrs", "sample-quarkus")
@@ -1781,7 +1907,7 @@ class ThreeLineInventoryTest(unittest.TestCase):
 
     def test_jdk21_container_and_webflux_test_api_adaptations_are_exact(self):
         cases = [
-            ("ddd4j-data/ddd4j-data-event-store-jdbi/src/test/java/io/ddd4j/data/event/store/jdbi/MysqlEventStoreContainerSupport.java", [
+            ("ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/MysqlEventStoreContainerSupport.java", [
                 ("import org.testcontainers.containers.MySQLContainer;", "import org.testcontainers.mysql.MySQLContainer;"),
                 ("static final MySQLContainer<?> MYSQL = new MySQLContainer<>(", "static final MySQLContainer MYSQL = new MySQLContainer("),
             ]),

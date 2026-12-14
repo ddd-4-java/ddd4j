@@ -56,7 +56,7 @@ class JpaMQDeliveryStorePostgresIT {
 
     @BeforeEach
     void setUp() {
-        entityManagerFactory = Persistence.createEntityManagerFactory("ddd4j-mq-delivery-test", Map.of(
+        entityManagerFactory = Persistence.createEntityManagerFactory("ddd4j-data-mq-store-test", Map.of(
                 "jakarta.persistence.jdbc.driver", "org.postgresql.Driver",
                 "jakarta.persistence.jdbc.url", POSTGRES.getJdbcUrl(),
                 "jakarta.persistence.jdbc.user", POSTGRES.getUsername(),

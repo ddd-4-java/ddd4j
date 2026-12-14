@@ -37,6 +37,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -577,7 +578,7 @@ class OrderR2dbcTest {
             row.setId(order.id());
             row.setOrderNo(order.number);
             row.setOrderState(order.state);
-            row.setCreatedBy(order.id() == null ? 11 : 99);
+            row.setCreatedBy(Objects.isNull(order.id()) ? 11 : 99);
             row.setCreatedTime(CREATED);
             row.setUpdatedBy(order.actor);
             return row;

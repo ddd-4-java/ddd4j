@@ -25,7 +25,7 @@ class JpaMQStoreMysqlIT {
     @Test
     void jpaReadsAndWritesTheSameSchemaAsJdbc() {
         Instant now = Instant.parse("2026-12-02T10:00:00Z");
-        try (EntityManagerFactory factory = Persistence.createEntityManagerFactory("ddd4j-mq-delivery-test", Map.of(
+        try (EntityManagerFactory factory = Persistence.createEntityManagerFactory("ddd4j-data-mq-store-test", Map.of(
                 "jakarta.persistence.jdbc.driver", "com.mysql.cj.jdbc.Driver",
                 "jakarta.persistence.jdbc.url", MYSQL.getJdbcUrl(),
                 "jakarta.persistence.jdbc.user", MYSQL.getUsername(),

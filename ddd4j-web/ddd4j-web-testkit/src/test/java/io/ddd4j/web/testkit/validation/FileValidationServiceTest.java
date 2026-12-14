@@ -14,10 +14,21 @@
  */
 package io.ddd4j.web.testkit.validation;
 
-import io.github.easy4j.validation.file.*;
-import org.apache.poi.poifs.filesystem.POIFSFileSystem;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.util.Arrays;
+
+import io.github.easy4j.validation.file.DefaultUploadFile;
+import io.github.easy4j.validation.file.FileValidationService;
+import io.github.easy4j.validation.file.FileValidationPolicy;
+import io.github.easy4j.validation.file.FileValidationFailure;
+import io.github.easy4j.validation.file.FileValidationResult;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.commons.io.IOUtils;
+import java.io.InputStream;
+import java.util.Objects;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -27,21 +38,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-/**
- * 通过 <code>FileValidationResult.valid()</code>、<code>FileValidationResult.invalid()</code>、<code>validate()</code> 验证 <code>FileValidationService</code> 的运行行为。
- */
+/** \u901a\u8fc7 <code>FileValidationResult.valid()</code>\u3001<code>FileValidationResult.invalid()</code>\u3001<code>validate()</code> \u9a8c\u8bc1 <code>FileValidationService</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
 class FileValidationServiceTest {
 
-    /**
-     * 当前测试调用或验证生命周期的应用服务。
-     */
+    /** \u5f53\u524d\u6d4b\u8bd5\u8c03\u7528\u6216\u9a8c\u8bc1\u751f\u547d\u5468\u671f\u7684\u5e94\u7528\u670d\u52a1\u3002 */
     private final FileValidationService service = new FileValidationService();
 
-    /**
-     * 验证<code>FileValidationResult.valid(null).toString()</code> 包含 <code>"valid=true"</code>、<code>"failure=null"</code>、<code>"detectedType=null"</code>，<code>FileValidationResult.invalid(FileValidationFailure.EMPTY, null).toString()</code> 包含 <code>"valid=false"</code>、<code>"failure=EMPTY"</code>、<code>"detectedType=null"</code>。
-     */
+    /** \u9a8c\u8bc1<code>FileValidationResult.valid(null).toString()</code> \u5305\u542b <code>"valid=true"</code>\u3001<code>"failure=null"</code>\u3001<code>"detectedType=null"</code>\uff0c<code>FileValidationResult.invalid(FileValidationFailure.EMPTY, null).toString()</code> \u5305\u542b <code>"valid=false"</code>\u3001<code>"failure=EMPTY"</code>\u3001<code>"detectedType=null"</code>\u3002 */
     @Test
     void valueStringIncludesFieldNamesForSuccessAndFailure() {
         assertThat(FileValidationResult.valid(null).toString()).contains("valid=true", "failure=null", "detectedType=null");
@@ -50,9 +53,8 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 在测试框架中执行 <code>validate()</code>、<code>ooxml()</code>、<code>ole()</code>，验证该场景。
-     *
-     * @throws IOException 读取或写入测试数据时发生 I/O 错误
+     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>validate()</code>\u3001<code>ooxml()</code>\u3001<code>ole()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
+     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     @Test
     void shouldValidateSupportedDocumentSignatures() throws IOException {
@@ -67,9 +69,8 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 验证<code>renamed.getFailure()</code> 等于 <code>FileValidationFailure.SIGNATURE_MISMATCH</code>，<code>executable.getFailure()</code> 等于 <code>FileValidationFailure.SIGNATURE_MISMATCH</code>。
-     *
-     * @throws IOException 读取或写入测试数据时发生 I/O 错误
+     * \u9a8c\u8bc1<code>renamed.getFailure()</code> \u7b49\u4e8e <code>FileValidationFailure.SIGNATURE_MISMATCH</code>\uff0c<code>executable.getFailure()</code> \u7b49\u4e8e <code>FileValidationFailure.SIGNATURE_MISMATCH</code>\u3002
+     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     @Test
     void shouldRejectRenamedAndUnsupportedFiles() throws IOException {
@@ -82,9 +83,7 @@ class FileValidationServiceTest {
         assertThat(executable.getFailure()).isEqualTo(FileValidationFailure.SIGNATURE_MISMATCH);
     }
 
-    /**
-     * 验证<code>service.validate(null, optional).isValid()</code>为真，<code>service.validate(file("report.pdf", "application/pdf", new byte[0]), policy()).getFailure()</code> 等于 <code>FileValidationFailure.EMPTY</code>，<code>service.validate(file("report.pdf", "application/pdf", new byte[]{1, 2}), oneByte).getFailure()</code> 等于 <code>FileValidationFailure.SIZE_EXCEEDED</code>。
-     */
+    /** \u9a8c\u8bc1<code>service.validate(null, optional).isValid()</code>\u4e3a\u771f\uff0c<code>service.validate(file("report.pdf", "application/pdf", new byte[0]), policy()).getFailure()</code> \u7b49\u4e8e <code>FileValidationFailure.EMPTY</code>\uff0c<code>service.validate(file("report.pdf", "application/pdf", new byte[]{1, 2}), oneByte).getFailure()</code> \u7b49\u4e8e <code>FileValidationFailure.SIZE_EXCEEDED</code>\u3002 */
     @Test
     void shouldApplyRequiredAndMaximumSizeRules() {
         FileValidationPolicy optional = policyBuilder().required(false).build();
@@ -98,9 +97,8 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 在测试框架中执行 <code>validate()</code>、<code>malformedOoxml()</code>，验证该场景。
-     *
-     * @throws IOException 读取或写入测试数据时发生 I/O 错误
+     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>validate()</code>\u3001<code>malformedOoxml()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
+     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     @Test
     void shouldRejectMalformedOfficeContainer() throws IOException {
@@ -110,30 +108,27 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 通过 <code>service.validate()</code> 取得当前测试需要的结果。
-     *
-     * @param fileName    传给 <code>service.validate()</code> 的 <code>String</code> 输入
-     * @param contentType 传给 <code>service.validate()</code> 的 <code>String</code> 输入
-     * @param content     传给 <code>service.validate()</code> 的 <code>byte[]</code> 输入
-     * @return 当前测试使用的结果，取自 <code>service.validate(file(fileName, contentType, content), policy())</code>
+     * \u901a\u8fc7 <code>service.validate()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
+     * @param fileName \u4f20\u7ed9 <code>service.validate()</code> \u7684 <code>String</code> \u8f93\u5165
+     * @param contentType \u4f20\u7ed9 <code>service.validate()</code> \u7684 <code>String</code> \u8f93\u5165
+     * @param content \u4f20\u7ed9 <code>service.validate()</code> \u7684 <code>byte[]</code> \u8f93\u5165
+     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>service.validate(file(fileName, contentType, content), policy())</code>
      */
     private FileValidationResult validate(String fileName, String contentType, byte[] content) {
         return service.validate(file(fileName, contentType, content), policy());
     }
 
     /**
-     * 通过 <code>policyBuilder()</code> 取得当前测试需要的结果。
-     *
-     * @return 当前测试使用的结果，取自 <code>policyBuilder().build()</code>
+     * \u901a\u8fc7 <code>policyBuilder()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
+     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>policyBuilder().build()</code>
      */
     private FileValidationPolicy policy() {
         return policyBuilder().build();
     }
 
     /**
-     * 调用 <code>FileValidationPolicy.builder()</code> 执行当前夹具操作。
-     *
-     * @return 提供给后续契约断言的 <code>FileValidationPolicy.Builder</code> 结果
+     * \u8c03\u7528 <code>FileValidationPolicy.builder()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
+     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>FileValidationPolicy.Builder</code> \u7ed3\u679c
      */
     private FileValidationPolicy.Builder policyBuilder() {
         return FileValidationPolicy.builder()
@@ -149,12 +144,11 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 创建 <code>new DefaultUploadFile</code> 供当前测试路径调用。
-     *
-     * @param fileName    用于构造本次返回结果的 <code>String</code> 输入
-     * @param contentType 用于构造本次返回结果的 <code>String</code> 输入
-     * @param content     用于构造本次返回结果的 <code>byte[]</code> 输入
-     * @return 当前测试使用的结果，取自 <code>new DefaultUploadFile("file", fileName, contentType, content.length, ()-&gt;new ByteArrayInputStream(content))</code>
+     * \u521b\u5efa <code>new DefaultUploadFile</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
+     * @param fileName \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>String</code> \u8f93\u5165
+     * @param contentType \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>String</code> \u8f93\u5165
+     * @param content \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>byte[]</code> \u8f93\u5165
+     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new DefaultUploadFile("file", fileName, contentType, content.length, ()-&gt;new ByteArrayInputStream(content))</code>
      */
     private DefaultUploadFile file(String fileName, String contentType, byte[] content) {
         return new DefaultUploadFile("file", fileName, contentType, content.length,
@@ -162,11 +156,10 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 通过 <code>output.toByteArray()</code> 取得当前测试需要的结果。
-     *
-     * @param entries 传给 <code>java.util.Arrays.asList()</code> 的 <code>String[]</code> 输入
-     * @return 当前测试使用的结果，取自 <code>output.toByteArray()</code>
-     * @throws IOException 读取或写入测试数据时发生 I/O 错误
+     * \u901a\u8fc7 <code>output.toByteArray()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
+     * @param entries \u4f20\u7ed9 <code>java.util.Arrays.asList()</code> \u7684 <code>String[]</code> \u8f93\u5165
+     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>output.toByteArray()</code>
+     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     private byte[] ooxml(String... entries) throws IOException {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
@@ -186,11 +179,10 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 通过 <code>outputStream.toByteArray()</code> 取得当前测试需要的结果。
-     *
-     * @param entries 本次调用使用的 <code>String[]</code> 参数 <code>entries</code>
-     * @return 当前测试使用的结果，取自 <code>outputStream.toByteArray()</code>
-     * @throws IOException 读取或写入测试数据时发生 I/O 错误
+     * \u901a\u8fc7 <code>outputStream.toByteArray()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
+     * @param entries \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>String[]</code> \u53c2\u6570 <code>entries</code>
+     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>outputStream.toByteArray()</code>
+     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     private byte[] malformedOoxml(String... entries) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -205,19 +197,23 @@ class FileValidationServiceTest {
     }
 
     /**
-     * 通过 <code>outputStream.toByteArray()</code> 取得当前测试需要的结果。
-     *
-     * @param entryName 传给 <code>fileSystem.getRoot()</code> 的 <code>String</code> 输入
-     * @return 当前测试使用的结果，取自 <code>outputStream.toByteArray()</code>
-     * @throws IOException 读取或写入测试数据时发生 I/O 错误
+     * \u901a\u8fc7 <code>outputStream.toByteArray()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
+     * @param entryName \u4f20\u7ed9 <code>fileSystem.getRoot()</code> \u7684 <code>String</code> \u8f93\u5165
+     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>outputStream.toByteArray()</code>
+     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     private byte[] ole(String entryName) throws IOException {
-        try (POIFSFileSystem fileSystem = new POIFSFileSystem();
-             ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-            fileSystem.getRoot().createDocument(entryName,
-                    new ByteArrayInputStream("content".getBytes(StandardCharsets.UTF_8)));
-            fileSystem.writeFilesystem(outputStream);
-            return outputStream.toByteArray();
+        if ("WordDocument".equals(entryName)) {
+            try (InputStream input = Objects.requireNonNull(
+                    getClass().getResourceAsStream("/validation/empty.doc"), "empty.doc")) {
+                return IOUtils.toByteArray(input);
+            }
+        }
+        try (HSSFWorkbook workbook = new HSSFWorkbook();
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            workbook.createSheet("data").createRow(0).createCell(0).setCellValue("content");
+            workbook.write(output);
+            return output.toByteArray();
         }
     }
 }

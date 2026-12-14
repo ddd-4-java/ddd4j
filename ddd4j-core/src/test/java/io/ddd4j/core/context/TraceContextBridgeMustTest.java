@@ -14,6 +14,7 @@
  */
 package io.ddd4j.core.context;
 
+import io.ddd4j.kit.lang.StrKit;
 import com.alibaba.ttl.threadpool.TtlExecutors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -111,7 +112,7 @@ class TraceContextBridgeMustTest {
     // ========================= Scenario: 无追踪头时新建 =========================
 
     /**
-     * 验证<code>traceId</code>非空，<code>traceId.trim().isEmpty()</code>为假，<code>MDC.get(TraceContextBridge.TRACE_ID_MDC_KEY)</code> 等于 <code>traceId</code>。
+     * 验证<code>traceId</code>非空，去除首尾空格后仍有内容，<code>MDC.get(TraceContextBridge.TRACE_ID_MDC_KEY)</code> 等于 <code>traceId</code>。
      */
     @Test
     void bridgeMustGenerateTraceIdWhenInboundBlank() {
@@ -120,7 +121,7 @@ class TraceContextBridgeMustTest {
         try (TraceContextBridge.Scope ignored = TraceContextBridge.begin("  ")) {
             String traceId = TraceContextBridge.currentTraceId();
             assertNotNull(traceId, "入站为空时必须新生成 traceId");
-            assertFalse(traceId.trim().isEmpty());
+            assertTrue(StrKit.hasLength(traceId.trim()));
             assertEquals(traceId, MDC.get(TraceContextBridge.TRACE_ID_MDC_KEY),
                     "MDC 双写必须与 TTL 上下文一致");
         }

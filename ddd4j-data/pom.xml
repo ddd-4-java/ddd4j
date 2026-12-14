@@ -13,22 +13,24 @@
     <artifactId>ddd4j-data</artifactId>
     <packaging>pom</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>ddd4j 数据抽象聚合：（mybatis / mybatis-plus / panache / jpa / r2dbc）+ JDBC/JPA/R2DBC 消息存储及 crypto/external/logs 扩展。
+    <description>ddd4j 数据抽象聚合：（mybatis / mybatis-plus / panache / jpa / r2dbc）+ 配套事件与消息存储及 crypto/external/logs 扩展。
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <modules>
         <module>ddd4j-data-crypto</module>
         <module>ddd4j-data-event-store-jpa</module>
+        <module>ddd4j-data-event-store-mybatis</module>
+        <module>ddd4j-data-event-store-mybatisplus</module>
         <module>ddd4j-data-event-store-panache</module>
-        <module>ddd4j-data-event-store-jdbi</module>
-        <module>ddd4j-data-event-store-esdb</module>
         <module>ddd4j-data-event-store-r2dbc</module>
         <module>ddd4j-data-external</module>
         <module>ddd4j-data-jpa</module>
         <module>ddd4j-data-logs</module>
-        <module>ddd4j-data-mq-store-jdbc</module>
         <module>ddd4j-data-mq-store-jpa</module>
+        <module>ddd4j-data-mq-store-mybatis</module>
+        <module>ddd4j-data-mq-store-mybatisplus</module>
+        <module>ddd4j-data-mq-store-panache</module>
         <module>ddd4j-data-mq-store-r2dbc</module>
         <module>ddd4j-data-mybatis</module>
         <module>ddd4j-data-mybatisplus</module>

@@ -154,4 +154,27 @@ class SampleHttpTransportTest {
                 Collections.emptyMap(), Collections.emptyMap(), null);
         assertEquals("café", response.body());
     }
+
+    /** 保留 HTTP 成功响应中的不完整 JSON 信封，由调用方处理正文。 */
+    @Test
+    void transportKeepsMalformedEnvelopeResponse() throws IOException {
+        String malformed = "{\"data\":";
+        responseBody.set(malformed);
+        SampleHttpTransport.Response response = SampleHttpTransport.request(url, "GET",
+                Collections.emptyMap(), Collections.emptyMap(), null);
+        assertEquals(200, response.statusCode());
+        assertEquals(malformed, response.body());
+    }
+
+    /** 保留 HTTP 错误状态和不完整 JSON 正文。 */
+    @Test
+    void transportKeepsMalformedBareErrorResponse() throws IOException {
+        String malformed = "{\"error\":";
+        responseBody.set(malformed);
+        status.set(400);
+        SampleHttpTransport.Response response = SampleHttpTransport.request(url, "GET",
+                Collections.emptyMap(), Collections.emptyMap(), null);
+        assertEquals(400, response.statusCode());
+        assertEquals(malformed, response.body());
+    }
 }
