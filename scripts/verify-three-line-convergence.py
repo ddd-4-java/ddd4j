@@ -540,7 +540,7 @@ def verify_quarkus_sample_durable(root, stage, checks, environment):
          "io.ddd4j.sample.quarkus.cqrs.QuarkusCatalogCqrsHttpTest",
          ["nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView"]),
         ("S03-NATIVE-JTA-PROJECTION", "ddd4j-data/ddd4j-data-event-store-panache",
-         "io.ddd4j.data.projection.panache.QuarkusDurableProjectionIT",
+         "io.ddd4j.data.event.store.panache.QuarkusDurableProjectionIT",
          ["historicalPositionFailureRollbackRetryAndSingleScheduler",
           "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"]),
         ("S03-POSTGRESQL-EVENTS", "ddd4j-data/ddd4j-data-event-store-panache",
