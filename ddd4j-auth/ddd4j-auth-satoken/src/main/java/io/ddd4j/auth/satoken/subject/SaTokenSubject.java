@@ -84,7 +84,7 @@ public class SaTokenSubject implements Subject {
     }
 
     /**
-     * 框架无关枚举映射：{@link AuthLogoutMode} -> sa-token 的 {@code SaLogoutMode}。
+     * 框架无关枚举映射：{@link AuthLogoutMode} → sa-token 的 {@code SaLogoutMode}。
      *
      * @param mode DDD4J 注销模式
      * @return 对应的 Sa-Token 注销模式

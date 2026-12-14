@@ -36,17 +36,17 @@ import java.util.Set;
  * {@code io.ddd4j.core.cqrs.command.CommandRegistry}：
  * </p>
  *
- * <pre>{@code
+ * <pre>
  * // 业务侧实现
- * @ApplicationService
- * public class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
- *     @Override
- *     public Set<Class<? extends Command>> supportedCommands() {
+ * {@literal @}ApplicationService
+ * public class CreateOrderCmdExe implements CommandExecutor&lt;CreateOrderCommand&gt; {
+ *     {@literal @}Override
+ *     public Set&lt;Class&lt;? extends Command&gt;&gt; supportedCommands() {
  *         return Set.of(CreateOrderCommand.class);
  *     }
  *
- *     @Override
- *     public R<?> execute(CreateOrderCommand cmd) {
+ *     {@literal @}Override
+ *     public R&lt;?&gt; execute(CreateOrderCommand cmd) {
  *         Order order = new Order(cmd.getOrderId(), cmd.getTotal());
  *         orderRepository.save(order);
  *         return R.ok();
@@ -55,7 +55,7 @@ import java.util.Set;
  *
  * // 框架适配层（Spring/Quarkus/Guice）自动扫描 @ApplicationService
  * // 并注册到 CommandRegistry，按命令类型路由
- * }</pre>
+ * </pre>
  *
  * @param <C> 命令类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>

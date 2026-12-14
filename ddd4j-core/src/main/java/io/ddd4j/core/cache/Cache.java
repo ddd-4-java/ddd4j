@@ -259,7 +259,7 @@ public interface Cache<K, V> {
      * 其他后端（Redis/Caffeine 等）没有原生版本号概念，抛 {@link UnsupportedOperationException}。
      *
      * <p>推荐优先使用带过期时间和操作回调的 {@code compareAndSet} 或
-     * {@link #compareAndSet(K, V, V)}——它们在所有后端上都有严谨实现。
+     * {@link #compareAndSet(Object, Object, Object)}——它们在所有后端上都有严谨实现。
      *
      * @param key             缓存键
      * @param newValue        新值

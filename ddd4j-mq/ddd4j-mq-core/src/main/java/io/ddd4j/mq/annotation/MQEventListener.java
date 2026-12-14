@@ -35,18 +35,18 @@ import java.lang.annotation.*;
  * </ul>
  *
  * <p><b>使用示例</b></p>
- * <pre>{@code
+ * <pre>
  *
- * @MQEventListener(topic = "order", tags = "paid")
+ * {@literal @}MQEventListener(topic = "order", tags = "paid")
  * public void onOrderPaid(OrderPaidEvent event) {
  *     // 消费 order.paid 的消息
  * }
  *
- * @MQEventListener(topic = "order", tags = "paid || shipped -cancelled")
+ * {@literal @}MQEventListener(topic = "order", tags = "paid || shipped -cancelled")
  * public void onOrderActive(OrderEvent event) {
  *     // 消费 paid 或 shipped，排除 cancelled
  * }
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x

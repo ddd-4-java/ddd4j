@@ -40,16 +40,16 @@ import java.util.concurrent.TimeUnit;
  * </ul>
  *
  * <p>使用方式（Quarkus CDI）：
- * <pre>{@code
- * @ApplicationScoped
+ * <pre>
+ * {@literal @}ApplicationScoped
  * public class MetricsProducer {
- *     @Produces
- *     @ApplicationScoped
+ *     {@literal @}Produces
+ *     {@literal @}ApplicationScoped
  *     public ProjectionMetrics projectionMetrics(MeterRegistry registry) {
  *         return new MicrometerProjectionMetrics(registry);
  *     }
  * }
- * }</pre>
+ * </pre>
  *
  * <p>依赖 {@code io.micrometer:micrometer-core}（版本由 quarkus-bom 管理）。
  * 该依赖声明为 {@code optional}，不会传递到业务项目。

@@ -175,6 +175,15 @@
         "17": null,
         "21": null
       }
+    },
+    {
+      "path": "ddd4j-data/ddd4j-data-panache/src/main/resources/META-INF/microprofile-config.properties",
+      "evidence": "Quarkus 1 必须在基础模块索引 JPA 租户行契约，普通宿主不依赖 MQ。Quarkus 3 仅在启用 MQ 时扫描完整 JPA 依赖。",
+      "sha256ByJdk": {
+        "8": "d05f860de456eab9d6d55460da180a6e9c93e4d71c98c4107f8446ee0da2a8b8",
+        "17": null,
+        "21": null
+      }
     }
   ],
   "platformDependencyConfigFiles": [
@@ -2834,7 +2843,7 @@
     {
       "path": "ddd4j-extensions/ddd4j-extension-monitor/src/main/java/io/ddd4j/extension/monitor/channel/wecom/WeComClient.java",
       "sourceSha256": [
-        "5de70ed862439bb9f0789d2f9195b8ff6930befaae172627d7a9be246cae26a5",
+        "9dc014af4fefdf2e92c0e574a56cf4dec179332339e3f9fdb461c2b91988663d",
         "b54a8c78fa389b13e943f217e2b933cffce932306827bf84c7b5e12e641c384f",
         "b54a8c78fa389b13e943f217e2b933cffce932306827bf84c7b5e12e641c384f"
       ],
@@ -3149,7 +3158,7 @@
     {
       "path": "ddd4j-extensions/ddd4j-extension-monitor/src/main/java/io/ddd4j/extension/monitor/channel/dingtalk/DingTalkClient.java",
       "sourceSha256": [
-        "cb061c1db1eb182e652a47de05163d1748a4385105f1837a733ea91cf19567de",
+        "73fa6284156dad6fdc6835807dd01759fd7854126314adcd99a6ad3e1cdede60",
         "2463bdcda59692833445b07c3fabf85cc0fcbd9620395c69294ff2d109b9cfca",
         "2463bdcda59692833445b07c3fabf85cc0fcbd9620395c69294ff2d109b9cfca"
       ],
@@ -3239,9 +3248,9 @@
     {
       "path": "ddd4j-extensions/ddd4j-extension-excel/src/main/java/io/ddd4j/extension/excel/convert/BigDecimalStringConverter.java",
       "sourceSha256": [
-        "4f480091ed7adcb9e0d550c1606b04cf0082c66469f176d14743016a11dd7029",
-        "06c5827bca89e73fb60cfc0bef1e17839deba9355bb3fb8420a10ff24d938007",
-        "06c5827bca89e73fb60cfc0bef1e17839deba9355bb3fb8420a10ff24d938007"
+        "34c0192ba3ef728c90996a7637e900795e6b1bea93157f03bbfb732f982e7c80",
+        "e52055ce13baebbcf11c6c72280d8b153007283a677a015778225c4bb37d3895",
+        "e52055ce13baebbcf11c6c72280d8b153007283a677a015778225c4bb37d3895"
       ],
       "evidence": "ddd4j-extensions/ddd4j-extension-excel/src/test/java/io/ddd4j/extension/excel/convert/ConvertersTest.java",
       "reason": "金额字符串读写由三线相同的 ConvertersTest 7 项覆盖；JDK 8 的传统 instanceof 与高两线模式匹配及 Javadoc 表达差异由源码哈希锁定",
@@ -3329,9 +3338,9 @@
     {
       "path": "ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java",
       "sourceSha256": [
-        "b8ed21b826eb4a6f89eb011ffc1faf9bbdd14e219390db77e5ff669c4dc2c224",
-        "46fbb2bc6a49a04c27220a9927ebea2008559994a1beee6e77e8ace025a96dc7",
-        "46fbb2bc6a49a04c27220a9927ebea2008559994a1beee6e77e8ace025a96dc7"
+        "6bf4324261e3e98d001e086866213afe6687f416ed3cd88fa22aed9b6af6cd5c",
+        "2f75f5d73283580f7d4c6d5a250d6aee8a0dce5189cc5522ff900d4c3af7685f",
+        "2f75f5d73283580f7d4c6d5a250d6aee8a0dce5189cc5522ff900d4c3af7685f"
       ],
       "evidence": "ddd4j-core/src/test/java/io/ddd4j/core/ddd/model/AggregateRootTest.java",
       "testSha256ByJdk": {
@@ -3350,9 +3359,9 @@
     {
       "path": "ddd4j-cache/src/main/java/io/ddd4j/cache/local/CaffeineCache.java",
       "sourceSha256": [
-        "3eae223f67c2f1e1db5cec3fdf185422276fc1441f5916cbe5fc502e3460763a",
-        "cc0d1b57d1ace23d53b37aa3221b0ee16bf8ffc4b0001821574a5f647599943c",
-        "cc0d1b57d1ace23d53b37aa3221b0ee16bf8ffc4b0001821574a5f647599943c"
+        "872eadd7410b73e7fa000ee400309041936111bd61cda0f8e92e6ed2c7dce1b7",
+        "5f606105045107eb7f124e54f4cef091f690d0995ea489dcf9a74a4e3cba3ab0",
+        "5f606105045107eb7f124e54f4cef091f690d0995ea489dcf9a74a4e3cba3ab0"
       ],
       "evidence": "ddd4j-cache/src/test/java/io/ddd4j/cache/local/LocalCacheCasParityTest.java",
       "reason": "三线相同 Caffeine 回调式 CAS 行为；JDK 8 匿名类显式写 GetsResponse<V>，高两线用菱形语法，源码与共同测试均锁定",
@@ -4907,9 +4916,9 @@
     {
       "path": "ddd4j-auth/ddd4j-auth-satoken/src/main/java/io/ddd4j/auth/satoken/subject/SaTokenSubject.java",
       "sourceSha256": [
-        "cd91fca2d0d834024fc4ef37cfd2db19983dafd12ab88d0a5368f49996e24544",
-        "90ef2f3bdb308093f41663201de2a6916db8187c1d2b2272508dabb78249b253",
-        "90ef2f3bdb308093f41663201de2a6916db8187c1d2b2272508dabb78249b253"
+        "23c2a4bc8521097402ec361a3016cbc734487ed6013560ef46c47495f84dd743",
+        "5f49076117f91614983e4401d7e5b77aa36c4913e6a4e5863567726ce918fccc",
+        "5f49076117f91614983e4401d7e5b77aa36c4913e6a4e5863567726ce918fccc"
       ],
       "evidence": "ddd4j-auth/ddd4j-auth-satoken/src/test/java/io/ddd4j/auth/satoken/subject/SaTokenSubjectLifecycleTest.java",
       "testSha256ByJdk": {

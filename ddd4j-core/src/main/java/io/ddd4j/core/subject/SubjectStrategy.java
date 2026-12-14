@@ -26,7 +26,7 @@ import java.util.function.Function;
  *
  * <p>所有核心行为做成 {@link Function} 字段，业务可热替换：
  * <pre>
- * SubjectKit.getStrategy().hasElement = (list, perm) -> list.stream().anyMatch(perm::matches);
+ * SubjectKit.getStrategy().hasElement = (list, perm) {@literal ->} list.stream().anyMatch(perm::matches);
  * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>

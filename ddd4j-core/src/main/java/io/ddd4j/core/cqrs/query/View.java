@@ -43,25 +43,25 @@ import java.util.Collection;
  * </p>
  *
  * <p><b>使用示例</b></p>
- * <pre>{@code
- * @Entity
- * @Table(name = "order_list_view")
+ * <pre>
+ * {@literal @}Entity
+ * {@literal @}Table(name = "order_list_view")
  * public class OrderListView implements View {
- *     @Id private String orderId;
+ *     {@literal @}Id private String orderId;
  *     private String status;
  *     private Money total;
  *
  *     // getters / setters
  *
  *     // 事件处理器（Spring/Quarkus 自动注册）
- *     @EventHandler
+ *     {@literal @}EventHandler
  *     public void on(OrderCreatedEvent event) {
  *         this.orderId = event.getOrderId().asString();
  *         this.status = "PENDING";
  *         this.total = event.getTotal();
  *     }
  * }
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0

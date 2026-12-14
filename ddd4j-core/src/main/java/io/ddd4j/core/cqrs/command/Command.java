@@ -30,13 +30,13 @@ import io.ddd4j.core.api.R;
  * </ul>
  *
  * <p><b>使用示例</b></p>
- * <pre>{@code
+ * <pre>
  * public class CreateOrderCommand implements Command {
  *     private final OrderId orderId;
  *     private final Money total;
- *     private final List<OrderItem> items;
+ *     private final List&lt;OrderItem&gt; items;
  *
- *     public CreateOrderCommand(OrderId orderId, Money total, List<OrderItem> items) {
+ *     public CreateOrderCommand(OrderId orderId, Money total, List&lt;OrderItem&gt; items) {
  *         this.orderId = orderId;
  *         this.total = total;
  *         this.items = List.copyOf(items);
@@ -45,16 +45,16 @@ import io.ddd4j.core.api.R;
  *     // getters
  * }
  *
- * @ApplicationService
- * public class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
- *     @Override
- *     public R<?> execute(CreateOrderCommand cmd) {
+ * {@literal @}ApplicationService
+ * public class CreateOrderCmdExe implements CommandExecutor&lt;CreateOrderCommand&gt; {
+ *     {@literal @}Override
+ *     public R&lt;?&gt; execute(CreateOrderCommand cmd) {
  *         Order order = new Order(cmd.getOrderId(), cmd.getTotal());
  *         orderRepository.save(order);
  *         return R.ok();
  *     }
  * }
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
