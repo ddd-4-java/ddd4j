@@ -1,6 +1,7 @@
 """检查七个运行时的职责目录；只要求已有能力，不创建空包凑齐结构。"""
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 RUNTIME = Path(__file__).resolve().parents[1] / "ddd4j-runtime"
@@ -34,6 +35,18 @@ def has_implementation(directory):
 
 
 class RuntimePackageLayoutTest(unittest.TestCase):
+    def test_default_runtime_suite_includes_unit_and_integration_tests(self):
+        for framework in FRAMEWORKS:
+            with self.subTest(framework=framework):
+                project = ET.parse(RUNTIME / f"ddd4j-runtime-{framework}/pom.xml")
+                plugins = project.findall("./{*}build/{*}plugins/{*}plugin")
+                surefire = [p for p in plugins if p.findtext("{*}artifactId") == "maven-surefire-plugin"]
+                self.assertEqual(1, len(surefire))
+                patterns = {entry.text for entry in surefire[0].findall(
+                    "./{*}configuration/{*}includes/{*}include")}
+                self.assertIn("**/*Test.java", patterns)
+                self.assertIn("**/*IT.java", patterns)
+
     def test_role_packages_contain_implementations(self):
         for framework in FRAMEWORKS:
             root = RUNTIME / f"ddd4j-runtime-{framework}" / "src/main/java/io/ddd4j" / framework
