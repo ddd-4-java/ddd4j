@@ -3,7 +3,7 @@
 DDD4J 让同一个 Java 领域模型在不同框架下执行。以订单支付为例，Javalin 和 Spring 可以采用不同的 HTTP
 入口、认证引擎和事务机制，订单是否可以确认、重复确认返回什么，仍由同一个订单聚合决定。框架提供表达和执行业务的契约，应用拥有业务规则，适配器负责把契约落实到实际容器、数据库和消息系统。更换宿主时，应当能指出哪一段需要重新装配，以及哪段领域代码可以原样使用。
 
-本指南用于维护 `feature/2.0.x`（JDK 17、Spring 6）。首次引入工件看 [README](README.md)。判断某项能力该放在 Core、Data 还是
+本指南适用于三条维护线，示例以 `feature/2.0.x`（JDK 17、Spring 6）为准。首次引入工件看 [README](README.md)。判断某项能力该放在 Core、Data 还是
 runtime，先看 [现行架构与收敛设计](docs/architecture/architecture.md#architecture-convergence-20261118)，再进入目标模块的
 `AGENTS.md`。当前任务的明确要求优先。
 
@@ -322,10 +322,10 @@ bash scripts/check-bom-alignment.sh
 | 分支                    | JDK | Spring 基线 | Spring 适配器命名空间 |
 |-------------------------|-----|-------------|-----------------------|
 | `feature/1.0.x`         | 8   | 5.3.x       | `javax`               |
-| `feature/2.0.x`（本线） | 17  | 6.x         | `jakarta`             |
+| `feature/2.0.x`         | 17  | 6.x         | `jakarta`             |
 | `feature/3.0.x`         | 21  | 7.x         | `jakarta`             |
 
-本线根 POM 的 `revision` 为 `2.0.x.20260630-SNAPSHOT`。Servlet 对应 1.0.x 的 `javax.servlet` 4.x / Java EE 8，以及
+各线工件版本取自当前分支根 [pom.xml](pom.xml) 的 `revision`。Servlet 对应 1.0.x 的 `javax.servlet` 4.x / Java EE 8，以及
 2.0.x、3.0.x 的 `jakarta.servlet` 6.x；Jakarta EE 10 接入方还应核对具体宿主支持的 API 小版本。具体补丁版本、Wrapper、Servlet/JPA
 API 以各线 POM 和 `.mvn/` 为准。其他运行时按各自平台 BOM 核对，不能机械替换全部 `javax` / `jakarta`。
 
