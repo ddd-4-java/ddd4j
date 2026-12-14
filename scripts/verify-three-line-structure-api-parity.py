@@ -333,6 +333,7 @@ def validate_platform_build_config_files(
     allowed = {MQ_PERSISTENCE,
                "ddd4j-samples/ddd4j-sample-spring/src/main/resources/application-catalog-reactive.properties",
                "ddd4j-data/ddd4j-data-mq-store-panache/src/test/resources/application.properties",
+               "ddd4j-data/ddd4j-data-panache/src/main/resources/META-INF/microprofile-config.properties",
                "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/resources/META-INF/microprofile-config.properties",
                "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/resources/application.properties",
                ".mvn/jvm.config", ".mvn/maven.config",

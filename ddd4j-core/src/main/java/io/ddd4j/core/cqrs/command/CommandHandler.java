@@ -28,21 +28,21 @@ import java.lang.annotation.*;
  * 本注解只承担「发现」职责，不携带任何行为。
  *
  * <p><b>使用示例</b></p>
- * <pre>{@code
- * @CommandHandler(CreateOrderCommand.class)
- * public class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
- *     @Override
- *     public Set<Class<? extends Command>> supportedCommands() {
+ * <pre>
+ * {@literal @}CommandHandler(CreateOrderCommand.class)
+ * public class CreateOrderCmdExe implements CommandExecutor&lt;CreateOrderCommand&gt; {
+ *     {@literal @}Override
+ *     public Set&lt;Class&lt;? extends Command&gt;&gt; supportedCommands() {
  *         return Set.of(CreateOrderCommand.class);
  *     }
  *
- *     @Override
- *     public R<?> execute(CreateOrderCommand cmd) {
+ *     {@literal @}Override
+ *     public R&lt;?&gt; execute(CreateOrderCommand cmd) {
  *         // ...
  *         return R.ok();
  *     }
  * }
- * }</pre>
+ * </pre>
  *
  * <p>注解 {@code value} 与 {@code supportedCommands()} 应保持一致；
  * 路由以 {@code supportedCommands()} 为准（与 {@link io.ddd4j.core.cqrs.command.DefaultCommandBus}

@@ -56,7 +56,7 @@ import java.util.stream.Collectors;
 public class InMemoryGoodsRepository implements GoodsRepository, Repository<Goods, Long> {
 
     /**
-     * 内存存储：goodsId -> Goods 聚合根
+     * 内存存储：goodsId → Goods 聚合根
      */
     private final ConcurrentMap<Long, Goods> rows = new ConcurrentHashMap<>();
 

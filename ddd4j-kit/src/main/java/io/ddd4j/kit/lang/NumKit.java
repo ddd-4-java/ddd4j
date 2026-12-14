@@ -186,7 +186,7 @@ public class NumKit extends NumberUtil {
     }
 
     /**
-     * 清除末尾多余的0（如: 1.010 -> 1.01）
+     * 去除小数末尾多余的零，例如将 1.010 转为 1.01。
      *
      * @param value 数字
      * @return 当 value 为 null 时默认返回 0
