@@ -49,7 +49,7 @@ if [[ "$jdk" == 1.8 ]]; then
 
   # Use the consuming JDK 8 line's Jackson family when building the adapters.
   jackson_version=$(
-    python3 - "$root/ddd4j-dependencies/pom.xml" <<'PYTHON'
+    python3 - "$root/pom.xml" <<'PYTHON'
 import sys
 import xml.etree.ElementTree as ET
 print(ET.parse(sys.argv[1]).find("{*}properties/{*}jackson.version").text)

@@ -1134,12 +1134,13 @@ def normalize_api_entries(raw_sets, raw_bridges, mappings):
                 mapped[entry] = entry
                 continue
             module, owner, member, descriptor, generic, exceptions, metadata = entry.split("|", 6)
+            member_key = f"{module}|{owner}|{member}"
             throws = exceptions.removeprefix("throws=")
             normalized_throws = sorted(normalize_descriptor(value, mappings, version)
                                        for value in throws.split(",") if value)
             mapped[entry] = "|".join((module, owner, member,
-                                      normalize_descriptor(descriptor, mappings, version),
-                                      normalize_descriptor(generic, mappings, version),
+                                      normalize_descriptor(descriptor, mappings, version, member_key),
+                                      normalize_descriptor(generic, mappings, version, member_key),
                                       "throws=" + ",".join(normalized_throws), metadata))
         api_sets.append(set(mapped.values()))
         bridge_sets.append({mapped[entry] for entry in bridges})
@@ -1633,7 +1634,7 @@ def production_sources(paths: set[str]) -> set[str]:
     }
 
 
-def normalize_descriptor(value: str, mappings=(), line: str = "") -> str:
+def normalize_descriptor(value: str, mappings=(), line: str = "", member: str = "") -> str:
     """只归一化政策逐项列明的第三方 JVM 类型，不按包前缀放行。"""
     seen = set()
     for mapping in mappings:
@@ -1658,6 +1659,17 @@ def normalize_descriptor(value: str, mappings=(), line: str = "") -> str:
                 raise ValueError(f"own API type cannot be mapped: {java_type}")
         if not line or line not in types:
             raise ValueError(f"mapping {identifier} requires a version line")
+        scope = mapping.get("member")
+        if identifier == "jpa-typed-query-namespace":
+            # 只有 Panache 的事件查询绑定方法跨 JPA 命名空间，不扩大其他接口的允许范围。
+            if (scope != ("ddd4j-data/ddd4j-data-event-store-panache|"
+                          "io/ddd4j/data/event/store/panache/query/StoredEventQuery|bind")
+                    or aliases or types != {"1.0.x": "javax.persistence.TypedQuery",
+                                           "2.0.x": "jakarta.persistence.TypedQuery",
+                                           "3.0.x": "jakarta.persistence.TypedQuery"}):
+                raise ValueError(f"invalid TypedQuery mapping scope: {scope}")
+        if scope is not None and scope != member:
+            continue
         for java_type in [types[line], *aliases.get(line, [])]:
             source = "L" + java_type.replace(".", "/")
             if source in seen:
