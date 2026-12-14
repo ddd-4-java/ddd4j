@@ -309,6 +309,24 @@ def validate_mq_persistence(roots: list[pathlib.Path]) -> None:
         raise ValueError(f"MQ persistence configuration differs: {MQ_PERSISTENCE}")
 
 
+BASIC_QUARKUS_CONFIG = "ddd4j-samples/ddd4j-sample-quarkus/src/main/resources/application.properties"
+LEGACY_QUARTZ_SUFFIX = (
+    "\n# 基础示例只装配商品交易，跳过旧版运行时的 Quartz CDI 组件。\n"
+    "quarkus.arc.exclude-types=io.ddd4j.quarkus.scheduler.QuarkusViewScheduler,"
+    "io.ddd4j.quarkus.projection.QuarkusJpaProjectionService\n"
+)
+
+
+def basic_quarkus_config_matches(roots: list[pathlib.Path]) -> bool:
+    """基础订单样例只允许 Quarkus 1 追加指定的 Quartz 排除项，其他配置逐字节一致。"""
+    try:
+        legacy, current, latest = [(root / BASIC_QUARKUS_CONFIG).read_bytes() for root in roots]
+    except OSError:
+        return False
+    return (bool(current) and current == latest and b"quarkus.arc.exclude-types" not in current
+            and legacy == current + LEGACY_QUARTZ_SUFFIX.encode("utf-8"))
+
+
 def validate_platform_build_config_files(
         mappings: list[dict], snapshots: list[dict[str, str]]) -> dict[str, dict]:
     """只豁免精确锁定的逐线构建配置与框架资源。"""
@@ -317,8 +335,7 @@ def validate_platform_build_config_files(
                "ddd4j-data/ddd4j-data-mq-store-panache/src/test/resources/application.properties",
                "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/resources/META-INF/microprofile-config.properties",
                "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/resources/application.properties",
-               "ddd4j-samples/ddd4j-sample-quarkus/src/main/resources/application.properties",
-                ".mvn/jvm.config", ".mvn/maven.config",
+               ".mvn/jvm.config", ".mvn/maven.config",
                ".mvn/wrapper/maven-wrapper.properties",
                ".mvn/wrapper/MavenWrapperDownloader.java",
                "config/apache-2.0-header.txt",
@@ -1427,6 +1444,9 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
         elif path in dependency_configs:
             status = "PLATFORM_CONFIG"
             evidence = dependency_configs[path]["evidence"]
+        elif path == BASIC_QUARKUS_CONFIG and basic_quarkus_config_matches(roots):
+            status = "PLATFORM_CONFIG"
+            evidence = "Quarkus 1 excludes exactly the two legacy Quartz beans from the basic order sample"
         elif path in build_configs:
             status = "PLATFORM_CONFIG"
             evidence = build_configs[path]["evidence"]
