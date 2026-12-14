@@ -19,17 +19,19 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 Spring Bean 工具保留已有的边界输入语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringBeanUtilityCompatibilityTest {
 
+    /**
+     * 列名转换延续既有空值规则。
+     */
     @Test
     void convertsColumnNamesWithLegacyEmptyValueRules() {
         assertEquals("userName", BeanKit.changeColumnToFieldName("USER_NAME"));
@@ -39,12 +41,18 @@ class SpringBeanUtilityCompatibilityTest {
         assertThrows(NullPointerException.class, () -> BeanKit.changeColumnToFieldName(null));
     }
 
+    /**
+     * 拼接时保留空元素的位置和分隔符。
+     */
     @Test
     void keepsNullElementsAndSeparatorsWhenJoining() {
         assertEquals("", BeanKit.listToString(null));
         assertEquals("'a'null'null'", BeanKit.listToString(Arrays.asList("a", null), null, "'"));
     }
 
+    /**
+     * 空的 Optional 按空值处理。
+     */
     @Test
     void treatsEmptyOptionalAsEmpty() {
         assertTrue(BeanKit.isEmpty(Optional.empty()));

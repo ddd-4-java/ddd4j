@@ -6,6 +6,9 @@ import java.util.Collection;
 
 /**
  * Helidon 视图适配器；手动 SE 与 MP 生命周期均委派共享管理器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class HelidonProjectionViewManager implements ViewManager {
     /**

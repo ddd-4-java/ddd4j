@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 实际启动原生 HTTP/凭证/权限/退出及工作线程清理；不创建 Subject 替身。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeAuthHttpTest {

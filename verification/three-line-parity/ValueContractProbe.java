@@ -29,7 +29,9 @@ import java.util.Objects;
  * 跨版本真实值对象契约探针：只使用 JDK，不替换业务实现。
  */
 public final class ValueContractProbe {
-    /** 探针运行期间记录的契约断言失败次数。 */
+    /**
+     * 探针运行期间记录的契约断言失败次数。
+     */
     private static int failures;
 
     /**
@@ -70,11 +72,11 @@ public final class ValueContractProbe {
     /**
      * 验证一个值对象在正常值及空值下的访问器和相等性行为。
      *
-     * @param name 类型的全限定名
-     * @param types 构造器形参类型
-     * @param values 首个样本的构造实参
+     * @param name       类型的全限定名
+     * @param types      构造器形参类型
+     * @param values     首个样本的构造实参
      * @param nullValues 含空值的构造实参
-     * @param getters 各属性对应的访问器名
+     * @param getters    各属性对应的访问器名
      * @throws Exception 无法加载类型、创建样本或调用访问器
      */
     private static void check(String name, Class<?>[] types, Object[] values,
@@ -137,7 +139,7 @@ public final class ValueContractProbe {
      * 断言条件成立，失败时累计计数并输出诊断。
      *
      * @param condition 要验证的条件
-     * @param message 失败时写入标准错误的信息
+     * @param message   失败时写入标准错误的信息
      */
     private static void require(boolean condition, String message) {
         if (!condition) {
@@ -149,7 +151,7 @@ public final class ValueContractProbe {
     /**
      * 为受支持的字段类型构造一个不同值，用于检验相等性判断。
      *
-     * @param type 构造器参数类型
+     * @param type  构造器参数类型
      * @param value 原始参数值
      * @return 与原始参数不同的测试值
      */

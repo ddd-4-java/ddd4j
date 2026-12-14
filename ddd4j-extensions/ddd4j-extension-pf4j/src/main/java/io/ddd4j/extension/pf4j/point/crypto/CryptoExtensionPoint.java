@@ -17,27 +17,30 @@ package io.ddd4j.extension.pf4j.point.crypto;
 import org.pf4j.ExtensionPoint;
 
 /**
- * 类型说明。
+ * 加解密（Crypto）扩展点。
+ *
+ * <p>插件实现该接口，为主控提供明文加密与密文解密能力。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 public interface CryptoExtensionPoint extends ExtensionPoint {
 
     /**
-     * 使用指定密钥对明文做加密。
+     * 加密明文。
      *
-     * @param source    待加密的明文
-     * @param secretKey 加密密钥
-     * @return 加密后的密文
+     * @param source    待加密明文
+     * @param secretKey 密钥
+     * @return 密文
      */
     String encrypt(String source, Object secretKey);
 
     /**
-     * 使用指定密钥对密文做解密。
+     * 解密密文。
      *
-     * @param source    待解密的密文
-     * @param secretKey 解密密钥
-     * @return 解密后的明文
+     * @param source    待解密密文
+     * @param secretKey 密钥
+     * @return 明文
      */
     String decrypt(String source, Object secretKey);
 

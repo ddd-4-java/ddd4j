@@ -30,6 +30,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 通过 <code>mock()</code>、<code>environment.getProperty()</code>、<code>eq()</code> 验证 <code>PublicPathPolicyContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PublicPathPolicyContractTest {
 

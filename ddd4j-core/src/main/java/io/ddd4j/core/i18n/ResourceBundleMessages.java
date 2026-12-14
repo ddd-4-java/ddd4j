@@ -14,23 +14,28 @@
  */
 package io.ddd4j.core.i18n;
 
-import java.util.Locale;
-import java.util.MissingResourceException;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 
-/** 七种运行时共用的 i18n/messages 资源读取和 printf 参数格式化规则。 */
+/**
+ * 七种运行时共用的 i18n/messages 资源读取和 printf 参数格式化规则。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class ResourceBundleMessages {
 
+    /**
+     * 通过静态入口查找资源包中的消息。
+     */
     private ResourceBundleMessages() {
     }
 
     /**
      * 使用相同语言查找资源并格式化参数，缺失的资源交由运行时选择回退方式。
-     * @param key 消息键
+     *
+     * @param key    消息键
      * @param locale 请求或容器选择的语言
-     * @param args printf 格式参数
+     * @param args   printf 格式参数
      * @return 已格式化的消息，资源缺失时为空
      */
     public static Optional<String> find(String key, Locale locale, Object... args) {

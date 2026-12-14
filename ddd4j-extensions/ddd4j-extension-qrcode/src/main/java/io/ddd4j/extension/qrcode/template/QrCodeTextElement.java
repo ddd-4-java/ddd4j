@@ -18,24 +18,38 @@ import lombok.Getter;
 
 /**
  * 文本外框元素。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeTextElement extends QrCodeFrameElement {
 
-    /** \u6a21\u677f\u753b\u5e03\u4e0a\u663e\u793a\u7684\u6587\u672c\uff0c\u53ef\u5728\u6e32\u67d3\u524d\u7ed1\u5b9a\u53d8\u91cf\u3002 */
+    /**
+     * 模板画布上显示的文本，可在渲染前绑定变量。
+     */
     private final String text;
-    /** \u7528\u4e8e\u7ed8\u5236\u6587\u672c\u5143\u7d20\u7684\u5b57\u4f53\u540d\u79f0\u3002 */
+    /**
+     * 用于绘制文本元素的字体名称。
+     */
     private final String fontName;
-    /** \u7ed8\u5236\u6587\u672c\u5143\u7d20\u65f6\u4f7f\u7528\u7684\u5b57\u53f7\u3002 */
+    /**
+     * 绘制文本元素时使用的字号。
+     */
     private final int fontSize;
-    /** \u662f\u5426\u4ee5\u7c97\u4f53\u7ed8\u5236\u6587\u672c\u5143\u7d20\u3002 */
+    /**
+     * 是否以粗体绘制文本元素。
+     */
     private final boolean bold;
-    /** \u7ed8\u5236\u6587\u672c\u5143\u7d20\u6240\u7528\u7684\u989c\u8272\u3002 */
+    /**
+     * 绘制文本元素所用的颜色。
+     */
     private final String color;
 
     /**
-     * \u4fdd\u5b58\u6a21\u677f\u6587\u672c\u5143\u7d20\u7684\u8fb9\u754c\u3001\u5c42\u7ea7\u3001\u6587\u672c\u4e0e\u5b57\u4f53\u6837\u5f0f\u3002
-     * @param builder \u63d0\u4f9b\u6587\u672c\u548c\u7ed8\u5236\u53c2\u6570\u7684\u6784\u5efa\u5668
+     * 保存模板文本元素的边界、层级、文本与字体样式。
+     *
+     * @param builder 提供文本和绘制参数的构建器
      */
     private QrCodeTextElement(Builder builder) {
         super(builder.x, builder.y, builder.width, builder.height, builder.zIndex);
@@ -47,54 +61,82 @@ public final class QrCodeTextElement extends QrCodeFrameElement {
     }
 
     /**
-     * 创建构建器。
-     * @param text 文本内容。
-     * @return 方法执行结果。
+     * 创建文本外框元素构建器。
+     *
+     * @param text 待绘制的文本
+     * @return 新的构建器实例
      */
     public static Builder builder(String text) {
         return new Builder(text);
     }
 
     /**
-     * 文本外框元素的构建器，用于链式设置文本位置、字体、颜色与层级并构建元素。
+     * {@link QrCodeTextElement} 构建器。
+     *
+     * <p>设置文本边界、字体与颜色后构建不可变元素。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Builder {
-        /** \u8981\u89e3\u7801\u6216\u7ed8\u5236\u7684\u4e8c\u7ef4\u7801\u6a21\u677f\u6587\u672c\u5185\u5bb9\u3002 */
+        /**
+         * 要解码或绘制的二维码模板文本内容。
+         */
         private final String text;
-        /** \u5143\u7d20\u5728\u6a21\u677f\u753b\u5e03\u4e2d\u7684\u6a2a\u5411\u50cf\u7d20\u5750\u6807\u3002 */
+        /**
+         * 元素在模板画布中的横向像素坐标。
+         */
         private int x;
-        /** \u5143\u7d20\u5728\u6a21\u677f\u753b\u5e03\u4e2d\u7684\u7eb5\u5411\u50cf\u7d20\u5750\u6807\u3002 */
+        /**
+         * 元素在模板画布中的纵向像素坐标。
+         */
         private int y;
-        /** \u5728\u7f16\u7801\u6216\u7ed8\u5236\u65f6\u4f7f\u7528\u7684\u50cf\u7d20\u5bbd\u5ea6\u3002 */
+        /**
+         * 在编码或绘制时使用的像素宽度。
+         */
         private int width;
-        /** \u5728\u7f16\u7801\u6216\u7ed8\u5236\u65f6\u4f7f\u7528\u7684\u50cf\u7d20\u9ad8\u5ea6\u3002 */
+        /**
+         * 在编码或绘制时使用的像素高度。
+         */
         private int height;
-        /** \u91cd\u53e0\u5143\u7d20\u5728\u753b\u5e03\u4e2d\u7684\u53e0\u653e\u987a\u5e8f\u3002 */
+        /**
+         * 重叠元素在画布中的叠放顺序。
+         */
         private int zIndex;
-        /** \u7528\u4e8e\u7ed8\u5236\u6587\u672c\u5143\u7d20\u7684\u5b57\u4f53\u540d\u79f0\u3002 */
+        /**
+         * 用于绘制文本元素的字体名称。
+         */
         private String fontName = "SansSerif";
-        /** \u7ed8\u5236\u6587\u672c\u5143\u7d20\u65f6\u4f7f\u7528\u7684\u5b57\u53f7\u3002 */
+        /**
+         * 绘制文本元素时使用的字号。
+         */
         private int fontSize = 16;
-        /** \u662f\u5426\u4ee5\u7c97\u4f53\u7ed8\u5236\u6587\u672c\u5143\u7d20\u3002 */
+        /**
+         * 是否以粗体绘制文本元素。
+         */
         private boolean bold;
-        /** \u7ed8\u5236\u6587\u672c\u5143\u7d20\u6240\u7528\u7684\u989c\u8272\u3002 */
+        /**
+         * 绘制文本元素所用的颜色。
+         */
         private String color = "#000000";
 
         /**
-         * \u7528\u6307\u5b9a\u6587\u672c\u521d\u59cb\u5316\u53ef\u8fdb\u4e00\u6b65\u914d\u7f6e\u4f4d\u7f6e\u548c\u5b57\u4f53\u7684\u6784\u5efa\u5668\u3002
-         * @param text \u8981\u7ed8\u5236\u7684\u6587\u672c
+         * 用指定文本初始化可进一步配置位置和字体的构建器。
+         *
+         * @param text 要绘制的文本
          */
         private Builder(String text) {
             this.text = text;
         }
 
         /**
-         * bounds() 方法。
-         * @param x x 参数。
-         * @param y y 参数。
-         * @param width width 参数。
-         * @param height height 参数。
-         * @return 方法执行结果。
+         * 设置文本显示边界。
+         *
+         * @param x      左上角 X 坐标
+         * @param y      左上角 Y 坐标
+         * @param width  显示宽度（像素）
+         * @param height 显示高度（像素）
+         * @return 当前构建器
          */
         public Builder bounds(int x, int y, int width, int height) {
             this.x = x;
@@ -105,9 +147,10 @@ public final class QrCodeTextElement extends QrCodeFrameElement {
         }
 
         /**
-         * zIndex() 方法。
-         * @param zIndex zIndex 参数。
-         * @return 方法执行结果。
+         * 设置绘制层级（值越大越靠上）。
+         *
+         * @param zIndex 层级值
+         * @return 当前构建器
          */
         public Builder zIndex(int zIndex) {
             this.zIndex = zIndex;
@@ -115,11 +158,12 @@ public final class QrCodeTextElement extends QrCodeFrameElement {
         }
 
         /**
-         * font() 方法。
-         * @param fontName 字符串参数。
-         * @param fontSize fontSize 参数。
-         * @param bold bold 参数。
-         * @return 方法执行结果。
+         * 设置字体名称、字号与是否加粗。
+         *
+         * @param fontName 字体名称（如 {@code SansSerif}）
+         * @param fontSize 字号
+         * @param bold     是否加粗
+         * @return 当前构建器
          */
         public Builder font(String fontName, int fontSize, boolean bold) {
             this.fontName = fontName;
@@ -129,9 +173,10 @@ public final class QrCodeTextElement extends QrCodeFrameElement {
         }
 
         /**
-         * color() 方法。
-         * @param color 字符串参数。
-         * @return 方法执行结果。
+         * 设置文本颜色（CSS 颜色值，默认 {@code #000000}）。
+         *
+         * @param color 文本颜色
+         * @return 当前构建器
          */
         public Builder color(String color) {
             this.color = color;
@@ -139,8 +184,9 @@ public final class QrCodeTextElement extends QrCodeFrameElement {
         }
 
         /**
-         * 构建对象。
-         * @return 当前对象自身，支持链式调用。
+         * 构建不可变的文本外框元素。
+         *
+         * @return 构建完成的元素实例
          */
         public QrCodeTextElement build() {
             return new QrCodeTextElement(this);

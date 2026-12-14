@@ -33,10 +33,10 @@ public class NoopEventChunkReader<E> implements EventChunkReader<E> {
      *
      * <p>此实现调用 <code>EventChunk.empty(fromEventNumber)</code>。</p>
      *
-     * @param streamId 投影流 ID
+     * @param streamId        投影流 ID
      * @param fromEventNumber 起始事件号，包含该位置
-     * @param chunkSize 本次最大读取数量
-     * @param eventTypes 需要读取的事件类型；为空表示由实现自行决定
+     * @param chunkSize       本次最大读取数量
+     * @param eventTypes      需要读取的事件类型；为空表示由实现自行决定
      * @return 实际返回<code>EventChunk.empty(fromEventNumber)</code>
      */
     @Override

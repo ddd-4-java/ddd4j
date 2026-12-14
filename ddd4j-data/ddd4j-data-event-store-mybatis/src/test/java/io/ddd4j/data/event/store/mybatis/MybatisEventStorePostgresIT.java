@@ -37,6 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * PostgreSQL 容器轨：验证 MyBatis EventStore 的真实 DDL、持久化与读取。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class MybatisEventStorePostgresIT {
@@ -78,7 +81,9 @@ class MybatisEventStorePostgresIT {
     }
 
 
-    /** 验证关系表因果列，不依赖已退役的原生事件流元数据。 */
+    /**
+     * 验证关系表因果列，不依赖已退役的原生事件流元数据。
+     */
     @Test
     void causalityMetadataRoundTripsOnPostgres() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-cause");
@@ -91,7 +96,9 @@ class MybatisEventStorePostgresIT {
         assertThat(events.get(1).causationId()).isEqualTo(cause.getEventId());
     }
 
-    /** 验证单流闭区间和多个聚合之间的全局顺序，续读从上次位置之后开始。 */
+    /**
+     * 验证单流闭区间和多个聚合之间的全局顺序，续读从上次位置之后开始。
+     */
     @Test
     void appendReadRangeAndGlobalReadFollowStrongContract() {
         TestAggregateRootId first = new TestAggregateRootId("first");
@@ -107,7 +114,9 @@ class MybatisEventStorePostgresIT {
         assertThat(eventStore.readAll(lastPosition + 1, 10)).extracting(StoredEvent::version).containsExactly(2L, 3L);
     }
 
-    /** 过期版本整批拒绝，流和全局读取都不能观察到部分写入。 */
+    /**
+     * 过期版本整批拒绝，流和全局读取都不能观察到部分写入。
+     */
     @Test
     void staleVersionRejectsWithoutPartialWrites() {
         TestAggregateRootId id = new TestAggregateRootId("order-stale");
@@ -195,6 +204,9 @@ class MybatisEventStorePostgresIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class TestAggregateRootId implements AggregateRootId {
 
@@ -308,16 +320,25 @@ class MybatisEventStorePostgresIT {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 
         /**
-         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         * 记录发起订单创建的聚合及其上游事件。
+         *
+         * @param orderId      订单聚合标识
+         * @param causingEvent 直接引发当前事件的上游事件
          */
         OrderCreatedEvent(TestAggregateRootId orderId, DomainEvent<?> causingEvent) {
             super(new EntityIdPath(orderId), causingEvent);
         }
 
+        /**
+         * 为事件反序列化提供无参构造入口。
+         */
         OrderCreatedEvent() {
             super();
         }

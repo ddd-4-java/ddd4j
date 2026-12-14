@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * 原生引擎通过真实 Servlet/HTTP/DI 执行鉴权；外层测试过滤器只观察，不清理上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class SpringShiroHttpTest {
@@ -123,6 +126,9 @@ class SpringShiroHttpTest {
 
     /**
      * 向测试容器注册 <code>requestObservation()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     static class Observation {
@@ -163,6 +169,9 @@ class SpringShiroHttpTest {
 
     /**
      * 将 <code>base</code>、<code>observation</code>、<code>tenant</code>、<code>client</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class AuthDriver {
         /**

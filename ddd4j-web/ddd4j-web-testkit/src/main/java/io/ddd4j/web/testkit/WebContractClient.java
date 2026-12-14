@@ -18,17 +18,20 @@ import java.util.Map;
 
 /**
  * Web 适配器测试提供的框架无关请求客户端。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface WebContractClient {
 
     /**
-     * 向测试端点发起一次请求并返回响应。
+     * 发起契约测试请求。
      *
-     * @param method HTTP 请求方法
-     * @param path 请求路径
-     * @param headers 附加请求头
-     * @param body 请求体，可为 {@code null}
-     * @return 响应状态、响应头与响应体的汇总
+     * @param method  HTTP 方法
+     * @param path    请求路径
+     * @param headers 请求头
+     * @param body    请求体
+     * @return 响应快照
      */
     WebContractResponse request(String method, String path, Map<String, String> headers, String body);
 }

@@ -24,10 +24,13 @@ package io.ddd4j.core;
  * 各框架适配层（Spring / Quarkus）在启动时注入对应的 Profile 提供者。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ProfileManager {
 
-    /** \u8bfb\u53d6\u5f53\u524d\u8fd0\u884c\u914d\u7f6e\u4e2d\u5df2\u542f\u7528\u73af\u5883\u7684\u51fd\u6570\u3002 */
+    /**
+     * 读取当前运行配置中已启用环境的函数。
+     */
     private final java.util.function.Supplier<String[]> activeProfilesSupplier;
 
     /**

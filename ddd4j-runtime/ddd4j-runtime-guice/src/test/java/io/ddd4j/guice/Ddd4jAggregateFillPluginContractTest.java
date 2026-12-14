@@ -40,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>configuration()</code>、<code>configuration.addInterceptor()</code>、<code>configuration.getInterceptors()</code> 验证 <code>Ddd4jAggregateFillPluginContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jAggregateFillPluginContractTest {
 
@@ -161,6 +164,9 @@ class Ddd4jAggregateFillPluginContractTest {
 
     /**
      * 提供 <code>find()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface AggregateMapper {
 
@@ -176,6 +182,9 @@ class Ddd4jAggregateFillPluginContractTest {
 
     /**
      * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TestAggregate extends AggregateRoot<String> {
 
@@ -206,6 +215,9 @@ class Ddd4jAggregateFillPluginContractTest {
 
     /**
      * 记录或暴露筛选条件的查询替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TrackingQuery extends Query<TestAggregate> {
 

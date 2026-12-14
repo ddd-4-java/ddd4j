@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>对应规格 Scenario（版本分发策略）：主版本分流、次版本向后兼容、
  * 请求低于最低可用版本（默认优雅回落与严格拒绝双模式）、主版本无注册返回 404。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ApiVersionDispatchPolicyTest {
 

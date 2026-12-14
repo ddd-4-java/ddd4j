@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 使用真实 SQS 兼容协议端点验证适配器发布、消费与确认路径。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class SqsBrokerIntegrationTest {
@@ -175,6 +178,9 @@ class SqsBrokerIntegrationTest {
 
     /**
      * 记录实际消费到的消息值。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class RecordingListener {
         /**
@@ -191,6 +197,8 @@ class SqsBrokerIntegrationTest {
         private volatile String correlationId;
 
         /**
+         * 记录监听器收到的消息。
+         *
          * @param event 实际消费的消息
          */
         public void handle(MQEvent event) {
@@ -202,6 +210,9 @@ class SqsBrokerIntegrationTest {
 
     /**
      * 第一次消费失败，第二次记录实际重投。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class FailOnceListener {
         /**
@@ -222,6 +233,8 @@ class SqsBrokerIntegrationTest {
         private volatile String correlationId;
 
         /**
+         * 首次消费时模拟失败以验证后续重试。
+         *
          * @param event 实际消费的消息
          */
         public void handle(MQEvent event) {

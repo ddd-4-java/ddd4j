@@ -18,13 +18,16 @@ import com.alibaba.qlexpress4.runtime.function.CustomFunction;
 
 /**
  * 带稳定名称的 QLExpress 自定义函数。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface NamedQLFunction extends CustomFunction {
 
     /**
-     * 返回该函数的稳定名称，注册与替换时以此作为函数标识。
+     * 获取函数注册名称。
      *
-     * @return 函数名
+     * @return 稳定的函数名称
      */
     String name();
 }

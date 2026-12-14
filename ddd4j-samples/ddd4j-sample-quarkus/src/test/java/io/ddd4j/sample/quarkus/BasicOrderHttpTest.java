@@ -15,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 验证实际基础 HTTP 入口无需令牌、命令执行器或 Quartz。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @QuarkusTestResource(value = CatalogDatabaseResource.class, restrictToAnnotatedClass = true)

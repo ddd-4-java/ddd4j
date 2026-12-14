@@ -22,12 +22,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 订阅必须等到 MQTT CONNACK 完成，避免 mica 将订阅留在仅供重连处理的队列中。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MicaMqttConnectionReadinessTest {
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>MicaMqttMQClient.awaitConnected()</code>\u3001<code>readinessChecks.incrementAndGet()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>MicaMqttMQClient.awaitConnected()</code>、<code>readinessChecks.incrementAndGet()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void waitsForNativeClientConnectionBeforeSubscription() throws Exception {

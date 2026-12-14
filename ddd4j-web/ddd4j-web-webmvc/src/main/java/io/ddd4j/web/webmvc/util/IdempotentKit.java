@@ -44,6 +44,7 @@ import java.util.stream.Stream;
  * <p>提供基于 {@link ApiIdempotent} 注解的幂等键生成能力，支持 SpEL 表达式和自动路由拼接。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class IdempotentKit {

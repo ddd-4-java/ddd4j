@@ -26,40 +26,64 @@ import java.util.Objects;
  * 可靠消息的租约和退避策略。
  *
  * <p>默认值采用 60 秒租约、12 次最多尝试，以及 1 秒到 5 分钟的指数退避。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQDeliveryPolicy {
 
-    /** \u9ed8\u8ba4\u6295\u9012\u4efb\u52a1\u79df\u7ea6\u65f6\u957f\u3002 */
+    /**
+     * 默认投递任务租约时长。
+     */
     private static final Duration DEFAULT_LEASE_DURATION = Duration.ofSeconds(60);
-    /** \u9996\u6b21\u5931\u8d25\u540e\u7b49\u5f85\u91cd\u8bd5\u7684\u9ed8\u8ba4\u65f6\u957f\u3002 */
+    /**
+     * 首次失败后等待重试的默认时长。
+     */
     private static final Duration DEFAULT_INITIAL_BACKOFF = Duration.ofSeconds(1);
-    /** \u91cd\u8bd5\u9000\u907f\u65f6\u95f4\u9ed8\u8ba4\u4e0a\u9650\u3002 */
+    /**
+     * 重试退避时间默认上限。
+     */
     private static final Duration DEFAULT_MAX_BACKOFF = Duration.ofMinutes(5);
-    /** \u9ed8\u8ba4\u5141\u8bb8\u5c1d\u8bd5\u6295\u9012\u7684\u6700\u5927\u6b21\u6570\u3002 */
+    /**
+     * 默认允许尝试投递的最大次数。
+     */
     private static final int DEFAULT_MAX_ATTEMPTS = 12;
-    /** \u9ed8\u8ba4\u91cd\u8bd5\u6296\u52a8\u6bd4\u4f8b\u3002 */
+    /**
+     * 默认重试抖动比例。
+     */
     private static final double DEFAULT_JITTER_FACTOR = 0.20D;
 
-    /** \u8ba4\u9886\u6295\u9012\u8bb0\u5f55\u65f6\u6388\u4e88\u7684\u72ec\u5360\u79df\u7ea6\u65f6\u957f\u3002 */
+    /**
+     * 认领投递记录时授予的独占租约时长。
+     */
     private final Duration leaseDuration;
-    /** \u6295\u9012\u6700\u591a\u5141\u8bb8\u6267\u884c\u7684\u6b21\u6570\u3002 */
+    /**
+     * 投递最多允许执行的次数。
+     */
     private final int maxAttempts;
-    /** \u8ba1\u7b97\u91cd\u8bd5\u9000\u907f\u65f6\u4f7f\u7528\u7684\u57fa\u7840\u65f6\u957f\u3002 */
+    /**
+     * 计算重试退避时使用的基础时长。
+     */
     private final Duration initialBackoff;
-    /** \u5355\u6b21\u91cd\u8bd5\u9000\u907f\u7684\u65f6\u957f\u4e0a\u9650\u3002 */
+    /**
+     * 单次重试退避的时长上限。
+     */
     private final Duration maxBackoff;
-    /** \u5728\u57fa\u7840\u9000\u907f\u65f6\u95f4\u4e0a\u5e94\u7528\u7684\u6296\u52a8\u7cfb\u6570\u3002 */
+    /**
+     * 在基础退避时间上应用的抖动系数。
+     */
     private final double jitterFactor;
 
     /**
      * 可靠消息的租约和退避策略。
      *
      * <p>默认值采用 60 秒租约、12 次最多尝试，以及 1 秒到 5 分钟的指数退避。
- * @param leaseDuration 参数 leaseDuration
- * @param maxAttempts 整型数值
- * @param initialBackoff 参数 initialBackoff
- * @param maxBackoff 最大相关参数
- * @param jitterFactor 双精度数值
+     *
+     * @param leaseDuration  参数 leaseDuration
+     * @param maxAttempts    整型数值
+     * @param initialBackoff 参数 initialBackoff
+     * @param maxBackoff     最大相关参数
+     * @param jitterFactor   双精度数值
      */
 
     @JsonCreator
@@ -103,31 +127,51 @@ public final class MQDeliveryPolicy {
                 DEFAULT_INITIAL_BACKOFF, DEFAULT_MAX_BACKOFF, DEFAULT_JITTER_FACTOR);
     }
 
-    /** @return \u6295\u9012\u79df\u7ea6\u65f6\u957f */
+    /**
+     * 获取投递租约时长。
+     *
+     * @return 投递租约时长
+     */
     @JsonProperty("leaseDuration")
     public Duration leaseDuration() {
         return leaseDuration;
     }
 
-    /** @return \u6700\u591a\u6295\u9012\u5c1d\u8bd5\u6b21\u6570 */
+    /**
+     * 获取最多投递尝试次数。
+     *
+     * @return 最多投递尝试次数
+     */
     @JsonProperty("maxAttempts")
     public int maxAttempts() {
         return maxAttempts;
     }
 
-    /** @return \u521d\u59cb\u9000\u907f\u65f6\u957f */
+    /**
+     * 获取初始退避时长。
+     *
+     * @return 初始退避时长
+     */
     @JsonProperty("initialBackoff")
     public Duration initialBackoff() {
         return initialBackoff;
     }
 
-    /** @return \u6700\u5927\u9000\u907f\u65f6\u957f */
+    /**
+     * 获取最大退避时长。
+     *
+     * @return 最大退避时长
+     */
     @JsonProperty("maxBackoff")
     public Duration maxBackoff() {
         return maxBackoff;
     }
 
-    /** @return \u9000\u907f\u6296\u52a8\u7cfb\u6570 */
+    /**
+     * 获取退避抖动系数。
+     *
+     * @return 退避抖动系数
+     */
     @JsonProperty("jitterFactor")
     public double jitterFactor() {
         return jitterFactor;
@@ -214,9 +258,10 @@ public final class MQDeliveryPolicy {
     }
 
     /**
-     * \u6309\u53d1\u9001\u6b21\u6570\u8ba1\u7b97\u6307\u6570\u9000\u907f\uff0c\u5e76\u5c06\u7ed3\u679c\u9650\u5236\u5728\u914d\u7f6e\u4e0a\u9650\u5185\u3002
-     * @param attempts \u5f53\u524d\u7d2f\u8ba1\u53d1\u9001\u6b21\u6570
-     * @return \u9000\u907f\u65f6\u95f4\uff0c\u5355\u4f4d\u4e3a\u6beb\u79d2
+     * 按发送次数计算指数退避，并将结果限制在配置上限内。
+     *
+     * @param attempts 当前累计发送次数
+     * @return 退避时间，单位为毫秒
      */
     private long exponentialBackoffMillis(int attempts) {
         long maxMillis = maxBackoff.toMillis();
@@ -229,27 +274,47 @@ public final class MQDeliveryPolicy {
         return Math.min(initialMillis * multiplier, maxMillis);
     }
 
-    /** @return \u6295\u9012\u79df\u7ea6\u65f6\u957f */
+    /**
+     * 获取投递租约时长。
+     *
+     * @return 投递租约时长
+     */
     public Duration getLeaseDuration() {
         return leaseDuration;
     }
 
-    /** @return \u6700\u591a\u6295\u9012\u5c1d\u8bd5\u6b21\u6570 */
+    /**
+     * 获取最多投递尝试次数。
+     *
+     * @return 最多投递尝试次数
+     */
     public int getMaxAttempts() {
         return maxAttempts;
     }
 
-    /** @return \u521d\u59cb\u9000\u907f\u65f6\u957f */
+    /**
+     * 获取初始退避时长。
+     *
+     * @return 初始退避时长
+     */
     public Duration getInitialBackoff() {
         return initialBackoff;
     }
 
-    /** @return \u6700\u5927\u9000\u907f\u65f6\u957f */
+    /**
+     * 获取最大退避时长。
+     *
+     * @return 最大退避时长
+     */
     public Duration getMaxBackoff() {
         return maxBackoff;
     }
 
-    /** @return \u9000\u907f\u6296\u52a8\u7cfb\u6570 */
+    /**
+     * 获取退避抖动系数。
+     *
+     * @return 退避抖动系数
+     */
     public double getJitterFactor() {
         return jitterFactor;
     }

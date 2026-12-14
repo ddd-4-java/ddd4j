@@ -119,7 +119,7 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-jpa</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
@@ -146,6 +146,18 @@
             </testResource>
         </testResources>
         <plugins>
+            <plugin>
+                <groupId>io.smallrye</groupId>
+                <artifactId>jandex-maven-plugin</artifactId>
+                <version>${maven-jandex-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>jandex</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Maven 4.1 构建期生成测试 application model，避免 @QuarkusTest
                  回退到仅支持 Maven 3 POM 的运行时 WorkspaceLoader。 -->
             <plugin>

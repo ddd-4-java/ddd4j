@@ -38,6 +38,9 @@ import java.util.Objects;
  *
  * <p>翻译、5xx 日志与 {@link R} 响应体构造复用 {@link BaseErrorConfiguration}，
  * 此处只保留 Reactive 流式写出与 JSON 序列化。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Component
 @Order(-2)
@@ -54,6 +57,8 @@ public class GlobalErrorWebExceptionHandler extends BaseErrorConfiguration imple
     private final ObjectMapper objectMapper;
 
     /**
+     * 装配错误属性读取和响应序列化所需的组件。
+     *
      * @param errorAttributes     错误属性组装器
      * @param objectMapper        JSON 序列化
      * @param exceptionTranslator 异常翻译器

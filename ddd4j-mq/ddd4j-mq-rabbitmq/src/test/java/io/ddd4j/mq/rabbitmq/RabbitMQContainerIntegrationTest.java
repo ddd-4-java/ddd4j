@@ -56,6 +56,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>测试同时覆盖原生消息头往返、RabbitMQClient 的反射消费者失败重投与关闭后发布失败。
  *
  * <p>在 CI {@code infrastructure-integration} job（Docker daemon）下运行；本地需 Docker 环境。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class RabbitMQContainerIntegrationTest {
@@ -538,6 +541,9 @@ class RabbitMQContainerIntegrationTest {
 
     /**
      * 将 <code>attempts</code>、<code>redelivered</code>、<code>lastMessageId</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class RetryingListener {
         /**
@@ -569,6 +575,9 @@ class RabbitMQContainerIntegrationTest {
 
     /**
      * 将 <code>attempts</code>、<code>entered</code>、<code>release</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class BlockingListener {
         /**

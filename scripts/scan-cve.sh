@@ -12,7 +12,8 @@ if [[ -z "${BRANCH}" ]]; then
   echo "[FAIL] DDD4J_BRANCH or a GitHub branch name is required" >&2
   exit 1
 fi
-THRESHOLD="$(PYTHONPATH="${ROOT_DIR}/scripts" python3 - "${BRANCH}" <<'PY'
+THRESHOLD="$(
+  PYTHONPATH="${ROOT_DIR}/scripts" python3 - "${BRANCH}" <<'PY'
 import json
 import sys
 

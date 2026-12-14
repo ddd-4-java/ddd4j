@@ -14,20 +14,20 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
-import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
-import io.ddd4j.data.jpa.repository.JpaStore;
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonValue;
 import tools.jackson.databind.json.JsonMapper;
-import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
-import io.ddd4j.core.cqrs.eventstore.EventStore;
-import io.ddd4j.core.cqrs.eventstore.StoredEvent;
+import io.ddd4j.core.cqrs.eventstore.*;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
-import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.core.ddd.event.AggregateRootId;
+import io.ddd4j.core.ddd.event.DomainEvent;
+import io.ddd4j.core.ddd.event.EventId;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.query.StoredEventQuery;
+import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
+import io.ddd4j.data.event.store.jpa.repository.impl.JpaStoredEventRepositoryImpl;
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.LockModeType;
 
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -44,25 +44,25 @@ import java.util.function.Supplier;
  * <p><b>事务管理</b></p>
  * <p>默认构造器使用编程式事务管理（{@link EntityTransaction}），在 {@code append}
  * 方法内开启事务，冲突或异常时整体回滚。调用方无需（也不应）在外层包裹事务。
- * {@code read} / {@code readAll} 同样在本方法内开启只读事务，保证读隔离性。
+ * {@code read} 和 {@code readAll} 沿用相同的事务模式。
  * 通过 {@link #participating(EntityManager)} 显式创建的实例只参与调用方已开启的
- * RESOURCE_LOCAL 事务，不负责提交、回滚或清理持久化上下文。
+ * RESOURCE_LOCAL 事务。{@link #participatingManaged(EntityManager, Runnable)} 要求已加入托管事务。
+ * 两种参与模式在操作失败时标记回滚，由宿主结束事务并管理持久化上下文。
  *
  * <p><b>payload 序列化</b></p>
  * <p>事件载荷通过 {@link EventPayloadSerializer} 序列化为 JSON 文本存储，
  * 读取时通过同一序列化器按 {@code event_type} 反序列化。
- * 若事件类已被删除或重命名（{@code Class.forName} 失败），回退为 {@code Map}，
- * 此时丢失类型信息，javadoc 已说明此限制。
+ * 定义类加载器和宿主上下文类加载器均无法解析事件类型时抛出 {@link IllegalStateException}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0
  */
-public class JpaEventStore extends JpaStore implements EventStore {
+public class JpaEventStore implements EventStore {
 
     /**
-     * JPQL 读写事件记录时使用的实体名称。
+     * 宿主提供并负责关闭的实体管理器。
      */
-    private static final String ENTITY = "StoredEventEntity";
+    protected final EntityManager entityManager;
 
     /**
      * 按聚合及位置查询 JPA 事件记录的仓储。
@@ -142,7 +142,7 @@ public class JpaEventStore extends JpaStore implements EventStore {
     private JpaEventStore(EntityManager entityManager, JpaStoredEventRepository repository,
                           EventPayloadSerializer serializer, TransactionMode transactionMode,
                           Runnable markRollbackOnly) {
-        super(entityManager);
+        this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         this.serializer = Objects.requireNonNull(serializer, "serializer must not be null");
         this.transactionMode = Objects.requireNonNull(transactionMode, "transactionMode must not be null");
@@ -216,31 +216,14 @@ public class JpaEventStore extends JpaStore implements EventStore {
     /**
      * 向指定聚合的事件流追加这一批领域事件。
      *
-     * <p>\u4e50\u89c2\u9501\uff1a\u5148\u67e5\u8be2\u5f53\u524d\u6d41\u6700\u5927\u7248\u672c\uff0c\u4e0e {@code expectedVersion} \u4e0d\u4e00\u81f4\u5373\u629b
-     * {@link IllegalStateException}\u3002\u540c\u4e00\u805a\u5408\u7684 append \u64cd\u4f5c\u5728\u540c\u4e00\u4e8b\u52a1\u5185\u5b8c\u6210\uff0c
-     * \u51b2\u7a81\u65f6\u6574\u4f53\u56de\u6eda\uff0c\u4e0d\u7559\u534a\u622a\u6d41\u3002
-     *
-     * <p>\u4e8b\u52a1\u8fb9\u754c\uff1a\u9ed8\u8ba4\u6a21\u5f0f\u5728\u672c\u65b9\u6cd5\u5185\u5f00\u542f\u7f16\u7a0b\u5f0f\u4e8b\u52a1\uff1b\u663e\u5f0f\u53c2\u4e0e\u6a21\u5f0f\u590d\u7528\u8c03\u7528\u65b9\u4e8b\u52a1\u3002
-     *
-     * <p><b>\u6279\u91cf\u63d2\u5165</b></p>
-     * <p>\u5faa\u73af\u6784\u9020 entity \u540e\uff0c\u5148 {@link EntityManager#flush()} \u89e6\u53d1 Hibernate \u6279\u91cf INSERT\uff1b
-     * \u4ec5\u9ed8\u8ba4\u72ec\u7acb\u6a21\u5f0f\u518d\u901a\u8fc7 {@link EntityManager#clear()} \u6e05\u7a7a persistence context\u3002
-     * \u9ed8\u8ba4\u72ec\u7acb\u6a21\u5f0f\u7684\u987a\u5e8f\u5f88\u5173\u952e\uff1a\u5148 flush \u518d clear \u624d\u80fd\u8ba9 Hibernate \u628a\u6240\u6709 INSERT \u5408\u5e76\u4e3a\u6279\u91cf SQL\u3002
-     *
-     * <p>\u6279\u91cf\u63d2\u5165\u9700\u914d\u5408 Hibernate \u914d\u7f6e\u751f\u6548\uff1a
-     * <pre>{@code
-     *  spring.jpa.properties.hibernate.jdbc.batch_size=50
-     *  spring.jpa.properties.hibernate.order_inserts=true
-     *  spring.jpa.properties.hibernate.order_updates=true
-     *  }</pre>
-     *
-     * <p>\u672a\u914d\u7f6e batch_size \u65f6\uff0c\u6bcf\u6b21 flush \u4ecd\u4f1a\u53d1\u51fa\u5355\u6761 INSERT\uff08\u884c\u4e3a\u6b63\u786e\uff0c\u4f46\u65e0\u6027\u80fd\u63d0\u5347\uff09\u3002
-     *
-     * <p>JPA 实现调用 <code>events.isEmpty()</code>。</p>
+     * <p>流版本与 {@code expectedVersion} 不一致时抛出 {@link AggregateVersionConflictException}。
+     * 非空批次通过校验后，仓储只锁定一次已有的末行，再依次分配全局位置并持久化。
+     * 写入完成时调用 {@link EntityManager#flush()}，仅独立模式清理持久化上下文。
+     * 空批次不分配位置，参与模式仍校验宿主事务。
      *
      * @param aggregateType   聚合类型
      * @param aggregateId     聚合 ID
-     * @param events          要追加的事件（非空列表）
+     * @param events          要追加的事件，允许空列表
      * @param expectedVersion 期望的当前版本号（乐观锁，空流为 0）
      */
     @Override
@@ -260,19 +243,20 @@ public class JpaEventStore extends JpaStore implements EventStore {
                 entityManager.clear();
             }
 
-            long currentVersion = repository.findCurrentVersion(aggregateType, aggregateId.asString());
+            String tenantId = EventStoreTenant.current();
+            String typedId = aggregateId.asTypedString();
+            long currentVersion = repository.count(StoredEventQuery.stream(aggregateType, typedId));
             if (currentVersion != expectedVersion) {
                 throw new AggregateVersionConflictException(
                         aggregateType, aggregateId.asString(), expectedVersion, currentVersion);
             }
 
-            // 锁定已有的最后位置行，串行化跨聚合的全局 position 分配。
-            maxPosition();
+            repository.lockLatestPosition();
             long version = expectedVersion;
             for (DomainEvent<?> event : events) {
-                StoredEventEntity entity = new StoredEventEntity();
+                StoredEventEntity entity = new StoredEventEntity(tenantId);
                 entity.setAggregateType(aggregateType);
-                entity.setAggregateId(aggregateId.asString());
+                entity.setAggregateId(typedId);
                 entity.setVersion(++version);
                 entity.setPosition(repository.nextPosition());
                 entity.setEventType(event.getClass().getName());
@@ -281,7 +265,7 @@ public class JpaEventStore extends JpaStore implements EventStore {
                 entity.setCausationId(Objects.isNull(event.getCausationId()) ? null : event.getCausationId().asString());
                 entity.setPayload(serializer.serialize(event));
                 entity.setTimestamp(event.getEventTimestamp().toInstant());
-                repository.save(entity);
+                repository.insertData(entity);
             }
 
             // 触发 Hibernate 批量 INSERT：先 flush 把所有未刷盘的 SQL 发到 DB；
@@ -297,8 +281,8 @@ public class JpaEventStore extends JpaStore implements EventStore {
     /**
      * 按聚合查询其事件流并还原已存储的事件。
      *
-     * <p>\u6309\u7248\u672c\u5347\u5e8f\u8bfb\u53d6\u6307\u5b9a\u805a\u5408\u7684\u5168\u90e8\u4e8b\u4ef6\u3002
-     * \u4e8b\u4ef6\u8f7d\u8377\u901a\u8fc7 {@link EventPayloadSerializer} \u53cd\u5e8f\u5217\u5316\uff0c\u4e8b\u4ef6\u7c7b\u4e0d\u5b58\u5728\u65f6\u629b\u51fa\u5f02\u5e38\u3002
+     * <p>按版本升序读取指定聚合的全部事件。
+     * 事件载荷通过 {@link EventPayloadSerializer} 反序列化，事件类不存在时抛出异常。
      *
      * @param aggregateType 聚合类型
      * @param aggregateId   聚合 ID
@@ -308,8 +292,8 @@ public class JpaEventStore extends JpaStore implements EventStore {
     public List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId) {
         Objects.requireNonNull(aggregateType, "aggregateType must not be null");
         Objects.requireNonNull(aggregateId, "aggregateId must not be null");
-        return executeInTransaction(() -> repository.findByAggregateTypeAndAggregateIdOrderByVersionAsc(
-                        aggregateType, aggregateId.asString())
+        return executeInTransaction(() -> repository.findList(
+                        StoredEventQuery.stream(aggregateType, aggregateId.asTypedString()))
                 .stream()
                 .map(this::toStoredEvent)
                 .toList());
@@ -327,9 +311,9 @@ public class JpaEventStore extends JpaStore implements EventStore {
     @Override
     public List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId,
                                   long fromVersion, long toVersion) {
-        return executeInTransaction(() -> repository
-                .findByAggregateTypeAndAggregateIdAndVersionBetweenOrderByVersionAsc(
-                        aggregateType, aggregateId.asString(), fromVersion, toVersion)
+        return executeInTransaction(() -> repository.findList(
+                        StoredEventQuery.stream(aggregateType, aggregateId.asTypedString())
+                                .between(StoredEventRecord::getVersion, fromVersion, toVersion))
                 .stream()
                 .map(this::toStoredEvent)
                 .toList());
@@ -338,7 +322,7 @@ public class JpaEventStore extends JpaStore implements EventStore {
     /**
      * 按全局位置读取用于投影或重放的存储事件。
      *
-     * <p>\u6309\u5168\u5c40 position \u5347\u5e8f\u5206\u9875\u8bfb\u53d6\u4e8b\u4ef6\u3002
+     * <p>按全局 position 升序分页读取事件。
      *
      * <p>满足 <code>limit &lt;= 0</code> 时抛出 <code>IllegalArgumentException</code>。</p>
      *
@@ -351,8 +335,7 @@ public class JpaEventStore extends JpaStore implements EventStore {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit must be positive");
         }
-        return executeInTransaction(() -> repository
-                .findByPositionGreaterThanEqualOrderByPositionAsc(fromPosition, limit)
+        return executeInTransaction(() -> repository.findList(StoredEventQuery.fromPosition(fromPosition), limit)
                 .stream()
                 .map(this::toStoredEvent)
                 .toList());
@@ -373,7 +356,8 @@ public class JpaEventStore extends JpaStore implements EventStore {
             return executeManaged(operation);
         }
 
-        return inLocalTransaction("JpaEventStore requires an EntityManager without an active transaction", operation);
+        return JpaAggregateRepository.executeIndependent(entityManager,
+                "JpaEventStore requires an EntityManager without an active transaction", operation);
     }
 
     /**
@@ -434,33 +418,19 @@ public class JpaEventStore extends JpaStore implements EventStore {
     }
 
     /**
-     * 查询事件表中已经分配的最大全局位置。
-     *
-     * @return 当前最大全局位置，没有记录时为零
-     */
-    private long maxPosition() {
-        List<Long> maxRows = entityManager.createQuery(
-                        "select e.position from " + ENTITY + " e order by e.position desc", Long.class)
-                .setMaxResults(1)
-                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
-                .getResultList();
-        return maxRows.isEmpty() ? 0L : maxRows.get(0);
-    }
-
-    /**
-     * 将持久化实体转换为 core {@link StoredEvent}。
+     * 将仓储快照转换为 core {@link StoredEvent}。
      *
      * <p>事件类型通过显式存储的 class name 还原，payload 通过强类型序列化器反序列化。
      *
-     * @param entity 持久化实体
+     * @param entity 当前租户内的独立快照
      * @return 重建的存储事件
      */
-    private StoredEvent toStoredEvent(StoredEventEntity entity) {
+    private StoredEvent toStoredEvent(StoredEventRecord entity) {
         DomainEvent<?> event = serializer.deserialize(entity.getPayload(), resolveEventType(entity.getEventType()));
         return new StoredEvent(
                 EventId.valueOf(entity.getEventId()),
                 entity.getAggregateType(),
-                new StringAggregateRootId(entity.getAggregateId()),
+                new StoredAggregateId(entity.getAggregateId()),
                 entity.getVersion(),
                 entity.getPosition(),
                 ZonedDateTime.ofInstant(entity.getTimestamp(), ZoneOffset.UTC),
@@ -505,6 +475,9 @@ public class JpaEventStore extends JpaStore implements EventStore {
 
     /**
      * 标识 JPA 事件存储使用独立事务、调用方事务或托管事务的方式。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     private enum TransactionMode {
         /**
@@ -519,119 +492,5 @@ public class JpaEventStore extends JpaStore implements EventStore {
          * 由外部事务设施管理事务边界。
          */
         MANAGED
-    }
-
-    /**
-     * 将事件存储中的字符串标识适配为聚合根标识。
-     */
-    private final static class StringAggregateRootId implements AggregateRootId {
-
-        /**
-         * Java 序列化版本标识。
-         */
-        private static final long serialVersionUID = 0L;
-        /**
-         * 字符串格式的聚合标识类型。
-         */
-        private static final StringEntityType TYPE = new StringEntityType("String");
-        /**
-         * 从持久化记录读取的聚合标识原值。
-         */
-        private final String value;
-
-        /**
-         * 把持久化标识恢复成字符串聚合根标识。
-         *
-         * @param value 存储的标识原值
-         */
-        @JsonCreator()
-        private StringAggregateRootId(@JsonProperty("value") String value) {
-            this.value = value;
-        }
-
-        /**
-         * 返回当前值或标识公开的类型。
-         *
-         * @return 实际返回<code>TYPE</code>，供调用方取得当前值
-         */
-        @Override
-        public EntityType getType() {
-            return TYPE;
-        }
-
-        /**
-         * 返回聚合或实体标识的业务字符串。
-         *
-         * @return 不含类型标记的业务标识
-         */
-        @Override
-        @JsonValue
-        public String asString() {
-            return value;
-        }
-
-        /**
-         * 返回带类型前缀的标识字符串。
-         *
-         * <p>此实现调用 <code>TYPE.asString()</code>。</p>
-         *
-         * @return 包含类型标记的标识
-         */
-        @Override
-        public String asTypedString() {
-            return TYPE.asString() + ":" + value;
-        }
-
-        /**
-         * 读取<code>value</code> 字段。
-         *
-         * @return <code>value</code> 字段
-         */
-        @JsonProperty("value")
-        public String value() {
-            return value;
-        }
-
-        /**
-         * 根据<code>value</code>比较对象的值是否相等。
-         *
-         * <p>只比较运行时类型相同的对象。</p>
-         *
-         * @param obj 用来比较或转换的输入对象
-         * @return 对象满足此实现的相等条件时为真
-         */
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-            if (Objects.isNull(obj) || getClass() != obj.getClass()) {
-                return false;
-            }
-            StringAggregateRootId other = (StringAggregateRootId) obj;
-            return Objects.equals(this.value, other.value);
-        }
-
-        /**
-         * 计算与对象相等条件一致的哈希值。
-         *
-         * @return 由参与相等比较的状态计算出的哈希值
-         */
-        @Override
-        public int hashCode() {
-            int result = 0;
-            result = 31 * result + Objects.hashCode(value);
-            return result;
-        }
-
-        /**
-         * 生成用于调试和日志的对象描述，包含<code>value</code>。
-         *
-         * @return 表示当前对象状态的字符串
-         */
-        @Override
-        public String toString() {
-            return "StringAggregateRootId[value=" + value + "]";
-        }
     }
 }

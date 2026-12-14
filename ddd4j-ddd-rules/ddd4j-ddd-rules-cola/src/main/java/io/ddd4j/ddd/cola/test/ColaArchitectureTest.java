@@ -28,7 +28,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  *
  * <p>业务项目继承此类即可应用所有 COLA 包依赖规则：
  * <pre>
- * &#64;AnalyzeClasses(packages = "com.example.myapp")
+ * {@literal @}AnalyzeClasses(packages = "com.example.myapp")
  * class MyAppArchitectureTest extends ColaArchitectureTest {}
  * </pre>
  *
@@ -42,11 +42,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
         packages = "..",
         importOptions = ImportOption.DoNotIncludeTests.class
 )
-/**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
- */
 public abstract class ColaArchitectureTest {
 
     // ============ 包依赖规则（COLA 核心约束）============

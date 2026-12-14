@@ -4,23 +4,42 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.ddd4j.core.cqrs.command.Command;
 import lombok.Data;
 
-/** 上架一个指定门店可售的不限量套餐及其规格。 */
+/**
+ * 上架一个指定门店可售的不限量套餐及其规格。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Data
 public class CreateGoodsSpuCmd implements Command {
-    /** \u7531 HTTP \u8def\u5f84\u63d0\u4f9b\u7684\u5546\u54c1\u6240\u5c5e\u79df\u6237\u3002 */
+    /**
+     * 由 HTTP 路径提供的商品所属租户。
+     */
     @JsonIgnore
     private String tenantId;
-    /** \u7531 HTTP \u8def\u5f84\u63d0\u4f9b\u7684\u79df\u6237\u5185\u5546\u54c1\u7f16\u7801\u3002 */
+    /**
+     * 由 HTTP 路径提供的租户内商品编码。
+     */
     @JsonIgnore
     private String spuCode;
-    /** \u5546\u54c1\u5c55\u793a\u540d\u79f0\u3002 */
+    /**
+     * 商品展示名称。
+     */
     private String spuName;
-    /** \u79df\u6237\u5185\u7684\u89c4\u683c\u7f16\u7801\u3002 */
+    /**
+     * 租户内的规格编码。
+     */
     private String skuCode;
-    /** \u5546\u54c1\u89c4\u683c\u7684\u5c55\u793a\u540d\u79f0\u3002 */
+    /**
+     * 商品规格的展示名称。
+     */
     private String skuName;
-    /** \u5546\u54c1\u89c4\u683c\u7684\u9500\u552e\u4ef7\uff0c\u5355\u4f4d\u4e3a\u4eba\u6c11\u5e01\u5206\u3002 */
+    /**
+     * 商品规格的销售价，单位为人民币分。
+     */
     private Long salePriceCent;
-    /** \u4ea4\u6613\u6216\u5546\u54c1\u9002\u7528\u7684\u95e8\u5e97\u6807\u8bc6\u3002 */
+    /**
+     * 交易或商品适用的门店标识。
+     */
     private Long shopId;
 }

@@ -14,8 +14,8 @@
  */
 package io.ddd4j.core.subject.memory;
 
-import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 
@@ -31,20 +31,24 @@ import java.util.Objects;
  */
 public class InMemorySubjectProvider implements SubjectProvider {
 
-    /** \u8fd4\u56de\u7ed9\u8c03\u7528\u65b9\u7684\u5185\u5b58\u8ba4\u8bc1\u4e3b\u4f53\u9002\u914d\u5668\u3002 */
+    /**
+     * 返回给调用方的内存认证主体适配器。
+     */
     private final InMemorySubject subject;
 
     /**
-     * \u521b\u5efa\u5171\u4eab\u5185\u5b58\u4e3b\u4f53\u63d0\u4f9b\u8005\u3002
-     * @param subject \u5171\u4eab\u4e3b\u4f53\u5b9e\u4f8b
+     * 创建共享内存主体提供者。
+     *
+     * @param subject 共享主体实例
      */
     public InMemorySubjectProvider(InMemorySubject subject) {
         this.subject = Objects.requireNonNull(subject, "subject must not be null");
     }
 
     /**
-     * 获取值。
-     * @return 方法执行结果。
+     * 取得当前请求使用的认证主体接口。
+     *
+     * @return 本次调用使用的认证主体接口
      */
     @Override
     public Subject getSubject() {
@@ -61,9 +65,10 @@ public class InMemorySubjectProvider implements SubjectProvider {
     }
 
     /**
-     * 获取值。
-     * @param realm 字符串参数。
-     * @return 方法执行结果。
+     * 取得当前请求使用的认证主体接口。
+     *
+     * @param realm 账号体系标识（如 sa-token 的 "admin"/"user"）
+     * @return 本次调用使用的认证主体接口
      */
     @Override
     public Subject getSubject(String realm) {

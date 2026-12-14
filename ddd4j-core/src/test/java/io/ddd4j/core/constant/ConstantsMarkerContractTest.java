@@ -4,10 +4,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u9a8c\u8bc1 DDD4J \u5e38\u91cf\u7c7b\u4e0e\u6807\u8bb0\u6ce8\u89e3\u7684\u7a33\u5b9a\u5951\u7ea6\u3002 */
+/**
+ * 验证 DDD4J 常量类与标记注解的稳定契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class ConstantsMarkerContractTest {
 
-    /** \u9a8c\u8bc1<code>Constants.ACCESS_MARKER</code> \u7b49\u4e8e <code>"io.ddd4j.access"</code>\uff0c<code>Constants.AUTHZ_MARKER</code> \u7b49\u4e8e <code>"io.ddd4j.auth"</code>\uff0c<code>Constants.BIZ_MARKER</code> \u7b49\u4e8e <code>"io.ddd4j.biz"</code>\u3002 */
+    /**
+     * 验证<code>Constants.ACCESS_MARKER</code> 等于 <code>"io.ddd4j.access"</code>，<code>Constants.AUTHZ_MARKER</code> 等于 <code>"io.ddd4j.auth"</code>，<code>Constants.BIZ_MARKER</code> 等于 <code>"io.ddd4j.biz"</code>。
+     */
     @Test
     void publicLogMarkerNamesUseTheDdd4jNamespace() {
         assertEquals("io.ddd4j.access", Constants.ACCESS_MARKER);

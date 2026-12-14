@@ -30,7 +30,7 @@ import java.util.Objects;
  * （aggregateType／aggregateId／version）与全局顺序。
  * 两者语义互补——同步轨道用最小 record，响应式轨道用富载体，勿混用。
  *
- * <h2>全局 position</h2>
+ * <p><b>全局 position</b></p>
  * <p>{@code position} 是跨所有聚合流全局递增的事件序号，由存储实现分配——这是 esc-api
  * 缺失而投影断线续传必需的基石能力（docs/reference/fuin-api-patterns/05-event-store.md）。
  * 与流内 {@code version}（聚合内递增）语义不同，勿混用。
@@ -42,23 +42,41 @@ import java.util.Objects;
  */
 public final class AsyncStoredEvent {
 
-    /** \u9886\u57df\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+    /**
+     * 领域事件标识。
+     */
     private final EventId eventId;
-    /** \u7528\u4e8e\u533a\u5206\u805a\u5408\u7c7b\u578b\u7684\u903b\u8f91\u540d\u79f0\u3002 */
+    /**
+     * 用于区分聚合类型的逻辑名称。
+     */
     private final String aggregateType;
-    /** \u4e8b\u4ef6\u6240\u5c5e\u805a\u5408\u6839\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 事件所属聚合根的标识。
+     */
     private final AggregateRootId aggregateId;
-    /** \u4e8b\u4ef6\u6240\u5c5e\u805a\u5408\u6d41\u4e2d\u7684\u7248\u672c\u3002 */
+    /**
+     * 事件所属聚合流中的版本。
+     */
     private final long version;
-    /** \u4e8b\u4ef6\u5728\u5168\u5c40\u6d41\u4e2d\u7684\u4f4d\u7f6e\u3002 */
+    /**
+     * 事件在全局流中的位置。
+     */
     private final long position;
-    /** \u4e8b\u4ef6\u53d1\u751f\u65f6\u95f4\u3002 */
+    /**
+     * 事件发生时间。
+     */
     private final ZonedDateTime timestamp;
-    /** \u5b58\u50a8\u4e2d\u7684\u9886\u57df\u4e8b\u4ef6\u8d1f\u8f7d\u3002 */
+    /**
+     * 存储中的领域事件负载。
+     */
     private final DomainEvent<?> payload;
-    /** \u7528\u4e8e\u5173\u8054\u540c\u4e00\u6b21\u64cd\u4f5c\u4ea7\u751f\u7684\u4e8b\u4ef6\u6216\u6d88\u606f\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联同一次操作产生的事件或消息的标识。
+     */
     private final EventId correlationId;
-    /** \u89e6\u53d1\u8be5\u9886\u57df\u4e8b\u4ef6\u4ea7\u751f\u7684\u4e0a\u6e38\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+    /**
+     * 触发该领域事件产生的上游事件标识。
+     */
     private final EventId causationId;
 
     /**

@@ -11,10 +11,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 三线 Micronaut 请求状态的读取与值方法契约。 */
+/**
+ * 三线 Micronaut 请求状态的读取与值方法契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jMicronautContextValueContractTest {
 
-    /** \u9a8c\u8bc1<code>context.requestContext()</code> \u7b49\u4e8e <code>request</code>\uff0c<code>context.getRequestContext()</code> \u7b49\u4e8e <code>request</code>\uff0c<code>context.getSubject()</code> \u7b49\u4e8e <code>Optional.empty()</code>\u3002 */
+    /**
+     * 验证<code>context.requestContext()</code> 等于 <code>request</code>，<code>context.getRequestContext()</code> 等于 <code>request</code>，<code>context.getSubject()</code> 等于 <code>Optional.empty()</code>。
+     */
     @Test
     void beanAndComponentAccessorsReadSameState() {
         WebRequestContext request = request("request-1");
@@ -26,7 +33,9 @@ class Ddd4jMicronautContextValueContractTest {
         assertEquals(Optional.empty(), context.getSubject());
     }
 
-    /** \u9a8c\u8bc1<code>same</code> \u7b49\u4e8e <code>left</code>\uff0c<code>same.hashCode()</code> \u7b49\u4e8e <code>left.hashCode()</code>\uff0c<code>left.toString().contains("Ddd4jMicronautContext")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>same</code> 等于 <code>left</code>，<code>same.hashCode()</code> 等于 <code>left.hashCode()</code>，<code>left.toString().contains("Ddd4jMicronautContext")</code>为真。
+     */
     @Test
     void valueMethodsUseRequestAndSubject() {
         Ddd4jMicronautContext left = new Ddd4jMicronautContext(request("request-1"), Optional.empty());
@@ -40,8 +49,9 @@ class Ddd4jMicronautContextValueContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>restored</code> \u7b49\u4e8e <code>original</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>restored</code> 等于 <code>original</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void jsonRoundTripPreservesRequestState() throws Exception {
@@ -55,9 +65,10 @@ class Ddd4jMicronautContextValueContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new WebRequestContext</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new WebRequestContext(id, "trace-1", "tenant-1", null, Locale.ENGLISH, "127.0.0.1", "GET", "/test")</code>
+     * 创建 <code>new WebRequestContext</code> 供当前测试路径调用。
+     *
+     * @param id 当前要查找的测试记录标识
+     * @return 当前测试使用的结果，取自 <code>new WebRequestContext(id, "trace-1", "tenant-1", null, Locale.ENGLISH, "127.0.0.1", "GET", "/test")</code>
      */
     private WebRequestContext request(String id) {
         return new WebRequestContext(id, "trace-1", "tenant-1", null,

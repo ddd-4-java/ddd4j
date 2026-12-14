@@ -23,26 +23,47 @@ import java.util.*;
  *
  * <p>This class intentionally avoids the former Spring Boot starter enum while
  * keeping the methods used by existing region templates.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RegionEnum implements Comparable<RegionEnum> {
 
-    /** \u4e2d\u56fd\u5730\u533a\u3002 */
+    /**
+     * 中国地区。
+     */
     public static final RegionEnum CN;
-    /** \u4e2d\u56fd\u9999\u6e2f\u5730\u533a\u3002 */
+    /**
+     * 中国香港地区。
+     */
     public static final RegionEnum HK;
-    /** \u4e2d\u56fd\u6fb3\u95e8\u5730\u533a\u3002 */
+    /**
+     * 中国澳门地区。
+     */
     public static final RegionEnum MO;
-    /** \u4e2d\u56fd\u53f0\u6e7e\u5730\u533a\u3002 */
+    /**
+     * 中国台湾地区。
+     */
     public static final RegionEnum TW;
-    /** \u672a\u77e5\u5730\u533a\u5730\u533a\u3002 */
+    /**
+     * 未知地区地区。
+     */
     public static final RegionEnum UK;
-    /** \u6309\u5730\u533a\u679a\u4e3e\u540d\u79f0\u7d22\u5f15\u7684\u5730\u533a\u5b9a\u4e49\u3002 */
+    /**
+     * 按地区枚举名称索引的地区定义。
+     */
     private static final Map<String, RegionEnum> BY_NAME = new LinkedHashMap<>();
-    /** \u6309 ISO \u4e24\u5b57\u6bcd\u4ee3\u7801\u7d22\u5f15\u7684\u5730\u533a\u5b9a\u4e49\u3002 */
+    /**
+     * 按 ISO 两字母代码索引的地区定义。
+     */
     private static final Map<String, RegionEnum> BY_CODE2 = new LinkedHashMap<>();
-    /** \u6309 ISO \u4e09\u5b57\u6bcd\u4ee3\u7801\u7d22\u5f15\u7684\u5730\u533a\u5b9a\u4e49\u3002 */
+    /**
+     * 按 ISO 三字母代码索引的地区定义。
+     */
     private static final Map<String, RegionEnum> BY_CODE3 = new LinkedHashMap<>();
-    /** \u6309\u4e2d\u6587\u5730\u533a\u540d\u79f0\u7d22\u5f15\u7684\u5730\u533a\u5b9a\u4e49\u3002 */
+    /**
+     * 按中文地区名称索引的地区定义。
+     */
     private static final Map<String, RegionEnum> BY_CNAME = new LinkedHashMap<>();
 
     static {
@@ -58,24 +79,35 @@ public final class RegionEnum implements Comparable<RegionEnum> {
         UK = register("UK", "UKN", "Unknown", "未知");
     }
 
-    /** \u7528\u4e8e\u552f\u4e00\u6807\u8bc6\u5730\u533a\u5b9a\u4e49\u7684\u679a\u4e3e\u540d\u79f0\u3002 */
+    /**
+     * 用于唯一标识地区定义的枚举名称。
+     */
     private final String name;
-    /** ISO \u4e24\u5b57\u6bcd\u56fd\u5bb6\u6216\u5730\u533a\u4ee3\u7801\u3002 */
+    /**
+     * ISO 两字母国家或地区代码。
+     */
     private final String code2;
-    /** ISO \u4e09\u5b57\u6bcd\u56fd\u5bb6\u6216\u5730\u533a\u4ee3\u7801\u3002 */
+    /**
+     * ISO 三字母国家或地区代码。
+     */
     private final String code3;
-    /** \u56fd\u5bb6\u6216\u5730\u533a\u7684 ISO \u663e\u793a\u540d\u79f0\u3002 */
+    /**
+     * 国家或地区的 ISO 显示名称。
+     */
     private final String isoName;
-    /** \u672c\u5730\u5316\u7684\u4e2d\u6587\u56fd\u5bb6\u6216\u5730\u533a\u540d\u79f0\u3002 */
+    /**
+     * 本地化的中文国家或地区名称。
+     */
     private final String cname;
 
     /**
-     * \u521b\u5efa\u5305\u542b\u6807\u51c6\u5730\u533a\u4ee3\u7801\u548c\u663e\u793a\u540d\u79f0\u7684\u5730\u533a\u5b9a\u4e49\u3002
-     * @param name \u5730\u533a\u5b9a\u4e49\u540d\u79f0
-     * @param code2 ISO \u4e24\u5b57\u6bcd\u4ee3\u7801
-     * @param code3 ISO \u4e09\u5b57\u6bcd\u4ee3\u7801
-     * @param isoName ISO \u663e\u793a\u540d\u79f0
-     * @param cname \u4e2d\u6587\u663e\u793a\u540d\u79f0
+     * 创建包含标准地区代码和显示名称的地区定义。
+     *
+     * @param name    地区定义名称
+     * @param code2   ISO 两字母代码
+     * @param code3   ISO 三字母代码
+     * @param isoName ISO 显示名称
+     * @param cname   中文显示名称
      */
     private RegionEnum(String name, String code2, String code3, String isoName, String cname) {
         this.name = name;
@@ -86,12 +118,13 @@ public final class RegionEnum implements Comparable<RegionEnum> {
     }
 
     /**
-     * \u521b\u5efa\u5730\u533a\u5b9a\u4e49\u5e76\u5199\u5165\u540d\u79f0\u548c\u5404\u7c7b\u5730\u533a\u4ee3\u7801\u7d22\u5f15\u3002
-     * @param code2 ISO \u4e24\u5b57\u6bcd\u4ee3\u7801
-     * @param code3 ISO \u4e09\u5b57\u6bcd\u4ee3\u7801
-     * @param isoName ISO \u663e\u793a\u540d\u79f0
-     * @param cname \u4e2d\u6587\u663e\u793a\u540d\u79f0
-     * @return \u65b0\u767b\u8bb0\u7684\u5730\u533a\u5b9a\u4e49
+     * 创建地区定义并写入名称和各类地区代码索引。
+     *
+     * @param code2   ISO 两字母代码
+     * @param code3   ISO 三字母代码
+     * @param isoName ISO 显示名称
+     * @param cname   中文显示名称
+     * @return 新登记的地区定义
      */
     private static RegionEnum register(String code2, String code3, String isoName, String cname) {
         RegionEnum region = new RegionEnum(code2, code2, code3, isoName, cname);
@@ -103,9 +136,10 @@ public final class RegionEnum implements Comparable<RegionEnum> {
     }
 
     /**
-     * \u8bfb\u53d6\u4e09\u5b57\u6bcd\u4ee3\u7801\uff0c\u65e0\u6cd5\u89e3\u6790\u65f6\u4f7f\u7528 Locale \u7684\u539f\u533a\u57df\u4ee3\u7801\u3002
-     * @param locale \u63cf\u8ff0\u5730\u533a\u7684 Locale
-     * @return \u8be5\u5730\u533a\u7684\u4e09\u5b57\u6bcd\u4ee3\u7801\u6216\u539f\u533a\u57df\u4ee3\u7801
+     * 读取三字母代码，无法解析时使用 Locale 的原区域代码。
+     *
+     * @param locale 描述地区的 Locale
+     * @return 该地区的三字母代码或原区域代码
      */
     private static String safeIso3(Locale locale) {
         try {
@@ -116,8 +150,9 @@ public final class RegionEnum implements Comparable<RegionEnum> {
     }
 
     /**
-     * \u8fd4\u56de\u5df2\u6ce8\u518c\u7684\u6240\u6709\u5730\u533a\u3002
-     * @return \u5730\u533a\u6570\u7ec4
+     * 返回已注册的所有地区。
+     *
+     * @return 地区数组
      */
     public static RegionEnum[] values() {
         Collection<RegionEnum> values = BY_NAME.values();
@@ -125,45 +160,50 @@ public final class RegionEnum implements Comparable<RegionEnum> {
     }
 
     /**
-     * \u6309\u540d\u79f0\u67e5\u627e\u5730\u533a\u3002
-     * @param name \u5730\u533a\u540d\u79f0
-     * @return \u5339\u914d\u7684\u5730\u533a
+     * 按名称查找地区。
+     *
+     * @param name 地区名称
+     * @return 匹配的地区
      */
     public static RegionEnum valueOf(String name) {
         return get(BY_NAME, name);
     }
 
     /**
-     * \u6309\u4e8c\u4f4d\u4ee3\u7801\u67e5\u627e\u5730\u533a\u3002
-     * @param code2 \u4e8c\u4f4d\u5730\u533a\u4ee3\u7801
-     * @return \u5339\u914d\u7684\u5730\u533a
+     * 按二位代码查找地区。
+     *
+     * @param code2 二位地区代码
+     * @return 匹配的地区
      */
     public static RegionEnum getByCode2(String code2) {
         return get(BY_CODE2, code2);
     }
 
     /**
-     * \u6309\u4e09\u4f4d\u4ee3\u7801\u67e5\u627e\u5730\u533a\u3002
-     * @param code3 \u4e09\u4f4d\u5730\u533a\u4ee3\u7801
-     * @return \u5339\u914d\u7684\u5730\u533a
+     * 按三位代码查找地区。
+     *
+     * @param code3 三位地区代码
+     * @return 匹配的地区
      */
     public static RegionEnum getByCode3(String code3) {
         return get(BY_CODE3, code3);
     }
 
     /**
-     * \u6309\u4e2d\u6587\u540d\u79f0\u67e5\u627e\u5730\u533a\u3002
-     * @param cname \u5730\u533a\u4e2d\u6587\u540d\u79f0
-     * @return \u5339\u914d\u7684\u5730\u533a
+     * 按中文名称查找地区。
+     *
+     * @param cname 地区中文名称
+     * @return 匹配的地区
      */
     public static RegionEnum getByCnName(String cname) {
         return get(BY_CNAME, cname);
     }
 
     /**
-     * \u4ece\u5730\u5740\u4fe1\u606f\u67e5\u627e\u5730\u533a\u3002
-     * @param address \u5730\u533a\u5730\u5740
-     * @return \u5339\u914d\u7684\u5730\u533a
+     * 从地址信息查找地区。
+     *
+     * @param address 地区地址
+     * @return 匹配的地区
      */
     public static RegionEnum getByRegionAddress(RegionAddress address) {
         if (Objects.isNull(address)) {
@@ -182,19 +222,21 @@ public final class RegionEnum implements Comparable<RegionEnum> {
     }
 
     /**
-     * \u5224\u65ad\u5730\u533a\u662f\u5426\u6709\u6548\u3002
-     * @param region \u5f85\u5224\u65ad\u7684\u5730\u533a
-     * @return \u5730\u533a\u6709\u6548\u65f6\u4e3a true
+     * 判断地区是否有效。
+     *
+     * @param region 待判断的地区
+     * @return 地区有效时为 true
      */
     public static boolean isValidRegion(RegionEnum region) {
         return Objects.nonNull(region) && region.isValidRegion();
     }
 
     /**
-     * \u53bb\u9664\u9996\u5c3e\u7a7a\u767d\u5e76\u4ee5\u5927\u5199\u952e\u67e5\u627e\u5730\u533a\uff0c\u7a7a\u503c\u6216\u672a\u547d\u4e2d\u65f6\u4f7f\u7528\u82f1\u56fd\u5b9a\u4e49\u3002
-     * @param map \u5f53\u524d\u8c03\u7528\u4f7f\u7528\u7684\u5730\u533a\u7d22\u5f15
-     * @param key \u5f85\u67e5\u8be2\u7684\u5730\u533a\u540d\u79f0\u6216\u4ee3\u7801
-     * @return \u5339\u914d\u5230\u7684\u5730\u533a\u5b9a\u4e49\u6216\u9ed8\u8ba4\u82f1\u56fd\u5b9a\u4e49
+     * 去除首尾空白并以大写键查找地区，空值或未命中时使用英国定义。
+     *
+     * @param map 当前调用使用的地区索引
+     * @param key 待查询的地区名称或代码
+     * @return 匹配到的地区定义或默认英国定义
      */
     private static RegionEnum get(Map<String, RegionEnum> map, String key) {
         if (!StrKit.hasText(key)) {
@@ -204,64 +246,72 @@ public final class RegionEnum implements Comparable<RegionEnum> {
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u5730\u533a\u662f\u5426\u6709\u6548\u3002
-     * @return \u5f53\u524d\u5730\u533a\u4e0d\u662f\u672a\u77e5\u5730\u533a\u65f6\u4e3a true
+     * 判断当前地区是否有效。
+     *
+     * @return 当前地区不是未知地区时为 true
      */
     public boolean isValidRegion() {
         return this != UK;
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u5730\u533a\u662f\u5426\u5c5e\u4e8e\u4e2d\u56fd\u3002
-     * @return \u5c5e\u4e8e\u4e2d\u56fd\u65f6\u4e3a true
+     * 判断当前地区是否属于中国。
+     *
+     * @return 属于中国时为 true
      */
     public boolean isChinaRegion() {
         return this == CN || this == HK || this == MO || this == TW;
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u5730\u533a\u662f\u5426\u5c5e\u4e8e\u4e2d\u56fd\u5927\u9646\u3002
-     * @return \u5c5e\u4e8e\u4e2d\u56fd\u5927\u9646\u65f6\u4e3a true
+     * 判断当前地区是否属于中国大陆。
+     *
+     * @return 属于中国大陆时为 true
      */
     public boolean isChinaMainland() {
         return this == CN;
     }
 
     /**
-     * \u8fd4\u56de\u5730\u533a\u540d\u79f0\u3002
-     * @return \u5730\u533a\u540d\u79f0
+     * 返回地区名称。
+     *
+     * @return 地区名称
      */
     public String name() {
         return name;
     }
 
     /**
-     * \u8fd4\u56de\u4e8c\u4f4d\u5730\u533a\u4ee3\u7801\u3002
-     * @return \u4e8c\u4f4d\u5730\u533a\u4ee3\u7801
+     * 返回二位地区代码。
+     *
+     * @return 二位地区代码
      */
     public String getCode2() {
         return code2;
     }
 
     /**
-     * \u8fd4\u56de\u4e09\u4f4d\u5730\u533a\u4ee3\u7801\u3002
-     * @return \u4e09\u4f4d\u5730\u533a\u4ee3\u7801
+     * 返回三位地区代码。
+     *
+     * @return 三位地区代码
      */
     public String getCode3() {
         return code3;
     }
 
     /**
-     * \u8fd4\u56de ISO \u82f1\u6587\u540d\u79f0\u3002
-     * @return ISO \u82f1\u6587\u540d\u79f0
+     * 返回 ISO 英文名称。
+     *
+     * @return ISO 英文名称
      */
     public String getIsoName() {
         return isoName;
     }
 
     /**
-     * \u8fd4\u56de\u5730\u533a\u4e2d\u6587\u540d\u79f0\u3002
-     * @return \u5730\u533a\u4e2d\u6587\u540d\u79f0
+     * 返回地区中文名称。
+     *
+     * @return 地区中文名称
      */
     public String getCname() {
         return cname;

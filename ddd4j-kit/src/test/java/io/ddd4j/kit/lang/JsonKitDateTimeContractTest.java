@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 验证 Jackson 版本适配后公开日期时间 JSON 契约在三线一致。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JsonKitDateTimeContractTest {
 

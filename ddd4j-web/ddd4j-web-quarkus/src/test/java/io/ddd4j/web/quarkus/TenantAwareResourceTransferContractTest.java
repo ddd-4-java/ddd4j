@@ -21,10 +21,17 @@ import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** 租户资源分页转换的三线行为契约。 */
+/**
+ * 租户资源分页转换的三线行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class TenantAwareResourceTransferContractTest {
 
-    /** \u9a8c\u8bc1<code>result.getTotal()</code> \u7b49\u4e8e <code>3L</code>\uff0c<code>result.getCurrent()</code> \u7b49\u4e8e <code>2L</code>\uff0c<code>result.getRecords()</code> \u7b49\u4e8e <code>Arrays.asList("1", "2")</code>\u3002 */
+    /**
+     * 验证<code>result.getTotal()</code> 等于 <code>3L</code>，<code>result.getCurrent()</code> 等于 <code>2L</code>，<code>result.getRecords()</code> 等于 <code>Arrays.asList("1", "2")</code>。
+     */
     @Test
     void transferPreservesMetadataAndMutableRecords() {
         Page<Integer> source = new Page<>();
@@ -42,12 +49,18 @@ class TenantAwareResourceTransferContractTest {
         assertEquals(Arrays.asList("1", "2"), result.getRecords());
     }
 
-    /** \u5b9e\u73b0 <code>TenantAwareResource</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>convert()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>TenantAwareResource</code>，供测试调用 <code>convert()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class ExposedResource extends TenantAwareResource {
         /**
-         * \u901a\u8fc7 <code>transfer()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param source \u6d4b\u8bd5\u4e2d\u5f85\u8f6c\u6362\u3001\u8bfb\u53d6\u6216\u4f20\u64ad\u7684\u6570\u636e\u6765\u6e90
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>transfer(source, String::valueOf)</code>
+         * 通过 <code>transfer()</code> 取得当前测试需要的结果。
+         *
+         * @param source 测试中待转换、读取或传播的数据来源
+         * @return 当前测试使用的结果，取自 <code>transfer(source, String::valueOf)</code>
          */
         Page<String> convert(Page<Integer> source) {
             return transfer(source, String::valueOf);

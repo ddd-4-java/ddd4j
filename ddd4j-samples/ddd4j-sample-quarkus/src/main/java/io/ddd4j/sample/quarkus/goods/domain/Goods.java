@@ -40,10 +40,13 @@ import java.util.Objects;
  * 以保持 PO 风格（不依赖 Lombok），更贴近 Quarkus 生态习惯。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class Goods extends AggregateRoot<Long> implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -110,85 +113,146 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
-     * \u8bfb\u53d6\u5546\u54c1\u4e3b\u952e ID\u3002
-     * @return \u5546\u54c1\u4e3b\u952e ID
+     * 读取商品主键 ID。
+     *
+     * @return 商品主键 ID
      */
     @Override
     public Long id() {
         return id;
     }
 
-    /** @param id \u5546\u54c1\u6807\u8bc6 */
+    /**
+     * 设置商品标识。
+     *
+     * @param id 商品标识
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
-    /** @return \u5546\u54c1\u7f16\u7801 */
+    /**
+     * 获取商品编码。
+     *
+     * @return 商品编码
+     */
     public String getCode() {
         return code;
     }
 
-    /** @param code \u5546\u54c1\u7f16\u7801 */
+    /**
+     * 设置商品编码。
+     *
+     * @param code 商品编码
+     */
     public void setCode(String code) {
         this.code = code;
     }
 
-    /** @return \u5546\u54c1\u540d\u79f0 */
+    /**
+     * 获取商品名称。
+     *
+     * @return 商品名称
+     */
     public String getName() {
         return name;
     }
 
-    /** @param name \u5546\u54c1\u540d\u79f0 */
+    /**
+     * 设置商品名称。
+     *
+     * @param name 商品名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /** @return \u5546\u54c1\u4ef7\u683c */
+    /**
+     * 获取商品价格。
+     *
+     * @return 商品价格
+     */
     public BigDecimal getPrice() {
         return price;
     }
 
-    /** @param price \u5546\u54c1\u4ef7\u683c */
+    /**
+     * 设置商品价格。
+     *
+     * @param price 商品价格
+     */
     public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
-    /** @return \u5e93\u5b58\u6570\u91cf */
+    /**
+     * 获取库存数量。
+     *
+     * @return 库存数量
+     */
     public Integer getStock() {
         return stock;
     }
 
-    /** @param stock \u5e93\u5b58\u6570\u91cf */
+    /**
+     * 设置库存数量。
+     *
+     * @param stock 库存数量
+     */
     public void setStock(Integer stock) {
         this.stock = stock;
     }
 
-    /** @return \u5546\u54c1\u72b6\u6001 */
+    /**
+     * 获取商品状态。
+     *
+     * @return 商品状态
+     */
     public GoodsStatus getStatus() {
         return status;
     }
 
-    /** @param status \u5546\u54c1\u72b6\u6001 */
+    /**
+     * 设置商品状态。
+     *
+     * @param status 商品状态
+     */
     public void setStatus(GoodsStatus status) {
         this.status = status;
     }
 
-    /** @return \u521b\u5efa\u65f6\u95f4 */
+    /**
+     * 获取创建时间。
+     *
+     * @return 创建时间
+     */
     public LocalDateTime getCreateTime() {
         return createTime;
     }
 
-    /** @param createTime \u521b\u5efa\u65f6\u95f4 */
+    /**
+     * 设置创建时间。
+     *
+     * @param createTime 创建时间
+     */
     public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
     }
 
-    /** @return \u66f4\u65b0\u65f6\u95f4 */
+    /**
+     * 获取更新时间。
+     *
+     * @return 更新时间
+     */
     public LocalDateTime getUpdateTime() {
         return updateTime;
     }
 
-    /** @param updateTime \u66f4\u65b0\u65f6\u95f4 */
+    /**
+     * 设置更新时间。
+     *
+     * @param updateTime 更新时间
+     */
     public void setUpdateTime(LocalDateTime updateTime) {
         this.updateTime = updateTime;
     }

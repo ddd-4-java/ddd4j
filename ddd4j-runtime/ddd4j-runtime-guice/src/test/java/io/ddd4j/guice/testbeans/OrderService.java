@@ -17,9 +17,10 @@ package io.ddd4j.guice.testbeans;
 import io.ddd4j.guice.annotation.ddd.DomainService;
 
 /**
- * 类型说明。
+ * 接收注入的订单仓储以验证领域服务装配。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 @DomainService
 public class OrderService {

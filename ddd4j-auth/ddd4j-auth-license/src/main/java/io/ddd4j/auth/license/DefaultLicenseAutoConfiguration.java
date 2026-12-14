@@ -18,24 +18,22 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * \u8bb8\u53ef\u8bc1\uff08License\uff09\u9ed8\u8ba4\u81ea\u52a8\u914d\u7f6e\u3002
+ * 许可证（License）默认自动配置。
  *
- *  <p>\u6ce8\u518c {@link LicenseVerify} Bean\uff1a\u5bb9\u5668\u542f\u52a8\u65f6\u5b89\u88c5\u8bb8\u53ef\u8bc1\uff0c\u5bb9\u5668\u5173\u95ed\u65f6\u5378\u8f7d\u8bb8\u53ef\u8bc1\u3002
+ * <p>注册 {@link LicenseVerify} Bean：容器启动时安装许可证，容器关闭时卸载许可证。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 // @EnableConfigurationProperties({LicenseProperties.class})
-/**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
- */
 public class DefaultLicenseAutoConfiguration {
 
     /**
-     * licenseVerify() 方法。
-     * @param properties 配置属性。
-     * @return 方法执行结果。
+     * 创建许可证校验 Bean。
+     *
+     * @param properties 许可证配置属性（subject、公钥别称、密码、签名算法等）
+     * @return 按配置装配完成的 {@link LicenseVerify} 实例
      */
     @Bean(initMethod = "installLicense", destroyMethod = "unInstallLicense")
     public LicenseVerify licenseVerify(LicenseProperties properties) {

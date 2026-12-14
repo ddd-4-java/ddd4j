@@ -23,16 +23,24 @@ import java.util.concurrent.ConcurrentMap;
 
 /**
  * Thread-safe in-memory QR template registry.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryQrCodeTemplateRegistry implements QrCodeTemplateRegistry {
 
-    /** \u6309\u6a21\u677f\u6807\u8bc6\u7d22\u5f15\u5df2\u6ce8\u518c\u7684\u4e8c\u7ef4\u7801\u6a21\u677f\u3002 */
+    /**
+     * 按模板标识索引已注册的二维码模板。
+     */
     private final ConcurrentMap<String, QrCodeTemplateDefinition> templates =
             new ConcurrentHashMap<String, QrCodeTemplateDefinition>();
 
     /**
-     * 注册组件。
-     * @param definition definition 参数。
+     * 注册二维码外框模板。
+     *
+     * <p>此实现调用 <code>templates.put(definition.getId(), definition)</code>。</p>
+     *
+     * @param definition 模板定义
      */
     @Override
     public void register(QrCodeTemplateDefinition definition) {
@@ -57,9 +65,12 @@ public class InMemoryQrCodeTemplateRegistry implements QrCodeTemplateRegistry {
     }
 
     /**
-     * remove() 方法。
-     * @param id 标识值。
-     * @return 判断结果。
+     * 移除外框模板。
+     *
+     * <p>此实现调用 <code>StringUtils.isNotBlank(id)</code>。</p>
+     *
+     * @param id 模板 ID
+     * @return 实际返回<code>StringUtils.isNotBlank(id) &amp;&amp; Objects.nonNull(templates.remove(id))</code>
      */
     @Override
     public boolean remove(String id) {

@@ -24,6 +24,9 @@ import java.util.Objects;
 
 /**
  * Guice 执行器发现适配器；精确类型路由、缓存和执行均由共享总线拥有。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GuiceCommandBus extends DefaultCommandBus {
 

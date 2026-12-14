@@ -26,13 +26,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
+ * 通过 <code>Guice.createInjector()</code>、<code>injector.getInstance()</code>、<code>Key.get()</code> 验证 <code>GuicePropertyLoader</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class GuicePropertyLoaderTest {
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(Key.get(String.class, Names.named("ddd4j.test.key")))</code> \u7b49\u4e8e <code>"from-default"</code>\u3002 */
+    /**
+     * 验证<code>injector.getInstance(Key.get(String.class, Names.named("ddd4j.test.key")))</code> 等于 <code>"from-default"</code>。
+     */
     @Test
     void loadsDefaultConfigFile() {
         Injector injector = Guice.createInjector(new GuicePropertyLoader());
@@ -41,7 +44,9 @@ class GuicePropertyLoaderTest {
                 injector.getInstance(Key.get(String.class, Names.named("ddd4j.test.key"))));
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(Key.get(String.class, Names.named("custom.key")))</code> \u7b49\u4e8e <code>"custom-value"</code>\u3002 */
+    /**
+     * 验证<code>injector.getInstance(Key.get(String.class, Names.named("custom.key")))</code> 等于 <code>"custom-value"</code>。
+     */
     @Test
     void loadsCustomConfigFile() {
         Injector injector = Guice.createInjector(new GuicePropertyLoader("custom-config.properties"));
@@ -50,7 +55,9 @@ class GuicePropertyLoaderTest {
                 injector.getInstance(Key.get(String.class, Names.named("custom.key"))));
     }
 
-    /** \u9a8c\u8bc1<code>injector</code>\u975e\u7a7a\uff0c<code>injector.getInstance(Key.get(String.class, Names.named("missing.key")))</code> \u629b\u51fa <code>com.google.inject.ConfigurationException.class</code>\u3002 */
+    /**
+     * 验证<code>injector</code>非空，<code>injector.getInstance(Key.get(String.class, Names.named("missing.key")))</code> 抛出 <code>com.google.inject.ConfigurationException.class</code>。
+     */
     @Test
     void toleratesMissingConfigFile() {
         Injector injector = Guice.createInjector(new GuicePropertyLoader("no-such-file.properties"));

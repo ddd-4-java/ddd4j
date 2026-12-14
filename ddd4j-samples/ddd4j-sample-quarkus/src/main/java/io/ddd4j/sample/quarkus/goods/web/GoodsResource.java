@@ -57,6 +57,7 @@ import java.util.Locale;
  * 所有业务方法都委托给 {@link GoodsApplicationService}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.arc.properties.IfBuildProperty(name = "sample.goods.standalone", stringValue = "true")
 @Path("/goods")
@@ -64,13 +65,15 @@ import java.util.Locale;
 @ApplicationScoped
 public class GoodsResource extends TenantAwareResource {
 
-    /** \u5904\u7406\u5546\u54c1\u521b\u5efa\u3001\u7ef4\u62a4\u548c\u67e5\u8be2\u64cd\u4f5c\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 处理商品创建、维护和查询操作的应用服务。
+     */
     private final GoodsApplicationService applicationService;
 
     /**
-     * 初始化 <code>GoodsResource</code> 使用的 <code>applicationService</code>。
+     * 将商品请求交给应用服务处理。
      *
-     * @param applicationService \u5546\u54c1\u5e94\u7528\u670d\u52a1
+     * @param applicationService 商品应用服务
      */
     @Inject
     public GoodsResource(GoodsApplicationService applicationService) {
@@ -173,9 +176,10 @@ public class GoodsResource extends TenantAwareResource {
     }
 
     /**
-     * \u628a\u63d0\u4f9b\u7684\u67e5\u8be2\u72b6\u6001\u8f6c\u6362\u4e3a\u5546\u54c1\u72b6\u6001\u679a\u4e3e\uff0c\u7a7a\u767d\u503c\u4e0d\u9650\u5236\u72b6\u6001\u3002
-     * @param status \u5546\u54c1\u72b6\u6001\u6761\u4ef6\u6587\u672c
-     * @return \u89e3\u6790\u5230\u7684\u5546\u54c1\u72b6\u6001\uff0c\u6ca1\u6709\u503c\u65f6\u4e3a\u7a7a
+     * 把提供的查询状态转换为商品状态枚举，空白值不限制状态。
+     *
+     * @param status 商品状态条件文本
+     * @return 解析到的商品状态，没有值时为空
      */
     private GoodsStatus parseStatus(String status) {
         if (StrKit.isBlank(status)) {

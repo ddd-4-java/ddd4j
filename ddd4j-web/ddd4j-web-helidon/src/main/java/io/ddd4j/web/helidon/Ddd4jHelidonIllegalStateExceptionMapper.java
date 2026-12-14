@@ -22,18 +22,24 @@ import jakarta.ws.rs.ext.Provider;
 
 /**
  * 覆盖 Jersey 的默认 IllegalStateException 映射，保持 ddd4j 的 409 语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(Priorities.USER)
 public final class Ddd4jHelidonIllegalStateExceptionMapper implements ExceptionMapper<IllegalStateException> {
 
-    /** \u6267\u884c\u5b9e\u9645\u5f02\u5e38\u8f6c\u6362\u7684\u6846\u67b6\u6620\u5c04\u5668\u3002 */
+    /**
+     * 执行实际异常转换的框架映射器。
+     */
     private final Ddd4jHelidonExceptionMapper delegate = new Ddd4jHelidonExceptionMapper();
 
     /**
-     * 转换表示形式。
-     * @param exception exception 参数。
-     * @return 方法执行结果。
+     * 把异常交给共用框架映射器生成 HTTP 错误响应。
+     *
+     * @param exception 待映射的请求异常
+     * @return 由共用映射器返回的 HTTP 响应
      */
     @Override
     public Response toResponse(IllegalStateException exception) {

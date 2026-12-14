@@ -33,6 +33,7 @@ import java.util.Objects;
  * <p>缓存通过 {@link CacheKit} 统一管理，不再直接依赖 Caffeine。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class WeatherTemplate {
@@ -66,7 +67,6 @@ public class WeatherTemplate {
      * HTTP 客户端
      */
     private final HttpClient httpClient;
-
     /**
      * 天气服务请求使用的地址模板。
      */
@@ -91,9 +91,10 @@ public class WeatherTemplate {
     }
 
     /**
-     * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>WeatherTemplate</code> \u5b9e\u4f8b\u3002
-     * @param httpClient HTTP \u5ba2\u6237\u7aef
-     * @param weatherUrlTemplate <code>weatherUrlTemplate</code> \u5b57\u6bb5
+     * 用给定值初始化 <code>WeatherTemplate</code> 实例。
+     *
+     * @param httpClient         HTTP 客户端
+     * @param weatherUrlTemplate <code>weatherUrlTemplate</code> 字段
      */
     private WeatherTemplate(HttpClient httpClient, String weatherUrlTemplate) {
         this.httpClient = httpClient;

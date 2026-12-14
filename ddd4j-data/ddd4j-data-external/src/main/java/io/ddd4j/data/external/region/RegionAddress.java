@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
  * <p>封装国家、省份、城市、区域和 ISP 信息</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @NoArgsConstructor

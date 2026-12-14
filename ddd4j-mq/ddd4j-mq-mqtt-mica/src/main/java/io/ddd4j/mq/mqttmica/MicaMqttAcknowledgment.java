@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 请求 Broker 重投时显式抛出异常，不将消息伪装成已确认。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class MicaMqttAcknowledgment implements Acknowledgment {
 
@@ -174,7 +175,7 @@ public class MicaMqttAcknowledgment implements Acknowledgment {
      * <p>满足 <code>requeue</code> 时抛出 <code>UnsupportedOperationException</code>。 MQTT 实现调用 <code>runOnce()</code>。</p>
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
@@ -214,7 +215,7 @@ public class MicaMqttAcknowledgment implements Acknowledgment {
      *
      * <p>MQTT 实现调用 <code>Optional.empty()</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>  类型参数
      * @param type 当前操作用于选择实现或转换结果的类型
      * @return 根据执行路径返回<code>Optional.empty()</code>、<code>Optional.of(type.cast(this))</code>
      */
@@ -230,17 +231,18 @@ public class MicaMqttAcknowledgment implements Acknowledgment {
     }
 
     /**
-     * \u8fd4\u56de mica-mqtt \u4e3b\u9898\u3002
+     * 返回 mica-mqtt 主题。
      *
-     * @return \u6d88\u606f\u4e3b\u9898
+     * @return 消息主题
      */
     public String topic() {
         return topic;
     }
 
     /**
-     * \u5360\u7528\u5f53\u524d\u6d88\u606f\u7684\u4e00\u6b21\u786e\u8ba4\u673a\u4f1a\u3002
-     * @throws UnsupportedOperationException \u5f53\u524d\u6d88\u606f\u7684\u786e\u8ba4\u673a\u4f1a\u5df2\u7ecf\u4f7f\u7528
+     * 占用当前消息的一次确认机会。
+     *
+     * @throws UnsupportedOperationException 当前消息的确认机会已经使用
      */
     private void runOnce() {
         if (!acknowledged.compareAndSet(false, true)) {

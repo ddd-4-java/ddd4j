@@ -26,25 +26,32 @@ import java.util.Objects;
 
 /**
  * 本地 Bearer 获取入口，演示 HTTP Bearer 到 Subject SPI 的桥接。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Controller("/api/auth")
 public class AuthenticationController {
 
-    /** \u6839\u636e\u5f53\u524d\u8c03\u7528\u8303\u56f4\u63d0\u4f9b\u8ba4\u8bc1\u4e3b\u4f53\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 根据当前调用范围提供认证主体的组件。
+     */
     private final SubjectProvider subjectProvider;
 
     /**
-     * 初始化 <code>AuthenticationController</code> 使用的 <code>subjectProvider</code>。
+     * 绑定当前示例使用的认证组件。
      *
-     * @param subjectProvider \u4e3b\u4f53\u8bbf\u95ee\u7aef\u53e3
+     * @param subjectProvider 主体访问端口
      */
     public AuthenticationController(SubjectProvider subjectProvider) {
         this.subjectProvider = Objects.requireNonNull(subjectProvider, "subjectProvider must not be null");
     }
 
     /**
-     * @param userId \u6f14\u793a\u7528\u6237\u6807\u8bc6
-     * @return \u767b\u5f55\u4ee4\u724c\u54cd\u5e94
+     * 为指定演示账号签发登录令牌。
+     *
+     * @param userId 演示用户标识
+     * @return 登录令牌响应
      */
     @Post("/tokens/{userId}")
     public R<TokenResponse> issueToken(String userId) {
@@ -54,26 +61,37 @@ public class AuthenticationController {
 
     /**
      * 登录令牌响应。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class TokenResponse {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u793a\u4f8b\u7b7e\u53d1\u6216\u8fd4\u56de\u5ba2\u6237\u7aef\u7684\u4f1a\u8bdd\u4ee4\u724c\u3002 */
+        /**
+         * 当前示例签发或返回客户端的会话令牌。
+         */
         private final String token;
 
         /**
-         * 初始化 <code>TokenResponse</code> 使用的 <code>token</code>。
+         * 将已签发的会话令牌包装为登录响应。
          *
-         * @param token \u767b\u5f55\u4ee4\u724c
+         * @param token 登录令牌
          */
         @JsonCreator()
         public TokenResponse(@JsonProperty("token") String token) {
             this.token = token;
         }
 
-        /** @return \u767b\u5f55\u4ee4\u724c */
+        /**
+         * 获取登录令牌。
+         *
+         * @return 登录令牌
+         */
         @JsonProperty("token")
         public String token() {
             return token;

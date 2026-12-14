@@ -26,16 +26,22 @@ import java.util.Objects;
 
 /**
  * Spring WebFlux 的显式 readiness HTTP 端点。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestController
 public final class Ddd4jWebFluxReadinessController {
 
-    /** \u63d0\u4f9b\u4f9d\u8d56\u5c31\u7eea\u72b6\u6001\u7684 Web \u7aef\u70b9\u3002 */
+    /**
+     * 提供依赖就绪状态的 Web 端点。
+     */
     private final ReadinessEndpoint readinessEndpoint;
 
     /**
-     * \u4f7f\u7528\u8fd0\u884c\u65f6\u5c31\u7eea\u6ce8\u518c\u8868\u521b\u5efa HTTP \u7aef\u70b9\u3002
-     * @param readinessRegistry \u5c31\u7eea\u6ce8\u518c\u8868
+     * 使用运行时就绪注册表创建 HTTP 端点。
+     *
+     * @param readinessRegistry 就绪注册表
      */
     public Ddd4jWebFluxReadinessController(RuntimeReadinessRegistry readinessRegistry) {
         RuntimeReadinessRegistry registry = Objects.requireNonNull(readinessRegistry,

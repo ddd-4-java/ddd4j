@@ -32,10 +32,10 @@ import java.util.function.Function;
  *
  * <h2>使用示例</h2>
  * <pre>
- * &#64;Path("/api/users")
+ * {@literal @}Path("/api/users")
  * public class UserResource extends TenantAwareResource {
  *
- *     &#64;GET
+ *     {@literal @}GET
  *     public R&lt;Page&lt;UserVo&gt;&gt; list() {
  *         String tenantId = getTenantId();
  *         String lang = getLang();
@@ -43,6 +43,9 @@ import java.util.function.Function;
  *     }
  * }
  * </pre>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class TenantAwareResource {
 
@@ -146,80 +149,80 @@ public class TenantAwareResource {
     // ========== Response 构建快捷方法 ==========
 
     /**
-     * HTTP 200 + R.ok(data)
+     * HTTP 200 + R.ok(data)。
      *
-     * @param data \u54cd\u5e94\u6570\u636e
-     * @return \u5305\u542b\u6210\u529f\u7ed3\u679c\u7684 HTTP \u54cd\u5e94
+     * @param data 响应数据
+     * @return 包含成功结果的 HTTP 响应
      */
     protected Response ok(Object data) {
         return Response.ok(R.ok(data)).build();
     }
 
     /**
-     * HTTP 200 + R.ok()
+     * HTTP 200 + R.ok()。
      *
-     * @return \u4e0d\u5e26\u6570\u636e\u7684\u6210\u529f\u54cd\u5e94
+     * @return 不带数据的成功响应
      */
     protected Response ok() {
         return Response.ok(R.ok()).build();
     }
 
     /**
-     * HTTP 200 + R.of(code, message)
+     * HTTP 200 + R.of(code, message)。
      *
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param message \u9519\u8bef\u6d88\u606f
-     * @return \u5305\u542b\u4e1a\u52a1\u9519\u8bef\u7684 HTTP \u54cd\u5e94
+     * @param code    业务错误码
+     * @param message 错误消息
+     * @return 包含业务错误的 HTTP 响应
      */
     protected Response fail(int code, String message) {
         return Response.ok(R.of(code, message)).build();
     }
 
     /**
-     * HTTP 200 + R.fail(message)
+     * HTTP 200 + R.fail(message)。
      *
-     * @param message \u9519\u8bef\u6d88\u606f
-     * @return \u5305\u542b\u5931\u8d25\u7ed3\u679c\u7684 HTTP \u54cd\u5e94
+     * @param message 错误消息
+     * @return 包含失败结果的 HTTP 响应
      */
     protected Response fail(String message) {
         return Response.ok(R.fail(message)).build();
     }
 
     /**
-     * HTTP 200 + 404 \u8bed\u4e49
+     * HTTP 200 + 404 语义。
      *
-     * @param message \u672a\u627e\u5230\u8d44\u6e90\u7684\u8bf4\u660e
-     * @return \u5305\u542b 404 \u4e1a\u52a1\u7801\u7684 HTTP \u54cd\u5e94
+     * @param message 未找到资源的说明
+     * @return 包含 404 业务码的 HTTP 响应
      */
     protected Response notFound(String message) {
         return Response.ok(R.of(404, message)).build();
     }
 
     /**
-     * HTTP 200 + 401 \u8bed\u4e49
+     * HTTP 200 + 401 语义。
      *
-     * @param message \u672a\u6388\u6743\u7684\u8bf4\u660e
-     * @return \u5305\u542b 401 \u4e1a\u52a1\u7801\u7684 HTTP \u54cd\u5e94
+     * @param message 未授权的说明
+     * @return 包含 401 业务码的 HTTP 响应
      */
     protected Response unauthorized(String message) {
         return Response.ok(R.of(401, message)).build();
     }
 
     /**
-     * HTTP 200 + 400 \u8bed\u4e49
+     * HTTP 200 + 400 语义。
      *
-     * @param message \u9519\u8bef\u8bf7\u6c42\u7684\u8bf4\u660e
-     * @return \u5305\u542b 400 \u4e1a\u52a1\u7801\u7684 HTTP \u54cd\u5e94
+     * @param message 错误请求的说明
+     * @return 包含 400 业务码的 HTTP 响应
      */
     protected Response badRequest(String message) {
         return Response.ok(R.of(400, message)).build();
     }
 
     /**
-     * HTTP 200 + 500 \u8bed\u4e49
+     * HTTP 200 + 500 语义。
      *
-     * @param message \u670d\u52a1\u7aef\u9519\u8bef\u7684\u8bf4\u660e
-     * @return \u5305\u542b 500 \u4e1a\u52a1\u7801\u7684 HTTP \u54cd\u5e94
+     * @param message 服务端错误的说明
+     * @return 包含 500 业务码的 HTTP 响应
      */
     protected Response serverError(String message) {
         return Response.ok(R.of(500, message)).build();
@@ -228,13 +231,13 @@ public class TenantAwareResource {
     // ========== 分页便捷方法 ==========
 
     /**
-     * \u5c06\u5206\u9875\u8bb0\u5f55\u6620\u5c04\u8f6c\u6362
+     * 将分页记录映射转换，并保留分页元数据。
      *
-     * @param <T> \u539f\u8bb0\u5f55\u7c7b\u578b
-     * @param <R> \u76ee\u6807\u8bb0\u5f55\u7c7b\u578b
-     * @param page \u539f\u5206\u9875\u6570\u636e
-     * @param func \u8bb0\u5f55\u6620\u5c04\u51fd\u6570
-     * @return \u6620\u5c04\u540e\u7684\u5206\u9875\u6570\u636e
+     * @param <T>  原记录类型
+     * @param <R>  目标记录类型
+     * @param page 原分页数据
+     * @param func 记录映射函数
+     * @return 映射后的分页数据
      */
     protected <T, R> Page<R> transfer(Page<T> page, Function<T, R> func) {
         List<R> results = page.getRecords().stream().map(func).collect(java.util.stream.Collectors.toList());

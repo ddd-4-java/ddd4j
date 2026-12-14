@@ -57,26 +57,29 @@ import static io.javalin.apibuilder.ApiBuilder.*;
  * </table>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsController {
 
-    /** \u5904\u7406\u5546\u54c1\u521b\u5efa\u3001\u7ef4\u62a4\u548c\u67e5\u8be2\u64cd\u4f5c\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 处理商品创建、维护和查询操作的应用服务。
+     */
     private final GoodsApplicationService applicationService;
 
     /**
-     * 初始化 <code>GoodsController</code> 使用的 <code>applicationService</code>。
+     * 绑定处理商品请求的应用服务。
      *
-     * @param applicationService \u5546\u54c1\u5e94\u7528\u670d\u52a1
+     * @param applicationService 商品应用服务
      */
     public GoodsController(GoodsApplicationService applicationService) {
         this.applicationService = Objects.requireNonNull(applicationService, "applicationService must not be null");
     }
 
     /**
-     * \u4ece Javalin Context \u624b\u52a8\u7ed1\u5b9a {@link GoodsQuery}\uff08Javalin 7.x \u4e0d\u652f\u6301\u81ea\u52a8\u7ed1\u5b9a query \u5b57\u6bb5\u5230 JavaBean\uff09\u3002
+     * 从 Javalin Context 手动绑定 {@link GoodsQuery}（Javalin 7.x 不支持自动绑定 query 字段到 JavaBean）。
      *
-     * @param ctx \u63d0\u4f9b\u67e5\u8be2\u53c2\u6570\u7684\u5f53\u524d\u8bf7\u6c42
-     * @return \u6839\u636e\u5f53\u524d\u8bf7\u6c42\u53c2\u6570\u7ed1\u5b9a\u7684\u5546\u54c1\u67e5\u8be2
+     * @param ctx 提供查询参数的当前请求
+     * @return 根据当前请求参数绑定的商品查询
      */
     private static GoodsQuery bindQuery(Context ctx) {
         GoodsQuery query = new GoodsQuery();
@@ -115,9 +118,10 @@ public class GoodsController {
     }
 
     /**
-     * \u89e3\u6790\u8bf7\u6c42\u6392\u5e8f\u8868\u8fbe\u5f0f\u5e76\u8ffd\u52a0\u5230\u5f53\u524d\u5546\u54c1\u67e5\u8be2\u3002
-     * @param query \u5f85\u5e94\u7528\u7684\u5546\u54c1\u7b5b\u9009\u548c\u6392\u5e8f\u6761\u4ef6
-     * @param orderBy \u8bf7\u6c42\u4e2d\u4f20\u5165\u7684\u6392\u5e8f\u8868\u8fbe\u5f0f
+     * 解析请求排序表达式并追加到当前商品查询。
+     *
+     * @param query   待应用的商品筛选和排序条件
+     * @param orderBy 请求中传入的排序表达式
      */
     private static void addOrderBy(GoodsQuery query, String orderBy) {
         String[] tokens = orderBy.trim().split("_");
@@ -232,22 +236,35 @@ public class GoodsController {
 
     /**
      * 创建商品请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class CreateGoodsRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+        /**
+         * 当前请求或结果使用的业务编码。
+         */
         private String code;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 当前请求或结果使用的显示名称。
+         */
         private String name;
 
-        /** \u5546\u54c1\u793a\u4f8b\u4f7f\u7528\u7684\u9500\u552e\u4ef7\u683c\u3002 */
+        /**
+         * 商品示例使用的销售价格。
+         */
         private BigDecimal price;
 
-        /** \u793a\u4f8b\u5546\u54c1\u53ef\u7528\u7684\u5e93\u5b58\u6570\u91cf\u3002 */
+        /**
+         * 示例商品可用的库存数量。
+         */
         private Integer stock;
 
         /**
@@ -257,12 +274,12 @@ public class GoodsController {
         }
 
         /**
-         * 初始化 <code>CreateGoodsRequest</code> 使用的 <code>code</code>、<code>name</code>、<code>price</code>、<code>stock</code>。
+         * 收集新商品的编码、名称、价格与库存。
          *
-         * @param code \u5546\u54c1\u7f16\u7801
-         * @param name \u5546\u54c1\u540d\u79f0
-         * @param price \u5546\u54c1\u4ef7\u683c
-         * @param stock \u5e93\u5b58\u6570\u91cf
+         * @param code  商品编码
+         * @param name  商品名称
+         * @param price 商品价格
+         * @param stock 库存数量
          */
         @JsonCreator()
         public CreateGoodsRequest(@JsonProperty("code") String code, @JsonProperty("name") String name, @JsonProperty("price") BigDecimal price, @JsonProperty("stock") Integer stock) {
@@ -272,66 +289,114 @@ public class GoodsController {
             this.stock = stock;
         }
 
-        /** @return \u5546\u54c1\u7f16\u7801 */
+        /**
+         * 获取商品编码。
+         *
+         * @return 商品编码
+         */
         @JsonProperty("code")
         public String code() {
             return code;
         }
 
-        /** @return \u5546\u54c1\u540d\u79f0 */
+        /**
+         * 获取商品名称。
+         *
+         * @return 商品名称
+         */
         @JsonProperty("name")
         public String name() {
             return name;
         }
 
-        /** @return \u5546\u54c1\u4ef7\u683c */
+        /**
+         * 获取商品价格。
+         *
+         * @return 商品价格
+         */
         @JsonProperty("price")
         public BigDecimal price() {
             return price;
         }
 
-        /** @return \u5e93\u5b58\u6570\u91cf */
+        /**
+         * 获取库存数量。
+         *
+         * @return 库存数量
+         */
         @JsonProperty("stock")
         public Integer stock() {
             return stock;
         }
 
-        /** @return \u5546\u54c1\u7f16\u7801 */
+        /**
+         * 获取商品编码。
+         *
+         * @return 商品编码
+         */
         public String getCode() {
             return code;
         }
 
-        /** @param code \u5546\u54c1\u7f16\u7801 */
+        /**
+         * 设置商品编码。
+         *
+         * @param code 商品编码
+         */
         public void setCode(String code) {
             this.code = code;
         }
 
-        /** @return \u5546\u54c1\u540d\u79f0 */
+        /**
+         * 获取商品名称。
+         *
+         * @return 商品名称
+         */
         public String getName() {
             return name;
         }
 
-        /** @param name \u5546\u54c1\u540d\u79f0 */
+        /**
+         * 设置商品名称。
+         *
+         * @param name 商品名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
-        /** @return \u5546\u54c1\u4ef7\u683c */
+        /**
+         * 获取商品价格。
+         *
+         * @return 商品价格
+         */
         public BigDecimal getPrice() {
             return price;
         }
 
-        /** @param price \u5546\u54c1\u4ef7\u683c */
+        /**
+         * 设置商品价格。
+         *
+         * @param price 商品价格
+         */
         public void setPrice(BigDecimal price) {
             this.price = price;
         }
 
-        /** @return \u5e93\u5b58\u6570\u91cf */
+        /**
+         * 获取库存数量。
+         *
+         * @return 库存数量
+         */
         public Integer getStock() {
             return stock;
         }
 
-        /** @param stock \u5e93\u5b58\u6570\u91cf */
+        /**
+         * 设置库存数量。
+         *
+         * @param stock 库存数量
+         */
         public void setStock(Integer stock) {
             this.stock = stock;
         }
@@ -398,16 +463,25 @@ public class GoodsController {
 
     /**
      * 更新商品请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class UpdateGoodsRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+        /**
+         * 当前请求或结果使用的显示名称。
+         */
         private String name;
 
-        /** \u7528\u4e8e\u66ff\u6362\u5546\u54c1\u5f53\u524d\u9500\u552e\u4ef7\u7684\u8bf7\u6c42\u5b57\u6bb5\u3002 */
+        /**
+         * 用于替换商品当前销售价的请求字段。
+         */
         private BigDecimal price;
 
         /**
@@ -417,10 +491,10 @@ public class GoodsController {
         }
 
         /**
-         * 初始化 <code>UpdateGoodsRequest</code> 使用的 <code>name</code>、<code>price</code>。
+         * 收集商品变更请求中的名称和价格。
          *
-         * @param name \u65b0\u5546\u54c1\u540d\u79f0
-         * @param price \u65b0\u5546\u54c1\u4ef7\u683c
+         * @param name  新商品名称
+         * @param price 新商品价格
          */
         @JsonCreator()
         public UpdateGoodsRequest(@JsonProperty("name") String name, @JsonProperty("price") BigDecimal price) {
@@ -428,34 +502,58 @@ public class GoodsController {
             this.price = price;
         }
 
-        /** @return \u65b0\u5546\u54c1\u540d\u79f0 */
+        /**
+         * 获取新商品名称。
+         *
+         * @return 新商品名称
+         */
         @JsonProperty("name")
         public String name() {
             return name;
         }
 
-        /** @return \u65b0\u5546\u54c1\u4ef7\u683c */
+        /**
+         * 获取新商品价格。
+         *
+         * @return 新商品价格
+         */
         @JsonProperty("price")
         public BigDecimal price() {
             return price;
         }
 
-        /** @return \u5546\u54c1\u540d\u79f0 */
+        /**
+         * 获取商品名称。
+         *
+         * @return 商品名称
+         */
         public String getName() {
             return name;
         }
 
-        /** @param name \u5546\u54c1\u540d\u79f0 */
+        /**
+         * 设置商品名称。
+         *
+         * @param name 商品名称
+         */
         public void setName(String name) {
             this.name = name;
         }
 
-        /** @return \u5546\u54c1\u4ef7\u683c */
+        /**
+         * 获取商品价格。
+         *
+         * @return 商品价格
+         */
         public BigDecimal getPrice() {
             return price;
         }
 
-        /** @param price \u5546\u54c1\u4ef7\u683c */
+        /**
+         * 设置商品价格。
+         *
+         * @param price 商品价格
+         */
         public void setPrice(BigDecimal price) {
             this.price = price;
         }

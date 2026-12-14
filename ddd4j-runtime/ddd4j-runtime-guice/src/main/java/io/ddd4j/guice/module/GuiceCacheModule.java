@@ -101,7 +101,7 @@ public class GuiceCacheModule extends AbstractModule {
     }
 
     /**
-     * configure() 方法。
+     * 为 Guice 容器配置 DDD4J 缓存绑定。
      */
     @Override
     protected void configure() {

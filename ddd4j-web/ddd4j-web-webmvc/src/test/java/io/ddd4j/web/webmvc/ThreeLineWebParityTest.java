@@ -47,6 +47,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 同输入验证跨版本 Web 注册与出站 header；不启动外部服务。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ThreeLineWebParityTest {
     /**
@@ -221,6 +224,9 @@ class ThreeLineWebParityTest {
 
     /**
      * 提供 <code>request()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface HeaderClient {
         /**
@@ -233,6 +239,9 @@ class ThreeLineWebParityTest {
 
     /**
      * 实现 <code>InterceptorRegistry</code>，供测试调用 <code>entries()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class RecordingRegistry extends InterceptorRegistry {
         /**

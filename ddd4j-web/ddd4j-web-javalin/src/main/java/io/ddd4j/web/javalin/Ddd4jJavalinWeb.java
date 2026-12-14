@@ -49,27 +49,46 @@ import java.util.*;
  * 在 Javalin 创建阶段安装统一请求上下文、Bearer Subject、异常与幂等处理链。
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class Ddd4jJavalinWeb {
 
-    /** \u4fdd\u5b58\u5f53\u524d\u8bf7\u6c42\u4f5c\u7528\u57df\u53ca\u6e05\u7406\u8fdb\u5ea6\u7684\u5c5e\u6027\u952e\u3002 */
+    /**
+     * 保存当前请求作用域及清理进度的属性键。
+     */
     private static final String STATE_ATTRIBUTE = Ddd4jJavalinWeb.class.getName() + ".state";
-    /** \u5728 Javalin \u8bf7\u6c42\u5c5e\u6027\u4e2d\u4fdd\u5b58\u670d\u52a1\u7aef Span \u7684\u952e\u3002 */
+    /**
+     * 在 Javalin 请求属性中保存服务端 Span 的键。
+     */
     private static final String OTEL_SPAN_ATTR = Ddd4jJavalinWeb.class.getName() + ".otelSpan";
 
-    /** \u6839\u636e\u6846\u67b6\u8bf7\u6c42\u5143\u6570\u636e\u88c5\u914d\u5171\u7528 Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 根据框架请求元数据装配共用 Web 请求上下文。
+     */
     private final WebRequestContextFactory contextFactory;
-    /** \u5f00\u542f\u548c\u5173\u95ed\u5f53\u524d Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 开启和关闭当前 Web 请求上下文的组件。
+     */
     private final WebRequestLifecycle requestLifecycle;
-    /** \u5c06\u6846\u67b6\u5f02\u5e38\u6620\u5c04\u4e3a\u7edf\u4e00 WebError \u7684\u8f6c\u6362\u5668\u3002 */
+    /**
+     * 将框架异常映射为统一 WebError 的转换器。
+     */
     private final WebExceptionTranslator exceptionTranslator;
-    /** \u5728\u8bf7\u6c42\u5904\u7406\u9636\u6bb5\u83b7\u53d6\u53ca\u91ca\u653e\u5e42\u7b49\u4fdd\u62a4\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 在请求处理阶段获取及释放幂等保护的组件。
+     */
     private final Optional<WebIdempotencyLifecycle> idempotencyLifecycle;
-    /** \u63d0\u4f9b\u4f9d\u8d56\u5c31\u7eea\u72b6\u6001\u7684 Web \u7aef\u70b9\u3002 */
+    /**
+     * 提供依赖就绪状态的 Web 端点。
+     */
     private final ReadinessEndpoint readinessEndpoint;
 
-    /** 使用默认请求生命周期和就绪注册表创建 Web 适配器。 */
+    /**
+     * 使用默认请求生命周期和就绪注册表创建 Web 适配器。
+     */
     public Ddd4jJavalinWeb() {
         this(new WebRequestContextFactory(), new WebRequestLifecycle(new BearerSubjectAuthenticator(),
                         new PathWebAccessPolicy(List.of("/health", "/health/readiness", "/health/liveness",
@@ -94,9 +113,9 @@ public final class Ddd4jJavalinWeb {
     /**
      * 使用指定请求生命周期和异常转换器创建 Web 适配器。
      *
-     * @param contextFactory 请求上下文工厂
-     * @param requestLifecycle 请求生命周期
-     * @param exceptionTranslator 异常转换器
+     * @param contextFactory       请求上下文工厂
+     * @param requestLifecycle     请求生命周期
+     * @param exceptionTranslator  异常转换器
      * @param idempotencyLifecycle 幂等请求生命周期
      */
     public Ddd4jJavalinWeb(WebRequestContextFactory contextFactory, WebRequestLifecycle requestLifecycle,
@@ -109,11 +128,11 @@ public final class Ddd4jJavalinWeb {
     /**
      * 使用指定依赖和就绪注册表创建 Web 适配器。
      *
-     * @param contextFactory 请求上下文工厂
-     * @param requestLifecycle 请求生命周期
-     * @param exceptionTranslator 异常转换器
+     * @param contextFactory       请求上下文工厂
+     * @param requestLifecycle     请求生命周期
+     * @param exceptionTranslator  异常转换器
      * @param idempotencyLifecycle 幂等请求生命周期
-     * @param readinessRegistry 就绪状态注册表
+     * @param readinessRegistry    就绪状态注册表
      */
     public Ddd4jJavalinWeb(WebRequestContextFactory contextFactory, WebRequestLifecycle requestLifecycle,
                            WebExceptionTranslator exceptionTranslator,
@@ -130,9 +149,10 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u6536\u96c6 HTTP \u8bf7\u6c42\u4e2d\u53ef\u7528\u7684\u5934\u540d\u79f0\u53ca\u5176\u503c\u3002
-     * @param context \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42\u6216\u4ea4\u6362\u4e0a\u4e0b\u6587
-     * @return \u4f9b\u8bf7\u6c42\u4e0a\u4e0b\u6587\u8bfb\u53d6\u7684\u8bf7\u6c42\u5934\u6620\u5c04
+     * 收集 HTTP 请求中可用的头名称及其值。
+     *
+     * @param context 当前框架 HTTP 请求或交换上下文
+     * @return 供请求上下文读取的请求头映射
      */
     private static Map<String, String> extractHeaders(Context context) {
         Map<String, String> headers = new HashMap<>();
@@ -145,8 +165,9 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u5c1d\u8bd5\u5173\u95ed\u8bf7\u6c42\u4f5c\u7528\u57df\uff0c\u6e05\u7406\u6545\u969c\u4e0d\u6253\u65ad\u54cd\u5e94\u5904\u7406\u3002
-     * @param scope \u9700\u8981\u5728\u5f53\u524d\u8bf7\u6c42\u7ed3\u675f\u540e\u5173\u95ed\u7684\u4f5c\u7528\u57df
+     * 尝试关闭请求作用域，清理故障不打断响应处理。
+     *
+     * @param scope 需要在当前请求结束后关闭的作用域
      */
     private static void closeScope(AutoCloseable scope) {
         try {
@@ -169,8 +190,9 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u5c06\u5f53\u524d\u8fd0\u884c\u65f6\u5c31\u7eea\u72b6\u6001\u5199\u5165 Javalin \u54cd\u5e94\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 将当前运行时就绪状态写入 Javalin 响应。
+     *
+     * @param context 当前框架调用所携带的请求上下文
      */
     private void readiness(Context context) {
         ReadinessResponse response = readinessEndpoint.readiness();
@@ -178,8 +200,9 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u5728 Javalin \u8def\u7531\u5904\u7406\u524d\u542f\u52a8\u8ddf\u8e2a\u5e76\u7ed1\u5b9a\u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 在 Javalin 路由处理前启动跟踪并绑定请求上下文。
+     *
+     * @param context 当前框架调用所携带的请求上下文
      */
     private void openContext(Context context) {
         // OTel: 提取上游 TraceContext 并开启 SERVER span
@@ -213,8 +236,9 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u6309 Javalin \u8bf7\u6c42\u6700\u7ec8\u7ed3\u679c\u5b8c\u6210\u8ddf\u8e2a\u548c\u4e0a\u4e0b\u6587\u6e05\u7406\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 按 Javalin 请求最终结果完成跟踪和上下文清理。
+     *
+     * @param context 当前框架调用所携带的请求上下文
      */
     private void completeContext(Context context) {
         // OTel: 结束 span
@@ -226,9 +250,10 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u5c06 Javalin \u8def\u7531\u5f02\u5e38\u8f6c\u6362\u5e76\u5199\u5165\u7edf\u4e00\u7684 HTTP \u9519\u8bef\u54cd\u5e94\u3002
-     * @param exception \u5f53\u524d\u8bf7\u6c42\u5904\u7406\u65f6\u629b\u51fa\u7684\u5f02\u5e38
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 将 Javalin 路由异常转换并写入统一的 HTTP 错误响应。
+     *
+     * @param exception 当前请求处理时抛出的异常
+     * @param context   当前框架调用所携带的请求上下文
      */
     private void handleException(Exception exception, Context context) {
         WebError error = exceptionTranslator.translate(exception);
@@ -246,9 +271,10 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u4ece\u6846\u67b6\u8bf7\u6c42\u63d0\u53d6\u79df\u6237\u3001\u8ddf\u8e2a\u6807\u8bc6\u3001\u8ba4\u8bc1\u548c\u8def\u7531\u4fe1\u606f\uff0c\u7ec4\u88c5\u5171\u7528\u4e0a\u4e0b\u6587\u3002
-     * @param context \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42
-     * @return \u4f9b\u4e0a\u4e0b\u6587\u548c\u8ba4\u8bc1\u5904\u7406\u94fe\u4f7f\u7528\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 从框架请求提取租户、跟踪标识、认证和路由信息，组装共用上下文。
+     *
+     * @param context 当前框架 HTTP 请求
+     * @return 供上下文和认证处理链使用的请求上下文
      */
     private WebRequestContext createContext(Context context) {
         return contextFactory.create(new WebRequestData(
@@ -265,9 +291,10 @@ public final class Ddd4jJavalinWeb {
     }
 
     /**
-     * \u5173\u95ed\u5e76\u79fb\u9664\u8be5 Javalin \u8bf7\u6c42\u5df2\u4fdd\u5b58\u7684\u4f5c\u7528\u57df\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @param successful \u8bf7\u6c42\u662f\u5426\u6309\u6b63\u5e38\u4e1a\u52a1\u7ed3\u679c\u5b8c\u6210
+     * 关闭并移除该 Javalin 请求已保存的作用域。
+     *
+     * @param context    当前框架调用所携带的请求上下文
+     * @param successful 请求是否按正常业务结果完成
      */
     private void closeContext(Context context, boolean successful) {
         RequestState state = context.attribute(STATE_ATTRIBUTE);
@@ -279,22 +306,34 @@ public final class Ddd4jJavalinWeb {
 
     /**
      * 单次请求的处理状态，聚合请求上下文作用域、追踪作用域与幂等作用域并按序关闭。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RequestState {
 
-        /** \u5f53\u524d\u8bf7\u6c42\u83b7\u5f97\u7684 DDD4J \u7ebf\u7a0b\u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u3002 */
+        /**
+         * 当前请求获得的 DDD4J 线程上下文作用域。
+         */
         private final WebContextScope contextScope;
-        /** \u5f53\u524d\u8bf7\u6c42\u7528\u4e8e\u6fc0\u6d3b\u670d\u52a1\u7aef Span \u7684\u8ddf\u8e2a\u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u3002 */
+        /**
+         * 当前请求用于激活服务端 Span 的跟踪上下文作用域。
+         */
         private final AutoCloseable otelScope;
-        /** \u5f53\u524d\u8bf7\u6c42\u53d6\u5f97\u7684\u5e42\u7b49\u5904\u7406\u4f5c\u7528\u57df\u3002 */
+        /**
+         * 当前请求取得的幂等处理作用域。
+         */
         private WebIdempotencyLifecycle.Scope idempotencyScope;
-        /** \u5f53\u524d\u5b9e\u4f8b\u662f\u5426\u5df2\u5173\u95ed\u3002 */
+        /**
+         * 当前实例是否已关闭。
+         */
         private boolean closed;
 
         /**
-         * \u4fdd\u5b58\u5f53\u524d\u8bf7\u6c42\u5f00\u59cb\u65f6\u53d6\u5f97\u7684\u4e0a\u4e0b\u6587\u548c\u8ddf\u8e2a\u8d44\u6e90\u3002
-         * @param contextScope \u7ba1\u7406\u5f53\u524d\u7ebf\u7a0b\u8bf7\u6c42\u8d44\u6e90\u7684\u4f5c\u7528\u57df
-         * @param otelScope \u5f53\u524d\u8bf7\u6c42\u7684 OpenTelemetry \u4e0a\u4e0b\u6587\u4f5c\u7528\u57df
+         * 保存当前请求开始时取得的上下文和跟踪资源。
+         *
+         * @param contextScope 管理当前线程请求资源的作用域
+         * @param otelScope    当前请求的 OpenTelemetry 上下文作用域
          */
         private RequestState(WebContextScope contextScope, AutoCloseable otelScope) {
             this.contextScope = contextScope;
@@ -302,16 +341,18 @@ public final class Ddd4jJavalinWeb {
         }
 
         /**
-         * \u8bbe\u7f6e<code>idempotencyScope</code> \u5b57\u6bb5\u3002
-         * @param scope \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>idempotencyScope</code> 字段。
+         *
+         * @param scope 要写入的值
          */
         private void idempotencyScope(WebIdempotencyLifecycle.Scope scope) {
             this.idempotencyScope = scope;
         }
 
         /**
-         * \u6309\u8bf7\u6c42\u6700\u7ec8\u72b6\u6001\u5173\u95ed\u5e42\u7b49\u53ca\u5176\u4ed6\u8bf7\u6c42\u4f5c\u7528\u57df\u3002
-         * @param successful \u8bf7\u6c42\u662f\u5426\u6309\u6b63\u5e38\u4e1a\u52a1\u7ed3\u679c\u5b8c\u6210
+         * 按请求最终状态关闭幂等及其他请求作用域。
+         *
+         * @param successful 请求是否按正常业务结果完成
          */
         private void close(boolean successful) {
             if (closed) {

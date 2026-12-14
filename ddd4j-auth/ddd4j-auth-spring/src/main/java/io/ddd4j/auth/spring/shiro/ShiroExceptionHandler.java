@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  * Shiro 异常的 Spring Web 统一处理器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ControllerAdvice
 @ResponseBody
@@ -23,9 +26,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class ShiroExceptionHandler {
 
     /**
-     * \u5c06 Shiro \u8ba4\u8bc1\u5f02\u5e38\u6620\u5c04\u4e3a\u672a\u8ba4\u8bc1\u54cd\u5e94\u3002
-     * @param exception Shiro \u8ba4\u8bc1\u5f02\u5e38
-     * @return \u672a\u8ba4\u8bc1\u54cd\u5e94
+     * 将 Shiro 认证异常映射为未认证响应。
+     *
+     * @param exception Shiro 认证异常
+     * @return 未认证响应
      */
     @ExceptionHandler({UnknownAccountException.class, IncorrectCredentialsException.class,
             AuthenticationException.class})
@@ -35,9 +39,10 @@ public class ShiroExceptionHandler {
     }
 
     /**
-     * \u5c06\u8d26\u53f7\u9501\u5b9a\u5f02\u5e38\u6620\u5c04\u4e3a\u7981\u6b62\u8bbf\u95ee\u54cd\u5e94\u3002
-     * @param exception \u8d26\u53f7\u9501\u5b9a\u5f02\u5e38
-     * @return \u7981\u6b62\u8bbf\u95ee\u54cd\u5e94
+     * 将账号锁定异常映射为禁止访问响应。
+     *
+     * @param exception 账号锁定异常
+     * @return 禁止访问响应
      */
     @ExceptionHandler(LockedAccountException.class)
     public ResponseEntity<R<String>> lockedAccountException(LockedAccountException exception) {
@@ -46,9 +51,10 @@ public class ShiroExceptionHandler {
     }
 
     /**
-     * \u5c06 Shiro \u6388\u6743\u5f02\u5e38\u6620\u5c04\u4e3a\u7981\u6b62\u8bbf\u95ee\u54cd\u5e94\u3002
-     * @param exception Shiro \u6388\u6743\u5f02\u5e38
-     * @return \u7981\u6b62\u8bbf\u95ee\u54cd\u5e94
+     * 将 Shiro 授权异常映射为禁止访问响应。
+     *
+     * @param exception Shiro 授权异常
+     * @return 禁止访问响应
      */
     @ExceptionHandler({UnauthorizedException.class, AuthorizationException.class})
     public ResponseEntity<R<String>> authorizationException(Exception exception) {

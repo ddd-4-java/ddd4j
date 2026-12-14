@@ -31,11 +31,14 @@ import java.util.Objects;
  * <p>实现 {@code Serializable}，便于随 {@link LicenseInfo} 一同进入 CacheKit 远程缓存。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class LicenseExtraModel implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**

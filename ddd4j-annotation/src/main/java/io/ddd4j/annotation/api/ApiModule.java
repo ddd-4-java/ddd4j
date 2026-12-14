@@ -22,6 +22,7 @@ import java.lang.annotation.*;
  * Api模块注解
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Contract
 @Retention(RetentionPolicy.RUNTIME)
@@ -31,16 +32,16 @@ import java.lang.annotation.*;
 public @interface ApiModule {
 
     /**
-     * \u64cd\u4f5c\u6a21\u5757
+     * 操作模块
      *
-     * @return \u64cd\u4f5c\u6a21\u5757
+     * @return 操作模块
      */
     String module() default "";
 
     /**
-     * \u4e1a\u52a1\u540d\u79f0
+     * 业务名称
      *
-     * @return \u4e1a\u52a1\u540d\u79f0
+     * @return 业务名称
      */
     String business() default "";
 

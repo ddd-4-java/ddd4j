@@ -55,12 +55,12 @@ import java.io.Serializable;
 public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q extends Serializable, ID extends Serializable> extends TenantAwareResource {
 
     /**
-     * \u5206\u9875\u67e5\u8be2
+     * 分页查询。
      *
-     * @param pageNum \u9875\u7801
-     * @param pageSize \u6bcf\u9875\u8bb0\u5f55\u6570
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u5206\u9875\u67e5\u8be2\u7ed3\u679c
+     * @param pageNum  页码
+     * @param pageSize 每页记录数
+     * @param query    查询条件
+     * @return 分页查询结果
      */
     @GET
     public R<Page<M>> page(@QueryParam("pageNum") @DefaultValue("1") int pageNum,
@@ -70,10 +70,10 @@ public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q e
     }
 
     /**
-     * \u8be6\u60c5
+     * 查询聚合根详情。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
-     * @return \u805a\u5408\u6839\u8be6\u60c5
+     * @param id 聚合根主键
+     * @return 聚合根详情
      */
     @GET
     @Path("/{id}")
@@ -82,10 +82,10 @@ public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q e
     }
 
     /**
-     * \u65b0\u589e
+     * 新增聚合根。
      *
-     * @param model \u5f85\u4fdd\u5b58\u7684\u805a\u5408\u6839
-     * @return \u4fdd\u5b58\u540e\u7684\u805a\u5408\u6839
+     * @param model 待保存的聚合根
+     * @return 保存后的聚合根
      */
     @POST
     public R<M> create(M model) {
@@ -93,11 +93,11 @@ public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q e
     }
 
     /**
-     * \u4fee\u6539
+     * 修改聚合根。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
-     * @param model \u4fee\u6539\u540e\u7684\u805a\u5408\u6839
-     * @return \u4fee\u6539\u540e\u7684\u805a\u5408\u6839
+     * @param id    聚合根主键
+     * @param model 修改后的聚合根
+     * @return 修改后的聚合根
      */
     @PUT
     @Path("/{id}")
@@ -106,10 +106,10 @@ public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q e
     }
 
     /**
-     * \u5220\u9664
+     * 删除聚合根。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
-     * @return \u64cd\u4f5c\u7ed3\u679c
+     * @param id 聚合根主键
+     * @return 操作结果
      */
     @DELETE
     @Path("/{id}")
@@ -119,10 +119,10 @@ public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q e
     }
 
     /**
-     * \u7981\u7528\uff08\u4e1a\u52a1\u884c\u4e3a\uff09
+     * 禁用聚合根（业务行为）。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
-     * @return \u64cd\u4f5c\u7ed3\u679c
+     * @param id 聚合根主键
+     * @return 操作结果
      */
     @POST
     @Path("/{id}:disable")
@@ -132,10 +132,10 @@ public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q e
     }
 
     /**
-     * \u542f\u7528\uff08\u4e1a\u52a1\u884c\u4e3a\uff09
+     * 启用聚合根（业务行为）。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
-     * @return \u64cd\u4f5c\u7ed3\u679c
+     * @param id 聚合根主键
+     * @return 操作结果
      */
     @POST
     @Path("/{id}:enable")
@@ -147,60 +147,60 @@ public abstract class QuarkusAggregateController<M extends AggregateRoot<?>, Q e
     // ========== 抽象方法：业务项目必须实现 ==========
 
     /**
-     * \u5206\u9875\u67e5\u8be2\uff08\u4e1a\u52a1\u5b9e\u73b0\uff09
+     * 分页查询（业务实现）。
      *
-     * @param pageNum \u9875\u7801
-     * @param pageSize \u6bcf\u9875\u8bb0\u5f55\u6570
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u5206\u9875\u67e5\u8be2\u7ed3\u679c
+     * @param pageNum  页码
+     * @param pageSize 每页记录数
+     * @param query    查询条件
+     * @return 分页查询结果
      */
     protected abstract Page<M> listPage(int pageNum, int pageSize, Q query);
 
     /**
-     * \u8be6\u60c5\u67e5\u8be2\uff08\u4e1a\u52a1\u5b9e\u73b0\uff09
+     * 详情查询（业务实现）。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
-     * @return \u805a\u5408\u6839\u8be6\u60c5
+     * @param id 聚合根主键
+     * @return 聚合根详情
      */
     protected abstract M detail(ID id);
 
     /**
-     * \u65b0\u589e\uff08\u4e1a\u52a1\u5b9e\u73b0\uff09
+     * 新增（业务实现）。
      *
-     * @param model \u5f85\u4fdd\u5b58\u7684\u805a\u5408\u6839
-     * @return \u4fdd\u5b58\u540e\u7684\u805a\u5408\u6839
+     * @param model 待保存的聚合根
+     * @return 保存后的聚合根
      */
     protected abstract M save(M model);
 
     /**
-     * \u4fee\u6539\uff08\u4e1a\u52a1\u5b9e\u73b0\uff09
+     * 修改（业务实现）。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
-     * @param model \u4fee\u6539\u540e\u7684\u805a\u5408\u6839
-     * @return \u4fee\u6539\u540e\u7684\u805a\u5408\u6839
+     * @param id    聚合根主键
+     * @param model 修改后的聚合根
+     * @return 修改后的聚合根
      */
     protected abstract M modify(ID id, M model);
 
     /**
-     * \u5220\u9664\uff08\u4e1a\u52a1\u5b9e\u73b0\uff09
+     * 删除（业务实现）。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
+     * @param id 聚合根主键
      */
     protected abstract void remove(ID id);
 
     /**
-     * \u7981\u7528\uff08\u4e1a\u52a1\u5b9e\u73b0\uff0c\u9ed8\u8ba4\u7a7a\u64cd\u4f5c\uff09
+     * 禁用（业务实现，默认空操作）。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
+     * @param id 聚合根主键
      */
     protected void doDisable(ID id) {
         // 业务项目按需覆盖
     }
 
     /**
-     * \u542f\u7528\uff08\u4e1a\u52a1\u5b9e\u73b0\uff0c\u9ed8\u8ba4\u7a7a\u64cd\u4f5c\uff09
+     * 启用（业务实现，默认空操作）。
      *
-     * @param id \u805a\u5408\u6839\u4e3b\u952e
+     * @param id 聚合根主键
      */
     protected void doEnable(ID id) {
         // 业务项目按需覆盖

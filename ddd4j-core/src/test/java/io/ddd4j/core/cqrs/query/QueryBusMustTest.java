@@ -18,10 +18,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>覆盖：按类型路由返回处理器结果、查询路径无写副作用（重复 ask 读模型不变）、
  * 未知查询类型拒绝。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class QueryBusMustTest {
 
-    /** \u9a8c\u8bc1<code>count</code> \u7b49\u4e8e <code>3</code>\uff0c<code>found</code> \u7b49\u4e8e <code>"order:order-2"</code>\u3002 */
+    /**
+     * 验证<code>count</code> 等于 <code>3</code>，<code>found</code> 等于 <code>"order:order-2"</code>。
+     */
     @Test
     void askMustRouteByQueryTypeAndReturnHandlerResult() {
         List<String> readModel = Arrays.asList("order-1", "order-2", "order-3");
@@ -56,7 +61,9 @@ class QueryBusMustTest {
         assertThat(found).isEqualTo("order:order-2");
     }
 
-    /** \u9a8c\u8bc1<code>count</code> \u7b49\u4e8e <code>3</code>\uff0c<code>readModel</code> \u7684\u5927\u5c0f\u4e3a <code>3</code>\u3002 */
+    /**
+     * 验证<code>count</code> 等于 <code>3</code>，<code>readModel</code> 的大小为 <code>3</code>。
+     */
     @Test
     void askMustNotMutateReadModelAcrossRepeatedQueries() {
         List<String> readModel = new ArrayList<>(Arrays.asList("order-1", "order-2", "order-3"));
@@ -80,7 +87,9 @@ class QueryBusMustTest {
         assertThat(readModel).hasSize(3).containsExactly("order-1", "order-2", "order-3");
     }
 
-    /** \u9a8c\u8bc1<code>bus.ask(new FindOrderQuery("order-9"))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>readModel</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /**
+     * 验证<code>bus.ask(new FindOrderQuery("order-9"))</code> 抛出 <code>IllegalStateException.class</code>，<code>readModel</code> 的大小为 <code>1</code>。
+     */
     @Test
     void unknownQueryTypeMustBeRejectedWithoutSideEffects() {
         List<String> readModel = new ArrayList<>(Arrays.asList("order-1"));
@@ -106,28 +115,38 @@ class QueryBusMustTest {
 
     /**
      * 只读查询对象：订单数统计。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class CountOrdersQuery {
     }
 
     /**
      * 只读查询对象：订单明细。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class FindOrderQuery {
-        /** \u8ba2\u5355\u6807\u8bc6\u3002 */
+        /**
+         * 订单标识。
+         */
         private final String orderId;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>FindOrderQuery</code> \u5b9e\u4f8b\u3002
-         * @param orderId \u8ba2\u5355\u6807\u8bc6
+         * 用给定值初始化 <code>FindOrderQuery</code> 实例。
+         *
+         * @param orderId 订单标识
          */
         FindOrderQuery(String orderId) {
             this.orderId = orderId;
         }
 
         /**
-         * \u8bfb\u53d6\u8ba2\u5355\u6807\u8bc6\u3002
-         * @return \u8ba2\u5355\u6807\u8bc6
+         * 读取订单标识。
+         *
+         * @return 订单标识
          */
         String orderId() {
             return orderId;

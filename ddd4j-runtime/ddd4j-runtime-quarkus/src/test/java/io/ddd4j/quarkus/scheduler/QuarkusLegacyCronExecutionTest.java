@@ -1,9 +1,8 @@
 package io.ddd4j.quarkus.scheduler;
 
-import io.ddd4j.quarkus.projection.QuarkusJpaViewManager;
-
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
+import io.ddd4j.quarkus.projection.QuarkusJpaViewManager;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
@@ -16,6 +15,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 使用原配置表达式真实触发旧业务钩子，并检查关闭后不再调度。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusLegacyCronExecutionTest.Profile.class)
@@ -60,6 +62,9 @@ class QuarkusLegacyCronExecutionTest {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Profile implements QuarkusTestProfile {
         /**

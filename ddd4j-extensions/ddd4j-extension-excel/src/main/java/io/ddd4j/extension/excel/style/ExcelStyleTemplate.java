@@ -27,6 +27,7 @@ import org.apache.poi.ss.usermodel.IndexedColors;
  * <p>新增模板只需追加枚举值并填写预设即可。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum ExcelStyleTemplate {
 
@@ -55,18 +56,25 @@ public enum ExcelStyleTemplate {
      */
     ZEBRA(IndexedColors.ROYAL_BLUE.getIndex(), HorizontalAlignment.CENTER, true);
 
-    /** \u8868\u5934\u4f7f\u7528\u7684\u8c03\u8272\u677f\u989c\u8272\u7d22\u5f15\u3002 */
+    /**
+     * 表头使用的调色板颜色索引。
+     */
     private final short headerColor;
-    /** \u5185\u5bb9\u5355\u5143\u683c\u7684\u6c34\u5e73\u5bf9\u9f50\u65b9\u5f0f\u3002 */
+    /**
+     * 内容单元格的水平对齐方式。
+     */
     private final HorizontalAlignment contentAlign;
-    /** \u662f\u5426\u4e3a\u5185\u5bb9\u533a\u57df\u542f\u7528\u4ea4\u66ff\u5e95\u8272\u3002 */
+    /**
+     * 是否为内容区域启用交替底色。
+     */
     private final boolean zebraRow;
 
     /**
-     * \u4fdd\u5b58\u8868\u5934\u586b\u5145\u8272\u3001\u6b63\u6587\u5bf9\u9f50\u548c\u4ea4\u66ff\u5e95\u8272\u5f00\u5173\u3002
-     * @param headerColor \u8868\u5934\u989c\u8272\u7d22\u5f15
-     * @param contentAlign \u5185\u5bb9\u7684\u6c34\u5e73\u5bf9\u9f50\u65b9\u5f0f
-     * @param zebraRow \u662f\u5426\u4e3a\u6b63\u6587\u542f\u7528\u4ea4\u66ff\u5e95\u8272
+     * 保存表头填充色、正文对齐和交替底色开关。
+     *
+     * @param headerColor  表头颜色索引
+     * @param contentAlign 内容的水平对齐方式
+     * @param zebraRow     是否为正文启用交替底色
      */
     ExcelStyleTemplate(short headerColor, HorizontalAlignment contentAlign, boolean zebraRow) {
         this.headerColor = headerColor;
@@ -75,27 +83,27 @@ public enum ExcelStyleTemplate {
     }
 
     /**
-     * \u8868\u5934\u5e95\u8272\uff08POI IndexedColors \u7d22\u5f15\uff09\u3002
+     * 表头底色（POI IndexedColors 索引）。
      *
-     * @return \u8868\u5934\u5e95\u8272\u7d22\u5f15
+     * @return 表头底色索引
      */
     public short headerColor() {
         return headerColor;
     }
 
     /**
-     * \u5185\u5bb9\u5bf9\u9f50\u65b9\u5f0f\u3002
+     * 内容对齐方式。
      *
-     * @return \u5185\u5bb9\u5bf9\u9f50\u65b9\u5f0f
+     * @return 内容对齐方式
      */
     public HorizontalAlignment contentAlign() {
         return contentAlign;
     }
 
     /**
-     * \u662f\u5426\u542f\u7528\u6591\u9a6c\u7ebf\uff08\u5076\u6570\u884c\u5e95\u8272\uff09\u3002
+     * 是否启用斑马线（偶数行底色）。
      *
-     * @return \u542f\u7528\u6591\u9a6c\u7ebf\u65f6\u4e3a true
+     * @return 启用斑马线时为 true
      */
     public boolean zebraRow() {
         return zebraRow;

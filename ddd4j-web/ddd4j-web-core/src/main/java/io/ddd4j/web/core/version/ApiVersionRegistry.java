@@ -24,7 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * （处理器对象、路由 key、灰度批次标识等），本注册表只做「版本 → 句柄」映射，不感知业务语义。
  *
  * @param <T> 处理器类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionDispatchPolicy
+ * @since 2.0.x
  */
 public final class ApiVersionRegistry<T> {
 

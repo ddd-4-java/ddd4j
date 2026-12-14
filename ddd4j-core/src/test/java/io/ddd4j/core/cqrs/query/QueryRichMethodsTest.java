@@ -47,6 +47,7 @@ import static org.mockito.Mockito.when;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class QueryRichMethodsTest {
@@ -70,11 +71,17 @@ class QueryRichMethodsTest {
         query = new TestQuery(repository);
     }
 
+    /**
+     * 查询对象保持原有的序列化版本。
+     */
     @Test
     void keepsExistingQuerySerializationVersion() {
         assertThat(ObjectStreamClass.lookup(Query.class).getSerialVersionUID()).isEqualTo(-6769426760371971293L);
     }
 
+    /**
+     * 严格唯一查询只准备一次查询条件。
+     */
     @Test
     void strictLookupPreparesTheQueryOnce() {
         when(repository.findList(any())).thenReturn(List.of());
@@ -463,6 +470,9 @@ class QueryRichMethodsTest {
 
     /**
      * 测试用聚合根。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestAggregate extends AggregateRoot<String> {
         /**
@@ -546,19 +556,19 @@ class QueryRichMethodsTest {
 
     /**
      * 测试用查询类（直接绑定 Repository）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestQuery extends Query<TestAggregate> {
-        private int prepared;
-
-        @Override
-        public void with() {
-            prepared++;
-        }
-
         /**
          * 用于测试查询或事务效果的仓储实例。
          */
         private final Repository<TestAggregate, String> repo;
+        /**
+         * 查询准备回调的执行次数。
+         */
+        private int prepared;
 
         /**
          * 设置 <code>repo</code>，用于构造 <code>TestQuery</code> 测试实例。
@@ -567,6 +577,14 @@ class QueryRichMethodsTest {
          */
         TestQuery(Repository<TestAggregate, String> repo) {
             this.repo = repo;
+        }
+
+        /**
+         * 记录查询准备的调用次数，供严格唯一查询的断言使用。
+         */
+        @Override
+        public void with() {
+            prepared++;
         }
 
         /**

@@ -20,5 +20,8 @@
  * read-side projections, positions, views and dispatchers, and segregation is
  * enforced by keeping these contracts independent from persistence and runtime
  * frameworks.</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 package io.ddd4j.core.cqrs;

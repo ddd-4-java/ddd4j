@@ -47,6 +47,7 @@ import static org.mockito.Mockito.*;
  * 非 Java 消费方从 Kafka 消息 headers 直接读到 {@code X-Correlation-Id}/{@code X-Causation-Id}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class KafkaCausalityBrokerHeaderMustTest {
 
@@ -128,6 +129,9 @@ class KafkaCausalityBrokerHeaderMustTest {
 
     /**
      * 供 MQListener.of 反射使用的占位监听器（对齐既有契约测试写法）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrdersHandler {
         /**

@@ -29,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 捕获任务上下文时均会复制资源 Map。Map 中的业务对象保持引用语义，不进行深拷贝。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 @SuppressWarnings("unchecked")
@@ -385,6 +386,9 @@ public class ThreadContext {
      * 上下文作用域，配合 try-with-resources 使用。
      *
      * <p>close 时恢复进入作用域前的资源快照（幂等，重复关闭不生效）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Scope implements AutoCloseable {
 

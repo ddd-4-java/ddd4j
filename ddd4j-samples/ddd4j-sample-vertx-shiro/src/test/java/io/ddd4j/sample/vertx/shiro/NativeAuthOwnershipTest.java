@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 原生全局引擎的 owner 恢复，不覆盖后任。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NativeAuthOwnershipTest {
     /**

@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 package io.ddd4j.guice.projection;
+
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import io.ddd4j.core.cqrs.readmodel.*;
@@ -63,8 +64,9 @@ public class GuiceViewManager implements ViewManager, ViewScheduler, AutoCloseab
      * scheduler thread pool
      */
     private ScheduledExecutorService executor;
-
-    /** 管理显式注册的业务视图及其调度句柄。 */
+    /**
+     * 管理 Guice 注册视图及其调度句柄的共享管理器。
+     */
     private DefaultViewManager<Object> delegate;
 
     /**
@@ -237,7 +239,7 @@ public class GuiceViewManager implements ViewManager, ViewScheduler, AutoCloseab
     /**
      * 请求立即执行指定投影视图的一轮更新。
      *
-     * <p>此实现调用 <code>log.info("triggerOnce() should be implemented by concrete view logic")</code>。</p>
+     * <p>此实现调用 <code>delegate.triggerOnce()</code>。</p>
      */
     @Override
     public void triggerOnce() {
@@ -282,8 +284,8 @@ public class GuiceViewManager implements ViewManager, ViewScheduler, AutoCloseab
      * <p>此实现调用 <code>ensureStarted()</code>。</p>
      *
      * @param viewName 视图名称（用于日志 / 调试）
-     * @param cron CRON 表达式
-     * @param task 要执行的任务
+     * @param cron     CRON 表达式
+     * @param task     要执行的任务
      * @return 实际返回<code>scheduleAtFixedRate(viewName, period, task)</code>
      */
     @Override
@@ -314,7 +316,9 @@ public class GuiceViewManager implements ViewManager, ViewScheduler, AutoCloseab
         return new GuiceViewScheduleHandle(future);
     }
 
-    /** \u8981\u6c42\u5f53\u524d\u89c6\u56fe\u7ba1\u7406\u5668\u5df2\u5b8c\u6210\u542f\u52a8\u3002 */
+    /**
+     * 要求当前视图管理器已完成启动。
+     */
     private void ensureStarted() {
         if (!isRunning()) {
             start();
@@ -323,10 +327,12 @@ public class GuiceViewManager implements ViewManager, ViewScheduler, AutoCloseab
 
     // Parse cron expression to period seconds.
     // Supported formats: 0/N, */N (every N seconds), N * * * * (every N minutes), * * * * * (every 60 seconds)
+
     /**
-     * \u4ece\u517c\u5bb9 Cron \u914d\u7f6e\u8f6c\u6362\u4e3a\u5b9a\u65f6\u5668\u6240\u7528\u7684\u79d2\u6570\u3002
-     * @param cron \u4efb\u52a1\u8ba1\u5212\u7684 Cron \u8868\u8fbe\u5f0f
-     * @return \u517c\u5bb9\u8c03\u5ea6\u4f7f\u7528\u7684\u5468\u671f\u79d2\u6570
+     * 从兼容 Cron 配置转换为定时器所用的秒数。
+     *
+     * @param cron 任务计划的 Cron 表达式
+     * @return 兼容调度使用的周期秒数
      */
     private long parseCronToPeriodSeconds(String cron) {
         if (StrKit.isEmpty(cron)) {
@@ -368,15 +374,23 @@ public class GuiceViewManager implements ViewManager, ViewScheduler, AutoCloseab
                 + ". Supported formats: '0/N', '*/N', 'N * * * *', '* * * * *'");
     }
 
-    /** \u4fdd\u5b58 Guice \u6295\u5f71\u4efb\u52a1\u7684\u5b9a\u65f6 Future\uff0c\u5e76\u63d0\u4f9b\u53d6\u6d88\u5165\u53e3\u3002 */
+    /**
+     * 保存 Guice 投影任务的定时 Future，并提供取消入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class GuiceViewScheduleHandle implements ViewScheduleHandle {
 
-        /** \u7528\u4e8e\u8ddf\u8e2a\u548c\u53d6\u6d88\u540e\u53f0\u8c03\u5ea6\u4efb\u52a1\u7684\u53e5\u67c4\u3002 */
+        /**
+         * 用于跟踪和取消后台调度任务的句柄。
+         */
         private final ScheduledFuture<?> future;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>GuiceViewScheduleHandle</code> \u5b9e\u4f8b\u3002
-         * @param future \u7528\u4e8e\u8ddf\u8e2a\u548c\u53d6\u6d88\u540e\u53f0\u8c03\u5ea6\u4efb\u52a1\u7684\u53e5\u67c4
+         * 用给定值初始化 <code>GuiceViewScheduleHandle</code> 实例。
+         *
+         * @param future 用于跟踪和取消后台调度任务的句柄
          */
         GuiceViewScheduleHandle(ScheduledFuture<?> future) {
             this.future = future;

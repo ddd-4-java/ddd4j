@@ -23,10 +23,13 @@ import java.util.Objects;
  * <p>值对象：不可变、自描述、相等性基于值（而非引用）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsId implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -35,8 +38,9 @@ public class GoodsId implements Serializable {
     private final Long value;
 
     /**
-     * \u7528\u6301\u4e45\u5316\u4e3b\u952e\u521b\u5efa\u5546\u54c1\u6807\u8bc6\u3002
-     * @param value \u6784\u9020\u6807\u8bc6\u6216\u914d\u7f6e\u5bf9\u8c61\u7684\u539f\u503c
+     * 用持久化主键创建商品标识。
+     *
+     * @param value 构造标识或配置对象的原值
      */
     private GoodsId(Long value) {
         if (Objects.isNull(value) || value <= 0) {

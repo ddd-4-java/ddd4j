@@ -22,48 +22,49 @@ import java.util.Optional;
  * 消息确认端口。以 AMQP {@code Channel} 语义为基准；其他 Broker 由 Adapter 映射。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface Acknowledgment {
 
     /**
-     * \u8fd4\u56de\u5f53\u524d\u6d88\u606f\u7684\u6295\u9012\u6807\u7b7e\u3002
+     * 返回当前消息的投递标签。
      *
-     * @return \u6295\u9012\u6807\u7b7e
+     * @return 投递标签
      */
     long deliveryTag();
 
     /**
-     * \u8fd4\u56de\u6d88\u606f ID\uff08\u82e5 Broker \u63d0\u4f9b\uff09\u3002
+     * 返回消息 ID（若 Broker 提供）。
      *
-     * @return \u6d88\u606f ID\uff0cBroker \u672a\u63d0\u4f9b\u65f6\u53ef\u80fd\u4e3a\u7a7a
+     * @return 消息 ID，Broker 未提供时可能为空
      */
     String messageId();
 
     /**
-     * \u8fd4\u56de\u5173\u8054 ID\uff08\u82e5 Broker \u63d0\u4f9b\uff09\u3002
+     * 返回关联 ID（若 Broker 提供）。
      *
-     * @return \u5173\u8054 ID\uff0cBroker \u672a\u63d0\u4f9b\u65f6\u53ef\u80fd\u4e3a\u7a7a
+     * @return 关联 ID，Broker 未提供时可能为空
      */
     String correlationId();
 
     /**
-     * \u5e95\u5c42\u8fde\u63a5/\u901a\u9053\u662f\u5426\u4ecd\u53ef\u7528\u3002
+     * 底层连接/通道是否仍可用。
      *
-     * @return \u8fde\u63a5\u6216\u901a\u9053\u53ef\u7528\u65f6\u4e3a true
+     * @return 连接或通道可用时为 true
      */
     boolean isOpen();
 
     /**
-     * \u5f53\u524d\u6d88\u606f\u662f\u5426\u5df2\u88ab\u786e\u8ba4\u3002
+     * 当前消息是否已被确认。
      *
-     * @return \u5df2\u786e\u8ba4\u65f6\u4e3a true
+     * @return 已确认时为 true
      */
     boolean isAcknowledged();
 
     /**
-     * \u5f53\u524d\u786e\u8ba4\u5b9e\u73b0\u5bf9\u5e94\u7684 Broker \u7c7b\u578b\u3002
+     * 当前确认实现对应的 Broker 类型。
      *
-     * @return Broker \u7c7b\u578b
+     * @return Broker 类型
      */
     BrokerType brokerType();
 
@@ -102,7 +103,7 @@ public interface Acknowledgment {
     void reject(boolean requeue);
 
     /**
-     * 恢复消息投递（Rabbit 专属语义，其他 Broker 可抛 {@link UnsupportedOperationException}）。
+     * 恢复消息投递（Rabbit 专属语义，其他 Broker 可抛 {@code UnsupportedAckOperationException}）。
      *
      * @param requeue 是否重新入队
      */

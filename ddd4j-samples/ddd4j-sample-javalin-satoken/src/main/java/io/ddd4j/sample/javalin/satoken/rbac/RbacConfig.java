@@ -41,10 +41,13 @@ import java.util.HashSet;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RbacConfig {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>RbacConfig</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>RbacConfig</code> 实例。
+     */
     private RbacConfig() {
     }
 

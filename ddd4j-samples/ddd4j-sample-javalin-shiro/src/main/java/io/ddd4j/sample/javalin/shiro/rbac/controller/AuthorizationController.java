@@ -48,6 +48,7 @@ import java.util.stream.Collectors;
  * 仅 HTTP 适配层（Javalin lambda）适配不同框架。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthorizationController {
 
@@ -325,6 +326,9 @@ public class AuthorizationController {
 
     /**
      * 创建用户请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -433,6 +437,9 @@ public class AuthorizationController {
 
     /**
      * 更新用户请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -524,6 +531,9 @@ public class AuthorizationController {
 
     /**
      * 创建角色请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -597,6 +607,9 @@ public class AuthorizationController {
 
     /**
      * 更新角色请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -653,6 +666,9 @@ public class AuthorizationController {
 
     /**
      * 创建权限请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -709,6 +725,9 @@ public class AuthorizationController {
 
     /**
      * 用户视图。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class UserView {
 
@@ -754,6 +773,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取登录标识。
+         *
          * @return 登录标识
          */
         public String getLoginId() {
@@ -761,6 +782,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取显示名称。
+         *
          * @return 显示名称
          */
         public String getDisplayName() {
@@ -768,6 +791,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取角色编码集合。
+         *
          * @return 角色编码集合
          */
         public Set<String> getRoles() {
@@ -775,6 +800,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取权限编码集合。
+         *
          * @return 权限编码集合
          */
         public Set<String> getPermissions() {
@@ -869,6 +896,9 @@ public class AuthorizationController {
 
     /**
      * 角色视图。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class RoleView {
 
@@ -907,6 +937,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取角色编码。
+         *
          * @return 角色编码
          */
         public String getCode() {
@@ -914,6 +946,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取角色名称。
+         *
          * @return 角色名称
          */
         public String getName() {
@@ -921,6 +955,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取权限编码集合。
+         *
          * @return 权限编码集合
          */
         public Set<String> getPermissions() {
@@ -1004,6 +1040,9 @@ public class AuthorizationController {
 
     /**
      * 权限视图。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class PermissionView {
 
@@ -1035,6 +1074,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取权限编码。
+         *
          * @return 权限编码
          */
         public String getCode() {
@@ -1042,6 +1083,8 @@ public class AuthorizationController {
         }
 
         /**
+         * 获取权限描述。
+         *
          * @return 权限描述
          */
         public String getDescription() {

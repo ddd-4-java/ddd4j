@@ -14,63 +14,69 @@
  */
 package io.ddd4j.data.event.store.panache.entity;
 
-import io.ddd4j.data.event.store.panache.PanacheEventStore;
 import io.ddd4j.core.constant.EventStoreConstants;
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import io.ddd4j.data.jpa.entity.TenantAuditedRow;
+import io.ddd4j.data.panache.entity.AuditEntityBase;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.Instant;
 
 /**
- * 事件存储 Quarkus Panache 实体——映射统一 schema {@code DDD4J_EVENT_STORE}。
- *
- * <p>与 {@code ddd4j-data-event-store-jpa} 的 {@code StoredEventEntity} 共享同一张表
- * （{@value io.ddd4j.core.constant.EventStoreConstants#TABLE_NAME}），
- * 保证跨运行时数据一致性。
- *
- * <p><b>公有字段风格是 Panache 的刻意约定</b>：Quarkus Panache active record 模式
- * （继承 {@link PanacheEntityBase}）以公有字段直接承载列映射，省去 getter/setter 样板。
- *
- * <p><b>主键设计</b></p>
- * <p>复合主键 {@code (aggregate_type, aggregate_id, version)} 通过 {@link IdClass} 实现，
- * 保证同一聚合内的版本号唯一。{@code position} 为全局单调递增列（带唯一约束），
- * 由 {@link PanacheEventStore} 分配，用于全局分页读取。
+ * Panache 保持原生公有字段风格，物理标识与流唯一键同 JPA 事件表。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @see PanacheEventStore
- * @since 3.0.0
+ * @since 2.0.x
  */
 @Entity
-@Table(name = EventStoreConstants.TABLE_NAME, uniqueConstraints = @UniqueConstraint(
-        name = "uk_position", columnNames = {EventStoreConstants.COLUMN_POSITION}))
+@Table(name = EventStoreConstants.TABLE_NAME, uniqueConstraints = {
+        @UniqueConstraint(name = "uk_event_store_stream_version", columnNames = {
+                "tenant_id", EventStoreConstants.COLUMN_AGGREGATE_TYPE,
+                EventStoreConstants.COLUMN_AGGREGATE_ID, EventStoreConstants.COLUMN_VERSION}),
+        @UniqueConstraint(name = "uk_position", columnNames = EventStoreConstants.COLUMN_POSITION)
+})
 @IdClass(PanacheStoredEventId.class)
-public class PanacheStoredEventEntity extends PanacheEntityBase {
+public class PanacheStoredEventEntity extends AuditEntityBase implements TenantAuditedRow {
 
     /**
-     * 聚合类型（复合主键之一）。
+     * 租户内唯一的事件行标识。
      */
     @Id
+    @Column(name = "id", nullable = false)
+    public Long id;
+
+    /**
+     * 事件的租户列属于联合主键，不能覆盖普通业务实体中的非主键列。
+     */
+    @Getter
+    @Setter
+    @Id
+    @Column(name = "tenant_id", nullable = false, length = 32)
+    public String tenantId;
+
+    /**
+     * 聚合类型。
+     */
     @Column(name = EventStoreConstants.COLUMN_AGGREGATE_TYPE, nullable = false, length = 255)
     public String aggregateType;
 
     /**
-     * 聚合根标识（复合主键之一）。
+     * 聚合根标识。
      */
-    @Id
     @Column(name = EventStoreConstants.COLUMN_AGGREGATE_ID, nullable = false, length = 255)
     public String aggregateId;
 
     /**
-     * 聚合内版本号（复合主键之一，从 0 起递增）。
+     * 聚合内版本号（从 1 起递增）。
      */
-    @Id
     @Column(name = EventStoreConstants.COLUMN_VERSION, nullable = false)
     public long version;
 
     /**
      * 全局流位置（应用层分配，唯一约束）。
      */
-    @Column(name = EventStoreConstants.COLUMN_POSITION, nullable = false, unique = true)
+    @Column(name = EventStoreConstants.COLUMN_POSITION, nullable = false)
     public long position;
 
     /**

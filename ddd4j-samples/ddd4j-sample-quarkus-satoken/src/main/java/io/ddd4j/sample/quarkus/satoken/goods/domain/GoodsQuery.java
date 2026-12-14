@@ -27,6 +27,7 @@ import java.math.BigDecimal;
  * 商品充血查询对象（第三轨：Model/Query 快速 CRUD 模式）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @NoArgsConstructor

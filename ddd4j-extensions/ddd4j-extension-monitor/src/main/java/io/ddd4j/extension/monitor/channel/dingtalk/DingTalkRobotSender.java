@@ -21,6 +21,7 @@ import lombok.Getter;
  * 钉钉群机器人 {@link Sender} 适配器。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class DingTalkRobotSender implements Sender {
@@ -31,18 +32,19 @@ public class DingTalkRobotSender implements Sender {
     private final DingTalkClient client;
 
     /**
-     * 初始化 <code>DingTalkRobotSender</code> 使用的 <code>client</code>。
+     * 配置钉钉机器人发送凭据。
      *
-     * @param accessToken \u9489\u9489\u673a\u5668\u4eba access_token
-     * @param secret \u9489\u9489\u673a\u5668\u4eba\u52a0\u7b7e\u5bc6\u94a5
+     * @param accessToken 钉钉机器人 access_token
+     * @param secret      钉钉机器人加签密钥
      */
     public DingTalkRobotSender(String accessToken, String secret) {
         this.client = new DingTalkClient(accessToken, secret);
     }
 
     /**
-     * send() 方法。
-     * @param msg 字符串参数。
+     * 通过当前适配器发出请求或消息。
+     *
+     * @param msg 已格式化为通道要求的字符串（通常为 markdown 或 JSON payload）
      */
     @Override
     public void send(String msg) {

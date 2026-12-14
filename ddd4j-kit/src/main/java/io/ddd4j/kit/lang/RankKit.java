@@ -33,14 +33,14 @@ import java.util.function.Function;
 public class RankKit {
 
     /**
-     * \u6839\u636e\u6307\u5b9a\u5b57\u6bb5\u8fdb\u884c\u6392\u540d\uff0c\u8fd4\u56de\u6392\u540d\u540e\u7684\u6570\u636e\u5217\u8868
-     * @param sortedList \u5df2\u6392\u5e8f\u6570\u636e\u5217\u8868
-     * @param type \u5206\u6570\u76f8\u540c\u65f6\u6392\u540d\u7b56\u7565
-     * @param keyExtractor \u952e\u63d0\u53d6\u5668, \u8ba1\u7b97\u6392\u540d\u7684\u5b57\u6bb5
-     * @return \u6392\u540d\u540e\u7684\u5217\u8868
+     * 根据指定字段进行排名，返回排名后的数据列表
      *
-     * @param <T> \u6570\u636e\u5143\u7d20\u7c7b\u578b
-     * @param <U> \u952e\u63d0\u53d6\u5668\u4ea7\u751f\u7684\u952e\u7c7b\u578b
+     * @param sortedList   已排序数据列表
+     * @param type         分数相同时排名策略
+     * @param keyExtractor 键提取器, 计算排名的字段
+     * @param <T>          数据元素类型
+     * @param <U>          键提取器产生的键类型
+     * @return 排名后的列表
      */
     public static <T, U> List<RankModel<T>> rank(RankSortTypeEnum type, List<T> sortedList, Function<? super T, ? extends U>
             keyExtractor) {
@@ -48,15 +48,15 @@ public class RankKit {
     }
 
     /**
-     * \u6839\u636e\u6307\u5b9a\u5b57\u6bb5\u8fdb\u884c\u6392\u540d\uff0c\u8fd4\u56de\u6392\u540d\u524dtop\u6761\u6570\u636e
-     * @param sortedList \u5df2\u6392\u5e8f\u6570\u636e\u5217\u8868
-     * @param type \u5206\u6570\u76f8\u540c\u65f6\u6392\u540d\u7b56\u7565
-     * @param top \u53d6\u524dtop\u540d\u6570\u636e
-     * @param keyExtractor \u952e\u63d0\u53d6\u5668, \u8ba1\u7b97\u6392\u540d\u7684\u5b57\u6bb5
-     * @return \u6392\u540d\u540e\u7684\u5217\u8868
+     * 根据指定字段进行排名，返回排名前top条数据
      *
-     * @param <T> \u6570\u636e\u5143\u7d20\u7c7b\u578b
-     * @param <U> \u952e\u63d0\u53d6\u5668\u4ea7\u751f\u7684\u952e\u7c7b\u578b
+     * @param sortedList   已排序数据列表
+     * @param type         分数相同时排名策略
+     * @param top          取前top名数据
+     * @param keyExtractor 键提取器, 计算排名的字段
+     * @param <T>          数据元素类型
+     * @param <U>          键提取器产生的键类型
+     * @return 排名后的列表
      */
     public static <T, U> List<RankModel<T>> rank(RankSortTypeEnum type, Integer top, List<T> sortedList, Function<? super T, ? extends U> keyExtractor) {
         switch (type) {
@@ -70,13 +70,14 @@ public class RankKit {
     }
 
     /**
-     * \u76f8\u540c\u952e\u5e76\u5217\u4e14\u4e4b\u540e\u53ef\u80fd\u8df3\u8fc7\u540d\u6b21\u3002
-     * @param <T> \u88ab\u6392\u540d\u7684\u5143\u7d20\u7c7b\u578b
-     * @param <U> \u6bd4\u8f83\u662f\u5426\u5e76\u5217\u7684\u6392\u540d\u952e\u7c7b\u578b
-     * @param top \u8981\u4fdd\u7559\u7684\u540d\u6b21\u4e0a\u9650\uff0c\u7a7a\u503c\u6216\u975e\u6b63\u6570\u65f6\u4e0d\u9650\u5236
-     * @param sortedList \u5df2\u6392\u5e8f\u4e14\u7b49\u5f85\u9644\u52a0\u540d\u6b21\u7684\u8bb0\u5f55
-     * @param keyExtractor \u63d0\u53d6\u7528\u4e8e\u5224\u5b9a\u5e76\u5217\u7684\u6392\u540d\u952e
-     * @return \u542b\u540d\u6b21\u548c\u539f\u8bb0\u5f55\u7684\u6392\u540d\u5217\u8868
+     * 相同键并列且之后可能跳过名次。
+     *
+     * @param <T>          被排名的元素类型
+     * @param <U>          比较是否并列的排名键类型
+     * @param top          要保留的名次上限，空值或非正数时不限制
+     * @param sortedList   已排序且等待附加名次的记录
+     * @param keyExtractor 提取用于判定并列的排名键
+     * @return 含名次和原记录的排名列表
      */
     private static <T, U> List<RankModel<T>> doRankSameNonContinuous(Integer top, List<T> sortedList, Function<? super T, ? extends U> keyExtractor) {
         List<RankModel<T>> result = new ArrayList<>();
@@ -97,13 +98,14 @@ public class RankKit {
     }
 
     /**
-     * \u76f8\u540c\u952e\u5e76\u5217\u4e14\u4e4b\u540e\u8fde\u7eed\u8ba1\u540d\u6b21\u3002
-     * @param <T> \u88ab\u6392\u540d\u7684\u5143\u7d20\u7c7b\u578b
-     * @param <U> \u6bd4\u8f83\u662f\u5426\u5e76\u5217\u7684\u6392\u540d\u952e\u7c7b\u578b
-     * @param top \u8981\u4fdd\u7559\u7684\u540d\u6b21\u4e0a\u9650\uff0c\u7a7a\u503c\u6216\u975e\u6b63\u6570\u65f6\u4e0d\u9650\u5236
-     * @param sortedList \u5df2\u6392\u5e8f\u4e14\u7b49\u5f85\u9644\u52a0\u540d\u6b21\u7684\u8bb0\u5f55
-     * @param keyExtractor \u63d0\u53d6\u7528\u4e8e\u5224\u5b9a\u5e76\u5217\u7684\u6392\u540d\u952e
-     * @return \u542b\u540d\u6b21\u548c\u539f\u8bb0\u5f55\u7684\u6392\u540d\u5217\u8868
+     * 相同键并列且之后连续计名次。
+     *
+     * @param <T>          被排名的元素类型
+     * @param <U>          比较是否并列的排名键类型
+     * @param top          要保留的名次上限，空值或非正数时不限制
+     * @param sortedList   已排序且等待附加名次的记录
+     * @param keyExtractor 提取用于判定并列的排名键
+     * @return 含名次和原记录的排名列表
      */
     private static <T, U> List<RankModel<T>> doRankSameContinuous(Integer top, List<T> sortedList, Function<? super T, ? extends U> keyExtractor) {
         List<RankModel<T>> result = new ArrayList<>();
@@ -122,11 +124,12 @@ public class RankKit {
     }
 
     /**
-     * \u6309\u5217\u8868\u987a\u5e8f\u9010\u884c\u8ba1\u540d\u6b21\u3002
-     * @param <T> \u88ab\u6392\u540d\u7684\u5143\u7d20\u7c7b\u578b
-     * @param top \u8981\u4fdd\u7559\u7684\u540d\u6b21\u4e0a\u9650\uff0c\u7a7a\u503c\u6216\u975e\u6b63\u6570\u65f6\u4e0d\u9650\u5236
-     * @param sortedList \u5df2\u6392\u5e8f\u4e14\u7b49\u5f85\u9644\u52a0\u540d\u6b21\u7684\u8bb0\u5f55
-     * @return \u542b\u540d\u6b21\u548c\u539f\u8bb0\u5f55\u7684\u6392\u540d\u5217\u8868
+     * 按列表顺序逐行计名次。
+     *
+     * @param <T>        被排名的元素类型
+     * @param top        要保留的名次上限，空值或非正数时不限制
+     * @param sortedList 已排序且等待附加名次的记录
+     * @return 含名次和原记录的排名列表
      */
     private static <T> List<RankModel<T>> doRankNatural(Integer top, List<T> sortedList) {
         List<RankModel<T>> result = new ArrayList<>();
@@ -143,6 +146,10 @@ public class RankKit {
 
     /**
      * 排名实体模型
+     *
+     * @param <T> 排名项的数据类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RankModel<T> {
         /**
@@ -155,14 +162,17 @@ public class RankKit {
          */
         private T data;
 
-        /** \u521b\u5efa\u7a7a\u6392\u5e8f\u9879\u3002 */
+        /**
+         * 创建空排序项。
+         */
         public RankModel() {
         }
 
         /**
-         * \u521b\u5efa\u5305\u542b\u6392\u5e8f\u503c\u548c\u6570\u636e\u7684\u6392\u5e8f\u9879\u3002
-         * @param rank \u6392\u5e8f\u503c
-         * @param data \u5173\u8054\u6570\u636e
+         * 创建包含排序值和数据的排序项。
+         *
+         * @param rank 排序值
+         * @param data 关联数据
          */
         public RankModel(Integer rank, T data) {
             this.rank = rank;
@@ -170,32 +180,36 @@ public class RankKit {
         }
 
         /**
-         * 获取值。
-         * @return 结果数值。
+         * 获取排序值。
+         *
+         * @return 排序值
          */
         public Integer getRank() {
             return rank;
         }
 
         /**
-         * 设置值。
-         * @param rank rank 参数。
+         * 设置排序值。
+         *
+         * @param rank 排序值
          */
         public void setRank(Integer rank) {
             this.rank = rank;
         }
 
         /**
-         * 获取值。
-         * @return 结果值。
+         * 获取关联数据。
+         *
+         * @return 关联数据
          */
         public T getData() {
             return data;
         }
 
         /**
-         * 设置值。
-         * @param data data 参数。
+         * 设置关联数据。
+         *
+         * @param data 关联数据
          */
         public void setData(T data) {
             this.data = data;

@@ -33,21 +33,28 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>ShiroSubject</code> \u5728<code>defaults</code>\u3001<code>login</code>\u3001<code>works</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>ShiroSubject</code> 在<code>defaults</code>、<code>login</code>、<code>works</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class ShiroSubjectTest {
 
     /**
-     * \u521b\u5efa <code>new ShiroSubject</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new ShiroSubject()</code>
+     * 创建 <code>new ShiroSubject</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new ShiroSubject()</code>
      */
     private ShiroSubject shiroSubject() {
         return new ShiroSubject();
     }
 
     /**
-     * \u521b\u5efa <code>new AuthPrincipal</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param loginId \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u8d26\u53f7\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId).setOrgId("org-1").setRoleId("role-1")</code>
+     * 创建 <code>new AuthPrincipal</code> 供当前测试路径调用。
+     *
+     * @param loginId 测试会话使用的账号标识
+     * @return 当前测试使用的结果，取自 <code>new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId).setOrgId("org-1").setRoleId("role-1")</code>
      */
     private AuthPrincipal principal(String loginId) {
         return new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId)
@@ -55,18 +62,21 @@ class ShiroSubjectTest {
     }
 
     /**
-     * \u521b\u5efa <code>new AuthRequest</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param loginId \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u8d26\u53f7\u6807\u8bc6
-     * @param credential \u4f20\u7ed9 <code>new AuthRequest</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param principal \u4f20\u7ed9 <code>new AuthRequest</code> \u7684 <code>AuthPrincipal</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new AuthRequest(loginId).setPrincipal(principal).extra("credential", credential)</code>
+     * 创建 <code>new AuthRequest</code> 供当前测试路径调用。
+     *
+     * @param loginId    测试会话使用的账号标识
+     * @param credential 传给 <code>new AuthRequest</code> 的 <code>String</code> 输入
+     * @param principal  传给 <code>new AuthRequest</code> 的 <code>AuthPrincipal</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new AuthRequest(loginId).setPrincipal(principal).extra("credential", credential)</code>
      */
     private AuthRequest request(String loginId, String credential, AuthPrincipal principal) {
         return new AuthRequest(loginId).setPrincipal(principal)
                 .extra("credential", credential);
     }
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>org.apache.shiro.util.ThreadContext.remove()</code>\u3001<code>manager.setRealm()</code>\u3001<code>SecurityUtils.setSecurityManager()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>org.apache.shiro.util.ThreadContext.remove()</code>、<code>manager.setRealm()</code>、<code>SecurityUtils.setSecurityManager()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         org.apache.shiro.util.ThreadContext.remove();
@@ -75,14 +85,18 @@ class ShiroSubjectTest {
         SecurityUtils.setSecurityManager(manager);
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>SecurityUtils.setSecurityManager()</code>\u3001<code>org.apache.shiro.util.ThreadContext.remove()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>SecurityUtils.setSecurityManager()</code>、<code>org.apache.shiro.util.ThreadContext.remove()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         SecurityUtils.setSecurityManager(null);
         org.apache.shiro.util.ThreadContext.remove();
     }
 
-    /** \u9a8c\u8bc1<code>subject.getPrincipal()</code>\u4e3a\u7a7a\uff0c<code>subject.getPrincipalByLoginId("anyone")</code>\u4e3a\u7a7a\uff0c<code>subject.isDisabled("anyone")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>subject.getPrincipal()</code>为空，<code>subject.getPrincipalByLoginId("anyone")</code>为空，<code>subject.isDisabled("anyone")</code>为假。
+     */
     @Test
     void defaultsWhenNotLoggedIn() {
         ShiroSubject subject = shiroSubject();
@@ -129,7 +143,9 @@ class ShiroSubjectTest {
         subject.untieDisable("anyone");
     }
 
-    /** \u9a8c\u8bc1<code>sessionId</code>\u975e\u7a7a\uff0c<code>subject.isAuthenticated()</code>\u4e3a\u771f\uff0c<code>subject.isAuthenticated("other")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>sessionId</code>非空，<code>subject.isAuthenticated()</code>为真，<code>subject.isAuthenticated("other")</code>为假。
+     */
     @Test
     void loginStoresPrincipalAndSessionConfig() {
         ShiroSubject subject = shiroSubject();
@@ -152,7 +168,9 @@ class ShiroSubjectTest {
         assertFalse(subject.isAuthenticated("other"));
     }
 
-    /** \u9a8c\u8bc1<code>sessionId</code>\u975e\u7a7a\uff0c<code>subject.isAuthenticated()</code>\u4e3a\u771f\uff0c<code>subject.getPrincipal()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>sessionId</code>非空，<code>subject.isAuthenticated()</code>为真，<code>subject.getPrincipal()</code>为空。
+     */
     @Test
     void loginWithEmptyPrincipalKeepsShiroFallback() {
         ShiroSubject subject = shiroSubject();
@@ -165,7 +183,9 @@ class ShiroSubjectTest {
         assertNull(subject.getPrincipal());
     }
 
-    /** \u9a8c\u8bc1<code>sessionId</code>\u975e\u7a7a\uff0c<code>session.getTimeout()</code> \u7b49\u4e8e <code>60_000L</code>\u3002 */
+    /**
+     * 验证<code>sessionId</code>非空，<code>session.getTimeout()</code> 等于 <code>60_000L</code>。
+     */
     @Test
     void loginAppliesSessionTimeout() {
         io.ddd4j.core.auth.session.AuthSessionConfig sessionConfig =
@@ -181,7 +201,9 @@ class ShiroSubjectTest {
         assertEquals(60_000L, session.getTimeout());
     }
 
-    /** \u9a8c\u8bc1<code>subject.login(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>subject.login(noLoginId)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>subject.login(null)</code> 抛出 <code>NullPointerException.class</code>，<code>subject.login(noLoginId)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void loginRejectsNullArguments() {
         ShiroSubject subject = shiroSubject();
@@ -191,7 +213,9 @@ class ShiroSubjectTest {
         assertThrows(NullPointerException.class, () -> subject.login(noLoginId));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>UnknownAccountException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BadCredentialsException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NotLoggedInException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>UnknownAccountException.class</code>，被测调用 抛出 <code>BadCredentialsException.class</code>，被测调用 抛出 <code>NotLoggedInException.class</code>。
+     */
     @Test
     void loginMapsShiroAuthenticationFailures() {
         ShiroSubject subject = shiroSubject();
@@ -210,7 +234,9 @@ class ShiroSubjectTest {
                 () -> subject.login(request("runtime", "pw", principal("runtime"))));
     }
 
-    /** \u9a8c\u8bc1<code>subject.isAuthenticated()</code>\u4e3a\u771f\uff0c<code>subject.isAuthenticated()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>subject.isAuthenticated()</code>为真，<code>subject.isAuthenticated()</code>为假。
+     */
     @Test
     void logoutAndKickoutCurrentUser() {
         ShiroSubject subject = shiroSubject();
@@ -229,7 +255,9 @@ class ShiroSubjectTest {
         assertTrue(subject.isAuthenticated());
     }
 
-    /** \u9a8c\u8bc1<code>refreshed</code> \u7b49\u4e8e <code>sessionId</code>\u3002 */
+    /**
+     * 验证<code>refreshed</code> 等于 <code>sessionId</code>。
+     */
     @Test
     void refreshTouchesSession() {
         ShiroSubject subject = shiroSubject();
@@ -240,7 +268,9 @@ class ShiroSubjectTest {
         assertEquals(sessionId, refreshed);
     }
 
-    /** \u9a8c\u8bc1<code>subject.getExtra("ignored-token", "channel")</code> \u7b49\u4e8e <code>"web"</code>\uff0c<code>subject.getExtra("ignored-token", "missing")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>subject.getExtra("ignored-token", "channel")</code> 等于 <code>"web"</code>，<code>subject.getExtra("ignored-token", "missing")</code>为空。
+     */
     @Test
     void getExtraReadsSessionAttributes() {
         ShiroSubject subject = shiroSubject();
@@ -251,7 +281,9 @@ class ShiroSubjectTest {
         assertNull(subject.getExtra("ignored-token", "missing"));
     }
 
-    /** \u9a8c\u8bc1<code>subject.isPermitted("order:read")</code>\u4e3a\u771f\uff0c<code>subject.isPermitted("order:delete")</code>\u4e3a\u5047\uff0c<code>subject.hasAllRole("user-1", new String[]{"admin"})</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>subject.isPermitted("order:read")</code>为真，<code>subject.isPermitted("order:delete")</code>为假，<code>subject.hasAllRole("user-1", new String[]{"admin"})</code>为真。
+     */
     @Test
     void permissionsAndRolesDelegateToAuthorizer() {
         ShiroSubject subject = shiroSubject();
@@ -286,7 +318,9 @@ class ShiroSubjectTest {
         assertTrue(subject.hasAllRole("user-1", new String[]{"admin"}));
     }
 
-    /** \u9a8c\u8bc1<code>subject.isPermitted().length</code> \u7b49\u4e8e <code>0</code>\uff0c<code>subject.hasRoles().length</code> \u7b49\u4e8e <code>0</code>\uff0c<code>subject.hasAllRole()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>subject.isPermitted().length</code> 等于 <code>0</code>，<code>subject.hasRoles().length</code> 等于 <code>0</code>，<code>subject.hasAllRole()</code>为假。
+     */
     @Test
     void permissionDefaultsForEmptyArrays() {
         ShiroSubject subject = shiroSubject();
@@ -300,7 +334,9 @@ class ShiroSubjectTest {
         assertFalse(subject.hasAllRole());
     }
 
-    /** \u9a8c\u8bc1<code>subject.getPrincipal()</code>\u4e3a\u7a7a\uff0c<code>subject.isPermitted("anything")</code>\u4e3a\u5047\uff0c<code>subject.refresh()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>subject.getPrincipal()</code>为空，<code>subject.isPermitted("anything")</code>为假，<code>subject.refresh()</code>为空。
+     */
     @Test
     void worksWithoutSecurityManager() {
         SecurityUtils.setSecurityManager(null);
@@ -323,13 +359,17 @@ class ShiroSubjectTest {
 
     /**
      * 测试 Realm：固定用户/密码，admin 角色与 order:read 权限。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestRealm extends AuthorizingRealm {
 
         /**
-         * \u521b\u5efa <code>new SimpleAuthenticationInfo</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @param token \u4ece\u6d4b\u8bd5\u767b\u5f55\u83b7\u5f97\u7684\u4f1a\u8bdd\u51ed\u636e
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SimpleAuthenticationInfo(username, "pw", getName())</code>
+         * 创建 <code>new SimpleAuthenticationInfo</code> 供当前测试路径调用。
+         *
+         * @param token 从测试登录获得的会话凭据
+         * @return 当前测试使用的结果，取自 <code>new SimpleAuthenticationInfo(username, "pw", getName())</code>
          */
         @Override
         protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken token) {
@@ -353,9 +393,10 @@ class ShiroSubjectTest {
         }
 
         /**
-         * \u8bfb\u53d6 <code>info</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-         * @param principals \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>PrincipalCollection</code> \u53c2\u6570 <code>principals</code>
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>info</code>
+         * 读取 <code>info</code> 供当前测试使用。
+         *
+         * @param principals 本次调用使用的 <code>PrincipalCollection</code> 参数 <code>principals</code>
+         * @return 当前测试使用的结果，取自 <code>info</code>
          */
         @Override
         protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principals) {

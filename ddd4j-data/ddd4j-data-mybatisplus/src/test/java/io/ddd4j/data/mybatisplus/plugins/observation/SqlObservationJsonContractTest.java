@@ -11,6 +11,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 验证 <code>SqlObservationJsonContract</code> 在 <code>jsonRoundTrip</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SqlObservationJsonContractTest {
 
@@ -52,12 +55,17 @@ class SqlObservationJsonContractTest {
 
     /**
      * 模拟显式声明的框架配置，以检验自动装配回退边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
     private abstract static class ExplicitProperties {
     }
 
-    /** 验证应用自定义 MixIn 时可以隐藏或改名 SQL 字段。 */
+    /**
+     * 验证应用自定义 MixIn 时可以隐藏或改名 SQL 字段。
+     */
     @Test
     void beanGetterCustomizationStillHidesOrRenamesSql() {
         SqlObservation observation = new SqlObservation("id", "select 1", 1L, null);
@@ -69,18 +77,50 @@ class SqlObservationJsonContractTest {
         assertThat(renamed.valueToTree(observation).has("sql")).isFalse();
     }
 
+    /**
+     * 验证被忽略的 SQL 属性不会出现在观测数据的 JSON 中。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private abstract static class HiddenSql {
+        /**
+         * 为 SQL 属性访问测试提供 JavaBean 读取入口。
+         *
+         * @return 当前对象提供的 SQL 文本
+         */
         @JsonIgnore
         abstract String getSql();
 
+        /**
+         * 为 SQL 属性访问测试提供简写读取入口。
+         *
+         * @return 当前对象提供的 SQL 文本
+         */
         @JsonIgnore
         abstract String sql();
     }
 
+    /**
+     * 验证 SQL 属性重命名后的 JSON 输出。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private abstract static class RenamedSql {
+        /**
+         * 为 SQL 属性访问测试提供 JavaBean 读取入口。
+         *
+         * @return 当前对象提供的 SQL 文本
+         */
         @JsonProperty("statementSql")
         abstract String getSql();
 
+        /**
+         * 为 SQL 属性访问测试提供简写读取入口。
+         *
+         * @return 当前对象提供的 SQL 文本
+         */
         @JsonProperty("statementSql")
         abstract String sql();
     }

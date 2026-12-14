@@ -24,13 +24,14 @@ import java.util.Optional;
  * 权限仓储接口（RBAC）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface PermissionRepository extends Repository<Permission, String> {
 
     /**
-     * \u67e5\u8be2\u5168\u90e8\u6743\u9650\u3002
+     * 查询全部权限。
      *
-     * @return \u4ed3\u50a8\u4e2d\u5df2\u6709\u7684\u6743\u9650\u96c6\u5408
+     * @return 仓储中已有的权限集合
      */
     List<Permission> findAll();
 

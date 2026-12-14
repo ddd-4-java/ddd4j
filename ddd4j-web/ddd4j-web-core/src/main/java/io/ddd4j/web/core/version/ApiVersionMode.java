@@ -17,8 +17,10 @@ package io.ddd4j.web.core.version;
 /**
  * API 版本的双模式策略：同时用于「非法版本值」与「请求低于最低可用版本」两种场景。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionResolver
  * @see ApiVersionDispatchPolicy
+ * @since 2.0.x
  */
 public enum ApiVersionMode {
 

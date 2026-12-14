@@ -21,6 +21,7 @@ import java.lang.annotation.*;
  * <p>标注在方法上，用于自动对请求参数进行解密处理</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

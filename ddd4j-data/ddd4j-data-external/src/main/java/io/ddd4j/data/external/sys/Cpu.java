@@ -21,6 +21,7 @@ import lombok.Data;
  * CPU相关信息
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class Cpu {
@@ -55,40 +56,45 @@ public class Cpu {
     private double free;
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回CPU 总使用率（百分比）。
+     *
+     * @return CPU 总使用率（百分比）
      */
     public double getTotal() {
         return ArithKit.round(ArithKit.mul(total, 100), 2);
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回CPU 系统使用率（百分比）。
+     *
+     * @return CPU 系统使用率（百分比）
      */
     public double getSys() {
         return ArithKit.round(ArithKit.mul(sys / total, 100), 2);
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回CPU 用户使用率（百分比）。
+     *
+     * @return CPU 用户使用率（百分比）
      */
     public double getUsed() {
         return ArithKit.round(ArithKit.mul(used / total, 100), 2);
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回CPU 等待率（百分比）。
+     *
+     * @return CPU 等待率（百分比）
      */
     public double getWait() {
         return ArithKit.round(ArithKit.mul(wait / total, 100), 2);
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回CPU 空闲率（百分比）。
+     *
+     * @return CPU 空闲率（百分比）
      */
     public double getFree() {
         return ArithKit.round(ArithKit.mul(free / total, 100), 2);

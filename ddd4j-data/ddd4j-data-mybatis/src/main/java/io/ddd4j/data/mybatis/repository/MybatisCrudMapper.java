@@ -23,10 +23,14 @@ import java.io.Serializable;
  * 可按业务选择逻辑删除或物理删除。
  *
  * @param <P> 持久化对象类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface MybatisCrudMapper<P> extends EnhanceMapper<P> {
 
     /**
+     * 按主键删除记录。
+     *
      * @param id 主键
      * @return 本次删除影响的行数
      */

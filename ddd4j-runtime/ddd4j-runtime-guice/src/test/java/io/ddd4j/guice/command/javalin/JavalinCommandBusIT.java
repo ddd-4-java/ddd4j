@@ -71,13 +71,17 @@ class JavalinCommandBusIT {
      */
     private Javalin app;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>Javalin.create()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>Javalin.create()</code> 完成资源准备。
+     */
     @BeforeEach
     void startJavalin() {
         app = Javalin.create(cfg -> cfg.startup.showJavalinBanner = false).start(0);
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>app.stop()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>app.stop()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void stopJavalin() {
         if (Objects.nonNull(app)) {
@@ -85,7 +89,9 @@ class JavalinCommandBusIT {
         }
     }
 
-    /** 同一业务执行器可由 Javalin 配置期工厂或 Guice Injector 路由。 */
+    /**
+     * 同一业务执行器可由 Javalin 配置期工厂或 Guice Injector 路由。
+     */
     @Test
     void factoryAndInjectorRouteTheSameExecutor() {
         SampleCommandHandler handler = new SampleCommandHandler();
@@ -124,7 +130,9 @@ class JavalinCommandBusIT {
         return executors;
     }
 
-    /** \u9a8c\u8bc1<code>result.isOk()</code>\u4e3a\u771f\uff0c<code>result.getData()</code> \u5305\u542b <code>SampleCommandHandler.HANDLED</code>\u3002 */
+    /**
+     * 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。
+     */
     @Test
     void execute_已注册命令_应路由到真实Handler并返回成功() {
         JavalinCommandBus bus = assemble();
@@ -135,7 +143,9 @@ class JavalinCommandBusIT {
         assertThat(result.getData()).isEqualTo(SampleCommandHandler.HANDLED);
     }
 
-    /** \u9a8c\u8bc1<code>exception</code>\u975e\u7a7a\uff0c<code>exception.getMessage()</code> \u5305\u542b <code>SampleCommand.class.getName()</code>\u3002 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。
+     */
     @Test
     void 装配期冲突_整批拒绝应自工厂传播() {
         // 供入「多类型占位执行器（SampleCommand + CompanionCommand）+ 真实
@@ -153,7 +163,9 @@ class JavalinCommandBusIT {
         assertThat(exception.getMessage()).contains(SampleCommand.class.getName());
     }
 
-    /** \u9a8c\u8bc1<code>exception</code>\u975e\u7a7a\uff0c<code>exception.getMessage()</code> \u5305\u542b <code>UnknownCommand.class.getName()</code>\u3002 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。
+     */
     @Test
     void execute_未注册命令_应抛ISE与ddd4j_core一致() {
         JavalinCommandBus bus = assemble();
@@ -166,13 +178,19 @@ class JavalinCommandBusIT {
     }
 
     /**
-     * 伴随命令测试夹具：作为多类型占位执行器支持的第二类型，验证撞型时被整批拒绝。
+     * 与主要测试命令并行注册的第二种命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class CompanionCommand implements Command {
     }
 
     /**
-     * 未注册命令测试夹具：执行时应触发未注册命令的非法状态异常。
+     * 没有注册执行器的命令样本，用来验证命令分发边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class UnknownCommand implements Command {
     }
@@ -182,6 +200,9 @@ class JavalinCommandBusIT {
      * {@link SampleCommandHandler} 在 SampleCommand 撞型，验证后供入方被整批拒绝
      * （CompanionCommand 一并不落库）且 ISE 自工厂传播。刻意不注册进
      * services 文件（占位方经 {@code create} 的 Collection 直入，撞型由发现轨触发）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 
@@ -198,9 +219,12 @@ class JavalinCommandBusIT {
         }
 
         /**
-         * 执行处理逻辑。
-         * @param command command 参数。
-         * @return 方法执行结果。
+         * 用当前处理器执行传入命令或操作。
+         *
+         * <p>测试夹具会调用 <code>R.ok()</code>。</p>
+         *
+         * @param command 命令对象
+         * @return 实际返回<code>R.ok()</code>
          */
         @Override
         public R<?> execute(Command command) {

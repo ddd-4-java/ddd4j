@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>Collections.singletonList()</code>、<code>view()</code>、<code>runner.runAllIsolated()</code> 验证 <code>ProjectionCircuitIsolationContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ProjectionCircuitIsolationContractTest {
 

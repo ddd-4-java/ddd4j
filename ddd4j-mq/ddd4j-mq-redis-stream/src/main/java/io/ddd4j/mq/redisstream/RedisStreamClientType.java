@@ -18,13 +18,20 @@ package io.ddd4j.mq.redisstream;
  * Redis Stream 适配器使用的 Redis 客户端后端类型枚举。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum RedisStreamClientType {
 
-    /** 基于 Jedis 客户端的实现。 */
+    /**
+     * Jedis 客户端。
+     */
     JEDIS,
-    /** 基于 Redisson 客户端的实现。 */
+    /**
+     * Redisson 客户端。
+     */
     REDISSON,
-    /** 基于 Lettuce 客户端的实现。 */
+    /**
+     * Lettuce 客户端。
+     */
     LETTUCE
 }

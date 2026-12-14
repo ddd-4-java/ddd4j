@@ -15,23 +15,14 @@
 package io.ddd4j.guice;
 
 
-import java.util.Arrays;
-import io.ddd4j.guice.module.GuiceCacheModule;
-import io.ddd4j.guice.module.GuiceCryptoModule;
-import io.ddd4j.guice.module.GuiceDddModule;
-import io.ddd4j.guice.module.GuiceLogsModule;
-import io.ddd4j.guice.module.GuiceMybatisModule;
-import io.ddd4j.guice.module.GuiceAnnotationModule;
-import io.ddd4j.runtime.testkit.RuntimeFixtures;
-
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Key;
-import io.ddd4j.core.api.R;
 import io.ddd4j.cache.CacheKit;
+import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
@@ -40,19 +31,25 @@ import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.guice.annotation.ddd.AnnotationFusionVerifier;
 import io.ddd4j.guice.annotation.ddd.DomainService;
-import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.guice.i18n.GuiceI18nProvider;
+import io.ddd4j.guice.module.*;
+import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.guice.subject.GuiceSubjectProvider;
+import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>GuiceRuntimeModule</code> 在<code>dddAnnotationModule</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GuiceRuntimeModuleTest {
 
@@ -225,7 +222,9 @@ class GuiceRuntimeModuleTest {
         assertSame(event, received.get());
     }
 
-    /** Object 入口应把普通对象和领域事件各发布一次，并忽略空值。 */
+    /**
+     * Object 入口应把普通对象和领域事件各发布一次，并忽略空值。
+     */
     @Test
     void objectPublisherDeliversPlainAndDomainEvents() {
         Injector injector = Guice.createInjector(GuiceDddModule.basic());
@@ -392,12 +391,18 @@ class GuiceRuntimeModuleTest {
 
     /**
      * 为测试注入提供的 Mapper 替身接口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface MapperStub {
     }
 
     /**
      * 验证容器按领域组件注解发现服务的测试对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @DomainService
     public static class TestDomainService {
@@ -405,12 +410,18 @@ class GuiceRuntimeModuleTest {
 
     /**
      * 用于检查注解组件能否获得仓储依赖的替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RepositoryStub {
     }
 
     /**
      * 实现 <code>DataSource</code>，供测试调用 <code>getConnection()</code>、<code>getConnection()</code>、<code>getLogWriter()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class NoopDataSource implements javax.sql.DataSource {
 
@@ -510,6 +521,9 @@ class GuiceRuntimeModuleTest {
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class ExecutorStub implements io.ddd4j.core.cqrs.command.CommandExecutor<io.ddd4j.core.cqrs.command.Command> {
 

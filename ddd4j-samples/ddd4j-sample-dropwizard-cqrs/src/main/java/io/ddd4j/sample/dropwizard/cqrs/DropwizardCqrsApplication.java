@@ -17,6 +17,9 @@ import java.util.function.Consumer;
 
 /**
  * Dropwizard 四表商品交易及快照投影。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DropwizardCqrsApplication extends Application<DropwizardCqrsConfiguration> {
     /**

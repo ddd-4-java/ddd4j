@@ -8,7 +8,12 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
-/** 通过 MyBatis-Plus 的原生填充入口维护选择审计基类的实体。 */
+/**
+ * 通过 MyBatis-Plus 的原生填充入口维护选择审计基类的实体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class AuditMetaObjectHandler implements MetaObjectHandler {
 
     /**

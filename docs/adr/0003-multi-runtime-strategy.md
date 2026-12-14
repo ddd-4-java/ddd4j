@@ -41,16 +41,16 @@ fuin 的教训说明写死框架的代价（../reference/fuin-api-patterns/07-cq
 
 运行时 × 持久化 × 调度矩阵：
 
-| 运行时         | 持久化   | 调度器                   | HTTP/响应式   |
-|----------------|----------|--------------------------|---------------|
-| Spring WebMVC  | JPA      | @Scheduled               | Sync          |
-| Spring WebFlux | R2DBC    | @Scheduled               | Reactive      |
-| Quarkus        | Panache  | @Scheduled               | Sync/Reactive |
-| Micronaut      | JPA      | @Scheduled               | Sync/Reactive |
-| Helidon        | JPA      | @Scheduled               | Sync          |
-| Javalin        | MyBatis（可选） | ScheduledExecutorService | Sync          |
+| 运行时         | 持久化              | 调度器                   | HTTP/响应式   |
+|----------------|---------------------|--------------------------|---------------|
+| Spring WebMVC  | JPA                 | @Scheduled               | Sync          |
+| Spring WebFlux | R2DBC               | @Scheduled               | Reactive      |
+| Quarkus        | Panache             | @Scheduled               | Sync/Reactive |
+| Micronaut      | JPA                 | @Scheduled               | Sync/Reactive |
+| Helidon        | JPA                 | @Scheduled               | Sync          |
+| Javalin        | MyBatis（可选）     | ScheduledExecutorService | Sync          |
 | Vert.x         | MyBatis/JPA（可选） | Vertx setPeriodic        | Reactive      |
-| Dropwizard     | JPA      | ScheduledExecutorService | Sync          |
+| Dropwizard     | JPA                 | ScheduledExecutorService | Sync          |
 
 命令侧同理：7 个运行时适配器统一继承 `DefaultCommandBus`（ADR-0004），不复制 fuin 式按框架整份重写的路线；EventStore 按
 ADR-0005 的四方法 SPI 供四套持久化实现。

@@ -227,6 +227,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 向测试容器注册 <code>manualManager()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration(proxyBeanMethods = false)
     static class ExistingManager {
@@ -245,6 +248,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 用来验证显式投影配置优先应用的测试组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration(proxyBeanMethods = false)
     @org.springframework.context.annotation.Import(io.ddd4j.spring.config.SpringProjectionConfig.class)
@@ -295,14 +301,18 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * Spring 测试配置：注册 CQRS 组件与测试执行器 Bean。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration
     static class SpringCqrsTestConfig {
 
         /**
-         * \u521b\u5efa <code>new SpringCommandBus</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @param context \u5f53\u524d\u6846\u67b6\u4fdd\u5b58\u8bf7\u6c42\u6216\u8fd0\u884c\u65f6\u72b6\u6001\u7684\u4e0a\u4e0b\u6587
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SpringCommandBus(context)</code>
+         * 创建 <code>new SpringCommandBus</code> 供当前测试路径调用。
+         *
+         * @param context 当前框架保存请求或运行时状态的上下文
+         * @return 当前测试使用的结果，取自 <code>new SpringCommandBus(context)</code>
          */
         @Bean
         public SpringCommandBus springCommandBus(AnnotationConfigApplicationContext context) {
@@ -310,8 +320,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
 
         /**
-         * \u521b\u5efa <code>new AbstractCqrsRuntimeContractTest.StubExecutorA</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new AbstractCqrsRuntimeContractTest.StubExecutorA()</code>
+         * 创建 <code>new AbstractCqrsRuntimeContractTest.StubExecutorA</code> 供当前测试路径调用。
+         *
+         * @return 当前测试使用的结果，取自 <code>new AbstractCqrsRuntimeContractTest.StubExecutorA()</code>
          */
         @Bean
         public AbstractCqrsRuntimeContractTest.StubExecutorA stubExecutorA() {
@@ -319,8 +330,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
 
         /**
-         * \u521b\u5efa <code>new AbstractCqrsRuntimeContractTest.StubExecutorB</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new AbstractCqrsRuntimeContractTest.StubExecutorB()</code>
+         * 创建 <code>new AbstractCqrsRuntimeContractTest.StubExecutorB</code> 供当前测试路径调用。
+         *
+         * @return 当前测试使用的结果，取自 <code>new AbstractCqrsRuntimeContractTest.StubExecutorB()</code>
          */
         @Bean
         public AbstractCqrsRuntimeContractTest.StubExecutorB stubExecutorB() {
@@ -328,8 +340,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
 
         /**
-         * \u521b\u5efa <code>new ConcurrentTaskScheduler</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new ConcurrentTaskScheduler(Executors.newScheduledThreadPool(1))</code>
+         * 创建 <code>new ConcurrentTaskScheduler</code> 供当前测试路径调用。
+         *
+         * @return 当前测试使用的结果，取自 <code>new ConcurrentTaskScheduler(Executors.newScheduledThreadPool(1))</code>
          */
         @Bean
         public ConcurrentTaskScheduler taskScheduler() {
@@ -337,9 +350,10 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
 
         /**
-         * \u521b\u5efa <code>new SpringViewScheduler</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @param taskScheduler \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>ConcurrentTaskScheduler</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SpringViewScheduler(taskScheduler)</code>
+         * 创建 <code>new SpringViewScheduler</code> 供当前测试路径调用。
+         *
+         * @param taskScheduler 用于构造本次返回结果的 <code>ConcurrentTaskScheduler</code> 输入
+         * @return 当前测试使用的结果，取自 <code>new SpringViewScheduler(taskScheduler)</code>
          */
         @Bean
         public SpringViewScheduler springViewScheduler(ConcurrentTaskScheduler taskScheduler) {
@@ -347,9 +361,10 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
 
         /**
-         * \u521b\u5efa <code>new SpringJpaViewManager</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @param scheduler \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>SpringViewScheduler</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SpringJpaViewManager(scheduler)</code>
+         * 创建 <code>new SpringJpaViewManager</code> 供当前测试路径调用。
+         *
+         * @param scheduler 用于构造本次返回结果的 <code>SpringViewScheduler</code> 输入
+         * @return 当前测试使用的结果，取自 <code>new SpringJpaViewManager(scheduler)</code>
          */
         @Bean
         public SpringJpaViewManager springJpaViewManager(SpringViewScheduler scheduler) {
@@ -357,8 +372,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
 
         /**
-         * \u521b\u5efa <code>new InMemoryProjectionPositionRepository</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new InMemoryProjectionPositionRepository()</code>
+         * 创建 <code>new InMemoryProjectionPositionRepository</code> 供当前测试路径调用。
+         *
+         * @return 当前测试使用的结果，取自 <code>new InMemoryProjectionPositionRepository()</code>
          */
         @Bean
         public InMemoryProjectionPositionRepository inMemoryProjectionPositionRepository() {

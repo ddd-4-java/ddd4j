@@ -12,6 +12,9 @@ import java.util.function.Function;
 
 /**
  * 按租户和订单号从已提交的四表数据重建独立查询快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RequiredArgsConstructor
 public final class CatalogOrderView

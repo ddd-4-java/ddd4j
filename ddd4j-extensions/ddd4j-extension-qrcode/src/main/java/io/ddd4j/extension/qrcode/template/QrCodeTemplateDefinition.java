@@ -21,19 +21,27 @@ import java.util.Objects;
 
 /**
  * Named reusable outer-frame template.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeTemplateDefinition {
 
-    /** \u7528\u4e8e\u767b\u8bb0\u548c\u68c0\u7d22\u6a21\u677f\u5b9a\u4e49\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 用于登记和检索模板定义的标识。
+     */
     private final String id;
-    /** \u63cf\u8ff0\u6a21\u677f\u753b\u5e03\u548c\u53e0\u52a0\u5143\u7d20\u7684\u914d\u7f6e\u3002 */
+    /**
+     * 描述模板画布和叠加元素的配置。
+     */
     private final QrCodeFrame frame;
 
     /**
-     * \u521b\u5efa\u547d\u540d\u7684\u5916\u6846\u6a21\u677f\u3002
-     * @param id \u6a21\u677f ID
-     * @param frame \u5916\u6846\u5b9a\u4e49
+     * 创建命名的外框模板。
+     *
+     * @param id    模板 ID
+     * @param frame 外框定义
      */
     public QrCodeTemplateDefinition(String id, QrCodeFrame frame) {
         if (StringUtils.isBlank(id)) {

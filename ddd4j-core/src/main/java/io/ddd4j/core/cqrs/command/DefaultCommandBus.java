@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code super(registry.executors())} 传入本类；适配器不复制路由逻辑，
  * 也不应 override {@link #execute}（事务等横切用类级注解让容器代理处理）。
  *
- * <h2>构造即快照（适配器装配顺序约束）</h2>
+ * <p><b>构造即快照（适配器装配顺序约束）</b></p>
  * <p>
  * 本类构造时对执行器集合<b>一次性快照</b>（逐个 {@code putIfAbsent}，
  * 冲突即抛 {@link IllegalStateException}），之后对传入集合的任何变更都不会
@@ -40,16 +40,22 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code super(...)} 调用之前</b>（不可用容器延迟回调（如
  * {@code SmartInitializingSingleton}）注册）。为此本类自 2.0.x 起不再
  * {@code final}：仅放开继承组装点，快照语义与路由逻辑不变。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class DefaultCommandBus implements CommandBus {
 
-    /** \u6309\u547d\u4ee4\u8fd0\u884c\u65f6\u7c7b\u578b\u9009\u62e9\u6267\u884c\u5668\u7684\u7d22\u5f15\u3002 */
+    /**
+     * 按命令运行时类型选择执行器的索引。
+     */
     private final Map<Class<? extends Command>, CommandExecutor<?>> executors = new ConcurrentHashMap<>();
 
     /**
-     * \u5efa\u7acb\u547d\u4ee4\u7c7b\u578b\u5230\u6267\u884c\u5668\u7684\u7d22\u5f15\uff1b\u91cd\u590d\u6ce8\u518c\u540c\u4e00\u547d\u4ee4\u7c7b\u578b\u4f1a\u5931\u8d25\u3002
-     * @param commandExecutors \u547d\u4ee4\u6267\u884c\u5668\u96c6\u5408
+     * 建立命令类型到执行器的索引；重复注册同一命令类型会失败。
+     *
+     * @param commandExecutors 命令执行器集合
      */
     public DefaultCommandBus(Collection<? extends CommandExecutor<?>> commandExecutors) {
         Objects.requireNonNull(commandExecutors, "commandExecutors must not be null").forEach(this::register);
@@ -60,7 +66,7 @@ public class DefaultCommandBus implements CommandBus {
      *
      * <p>此实现调用 <code>executors.get(actual.getClass())</code>。</p>
      *
-     * @param <T> 此操作处理的值或结果的 Java 类型
+     * @param <T>     此操作处理的值或结果的 Java 类型
      * @param command 交由命令总线或执行器处理的命令
      * @return 实际返回<code>(R&lt;T&gt;)executor.execute(actual)</code>
      */
@@ -95,8 +101,9 @@ public class DefaultCommandBus implements CommandBus {
     }
 
     /**
-     * \u7ed1\u5b9a\u6267\u884c\u5668\u58f0\u660e\u652f\u6301\u7684\u6bcf\u4e00\u79cd\u547d\u4ee4\u7c7b\u578b\u3002
-     * @param executor \u58f0\u660e\u652f\u6301\u547d\u4ee4\u7c7b\u578b\u7684\u6267\u884c\u5668
+     * 绑定执行器声明支持的每一种命令类型。
+     *
+     * @param executor 声明支持命令类型的执行器
      */
     private void register(CommandExecutor<?> executor) {
         CommandExecutor<?> actual = Objects.requireNonNull(executor, "executor must not be null");

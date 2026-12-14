@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 验证设置 Artemis 连接工厂客户端 ID 时只读取一次调用方配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ActiveMQClientIdConfigurationTest {
 

@@ -14,57 +14,65 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
-import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.core.ddd.event.AggregateRootId;
 import tools.jackson.databind.json.JsonMapper;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
-import io.ddd4j.core.ddd.event.AggregateRootId;
-import io.ddd4j.core.ddd.event.DomainEvent;
-import io.ddd4j.core.ddd.event.EntityIdPath;
-import io.ddd4j.core.ddd.event.EntityType;
-import io.ddd4j.core.ddd.event.StringEntityType;
-import org.hibernate.cfg.Configuration;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
+import io.ddd4j.core.cqrs.query.Query;
+import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.query.StoredEventQuery;
+import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
+import io.ddd4j.data.event.store.jpa.repository.impl.JpaStoredEventRepositoryImpl;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import org.hibernate.cfg.Configuration;
+import org.junit.jupiter.api.*;
 
-import java.util.Objects;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>JpaEventStore</code> \u5728<code>independentAppend</code>\u3001<code>appendAndRead</code>\u3001<code>reopenedStore</code>\u3001<code>repeatedReads</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>JpaEventStore</code> 在<code>independentAppend</code>、<code>appendAndRead</code>、<code>reopenedStore</code>、<code>repeatedReads</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class JpaEventStoreTest {
 
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String ORDER_TYPE = "Order";
 
-    /** \u7528\u4e8e\u521b\u5efa JPA \u5b9e\u4f53\u7ba1\u7406\u5668\u7684\u5de5\u5382\u3002 */
+    /**
+     * 用于创建 JPA 实体管理器的工厂。
+     */
     private static EntityManagerFactory entityManagerFactory;
-    /** \u6267\u884c JPA \u67e5\u8be2\u548c\u6301\u4e45\u5316\u64cd\u4f5c\u7684\u5b9e\u4f53\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 执行 JPA 查询和持久化操作的实体管理器。
+     */
     private EntityManager entityManager;
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private EventStore eventStore;
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>entityManagerFactory</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>entityManagerFactory</code>。
+     */
     @BeforeAll
     static void createEntityManagerFactory() {
         Configuration configuration = new Configuration();
@@ -79,7 +87,9 @@ class JpaEventStoreTest {
         entityManagerFactory = configuration.buildSessionFactory();
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManagerFactory</code>\u3002 */
+    /**
+     * 测试后依次关闭<code>entityManagerFactory</code>。
+     */
     @AfterAll
     static void closeEntityManagerFactory() {
         if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
@@ -87,14 +97,18 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>entityManager</code>\u3001\u521d\u59cb\u5316<code>eventStore</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>entityManager</code>、初始化<code>eventStore</code>。
+     */
     @BeforeEach
     void setUp() {
         entityManager = entityManagerFactory.createEntityManager();
         eventStore = new JpaEventStore(entityManager);
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManager</code>\u3002 */
+    /**
+     * 测试后依次关闭<code>entityManager</code>。
+     */
     @AfterEach
     void tearDown() {
         EntityTransaction tx = entityManager.getTransaction();
@@ -106,15 +120,107 @@ class JpaEventStoreTest {
         entityManager.close();
     }
 
-    /** \u9a8c\u8bc1<code>saved[0]</code>\u975e\u7a7a\uff0c<code>entityManager.contains(saved[0])</code>\u4e3a\u5047\u3002 */
+    /**
+     * 直接通过基础仓储定位复合主键，校验审计和全部改写入口。
+     */
+    @Test
+    void inheritedCrudReadsTenantKeyButCannotRewriteEventHistory() {
+        TestAggregateRootId aggregateId = new TestAggregateRootId("same:id");
+        JpaStoredEventRepository repository = new JpaStoredEventRepositoryImpl(entityManager);
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append(ORDER_TYPE, aggregateId, List.of(new OrderCreatedEvent("created")), 0);
+            StoredEventRecord record = repository.findFirst().orElseThrow();
+            assertEquals(aggregateId.asTypedString(), record.getAggregateId());
+            assertEquals("shop-a", record.id().getTenantId());
+            assertTrue(record.id().getId() > 0);
+            entityManager.clear();
+            StoredEventEntity row = repository.findDataById(record.id()).orElseThrow();
+            assertEquals(record.id(), entityManagerFactory.getPersistenceUnitUtil().getIdentifier(row));
+            assertEquals(0L, row.getCreatedBy());
+            assertNotNull(row.getCreatedTime());
+            assertEquals(0L, row.getUpdatedBy());
+            assertNull(row.getUpdatedTime());
+            assertEquals(0, row.getDeleted());
+            assertEquals(record.id(), repository.getById(record.id()).id());
+
+            StoredEventQuery stream = StoredEventQuery.stream(ORDER_TYPE, record.getAggregateId());
+            EntityTransaction tx = entityManager.getTransaction();
+            tx.begin();
+            try {
+                assertThrows(UnsupportedOperationException.class, () -> repository.save(record));
+                assertThrows(UnsupportedOperationException.class, () -> repository.saveOrUpdate(record));
+                assertThrows(UnsupportedOperationException.class, () -> repository.updateById(record));
+                assertThrows(UnsupportedOperationException.class, () -> repository.updateDataById(record.id(), row));
+                assertThrows(UnsupportedOperationException.class, () -> repository.update(record, stream));
+                assertThrows(UnsupportedOperationException.class, () -> repository.deleteByQuery(stream));
+                assertThrows(UnsupportedOperationException.class, () -> repository.removeById(record.id()));
+                assertThrows(UnsupportedOperationException.class, () -> repository.deleteByIds(List.of(record.id())));
+            } finally {
+                tx.rollback();
+            }
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            assertTrue(repository.findDataById(record.id()).isEmpty());
+            assertTrue(repository.findByIds(List.of(record.id())).isEmpty());
+            assertTrue(repository.findFirst().isEmpty());
+            assertTrue(repository.findAll().isEmpty());
+            assertEquals(0, repository.count());
+            stream.ignoreTenantId();
+            assertTrue(repository.findList(stream).isEmpty());
+            assertEquals(0, repository.page(stream).getTotal());
+            assertTrue(repository.maps(stream).isEmpty());
+            assertThrows(IllegalArgumentException.class, () -> repository.insertData(row));
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            assertEquals(1L, repository.count());
+            assertEquals(1L, eventStore.read(ORDER_TYPE, aggregateId).get(0).version());
+        }
+    }
+
+    /**
+     * 同一存储实例跨请求复用时，租户内版本独立，读取受限，位置跨租户递增。
+     */
+    @Test
+    void sameAggregateAcrossTenantsHasIndependentVersionsAndGlobalPositions() {
+        TestAggregateRootId id = new TestAggregateRootId("shared");
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("a")), 0);
+            long first = eventStore.readAll(0, 10).get(0).position();
+
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            assertTrue(eventStore.read(ORDER_TYPE, id).isEmpty());
+            assertTrue(eventStore.read(ORDER_TYPE, id, 1, 2).isEmpty());
+            assertTrue(eventStore.readAll(0, 10).isEmpty());
+            eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("b")), 0);
+            StoredEvent second = eventStore.read(ORDER_TYPE, id, 1, 1).get(0);
+            assertEquals(1L, second.version());
+            assertTrue(second.position() > first);
+            assertEquals("b", ((OrderCreatedEvent) second.payload()).getFact());
+            assertThrows(AggregateVersionConflictException.class,
+                    () -> eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("stale")), 0));
+
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append(ORDER_TYPE, id, List.of(new OrderCreatedEvent("a2")), 1);
+            List<StoredEvent> visible = eventStore.readAll(0, 10);
+            assertEquals(2, visible.size());
+            assertEquals("a", ((OrderCreatedEvent) visible.get(0).payload()).getFact());
+            assertEquals(2L, visible.get(1).version());
+            assertTrue(visible.get(1).position() > second.position());
+        }
+        assertTrue(eventStore.readAll(0, 10).isEmpty());
+    }
+
+    /**
+     * 验证<code>saved[0]</code>非空，<code>entityManager.contains(saved[0])</code>为假。
+     */
     @Test
     void independentAppendShouldDetachPersistedEntity() {
         StoredEventEntity[] saved = new StoredEventEntity[1];
         JpaStoredEventRepository repository = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public void save(StoredEventEntity entity) {
+            public StoredEventEntity insertData(StoredEventEntity entity) {
                 saved[0] = entity;
-                super.save(entity);
+                return super.insertData(entity);
             }
         };
         JpaEventStore independent = new JpaEventStore(entityManager, repository);
@@ -125,7 +231,9 @@ class JpaEventStoreTest {
         assertFalse(entityManager.contains(saved[0]));
     }
 
-    /** \u9a8c\u8bc1<code>events.size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>events.get(0).version()</code> \u7b49\u4e8e <code>1L</code>\uff0c<code>events.get(0).aggregateId().asString()</code> \u7b49\u4e8e <code>orderId.asString()</code>\u3002 */
+    /**
+     * 验证<code>events.size()</code> 等于 <code>2</code>，<code>events.get(0).version()</code> 等于 <code>1L</code>，<code>events.get(0).aggregateId().asString()</code> 等于 <code>orderId.asString()</code>。
+     */
     @Test
     void appendAndReadShouldRoundTripBusinessPayload() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-a");
@@ -143,9 +251,9 @@ class JpaEventStoreTest {
     }
 
     /**
-     * 仓储重开后，通过宿主应用加载器恢复框架加载器无法解析的事件。
+     * 验证<code>framework.loadClass(eventClassName)</code> 抛出 <code>ClassNotFoundException.class</code>，<code>event.getFact()</code> 等于 <code>"created"</code>。
      *
-     * @throws Exception 隔离加载器或事件仓储初始化失败
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void reopenedStoreShouldReadHostEventFromContextClassLoader() throws Exception {
@@ -185,7 +293,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** 三个查询入口都返回独立的只读快照，后续追加不改变已读结果。 */
+    /**
+     * 三个查询入口都返回独立的只读快照，后续追加不改变已读结果。
+     */
     @Test
     void allReadEntrypointsReturnUnmodifiableSnapshots() {
         TestAggregateRootId orderId = new TestAggregateRootId("read-snapshot");
@@ -204,7 +314,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>second</code> \u7b49\u4e8e <code>first</code>\uff0c<code>second.hashCode()</code> \u7b49\u4e8e <code>first.hashCode()</code>\u3002 */
+    /**
+     * 验证<code>second</code> 等于 <code>first</code>，<code>second.hashCode()</code> 等于 <code>first.hashCode()</code>。
+     */
     @Test
     void repeatedReadsShouldReconstructEqualAggregateIds() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-value-id");
@@ -217,26 +329,10 @@ class JpaEventStoreTest {
         assertEquals(first.hashCode(), second.hashCode());
     }
 
-    /** 验证<code>second</code> 等于 <code>first</code>，<code>second.hashCode()</code> 等于 <code>first.hashCode()</code>，<code>unique.size()</code> 等于 <code>1</code>。 */
-    @Test
-    void readBackAggregateIdsUseValueEquality() {
-        TestAggregateRootId orderId = new TestAggregateRootId("order-id-equality");
-        eventStore.append(ORDER_TYPE, orderId,
-                Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("created")), 0);
-
-        AggregateRootId first = eventStore.read(ORDER_TYPE, orderId).get(0).aggregateId();
-        AggregateRootId second = eventStore.read(ORDER_TYPE, orderId).get(0).aggregateId();
-        assertEquals(first, second);
-        assertEquals(first.hashCode(), second.hashCode());
-        java.util.Set<AggregateRootId> unique = new java.util.HashSet<>();
-        unique.add(first);
-        unique.add(second);
-        assertEquals(1, unique.size());
-    }
-
     /**
-     * \u9a8c\u8bc1<code>JsonMapper.builder().build().writeValueAsString(reconstructed)</code> \u7b49\u4e8e <code>"\"serialized-id\""</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>JsonMapper.builder().build().writeValueAsString(reconstructed)</code> 等于 <code>"\"serialized-id\""</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void reconstructedAggregateIdShouldSerializeAsString() throws Exception {
@@ -249,7 +345,9 @@ class JpaEventStoreTest {
                 JsonMapper.builder().build().writeValueAsString(reconstructed));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code> \u7b49\u4e8e <code>0L</code>\uff0c<code>conflict.actualVersion()</code> \u7b49\u4e8e <code>1L</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>AggregateVersionConflictException.class</code>，<code>conflict.expectedVersion()</code> 等于 <code>0L</code>，<code>conflict.actualVersion()</code> 等于 <code>1L</code>。
+     */
     @Test
     void appendWithStaleVersionShouldReject() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-b");
@@ -263,7 +361,9 @@ class JpaEventStoreTest {
         assertEquals(1L, conflict.actualVersion());
     }
 
-    /** \u9a8c\u8bc1<code>slice.size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>slice.get(0).version()</code> \u7b49\u4e8e <code>2L</code>\uff0c<code>slice.get(1).version()</code> \u7b49\u4e8e <code>3L</code>\u3002 */
+    /**
+     * 验证<code>slice.size()</code> 等于 <code>2</code>，<code>slice.get(0).version()</code> 等于 <code>2L</code>，<code>slice.get(1).version()</code> 等于 <code>3L</code>。
+     */
     @Test
     void readVersionRangeShouldReturnInclusiveSlice() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-c");
@@ -276,7 +376,9 @@ class JpaEventStoreTest {
         assertEquals(3L, slice.get(1).version());
     }
 
-    /** \u9a8c\u8bc1<code>events.size() &gt;= 2</code>\u4e3a\u771f\uff0c<code>events.get(events.size() - 2).aggregateId().asString()</code> \u7b49\u4e8e <code>first.asString()</code>\uff0c<code>events.get(events.size() - 2).position() &lt; events.get(events.size() - 1).position()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>events.size() &gt;= 2</code>为真，<code>events.get(events.size() - 2).aggregateId().asString()</code> 等于 <code>first.asString()</code>，<code>events.get(events.size() - 2).position() &lt; events.get(events.size() - 1).position()</code>为真。
+     */
     @Test
     void readAllShouldPreserveGlobalPositionOrderAcrossAggregates() {
         TestAggregateRootId first = new TestAggregateRootId("order-d");
@@ -293,7 +395,9 @@ class JpaEventStoreTest {
         assertTrue(events.get(events.size() - 2).position() < events.get(events.size() - 1).position());
     }
 
-    /** \u9a8c\u8bc1<code>events.get(0).correlationId()</code>\u4e3a\u7a7a\uff0c<code>events.get(1).correlationId()</code> \u7b49\u4e8e <code>cause.getEventId()</code>\uff0c<code>events.get(1).causationId()</code> \u7b49\u4e8e <code>cause.getEventId()</code>\u3002 */
+    /**
+     * 验证<code>events.get(0).correlationId()</code>为空，<code>events.get(1).correlationId()</code> 等于 <code>cause.getEventId()</code>，<code>events.get(1).causationId()</code> 等于 <code>cause.getEventId()</code>。
+     */
     @Test
     void causalityColumnsShouldRoundTrip() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-f");
@@ -307,13 +411,17 @@ class JpaEventStoreTest {
         assertEquals(cause.getEventId(), events.get(1).causationId());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("missing")).size()</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("missing")).size()</code> 等于 <code>0</code>。
+     */
     @Test
     void readMissingStreamShouldReturnEmpty() {
         assertEquals(0, eventStore.read(ORDER_TYPE, new TestAggregateRootId("missing")).size());
     }
 
-    /** \u9a8c\u8bc1<code>event.getAggregateVersion()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>event.getAggregateVersion()</code>为空。
+     */
     @Test
     void appendMustNotMutateInputAggregateVersion() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-input");
@@ -325,7 +433,9 @@ class JpaEventStoreTest {
         assertNull(event.getAggregateVersion());
     }
 
-    /** \u9a8c\u8bc1<code>stored.size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>stored.get(0).position() &lt; stored.get(1).position()</code>\u4e3a\u771f\uff0c<code>entityManager.getFlushMode()</code> \u7b49\u4e8e <code>jakarta.persistence.FlushModeType.COMMIT</code>\u3002 */
+    /**
+     * 验证<code>stored.size()</code> 等于 <code>2</code>，<code>stored.get(0).position() &lt; stored.get(1).position()</code>为真，<code>entityManager.getFlushMode()</code> 等于 <code>jakarta.persistence.FlushModeType.COMMIT</code>。
+     */
     @Test
     void batchAppendMustWorkWithCommitFlushMode() {
         entityManager.setFlushMode(jakarta.persistence.FlushModeType.COMMIT);
@@ -339,12 +449,14 @@ class JpaEventStoreTest {
         assertEquals(jakarta.persistence.FlushModeType.COMMIT, entityManager.getFlushMode());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.actualVersion()</code> \u7b49\u4e8e <code>7L</code>\uff0c<code>conflict.expectedVersion()</code> \u7b49\u4e8e <code>0L</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>AggregateVersionConflictException.class</code>，<code>conflict.actualVersion()</code> 等于 <code>7L</code>，<code>conflict.expectedVersion()</code> 等于 <code>0L</code>。
+     */
     @Test
     void customRepositoryMustControlVersionConflict() {
         JpaStoredEventRepository custom = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public long findCurrentVersion(String aggregateType, String aggregateId) {
+            public long count(Query<StoredEventRecord> query) {
                 return 7L;
             }
         };
@@ -356,7 +468,9 @@ class JpaEventStoreTest {
         assertEquals(0L, conflict.expectedVersion());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("source-stream")).isEmpty()</code>\u4e3a\u771f\uff0c<code>stored.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>((OrderCreatedEvent) stored.get(0).payload()).getFact()</code> \u7b49\u4e8e <code>"custom-persistence"</code>\u3002 */
+    /**
+     * 验证<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("source-stream")).isEmpty()</code>为真，<code>stored.size()</code> 等于 <code>1</code>，<code>((OrderCreatedEvent) stored.get(0).payload()).getFact()</code> 等于 <code>"custom-persistence"</code>。
+     */
     @Test
     void customRepositoryMustControlPositionAndPersistence() {
         JpaStoredEventRepository custom = new JpaStoredEventRepositoryImpl(entityManager) {
@@ -366,9 +480,9 @@ class JpaEventStoreTest {
             }
 
             @Override
-            public void save(StoredEventEntity entity) {
-                entity.setAggregateId("routed-stream");
-                super.save(entity);
+            public StoredEventEntity insertData(StoredEventEntity entity) {
+                entity.setAggregateId(new TestAggregateRootId("routed-stream").asTypedString());
+                return super.insertData(entity);
             }
         };
         EventStore customized = new JpaEventStore(entityManager, custom);
@@ -383,7 +497,9 @@ class JpaEventStoreTest {
         assertEquals("custom-persistence", ((OrderCreatedEvent) stored.get(0).payload()).getFact());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, orderId).size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>customized.read(ORDER_TYPE, orderId).isEmpty()</code>\u4e3a\u771f\uff0c<code>customized.readAll(0, 10).isEmpty()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>eventStore.read(ORDER_TYPE, orderId).size()</code> 等于 <code>1</code>，<code>customized.read(ORDER_TYPE, orderId).isEmpty()</code>为真，<code>customized.readAll(0, 10).isEmpty()</code>为真。
+     */
     @Test
     void customRepositoryMustControlAllReadPaths() {
         TestAggregateRootId orderId = new TestAggregateRootId("filtered-stream");
@@ -392,20 +508,12 @@ class JpaEventStoreTest {
         assertEquals(1, eventStore.read(ORDER_TYPE, orderId).size());
         JpaStoredEventRepository custom = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public List<StoredEventEntity> findByAggregateTypeAndAggregateIdOrderByVersionAsc(
-                    String aggregateType, String aggregateId) {
+            public List<StoredEventRecord> findList(Query<StoredEventRecord> query) {
                 return Collections.emptyList();
             }
 
             @Override
-            public List<StoredEventEntity> findByAggregateTypeAndAggregateIdAndVersionBetweenOrderByVersionAsc(
-                    String aggregateType, String aggregateId, long fromVersion, long toVersion) {
-                return Collections.emptyList();
-            }
-
-            @Override
-            public List<StoredEventEntity> findByPositionGreaterThanEqualOrderByPositionAsc(
-                    long fromPosition, int limit) {
+            public List<StoredEventRecord> findList(Query<StoredEventRecord> query, int limit) {
                 return Collections.emptyList();
             }
         };
@@ -416,7 +524,9 @@ class JpaEventStoreTest {
         assertEquals(1, eventStore.read(ORDER_TYPE, orderId).size());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>RuntimeException.class</code>\uff0c<code>afterFailure.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>recovered.get(1).version()</code> \u7b49\u4e8e <code>2L</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>RuntimeException.class</code>，<code>afterFailure.size()</code> 等于 <code>1</code>，<code>recovered.get(1).version()</code> 等于 <code>2L</code>。
+     */
     @Test
     void failedBatchMustPreserveCommittedStateAndAllowNextAppend() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-rollback");
@@ -441,7 +551,9 @@ class JpaEventStoreTest {
         assertEquals(2L, recovered.get(1).version());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>callerTransaction.isActive()</code>\u4e3a\u771f\uff0c<code>eventStore.readAll(0, 10)</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>callerTransaction.isActive()</code>为真，<code>eventStore.readAll(0, 10)</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void rejectedNestedAppendMustNotRollbackCallerTransaction() {
         EntityTransaction callerTransaction = entityManager.getTransaction();
@@ -466,7 +578,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>tx.isActive()</code>\u4e3a\u771f\uff0c<code>participating.read(ORDER_TYPE, orderId).size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>eventStore.read(ORDER_TYPE, orderId).isEmpty()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>tx.isActive()</code>为真，<code>participating.read(ORDER_TYPE, orderId).size()</code> 等于 <code>1</code>，<code>eventStore.read(ORDER_TYPE, orderId).isEmpty()</code>为真。
+     */
     @Test
     void participatingAppendMustLeaveCommitToCaller() {
         JpaEventStore participating = JpaEventStore.participating(entityManager);
@@ -489,7 +603,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>participating.read(ORDER_TYPE, orderId)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>participating.readAll(0, 10)</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>participating.read(ORDER_TYPE, orderId)</code> 抛出 <code>IllegalStateException.class</code>，<code>participating.readAll(0, 10)</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void participatingOperationsMustRejectWithoutCallerTransaction() {
         JpaEventStore participating = JpaEventStore.participating(entityManager);
@@ -502,7 +618,9 @@ class JpaEventStoreTest {
         assertThrows(IllegalStateException.class, () -> participating.readAll(0, 10));
     }
 
-    /** \u9a8c\u8bc1<code>participating.append(ORDER_TYPE, new TestAggregateRootId("empty-batch"), Collections.emptyList(), 0)</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>participating.append(ORDER_TYPE, new TestAggregateRootId("empty-batch"), Collections.emptyList(), 0)</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void participatingEmptyAppendMustRejectWithoutCallerTransaction() {
         JpaEventStore participating = JpaEventStore.participating(entityManager);
@@ -511,7 +629,9 @@ class JpaEventStoreTest {
                 new TestAggregateRootId("empty-batch"), Collections.emptyList(), 0));
     }
 
-    /** \u9a8c\u8bc1<code>tx.isActive()</code>\u4e3a\u771f\uff0c<code>stored.size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>((OrderCreatedEvent) stored.get(1).payload()).getFact()</code> \u7b49\u4e8e <code>"second"</code>\u3002 */
+    /**
+     * 验证<code>tx.isActive()</code>为真，<code>stored.size()</code> 等于 <code>2</code>，<code>((OrderCreatedEvent) stored.get(1).payload()).getFact()</code> 等于 <code>"second"</code>。
+     */
     @Test
     void participatingAppendsMustShareCallerTransactionAndCommitTogether() {
         JpaEventStore participating = JpaEventStore.participating(entityManager);
@@ -539,7 +659,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>RuntimeException.class</code>\uff0c<code>tx.isActive()</code>\u4e3a\u771f\uff0c<code>tx.getRollbackOnly()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>RuntimeException.class</code>，<code>tx.isActive()</code>为真，<code>tx.getRollbackOnly()</code>为真。
+     */
     @Test
     void participatingFailedBatchMustMarkCallerTransactionRollbackOnly() {
         JpaEventStore participating = JpaEventStore.participating(entityManager);
@@ -558,7 +680,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>participating.read(ORDER_TYPE, orderId).size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>entityManager.getFlushMode()</code> \u7b49\u4e8e <code>jakarta.persistence.FlushModeType.COMMIT</code>\u3002 */
+    /**
+     * 验证<code>participating.read(ORDER_TYPE, orderId).size()</code> 等于 <code>2</code>，<code>entityManager.getFlushMode()</code> 等于 <code>jakarta.persistence.FlushModeType.COMMIT</code>。
+     */
     @Test
     void participatingAppendMustPreserveCommitFlushMode() {
         jakarta.persistence.FlushModeType originalFlushMode = entityManager.getFlushMode();
@@ -581,7 +705,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>tx.isActive()</code>\u4e3a\u771f\uff0c<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("participating-source-stream")).isEmpty()</code>\u4e3a\u771f\uff0c<code>stored.get(0).position()</code> \u7b49\u4e8e <code>84L</code>\u3002 */
+    /**
+     * 验证<code>tx.isActive()</code>为真，<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("participating-source-stream")).isEmpty()</code>为真，<code>stored.get(0).position()</code> 等于 <code>84L</code>。
+     */
     @Test
     void participatingCustomRepositoryMustControlPositionAndPersistence() {
         JpaStoredEventRepository custom = new JpaStoredEventRepositoryImpl(entityManager) {
@@ -591,9 +717,9 @@ class JpaEventStoreTest {
             }
 
             @Override
-            public void save(StoredEventEntity entity) {
-                entity.setAggregateId("participating-routed-stream");
-                super.save(entity);
+            public StoredEventEntity insertData(StoredEventEntity entity) {
+                entity.setAggregateId(new TestAggregateRootId("participating-routed-stream").asTypedString());
+                return super.insertData(entity);
             }
         };
         JpaEventStore participating = JpaEventStore.participating(entityManager, custom,
@@ -620,15 +746,18 @@ class JpaEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.readAll(0, 0)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>eventStore.readAll(0, 0)</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void readAllLimitMustBePositive() {
         assertThrows(IllegalArgumentException.class, () -> eventStore.readAll(0, 0));
     }
 
     /**
-     * \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, orderId).get(0).timestamp().toInstant()</code> \u7b49\u4e8e <code>expected.toInstant()</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>eventStore.read(ORDER_TYPE, orderId).get(0).timestamp().toInstant()</code> 等于 <code>expected.toInstant()</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void persistedTimestampMustComeFromEvent() throws Exception {
@@ -644,18 +773,28 @@ class JpaEventStoreTest {
         assertEquals(expected.toInstant(), eventStore.read(ORDER_TYPE, orderId).get(0).timestamp().toInstant());
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\u6839\u6807\u8bc6\uff0c\u4f9b\u4ed3\u50a8\u3001\u4e8b\u4ef6\u5e8f\u5217\u5316\u6216\u547d\u4ee4\u8def\u7531\u6784\u9020\u72ec\u7acb\u7684\u805a\u5408\u5b9e\u4f8b\u3002 */
+    /**
+     * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class TestAggregateRootId implements AggregateRootId {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
 
-        /** \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 用于组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param value \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 以给定状态构造 <code>TestAggregateRootId</code> 测试对象。
+         *
+         * @param value 用于组成测试标识的原始值
          */
         private TestAggregateRootId(String value) {
             this.value = value;
@@ -696,20 +835,28 @@ class JpaEventStoreTest {
 
     /**
      * 业务事件样例：无参构造 + JavaBean 属性（payload 序列化约定）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 
-        /** \u672c\u7528\u4f8b\u5199\u5165\u6216\u8bfb\u53d6\u7684\u4e8b\u4ef6\u4e8b\u5b9e\u3002 */
+        /**
+         * 本用例写入或读取的事件事实。
+         */
         private String fact;
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
         public OrderCreatedEvent() {
             super();
         }
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param fact \u672c\u7528\u4f8b\u5199\u5165\u6216\u8bfb\u53d6\u7684\u4e8b\u4ef6\u4e8b\u5b9e
+         * 以给定状态构造 <code>OrderCreatedEvent</code> 测试对象。
+         *
+         * @param fact 本用例写入或读取的事件事实
          */
         private OrderCreatedEvent(String fact) {
             super(new EntityIdPath(new TestAggregateRootId("order-1")));
@@ -717,9 +864,10 @@ class JpaEventStoreTest {
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param fact \u672c\u7528\u4f8b\u5199\u5165\u6216\u8bfb\u53d6\u7684\u4e8b\u4ef6\u4e8b\u5b9e
-         * @param causingEvent \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u7684 <code>io.ddd4j.core.ddd.event.Event</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         *
+         * @param fact         本用例写入或读取的事件事实
+         * @param causingEvent 用于初始化 <code>OrderCreatedEvent</code> 的 <code>io.ddd4j.core.ddd.event.Event</code> 值
          */
         private OrderCreatedEvent(String fact, io.ddd4j.core.ddd.event.Event causingEvent) {
             super(new EntityIdPath(new TestAggregateRootId("order-1")), causingEvent);
@@ -727,19 +875,38 @@ class JpaEventStoreTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>fact</code> \u5b57\u6bb5\u3002
-         * @return <code>fact</code> \u5b57\u6bb5
+         * 读取<code>fact</code> 字段。
+         *
+         * @return <code>fact</code> 字段
          */
         public String getFact() {
             return fact;
         }
 
         /**
-         * \u8bbe\u7f6e<code>fact</code> \u5b57\u6bb5\u3002
-         * @param fact \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>fact</code> 字段。
+         *
+         * @param fact 要写入的值
          */
         public void setFact(String fact) {
             this.fact = fact;
         }
+    }
+
+    /** 两次读回同一聚合的标识，值相同且散列一致。 */
+    @Test
+    void readBackAggregateIdsUseValueEquality() {
+        TestAggregateRootId orderId = new TestAggregateRootId("order-id-equality");
+        eventStore.append(ORDER_TYPE, orderId,
+                Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("created")), 0);
+
+        AggregateRootId first = eventStore.read(ORDER_TYPE, orderId).get(0).aggregateId();
+        AggregateRootId second = eventStore.read(ORDER_TYPE, orderId).get(0).aggregateId();
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+        java.util.Set<AggregateRootId> unique = new java.util.HashSet<>();
+        unique.add(first);
+        unique.add(second);
+        assertEquals(1, unique.size());
     }
 }

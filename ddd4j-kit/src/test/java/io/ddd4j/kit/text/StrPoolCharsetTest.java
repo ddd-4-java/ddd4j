@@ -9,12 +9,18 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
-/** 验证公共字节常量不依赖进程默认字符集。 */
+/**
+ * 验证公共字节常量不依赖进程默认字符集。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class StrPoolCharsetTest {
 
     /**
-     * \u9a8c\u8bc1<code>process.waitFor()</code> \u7b49\u4e8e <code>0</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>process.waitFor()</code> 等于 <code>0</code>。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void newlineBytesUseUtf8InNonUtf8Process() throws Exception {
@@ -29,12 +35,18 @@ class StrPoolCharsetTest {
         assertEquals(0, process.waitFor(), "StrPool bytes must match UTF-8 in a UTF-16LE JVM");
     }
 
-    /** \u5728\u72ec\u7acb JVM \u4e2d\u9a8c\u8bc1\u9ed8\u8ba4\u7f16\u7801\u53d8\u5316\u4e0d\u4f1a\u5f71\u54cd\u6362\u884c\u5e38\u91cf\u7684 UTF-8 \u5b57\u8282\u3002 */
+    /**
+     * 在独立 JVM 中验证默认编码变化不会影响换行常量的 UTF-8 字节。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class EncodingProbe {
 
         /**
-         * \u6bd4\u8f83\u9ed8\u8ba4\u7f16\u7801\u4e3a UTF-16LE \u65f6\u7684\u6362\u884c\u5e38\u91cf\u5b57\u8282\u4e0e\u663e\u5f0f UTF-8 \u7f16\u7801\uff0c\u5e76\u901a\u8fc7\u9000\u51fa\u7801\u6807\u8bb0\u5931\u8d25\u3002
-         * @param args \u547d\u4ee4\u884c\u53c2\u6570\uff0c\u7f16\u7801\u7531 JVM \u542f\u52a8\u914d\u7f6e\u63d0\u4f9b
+         * 比较默认编码为 UTF-16LE 时的换行常量字节与显式 UTF-8 编码，并通过退出码标记失败。
+         *
+         * @param args 命令行参数，编码由 JVM 启动配置提供
          */
         public static void main(String[] args) {
             if (!"UTF-16LE".equalsIgnoreCase(Charset.defaultCharset().name())) {

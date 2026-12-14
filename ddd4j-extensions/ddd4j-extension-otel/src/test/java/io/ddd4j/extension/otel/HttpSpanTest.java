@@ -29,22 +29,29 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@link HttpSpan} HTTP SERVER span 工具测试（无 SDK 依赖，纯行为验证）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class HttpSpanTest {
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>OpenTelemetrySdkSetter.set()</code>\u3001<code>OpenTelemetry.noop()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>OpenTelemetrySdkSetter.set()</code>、<code>OpenTelemetry.noop()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         OpenTelemetrySdkSetter.set(OpenTelemetry.noop());
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>OpenTelemetrySdkSetter.set()</code>\u3001<code>OpenTelemetry.noop()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>OpenTelemetrySdkSetter.set()</code>、<code>OpenTelemetry.noop()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         OpenTelemetrySdkSetter.set(OpenTelemetry.noop());
     }
 
-    /** \u9a8c\u8bc1<code>span</code>\u975e\u7a7a\uff0c<code>span.getSpanContext().isValid()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>span</code>非空，<code>span.getSpanContext().isValid()</code>为假。
+     */
     @Test
     void serverSpan_shouldReturnInvalidWhenOtelNotAvailable() {
         Span span = HttpSpan.serverSpan("GET", "/api/users", io.opentelemetry.context.Context.current());
@@ -52,14 +59,18 @@ class HttpSpanTest {
         assertThat(span.getSpanContext().isValid()).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>ctx</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>ctx</code>非空。
+     */
     @Test
     void extractContext_withNullHeaders_shouldReturnCurrentContext() {
         io.opentelemetry.context.Context ctx = HttpSpan.extractContext(null);
         assertThat(ctx).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>ctx</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>ctx</code>非空。
+     */
     @Test
     void extractContext_withEmptyHeaders_shouldReturnCurrentContext() {
         Map<String, String> headers = new HashMap<>();
@@ -67,7 +78,9 @@ class HttpSpanTest {
         assertThat(ctx).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>ctx</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>ctx</code>非空。
+     */
     @Test
     void extractContext_withTraceparent_shouldNotThrow() {
         Map<String, String> headers = new HashMap<>();
@@ -77,7 +90,9 @@ class HttpSpanTest {
         assertThat(ctx).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>true</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>true</code>为真。
+     */
     @Test
     void endServerSpan_withNullSpan_shouldNotThrow() {
         HttpSpan.endServerSpan(null, 200);
@@ -85,35 +100,45 @@ class HttpSpanTest {
         assertThat(true).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>true</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>true</code>为真。
+     */
     @Test
     void endServerSpan_withInvalidSpan_shouldNotThrow() {
         HttpSpan.endServerSpan(Span.getInvalid(), 404);
         assertThat(true).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>true</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>true</code>为真。
+     */
     @Test
     void recordError_withNullSpan_shouldNotThrow() {
         HttpSpan.recordError(null, new RuntimeException("test"));
         assertThat(true).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>true</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>true</code>为真。
+     */
     @Test
     void recordError_withNullThrowable_shouldNotThrow() {
         HttpSpan.recordError(Span.getInvalid(), null);
         assertThat(true).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>true</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>true</code>为真。
+     */
     @Test
     void injectContext_withNullHeaders_shouldNotThrow() {
         HttpSpan.injectContext(null);
         assertThat(true).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>headers</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>headers</code>非空。
+     */
     @Test
     void injectContext_withEmptyHeaders_shouldNotThrow() {
         Map<String, String> headers = new HashMap<>();
@@ -121,7 +146,9 @@ class HttpSpanTest {
         assertThat(headers).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>scope</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>scope</code>非空。
+     */
     @Test
     void makeCurrent_withInvalidSpan_shouldReturnNoopScope() {
         io.opentelemetry.context.Scope scope = HttpSpan.makeCurrent(Span.getInvalid());
@@ -129,7 +156,9 @@ class HttpSpanTest {
         scope.close();
     }
 
-    /** \u9a8c\u8bc1<code>scope</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>scope</code>非空。
+     */
     @Test
     void makeCurrent_withNullSpan_shouldReturnNoopScope() {
         io.opentelemetry.context.Scope scope = HttpSpan.makeCurrent(null);
@@ -137,7 +166,9 @@ class HttpSpanTest {
         scope.close();
     }
 
-    /** \u9a8c\u8bc1<code>HttpSpan.ATTR_HTTP_METHOD.getKey()</code> \u7b49\u4e8e <code>"http.request.method"</code>\uff0c<code>HttpSpan.ATTR_HTTP_ROUTE.getKey()</code> \u7b49\u4e8e <code>"http.route"</code>\uff0c<code>HttpSpan.ATTR_DDD4J_TENANT_ID.getKey()</code> \u7b49\u4e8e <code>"ddd4j.tenant.id"</code>\u3002 */
+    /**
+     * 验证<code>HttpSpan.ATTR_HTTP_METHOD.getKey()</code> 等于 <code>"http.request.method"</code>，<code>HttpSpan.ATTR_HTTP_ROUTE.getKey()</code> 等于 <code>"http.route"</code>，<code>HttpSpan.ATTR_DDD4J_TENANT_ID.getKey()</code> 等于 <code>"ddd4j.tenant.id"</code>。
+     */
     @Test
     void attributeKeys_shouldHaveCorrectNames() {
         assertThat(HttpSpan.ATTR_HTTP_METHOD.getKey()).isEqualTo("http.request.method");

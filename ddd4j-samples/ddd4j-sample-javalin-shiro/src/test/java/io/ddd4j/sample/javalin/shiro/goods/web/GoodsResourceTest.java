@@ -32,21 +32,34 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * GoodsResource + GoodsQueryResource 集成测试（Javalin + Guice + Apache Shiro，random port）。
  *
  * <p>GoodsResource 和 GoodsQueryResource 共同提供 {@code /api/goods/*} 路由。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GoodsResourceTest {
 
-    /** \u7528\u4e8e\u6784\u9020\u672c\u7ec4\u7528\u4f8b\u8bf7\u6c42\u5730\u5740\u6216\u6807\u8bc6\u7684\u516c\u5171\u524d\u7f00\u3002 */
+    /**
+     * 用于构造本组用例请求地址或标识的公共前缀。
+     */
     private static final String PREFIX = "/api/goods";
 
-    /** \u7531\u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u548c\u5173\u95ed\u7684\u5e94\u7528\u5b9e\u4f8b\u3002 */
+    /**
+     * 由当前测试启动和关闭的应用实例。
+     */
     private static Javalin app;
-    /** \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 用于发送 HTTP 请求的客户端。
+     */
     private static HttpClient httpClient;
-    /** \u5f53\u524d\u670d\u52a1\u7684 HTTP \u57fa\u7840\u5730\u5740\u3002 */
+    /**
+     * 当前服务的 HTTP 基础地址。
+     */
     private static String baseUrl;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>TestSupport.start()</code>\u3001<code>app.port()</code>\u3001<code>HttpClient.newBuilder()</code>\u3001<code>Duration.ofSeconds()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>TestSupport.start()</code>、<code>app.port()</code>、<code>HttpClient.newBuilder()</code>、<code>Duration.ofSeconds()</code> 完成资源准备。
+     */
     @BeforeAll
     static void startApp() {
         app = TestSupport.start();
@@ -54,7 +67,9 @@ class GoodsResourceTest {
         httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>app.stop()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>app.stop()</code> 完成资源回收或状态恢复。
+     */
     @AfterAll
     static void stopApp() {
         if (Objects.nonNull(app)) {
@@ -63,9 +78,10 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>body.substring()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>body.substring(start, end)</code>
+     * 通过 <code>body.substring()</code> 取得当前测试需要的结果。
+     *
+     * @param body 当前请求或响应中要读取的正文
+     * @return 当前测试使用的结果，取自 <code>body.substring(start, end)</code>
      */
     private static String extractId(String body) {
         int idx = body.indexOf("\"id\":");
@@ -84,7 +100,9 @@ class GoodsResourceTest {
         return body.substring(start, end);
     }
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>app.stop()</code>\u3001<code>TestSupport.start()</code>\u3001<code>app.port()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>app.stop()</code>、<code>TestSupport.start()</code>、<code>app.port()</code> 完成资源准备。
+     */
     @BeforeEach
     void resetServerState() {
         app.stop();
@@ -93,11 +111,12 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u8c03\u7528 <code>httpClient.send()</code>\u3001<code>HttpRequest.newBuilder()</code>\u3001<code>URI.create()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>HttpResponse&lt;String&gt;</code> \u7ed3\u679c
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 调用 <code>httpClient.send()</code>、<code>HttpRequest.newBuilder()</code>、<code>URI.create()</code> 执行当前夹具操作。
+     *
+     * @param path 测试请求的资源路径或待访问文件路径
+     * @param body 当前请求或响应中要读取的正文
+     * @return 提供给后续契约断言的 <code>HttpResponse&lt;String&gt;</code> 结果
+     * @throws Exception 发起测试请求时失败
      */
     private HttpResponse<String> postJson(String path, String body) throws Exception {
         return httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path))
@@ -107,11 +126,12 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u8c03\u7528 <code>httpClient.send()</code>\u3001<code>HttpRequest.newBuilder()</code>\u3001<code>URI.create()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>HttpResponse&lt;String&gt;</code> \u7ed3\u679c
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 调用 <code>httpClient.send()</code>、<code>HttpRequest.newBuilder()</code>、<code>URI.create()</code> 执行当前夹具操作。
+     *
+     * @param path 测试请求的资源路径或待访问文件路径
+     * @param body 当前请求或响应中要读取的正文
+     * @return 提供给后续契约断言的 <code>HttpResponse&lt;String&gt;</code> 结果
+     * @throws Exception 发起测试请求时失败
      */
     private HttpResponse<String> putJson(String path, String body) throws Exception {
         return httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path))
@@ -121,10 +141,11 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u8c03\u7528 <code>httpClient.send()</code>\u3001<code>HttpRequest.newBuilder()</code>\u3001<code>URI.create()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>HttpResponse&lt;String&gt;</code> \u7ed3\u679c
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 调用 <code>httpClient.send()</code>、<code>HttpRequest.newBuilder()</code>、<code>URI.create()</code> 执行当前夹具操作。
+     *
+     * @param path 测试请求的资源路径或待访问文件路径
+     * @return 提供给后续契约断言的 <code>HttpResponse&lt;String&gt;</code> 结果
+     * @throws Exception 发起测试请求时失败
      */
     private HttpResponse<String> put(String path) throws Exception {
         return httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path))
@@ -133,10 +154,11 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>httpClient.send()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path)).GET().build(), HttpResponse.BodyHandlers.ofString())</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>httpClient.send()</code> 取得当前测试需要的结果。
+     *
+     * @param path 测试请求的资源路径或待访问文件路径
+     * @return 当前测试使用的结果，取自 <code>httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path)).GET().build(), HttpResponse.BodyHandlers.ofString())</code>
+     * @throws Exception 发起测试请求时失败
      */
     private HttpResponse<String> get(String path) throws Exception {
         return httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path)).GET().build(),
@@ -144,10 +166,11 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>httpClient.send()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path)).DELETE().build(), HttpResponse.BodyHandlers.ofString())</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>httpClient.send()</code> 取得当前测试需要的结果。
+     *
+     * @param path 测试请求的资源路径或待访问文件路径
+     * @return 当前测试使用的结果，取自 <code>httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path)).DELETE().build(), HttpResponse.BodyHandlers.ofString())</code>
+     * @throws Exception 发起测试请求时失败
      */
     private HttpResponse<String> delete(String path) throws Exception {
         return httpClient.send(HttpRequest.newBuilder(URI.create(baseUrl + path)).DELETE().build(),
@@ -157,8 +180,9 @@ class GoodsResourceTest {
     // =================== 1) 创建 ====================
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>201</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>201</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void create_shouldReturn201() throws Exception {
@@ -168,8 +192,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void create_thenGetById_shouldReturnSameCode() throws Exception {
@@ -182,8 +207,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>201</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>201</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void create_zeroStock_shouldBeOk() throws Exception {
@@ -193,8 +219,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>201</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>201</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void create_highPrice_shouldBeOk() throws Exception {
@@ -204,8 +231,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>postJson()</code>\u3001<code>extractId()</code>\u3001<code>c.body()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>postJson()</code>、<code>extractId()</code>、<code>c.body()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void create_decimalPrice_shouldPersist() throws Exception {
@@ -219,8 +247,9 @@ class GoodsResourceTest {
     // =================== 2) 更新 ====================
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void update_shouldBeOk() throws Exception {
@@ -233,8 +262,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>postJson()</code>\u3001<code>extractId()</code>\u3001<code>c.body()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>postJson()</code>、<code>extractId()</code>、<code>c.body()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void update_thenGetById_shouldReturnNewName() throws Exception {
@@ -247,8 +277,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void update_nonexistentId_shouldReturn4xxOr5xx() throws Exception {
@@ -258,8 +289,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void update_invalidId_shouldReturn4xxOr5xx() throws Exception {
@@ -271,8 +303,9 @@ class GoodsResourceTest {
     // =================== 3) 状态 ====================
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>r.body().contains("ON_SALE")</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>，<code>r.body().contains("ON_SALE")</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void changeStatus_toOnSale_shouldBeOk() throws Exception {
@@ -285,8 +318,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void changeStatus_toOffSale_shouldBeOk() throws Exception {
@@ -298,8 +332,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void changeStatus_invalidStatus_shouldReturn4xxOr5xx() throws Exception {
@@ -311,8 +346,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void changeStatus_lowercase_shouldStillWork() throws Exception {
@@ -327,8 +363,9 @@ class GoodsResourceTest {
     // =================== 4) 删除 ====================
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void delete_shouldReturnOk() throws Exception {
@@ -340,8 +377,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() == 200 || r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode() == 200 || r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void delete_thenGetById_shouldReturn4xxOr5xx() throws Exception {
@@ -355,8 +393,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void delete_nonexistentId_shouldReturn4xxOr5xx() throws Exception {
@@ -365,8 +404,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void delete_invalidId_shouldReturn4xxOr5xx() throws Exception {
@@ -377,8 +417,9 @@ class GoodsResourceTest {
     // =================== 5) 查询 ====================
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void getById_unknownId_shouldReturn4xxOr5xx() throws Exception {
@@ -387,8 +428,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void getById_invalidId_shouldReturn4xxOr5xx() throws Exception {
@@ -397,8 +439,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>r.body().contains("SKU-040")</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>，<code>r.body().contains("SKU-040")</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void getByCode_validCode_shouldReturnOk() throws Exception {
@@ -409,8 +452,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode() &gt;= 400</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode() &gt;= 400</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void getByCode_unknownCode_shouldReturn4xxOr5xx() throws Exception {
@@ -421,8 +465,9 @@ class GoodsResourceTest {
     // =================== 6) 充血查询（page/list/count）====================
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void pageQuery_shouldReturn200() throws Exception {
@@ -431,8 +476,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>r.body().contains("SKU-PQ")</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>，<code>r.body().contains("SKU-PQ")</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void pageQuery_withCode_shouldReturnMatchingGoods() throws Exception {
@@ -443,8 +489,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void pageQuery_withOrderBys_shouldReturn200() throws Exception {
@@ -453,8 +500,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void listQuery_shouldReturn200() throws Exception {
@@ -463,8 +511,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void listQuery_byStatus_shouldReturn200() throws Exception {
@@ -473,8 +522,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void countQuery_shouldReturn200() throws Exception {
@@ -483,8 +533,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void countQuery_byStatus_shouldReturn200() throws Exception {
@@ -495,8 +546,9 @@ class GoodsResourceTest {
     // =================== 7) 综合 ====================
 
     /**
-     * \u9a8c\u8bc1<code>upd.statusCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>gid.body().contains("ON_SALE")</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>upd.statusCode()</code> 等于 <code>200</code>，<code>gid.body().contains("ON_SALE")</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void fullCrudLifecycle() throws Exception {
@@ -517,8 +569,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>201</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>201</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void multipleCreates_allShouldSucceed() throws Exception {
@@ -530,8 +583,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>r.body().contains("\"data\"")</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>，<code>r.body().contains("\"data\"")</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void getByCode_responseShape() throws Exception {
@@ -542,8 +596,9 @@ class GoodsResourceTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>r.statusCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>r.body().contains("\"data\"")</code>\u4e3a\u771f\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>r.statusCode()</code> 等于 <code>200</code>，<code>r.body().contains("\"data\"")</code>为真。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void getById_responseShape() throws Exception {

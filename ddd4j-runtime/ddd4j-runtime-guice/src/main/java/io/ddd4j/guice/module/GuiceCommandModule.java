@@ -45,7 +45,9 @@ import java.util.Objects;
 @Slf4j
 public class GuiceCommandModule extends AbstractModule {
 
-    /** \u5728 Guice \u4e2d\u7ed1\u5b9a\u5171\u4eab\u547d\u4ee4\u6ce8\u518c\u53ca\u603b\u7ebf\u88c5\u914d\u3002 */
+    /**
+     * 在 Guice 中绑定共享命令注册及总线装配。
+     */
     @Override
     protected void configure() {
         // CommandBus binding is provided via @Provides method below
@@ -79,10 +81,11 @@ public class GuiceCommandModule extends AbstractModule {
     }
 
     /**
-     * \u89e3\u6790 Guice \u7ed1\u5b9a\u4e0b\u7684\u547d\u4ee4\u6267\u884c\u5668\u3002
-     * @param injector \u5f53\u524d Guice \u5e94\u7528\u6ce8\u5165\u5668
-     * @param key \u5bb9\u5668\u7ed1\u5b9a\u952e\u6216\u5f85\u67e5\u627e\u7684\u6d88\u606f\u952e
-     * @return \u5bb9\u5668\u89e3\u6790\u51fa\u7684\u547d\u4ee4\u6267\u884c\u5668
+     * 解析 Guice 绑定下的命令执行器。
+     *
+     * @param injector 当前 Guice 应用注入器
+     * @param key      容器绑定键或待查找的消息键
+     * @return 容器解析出的命令执行器
      */
     @SuppressWarnings("unchecked")
     private CommandExecutor<?> resolveExecutor(Injector injector, Key<?> key) {

@@ -19,21 +19,22 @@ import java.io.Serializable;
 /**
  * 双值枚举接口
  *
+ * @param <T> 可序列化的枚举编码类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface IEnum<T extends Serializable> {
-
     /**
-     * 返回枚举的编码值。
+     * 获取枚举编码。
      *
      * @return 枚举编码
      */
     T getCode();
 
     /**
-     * 返回枚举的描述文本。
+     * 获取枚举说明。
      *
-     * @return 枚举描述
+     * @return 枚举说明
      */
     String getDesc();
 }

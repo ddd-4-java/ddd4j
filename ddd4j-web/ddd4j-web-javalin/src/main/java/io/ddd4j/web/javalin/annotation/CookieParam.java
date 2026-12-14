@@ -23,7 +23,9 @@ import java.lang.annotation.Documented;
 import java.lang.annotation.*;
 
 /**
- * \u65b9\u6cd5\u53c2\u6570\u6ce8\u89e3\uff1a\u6309\u540d\u79f0\u7ed1\u5b9a HTTP Cookie \u503c\u5230\u63a7\u5236\u5668\u65b9\u6cd5\u53c2\u6570\u3002
+ * 方法参数注解：按名称绑定 HTTP Cookie 值到控制器方法参数。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Target(ElementType.PARAMETER)
@@ -32,14 +34,16 @@ import java.lang.annotation.*;
 @Inherited
 public @interface CookieParam {
     /**
-     * Cookie \u540d\u79f0\u3002
-     * @return Cookie \u540d\u79f0
+     * Cookie 名称。
+     *
+     * @return Cookie 名称
      */
     String value();
 
     /**
-     * Cookie \u7f3a\u5931\u65f6\u4f7f\u7528\u7684\u7f3a\u7701\u503c\u3002
-     * @return \u7f3a\u7701\u503c
+     * Cookie 缺失时使用的缺省值。
+     *
+     * @return 缺省值
      */
     String defaultValue() default "";
 }

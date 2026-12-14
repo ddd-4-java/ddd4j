@@ -21,15 +21,24 @@ import java.util.StringJoiner;
 
 /**
  * Redis-compatible cache keys formerly provided by redistpl-plus starter.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RegionCacheKeys {
 
-    /** \u5730\u533a\u67e5\u8be2\u7f13\u5b58\u952e\u7684\u56fa\u5b9a\u524d\u7f00\u3002 */
+    /**
+     * 地区查询缓存键的固定前缀。
+     */
     private static final String REDIS_PREFIX = "rds";
-    /** \u62fc\u63a5\u7f13\u5b58\u952e\u5404\u6bb5\u65f6\u4f7f\u7528\u7684\u5206\u9694\u7b26\u3002 */
+    /**
+     * 拼接缓存键各段时使用的分隔符。
+     */
     private static final String DELIMITER = ":";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>RegionCacheKeys</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>RegionCacheKeys</code> 实例。
+     */
     private RegionCacheKeys() {
     }
 
@@ -74,9 +83,10 @@ public final class RegionCacheKeys {
     }
 
     /**
-     * \u62fc\u63a5\u7f13\u5b58\u524d\u7f00\u548c\u975e\u7a7a\u767d\u7684\u952e\u6bb5\u3002
-     * @param parts \u6309\u7167\u7f13\u5b58\u8bc6\u522b\u987a\u5e8f\u63d0\u4f9b\u7684\u952e\u6bb5
-     * @return \u5730\u533a\u67e5\u8be2\u4f7f\u7528\u7684\u5b8c\u6574\u7f13\u5b58\u952e
+     * 拼接缓存前缀和非空白的键段。
+     *
+     * @param parts 按照缓存识别顺序提供的键段
+     * @return 地区查询使用的完整缓存键
      */
     private static String key(Object... parts) {
         StringJoiner joiner = new StringJoiner(DELIMITER);

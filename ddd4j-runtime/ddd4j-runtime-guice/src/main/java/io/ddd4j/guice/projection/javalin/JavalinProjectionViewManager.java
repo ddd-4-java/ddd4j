@@ -14,9 +14,8 @@
  */
 package io.ddd4j.guice.projection.javalin;
 
-import io.ddd4j.guice.scheduler.javalin.JavalinProjectionScheduler;
-
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.guice.scheduler.javalin.JavalinProjectionScheduler;
 import io.javalin.Javalin;
 
 import java.util.Collection;
@@ -24,6 +23,9 @@ import java.util.Objects;
 
 /**
  * Javalin 工厂入口，视图生命周期委托共享管理器，线程池由本适配器拥有。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class JavalinProjectionViewManager implements ViewManager, AutoCloseable {
 

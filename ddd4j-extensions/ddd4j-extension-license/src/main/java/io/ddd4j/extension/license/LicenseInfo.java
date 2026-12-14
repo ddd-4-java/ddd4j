@@ -30,6 +30,7 @@ import java.util.Objects;
  * 本地（Caffeine）与远程（Redis）缓存均可安全序列化。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @Builder
@@ -37,7 +38,9 @@ import java.util.Objects;
 @AllArgsConstructor
 public class LicenseInfo implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -70,7 +73,7 @@ public class LicenseInfo implements Serializable {
     private LicenseExtraModel extra;
 
     /**
-     * 判断证书当前是否仍在有效期内（notBefore &lt;= now &lt; notAfter）。
+     * 判断证书当前是否仍在有效期内（{@code notBefore <= now < notAfter}）。
      *
      * @return true 表示仍在有效期内
      */

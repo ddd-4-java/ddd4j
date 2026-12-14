@@ -16,10 +16,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 三线内存仓储查询列表的快照与可修改契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class InMemoryRepositoryListContractTest {
 
-    /** \u9a8c\u8bc1<code>repository.findAll().size()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>repository.findAll().size()</code> 等于 <code>1</code>。
+     */
     @Test
     void roleQueriesReturnDetachedMutableLists() {
         InMemoryRoleRepository repository = new InMemoryRoleRepository();
@@ -31,7 +36,9 @@ class InMemoryRepositoryListContractTest {
         assertEquals(1, repository.findAll().size());
     }
 
-    /** \u9a8c\u8bc1<code>repository.findAll().size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>repository.findByStatus(User.Status.ENABLED).size()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>repository.findAll().size()</code> 等于 <code>1</code>，<code>repository.findByStatus(User.Status.ENABLED).size()</code> 等于 <code>1</code>。
+     */
     @Test
     void userQueriesReturnDetachedMutableLists() {
         InMemoryUserRepository repository = new InMemoryUserRepository();
@@ -46,7 +53,9 @@ class InMemoryRepositoryListContractTest {
         assertEquals(1, repository.findByStatus(User.Status.ENABLED).size());
     }
 
-    /** \u9a8c\u8bc1<code>repository.findAll().size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>repository.findByModule("order").size()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>repository.findAll().size()</code> 等于 <code>1</code>，<code>repository.findByModule("order").size()</code> 等于 <code>1</code>。
+     */
     @Test
     void permissionQueriesReturnDetachedMutableLists() {
         InMemoryPermissionRepository repository = new InMemoryPermissionRepository();

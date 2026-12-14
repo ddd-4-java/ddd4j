@@ -27,37 +27,41 @@ import java.util.Map;
  * 飞书群机器人 {@link Sender} 适配器。
  *
  * <p>{@link #send(String)} 默认走 {@code msg_type=post}（富文本，能近似渲染 markdown）；
- * 如需文本/消息卡片等更丰富的协议层，请调用 {@link FeishuClient#send(String)} 传入完整 JSON payload。
+ * 如需文本/消息卡片等更丰富的协议层，请调用 {@code send(Map)} 直接传完整 JSON payload。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class FeishuRobotSender implements Sender {
 
-    /** \u5c06\u6d88\u606f\u8bf7\u6c42\u53d1\u9001\u5230\u98de\u4e66\u81ea\u5b9a\u4e49\u673a\u5668\u4eba\u7684 HTTP \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 将消息请求发送到飞书自定义机器人的 HTTP 客户端。
+     */
     private final FeishuClient client;
 
     /**
-     * 初始化 <code>FeishuRobotSender</code> 使用的 <code>client</code>。
+     * 配置飞书机器人消息接收地址。
      *
-     * @param webhookUrl \u98de\u4e66\u673a\u5668\u4eba webhook \u5b8c\u6574\u5730\u5740\uff08\u542b hook token\uff09
-     * @param secret \u52a0\u7b7e\u5bc6\u94a5\uff08\u65e0\u5219\u7f6e null \u6216\u7a7a\u5b57\u7b26\u4e32\uff09
+     * @param webhookUrl 飞书机器人 webhook 完整地址（含 hook token）
+     * @param secret     加签密钥（无则置 null 或空字符串）
      */
     public FeishuRobotSender(String webhookUrl, String secret) {
         this.client = new FeishuClient(webhookUrl, secret);
     }
 
     /**
-     * \u66b4\u9732\u5e95\u5c42 HTTP \u5ba2\u6237\u7aef\uff0c\u4fbf\u4e8e\u9ad8\u7ea7\u573a\u666f\u76f4\u63a5\u590d\u7528\u3002
+     * 暴露底层 HTTP 客户端，便于高级场景直接复用。
      *
-     * @return \u98de\u4e66 HTTP \u5ba2\u6237\u7aef
+     * @return 飞书 HTTP 客户端
      */
     public FeishuClient getClient() {
         return client;
     }
 
     /**
-     * send() 方法。
-     * @param msg 字符串参数。
+     * 通过当前适配器发出请求或消息。
+     *
+     * @param msg 已格式化为通道要求的字符串（通常为 markdown 或 JSON payload）
      */
     @Override
     public void send(String msg) {
@@ -84,11 +88,16 @@ public class FeishuRobotSender implements Sender {
 
     /**
      * 飞书 post 富文本消息 JSON 字符串构造辅助结构，仅本类使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
     static class PostPayload {
-        /** \u98de\u4e66\u5bcc\u6587\u672c\u6d88\u606f\u7684\u6b63\u6587\u7ed3\u6784\u3002 */
+        /**
+         * 飞书富文本消息的正文结构。
+         */
         private Map<String, Object> post;
     }
 }

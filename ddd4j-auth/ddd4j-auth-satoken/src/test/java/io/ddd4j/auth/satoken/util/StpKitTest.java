@@ -14,7 +14,6 @@
  */
 package io.ddd4j.auth.satoken.util;
 
-import java.lang.reflect.Method;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.dao.SaTokenDao;
@@ -36,6 +35,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,6 +43,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>StpKit</code> 在<code>commonPayloadConstantsResolveClaims</code>、<code>typedIdAccessorsPreferDocumentedClaims</code>、<code>infoIdStringAndIntegerReturnNull</code>、<code>infoIdLong</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class StpKitTest {
 

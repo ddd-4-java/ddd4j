@@ -27,17 +27,23 @@ import java.util.Objects;
 
 /**
  * 将 ddd4j 依赖就绪状态映射到 Quarkus SmallRye Readiness。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Readiness
 @ApplicationScoped
 public class QuarkusReadinessHealthCheck implements HealthCheck {
 
-    /** \u6c47\u603b\u5f53\u524d\u7ec4\u4ef6\u5c31\u7eea\u72b6\u6001\u7684\u6ce8\u518c\u8868\u3002 */
+    /**
+     * 汇总当前组件就绪状态的注册表。
+     */
     private final RuntimeReadinessRegistry readinessRegistry;
 
     /**
-     * \u521b\u5efa Quarkus \u5c31\u7eea\u5065\u5eb7\u68c0\u67e5\u3002
-     * @param readinessRegistry \u8fd0\u884c\u65f6\u5c31\u7eea\u6ce8\u518c\u8868
+     * 创建 Quarkus 就绪健康检查。
+     *
+     * @param readinessRegistry 运行时就绪注册表
      */
     @Inject
     public QuarkusReadinessHealthCheck(RuntimeReadinessRegistry readinessRegistry) {
@@ -46,8 +52,9 @@ public class QuarkusReadinessHealthCheck implements HealthCheck {
     }
 
     /**
-     * call() 方法。
-     * @return 方法执行结果。
+     * 将 DDD4J 就绪报告转换为 MicroProfile 健康检查结果。
+     *
+     * @return Quarkus 就绪端点返回的结果
      */
     @Override
     public HealthCheckResponse call() {

@@ -18,6 +18,7 @@ package io.ddd4j.data.crypto.enums;
  * 加密解密方式
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum CryptoType {
 

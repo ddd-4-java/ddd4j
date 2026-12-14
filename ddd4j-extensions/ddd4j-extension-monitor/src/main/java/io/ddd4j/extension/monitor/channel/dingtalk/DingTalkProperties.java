@@ -20,6 +20,7 @@ import lombok.Data;
  * 钉钉群机器人配置属性。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class DingTalkProperties {

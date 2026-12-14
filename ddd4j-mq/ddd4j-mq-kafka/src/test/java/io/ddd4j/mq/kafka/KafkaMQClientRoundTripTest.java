@@ -41,16 +41,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * {@link KafkaMQClient} 的 Kafka 集成测试。
  *
- * <p>使用 Testcontainers Kafka 模块（org.testcontainers:testcontainers-kafka，
+ * <p>使用 Testcontainers Kafka 模块（org.testcontainers:kafka，
  * 模块清单来源 <a href="https://testcontainers.com/modules/">testcontainers.com/modules</a>）
  * 启动真实 Kafka broker，验证"生产 → 序列化 → broker → 消费 → 反序列化 → 监听器回调"全链路。
  *
  * <p>需要本地 Docker 可用；无 Docker 环境时 Testcontainers 会自动跳过。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class KafkaMQClientRoundTripTest {
 
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb Kafka \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 Kafka 服务的容器。
+     */
     @Container
     private static final KafkaContainer KAFKA = new KafkaContainer(
             DockerImageName.parse("apache/kafka:3.9.1"))
@@ -69,8 +74,9 @@ class KafkaMQClientRoundTripTest {
     }
 
     /**
-     * \u751f\u4ea7/\u6d88\u8d39\u5f80\u8fd4\uff1a\u4e8b\u4ef6\u7ecf Kafka broker \u9001\u8fbe\u76d1\u542c\u5668\u4e14\u8d1f\u8f7d\u5b8c\u6574\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 生产/消费往返：事件经 Kafka broker 送达监听器且负载完整。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     @DisplayName("生产/消费往返：事件经 Kafka broker 送达监听器且负载完整")
@@ -136,26 +142,41 @@ class KafkaMQClientRoundTripTest {
 
     /**
      * 测试事件：订单已支付（Jackson 需要无参构造 + 公共字段/访问器）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class OrderPaidEvent extends MQEvent {
-        /** 字段说明。 */
+        /**
+         * 订单标识。
+         */
         public String orderId;
-        /** 字段说明。 */
+        /**
+         * 测试交易使用的数量或金额。
+         */
         public Long amount;
     }
 
     /**
      * 监听 Bean：@MQEventListener 注解驱动，收到事件后放行 latch。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class OrderListenerBean {
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
         final CountDownLatch latch = new CountDownLatch(1);
-        /** \u5f53\u524d\u6d4b\u8bd5\u63a5\u6536\u7684\u6570\u636e\uff0c\u4f9b\u65ad\u8a00\u6838\u5bf9\u6295\u9012\u5185\u5bb9\u6216\u6b21\u6570\u3002 */
+        /**
+         * 当前测试接收的数据，供断言核对投递内容或次数。
+         */
         final AtomicReference<OrderPaidEvent> received = new AtomicReference<>();
 
         /**
-         * onPaid() 方法。
-         * @param event 事件消息。
+         * 调用 <code>received.set()</code>、<code>latch.countDown()</code> 执行当前夹具操作。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @MQEventListener(topic = "ORDER", tags = "paid")
         public void onPaid(OrderPaidEvent event) {

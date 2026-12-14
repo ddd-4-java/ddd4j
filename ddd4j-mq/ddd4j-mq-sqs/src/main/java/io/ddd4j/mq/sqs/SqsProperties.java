@@ -39,6 +39,7 @@ import java.util.Objects;
  * 多 queueUrl 场景下，业务可在发布/消费端各自注入 {@code Map<String,String>} 进行路由。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

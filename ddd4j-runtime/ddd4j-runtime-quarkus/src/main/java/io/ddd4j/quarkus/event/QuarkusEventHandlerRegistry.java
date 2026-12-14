@@ -58,8 +58,9 @@ public class QuarkusEventHandlerRegistry {
     BeanManager beanManager;
 
     /**
-     * \u626b\u63cf CDI Bean\uff0c\u767b\u8bb0\u5e26\u6295\u5f71\u5904\u7406\u6ce8\u89e3\u7684\u65b9\u6cd5\u3002
-     * @param event \u5f53\u524d\u6846\u67b6\u751f\u547d\u5468\u671f\u6216\u5bb9\u5668\u542f\u52a8\u4e8b\u4ef6
+     * 扫描 CDI Bean，登记带投影处理注解的方法。
+     *
+     * @param event 当前框架生命周期或容器启动事件
      */
     void onStart(@Observes StartupEvent event) {
         Set<Bean<?>> beans = beanManager.getBeans(Object.class);
@@ -74,8 +75,9 @@ public class QuarkusEventHandlerRegistry {
     }
 
     /**
-     * \u67e5\u627e\u89c6\u56fe\u7c7b\u7684\u5904\u7406\u65b9\u6cd5\u5e76\u6ce8\u518c\u5176\u4e8b\u4ef6\u8def\u7531\u3002
-     * @param viewClass \u58f0\u660e\u6295\u5f71\u5904\u7406\u65b9\u6cd5\u7684\u89c6\u56fe\u7c7b
+     * 查找视图类的处理方法并注册其事件路由。
+     *
+     * @param viewClass 声明投影处理方法的视图类
      */
     private void registerHandlers(Class<?> viewClass) {
         for (Method method : viewClass.getDeclaredMethods()) {
@@ -86,9 +88,10 @@ public class QuarkusEventHandlerRegistry {
     }
 
     /**
-     * \u4ec5\u5728\u65b9\u6cd5\u5e26\u5f53\u524d\u6ce8\u89e3\u65f6\u89e3\u6790\u5e76\u767b\u8bb0\u4e8b\u4ef6\u5904\u7406\u8def\u7531\u3002
-     * @param method \u5f85\u68c0\u67e5\u6ce8\u89e3\u5e76\u767b\u8bb0\u7684\u53cd\u5c04\u65b9\u6cd5
-     * @param annotationType \u5f53\u524d\u8981\u8bc6\u522b\u7684\u6ce8\u89e3\u7c7b\u578b
+     * 仅在方法带当前注解时解析并登记事件处理路由。
+     *
+     * @param method         待检查注解并登记的反射方法
+     * @param annotationType 当前要识别的注解类型
      */
     private void registerIfAnnotated(Method method, Class<? extends Annotation> annotationType) {
         if (method.isAnnotationPresent(annotationType)) {
@@ -104,9 +107,10 @@ public class QuarkusEventHandlerRegistry {
     }
 
     /**
-     * \u4ece\u5904\u7406\u65b9\u6cd5\u7684\u6ce8\u89e3\u4e2d\u8bfb\u53d6\u4e8b\u4ef6\u7c7b\u578b\u3002
-     * @param annotation \u63d0\u4f9b\u5904\u7406\u4e8b\u4ef6\u7c7b\u578b\u7684\u6ce8\u89e3\u5b9e\u4f8b
-     * @return \u8be5\u6ce8\u89e3\u7ed1\u5b9a\u7684\u4e8b\u4ef6\u7c7b\u578b
+     * 从处理方法的注解中读取事件类型。
+     *
+     * @param annotation 提供处理事件类型的注解实例
+     * @return 该注解绑定的事件类型
      */
     private Class<?> extractEventType(Annotation annotation) {
         try {
@@ -118,15 +122,20 @@ public class QuarkusEventHandlerRegistry {
     }
 
     /**
-     * 查询数据。
-     * @param eventType 类型字面量。
-     * @return 方法执行结果。
+     * 按事件类型查找处理器方法。
+     *
+     * @param eventType 事件类型
+     * @return 匹配的处理器方法
      */
     public Method findHandler(Class<?> eventType) {
         return handlerTable.get(eventType);
     }
 
-    /** @return \u5df2\u6ce8\u518c\u7684\u4e8b\u4ef6\u5904\u7406\u5668\u6620\u5c04\u526f\u672c */
+    /**
+     * 获取事件处理器注册表的副本。
+     *
+     * @return 已注册的事件处理器映射副本
+     */
     public Map<Class<?>, Method> getHandlerTable() {
         return new HashMap<>(handlerTable);
     }

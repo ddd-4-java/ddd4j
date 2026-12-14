@@ -21,6 +21,7 @@ import lombok.Data;
  * 內存相关信息
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class Mem {
@@ -40,32 +41,36 @@ public class Mem {
     private double free;
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回总内存（GB）。
+     *
+     * @return 总内存（GB）
      */
     public double getTotal() {
         return ArithKit.div(total, (1024 * 1024 * 1024), 2);
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回已用内存（GB）。
+     *
+     * @return 已用内存（GB）
      */
     public double getUsed() {
         return ArithKit.div(used, (1024 * 1024 * 1024), 2);
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回空闲内存（GB）。
+     *
+     * @return 空闲内存（GB）
      */
     public double getFree() {
         return ArithKit.div(free, (1024 * 1024 * 1024), 2);
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 返回内存使用率（百分比）。
+     *
+     * @return 内存使用率（百分比）
      */
     public double getUsage() {
         return ArithKit.mul(ArithKit.div(used, total, 4), 100);

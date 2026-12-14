@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 三线 WebMVC 消息源与 Spring 运行时国际化提供者的装配契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringI18nProviderWiringTest {
 

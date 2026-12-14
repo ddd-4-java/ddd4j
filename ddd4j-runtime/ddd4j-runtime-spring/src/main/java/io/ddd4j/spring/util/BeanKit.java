@@ -20,7 +20,10 @@ import org.springframework.beans.*;
 import org.springframework.util.StringUtils;
 
 import java.beans.PropertyDescriptor;
-import java.lang.reflect.*;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.*;
 
 /**
@@ -30,6 +33,7 @@ import java.util.*;
  * {@code @Builder} 以及 {@code @Accessors(chain = true)} 生成的链式访问器。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class BeanKit {
@@ -37,6 +41,7 @@ public class BeanKit {
      * 反射创建对象失败时使用的诊断模板。
      */
     private final String REFLECT_ERROR = "反射获取转换对象异常";
+
     /**
      * 将 Map 中的属性写入目标对象。
      * <p>底层基于 Spring {@link BeanWrapper} 完成属性绑定，可兼容链式 setter。</p>

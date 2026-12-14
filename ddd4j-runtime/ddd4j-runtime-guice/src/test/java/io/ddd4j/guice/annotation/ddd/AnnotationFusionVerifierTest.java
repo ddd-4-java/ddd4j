@@ -20,19 +20,24 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 类型说明。
+ * 通过 <code>AnnotationFusionVerifier.main()</code>、<code>service.hello()</code>、<code>service.getClass()</code> 验证 <code>AnnotationFusionVerifier</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 class AnnotationFusionVerifierTest {
 
-    /** \u9a8c\u8bc1<code>AnnotationFusionVerifier.main(new String[0])</code> \u6b63\u5e38\u8fd4\u56de\u3002 */
+    /**
+     * 验证<code>AnnotationFusionVerifier.main(new String[0])</code> 正常返回。
+     */
     @Test
     void mainVerificationPasses() {
         assertDoesNotThrow(() -> AnnotationFusionVerifier.main(new String[0]));
     }
 
-    /** \u9a8c\u8bc1<code>service.hello()</code> \u7b49\u4e8e <code>"hello"</code>\uff0c<code>service.getClass().getAnnotation(DomainService.class).annotationType()</code> \u7b49\u4e8e <code>DomainService.class</code>\u3002 */
+    /**
+     * 验证<code>service.hello()</code> 等于 <code>"hello"</code>，<code>service.getClass().getAnnotation(DomainService.class).annotationType()</code> 等于 <code>DomainService.class</code>。
+     */
     @Test
     void businessDomainServiceIsAnnotatedAndUsable() {
         BusinessDomainService service = new BusinessDomainService();

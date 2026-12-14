@@ -1,13 +1,9 @@
 package io.ddd4j.data.mq.store.mybatis;
 
-import io.ddd4j.mq.delivery.MQDeliveryPolicy;
-import io.ddd4j.mq.delivery.MQInboxStore;
-import io.ddd4j.mq.delivery.MQOutboxDispatcher;
-import io.ddd4j.mq.delivery.MQOutboxRecord;
-import io.ddd4j.mq.delivery.MQOutboxStore;
-import io.ddd4j.mq.message.MessageHeaders;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.mq.delivery.*;
+import io.ddd4j.mq.message.MessageHeaders;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSession;
@@ -19,45 +15,98 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.sql.DataSource;
-import java.sql.ResultSet;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Objects;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.Objects;
+import java.util.concurrent.*;
 
-/** H2、MySQL、PostgreSQL 共用的事务、去重与条件领取契约。 */
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * H2、MySQL、PostgreSQL 共用的事务、去重与条件领取契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 abstract class MybatisMQStoreContract {
+    /**
+     * 测试加载的消息表建表脚本资源路径。
+     */
     static final String SCHEMA = "META-INF/ddd4j/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql";
+    /**
+     * 计算消息可用时间和租约边界的固定时刻。
+     */
     private static final Instant NOW = Instant.parse("2026-12-12T03:00:00.123Z");
+    /**
+     * 测试派发器使用的租约与重试策略。
+     */
     private static final MQDeliveryPolicy POLICY = new MQDeliveryPolicy(
             Duration.ofSeconds(30), 2, Duration.ofSeconds(1), Duration.ofSeconds(1), 0);
+    /**
+     * 当前用例访问业务表与消息表的数据源。
+     */
     private DataSource dataSource;
+    /**
+     * 由业务方控制提交和回滚的数据库连接。
+     */
     private Connection business;
+    /**
+     * 为消息存储提供会话的 MyBatis 工厂。
+     */
     private SqlSessionFactory factory;
+    /**
+     * 与业务写入共用的 Mapper 会话。
+     */
     private SqlSession session;
+    /**
+     * 记录待发消息并参与业务事务的发件箱。
+     */
     private MQOutboxStore outbox;
+    /**
+     * 负责消费去重的收件箱。
+     */
     private MQInboxStore inbox;
 
+    /**
+     * 构造指定时刻可以领取的消息。
+     *
+     * @param id   测试消息的全局标识
+     * @param when 消息首次可以领取的时间
+     * @return 初始状态的发件箱记录
+     */
+    private static MQOutboxRecord message(String id, Instant when) {
+        return MQOutboxRecord.pending(id, "payments", "已支付", Map.of("tenant", "门店 A"), when);
+    }
+
+    /**
+     * 提供消息表和支付表共用的数据库连接来源。
+     *
+     * @return 测试数据源
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     abstract DataSource dataSource() throws SQLException;
 
+    /**
+     * 在指定连接上初始化支付及消息存储结构。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @throws Exception 测试数据库初始化或消息事务操作失败时
+     */
     void createSchema(Connection connection) throws Exception {
         // 真实数据库在临时容器的初始化阶段建表。
     }
 
+    /**
+     * 打开本次投递用例所需的会话和数据库资源。
+     *
+     * @throws Exception 测试数据库初始化或消息事务操作失败时
+     */
     @BeforeEach
     void open() throws Exception {
         dataSource = dataSource();
@@ -77,6 +126,9 @@ abstract class MybatisMQStoreContract {
         inbox = new MybatisMQInboxStore(session);
     }
 
+    /**
+     * 释放当前用例打开的会话与数据库资源。
+     */
     @AfterEach
     void close() {
         if (Objects.nonNull(session)) {
@@ -84,6 +136,11 @@ abstract class MybatisMQStoreContract {
         }
     }
 
+    /**
+     * 支付写入、发件箱和收件箱随调用方事务提交或回滚。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void paymentOutboxAndInboxShareCallerCommitAndRollback() throws SQLException {
         writePayment();
@@ -105,6 +162,11 @@ abstract class MybatisMQStoreContract {
         assertEquals("one", outbox.claim("dispatcher", NOW, 1, POLICY).get(0).messageId());
     }
 
+    /**
+     * 记录租户用于审计，消息标识和收件箱去重范围保持不变。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void tenantIsAuditedAndDoesNotChangeGlobalIdentityOrInboxDeduplication() throws SQLException {
         outbox.append(MQOutboxRecord.pending("tenant-message", "payments", "支付",
@@ -141,6 +203,11 @@ abstract class MybatisMQStoreContract {
         assertFalse(inbox.recordIfAbsent("billing", "tenant-message", NOW));
     }
 
+    /**
+     * 自动提交连接在写入任何记录前就被拒绝。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void autoCommitIsRejectedBeforeWritingEitherRecord() throws SQLException {
         business.setAutoCommit(true);
@@ -150,6 +217,11 @@ abstract class MybatisMQStoreContract {
         assertFalse(business.isClosed());
     }
 
+    /**
+     * 只有有效租约的持有者能完成投递，未到期的消息继续等待。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void onlyCurrentOwnerCanCompleteTheLeaseAndFutureMessagesWait() throws SQLException {
         outbox.append(message("one", NOW));
@@ -173,6 +245,11 @@ abstract class MybatisMQStoreContract {
         assertTrue(outbox.claim("third", takeover, 10, POLICY).isEmpty());
     }
 
+    /**
+     * 重试、死信和重放遵循核心派发策略。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void retryDeadLetterAndReplayUseCoreDispatcherPolicy() throws SQLException {
         outbox.append(message("one", NOW));
@@ -192,6 +269,11 @@ abstract class MybatisMQStoreContract {
         assertTrue(outbox.markPublished("one", "worker", NOW.plusSeconds(40)));
     }
 
+    /**
+     * 多个派发器竞争同一消息时仅有一个领取成功。
+     *
+     * @throws Exception 测试数据库初始化或消息事务操作失败时
+     */
     @Test
     void competingDispatchersClaimTheMessageOnce() throws Exception {
         outbox.append(message("one", NOW));
@@ -211,6 +293,11 @@ abstract class MybatisMQStoreContract {
         }
     }
 
+    /**
+     * 并发重复登记后消费事务仍能继续使用。
+     *
+     * @throws Exception 测试数据库初始化或消息事务操作失败时
+     */
     @Test
     void concurrentDuplicateKeepsTheConsumerTransactionUsable() throws Exception {
         assertTrue(inbox.recordIfAbsent("billing", "one", NOW));
@@ -238,6 +325,11 @@ abstract class MybatisMQStoreContract {
         }
     }
 
+    /**
+     * 非法消费数据的错误向上传播，回滚后可重新处理。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void invalidConsumerDataIsPropagatedAndCanBeRetriedAfterRollback() throws SQLException {
         assertThrows(IllegalStateException.class,
@@ -247,6 +339,11 @@ abstract class MybatisMQStoreContract {
         session.commit();
     }
 
+    /**
+     * 消息头损坏时回滚整批领取操作。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void corruptHeadersRollBackEveryClaimInTheBatch() throws SQLException {
         outbox.append(message("a", NOW));
@@ -263,27 +360,43 @@ abstract class MybatisMQStoreContract {
         assertTrue(claimed.stream().allMatch(record -> record.attempts() == 1));
     }
 
+    /**
+     * 在统一起跑信号后与其他派发器竞争消息。
+     *
+     * @param owner 本轮领取使用的派发者标识
+     * @param ready 记录参与竞争的任务是否已就绪的闭锁
+     * @param start 允许所有竞争任务同时开始的信号
+     * @return 当前任务实际领取的消息数
+     * @throws InterruptedException 等待其他竞争者就绪时线程被中断
+     */
     private int concurrentClaim(String owner, CountDownLatch ready, CountDownLatch start) throws InterruptedException {
         ready.countDown();
         assertTrue(start.await(10, TimeUnit.SECONDS));
         return outbox.claim(owner, NOW, 1, POLICY).size();
     }
 
+    /**
+     * 使用当前业务连接写入支付记录。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     private void writePayment() throws SQLException {
         try (Statement sql = business.createStatement()) {
             sql.executeUpdate("insert into payment_receipt(payment_id) values ('one')");
         }
     }
 
+    /**
+     * 在数据库中核实支付记录是否随事务生效。
+     *
+     * @return 已经写入的支付记录数
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     private int countPayments() throws SQLException {
         try (Connection observer = dataSource.getConnection(); Statement sql = observer.createStatement();
              ResultSet rows = sql.executeQuery("select count(*) from payment_receipt")) {
             rows.next();
             return rows.getInt(1);
         }
-    }
-
-    private static MQOutboxRecord message(String id, Instant when) {
-        return MQOutboxRecord.pending(id, "payments", "已支付", Map.of("tenant", "门店 A"), when);
     }
 }

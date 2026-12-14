@@ -21,34 +21,37 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 /**
- * 类型说明。
+ * 请求参数签名扩展点。
+ *
+ * <p>插件实现该接口，为主控提供参数签名与密钥（appkey/appSecret）查询能力。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 public interface ParamSignatureExtensionPoint extends ExtensionPoint {
 
     /**
-     * 为当前请求的参数计算并写入签名。
+     * 对请求参数进行签名。
      *
-     * @param request HTTP 请求对象
-     * @param params  请求参数上下文，签名结果写入其中
-     * @throws PluginRuntimeException 签名过程发生不可恢复错误时抛出
+     * @param request HTTP 请求
+     * @param params  待签名的请求参数集合
+     * @throws PluginRuntimeException 签名失败时抛出
      */
     void sign(HttpServletRequest request, Map<String, Object> params) throws PluginRuntimeException;
 
     /**
-     * 查询指定应用的 appkey。
+     * 按应用 ID 查询签名使用的 appkey。
      *
-     * @param appid 应用标识
-     * @return 对应的 appkey；不存在时返回 {@code null}
+     * @param appid 应用 ID
+     * @return appkey
      */
     String getAppkey(String appid);
 
     /**
-     * 查询指定应用的 appSecret。
+     * 按应用 ID 查询签名使用的 appSecret。
      *
-     * @param appid 应用标识
-     * @return 对应的 appSecret；不存在时返回 {@code null}
+     * @param appid 应用 ID
+     * @return appSecret
      */
     String getAppSecret(String appid);
 

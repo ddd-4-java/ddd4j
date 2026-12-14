@@ -20,25 +20,35 @@ import org.apache.commons.lang3.StringUtils;
 
 /**
  * 二维码生成请求。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Builder
 public final class QrCodeRequest {
 
-    /** \u7f16\u7801\u5230\u4e8c\u7ef4\u7801\u4e2d\u7684\u6587\u672c\u5185\u5bb9\u3002 */
+    /**
+     * 编码到二维码中的文本内容。
+     */
     private final String content;
-    /** \u5728\u7f16\u7801\u6216\u7ed8\u5236\u65f6\u4f7f\u7528\u7684\u50cf\u7d20\u5bbd\u5ea6\u3002 */
+    /**
+     * 在编码或绘制时使用的像素宽度。
+     */
     @Builder.Default
     private final int width = 300;
-    /** \u5728\u7f16\u7801\u6216\u7ed8\u5236\u65f6\u4f7f\u7528\u7684\u50cf\u7d20\u9ad8\u5ea6\u3002 */
+    /**
+     * 在编码或绘制时使用的像素高度。
+     */
     @Builder.Default
     private final int height = 300;
 
     /**
-     * \u521b\u5efa\u6307\u5b9a\u5185\u5bb9\u4e0e\u5c3a\u5bf8\u7684\u4e8c\u7ef4\u7801\u8bf7\u6c42\u3002
-     * @param content \u4e8c\u7ef4\u7801\u5185\u5bb9
-     * @param width \u56fe\u50cf\u5bbd\u5ea6
-     * @param height \u56fe\u50cf\u9ad8\u5ea6
+     * 创建指定内容与尺寸的二维码请求。
+     *
+     * @param content 二维码内容
+     * @param width   图像宽度
+     * @param height  图像高度
      */
     public QrCodeRequest(String content, int width, int height) {
         if (StringUtils.isBlank(content)) {

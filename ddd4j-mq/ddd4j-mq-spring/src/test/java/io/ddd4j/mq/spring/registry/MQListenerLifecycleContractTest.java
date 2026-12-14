@@ -16,11 +16,7 @@ import org.springframework.context.ApplicationContextException;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.support.GenericApplicationContext;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
@@ -30,23 +26,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * 类型说明。
- * @author ddd4j
- * @since 3.0.x
+ * 通过 <code>registrar()</code>、<code>Collections.singletonList()</code>、<code>registrar.onContextRefreshed()</code> 验证 <code>MQListenerLifecycleContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQListenerLifecycleContractTest {
 
-    /** \u9a8c\u8bc1<code>registrar.onContextRefreshed(event())</code> \u629b\u51fa <code>ApplicationContextException.class</code>\u3002 */
+    /**
+     * 验证<code>registrar.onContextRefreshed(event())</code> 抛出 <code>ApplicationContextException.class</code>。
+     */
     @Test
     void requiredClientInitializationFailureEscapesContextRefresh() {
         MQClient failing = new StubClient("failing", null) {
-            /**
-             * 执行初始化。
-             * @param listeners 消息监听器集合提供者。
-             * @param properties 配置属性。
-             * @param serialization 消息序列化器。
-             * @param storer 消息持久化存储器。
-             */
             @Override
             public void init(List<MQListener> listeners, MQProperties properties,
                              MQEventSerialization serialization, MQEventStorer storer) {
@@ -60,8 +52,9 @@ class MQListenerLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>closed</code> \u7b49\u4e8e <code>Arrays.asList("second", "first")</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>closed</code> 等于 <code>Arrays.asList("second", "first")</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void destroysClientsInReverseOrderOnlyOnce() throws Exception {
@@ -76,9 +69,10 @@ class MQListenerLifecycleContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new MQListenerRegistrar</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param clients \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>List&lt;MQClient&gt;</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new MQListenerRegistrar(processor, clients, properties, new Serialization(), provider)</code>
+     * 创建 <code>new MQListenerRegistrar</code> 供当前测试路径调用。
+     *
+     * @param clients 用于构造本次返回结果的 <code>List&lt;MQClient&gt;</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new MQListenerRegistrar(processor, clients, properties, new Serialization(), provider)</code>
      */
     private MQListenerRegistrar registrar(List<MQClient> clients) {
         MQProperties properties = new MQProperties();
@@ -92,28 +86,39 @@ class MQListenerLifecycleContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new ContextRefreshedEvent</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new ContextRefreshedEvent(new GenericApplicationContext())</code>
+     * 创建 <code>new ContextRefreshedEvent</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new ContextRefreshedEvent(new GenericApplicationContext())</code>
      */
     private ContextRefreshedEvent event() {
         return new ContextRefreshedEvent(new GenericApplicationContext());
     }
 
     /**
-     * 可控的 MQ 客户端桩实现，记录 close 调用顺序与次数。
+     * 实现 <code>MQClient</code>，供测试调用 <code>impl()</code>、<code>initProducer()</code>、<code>initConsumer()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class StubClient implements MQClient {
-        /** \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u5e76\u89c2\u5bdf\u7684\u5177\u4f53\u63a5\u53e3\u5b9e\u73b0\u3002 */
+        /**
+         * 当前测试使用并观察的具体接口实现。
+         */
         private final String impl;
-        /** \u7528\u4e8e\u89c2\u5bdf\u672c\u6b21\u6d4b\u8bd5\u7684\u8d44\u6e90\u662f\u5426\u5df2\u7ecf\u5173\u95ed\u3002 */
+        /**
+         * 用于观察本次测试的资源是否已经关闭。
+         */
         private final List<String> closed;
-        /** \u5728\u6d4b\u8bd5\u7ebf\u7a0b\u4e4b\u95f4\u5171\u4eab\u5f53\u524d\u64cd\u4f5c\u6b21\u6570\u6216\u66f4\u65b0\u6570\u91cf\u7684\u8ba1\u6570\u5668\u3002 */
+        /**
+         * 在测试线程之间共享当前操作次数或更新数量的计数器。
+         */
         private final AtomicInteger closeCount = new AtomicInteger();
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>StubClient</code> \u5b9e\u4f8b\u3002
-         * @param impl <code>impl</code> \u5b57\u6bb5
-         * @param closed \u7528\u4e8e\u89c2\u5bdf\u672c\u6b21\u6d4b\u8bd5\u7684\u8d44\u6e90\u662f\u5426\u5df2\u7ecf\u5173\u95ed
+         * 用给定值初始化 <code>StubClient</code> 实例。
+         *
+         * @param impl   <code>impl</code> 字段
+         * @param closed 用于观察本次测试的资源是否已经关闭
          */
         private StubClient(String impl, List<String> closed) {
             this.impl = impl;
@@ -121,8 +126,9 @@ class MQListenerLifecycleContractTest {
         }
 
         /**
-         * impl() 方法。
-         * @return 结果字符串。
+         * 返回此消息适配器在 DDD4J 中登记的实现名。
+         *
+         * @return 实际返回<code>impl</code>，供调用方取得当前值
          */
         @Override
         public String impl() {
@@ -141,10 +147,11 @@ class MQListenerLifecycleContractTest {
         }
 
         /**
-         * initConsumer() 方法。
-         * @param listener 消息监听器。
-         * @param properties 配置属性。
-         * @return 判断结果。
+         * 为监听器建立消息消费所需的订阅和客户端资源。
+         *
+         * @param listener   监听器定义
+         * @param properties MQ 配置
+         * @return 此实现返回<code>true</code>
          */
         @Override
         public boolean initConsumer(MQListener listener, MQProperties properties) {
@@ -152,7 +159,7 @@ class MQListenerLifecycleContractTest {
         }
 
         /**
-         * 关闭并释放资源。
+         * 调用 <code>closeCount.compareAndSet()</code>、<code>closed.add()</code> 执行当前夹具操作。
          */
         @Override
         public void close() {
@@ -163,16 +170,18 @@ class MQListenerLifecycleContractTest {
     }
 
     /**
-     * 类型说明。
-     * @author ddd4j
-     * @since 3.0.x
+     * 实现 <code>MQEventSerialization</code>，供测试调用 <code>serialize()</code>、<code>deserialize()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Serialization implements MQEventSerialization {
         /**
-         * serialize() 方法。
-         * @param <T> 类型参数。
-         * @param event 事件消息。
-         * @return 结果值。
+         * 将传入消息编码为发布通道使用的格式。
+         *
+         * @param <T>   序列化结果类型
+         * @param event 当前发布、消费或处理的事件
+         * @return 实际返回<code>(T)"{}"</code>，供调用方取得当前值
          */
         @Override
         @SuppressWarnings("unchecked")
@@ -181,12 +190,13 @@ class MQListenerLifecycleContractTest {
         }
 
         /**
-         * deserialize() 方法。
-         * @param <S> 类型参数。
-         * @param <T> 类型参数。
-         * @param value 值。
-         * @param type 目标类型。
-         * @return 结果值。
+         * 从消息通道载荷还原事件。
+         *
+         * @param <S>   源类型
+         * @param <T>   目标类型
+         * @param value 要写入或作为比较条件传入的值
+         * @param type  当前操作用于选择实现或转换结果的类型
+         * @return 此实现返回<code>null</code>
          */
         @Override
         public <S, T> T deserialize(S value, Class<T> type) {

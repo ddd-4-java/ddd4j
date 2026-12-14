@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2024-2026 ddd4j project. All rights reserved.
+ * Copyright 2017-2026 the original author redacted-legacy-family.
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -37,15 +38,17 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * @param <V> 管理端视图对象（VO）
  * @param <Q> 查询参数
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class BaseAdminAggregateController<V, Q> {
 
     /**
-     * \u5206\u9875\u67e5\u8be2\u805a\u5408\u6839\u3002
-     * @param pageNum \u9875\u7801
-     * @param pageSize \u6bcf\u9875\u6570\u91cf
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u805a\u5408\u6839\u5206\u9875\u7ed3\u679c
+     * 分页查询聚合根。
+     *
+     * @param pageNum  页码
+     * @param pageSize 每页数量
+     * @param query    查询条件
+     * @return 聚合根分页结果
      */
     @GetMapping
     @ResponseBody
@@ -56,11 +59,12 @@ public abstract class BaseAdminAggregateController<V, Q> {
     // ------- 业务项目实现以下方法 -------
 
     /**
-     * \u5206\u9875\u67e5\u8be2\u7ba1\u7406\u89c6\u56fe\u3002
-     * @param pageNum \u9875\u7801
-     * @param pageSize \u6bcf\u9875\u6570\u91cf
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u7ba1\u7406\u89c6\u56fe\u5206\u9875\u7ed3\u679c
+     * 分页查询管理视图。
+     *
+     * @param pageNum  页码
+     * @param pageSize 每页数量
+     * @param query    查询条件
+     * @return 管理视图分页结果
      */
     protected abstract Page<V> adminListPage(int pageNum, int pageSize, Q query);
 

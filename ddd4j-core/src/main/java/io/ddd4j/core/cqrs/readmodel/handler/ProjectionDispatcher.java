@@ -346,6 +346,9 @@ public class ProjectionDispatcher {
 
     /**
      * 流式拉取的生成器状态：投影位置 + 当前事件块 + 块内游标。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Cursor {
         /**

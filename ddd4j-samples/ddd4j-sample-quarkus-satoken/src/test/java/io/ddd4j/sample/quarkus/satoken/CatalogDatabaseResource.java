@@ -9,6 +9,9 @@ import java.util.Objects;
 
 /**
  * 管理商品交易测试数据库的生命周期并向测试注入连接配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class CatalogDatabaseResource implements QuarkusTestResourceLifecycleManager {
     /**

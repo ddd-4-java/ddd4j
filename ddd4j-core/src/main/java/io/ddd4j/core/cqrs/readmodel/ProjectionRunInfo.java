@@ -31,20 +31,29 @@ import java.time.Instant;
 
 public final class ProjectionRunInfo {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u8fd0\u884c\u5b8c\u6210\u6216\u5931\u8d25\u7684\u65f6\u95f4\u3002 */
+    /**
+     * 最近一次运行完成或失败的时间。
+     */
     private final Instant lastRunAt;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u8bb0\u5f55\u5904\u7406\u7684\u4e8b\u4ef6\u6570\u3002 */
+    /**
+     * 最近一次记录处理的事件数。
+     */
     private final int lastEventCount;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u8fd0\u884c\u5931\u8d25\u65f6\u4fdd\u5b58\u7684\u8bca\u65ad\u6d88\u606f\u3002 */
+    /**
+     * 最近一次运行失败时保存的诊断消息。
+     */
     private final String lastError;
 
     /**
      * 返回最近运行时间，兼容 bean 调用方。
+     *
      * @return 上次运行完成时间
      */
     public Instant getLastRunAt() {
@@ -70,11 +79,11 @@ public final class ProjectionRunInfo {
     }
 
     /**
-     * 记录投影上次执行的时间和结果。
+     * 记录一次投影运行的状态。
      *
-     * @param lastRunAt \u4e0a\u6b21\u8fd0\u884c\u5b8c\u6210\u65f6\u95f4
-     * @param lastEventCount \u4e0a\u6b21\u8fd0\u884c\u5904\u7406\u7684\u4e8b\u4ef6\u6570\u91cf
-     * @param lastError \u4e0a\u6b21\u8fd0\u884c\u5931\u8d25\u7684\u9519\u8bef\u4fe1\u606f\uff08\u6210\u529f\u65f6\u4e3a null\uff09
+     * @param lastRunAt      上次运行完成时间
+     * @param lastEventCount 上次运行处理的事件数量
+     * @param lastError      上次运行失败的错误信息（成功时为 null）
      */
 
     @JsonCreator()

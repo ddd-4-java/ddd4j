@@ -56,6 +56,9 @@ import static org.assertj.core.api.Assertions.catchThrowable;
  *
  * <p>对应规格 Scenario（版本上下文注入）：WebFlux 注入业务处理器可读 API 版本、未接线零影响；
  * 以及 API 版本解析的非法值拒绝在响应式链路上的 4xx 表现。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ApiVersionWebFilterTest {
 
@@ -288,6 +291,9 @@ class ApiVersionWebFilterTest {
 
     /**
      * 已接线配置：版本过滤器 + 上下文过滤器 + 版本探针控制器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableWebFlux
@@ -327,6 +333,9 @@ class ApiVersionWebFilterTest {
 
     /**
      * 未接线配置：不注册版本过滤器，仅上下文过滤器（验证零影响）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableWebFlux
@@ -356,6 +365,9 @@ class ApiVersionWebFilterTest {
 
     /**
      * 严格模式配置：版本过滤器 + 全局异常处理（验证非法版本值 4xx）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableWebFlux
@@ -407,6 +419,9 @@ class ApiVersionWebFilterTest {
     /**
      * 版本探针控制器：从 Reactor Context 中的 {@link io.ddd4j.web.core.context.WebRequestContext}
      * 回显解析出的 API 版本（未接线时回显 {@code absent}）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     static class VersionProbeController {

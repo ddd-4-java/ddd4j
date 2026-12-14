@@ -25,20 +25,33 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link DefaultEventSourcingRepository} 行为契约测试（规格：{@code event-sourcing-repository}）。
  *
  * <p>覆盖：add/update 的 append 追加语义、replay 重放重建、乐观并发冲突拒绝。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultEventSourcingRepositoryMustTest {
 
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String AGGREGATE_TYPE = "TestOrder";
-    /** \u5c06\u6d4b\u8bd5\u9886\u57df\u4e3b\u952e\u8f6c\u6362\u4e3a\u4e8b\u4ef6\u5b58\u50a8\u6807\u8bc6\u7684\u51fd\u6570\u3002 */
+    /**
+     * 将测试领域主键转换为事件存储标识的函数。
+     */
     private static final Function<String, TestOrderId> ID_ADAPTER = TestOrderId::new;
 
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private EventStore eventStore;
-    /** \u7528\u4e8e\u5f53\u524d\u8bfb\u53d6\u6216\u5199\u5165\u65ad\u8a00\u7684\u6d4b\u8bd5\u4ed3\u50a8\u3002 */
+    /**
+     * 用于当前读取或写入断言的测试仓储。
+     */
     private DefaultEventSourcingRepository<TestOrder, String> repository;
 
-    /** \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>eventStore = new InMemoryEventStore()</code>\u3001<code>repository = new DefaultEventSourcingRepository&lt;&gt;(AGGREGATE_TYPE, TestOrder.class, ID_ADAPTER, eventStore)</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002 */
+    /**
+     * 根据本次调用更新 <code>eventStore = new InMemoryEventStore()</code>、<code>repository = new DefaultEventSourcingRepository&lt;&gt;(AGGREGATE_TYPE, TestOrder.class, ID_ADAPTER, eventStore)</code>，用于后续测试步骤。
+     */
     @BeforeEach
     void setUp() {
         eventStore = new InMemoryEventStore();
@@ -46,7 +59,9 @@ class DefaultEventSourcingRepositoryMustTest {
                 AGGREGATE_TYPE, TestOrder.class, ID_ADAPTER, eventStore);
     }
 
-    /** \u9a8c\u8bc1<code>order.hasDomainEvents()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>order.hasDomainEvents()</code>为假。
+     */
     @Test
     void addMustAppendUncommittedEventsFromVersionOne() {
         TestOrder order = new TestOrder("order-1");
@@ -61,7 +76,9 @@ class DefaultEventSourcingRepositoryMustTest {
         assertThat(order.hasDomainEvents()).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>rebuilt.status()</code> \u7b49\u4e8e <code>"renamed"</code>\uff0c<code>rebuilt.hasDomainEvents()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>rebuilt.status()</code> 等于 <code>"renamed"</code>，<code>rebuilt.hasDomainEvents()</code>为假。
+     */
     @Test
     void readMustReplayEventsToRebuildStateWithoutPendingEvents() {
         TestOrder order = new TestOrder("order-1");
@@ -76,7 +93,9 @@ class DefaultEventSourcingRepositoryMustTest {
         assertThat(rebuilt.hasDomainEvents()).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>historical.status()</code> \u7b49\u4e8e <code>"created"</code>\u3002 */
+    /**
+     * 验证<code>historical.status()</code> 等于 <code>"created"</code>。
+     */
     @Test
     void readWithVersionMustReplayToSpecifiedHistoricalVersion() {
         TestOrder order = new TestOrder("order-1");
@@ -89,7 +108,9 @@ class DefaultEventSourcingRepositoryMustTest {
         assertThat(historical.status()).isEqualTo("created");
     }
 
-    /** \u9a8c\u8bc1<code>events.get(0).eventId()</code> \u7b49\u4e8e <code>before.get(0).eventId()</code>\uff0c<code>events.get(1).eventId()</code> \u7b49\u4e8e <code>before.get(1).eventId()</code>\u3002 */
+    /**
+     * 验证<code>events.get(0).eventId()</code> 等于 <code>before.get(0).eventId()</code>，<code>events.get(1).eventId()</code> 等于 <code>before.get(1).eventId()</code>。
+     */
     @Test
     void updateMustAppendOnlyNewEventsPreservingExistingStream() {
         TestOrder order = new TestOrder("order-1");
@@ -110,7 +131,9 @@ class DefaultEventSourcingRepositoryMustTest {
         assertThat(events.get(1).eventId()).isEqualTo(before.get(1).eventId());
     }
 
-    /** \u9a8c\u8bc1<code>nodeA.update(aggregateA)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code> \u7b49\u4e8e <code>2L</code>\uff0c<code>aggregateA.hasDomainEvents()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>nodeA.update(aggregateA)</code> 抛出 <code>AggregateVersionConflictException.class</code>，<code>conflict.expectedVersion()</code> 等于 <code>2L</code>，<code>aggregateA.hasDomainEvents()</code>为真。
+     */
     @Test
     void concurrentUpdateWithStaleVersionMustBeRejectedWithoutPartialWrites() {
         repository.add(newOrderWithTwoEvents("order-1"));
@@ -218,7 +241,9 @@ class DefaultEventSourcingRepositoryMustTest {
                 .extracting(StoredEvent::version).containsExactly(1L, 2L, 3L, 4L);
     }
 
-    /** \u9a8c\u8bc1<code>failingRepository.add(order)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>order.domainEvents()</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /**
+     * 验证<code>failingRepository.add(order)</code> 抛出 <code>IllegalStateException.class</code>，<code>order.domainEvents()</code> 的大小为 <code>1</code>。
+     */
     @Test
     void failedInitialAppendMustKeepPendingEventsForRetry() {
         EventStore failingStore = new InMemoryEventStore() {
@@ -238,9 +263,10 @@ class DefaultEventSourcingRepositoryMustTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>order</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>order</code>
+     * 读取 <code>order</code> 供当前测试使用。
+     *
+     * @param id 当前要查找的测试记录标识
+     * @return 当前测试使用的结果，取自 <code>order</code>
      */
     private TestOrder newOrderWithTwoEvents(String id) {
         TestOrder order = new TestOrder(id);
@@ -251,18 +277,26 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 测试聚合根标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestOrderId implements AggregateRootId, Serializable {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("TestOrder");
 
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestOrderId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 设置 <code>value</code>，用于构造 <code>TestOrderId</code> 测试实例。
+         *
+         * @param value 组成测试标识的原始值
          */
         TestOrderId(String value) {
             this.value = Objects.requireNonNull(value, "value must not be null");
@@ -324,29 +358,40 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 测试聚合根：create → rename → archive 三个业务动作各产生一个事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestOrder extends AggregateRoot<String> {
 
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private String id;
-        /** \u6d4b\u8bd5\u66ff\u8eab\u8fd4\u56de\u3001\u6a21\u62df\u6216\u6355\u83b7\u7684\u72b6\u6001\u3002 */
+        /**
+         * 测试替身返回、模拟或捕获的状态。
+         */
         private String status;
 
-        /** \u521b\u5efa\u5b57\u6bb5\u4f7f\u7528\u9ed8\u8ba4\u521d\u59cb\u503c\u7684 <code>TestOrder</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002 */
+        /**
+         * 创建字段使用默认初始值的 <code>TestOrder</code> 测试对象。
+         */
         public TestOrder() {
         }
 
         /**
-         * \u8bbe\u7f6e <code>id</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestOrder</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param id \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6
+         * 设置 <code>id</code>，用于构造 <code>TestOrder</code> 测试实例。
+         *
+         * @param id 标识当前测试对象的主键或事件标识
          */
         TestOrder(String id) {
             this.id = id;
         }
 
         /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @Override
         public String id() {
@@ -355,46 +400,61 @@ class DefaultEventSourcingRepositoryMustTest {
 
         /**
          * 按领域标识相等，验证仓储不会把不同加载实例的版本合并。
+         *
+         * @param other 用于比较的对象
+         * @return 标识值相同时为 {@code true}
          */
         @Override
         public boolean equals(Object other) {
             return this == other || (other instanceof TestOrder && Objects.equals(id, ((TestOrder) other).id));
         }
 
+        /**
+         * 根据标识值计算哈希码。
+         *
+         * @return 与标识相等规则一致的哈希值
+         */
         @Override
         public int hashCode() {
             return Objects.hashCode(id);
         }
 
         /**
-         * \u8bfb\u53d6<code>status</code> \u5b57\u6bb5\u3002
-         * @return <code>status</code> \u5b57\u6bb5
+         * 读取<code>status</code> 字段。
+         *
+         * @return <code>status</code> 字段
          */
         String status() {
             return status;
         }
 
-        /** \u8c03\u7528 <code>apply()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002 */
+        /**
+         * 调用 <code>apply()</code> 执行当前夹具操作。
+         */
         void create() {
             apply(new OrderCreated(new TestOrderId(id)));
         }
 
         /**
-         * \u8c03\u7528 <code>apply()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
+         * 调用 <code>apply()</code> 执行当前夹具操作。
+         *
+         * @param name 当前测试指定的对象或属性名称
          */
         void rename(String name) {
             apply(new OrderRenamed(new TestOrderId(id), name));
         }
 
-        /** \u8c03\u7528 <code>apply()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002 */
+        /**
+         * 调用 <code>apply()</code> 执行当前夹具操作。
+         */
         void archive() {
             apply(new OrderArchived(new TestOrderId(id)));
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>this.id = event.getEntityId().asString()</code>\u3001<code>this.status = "created"</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>this.id = event.getEntityId().asString()</code>、<code>this.status = "created"</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         private void onOrderCreated(OrderCreated event) {
             // 重放重建：聚合标识由首个事件恢复（无参构造后 id 为空）
@@ -403,16 +463,18 @@ class DefaultEventSourcingRepositoryMustTest {
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>this.status = event.getName()</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>this.status = event.getName()</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         private void onOrderRenamed(OrderRenamed event) {
             this.status = event.getName();
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>this.status = "archived"</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>this.status = "archived"</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         private void onOrderArchived(OrderArchived event) {
             this.status = "archived";
@@ -421,17 +483,23 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 事件样例：订单已创建。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderCreated extends DomainEvent<TestOrderId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreated</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreated</code> 测试夹具。
+         */
         public OrderCreated() {
             super();
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreated</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>OrderCreated</code> 测试夹具。
+         *
+         * @param id 当前要查找的测试记录标识
          */
         OrderCreated(TestOrderId id) {
             super(new EntityIdPath(id));
@@ -440,21 +508,29 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 事件样例：订单已重命名。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderRenamed extends DomainEvent<TestOrderId> {
 
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         private String name;
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderRenamed</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderRenamed</code> 测试夹具。
+         */
         public OrderRenamed() {
             super();
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderRenamed</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
+         * 使用 <code>super()</code> 初始化 <code>OrderRenamed</code> 测试夹具。
+         *
+         * @param id   当前要查找的测试记录标识
+         * @param name 当前测试指定的对象或属性名称
          */
         OrderRenamed(TestOrderId id, String name) {
             super(new EntityIdPath(id));
@@ -462,16 +538,18 @@ class DefaultEventSourcingRepositoryMustTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>name</code> \u5b57\u6bb5\u3002
-         * @return <code>name</code> \u5b57\u6bb5
+         * 读取<code>name</code> 字段。
+         *
+         * @return <code>name</code> 字段
          */
         public String getName() {
             return name;
         }
 
         /**
-         * \u8bbe\u7f6e<code>name</code> \u5b57\u6bb5\u3002
-         * @param name \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>name</code> 字段。
+         *
+         * @param name 要写入的值
          */
         public void setName(String name) {
             this.name = name;
@@ -480,17 +558,23 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 事件样例：订单已归档。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderArchived extends DomainEvent<TestOrderId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderArchived</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderArchived</code> 测试夹具。
+         */
         public OrderArchived() {
             super();
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderArchived</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>OrderArchived</code> 测试夹具。
+         *
+         * @param id 当前要查找的测试记录标识
          */
         OrderArchived(TestOrderId id) {
             super(new EntityIdPath(id));

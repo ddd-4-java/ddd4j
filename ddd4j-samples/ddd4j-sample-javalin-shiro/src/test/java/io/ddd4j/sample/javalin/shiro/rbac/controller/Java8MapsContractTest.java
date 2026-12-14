@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Java 8 响应 Map 与高线 Map.of 的共同输入及不可变性契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Java8MapsContractTest {
 

@@ -30,9 +30,10 @@ import java.util.*;
 public class ExceptionKit {
 
     /**
-     * 获取值。
-     * @param e 异常对象。
-     * @return 结果字符串。
+     * 提取异常中属于当前项目的堆栈；未匹配时返回异常消息。
+     *
+     * @param e 待分析异常
+     * @return 项目堆栈或异常消息
      */
     public String getProjectStackTraces(Throwable e) {
         List<StackTraceElement> stackTraceElements = new ArrayList<>(e.getStackTrace().length);
@@ -45,9 +46,10 @@ public class ExceptionKit {
     }
 
     /**
-     * 获取值。
-     * @param stackTraceElements stackTraceElements 参数。
-     * @return 结果字符串。
+     * 提取堆栈列表中属于当前项目的调用帧。
+     *
+     * @param stackTraceElements 待筛选调用帧
+     * @return 项目调用帧描述，未匹配时为 null
      */
     public String getProjectStackTraces(List<StackTraceElement> stackTraceElements) {
         if (Objects.isNull(stackTraceElements)) {

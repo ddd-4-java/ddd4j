@@ -25,12 +25,14 @@ import io.ddd4j.core.subject.SubjectProvider;
  * 这与 {@code SubjectProvider} 接口的 default 实现不同，必须在子类重写。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ShiroSubjectProvider implements SubjectProvider {
 
     /**
-     * 获取值。
-     * @return 方法执行结果。
+     * 取得当前请求使用的认证主体接口。
+     *
+     * @return 本次调用使用的认证主体接口
      */
     @Override
     public Subject getSubject() {
@@ -38,9 +40,10 @@ public class ShiroSubjectProvider implements SubjectProvider {
     }
 
     /**
-     * 获取值。
-     * @param realm 字符串参数。
-     * @return 方法执行结果。
+     * 取得当前请求使用的认证主体接口。
+     *
+     * @param realm 账号体系标识（如 sa-token 的 "admin"/"user"）
+     * @return 本次调用使用的认证主体接口
      */
     @Override
     public Subject getSubject(String realm) {

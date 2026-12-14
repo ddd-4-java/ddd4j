@@ -16,40 +16,27 @@ package io.ddd4j.data.external.region;
 
 /**
  * IP region lookup abstraction implemented by framework adapters.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface IpRegionTemplate {
 
-    /** \u672a\u5339\u914d\u5730\u533a\u65f6\u4f7f\u7528\u7684\u7a7a\u67e5\u8be2\u5b9e\u73b0\u3002 */
+    /**
+     * 未匹配地区时使用的空查询实现。
+     */
     IpRegionTemplate NONE = new IpRegionTemplate() {
 
-        /**
-         * 空实现：始终返回“未匹配”地区信息字符串。
-         *
-         * @param ip IPv4 地址
-         * @return 未匹配的地区信息字符串
-         */
         @Override
         public String getRegion(String ip) {
             return XdbSearcher.NOT_MATCH;
         }
 
-        /**
-         * 空实现：始终返回“未匹配”地区地址。
-         *
-         * @param ip IPv4 地址
-         * @return 未匹配的地区地址
-         */
         @Override
         public RegionAddress getRegionAddress(String ip) {
             return XdbSearcher.NOT_MATCH_REGION_ADDRESS;
         }
 
-        /**
-         * 空实现：始终返回未知地区枚举。
-         *
-         * @param ip IPv4 地址
-         * @return 未知地区枚举
-         */
         @Override
         public RegionEnum getRegionByIp(String ip) {
             return RegionEnum.UK;

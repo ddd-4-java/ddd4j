@@ -31,17 +31,18 @@ import java.util.UUID;
  * <p>该实现依赖 Servlet API 与 Spring MVC，归属 {@code ddd4j-web-webmvc}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class Slf4jMDCInterceptor implements HandlerInterceptor {
 
     /**
-     * preHandle() \u65b9\u6cd5\u3002
-     * @param request \u8bf7\u6c42\u5bf9\u8c61\u3002
-     * @param response \u54cd\u5e94\u5bf9\u8c61\u3002
-     * @param handler \u5904\u7406\u5668\u3002
-     * @return \u5224\u65ad\u7ed3\u679c\u3002
+     * 把请求标识和请求路径绑定到日志 MDC。
      *
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * @param request  当前进入调用链的 HTTP 请求
+     * @param response 当前准备写出的 HTTP 响应
+     * @param handler  MVC 当前匹配的请求处理器
+     * @return 允许请求进入后续 MVC 处理链时返回 true
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
@@ -64,12 +65,13 @@ public class Slf4jMDCInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * postHandle() 方法。
-     * @param request 请求对象。
-     * @param response 响应对象。
-     * @param handler 处理器。
-     * @param modelAndView modelAndView 参数。
-     * @throws Exception 执行过程中出现异常时抛出。
+     * 保留 MVC 视图渲染前仍需使用的 MDC 上下文。
+     *
+     * @param request      当前进入调用链的 HTTP 请求
+     * @param response     当前准备写出的 HTTP 响应
+     * @param handler      MVC 当前匹配的请求处理器
+     * @param modelAndView 请求处理器返回的视图及模型
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
@@ -77,12 +79,13 @@ public class Slf4jMDCInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * afterCompletion() 方法。
-     * @param request 请求对象。
-     * @param response 响应对象。
-     * @param handler 处理器。
-     * @param exception exception 参数。
-     * @throws Exception 执行过程中出现异常时抛出。
+     * 清除当前请求线程上的 MDC 信息。
+     *
+     * @param request   当前进入调用链的 HTTP 请求
+     * @param response  当前准备写出的 HTTP 响应
+     * @param handler   MVC 当前匹配的请求处理器
+     * @param exception 当前请求处理时抛出的异常
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,

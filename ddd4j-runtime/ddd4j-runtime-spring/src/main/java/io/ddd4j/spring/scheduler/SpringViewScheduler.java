@@ -38,8 +38,9 @@ public class SpringViewScheduler implements ViewScheduler {
     private final TaskScheduler taskScheduler;
 
     /**
-     * \u521b\u5efa Spring \u4efb\u52a1\u8c03\u5ea6\u9002\u914d\u5668\u3002
-     * @param taskScheduler Spring \u4efb\u52a1\u8c03\u5ea6\u5668
+     * 创建 Spring 任务调度适配器。
+     *
+     * @param taskScheduler Spring 任务调度器
      */
     public SpringViewScheduler(TaskScheduler taskScheduler) {
         this.taskScheduler = taskScheduler;
@@ -51,8 +52,8 @@ public class SpringViewScheduler implements ViewScheduler {
      * <p>Spring 实现调用 <code>taskScheduler.schedule(task, new CronTrigger(cron))</code>。</p>
      *
      * @param viewName 视图名称（用于日志 / 调试）
-     * @param cron CRON 表达式
-     * @param task 要执行的任务
+     * @param cron     CRON 表达式
+     * @param task     要执行的任务
      * @return 任务句柄，可用于取消
      */
     @Override
@@ -64,14 +65,20 @@ public class SpringViewScheduler implements ViewScheduler {
 
     /**
      * Spring {@link ScheduledFuture} 适配为 ddd4j {@link ViewScheduleHandle}。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class SpringViewScheduleHandle implements ViewScheduleHandle {
-        /** \u7528\u4e8e\u8ddf\u8e2a\u548c\u53d6\u6d88\u540e\u53f0\u8c03\u5ea6\u4efb\u52a1\u7684\u53e5\u67c4\u3002 */
+        /**
+         * 用于跟踪和取消后台调度任务的句柄。
+         */
         private final ScheduledFuture<?> future;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>SpringViewScheduleHandle</code> \u5b9e\u4f8b\u3002
-         * @param future \u7528\u4e8e\u8ddf\u8e2a\u548c\u53d6\u6d88\u540e\u53f0\u8c03\u5ea6\u4efb\u52a1\u7684\u53e5\u67c4
+         * 用给定值初始化 <code>SpringViewScheduleHandle</code> 实例。
+         *
+         * @param future 用于跟踪和取消后台调度任务的句柄
          */
         SpringViewScheduleHandle(ScheduledFuture<?> future) {
             this.future = future;

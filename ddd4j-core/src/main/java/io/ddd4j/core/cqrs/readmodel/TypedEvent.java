@@ -23,9 +23,9 @@ package io.ddd4j.core.cqrs.readmodel;
 public interface TypedEvent {
 
     /**
-     * \u4e8b\u4ef6\u7c7b\u578b\u540d\u79f0\u3002
+     * 事件类型名称。
      *
-     * @return \u4e8b\u4ef6\u7c7b\u578b\u540d\u79f0
+     * @return 事件类型名称
      */
     String getEventType();
 }

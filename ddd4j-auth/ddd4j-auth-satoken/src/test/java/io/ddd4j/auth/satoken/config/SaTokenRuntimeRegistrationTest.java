@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>SaTokenRuntimeRegistration</code> 在<code>emptyDaoSlotIsRestored</code>、<code>sharingTheSameJsonTemplateKeepsItsOwnerLive</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaTokenRuntimeRegistrationTest {
 
@@ -35,7 +38,7 @@ class SaTokenRuntimeRegistrationTest {
      * 创建 <code>new ProbeDao</code> 供当前测试路径调用。
      *
      * @param failure 触发当前测试错误处理路径的失败
-     * @return 当前测试使用的结果，取自 <code>new ProbeDao(){ &#64;Override public void init() { super.init(); if (inits == 2) { throw failure; } } }</code>
+     * @return 当前测试使用的结果，取自 <code>new ProbeDao(){ @Override public void init() { super.init(); if (inits == 2) { throw failure; } } }</code>
      */
     private static ProbeDao failsFirstRestoration(IllegalStateException failure) {
         return new ProbeDao() {
@@ -676,6 +679,9 @@ class SaTokenRuntimeRegistrationTest {
 
     /**
      * 替换 Sa-Token 会话存储并暴露可检查的初始化或清理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class ProbeDao extends SaTokenDaoDefaultImpl {
 

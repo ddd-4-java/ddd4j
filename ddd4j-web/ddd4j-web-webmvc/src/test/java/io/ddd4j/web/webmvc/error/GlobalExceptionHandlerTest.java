@@ -46,6 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GlobalExceptionHandlerTest {
 
@@ -294,7 +295,9 @@ class GlobalExceptionHandlerTest {
 
     // =================== ApiCode 验证 ===================
 
-    /** \u9a8c\u8bc1<code>ApiCode.NOT_FOUND.getCode()</code> \u7b49\u4e8e <code>HttpStatus.NOT_FOUND.value()</code>\uff0c<code>ApiCode.METHOD_NOT_ALLOWED.getCode()</code> \u7b49\u4e8e <code>HttpStatus.METHOD_NOT_ALLOWED.value()</code>\uff0c<code>ApiCode.SERVER_ERROR.getCode()</code> \u7b49\u4e8e <code>HttpStatus.INTERNAL_SERVER_ERROR.value()</code>\u3002 */
+    /**
+     * 验证<code>ApiCode.NOT_FOUND.getCode()</code> 等于 <code>HttpStatus.NOT_FOUND.value()</code>，<code>ApiCode.METHOD_NOT_ALLOWED.getCode()</code> 等于 <code>HttpStatus.METHOD_NOT_ALLOWED.value()</code>，<code>ApiCode.SERVER_ERROR.getCode()</code> 等于 <code>HttpStatus.INTERNAL_SERVER_ERROR.value()</code>。
+     */
     @Test
     void apiCode_constants_shouldHaveCorrectStatusCodes() {
         assertThat(ApiCode.NOT_FOUND.getCode()).isEqualTo(HttpStatus.NOT_FOUND.value());

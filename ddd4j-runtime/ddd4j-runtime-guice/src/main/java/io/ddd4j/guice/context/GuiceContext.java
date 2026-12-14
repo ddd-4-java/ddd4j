@@ -39,6 +39,7 @@ import java.util.concurrent.CountDownLatch;
  * 在应用启动时调用 {@link #setInjector(Injector)} 注入。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class GuiceContext {
@@ -56,14 +57,16 @@ public class GuiceContext {
      */
     private static volatile Injector injector;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>GuiceContext</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>GuiceContext</code> 实例。
+     */
     private GuiceContext() {
     }
 
     /**
-     * \u83b7\u53d6 Injector\uff08\u963b\u585e\u7b49\u5f85\u521d\u59cb\u5316\u5b8c\u6210\uff09
+     * 获取 Injector（阻塞等待初始化完成）。
      *
-     * @return \u5df2\u521d\u59cb\u5316\u7684 Guice Injector
+     * @return 已初始化的 Guice Injector
      */
     public static Injector getInjector() {
         if (Objects.isNull(injector)) {
@@ -78,7 +81,7 @@ public class GuiceContext {
     }
 
     /**
-     * \u8bbe\u7f6e Injector\uff08\u5e94\u7528\u542f\u52a8\u65f6\u8c03\u7528\u4e00\u6b21\uff09
+     * 设置 Injector（应用启动时调用一次）。
      *
      * @param inj Guice Injector
      */
@@ -92,46 +95,46 @@ public class GuiceContext {
     }
 
     /**
-     * \u6309\u7c7b\u578b\u83b7\u53d6\u5b9e\u4f8b
+     * 按类型获取实例。
      *
-     * @param <T> \u5b9e\u4f8b\u7c7b\u578b
-     * @param clazz \u5b9e\u4f8b\u7c7b\u578b
-     * @return \u5bb9\u5668\u4e2d\u7684\u5b9e\u4f8b
+     * @param <T>   实例类型
+     * @param clazz 实例类型
+     * @return 容器中的实例
      */
     public static <T> T getInstance(Class<T> clazz) {
         return getInjector().getInstance(clazz);
     }
 
     /**
-     * \u6309\u540d\u79f0\u83b7\u53d6\u5b9e\u4f8b
+     * 按名称获取实例。
      *
-     * @param <T> \u5b9e\u4f8b\u7c7b\u578b
-     * @param name \u7ed1\u5b9a\u540d\u79f0
-     * @param clazz \u5b9e\u4f8b\u7c7b\u578b
-     * @return \u5bb9\u5668\u4e2d\u7684\u5b9e\u4f8b
+     * @param <T>   实例类型
+     * @param name  绑定名称
+     * @param clazz 实例类型
+     * @return 容器中的实例
      */
     public static <T> T getInstance(String name, Class<T> clazz) {
         return getInjector().getInstance(Key.get(clazz, Names.named(name)));
     }
 
     /**
-     * \u6309\u6ce8\u89e3\u83b7\u53d6\u5b9e\u4f8b
+     * 按注解获取实例。
      *
-     * @param <T> \u5b9e\u4f8b\u7c7b\u578b
-     * @param clazz \u5b9e\u4f8b\u7c7b\u578b
-     * @param annotationType \u7ed1\u5b9a\u6ce8\u89e3\u7c7b\u578b
-     * @return \u5bb9\u5668\u4e2d\u7684\u5b9e\u4f8b
+     * @param <T>            实例类型
+     * @param clazz          实例类型
+     * @param annotationType 绑定注解类型
+     * @return 容器中的实例
      */
     public static <T> T getInstance(Class<T> clazz, Class<? extends Annotation> annotationType) {
         return getInjector().getInstance(Key.get(clazz, annotationType));
     }
 
     /**
-     * \u83b7\u53d6\u67d0\u7c7b\u578b\u7684\u6240\u6709\u7ed1\u5b9a\u5b9e\u4f8b
+     * 获取某类型的所有绑定实例。
      *
-     * @param <T> \u5b9e\u4f8b\u7c7b\u578b
-     * @param clazz \u5b9e\u4f8b\u7c7b\u578b
-     * @return \u53ef\u5b9e\u4f8b\u5316\u7684\u7ed1\u5b9a\u96c6\u5408
+     * @param <T>   实例类型
+     * @param clazz 实例类型
+     * @return 可实例化的绑定集合
      */
     public static <T> Collection<T> getInstances(Class<T> clazz) {
         List<T> instances = new ArrayList<>();
@@ -152,21 +155,21 @@ public class GuiceContext {
     }
 
     /**
-     * \u83b7\u53d6\u73af\u5883\u5c5e\u6027
+     * 获取环境属性。
      *
-     * @param key \u5c5e\u6027\u540d\u79f0
-     * @return \u5c5e\u6027\u503c\uff0c\u7f3a\u5931\u65f6\u4e3a\u7a7a
+     * @param key 属性名称
+     * @return 属性值，缺失时为空
      */
     public static String getProperty(String key) {
         return getProperty(key, null);
     }
 
     /**
-     * \u83b7\u53d6\u73af\u5883\u5c5e\u6027\uff08\u5e26\u9ed8\u8ba4\u503c\uff09
+     * 获取环境属性（带默认值）。
      *
-     * @param key \u5c5e\u6027\u540d\u79f0
-     * @param defaultValue \u7f3a\u5931\u65f6\u7684\u9ed8\u8ba4\u503c
-     * @return \u5c5e\u6027\u503c\u6216\u9ed8\u8ba4\u503c
+     * @param key          属性名称
+     * @param defaultValue 缺失时的默认值
+     * @return 属性值或默认值
      */
     public static String getProperty(String key, String defaultValue) {
         // 优先从系统属性获取
@@ -188,36 +191,36 @@ public class GuiceContext {
     }
 
     /**
-     * \u8bbe\u7f6e\u81ea\u5b9a\u4e49\u5c5e\u6027
+     * 设置自定义属性。
      *
-     * @param key \u5c5e\u6027\u540d\u79f0
-     * @param value \u5c5e\u6027\u503c
+     * @param key   属性名称
+     * @param value 属性值
      */
     public static void setAttribute(String key, Object value) {
         ATTRIBUTES.put(key, value);
     }
 
     /**
-     * \u83b7\u53d6\u81ea\u5b9a\u4e49\u5c5e\u6027
+     * 获取自定义属性。
      *
-     * @param key \u5c5e\u6027\u540d\u79f0
-     * @return \u5c5e\u6027\u503c\uff0c\u7f3a\u5931\u65f6\u4e3a\u7a7a
+     * @param key 属性名称
+     * @return 属性值，缺失时为空
      */
     public static Object getAttribute(String key) {
         return ATTRIBUTES.get(key);
     }
 
     /**
-     * \u5224\u65ad Injector \u662f\u5426\u5df2\u521d\u59cb\u5316
+     * 判断 Injector 是否已初始化。
      *
-     * @return \u5df2\u521d\u59cb\u5316\u65f6\u4e3a true
+     * @return 已初始化时为 true
      */
     public static boolean isInitialized() {
         return Objects.nonNull(injector);
     }
 
     /**
-     * 清理全局 Injector 与运行期属性，供运行时关闭和测试隔离使用。
+     * 清理全局 Injector 与运行期属性。
      */
     public static synchronized void clear() {
         injector = null;
@@ -237,9 +240,9 @@ public class GuiceContext {
     }
 
     /**
-     * \u83b7\u53d6\u6ce8\u5165\u5668\u4e2d\u6240\u6709\u7ed1\u5b9a\u7684\u7c7b\u578b
+     * 获取注入器中所有绑定的类型。
      *
-     * @return \u6240\u6709\u7ed1\u5b9a\u7c7b\u578b
+     * @return 所有绑定类型
      */
     public static Set<Class<?>> getBoundTypes() {
         Set<Class<?>> types = new HashSet<>();

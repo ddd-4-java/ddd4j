@@ -9,6 +9,9 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Quarkus 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.runtime.Startup
 @jakarta.inject.Singleton

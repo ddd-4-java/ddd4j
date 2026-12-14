@@ -22,27 +22,43 @@ import lombok.Setter;
  * LMAX RingBuffer 中承载的 ddd4j 消息事件。
  *
  * <p>该事件模型由 ddd4j 自己维护，确保本地消息模块不依赖未发布的扩展库。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter
 public class DisruptorEvent {
 
-    /** \u4f5c\u4e3a\u7269\u7406\u4e3b\u9898\u540d\u524d\u7f00\u4f7f\u7528\u7684\u547d\u540d\u7a7a\u95f4\u3002 */
+    /**
+     * 作为物理主题名前缀使用的命名空间。
+     */
     private String namespace;
-    /** \u6d88\u606f\u6295\u9012\u6216\u8ba2\u9605\u7684\u4e3b\u9898\u3002 */
+    /**
+     * 消息投递或订阅的主题。
+     */
     private String topic;
-    /** \u6d88\u606f\u7684\u8def\u7531\u6807\u7b7e\u3002 */
+    /**
+     * 消息的路由标签。
+     */
     private String tag;
-    /** \u6d88\u606f\u6807\u8bc6\u3002 */
+    /**
+     * 消息标识。
+     */
     private String messageId;
-    /** \u6d88\u606f\u8f6c\u79fb\u6216\u53d1\u9001\u65f6\u4f7f\u7528\u7684\u5e8f\u5217\u5316\u8d1f\u8f7d\u3002 */
+    /**
+     * 消息转移或发送时使用的序列化负载。
+     */
     private Object payload;
-    /** \u5f53\u524d\u4e8b\u4ef6\u5728 Disruptor \u73af\u5f62\u7f13\u51b2\u533a\u4e2d\u7684\u5e8f\u53f7\u3002 */
+    /**
+     * 当前事件在 Disruptor 环形缓冲区中的序号。
+     */
     private long sequence;
 
     /**
-     * 获取值。
-     * @return 结果字符串。
+     * 拼接消息的路由表达式。
+     *
+     * @return 由命名空间、主题和标签组成的路由表达式
      */
     public String getRouteExpression() {
         StringBuilder route = new StringBuilder();

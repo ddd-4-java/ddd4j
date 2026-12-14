@@ -18,6 +18,9 @@ import java.io.Serializable;
 
 /**
  * 实体类型的稳定标识。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface EntityType extends Serializable {
 

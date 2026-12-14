@@ -17,23 +17,31 @@ package io.ddd4j.extension.pf4j.exception;
 import org.pf4j.PluginRuntimeException;
 
 /**
- * 类型说明。
+ * 插件（或插件扩展点）调用失败时抛出的运行时异常。
+ *
+ * <p>携带出错的插件 ID 与扩展点 ID，便于定位失败来源。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 @SuppressWarnings("serial")
 public class PluginInvokeException extends PluginRuntimeException {
 
-    /** \u51fa\u9519\u7684\u63d2\u4ef6 ID\u3002 */
+    /**
+     * 出错的插件 ID。
+     */
     private String pluginId;
 
-    /** \u51fa\u9519\u7684\u6269\u5c55\u70b9 ID\u3002 */
+    /**
+     * 出错的扩展点 ID。
+     */
     private String extensionId;
 
     /**
-     * \u6784\u9020\u63d2\u4ef6\u7ea7\u8c03\u7528\u5f02\u5e38\u3002
-     * @param pluginId \u51fa\u9519\u7684\u63d2\u4ef6 ID
-     * @param cause \u5e95\u5c42\u5f02\u5e38
+     * 构造插件级调用异常。
+     *
+     * @param pluginId 出错的插件 ID
+     * @param cause    底层异常
      */
     public PluginInvokeException(String pluginId, Throwable cause) {
         super("Plugin '" + pluginId + "' invoke error.", cause);
@@ -41,10 +49,11 @@ public class PluginInvokeException extends PluginRuntimeException {
     }
 
     /**
-     * \u6784\u9020\u6269\u5c55\u70b9\u7ea7\u8c03\u7528\u5f02\u5e38\u3002
-     * @param pluginId \u51fa\u9519\u7684\u63d2\u4ef6 ID
-     * @param extensionId \u51fa\u9519\u7684\u6269\u5c55\u70b9 ID
-     * @param cause \u5e95\u5c42\u5f02\u5e38
+     * 构造扩展点级调用异常。
+     *
+     * @param pluginId    出错的插件 ID
+     * @param extensionId 出错的扩展点 ID
+     * @param cause       底层异常
      */
     public PluginInvokeException(String pluginId, String extensionId, Throwable cause) {
         super("Plugin '" + pluginId + "' extensionId '" + extensionId + "' invoke error.", cause);
@@ -53,16 +62,18 @@ public class PluginInvokeException extends PluginRuntimeException {
     }
 
     /**
-     * 获取值。
-     * @return 结果字符串。
+     * 获取出错的插件 ID。
+     *
+     * @return 插件 ID
      */
     public String getPluginId() {
         return pluginId;
     }
 
     /**
-     * 获取值。
-     * @return 结果字符串。
+     * 获取出错的扩展点 ID。
+     *
+     * @return 扩展点 ID；插件级异常时为 {@code null}
      */
     public String getExtensionId() {
         return extensionId;

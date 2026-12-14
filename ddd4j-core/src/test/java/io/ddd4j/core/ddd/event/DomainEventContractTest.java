@@ -16,10 +16,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 三线共同的领域事件类型、因果关系与策略过滤契约。 */
+/**
+ * 三线共同的领域事件类型、因果关系与策略过滤契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class DomainEventContractTest {
 
-    /** \u9a8c\u8bc1<code>first.getEventType().asString()</code> \u7b49\u4e8e <code>"TestEvent"</code>\uff0c<code>second.getEventType()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>first.getEventType()</code>\uff0c<code>first.getCausationId()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>first.getEventType().asString()</code> 等于 <code>"TestEvent"</code>，<code>second.getEventType()</code> 与…为同一实例 <code>first.getEventType()</code>，<code>first.getCausationId()</code>为空。
+     */
     @Test
     void eventTypeAndSourceAreDerivedFromTheEventClassAndPath() {
         TestEvent first = new TestEvent("order-1");
@@ -35,7 +42,9 @@ class DomainEventContractTest {
         assertNull(first.getCausationId());
     }
 
-    /** \u9a8c\u8bc1<code>child.getCorrelationId()</code> \u7b49\u4e8e <code>original.getEventId()</code>\uff0c<code>child.getCausationId()</code> \u7b49\u4e8e <code>original.getEventId()</code>\uff0c<code>grandchild.getCausationId()</code> \u7b49\u4e8e <code>child.getEventId()</code>\u3002 */
+    /**
+     * 验证<code>child.getCorrelationId()</code> 等于 <code>original.getEventId()</code>，<code>child.getCausationId()</code> 等于 <code>original.getEventId()</code>，<code>grandchild.getCausationId()</code> 等于 <code>child.getEventId()</code>。
+     */
     @Test
     void chainedEventKeepsTheOriginalCorrelationAndImmediateCause() {
         TestEvent original = new TestEvent("order-1");
@@ -48,7 +57,9 @@ class DomainEventContractTest {
         assertEquals(child.getEventId(), grandchild.getCausationId());
     }
 
-    /** \u9a8c\u8bc1<code>event.supports("paid")</code>\u4e3a\u5047\uff0c<code>event.supports("created", "paid")</code>\u4e3a\u771f\uff0c<code>event.supports()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>event.supports("paid")</code>为假，<code>event.supports("created", "paid")</code>为真，<code>event.supports()</code>为假。
+     */
     @Test
     void strategyKeysRequireAnIntersection() {
         TestEvent event = new TestEvent("order-1");
@@ -61,21 +72,28 @@ class DomainEventContractTest {
         assertFalse(event.supports());
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u9886\u57df\u4e8b\u4ef6\uff0c\u7528\u4e8e\u63a7\u5236\u4e8b\u4ef6\u7c7b\u578b\u548c\u8d1f\u8f7d\u3002 */
+    /**
+     * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class TestEvent extends DomainEvent<StringEntityId> {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>TestEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param entityId \u7528\u4e8e\u521d\u59cb\u5316 <code>TestEvent</code> \u7684 <code>String</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>TestEvent</code> 测试夹具。
+         *
+         * @param entityId 用于初始化 <code>TestEvent</code> 的 <code>String</code> 值
          */
         private TestEvent(String entityId) {
             super(entityId);
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>TestEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param entityId \u7528\u4e8e\u521d\u59cb\u5316 <code>TestEvent</code> \u7684 <code>String</code> \u503c
-         * @param respondTo \u7528\u4e8e\u521d\u59cb\u5316 <code>TestEvent</code> \u7684 <code>Event</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>TestEvent</code> 测试夹具。
+         *
+         * @param entityId  用于初始化 <code>TestEvent</code> 的 <code>String</code> 值
+         * @param respondTo 用于初始化 <code>TestEvent</code> 的 <code>Event</code> 值
          */
         private TestEvent(String entityId, Event respondTo) {
             super(new EntityIdPath(new StringEntityId(entityId)), respondTo);

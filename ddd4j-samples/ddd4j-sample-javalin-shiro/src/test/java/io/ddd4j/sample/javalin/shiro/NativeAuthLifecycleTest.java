@@ -15,8 +15,8 @@ import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.context.GuiceContext;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.projection.GuiceViewManager;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
 import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
@@ -45,6 +45,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>NativeAuthLifecycle</code> 在<code>restoresCallerBindings</code>、<code>closeRestoresCallerState</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NativeAuthLifecycleTest {
     /**

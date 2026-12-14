@@ -36,6 +36,7 @@ import java.util.Objects;
  * @param <M> aggregate root type
  * @param <Q> query type
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  * @deprecated prefer business-specific aggregate controllers.
  */
 @Deprecated

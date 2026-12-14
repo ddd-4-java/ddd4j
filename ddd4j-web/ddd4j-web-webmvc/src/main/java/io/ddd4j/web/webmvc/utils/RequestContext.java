@@ -30,6 +30,7 @@ import java.util.*;
  * <p>提供当前 HTTP 请求、URL、参数、请求头等信息的便捷获取方法。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class RequestContext {

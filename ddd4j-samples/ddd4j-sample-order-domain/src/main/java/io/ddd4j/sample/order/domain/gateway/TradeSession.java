@@ -4,6 +4,9 @@ import java.util.function.Function;
 
 /**
  * 一次业务调用内共用同一个数据库事务。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface TradeSession {
     /**
@@ -22,6 +25,9 @@ public interface TradeSession {
 
     /**
      * 以租户为边界组织商品及交易操作的事务端口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface Transactions {
         /**

@@ -35,10 +35,13 @@ import java.util.function.Function;
  * 与运行时 {@link MQListenerBeanPostProcessor} 形成「早期 BFPP + 晚期 BPP」双阶段发现模型。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQListenerClasspathScanner {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>MQListenerClasspathScanner</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>MQListenerClasspathScanner</code> 实例。
+     */
     private MQListenerClasspathScanner() {
     }
 
@@ -70,12 +73,12 @@ public final class MQListenerClasspathScanner {
     }
 
     /**
-     * \u626b\u63cf\u5355\u4e2a\u7c7b\u4e0a\u7684 {@link MQEventListener} \u65b9\u6cd5\u3002
+     * 扫描单个类上的 {@link MQEventListener} 方法。
      *
-     * @param beanName Bean \u540d\u79f0
-     * @param beanClass \u5f85\u626b\u63cf\u7684 Bean \u7c7b\u578b
-     * @param consumer \u53d1\u73b0\u76d1\u542c\u5668\u65b9\u6cd5\u540e\u7684\u56de\u8c03
-     * @return \u5df2\u53d1\u73b0\u7684\u76d1\u542c\u5668\u65b9\u6cd5
+     * @param beanName  Bean 名称
+     * @param beanClass 待扫描的 Bean 类型
+     * @param consumer  发现监听器方法后的回调
+     * @return 已发现的监听器方法
      */
     public static List<Method> scanClass(String beanName, Class<?> beanClass, BiConsumer<String, Method> consumer) {
         List<Method> found = new ArrayList<>();
@@ -93,11 +96,11 @@ public final class MQListenerClasspathScanner {
     }
 
     /**
-     * \u4ece BeanDefinition \u89e3\u6790 Class\u3002
+     * 从 BeanDefinition 解析 Class。
      *
-     * @param beanDefinition Bean \u5b9a\u4e49
-     * @param classLoader \u7528\u4e8e\u52a0\u8f7d Bean \u7c7b\u578b\u7684\u7c7b\u52a0\u8f7d\u5668
-     * @return \u89e3\u6790\u51fa\u7684 Bean \u7c7b\u578b
+     * @param beanDefinition Bean 定义
+     * @param classLoader    用于加载 Bean 类型的类加载器
+     * @return 解析出的 Bean 类型
      */
     public static Class<?> resolveBeanClass(BeanDefinition beanDefinition, ClassLoader classLoader) {
         String className = beanDefinition.getBeanClassName();
@@ -118,9 +121,10 @@ public final class MQListenerClasspathScanner {
     }
 
     /**
-     * \u68c0\u67e5 Bean \u7c7b\u578b\u662f\u5426\u5c5e\u4e8e\u5e94\u8df3\u8fc7\u4e1a\u52a1\u76d1\u542c\u626b\u63cf\u7684\u57fa\u7840\u8bbe\u65bd\u3002
-     * @param clazz \u5f85\u5224\u65ad\u662f\u5426\u4e3a\u57fa\u7840\u8bbe\u65bd\u7684 Bean \u7c7b\u578b
-     * @return \u4e0d\u5e94\u626b\u63cf\u8be5\u7c7b\u7684\u76d1\u542c\u65b9\u6cd5\u65f6\u8fd4\u56de true
+     * 检查 Bean 类型是否属于应跳过业务监听扫描的基础设施。
+     *
+     * @param clazz 待判断是否为基础设施的 Bean 类型
+     * @return 不应扫描该类的监听方法时返回 true
      */
     private static boolean isInfrastructureClass(Class<?> clazz) {
         String name = clazz.getName();

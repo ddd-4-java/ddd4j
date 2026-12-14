@@ -60,10 +60,17 @@ import static org.mockito.Mockito.when;
 
 /**
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
 
-    /** 验证请求的首选应答语言进入领域消息解析。 */
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
     @Test
     void resolvesPreferredRequestLanguage() throws Exception {
         assertRequestLanguage();
@@ -85,13 +92,20 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class VertxContractClient implements WebContractClient {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
+        /**
+         * 用于发送 HTTP 请求的客户端。
+         */
         private final HttpClient httpClient;
 
         /**
@@ -125,11 +139,12 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>httpClient.send()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param request \u5f85\u4ea4\u7ed9\u88ab\u6d4b\u670d\u52a1\u5904\u7406\u7684\u8bf7\u6c42
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>httpClient.send(request, HttpResponse.BodyHandlers.ofString())</code>
-         * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
-         * @throws InterruptedException \u7b49\u5f85\u6d4b\u8bd5\u64cd\u4f5c\u65f6\u88ab\u4e2d\u65ad
+         * 通过 <code>httpClient.send()</code> 取得当前测试需要的结果。
+         *
+         * @param request 待交给被测服务处理的请求
+         * @return 当前测试使用的结果，取自 <code>httpClient.send(request, HttpResponse.BodyHandlers.ofString())</code>
+         * @throws IOException          读取或写入测试数据时发生 I/O 错误
+         * @throws InterruptedException 等待测试操作时被中断
          */
         private HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
             try {
@@ -140,9 +155,10 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>VertxContractClient</code> \u5b9e\u4f8b\u3002
-         * @param httpClient \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef
-         * @param port <code>port</code> \u5b57\u6bb5
+         * 用给定值初始化 <code>VertxContractClient</code> 实例。
+         *
+         * @param httpClient 用于发送 HTTP 请求的客户端
+         * @param port       <code>port</code> 字段
          */
         @JsonCreator()
         private VertxContractClient(@JsonProperty("httpClient") HttpClient httpClient, @JsonProperty("port") int port) {
@@ -151,8 +167,9 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u8bfb\u53d6\u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002
-         * @return \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef
+         * 读取用于发送 HTTP 请求的客户端。
+         *
+         * @return 用于发送 HTTP 请求的客户端
          */
         @JsonProperty("httpClient")
         public HttpClient httpClient() {
@@ -160,8 +177,9 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>port</code> \u5b57\u6bb5\u3002
-         * @return <code>port</code> \u5b57\u6bb5
+         * 读取<code>port</code> 字段。
+         *
+         * @return <code>port</code> 字段
          */
         @JsonProperty("port")
         public int port() {
@@ -318,7 +336,7 @@ class Ddd4jVertxWebContractTest extends AbstractWebContractTest {
      * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
      *
      * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
-     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
         private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {

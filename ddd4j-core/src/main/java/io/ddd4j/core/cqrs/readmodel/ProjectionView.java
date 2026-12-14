@@ -26,41 +26,41 @@ import java.util.Collection;
 public interface ProjectionView<E> {
 
     /**
-     * \u89c6\u56fe\u540d\u79f0\u3002
+     * 视图名称。
      *
-     * @return \u89c6\u56fe\u540d\u79f0
+     * @return 视图名称
      */
     String getName();
 
     /**
-     * \u6295\u5f71\u6d41 ID\u3002\u9ed8\u8ba4\u4f7f\u7528\u89c6\u56fe\u540d\u79f0\u3002
+     * 投影流 ID。默认使用视图名称。
      *
-     * @return \u6295\u5f71\u6d41\u6807\u8bc6
+     * @return 投影流标识
      */
     default String getStreamId() {
         return getName();
     }
 
     /**
-     * \u5b9a\u65f6\u8c03\u5ea6 CRON \u8868\u8fbe\u5f0f\u3002
+     * 定时调度 CRON 表达式。
      *
-     * @return \u5b9a\u65f6\u8c03\u5ea6\u8868\u8fbe\u5f0f
+     * @return 定时调度表达式
      */
     String getCron();
 
     /**
-     * \u5355\u6b21\u8bfb\u53d6\u4e8b\u4ef6\u6570\u91cf\u3002
+     * 单次读取事件数量。
      *
-     * @return \u5355\u6b21\u8bfb\u53d6\u7684\u4e8b\u4ef6\u6570\u91cf
+     * @return 单次读取的事件数量
      */
     default int getChunkSize() {
         return 100;
     }
 
     /**
-     * \u672c\u89c6\u56fe\u5173\u6ce8\u7684\u4e8b\u4ef6\u7c7b\u578b\u3002
+     * 本视图关注的事件类型。
      *
-     * @return \u89c6\u56fe\u5173\u6ce8\u7684\u4e8b\u4ef6\u7c7b\u578b\u96c6\u5408
+     * @return 视图关注的事件类型集合
      */
     Collection<String> getEventTypes();
 

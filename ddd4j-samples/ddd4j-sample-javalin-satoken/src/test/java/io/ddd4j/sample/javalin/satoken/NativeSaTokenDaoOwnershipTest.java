@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>NativeSaTokenDaoOwnership</code> 在 <code>closingReleasesOwnedDao</code>、<code>startupPreservesFailure</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeSaTokenDaoOwnershipTest {
@@ -182,6 +185,9 @@ class NativeSaTokenDaoOwnershipTest {
 
     /**
      * 记录 DAO 操作，供测试验证调用次数或参数。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TrackingDao extends SaTokenDaoDefaultImpl {
         /**

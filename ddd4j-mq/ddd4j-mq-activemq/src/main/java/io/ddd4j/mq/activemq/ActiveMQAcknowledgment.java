@@ -25,12 +25,13 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * ActiveMQ Artemis (JMS) 手动确认映射实现。
+ * ActiveMQ Classic (JMS) 手动确认映射实现。
  *
  * <p>包装了 {@link Session} 和 JMS 消息；{@link #ack()} / {@link #nack(boolean)} 方法映射到
  * {@code Session.recover()} 和 JMS {@code Message.acknowledge()} 操作。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ActiveMQAcknowledgment implements Acknowledgment {
 
@@ -68,7 +69,7 @@ public class ActiveMQAcknowledgment implements Acknowledgment {
      */
     private final String correlationId;
     /**
-     * \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002
+     * 记录已确认消息的状态或结果。
      */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
@@ -252,11 +253,11 @@ public class ActiveMQAcknowledgment implements Acknowledgment {
     }
 
     /**
-     * 确保确认操作只执行一次，防止重复 ack/nack。
+     * 执行一次原生消息确认动作，代理调用失败时释放确认标记。
      *
-     * @param op 要执行的 IO 操作
-     * @throws UnsupportedOperationException 如果消息已被确认
-     * @throws IllegalStateException         如果确认操作失败
+     * @param op 待执行的代理确认或拒绝动作
+     * @throws UnsupportedOperationException 当前消息的确认机会已被占用
+     * @throws IllegalStateException         原生代理调用失败
      */
     private void runOnce(IoOperation op) {
         if (!acknowledged.compareAndSet(false, true)) {
@@ -274,6 +275,9 @@ public class ActiveMQAcknowledgment implements Acknowledgment {
 
     /**
      * JMS IO 操作函数式接口，用于包装可能抛出 {@link JMSException} 的操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     private interface IoOperation {

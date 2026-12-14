@@ -19,15 +19,18 @@ import java.io.IOException;
 
 /**
  * Framework-neutral port for resolving logos and frame images.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface QrCodeResourceResolver {
 
     /**
-     * 按资源定位符解析出图片。
+     * 解析外框图像或 Logo 资源。
      *
-     * @param location 资源定位符（路径、URL 或 classpath 位置）
-     * @return 解析得到的图片
-     * @throws IOException 资源不存在或读取失败时抛出
+     * @param location 资源位置
+     * @return 已解析图像
+     * @throws IOException 资源读取失败时
      */
     BufferedImage resolve(String location) throws IOException;
 }

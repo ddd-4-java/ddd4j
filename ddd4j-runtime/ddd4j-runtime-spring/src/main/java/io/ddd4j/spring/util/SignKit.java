@@ -40,12 +40,14 @@ import java.util.TreeMap;
 public class SignKit {
 
     /**
-     * 1\u3001\u83b7\u53d6\u5bc6\u94a5
-     * @param appId \u5ba2\u6237\u7aefid
-     * @param appVersion \u7248\u672c\u53f7
-     * @param appChannel \u6e20\u9053
-     * @param fixedSecret \u56fa\u5b9a\u5bc6\u94a5
-     * @return \u5bc6\u94a5
+     * 1、获取密钥
+     *
+     * @param appId       客户端id
+     * @param appVersion  版本号
+     * @param appChannel  渠道
+     * @param fixedSecret 固定密钥
+     * @return 密钥
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      */
     public static String salt(String appId, String appVersion, String appChannel, String fixedSecret) {
         String originStr = appId + appVersion + appChannel + fixedSecret;
@@ -62,7 +64,7 @@ public class SignKit {
      * @param body     方法体
      * @param salt     密钥
      * @return 签名原文
-     * @throws UnsupportedEncodingException
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     protected static String signOrigin(String token, MultiValueMap<String, String> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -102,13 +104,14 @@ public class SignKit {
     }
 
     /**
-     * 生成签名。
-     * @param token 访问令牌。
-     * @param formData formData 参数。
-     * @param body 字符串参数。
-     * @param salt 字符串参数。
-     * @return 结果字符串。
-     * @throws UnsupportedEncodingException 出现异常时抛出。
+     * 对多值表单请求计算签名。
+     *
+     * @param token    请求令牌
+     * @param formData 表单参数
+     * @param body     请求体
+     * @param salt     签名盐值
+     * @return 请求签名
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static String sign(String token, MultiValueMap<String, String> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -129,18 +132,18 @@ public class SignKit {
     }
 
     /**
-     * \u6267\u884c\u9a8c\u8bc1\u3002
-     * @param token \u8bbf\u95ee\u4ee4\u724c\u3002
-     * @param appId \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param appVersion \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param appChannel \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param fixedSecret \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param clientSign \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param params \u53c2\u6570\u6570\u7ec4\u3002
-     * @param body \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @return \u5224\u65ad\u7ed3\u679c\u3002
+     * 校验多值表单请求的客户端签名。
      *
-     * @throws UnsupportedEncodingException \u8bf7\u6c42\u53c2\u6570\u7f16\u7801\u5931\u8d25\u65f6\u629b\u51fa
+     * @param token       请求令牌
+     * @param appId       应用标识
+     * @param appVersion  应用版本
+     * @param appChannel  应用渠道
+     * @param fixedSecret 固定密钥
+     * @param clientSign  客户端签名
+     * @param params      表单参数
+     * @param body        请求体
+     * @return 签名是否匹配
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static boolean verify(String token, String appId, String appVersion, String appChannel,
                                  String fixedSecret, String clientSign, MultiValueMap<String, String> params, String body)
@@ -161,7 +164,7 @@ public class SignKit {
      * @param body     方法体
      * @param salt     密钥
      * @return 签名原文
-     * @throws UnsupportedEncodingException
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     protected static String signOrigin(String token, Map<String, String[]> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -179,10 +182,6 @@ public class SignKit {
                     params.put(key, values[0]);
                 }
             });
-/**
- * params.forEach() 方法。
- * @param } } 参数。
- */
 
             params.forEach((key, value) -> {
                 if (StringUtils.isEmpty(value)) {
@@ -201,22 +200,18 @@ public class SignKit {
 
         String signOrigin = URLEncoder.encode(requestData.toString(), StandardCharsets.UTF_8.name());
 
-        /**
-         * DigestUtils.md5DigestAsHex() 方法。
-         * @param signOrigin.getBytes() signOrigin.getBytes() 参数。
-         * @return 方法执行结果。
-         */
         return DigestUtils.md5DigestAsHex(signOrigin.getBytes());
     }
 
     /**
-     * 生成签名。
-     * @param token 访问令牌。
-     * @param formData 属性映射。
-     * @param body 字符串参数。
-     * @param salt 字符串参数。
-     * @return 结果字符串。
-     * @throws UnsupportedEncodingException 出现异常时抛出。
+     * 对数组值表单请求计算签名。
+     *
+     * @param token    请求令牌
+     * @param formData 表单参数
+     * @param body     请求体
+     * @param salt     签名盐值
+     * @return 请求签名
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static String sign(String token, Map<String, String[]> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -237,18 +232,18 @@ public class SignKit {
     }
 
     /**
-     * \u6267\u884c\u9a8c\u8bc1\u3002
-     * @param token \u8bbf\u95ee\u4ee4\u724c\u3002
-     * @param appId \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param appVersion \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param appChannel \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param fixedSecret \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param clientSign \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @param formData \u5c5e\u6027\u6620\u5c04\u3002
-     * @param body \u5b57\u7b26\u4e32\u53c2\u6570\u3002
-     * @return \u5224\u65ad\u7ed3\u679c\u3002
+     * 校验数组值表单请求的客户端签名。
      *
-     * @throws UnsupportedEncodingException \u8bf7\u6c42\u53c2\u6570\u7f16\u7801\u5931\u8d25\u65f6\u629b\u51fa
+     * @param token       请求令牌
+     * @param appId       应用标识
+     * @param appVersion  应用版本
+     * @param appChannel  应用渠道
+     * @param fixedSecret 固定密钥
+     * @param clientSign  客户端签名
+     * @param formData    表单参数
+     * @param body        请求体
+     * @return 签名是否匹配
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static boolean verify(String token, String appId, String appVersion, String appChannel,
                                  String fixedSecret, String clientSign, Map<String, String[]> formData, String body)
@@ -262,9 +257,10 @@ public class SignKit {
     }
 
     /**
-     * main() 方法。
-     * @param args 命令行参数。
-     * @throws Exception 执行过程中出现异常时抛出。
+     * 输出签名与校验示例。
+     *
+     * @param args 命令行参数
+     * @throws Exception 示例执行失败时抛出
      */
     public static void main(String[] args) throws Exception {
 

@@ -35,6 +35,8 @@ public interface ViewScheduler {
      * 注册一个定时任务。
      *
      * @param viewName 视图名称（用于日志 / 调试）
+     *                 <p>轻量平台共用 {@link ProjectionCron} 的六段数值规则，使用平台既有时区计算下一时间。
+     *                 原生平台额外方言由对应适配层显式校验，不得静默转换。线程和任务异常策略由平台负责。
      * @param cron     CRON 表达式
      * @param task     要执行的任务
      * @return 任务句柄，可用于取消
@@ -43,17 +45,20 @@ public interface ViewScheduler {
 
     /**
      * 视图调度任务句柄。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface ViewScheduleHandle {
         /**
-         * 取消任务。
+         * 幂等取消后续执行，不保证中断已经运行的任务。
          */
         void cancel();
 
         /**
-         * \u5224\u65ad\u4efb\u52a1\u662f\u5426\u4ecd\u5904\u4e8e\u6d3b\u8dc3\u72b6\u6001\u3002
+         * 判断任务是否仍处于活跃状态。
          *
-         * @return \u8c03\u5ea6\u5668\u6b63\u5728\u8fd0\u884c\u65f6\u4e3a true
+         * @return 调度器正在运行时为 true
          */
         boolean isActive();
     }

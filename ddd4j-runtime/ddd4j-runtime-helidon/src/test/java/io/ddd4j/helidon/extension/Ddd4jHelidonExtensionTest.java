@@ -14,16 +14,15 @@
  */
 package io.ddd4j.helidon.extension;
 
-import io.ddd4j.runtime.testkit.RuntimeFixtures;
-
-import io.ddd4j.helidon.subject.HelidonSubjectProvider;
-import io.ddd4j.helidon.i18n.HelidonI18nProvider;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.helidon.i18n.HelidonI18nProvider;
+import io.ddd4j.helidon.subject.HelidonSubjectProvider;
+import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import jakarta.enterprise.context.spi.CreationalContext;
 import jakarta.enterprise.inject.spi.*;
 import jakarta.enterprise.inject.spi.configurator.BeanConfigurator;
@@ -43,6 +42,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>Ddd4jHelidonExtension</code> 在<code>startInitializesRuntime</code>、<code>stopClosesRuntime</code>、<code>stopIsSafe</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class Ddd4jHelidonExtensionTest {
@@ -216,6 +218,9 @@ class Ddd4jHelidonExtensionTest {
 
 /**
  * 覆盖 Helidon 扩展发现 Bean、获取引用和清理资源的分支。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jHelidonExtensionBeanBranchTest {
 

@@ -19,7 +19,7 @@ package io.ddd4j.core.cache;
  *
  * <p>对应 Memcached 协议中的 {@code gets} 命令响应。
  *
- * <h2>版本号语义</h2>
+ * <p><b>版本号语义</b></p>
  * <ul>
  *   <li><b>Memcached</b>：{@link #version()} 返回原生 cas 版本号（真实乐观锁 token）</li>
  *   <li><b>Redis（Jedis/Lettuce/Redisson）</b>：{@link #version()} 返回 -1（Redis 无版本号概念，CAS 基于"值比较"而非"版本号比较"）</li>
@@ -36,17 +36,17 @@ package io.ddd4j.core.cache;
 public interface GetsResponse<V> {
 
     /**
-     * \u7f13\u5b58 key\u3002
+     * 缓存 key。
      *
-     * @return \u7f13\u5b58\u952e
+     * @return 缓存键
      */
     String key();
 
     /**
-     * \u7f13\u5b58\u5f53\u524d\u503c\u3002
-     *  <p>\u9996\u6b21\u5199\u5165\uff08key \u4e0d\u5b58\u5728\uff09\u65f6\u4e3a {@code null}\u3002
+     * 缓存当前值。
+     * <p>首次写入（key 不存在）时为 {@code null}。
      *
-     * @return \u7f13\u5b58\u5f53\u524d\u503c\uff0c\u9996\u6b21\u5199\u5165\u65f6\u4e3a null
+     * @return 缓存当前值，首次写入时为 null
      */
     V value();
 

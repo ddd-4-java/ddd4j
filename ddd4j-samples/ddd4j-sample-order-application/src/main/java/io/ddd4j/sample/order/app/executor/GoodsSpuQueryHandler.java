@@ -6,10 +6,17 @@ import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
 import io.ddd4j.sample.order.domain.model.GoodsSpu;
 import lombok.RequiredArgsConstructor;
 
-/** 处理租户内商品查询。 */
+/**
+ * 处理租户内商品查询。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @RequiredArgsConstructor
 public final class GoodsSpuQueryHandler implements QueryHandler<GoodsSpuQuery, GoodsSpu> {
-    /** \u67e5\u8be2\u5546\u54c1\u805a\u5408\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 查询商品聚合的应用服务。
+     */
     private final CatalogService service;
 
     /**

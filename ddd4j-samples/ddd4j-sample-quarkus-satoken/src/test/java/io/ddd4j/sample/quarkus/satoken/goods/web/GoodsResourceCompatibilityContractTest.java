@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 旧商品 Java 入口复用真实 CDI 查询资源，同时保持每个 GET 路径只有一个绑定。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(io.ddd4j.sample.quarkus.satoken.GoodsStandaloneProfile.class)

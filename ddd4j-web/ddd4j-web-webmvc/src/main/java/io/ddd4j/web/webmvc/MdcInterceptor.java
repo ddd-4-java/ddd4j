@@ -29,15 +29,17 @@ import java.util.UUID;
  * <p>在请求处理前将请求 ID、URL、客户端地址等信息注入 MDC，请求完成后清理。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class MdcInterceptor implements HandlerInterceptor {
 
     /**
-     * preHandle() 方法。
-     * @param request 请求对象。
-     * @param response 响应对象。
-     * @param handler 处理器。
-     * @return 判断结果。
+     * 把当前请求的标识和路径信息写入日志 MDC。
+     *
+     * @param request  当前进入调用链的 HTTP 请求
+     * @param response 当前准备写出的 HTTP 响应
+     * @param handler  MVC 当前匹配的请求处理器
+     * @return 允许继续处理当前请求时返回 true
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
@@ -57,11 +59,12 @@ public class MdcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * afterCompletion() 方法。
-     * @param request 请求对象。
-     * @param response 响应对象。
-     * @param handler 处理器。
-     * @param exception exception 参数。
+     * 清除当前 MVC 请求线程留下的 MDC 值。
+     *
+     * @param request   当前进入调用链的 HTTP 请求
+     * @param response  当前准备写出的 HTTP 响应
+     * @param handler   MVC 当前匹配的请求处理器
+     * @param exception 当前请求处理时抛出的异常
      */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception exception) {

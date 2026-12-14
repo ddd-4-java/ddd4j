@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 三线地理编码在各自 HTTP 客户端下的本地协议与结果契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GeoBaiduHttpContractTest {
 

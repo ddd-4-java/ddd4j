@@ -15,45 +15,47 @@
 package io.ddd4j.data.event.store.jpa.entity;
 
 import io.ddd4j.core.constant.EventStoreConstants;
+import io.ddd4j.data.jpa.entity.TenantAwareEntity;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 
 /**
- * 事件存储 JPA 实体——映射统一 schema {@code DDD4J_EVENT_STORE}。
- *
- * <p>主键为 {@code (aggregate_type, aggregate_id, version)} 复合键，
- * {@code position} 全局单调递增且唯一。
- * 与 R2DBC 模块共用同一张表，保证跨运行时数据一致性。
+ * 事件历史行继承租户、雪花 ID 和审计映射。流内版本与全表位置分别受唯一约束保护。
+ * 已持久化的事件只能读取，回滚和重放都不能改写历史。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.0
+ * @since 2.0.x
  */
 @Entity
 @Table(name = EventStoreConstants.TABLE_NAME, uniqueConstraints = {
+        @UniqueConstraint(name = "uk_event_store_stream_version", columnNames = {
+                "tenant_id", EventStoreConstants.COLUMN_AGGREGATE_TYPE,
+                EventStoreConstants.COLUMN_AGGREGATE_ID, EventStoreConstants.COLUMN_VERSION}),
         @UniqueConstraint(name = "uk_event_store_position", columnNames = EventStoreConstants.COLUMN_POSITION)
 })
 @IdClass(StoredEventEntityId.class)
-public class StoredEventEntity {
+@AttributeOverride(name = "tenantId", column = @Column(name = "tenant_id", nullable = false, length = 32))
+public class StoredEventEntity extends TenantAwareEntity {
 
     /**
      * 用于区分聚合类型的逻辑名称。
      */
-    @Id
     @Column(name = EventStoreConstants.COLUMN_AGGREGATE_TYPE, nullable = false, length = 255)
     private String aggregateType;
 
     /**
      * 事件所属聚合根的标识。
      */
-    @Id
     @Column(name = EventStoreConstants.COLUMN_AGGREGATE_ID, nullable = false, length = 255)
     private String aggregateId;
 
     /**
      * 当前事件在所属聚合流中的版本。
      */
-    @Id
     @Column(name = EventStoreConstants.COLUMN_VERSION, nullable = false)
     private long version;
 
@@ -103,6 +105,34 @@ public class StoredEventEntity {
      * 创建空的StoredEventEntity实例，供 JPA 或序列化框架使用。
      */
     public StoredEventEntity() {
+    }
+
+    /**
+     * 为待追加的事件行指定所属租户。
+     *
+     * @param tenantId 本次追加所属的租户
+     */
+    public StoredEventEntity(String tenantId) {
+        this.tenantId = tenantId;
+    }
+
+    /**
+     * 与其他事件适配器统一使用 UTC 毫秒审计时间。
+     *
+     * @return 精确到毫秒的 UTC 时间
+     */
+    @Override
+    protected LocalDateTime auditTime() {
+        return LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    /**
+     * 防止直接修改受管实体绕过仓储的只追加限制。
+     */
+    @PreUpdate
+    @PreRemove
+    protected void rejectHistoryChange() {
+        throw new UnsupportedOperationException("Stored events are append-only");
     }
 
     /**

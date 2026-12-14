@@ -17,7 +17,7 @@ package io.ddd4j.spring.projection;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitResult;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitter;
 import io.ddd4j.core.cqrs.readmodel.ProjectionWork;
-import io.ddd4j.data.projection.jpa.JpaProjectionCommitter;
+import io.ddd4j.data.event.store.jpa.JpaProjectionCommitter;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -27,10 +27,19 @@ import java.util.Objects;
 
 /**
  * 使用真实 Spring 事务执行投影条件提交，避免依赖 @Transactional 自调用。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpringProjectionCommitter implements ProjectionCommitter {
 
+    /**
+     * 为消息或投影事务提供实体管理器的工厂。
+     */
     private final EntityManagerFactory entityManagerFactory;
+    /**
+     * 由 Spring 管理事务边界的执行模板。
+     */
     private final TransactionTemplate transactionTemplate;
 
     /**
@@ -48,6 +57,12 @@ public final class SpringProjectionCommitter implements ProjectionCommitter {
 
     /**
      * 在一个 Spring 事务内执行条件提交，任何异常都由事务管理器回滚。
+     *
+     * @param streamId         投影流标识
+     * @param expectedPosition 本批次开始时的期望位置
+     * @param nextPosition     下次从事件存储读取的起点
+     * @param viewWork         与检查点处于同一事务的视图写入操作
+     * @return 本批次成功提交或因位置变化而跳过的结果
      */
     @Override
     public ProjectionCommitResult commit(String streamId, long expectedPosition, long nextPosition,

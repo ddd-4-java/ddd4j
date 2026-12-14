@@ -6,12 +6,19 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u9a8c\u8bc1 <code>GoodsResourceCdiContract</code> \u5728 <code>resourceIsDiscovered</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>GoodsResourceCdiContract</code> 在 <code>resourceIsDiscovered</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(io.ddd4j.sample.quarkus.GoodsStandaloneProfile.class)
 class GoodsResourceCdiContractTest {
 
-    /** \u9a8c\u8bc1<code>Arc.container().instance(GoodsResource.class) .getBean().getScope().getSimpleName()</code> \u7b49\u4e8e <code>"ApplicationScoped"</code>\u3002 */
+    /**
+     * 验证<code>Arc.container().instance(GoodsResource.class) .getBean().getScope().getSimpleName()</code> 等于 <code>"ApplicationScoped"</code>。
+     */
     @Test
     void resourceIsDiscoveredWithApplicationScope() {
         assertEquals("ApplicationScoped", Arc.container().instance(GoodsResource.class)

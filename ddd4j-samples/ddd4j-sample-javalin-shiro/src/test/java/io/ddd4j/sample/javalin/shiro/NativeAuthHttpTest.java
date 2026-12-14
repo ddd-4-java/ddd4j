@@ -42,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 实际 main/start 装配、原生认证和共享订单 HTTP 验收。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeAuthHttpTest {
@@ -109,11 +112,12 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>JavalinShiroApplication.start()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param port \u6d4b\u8bd5\u670d\u52a1\u76d1\u542c\u7684\u672c\u5730\u7aef\u53e3
-     * @param observer \u63a5\u6536\u6d4b\u8bd5\u72b6\u6001\u6216\u6e05\u7406\u7ed3\u679c\u7684\u89c2\u5bdf\u56de\u8c03
-     * @param configure \u4f20\u7ed9 <code>JavalinShiroApplication.start()</code> \u7684 <code>java.util.function.Consumer&lt;io.javalin.config.JavalinConfig&gt;</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>JavalinShiroApplication.start(port, observer, configure, catalog(MYSQL))</code>
+     * 通过 <code>JavalinShiroApplication.start()</code> 取得当前测试需要的结果。
+     *
+     * @param port      测试服务监听的本地端口
+     * @param observer  接收测试状态或清理结果的观察回调
+     * @param configure 传给 <code>JavalinShiroApplication.start()</code> 的 <code>java.util.function.Consumer&lt;io.javalin.config.JavalinConfig&gt;</code> 输入
+     * @return 当前测试使用的结果，取自 <code>JavalinShiroApplication.start(port, observer, configure, catalog(MYSQL))</code>
      */
     private static JavalinShiroApplication.Application start(int port,
                                                              java.util.function.Consumer<Optional<String>> observer,
@@ -504,6 +508,9 @@ class NativeAuthHttpTest {
 
     /**
      * 将 <code>json</code>、<code>base</code>、<code>credentials</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Driver {
         /**

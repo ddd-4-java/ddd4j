@@ -22,19 +22,24 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
+ * 验证 <code>SaTokenSecurityProperties</code> 在<code>validate</code>等操作中的行为契约。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class SaTokenSecurityPropertiesTest {
 
-    /** \u9a8c\u8bc1\u7f3a\u7701\u8ba4\u8bc1\u5b89\u5168\u914d\u7f6e\u53ef\u76f4\u63a5\u901a\u8fc7\u6821\u9a8c\u3002 */
+    /**
+     * 验证缺省认证安全配置可直接通过校验。
+     */
     @Test
     void defaultsAreValid() {
         assertDoesNotThrow(new SaTokenSecurityProperties()::validate);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void validateRejectsInvalidTokenNamespace() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -42,7 +47,9 @@ class SaTokenSecurityPropertiesTest {
         assertThrows(IllegalArgumentException.class, properties::validate);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void validateRejectsInvalidLoginType() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -50,7 +57,9 @@ class SaTokenSecurityPropertiesTest {
         assertThrows(IllegalArgumentException.class, properties::validate);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void validateRejectsNonPositiveTokenTtl() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -58,7 +67,9 @@ class SaTokenSecurityPropertiesTest {
         assertThrows(IllegalArgumentException.class, properties::validate);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void validateRejectsInvalidActiveTimeout() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -66,7 +77,9 @@ class SaTokenSecurityPropertiesTest {
         assertThrows(IllegalArgumentException.class, properties::validate);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void validateRejectsNullAuthenticationMode() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -74,7 +87,9 @@ class SaTokenSecurityPropertiesTest {
         assertThrows(IllegalArgumentException.class, properties::validate);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void validateJwtModeRequiresAudienceAndIssuer() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -89,7 +104,9 @@ class SaTokenSecurityPropertiesTest {
         assertThrows(IllegalArgumentException.class, missingIssuer::validate);
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>properties.setAuthenticationMode()</code>\u3001<code>properties.setJwtSecretKey()</code>\u3001<code>properties.setJwtIssuer()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>properties.setAuthenticationMode()</code>、<code>properties.setJwtSecretKey()</code>、<code>properties.setJwtIssuer()</code>，验证该场景。
+     */
     @Test
     void validateJwtModeAcceptsCompleteConfiguration() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -100,7 +117,9 @@ class SaTokenSecurityPropertiesTest {
         assertDoesNotThrow(properties::validate);
     }
 
-    /** \u9a8c\u8bc1\u9ed8\u8ba4\u547d\u540d\u7a7a\u95f4\u4e0e\u8ba4\u8bc1\u57df\u62fc\u63a5\u6210 ddd4j-token\u3002 */
+    /**
+     * 验证默认命名空间与认证域拼接成 ddd4j-token。
+     */
     @Test
     void tokenNameCombinesNamespaceAndLoginType() {
         assertEquals("ddd4j-token", new SaTokenSecurityProperties().tokenName());

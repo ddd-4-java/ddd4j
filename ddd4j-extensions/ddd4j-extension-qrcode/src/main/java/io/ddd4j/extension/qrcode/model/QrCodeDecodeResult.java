@@ -18,10 +18,15 @@ import lombok.Value;
 
 /**
  * 单个二维码解码结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 public class QrCodeDecodeResult {
 
-    /** \u4ece\u8f93\u5165\u56fe\u50cf\u89e3\u7801\u51fa\u7684\u4e8c\u7ef4\u7801\u6587\u672c\u3002 */
+    /**
+     * 从输入图像解码出的二维码文本。
+     */
     String text;
 }

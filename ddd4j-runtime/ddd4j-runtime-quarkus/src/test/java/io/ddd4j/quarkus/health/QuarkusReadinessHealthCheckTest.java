@@ -22,13 +22,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 类型说明。
+ * 验证 <code>Ddd4jQuarkusReadinessHealthCheck</code> 在<code>shouldMapReadyAndUnavailableReports</code>等操作中的行为契约。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 class QuarkusReadinessHealthCheckTest {
 
-    /** \u9a8c\u8bc1<code>ready.getStatus()</code> \u7b49\u4e8e <code>HealthCheckResponse.Status.UP</code>\uff0c<code>ready.getData().orElseThrow().get("checks")</code> \u7b49\u4e8e <code>1L</code>\uff0c<code>unavailable.getData().orElseThrow().get("checks")</code> \u7b49\u4e8e <code>2L</code>\u3002 */
+    /**
+     * 验证<code>ready.getStatus()</code> 等于 <code>HealthCheckResponse.Status.UP</code>，<code>ready.getData().orElseThrow().get("checks")</code> 等于 <code>1L</code>，<code>unavailable.getData().orElseThrow().get("checks")</code> 等于 <code>2L</code>。
+     */
     @Test
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()

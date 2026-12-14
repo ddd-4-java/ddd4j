@@ -27,13 +27,13 @@ public final class EventStoreConstants {
 
     // ==================== 表名 ====================
     /**
-     * 事件存储统一表名（JPA / R2DBC 共用）。
+     * 五种关系型事件存储共用的表名。
      */
     public static final String TABLE_NAME = "DDD4J_EVENT_STORE";
 
     // ==================== 列名 ====================
     /**
-     * 聚合根标识列名。
+     * 聚合根的类型化标识列名。
      */
     public static final String COLUMN_AGGREGATE_ID = "aggregate_id";
     /**
@@ -69,7 +69,7 @@ public final class EventStoreConstants {
      */
     public static final String COLUMN_TIMESTAMP = "timestamp";
     /**
-     * 聚合类型列名（异步轨道写入；同步轨道留空，可空列保证双轨同表兼容）。
+     * 聚合类型列名，与租户和类型化标识一起确定事件流。
      */
     public static final String COLUMN_AGGREGATE_TYPE = "aggregate_type";
 

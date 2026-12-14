@@ -33,21 +33,31 @@ import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** \u901a\u8fc7 <code>java.util.UUID.randomUUID()</code>\u3001<code>HttpClient.newHttpClient()</code>\u3001<code>start()</code> \u9a8c\u8bc1 <code>MicronautOrderController</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>java.util.UUID.randomUUID()</code>、<code>HttpClient.newHttpClient()</code>、<code>start()</code> 验证 <code>MicronautOrderController</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers
 class MicronautOrderControllerTest {
 
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 MySQL 服务的容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
 
-    /** \u7528\u4e8e\u8bfb\u5199 JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 用于读写 JSON 数据的 Jackson 映射器。
+     */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * \u8c03\u7528 <code>ApplicationContext.run()</code>\u3001<code>MYSQL.getJdbcUrl()</code>\u3001<code>MYSQL.getUsername()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param mode \u4f20\u7ed9 <code>ApplicationContext.run()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>EmbeddedServer</code> \u7ed3\u679c
+     * 调用 <code>ApplicationContext.run()</code>、<code>MYSQL.getJdbcUrl()</code>、<code>MYSQL.getUsername()</code> 执行当前夹具操作。
+     *
+     * @param mode 传给 <code>ApplicationContext.run()</code> 的 <code>String</code> 输入
+     * @return 提供给后续契约断言的 <code>EmbeddedServer</code> 结果
      */
     private static EmbeddedServer start(String mode) {
         return ApplicationContext.run(EmbeddedServer.class, Map.of("micronaut.server.port", -1,
@@ -57,8 +67,9 @@ class MicronautOrderControllerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>objectMapper.readTree(paid.body()).path("orderState").asText()</code> \u7b49\u4e8e <code>"CONFIRMED"</code>\uff0c<code>objectMapper.readTree(found.body()).path("paidAmountCent").asLong()</code> \u7b49\u4e8e <code>2500</code>\uff0c<code>server.getApplicationContext().containsBean(io.ddd4j.core.cqrs.eventstore.EventStore.class)</code>\u4e3a\u5047\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>objectMapper.readTree(paid.body()).path("orderState").asText()</code> 等于 <code>"CONFIRMED"</code>，<code>objectMapper.readTree(found.body()).path("paidAmountCent").asLong()</code> 等于 <code>2500</code>，<code>server.getApplicationContext().containsBean(io.ddd4j.core.cqrs.eventstore.EventStore.class)</code>为假。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void authenticatedAndAnonymousCatalogTradeUseTheSameFourTables() throws Exception {
@@ -101,11 +112,12 @@ class MicronautOrderControllerTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>token</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param client \u7528\u4e8e\u53d1\u51fa\u6d4b\u8bd5\u8bf7\u6c42\u7684\u5ba2\u6237\u7aef
-     * @param baseUrl \u4f20\u7ed9 <code>request()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>token</code>
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 读取 <code>token</code> 供当前测试使用。
+     *
+     * @param client  用于发出测试请求的客户端
+     * @param baseUrl 传给 <code>request()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>token</code>
+     * @throws Exception 处理测试数据的序列化时失败
      */
     private String issueToken(HttpClient client, String baseUrl) throws Exception {
         HttpResponse<String> response = request(client, baseUrl, "POST", "/api/auth/tokens/micronaut-user", null, null, "auth");
@@ -117,16 +129,17 @@ class MicronautOrderControllerTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>client.send()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param client \u7528\u4e8e\u53d1\u51fa\u6d4b\u8bd5\u8bf7\u6c42\u7684\u5ba2\u6237\u7aef
-     * @param baseUrl \u4f20\u7ed9 <code>HttpRequest.newBuilder()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param token \u4ece\u6d4b\u8bd5\u767b\u5f55\u83b7\u5f97\u7684\u4f1a\u8bdd\u51ed\u636e
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param tenant \u5f53\u524d\u8bf7\u6c42\u7684\u6570\u636e\u79df\u6237
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>client.send(builder.build(), HttpResponse.BodyHandlers.ofString())</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>client.send()</code> 取得当前测试需要的结果。
+     *
+     * @param client  用于发出测试请求的客户端
+     * @param baseUrl 传给 <code>HttpRequest.newBuilder()</code> 的 <code>String</code> 输入
+     * @param method  发给被测服务的 HTTP 方法
+     * @param path    测试请求的资源路径或待访问文件路径
+     * @param token   从测试登录获得的会话凭据
+     * @param body    当前请求或响应中要读取的正文
+     * @param tenant  当前请求的数据租户
+     * @return 当前测试使用的结果，取自 <code>client.send(builder.build(), HttpResponse.BodyHandlers.ofString())</code>
+     * @throws Exception 发起测试请求时失败
      */
     private HttpResponse<String> request(HttpClient client, String baseUrl, String method, String path, String token,
                                          String body, String tenant) throws Exception {
@@ -135,13 +148,14 @@ class MicronautOrderControllerTest {
 
     /**
      * 发送可选带支付幂等键的请求。
-     * @param client 测试 HTTP 客户端
-     * @param baseUrl 运行中服务的地址
-     * @param method HTTP 方法
-     * @param path 资源路径
-     * @param token 登录令牌，可为空
-     * @param body 请求体，可为空
-     * @param tenant 商品与订单的租户
+     *
+     * @param client         测试 HTTP 客户端
+     * @param baseUrl        运行中服务的地址
+     * @param method         HTTP 方法
+     * @param path           资源路径
+     * @param token          登录令牌，可为空
+     * @param body           请求体，可为空
+     * @param tenant         商品与订单的租户
      * @param idempotencyKey 支付幂等键，为空时省略请求头
      * @return 服务返回的原始响应
      * @throws Exception 请求发送或读取失败

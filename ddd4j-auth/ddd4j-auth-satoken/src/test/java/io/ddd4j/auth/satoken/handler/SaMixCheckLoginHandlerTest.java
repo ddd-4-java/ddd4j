@@ -44,43 +44,56 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
+ * 验证 <code>SaMixCheckLoginHandler</code> 在<code>check</code>、<code>checkIgnoresLoginFlag</code>等操作中的行为契约。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class SaMixCheckLoginHandlerTest {
 
-    /** \u5f53\u524d\u7528\u4f8b\u5b9e\u9645\u8c03\u7528\u6216\u914d\u7f6e\u884c\u4e3a\u7684\u5904\u7406\u5668\u3002 */
+    /**
+     * 当前用例实际调用或配置行为的处理器。
+     */
     private final SaMixCheckLoginHandler handler = new SaMixCheckLoginHandler();
 
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u914d\u7f6e\u3002 */
+    /**
+     * 进入测试场景前注册的配置。
+     */
     private SaTokenConfig originalConfig;
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u4f1a\u8bdd\u5b58\u50a8\u3002 */
+    /**
+     * 进入测试场景前注册的会话存储。
+     */
     private SaTokenDao originalDao;
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u8ba4\u8bc1\u903b\u8f91\u3002 */
+    /**
+     * 进入测试场景前注册的认证逻辑。
+     */
     private StpLogic originalLogic;
 
     /**
-     * \u901a\u8fc7 <code>Fixture.class.getDeclaredMethod()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param methodName \u4f20\u7ed9 <code>Fixture.class.getDeclaredMethod()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Fixture.class.getDeclaredMethod(methodName).getAnnotation(SaMixCheckLogin.class)</code>
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 通过 <code>Fixture.class.getDeclaredMethod()</code> 取得当前测试需要的结果。
+     *
+     * @param methodName 传给 <code>Fixture.class.getDeclaredMethod()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>Fixture.class.getDeclaredMethod(methodName).getAnnotation(SaMixCheckLogin.class)</code>
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     private static SaMixCheckLogin annotation(String methodName) throws NoSuchMethodException {
         return Fixture.class.getDeclaredMethod(methodName).getAnnotation(SaMixCheckLogin.class);
     }
 
     /**
-     * \u901a\u8fc7 <code>Fixture.class.getDeclaredMethod()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param methodName \u4f20\u7ed9 <code>Fixture.class.getDeclaredMethod()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Fixture.class.getDeclaredMethod(methodName)</code>
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 通过 <code>Fixture.class.getDeclaredMethod()</code> 取得当前测试需要的结果。
+     *
+     * @param methodName 传给 <code>Fixture.class.getDeclaredMethod()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>Fixture.class.getDeclaredMethod(methodName)</code>
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     private static AnnotatedElement element(String methodName) throws NoSuchMethodException {
         return Fixture.class.getDeclaredMethod(methodName);
     }
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u6062\u590d\u6216\u5b89\u88c5\u914d\u7f6e<code>SaManager</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u539f\u751f\u5b58\u50a8<code>SaManager</code>\u3002 */
+    /**
+     * 测试前依次恢复或安装配置<code>SaManager</code>、恢复或安装原生存储<code>SaManager</code>。
+     */
     @BeforeEach
     void setUp() {
         originalConfig = SaManager.getConfig();
@@ -91,7 +104,9 @@ class SaMixCheckLoginHandlerTest {
         assertEquals("user", StpKit.USER.getLoginType()); // 触发 StpKit 静态初始化，注册 "user" StpLogic
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u6e05\u9664\u4e0a\u4e0b\u6587<code>SaTokenContextMockUtil</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u767b\u5f55\u903b\u8f91<code>StpUtil</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u539f\u751f\u5b58\u50a8<code>SaManager</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u914d\u7f6e<code>SaManager</code>\u3002 */
+    /**
+     * 测试后依次清除上下文<code>SaTokenContextMockUtil</code>、恢复或安装登录逻辑<code>StpUtil</code>、恢复或安装原生存储<code>SaManager</code>、恢复或安装配置<code>SaManager</code>。
+     */
     @AfterEach
     void tearDown() {
         SaTokenContextMockUtil.clearContext();
@@ -101,8 +116,9 @@ class SaMixCheckLoginHandlerTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>token</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>token</code>
+     * 读取 <code>token</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>token</code>
      */
     private SaTempToken tempToken() {
         SaTempToken token = new SaTempToken();
@@ -116,15 +132,18 @@ class SaMixCheckLoginHandlerTest {
         return token;
     }
 
-    /** \u9a8c\u8bc1<code>handler.getHandlerAnnotationClass()</code> \u7b49\u4e8e <code>SaMixCheckLogin.class</code>\u3002 */
+    /**
+     * 验证<code>handler.getHandlerAnnotationClass()</code> 等于 <code>SaMixCheckLogin.class</code>。
+     */
     @Test
     void getHandlerAnnotationClassIsSaMixCheckLogin() {
         assertEquals(SaMixCheckLogin.class, handler.getHandlerAnnotationClass());
     }
 
     /**
-     * \u9a8c\u8bc1<code>handler.checkMethod( annotation("mixLoginOnly"), element("mixLoginOnly"))</code> \u629b\u51fa <code>SaTokenException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>handler.checkMethod( annotation("mixLoginOnly"), element("mixLoginOnly"))</code> 抛出 <code>SaTokenException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void checkWithoutTempTokenRequiresLogin() throws Exception {
@@ -134,8 +153,9 @@ class SaMixCheckLoginHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>StpUtil.isLogin()</code>\u4e3a\u5047\uff0c<code>SaTempKit.getTimeout(tempToken)</code> \u7b49\u4e8e <code>-2</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>StpUtil.isLogin()</code>为假，<code>SaTempKit.getTimeout(tempToken)</code> 等于 <code>-2</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void checkWithValidTempTokenLogsInAndClearsTokenForThrowaway() throws Exception {
@@ -152,8 +172,9 @@ class SaMixCheckLoginHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>StpUtil.isLogin()</code>\u4e3a\u771f\uff0c<code>SaTempKit.getTimeout(tempToken) &gt; 0</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>StpUtil.isLogin()</code>为真，<code>SaTempKit.getTimeout(tempToken) &gt; 0</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void checkWithValidTempTokenAndPersistentTokenKeepsIt() throws Exception {
@@ -169,8 +190,9 @@ class SaMixCheckLoginHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>handler.checkMethod( annotation("mixLoginPersistent"), element("mixLoginPersistent"))</code> \u629b\u51fa <code>SaTokenException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>handler.checkMethod( annotation("mixLoginPersistent"), element("mixLoginPersistent"))</code> 抛出 <code>SaTokenException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void checkRejectsExpiredTempToken() throws Exception {
@@ -185,8 +207,9 @@ class SaMixCheckLoginHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>handler.checkMethod( annotation("mixLoginPersistent"), element("mixLoginPersistent"))</code> \u629b\u51fa <code>SaTokenException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>handler.checkMethod( annotation("mixLoginPersistent"), element("mixLoginPersistent"))</code> 抛出 <code>SaTokenException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void checkRejectsTempTokenWithoutLoginId() throws Exception {
@@ -201,7 +224,9 @@ class SaMixCheckLoginHandlerTest {
                 annotation("mixLoginPersistent"), element("mixLoginPersistent")));
     }
 
-    /** \u9a8c\u8bc1<code>payload.get(AuthConstants.JWT_AUTH_TYPE)</code> \u7b49\u4e8e <code>"sms"</code>\uff0c<code>payload.get(AuthConstants.JWT_SUBJECT)</code> \u7b49\u4e8e <code>"user-1"</code>\uff0c<code>payload.get(AuthConstants.JWT_ISSUED_AT)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>payload.get(AuthConstants.JWT_AUTH_TYPE)</code> 等于 <code>"sms"</code>，<code>payload.get(AuthConstants.JWT_SUBJECT)</code> 等于 <code>"user-1"</code>，<code>payload.get(AuthConstants.JWT_ISSUED_AT)</code>非空。
+     */
     @Test
     void getTokenPayloadExtractsTokenFields() {
         Map<String, Object> payload = handler.getTokenPayload(tempToken());
@@ -211,7 +236,9 @@ class SaMixCheckLoginHandlerTest {
         assertNotNull(payload.get(AuthConstants.JWT_ISSUED_AT));
     }
 
-    /** \u9a8c\u8bc1<code>payload.get(AuthConstants.FIELD_DEVICE_TYPE)</code> \u7b49\u4e8e <code>"PC"</code>\uff0c<code>payload.get(AuthConstants.FIELD_DEVICE_ID)</code> \u7b49\u4e8e <code>"device-1"</code>\uff0c<code>payload.get(AuthConstants.FIELD_APP_VERSION)</code> \u7b49\u4e8e <code>"1.2.3"</code>\u3002 */
+    /**
+     * 验证<code>payload.get(AuthConstants.FIELD_DEVICE_TYPE)</code> 等于 <code>"PC"</code>，<code>payload.get(AuthConstants.FIELD_DEVICE_ID)</code> 等于 <code>"device-1"</code>，<code>payload.get(AuthConstants.FIELD_APP_VERSION)</code> 等于 <code>"1.2.3"</code>。
+     */
     @Test
     void getTerminalPayloadExtractsDeviceFields() {
         Map<String, Object> payload = handler.getTerminalPayload(tempToken());
@@ -223,8 +250,9 @@ class SaMixCheckLoginHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>StpUtil.isLogin()</code>\u4e3a\u5047\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>StpUtil.isLogin()</code>为假。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void checkIgnoresLoginFlagWhenTempTokenPresentButLoginDisabled() throws Exception {
@@ -238,7 +266,12 @@ class SaMixCheckLoginHandlerTest {
         assertFalse(StpUtil.isLogin());
     }
 
-    /** \u63d0\u4f9b <code>mixLoginOnly()</code>\u3001<code>mixLoginThrowaway()</code>\u3001<code>mixLoginPersistent()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>mixLoginOnly()</code>、<code>mixLoginThrowaway()</code>、<code>mixLoginPersistent()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @SuppressWarnings("unused")
     /**
      * 混合登录校验注解声明夹具：承载不同登录/用后即弃组合的占位端点，供反射读取注解使用。
@@ -248,28 +281,28 @@ class SaMixCheckLoginHandlerTest {
     private static class Fixture {
 
         /**
-         * mixLoginOnly() 方法。
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
          */
         @SaMixCheckLogin
         public void mixLoginOnly() {
         }
 
         /**
-         * mixLoginThrowaway() 方法。
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
          */
         @SaMixCheckLogin(login = true, throwaway = true)
         public void mixLoginThrowaway() {
         }
 
         /**
-         * mixLoginPersistent() 方法。
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
          */
         @SaMixCheckLogin(login = true, throwaway = false)
         public void mixLoginPersistent() {
         }
 
         /**
-         * mixLoginDisabled() 方法。
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
          */
         @SaMixCheckLogin(login = false, throwaway = false)
         public void mixLoginDisabled() {

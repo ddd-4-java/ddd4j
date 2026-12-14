@@ -67,29 +67,65 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 真实 R2DBC EventStore、PostgreSQL checkpoint 与 Kafka 响应式 ACK 的 Relay 验收。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class R2dbcIntegrationEventRelayPostgresKafkaIT {
 
+    /**
+     * 计算消息可用时间和租约边界的固定时刻。
+     */
     private static final Instant NOW = Instant.parse("2026-12-02T10:00:00Z");
 
+    /**
+     * 集成用例独享的 PostgreSQL 容器。
+     */
     @Container
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
+    /**
+     * 用来验证真实发送确认和恢复行为的 Kafka 容器。
+     */
     @Container
     private static final KafkaContainer KAFKA = new KafkaContainer(
             DockerImageName.parse("apache/kafka:3.9.1"))
             .withTmpFs(Map.of("/tmp/kafka-logs", "rw,size=512m,uid=1000,gid=1000",
                     "/opt/kafka/logs", "rw,size=128m,uid=1000,gid=1000"));
 
+    /**
+     * 用于验证集成事件 JSON 的映射器。
+     */
     private final ObjectMapper objectMapper = JsonMapper.builder().findAndAddModules().build();
+    /**
+     * 用于区分业务事务与独立读写的响应式连接工厂。
+     */
     private PostgresqlConnectionFactory connectionFactory;
+    /**
+     * 为消息中继提供订单事件的持久化存储。
+     */
     private R2dbcAsyncEventStore eventStore;
+    /**
+     * 保存消息确认后读取位置的存储。
+     */
     private ReactiveRelayCheckpointStore checkpointStore;
+    /**
+     * 负责向测试主题投递消息的 Kafka 生产者。
+     */
     private KafkaProducer<String, String> producer;
+    /**
+     * 订阅测试主题以核对消息内容的 Kafka 消费者。
+     */
     private KafkaConsumer<String, String> consumer;
+    /**
+     * 为本轮消息收发分配的独立主题。
+     */
     private String topic;
 
+    /**
+     * 准备 PostgreSQL 事件流和隔离的 Kafka 主题。
+     */
     @BeforeEach
     void setUp() {
         connectionFactory = new PostgresqlConnectionFactory(PostgresqlConnectionConfiguration.builder()
@@ -109,6 +145,9 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
         producer = producer(KAFKA.getBootstrapServers(), false);
     }
 
+    /**
+     * 释放中继用例持有的 Kafka 客户端。
+     */
     @AfterEach
     void tearDown() {
         EntityIdRegistry.unregister("Order");
@@ -120,6 +159,9 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
         }
     }
 
+    /**
+     * Kafka 不可用时保留 PostgreSQL 检查点，恢复后按真实回调确认推进。
+     */
     @Test
     void unavailableKafkaDoesNotAdvanceAndRealCallbackAckRecoversFromPostgresCheckpoint() {
         TestAggregateRootId id = new TestAggregateRootId("order-relay");
@@ -145,6 +187,12 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
                 .doesNotContain(OrderCreatedEvent.class.getName()));
     }
 
+    /**
+     * 组装事件读取、消息确认及检查点更新链路。
+     *
+     * @param sender 本轮测试使用的消息发送器
+     * @return 使用指定发送器的事件中继
+     */
     private R2dbcIntegrationEventRelay relay(ReactiveIntegrationEventSender sender) {
         IntegrationEventMapper<DomainEvent<?>> mapper = event -> IntegrationEventEnvelope.builder()
                 .fromDomainEvent(event)
@@ -155,6 +203,12 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
         return new R2dbcIntegrationEventRelay(eventStore, mapper, sender, checkpointStore, topic, objectMapper);
     }
 
+    /**
+     * 将 Kafka 的发送回调转换为投递确认。
+     *
+     * @param kafkaProducer 承担真实发送的 Kafka 生产者
+     * @return 由生产者回调决定成功或失败的发送器
+     */
     private ReactiveIntegrationEventSender kafkaSender(KafkaProducer<String, String> kafkaProducer) {
         return record -> Mono.<Void>create(sink -> {
             ProducerRecord<String, String> message = new ProducerRecord<>(record.destination(),
@@ -171,6 +225,12 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
         });
     }
 
+    /**
+     * 从测试主题轮询消息直至满足预期或等待期结束。
+     *
+     * @param expected 预期的记录数量
+     * @return 已收到的消息记录
+     */
     private List<ConsumerRecord<String, String>> pollMessages(int expected) {
         Map<String, Object> properties = new HashMap<>();
         properties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
@@ -190,6 +250,13 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
         return received;
     }
 
+    /**
+     * 为发送成功或快速失败场景配置 Kafka 生产者。
+     *
+     * @param bootstrapServers 测试 Kafka 集群的引导地址
+     * @param failFast         是否缩短失败等待以模拟代理不可用
+     * @return 连接到指定代理的生产者
+     */
     private KafkaProducer<String, String> producer(String bootstrapServers, boolean failFast) {
         Map<String, Object> properties = new HashMap<>();
         properties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
@@ -203,6 +270,12 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
         return new KafkaProducer<>(properties);
     }
 
+    /**
+     * 执行准备数据或核对事务所需的 SQL。
+     *
+     * @param sql 要执行的参数化语句
+     * @return 语句执行的完成或失败信号
+     */
     private Mono<Void> execute(String sql) {
         return Mono.usingWhen(connectionFactory.create(), connection ->
                         Mono.from(connection.createStatement(sql).execute())
@@ -212,13 +285,32 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
                 connection -> Mono.from(connection.close()));
     }
 
+    /**
+     * 在 PostgreSQL 保存转发进度，供 Kafka 确认失败与恢复用例重读。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class PostgresCheckpointStore implements ReactiveRelayCheckpointStore {
+        /**
+         * 用于区分业务事务与独立读写的响应式连接工厂。
+         */
         private final ConnectionFactory connectionFactory;
 
+        /**
+         * 绑定中继确认后保存消费位置的 PostgreSQL 连接工厂。
+         *
+         * @param connectionFactory 为检查点操作提供连接的工厂
+         */
         private PostgresCheckpointStore(ConnectionFactory connectionFactory) {
             this.connectionFactory = connectionFactory;
         }
 
+        /**
+         * 读取中继恢复时应从何处继续。
+         *
+         * @return 下一个待处理的事件位置
+         */
         @Override
         public Mono<Long> load() {
             return Mono.usingWhen(connectionFactory.create(), connection ->
@@ -231,6 +323,12 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
                     connection -> Mono.from(connection.close()));
         }
 
+        /**
+         * 记录中继完成确认后的下一个读取位置。
+         *
+         * @param nextPosition 下次从事件存储读取的起点
+         * @return 检查点保存完成的信号
+         */
         @Override
         public Mono<Void> save(long nextPosition) {
             return Mono.usingWhen(connectionFactory.create(), connection ->
@@ -246,51 +344,113 @@ class R2dbcIntegrationEventRelayPostgresKafkaIT {
         }
     }
 
+    /**
+     * 供事件序列化和恢复使用的聚合标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class TestAggregateRootId implements AggregateRootId {
+        /**
+         * 组合类型化聚合标识所用的实体类型。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
+        /**
+         * 用于标识往返转换的原始键值。
+         */
         private final String value;
 
+        /**
+         * 保存可用于事件序列化的测试标识。
+         *
+         * @param value 测试聚合的标识值
+         */
         @JsonCreator
         private TestAggregateRootId(@JsonProperty("value") String value) {
             this.value = value;
         }
 
+        /**
+         * 读取标识所属的实体类型。
+         *
+         * @return 用于区分不同实体的类型
+         */
         @Override
         public EntityType getType() {
             return TYPE;
         }
 
+        /**
+         * 读取不含类型前缀的实体键。
+         *
+         * @return 标识的业务值
+         */
         @Override
         public String asString() {
             return value;
         }
 
+        /**
+         * 将实体类型和业务键组合为可持久化的标识。
+         *
+         * @return 带类型前缀的完整标识
+         */
         @Override
         public String asTypedString() {
             return TYPE.asString() + ":" + value;
         }
 
+        /**
+         * 读取测试聚合标识的原始值。
+         *
+         * @return 可用于 JSON 映射的标识值
+         */
         @JsonProperty("value")
         public String value() {
             return value;
         }
 
+        /**
+         * 比较两个标识的值。
+         *
+         * @param object 用于比较的对象
+         * @return 标识值相同时为 {@code true}
+         */
         @Override
         public boolean equals(Object object) {
             return object instanceof TestAggregateRootId other && Objects.equals(value, other.value);
         }
 
+        /**
+         * 根据标识值计算哈希码。
+         *
+         * @return 与标识相等规则一致的哈希值
+         */
         @Override
         public int hashCode() {
             return Objects.hash(value);
         }
     }
 
+    /**
+     * 用于校验从事件表读取并转发到 Kafka 的订单创建事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
+        /**
+         * 为事件反序列化提供无参构造入口。
+         */
         OrderCreatedEvent() {
             super();
         }
 
+        /**
+         * 为事件流构造用于重放的订单创建事件。
+         *
+         * @param id 当前用例使用的记录标识
+         */
         OrderCreatedEvent(TestAggregateRootId id) {
             super(new EntityIdPath(id));
         }

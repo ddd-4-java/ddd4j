@@ -31,10 +31,15 @@ import static org.mockito.Mockito.when;
 
 /**
  * 验证 MVC 静态资源处理器的共同 WebJars 配置契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultWebMvcConfigurerWebJarsTest {
 
-    /** \u9a8c\u8bc1<code>resolver.getValue().getClass().getSimpleName().endsWith("WebJarsResourceResolver")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>resolver.getValue().getClass().getSimpleName().endsWith("WebJarsResourceResolver")</code>为真。
+     */
     @Test
     void registersWebJarsResolverForVersionlessPaths() {
         ResourceHandlerRegistry registry = mock(ResourceHandlerRegistry.class);

@@ -19,6 +19,9 @@ import java.util.Optional;
 /**
  * Sa-Token/Shiro 的请求边界。平台保留原路由、凭据和令牌格式，适配器仅转换实际响应。
  * 每次请求必须完成原生拦截器和 finally 清理；禁止在适配器中替平台清理上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface AuthSampleDriver {
     /**

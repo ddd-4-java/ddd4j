@@ -26,18 +26,29 @@ import java.security.MessageDigest;
  */
 public class FastdfsKit {
 
-    /** 文件 ID 与密钥参与计算时使用的字符集。 */
+    /**
+     * FastDFS 地址编码使用的字符集。
+     */
     public static String g_charset = "ISO8859-1";
 
     /**
      * get token for file URL
-     * @param file_id the file id return by FastDFS server
-     * @param ts unix timestamp, unit: second
+     *
+     * @param file_id    the file id return by FastDFS server
+     * @param ts         unix timestamp, unit: second
      * @param secret_key the secret key
      * @return token string
-     *
-     * @throws Exception \u8ba1\u7b97\u4e0b\u8f7d token \u5931\u8d25
      */
+    /**
+     * get token for file URL
+     *
+     * @param file_id    the file id return by FastDFS server
+     * @param ts         unix timestamp, unit: second
+     * @param secret_key the secret key
+     * @return token string
+     * @throws Exception 计算下载 token 失败
+     */
+
     public static String getToken(String file_id, long ts, String secret_key) throws Exception {
         byte[] bsFileId = file_id.getBytes(g_charset);
         byte[] bsKey = secret_key.getBytes(g_charset);
@@ -53,10 +64,10 @@ public class FastdfsKit {
 
     /**
      * md5 function
+     *
      * @param source the input buffer
      * @return md5 string
-     *
-     * @throws java.security.NoSuchAlgorithmException \u6458\u8981\u7b97\u6cd5\u4e0d\u53ef\u7528
+     * @throws java.security.NoSuchAlgorithmException 摘要算法不可用
      */
     public static String md5(byte[] source) throws java.security.NoSuchAlgorithmException {
         char[] hexDigits = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};

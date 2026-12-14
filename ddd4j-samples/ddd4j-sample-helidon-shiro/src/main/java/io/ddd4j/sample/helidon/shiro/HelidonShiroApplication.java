@@ -14,6 +14,9 @@ import java.util.Set;
 
 /**
  * 原生 MP 样例入口；主进程与测试共用相同 CDI 和 JAX-RS 装配。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationPath("/")
 public class HelidonShiroApplication extends Application {
@@ -39,6 +42,8 @@ public class HelidonShiroApplication extends Application {
     }
 
     /**
+     * 在指定端口启动示例 HTTP 服务。
+     *
      * @param port HTTP 端口，0 表示系统分配
      * @return 已启动服务
      */
@@ -47,6 +52,8 @@ public class HelidonShiroApplication extends Application {
     }
 
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args 启动参数
      */
     public static void main(String[] args) {

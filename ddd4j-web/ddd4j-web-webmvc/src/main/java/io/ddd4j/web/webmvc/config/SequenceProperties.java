@@ -20,11 +20,16 @@ import lombok.Data;
 /**
  * 序列号配置属性（雪花算法）。
  * <p>配置雪花算法 ID 生成器的相关参数，如是否使用系统时钟、允许时间回拨量等。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class SequenceProperties {
 
-    /** 配置项前缀，标识发号器相关配置。 */
+    /**
+     * 序列配置前缀。
+     */
     public static final String PREFIX = "sequence";
 
     /**

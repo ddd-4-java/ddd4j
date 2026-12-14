@@ -14,6 +14,9 @@ import java.util.function.Consumer;
 
 /**
  * 标识一次发布器注册，并维护当前启动失败时可恢复的前驱。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class MQPublisherRegistration implements Consumer<MQEvent> {
 
@@ -45,6 +48,7 @@ final class MQPublisherRegistration implements Consumer<MQEvent> {
      * 标记当前注册是否已经执行注销。
      */
     private boolean unregistered;
+
     /**
      * 建立当前代理发布器与共享注册表之间的注册关系。
      *
@@ -176,6 +180,9 @@ final class MQPublisherRegistration implements Consumer<MQEvent> {
 
     /**
      * 跟踪消息发布器注册从待提交到提交、失败或关闭的阶段。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private enum State {
         /**

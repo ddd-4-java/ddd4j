@@ -14,12 +14,14 @@
  */
 package io.ddd4j.data.event.store.mybatis;
 
-import lombok.extern.slf4j.Slf4j;
+import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.constant.EventStoreConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.ddd.event.*;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.testcontainers.DockerClientFactory;
 
@@ -40,6 +42,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  * <p>Docker 不可用时自动跳过（{@code assumeTrue}）。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 @Slf4j
@@ -95,6 +98,23 @@ class MybatisEventStoreMysqlIT {
     @AfterEach
     void tearDown() {
         database.execute("DROP TABLE IF EXISTS " + EventStoreConstants.TABLE_NAME);
+    }
+
+    /**
+     * 新表不能继承数据库的大小写不敏感排序规则，否则同名流会越过租户边界。
+     */
+    @Test
+    void mysqlTenantKeysRemainCaseSensitive() {
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            TestAggregateRootId orderId = new TestAggregateRootId("case-sensitive");
+            ThreadContext.set(ContextConstants.TENANT_ID, "Shop-A");
+            eventStore.append(ORDER_TYPE, orderId, Collections.singletonList(new OrderCreatedEvent("a")), 0);
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            assertTrue(eventStore.read(ORDER_TYPE, orderId).isEmpty());
+            assertTrue(eventStore.readAll(0, 10).isEmpty());
+            eventStore.append(ORDER_TYPE, orderId, Collections.singletonList(new OrderCreatedEvent("b")), 0);
+            assertEquals(2L, eventStore.readAll(0, 10).get(0).position());
+        }
     }
 
     /**
@@ -187,6 +207,9 @@ class MybatisEventStoreMysqlIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -244,6 +267,9 @@ class MybatisEventStoreMysqlIT {
 
     /**
      * 业务事件样例：无参构造 + JavaBean 属性（Jackson payload 序列化约定）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     public static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 

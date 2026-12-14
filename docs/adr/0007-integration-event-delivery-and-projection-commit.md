@@ -14,7 +14,8 @@ Accepted（2026-12-02）
 1. `DomainEventPublisher` 同时被用于进程内事件通知与跨进程 MQ 发布，`MQEvent.publish` 无路由时只记录 warn 并返回，无法表达可靠投递结果。
 2. 生产源码中没有 `MQOutboxStore` 和 `MQInboxStore` 的通用持久化实现，已有协调器不能单独构成可靠投递闭环。
 3. `ProjectionRunner` 先更新视图再保存检查点，core 没有定义两者的原子提交协议；本地 `runningStreams` 不能协调多个应用实例。
-4. 早期参考脚手架提供动态查询、通用 CRUD、业务键和延迟事件等便利能力，但也混入 Spring Service Locator、无约束 SQL、弱租户过滤和 best-effort 消息语义，不能原样回灌。
+4. 早期参考脚手架提供动态查询、通用 CRUD、业务键和延迟事件等便利能力，但也混入 Spring Service Locator、无约束 SQL、弱租户过滤和
+   best-effort 消息语义，不能原样回灌。
 5. JPA 已支持参与调用方事务；Quarkus 已有 durable 投影及回滚测试；R2DBC 已有真实异步 EventStore，但其同步适配器包含阻塞边界，不能共用同一事务模型。
 
 需要一种不破坏现有公共 API、ADR 和多运行时架构的增量方案。
@@ -24,22 +25,30 @@ Accepted（2026-12-02）
 ### 1. 领域事件与集成事件分离
 
 - `DomainEvent` 继续表达 Bounded Context 内的领域事实，保留实体路径、聚合版本、因果元数据和历史回放语义。
-- 新增独立、版本化的 `IntegrationEventEnvelope`，用于跨进程或跨 Bounded Context 的公开事件契约，至少包含 `eventId/eventType/schemaVersion/aggregate/tenant/occurredAt/correlationId/causationId/payload`。
+- 新增独立、版本化的 `IntegrationEventEnvelope`，用于跨进程或跨 Bounded Context 的公开事件契约，至少包含
+  `eventId/eventType/schemaVersion/aggregate/tenant/occurredAt/correlationId/causationId/payload`。
 - 公开 `eventType` 使用稳定业务名称，不依赖 Java 简单类名。Application Service 负责 DomainEvent → IntegrationEvent 的映射。
-- 原 `DomainEventPublisher`、`MqDomainEventPublisher` 和 Active Record 入口在 `2.0.x` 保留兼容；新的可靠发布路径使用显式结果，不将无路由 warn 当作成功。
+- 原 `DomainEventPublisher`、`MqDomainEventPublisher` 和 Active Record 入口在 `2.0.x` 保留兼容；新的可靠发布路径使用显式结果，不将无路由
+  warn 当作成功。
 
 ### 2. 关系型业务与 Outbox 原子提交，Broker 至少一次
 
 - 首先提供 JPA 的 `MQOutboxStore` 与 `MQInboxStore` 实现，复用现有 `MQOutboxDispatcher` 和 `MQInboxProcessor`。
-- Application Service 在同一事务内保存业务状态/领域事件及 Outbox。参与式 EventStore 在 append 后可能清空聚合未提交事件，应用必须在保存前复制待转换事件；失败重试重新加载聚合，不能复用已清理事件的旧实例。
+- Application Service 在同一事务内保存业务状态/领域事件及 Outbox。参与式 EventStore 在 append
+  后可能清空聚合未提交事件，应用必须在保存前复制待转换事件；失败重试重新加载聚合，不能复用已清理事件的旧实例。
 - 事务内不得调用 Broker。Dispatcher 在事务外发送并等待原生 ACK 后，才允许租约持有者确认发布。
 - 数据库负责原子 claim、租约到期接管与旧 owner 条件确认。发送成功但确认丢失允许重发，消费方必须幂等。
 - Inbox 以 `consumerId + messageId` 去重，去重标记与业务写入必须同事务；失败不 ACK，由 Broker 重投。
 - 延迟集成事件使用 Outbox `availableAt`，不把进程内 scheduler 当作持久化延迟保证。
 
-2.0.x 按业务资源选择 `ddd4j-data-mq-store-{jpa,mybatis,mybatisplus,panache,r2dbc}`。五个工件与 EventStore 平级，共用 MQ Core 的消息身份、状态和重试策略。业务方无须配置领域事件存储。MyBatis 和 Plus 用业务会话，JPA 与 Panache 用业务持久化上下文，R2DBC 使用调用方连接。派发独立领取、确认和重排，Broker 调用安排在事务之外。
+2.0.x 按业务资源选择 `ddd4j-data-mq-store-{jpa,mybatis,mybatisplus,panache,r2dbc}`。五个工件与 EventStore 平级，共用 MQ
+Core 的消息身份、状态和重试策略。业务方无须配置领域事件存储。MyBatis 和 Plus 用业务会话，JPA 与 Panache 用业务持久化上下文，R2DBC
+使用调用方连接。派发独立领取、确认和重排，Broker 调用安排在事务之外。
 
-两张消息表以自增 `id` 作为行主键。Outbox 以全局 `msg_id` 唯一，Inbox 以 `(consumer_id, msg_id)` 唯一。Outbox 从消息头记录租户，Inbox 记录消费上下文的租户，系统消息可以为空。Outbox 的状态编码固定为 0 待投递、1 已领取、2 已发布、3 已终止。重试按下一次可投递时间查找，已领取的消息按租约到期时间判断接管。Outbox 的逻辑删除行从派发候选中排除，Inbox 保留对已登记消息的去重约束。两表共用五个审计字段。
+两张消息表以自增 `id` 作为行主键。Outbox 以全局 `msg_id` 唯一，Inbox 以 `(consumer_id, msg_id)` 唯一。Outbox 从消息头记录租户，Inbox
+记录消费上下文的租户，系统消息可以为空。Outbox 的状态编码固定为 0 待投递、1 已领取、2 已发布、3
+已终止。重试按下一次可投递时间查找，已领取的消息按租约到期时间判断接管。Outbox 的逻辑删除行从派发候选中排除，Inbox
+保留对已登记消息的去重约束。两表共用五个审计字段。
 
 ### 3. 已持久化的事件流采用 Relay，不引入 XA
 
@@ -50,7 +59,8 @@ Accepted（2026-12-02）
 ### 4. 投影通过条件提交协议保证关系型一致性
 
 - 保留 `ProjectionRunner` 的公共读取、事件处理、失败不推进及源 `nextEventNumber` 语义。
-- 新增窄端口 `ProjectionCommitter`，接收 `streamId/expectedPosition/nextPosition/viewWork`，返回 `COMMITTED / SUPERSEDED / FAILED`。
+- 新增窄端口 `ProjectionCommitter`，接收 `streamId/expectedPosition/nextPosition/viewWork`，返回
+  `COMMITTED / SUPERSEDED / FAILED`。
 - 关系型实现必须在同一事务中校验旧位置、更新视图和保存新位置；旧位置已被推进时返回 SUPERSEDED，不能再次执行 viewWork。
 - 空过滤结果可以按源位置推进，但不执行 viewWork。
 - Quarkus 现有 JTA durable 实现和回滚测试作为参考，不把 JTA 注解本身视为跨实例锁。
@@ -59,7 +69,8 @@ Accepted（2026-12-02）
 
 ### 5. 兼容脚手架以受控方式补回
 
-- 动态旧查询后缀由 Web/ORM 边界的 `LegacyQueryBinder` 转成现有 Lambda/PropertyRef 条件；模型、字段、操作符、排序与 JSON 路径白名单化，不直接透传 `having/groupBy`。
+- 动态旧查询后缀由 Web/ORM 边界的 `LegacyQueryBinder` 转成现有 Lambda/PropertyRef 条件；模型、字段、操作符、排序与 JSON
+  路径白名单化，不直接透传 `having/groupBy`。
 - 通用 CRUD 恢复 update-only、upsert 和批量端口语义；事务边界由应用服务或事务端口明确，不能由逐项循环推断整批原子性。
 - 旧 `one/first` 保持兼容，新增 `findExactlyOne` 表达严格唯一查询，不改变既有方法行为。
 - 业务键能力放在具体业务仓储/MyBatis 适配器，不扩大 core `Repository`。
@@ -86,11 +97,14 @@ Accepted（2026-12-02）
 - 需要新增生产持久化、调度、DDL、指标与真实故障测试，不能只提供接口。
 - Broker 与外部副作用仍是至少一次；消费方和外部系统必须幂等。
 - Spring+JPA 仍是关系型可靠投递的参考路径；同步 Relay、R2DBC 与外部 Boot 已有实现，但能力等级和验证范围以实施计划中的支持矩阵为准，不能自动宣称等价。
-- Relay 的生产调度、多实例互斥、同步事件流 + 真实 Broker 组合、WebFlux 全应用链及 poison-message 策略仍需按部署目标补齐；MySQL + Kafka/RabbitMQ 的可靠 Order、PostgreSQL 组件故障测试和 R2DBC + Kafka callback ACK 已通过，不能外推为所有后端与运行时等价。
+- Relay 的生产调度、多实例互斥、同步事件流 + 真实 Broker 组合、WebFlux 全应用链及 poison-message
+  策略仍需按部署目标补齐；MySQL + Kafka/RabbitMQ 的可靠 Order、PostgreSQL 组件故障测试和 R2DBC + Kafka callback ACK
+  已通过，不能外推为所有后端与运行时等价。
 
 ## Alternatives Considered
 
-- **直接复制参考仓库 Model/BaseRepository/DomainEvent**：否决。会把 Spring 和 Service Locator 回灌到 core，并丢失当前 DDD/CQRS/ES 契约。
+- **直接复制参考仓库 Model/BaseRepository/DomainEvent**：否决。会把 Spring 和 Service Locator 回灌到 core，并丢失当前
+  DDD/CQRS/ES 契约。
 - **在业务事务内同步发送 MQ**：否决。无法解决提交窗口与 Broker 超时后的双结果问题。
 - **使用 XA/2PC 统一数据库与 Broker**：否决。部署与运维成本过高，也不符合现有适配器边界。
 - **仅给现有 ProjectionRunner 增加 Spring `@Transactional`**：否决。不能处理多实例旧位置竞争，且会把框架耦合引入 core。

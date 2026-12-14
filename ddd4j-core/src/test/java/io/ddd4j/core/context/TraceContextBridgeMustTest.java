@@ -14,8 +14,8 @@
  */
 package io.ddd4j.core.context;
 
-import io.ddd4j.kit.lang.StrKit;
 import com.alibaba.ttl.threadpool.TtlExecutors;
+import io.ddd4j.kit.lang.StrKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 与 Requirement: Causality correlation（trace 标识与因果链并列呈现）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TraceContextBridgeMustTest {
 

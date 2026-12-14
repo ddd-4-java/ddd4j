@@ -36,11 +36,12 @@ import java.util.function.Function;
 public class LotteryKit {
 
     /**
-     * lottery() 方法。
-     * @param <T> 类型参数。
-     * @param elements elements 参数。
-     * @param quotaChecker quotaChecker 参数。
-     * @return 结果值。
+     * 按权重随机抽取一个元素。
+     *
+     * @param <T>          参与抽取的元素类型
+     * @param elements     参与抽取的元素集合（内部会先打乱顺序）
+     * @param quotaChecker 限额检查器：返回元素剩余可用数量，负数表示库存不足
+     * @return 抽中的元素
      */
     public static <T extends LotteryElement> T lottery(List<T> elements, Function<T, Long> quotaChecker) {
         // 1、打乱元素集合
@@ -52,10 +53,6 @@ public class LotteryKit {
         weightSection.add(0F);
         // 4、遍历每个元素，设置概率区间，总的概率区间为每个概率区间的总和
         for (LotteryElement element : elements) {
-            /**
-             * element.getWeight() 方法。
-             * @return 方法执行结果。
-             */
             totalWeight += element.getWeight();
             weightSection.add(totalWeight);
         }
@@ -64,13 +61,14 @@ public class LotteryKit {
     }
 
     /**
-     * lottery() 方法。
-     * @param <T> 类型参数。
-     * @param totalWeight totalWeight 参数。
-     * @param weightSection weightSection 参数。
-     * @param elements elements 参数。
-     * @param quotaChecker quotaChecker 参数。
-     * @return 结果值。
+     * 在累积概率区间内定位抽中元素，限额不足时递归重抽。
+     *
+     * @param <T>           参与抽取的元素类型
+     * @param totalWeight   权重总和（概率区间总量）
+     * @param weightSection 各元素的累积概率区间边界（升序）
+     * @param elements      参与抽取的元素集合
+     * @param quotaChecker  限额检查器：返回元素剩余可用数量，负数表示库存不足
+     * @return 抽中的元素
      */
     protected static <T extends LotteryElement> T lottery(float totalWeight, List<Float> weightSection, List<T> elements, Function<T, Long> quotaChecker) {
         // 1、获取总的概率区间中的随机数
@@ -98,7 +96,12 @@ public class LotteryKit {
     }
 
     /**
-     * 抽奖元素模型，描述单个奖项的数量、概率与每日限额。
+     * 可参与加权随机抽取的元素模型。
+     *
+     * <p>携带奖励数量、出现权重与每日限额三类信息，由抽取方通过 {@code lottery} 方法定位中奖元素。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @Builder

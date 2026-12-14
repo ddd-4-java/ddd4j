@@ -21,6 +21,9 @@ import java.time.Instant;
  *
  * <p>实现必须以 {@code consumerId + messageId} 作为唯一键，并与消费者业务写操作处于同一事务边界：
  * 成功写入代表本次消息可安全 ACK，业务失败时事务必须回滚该写入以便重试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface MQInboxStore {
 

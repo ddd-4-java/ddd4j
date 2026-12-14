@@ -16,19 +16,27 @@ import java.util.function.Function;
 
 /**
  * Javalin 四表商品交易，使用 Javalin 命令工厂和领域事件发布器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class JavalinCqrsApplication {
-    /** \u672a\u6307\u5b9a\u76d1\u542c\u7aef\u53e3\u65f6\u4f7f\u7528\u7684\u9ed8\u8ba4\u7aef\u53e3\u3002 */
+    /**
+     * 未指定监听端口时使用的默认端口。
+     */
     public static final int DEFAULT_PORT = 7001;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>JavalinCqrsApplication</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>JavalinCqrsApplication</code> 实例。
+     */
     private JavalinCqrsApplication() {
     }
 
     /**
-     * \u6309\u542f\u52a8\u53c2\u6570\u914d\u7f6e HTTP \u7aef\u53e3\uff0c\u542f\u52a8 Javalin CQRS \u793a\u4f8b\u5e76\u6ce8\u518c\u5173\u95ed\u94a9\u5b50\u3002
-     * @param args \u5e94\u7528\u542f\u52a8\u53c2\u6570
+     * 按启动参数配置 HTTP 端口，启动 Javalin CQRS 示例并注册关闭钩子。
+     *
+     * @param args 应用启动参数
      */
     public static void main(String[] args) {
         Javalin app = startCatalog(parsePort(args), CatalogRuntime::start, new EventBus());
@@ -37,11 +45,12 @@ public final class JavalinCqrsApplication {
     }
 
     /**
-     * \u542f\u52a8\u542f\u7528\u4e86\u547d\u4ee4\u8def\u7531\u548c\u4e8b\u4ef6\u53d1\u5e03\u7684\u5546\u54c1\u4ea4\u6613 CQRS \u5e94\u7528\u3002
-     * @param port \u5f53\u524d HTTP \u793a\u4f8b\u8981\u76d1\u542c\u7684\u7aef\u53e3
-     * @param initialize \u6309\u6846\u67b6\u53d1\u5e03\u5668\u521b\u5efa\u5546\u54c1\u4ea4\u6613\u64cd\u4f5c\u7684\u5de5\u5382
-     * @param events \u8f6c\u53d1\u5f53\u524d\u5e94\u7528\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u603b\u7ebf
-     * @return \u5df2\u542f\u52a8\u7684 HTTP \u793a\u4f8b\u670d\u52a1
+     * 启动启用了命令路由和事件发布的商品交易 CQRS 应用。
+     *
+     * @param port       当前 HTTP 示例要监听的端口
+     * @param initialize 按框架发布器创建商品交易操作的工厂
+     * @param events     转发当前应用领域事件的事件总线
+     * @return 已启动的 HTTP 示例服务
      */
     static Javalin startCatalog(int port, Function<DomainEventPublisher, CatalogApi> initialize, EventBus events) {
         var api = initialize.apply(new GuiceDomainEventPublisher(events));
@@ -63,9 +72,10 @@ public final class JavalinCqrsApplication {
     }
 
     /**
-     * \u4ece\u547d\u4ee4\u884c\u8bfb\u53d6\u76d1\u542c\u7aef\u53e3\uff0c\u7f3a\u7701\u65f6\u4f7f\u7528\u793a\u4f8b\u9ed8\u8ba4\u7aef\u53e3\u3002
-     * @param args \u5e94\u7528\u542f\u52a8\u65f6\u63d0\u4f9b\u7684\u547d\u4ee4\u884c\u53c2\u6570
-     * @return \u5f53\u524d\u5e94\u7528\u542f\u52a8\u65f6\u4f7f\u7528\u7684\u7aef\u53e3
+     * 从命令行读取监听端口，缺省时使用示例默认端口。
+     *
+     * @param args 应用启动时提供的命令行参数
+     * @return 当前应用启动时使用的端口
      */
     private static int parsePort(String[] args) {
         if (Objects.isNull(args) || args.length == 0) {
@@ -80,8 +90,9 @@ public final class JavalinCqrsApplication {
     }
 
     /**
-     * \u6ce8\u518c\u63a5\u5165 CQRS \u547d\u4ee4\u548c\u6295\u5f71\u7684\u5546\u54c1\u4ea4\u6613\u8def\u7531\u3002
-     * @param catalog \u5f53\u524d\u5546\u54c1\u4ea4\u6613\u5165\u53e3
+     * 注册接入 CQRS 命令和投影的商品交易路由。
+     *
+     * @param catalog 当前商品交易入口
      */
     private static void catalogRoutes(CatalogCqrs catalog) {
         io.javalin.apibuilder.ApiBuilder.post("/orders/catalog/goods/{code}", ctx -> {

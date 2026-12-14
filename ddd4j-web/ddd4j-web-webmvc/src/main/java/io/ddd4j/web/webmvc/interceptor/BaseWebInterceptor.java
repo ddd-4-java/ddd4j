@@ -23,6 +23,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
  * 实现该接口后需要加载到 Spring 容器中。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class BaseWebInterceptor implements HandlerInterceptor, Ordered {
 

@@ -27,9 +27,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link Page}.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PageTest {
 
+    /**
+     * 转换或替换分页记录后总数保持不变，统计信息相互独立。
+     */
     @Test
     void convertAndReplaceRecordsRetainTotalsAndIndependentStatistics() {
         var source = Page.succeed(List.of("A", "ABC"), 32L, 4L, 10L);
@@ -51,6 +55,9 @@ class PageTest {
         assertThat(source.getRecords()).containsExactly("A", "ABC");
     }
 
+    /**
+     * 空页仍可携带统计信息并完成类型转换。
+     */
     @Test
     void emptyPagesCanCarryStatisticsAndConvertWithoutRecords() {
         Page<String> empty = Page.empty();

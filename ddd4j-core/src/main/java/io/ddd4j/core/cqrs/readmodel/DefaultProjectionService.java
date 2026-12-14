@@ -24,12 +24,15 @@ import java.util.Objects;
  */
 public class DefaultProjectionService implements ProjectionService {
 
-    /** \u8bfb\u53d6\u5e76\u4fdd\u5b58\u6295\u5f71\u6d88\u8d39\u4f4d\u7f6e\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取并保存投影消费位置的仓储。
+     */
     private final ProjectionPositionRepository repository;
 
     /**
-     * \u4f7f\u7528\u6295\u5f71\u4f4d\u7f6e\u4ed3\u50a8\u521b\u5efa\u670d\u52a1\u3002
-     * @param repository \u6295\u5f71\u4f4d\u7f6e\u4ed3\u50a8
+     * 使用投影位置仓储创建服务。
+     *
+     * @param repository 投影位置仓储
      */
     public DefaultProjectionService(ProjectionPositionRepository repository) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
@@ -67,7 +70,7 @@ public class DefaultProjectionService implements ProjectionService {
      *
      * <p>此实现调用 <code>repository.findByStreamId(streamId)</code>。</p>
      *
-     * @param streamId 投影流 ID
+     * @param streamId        投影流 ID
      * @param nextEventNumber 下一个待处理事件号
      * @return 实际返回<code>repository.save(current.withNextEventNumber(nextEventNumber))</code>
      */

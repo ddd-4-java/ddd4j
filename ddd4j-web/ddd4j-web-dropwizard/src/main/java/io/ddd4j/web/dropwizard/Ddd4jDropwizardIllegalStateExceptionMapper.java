@@ -21,29 +21,38 @@ import java.util.Objects;
 
 /**
  * 覆盖 Dropwizard 默认的 500 映射，将非法领域状态交给 ddd4j 统一翻译为 409。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jDropwizardIllegalStateExceptionMapper implements ExceptionMapper<IllegalStateException> {
 
-    /** \u6267\u884c\u5b9e\u9645\u5f02\u5e38\u8f6c\u6362\u7684\u6846\u67b6\u6620\u5c04\u5668\u3002 */
+    /**
+     * 执行实际异常转换的框架映射器。
+     */
     private final Ddd4jDropwizardExceptionMapper delegate;
 
-    /** \u4f7f\u7528\u9ed8\u8ba4 ddd4j \u5f02\u5e38\u6620\u5c04\u5668\u3002 */
+    /**
+     * 使用默认 ddd4j 异常映射器。
+     */
     public Ddd4jDropwizardIllegalStateExceptionMapper() {
         this(new Ddd4jDropwizardExceptionMapper());
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u59d4\u6258\u5904\u7406\u975e\u6cd5\u72b6\u6001\u5f02\u5e38\u3002
-     * @param delegate ddd4j \u5f02\u5e38\u6620\u5c04\u5668
+     * 使用指定委托处理非法状态异常。
+     *
+     * @param delegate ddd4j 异常映射器
      */
     public Ddd4jDropwizardIllegalStateExceptionMapper(Ddd4jDropwizardExceptionMapper delegate) {
         this.delegate = Objects.requireNonNull(delegate, "delegate must not be null");
     }
 
     /**
-     * 转换表示形式。
-     * @param exception exception 参数。
-     * @return 方法执行结果。
+     * 把异常交给共用框架映射器生成 HTTP 错误响应。
+     *
+     * @param exception 待映射的请求异常
+     * @return 由共用映射器返回的 HTTP 响应
      */
     @Override
     public Response toResponse(IllegalStateException exception) {

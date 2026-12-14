@@ -5,12 +5,18 @@ import io.ddd4j.core.subject.SubjectProvider;
 import io.micronaut.context.annotation.Factory;
 import jakarta.inject.Singleton;
 
-/** \u5411 Micronaut \u5bb9\u5668\u6ce8\u518c\u5f53\u524d\u793a\u4f8b\u7684\u539f\u751f\u8ba4\u8bc1\u4e3b\u4f53\u63d0\u4f9b\u5668\u3002 */
+/**
+ * 向 Micronaut 容器注册当前示例的原生认证主体提供器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Factory
 public class NativeSubjectConfiguration {
     /**
-     * \u5411\u5bb9\u5668\u66b4\u9732\u7528\u4e8e\u89e3\u6790\u5f53\u524d\u8ba4\u8bc1\u4e3b\u4f53\u7684\u539f\u751f\u6846\u67b6\u63d0\u4f9b\u5668\u3002
-     * @return \u5f53\u524d\u793a\u4f8b\u7684\u539f\u751f\u4e3b\u4f53\u63d0\u4f9b\u5668
+     * 向容器暴露用于解析当前认证主体的原生框架提供器。
+     *
+     * @return 当前示例的原生主体提供器
      */
     @Singleton
     SubjectProvider subjects() {

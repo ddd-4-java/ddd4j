@@ -19,41 +19,44 @@ import java.time.ZonedDateTime;
 
 /**
  * 事件共有元数据契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface Event extends Serializable {
 
     /**
-     * 读取用于全局标识事件的编号。
+     * 获取全局事件标识。
      *
-     * @return \u5168\u5c40\u4e8b\u4ef6\u6807\u8bc6
+     * @return 全局事件标识
      */
     EventId getEventId();
 
     /**
-     * 读取事件在处理器注册和路由时使用的类型。
+     * 获取事件类型。
      *
-     * @return \u4e8b\u4ef6\u7c7b\u578b
+     * @return 事件类型
      */
     EventType getEventType();
 
     /**
-     * 读取\u4e8b\u4ef6\u4ea7\u751f\u65f6\u95f4。
+     * 获取事件产生时间。
      *
-     * @return \u4e8b\u4ef6\u4ea7\u751f\u65f6\u95f4
+     * @return 事件产生时间
      */
     ZonedDateTime getEventTimestamp();
 
     /**
-     * 读取当前事件所属流程的关联标识。
+     * 获取关联事件标识。
      *
-     * @return \u5173\u8054\u4e8b\u4ef6\u6807\u8bc6\uff1b\u6ca1\u6709\u65f6\u8fd4\u56de {@code null}
+     * @return 关联事件标识；没有时返回 {@code null}
      */
     EventId getCorrelationId();
 
     /**
-     * 读取直接触发当前事件的原因标识。
+     * 获取直接因果事件标识。
      *
-     * @return \u76f4\u63a5\u56e0\u679c\u4e8b\u4ef6\u6807\u8bc6\uff1b\u6ca1\u6709\u65f6\u8fd4\u56de {@code null}
+     * @return 直接因果事件标识；没有时返回 {@code null}
      */
     EventId getCausationId();
 

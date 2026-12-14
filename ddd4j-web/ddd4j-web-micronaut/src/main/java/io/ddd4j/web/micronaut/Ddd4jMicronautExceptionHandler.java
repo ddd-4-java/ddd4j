@@ -31,6 +31,9 @@ import java.util.Objects;
  *
  * <p>翻译与响应体构造复用 {@link BaseErrorConfiguration}，此处只保留
  * Micronaut 的 {@code HttpResponse} 写出与请求上下文日志。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @Singleton

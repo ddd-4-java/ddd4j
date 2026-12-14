@@ -41,18 +41,26 @@ import java.util.Objects;
  * 并在 session 中保存 AuthPrincipal，再在 {@link #getPrincipal()} 中从 session 取出。</p>
  *
  * <p><b>仅用于测试目的，不得在生产代码中复用。</b></p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class WorkingShiroSubject extends ShiroSubject {
 
-    /** \u5728\u539f\u751f\u6d4b\u8bd5\u4f1a\u8bdd\u4e2d\u5b58\u50a8\u4e3b\u4f53\u4fe1\u606f\u7684\u5c5e\u6027\u952e\u3002 */
+    /**
+     * 在原生测试会话中存储主体信息的属性键。
+     */
     public static final String SESSION_ATTR_PRINCIPAL = "authPrincipal";
 
-    /** \u8bfb\u53d6\u548c\u4fdd\u5b58\u7528\u6237\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取和保存用户的仓储。
+     */
     private final InMemoryUserRepository userRepository;
 
     /**
-     * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>WorkingShiroSubject</code> \u5b9e\u4f8b\u3002
-     * @param userRepository \u8bfb\u53d6\u548c\u4fdd\u5b58\u7528\u6237\u7684\u4ed3\u50a8
+     * 用给定值初始化 <code>WorkingShiroSubject</code> 实例。
+     *
+     * @param userRepository 读取和保存用户的仓储
      */
     public WorkingShiroSubject(InMemoryUserRepository userRepository) {
         this.userRepository = userRepository;

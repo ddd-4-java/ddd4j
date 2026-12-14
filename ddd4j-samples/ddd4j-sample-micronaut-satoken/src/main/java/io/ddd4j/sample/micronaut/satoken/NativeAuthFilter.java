@@ -15,30 +15,35 @@ import io.micronaut.web.router.RouteAttributes;
 
 /**
  * 同步 JSON 路由的原生认证边界；使用 Micronaut 传播作用域恢复各参与线程的前任状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ServerFilter("/**")
 @Order(-100)
 public final class NativeAuthFilter {
-    /** \u89e3\u6790\u8bf7\u6c42\u8ba4\u8bc1\u4e3b\u4f53\u7684\u63d0\u4f9b\u5668\u6216\u7ba1\u7406\u5176\u6ce8\u518c\u751f\u547d\u5468\u671f\u7684\u4f5c\u7528\u57df\u3002 */
+    /**
+     * 解析请求认证主体的提供器或管理其注册生命周期的作用域。
+     */
     private final SubjectProvider subjects;
 
     /**
-     * 初始化 <code>NativeAuthFilter</code> 使用的 <code>subjects</code>。
+     * 配置原生认证会话和当前主体的请求处理入口。
      *
-     * @param auth \u539f\u751f\u5168\u5c40\u8d44\u6e90
-     * @param subjects \u539f\u751f Subject \u9002\u914d
+     * @param auth     原生全局资源
+     * @param subjects 原生 Subject 适配
      */
     public NativeAuthFilter(NativeAuth auth, SubjectProvider subjects) {
         this.subjects = subjects;
     }
 
     /**
-     * 执行 <code>filter</code>，调用 <code>RouteAttributes.getRouteMatch</code>、<code>routeMatch.isEmpty</code>、<code>next.request</code>。
+     * 将当前认证主体绑定到请求上下文并调用后续处理器。
      *
-     * @param request \u5f53\u524d\u8bf7\u6c42
-     * @param next \u540c\u6b65\u4e0b\u6e38
-     * @param propagated Micronaut \u53ef\u4f20\u64ad\u4e0a\u4e0b\u6587
-     * @return \u539f\u751f\u54cd\u5e94
+     * @param request    当前请求
+     * @param next       同步下游
+     * @param propagated Micronaut 可传播上下文
+     * @return 原生响应
      */
     @RequestFilter
     @ExecuteOn(TaskExecutors.BLOCKING)

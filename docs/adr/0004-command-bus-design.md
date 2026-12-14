@@ -41,7 +41,8 @@ Accepted（2026-08-24）
   raw 泛型（DefaultCommandBus.java:14-38）；
 - 执行器契约为单参泛型 `<C extends Command>`：
     - `supportedCommands()` 返回 `Set<Class<? extends Command>>`；
-    - `execute(C)` 返回 `io.ddd4j.core.api.R<?>`，总线的 `execute(Command)` 返回 `R<T>`。成功使用 `R.ok(data)`，通用失败使用 `R.fail(msg)`，明确业务码使用 `R.of(code, msg)`。调用方通过 `isOk()` 判定成功，通过 `getData()` 读取可空数据；
+    - `execute(C)` 返回 `io.ddd4j.core.api.R<?>`，总线的 `execute(Command)` 返回 `R<T>`。成功使用 `R.ok(data)`，通用失败使用
+      `R.fail(msg)`，明确业务码使用 `R.of(code, msg)`。调用方通过 `isOk()` 判定成功，通过 `getData()` 读取可空数据；
     - 上下文不经显式 ctx 参数，经 `ThreadContext`（TTL 透传）＋`Contexts`（线程优先→全局兜底）解析，命令签名保持纯净（06 篇改写
       (e)）；
 - **不引入 MultiCommandExecutor 层级**：组合路由能力内置在总线里，业务方不感知「单执行器／组合执行器」差别；

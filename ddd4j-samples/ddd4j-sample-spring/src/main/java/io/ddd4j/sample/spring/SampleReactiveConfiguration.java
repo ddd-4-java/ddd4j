@@ -13,6 +13,9 @@ import org.springframework.web.server.i18n.LocaleContextResolver;
 
 /**
  * 显式原生 WebFlux 模式，保留外部 ddd4j 提供的 localeContextResolver 名称。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
@@ -43,6 +46,8 @@ public class SampleReactiveConfiguration extends DelegatingWebFluxConfiguration 
     }
 
     /**
+     * 沿用父配置提供的语言区域解析器。
+     *
      * @return 原生配置默认解析器；实际 WebHttpHandler 使用外部配置的 localeContextResolver
      */
     @Override

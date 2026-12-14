@@ -35,6 +35,7 @@ import java.util.stream.Stream;
  * <p>参考文档：<a href="http://whois.pconline.com.cn/">http://whois.pconline.com.cn/</a></p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class PconlineRegionTemplate {
@@ -131,10 +132,11 @@ public class PconlineRegionTemplate {
     }
 
     /**
-     * \u88c5\u914d\u4f7f\u7528\u592a\u5e73\u6d0b\u7f51\u7edc\u63a5\u53e3\u67e5\u8be2 IP \u5f52\u5c5e\u5730\u533a\u7684\u5b9e\u73b0\u3002
-     * @param httpClient \u53d1\u8d77\u5730\u533a\u67e5\u8be2\u7684 HTTP \u5ba2\u6237\u7aef
-     * @param regionCache \u8bfb\u53d6\u548c\u7f13\u5b58 IP \u5730\u533a\u67e5\u8be2\u7ed3\u679c\u7684\u7ec4\u4ef6
-     * @param urlTemplate \u53ef\u66ff\u6362\u7684\u5730\u533a\u67e5\u8be2\u5730\u5740\u6a21\u677f
+     * 装配使用太平洋网络接口查询 IP 归属地区的实现。
+     *
+     * @param httpClient  发起地区查询的 HTTP 客户端
+     * @param regionCache 读取和缓存 IP 地区查询结果的组件
+     * @param urlTemplate 可替换的地区查询地址模板
      */
     private PconlineRegionTemplate(HttpClient httpClient, RegionCache regionCache, String urlTemplate) {
         this.httpClient = httpClient;
@@ -171,7 +173,7 @@ public class PconlineRegionTemplate {
      *
      * @param ip 待查询的 IPv4 地址
      * @return 地区数据；无结果时为空
-     * @throws NullPointerException 当 ip 为 null 时抛出
+     * @throws NullPointerException     当 ip 为 null 时抛出
      * @throws IllegalArgumentException 当 ip 不是合法的 IPv4 地址时抛出
      */
     public Optional<JSONObject> getLocationByIp(String ip) {

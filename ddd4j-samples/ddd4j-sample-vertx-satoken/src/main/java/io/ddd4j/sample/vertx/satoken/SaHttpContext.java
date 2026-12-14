@@ -12,23 +12,31 @@ import java.util.Objects;
 
 /**
  * 当前 Vert.x 请求的原生 Sa-Token HTTP 适配；不使用 mock request 或 Subject。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class SaHttpContext implements SaRequest {
-    /** \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u7684\u539f\u751f\u5bf9\u8c61\uff0c\u7528\u4e8e\u9002\u914d Sa-Token \u8bf7\u6c42\u884c\u4e3a\u3002 */
+
+    /**
+     * 当前框架请求的原生对象，用于适配 Sa-Token 请求行为。
+     */
     private final RoutingContext request;
 
     /**
-     * \u7528\u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u521b\u5efa Sa-Token \u539f\u751f\u8bf7\u6c42\u9002\u914d\u5668\u3002
-     * @param request \u5f53\u524d\u8fdb\u5165 Sa-Token \u7684\u539f\u751f HTTP \u8bf7\u6c42
+     * 用当前框架请求创建 Sa-Token 原生请求适配器。
+     *
+     * @param request 当前进入 Sa-Token 的原生 HTTP 请求
      */
     SaHttpContext(RoutingContext request) {
         this.request = request;
     }
 
     /**
-     * \u628a\u539f\u751f HTTP \u54cd\u5e94\u5305\u88c5\u4e3a Sa-Token \u53ef\u5199\u5165\u7684\u54cd\u5e94\u3002
-     * @param response \u5f53\u524d\u539f\u751f HTTP \u54cd\u5e94\u6216\u54cd\u5e94\u6784\u5efa\u5668
-     * @return Sa-Token \u54cd\u5e94\u9002\u914d\u5668
+     * 把原生 HTTP 响应包装为 Sa-Token 可写入的响应。
+     *
+     * @param response 当前原生 HTTP 响应或响应构建器
+     * @return Sa-Token 响应适配器
      */
     static SaResponse response(RoutingContext response) {
         return new SaResponse() {
@@ -63,9 +71,10 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u4ee5\u5f53\u524d\u539f\u751f\u8bf7\u6c42\u5c5e\u6027\u63d0\u4f9b Sa-Token \u8bf7\u6c42\u7ea7\u5b58\u50a8\u3002
-     * @param request \u5f53\u524d\u8fdb\u5165 Sa-Token \u7684\u539f\u751f HTTP \u8bf7\u6c42
-     * @return Sa-Token \u8bf7\u6c42\u5b58\u50a8\u9002\u914d\u5668
+     * 以当前原生请求属性提供 Sa-Token 请求级存储。
+     *
+     * @param request 当前进入 Sa-Token 的原生 HTTP 请求
+     * @return Sa-Token 请求存储适配器
      */
     static SaStorage storage(RoutingContext request) {
         return new SaStorage() {
@@ -94,8 +103,9 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u8bfb\u53d6<code>request</code> \u5b57\u6bb5\u3002
-     * @return <code>request</code> \u5b57\u6bb5
+     * 读取<code>request</code> 字段。
+     *
+     * @return <code>request</code> 字段
      */
     @Override
     public Object getSource() {
@@ -103,9 +113,10 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u4ece\u539f\u751f\u8bf7\u6c42\u4e2d\u53d6\u51fa\u4e00\u4e2a\u547d\u540d\u53c2\u6570\u3002
-     * @param name \u5f85\u8bfb\u53d6\u7684\u53c2\u6570\u3001Cookie\u3001\u8bf7\u6c42\u5934\u6216\u5176\u4ed6\u914d\u7f6e\u9879\u540d\u79f0
-     * @return \u5339\u914d\u7684\u53c2\u6570\u503c\uff0c\u7f3a\u5c11\u65f6\u4e3a\u7a7a
+     * 从原生请求中取出一个命名参数。
+     *
+     * @param name 待读取的参数、Cookie、请求头或其他配置项名称
+     * @return 匹配的参数值，缺少时为空
      */
     @Override
     public String getParam(String name) {
@@ -113,8 +124,9 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u5217\u4e3e\u5f53\u524d\u8bf7\u6c42\u63d0\u4f9b\u7684\u53c2\u6570\u540d\u79f0\u3002
-     * @return \u539f\u751f\u8bf7\u6c42\u53c2\u6570\u540d\u5217\u8868
+     * 列举当前请求提供的参数名称。
+     *
+     * @return 原生请求参数名列表
      */
     @Override
     public Collection<String> getParamNames() {
@@ -122,8 +134,9 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u5c06\u539f\u751f\u8bf7\u6c42\u53c2\u6570\u8f6c\u4e3a\u5355\u503c\u6620\u5c04\u3002
-     * @return \u542b\u8bf7\u6c42\u53c2\u6570\u540d\u79f0\u548c\u4ee3\u8868\u503c\u7684\u6620\u5c04
+     * 将原生请求参数转为单值映射。
+     *
+     * @return 含请求参数名称和代表值的映射
      */
     @Override
     public Map<String, String> getParamMap() {
@@ -131,9 +144,10 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u6309\u540d\u79f0\u8bfb\u53d6\u539f\u751f\u8bf7\u6c42\u5934\u3002
-     * @param name \u5f85\u8bfb\u53d6\u7684\u53c2\u6570\u3001Cookie\u3001\u8bf7\u6c42\u5934\u6216\u5176\u4ed6\u914d\u7f6e\u9879\u540d\u79f0
-     * @return \u8bf7\u6c42\u5934\u5b57\u7b26\u4e32\uff0c\u7f3a\u5c11\u65f6\u4e3a\u7a7a
+     * 按名称读取原生请求头。
+     *
+     * @param name 待读取的参数、Cookie、请求头或其他配置项名称
+     * @return 请求头字符串，缺少时为空
      */
     @Override
     public String getHeader(String name) {
@@ -145,9 +159,10 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u6309\u540d\u79f0\u8bfb\u53d6\u8bf7\u6c42 Cookie\u3002
-     * @param name \u5f85\u8bfb\u53d6\u7684\u53c2\u6570\u3001Cookie\u3001\u8bf7\u6c42\u5934\u6216\u5176\u4ed6\u914d\u7f6e\u9879\u540d\u79f0
-     * @return Cookie \u6587\u672c\uff0c\u7f3a\u5c11\u65f6\u4e3a\u7a7a
+     * 按名称读取请求 Cookie。
+     *
+     * @param name 待读取的参数、Cookie、请求头或其他配置项名称
+     * @return Cookie 文本，缺少时为空
      */
     @Override
     public String getCookieValue(String name) {
@@ -155,9 +170,10 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u8bfb\u53d6\u5f53\u524d\u8bf7\u6c42\u4e2d\u6307\u5b9a\u540d\u79f0\u7684\u9996\u4e2a Cookie \u503c\u3002
-     * @param name \u5f85\u8bfb\u53d6\u7684\u53c2\u6570\u3001Cookie\u3001\u8bf7\u6c42\u5934\u6216\u5176\u4ed6\u914d\u7f6e\u9879\u540d\u79f0
-     * @return \u5339\u914d\u7684 Cookie \u503c\uff0c\u7f3a\u5c11\u65f6\u4e3a\u7a7a
+     * 读取当前请求中指定名称的首个 Cookie 值。
+     *
+     * @param name 待读取的参数、Cookie、请求头或其他配置项名称
+     * @return 匹配的 Cookie 值，缺少时为空
      */
     @Override
     public String getCookieFirstValue(String name) {
@@ -165,9 +181,10 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u4f7f\u7528\u5f53\u524d\u9002\u914d\u5668\u7684 Cookie \u67e5\u627e\u89c4\u5219\u8bfb\u53d6\u6307\u5b9a\u503c\u3002
-     * @param name \u5f85\u8bfb\u53d6\u7684\u53c2\u6570\u3001Cookie\u3001\u8bf7\u6c42\u5934\u6216\u5176\u4ed6\u914d\u7f6e\u9879\u540d\u79f0
-     * @return \u5339\u914d\u7684 Cookie \u503c\uff0c\u7f3a\u5c11\u65f6\u4e3a\u7a7a
+     * 使用当前适配器的 Cookie 查找规则读取指定值。
+     *
+     * @param name 待读取的参数、Cookie、请求头或其他配置项名称
+     * @return 匹配的 Cookie 值，缺少时为空
      */
     @Override
     public String getCookieLastValue(String name) {
@@ -175,8 +192,9 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u8bfb\u53d6\u5f53\u524d\u8bf7\u6c42\u5728\u670d\u52a1\u4e2d\u7684\u8def\u5f84\u3002
-     * @return HTTP \u8bf7\u6c42\u8def\u5f84
+     * 读取当前请求在服务中的路径。
+     *
+     * @return HTTP 请求路径
      */
     @Override
     public String getRequestPath() {
@@ -184,8 +202,9 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u53d6\u5f97\u539f\u751f\u8bf7\u6c42\u5730\u5740\u3002
-     * @return \u5f53\u524d\u6846\u67b6\u63d0\u4f9b\u7684\u8bf7\u6c42 URL
+     * 取得原生请求地址。
+     *
+     * @return 当前框架提供的请求 URL
      */
     @Override
     public String getUrl() {
@@ -193,8 +212,9 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u8bfb\u53d6\u539f\u751f\u8bf7\u6c42\u4f7f\u7528\u7684 HTTP \u65b9\u6cd5\u3002
-     * @return \u5f53\u524d\u8bf7\u6c42\u7684\u65b9\u6cd5\u540d
+     * 读取原生请求使用的 HTTP 方法。
+     *
+     * @return 当前请求的方法名
      */
     @Override
     public String getMethod() {
@@ -202,8 +222,9 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u53d6\u5f97\u5f53\u524d\u539f\u751f HTTP \u8bf7\u6c42\u7684\u4e3b\u673a\u4fe1\u606f\u3002
-     * @return \u6846\u67b6\u62a5\u544a\u7684\u8bf7\u6c42\u4e3b\u673a
+     * 取得当前原生 HTTP 请求的主机信息。
+     *
+     * @return 框架报告的请求主机
      */
     @Override
     public String getHost() {
@@ -211,10 +232,11 @@ final class SaHttpContext implements SaRequest {
     }
 
     /**
-     * \u793a\u4f8b\u4ec5\u6ce8\u518c JSON \u8def\u7531\uff0c\u8bf7\u6c42\u8f6c\u53d1\u4f1a\u89e6\u53d1\u4e0d\u652f\u6301\u5f02\u5e38\u3002
-     * @param path \u8bf7\u6c42\u8f6c\u53d1\u76ee\u6807\u8def\u5f84
-     * @return \u8bf7\u6c42\u8f6c\u53d1\u6ca1\u6709\u6b63\u5e38\u8fd4\u56de\u503c
-     * @throws UnsupportedOperationException \u5f53\u524d\u793a\u4f8b\u4e0d\u652f\u6301 Servlet \u5f0f\u8bf7\u6c42\u8f6c\u53d1
+     * 示例仅注册 JSON 路由，请求转发会触发不支持异常。
+     *
+     * @param path 请求转发目标路径
+     * @return 请求转发没有正常返回值
+     * @throws UnsupportedOperationException 当前示例不支持 Servlet 式请求转发
      */
     @Override
     public Object forward(String path) {

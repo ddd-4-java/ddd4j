@@ -72,6 +72,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>Ddd4jWebFluxContract</code> 在 <code>shouldWriteCustomHttpStatus</code>、<code>shouldReleaseIdempotencyLease</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jWebFluxContractTest {
 

@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * This adapter records whether ddd4j wants the message consumed successfully or retried.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class RocketAcknowledgment implements Acknowledgment {
 
@@ -39,11 +40,17 @@ public class RocketAcknowledgment implements Acknowledgment {
      */
     public static final String HEADER_ROCKET_MESSAGE = "ddd4j.rocket.message";
 
-    /** \u5f53\u524d\u6d88\u8d39\u786e\u8ba4\u6240\u5173\u8054\u7684\u539f\u751f\u4ee3\u7406\u6d88\u606f\u3002 */
+    /**
+     * 当前消费确认所关联的原生代理消息。
+     */
     private final MessageExt message;
-    /** \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002 */
+    /**
+     * 记录已确认消息的状态或结果。
+     */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
-    /** \u5f53\u524d RocketMQ \u6d88\u8d39\u7ed3\u679c\u662f\u5426\u8981\u6c42\u7531\u4ee3\u7406\u518d\u6b21\u6295\u9012\u3002 */
+    /**
+     * 当前 RocketMQ 消费结果是否要求由代理再次投递。
+     */
     private volatile boolean reconsume;
 
     /**
@@ -168,7 +175,7 @@ public class RocketAcknowledgment implements Acknowledgment {
      * <p>此实现调用 <code>complete(requeue)</code>。</p>
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
@@ -204,7 +211,7 @@ public class RocketAcknowledgment implements Acknowledgment {
      *
      * <p>此实现调用 <code>Optional.empty()</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>        类型参数
      * @param nativeType 原生类型
      * @return 根据执行路径返回<code>Optional.empty()</code>、<code>Optional.of(nativeType.cast(message))</code>、<code>Optional.of(nativeType.cast(this))</code>
      */
@@ -232,8 +239,9 @@ public class RocketAcknowledgment implements Acknowledgment {
     }
 
     /**
-     * \u539f\u5b50\u5360\u7528\u786e\u8ba4\u673a\u4f1a\u5e76\u4fdd\u5b58\u5f53\u524d\u6d88\u606f\u662f\u5426\u9700\u8981\u518d\u6b21\u6d88\u8d39\u3002
-     * @param reconsume \u5f53\u524d\u6d88\u606f\u662f\u5426\u9700\u8981\u7531 RocketMQ \u518d\u6b21\u6295\u9012
+     * 原子占用确认机会并保存当前消息是否需要再次消费。
+     *
+     * @param reconsume 当前消息是否需要由 RocketMQ 再次投递
      */
     private void complete(boolean reconsume) {
         if (!acknowledged.compareAndSet(false, true)) {

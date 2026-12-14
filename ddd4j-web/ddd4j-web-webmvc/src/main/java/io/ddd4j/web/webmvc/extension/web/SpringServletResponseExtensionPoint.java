@@ -27,22 +27,25 @@ import java.util.Map;
  * 因为它强依赖 Spring {@link ResponseEntity}，属于 Spring Web 适配层职责。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface SpringServletResponseExtensionPoint extends ExtensionPoint {
 
     /**
-     * \u89e3\u5305\u5916\u90e8\u54cd\u5e94\u3002
-     * @param response HTTP \u54cd\u5e94
-     * @param realParams \u539f\u59cb\u8bf7\u6c42\u53c2\u6570
-     * @return \u89e3\u5305\u540e\u7684\u54cd\u5e94
+     * 解包外部响应。
+     *
+     * @param response   HTTP 响应
+     * @param realParams 原始请求参数
+     * @return 解包后的响应
      */
     String dewrap(HttpServletResponse response, Map<String, Object> realParams);
 
     /**
-     * \u89e3\u5305\u5916\u90e8\u54cd\u5e94\u3002
-     * @param responseEntity \u54cd\u5e94\u5b9e\u4f53
-     * @param <T> \u54cd\u5e94\u4f53\u7c7b\u578b
-     * @return \u89e3\u5305\u540e\u7684\u54cd\u5e94
+     * 解包外部响应。
+     *
+     * @param responseEntity 响应实体
+     * @param <T>            响应体类型
+     * @return 解包后的响应
      */
     <T> ResponseEntity<T> dewrap(ResponseEntity<T> responseEntity);
 

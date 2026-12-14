@@ -5,14 +5,24 @@ import jakarta.persistence.EntityManager;
 
 import java.util.function.Supplier;
 
-/** 宿主管理的 Panache 事务入口，不调用容器 EntityManager 的 getTransaction。 */
+/**
+ * 宿主管理的 Panache 事务入口，不调用容器 EntityManager 的 getTransaction。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class PanacheTransactions {
+    /**
+     * 事务参与状态直接从当前实体管理器读取。
+     */
     private PanacheTransactions() {
     }
 
     /**
+     * 写入前确认实体管理器已加入当前 JTA 事务。
+     *
      * @param entityManager 当前持久化上下文
-     * @param message 未加入 JTA 事务时的诊断信息
+     * @param message       未加入 JTA 事务时的诊断信息
      */
     public static void requireJoined(EntityManager entityManager, String message) {
         if (!entityManager.isJoinedToTransaction()) {
@@ -22,8 +32,9 @@ public final class PanacheTransactions {
 
     /**
      * 挂起外层事务，使用独立事务完成本次派发或事件流追加。
+     *
      * @param action 需独立提交的数据库操作
-     * @param <T> 返回类型
+     * @param <T>    返回类型
      * @return 独立事务提交后的结果
      */
     public static <T> T requiringNew(Supplier<T> action) {

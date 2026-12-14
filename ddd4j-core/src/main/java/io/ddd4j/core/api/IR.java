@@ -23,42 +23,43 @@ import java.util.Objects;
  * 统一接口响应，标准的响应数据结构
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface IR extends Serializable {
 
     /**
-     * 获取响应编码。
+     * 获取响应码
      *
-     * @return 响应编码（数值或字符串形式）
+     * @return 响应码
      */
     Serializable getCode();
 
     /**
-     * 获取响应提示信息。
+     * 获取响应消息
      *
-     * @return 提示信息
+     * @return 响应消息
      */
     String getMsg();
 
     /**
-     * 获取响应数据。
+     * 获取响应数据
      *
-     * @param <T> 数据类型
+     * @param <T> 响应数据类型
      * @return 响应数据
      */
     <T> T getData();
 
     /**
-     * 判断响应是否成功。
+     * 是否响应成功
      *
-     * @return true 表示成功
+     * @return 布尔值，表示响应是否成功
      */
     Boolean isOk();
 
     /**
-     * 响应不成功时抛出业务异常，成功时无操作。
+     * 是否响应成功
      *
-     * @param notOkThrows 失败时的提示信息
+     * @param notOkThrows 响应失败抛出异常消息
      */
     default void isOk(String notOkThrows) {
         if (!isOk()) {
@@ -67,10 +68,10 @@ public interface IR extends Serializable {
     }
 
     /**
-     * 响应成功且数据非空时返回数据，否则抛出业务异常。
+     * 获取响应数据
      *
-     * @param notOkThrows 失败时的提示信息
-     * @param <T>         数据类型
+     * @param notOkThrows 响应失败抛出异常消息
+     * @param <T>         响应数据类型
      * @return 响应数据
      */
     default <T> T getData(String notOkThrows) {

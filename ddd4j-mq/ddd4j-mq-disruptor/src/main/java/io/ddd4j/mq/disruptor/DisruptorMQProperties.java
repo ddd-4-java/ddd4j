@@ -23,6 +23,7 @@ import lombok.EqualsAndHashCode;
  * LMAX Disruptor 本地 MQ 配置（前缀 {@code ddd4j.mq.disruptor}）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

@@ -31,14 +31,16 @@ import java.util.Objects;
  */
 public final class WebUtils {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>WebUtils</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>WebUtils</code> 实例。
+     */
     private WebUtils() {
     }
 
     /**
-     * \u83b7\u53d6\u5f53\u524d HttpServletRequest
+     * 获取当前 HttpServletRequest
      *
-     * @return \u5f53\u524d HTTP \u8bf7\u6c42
+     * @return 当前 HTTP 请求
      */
     public static HttpServletRequest getHttpServletRequest() {
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
@@ -46,10 +48,10 @@ public final class WebUtils {
     }
 
     /**
-     * \u83b7\u53d6\u5ba2\u6237\u7aef\u771f\u5b9e IP
+     * 获取客户端真实 IP
      *
-     * @return \u8bf7\u6c42\u7684\u8fdc\u7aef\u5730\u5740
-     * @param request HTTP \u8bf7\u6c42
+     * @param request HTTP 请求
+     * @return 请求的远端地址
      */
     public static String getRemoteAddr(HttpServletRequest request) {
         if (Objects.isNull(request)) {

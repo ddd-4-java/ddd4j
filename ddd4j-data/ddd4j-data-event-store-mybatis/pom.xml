@@ -19,7 +19,7 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mybatis</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.mybatis</groupId>
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-mq-core</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
             <scope>test</scope>
         </dependency>
         <!-- Surefire 需要实际的日志提供者才能采集 MySQL 验收标记。 -->
@@ -41,7 +41,7 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
 
         <!-- ======== Test ======== -->
@@ -96,6 +96,15 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>../schema/event-store</directory>
+                <targetPath>io/ddd4j/schema/event-store</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <!-- surefire 默认不含 *IT.java；本模块的纯 MyBatis+H2 集成测试随 test 阶段执行，
                  需在父配置（**/*Test.java 之外）追加 IT 模式。 -->

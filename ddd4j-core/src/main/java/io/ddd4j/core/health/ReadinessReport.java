@@ -30,6 +30,9 @@ import java.util.*;
  *
  * <p>{@code ready} — 是否可接收流量
  * <p>{@code results} — 每个已执行 Contributor 的结果
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class ReadinessReport {

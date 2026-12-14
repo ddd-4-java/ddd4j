@@ -48,20 +48,31 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * TrueLicense V4 签发与历史 V1 消费的真实密钥回归测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TrueLicenseMigrationTest {
 
-    /** \u7528\u4e8e\u5173\u8054\u6d4b\u8bd5\u8bb8\u53ef\u8bc1\u6216\u6d4b\u8bd5\u8d26\u53f7\u7684\u4e3b\u9898\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联测试许可证或测试账号的主题标识。
+     */
     private static final String SUBJECT = "ddd4j-test-product";
 
-    /** JUnit \u4e3a\u672c\u6b21\u6d4b\u8bd5\u5206\u914d\u7684\u4e34\u65f6\u76ee\u5f55\u3002 */
+    /**
+     * JUnit 为本次测试分配的临时目录。
+     */
     @TempDir
     Path temporaryDirectory;
 
-    /** \u5f53\u524d\u8bb8\u53ef\u8bc1\u6d4b\u8bd5\u73af\u5883\u4f7f\u7528\u7684\u504f\u597d\u5b58\u50a8\u3002 */
+    /**
+     * 当前许可证测试环境使用的偏好存储。
+     */
     private Preferences preferences;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>LicenseTestPreferencesFactory.isUserRoot()</code>\u3001<code>Preferences.userRoot()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>LicenseTestPreferencesFactory.isUserRoot()</code>、<code>Preferences.userRoot()</code> 完成资源准备。
+     */
     @BeforeAll
     static void requiresInMemoryPreferencesBeforeAnyLicenseOperation() {
         assertTrue(LicenseTestPreferencesFactory.isUserRoot(Preferences.userRoot()),
@@ -69,9 +80,10 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u8c03\u7528 <code>Files.readAllBytes()</code>\u3001<code>licenseFile.toPath()</code>\u3001<code>Files.write()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param licenseFile \u4f20\u7ed9 <code>Files.readAllBytes()</code> \u7684 <code>File</code> \u8f93\u5165
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u65f6\u5931\u8d25
+     * 调用 <code>Files.readAllBytes()</code>、<code>licenseFile.toPath()</code>、<code>Files.write()</code> 执行当前夹具操作。
+     *
+     * @param licenseFile 传给 <code>Files.readAllBytes()</code> 的 <code>File</code> 输入
+     * @throws Exception 准备或读取夹具文件时失败
      */
     private static void tamper(File licenseFile) throws Exception {
         byte[] bytes = Files.readAllBytes(licenseFile.toPath());
@@ -80,9 +92,10 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u6838\u5bf9<code>manager.install(licenseFile)</code> \u629b\u51fa <code>LicenseManagementException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @param manager \u4f20\u7ed9 <code>assertThrows()</code> \u7684 <code>CustomLicenseManager</code> \u8f93\u5165
-     * @param licenseFile \u4f20\u7ed9 <code>assertThrows()</code> \u7684 <code>File</code> \u8f93\u5165
+     * 核对<code>manager.install(licenseFile)</code> 抛出 <code>LicenseManagementException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @param manager     传给 <code>assertThrows()</code> 的 <code>CustomLicenseManager</code> 输入
+     * @param licenseFile 传给 <code>assertThrows()</code> 的 <code>File</code> 输入
      */
     private static void assertInstallationFailsAndLeavesNoLicense(CustomLicenseManager manager, File licenseFile) {
         assertThrows(LicenseManagementException.class, () -> manager.install(licenseFile));
@@ -90,10 +103,11 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>param</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param support \u4f20\u7ed9 <code>param.setPrivateKeysStorePath()</code> \u7684 <code>LicenseTestSupport</code> \u8f93\u5165
-     * @param licenseFile \u4f20\u7ed9 <code>param.setLicensePath()</code> \u7684 <code>File</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>param</code>
+     * 读取 <code>param</code> 供当前测试使用。
+     *
+     * @param support     传给 <code>param.setPrivateKeysStorePath()</code> 的 <code>LicenseTestSupport</code> 输入
+     * @param licenseFile 传给 <code>param.setLicensePath()</code> 的 <code>File</code> 输入
+     * @return 当前测试使用的结果，取自 <code>param</code>
      */
     private static LicenseCreatorParam creatorParam(LicenseTestSupport support, File licenseFile) {
         LicenseCreatorParam param = new LicenseCreatorParam();
@@ -110,9 +124,10 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>license</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param subject \u4f20\u7ed9 <code>V1.builder()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>license</code>
+     * 读取 <code>license</code> 供当前测试使用。
+     *
+     * @param subject 传给 <code>V1.builder()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>license</code>
      */
     private static License validLicense(String subject) {
         License license = V1.builder().subject(subject).build().licenseFactory().license();
@@ -129,9 +144,10 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>license</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param subject \u4f20\u7ed9 <code>validLicense()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>license</code>
+     * 读取 <code>license</code> 供当前测试使用。
+     *
+     * @param subject 传给 <code>validLicense()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>license</code>
      */
     private static License expiredLicense(String subject) {
         License license = validLicense(subject);
@@ -142,15 +158,18 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u521b\u5efa <code>new LicenseValidationException</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param text \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new LicenseValidationException(new TestMessage(text))</code>
+     * 创建 <code>new LicenseValidationException</code> 供当前测试路径调用。
+     *
+     * @param text 用于构造本次返回结果的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new LicenseValidationException(new TestMessage(text))</code>
      */
     private static LicenseValidationException testValidationException(String text) {
         return new LicenseValidationException(new TestMessage(text));
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>LicenseTestPreferencesFactory.reset()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>LicenseTestPreferencesFactory.reset()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void removeIsolatedPreferences() {
         LicenseTestPreferencesFactory.reset();
@@ -158,8 +177,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>consumer.install(licenseFile).getSubject()</code> \u7b49\u4e8e <code>SUBJECT</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>consumer.install(licenseFile).getSubject()</code> 等于 <code>SUBJECT</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void storesInstallsVerifiesAndUninstallsWithRealJksKeys() throws Exception {
@@ -183,8 +203,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>temporaryDirectory.resolve()</code>\u3001<code>isolatedPreferences()</code>\u3001<code>support.privateKeyStoreParam()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u65f6\u5931\u8d25
+     * 在测试框架中执行 <code>temporaryDirectory.resolve()</code>、<code>isolatedPreferences()</code>、<code>support.privateKeyStoreParam()</code>，验证该场景。
+     *
+     * @throws Exception 准备或读取夹具文件时失败
      */
     @Test
     void rejectsTamperedLicenseAndLeavesNoInstalledLicense() throws Exception {
@@ -203,8 +224,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>temporaryDirectory.resolve()</code>\u3001<code>isolatedPreferences()</code>\u3001<code>signer.privateKeyStoreParam()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>temporaryDirectory.resolve()</code>、<code>isolatedPreferences()</code>、<code>signer.privateKeyStoreParam()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void rejectsLicenseSignedByAnotherKeyAndLeavesNoInstalledLicense() throws Exception {
@@ -220,8 +242,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>temporaryDirectory.resolve()</code>\u3001<code>isolatedPreferences()</code>\u3001<code>support.privateKeyStoreParam()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>temporaryDirectory.resolve()</code>、<code>isolatedPreferences()</code>、<code>support.privateKeyStoreParam()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void rejectsWrongSubjectAndCleansInstalledState() throws Exception {
@@ -236,8 +259,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>manager.verify().getSubject()</code> \u7b49\u4e8e <code>SUBJECT</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>manager.verify().getSubject()</code> 等于 <code>SUBJECT</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void sameManagerRejectsWrongSubjectReplacementInsteadOfUsingCachedLicense() throws Exception {
@@ -256,8 +280,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>manager.install(futureFile)</code> \u629b\u51fa <code>LicenseManagementException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>manager.install(futureFile)</code> 抛出 <code>LicenseManagementException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void sameManagerRejectsFutureReplacementInsteadOfUsingCachedLicense() throws Exception {
@@ -278,8 +303,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>manager.install(licenseFile)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>manager.install(licenseFile)</code> 抛出 <code>IllegalArgumentException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void rejectsWrongExplicitSignatureAlgorithmAndLeavesNoInstalledLicense() throws Exception {
@@ -298,8 +324,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>temporaryDirectory.resolve()</code>\u3001<code>expiredLicense()</code>\u3001<code>isolatedPreferences()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>temporaryDirectory.resolve()</code>、<code>expiredLicense()</code>、<code>isolatedPreferences()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void rejectsExpiredLicenseAndCleansInstalledState() throws Exception {
@@ -314,8 +341,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>manager.install(legacyFile)</code> \u629b\u51fa <code>LicenseManagementException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>manager.install(legacyFile)</code> 抛出 <code>LicenseManagementException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void directManagerInvalidatesAfterFailedInstallEvenWhenRuntimeCleanupFails() throws Exception {
@@ -342,8 +370,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>manager.install(legacyFile)</code> \u629b\u51fa <code>LicenseManagementException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>manager.install(legacyFile)</code> 抛出 <code>LicenseManagementException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void directManagerPreservesCheckedInstallFailureAndSuppressesCleanupError() throws Exception {
@@ -369,8 +398,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>manager.install(replacementFile)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>manager.install(replacementFile)</code> 抛出 <code>IllegalStateException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void directManagerPreservesRuntimeInstallFailureAndSuppressesCleanupError() throws Exception {
@@ -398,8 +428,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void directManagerInvalidatesBeforeUninstallEvenWhenDeletionFails() throws Exception {
@@ -421,8 +452,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>installConsumerLicense(support, isolatedUserPreferences(), "USER", 1).getConsumerType()</code> \u7b49\u4e8e <code>"USER"</code>\uff0c<code>installConsumerLicense(support, isolatedUserPreferences(), "server", 1)</code> \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>installConsumerLicense(support, isolatedUserPreferences(), "USER", 1).getConsumerType()</code> 等于 <code>"USER"</code>，<code>installConsumerLicense(support, isolatedUserPreferences(), "server", 1)</code> 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void userPreferencesKeepLegacyConsumerConstraints() throws Exception {
@@ -436,8 +468,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>installConsumerLicense(support, isolatedSystemPreferences(), "server", 2) .getConsumerAmount()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>installConsumerLicense(support, isolatedSystemPreferences(), "server", -1)</code> \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>installConsumerLicense(support, isolatedSystemPreferences(), "server", 2) .getConsumerAmount()</code> 等于 <code>2</code>，<code>installConsumerLicense(support, isolatedSystemPreferences(), "server", -1)</code> 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void systemPreferencesKeepLegacyConsumerConstraints() throws Exception {
@@ -450,8 +483,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>createRejecting.store(validLicense(SUBJECT), licenseFile)</code> \u629b\u51fa <code>LicenseManagementException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>LicenseManagementException.class</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>createRejecting.store(validLicense(SUBJECT), licenseFile)</code> 抛出 <code>LicenseManagementException.class</code>，被测调用 抛出 <code>LicenseManagementException.class</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void customCreateAndConsumerValidationHooksRemainConnected() throws Exception {
@@ -472,8 +506,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>licenseFile.isFile()</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>licenseFile.isFile()</code>为真。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void allowsFutureLicenseCreationButRejectsInstallationUntilEffective() throws Exception {
@@ -492,8 +527,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>verify.verify()</code>\u4e3a\u771f\uff0c<code>verify.verify()</code>\u4e3a\u5047\u3002
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u65f6\u5931\u8d25
+     * 验证<code>verify.verify()</code>为真，<code>verify.verify()</code>为假。
+     *
+     * @throws Exception 准备或读取夹具文件时失败
      */
     @Test
     void keepsHighLevelCreatorAndVerifierLifecycle() throws Exception {
@@ -532,7 +568,9 @@ class TrueLicenseMigrationTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>param.toString().contains("sensitive-store-password")</code>\u4e3a\u5047\uff0c<code>param.toString().contains("sensitive-key-password")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>param.toString().contains("sensitive-store-password")</code>为假，<code>param.toString().contains("sensitive-key-password")</code>为假。
+     */
     @Test
     void licenseCreatorParamDoesNotExposePasswordsInToString() {
         LicenseCreatorParam param = new LicenseCreatorParam();
@@ -544,7 +582,9 @@ class TrueLicenseMigrationTest {
         assertFalse(param.toString().contains("sensitive-key-password"));
     }
 
-    /** \u9a8c\u8bc1<code>keyStoreParam.getSignatureAlgorithm()</code> \u7b49\u4e8e <code>"SHA1withDSA"</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>keyStoreParam.getSignatureAlgorithm()</code> 等于 <code>"SHA1withDSA"</code>，被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void legacyFiveArgumentApiDefaultsToSha1WithDsa() {
         CustomKeyStoreParam keyStoreParam = new CustomKeyStoreParam(TrueLicenseMigrationTest.class,
@@ -560,8 +600,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>manager.install(licenseFile).getSubject()</code> \u7b49\u4e8e <code>"ddd4j-legacy-fixture"</code>\uff0c<code>manager.verify().getSubject()</code> \u7b49\u4e8e <code>"ddd4j-legacy-fixture"</code>\u3002
-     * @throws Exception \u5411\u6d4b\u8bd5\u5b58\u50a8\u8bfb\u5199\u6570\u636e\u6216\u6821\u9a8c\u5176\u7ed3\u679c\u65f6\u5931\u8d25
+     * 验证<code>manager.install(licenseFile).getSubject()</code> 等于 <code>"ddd4j-legacy-fixture"</code>，<code>manager.verify().getSubject()</code> 等于 <code>"ddd4j-legacy-fixture"</code>。
+     *
+     * @throws Exception 向测试存储读写数据或校验其结果时失败
      */
     @Test
     void installsSyntheticLicenseGeneratedByTrueLicense133() throws Exception {
@@ -594,16 +635,18 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>isolatedUserPreferences()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>isolatedUserPreferences()</code>
+     * 通过 <code>isolatedUserPreferences()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>isolatedUserPreferences()</code>
      */
     private Preferences isolatedPreferences() {
         return isolatedUserPreferences();
     }
 
     /**
-     * \u8bfb\u53d6 <code>preferences</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>preferences</code>
+     * 读取 <code>preferences</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>preferences</code>
      */
     private Preferences isolatedUserPreferences() {
         preferences = Preferences.userRoot().node("/io/ddd4j/auth/license/test/" + UUID.randomUUID());
@@ -611,8 +654,9 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>preferences</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>preferences</code>
+     * 读取 <code>preferences</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>preferences</code>
      */
     private Preferences isolatedSystemPreferences() {
         preferences = Preferences.systemRoot().node("/io/ddd4j/auth/license/test/" + UUID.randomUUID());
@@ -620,13 +664,14 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>manager.install()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param support \u4f20\u7ed9 <code>support.samePasswordKeyStoreParam()</code> \u7684 <code>LicenseTestSupport</code> \u8f93\u5165
-     * @param node \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>Preferences</code> \u53c2\u6570 <code>node</code>
-     * @param consumerType \u4f20\u7ed9 <code>content.setConsumerType()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param consumerAmount \u4f20\u7ed9 <code>content.setConsumerAmount()</code> \u7684 <code>int</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>manager.install(licenseFile)</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>manager.install()</code> 取得当前测试需要的结果。
+     *
+     * @param support        传给 <code>support.samePasswordKeyStoreParam()</code> 的 <code>LicenseTestSupport</code> 输入
+     * @param node           本次调用使用的 <code>Preferences</code> 参数 <code>node</code>
+     * @param consumerType   传给 <code>content.setConsumerType()</code> 的 <code>String</code> 输入
+     * @param consumerAmount 传给 <code>content.setConsumerAmount()</code> 的 <code>int</code> 输入
+     * @return 当前测试使用的结果，取自 <code>manager.install(licenseFile)</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private License installConsumerLicense(LicenseTestSupport support, Preferences node, String consumerType,
                                            int consumerAmount) throws Exception {
@@ -640,25 +685,28 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * 过期许可证夹具管理器：放开签发期校验，允许生成已过期的许可证用于安装拒绝测试。
+     * 实现 <code>CustomLicenseManager</code>，供测试调用 <code>validateCreate()</code> 并观察结果。
      *
-     * @author ddd4j
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class ExpiredFixtureManager extends CustomLicenseManager {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>ExpiredFixtureManager</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param subject \u7528\u4e8e\u521d\u59cb\u5316 <code>ExpiredFixtureManager</code> \u7684 <code>String</code> \u503c
-         * @param keyStoreParam \u7528\u4e8e\u521d\u59cb\u5316 <code>ExpiredFixtureManager</code> \u7684 <code>CustomKeyStoreParam</code> \u503c
-         * @param preferences \u7528\u4e8e\u521d\u59cb\u5316 <code>ExpiredFixtureManager</code> \u7684 <code>Preferences</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>ExpiredFixtureManager</code> 测试夹具。
+         *
+         * @param subject       用于初始化 <code>ExpiredFixtureManager</code> 的 <code>String</code> 值
+         * @param keyStoreParam 用于初始化 <code>ExpiredFixtureManager</code> 的 <code>CustomKeyStoreParam</code> 值
+         * @param preferences   用于初始化 <code>ExpiredFixtureManager</code> 的 <code>Preferences</code> 值
          */
         private ExpiredFixtureManager(String subject, CustomKeyStoreParam keyStoreParam, Preferences preferences) {
             super(subject, keyStoreParam, preferences);
         }
 
         /**
-         * validateCreate() 方法。
-         * @param content content 参数。
+         * 检查待创建记录是否满足创建条件。
+         *
+         * @param content 待签发许可证正文
          */
         @Override
         protected synchronized void validateCreate(License content) {
@@ -667,24 +715,30 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * 类型说明。
+     * 实现 <code>CustomLicenseManager</code>，供测试调用 <code>validateCreate()</code>、<code>validate()</code> 并观察结果。
+     *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 3.0.x
      */
     private static final class HookRejectingManager extends CustomLicenseManager {
 
-        /** \u7528\u4e8e\u4ee4\u6d88\u8d39\u8005\u7aef\u6821\u9a8c\u8def\u5f84\u62d2\u7edd\u5f53\u524d\u8bb8\u53ef\u8bc1\u7684\u6d4b\u8bd5\u63a7\u5236\u9879\u3002 */
+        /**
+         * 用于令消费者端校验路径拒绝当前许可证的测试控制项。
+         */
         private final boolean rejectConsumer;
-        /** \u7528\u4e8e\u4ee4\u7b7e\u53d1\u6821\u9a8c\u8def\u5f84\u62d2\u7edd\u521b\u5efa\u5f53\u524d\u8bb8\u53ef\u8bc1\u7684\u6d4b\u8bd5\u63a7\u5236\u9879\u3002 */
+        /**
+         * 用于令签发校验路径拒绝创建当前许可证的测试控制项。
+         */
         private final boolean rejectCreate;
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>HookRejectingManager</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param subject \u7528\u4e8e\u521d\u59cb\u5316 <code>HookRejectingManager</code> \u7684 <code>String</code> \u503c
-         * @param keyStoreParam \u7528\u4e8e\u521d\u59cb\u5316 <code>HookRejectingManager</code> \u7684 <code>CustomKeyStoreParam</code> \u503c
-         * @param preferences \u7528\u4e8e\u521d\u59cb\u5316 <code>HookRejectingManager</code> \u7684 <code>Preferences</code> \u503c
-         * @param rejectCreate \u7528\u4e8e\u521d\u59cb\u5316 <code>HookRejectingManager</code> \u7684 <code>boolean</code> \u503c
-         * @param rejectConsumer \u7528\u4e8e\u521d\u59cb\u5316 <code>HookRejectingManager</code> \u7684 <code>boolean</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>HookRejectingManager</code> 测试夹具。
+         *
+         * @param subject        用于初始化 <code>HookRejectingManager</code> 的 <code>String</code> 值
+         * @param keyStoreParam  用于初始化 <code>HookRejectingManager</code> 的 <code>CustomKeyStoreParam</code> 值
+         * @param preferences    用于初始化 <code>HookRejectingManager</code> 的 <code>Preferences</code> 值
+         * @param rejectCreate   用于初始化 <code>HookRejectingManager</code> 的 <code>boolean</code> 值
+         * @param rejectConsumer 用于初始化 <code>HookRejectingManager</code> 的 <code>boolean</code> 值
          */
         private HookRejectingManager(String subject, CustomKeyStoreParam keyStoreParam, Preferences preferences,
                                      boolean rejectCreate, boolean rejectConsumer) {
@@ -694,9 +748,12 @@ class TrueLicenseMigrationTest {
         }
 
         /**
-         * validateCreate() 方法。
-         * @param content content 参数。
-         * @throws LicenseValidationException 出现异常时抛出。
+         * 检查待创建记录是否满足创建条件。
+         *
+         * <p>测试夹具会调用 <code>super.validateCreate(content)</code>、<code>testValidationException("synthetic create hook rejection")</code>。</p>
+         *
+         * @param content 待签发许可证正文
+         * @throws LicenseValidationException 当前操作无法正常完成时
          */
         @Override
         protected synchronized void validateCreate(License content) throws LicenseValidationException {
@@ -707,9 +764,12 @@ class TrueLicenseMigrationTest {
         }
 
         /**
-         * 执行校验。
-         * @param content content 参数。
-         * @throws LicenseValidationException 出现异常时抛出。
+         * 校验当前调用提交的数据。
+         *
+         * <p>测试夹具会调用 <code>super.validate(content)</code>、<code>testValidationException("synthetic consumer hook rejection")</code>。</p>
+         *
+         * @param content 待校验许可证正文
+         * @throws LicenseValidationException 当前操作无法正常完成时
          */
         @Override
         protected synchronized void validate(License content) throws LicenseValidationException {
@@ -721,34 +781,43 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * 类型说明。
+     * 实现 <code>CustomLicenseManager</code>，供测试调用 <code>rejectConsumerValidation()</code>、<code>validate()</code> 并观察结果。
+     *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 3.0.x
      */
     private static final class RuntimeRejectingManager extends CustomLicenseManager {
 
-        /** \u7528\u4e8e\u4ee4\u6d88\u8d39\u8005\u7aef\u6821\u9a8c\u8def\u5f84\u62d2\u7edd\u5f53\u524d\u8bb8\u53ef\u8bc1\u7684\u6d4b\u8bd5\u63a7\u5236\u9879\u3002 */
+        /**
+         * 用于令消费者端校验路径拒绝当前许可证的测试控制项。
+         */
         private boolean rejectConsumer;
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>RuntimeRejectingManager</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param subject \u7528\u4e8e\u521d\u59cb\u5316 <code>RuntimeRejectingManager</code> \u7684 <code>String</code> \u503c
-         * @param keyStoreParam \u7528\u4e8e\u521d\u59cb\u5316 <code>RuntimeRejectingManager</code> \u7684 <code>CustomKeyStoreParam</code> \u503c
-         * @param preferences \u7528\u4e8e\u521d\u59cb\u5316 <code>RuntimeRejectingManager</code> \u7684 <code>Preferences</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>RuntimeRejectingManager</code> 测试夹具。
+         *
+         * @param subject       用于初始化 <code>RuntimeRejectingManager</code> 的 <code>String</code> 值
+         * @param keyStoreParam 用于初始化 <code>RuntimeRejectingManager</code> 的 <code>CustomKeyStoreParam</code> 值
+         * @param preferences   用于初始化 <code>RuntimeRejectingManager</code> 的 <code>Preferences</code> 值
          */
         private RuntimeRejectingManager(String subject, CustomKeyStoreParam keyStoreParam, Preferences preferences) {
             super(subject, keyStoreParam, preferences);
         }
 
-        /** \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>rejectConsumer = true</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002 */
+        /**
+         * 根据本次调用更新 <code>rejectConsumer = true</code>，用于后续测试步骤。
+         */
         private void rejectConsumerValidation() {
             rejectConsumer = true;
         }
 
         /**
-         * 执行校验。
-         * @param content content 参数。
-         * @throws LicenseValidationException 出现异常时抛出。
+         * 校验当前调用提交的数据。
+         *
+         * <p>测试夹具会调用 <code>super.validate(content)</code>。</p>
+         *
+         * @param content 待校验许可证正文
+         * @throws LicenseValidationException 当前操作无法正常完成时
          */
         @Override
         protected synchronized void validate(License content) throws LicenseValidationException {
@@ -760,29 +829,36 @@ class TrueLicenseMigrationTest {
     }
 
     /**
-     * 类型说明。
+     * 提供代理消息协议信息和负载的测试样本。
+     *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 3.0.x
      */
     private static final class TestMessage implements Message {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 1L;
 
-        /** \u6d4b\u8bd5\u5185\u5bb9\u6620\u5c04\u6216\u54cd\u5e94\u6bd4\u8f83\u4f7f\u7528\u7684\u6587\u672c\u3002 */
+        /**
+         * 测试内容映射或响应比较使用的文本。
+         */
         private final String text;
 
         /**
-         * \u8bbe\u7f6e <code>text</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestMessage</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param text \u7528\u4e8e\u521d\u59cb\u5316 <code>TestMessage</code> \u7684 <code>String</code> \u503c
+         * 设置 <code>text</code>，用于构造 <code>TestMessage</code> 测试实例。
+         *
+         * @param text 用于初始化 <code>TestMessage</code> 的 <code>String</code> 值
          */
         private TestMessage(String text) {
             this.text = text;
         }
 
         /**
-         * 返回对象的字符串表示。
-         * @return 对象的字符串表示。
+         * 生成用于调试和日志的对象描述。
+         *
+         * @return 表示当前对象状态的字符串
          */
         @Override
         public String toString() {
@@ -790,9 +866,10 @@ class TrueLicenseMigrationTest {
         }
 
         /**
-         * 返回对象的字符串表示。
-         * @param locale locale 参数。
-         * @return 对象的字符串表示。
+         * 读取 <code>text</code> 供当前测试使用。
+         *
+         * @param locale 本次调用使用的 <code>Locale</code> 参数 <code>locale</code>
+         * @return 当前测试使用的结果，取自 <code>text</code>
          */
         @Override
         public String toString(Locale locale) {

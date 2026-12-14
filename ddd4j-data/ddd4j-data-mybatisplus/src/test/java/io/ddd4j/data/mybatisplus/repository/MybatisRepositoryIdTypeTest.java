@@ -13,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 编译期拒绝聚合 ID 和仓储 ID 不匹配，保留合法组合。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisRepositoryIdTypeTest {
     /**
@@ -28,7 +31,7 @@ class MybatisRepositoryIdTypeTest {
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @ParameterizedTest
-    @ValueSource(strings = {"MybatisAggregateRepository", "BaseRepositoryImpl"})
+    @ValueSource(strings = {"MybatisAggregateRepository", "AbstractMybatisAggregateRepository", "BaseRepositoryImpl"})
     void rejectsMismatchedIdentityType(String baseClass) throws Exception {
         assertThat(compiles(baseClass, "Long")).isFalse();
     }
@@ -40,7 +43,7 @@ class MybatisRepositoryIdTypeTest {
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @ParameterizedTest
-    @ValueSource(strings = {"MybatisAggregateRepository", "BaseRepositoryImpl"})
+    @ValueSource(strings = {"MybatisAggregateRepository", "AbstractMybatisAggregateRepository", "BaseRepositoryImpl"})
     void acceptsMatchingIdentityType(String baseClass) throws Exception {
         assertThat(compiles(baseClass, "String")).isTrue();
     }
@@ -61,6 +64,7 @@ class MybatisRepositoryIdTypeTest {
                 import io.ddd4j.core.ddd.model.AggregateRoot;
                 import io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;
                 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
+                import io.ddd4j.data.mybatisplus.repository.impl.AbstractMybatisAggregateRepository;
                 class IdentityProbe {
                     static class Model extends AggregateRoot<String> {
                         public String id() { return "id"; }
@@ -68,9 +72,10 @@ class MybatisRepositoryIdTypeTest {
                     static class Po { }
                     interface Mapper extends BaseMapper<Po> { }
                     static class ModelQuery extends Query<Model> { }
-                    static class Repo extends %s<Mapper, Model, Po, ModelQuery, %s> { }
+                    static %s Repo extends %s<Mapper, Model, Po, ModelQuery, %s> { }
                 }
-                """.formatted(baseClass, idType));
+                """.formatted("MybatisAggregateRepository".equals(baseClass) ? "interface" : "class",
+                baseClass, idType));
         var compiler = ToolProvider.getSystemJavaCompiler();
         try (var files = compiler.getStandardFileManager(null, null, null)) {
             return compiler.getTask(null, files, diagnostic -> {

@@ -23,7 +23,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Quarkus 事件存储配置提示器。
- * <p>
  * <p>事件存储由应用通过 ddd4j 的 {@code EventChunkReader} / {@code ProjectionService}
  * 端口显式接入。本类不再为未知生产配置隐式创建内存事件库，避免事件在重启后静默丢失。
  *
@@ -42,8 +41,9 @@ public class Ddd4jEventStoreConfig {
     String eventStoreType;
 
     /**
-     * \u5728 Quarkus \u542f\u52a8\u671f\u95f4\u9a8c\u8bc1\u5e76\u521d\u59cb\u5316\u9009\u5b9a\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002
-     * @param event \u5f53\u524d\u6846\u67b6\u751f\u547d\u5468\u671f\u6216\u5bb9\u5668\u542f\u52a8\u4e8b\u4ef6
+     * 在 Quarkus 启动期间验证并初始化选定的事件存储。
+     *
+     * @param event 当前框架生命周期或容器启动事件
      */
     void onStart(@Observes StartupEvent event) {
         log.info("ddd4j event-store mode is '{}'; applications must register an explicit event-store adapter", eventStoreType);

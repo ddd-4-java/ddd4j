@@ -24,14 +24,19 @@ package io.ddd4j.core.constant;
  *   <li>国际化：{@link #X_LANGUAGE}、{@link #X_TIMEZONE}</li>
  *   <li>安全：{@link #X_SIGN}、{@link #X_ENCRYPT}</li>
  *   <li>客户端信息：{@link #X_APP_ID}、{@link #X_DEVICE_MODEL} 等</li>
- *   <li>用户身份：{@link #X_UID}、{@link #X_UNAME}、{@link #X_UKEY} 等</li>
+ *   <li>用户身份：{@link #X_UID}、{@link #X_UNAME} 等</li>
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class XHeaders {
 
-    /** \u5ba2\u6237\u7aef\u552f\u4e00\u8bf7\u6c42ID */
+    /**
+     * 客户端唯一请求ID
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     */
     public static final String X_REQUEST_ID = "X-Request-Id";
 
     /**

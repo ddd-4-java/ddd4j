@@ -21,12 +21,16 @@ import java.util.Objects;
 
 /**
  * 判断字符串是否以指定文本开头。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class StartsWithFunction implements NamedQLFunction {
 
     /**
-     * name() 方法。
-     * @return 结果字符串。
+     * 返回注册或识别当前实现的名称。
+     *
+     * @return 实际返回<code>"startsWith"</code>，供调用方取得当前值
      */
     @Override
     public String name() {
@@ -34,12 +38,12 @@ public final class StartsWithFunction implements NamedQLFunction {
     }
 
     /**
-     * call() \u65b9\u6cd5\u3002
-     * @param qContext qContext \u53c2\u6570\u3002
-     * @param parameters parameters \u53c2\u6570\u3002
-     * @return \u7ed3\u679c\u5bf9\u8c61\u3002
+     * 将两个非空参数转换为字符串并检查源字符串是否以指定前缀开头。
      *
-     * @throws IllegalArgumentException \u4f20\u5165\u7684\u5b9e\u53c2\u5c11\u4e8e\u4e24\u4e2a
+     * @param qContext   表达式当前的函数调用上下文
+     * @param parameters 依次包含源值和待匹配文本的实参
+     * @return 两个参数均非空且匹配成功时返回 true
+     * @throws IllegalArgumentException 传入的实参少于两个
      */
     @Override
     public Object call(QContext qContext, Parameters parameters) {

@@ -41,7 +41,7 @@ import java.util.Objects;
  *   <li>可选：注入下游 traceparent 到响应头</li>
  * </ul>
  *
- * <h2>使用示例</h2>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
  * // 提取上游 context 并开启 span
  * Context parent = HttpSpan.extractContext(requestHeaders);
@@ -56,42 +56,52 @@ import java.util.Objects;
  * }
  * }</pre>
  *
- * @author ddd4j
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0
  */
 public final class HttpSpan {
 
     /**
-     * 标准化 HTTP 属性键（遵循 OTel 语义约定）。
+     * Span 属性键 {@code http.request.method}。
      */
     public static final AttributeKey<String> ATTR_HTTP_METHOD = AttributeKey.stringKey("http.request.method");
-    /** HTTP 路由模板属性键，记录匹配到的路由模式（如 {@code /api/users/{id}}）。 */
+    /**
+     * Span 属性键 {@code http.route}。
+     */
     public static final AttributeKey<String> ATTR_HTTP_ROUTE = AttributeKey.stringKey("http.route");
-    /** HTTP 响应状态码属性键，记录本次请求返回的状态码。 */
+    /**
+     * Span 属性键 {@code http.response.status_code}。
+     */
     public static final AttributeKey<String> ATTR_HTTP_STATUS = AttributeKey.stringKey("http.response.status_code");
-    /** URL 路径属性键，记录请求的原始路径。 */
+    /**
+     * Span 属性键 {@code url.path}。
+     */
     public static final AttributeKey<String> ATTR_URL_PATH = AttributeKey.stringKey("url.path");
-    /** URL 协议属性键，记录请求使用的协议（http / https）。 */
+    /**
+     * Span 属性键 {@code url.scheme}。
+     */
     public static final AttributeKey<String> ATTR_URL_SCHEME = AttributeKey.stringKey("url.scheme");
-    /** 客户端 User-Agent 属性键，记录请求方的 User-Agent 原文。 */
+    /**
+     * Span 属性键 {@code user_agent.original}。
+     */
     public static final AttributeKey<String> ATTR_USER_AGENT = AttributeKey.stringKey("user_agent.original");
-    /** 客户端地址属性键，记录请求发起方的 IP 或主机标识。 */
+    /**
+     * Span 属性键 {@code client.address}。
+     */
     public static final AttributeKey<String> ATTR_CLIENT_IP = AttributeKey.stringKey("client.address");
 
     /**
-     * 业务级属性。
+     * Span 属性键 {@code ddd4j.request.id}。
      */
     public static final AttributeKey<String> ATTR_DDD4J_REQUEST_ID = AttributeKey.stringKey("ddd4j.request.id");
-    /** 业务级租户标识属性键，记录请求所属的租户 ID。 */
+    /**
+     * Span 属性键 {@code ddd4j.tenant.id}。
+     */
     public static final AttributeKey<String> ATTR_DDD4J_TENANT_ID = AttributeKey.stringKey("ddd4j.tenant.id");
-    /** \u5c06\u8ddf\u8e2a\u4e0a\u4e0b\u6587\u5199\u5165 HTTP \u6216\u6d88\u606f\u4f20\u8f93\u5934\u7684\u4f20\u64ad\u9002\u914d\u5668\u3002 */
+    /**
+     * 将跟踪上下文写入 HTTP 或消息传输头的传播适配器。
+     */
     private static final TextMapSetter<Map<String, String>> SETTER = new TextMapSetter<Map<String, String>>() {
-        /**
-         * set() 方法。
-         * @param carrier 属性映射。
-         * @param key 幂等键。
-         * @param value 值。
-         */
         @Override
         public void set(Map<String, String> carrier, String key, String value) {
             if (Objects.nonNull(carrier)) {
@@ -99,19 +109,15 @@ public final class HttpSpan {
             }
         }
     };
-    /** \u4ece HTTP \u6216\u6d88\u606f\u4f20\u8f93\u5934\u8bfb\u53d6\u8ddf\u8e2a\u4e0a\u4e0b\u6587\u7684\u4f20\u64ad\u9002\u914d\u5668\u3002 */
+    /**
+     * 从 HTTP 或消息传输头读取跟踪上下文的传播适配器。
+     */
     private static final TextMapGetter<Map<String, String>> GETTER = new TextMapGetter<Map<String, String>>() {
         @Override
         public Iterable<String> keys(Map<String, String> carrier) {
             return Objects.isNull(carrier) ? Collections.emptyList() : carrier.keySet();
         }
 
-        /**
-         * get() 方法。
-         * @param carrier 属性映射。
-         * @param key 幂等键。
-         * @return 结果字符串。
-         */
         @Override
         public String get(Map<String, String> carrier, String key) {
             if (Objects.isNull(carrier)) {
@@ -129,7 +135,9 @@ public final class HttpSpan {
         }
     };
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>HttpSpan</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>HttpSpan</code> 实例。
+     */
     private HttpSpan() {
     }
 
@@ -197,10 +205,10 @@ public final class HttpSpan {
     }
 
     /**
-     * \u5728 span \u4e0a\u8bb0\u5f55\u5f02\u5e38\u5e76\u6807\u8bb0 ERROR\u3002
+     * 在 span 上记录异常并标记 ERROR。
      *
-     * @param span \u8ffd\u8e2a\u7247\u6bb5
-     * @param t \u5f02\u5e38
+     * @param span 追踪片段
+     * @param t    异常
      */
     public static void recordError(Span span, Throwable t) {
         if (Objects.isNull(span) || Objects.isNull(t)) {
@@ -231,10 +239,10 @@ public final class HttpSpan {
     }
 
     /**
-     * \u5b89\u5168\u83b7\u53d6\u5f53\u524d Context \u7684 Scope\uff08noop fallback\uff09\u3002
+     * 安全获取当前 Context 的 Scope（noop fallback）。
      *
-     * @param span \u8ffd\u8e2a\u7247\u6bb5
-     * @return \u5f53\u524d\u4f5c\u7528\u57df
+     * @param span 追踪片段
+     * @return 当前作用域
      */
     public static Scope makeCurrent(Span span) {
         if (Objects.isNull(span) || !span.getSpanContext().isValid()) {

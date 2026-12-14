@@ -42,6 +42,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>source.setURL()</code>、<code>Guice.createInjector()</code>、<code>module.initRepositories()</code> 验证 <code>GuiceMybatisModule</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GuiceMybatisModuleTest {
     /**
@@ -201,6 +204,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 用于替代持久化 Mapper 以验证仓储参数或回填结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface RepositoryMapper extends BaseMapper<RepositoryPo> {
         /**
@@ -215,12 +221,18 @@ class GuiceMybatisModuleTest {
 
     /**
      * 用于替代持久化 Mapper 以验证仓储参数或回填结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface CryptoMapper extends com.baomidou.mybatisplus.core.mapper.BaseMapper<CryptoEntry> {
     }
 
     /**
      * 提供 <code>find()</code>、<code>remove()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface ScopedMapper {
         /**
@@ -244,6 +256,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 提供 <code>create()</code>、<code>insert()</code>、<code>count()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface WriteMapper {
         /**
@@ -271,6 +286,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 提供 <code>find()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface AggregateMapper {
 
@@ -286,6 +304,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RepositoryModel extends AggregateRoot<Long> {
         /**
@@ -301,12 +322,18 @@ class GuiceMybatisModuleTest {
 
     /**
      * 用于控制查询条件或路由类型的测试查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RepositoryQuery extends Query<RepositoryModel> {
     }
 
     /**
      * 将 <code>id</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -320,6 +347,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 供容器注入测试解析的示例仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class InjectedRepository extends BaseRepositoryImpl<
             RepositoryMapper, RepositoryModel, RepositoryPo, RepositoryQuery, Long> {
@@ -333,6 +363,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 将 <code>id</code>、<code>secret</code>、<code>signature</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @lombok.Data
     @com.baomidou.mybatisplus.annotation.TableName("crypto_entry")
@@ -359,6 +392,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TestAggregate extends AggregateRoot<String> {
 
@@ -389,6 +425,9 @@ class GuiceMybatisModuleTest {
 
     /**
      * 记录或暴露筛选条件的查询替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TrackingQuery extends Query<TestAggregate> {
 

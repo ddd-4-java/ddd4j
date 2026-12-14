@@ -404,6 +404,9 @@ class ProjectionDispatcherTest {
     /**
      * 脚本化事件块读取器：按入队顺序返回事件块，耗尽后返回空块；
      * 同时记录每次读取参数供断言（读取约定：streamId／起始位置／块大小／事件类型名）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class ScriptedChunkReader implements EventChunkReader<DomainEvent<?>> {
 
@@ -456,6 +459,9 @@ class ProjectionDispatcherTest {
 
         /**
          * 将 <code>serialVersionUID</code>、<code>streamId</code>、<code>fromEventNumber</code>、<code>chunkSize</code> 等状态一起传入当前测试，供调用或结果断言使用。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2.0.x
          */
         final static class ReadCall {
 

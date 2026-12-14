@@ -39,6 +39,7 @@ import java.util.Objects;
  * <p>将所有控制器返回值统一包装为 {@link R} 格式，支持 String 类型特殊处理及 {@link RawResponse} 注解跳过包装。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestControllerAdvice
 public class GlobalResponseRAdvice implements ResponseBodyAdvice<Object> {
@@ -55,10 +56,11 @@ public class GlobalResponseRAdvice implements ResponseBodyAdvice<Object> {
     BaseWebProperties baseWebProperties;
 
     /**
-     * supports() 方法。
-     * @param returnType returnType 参数。
-     * @param aClass 类型字面量。
-     * @return 判断结果。
+     * 检查当前配置和控制器声明是否允许统一响应包装。
+     *
+     * @param returnType 当前控制器方法的返回类型信息
+     * @param aClass     当前消息体所使用的消息转换器类型
+     * @return 当前方法应使用统一包装时返回 true
      */
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> aClass) {
@@ -68,14 +70,15 @@ public class GlobalResponseRAdvice implements ResponseBodyAdvice<Object> {
     }
 
     /**
-     * beforeBodyWrite() 方法。
-     * @param data 对象参数。
-     * @param returnType returnType 参数。
-     * @param mediaType mediaType 参数。
-     * @param aClass 类型字面量。
-     * @param serverHttpRequest serverHttpRequest 参数。
-     * @param serverHttpResponse serverHttpResponse 参数。
-     * @return 结果对象。
+     * 根据返回值及方法声明保留已有响应结构或应用统一包装。
+     *
+     * @param data               当前准备交给 HTTP 转换器的响应体值
+     * @param returnType         当前控制器方法的返回类型信息
+     * @param mediaType          已协商的响应媒体类型
+     * @param aClass             当前消息体所使用的消息转换器类型
+     * @param serverHttpRequest  当前 Spring 服务端请求
+     * @param serverHttpResponse 当前 Spring 服务端响应
+     * @return 最终写入 HTTP 响应体的对象
      */
     @Override
     public Object beforeBodyWrite(Object data, MethodParameter returnType, MediaType mediaType,

@@ -22,6 +22,7 @@ import lombok.Data;
  * <p>用于配置雪花算法的工作机器ID、数据中心ID等参数</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class SequenceProperties {

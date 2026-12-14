@@ -46,46 +46,63 @@ import static org.mockito.Mockito.*;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RedisStreamMQClientTest {
 
-    /** \u6d4b\u8bd5 Redis \u64cd\u4f5c\u65f6\u6ce8\u5165\u4e86\u5916\u90e8 Jedis \u7684\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 测试 Redis 操作时注入了外部 Jedis 的客户端。
+     */
     private RedisStreamMQClient clientWithInjectedJedis;
-    /** \u88c5\u914d\u9694\u79bb\u6d4b\u8bd5\u8fd0\u884c\u73af\u5883\u65f6\u4f7f\u7528\u7684\u914d\u7f6e\u5c5e\u6027\u3002 */
+    /**
+     * 装配隔离测试运行环境时使用的配置属性。
+     */
     private RedisStreamMQProperties properties;
 
-    /** \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>properties = new RedisStreamMQProperties()</code>\u3001<code>clientWithInjectedJedis = new RedisStreamMQClient((redis.clients.jedis.UnifiedJedis)null)</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002 */
+    /**
+     * 根据本次调用更新 <code>properties = new RedisStreamMQProperties()</code>、<code>clientWithInjectedJedis = new RedisStreamMQClient((redis.clients.jedis.UnifiedJedis)null)</code>，用于后续测试步骤。
+     */
     @BeforeEach
     void setUp() {
         properties = new RedisStreamMQProperties();
         clientWithInjectedJedis = new RedisStreamMQClient((redis.clients.jedis.UnifiedJedis) null);
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>clientWithInjectedJedis.impl()</code> \u7b49\u4e8e <code>"redisStream"</code>\u3002 */
+    /**
+     * 验证<code>clientWithInjectedJedis.impl()</code> 等于 <code>"redisStream"</code>。
+     */
     @Test
     void impl_shouldReturnRedisStream() {
         assertEquals("redisStream", clientWithInjectedJedis.impl());
     }
 
-    /** \u9a8c\u8bc1<code>clientWithInjectedJedis.defaultConcat()</code> \u7b49\u4e8e <code>":"</code>\u3002 */
+    /**
+     * 验证<code>clientWithInjectedJedis.defaultConcat()</code> 等于 <code>":"</code>。
+     */
     @Test
     void defaultConcat_shouldReturnColon() {
         assertEquals(":", clientWithInjectedJedis.defaultConcat());
     }
 
-    /** \u9a8c\u8bc1<code>clientWithInjectedJedis.tagHeaderKey()</code> \u7b49\u4e8e <code>"ddd4jTag"</code>\u3002 */
+    /**
+     * 验证<code>clientWithInjectedJedis.tagHeaderKey()</code> 等于 <code>"ddd4jTag"</code>。
+     */
     @Test
     void tagHeaderKey_shouldReturnDdd4jTag() {
         assertEquals("ddd4jTag", clientWithInjectedJedis.tagHeaderKey());
     }
 
-    /** \u9a8c\u8bc1<code>client</code>\u975e\u7a7a\uff0c<code>client.impl()</code> \u7b49\u4e8e <code>"redisStream"</code>\u3002 */
+    /**
+     * 验证<code>client</code>非空，<code>client.impl()</code> 等于 <code>"redisStream"</code>。
+     */
     @Test
     void propertiesConstructor_shouldNotThrow() {
         RedisStreamMQClient client = new RedisStreamMQClient(properties);
@@ -93,7 +110,9 @@ class RedisStreamMQClientTest {
         assertEquals("redisStream", client.impl());
     }
 
-    /** \u9a8c\u8bc1<code>client</code>\u975e\u7a7a\uff0c<code>client.impl()</code> \u7b49\u4e8e <code>"redisStream"</code>\u3002 */
+    /**
+     * 验证<code>client</code>非空，<code>client.impl()</code> 等于 <code>"redisStream"</code>。
+     */
     @Test
     void injectedJedisConstructor_shouldNotThrow() {
         RedisStreamMQClient client = new RedisStreamMQClient((redis.clients.jedis.UnifiedJedis) null);
@@ -101,7 +120,9 @@ class RedisStreamMQClientTest {
         assertEquals("redisStream", client.impl());
     }
 
-    /** \u9a8c\u8bc1<code>props</code>\u975e\u7a7a\uff0c<code>props.getNamespace()</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>props</code>非空，<code>props.getNamespace()</code>非空。
+     */
     @Test
     void defaultProperties_shouldHaveSensibleValues() {
         RedisStreamMQProperties props = new RedisStreamMQProperties();
@@ -109,13 +130,17 @@ class RedisStreamMQClientTest {
         assertNotNull(props.getNamespace());
     }
 
-    /** \u9a8c\u8bc1<code>properties.getNamespace()</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>properties.getNamespace()</code>非空。
+     */
     @Test
     void namespaceDefault_shouldNotBeNull() {
         assertNotNull(properties.getNamespace());
     }
 
-    /** \u9a8c\u8bc1<code>RedisStreamMQClient.messageId(headers)</code> \u7b49\u4e8e <code>"stable-id"</code>\u3002 */
+    /**
+     * 验证<code>RedisStreamMQClient.messageId(headers)</code> 等于 <code>"stable-id"</code>。
+     */
     @Test
     void messageId_shouldPreferStableHeaderAndReadLegacyHeader() {
         Map<String, String> headers = new HashMap<>();
@@ -126,7 +151,9 @@ class RedisStreamMQClientTest {
                 MessageHeaders.LEGACY_HEADER_MESSAGE_ID, "legacy-id")));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void publish_shouldPropagateXaddFailure() {
@@ -174,7 +201,9 @@ class RedisStreamMQClientTest {
         verify(jedis, never()).close();
     }
 
-    /** \u9a8c\u8bc1<code>fields.getValue().get(MQDeliveryHeaders.CORRELATION_ID)</code> \u7b49\u4e8e <code>"correlation-1"</code>\uff0c<code>fields.getValue().get(MQDeliveryHeaders.CAUSATION_ID)</code> \u7b49\u4e8e <code>"causation-1"</code>\u3002 */
+    /**
+     * 验证<code>fields.getValue().get(MQDeliveryHeaders.CORRELATION_ID)</code> 等于 <code>"correlation-1"</code>，<code>fields.getValue().get(MQDeliveryHeaders.CAUSATION_ID)</code> 等于 <code>"causation-1"</code>。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void publish_shouldWriteCausalityIntoNativeStreamFields() {

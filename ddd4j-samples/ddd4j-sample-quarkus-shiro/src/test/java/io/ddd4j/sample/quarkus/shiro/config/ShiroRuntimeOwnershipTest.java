@@ -15,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 验证 <code>ShiroRuntimeOwnership</code> 在 <code>restoresProcessManager</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ShiroRuntimeOwnershipTest {
 

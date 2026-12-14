@@ -31,28 +31,49 @@ import java.util.Objects;
  *
  * <p>安装时使用 JDK KeyStore 中的公钥验证签名，并缓存已验证的许可证内容。
  * 缓存命中仍会检查有效期和机器约束，避免把缓存当成授权旁路。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseVerify {
 
-    /** \u5f53\u524d\u670d\u52a1\u63a5\u53d7\u7684\u8bb8\u53ef\u8bc1\u4e3b\u9898\u3002 */
+    /**
+     * 当前服务接受的许可证主题。
+     */
     private final String subject;
-    /** \u4ece\u9a8c\u8bc1\u5bc6\u94a5\u5e93\u4e2d\u9009\u62e9\u516c\u94a5\u8bc1\u4e66\u6761\u76ee\u7684\u522b\u540d\u3002 */
+    /**
+     * 从验证密钥库中选择公钥证书条目的别名。
+     */
     private final String publicAlias;
-    /** \u6253\u5f00\u9a8c\u8bc1\u5bc6\u94a5\u5e93\u7684\u53e3\u4ee4\u3002 */
+    /**
+     * 打开验证密钥库的口令。
+     */
     private final String storePass;
-    /** \u5f53\u524d\u5f85\u5b89\u88c5\u548c\u9a8c\u8bc1\u7684\u8bb8\u53ef\u8bc1\u6587\u4ef6\u8def\u5f84\u3002 */
+    /**
+     * 当前待安装和验证的许可证文件路径。
+     */
     private final String licensePath;
-    /** \u4fdd\u5b58\u9a8c\u8bc1\u516c\u94a5\u7684\u5bc6\u94a5\u5e93\u6587\u4ef6\u8def\u5f84\u3002 */
+    /**
+     * 保存验证公钥的密钥库文件路径。
+     */
     private final String publicKeysStorePath;
-    /** \u6267\u884c\u8bb8\u53ef\u8bc1\u7ea6\u675f\u9a8c\u8bc1\u7684\u7ba1\u7406\u7ec4\u4ef6\u3002 */
+    /**
+     * 执行许可证约束验证的管理组件。
+     */
     private final CustomLicenseManager licenseManager;
-    /** \u7528\u4e8e\u5173\u8054\u5f53\u524d\u8bb8\u53ef\u8bc1\u548c\u516c\u94a5\u914d\u7f6e\u7684\u9a8c\u8bc1\u7f13\u5b58\u952e\u3002 */
+    /**
+     * 用于关联当前许可证和公钥配置的验证缓存键。
+     */
     private final String cacheKey;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u5b89\u88c5\u53ca\u9a8c\u7b7e\u662f\u5426\u6210\u529f\u3002 */
+    /**
+     * 最近一次安装及验签是否成功。
+     */
     private volatile boolean installSuccess;
-    /** \u8bb8\u53ef\u8bc1\u9a8c\u8bc1\u7ed3\u679c\u7684\u7f13\u5b58\u5b58\u6d3b\u79d2\u6570\u3002 */
+    /**
+     * 许可证验证结果的缓存存活秒数。
+     */
     private long cacheTtlSeconds = LicenseCache.DEFAULT_TTL_SECONDS;
 
     /**
@@ -80,10 +101,11 @@ public class LicenseVerify {
     }
 
     /**
-     * \u68c0\u67e5\u8bb8\u53ef\u8bc1\u914d\u7f6e\u4e2d\u7684\u5fc5\u586b\u6587\u672c\u3002
-     * @param value \u5f85\u68c0\u67e5\u7684\u914d\u7f6e\u503c
-     * @param field \u7528\u4e8e\u8bca\u65ad\u7684\u914d\u7f6e\u5b57\u6bb5\u540d\u79f0
-     * @throws IllegalArgumentException \u914d\u7f6e\u672a\u63d0\u4f9b\u6709\u6548\u6587\u672c
+     * 检查许可证配置中的必填文本。
+     *
+     * @param value 待检查的配置值
+     * @param field 用于诊断的配置字段名称
+     * @throws IllegalArgumentException 配置未提供有效文本
      */
     private static void requireText(String value, String field) {
         if (StrKit.isBlank(value)) {
@@ -100,7 +122,11 @@ public class LicenseVerify {
         this.cacheTtlSeconds = cacheTtlSeconds > 0 ? cacheTtlSeconds : LicenseCache.DEFAULT_TTL_SECONDS;
     }
 
-    /** @return \u662f\u5426\u5b89\u88c5\u6210\u529f */
+    /**
+     * 检查许可证是否安装成功。
+     *
+     * @return 是否安装成功
+     */
     public boolean isInstallSuccess() {
         return installSuccess;
     }
@@ -180,15 +206,20 @@ public class LicenseVerify {
         return LicenseCache.get(cacheKey);
     }
 
-    /** @return \u662f\u5426\u5df2\u6709\u7f13\u5b58\u7ed3\u679c */
+    /**
+     * 检查验证结果是否已缓存。
+     *
+     * @return 是否已有缓存结果
+     */
     public boolean isCached() {
         return LicenseCache.exists(cacheKey);
     }
 
     /**
-     * \u8bfb\u53d6\u7b7e\u540d\u4fe1\u5c01\u5e76\u7528\u914d\u7f6e\u516c\u94a5\u9a8c\u7b7e\uff0c\u901a\u8fc7\u540e\u89e3\u6790\u8bb8\u53ef\u8bc1\u4fe1\u606f\u3002
-     * @return \u901a\u8fc7\u7b7e\u540d\u9a8c\u8bc1\u7684\u8bb8\u53ef\u8bc1\u4fe1\u606f
-     * @throws Exception \u6587\u4ef6\u3001\u5bc6\u94a5\u3001\u516c\u94a5\u9a8c\u8bc1\u6216\u8d1f\u8f7d\u89e3\u6790\u5931\u8d25
+     * 读取签名信封并用配置公钥验签，通过后解析许可证信息。
+     *
+     * @return 通过签名验证的许可证信息
+     * @throws Exception 文件、密钥、公钥验证或负载解析失败
      */
     private LicenseInfo readVerifiedLicense() throws Exception {
         SignedLicense signedLicense = SignedLicense.parse(Files.readAllBytes(Paths.get(licensePath)));
@@ -207,9 +238,10 @@ public class LicenseVerify {
     }
 
     /**
-     * \u6253\u5f00\u914d\u7f6e\u7684 JKS \u5bc6\u94a5\u5e93\u5e76\u8bfb\u53d6\u6307\u5b9a\u8bc1\u4e66\u7684\u516c\u94a5\u3002
-     * @return \u8bb8\u53ef\u8bc1\u9a8c\u7b7e\u6240\u7528\u7684\u516c\u94a5
-     * @throws Exception \u65e0\u6cd5\u8bfb\u53d6\u5bc6\u94a5\u5e93\u6216\u627e\u4e0d\u5230\u6307\u5b9a\u8bc1\u4e66
+     * 打开配置的 JKS 密钥库并读取指定证书的公钥。
+     *
+     * @return 许可证验签所用的公钥
+     * @throws Exception 无法读取密钥库或找不到指定证书
      */
     private PublicKey loadPublicKey() throws Exception {
         KeyStore keyStore = KeyStore.getInstance("JKS");
@@ -224,8 +256,9 @@ public class LicenseVerify {
     }
 
     /**
-     * \u6838\u5bf9\u4e3b\u9898\u3001\u6709\u6548\u671f\u548c\u5f53\u524d\u73af\u5883\u7ed1\u5b9a\u8981\u6c42\u3002
-     * @param licenseInfo \u5df2\u7ecf\u89e3\u6790\u7684\u8bb8\u53ef\u8bc1\u4fe1\u606f
+     * 核对主题、有效期和当前环境绑定要求。
+     *
+     * @param licenseInfo 已经解析的许可证信息
      */
     private void validateLicense(LicenseInfo licenseInfo) {
         if (!Objects.equals(subject, licenseInfo.getSubject())) {
@@ -238,9 +271,10 @@ public class LicenseVerify {
     }
 
     /**
-     * \u5c06\u73af\u5883\u7ed1\u5b9a\u5931\u8d25\u4e0e\u5176\u4ed6\u8bb8\u53ef\u8bc1\u9a8c\u8bc1\u6545\u969c\u5206\u7c7b\u3002
-     * @param exception \u9a8c\u8bc1\u8fc7\u7a0b\u4e2d\u629b\u51fa\u7684\u5f02\u5e38
-     * @return \u5bf9\u5916\u62a5\u544a\u7684\u5931\u8d25\u7c7b\u578b
+     * 将环境绑定失败与其他许可证验证故障分类。
+     *
+     * @param exception 验证过程中抛出的异常
+     * @return 对外报告的失败类型
      */
     private LicenseVerificationResult.Status statusFor(Exception exception) {
         String message = exception.getMessage();
@@ -251,8 +285,9 @@ public class LicenseVerify {
     }
 
     /**
-     * \u6839\u636e\u4e3b\u9898\u3001\u516c\u94a5\u522b\u540d\u53ca\u89c4\u8303\u5316\u6587\u4ef6\u8def\u5f84\u751f\u6210\u9a8c\u8bc1\u7f13\u5b58\u952e\u3002
-     * @return \u533a\u5206\u5f53\u524d\u8bb8\u53ef\u8bc1\u4e0e\u9a8c\u8bc1\u914d\u7f6e\u7684\u7f13\u5b58\u952e
+     * 根据主题、公钥别名及规范化文件路径生成验证缓存键。
+     *
+     * @return 区分当前许可证与验证配置的缓存键
      */
     private String buildCacheKey() {
         String normalizedLicensePath = Paths.get(licensePath).toAbsolutePath().normalize().toString();

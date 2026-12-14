@@ -22,25 +22,27 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 /**
- * 类型说明。
+ * 验证 <code>Ddd4jHelidonConfig</code> 在<code>value</code>、<code>constructor</code>等操作中的行为契约。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class Ddd4jHelidonConfigTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>Config</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>Config</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private Config config;
 
-    /** 未配置时不启动投影，显式开启时根据当前配置源决定是否装配。 */
+    /**
+     * 未配置时不启动投影，显式开启时根据当前配置源决定是否装配。
+     */
     @Test
     void projectionRequiresExplicitOptIn() {
         when(config.getOptionalValue("ddd4j.cqrs.projection.enabled", Boolean.class))
@@ -64,7 +66,9 @@ class Ddd4jHelidonConfigTest {
         assertEquals(Optional.of("configured"), ddd4jConfig.value("ddd4j.test", String.class));
     }
 
-    /** \u9a8c\u8bc1<code>ddd4jConfig.value("missing", Integer.class)</code> \u7b49\u4e8e <code>Optional.empty()</code>\u3002 */
+    /**
+     * 验证<code>ddd4jConfig.value("missing", Integer.class)</code> 等于 <code>Optional.empty()</code>。
+     */
     @Test
     void valueReturnsEmptyWhenAbsent() {
         when(config.getOptionalValue("missing", Integer.class))
@@ -75,7 +79,9 @@ class Ddd4jHelidonConfigTest {
         assertEquals(Optional.empty(), ddd4jConfig.value("missing", Integer.class));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void constructorRejectsNullConfig() {
         assertThrows(NullPointerException.class, () -> new Ddd4jHelidonConfig(null));

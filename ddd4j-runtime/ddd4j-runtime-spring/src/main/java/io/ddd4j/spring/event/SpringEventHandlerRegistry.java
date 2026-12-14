@@ -22,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.stereotype.Component;
 
 import java.lang.annotation.Annotation;
@@ -59,14 +58,17 @@ public class SpringEventHandlerRegistry implements SmartInitializingSingleton {
     private final ConcurrentMap<Class<?>, Method> handlerTable = new ConcurrentHashMap<>();
 
     /**
-     * \u521b\u5efa Spring \u4e8b\u4ef6\u5904\u7406\u5668\u6ce8\u518c\u8868\u3002
-     * @param applicationContext Spring \u5e94\u7528\u4e0a\u4e0b\u6587
+     * 创建 Spring 事件处理器注册表。
+     *
+     * @param applicationContext Spring 应用上下文
      */
     public SpringEventHandlerRegistry(ApplicationContext applicationContext) {
         this.applicationContext = applicationContext;
     }
 
-    /** \u5728\u5355\u4f8b Bean \u5b8c\u6210\u521d\u59cb\u5316\u540e\u626b\u63cf\u5e76\u6ce8\u518c\u4e8b\u4ef6\u5904\u7406\u5668\u3002 */
+    /**
+     * 在单例 Bean 完成初始化后扫描并注册事件处理器。
+     */
     @Override
     public void afterSingletonsInstantiated() {
         Map<String, View> viewBeans = applicationContext.getBeansOfType(View.class);
@@ -78,9 +80,9 @@ public class SpringEventHandlerRegistry implements SmartInitializingSingleton {
     }
 
     /**
-     * \u626b\u63cf\u6307\u5b9a\u7c7b\u7684\u6240\u6709\u65b9\u6cd5\uff0c\u6ce8\u518c @CreateEvent / @UpdateEvent / @DeleteEvent \u5904\u7406\u5668\u3002
+     * 扫描指定类的所有方法，注册 @CreateEvent / @UpdateEvent / @DeleteEvent 处理器。
      *
-     * @param viewClass \u58f0\u660e\u4e8b\u4ef6\u5904\u7406\u65b9\u6cd5\u7684\u89c6\u56fe\u7c7b
+     * @param viewClass 声明事件处理方法的视图类
      */
     private void registerHandlers(Class<?> viewClass) {
         for (Method method : viewClass.getDeclaredMethods()) {
@@ -91,9 +93,10 @@ public class SpringEventHandlerRegistry implements SmartInitializingSingleton {
     }
 
     /**
-     * \u4ec5\u5728\u65b9\u6cd5\u5e26\u5f53\u524d\u6ce8\u89e3\u65f6\u89e3\u6790\u5e76\u767b\u8bb0\u4e8b\u4ef6\u5904\u7406\u8def\u7531\u3002
-     * @param method \u5f85\u68c0\u67e5\u6ce8\u89e3\u5e76\u767b\u8bb0\u7684\u53cd\u5c04\u65b9\u6cd5
-     * @param annotationType \u5f53\u524d\u8981\u8bc6\u522b\u7684\u6ce8\u89e3\u7c7b\u578b
+     * 仅在方法带当前注解时解析并登记事件处理路由。
+     *
+     * @param method         待检查注解并登记的反射方法
+     * @param annotationType 当前要识别的注解类型
      */
     private void registerIfAnnotated(Method method, Class<? extends java.lang.annotation.Annotation> annotationType) {
         if (method.isAnnotationPresent(annotationType)) {
@@ -109,10 +112,10 @@ public class SpringEventHandlerRegistry implements SmartInitializingSingleton {
     }
 
     /**
-     * \u4ece\u6ce8\u89e3 {@code value()} \u63d0\u53d6\u4e8b\u4ef6\u7c7b\u578b\u3002
+     * 从注解 {@code value()} 提取事件类型。
      *
-     * @param annotation \u58f0\u660e\u4e8b\u4ef6\u5904\u7406\u89c4\u5219\u7684\u6ce8\u89e3
-     * @return \u6ce8\u89e3\u58f0\u660e\u7684\u4e8b\u4ef6\u7c7b\u578b
+     * @param annotation 声明事件处理规则的注解
+     * @return 注解声明的事件类型
      */
     private Class<?> extractEventType(java.lang.annotation.Annotation annotation) {
         try {
@@ -134,9 +137,9 @@ public class SpringEventHandlerRegistry implements SmartInitializingSingleton {
     }
 
     /**
-     * \u83b7\u53d6\u5df2\u6ce8\u518c\u7684\u5168\u90e8\u4e8b\u4ef6\u7c7b\u578b\u3002
+     * 获取已注册的事件类型与处理器方法。
      *
-     * @return \u4e8b\u4ef6\u5904\u7406\u5668\u6620\u5c04\u7684\u526f\u672c
+     * @return 事件处理器映射的副本
      */
     public Map<Class<?>, Method> getHandlerTable() {
         return new HashMap<>(handlerTable);

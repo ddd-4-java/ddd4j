@@ -25,30 +25,33 @@ import java.util.List;
 
 /**
  * Framework-neutral QR code application service.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface QrCodeService {
 
     /**
-     * 根据生成命令生成二维码产物。
+     * 生成二维码。
      *
-     * @param command 生成命令（含关联标识、模板标识与生成请求）
-     * @return 生成结果产物
+     * @param command 生成命令
+     * @return 二维码产物
      */
     QrCodeArtifact generate(GenerateQrCodeCommand command);
 
     /**
-     * 根据解码命令识别二维码图片内容。
+     * 识别二维码。
      *
-     * @param command 解码命令（含关联标识与图片字节）
-     * @return 扫描识别结果
+     * @param command 解码命令
+     * @return 识别结果
      */
     QrCodeScanResult decode(DecodeQrCodeCommand command);
 
     /**
-     * 批量生成二维码，结果按提交顺序返回。
+     * 按输入顺序批量生成二维码。
      *
-     * @param items 批量生成项列表
-     * @return 批量生成结果（逐项成功或失败）
+     * @param items 批量项目
+     * @return 批量结果
      */
     QrCodeBatchResult generateBatch(List<QrCodeBatchItem> items);
 }

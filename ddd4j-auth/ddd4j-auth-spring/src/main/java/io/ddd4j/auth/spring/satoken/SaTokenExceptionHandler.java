@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  * Sa-Token 异常的 Spring Web 统一处理器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ControllerAdvice
 @ResponseBody
@@ -22,9 +25,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class SaTokenExceptionHandler {
 
     /**
-     * \u5c06 Sa-Token \u9274\u6743\u5f02\u5e38\u6620\u5c04\u4e3a\u672a\u8ba4\u8bc1\u54cd\u5e94\u3002
-     * @param exception Sa-Token \u5f02\u5e38
-     * @return \u672a\u8ba4\u8bc1\u54cd\u5e94
+     * 将 Sa-Token 鉴权异常映射为未认证响应。
+     *
+     * @param exception Sa-Token 异常
+     * @return 未认证响应
      */
     @ExceptionHandler(SaTokenException.class)
     public ResponseEntity<R<String>> accessDeniedException(SaTokenException exception) {

@@ -1,23 +1,22 @@
 package io.ddd4j.sample.order.infrastructure.persistence;
 
-import io.ddd4j.sample.order.domain.model.TradeOrder;
-import io.ddd4j.sample.order.domain.model.GoodsSpu;
-import org.apache.ibatis.annotations.Param;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.sample.order.domain.model.GoodsSkuOffer;
+import io.ddd4j.sample.order.domain.model.GoodsSpu;
+import io.ddd4j.sample.order.domain.model.TradeOrder;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSkuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSpuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.TradeOrderItemPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.TradeOrderPO;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
 /**
  * 四张商品交易表的 MyBatis SQL 映射。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface CatalogMapper {
     /**
@@ -165,21 +164,23 @@ public interface CatalogMapper {
 
     /**
      * 读取符合租户、业务编号与筛选条件的主表记录。
+     *
      * @param tenant 事务绑定的租户
-     * @param code 可选业务编号
-     * @param query 主表筛选和排序条件
+     * @param code   可选业务编号
+     * @param query  主表筛选和排序条件
      * @return 匹配的主表行
      */
     List<GoodsSpuPO> matchingGoodsSpu(@Param("tenant") String tenant, @Param("code") String code,
-            @Param("query") Query<GoodsSpu> query);
+                                      @Param("query") Query<GoodsSpu> query);
 
     /**
      * 读取符合租户、业务编号与筛选条件的主表记录。
+     *
      * @param tenant 事务绑定的租户
-     * @param code 可选业务编号
-     * @param query 主表筛选和排序条件
+     * @param code   可选业务编号
+     * @param query  主表筛选和排序条件
      * @return 匹配的主表行
      */
     List<TradeOrderPO> matchingTradeOrder(@Param("tenant") String tenant, @Param("code") String code,
-            @Param("query") Query<TradeOrder> query);
+                                          @Param("query") Query<TradeOrder> query);
 }

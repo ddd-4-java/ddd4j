@@ -14,10 +14,15 @@ import java.util.List;
 
 /**
  * 原生 Sa-Token 权限数据及 MVC 入口拦截；演示只读和可写账号。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class SaTokenConfiguration implements WebMvcConfigurer {
     /**
+     * 获取当前演示账号的原生权限提供器。
+     *
      * @return 当前演示账号的原生权限提供器
      */
     @Bean

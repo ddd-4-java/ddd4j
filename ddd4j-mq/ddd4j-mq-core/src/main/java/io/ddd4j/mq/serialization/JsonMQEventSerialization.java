@@ -24,19 +24,28 @@ import java.util.Objects;
 /**
  * 默认 JSON 消息序列化实现。
  *
+ * <p>领域事件基类携带 {@code ZonedDateTime}（{@code event-timestamp}），
+ * 而 kit 的默认 mapper（无 jsr310 依赖）序列化它将失败并被吞为空串，
+ * 导致 payload（含内嵌因果字段镜像）无法产出。本实现自持一个注册了
+ * {@code JavaTimeModule} 的 mapper 副本，保证事件 payload 完整序列化。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class JsonMQEventSerialization implements MQEventSerialization {
 
     /**
-     * deserialize() 方法。
-     * @param <S> 类型参数。
-     * @param <T> 类型参数。
-     * @param src src 参数。
-     * @param dist 类型字面量。
-     * @return 结果值。
-     * @throws RuntimeException 出现异常时抛出。
+     * 从消息通道载荷还原事件。
+     *
+     * <p>此实现调用 <code>String.valueOf(src)</code>。</p>
+     *
+     * @param <S>  源类型
+     * @param <T>  目标类型
+     * @param src  原始消息体
+     * @param dist 目标类型
+     * @return 根据执行路径返回<code>null</code>、<code>DOMAIN_EVENT_OBJECT_MAPPER.readValue(text, dist)</code>
+     * @throws RuntimeException 当前操作无法正常完成时
      */
     @Override
     public <S, T> T deserialize(S src, Class<T> dist) throws RuntimeException {
@@ -56,11 +65,14 @@ public class JsonMQEventSerialization implements MQEventSerialization {
     }
 
     /**
-     * serialize() 方法。
-     * @param <T> 类型参数。
-     * @param src 对象参数。
-     * @return 结果值。
-     * @throws RuntimeException 出现异常时抛出。
+     * 将传入消息编码为发布通道使用的格式。
+     *
+     * <p>此实现调用 <code>toJsonString(src)</code>。</p>
+     *
+     * @param <T> 序列化结果类型
+     * @param src 源对象
+     * @return 实际返回<code>(T)toJsonString(src)</code>
+     * @throws RuntimeException 当前操作无法正常完成时
      */
     @Override
     @SuppressWarnings("unchecked")

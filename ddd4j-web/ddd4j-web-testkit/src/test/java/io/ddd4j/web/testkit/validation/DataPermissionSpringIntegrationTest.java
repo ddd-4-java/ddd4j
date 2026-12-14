@@ -13,9 +13,16 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 通过 Spring 原生工厂验证 Easy4j 数据权限约束及 Provider 隔离。 */
+/**
+ * 通过 Spring 原生工厂验证 Easy4j 数据权限约束及 Provider 隔离。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class DataPermissionSpringIntegrationTest {
-    /** \u9a8c\u8bc1<code>validator.validate(new Request("allowed", "valid"))</code>\u4e3a\u7a7a\uff0c<code>v.getPropertyPath().toString()</code> \u7b49\u4e8e <code>"orderId"</code>\uff0c<code>v.getPropertyPath().toString()</code> \u7b49\u4e8e <code>"name"</code>\u3002 */
+    /**
+     * 验证<code>validator.validate(new Request("allowed", "valid"))</code>为空，<code>v.getPropertyPath().toString()</code> 等于 <code>"orderId"</code>，<code>v.getPropertyPath().toString()</code> 等于 <code>"name"</code>。
+     */
     @Test
     void nativeSpringFactoryInjectsApplicationProviderAndKeepsStandardConstraints() {
         try (AnnotationConfigApplicationContext context = context((type, value) ->
@@ -33,7 +40,9 @@ class DataPermissionSpringIntegrationTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>context.getBeansOfType(DataScopeProvider.class)</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>context.getBeansOfType(DataScopeProvider.class)</code>为空。
+     */
     @Test
     void missingProviderFailsInsteadOfGrantingAccess() {
         try (AnnotationConfigApplicationContext context = context()) {
@@ -44,7 +53,9 @@ class DataPermissionSpringIntegrationTest {
         }
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>context()</code>\u3001<code>context.getBean()</code>\u3001<code>validator.validate()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>context()</code>、<code>context.getBean()</code>、<code>validator.validate()</code>，验证该场景。
+     */
     @Test
     void ambiguousProvidersFailInsteadOfSelectingAnArbitraryPolicy() {
         try (AnnotationConfigApplicationContext context = context((type, value) -> true, (type, value) -> false)) {
@@ -54,7 +65,9 @@ class DataPermissionSpringIntegrationTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>allow.getBean(LocalValidatorFactoryBean.class).validate(request)</code>\u4e3a\u7a7a\uff0c<code>deny.getBean(LocalValidatorFactoryBean.class).validate(request)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /**
+     * 验证<code>allow.getBean(LocalValidatorFactoryBean.class).validate(request)</code>为空，<code>deny.getBean(LocalValidatorFactoryBean.class).validate(request)</code> 的大小为 <code>1</code>。
+     */
     @Test
     void twoApplicationContextsKeepTheirOwnProvider() {
         try (AnnotationConfigApplicationContext allow = context((type, value) -> true);
@@ -67,9 +80,10 @@ class DataPermissionSpringIntegrationTest {
     }
 
     /**
-     * \u8c03\u7528 <code>context.registerBean()</code>\u3001<code>validator.setMessageInterpolator()</code>\u3001<code>context.refresh()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param providers \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>DataScopeProvider[]</code> \u53c2\u6570 <code>providers</code>
-     * @return \u6839\u636e\u6d4b\u8bd5\u6761\u4ef6\u8fd4\u56de\u7684\u53ef\u80fd\u503c\uff0c\u5305\u62ec <code>validator</code>\u3001<code>context</code>
+     * 调用 <code>context.registerBean()</code>、<code>validator.setMessageInterpolator()</code>、<code>context.refresh()</code> 执行当前夹具操作。
+     *
+     * @param providers 本次调用使用的 <code>DataScopeProvider[]</code> 参数 <code>providers</code>
+     * @return 根据测试条件返回的可能值，包括 <code>validator</code>、<code>context</code>
      */
     private AnnotationConfigApplicationContext context(DataScopeProvider... providers) {
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
@@ -86,19 +100,29 @@ class DataPermissionSpringIntegrationTest {
         return context;
     }
 
-    /** \u5c06 <code>orderId</code>\u3001<code>name</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>orderId</code>、<code>name</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class Request {
-        /** \u8ba2\u5355\u6807\u8bc6\u3002 */
+        /**
+         * 订单标识。
+         */
         @RequiresDataPermissions(dataType = "order", message = "订单不可见")
         private final String orderId;
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         @NotBlank
         private final String name;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>Request</code> \u5b9e\u4f8b\u3002
-         * @param orderId \u8ba2\u5355\u6807\u8bc6
-         * @param name <code>name</code> \u5b57\u6bb5
+         * 用给定值初始化 <code>Request</code> 实例。
+         *
+         * @param orderId 订单标识
+         * @param name    <code>name</code> 字段
          */
         Request(String orderId, String name) {
             this.orderId = orderId;

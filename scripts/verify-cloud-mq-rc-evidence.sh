@@ -15,7 +15,6 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 1
 fi
 
-
 if ! command -v python3 >/dev/null 2>&1; then
   echo "[FAIL] python3 is required to validate the cloud MQ report." >&2
   exit 1

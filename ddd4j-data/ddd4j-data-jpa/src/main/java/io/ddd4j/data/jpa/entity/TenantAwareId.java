@@ -14,6 +14,8 @@
  */
 package io.ddd4j.data.jpa.entity;
 
+import lombok.Getter;
+
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -22,7 +24,11 @@ import java.util.Objects;
  * <p>
  * 对标 ddd4j-data 的 {@code BaseRepositoryImpl} 四泛型方案中的主键抽象。
  * </p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
+@Getter
 public class TenantAwareId implements Serializable {
 
     /**

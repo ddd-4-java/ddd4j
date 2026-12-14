@@ -20,8 +20,8 @@ import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.Contexts;
 import io.ddd4j.core.subject.Subject;
-import io.ddd4j.core.subject.TokenScopedSubject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.TokenScopedSubject;
 import io.ddd4j.web.core.error.WebStatusException;
 
 import java.util.Objects;
@@ -29,6 +29,9 @@ import java.util.Optional;
 
 /**
  * 将标准 Bearer Token 委托给当前运行时注册的 Subject SPI。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class BearerSubjectAuthenticator {
 
@@ -111,6 +114,9 @@ public final class BearerSubjectAuthenticator {
 
     /**
      * 认证结果：令牌、认证主体与签发该主体的 Subject SPI。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class Authentication {
 

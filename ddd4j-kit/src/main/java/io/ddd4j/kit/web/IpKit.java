@@ -42,18 +42,23 @@ import java.util.Objects;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### BASE-KIT : IpKit ###")
 @UtilityClass
 public class IpKit extends Ipv4Util {
 
-    /** \u53ef\u590d\u7528\u7684\u672c\u673a\u5730\u5740\u7f13\u5b58\u3002 */
+    /**
+     * 可复用的本机地址缓存。
+     */
     public String HOST_ADDRESS = "";
 
     // 获取本机Ip
+
     /**
-     * \u83b7\u53d6\u672c\u673a\u53ef\u7528\u5730\u5740\u3002
-     * @return \u672c\u673a\u5730\u5740
+     * 获取本机可用地址。
+     *
+     * @return 本机地址
      */
     public String getLocalAddress() {
         if (StrKit.isNotBlank(HOST_ADDRESS)) {
@@ -85,8 +90,9 @@ public class IpKit extends Ipv4Util {
     }
 
     /**
-     * \u83b7\u53d6\u672c\u673a IP \u5730\u5740\u3002
-     * @return \u672c\u673a IP \u5730\u5740
+     * 获取本机 IP 地址。
+     *
+     * @return 本机 IP 地址
      */
     public String getHostIp() {
         try {
@@ -97,8 +103,9 @@ public class IpKit extends Ipv4Util {
     }
 
     /**
-     * \u83b7\u53d6\u672c\u673a\u4e3b\u673a\u540d\u3002
-     * @return \u672c\u673a\u4e3b\u673a\u540d
+     * 获取本机主机名。
+     *
+     * @return 本机主机名
      */
     public String getHostName() {
         try {
@@ -109,10 +116,12 @@ public class IpKit extends Ipv4Util {
     }
 
     // 通过IP获取地址信息
+
     /**
-     * \u67e5\u8be2 IP \u5730\u5740\u5bf9\u5e94\u7684\u5730\u57df\u4fe1\u606f\u3002
-     * @param ip \u5f85\u67e5\u8be2\u7684 IP \u5730\u5740
-     * @return \u5730\u57df\u4fe1\u606f
+     * 查询 IP 地址对应的地域信息。
+     *
+     * @param ip 待查询的 IP 地址
+     * @return 地域信息
      */
     public String getAddresses(String ip) {
         try {
@@ -135,10 +144,12 @@ public class IpKit extends Ipv4Util {
     }
 
     // 通过IP获取省市
+
     /**
-     * \u67e5\u8be2 IP \u5730\u5740\u5bf9\u5e94\u7684\u7701\u5e02\u4fe1\u606f\u3002
-     * @param ip \u5f85\u67e5\u8be2\u7684 IP \u5730\u5740
-     * @return \u7701\u5e02\u4fe1\u606f\u6620\u5c04
+     * 查询 IP 地址对应的省市信息。
+     *
+     * @param ip 待查询的 IP 地址
+     * @return 省市信息映射
      */
     public static Map<String, String> getProCity(String ip) {
         try {

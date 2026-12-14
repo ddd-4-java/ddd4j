@@ -26,21 +26,31 @@ import java.util.function.Consumer;
  *
  * <p>调用此类的方法与业务处理器必须由同一个事务拦截器包裹：首次记录和业务写入一起提交，
  * 处理器抛异常时一起回滚，重复消息则不再执行业务处理但仍应由调用方 ACK。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class MQInboxProcessor {
 
-    /** \u68c0\u67e5\u5e76\u8bb0\u5f55\u6d88\u606f\u6d88\u8d39\u5904\u7406\u72b6\u6001\u7684\u6536\u4ef6\u7bb1\u5b58\u50a8\u3002 */
+    /**
+     * 检查并记录消息消费处理状态的收件箱存储。
+     */
     private final MQInboxStore store;
-    /** \u6b64\u6536\u4ef6\u7bb1\u5904\u7406\u5668\u6240\u5c5e\u7684\u903b\u8f91\u6d88\u8d39\u8005\u6807\u8bc6\u3002 */
+    /**
+     * 此收件箱处理器所属的逻辑消费者标识。
+     */
     private final String consumerId;
-    /** \u63a5\u6536\u6d88\u606f\u6295\u9012\u6216\u8fd0\u884c\u72b6\u6001\u53d8\u5316\u7684\u56de\u8c03\u3002 */
+    /**
+     * 接收消息投递或运行状态变化的回调。
+     */
     private final MQDeliveryObserver observer;
 
     /**
-     * \u521b\u5efa\u4f7f\u7528\u9ed8\u8ba4\u89c2\u5bdf\u5668\u7684 Inbox \u5904\u7406\u5668\u3002
-     * @param store Inbox \u6301\u4e45\u5316\u7aef\u53e3
-     * @param consumerId \u7a33\u5b9a\u6d88\u8d39\u8005\u6807\u8bc6
+     * 创建使用默认观察器的 Inbox 处理器。
+     *
+     * @param store      Inbox 持久化端口
+     * @param consumerId 稳定消费者标识
      */
     public MQInboxProcessor(MQInboxStore store, String consumerId) {
         this(store, consumerId, NoopMQDeliveryObserver.INSTANCE);
@@ -91,8 +101,9 @@ public final class MQInboxProcessor {
     }
 
     /**
-     * \u901a\u77e5\u6295\u9012\u89c2\u5bdf\u5668\u5e76\u8bb0\u5f55\u5176\u8fd0\u884c\u65f6\u5f02\u5e38\uff0c\u907f\u514d\u5f71\u54cd\u5b9e\u9645\u6295\u9012\u8def\u5f84\u3002
-     * @param action \u8981\u5728\u5f53\u524d\u89c2\u5bdf\u5668\u4e0a\u8c03\u7528\u7684\u901a\u77e5\u52a8\u4f5c
+     * 通知投递观察器并记录其运行时异常，避免影响实际投递路径。
+     *
+     * @param action 要在当前观察器上调用的通知动作
      */
     private void notifyObserver(Consumer<MQDeliveryObserver> action) {
         try {

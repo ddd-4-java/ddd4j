@@ -28,16 +28,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link ProjectionStatus} 值对象契约测试 + {@link ViewManager#getProjectionStatus(String)} 默认行为测试。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("ProjectionStatus")
 class ProjectionStatusTest {
 
-    /** \u8986\u76d6 <code>\u503c\u5bf9\u8c61\u6784\u9020\u4e0e\u6821\u9a8c</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
+    /**
+     * 覆盖 <code>值对象构造与校验</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
+     */
     @Nested
     @DisplayName("值对象构造与校验")
     class RecordConstruction {
 
-        /** \u9a8c\u8bc1<code>status.streamId()</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>status.nextEventNumber()</code> \u7b49\u4e8e <code>42L</code>\uff0c<code>status.lastError()</code>\u4e3a\u7a7a\u3002 */
+        /**
+         * 验证<code>status.streamId()</code> 等于 <code>"orders"</code>，<code>status.nextEventNumber()</code> 等于 <code>42L</code>，<code>status.lastError()</code>为空。
+         */
         @Test
         void 正常构造_所有字段应正确赋值() {
             Instant now = Instant.now();
@@ -53,7 +61,9 @@ class ProjectionStatusTest {
             assertThat(status.lastError()).isNull();
         }
 
-        /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+        /**
+         * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+         */
         @Test
         void streamId为null_应抛NullPointerException() {
             assertThatThrownBy(() -> new ProjectionStatus(
@@ -61,7 +71,9 @@ class ProjectionStatusTest {
             )).isInstanceOf(NullPointerException.class);
         }
 
-        /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+        /**
+         * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+         */
         @Test
         void nextEventNumber为负数_应抛IllegalArgumentException() {
             assertThatThrownBy(() -> new ProjectionStatus(
@@ -69,7 +81,9 @@ class ProjectionStatusTest {
             )).isInstanceOf(IllegalArgumentException.class);
         }
 
-        /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+        /**
+         * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+         */
         @Test
         void lastEventCount为负数_应抛IllegalArgumentException() {
             assertThatThrownBy(() -> new ProjectionStatus(
@@ -77,7 +91,9 @@ class ProjectionStatusTest {
             )).isInstanceOf(IllegalArgumentException.class);
         }
 
-        /** \u9a8c\u8bc1<code>status.lastError()</code> \u7b49\u4e8e <code>"connection timeout"</code>\u3002 */
+        /**
+         * 验证<code>status.lastError()</code> 等于 <code>"connection timeout"</code>。
+         */
         @Test
         void lastError可为非null_记录失败信息() {
             ProjectionStatus status = new ProjectionStatus(
@@ -88,12 +104,19 @@ class ProjectionStatusTest {
         }
     }
 
-    /** \u8986\u76d6 <code>baseline \u5de5\u5382\u65b9\u6cd5</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
+    /**
+     * 覆盖 <code>baseline 工厂方法</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
+     */
     @Nested
     @DisplayName("baseline 工厂方法")
     class BaselineFactory {
 
-        /** \u9a8c\u8bc1<code>status.streamId()</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>status.nextEventNumber()</code> \u7b49\u4e8e <code>0L</code>\uff0c<code>status.lastError()</code>\u4e3a\u7a7a\u3002 */
+        /**
+         * 验证<code>status.streamId()</code> 等于 <code>"orders"</code>，<code>status.nextEventNumber()</code> 等于 <code>0L</code>，<code>status.lastError()</code>为空。
+         */
         @Test
         void baseline_running为true_应返回正确状态() {
             ProjectionStatus status = ProjectionStatus.baseline("orders", true);
@@ -106,7 +129,9 @@ class ProjectionStatusTest {
             assertThat(status.lastError()).isNull();
         }
 
-        /** \u9a8c\u8bc1<code>status.running()</code>\u4e3a\u5047\u3002 */
+        /**
+         * 验证<code>status.running()</code>为假。
+         */
         @Test
         void baseline_running为false_应返回正确状态() {
             ProjectionStatus status = ProjectionStatus.baseline("orders", false);
@@ -115,12 +140,19 @@ class ProjectionStatusTest {
         }
     }
 
-    /** \u8986\u76d6 <code>\u4e0d\u53ef\u53d8\u6027\u4e0e equals/hashCode</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
+    /**
+     * 覆盖 <code>不可变性与 equals/hashCode</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
+     */
     @Nested
     @DisplayName("不可变性与 equals/hashCode")
     class Immutability {
 
-        /** \u9a8c\u8bc1<code>a</code> \u7b49\u4e8e <code>b</code>\uff0c<code>a.hashCode()</code> \u7b49\u4e8e <code>b.hashCode()</code>\u3002 */
+        /**
+         * 验证<code>a</code> 等于 <code>b</code>，<code>a.hashCode()</code> 等于 <code>b.hashCode()</code>。
+         */
         @Test
         void 相同字段值_应equals且hashCode相同() {
             Instant now = Instant.now();
@@ -131,7 +163,9 @@ class ProjectionStatusTest {
             assertThat(a.hashCode()).isEqualTo(b.hashCode());
         }
 
-        /** \u9a8c\u8bc1<code>a</code> \u4e0d\u7b49\u4e8e <code>b</code>\u3002 */
+        /**
+         * 验证<code>a</code> 不等于 <code>b</code>。
+         */
         @Test
         void 不同字段值_应不equals() {
             ProjectionStatus a = ProjectionStatus.baseline("orders", true);
@@ -141,12 +175,19 @@ class ProjectionStatusTest {
         }
     }
 
-    /** \u8986\u76d6 <code>ViewManager.getProjectionStatus() \u9ed8\u8ba4\u884c\u4e3a</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
+    /**
+     * 覆盖 <code>ViewManager.getProjectionStatus() 默认行为</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
+     */
     @Nested
     @DisplayName("ViewManager.getProjectionStatus() 默认行为")
     class ViewManagerDefaultBehavior {
 
-        /** \u9a8c\u8bc1<code>status.streamId()</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>status.nextEventNumber()</code> \u7b49\u4e8e <code>0L</code>\uff0c<code>status.lastError()</code>\u4e3a\u7a7a\u3002 */
+        /**
+         * 验证<code>status.streamId()</code> 等于 <code>"orders"</code>，<code>status.nextEventNumber()</code> 等于 <code>0L</code>，<code>status.lastError()</code>为空。
+         */
         @Test
         void default实现_running为true_应透传isRunning() {
             ViewManager manager = new ViewManager() {
@@ -178,7 +219,9 @@ class ProjectionStatusTest {
             assertThat(status.lastError()).isNull();
         }
 
-        /** \u9a8c\u8bc1<code>status.running()</code>\u4e3a\u5047\u3002 */
+        /**
+         * 验证<code>status.running()</code>为假。
+         */
         @Test
         void default实现_running为false_应透传isRunning() {
             ViewManager manager = new ViewManager() {

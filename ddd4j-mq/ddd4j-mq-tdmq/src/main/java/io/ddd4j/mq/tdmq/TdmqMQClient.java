@@ -390,6 +390,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * TDMQ 业务侧发布器，由 {@link TdmqMQClient} 通过 {@link #setBrokerPublisher} 注入。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     public interface BrokerPublisher {
@@ -428,6 +431,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * TDMQ 业务侧订阅器，由 {@link TdmqMQClient} 通过 {@link #setBrokerSubscriber} 注入。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     public interface BrokerSubscriber {
@@ -464,6 +470,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * 消息处理器签名。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     public interface MessageHandler {
@@ -482,6 +491,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * 原生消息头处理器；供应商 SDK 适配层应传入真实消息属性。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     public interface HeaderMessageHandler {
@@ -501,6 +513,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * 订阅句柄。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     public interface Subscription extends AutoCloseable {
@@ -514,6 +529,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * 默认内存发布器（本地联调/测试）：把消息路由到同进程内订阅者。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class DeliveredMessage {
 
@@ -584,6 +602,8 @@ public class TdmqMQClient implements MQClient {
         }
 
         /**
+         * 获取消息标识。
+         *
          * @return 消息标识
          */
         @JsonProperty("messageId")
@@ -592,6 +612,8 @@ public class TdmqMQClient implements MQClient {
         }
 
         /**
+         * 获取关联标识。
+         *
          * @return 关联标识
          */
         @JsonProperty("correlationId")
@@ -600,6 +622,8 @@ public class TdmqMQClient implements MQClient {
         }
 
         /**
+         * 获取消息内容。
+         *
          * @return 消息内容
          */
         @JsonProperty("payload")
@@ -608,6 +632,8 @@ public class TdmqMQClient implements MQClient {
         }
 
         /**
+         * 获取不可变 broker 消息头。
+         *
          * @return 不可变 broker 消息头
          */
         @JsonProperty("headers")
@@ -616,6 +642,8 @@ public class TdmqMQClient implements MQClient {
         }
 
         /**
+         * 获取确认结果回调。
+         *
          * @return 确认结果回调
          */
         @JsonProperty("ackCallback")
@@ -672,6 +700,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * 内存发布器实现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class InMemoryBrokerPublisher implements BrokerPublisher {
 
@@ -739,6 +770,9 @@ public class TdmqMQClient implements MQClient {
 
     /**
      * 内存订阅器实现（仅本地联调）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class InMemoryBrokerSubscriber implements BrokerSubscriber {
 

@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 Spring Security Subject 的身份解析与上下文生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SecuritySubjectTest {
 

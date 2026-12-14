@@ -11,15 +11,18 @@ import org.apache.hc.core5.util.Timeout;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
-/** 使用现有 Apache HTTP 组件执行 各版本线示例的集成请求。 */
+/**
+ * 使用现有 Apache HTTP 组件执行 各版本线示例的集成请求。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class HttpClient {
-    /** 请求完成时立即移除定时任务，空闲时释放后台线程。 */
+    /**
+     * 请求完成时立即移除定时任务，空闲时释放后台线程。
+     */
     private static final ScheduledThreadPoolExecutor DEADLINES = new ScheduledThreadPoolExecutor(1, task -> {
         Thread thread = new Thread(task, "sample-http-deadline");
         thread.setDaemon(true);
@@ -32,7 +35,9 @@ public final class HttpClient {
         DEADLINES.allowCoreThreadTimeOut(true);
     }
 
-    /** 保存 <code>connect Timeout</code> 对应的 <code>Duration</code> 数据。 */
+    /**
+     * 保存 <code>connect Timeout</code> 对应的 <code>Duration</code> 数据。
+     */
     private final Duration connectTimeout;
 
     /**
@@ -65,11 +70,11 @@ public final class HttpClient {
     /**
      * 发送请求并在时限内读取完整响应。
      *
-     * @param <T> 当前操作使用的泛型类型
+     * @param <T>     当前操作使用的泛型类型
      * @param request 待发送或处理的 HTTP 请求
      * @param handler 传入此操作的 <code>HttpResponse.BodyHandler&lt;T&gt;</code> 类型 <code>handler</code>
      * @return 当前操作得到的 <code>HttpResponse&lt;T&gt;</code> 结果
-     * @throws IOException 读取或写入测试数据时发生 I/O 错误
+     * @throws IOException          读取或写入测试数据时发生 I/O 错误
      * @throws InterruptedException 等待测试操作时被中断
      */
     public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler)
@@ -82,15 +87,16 @@ public final class HttpClient {
 
     /**
      * 发送一次可独立取消的 HTTP 交换并读取响应体。
-     * @param <T> 正文类型
+     *
+     * @param <T>      正文类型
      * @param exchange 当前调用独占的 Apache 请求
-     * @param timeout 完整交换时限
-     * @param handler 正文读取器
+     * @param timeout  完整交换时限
+     * @param handler  正文读取器
      * @return 状态、响应头和正文
      * @throws IOException 传输或读取失败
      */
     private <T> HttpResponse<T> exchange(HttpUriRequestBase exchange, Duration timeout,
-            HttpResponse.BodyHandler<T> handler) throws IOException {
+                                         HttpResponse.BodyHandler<T> handler) throws IOException {
         URI uri;
         try {
             uri = exchange.getUri();
@@ -119,7 +125,7 @@ public final class HttpClient {
     /**
      * 异步发送请求，取消返回的任务时中止它独占的底层交换。
      *
-     * @param <T> 当前操作使用的泛型类型
+     * @param <T>     当前操作使用的泛型类型
      * @param request 待发送或处理的 HTTP 请求
      * @param handler 传入此操作的 <code>HttpResponse.BodyHandler&lt;T&gt;</code> 类型 <code>handler</code>
      * @return 按条件返回 <code>send(request, handler)</code>、<code>result</code>
@@ -141,14 +147,29 @@ public final class HttpClient {
         return result;
     }
 
-    /** 集中保存 <code>HTTP_1_1</code>，供当前模块使用。 */
+    /**
+     * 集中保存 <code>HTTP_1_1</code>，供当前模块使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public enum Version {
-        /** 保存 <code>HTTP 1 1</code> 对应的 <code>Version</code> 数据。 */
-        HTTP_1_1 }
+        /**
+         * 保存 <code>HTTP 1 1</code> 对应的 <code>Version</code> 数据。
+         */
+        HTTP_1_1
+    }
 
-    /** 集中保存 <code>connectTimeout</code>，供当前模块使用。 */
+    /**
+     * 集中保存 <code>connectTimeout</code>，供当前模块使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class Builder {
-        /** 保存 <code>Duration.ofSeconds(20)</code>，供 <code>Builder</code> 的处理流程复用。 */
+        /**
+         * 保存 <code>Duration.ofSeconds(20)</code>，供 <code>Builder</code> 的处理流程复用。
+         */
         private Duration connectTimeout = Duration.ofSeconds(20);
 
         /**

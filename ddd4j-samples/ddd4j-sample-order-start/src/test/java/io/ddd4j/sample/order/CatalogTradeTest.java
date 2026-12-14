@@ -3,12 +3,12 @@ package io.ddd4j.sample.order;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
-import io.ddd4j.data.mybatis.context.Ddd4jTenantContext;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.ddd.event.EntityId;
 import io.ddd4j.core.ddd.event.NoopDomainEventPublisher;
+import io.ddd4j.data.mybatis.context.Ddd4jTenantContext;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
@@ -31,31 +31,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用真实 MySQL 验证商品交易的表结构、事务、租户隔离和状态流转。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class CatalogTradeTest {
-    /**
-     * 验证 MyBatis 事务把业务租户传给 DDD4J，并在异常后恢复请求租户。
-     */
-    @Test
-    void catalogTransactionScopesAndRestoresTenant() {
-        var source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
-        var transactions = CatalogDatabase.open(source);
-        var context = new Ddd4jTenantContext();
-        try (var request = ThreadContext.open(); var ignored = context.open("request-tenant")) {
-            ThreadContext.set(ContextConstants.PREPARING_SQL, "caller-sql");
-            var failure = assertThrows(IllegalStateException.class, () -> transactions.execute("trade-tenant", session -> {
-                assertEquals("trade-tenant", context.getCurrentTenantId());
-                assertTrue(session.goods().findById(Long.MAX_VALUE).isEmpty());
-                assertNotEquals("caller-sql", ThreadContext.get(ContextConstants.PREPARING_SQL));
-                throw new IllegalStateException("rollback");
-            }));
-            assertEquals("rollback", failure.getMessage());
-            assertEquals("request-tenant", context.getCurrentTenantId());
-            assertEquals("caller-sql", ThreadContext.get(ContextConstants.PREPARING_SQL));
-        }
-    }
-
     /**
      * 为商品交易集成测试提供隔离数据库的 MySQL 容器。
      */
@@ -83,6 +64,28 @@ class CatalogTradeTest {
             }
         }
         assertEquals(Map.of("goods_spu", 17, "goods_sku", 14, "trade_order", 20, "trade_order_item", 14), counts);
+    }
+
+    /**
+     * 验证 MyBatis 事务把业务租户传给 DDD4J，并在异常后恢复请求租户。
+     */
+    @Test
+    void catalogTransactionScopesAndRestoresTenant() {
+        var source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+        var transactions = CatalogDatabase.open(source);
+        var context = new Ddd4jTenantContext();
+        try (var request = ThreadContext.open(); var ignored = context.open("request-tenant")) {
+            ThreadContext.set(ContextConstants.PREPARING_SQL, "caller-sql");
+            var failure = assertThrows(IllegalStateException.class, () -> transactions.execute("trade-tenant", session -> {
+                assertEquals("trade-tenant", context.getCurrentTenantId());
+                assertTrue(session.goods().findById(Long.MAX_VALUE).isEmpty());
+                assertNotEquals("caller-sql", ThreadContext.get(ContextConstants.PREPARING_SQL));
+                throw new IllegalStateException("rollback");
+            }));
+            assertEquals("rollback", failure.getMessage());
+            assertEquals("request-tenant", context.getCurrentTenantId());
+            assertEquals("caller-sql", ThreadContext.get(ContextConstants.PREPARING_SQL));
+        }
     }
 
     /**
@@ -235,7 +238,9 @@ class CatalogTradeTest {
         assertEquals(2500, event.getPaidAmountCent());
     }
 
-    /** 支付已提交后通知失败，同金额重试读取已支付快照且不会再次发布支付事件。 */
+    /**
+     * 支付已提交后通知失败，同金额重试读取已支付快照且不会再次发布支付事件。
+     */
     @Test
     void paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice() {
         String tenant = UUID.randomUUID().toString().substring(0, 24);
@@ -252,7 +257,7 @@ class CatalogTradeTest {
             }
         });
         assertEquals(201, api.createGoods(tenant, "G1",
-                "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}")
+                        "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}")
                 .getStatus());
         assertEquals(201, api.placeOrder(tenant, "O1",
                 "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}").getStatus());

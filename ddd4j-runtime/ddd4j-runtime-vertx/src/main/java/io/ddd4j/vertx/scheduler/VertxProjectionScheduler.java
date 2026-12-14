@@ -21,6 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Vert.x 原生单次 timer 驱动的投影调度器；同步持久化只在 executeBlocking worker 上执行。
  * 本实例仅拥有 timer，不拥有 Vertx 或其 worker 池。取消阻止排队/后续执行，不回滚已进入的工作。
  * CRON 保留旧数字六段、本地墙上时间、一百万秒窗口；解析委派 core。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class VertxProjectionScheduler implements ViewScheduler, AutoCloseable {
 
@@ -110,6 +113,9 @@ public class VertxProjectionScheduler implements ViewScheduler, AutoCloseable {
 
     /**
      * 旧 Vert.x 数字方言与搜索窗口的兼容桥。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class CronExpression {
         /**
@@ -158,6 +164,9 @@ public class VertxProjectionScheduler implements ViewScheduler, AutoCloseable {
 
     /**
      * 管理 Vert.x 投影任务的定时器、Cron 计划和捕获的上下文。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class Handle implements ViewScheduleHandle {
         /**

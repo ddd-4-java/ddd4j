@@ -29,7 +29,8 @@ if [[ ! "${CURRENT_VERSION}" =~ ^[[:alnum:]][[:alnum:]._-]*$ ]]; then
 fi
 
 # Follow the same default Maven reactor as the deploy workflow.
-published_modules="$(python3 - <<'PYTHON'
+published_modules="$(
+  python3 - <<'PYTHON'
 from functools import lru_cache
 from pathlib import Path
 import runpy
@@ -86,13 +87,13 @@ while IFS=$'\t' read -r artifact_id module_dir; do
       exit 1
     fi
   fi
-done <<< "${published_modules}"
+done <<<"${published_modules}"
 
 module_report="target/japicmp/verify-public-api-compatibility.xml"
 # Maven may fail before clean, leaving XML from a previous run.
 while IFS=$'\t' read -r artifact_id module_dir; do
   rm -f -- "${module_dir}/${module_report}"
-done <<< "${published_modules}"
+done <<<"${published_modules}"
 
 echo "[INFO] Comparing published reactor JARs with ${BASELINE_VERSION}."
 maven_status=0
@@ -130,7 +131,7 @@ while IFS=$'\t' read -r artifact_id module_dir; do
     echo "[FAIL] JApiCmp did not create a report for ${artifact_id}." >&2
     failures=$((failures + 1))
   fi
-done <<< "${published_modules}"
+done <<<"${published_modules}"
 
 if ((maven_status != 0)); then
   echo "[FAIL] Maven API verification exited with status ${maven_status}. Available reports are in ${REPORT_DIR}." >&2

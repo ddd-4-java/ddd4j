@@ -8,10 +8,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线 Javalin 应用句柄的值方法与 token 日志契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JavalinApplicationContractTest {
 
-    /** \u9a8c\u8bc1<code>right</code> \u7b49\u4e8e <code>left</code>\uff0c<code>right.hashCode()</code> \u7b49\u4e8e <code>left.hashCode()</code>\uff0c<code>different</code> \u4e0d\u7b49\u4e8e <code>left</code>\u3002 */
+    /**
+     * 验证<code>right</code> 等于 <code>left</code>，<code>right.hashCode()</code> 等于 <code>left.hashCode()</code>，<code>different</code> 不等于 <code>left</code>。
+     */
     @Test
     void sameRuntimeReferencesAndTokenHaveSameValue() {
         Javalin app = Javalin.create();
@@ -25,7 +30,9 @@ class JavalinApplicationContractTest {
         assertNotEquals(left, different);
     }
 
-    /** \u9a8c\u8bc1<code>application.toString().contains("secret-token-123")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>application.toString().contains("secret-token-123")</code>为假。
+     */
     @Test
     void stringRepresentationDoesNotRevealToken() {
         JavalinSample.JavalinApplication application = new JavalinSample.JavalinApplication(

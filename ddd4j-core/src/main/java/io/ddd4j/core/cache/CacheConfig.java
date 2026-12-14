@@ -94,8 +94,9 @@ public final class CacheConfig {
     private final transient Consumer<String> removalListener;
 
     /**
-     * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>CacheConfig</code> \u5b9e\u4f8b\u3002
-     * @param builder \u79fb\u9664\u76d1\u542c\u5668\uff08\u952e\u7ea7\u56de\u8c03\uff09
+     * 用给定值初始化 <code>CacheConfig</code> 实例。
+     *
+     * @param builder 移除监听器（键级回调）
      */
     private CacheConfig(Builder builder) {
         this.name = builder.name;
@@ -134,88 +135,99 @@ public final class CacheConfig {
     // ==================== Getters ====================
 
     /**
-     * 获取值。
-     * @return 结果字符串。
+     * 获取缓存名称。
+     *
+     * @return 缓存名称
      */
     public String getName() {
         return name;
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 获取最大容量。
+     *
+     * @return 最大容量
      */
     public long getMaximumSize() {
         return maximumSize;
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 获取写后过期秒数。
+     *
+     * @return 写后过期秒数
      */
     public long getExpireAfterWriteSeconds() {
         return expireAfterWriteSeconds;
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 获取访问后过期秒数。
+     *
+     * @return 访问后过期秒数
      */
     public long getExpireAfterAccessSeconds() {
         return expireAfterAccessSeconds;
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 获取写后刷新秒数。
+     *
+     * @return 写后刷新秒数
      */
     public long getRefreshAfterWriteSeconds() {
         return refreshAfterWriteSeconds;
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 获取初始容量。
+     *
+     * @return 初始容量
      */
     public int getInitialCapacity() {
         return initialCapacity;
     }
 
     /**
-     * 判断布尔状态。
-     * @return 判断结果。
+     * 获取是否记录统计信息。
+     *
+     * @return 是否记录统计信息
      */
     public boolean isRecordStats() {
         return recordStats;
     }
 
     /**
-     * 获取值。
-     * @return 方法执行结果。
+     * 获取缓存类型。
+     *
+     * @return 缓存类型
      */
     public CacheType getCacheType() {
         return cacheType;
     }
 
     /**
-     * 获取值。
-     * @return 结果数值。
+     * 获取本地缓存最大条目数。
+     *
+     * @return 本地缓存最大条目数
      */
     public int getLocalLimit() {
         return localLimit;
     }
 
     /**
-     * 判断布尔状态。
-     * @return 判断结果。
+     * 获取是否同步本地缓存。
+     *
+     * @return 是否同步本地缓存
      */
     public boolean isSyncLocal() {
         return syncLocal;
     }
 
     /**
-     * \u83b7\u53d6\u79fb\u9664\u76d1\u542c\u5668\u3002
-     * @return \u79fb\u9664\u76d1\u542c\u5668
+     * 获取移除监听器。
+     *
+     * @return 移除监听器
      */
     public Consumer<String> getRemovalListener() {
         return removalListener;
@@ -225,30 +237,55 @@ public final class CacheConfig {
 
     /**
      * 缓存配置构建器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Builder {
 
-        /** \u6784\u5efa\u540e\u7528\u4e8e\u6ce8\u518c\u7f13\u5b58\u7684\u540d\u79f0\u3002 */
+        /**
+         * 构建后用于注册缓存的名称。
+         */
         private final String name;
-        /** \u7f13\u5b58\u5141\u8bb8\u4fdd\u7559\u7684\u6700\u5927\u6761\u76ee\u6570\u3002 */
+        /**
+         * 缓存允许保留的最大条目数。
+         */
         private long maximumSize = DEFAULT_MAXIMUM_SIZE;
-        /** \u81ea\u6700\u540e\u4e00\u6b21\u5199\u5165\u8d77\u7684\u8fc7\u671f\u79d2\u6570\u3002 */
+        /**
+         * 自最后一次写入起的过期秒数。
+         */
         private long expireAfterWriteSeconds = 0L;
-        /** \u81ea\u6700\u540e\u4e00\u6b21\u8bbf\u95ee\u8d77\u7684\u8fc7\u671f\u79d2\u6570\u3002 */
+        /**
+         * 自最后一次访问起的过期秒数。
+         */
         private long expireAfterAccessSeconds = 0L;
-        /** \u81ea\u5199\u5165\u8d77\u5141\u8bb8\u81ea\u52a8\u5237\u65b0\u7f13\u5b58\u503c\u7684\u79d2\u6570\u3002 */
+        /**
+         * 自写入起允许自动刷新缓存值的秒数。
+         */
         private long refreshAfterWriteSeconds = 0L;
-        /** \u7f13\u5b58\u6784\u5efa\u540e\u9884\u7559\u7684\u521d\u59cb\u6761\u76ee\u5bb9\u91cf\u3002 */
+        /**
+         * 缓存构建后预留的初始条目容量。
+         */
         private int initialCapacity = 0;
-        /** \u662f\u5426\u542f\u7528\u547d\u4e2d\u3001\u52a0\u8f7d\u7b49\u7f13\u5b58\u7edf\u8ba1\u3002 */
+        /**
+         * 是否启用命中、加载等缓存统计。
+         */
         private boolean recordStats = false;
-        /** \u7531\u7f13\u5b58\u7ba1\u7406\u5668\u9009\u62e9\u7684\u7f13\u5b58\u5b9e\u73b0\u7c7b\u578b\u3002 */
+        /**
+         * 由缓存管理器选择的缓存实现类型。
+         */
         private CacheType cacheType = CacheType.LOCAL;
-        /** \u591a\u7ea7\u7f13\u5b58\u7684\u672c\u5730\u5c42\u5141\u8bb8\u4fdd\u7559\u7684\u6700\u5927\u6761\u76ee\u6570\u3002 */
+        /**
+         * 多级缓存的本地层允许保留的最大条目数。
+         */
         private int localLimit = 100;
-        /** \u662f\u5426\u5c06\u8fdc\u7aef\u66f4\u65b0\u540c\u6b65\u5230\u672c\u5730\u7f13\u5b58\u3002 */
+        /**
+         * 是否将远端更新同步到本地缓存。
+         */
         private boolean syncLocal = false;
-        /** \u6761\u76ee\u4ece\u7f13\u5b58\u4e2d\u79fb\u9664\u540e\u63a5\u6536\u901a\u77e5\u7684\u76d1\u542c\u5668\u3002 */
+        /**
+         * 条目从缓存中移除后接收通知的监听器。
+         */
         private Consumer<String> removalListener = null;
 
         /**
@@ -283,10 +320,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u6700\u5927\u5bb9\u91cf\u3002
+         * 设置最大容量。
          *
-         * @param maximumSize \u6700\u5927\u6761\u76ee\u6570
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param maximumSize 最大条目数
+         * @return 当前构建器，供链式配置
          */
         public Builder maximumSize(long maximumSize) {
             this.maximumSize = maximumSize;
@@ -294,10 +331,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u5199\u540e\u8fc7\u671f\u65f6\u95f4\uff08\u79d2\uff09\u3002
+         * 设置写后过期时间（秒）。
          *
-         * @param seconds \u65f6\u957f\uff0c\u5355\u4f4d\u4e3a\u79d2\uff1b0 \u8868\u793a\u7981\u7528\u76f8\u5e94\u8fc7\u671f\u6216\u5237\u65b0
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param seconds 时长，单位为秒；0 表示禁用相应过期或刷新
+         * @return 当前构建器，供链式配置
          */
         public Builder expireAfterWriteSeconds(long seconds) {
             this.expireAfterWriteSeconds = seconds;
@@ -305,10 +342,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u8bbf\u95ee\u540e\u8fc7\u671f\u65f6\u95f4\uff08\u79d2\uff09\u3002
+         * 设置访问后过期时间（秒）。
          *
-         * @param seconds \u65f6\u957f\uff0c\u5355\u4f4d\u4e3a\u79d2\uff1b0 \u8868\u793a\u7981\u7528\u76f8\u5e94\u8fc7\u671f\u6216\u5237\u65b0
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param seconds 时长，单位为秒；0 表示禁用相应过期或刷新
+         * @return 当前构建器，供链式配置
          */
         public Builder expireAfterAccessSeconds(long seconds) {
             this.expireAfterAccessSeconds = seconds;
@@ -316,10 +353,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u5199\u540e\u5237\u65b0\u65f6\u95f4\uff08\u79d2\uff09\u3002
+         * 设置写后刷新时间（秒）。
          *
-         * @param seconds \u65f6\u957f\uff0c\u5355\u4f4d\u4e3a\u79d2\uff1b0 \u8868\u793a\u7981\u7528\u76f8\u5e94\u8fc7\u671f\u6216\u5237\u65b0
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param seconds 时长，单位为秒；0 表示禁用相应过期或刷新
+         * @return 当前构建器，供链式配置
          */
         public Builder refreshAfterWriteSeconds(long seconds) {
             this.refreshAfterWriteSeconds = seconds;
@@ -327,10 +364,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u521d\u59cb\u5bb9\u91cf\u3002
+         * 设置初始容量。
          *
-         * @param initialCapacity \u521d\u59cb\u5bb9\u91cf
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param initialCapacity 初始容量
+         * @return 当前构建器，供链式配置
          */
         public Builder initialCapacity(int initialCapacity) {
             this.initialCapacity = initialCapacity;
@@ -338,10 +375,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u662f\u5426\u8bb0\u5f55\u7edf\u8ba1\u4fe1\u606f\u3002
+         * 设置是否记录统计信息。
          *
-         * @param recordStats \u662f\u5426\u8bb0\u5f55\u7edf\u8ba1\u4fe1\u606f
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param recordStats 是否记录统计信息
+         * @return 当前构建器，供链式配置
          */
         public Builder recordStats(boolean recordStats) {
             this.recordStats = recordStats;
@@ -349,10 +386,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u7f13\u5b58\u7c7b\u578b\u3002
+         * 设置缓存类型。
          *
-         * @param cacheType \u7f13\u5b58\u7c7b\u578b
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param cacheType 缓存类型
+         * @return 当前构建器，供链式配置
          */
         public Builder cacheType(CacheType cacheType) {
             this.cacheType = cacheType;
@@ -360,10 +397,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u672c\u5730\u7f13\u5b58\u9650\u5236\uff08\u591a\u7ea7\u7f13\u5b58\u65f6\u672c\u5730\u7f13\u5b58\u6700\u5927\u6761\u76ee\u6570\uff09\u3002
+         * 设置本地缓存限制（多级缓存时本地缓存最大条目数）。
          *
-         * @param localLimit \u672c\u5730\u7f13\u5b58\u6700\u5927\u6761\u76ee\u6570
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param localLimit 本地缓存最大条目数
+         * @return 当前构建器，供链式配置
          */
         public Builder localLimit(int localLimit) {
             this.localLimit = localLimit;
@@ -371,10 +408,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u662f\u5426\u540c\u6b65\u672c\u5730\u7f13\u5b58\uff08\u591a\u7ea7\u7f13\u5b58\u65f6\u8fdc\u7a0b\u53d8\u66f4\u662f\u5426\u5e7f\u64ad\u540c\u6b65\u672c\u5730\uff09\u3002
+         * 设置是否同步本地缓存（多级缓存时远程变更是否广播同步本地）。
          *
-         * @param syncLocal \u662f\u5426\u5e7f\u64ad\u540c\u6b65\u672c\u5730\u7f13\u5b58
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param syncLocal 是否广播同步本地缓存
+         * @return 当前构建器，供链式配置
          */
         public Builder syncLocal(boolean syncLocal) {
             this.syncLocal = syncLocal;
@@ -382,10 +419,10 @@ public final class CacheConfig {
         }
 
         /**
-         * \u8bbe\u7f6e\u79fb\u9664\u76d1\u542c\u5668\u3002
+         * 设置移除监听器。
          *
-         * @param removalListener \u952e\u7ea7\u79fb\u9664\u76d1\u542c\u5668
-         * @return \u5f53\u524d\u6784\u5efa\u5668\uff0c\u4f9b\u94fe\u5f0f\u914d\u7f6e
+         * @param removalListener 键级移除监听器
+         * @return 当前构建器，供链式配置
          */
         public Builder removalListener(Consumer<String> removalListener) {
             this.removalListener = removalListener;

@@ -20,19 +20,23 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 类型说明。
+ * 通过 <code>event.setAggregateVersion()</code>、<code>objectMapper.writeValueAsString()</code> 验证 <code>DomainEventJson</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class DomainEventJsonTest {
 
     // Jackson 3 内建 JavaTimeModule（自动注册），无需手动 registerModule
-    /** \u7528\u4e8e\u8bfb\u5199 JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 用于读写 JSON 数据的 Jackson 映射器。
+     */
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>event.setAggregateVersion()</code>\u3001<code>objectMapper.writeValueAsString()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 在测试框架中执行 <code>event.setAggregateVersion()</code>、<code>objectMapper.writeValueAsString()</code>，验证该场景。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void shouldSerializeEventMetadataAsStableScalarValues() throws Exception {
@@ -49,13 +53,17 @@ class DomainEventJsonTest {
     }
 
     /**
-     * 测试用样例事件：用于验证事件元数据序列化为稳定标量值。
+     * 供传输、序列化或处理器分发验证的领域事件样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class SampleDomainEvent extends DomainEvent<StringEntityId> {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>SampleDomainEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param orderId \u6d4b\u8bd5\u4e2d\u8981\u5b9a\u4f4d\u7684\u8ba2\u5355\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>SampleDomainEvent</code> 测试夹具。
+         *
+         * @param orderId 测试中要定位的订单标识
          */
         private SampleDomainEvent(String orderId) {
             super(orderId);

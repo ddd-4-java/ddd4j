@@ -38,20 +38,28 @@ import java.util.Objects;
  * </ul>
  *
  * <pre>{@code
+ *
  * @ExcelProperty(value = "金额", converter = BigDecimalStringConverter.class)
  * private BigDecimal amount;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class BigDecimalStringConverter implements Converter<BigDecimal> {
 
-    /** 默认金额格式：两位小数和千分位。 */
+    /**
+     * 默认金额格式：两位小数和千分位。
+     */
     public static final String DEFAULT_PATTERN = "#,##0.00";
 
-    /** \u91d1\u989d\u5bfc\u5165\u53ca\u5bfc\u51fa\u65f6\u4f7f\u7528\u7684\u5341\u8fdb\u5236\u683c\u5f0f\u3002 */
+    /**
+     * 金额导入及导出时使用的十进制格式。
+     */
     private final String pattern;
-    /** \u6bcf\u4e2a\u7ebf\u7a0b\u72ec\u7acb\u4f7f\u7528\u7684\u91d1\u989d\u89e3\u6790\u548c\u683c\u5f0f\u5316\u5668\u3002 */
+    /**
+     * 每个线程独立使用的金额解析和格式化器。
+     */
     private final ThreadLocal<DecimalFormat> formatHolder;
 
     /**
@@ -77,8 +85,9 @@ public class BigDecimalStringConverter implements Converter<BigDecimal> {
     }
 
     /**
-     * \u58f0\u660e\u8f6c\u6362\u5668\u5904\u7406\u7684 Java \u7c7b\u578b\u3002
-     * @return BigDecimal \u7684\u7c7b\u578b\u6807\u8bb0
+     * 声明转换器处理的 Java 类型。
+     *
+     * @return BigDecimal 的类型标记
      */
     @Override
     public Class<?> supportJavaTypeKey() {
@@ -86,8 +95,9 @@ public class BigDecimalStringConverter implements Converter<BigDecimal> {
     }
 
     /**
-     * \u58f0\u660e\u8f6c\u6362\u5668\u5904\u7406\u7684 Excel \u5355\u5143\u683c\u7c7b\u578b\u3002
-     * @return \u5b57\u7b26\u4e32\u578b\u5355\u5143\u683c\u7c7b\u578b
+     * 声明转换器处理的 Excel 单元格类型。
+     *
+     * @return 字符串型单元格类型
      */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
@@ -95,11 +105,12 @@ public class BigDecimalStringConverter implements Converter<BigDecimal> {
     }
 
     /**
-     * \u4f7f\u7528\u5341\u8fdb\u5236\u683c\u5f0f\u89e3\u6790\u91d1\u989d\u3002
-     * @param cellData \u5f53\u524d\u8bfb\u53d6\u7684\u6587\u672c\u5355\u5143\u683c
-     * @param contentProperty \u5f53\u524d\u5b57\u6bb5\u7684 Excel \u5217\u5143\u6570\u636e
-     * @param globalConfiguration \u5de5\u4f5c\u7c3f\u7ea7\u8f6c\u6362\u914d\u7f6e
-     * @return \u89e3\u6790\u540e\u7684\u91d1\u989d\uff0c\u7a7a\u767d\u5355\u5143\u683c\u8fd4\u56de\u7a7a
+     * 使用十进制格式解析金额。
+     *
+     * @param cellData            当前读取的文本单元格
+     * @param contentProperty     当前字段的 Excel 列元数据
+     * @param globalConfiguration 工作簿级转换配置
+     * @return 解析后的金额，空白单元格返回空
      */
     @Override
     public BigDecimal convertToJavaData(ReadCellData<?> cellData,
@@ -130,11 +141,12 @@ public class BigDecimalStringConverter implements Converter<BigDecimal> {
     }
 
     /**
-     * \u6309\u5341\u8fdb\u5236\u683c\u5f0f\u5199\u51fa\u91d1\u989d\u3002
-     * @param value \u5f85\u5bfc\u51fa\u7684\u503c
-     * @param contentProperty \u5f53\u524d\u5b57\u6bb5\u7684 Excel \u5217\u5143\u6570\u636e
-     * @param globalConfiguration \u5de5\u4f5c\u7c3f\u7ea7\u8f6c\u6362\u914d\u7f6e
-     * @return \u5b57\u7b26\u4e32\u578b\u5199\u5165\u5355\u5143\u683c\uff0c\u7a7a\u5f15\u7528\u5199\u4e3a\u7a7a\u6587\u672c
+     * 按十进制格式写出金额。
+     *
+     * @param value               待导出的值
+     * @param contentProperty     当前字段的 Excel 列元数据
+     * @param globalConfiguration 工作簿级转换配置
+     * @return 字符串型写入单元格，空引用写为空文本
      */
     @Override
     public WriteCellData<?> convertToExcelData(BigDecimal value,

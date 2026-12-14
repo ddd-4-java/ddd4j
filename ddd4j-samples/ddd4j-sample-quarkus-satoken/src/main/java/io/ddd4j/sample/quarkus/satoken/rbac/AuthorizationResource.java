@@ -55,13 +55,16 @@ import java.util.List;
  * <p>本类仅做 HTTP 适配 + 注解鉴权，业务逻辑全部委托 {@link RbacService}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/admin")
 @Produces(MediaType.APPLICATION_JSON)
 @ApplicationScoped
 public class AuthorizationResource {
 
-    /** \u6267\u884c\u57fa\u4e8e\u89d2\u8272\u7684\u6388\u6743\u4e0e\u5206\u914d\u64cd\u4f5c\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 执行基于角色的授权与分配操作的应用服务。
+     */
     @Inject
     RbacService rbacService;
 

@@ -52,9 +52,13 @@ import java.util.concurrent.TimeUnit;
  */
 public class MicrometerProjectionMetrics implements ProjectionMetrics {
 
-    /** \u6ce8\u518c\u548c\u8bfb\u53d6\u5f53\u524d\u7ec4\u4ef6 Micrometer \u6307\u6807\u7684\u6ce8\u518c\u8868\u3002 */
+    /**
+     * 注册和读取当前组件 Micrometer 指标的注册表。
+     */
     private final MeterRegistry registry;
-    /** \u6309\u4e8b\u4ef6\u6d41\u6807\u8bc6\u4fdd\u5b58\u6700\u8fd1\u4e00\u6b21\u6295\u5f71\u8fd0\u884c\u7ed3\u679c\u3002 */
+    /**
+     * 按事件流标识保存最近一次投影运行结果。
+     */
     private final ConcurrentMap<String, ProjectionRunInfo> runInfoMap = new ConcurrentHashMap<>();
 
     /**
@@ -68,11 +72,12 @@ public class MicrometerProjectionMetrics implements ProjectionMetrics {
     }
 
     /**
-     * onRunCompleted() 方法。
-     * @param streamId 字符串参数。
-     * @param eventCount eventCount 参数。
-     * @param durationNanos durationNanos 参数。
-     * @param positionAdvance positionAdvance 参数。
+     * 记录一次投影成功执行的事件计数和耗时，并更新最近执行信息。
+     *
+     * @param streamId        投影事件流标识
+     * @param eventCount      本次处理的事件数
+     * @param durationNanos   本次投影执行耗时，单位为纳秒
+     * @param positionAdvance 投影执行器提供的事件流位点推进量
      */
     @Override
     public void onRunCompleted(String streamId, int eventCount, long durationNanos, long positionAdvance) {
@@ -92,9 +97,10 @@ public class MicrometerProjectionMetrics implements ProjectionMetrics {
     }
 
     /**
-     * onRunFailed() 方法。
-     * @param streamId 字符串参数。
-     * @param error 根因异常。
+     * 记录事件流的一次投影执行失败。
+     *
+     * @param streamId 投影事件流标识
+     * @param error    造成执行失败的异常
      */
     @Override
     public void onRunFailed(String streamId, Throwable error) {

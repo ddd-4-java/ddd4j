@@ -61,15 +61,17 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.times;
 
 /**
- * 类型说明。
+ * 通过 <code>resetOpenTelemetry()</code>、<code>InMemorySpanExporter.create()</code>、<code>SdkTracerProvider.builder()</code> 验证 <code>Ddd4jMicronautOtelScope</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class Ddd4jMicronautOtelScopeTest {
 
     /**
-     * \u8bfb\u53d6 <code>request</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>request</code>
+     * 读取 <code>request</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>request</code>
      */
     private static HttpRequest<?> request() {
         HttpRequest<?> request = mock(HttpRequest.class);
@@ -83,8 +85,9 @@ class Ddd4jMicronautOtelScopeTest {
     }
 
     /**
-     * \u8c03\u7528 <code>GlobalOpenTelemetry.resetForTest()</code>\u3001<code>Ddd4jOtel.class.getDeclaredField()</code>\u3001<code>field.setAccessible()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 调用 <code>GlobalOpenTelemetry.resetForTest()</code>、<code>Ddd4jOtel.class.getDeclaredField()</code>、<code>field.setAccessible()</code> 执行当前夹具操作。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     private static void resetOpenTelemetry() throws Exception {
         GlobalOpenTelemetry.resetForTest();
@@ -99,8 +102,9 @@ class Ddd4jMicronautOtelScopeTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>filter.filter(request(), continuation, propagatedContext)</code> \u629b\u51fa <code>io.ddd4j.web.core.error.WebStatusException.class</code>\uff0c<code>exporter.getFinishedSpanItems().size()</code> \u7b49\u4e8e <code>1</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>filter.filter(request(), continuation, propagatedContext)</code> 抛出 <code>io.ddd4j.web.core.error.WebStatusException.class</code>，<code>exporter.getFinishedSpanItems().size()</code> 等于 <code>1</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void authenticationFailureEndsServerSpan() throws Exception {
@@ -163,8 +167,9 @@ class Ddd4jMicronautOtelScopeTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>observed[0]</code>\u4e3a\u771f\uff0c<code>observed[2]</code>\u4e3a\u5047\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>observed[0]</code>为真，<code>observed[2]</code>为假。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void filterMustCloseOtelScopeOnCallingThread() throws Exception {

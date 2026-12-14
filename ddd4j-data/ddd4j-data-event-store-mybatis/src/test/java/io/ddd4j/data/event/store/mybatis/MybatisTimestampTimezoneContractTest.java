@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 检查事件存储时间戳在不同进程默认时区下保持同一 UTC 瞬间。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisTimestampTimezoneContractTest {
 
@@ -59,9 +62,9 @@ class MybatisTimestampTimezoneContractTest {
             TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 
             LocalDateTime stored = database.query(LocalDateTime.class, "SELECT " + EventStoreConstants.COLUMN_TIMESTAMP + " FROM "
-                                    + EventStoreConstants.TABLE_NAME + " WHERE "
-                                    + EventStoreConstants.COLUMN_AGGREGATE_ID + " = ?",
-                id.asString()).get(0);
+                            + EventStoreConstants.TABLE_NAME + " WHERE "
+                            + EventStoreConstants.COLUMN_AGGREGATE_ID + " = ?",
+                    id.asTypedString()).get(0);
             assertEquals(LocalDateTime.ofInstant(expected, ZoneOffset.UTC), stored);
             assertEquals(expected, store.read("Order", id).get(0).timestamp().toInstant());
         } finally {
@@ -83,6 +86,9 @@ class MybatisTimestampTimezoneContractTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -154,6 +160,9 @@ class MybatisTimestampTimezoneContractTest {
 
     /**
      * 测试事件载荷。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TimeEvent extends DomainEvent<TestAggregateRootId> {
 

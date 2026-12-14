@@ -21,6 +21,7 @@ package io.ddd4j.mq.event;
  *
  * @param <T> 事件类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface MQEventStorer<T extends MQEvent> {
 

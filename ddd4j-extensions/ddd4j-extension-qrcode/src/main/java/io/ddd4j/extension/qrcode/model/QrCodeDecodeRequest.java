@@ -22,16 +22,22 @@ import java.util.Objects;
 
 /**
  * 二维码解码请求。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeDecodeRequest {
 
-    /** \u5f85\u89e3\u6790\u7684\u4e8c\u7ef4\u7801\u56fe\u50cf\u6570\u636e\u3002 */
+    /**
+     * 待解析的二维码图像数据。
+     */
     private final byte[] bytes;
 
     /**
-     * \u4ece\u56fe\u50cf\u5b57\u8282\u521b\u5efa\u89e3\u7801\u8bf7\u6c42\u3002
-     * @param bytes \u56fe\u50cf\u5b57\u8282
+     * 从图像字节创建解码请求。
+     *
+     * @param bytes 图像字节
      */
     @Builder
     public QrCodeDecodeRequest(byte[] bytes) {
@@ -39,9 +45,10 @@ public final class QrCodeDecodeRequest {
     }
 
     /**
-     * from() 方法。
-     * @param bytes bytes 参数。
-     * @return 当前对象自身，支持链式调用。
+     * 从图像字节创建解码请求。
+     *
+     * @param bytes 图像字节
+     * @return 解码请求
      */
     public static QrCodeDecodeRequest from(byte[] bytes) {
         return new QrCodeDecodeRequest(bytes);

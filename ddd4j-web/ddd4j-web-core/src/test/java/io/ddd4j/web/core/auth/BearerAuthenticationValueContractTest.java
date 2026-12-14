@@ -19,10 +19,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** \u901a\u8fc7 <code>authentication.token()</code>\u3001<code>authentication.getToken()</code>\u3001<code>authentication.principal()</code> \u9a8c\u8bc1 <code>BearerAuthenticationValueContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>authentication.token()</code>、<code>authentication.getToken()</code>、<code>authentication.principal()</code> 验证 <code>BearerAuthenticationValueContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class BearerAuthenticationValueContractTest {
 
-    /** \u9a8c\u8bc1<code>authentication.token()</code> \u7b49\u4e8e <code>authentication.getToken()</code>\uff0c<code>authentication.principal()</code> \u7b49\u4e8e <code>authentication.getPrincipal()</code>\uff0c<code>authentication.toString()</code> \u7b49\u4e8e <code>"Authentication[token=token-1, principal=null, subject=null]"</code>\u3002 */
+    /**
+     * 验证<code>authentication.token()</code> 等于 <code>authentication.getToken()</code>，<code>authentication.principal()</code> 等于 <code>authentication.getPrincipal()</code>，<code>authentication.toString()</code> 等于 <code>"Authentication[token=token-1, principal=null, subject=null]"</code>。
+     */
     @Test
     void beanAndComponentMethodsExposeTheSameValue() {
         BearerSubjectAuthenticator.Authentication authentication =
@@ -39,7 +46,9 @@ class BearerAuthenticationValueContractTest {
                 "Authentication[token=token-1, principal=null, subject=null]");
     }
 
-    /** \u9a8c\u8bc1<code>restored</code> \u7b49\u4e8e <code>authentication</code>\u3002 */
+    /**
+     * 验证<code>restored</code> 等于 <code>authentication</code>。
+     */
     @Test
     void jsonRoundTripRestoresTheAuthenticationValue() {
         BearerSubjectAuthenticator.Authentication authentication =

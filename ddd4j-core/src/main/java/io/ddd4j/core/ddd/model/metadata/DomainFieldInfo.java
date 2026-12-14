@@ -38,17 +38,24 @@ import java.lang.reflect.Field;
 @Data
 public class DomainFieldInfo {
 
-    /** \u5173\u8054\u9886\u57df\u5c5e\u6027\u7684 Java \u53cd\u5c04\u5b57\u6bb5\u3002 */
+    /**
+     * 关联领域属性的 Java 反射字段。
+     */
     private final Field field;
-    /** Java \u9886\u57df\u6a21\u578b\u4e2d\u7684\u5c5e\u6027\u540d\u3002 */
+    /**
+     * Java 领域模型中的属性名。
+     */
     private final String property;
-    /** \u5f53\u524d\u9886\u57df\u5b57\u6bb5\u5bf9\u5e94\u7684\u6301\u4e45\u5316\u5217\u540d\u3002 */
+    /**
+     * 当前领域字段对应的持久化列名。
+     */
     private final String poColumn;
 
     /**
-     * \u5efa\u7acb\u9886\u57df\u5b57\u6bb5\u4e0e\u6301\u4e45\u5316\u5217\u540d\u7684\u6620\u5c04\u3002
-     * @param field \u9886\u57df\u6a21\u578b\u5b57\u6bb5
-     * @param poColumn \u6301\u4e45\u5316\u5217\u540d\uff0c\u672a\u89e3\u6790\u65f6\u53ef\u4e3a null
+     * 建立领域字段与持久化列名的映射。
+     *
+     * @param field    领域模型字段
+     * @param poColumn 持久化列名，未解析时可为 null
      */
     public DomainFieldInfo(Field field, String poColumn) {
         this.field = field;

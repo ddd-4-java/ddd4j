@@ -22,10 +22,15 @@ import java.util.Objects;
 
 /**
  * 将 ddd4j 依赖就绪状态映射到 Dropwizard Admin HealthCheck。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DropwizardReadinessHealthCheck extends HealthCheck {
 
-    /** \u6c47\u603b\u5f53\u524d\u7ec4\u4ef6\u5c31\u7eea\u72b6\u6001\u7684\u6ce8\u518c\u8868\u3002 */
+    /**
+     * 汇总当前组件就绪状态的注册表。
+     */
     private final RuntimeReadinessRegistry readinessRegistry;
 
     /**
@@ -39,8 +44,9 @@ public class DropwizardReadinessHealthCheck extends HealthCheck {
     }
 
     /**
-     * check() 方法。
-     * @return 方法执行结果。
+     * 读取当前运行时就绪报告并转换为 Dropwizard 健康结果。
+     *
+     * @return 应用的就绪健康检查结果
      */
     @Override
     protected Result check() {

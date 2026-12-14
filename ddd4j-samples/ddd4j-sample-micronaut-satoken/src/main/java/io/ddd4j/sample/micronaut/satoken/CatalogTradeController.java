@@ -1,10 +1,10 @@
 package io.ddd4j.sample.micronaut.satoken;
 
-import io.micronaut.core.annotation.Nullable;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.ddd4j.sample.order.adapter.http.Reply;
 import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.micronaut.context.annotation.Context;
+import io.micronaut.core.annotation.Nullable;
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.MediaType;
@@ -14,6 +14,9 @@ import io.micronaut.scheduling.annotation.ExecuteOn;
 
 /**
  * Micronaut 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Context
 @Controller("/orders/catalog")
@@ -50,7 +53,7 @@ public class CatalogTradeController {
      */
     @Post("/goods/{code}")
     public HttpResponse<String> createGoods(@Header("X-Tenant-Id") String tenant,
-            @PathVariable("code") String code, @Body String input) {
+                                            @PathVariable("code") String code, @Body String input) {
         Reply reply = catalog.createGoods(tenant, code, input);
         return HttpResponse.<String>status(HttpStatus.valueOf(reply.getStatus())).contentType(MediaType.APPLICATION_JSON_TYPE).body(reply.getBody());
     }
@@ -64,7 +67,7 @@ public class CatalogTradeController {
      */
     @Get("/goods/{code}")
     public HttpResponse<String> goods(@Header("X-Tenant-Id") String tenant,
-            @PathVariable("code") String code) {
+                                      @PathVariable("code") String code) {
         Reply reply = catalog.goods(tenant, code);
         return HttpResponse.<String>status(HttpStatus.valueOf(reply.getStatus())).contentType(MediaType.APPLICATION_JSON_TYPE).body(reply.getBody());
     }
@@ -79,7 +82,7 @@ public class CatalogTradeController {
      */
     @Post("/orders/{code}")
     public HttpResponse<String> placeOrder(@Header("X-Tenant-Id") String tenant,
-            @PathVariable("code") String code, @Body String input) {
+                                           @PathVariable("code") String code, @Body String input) {
         Reply reply = catalog.placeOrder(tenant, code, input);
         return HttpResponse.<String>status(HttpStatus.valueOf(reply.getStatus())).contentType(MediaType.APPLICATION_JSON_TYPE).body(reply.getBody());
     }
@@ -88,15 +91,15 @@ public class CatalogTradeController {
      * 向订单用例提交实付金额并返回确认结果。
      *
      * @param idempotencyKey 支付请求幂等键
-     * @param tenant  请求头提供的租户标识
-     * @param orderNo 租户内业务订单号
-     * @param body    带人民币分值的支付确认数据
+     * @param tenant         请求头提供的租户标识
+     * @param orderNo        租户内业务订单号
+     * @param body           带人民币分值的支付确认数据
      * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/orders/{orderNo}/payment")
     public HttpResponse<String> confirmPayment(@Nullable @Header("Idempotency-Key") String idempotencyKey,
-            @Header("X-Tenant-Id") String tenant,
-            @PathVariable("orderNo") String orderNo, @Body String body) {
+                                               @Header("X-Tenant-Id") String tenant,
+                                               @PathVariable("orderNo") String orderNo, @Body String body) {
         Reply reply = catalog.confirmPayment(idempotencyKey, tenant, orderNo, body);
         return HttpResponse.<String>status(HttpStatus.valueOf(reply.getStatus()))
                 .contentType(MediaType.APPLICATION_JSON_TYPE).body(reply.getBody());
@@ -139,7 +142,7 @@ public class CatalogTradeController {
      */
     @Get("/orders/{code}")
     public HttpResponse<String> order(@Header("X-Tenant-Id") String tenant,
-            @PathVariable("code") String code) {
+                                      @PathVariable("code") String code) {
         Reply reply = catalog.order(tenant, code);
         return HttpResponse.<String>status(HttpStatus.valueOf(reply.getStatus())).contentType(MediaType.APPLICATION_JSON_TYPE).body(reply.getBody());
     }

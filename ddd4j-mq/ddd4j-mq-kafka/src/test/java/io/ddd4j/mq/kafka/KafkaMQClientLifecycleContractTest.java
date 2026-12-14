@@ -43,11 +43,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Kafka 消费组解析和客户端资源所有权的回归契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class KafkaMQClientLifecycleContractTest {
     /**
-     * \u8bfb\u53d6 <code>properties</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>properties</code>
+     * 读取 <code>properties</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>properties</code>
      */
     private static KafkaMQProperties properties() {
         KafkaMQProperties properties = new KafkaMQProperties() {
@@ -64,24 +68,28 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>MQListener.of()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>MQListener.of(new Handler(), method, method.getAnnotation(MQEventListener.class))</code>
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>MQListener.of()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>MQListener.of(new Handler(), method, method.getAnnotation(MQEventListener.class))</code>
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private static MQListener listener() throws Exception {
         Method method = Handler.class.getMethod("onLifecycleEvent", MQEvent.class);
         return MQListener.of(new Handler(), method, method.getAnnotation(MQEventListener.class));
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
     /**
-     * \u9a8c\u8bc1<code>resolve.invoke(client, listener)</code> \u7b49\u4e8e <code>"billing-onLifecycleEvent"</code>\uff0c<code>resolve.invoke(client, listener)</code> \u7b49\u4e8e <code>"explicit"</code>\uff0c<code>resolve.invoke(client, listener)</code> \u7b49\u4e8e <code>"ddd4j-onLifecycleEvent"</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>resolve.invoke(client, listener)</code> 等于 <code>"billing-onLifecycleEvent"</code>，<code>resolve.invoke(client, listener)</code> 等于 <code>"explicit"</code>，<code>resolve.invoke(client, listener)</code> 等于 <code>"ddd4j-onLifecycleEvent"</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void configuredGroupPrefixIsUsedUnlessListenerHasExplicitGroup() throws Exception {
@@ -102,8 +110,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>producer.send(new ProducerRecord&lt;&gt;("orders", "value"))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>client.initProducer(new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u3001\u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>producer.send(new ProducerRecord&lt;&gt;("orders", "value"))</code> 抛出 <code>IllegalStateException.class</code>，<code>client.initProducer(new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     *
+     * @throws Exception 反射访问被测成员、发起测试请求时失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -124,7 +133,9 @@ class KafkaMQClientLifecycleContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>producer.closed()</code>\u4e3a\u5047\uff0c<code>producer.history().size()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>producer.closed()</code>为假，<code>producer.history().size()</code> 等于 <code>1</code>。
+     */
     @Test
     void closeDoesNotCloseExternallyOwnedProducer() {
         MockProducer<String, String> producer =
@@ -139,8 +150,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>ManagementFactory.getPlatformMBeanServer().isRegistered(consumerInfo)</code>\u4e3a\u771f\uff0c<code>workers.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>client.initConsumer(listener(), new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>ManagementFactory.getPlatformMBeanServer().isRegistered(consumerInfo)</code>为真，<code>workers.size()</code> 等于 <code>1</code>，<code>client.initConsumer(listener(), new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void closeStopsConsumerAndItsExecutorAndRejectsNewConsumers() throws Exception {
@@ -175,8 +187,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>consumerCreationEntered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>closeEntered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>callers.awaitTermination(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>consumerCreationEntered.await(5, TimeUnit.SECONDS)</code>为真，<code>closeEntered.await(5, TimeUnit.SECONDS)</code>为真，<code>callers.awaitTermination(5, TimeUnit.SECONDS)</code>为真。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void closeWaitsForInFlightConsumerInitialization() throws Exception {
@@ -226,8 +239,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.startupStatus().snapshot().state()</code> \u7b49\u4e8e <code>MQStartupState.STOPPED</code>\uff0c<code>client.initConsumer(listener(), new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>client.startupStatus().snapshot().state()</code> 等于 <code>MQStartupState.STOPPED</code>，<code>client.initConsumer(listener(), new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void closeBeforeInitializationDoesNotCreateResources() throws Exception {
@@ -239,7 +253,9 @@ class KafkaMQClientLifecycleContractTest {
         assertThrows(IllegalStateException.class, () -> client.initConsumer(listener(), new MQProperties()));
     }
 
-    /** \u9a8c\u8bc1<code>producer.closed()</code>\u4e3a\u771f\uff0c<code>holder[0].initProducer(properties)</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>producer.closed()</code>为真，<code>holder[0].initProducer(properties)</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void ownedProducerCallbackMayCloseClientWithoutDeadlock() {
         AsyncCallbackProducer producer = new AsyncCallbackProducer();
@@ -264,8 +280,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener(), new MQProperties())</code> \u629b\u51fa <code>RejectedExecutionException.class</code>\uff0c<code>consumer.closeCount.get()</code> \u7b49\u4e8e <code>1</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener(), new MQProperties())</code> 抛出 <code>RejectedExecutionException.class</code>，<code>consumer.closeCount.get()</code> 等于 <code>1</code>。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void rejectedConsumerExecutionCleansUpPartialInitialization() throws Exception {
@@ -293,8 +310,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener(), new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>consumer.closeCount.get()</code> \u7b49\u4e8e <code>1</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener(), new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>，<code>consumer.closeCount.get()</code> 等于 <code>1</code>。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void executorCreationFailureClosesAlreadyCreatedConsumer() throws Exception {
@@ -320,8 +338,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener(), new MQProperties())</code>\u4e3a\u771f\uff0c<code>consumerClosed.await(2, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>consumer.closeCount.get()</code> \u7b49\u4e8e <code>1</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener(), new MQProperties())</code>为真，<code>consumerClosed.await(2, TimeUnit.SECONDS)</code>为真，<code>consumer.closeCount.get()</code> 等于 <code>1</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void unexpectedPollFailureReleasesConsumerWithoutClientClose() throws Exception {
@@ -355,8 +374,9 @@ class KafkaMQClientLifecycleContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.handleRecord(listener(), properties, consumer, record)</code> \u629b\u51fa <code>WakeupException.class</code>\uff0c<code>consumer.seekCalled</code>\u4e3a\u5047\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>client.handleRecord(listener(), properties, consumer, record)</code> 抛出 <code>WakeupException.class</code>，<code>consumer.seekCalled</code>为假。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void wakeupDuringCommitEscapesRecordHandlingWithoutSeek() throws Exception {
@@ -391,29 +411,43 @@ class KafkaMQClientLifecycleContractTest {
         producer.close();
     }
 
-    /** \u63d0\u4f9b <code>onLifecycleEvent()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>onLifecycleEvent()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class Handler {
         /**
-         * \u4f5c\u4e3a\u7a7a\u5b9e\u73b0\u7684\u6d4b\u8bd5\u66ff\u8eab\uff0c\u8c03\u7528\u65f6\u4fdd\u6301\u5f53\u524d\u5939\u5177\u72b6\u6001\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @MQEventListener(topic = "orders")
         public void onLifecycleEvent(MQEvent event) {
         }
     }
 
-    /** \u5b9e\u73b0 <code>MockProducer</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>send()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>MockProducer</code>，供测试调用 <code>send()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class AsyncCallbackProducer extends MockProducer<String, String> {
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>AsyncCallbackProducer</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>AsyncCallbackProducer</code> 测试夹具。
+         */
         private AsyncCallbackProducer() {
             super(true, null, new StringSerializer(), new StringSerializer());
         }
 
         /**
-         * \u8bfb\u53d6 <code>result</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-         * @param record \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>ProducerRecord&lt;String, String&gt;</code> \u53c2\u6570 <code>record</code>
-         * @param callback \u4f20\u7ed9 <code>callback.onCompletion()</code> \u7684 <code>Callback</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>result</code>
+         * 读取 <code>result</code> 供当前测试使用。
+         *
+         * @param record   本次调用使用的 <code>ProducerRecord&lt;String, String&gt;</code> 参数 <code>record</code>
+         * @param callback 传给 <code>callback.onCompletion()</code> 的 <code>Callback</code> 输入
+         * @return 当前测试使用的结果，取自 <code>result</code>
          */
         @Override
         public synchronized Future<RecordMetadata> send(ProducerRecord<String, String> record, Callback callback) {
@@ -428,17 +462,28 @@ class KafkaMQClientLifecycleContractTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>MockConsumer</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>close()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>MockConsumer</code>，供测试调用 <code>close()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class TrackingConsumer extends MockConsumer<String, String> {
-        /** \u5728\u6d4b\u8bd5\u7ebf\u7a0b\u4e4b\u95f4\u5171\u4eab\u5f53\u524d\u64cd\u4f5c\u6b21\u6570\u6216\u66f4\u65b0\u6570\u91cf\u7684\u8ba1\u6570\u5668\u3002 */
+        /**
+         * 在测试线程之间共享当前操作次数或更新数量的计数器。
+         */
         private final AtomicInteger closeCount = new AtomicInteger();
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>TrackingConsumer</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>TrackingConsumer</code> 测试夹具。
+         */
         private TrackingConsumer() {
             super(OffsetResetStrategy.EARLIEST);
         }
 
-        /** \u8c03\u7528 <code>closeCount.incrementAndGet()</code>\u3001<code>super.close()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002 */
+        /**
+         * 调用 <code>closeCount.incrementAndGet()</code>、<code>super.close()</code> 执行当前夹具操作。
+         */
         @Override
         public void close() {
             closeCount.incrementAndGet();
@@ -446,14 +491,22 @@ class KafkaMQClientLifecycleContractTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>TrackingConsumer</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>commitSync()</code>\u3001<code>seek()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>TrackingConsumer</code>，供测试调用 <code>commitSync()</code>、<code>seek()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class WakeupCommitConsumer extends TrackingConsumer {
-        /** \u8bb0\u5f55\u6d88\u8d39\u8005\u662f\u5426\u88ab\u8981\u6c42\u91cd\u65b0\u5b9a\u4f4d\u5230\u6307\u5b9a\u504f\u79fb\u3002 */
+        /**
+         * 记录消费者是否被要求重新定位到指定偏移。
+         */
         private boolean seekCalled;
 
         /**
-         * \u6784\u9020 <code>WakeupException</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-         * @param offsets \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>java.util.Map&lt;TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata&gt;</code> \u53c2\u6570 <code>offsets</code>
+         * 构造 <code>WakeupException</code> 作为当前测试的输入或结果。
+         *
+         * @param offsets 本次调用使用的 <code>java.util.Map&lt;TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata&gt;</code> 参数 <code>offsets</code>
          */
         @Override
         public void commitSync(java.util.Map<TopicPartition, org.apache.kafka.clients.consumer.OffsetAndMetadata> offsets) {
@@ -461,9 +514,10 @@ class KafkaMQClientLifecycleContractTest {
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>seekCalled = true</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param partition \u4f20\u7ed9 <code>super.seek()</code> \u7684 <code>TopicPartition</code> \u8f93\u5165
-         * @param offset \u4f20\u7ed9 <code>super.seek()</code> \u7684 <code>long</code> \u8f93\u5165
+         * 根据本次调用更新 <code>seekCalled = true</code>，用于后续测试步骤。
+         *
+         * @param partition 传给 <code>super.seek()</code> 的 <code>TopicPartition</code> 输入
+         * @param offset    传给 <code>super.seek()</code> 的 <code>long</code> 输入
          */
         @Override
         public void seek(TopicPartition partition, long offset) {
@@ -472,20 +526,30 @@ class KafkaMQClientLifecycleContractTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>AbstractExecutorService</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>shutdown()</code>\u3001<code>shutdownNow()</code>\u3001<code>isShutdown()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>AbstractExecutorService</code>，供测试调用 <code>shutdown()</code>、<code>shutdownNow()</code>、<code>isShutdown()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class RejectingExecutor extends AbstractExecutorService {
-        /** \u540e\u53f0\u7ec4\u4ef6\u662f\u5426\u5df2\u8fdb\u5165\u5173\u95ed\u8fc7\u7a0b\u3002 */
+        /**
+         * 后台组件是否已进入关闭过程。
+         */
         private volatile boolean shutdown;
 
-        /** \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>shutdown = true</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002 */
+        /**
+         * 根据本次调用更新 <code>shutdown = true</code>，用于后续测试步骤。
+         */
         @Override
         public void shutdown() {
             shutdown = true;
         }
 
         /**
-         * \u901a\u8fc7 <code>Collections.emptyList()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Collections.emptyList()</code>
+         * 通过 <code>Collections.emptyList()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>Collections.emptyList()</code>
          */
         @Override
         public List<Runnable> shutdownNow() {
@@ -494,8 +558,9 @@ class KafkaMQClientLifecycleContractTest {
         }
 
         /**
-         * \u8bfb\u53d6\u540e\u53f0\u7ec4\u4ef6\u662f\u5426\u5df2\u8fdb\u5165\u5173\u95ed\u8fc7\u7a0b\u3002
-         * @return \u540e\u53f0\u7ec4\u4ef6\u662f\u5426\u5df2\u8fdb\u5165\u5173\u95ed\u8fc7\u7a0b
+         * 读取后台组件是否已进入关闭过程。
+         *
+         * @return 后台组件是否已进入关闭过程
          */
         @Override
         public boolean isShutdown() {
@@ -503,8 +568,9 @@ class KafkaMQClientLifecycleContractTest {
         }
 
         /**
-         * \u8bfb\u53d6\u540e\u53f0\u7ec4\u4ef6\u662f\u5426\u5df2\u8fdb\u5165\u5173\u95ed\u8fc7\u7a0b\u3002
-         * @return \u540e\u53f0\u7ec4\u4ef6\u662f\u5426\u5df2\u8fdb\u5165\u5173\u95ed\u8fc7\u7a0b
+         * 读取后台组件是否已进入关闭过程。
+         *
+         * @return 后台组件是否已进入关闭过程
          */
         @Override
         public boolean isTerminated() {
@@ -512,10 +578,11 @@ class KafkaMQClientLifecycleContractTest {
         }
 
         /**
-         * \u8bfb\u53d6\u540e\u53f0\u7ec4\u4ef6\u662f\u5426\u5df2\u8fdb\u5165\u5173\u95ed\u8fc7\u7a0b\u3002
-         * @param timeout \u7b49\u5f85\u6d4b\u8bd5\u4e8b\u4ef6\u7684\u8d85\u65f6\u65f6\u957f
-         * @param unit \u65f6\u957f\u53c2\u6570\u6240\u4f7f\u7528\u7684\u65f6\u95f4\u5355\u4f4d
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>shutdown</code>
+         * 读取后台组件是否已进入关闭过程。
+         *
+         * @param timeout 等待测试事件的超时时长
+         * @param unit    时长参数所使用的时间单位
+         * @return 当前测试使用的结果，取自 <code>shutdown</code>
          */
         @Override
         public boolean awaitTermination(long timeout, TimeUnit unit) {
@@ -523,8 +590,9 @@ class KafkaMQClientLifecycleContractTest {
         }
 
         /**
-         * \u6784\u9020 <code>RejectedExecutionException</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-         * @param command \u4ea4\u7ed9\u603b\u7ebf\u5904\u7406\u7684\u6d4b\u8bd5\u547d\u4ee4
+         * 构造 <code>RejectedExecutionException</code> 作为当前测试的输入或结果。
+         *
+         * @param command 交给总线处理的测试命令
          */
         @Override
         public void execute(Runnable command) {

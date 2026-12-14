@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
  * <p>仅包含数据字段（@Data），没有复杂的状态机、不维护聚合内集合、不发布领域事件。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @Builder
@@ -35,7 +36,9 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 public class Goods extends AggregateRoot<Long> implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -72,8 +75,9 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     private LocalDateTime updateTime;
 
     /**
-     * \u8bfb\u53d6\u5546\u54c1\u6807\u8bc6\u3002
-     * @return \u5546\u54c1\u6807\u8bc6
+     * 读取商品标识。
+     *
+     * @return 商品标识
      */
     @Override
     public Long id() {

@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 三线加密服务在各自 HTTP 和 Jackson 适配下的本地请求与结果契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class FlksecCryptoHttpContractTest {
 

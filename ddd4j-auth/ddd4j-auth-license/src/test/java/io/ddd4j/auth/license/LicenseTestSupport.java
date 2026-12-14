@@ -27,29 +27,47 @@ import java.util.List;
 
 /**
  * TrueLicense 集成测试的真实密钥库夹具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class LicenseTestSupport {
 
-    /** \u6d4b\u8bd5\u5bc6\u94a5\u5e93\u5185\u7528\u4e8e\u67e5\u627e\u8bc1\u4e66\u6216\u5bc6\u94a5\u7684\u522b\u540d\u3002 */
+    /**
+     * 测试密钥库内用于查找证书或密钥的别名。
+     */
     static final String ALIAS = "ddd4j-test";
-    /** \u6784\u9020\u672c\u7ec4\u6d4b\u8bd5\u8f93\u5165\u65f6\u590d\u7528\u7684\u56fa\u5b9a\u6807\u8bc6\u6216\u540d\u79f0\u3002 */
+    /**
+     * 构造本组测试输入时复用的固定标识或名称。
+     */
     static final String KEY_PASSWORD = "ddd4j-test-key-password";
-    /** \u6d4b\u8bd5\u7b7e\u53d1\u548c\u6838\u9a8c\u8bb8\u53ef\u8bc1\u6240\u4f7f\u7528\u7684\u7b97\u6cd5\u3002 */
+    /**
+     * 测试签发和核验许可证所使用的算法。
+     */
     static final String SIGNATURE_ALGORITHM = "SHA256withDSA";
-    /** \u521b\u5efa\u548c\u8bfb\u53d6\u6d4b\u8bd5\u5bc6\u94a5\u5e93\u65f6\u4f7f\u7528\u7684\u53e3\u4ee4\u3002 */
+    /**
+     * 创建和读取测试密钥库时使用的口令。
+     */
     static final String STORE_PASSWORD = "ddd4j-test-store-password";
 
-    /** \u7528\u4e8e\u751f\u6210\u5e76\u4fdd\u5b58\u6d4b\u8bd5\u7b7e\u53d1\u5bc6\u94a5\u7684\u5bc6\u94a5\u5e93\u3002 */
+    /**
+     * 用于生成并保存测试签发密钥的密钥库。
+     */
     private final Path privateKeyStore;
-    /** \u7528\u4e8e\u8bfb\u53d6\u6d4b\u8bd5\u9a8c\u7b7e\u516c\u94a5\u7684\u5bc6\u94a5\u5e93\u3002 */
+    /**
+     * 用于读取测试验签公钥的密钥库。
+     */
     private final Path publicKeyStore;
-    /** \u7528\u540c\u4e00\u6d4b\u8bd5\u53e3\u4ee4\u521b\u5efa\u7684\u5bc6\u94a5\u5e93\u5939\u5177\u3002 */
+    /**
+     * 用同一测试口令创建的密钥库夹具。
+     */
     private final Path samePasswordKeyStore;
 
     /**
-     * \u6784\u9020\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684 <code>LicenseTestSupport</code> \u5b9e\u4f8b\u3002
-     * @param directory \u7528\u4e8e\u521d\u59cb\u5316 <code>LicenseTestSupport</code> \u7684 <code>Path</code> \u503c
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u65f6\u5931\u8d25
+     * 构造供当前测试使用的 <code>LicenseTestSupport</code> 实例。
+     *
+     * @param directory 用于初始化 <code>LicenseTestSupport</code> 的 <code>Path</code> 值
+     * @throws Exception 准备或读取夹具文件时失败
      */
     LicenseTestSupport(Path directory) throws Exception {
         Files.createDirectories(directory);
@@ -96,9 +114,10 @@ final class LicenseTestSupport {
     }
 
     /**
-     * \u8c03\u7528 <code>System.getProperty()</code>\u3001<code>command.add()</code>\u3001<code>executable.getAbsolutePath()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param arguments \u4f20\u7ed9 <code>command.addAll()</code> \u7684 <code>String[]</code> \u8f93\u5165
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u65f6\u5931\u8d25
+     * 调用 <code>System.getProperty()</code>、<code>command.add()</code>、<code>executable.getAbsolutePath()</code> 执行当前夹具操作。
+     *
+     * @param arguments 传给 <code>command.addAll()</code> 的 <code>String[]</code> 输入
+     * @throws Exception 准备或读取夹具文件时失败
      */
     private static void runKeytool(String... arguments) throws Exception {
         File executable = new File(new File(System.getProperty("java.home"), "bin"), "keytool");
@@ -115,10 +134,11 @@ final class LicenseTestSupport {
     }
 
     /**
-     * \u521b\u5efa <code>new String</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param inputStream \u4f20\u7ed9 <code>inputStream.read()</code> \u7684 <code>InputStream</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new String(outputStream.toByteArray(), StandardCharsets.UTF_8)</code>
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 创建 <code>new String</code> 供当前测试路径调用。
+     *
+     * @param inputStream 传给 <code>inputStream.read()</code> 的 <code>InputStream</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new String(outputStream.toByteArray(), StandardCharsets.UTF_8)</code>
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     private static String read(InputStream inputStream) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -131,8 +151,9 @@ final class LicenseTestSupport {
     }
 
     /**
-     * \u6784\u9020 <code>CustomKeyStoreParam</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>CustomKeyStoreParam</code> \u7ed3\u679c
+     * 构造 <code>CustomKeyStoreParam</code> 作为当前测试的输入或结果。
+     *
+     * @return 提供给后续契约断言的 <code>CustomKeyStoreParam</code> 结果
      */
     CustomKeyStoreParam privateKeyStoreParam() {
         return new CustomKeyStoreParam(LicenseTestSupport.class, privateKeyStore.toString(), ALIAS,
@@ -140,8 +161,9 @@ final class LicenseTestSupport {
     }
 
     /**
-     * \u521b\u5efa <code>new CustomKeyStoreParam</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new CustomKeyStoreParam(LicenseTestSupport.class, publicKeyStore.toString(), ALIAS, STORE_PASSWORD, null, SIGNATURE_ALGORITHM)</code>
+     * 创建 <code>new CustomKeyStoreParam</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new CustomKeyStoreParam(LicenseTestSupport.class, publicKeyStore.toString(), ALIAS, STORE_PASSWORD, null, SIGNATURE_ALGORITHM)</code>
      */
     CustomKeyStoreParam publicKeyStoreParam() {
         return new CustomKeyStoreParam(LicenseTestSupport.class, publicKeyStore.toString(), ALIAS,
@@ -149,8 +171,9 @@ final class LicenseTestSupport {
     }
 
     /**
-     * \u6784\u9020 <code>CustomKeyStoreParam</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>CustomKeyStoreParam</code> \u7ed3\u679c
+     * 构造 <code>CustomKeyStoreParam</code> 作为当前测试的输入或结果。
+     *
+     * @return 提供给后续契约断言的 <code>CustomKeyStoreParam</code> 结果
      */
     CustomKeyStoreParam samePasswordKeyStoreParam() {
         return new CustomKeyStoreParam(LicenseTestSupport.class, samePasswordKeyStore.toString(), ALIAS,
@@ -158,16 +181,18 @@ final class LicenseTestSupport {
     }
 
     /**
-     * \u901a\u8fc7 <code>privateKeyStore.toString()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>privateKeyStore.toString()</code>
+     * 通过 <code>privateKeyStore.toString()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>privateKeyStore.toString()</code>
      */
     String privateKeyStorePath() {
         return privateKeyStore.toString();
     }
 
     /**
-     * \u901a\u8fc7 <code>publicKeyStore.toString()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>publicKeyStore.toString()</code>
+     * 通过 <code>publicKeyStore.toString()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>publicKeyStore.toString()</code>
      */
     String publicKeyStorePath() {
         return publicKeyStore.toString();

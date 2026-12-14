@@ -28,12 +28,18 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** \u901a\u8fc7 <code>mock()</code>\u3001<code>RabbitMQClient.messageId()</code>\u3001<code>acknowledgment.nack()</code> \u9a8c\u8bc1 <code>RabbitMQAdapterContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>mock()</code>、<code>RabbitMQClient.messageId()</code>、<code>acknowledgment.nack()</code> 验证 <code>RabbitMQAdapterContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class RabbitMQAdapterContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>RabbitMQClient.messageId(properties)</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002
-     * @throws Exception \u88c5\u914d\u8fd0\u884c\u6d4b\u8bd5\u6240\u9700\u7684\u7ec4\u4ef6\u65f6\u5931\u8d25
+     * 验证<code>RabbitMQClient.messageId(properties)</code> 等于 <code>"stable-id"</code>，<code>acknowledgment.isAcknowledged()</code>为真。
+     *
+     * @throws Exception 装配运行测试所需的组件时失败
      */
     @Test
     void shouldPreferStableMessageIdAndNackForRedelivery() throws Exception {
@@ -52,8 +58,9 @@ class RabbitMQAdapterContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>captor.getValue().getDeliveryMode()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>captor.getValue().getHeaders().get(MQDeliveryHeaders.CORRELATION_ID)</code> \u7b49\u4e8e <code>"correlation-1"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>captor.getValue().getDeliveryMode()</code> 等于 <code>2</code>，<code>captor.getValue().getHeaders().get(MQDeliveryHeaders.CORRELATION_ID)</code> 等于 <code>"correlation-1"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldPublishPersistentMessageAndWaitForBrokerConfirm() throws Exception {
@@ -109,8 +116,9 @@ class RabbitMQAdapterContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>listenerByChannel.size()</code> \u7b49\u4e8e <code>poolSize</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\u3002
-     * @throws Exception \u88c5\u914d\u8fd0\u884c\u6d4b\u8bd5\u6240\u9700\u7684\u7ec4\u4ef6\u65f6\u5931\u8d25
+     * 验证<code>listenerByChannel.size()</code> 等于 <code>poolSize</code>，被测调用 抛出 <code>IllegalStateException.class</code>。
+     *
+     * @throws Exception 装配运行测试所需的组件时失败
      */
     @Test
     void shouldRejectMessageReturnedAsUnroutable() throws Exception {
@@ -168,8 +176,9 @@ class RabbitMQAdapterContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>anyPublish</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>anyPublish</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldReplenishPoolAfterChannelFailure() throws Exception {
@@ -244,8 +253,9 @@ class RabbitMQAdapterContractTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>ch.isOpen()</code>\u3001<code>channels.add()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>mock()</code>、<code>ch.isOpen()</code>、<code>channels.add()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldCloseOwnedChannelsButNotInjectedConnectionOnlyOnce() throws Exception {

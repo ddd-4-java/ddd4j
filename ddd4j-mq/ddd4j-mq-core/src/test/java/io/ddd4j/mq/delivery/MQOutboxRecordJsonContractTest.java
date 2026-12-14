@@ -8,12 +8,18 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u901a\u8fc7 <code>Instant.parse()</code>\u3001<code>Collections.singletonMap()</code>\u3001<code>JsonMapper.builder()</code> \u9a8c\u8bc1 <code>MQOutboxRecordJsonContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>Instant.parse()</code>、<code>Collections.singletonMap()</code>、<code>JsonMapper.builder()</code> 验证 <code>MQOutboxRecordJsonContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class MQOutboxRecordJsonContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>mapper.readTree(json).size()</code> \u7b49\u4e8e <code>11</code>\uff0c<code>restored</code> \u7b49\u4e8e <code>record</code>\uff0c<code>restored.headers().get(MQDeliveryHeaders.CORRELATION_ID)</code> \u7b49\u4e8e <code>"correlation-1"</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>mapper.readTree(json).size()</code> 等于 <code>11</code>，<code>restored</code> 等于 <code>record</code>，<code>restored.headers().get(MQDeliveryHeaders.CORRELATION_ID)</code> 等于 <code>"correlation-1"</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void snapshotRoundTripKeepsLeaseAndMessageHeaders() throws Exception {

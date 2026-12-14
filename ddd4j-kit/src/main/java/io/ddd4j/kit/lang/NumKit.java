@@ -27,18 +27,23 @@ import java.util.Objects;
  * 数字工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class NumKit extends NumberUtil {
 
-    /** \u6570\u503c\u96f6\u5e38\u91cf\uff08\u4fdd\u7559\u4e24\u4f4d\u5c0f\u6570\uff09\u3002 */
+    /**
+     * 数值零常量（保留两位小数）。
+     */
     public final BigDecimal ZERO = new BigDecimal("0.00");
 
     // 是否是正数
+
     /**
-     * \u5224\u65ad\u6570\u503c\u662f\u5426\u5927\u4e8e\u96f6\u3002
-     * @param value \u5f85\u5224\u65ad\u6570\u503c
-     * @return \u5927\u4e8e\u96f6\u65f6\u8fd4\u56de true
+     * 判断数值是否大于零。
+     *
+     * @param value 待判断数值
+     * @return 大于零时返回 true
      */
     public boolean isPositive(BigDecimal value) {
         return Objects.nonNull(value) && value.signum() > 0;
@@ -46,10 +51,12 @@ public class NumKit extends NumberUtil {
 
 
     // 是否是负数
+
     /**
-     * \u5224\u65ad\u6570\u503c\u662f\u5426\u5c0f\u4e8e\u96f6\u3002
-     * @param value \u5f85\u5224\u65ad\u6570\u503c
-     * @return \u5c0f\u4e8e\u96f6\u65f6\u8fd4\u56de true
+     * 判断数值是否小于零。
+     *
+     * @param value 待判断数值
+     * @return 小于零时返回 true
      */
     public boolean isNegative(BigDecimal value) {
         return Objects.nonNull(value) && value.signum() < 0;
@@ -57,10 +64,12 @@ public class NumKit extends NumberUtil {
 
 
     // 是否为0
+
     /**
-     * \u5224\u65ad\u6570\u503c\u662f\u5426\u7b49\u4e8e\u96f6\u3002
-     * @param value \u5f85\u5224\u65ad\u6570\u503c
-     * @return \u7b49\u4e8e\u96f6\u65f6\u8fd4\u56de true
+     * 判断数值是否等于零。
+     *
+     * @param value 待判断数值
+     * @return 等于零时返回 true
      */
     public boolean isZero(BigDecimal value) {
         return Objects.nonNull(value) && value.signum() == 0;
@@ -68,10 +77,12 @@ public class NumKit extends NumberUtil {
 
 
     // 是否为 0 或 null
+
     /**
-     * \u5224\u65ad\u6570\u503c\u662f\u5426\u4e3a\u7a7a\u6216\u7b49\u4e8e\u96f6\u3002
-     * @param value \u5f85\u5224\u65ad\u6570\u503c
-     * @return \u4e3a\u7a7a\u6216\u7b49\u4e8e\u96f6\u65f6\u8fd4\u56de true
+     * 判断数值是否为空或等于零。
+     *
+     * @param value 待判断数值
+     * @return 为空或等于零时返回 true
      */
     public boolean isZeroOrNull(BigDecimal value) {
         return Objects.isNull(value) || isZero(value);
@@ -79,9 +90,10 @@ public class NumKit extends NumberUtil {
 
 
     /**
-     * \u5224\u65ad\u6570\u503c\u662f\u5426\u5927\u4e8e\u96f6\u3002
-     * @param value \u5f85\u5224\u65ad\u6570\u503c
-     * @return \u5927\u4e8e\u96f6\u65f6\u8fd4\u56de true
+     * 判断数值是否大于零。
+     *
+     * @param value 待判断数值
+     * @return 大于零时返回 true
      */
     public boolean isGreaterThanZero(BigDecimal value) {
         return isGreaterOne(value, ZERO) > 0;
@@ -110,10 +122,10 @@ public class NumKit extends NumberUtil {
     }
 
     /**
-     * \u56db\u820d\u4e94\u5165\uff08\u4fdd\u7559\u4e24\u4f4d\u5c0f\u6570\uff09
-     * @return \u65b0\u503c\uff08\u5982\u679c value \u4e3a\u7a7a\u8fd4\u56de BigDecimal.ZERO\uff09
+     * 四舍五入（保留两位小数）
      *
-     * @param value \u5f85\u56db\u820d\u4e94\u5165\u7684\u6570\u503c
+     * @param value 待四舍五入的数值
+     * @return 新值（如果 value 为空返回 BigDecimal.ZERO）
      */
     public BigDecimal round2(BigDecimal value) {
         return round(value, 2);
@@ -121,10 +133,12 @@ public class NumKit extends NumberUtil {
 
 
     // 四舍五入（保留两位小数）
+
     /**
-     * \u5c06\u6570\u503c\u56db\u820d\u4e94\u5165\u5230\u4e24\u4f4d\u5c0f\u6570\u5e76\u8f6c\u4e3a\u5b57\u7b26\u4e32\u3002
-     * @param value \u5f85\u5904\u7406\u6570\u503c
-     * @return \u4e24\u4f4d\u5c0f\u6570\u7684\u5b57\u7b26\u4e32\u8868\u793a
+     * 将数值四舍五入到两位小数并转为字符串。
+     *
+     * @param value 待处理数值
+     * @return 两位小数的字符串表示
      */
     public String round2Str(BigDecimal value) {
         return round2(value).toString();
@@ -132,10 +146,12 @@ public class NumKit extends NumberUtil {
 
 
     // 绝对值
+
     /**
-     * \u8fd4\u56de\u6570\u503c\u7edd\u5bf9\u503c\u3002
-     * @param value \u5f85\u5904\u7406\u6570\u503c
-     * @return \u7edd\u5bf9\u503c\uff1b\u8f93\u5165\u4e3a\u7a7a\u65f6\u8fd4\u56de\u96f6
+     * 返回数值绝对值。
+     *
+     * @param value 待处理数值
+     * @return 绝对值；输入为空时返回零
      */
     public BigDecimal abs(BigDecimal value) {
         return Objects.isNull(value) ? BigDecimal.ZERO : value.abs();
@@ -143,20 +159,24 @@ public class NumKit extends NumberUtil {
 
 
     // 负绝对值
+
     /**
-     * \u8fd4\u56de\u6570\u503c\u7edd\u5bf9\u503c\u7684\u8d1f\u503c\u3002
-     * @param value \u5f85\u5904\u7406\u6570\u503c
-     * @return \u8d1f\u7edd\u5bf9\u503c\uff1b\u8f93\u5165\u4e3a\u7a7a\u65f6\u8fd4\u56de\u96f6
+     * 返回数值绝对值的负值。
+     *
+     * @param value 待处理数值
+     * @return 负绝对值；输入为空时返回零
      */
     public BigDecimal negativeAbs(BigDecimal value) {
         return Objects.isNull(value) ? BigDecimal.ZERO : value.abs().negate();
     }
 
     // 求和
+
     /**
-     * \u6c42\u96c6\u5408\u4e2d\u6570\u503c\u4e4b\u548c\u3002
-     * @param values \u6570\u503c\u96c6\u5408
-     * @return \u6c42\u548c\u7ed3\u679c\uff1b\u96c6\u5408\u4e3a\u7a7a\u65f6\u8fd4\u56de\u96f6
+     * 求集合中数值之和。
+     *
+     * @param values 数值集合
+     * @return 求和结果；集合为空时返回零
      */
     public BigDecimal sum(Collection<BigDecimal> values) {
         if (CollKit.isEmpty(values)) {
@@ -183,10 +203,12 @@ public class NumKit extends NumberUtil {
 
 
     // 清除末尾多余的0（如: 1.010 -> 1.01）
+
     /**
-     * \u79fb\u9664\u6570\u5b57\u6587\u672c\u672b\u5c3e\u591a\u4f59\u7684\u96f6\u3002
-     * @param value \u6570\u5b57\u6587\u672c
-     * @return \u79fb\u9664\u591a\u4f59\u96f6\u540e\u7684\u6570\u5b57\u6587\u672c
+     * 移除数字文本末尾多余的零。
+     *
+     * @param value 数字文本
+     * @return 移除多余零后的数字文本
      */
     public String clearZero(String value) {
         return new BigDecimal(value).stripTrailingZeros().toPlainString();
@@ -240,11 +262,13 @@ public class NumKit extends NumberUtil {
     }
 
     // 求和
+
     /**
-     * \u5c06\u4e24\u4e2a\u6570\u503c\u76f8\u52a0\uff0c\u7a7a\u503c\u6309\u96f6\u5904\u7406\u3002
-     * @param value1 \u7b2c\u4e00\u4e2a\u6570\u503c
-     * @param value2 \u7b2c\u4e8c\u4e2a\u6570\u503c
-     * @return \u76f8\u52a0\u7ed3\u679c
+     * 将两个数值相加，空值按零处理。
+     *
+     * @param value1 第一个数值
+     * @param value2 第二个数值
+     * @return 相加结果
      */
     public BigDecimal add(BigDecimal value1, BigDecimal value2) {
         value1 = ObjKit.defaultIfNull(value1, BigDecimal.ZERO);
@@ -253,11 +277,13 @@ public class NumKit extends NumberUtil {
     }
 
     // 减法
+
     /**
-     * \u5c06\u4e24\u4e2a\u6570\u503c\u76f8\u51cf\uff0c\u7a7a\u503c\u6309\u96f6\u5904\u7406\u3002
-     * @param value1 \u88ab\u51cf\u6570
-     * @param value2 \u51cf\u6570
-     * @return \u76f8\u51cf\u7ed3\u679c
+     * 将两个数值相减，空值按零处理。
+     *
+     * @param value1 被减数
+     * @param value2 减数
+     * @return 相减结果
      */
     public BigDecimal sub(BigDecimal value1, BigDecimal value2) {
         value1 = ObjKit.defaultIfNull(value1, BigDecimal.ZERO);
@@ -267,11 +293,13 @@ public class NumKit extends NumberUtil {
 
 
     // 加法（保留2位小数）
+
     /**
-     * \u76f8\u52a0\u540e\u56db\u820d\u4e94\u5165\u5230\u4e24\u4f4d\u5c0f\u6570\u3002
-     * @param bigNum1 \u7b2c\u4e00\u4e2a\u6570\u503c
-     * @param bigNum2 \u7b2c\u4e8c\u4e2a\u6570\u503c
-     * @return \u4fdd\u7559\u4e24\u4f4d\u5c0f\u6570\u7684\u548c
+     * 相加后四舍五入到两位小数。
+     *
+     * @param bigNum1 第一个数值
+     * @param bigNum2 第二个数值
+     * @return 保留两位小数的和
      */
     public BigDecimal addRound2(BigDecimal bigNum1, BigDecimal bigNum2) {
         return round2(add(bigNum1, bigNum2));
@@ -279,11 +307,13 @@ public class NumKit extends NumberUtil {
 
 
     // 减法（保留2位小数）
+
     /**
-     * \u76f8\u51cf\u540e\u56db\u820d\u4e94\u5165\u5230\u4e24\u4f4d\u5c0f\u6570\u3002
-     * @param bigNum1 \u88ab\u51cf\u6570
-     * @param bigNum2 \u51cf\u6570
-     * @return \u4fdd\u7559\u4e24\u4f4d\u5c0f\u6570\u7684\u5dee
+     * 相减后四舍五入到两位小数。
+     *
+     * @param bigNum1 被减数
+     * @param bigNum2 减数
+     * @return 保留两位小数的差
      */
     public BigDecimal subRound2(BigDecimal bigNum1, BigDecimal bigNum2) {
         return round2(sub(bigNum1, bigNum2));
@@ -291,11 +321,13 @@ public class NumKit extends NumberUtil {
 
 
     // 除法（保留2位小数4舍5入）
+
     /**
-     * \u76f8\u9664\u540e\u56db\u820d\u4e94\u5165\u5230\u4e24\u4f4d\u5c0f\u6570\u3002
-     * @param v1 \u88ab\u9664\u6570
-     * @param v2 \u9664\u6570
-     * @return \u4fdd\u7559\u4e24\u4f4d\u5c0f\u6570\u7684\u5546
+     * 相除后四舍五入到两位小数。
+     *
+     * @param v1 被除数
+     * @param v2 除数
+     * @return 保留两位小数的商
      */
     public BigDecimal divRound2(String v1, String v2) {
         return div(v1, v2, 2, RoundingMode.HALF_UP);
@@ -303,11 +335,13 @@ public class NumKit extends NumberUtil {
 
 
     // 除法（保留2位小数4舍5入）
+
     /**
-     * \u76f8\u9664\u540e\u56db\u820d\u4e94\u5165\u5230\u4e24\u4f4d\u5c0f\u6570\u3002
-     * @param v1 \u88ab\u9664\u6570
-     * @param v2 \u9664\u6570
-     * @return \u4fdd\u7559\u4e24\u4f4d\u5c0f\u6570\u7684\u5546
+     * 相除后四舍五入到两位小数。
+     *
+     * @param v1 被除数
+     * @param v2 除数
+     * @return 保留两位小数的商
      */
     public BigDecimal divRound2(Integer v1, Integer v2) {
         return divRound2(v1.toString(), v2.toString());

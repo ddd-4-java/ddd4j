@@ -82,6 +82,9 @@ class EventHandlerTest {
 
     /**
      * 测试用事件处理器：携带默认与显式配置的 {@code @EventHandler} 方法。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class SampleHandler {
 
@@ -106,6 +109,9 @@ class EventHandlerTest {
 
     /**
      * 测试用订单已创建事件，绑定嵌套的 {@link OrderId} 实体标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class OrderCreatedEvent extends DomainEvent<OrderCreatedEvent.OrderId> {
 
@@ -118,6 +124,9 @@ class EventHandlerTest {
 
         /**
          * 订单测试聚合的标识类型。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 1.0.x
          */
         final static class OrderId implements EntityId {
 

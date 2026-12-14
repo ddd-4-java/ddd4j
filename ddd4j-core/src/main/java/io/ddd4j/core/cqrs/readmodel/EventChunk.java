@@ -31,16 +31,20 @@ import java.util.Objects;
 @Getter
 public class EventChunk<E> {
 
-    /** \u6309\u6e90\u4e8b\u4ef6\u987a\u5e8f\u4fdd\u5b58\u7684\u4e8b\u4ef6\u6279\u6b21\u5185\u5bb9\u3002 */
+    /**
+     * 按源事件顺序保存的事件批次内容。
+     */
     private final List<E> events;
 
-    /** \u6295\u5f71\u6062\u590d\u65f6\u5e94\u8bfb\u53d6\u7684\u4e0b\u4e00\u6761\u6e90\u4e8b\u4ef6\u5e8f\u53f7\u3002 */
+    /**
+     * 投影恢复时应读取的下一条源事件序号。
+     */
     private final long nextEventNumber;
 
     /**
      * 创建不可变事件块。
      *
-     * @param events 事件列表
+     * @param events          事件列表
      * @param nextEventNumber 下一待处理事件号，不可为负数
      */
     public EventChunk(List<E> events, long nextEventNumber) {
@@ -58,7 +62,7 @@ public class EventChunk<E> {
     /**
      * 创建不含事件的事件块。
      *
-     * @param <E> 事件类型
+     * @param <E>             事件类型
      * @param nextEventNumber 下一待处理事件号
      * @return 空事件块
      */

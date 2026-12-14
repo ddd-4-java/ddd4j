@@ -24,13 +24,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * 类型说明。
+ * 通过 <code>mock()</code>、<code>message.getMsgID()</code>、<code>acknowledgment.nack()</code> 验证 <code>OnsAcknowledgmentContract</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 class OnsAcknowledgmentContractTest {
 
-    /** \u9a8c\u8bc1<code>acknowledgment.action()</code> \u7b49\u4e8e <code>com.aliyun.openservices.ons.api.Action.ReconsumeLater</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>acknowledgment.action()</code> 等于 <code>com.aliyun.openservices.ons.api.Action.ReconsumeLater</code>，<code>acknowledgment.isAcknowledged()</code>为真。
+     */
     @Test
     void shouldMapNackToProtocolRetryAction() {
         Message message = mock(Message.class);

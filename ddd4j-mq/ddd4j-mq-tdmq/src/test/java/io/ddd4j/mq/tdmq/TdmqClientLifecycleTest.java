@@ -15,10 +15,17 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** \u9a8c\u8bc1 <code>TdmqClientLifecycle</code> \u5728 <code>closedAdapter</code>\u3001<code>producerHandle</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>TdmqClientLifecycle</code> 在 <code>closedAdapter</code>、<code>producerHandle</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class TdmqClientLifecycleTest {
 
-    /** \u9a8c\u8bc1<code>client.initProducer(new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>client.initProducer(new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void closedAdapterRejectsProducerInitialization() {
         TdmqMQClient client = new TdmqMQClient(new TdmqProperties());
@@ -27,7 +34,9 @@ class TdmqClientLifecycleTest {
         assertThrows(IllegalStateException.class, () -> client.initProducer(new MQProperties()));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>subscriptions.get()</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>subscriptions.get()</code> 等于 <code>0</code>。
+     */
     @Test
     void closedAdapterRejectsConsumerWithoutSubscribing() {
         AtomicInteger subscriptions = new AtomicInteger();
@@ -45,7 +54,9 @@ class TdmqClientLifecycleTest {
         assertEquals(0, subscriptions.get());
     }
 
-    /** \u9a8c\u8bc1<code>publisher.accept(new MQEvent())</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getMessage()</code> \u7b49\u4e8e <code>"TDMQ client is closed"</code>\u3002 */
+    /**
+     * 验证<code>publisher.accept(new MQEvent())</code> 抛出 <code>IllegalStateException.class</code>，<code>failure.getMessage()</code> 等于 <code>"TDMQ client is closed"</code>。
+     */
     @Test
     void producerHandleRejectsPublishAfterClose() {
         TdmqMQClient client = new TdmqMQClient(new TdmqProperties());

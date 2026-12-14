@@ -30,7 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @UtilityClass
 public class HMACKit {
 
-    /** \u6309\u76d0\u503c\u67e5\u627e\u548c\u590d\u7528 HMAC \u8fd0\u7b97\u5bf9\u8c61\u3002 */
+    /**
+     * 按盐值查找和复用 HMAC 运算对象。
+     */
     private final Map<String, HMac> hMacMap = new ConcurrentHashMap<>();
 
     /**
@@ -45,12 +47,12 @@ public class HMACKit {
     }
 
     /**
-     * HMac-\u6458\u8981
+     * HMac-摘要
      *
-     * @param algorithm \u6458\u8981\u7b97\u6cd5
-     * @param salt \u76d0\u503c
-     * @param plainTxt \u5f85\u6458\u8981\u7684\u660e\u6587
-     * @return \u5341\u516d\u8fdb\u5236\u6458\u8981
+     * @param algorithm 摘要算法
+     * @param salt      盐值
+     * @param plainTxt  待摘要的明文
+     * @return 十六进制摘要
      */
     public static String digest(String algorithm, String salt, String plainTxt) {
         HMac hMac = getHMac(algorithm, salt);

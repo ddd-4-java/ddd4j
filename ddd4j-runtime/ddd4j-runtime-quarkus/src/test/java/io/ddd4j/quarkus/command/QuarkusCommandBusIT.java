@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>commandBuses.isResolvable()</code>、<code>commandBuses.get()</code>、<code>Executors.newSingleThreadExecutor()</code> 验证 <code>QuarkusCommandBus</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 class QuarkusCommandBusIT {
@@ -98,6 +101,9 @@ class QuarkusCommandBusIT {
 
     /**
      * 没有注册执行器的命令样本，用来验证命令分发边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class UnknownCommand implements Command {
     }

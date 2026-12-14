@@ -1,7 +1,7 @@
 package io.ddd4j.quarkus.projection;
 
-import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.enterprise.inject.Instance;
@@ -11,6 +11,9 @@ import jakarta.transaction.Transactional;
 
 /**
  * durable 管线的 CDI/JTA 边界；事件执行及进度规则完全复用 core。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Singleton
 @ActivateRequestContext

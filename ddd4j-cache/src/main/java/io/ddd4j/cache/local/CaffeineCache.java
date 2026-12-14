@@ -39,12 +39,15 @@ import java.util.function.Function;
  */
 public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
 
-    /** \u4fdd\u5b58\u672c\u5730\u7f13\u5b58\u6761\u76ee\u7684 Caffeine \u7f13\u5b58\u3002 */
+    /**
+     * 保存本地缓存条目的 Caffeine 缓存。
+     */
     private final com.github.benmanes.caffeine.cache.Cache<K, V> cache;
 
     /**
-     * \u5c01\u88c5\u5df2\u6784\u9020\u7684 Caffeine \u672c\u5730\u7f13\u5b58\u3002
-     * @param cache \u7528\u4e8e\u5b58\u653e\u952e\u503c\u7684\u5e95\u5c42\u7f13\u5b58
+     * 封装已构造的 Caffeine 本地缓存。
+     *
+     * @param cache 用于存放键值的底层缓存
      */
     private CaffeineCache(com.github.benmanes.caffeine.cache.Cache<K, V> cache) {
         this.cache = Objects.requireNonNull(cache);
@@ -78,9 +81,10 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
     }
 
     /**
-     * \u5c06\u751f\u5b58\u65f6\u95f4\u3001\u5bb9\u91cf\u3001\u7edf\u8ba1\u548c\u79fb\u9664\u76d1\u542c\u914d\u7f6e\u5e94\u7528\u5230 Caffeine \u6784\u5efa\u5668\u3002
-     * @param config DDD4J \u7f13\u5b58\u914d\u7f6e
-     * @return \u5b8c\u6210\u914d\u7f6e\u7684\u7f13\u5b58\u6784\u5efa\u5668
+     * 将生存时间、容量、统计和移除监听配置应用到 Caffeine 构建器。
+     *
+     * @param config DDD4J 缓存配置
+     * @return 完成配置的缓存构建器
      */
     private static Caffeine<Object, Object> buildCaffeine(CacheConfig config) {
         Caffeine<Object, Object> builder = Caffeine.newBuilder();
@@ -110,10 +114,11 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
     }
 
     /**
-     * \u5c06\u7f13\u5b58\u503c\u8f6c\u6362\u4e3a\u957f\u6574\u6570\uff0c\u7a7a\u503c\u6309\u96f6\u5904\u7406\u3002
-     * @param val \u5f85\u8f6c\u6362\u7684\u7f13\u5b58\u503c
-     * @return \u8f6c\u6362\u540e\u7684\u957f\u6574\u6570
-     * @throws NumberFormatException \u7f13\u5b58\u503c\u7684\u5b57\u7b26\u4e32\u5f62\u5f0f\u65e0\u6cd5\u89e3\u6790\u4e3a\u957f\u6574\u6570
+     * 将缓存值转换为长整数，空值按零处理。
+     *
+     * @param val 待转换的缓存值
+     * @return 转换后的长整数
+     * @throws NumberFormatException 缓存值的字符串形式无法解析为长整数
      */
     private static long toLong(Object val) {
         if (Objects.isNull(val)) {
@@ -126,10 +131,11 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
     }
 
     /**
-     * \u5c06\u7f13\u5b58\u503c\u8f6c\u6362\u4e3a\u53cc\u7cbe\u5ea6\u6570\uff0c\u7a7a\u503c\u6309\u96f6\u5904\u7406\u3002
-     * @param val \u5f85\u8f6c\u6362\u7684\u7f13\u5b58\u503c
-     * @return \u8f6c\u6362\u540e\u7684\u53cc\u7cbe\u5ea6\u6570
-     * @throws NumberFormatException \u7f13\u5b58\u503c\u7684\u5b57\u7b26\u4e32\u5f62\u5f0f\u65e0\u6cd5\u89e3\u6790\u4e3a\u53cc\u7cbe\u5ea6\u6570
+     * 将缓存值转换为双精度数，空值按零处理。
+     *
+     * @param val 待转换的缓存值
+     * @return 转换后的双精度数
+     * @throws NumberFormatException 缓存值的字符串形式无法解析为双精度数
      */
     private static double toDouble(Object val) {
         if (Objects.isNull(val)) {
@@ -159,7 +165,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.get(key, mappingFunction)</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key             当前操作使用的键
      * @param mappingFunction 传给 <code>cache.get(key, mappingFunction)</code>
      * @return 实际返回<code>cache.get(key, mappingFunction)</code>
      */
@@ -190,7 +196,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.put(key, value)</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key   当前操作使用的键
      * @param value 要写入或作为比较条件传入的值
      */
     @Override
@@ -324,7 +330,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.asMap().putIfAbsent(key, value)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param value 缓存值
      * @return 实际返回<code>Objects.isNull(cache.asMap().putIfAbsent(key, value))</code>
      */
@@ -340,7 +346,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.asMap().putIfAbsent(key, newValue)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key      缓存键
      * @param expected 期望的旧值（null 表示期望 key 不存在）
      * @param newValue 新值
      * @return 根据执行路径返回<code>Objects.isNull(cache.asMap().putIfAbsent(key, newValue))</code>、<code>cache.asMap().replace(key, expected, newValue)</code>
@@ -359,7 +365,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.asMap().remove(key, expected)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key      缓存键
      * @param expected 期望的旧值
      * @return 实际返回<code>cache.asMap().remove(key, expected)</code>
      */
@@ -373,7 +379,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param delta 增量（必须 >= 0）
      * @return 实际返回<code>toLong(newVal)</code>
      */
@@ -393,7 +399,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param delta 减量（必须 >= 0）
      * @return 实际返回<code>toLong(newVal)</code>
      */
@@ -413,7 +419,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param delta 增量（必须 >= 0）
      * @return 实际返回<code>toDouble(newVal)</code>
      */
@@ -433,7 +439,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param delta 减量（必须 >= 0）
      * @return 实际返回<code>toDouble(newVal)</code>
      */
@@ -455,7 +461,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key      缓存键
      * @param quantity 扣减数量（必须 > 0）
      * @return 根据执行路径返回<code>AtomicCache.STOCK_ILLEGAL_ARG</code>、<code>(Long)holder[0]</code>
      */
@@ -493,7 +499,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key      缓存键
      * @param quantity 回补数量（必须 > 0）
      * @return 根据执行路径返回<code>AtomicCache.STOCK_ILLEGAL_ARG</code>、<code>toLong(val)</code>
      */
@@ -511,7 +517,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
     /**
      * 为指定键更新失效时间。
      *
-     * @param key 当前操作使用的键
+     * @param key     当前操作使用的键
      * @param seconds 用于此操作的 <code>seconds</code>（<code>long</code>）
      * @return 此实现返回<code>false</code>
      */
@@ -554,9 +560,9 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key           当前操作使用的键
      * @param expireSeconds 用于此操作的 <code>expireSeconds</code>（<code>long</code>）
-     * @param operation 用于此操作的 <code>operation</code>（<code>CASOperation&lt;V, V&gt;</code>）
+     * @param operation     用于此操作的 <code>operation</code>（<code>CASOperation&lt;V, V&gt;</code>）
      * @return 此操作产生的<code>V</code>结果
      */
     @Override
@@ -590,9 +596,9 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      *
      * <p>Caffeine 实现调用 <code>cache.asMap().putIfAbsent(key, newValue)</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key              当前操作使用的键
      * @param expectedOldValue 传给 <code>cache.asMap().replace(key, expectedOldValue, newValue)</code>
-     * @param newValue 传给 <code>cache.asMap().putIfAbsent(key, newValue)</code>
+     * @param newValue         传给 <code>cache.asMap().putIfAbsent(key, newValue)</code>
      * @return 根据执行路径返回<code>Objects.isNull(cache.asMap().putIfAbsent(key, newValue))</code>、<code>cache.asMap().replace(key, expectedOldValue, newValue)</code>
      */
     @Override

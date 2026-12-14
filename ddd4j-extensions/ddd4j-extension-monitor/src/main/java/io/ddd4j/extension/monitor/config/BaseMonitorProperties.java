@@ -52,13 +52,9 @@ import lombok.Data;
  * {@code QiWeiRobot → WeComRobot}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 // @ConfigurationProperties(prefix = "monitor")
-/**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
- */
 @Data
 public class BaseMonitorProperties {
 
@@ -67,11 +63,16 @@ public class BaseMonitorProperties {
      */
     public static final String PREFIX = "monitor";
 
-    /** \u76d1\u63a7\u6269\u5c55\u7684\u65e5\u5fd7\u76f8\u5173\u914d\u7f6e\u3002 */
+    /**
+     * 监控扩展的日志相关配置。
+     */
     private Log log = new Log();
 
     /**
-     * 日志与消息通道的监控配置。
+     * 监控模块日志告警配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class Log {
@@ -104,7 +105,10 @@ public class BaseMonitorProperties {
     }
 
     /**
-     * 应用基础信息配置。
+     * 应用基本信息（项目、环境、应用名），用于告警内容上下文。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class App {

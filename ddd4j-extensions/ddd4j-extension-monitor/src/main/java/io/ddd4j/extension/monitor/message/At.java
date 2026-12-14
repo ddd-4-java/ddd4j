@@ -19,10 +19,10 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * 通知（@）配置。原名称为 {@code AtVO}。
+ * 配置机器人通知需要提醒的手机号或全体成员。
  *
- * <p>传入机器人消息体时使用，控制消息是否 @ 一些用户或 @ 全体。
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class At {
@@ -37,18 +37,18 @@ public class At {
     private Boolean isAtAll = false;
 
     /**
-     * \u521b\u5efa\u4e00\u4e2a\u7a7a @\uff08\u4e0d @ \u4efb\u4f55\u7528\u6237\uff09\u3002
+     * 创建一个空 @（不 @ 任何用户）。
      *
-     * @return \u7a7a\u901a\u77e5\u914d\u7f6e
+     * @return 空通知配置
      */
     public static At none() {
         return new At();
     }
 
     /**
-     * \u521b\u5efa\u4e00\u4e2a @ \u5168\u4f53\u3002
+     * 创建一个 @ 全体。
      *
-     * @return \u5168\u4f53\u901a\u77e5\u914d\u7f6e
+     * @return 全体通知配置
      */
     public static At all() {
         At at = new At();
@@ -57,10 +57,10 @@ public class At {
     }
 
     /**
-     * \u521b\u5efa\u4e00\u4e2a\u9488\u5bf9\u6307\u5b9a\u624b\u673a\u53f7\u5217\u8868\u7684 @\u3002
-     * @param mobiles \u624b\u673a\u53f7\u5217\u8868
+     * 创建一个针对指定手机号列表的 @。
      *
-     * @return \u9488\u5bf9\u624b\u673a\u53f7\u5217\u8868\u7684\u901a\u77e5\u914d\u7f6e
+     * @param mobiles 手机号列表
+     * @return 针对手机号列表的通知配置
      */
     public static At ofMobiles(List<String> mobiles) {
         At at = new At();

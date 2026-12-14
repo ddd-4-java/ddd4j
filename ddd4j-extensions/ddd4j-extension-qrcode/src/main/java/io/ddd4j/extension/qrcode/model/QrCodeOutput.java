@@ -21,16 +21,22 @@ import java.util.Objects;
 
 /**
  * 二维码 PNG 输出。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeOutput {
 
-    /** \u751f\u6210\u7684\u4e8c\u7ef4\u7801\u56fe\u50cf\u5b57\u8282\u3002 */
+    /**
+     * 生成的二维码图像字节。
+     */
     private final byte[] bytes;
 
     /**
-     * \u4fdd\u5b58 PNG \u8f93\u51fa\u5b57\u8282\u7684\u526f\u672c\u3002
-     * @param bytes PNG \u5b57\u8282
+     * 保存 PNG 输出字节的副本。
+     *
+     * @param bytes PNG 字节
      */
     public QrCodeOutput(byte[] bytes) {
         this.bytes = Arrays.copyOf(Objects.requireNonNull(bytes, "bytes must not be null"), bytes.length);

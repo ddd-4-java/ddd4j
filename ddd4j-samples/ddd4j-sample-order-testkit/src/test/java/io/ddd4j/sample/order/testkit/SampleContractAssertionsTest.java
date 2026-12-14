@@ -23,19 +23,25 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 控制夹具验证共用断言的检错能力；不是 HTTP、原生认证引擎或平台验收。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleContractAssertionsTest {
     /**
-     * \u4f7f\u7528\u56fa\u5b9a\u8d26\u53f7\u548c\u6743\u9650\u6570\u636e\u8fd0\u884c\u6307\u5b9a\u5f15\u64ce\u7684\u9274\u6743\u5408\u540c\u65ad\u8a00\u3002
-     * @param engine \u9274\u6743\u5f15\u64ce\u540d\u79f0
-     * @param driver \u6d4b\u8bd5\u4f7f\u7528\u7684\u9274\u6743\u9a71\u52a8
+     * 使用固定账号和权限数据运行指定引擎的鉴权合同断言。
+     *
+     * @param engine 鉴权引擎名称
+     * @param driver 测试使用的鉴权驱动
      */
     private static void authenticate(String engine, AuthSampleDriver driver) {
         SampleContractAssertions.authentication(engine, driver, "alice", "fixture-password", "alice",
                 "order:read", "order:delete", "orders-for-alice");
     }
 
-    /** 验证未知或缺失的运行框架标识在调用驱动前被拒绝。 */
+    /**
+     * 验证<code>authenticate(engine, driver)</code> 抛出 <code>AssertionError.class</code>，<code>failure.getMessage()</code> 等于 <code>"unsupported auth scenario name"</code>，<code>driver.requests</code> 等于 <code>Collections.emptyList()</code>。
+     */
     @Test
     void rejectsUnknownAndMissingEngineBeforeCallingDriver() {
         for (String engine : Arrays.asList("unsupported", null)) {
@@ -51,7 +57,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** \u9a8c\u8bc1 Sa-Token \u548c Shiro \u7684\u5408\u540c\u8986\u76d6\u5168\u90e8\u9884\u671f\u8bf7\u6c42\u8def\u5f84\u3002 */
+    /**
+     * 验证 Sa-Token 和 Shiro 的合同覆盖全部预期请求路径。
+     */
     @Test
     void bothAuthNamesExerciseAllRequestBoundaries() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -62,7 +70,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** 验证 Sa-Token 和 Shiro 的示例断言都能发现鉴权被绕过。 */
+    /**
+     * 验证被测调用 抛出 <code>AssertionError.class</code>。
+     */
     @Test
     void bothAuthNamesDetectAuthorizationBypass() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -75,7 +85,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** 验证退出登录后，两套鉴权示例都能发现旧令牌仍有效的问题。 */
+    /**
+     * 验证被测调用 抛出 <code>AssertionError.class</code>。
+     */
     @Test
     void bothAuthNamesDetectLogoutTokenReuse() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -88,7 +100,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** 验证请求异常结束后，两套鉴权示例都能发现上下文未清理。 */
+    /**
+     * 验证被测调用 抛出 <code>AssertionError.class</code>。
+     */
     @Test
     void bothAuthNamesDetectExceptionalContextLeak() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -102,7 +116,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** 验证请求成功后，两套鉴权示例都能发现上下文未清理。 */
+    /**
+     * 验证被测调用 抛出 <code>AssertionError.class</code>。
+     */
     @Test
     void bothAuthNamesDetectSuccessfulRequestContextLeak() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -117,7 +133,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** 验证两套鉴权示例都能发现实际认证主体与预期不符。 */
+    /**
+     * 验证被测调用 抛出 <code>AssertionError.class</code>。
+     */
     @Test
     void bothAuthNamesDetectWrongPrincipal() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -130,7 +148,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** 验证鉴权拒绝后，用例能够发现残留的请求上下文。 */
+    /**
+     * 验证被测调用 抛出 <code>AssertionError.class</code>。
+     */
     @Test
     void bothAuthNamesDetectDeniedRequestContextLeak() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -148,7 +168,9 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** 验证两套鉴权示例的断言都会拒绝空登录令牌。 */
+    /**
+     * 验证被测调用 抛出 <code>AssertionError.class</code>。
+     */
     @Test
     void bothAuthNamesDetectEmptyLoginToken() {
         for (String engine : Arrays.asList("satoken", "shiro")) {
@@ -161,13 +183,24 @@ class SampleContractAssertionsTest {
         }
     }
 
-    /** \u6a21\u62df\u767b\u5f55\u4f1a\u8bdd\u548c\u8bf7\u6c42\u8fb9\u754c\u7684\u53ef\u66ff\u6362\u9274\u6743\u6d4b\u8bd5\u9a71\u52a8\u3002 */
+    /**
+     * 模拟登录会话和请求边界的可替换鉴权测试驱动。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class AuthDriver implements AuthSampleDriver {
-        /** \u9a71\u52a8\u63a5\u6536\u5230\u7684\u8bf7\u6c42\u7c7b\u522b\uff0c\u6309\u6267\u884c\u987a\u5e8f\u4fdd\u7559\u3002 */
+        /**
+         * 驱动接收到的请求类别，按执行顺序保留。
+         */
         final List<String> requests = new ArrayList<>();
-        /** \u4ece\u6d4b\u8bd5\u4ee4\u724c\u6620\u5c04\u5230\u767b\u5f55\u7528\u6237\u540d\u7684\u4f1a\u8bdd\u8bb0\u5f55\u3002 */
+        /**
+         * 从测试令牌映射到登录用户名的会话记录。
+         */
         final Map<String, String> sessions = new HashMap<>();
-        /** \u9a71\u52a8\u6a21\u62df\u8bf7\u6c42\u671f\u95f4\u7ed1\u5b9a\u7684\u4e3b\u4f53\u7528\u6237\u540d\u3002 */
+        /**
+         * 驱动模拟请求期间绑定的主体用户名。
+         */
         String context;
 
         /**
@@ -213,7 +246,7 @@ class SampleContractAssertionsTest {
          *
          * <p>测试夹具会调用 <code>"order:read".equals(permission)</code>、<code>sessions.get(token)</code>。</p>
          *
-         * @param token 令牌
+         * @param token      令牌
          * @param permission 权限
          * @return 实际返回<code>"orders-for-" + context</code>
          */

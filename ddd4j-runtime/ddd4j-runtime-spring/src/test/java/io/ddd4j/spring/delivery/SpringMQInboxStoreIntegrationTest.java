@@ -14,9 +14,8 @@
  */
 package io.ddd4j.spring.delivery;
 
-import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import io.ddd4j.mq.delivery.MQInboxProcessor;
-import io.ddd4j.data.mq.store.jpa.entity.InboxRecordEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.h2.jdbcx.JdbcDataSource;
@@ -39,24 +38,50 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 验证 Spring Inbox 参与现有消费事务，而不是独立提交去重标记。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringMQInboxStoreIntegrationTest {
 
+    /**
+     * 参与收件箱去重的测试消费者标识。
+     */
     private static final String CONSUMER = "order-consumer";
+    /**
+     * 重复投递时保持不变的消息标识。
+     */
     private static final String MESSAGE = "message-1";
+    /**
+     * 计算消息可用时间和租约边界的固定时刻。
+     */
     private static final Instant NOW = Instant.parse("2026-12-02T10:00:00Z");
 
+    /**
+     * 为相互独立的测试事务提供实体管理器的工厂。
+     */
     private EntityManagerFactory entityManagerFactory;
+    /**
+     * 为消费业务和去重标记划定同一提交边界的事务模板。
+     */
     private TransactionTemplate transactionTemplate;
+    /**
+     * 与测试事务关联的 Spring 收件箱存储。
+     */
     private SpringMQInboxStore store;
 
+    /**
+     * 为本轮用例建立隔离的数据库访问环境。
+     */
     @BeforeEach
     void setUp() {
         JdbcDataSource dataSource = new JdbcDataSource();
         dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
-        factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa", "io.ddd4j.data.projection.jpa");
+        factoryBean.setPackagesToScan("io.ddd4j.data.mq.store.jpa");
+        factoryBean.setPersistenceUnitPostProcessors(
+                unit -> unit.addManagedClassName(ProjectionPositionEntity.class.getName()));
         factoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factoryBean.getJpaPropertyMap().put("hibernate.hbm2ddl.auto", "create-drop");
         factoryBean.afterPropertiesSet();
@@ -65,11 +90,17 @@ class SpringMQInboxStoreIntegrationTest {
         store = new SpringMQInboxStore(entityManagerFactory);
     }
 
+    /**
+     * 关闭本轮测试创建的实体管理器工厂。
+     */
     @AfterEach
     void tearDown() {
         entityManagerFactory.close();
     }
 
+    /**
+     * 在消费事务外使用收件箱会被拒绝。
+     */
     @Test
     void rejectsUseOutsideConsumerTransaction() {
         assertThatThrownBy(() -> store.recordIfAbsent(CONSUMER, MESSAGE, NOW))
@@ -77,6 +108,9 @@ class SpringMQInboxStoreIntegrationTest {
                 .hasMessageContaining("transaction");
     }
 
+    /**
+     * 业务变更和去重标记只提交一次，重复消息跳过处理。
+     */
     @Test
     void commitsBusinessAndMarkerOnceAndSkipsDuplicate() {
         MQInboxProcessor processor = new MQInboxProcessor(store, CONSUMER);
@@ -94,6 +128,9 @@ class SpringMQInboxStoreIntegrationTest {
         assertThat(inboxExists()).isTrue();
     }
 
+    /**
+     * 消费失败时回滚去重标记及业务状态。
+     */
     @Test
     void failedBusinessRollsBackMarkerAndBusinessState() {
         MQInboxProcessor processor = new MQInboxProcessor(store, CONSUMER);
@@ -107,6 +144,12 @@ class SpringMQInboxStoreIntegrationTest {
         assertThat(inboxExists()).isFalse();
     }
 
+    /**
+     * 在收件箱事务中更新业务进度并记录调用次数。
+     *
+     * @param position 本次测试保存的业务或消费位置
+     * @param calls    记录实际执行业务更新次数的计数器
+     */
     private void updateBusiness(long position, AtomicInteger calls) {
         calls.incrementAndGet();
         EntityManager entityManager = SharedEntityManagerCreator.createSharedEntityManager(entityManagerFactory);
@@ -119,6 +162,11 @@ class SpringMQInboxStoreIntegrationTest {
         entityManager.flush();
     }
 
+    /**
+     * 从数据库核对消费端业务进度。
+     *
+     * @return 已提交的业务位置
+     */
     private long businessPosition() {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         ProjectionPositionEntity entity = entityManager.find(ProjectionPositionEntity.class, CONSUMER);
@@ -126,6 +174,11 @@ class SpringMQInboxStoreIntegrationTest {
         return Objects.isNull(entity) ? -1L : entity.getNextEventNumber();
     }
 
+    /**
+     * 检查事务结束后去重记录是否仍可读取。
+     *
+     * @return 数据库中存在已提交标记时为 {@code true}
+     */
     private boolean inboxExists() {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         boolean exists = !entityManager.createQuery("""

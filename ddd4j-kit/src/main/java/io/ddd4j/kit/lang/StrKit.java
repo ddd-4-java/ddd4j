@@ -26,28 +26,45 @@ import java.util.*;
  * 字符串工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class StrKit extends StrUtil {
 
-    /** \u65e0\u6cd5\u5339\u914d\u9996\u5b57\u6bcd\u65f6\u4f7f\u7528\u7684\u5360\u4f4d\u5b57\u7b26\u3002 */
+    /**
+     * 无法匹配首字母时使用的占位字符。
+     */
     public static final char unknowChar = '*';
-    /** \u8def\u5f84\u89c4\u8303\u5316\u91c7\u7528\u7684\u659c\u6760\u5206\u9694\u7b26\u3002 */
+    /**
+     * 路径规范化采用的斜杠分隔符。
+     */
     private static final String FOLDER_SEPARATOR = "/";
-    /** Windows \u8def\u5f84\u4e2d\u7684\u53cd\u659c\u6760\u5206\u9694\u7b26\u3002 */
+    /**
+     * Windows 路径中的反斜杠分隔符。
+     */
     private static final String WINDOWS_FOLDER_SEPARATOR = "\\";
-    /** \u8868\u793a\u8def\u5f84\u56de\u5230\u7236\u76ee\u5f55\u7684\u6807\u8bb0\u3002 */
+    /**
+     * 表示路径回到父目录的标记。
+     */
     private static final String TOP_PATH = "..";
-    /** \u8868\u793a\u8def\u5f84\u7559\u5728\u5f53\u524d\u76ee\u5f55\u7684\u6807\u8bb0\u3002 */
+    /**
+     * 表示路径留在当前目录的标记。
+     */
     private static final String CURRENT_PATH = ".";
-    /** \u6587\u4ef6\u540d\u548c\u6269\u5c55\u540d\u4e4b\u95f4\u7684\u70b9\u53f7\u5206\u9694\u7b26\u3002 */
+    /**
+     * 文件名和扩展名之间的点号分隔符。
+     */
     private static final char EXTENSION_SEPARATOR = '.';
-    /** GB2312 \u6c49\u5b57\u533a\u6bb5\u53ca\u5176\u9996\u5b57\u6bcd\u5bf9\u5e94\u5173\u7cfb\u7684\u8fb9\u754c\u3002 */
+    /**
+     * GB2312 汉字区段及其首字母对应关系的边界。
+     */
     private static final int[] allChineseScope = {1601, 1637, 1833, 2078,
             2274, 2302, 2433, 2594, 2787, 3106, 3212, 3472, 3635, 3722, 3730,
             3858, 4027, 4086, 4390, 4558, 4684, 4925, 5249, 5600,
             Integer.MAX_VALUE};
-    /** \u6309\u6c49\u5b57\u533a\u6bb5\u6620\u5c04\u4f7f\u7528\u7684\u82f1\u6587\u5b57\u6bcd\u548c\u672a\u77e5\u5b57\u7b26\u6807\u8bb0\u3002 */
+    /**
+     * 按汉字区段映射使用的英文字母和未知字符标记。
+     */
     private static final char[] allEnglishLetter = {'A', 'B', 'C', 'D', 'E',
             'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S',
             'T', 'W', 'X', 'Y', 'Z', unknowChar};
@@ -55,7 +72,9 @@ public class StrKit extends StrUtil {
      * Any number of these characters are considered delimiters between
      * multiple context config paths in a single String value.
      */
-    /** \u914d\u7f6e\u4f4d\u7f6e\u5217\u8868\u4f7f\u7528\u7684\u5206\u9694\u7b26\u96c6\u5408\u3002 */
+    /**
+     * 配置位置列表使用的分隔符集合。
+     */
     public static String CONFIG_LOCATION_DELIMITERS = ",; \t\n";
 
     /*
@@ -65,9 +84,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u4e3a\u7a7a\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否为空。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean isEmpty(String str) {
         if (Objects.isNull(str)) {
@@ -84,9 +104,10 @@ public class StrKit extends StrUtil {
      * 该方法不能被删除；可能引起调用者代码报错
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u975e\u7a7a\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否非空。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean isNotEmpty(String str) {
         return !isEmpty(str);
@@ -100,9 +121,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u5224\u65ad\u5b57\u7b26\u4e32\u662f\u5426\u4e3a\u7a7a\u6216\u4ec5\u542b\u7a7a\u767d\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断字符串是否为空或仅含空白。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean isNull(String str) {
         return Objects.isNull(str) || str.trim().length() == 0;
@@ -124,9 +146,10 @@ public class StrKit extends StrUtil {
      * @since 3.2.1
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u4e3a\u7a7a\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否为空。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean isEmpty(Object str) {
         return (Objects.isNull(str) || "".equals(str));
@@ -146,9 +169,10 @@ public class StrKit extends StrUtil {
      * @see #hasText(String)
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u6709\u5b57\u7b26\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否有字符。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean hasLength(CharSequence str) {
         return (Objects.nonNull(str) && str.length() > 0);
@@ -162,9 +186,10 @@ public class StrKit extends StrUtil {
      * @see #hasLength(CharSequence)
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u6709\u5b57\u7b26\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否有字符。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean hasLength(String str) {
         return hasLength((CharSequence) str);
@@ -187,9 +212,10 @@ public class StrKit extends StrUtil {
      * @see Character#isWhitespace
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u6709\u975e\u7a7a\u767d\u5b57\u7b26\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否有非空白字符。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean hasText(CharSequence str) {
         if (!hasLength(str)) {
@@ -214,9 +240,10 @@ public class StrKit extends StrUtil {
      * @see #hasText(CharSequence)
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u6709\u975e\u7a7a\u767d\u5b57\u7b26\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否有非空白字符。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean hasText(String str) {
         return hasText((CharSequence) str);
@@ -230,9 +257,10 @@ public class StrKit extends StrUtil {
      * @see Character#isWhitespace
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u5305\u542b\u7a7a\u767d\u5b57\u7b26\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否包含空白字符。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean containsWhitespace(CharSequence str) {
         if (!hasLength(str)) {
@@ -255,9 +283,10 @@ public class StrKit extends StrUtil {
      * @see #containsWhitespace(CharSequence)
      */
     /**
-     * \u5224\u65ad\u8f93\u5165\u662f\u5426\u5305\u542b\u7a7a\u767d\u5b57\u7b26\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 判断输入是否包含空白字符。
+     *
+     * @param str 待处理字符串
+     * @return 满足条件时返回 true
      */
     public static boolean containsWhitespace(String str) {
         return containsWhitespace((CharSequence) str);
@@ -270,9 +299,10 @@ public class StrKit extends StrUtil {
      * @see java.lang.Character#isWhitespace
      */
     /**
-     * \u6267\u884c trim whitespace \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim whitespace 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String trimWhitespace(String str) {
         if (!hasLength(str)) {
@@ -296,9 +326,10 @@ public class StrKit extends StrUtil {
      * @see java.lang.Character#isWhitespace
      */
     /**
-     * \u6267\u884c trim all whitespace \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim all whitespace 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String trimAllWhitespace(String str) {
         if (!hasLength(str)) {
@@ -322,9 +353,10 @@ public class StrKit extends StrUtil {
      * @see java.lang.Character#isWhitespace
      */
     /**
-     * \u6267\u884c trim leading whitespace \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim leading whitespace 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String trimLeadingWhitespace(String str) {
         if (!hasLength(str)) {
@@ -344,9 +376,10 @@ public class StrKit extends StrUtil {
      * @see java.lang.Character#isWhitespace
      */
     /**
-     * \u6267\u884c trim trailing whitespace \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim trailing whitespace 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String trimTrailingWhitespace(String str) {
         if (!hasLength(str)) {
@@ -366,10 +399,11 @@ public class StrKit extends StrUtil {
      * @return the trimmed String
      */
     /**
-     * \u6267\u884c trim leading character \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param leadingCharacter \u524d\u5bfc\u5b57\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim leading character 字符串处理。
+     *
+     * @param str              待处理字符串
+     * @param leadingCharacter 前导字符
+     * @return 处理后的字符串
      */
     public static String trimLeadingCharacter(String str, char leadingCharacter) {
         if (!hasLength(str)) {
@@ -389,10 +423,11 @@ public class StrKit extends StrUtil {
      * @return the trimmed String
      */
     /**
-     * \u6267\u884c trim trailing character \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param trailingCharacter \u5c3e\u968f\u5b57\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim trailing character 字符串处理。
+     *
+     * @param str               待处理字符串
+     * @param trailingCharacter 尾随字符
+     * @return 处理后的字符串
      */
     public static String trimTrailingCharacter(String str, char trailingCharacter) {
         if (!hasLength(str)) {
@@ -414,10 +449,11 @@ public class StrKit extends StrUtil {
      * @see java.lang.String#startsWith
      */
     /**
-     * \u6267\u884c starts with ignore case \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param prefix \u524d\u7f00
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 执行 starts with ignore case 字符串处理。
+     *
+     * @param str    待处理字符串
+     * @param prefix 前缀
+     * @return 满足条件时返回 true
      */
     public static boolean startsWithIgnoreCase(String str, String prefix) {
         if (Objects.isNull(str) || Objects.isNull(prefix)) {
@@ -442,10 +478,11 @@ public class StrKit extends StrUtil {
      * @see java.lang.String#endsWith
      */
     /**
-     * \u6267\u884c ends with ignore case \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param suffix \u540e\u7f00
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 执行 ends with ignore case 字符串处理。
+     *
+     * @param str    待处理字符串
+     * @param suffix 后缀
+     * @return 满足条件时返回 true
      */
     public static boolean endsWithIgnoreCase(String str, String suffix) {
         if (Objects.isNull(str) || Objects.isNull(suffix)) {
@@ -471,11 +508,12 @@ public class StrKit extends StrUtil {
      * @param substring the substring to match at the given index
      */
     /**
-     * \u6267\u884c substring match \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param index \u8d77\u59cb\u4f4d\u7f6e
-     * @param substring \u5f85\u5339\u914d\u5b50\u4e32
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 执行 substring match 字符串处理。
+     *
+     * @param str       待处理字符串
+     * @param index     起始位置
+     * @param substring 待匹配子串
+     * @return 满足条件时返回 true
      */
     public static boolean substringMatch(CharSequence str, int index, CharSequence substring) {
         for (int j = 0; j < substring.length(); j++) {
@@ -493,10 +531,11 @@ public class StrKit extends StrUtil {
      * @param sub string to search for. Return 0 if this is null.
      */
     /**
-     * \u6267\u884c count occurrences of \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param sub \u5f85\u5339\u914d\u5b50\u4e32
-     * @return \u8ba1\u7b97\u7ed3\u679c
+     * 执行 count occurrences of 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @param sub 待匹配子串
+     * @return 计算结果
      */
     public static int countOccurrencesOf(String str, String sub) {
         if (Objects.isNull(str) || Objects.isNull(sub) || str.length() == 0 || sub.length() == 0) {
@@ -521,11 +560,12 @@ public class StrKit extends StrUtil {
      * @return a String with the replacements
      */
     /**
-     * \u6267\u884c replace \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param inString \u6e90\u5b57\u7b26\u4e32
-     * @param oldPattern \u5f85\u66ff\u6362\u6a21\u5f0f
-     * @param newPattern \u66ff\u6362\u6587\u672c
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 replace 字符串处理。
+     *
+     * @param inString   源字符串
+     * @param oldPattern 待替换模式
+     * @param newPattern 替换文本
+     * @return 处理后的字符串
      */
     public static String replace(String inString, String oldPattern, String newPattern) {
         if (!hasLength(inString) || !hasLength(oldPattern) || Objects.isNull(newPattern)) {
@@ -554,10 +594,11 @@ public class StrKit extends StrUtil {
      * @return the resulting String
      */
     /**
-     * \u6267\u884c delete \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param inString \u6e90\u5b57\u7b26\u4e32
-     * @param pattern \u5339\u914d\u6a21\u5f0f
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 delete 字符串处理。
+     *
+     * @param inString 源字符串
+     * @param pattern  匹配模式
+     * @return 处理后的字符串
      */
     public static String delete(String inString, String pattern) {
         return replace(inString, pattern, "");
@@ -571,10 +612,11 @@ public class StrKit extends StrUtil {
      * @return the resulting String
      */
     /**
-     * \u6267\u884c delete any \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param inString \u6e90\u5b57\u7b26\u4e32
-     * @param charsToDelete \u5f85\u5220\u9664\u5b57\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 delete any 字符串处理。
+     *
+     * @param inString      源字符串
+     * @param charsToDelete 待删除字符
+     * @return 处理后的字符串
      */
     public static String deleteAny(String inString, String charsToDelete) {
         if (!hasLength(inString) || !hasLength(charsToDelete)) {
@@ -602,9 +644,10 @@ public class StrKit extends StrUtil {
      * @param qualifiedName the qualified name
      */
     /**
-     * \u6267\u884c unqualify \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param qualifiedName \u9650\u5b9a\u540d\u79f0
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 unqualify 字符串处理。
+     *
+     * @param qualifiedName 限定名称
+     * @return 处理后的字符串
      */
     public static String unqualify(String qualifiedName) {
         return unqualify(qualifiedName, '.');
@@ -617,10 +660,11 @@ public class StrKit extends StrUtil {
      * @param separator the separator
      */
     /**
-     * \u6267\u884c unqualify \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param qualifiedName \u9650\u5b9a\u540d\u79f0
-     * @param separator \u5206\u9694\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 unqualify 字符串处理。
+     *
+     * @param qualifiedName 限定名称
+     * @param separator     分隔符
+     * @return 处理后的字符串
      */
     public static String unqualify(String qualifiedName, char separator) {
         return qualifiedName.substring(qualifiedName.lastIndexOf(separator) + 1);
@@ -634,9 +678,10 @@ public class StrKit extends StrUtil {
      * @return the capitalized String, {@code null} if null
      */
     /**
-     * \u6267\u884c capitalize \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 capitalize 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String capitalize(String str) {
         return changeFirstCharacterCase(str, true);
@@ -650,19 +695,21 @@ public class StrKit extends StrUtil {
      * @return the uncapitalized String, {@code null} if null
      */
     /**
-     * \u6267\u884c uncapitalize \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 uncapitalize 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String uncapitalize(String str) {
         return changeFirstCharacterCase(str, false);
     }
 
     /**
-     * \u8f6c\u6362\u5b57\u7b26\u4e32\u9996\u5b57\u7b26\u7684\u5927\u5c0f\u5199\uff0c\u5176\u4f59\u5b57\u7b26\u4fdd\u6301\u539f\u6837\u3002
-     * @param str \u8981\u8f6c\u6362\u7684\u5b57\u7b26\u4e32
-     * @param capitalize \u662f\u5426\u628a\u9996\u5b57\u7b26\u8f6c\u6210\u5927\u5199
-     * @return \u8f6c\u6362\u7ed3\u679c\uff0c\u7a7a\u5b57\u7b26\u4e32\u6216\u7a7a\u5f15\u7528\u539f\u6837\u8fd4\u56de
+     * 转换字符串首字符的大小写，其余字符保持原样。
+     *
+     * @param str        要转换的字符串
+     * @param capitalize 是否把首字符转成大写
+     * @return 转换结果，空字符串或空引用原样返回
      */
     private static String changeFirstCharacterCase(String str, boolean capitalize) {
         if (Objects.isNull(str) || str.length() == 0) {
@@ -685,9 +732,10 @@ public class StrKit extends StrUtil {
      * @return the extracted filename, or {@code null} if none
      */
     /**
-     * \u6267\u884c get filename \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param path \u8def\u5f84
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 get filename 字符串处理。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
      */
     public static String getFilename(String path) {
         if (Objects.isNull(path)) {
@@ -704,9 +752,10 @@ public class StrKit extends StrUtil {
      * @return the extracted filename extension, or {@code null} if none
      */
     /**
-     * \u6267\u884c get filename extension \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param path \u8def\u5f84
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 get filename extension 字符串处理。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
      */
     public static String getFilenameExtension(String path) {
         if (Objects.isNull(path)) {
@@ -731,9 +780,10 @@ public class StrKit extends StrUtil {
      * or {@code null} if none
      */
     /**
-     * \u6267\u884c strip filename extension \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param path \u8def\u5f84
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 strip filename extension 字符串处理。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
      */
     public static String stripFilenameExtension(String path) {
         if (Objects.isNull(path)) {
@@ -759,10 +809,11 @@ public class StrKit extends StrUtil {
      * @return the full file path that results from applying the relative path
      */
     /**
-     * \u6267\u884c apply relative path \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param path \u8def\u5f84
-     * @param relativePath \u76f8\u5bf9\u8def\u5f84
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 apply relative path 字符串处理。
+     *
+     * @param path         路径
+     * @param relativePath 相对路径
+     * @return 处理后的字符串
      */
     public static String applyRelativePath(String path, String relativePath) {
         int separatorIndex = path.lastIndexOf(FOLDER_SEPARATOR);
@@ -786,9 +837,10 @@ public class StrKit extends StrUtil {
      * @return the normalized path
      */
     /**
-     * \u6267\u884c clean path \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param path \u8def\u5f84
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 clean path 字符串处理。
+     *
+     * @param path 路径
+     * @return 处理后的字符串
      */
     public static String cleanPath(String path) {
         if (Objects.isNull(path)) {
@@ -852,10 +904,11 @@ public class StrKit extends StrUtil {
      * @return whether the two paths are equivalent after normalization
      */
     /**
-     * \u6267\u884c path equals \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param path1 \u7b2c\u4e00\u4e2a\u8def\u5f84
-     * @param path2 \u7b2c\u4e8c\u4e2a\u8def\u5f84
-     * @return \u6ee1\u8db3\u6761\u4ef6\u65f6\u8fd4\u56de true
+     * 执行 path equals 字符串处理。
+     *
+     * @param path1 第一个路径
+     * @param path2 第二个路径
+     * @return 满足条件时返回 true
      */
     public static boolean pathEquals(String path1, String path2) {
         return cleanPath(path1).equals(cleanPath(path2));
@@ -871,9 +924,10 @@ public class StrKit extends StrUtil {
      * @throws IllegalArgumentException in case of an invalid locale specification
      */
     /**
-     * \u6267\u884c parse locale string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param localeString \u8bed\u8a00\u533a\u57df\u6587\u672c
-     * @return \u89e3\u6790\u540e\u7684\u8bed\u8a00\u533a\u57df
+     * 执行 parse locale string 字符串处理。
+     *
+     * @param localeString 语言区域文本
+     * @return 解析后的语言区域
      */
     public static Locale parseLocaleString(String localeString) {
         String[] parts = tokenizeToStringArray(localeString, "_ ", false, false);
@@ -896,9 +950,10 @@ public class StrKit extends StrUtil {
     }
 
     /**
-     * \u8981\u6c42\u533a\u57df\u4ee3\u7801\u7247\u6bb5\u4ec5\u542b\u5b57\u6bcd\u3001\u6570\u5b57\u3001\u4e0b\u5212\u7ebf\u6216\u7a7a\u683c\u3002
-     * @param localePart \u5f85\u68c0\u67e5\u7684\u533a\u57df\u4ee3\u7801\u7247\u6bb5
-     * @throws IllegalArgumentException \u7247\u6bb5\u542b\u6709\u4e0d\u652f\u6301\u7684\u5b57\u7b26
+     * 要求区域代码片段仅含字母、数字、下划线或空格。
+     *
+     * @param localePart 待检查的区域代码片段
+     * @throws IllegalArgumentException 片段含有不支持的字符
      */
     private static void validateLocalePart(String localePart) {
         for (int i = 0; i < localePart.length(); i++) {
@@ -917,9 +972,10 @@ public class StrKit extends StrUtil {
      * @return the RFC 3066 compliant language tag as String
      */
     /**
-     * \u6267\u884c to language tag \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param locale \u8bed\u8a00\u533a\u57df
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 to language tag 字符串处理。
+     *
+     * @param locale 语言区域
+     * @return 处理后的字符串
      */
     public static String toLanguageTag(Locale locale) {
         return locale.getLanguage() + (hasText(locale.getCountry()) ? "-" + locale.getCountry() : "");
@@ -933,9 +989,10 @@ public class StrKit extends StrUtil {
      * @throws IllegalArgumentException in case of an invalid time zone specification
      */
     /**
-     * \u6267\u884c parse time zone string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param timeZoneString \u65f6\u533a\u6587\u672c
-     * @return \u89e3\u6790\u540e\u7684\u65f6\u533a
+     * 执行 parse time zone string 字符串处理。
+     *
+     * @param timeZoneString 时区文本
+     * @return 解析后的时区
      */
     public static TimeZone parseTimeZoneString(String timeZoneString) {
         TimeZone timeZone = TimeZone.getTimeZone(timeZoneString);
@@ -959,10 +1016,11 @@ public class StrKit extends StrUtil {
      * @return the new array (never {@code null})
      */
     /**
-     * \u6267\u884c add string to array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 add string to array 字符串处理。
+     *
+     * @param array 源数组
+     * @param str   待处理字符串
+     * @return 处理后的字符串数组
      */
     public static String[] addStringToArray(String[] array, String str) {
         if (ObjectUtils.isEmpty(array)) {
@@ -983,10 +1041,11 @@ public class StrKit extends StrUtil {
      * @return the new array ({@code null} if both given arrays were {@code null})
      */
     /**
-     * \u6267\u884c concatenate string arrays \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array1 \u7b2c\u4e00\u4e2a\u6570\u7ec4
-     * @param array2 \u7b2c\u4e8c\u4e2a\u6570\u7ec4
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 concatenate string arrays 字符串处理。
+     *
+     * @param array1 第一个数组
+     * @param array2 第二个数组
+     * @return 处理后的字符串数组
      */
     public static String[] concatenateStringArrays(String[] array1, String[] array2) {
         if (ObjectUtils.isEmpty(array1)) {
@@ -1012,10 +1071,11 @@ public class StrKit extends StrUtil {
      * @return the new array ({@code null} if both given arrays were {@code null})
      */
     /**
-     * \u6267\u884c merge string arrays \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array1 \u7b2c\u4e00\u4e2a\u6570\u7ec4
-     * @param array2 \u7b2c\u4e8c\u4e2a\u6570\u7ec4
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 merge string arrays 字符串处理。
+     *
+     * @param array1 第一个数组
+     * @param array2 第二个数组
+     * @return 处理后的字符串数组
      */
     public static String[] mergeStringArrays(String[] array1, String[] array2) {
         if (ObjectUtils.isEmpty(array1)) {
@@ -1040,9 +1100,10 @@ public class StrKit extends StrUtil {
      * @return the sorted array (never {@code null})
      */
     /**
-     * \u6267\u884c sort string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 sort string array 字符串处理。
+     *
+     * @param array 源数组
+     * @return 处理后的字符串数组
      */
     public static String[] sortStringArray(String[] array) {
         if (ObjectUtils.isEmpty(array)) {
@@ -1060,9 +1121,10 @@ public class StrKit extends StrUtil {
      * Collection was {@code null})
      */
     /**
-     * \u6267\u884c to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param collection \u6e90\u96c6\u5408
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 to string array 字符串处理。
+     *
+     * @param collection 源集合
+     * @return 处理后的字符串数组
      */
     public static String[] toStringArray(Collection<String> collection) {
         if (Objects.isNull(collection)) {
@@ -1079,9 +1141,10 @@ public class StrKit extends StrUtil {
      * Enumeration was {@code null})
      */
     /**
-     * \u6267\u884c to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param enumeration \u6e90\u679a\u4e3e
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 to string array 字符串处理。
+     *
+     * @param enumeration 源枚举
+     * @return 处理后的字符串数组
      */
     public static String[] toStringArray(Enumeration<String> enumeration) {
         if (Objects.isNull(enumeration)) {
@@ -1098,9 +1161,10 @@ public class StrKit extends StrUtil {
      * @return the resulting array (of the same size) with trimmed elements
      */
     /**
-     * \u6267\u884c trim array elements \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 trim array elements 字符串处理。
+     *
+     * @param array 源数组
+     * @return 处理后的字符串数组
      */
     public static String[] trimArrayElements(String[] array) {
         if (ObjectUtils.isEmpty(array)) {
@@ -1121,9 +1185,10 @@ public class StrKit extends StrUtil {
      * @return an array without duplicates, in natural sort order
      */
     /**
-     * \u6267\u884c remove duplicate strings \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 remove duplicate strings 字符串处理。
+     *
+     * @param array 源数组
+     * @return 处理后的字符串数组
      */
     public static String[] removeDuplicateStrings(String[] array) {
         if (ObjectUtils.isEmpty(array)) {
@@ -1148,10 +1213,11 @@ public class StrKit extends StrUtil {
      * or {@code null} if the array to process was null or empty
      */
     /**
-     * \u6267\u884c split array elements into properties \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @param delimiter \u5206\u9694\u7b26
-     * @return \u62c6\u5206\u540e\u7684\u5c5e\u6027\u96c6\u5408
+     * 执行 split array elements into properties 字符串处理。
+     *
+     * @param array     源数组
+     * @param delimiter 分隔符
+     * @return 拆分后的属性集合
      */
     public static Properties splitArrayElementsIntoProperties(String[] array, String delimiter) {
         return splitArrayElementsIntoProperties(array, delimiter, null);
@@ -1172,11 +1238,12 @@ public class StrKit extends StrUtil {
      * or {@code null} if the array to process was {@code null} or empty
      */
     /**
-     * \u6267\u884c split array elements into properties \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @param delimiter \u5206\u9694\u7b26
-     * @param charsToDelete \u5f85\u5220\u9664\u5b57\u7b26
-     * @return \u62c6\u5206\u540e\u7684\u5c5e\u6027\u96c6\u5408
+     * 执行 split array elements into properties 字符串处理。
+     *
+     * @param array         源数组
+     * @param delimiter     分隔符
+     * @param charsToDelete 待删除字符
+     * @return 拆分后的属性集合
      */
     public static Properties splitArrayElementsIntoProperties(
             String[] array, String delimiter, String charsToDelete) {
@@ -1207,9 +1274,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c tokenize to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 tokenize to string array 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串数组
      */
     public static String[] tokenizeToStringArray(String str) {
         return tokenizeToStringArray(str, CONFIG_LOCATION_DELIMITERS, true, true);
@@ -1231,10 +1299,11 @@ public class StrKit extends StrUtil {
      * @see #delimitedListToStringArray
      */
     /**
-     * \u6267\u884c tokenize to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param delimiters \u5206\u9694\u7b26\u96c6\u5408
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 tokenize to string array 字符串处理。
+     *
+     * @param str        待处理字符串
+     * @param delimiters 分隔符集合
+     * @return 处理后的字符串数组
      */
     public static String[] tokenizeToStringArray(String str, String delimiters) {
         return tokenizeToStringArray(str, delimiters, true, true);
@@ -1260,12 +1329,13 @@ public class StrKit extends StrUtil {
      * @see #delimitedListToStringArray
      */
     /**
-     * \u6267\u884c tokenize to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param delimiters \u5206\u9694\u7b26\u96c6\u5408
-     * @param trimTokens \u65b9\u6cd5\u53c2\u6570
-     * @param ignoreEmptyTokens \u65b9\u6cd5\u53c2\u6570
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 tokenize to string array 字符串处理。
+     *
+     * @param str               待处理字符串
+     * @param delimiters        分隔符集合
+     * @param trimTokens        方法参数
+     * @param ignoreEmptyTokens 方法参数
+     * @return 处理后的字符串数组
      */
     public static String[] tokenizeToStringArray(
             String str, String delimiters, boolean trimTokens, boolean ignoreEmptyTokens) {
@@ -1299,10 +1369,11 @@ public class StrKit extends StrUtil {
      * @see #tokenizeToStringArray
      */
     /**
-     * \u6267\u884c delimited list to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param delimiter \u5206\u9694\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 delimited list to string array 字符串处理。
+     *
+     * @param str       待处理字符串
+     * @param delimiter 分隔符
+     * @return 处理后的字符串数组
      */
     public static String[] delimitedListToStringArray(String str, String delimiter) {
         return delimitedListToStringArray(str, delimiter, null);
@@ -1322,11 +1393,12 @@ public class StrKit extends StrUtil {
      * @see #tokenizeToStringArray
      */
     /**
-     * \u6267\u884c delimited list to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @param delimiter \u5206\u9694\u7b26
-     * @param charsToDelete \u5f85\u5220\u9664\u5b57\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 delimited list to string array 字符串处理。
+     *
+     * @param str           待处理字符串
+     * @param delimiter     分隔符
+     * @param charsToDelete 待删除字符
+     * @return 处理后的字符串数组
      */
     public static String[] delimitedListToStringArray(String str, String delimiter, String charsToDelete) {
         if (Objects.isNull(str)) {
@@ -1361,9 +1433,10 @@ public class StrKit extends StrUtil {
      * @return an array of Strings, or the empty array in case of empty input
      */
     /**
-     * \u6267\u884c comma delimited list to string array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 comma delimited list to string array 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串数组
      */
     public static String[] commaDelimitedListToStringArray(String str) {
         return delimitedListToStringArray(str, ",");
@@ -1376,9 +1449,10 @@ public class StrKit extends StrUtil {
      * @return a Set of String entries in the list
      */
     /**
-     * \u6267\u884c comma delimited list to set \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u8f6c\u6362\u540e\u7684\u5b57\u7b26\u4e32\u96c6\u5408
+     * 执行 comma delimited list to set 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 转换后的字符串集合
      */
     public static Set<String> commaDelimitedListToSet(String str) {
         Set<String> set = new TreeSet<String>();
@@ -1399,12 +1473,13 @@ public class StrKit extends StrUtil {
      * @return the delimited String
      */
     /**
-     * \u6267\u884c collection to delimited string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param coll \u6e90\u96c6\u5408
-     * @param delim \u5206\u9694\u7b26
-     * @param prefix \u524d\u7f00
-     * @param suffix \u540e\u7f00
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 collection to delimited string 字符串处理。
+     *
+     * @param coll   源集合
+     * @param delim  分隔符
+     * @param prefix 前缀
+     * @param suffix 后缀
+     * @return 处理后的字符串
      */
     public static String collectionToDelimitedString(Collection<?> coll, String delim, String prefix, String suffix) {
         if (CollKit.isEmpty(coll)) {
@@ -1429,10 +1504,11 @@ public class StrKit extends StrUtil {
      * @return the delimited String
      */
     /**
-     * \u6267\u884c collection to delimited string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param coll \u6e90\u96c6\u5408
-     * @param delim \u5206\u9694\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 collection to delimited string 字符串处理。
+     *
+     * @param coll  源集合
+     * @param delim 分隔符
+     * @return 处理后的字符串
      */
     public static String collectionToDelimitedString(Collection<?> coll, String delim) {
         return collectionToDelimitedString(coll, delim, "", "");
@@ -1445,9 +1521,10 @@ public class StrKit extends StrUtil {
      * @return the delimited String
      */
     /**
-     * \u6267\u884c collection to comma delimited string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param coll \u6e90\u96c6\u5408
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 collection to comma delimited string 字符串处理。
+     *
+     * @param coll 源集合
+     * @return 处理后的字符串
      */
     public static String collectionToCommaDelimitedString(Collection<?> coll) {
         return collectionToDelimitedString(coll, ",");
@@ -1461,10 +1538,11 @@ public class StrKit extends StrUtil {
      * @return the delimited String
      */
     /**
-     * \u6267\u884c array to delimited string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param arr \u6e90\u6570\u7ec4
-     * @param delim \u5206\u9694\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 array to delimited string 字符串处理。
+     *
+     * @param arr   源数组
+     * @param delim 分隔符
+     * @return 处理后的字符串
      */
     public static String arrayToDelimitedString(Object[] arr, String delim) {
         if (ObjectUtils.isEmpty(arr)) {
@@ -1490,9 +1568,10 @@ public class StrKit extends StrUtil {
      * @return the delimited String
      */
     /**
-     * \u6267\u884c array to comma delimited string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param arr \u6e90\u6570\u7ec4
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 array to comma delimited string 字符串处理。
+     *
+     * @param arr 源数组
+     * @return 处理后的字符串
      */
     public static String arrayToCommaDelimitedString(Object[] arr) {
         return arrayToDelimitedString(arr, ",");
@@ -1505,9 +1584,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c get map from query param string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u89e3\u6790\u540e\u7684\u952e\u503c\u6620\u5c04
+     * 执行 get map from query param string 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 解析后的键值映射
      */
     public static Map<String, String> getMapFromQueryParamString(String str) {
         Map<String, String> param = new HashMap<String, String>();
@@ -1530,11 +1610,12 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c replace all \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param src \u6e90\u5b57\u7b26\u4e32
-     * @param tar \u76ee\u6807\u6587\u672c
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 replace all 字符串处理。
+     *
+     * @param src 源字符串
+     * @param tar 目标文本
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String replaceAll(String src, String tar, String str) {
         return str.replace(src, tar);
@@ -1547,9 +1628,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u53d6\u5f97\u4e2d\u6587\u8bcd\u8bed\u7684\u62fc\u97f3\u9996\u5b57\u6bcd\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u63d0\u53d6\u7684\u5b57\u7b26
+     * 取得中文词语的拼音首字母。
+     *
+     * @param str 待处理字符串
+     * @return 提取的字符
      */
     public static char getFirstLetterFromChinessWord(String str) {
         char result = '*';
@@ -1581,11 +1663,11 @@ public class StrKit extends StrUtil {
     }
 
     /**
-     * 按字符切分字符串，保留相邻分隔符与末尾分隔符形成的空片段。
+     * 执行 split 字符串处理。
      *
-     * @param src 待切分字符串
+     * @param src    源字符串
      * @param letter 分隔字符
-     * @return 切分结果；输入为 null 时返回空数组
+     * @return 处理后的字符串数组
      */
     public static String[] split(String src, char letter) {
         if (Objects.isNull(src)) {
@@ -1613,10 +1695,11 @@ public class StrKit extends StrUtil {
      * or {@code null} if the delimiter wasn't found in the given input String
      */
     /**
-     * \u6267\u884c split \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param toSplit \u5f85\u62c6\u5206\u5b57\u7b26\u4e32
-     * @param delimiter \u5206\u9694\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 split 字符串处理。
+     *
+     * @param toSplit   待拆分字符串
+     * @param delimiter 分隔符
+     * @return 处理后的字符串数组
      */
     public static String[] split(String toSplit, String delimiter) {
         if (!hasLength(toSplit) || !hasLength(delimiter)) {
@@ -1632,10 +1715,11 @@ public class StrKit extends StrUtil {
     }
 
     /**
-     * \u6267\u884c splits \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param toSplit \u5f85\u62c6\u5206\u5b57\u7b26\u4e32
-     * @param regex \u6b63\u5219\u8868\u8fbe\u5f0f
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 splits 字符串处理。
+     *
+     * @param toSplit 待拆分字符串
+     * @param regex   正则表达式
+     * @return 处理后的字符串数组
      */
     public static String[] splits(String toSplit, String regex) {
         if (!hasLength(toSplit) || !hasLength(regex)) {
@@ -1651,9 +1735,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c remove last \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 remove last 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String removeLast(String str) {
         if (isNull(str)) {
@@ -1670,9 +1755,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c add quotation \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 add quotation 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String addQuotation(String str) {
         if (Objects.isNull(str)) {
@@ -1697,9 +1783,10 @@ public class StrKit extends StrUtil {
      * @return String[]
      */
     /**
-     * \u6267\u884c list to array \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param list \u6e90\u5217\u8868
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 list to array 字符串处理。
+     *
+     * @param list 源列表
+     * @return 处理后的字符串数组
      */
     public static String[] listToArray(List<String> list) {
         String[] strs = new String[list.size()];
@@ -1714,10 +1801,11 @@ public class StrKit extends StrUtil {
      * @return String
      */
     /**
-     * \u6267\u884c list to string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param list \u6e90\u5217\u8868
-     * @param separator \u5206\u9694\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 list to string 字符串处理。
+     *
+     * @param list      源列表
+     * @param separator 分隔符
+     * @return 处理后的字符串
      */
     public static String listToString(List<String> list, String separator) {
         return StringUtils.join(listToArray(list), separator);
@@ -1732,9 +1820,10 @@ public class StrKit extends StrUtil {
      * @return 密码的字符串
      */
     /**
-     * \u751f\u6210\u6307\u5b9a\u957f\u5ea6\u7684\u968f\u673a\u5b57\u7b26\u4e32\u3002
-     * @param pwd_len \u76ee\u6807\u957f\u5ea6
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 生成指定长度的随机字符串。
+     *
+     * @param pwd_len 目标长度
+     * @return 处理后的字符串
      */
     public static String genRandomNum(int pwd_len) {
         // 36是因为数组是从0开始的，26个字母+10个数字 + 下划线
@@ -1765,9 +1854,10 @@ public class StrKit extends StrUtil {
      * @return 传入NULL,返回空"".
      */
     /**
-     * \u6267\u884c kill null \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 kill null 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String killNull(String str) {
         if (Objects.isNull(str)) {
@@ -1786,9 +1876,10 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c parentheses \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param source \u6e90\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 parentheses 字符串处理。
+     *
+     * @param source 源字符串
+     * @return 处理后的字符串
      */
     public static String parentheses(String source) {
         return (Objects.nonNull(source) ? "(" + source + ")" : null);
@@ -1804,18 +1895,20 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c brackets \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param source \u6e90\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 brackets 字符串处理。
+     *
+     * @param source 源字符串
+     * @return 处理后的字符串
      */
     public static String brackets(String source) {
         return (Objects.nonNull(source) ? "[" + source + "]" : null);
     }
 
     /**
-     * \u6267\u884c ditto \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param source \u6e90\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 ditto 字符串处理。
+     *
+     * @param source 源字符串
+     * @return 处理后的字符串
      */
     public static String ditto(String source) {
         return (Objects.nonNull(source) ? "\"" + source + "\"" : null);
@@ -1830,9 +1923,10 @@ public class StrKit extends StrUtil {
      *         <code>null<code> if the input was <code>null</code>
      */
     /**
-     * \u6267\u884c quote \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 quote 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String quote(String str) {
         return (Objects.nonNull(str) ? "'" + str + "'" : null);
@@ -1849,10 +1943,11 @@ public class StrKit extends StrUtil {
      * @return
      */
     /**
-     * \u6267\u884c quote \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @param separator \u5206\u9694\u7b26
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 quote 字符串处理。
+     *
+     * @param array     源数组
+     * @param separator 分隔符
+     * @return 处理后的字符串
      */
     public static String quote(String[] array, String separator) {
         if (Objects.nonNull(array) && array.length != 0) {
@@ -1877,9 +1972,10 @@ public class StrKit extends StrUtil {
      *         if not a String
      */
     /**
-     * \u6267\u884c quote if string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param obj \u5f85\u5904\u7406\u5bf9\u8c61
-     * @return \u5904\u7406\u540e\u7684\u5bf9\u8c61
+     * 执行 quote if string 字符串处理。
+     *
+     * @param obj 待处理对象
+     * @return 处理后的对象
      */
     public static Object quoteIfString(Object obj) {
         return (obj instanceof String ? quote((String) obj) : obj);
@@ -1896,9 +1992,10 @@ public class StrKit extends StrUtil {
      * @version: 2010-12-15 下午09:06:02
      */
     /**
-     * \u6267\u884c trim to alpha string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param string \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim to alpha string 字符串处理。
+     *
+     * @param string 待处理字符串
+     * @return 处理后的字符串
      */
     public static String trimToAlphaString(String string) {
         if (Objects.isNull(string) || string.length() == 0) {
@@ -1920,9 +2017,10 @@ public class StrKit extends StrUtil {
      * @version: 2010-12-15 下午09:06:31
      */
     /**
-     * \u6267\u884c trim to alpha strings \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param string \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32\u6570\u7ec4
+     * 执行 trim to alpha strings 字符串处理。
+     *
+     * @param string 待处理字符串
+     * @return 处理后的字符串数组
      */
     public static String[] trimToAlphaStrings(String string) {
         if (Objects.isNull(string) || string.length() == 0) {
@@ -1937,9 +2035,10 @@ public class StrKit extends StrUtil {
     }
 
     /**
-     * \u6267\u884c trim to string \u5b57\u7b26\u4e32\u5904\u7406\u3002
-     * @param str \u5f85\u5904\u7406\u5b57\u7b26\u4e32
-     * @return \u5904\u7406\u540e\u7684\u5b57\u7b26\u4e32
+     * 执行 trim to string 字符串处理。
+     *
+     * @param str 待处理字符串
+     * @return 处理后的字符串
      */
     public static String trimToString(String str) {
         if (Objects.isNull(str) || str.trim().length() == 0) {

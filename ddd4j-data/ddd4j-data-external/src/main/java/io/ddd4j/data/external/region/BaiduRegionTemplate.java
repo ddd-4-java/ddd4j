@@ -36,6 +36,7 @@ import java.util.Optional;
  * <p>IP获取经纬度：   http://lbsyun.baidu.com/index.php?title=webapi/ip-api</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class BaiduRegionTemplate {
@@ -113,11 +114,12 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u88c5\u914d\u4f7f\u7528\u767e\u5ea6\u63a5\u53e3\u67e5\u8be2 IP \u5f52\u5c5e\u5730\u533a\u7684\u5b9e\u73b0\u3002
-     * @param ak \u767e\u5ea6\u5b9a\u4f4d\u63a5\u53e3\u5bc6\u94a5
-     * @param httpClient \u53d1\u8d77\u5730\u533a\u67e5\u8be2\u7684 HTTP \u5ba2\u6237\u7aef
-     * @param regionCache \u8bfb\u53d6\u548c\u7f13\u5b58 IP \u5730\u533a\u67e5\u8be2\u7ed3\u679c\u7684\u7ec4\u4ef6
-     * @param urlTemplate \u53ef\u66ff\u6362\u7684\u5730\u533a\u67e5\u8be2\u5730\u5740\u6a21\u677f
+     * 装配使用百度接口查询 IP 归属地区的实现。
+     *
+     * @param ak          百度定位接口密钥
+     * @param httpClient  发起地区查询的 HTTP 客户端
+     * @param regionCache 读取和缓存 IP 地区查询结果的组件
+     * @param urlTemplate 可替换的地区查询地址模板
      */
     private BaiduRegionTemplate(String ak, HttpClient httpClient,
                                 RegionCache regionCache, String urlTemplate) {
@@ -222,10 +224,6 @@ public class BaiduRegionTemplate {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            /**
-             * log.error() 方法。
-             * @param e.getMessage() e.getMessage() 参数。
-             */
             log.error("IP : {} >> Country/Region Parser Error：{}", ip, e.getMessage());
         }
         return Optional.empty();
@@ -285,11 +283,6 @@ public class BaiduRegionTemplate {
 
                     String[] addrArr = StrKit.tokenizeToStringArray(address, "|");
 
-                    /**
-                     * RegionEnum.getByCode2() 方法。
-                     * @param addrArr[0] addrArr[0] 参数。
-                     * @return 方法执行结果。
-                     */
                     RegionEnum region = RegionEnum.getByCode2(addrArr[0]);
 
                     log.info(" IP : {} >> Country/Region : {} >> {} ", ip, region.getCode2(), region.getCname());
@@ -317,11 +310,6 @@ public class BaiduRegionTemplate {
             if (optional.isPresent()) {
                 JSONObject regionData = optional.get();
                 if (regionData.getIntValue("status") == 0) {
-/**
- * regionData.getJSONObject() 方法。
- * @param "content" "content" 参数。
- * @return 方法执行结果。
- */
 
                     // CN|浙江省|杭州市|None|None|99|99
                     JSONObject content = regionData.getJSONObject("content");
@@ -366,6 +354,9 @@ public class BaiduRegionTemplate {
 
     /**
      * 城市中心点经纬度。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @AllArgsConstructor

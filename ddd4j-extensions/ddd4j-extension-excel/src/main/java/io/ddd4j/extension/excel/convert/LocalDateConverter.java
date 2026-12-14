@@ -35,6 +35,7 @@ import java.util.Objects;
  * <h2>用法</h2>
  * <pre>{@code
  * // 字段级
+ *
  * @ExcelProperty(value = "日期", converter = LocalDateConverter.class)
  * private LocalDate createTime;
  *
@@ -47,6 +48,7 @@ import java.util.Objects;
  * <p>如需自定义格式，使用 {@link #LocalDateConverter(String)} 构造。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class LocalDateConverter implements Converter<LocalDate> {
 
@@ -55,7 +57,9 @@ public class LocalDateConverter implements Converter<LocalDate> {
      */
     public static final String DEFAULT_PATTERN = "yyyy-MM-dd";
 
-    /** \u5355\u5143\u683c\u6587\u672c\u4e0e Java \u65f6\u95f4\u7c7b\u578b\u4e4b\u95f4\u8f6c\u6362\u4f7f\u7528\u7684\u683c\u5f0f\u5668\u3002 */
+    /**
+     * 单元格文本与 Java 时间类型之间转换使用的格式器。
+     */
     private final DateTimeFormatter formatter;
 
     /**
@@ -75,8 +79,9 @@ public class LocalDateConverter implements Converter<LocalDate> {
     }
 
     /**
-     * \u58f0\u660e\u8f6c\u6362\u5668\u5904\u7406\u7684 Java \u7c7b\u578b\u3002
-     * @return LocalDate \u7684\u7c7b\u578b\u6807\u8bb0
+     * 声明转换器处理的 Java 类型。
+     *
+     * @return LocalDate 的类型标记
      */
     @Override
     public Class<?> supportJavaTypeKey() {
@@ -84,8 +89,9 @@ public class LocalDateConverter implements Converter<LocalDate> {
     }
 
     /**
-     * supportExcelTypeKey() 方法。
-     * @return 方法执行结果。
+     * 声明转换器处理的 Excel 单元格类型。
+     *
+     * @return 字符串型单元格类型
      */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
@@ -93,11 +99,12 @@ public class LocalDateConverter implements Converter<LocalDate> {
     }
 
     /**
-     * 转换类型。
-     * @param cellData cellData 参数。
-     * @param contentProperty contentProperty 参数。
-     * @param globalConfiguration globalConfiguration 参数。
-     * @return 方法执行结果。
+     * 使用配置的格式解析日期文本。
+     *
+     * @param cellData            当前读取的文本单元格
+     * @param contentProperty     当前字段的 Excel 列元数据
+     * @param globalConfiguration 工作簿级转换配置
+     * @return 解析后的日期，空单元格返回空
      */
     @Override
     public LocalDate convertToJavaData(ReadCellData<?> cellData,
@@ -110,11 +117,12 @@ public class LocalDateConverter implements Converter<LocalDate> {
     }
 
     /**
-     * \u4f7f\u7528\u914d\u7f6e\u7684\u683c\u5f0f\u5199\u51fa\u65e5\u671f\u6587\u672c\u3002
-     * @param value \u5f85\u5bfc\u51fa\u7684\u503c
-     * @param contentProperty \u5f53\u524d\u5b57\u6bb5\u7684 Excel \u5217\u5143\u6570\u636e
-     * @param globalConfiguration \u5de5\u4f5c\u7c3f\u7ea7\u8f6c\u6362\u914d\u7f6e
-     * @return \u5b57\u7b26\u4e32\u578b\u5199\u5165\u5355\u5143\u683c\uff0c\u7a7a\u5f15\u7528\u5199\u4e3a\u7a7a\u6587\u672c
+     * 使用配置的格式写出日期文本。
+     *
+     * @param value               待导出的值
+     * @param contentProperty     当前字段的 Excel 列元数据
+     * @param globalConfiguration 工作簿级转换配置
+     * @return 字符串型写入单元格，空引用写为空文本
      */
     @Override
     public WriteCellData<?> convertToExcelData(LocalDate value,

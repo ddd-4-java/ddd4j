@@ -15,29 +15,43 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** 验证三线默认国际化提供者的资源与纯文本格式化契约。 */
+/**
+ * 验证三线默认国际化提供者的资源与纯文本格式化契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class I18nProviderDefaultContractTest {
 
-    /** \u9a8c\u8bc1<code>I18nProvider.DEFAULT.getMessage(" ")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>I18nProvider.DEFAULT.getMessage(" ")</code>为空。
+     */
     @Test
     void blankKeyShouldReturnNull() {
         assertNull(I18nProvider.DEFAULT.getMessage("  "));
     }
 
-    /** \u9a8c\u8bc1<code>I18nProvider.DEFAULT.getMessage("ddd4j.parity.greeting", "Alice")</code> \u7b49\u4e8e <code>"Hello, Alice!"</code>\u3002 */
+    /**
+     * 验证<code>I18nProvider.DEFAULT.getMessage("ddd4j.parity.greeting", "Alice")</code> 等于 <code>"Hello, Alice!"</code>。
+     */
     @Test
     void resourcePatternShouldUseMessageFormatArguments() {
         assertEquals("Hello, Alice!", I18nProvider.DEFAULT.getMessage("ddd4j.parity.greeting", "Alice"));
     }
 
-    /** \u9a8c\u8bc1<code>I18nProvider.DEFAULT.getMessage("Order {} belongs to {}", 42, "tenant-a")</code> \u7b49\u4e8e <code>"Order 42 belongs to tenant-a"</code>\u3002 */
+    /**
+     * 验证<code>I18nProvider.DEFAULT.getMessage("Order {} belongs to {}", 42, "tenant-a")</code> 等于 <code>"Order 42 belongs to tenant-a"</code>。
+     */
     @Test
     void unknownKeyShouldUseSlfStyleArgumentsInOrder() {
         assertEquals("Order 42 belongs to tenant-a",
                 I18nProvider.DEFAULT.getMessage("Order {} belongs to {}", 42, "tenant-a"));
     }
 
-    /** 原始模板中的占位符按序替换，参数中的大括号按字面量保留。 */
+
+    /**
+     * 在测试框架中执行 <code>I18nProvider.DEFAULT.getMessage()</code>，验证该场景。
+     */
     @Test
     void unknownKeyShouldNotTreatBracesInArgumentsAsPlaceholders() {
         assertEquals("Repository {} belongs to inventory",
@@ -46,19 +60,25 @@ class I18nProviderDefaultContractTest {
                 I18nProvider.DEFAULT.getMessage("{} plus {} and {}", "{}", "{}"));
     }
 
-    /** \u9a8c\u8bc1<code>I18nProvider.DEFAULT.getMessage("Value {} / {}", (Object) null)</code> \u7b49\u4e8e <code>"Value null / {}"</code>\u3002 */
+    /**
+     * 验证<code>I18nProvider.DEFAULT.getMessage("Value {} / {}", (Object) null)</code> 等于 <code>"Value null / {}"</code>。
+     */
     @Test
     void unknownKeyShouldRenderNullAndLeaveUnusedPlaceholder() {
         assertEquals("Value null / {}", I18nProvider.DEFAULT.getMessage("Value {} / {}", (Object) null));
     }
 
-    /** \u9a8c\u8bc1<code>I18nProvider.DEFAULT.getMessage("Missing {}")</code> \u7b49\u4e8e <code>"Missing {}"</code>\u3002 */
+    /**
+     * 验证<code>I18nProvider.DEFAULT.getMessage("Missing {}")</code> 等于 <code>"Missing {}"</code>。
+     */
     @Test
     void unknownKeyWithoutArgumentsShouldRemainUnchanged() {
         assertEquals("Missing {}", I18nProvider.DEFAULT.getMessage("Missing {}"));
     }
 
-    /** 显式语言优先于当前请求，并按目标语言格式化数字；调用后恢复外层语言。 */
+    /**
+     * 显式语言优先于当前请求，并按目标语言格式化数字；调用后恢复外层语言。
+     */
     @Test
     void resolvesAndFormatsUsingTheRequestedLocale() {
         try (ThreadContext.Scope ignored = ThreadContext.open(Map.of(ContextConstants.LOCALE, Locale.GERMANY))) {

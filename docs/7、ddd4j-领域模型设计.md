@@ -1,6 +1,8 @@
 # 7、ddd4j-领域模型设计
 
-> **历史快照说明**：本文按 2026-09-24 所列源码提交记录当时的方案和架构；其中的模块清单、版本、门禁状态及生产状态不代表当前验收结论。当前三线共同契约与未完成项以[三线产品收敛计划](./superpowers/plans/2026-10-10-three-line-product-convergence.md)为准，历史报告来源见[证据索引](./superpowers/historical-evidence-index.md)。
+> **历史快照说明**：本文按 2026-09-24
+> 所列源码提交记录当时的方案和架构；其中的模块清单、版本、门禁状态及生产状态不代表当前验收结论。当前三线共同契约与未完成项以[三线产品收敛计划](./superpowers/plans/2026-10-10-three-line-product-convergence.md)
+> 为准，历史报告来源见[证据索引](./superpowers/historical-evidence-index.md)。
 
 > **文档说明**：ddd4j 提供的领域抽象与契约。覆盖战术设计要素（聚合、实体、值对象、领域事件、仓储、查询）、CQRS 抽象（Command /
 > View / Projection）、EventStore 抽象、上下文边界与跨进程事件契约。
@@ -182,7 +184,8 @@ public interface EventStore {
 }
 ```
 
-5 个实现（JPA / MyBatis / MyBatis-Plus / Panache / R2DBC）。`EventPayloadSerializer`（`io.ddd4j.core.cqrs.eventstore.jackson`）负责
+5 个实现（JPA / MyBatis / MyBatis-Plus / Panache / R2DBC）。`EventPayloadSerializer`（
+`io.ddd4j.core.cqrs.eventstore.jackson`）负责
 payload 序列化；三线用 Jackson 2 或 Jackson 3 翻译。
 
 ### 2.5 `CommandBus` 与 `ProjectionRunner`
@@ -223,39 +226,41 @@ sequenceDiagram
 
 ## 4. EventStore 实现矩阵
 
-| 实现                                       | 文件                                         | 后端                                    | 适合             |
-|:-------------------------------------------|:---------------------------------------------|:----------------------------------------|:-----------------|
-| `InMemoryEventStore`                       | `ddd4j-core/cqrs/eventstore/`                | 内存                                    | 测试 / 单进程    |
-| `JpaEventStore`                            | `ddd4j-data/ddd4j-data-event-store-jpa/`     | JPA（H2 / MySQL / PostgreSQL / Oracle） | 已有 JPA 工程    |
-| `MybatisEventStore` | `ddd4j-data/ddd4j-data-event-store-mybatis/` | MyBatis | 独立事务或业务会话 |
-| `R2dbcEventStore` / `R2dbcAsyncEventStore` | `ddd4j-data/ddd4j-data-event-store-r2dbc/`   | R2DBC（响应式）                         | WebFlux / Vert.x |
-| `MybatisPlusEventStore` | `ddd4j-data/ddd4j-data-event-store-mybatisplus/` | MyBatis-Plus | 通过业务 Mapper 加入事务 |
-| `PanacheEventStore`                        | `ddd4j-data/ddd4j-data-event-store-panache/` | Quarkus Panache（active record）        | Quarkus          |
+| 实现                                       | 文件                                             | 后端                                    | 适合                     |
+|:-------------------------------------------|:-------------------------------------------------|:----------------------------------------|:-------------------------|
+| `InMemoryEventStore`                       | `ddd4j-core/cqrs/eventstore/`                    | 内存                                    | 测试 / 单进程            |
+| `JpaEventStore`                            | `ddd4j-data/ddd4j-data-event-store-jpa/`         | JPA（H2 / MySQL / PostgreSQL / Oracle） | 已有 JPA 工程            |
+| `MybatisEventStore`                        | `ddd4j-data/ddd4j-data-event-store-mybatis/`     | MyBatis                                 | 独立事务或业务会话       |
+| `R2dbcEventStore` / `R2dbcAsyncEventStore` | `ddd4j-data/ddd4j-data-event-store-r2dbc/`       | R2DBC（响应式）                         | WebFlux / Vert.x         |
+| `MybatisPlusEventStore`                    | `ddd4j-data/ddd4j-data-event-store-mybatisplus/` | MyBatis-Plus                            | 通过业务 Mapper 加入事务 |
+| `PanacheEventStore`                        | `ddd4j-data/ddd4j-data-event-store-panache/`     | Quarkus Panache（active record）        | Quarkus                  |
 
 ## 5. 投影调度与位置存储
 
-需要独立读模型时，由所选 runtime 按需启用投影。`ddd4j-core` 提供 `ProjectionRunner`、`ProjectionHandlerRegistry` 和 `ProjectionDispatcher`，负责读取事件、分发处理和推进位置。
+需要独立读模型时，由所选 runtime 按需启用投影。`ddd4j-core` 提供 `ProjectionRunner`、`ProjectionHandlerRegistry` 和
+`ProjectionDispatcher`，负责读取事件、分发处理和推进位置。
 
-| 框架 | 调度和生命周期所在构件 |
-|:---|:---|
-| Spring | `ddd4j-runtime-spring` |
-| Guice / Javalin | `ddd4j-runtime-guice` |
-| Quarkus | `ddd4j-runtime-quarkus` |
-| Micronaut | `ddd4j-runtime-micronaut` |
-| Helidon | `ddd4j-runtime-helidon` |
-| Vert.x | `ddd4j-runtime-vertx` |
-| Dropwizard | `ddd4j-runtime-dropwizard` |
+| 框架            | 调度和生命周期所在构件     |
+|:----------------|:---------------------------|
+| Spring          | `ddd4j-runtime-spring`     |
+| Guice / Javalin | `ddd4j-runtime-guice`      |
+| Quarkus         | `ddd4j-runtime-quarkus`    |
+| Micronaut       | `ddd4j-runtime-micronaut`  |
+| Helidon         | `ddd4j-runtime-helidon`    |
+| Vert.x          | `ddd4j-runtime-vertx`      |
+| Dropwizard      | `ddd4j-runtime-dropwizard` |
 
-| 位置存储 | 所在构件 |
-|:---|:---|
-| JPA | `ddd4j-data-event-store-jpa` |
-| MyBatis | `ddd4j-data-event-store-mybatis` |
-| MyBatis-Plus | `ddd4j-data-event-store-mybatisplus` |
-| R2DBC | `ddd4j-data-event-store-r2dbc` |
-| Panache | `ddd4j-data-event-store-panache` |
-| Spring Data JPA | `ddd4j-runtime-spring` |
+| 位置存储        | 所在构件                             |
+|:----------------|:-------------------------------------|
+| JPA             | `ddd4j-data-event-store-jpa`         |
+| MyBatis         | `ddd4j-data-event-store-mybatis`     |
+| MyBatis-Plus    | `ddd4j-data-event-store-mybatisplus` |
+| R2DBC           | `ddd4j-data-event-store-r2dbc`       |
+| Panache         | `ddd4j-data-event-store-panache`     |
+| Spring Data JPA | `ddd4j-runtime-spring`               |
 
-旧的十二个独立投影 Maven 坐标已直接退役。各框架的启用方式见[多平台接入与迁移](../REFACTOR_MIGRATION.md#选择运行时和投影入口)。
+旧的十二个独立投影 Maven
+坐标已直接退役。各框架的启用方式见[多平台接入与迁移](../REFACTOR_MIGRATION.md#选择运行时和投影入口)。
 
 ## 6. 跨进程集成：Outbox + MQ
 

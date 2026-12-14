@@ -24,6 +24,9 @@ import java.net.URL;
 /**
  * 国际化资源 basename 解析器。
  * <p>从资源路径中提取 i18n bundle 的 basename，用于 {@link org.springframework.context.MessageSource} 动态加载。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class I18nResourceBasenameHandler implements ResourceBasenameHandler {
 

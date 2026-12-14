@@ -16,7 +16,12 @@ package io.ddd4j.quarkus.config;
 
 import org.eclipse.microprofile.config.Config;
 
-/** 投影的构建期选择和运行期装配共享配置键与默认值，不缓存配置源。 */
+/**
+ * 投影的构建期选择和运行期装配共享配置键与默认值，不缓存配置源。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class QuarkusProjectionConfig {
 
     /**
@@ -32,17 +37,31 @@ public final class QuarkusProjectionConfig {
      */
     public static final String DEFAULT_CRON = "*/30 * * * * ?";
 
-    /** 默认不注册投影任务。 */
+    /**
+     * 默认不注册投影任务。
+     */
     public static final String OFF = "off";
-    /** 使用应用已有的投影拉取回调。 */
+    /**
+     * 使用应用已有的投影拉取回调。
+     */
     public static final String LEGACY = "legacy";
-    /** 启用持久投影的模式值。 */
+    /**
+     * 启用持久投影的模式值。
+     */
     public static final String DURABLE = "durable";
 
+    /**
+     * 配置投影初始调度表达式的属性名。
+     */
     private static final String BOOTSTRAP_KEY = "ddd4j.quarkus.cqrs.projection.bootstrap-cron";
-    /** 原生调度声明与启动期校验共用同一个配置键，默认关闭。 */
+    /**
+     * 原生调度声明与启动期校验共用同一个配置键，默认关闭。
+     */
     public static final String BOOTSTRAP_CRON = "${" + BOOTSTRAP_KEY + ":off}";
 
+    /**
+     * 投影配置通过静态入口读取。
+     */
     private QuarkusProjectionConfig() {
     }
 

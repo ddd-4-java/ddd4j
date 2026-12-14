@@ -23,16 +23,20 @@ import java.util.Objects;
 
 /**
  * Spring WebMVC 处理器方法工具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class WebMvcClassKit {
 
     /**
-     * 获取值。
-     * @param <A> 类型参数。
-     * @param handlerMethod handlerMethod 参数。
-     * @param annotationType 类型字面量。
-     * @return 方法执行结果。
+     * 查询处理方法上的注解。
+     *
+     * @param <A>            注解类型
+     * @param handlerMethod  处理器方法
+     * @param annotationType 注解类型
+     * @return 匹配的注解
      */
     public <A extends Annotation> A getAnnotation(HandlerMethod handlerMethod, Class<A> annotationType) {
         Objects.requireNonNull(handlerMethod, "handlerMethod must not be null");

@@ -22,27 +22,28 @@ import java.util.Set;
  * <p>业务可注入云平台实例 ID、容器节点标识或可信硬件序列号，替代默认系统采集逻辑。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface LicenseMachineInfoProvider {
 
     /**
-     * 采集本机 IP 地址集合（排除回环地址）。
+     * 获取当前机器的 IP 地址。
      *
-     * @return IP 地址集合，采集失败时为空集合
+     * @return IP 地址集合
      */
     Set<String> ipAddresses();
 
     /**
-     * 采集本机网卡 MAC 地址集合（十六进制冒号分隔）。
+     * 获取当前机器的 MAC 地址。
      *
-     * @return MAC 地址集合，采集失败时为空集合
+     * @return MAC 地址集合
      */
     Set<String> macAddresses();
 
     /**
-     * 采集机器序列号（可由系统属性或环境变量显式指定，缺省时退化为系统名与用户名组合）。
+     * 获取机器序列号。
      *
-     * @return 机器序列号，非空
+     * @return 机器序列号
      */
     String serialNumber();
 }

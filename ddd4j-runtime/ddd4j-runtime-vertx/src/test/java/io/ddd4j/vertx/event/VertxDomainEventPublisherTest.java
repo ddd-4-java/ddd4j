@@ -15,8 +15,6 @@
 package io.ddd4j.vertx.event;
 
 
-
-
 import io.vertx.core.Vertx;
 import org.junit.jupiter.api.Test;
 
@@ -27,15 +25,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 类型说明。
- * @author ddd4j
- * @since 3.0.x
+ * 验证 <code>VertxDomainEventPublisher</code> 在<code>shouldPublishLocalEvent</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class VertxDomainEventPublisherTest {
 
     /**
-     * \u9a8c\u8bc1<code>received.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>body.get()</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>event</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>received.await(5, TimeUnit.SECONDS)</code>为真，<code>body.get()</code> 指向同一实例 <code>event</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void shouldPublishLocalEventWithoutRequiringWireCodec() throws Exception {
@@ -58,22 +58,31 @@ class VertxDomainEventPublisherTest {
         }
     }
 
-    /** 用于验证本地事件发布的轻量事件记录。 */
+    /**
+     * 将 <code>name</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class LocalEvent {
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         private final String name;
 
         /**
-         * \u8bbe\u7f6e <code>name</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>LocalEvent</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
+         * 设置 <code>name</code>，用于构造 <code>LocalEvent</code> 测试实例。
+         *
+         * @param name 当前测试指定的对象或属性名称
          */
         LocalEvent(String name) {
             this.name = name;
         }
 
         /**
-         * \u8bfb\u53d6<code>name</code> \u5b57\u6bb5\u3002
-         * @return <code>name</code> \u5b57\u6bb5
+         * 读取<code>name</code> 字段。
+         *
+         * @return <code>name</code> 字段
          */
         String name() {
             return name;

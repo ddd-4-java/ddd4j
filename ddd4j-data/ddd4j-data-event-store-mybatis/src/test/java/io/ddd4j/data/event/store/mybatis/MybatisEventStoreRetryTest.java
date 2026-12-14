@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 强类型 MyBatis EventStore 的 position 冲突重试集成测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisEventStoreRetryTest {
 
@@ -206,6 +209,9 @@ class MybatisEventStoreRetryTest {
 
     /**
      * 收集收到的等待时长，供测试验证重试间隔。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class RecordingSleeper implements EventStoreRetry.Sleeper {
         /**
@@ -226,6 +232,9 @@ class MybatisEventStoreRetryTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -339,6 +348,9 @@ class MybatisEventStoreRetryTest {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestEvent extends DomainEvent<TestAggregateRootId> {
         /**

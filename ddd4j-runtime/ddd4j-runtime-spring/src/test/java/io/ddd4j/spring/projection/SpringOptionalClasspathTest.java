@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 基础模式在真正缺失 ORM、持久化 API 和事件源的独立进程中启动。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringOptionalClasspathTest {
     /**

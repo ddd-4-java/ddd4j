@@ -23,11 +23,15 @@ import io.ddd4j.web.core.error.WebStatusException;
  * 经既有异常翻译器（{@code DefaultWebExceptionTranslator}）翻译为 4xx 响应，
  * 错误信息中指明被拒绝的非法版本值。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionMode#STRICT
+ * @since 2.0.x
  */
 public class ApiVersionRejectedException extends WebStatusException {
 
-    /** 客户端错误状态码（400 Bad Request）。 */
+    /**
+     * 客户端错误状态码（400 Bad Request）。
+     */
     public static final int STATUS = 400;
 
     /**

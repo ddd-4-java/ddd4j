@@ -23,23 +23,30 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * \u6ce8\u518c ddd4j Jersey \u8fc7\u6ee4\u5668\u4e0e\u5f02\u5e38\u6620\u5c04\u5668\u7684 Dropwizard Bundle\u3002
+ * 注册 ddd4j Jersey 过滤器与异常映射器的 Dropwizard Bundle。
  *
- * @param <C> 由 Ddd4jDropwizardWebBundle 处理的泛型类型
+ * @param <C> 宿主提供的 Dropwizard 配置类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jDropwizardWebBundle<C extends Configuration> implements ConfiguredBundle<C> {
 
-    /** \u4ece Dropwizard \u5e94\u7528\u914d\u7f6e\u53d6\u5f97 DDD4J Web \u914d\u7f6e\u7684\u51fd\u6570\u3002 */
+    /**
+     * 从 Dropwizard 应用配置取得 DDD4J Web 配置的函数。
+     */
     private final Function<C, Ddd4jDropwizardWebConfiguration> configurationResolver;
 
-    /** \u4f7f\u7528\u9ed8\u8ba4 Web \u914d\u7f6e\u89e3\u6790\u5668\u521b\u5efa Bundle\u3002 */
+    /**
+     * 使用默认 Web 配置解析器创建 Bundle。
+     */
     public Ddd4jDropwizardWebBundle() {
         this(configuration -> new Ddd4jDropwizardWebConfiguration());
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a Web \u914d\u7f6e\u89e3\u6790\u5668\u521b\u5efa Bundle\u3002
-     * @param configurationResolver \u4ece\u5e94\u7528\u914d\u7f6e\u83b7\u53d6 Web \u914d\u7f6e\u7684\u51fd\u6570
+     * 使用指定 Web 配置解析器创建 Bundle。
+     *
+     * @param configurationResolver 从应用配置获取 Web 配置的函数
      */
     public Ddd4jDropwizardWebBundle(Function<C, Ddd4jDropwizardWebConfiguration> configurationResolver) {
         this.configurationResolver = Objects.requireNonNull(configurationResolver,
@@ -47,8 +54,9 @@ public final class Ddd4jDropwizardWebBundle<C extends Configuration> implements 
     }
 
     /**
-     * initialize() 方法。
-     * @param bootstrap bootstrap 参数。
+     * 提供 Web Bundle 的框架引导初始化入口。
+     *
+     * @param bootstrap Dropwizard 启动引导对象
      */
     @Override
     public void initialize(Bootstrap<?> bootstrap) {
@@ -56,9 +64,10 @@ public final class Ddd4jDropwizardWebBundle<C extends Configuration> implements 
     }
 
     /**
-     * 执行主流程。
-     * @param configuration configuration 参数。
-     * @param environment environment 参数。
+     * 在已启动的 Dropwizard 应用中装配请求和响应处理组件。
+     *
+     * @param configuration 当前应用的配置对象
+     * @param environment   当前 Dropwizard 应用环境
      */
     @Override
     public void run(C configuration, Environment environment) {

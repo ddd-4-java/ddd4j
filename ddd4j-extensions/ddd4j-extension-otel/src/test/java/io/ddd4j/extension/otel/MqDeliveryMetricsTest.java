@@ -40,19 +40,29 @@ import static org.mockito.Mockito.*;
  *
  * <p>测试将 Meter 替换为 mock，只验证稳定的指标名、低基数标签和计数值；生产模块
  * 不内置 SDK、exporter 或 Collector。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MqDeliveryMetricsTest {
 
-    /** \u63d0\u4f9b\u6d4b\u8bd5\u6307\u6807\u6ce8\u518c\u80fd\u529b\u7684 OpenTelemetry Meter\u3002 */
+    /**
+     * 提供测试指标注册能力的 OpenTelemetry Meter。
+     */
     private Meter meter;
-    /** \u5f53\u524d\u6d4b\u8bd5\u4ece\u6837\u4f8b\u914d\u7f6e\u521b\u5efa\u88ab\u6d4b\u7ec4\u4ef6\u7684\u6784\u5efa\u5668\u3002 */
+    /**
+     * 当前测试从样例配置创建被测组件的构建器。
+     */
     private LongCounterBuilder builder;
-    /** \u7528\u6765\u9a8c\u8bc1\u6307\u6807\u6216\u7d2f\u8ba1\u72b6\u6001\u7684\u8ba1\u6570\u5668\u3002 */
+    /**
+     * 用来验证指标或累计状态的计数器。
+     */
     private LongCounter counter;
 
     /**
-     * \u8c03\u7528 <code>Ddd4jOtel.class.getDeclaredField()</code>\u3001<code>field.setAccessible()</code>\u3001<code>field.get()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param meter \u4f20\u7ed9 <code>((AtomicReference&lt;Meter&gt;)field.get(null)).set(meter)</code> \u7684 <code>Meter</code> \u8f93\u5165
+     * 调用 <code>Ddd4jOtel.class.getDeclaredField()</code>、<code>field.setAccessible()</code>、<code>field.get()</code> 执行当前夹具操作。
+     *
+     * @param meter 传给 <code>((AtomicReference&lt;Meter&gt;)field.get(null)).set(meter)</code> 的 <code>Meter</code> 输入
      */
     @SuppressWarnings("unchecked")
     private static void setMeterCache(Meter meter) {
@@ -65,7 +75,9 @@ class MqDeliveryMetricsTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>mock()</code>\u3001<code>meter.counterBuilder()</code>\u3001<code>any()</code>\u3001<code>builder.setUnit()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>mock()</code>、<code>meter.counterBuilder()</code>、<code>any()</code>、<code>builder.setUnit()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         meter = mock(Meter.class);
@@ -78,13 +90,17 @@ class MqDeliveryMetricsTest {
         setMeterCache(meter);
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>setMeterCache()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>setMeterCache()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         setMeterCache(null);
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>MqDeliveryMetrics.outboxPublished()</code>\u3001<code>MqDeliveryMetrics.outboxRetry()</code>\u3001<code>MqDeliveryMetrics.outboxDead()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>MqDeliveryMetrics.outboxPublished()</code>、<code>MqDeliveryMetrics.outboxRetry()</code>、<code>MqDeliveryMetrics.outboxDead()</code>，验证该场景。
+     */
     @Test
     void outboxMetrics_shouldUseControlledOutcomesAndNeverAttachMessageData() {
         MqDeliveryMetrics.outboxPublished("kafka");
@@ -106,7 +122,9 @@ class MqDeliveryMetricsTest {
                 .containsExactlyInAnyOrder("published", "retry", "dead");
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>MqDeliveryMetrics.inboxProcessed()</code>\u3001<code>MqDeliveryMetrics.inboxDuplicate()</code>\u3001<code>MqDeliveryMetrics.inboxFailed()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>MqDeliveryMetrics.inboxProcessed()</code>、<code>MqDeliveryMetrics.inboxDuplicate()</code>、<code>MqDeliveryMetrics.inboxFailed()</code>，验证该场景。
+     */
     @Test
     void inboxMetrics_shouldExposeOnlyExpectedOutcomeAndFallbackBroker() {
         MqDeliveryMetrics.inboxProcessed(null);

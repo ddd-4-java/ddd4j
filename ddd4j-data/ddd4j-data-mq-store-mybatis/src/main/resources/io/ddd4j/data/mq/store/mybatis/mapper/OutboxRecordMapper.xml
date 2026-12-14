@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.ddd4j.data.mq.store.mybatis.mapper.OutboxRecordMapper">
+    <insert id="insertData">
+        INSERT INTO ddd4j_mq_outbox (msg_id, destination, message_body, message_headers, status,
+        next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time, tenant_id)
+        VALUES (#{messageId}, #{destination}, #{payload}, #{headers}, #{status},
+        #{availableAt}, #{leaseOwner}, #{leaseUntil}, #{attempts},
+        #{lastError}, #{publishedAt}, #{tenantId})
+    </insert>
+
+    <!-- 状态码沿用 MQOutboxStatus 和共享迁移。过期接管与持有者确认在边界时刻互斥。 -->
+    <sql id="eligible">
+        deleted = 0 AND next_retry_time &lt;= #{now}
+        AND (status = 0 OR (status = 1 AND lease_expire_time &lt; #{now}))
+    </sql>
+    <sql id="owned">
+        deleted = 0 AND msg_id = #{id} AND lease_owner = #{owner}
+        AND status = 1 AND lease_expire_time >= #{now}
+    </sql>
+    <select id="due" resultType="string">
+        SELECT msg_id FROM ddd4j_mq_outbox WHERE
+        <include refid="eligible"/>
+        ORDER BY next_retry_time, msg_id LIMIT #{limit}
+    </select>
+    <update id="claim">
+        UPDATE ddd4j_mq_outbox SET status = 1, lease_owner = #{owner}, lease_expire_time = #{until},
+        attempt_count = attempt_count + 1, updated_time = CURRENT_TIMESTAMP(3)
+        WHERE msg_id = #{id} AND
+        <include refid="eligible"/>
+    </update>
+    <select id="load" resultType="io.ddd4j.data.mq.store.mybatis.entity.OutboxRecordEntity">
+        SELECT msg_id AS messageId, destination, message_body AS payload, message_headers AS headers, status, tenant_id
+        AS tenantId,
+        next_retry_time AS availableAt, lease_owner AS leaseOwner, lease_expire_time AS leaseUntil,
+        attempt_count AS attempts, error_msg AS lastError, published_time AS publishedAt
+        FROM ddd4j_mq_outbox WHERE msg_id = #{id}
+    </select>
+    <update id="publish">
+        UPDATE ddd4j_mq_outbox SET status = 2, published_time = #{now}, updated_time = CURRENT_TIMESTAMP(3)
+        WHERE
+        <include refid="owned"/>
+    </update>
+    <select id="attempts" resultType="int">
+        SELECT attempt_count FROM ddd4j_mq_outbox WHERE
+        <include refid="owned"/>
+        FOR UPDATE
+    </select>
+    <update id="retry">
+        UPDATE ddd4j_mq_outbox SET status = #{status}, next_retry_time = #{next}, lease_owner = NULL,
+        lease_expire_time = NULL, error_msg = #{error}, updated_time = CURRENT_TIMESTAMP(3)
+        WHERE
+        <include refid="owned"/>
+    </update>
+    <update id="replay">
+        UPDATE ddd4j_mq_outbox SET status = 0, next_retry_time = #{next}, lease_owner = NULL,
+        lease_expire_time = NULL, attempt_count = 0, error_msg = NULL, published_time = NULL,
+        updated_time = CURRENT_TIMESTAMP(3)
+        WHERE msg_id = #{id} AND deleted = 0 AND status = 3
+    </update>
+</mapper>

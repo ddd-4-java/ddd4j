@@ -27,16 +27,20 @@ import java.util.concurrent.ConcurrentMap;
  * 内存版角色仓储（演示用）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryRoleRepository implements RoleRepository {
 
-    /** \u6309\u4e3b\u952e\u4fdd\u5b58\u5f53\u524d\u5185\u5b58\u4ed3\u50a8\u4e2d\u53ef\u8bfb\u5199\u7684\u793a\u4f8b\u8bb0\u5f55\u3002 */
+    /**
+     * 按主键保存当前内存仓储中可读写的示例记录。
+     */
     private final ConcurrentMap<String, RoleRow> rows = new ConcurrentHashMap<>();
 
     /**
-     * \u5c06\u9886\u57df\u6a21\u578b\u7684\u8eab\u4efd\u548c\u4e1a\u52a1\u5b57\u6bb5\u6620\u5c04\u4e3a\u5185\u5b58\u8bb0\u5f55\u3002
-     * @param role \u5f85\u4fdd\u5b58\u6216\u5bf9\u5916\u8fd4\u56de\u7684\u89d2\u8272\u5b9e\u4f53
-     * @return \u5f85\u4fdd\u5b58\u7684\u5185\u5b58\u8bb0\u5f55
+     * 将领域模型的身份和业务字段映射为内存记录。
+     *
+     * @param role 待保存或对外返回的角色实体
+     * @return 待保存的内存记录
      */
     private static RoleRow toRow(Role role) {
         RoleRow row = new RoleRow();
@@ -50,9 +54,10 @@ public class InMemoryRoleRepository implements RoleRepository {
     }
 
     /**
-     * \u5c06\u5185\u5b58\u8bb0\u5f55\u6062\u590d\u4e3a\u9886\u57df\u6a21\u578b\u3002
-     * @param row \u5f53\u524d\u4ed3\u50a8\u4e2d\u7684\u5185\u5b58\u6570\u636e\u8bb0\u5f55
-     * @return \u6620\u5c04\u5b8c\u6210\u7684\u9886\u57df\u805a\u5408
+     * 将内存记录恢复为领域模型。
+     *
+     * @param row 当前仓储中的内存数据记录
+     * @return 映射完成的领域聚合
      */
     private static Role toModel(RoleRow row) {
         Role role = new Role(row.roleId, row.roleCode, row.roleName, row.description, Role.Status.valueOf(row.status));
@@ -63,9 +68,10 @@ public class InMemoryRoleRepository implements RoleRepository {
     }
 
     /**
-     * \u6309\u4e3b\u952e\u5728\u5f53\u524d\u5185\u5b58\u4ed3\u50a8\u67e5\u627e\u5bf9\u5e94\u805a\u5408\u3002
-     * @param id \u5f85\u67e5\u8be2\u6216\u79fb\u9664\u7684\u4e1a\u52a1\u8bb0\u5f55\u6807\u8bc6
-     * @return \u5df2\u627e\u5230\u7684\u805a\u5408\uff0c\u4e0d\u5b58\u5728\u65f6\u8fd4\u56de\u7a7a\u7ed3\u679c
+     * 按主键在当前内存仓储查找对应聚合。
+     *
+     * @param id 待查询或移除的业务记录标识
+     * @return 已找到的聚合，不存在时返回空结果
      */
     @Override
     public Optional<Role> findById(String id) {
@@ -124,8 +130,9 @@ public class InMemoryRoleRepository implements RoleRepository {
     }
 
     /**
-     * \u6309\u4e3b\u952e\u4ece\u5f53\u524d\u5185\u5b58\u4ed3\u50a8\u79fb\u9664\u5bf9\u5e94\u8bb0\u5f55\u3002
-     * @param id \u5f85\u67e5\u8be2\u6216\u79fb\u9664\u7684\u4e1a\u52a1\u8bb0\u5f55\u6807\u8bc6
+     * 按主键从当前内存仓储移除对应记录。
+     *
+     * @param id 待查询或移除的业务记录标识
      */
     @Override
     public void deleteById(String id) {
@@ -136,20 +143,35 @@ public class InMemoryRoleRepository implements RoleRepository {
 
     /**
      * 角色内部持久化行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class RoleRow {
 
-        /** \u89d2\u8272\u8bb0\u5f55\u7684\u4e3b\u952e\u3002 */
+        /**
+         * 角色记录的主键。
+         */
         String roleId;
-        /** \u5728\u4e3b\u4f53\u6743\u9650\u68c0\u67e5\u4e2d\u4f7f\u7528\u7684\u89d2\u8272\u4e1a\u52a1\u7f16\u7801\u3002 */
+        /**
+         * 在主体权限检查中使用的角色业务编码。
+         */
         String roleCode;
-        /** \u89d2\u8272\u5c55\u793a\u540d\u79f0\u3002 */
+        /**
+         * 角色展示名称。
+         */
         String roleName;
-        /** \u5f53\u524d\u89d2\u8272\u6216\u6743\u9650\u5b9a\u4e49\u7684\u8bf4\u660e\u3002 */
+        /**
+         * 当前角色或权限定义的说明。
+         */
         String description;
-        /** \u5f53\u524d\u5546\u54c1\u3001\u8d26\u53f7\u6216\u6743\u9650\u8bb0\u5f55\u7684\u4e1a\u52a1\u72b6\u6001\u3002 */
+        /**
+         * 当前商品、账号或权限记录的业务状态。
+         */
         String status;
-        /** \u5f53\u524d\u89d2\u8272\u5173\u8054\u7684\u6743\u9650\u6807\u8bc6\u5217\u8868\u3002 */
+        /**
+         * 当前角色关联的权限标识列表。
+         */
         List<String> permissionIds;
     }
 }

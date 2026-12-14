@@ -16,15 +16,18 @@ package io.ddd4j.web.core.error;
 
 /**
  * 将运行时异常转换为稳定的 HTTP 与响应体语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface WebExceptionTranslator {
 
     /**
-     * 将异常翻译为面向 Web 响应的错误描述。
+     * 将异常转换为框架无关的 Web 错误。
      *
-     * @param throwable 待翻译的异常
-     * @return 翻译得到的错误描述
+     * @param throwable 原始异常
+     * @return Web 错误
      */
     WebError translate(Throwable throwable);
 }

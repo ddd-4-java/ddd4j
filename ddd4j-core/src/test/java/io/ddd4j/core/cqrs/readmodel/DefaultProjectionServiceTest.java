@@ -39,19 +39,25 @@ import static org.mockito.Mockito.*;
  * </ul>
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("DefaultProjectionService")
 @ExtendWith(MockitoExtension.class)
 class DefaultProjectionServiceTest {
 
     /**
-     * 构造器防护用例：仓储为 null 时立即抛出异常。
+     * 覆盖 <code>构造器</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("构造器")
     class Constructor {
 
-        /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+        /**
+         * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+         */
         @Test
         void 构造器_repository为null_应抛NullPointerException() {
             assertThatThrownBy(() -> new DefaultProjectionService(null))
@@ -61,13 +67,18 @@ class DefaultProjectionServiceTest {
     }
 
     /**
-     * 读取投影位置用例：位置缺失返回零、位置存在返回已保存事件号、委托仓储查询。
+     * 覆盖 <code>readProjectionPosition</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("readProjectionPosition")
     class ReadProjectionPosition {
 
-        /** \u9a8c\u8bc1<code>service.readProjectionPosition("person-list")</code>\u4e3a\u96f6\u3002 */
+        /**
+         * 验证<code>service.readProjectionPosition("person-list")</code>为零。
+         */
         @Test
         void readProjectionPosition_位置不存在_应返回零() {
             DefaultProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
@@ -75,7 +86,9 @@ class DefaultProjectionServiceTest {
             assertThat(service.readProjectionPosition("person-list")).isZero();
         }
 
-        /** \u9a8c\u8bc1<code>service.readProjectionPosition("person-list")</code> \u7b49\u4e8e <code>7L</code>\u3002 */
+        /**
+         * 验证<code>service.readProjectionPosition("person-list")</code> 等于 <code>7L</code>。
+         */
         @Test
         void readProjectionPosition_位置存在_应返回已保存的事件号() {
             InMemoryProjectionPositionRepository repo = new InMemoryProjectionPositionRepository();
@@ -86,8 +99,9 @@ class DefaultProjectionServiceTest {
         }
 
         /**
-         * \u9a8c\u8bc1<code>position</code>\u4e3a\u96f6\u3002
-         * @param repo \u4f20\u7ed9 <code>when()</code> \u7684 <code>ProjectionPositionRepository</code> \u8f93\u5165
+         * 验证<code>position</code>为零。
+         *
+         * @param repo 传给 <code>when()</code> 的 <code>ProjectionPositionRepository</code> 输入
          */
         @Test
         void readProjectionPosition_应委托仓储findByStreamId(@Mock ProjectionPositionRepository repo) {
@@ -102,13 +116,18 @@ class DefaultProjectionServiceTest {
     }
 
     /**
-     * 更新投影位置用例：覆盖创建、推进、负数拒绝与零值允许等分支。
+     * 覆盖 <code>updateProjectionPosition</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("updateProjectionPosition")
     class UpdateProjectionPosition {
 
-        /** \u9a8c\u8bc1<code>saved.getStreamId()</code> \u7b49\u4e8e <code>"person-list"</code>\uff0c<code>saved.getNextEventNumber()</code> \u7b49\u4e8e <code>12L</code>\uff0c<code>service.readProjectionPosition("person-list")</code> \u7b49\u4e8e <code>12L</code>\u3002 */
+        /**
+         * 验证<code>saved.getStreamId()</code> 等于 <code>"person-list"</code>，<code>saved.getNextEventNumber()</code> 等于 <code>12L</code>，<code>service.readProjectionPosition("person-list")</code> 等于 <code>12L</code>。
+         */
         @Test
         void updateProjectionPosition_位置不存在_应创建新位置并保存() {
             InMemoryProjectionPositionRepository repo = new InMemoryProjectionPositionRepository();
@@ -121,7 +140,9 @@ class DefaultProjectionServiceTest {
             assertThat(service.readProjectionPosition("person-list")).isEqualTo(12L);
         }
 
-        /** \u9a8c\u8bc1<code>saved.getNextEventNumber()</code> \u7b49\u4e8e <code>9L</code>\uff0c<code>service.readProjectionPosition("person-list")</code> \u7b49\u4e8e <code>9L</code>\u3002 */
+        /**
+         * 验证<code>saved.getNextEventNumber()</code> 等于 <code>9L</code>，<code>service.readProjectionPosition("person-list")</code> 等于 <code>9L</code>。
+         */
         @Test
         void updateProjectionPosition_位置已存在_应基于现有位置推进() {
             InMemoryProjectionPositionRepository repo = new InMemoryProjectionPositionRepository();
@@ -135,9 +156,10 @@ class DefaultProjectionServiceTest {
         }
 
         /**
-         * \u9a8c\u8bc1<code>saved</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>advanced</code>\u3002
-         * @param repo \u4f20\u7ed9 <code>when()</code> \u7684 <code>ProjectionPositionRepository</code> \u8f93\u5165
-         * @param current \u4f20\u7ed9 <code>when()</code> \u7684 <code>ProjectionPosition</code> \u8f93\u5165
+         * 验证<code>saved</code> 指向同一实例 <code>advanced</code>。
+         *
+         * @param repo    传给 <code>when()</code> 的 <code>ProjectionPositionRepository</code> 输入
+         * @param current 传给 <code>when()</code> 的 <code>ProjectionPosition</code> 输入
          */
         @Test
         void updateProjectionPosition_位置已存在_应调用withNextEventNumber基于现有实例(@Mock ProjectionPositionRepository repo,
@@ -155,7 +177,9 @@ class DefaultProjectionServiceTest {
             verify(repo, times(1)).save(advanced);
         }
 
-        /** \u9a8c\u8bc1<code>service.updateProjectionPosition("person-list", -1)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+        /**
+         * 验证<code>service.updateProjectionPosition("person-list", -1)</code> 抛出 <code>IllegalArgumentException.class</code>。
+         */
         @Test
         void updateProjectionPosition_nextEventNumber为负_应抛IllegalArgumentException() {
             DefaultProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
@@ -166,9 +190,10 @@ class DefaultProjectionServiceTest {
         }
 
         /**
-         * \u9a8c\u8bc1<code>saved.getNextEventNumber()</code>\u4e3a\u96f6\u3002
-         * @param repo \u4f20\u7ed9 <code>when()</code> \u7684 <code>ProjectionPositionRepository</code> \u8f93\u5165
-         * @param current \u4f20\u7ed9 <code>when()</code> \u7684 <code>ProjectionPosition</code> \u8f93\u5165
+         * 验证<code>saved.getNextEventNumber()</code>为零。
+         *
+         * @param repo    传给 <code>when()</code> 的 <code>ProjectionPositionRepository</code> 输入
+         * @param current 传给 <code>when()</code> 的 <code>ProjectionPosition</code> 输入
          */
         @Test
         void updateProjectionPosition_nextEventNumber为零_应允许(@Mock ProjectionPositionRepository repo,
@@ -187,15 +212,19 @@ class DefaultProjectionServiceTest {
     }
 
     /**
-     * 重置投影位置用例：委托仓储归零且不产生额外保存交互。
+     * 覆盖 <code>resetProjectionPosition</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("resetProjectionPosition")
     class ResetProjectionPosition {
 
         /**
-         * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>service.resetProjectionPosition()</code>\u3001<code>times()</code>\u3001<code>eq()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-         * @param repo \u4f20\u7ed9 <code>verify()</code> \u7684 <code>ProjectionPositionRepository</code> \u8f93\u5165
+         * 在测试框架中执行 <code>service.resetProjectionPosition()</code>、<code>times()</code>、<code>eq()</code>，验证该场景。
+         *
+         * @param repo 传给 <code>verify()</code> 的 <code>ProjectionPositionRepository</code> 输入
          */
         @Test
         void resetProjectionPosition_应委托仓储resetToZero(@Mock ProjectionPositionRepository repo) {
@@ -207,7 +236,9 @@ class DefaultProjectionServiceTest {
             verify(repo, never()).save(any());
         }
 
-        /** \u9a8c\u8bc1<code>service.readProjectionPosition("person-list")</code>\u4e3a\u96f6\u3002 */
+        /**
+         * 验证<code>service.readProjectionPosition("person-list")</code>为零。
+         */
         @Test
         void resetProjectionPosition_应使后续读取返回零() {
             InMemoryProjectionPositionRepository repo = new InMemoryProjectionPositionRepository();
@@ -220,8 +251,9 @@ class DefaultProjectionServiceTest {
         }
 
         /**
-         * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>service.resetProjectionPosition()</code>\u3001<code>verifyNoInteractionsBeyondReset()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-         * @param repo \u4f20\u7ed9 <code>verify()</code> \u7684 <code>ProjectionPositionRepository</code> \u8f93\u5165
+         * 在测试框架中执行 <code>service.resetProjectionPosition()</code>、<code>verifyNoInteractionsBeyondReset()</code>，验证该场景。
+         *
+         * @param repo 传给 <code>verify()</code> 的 <code>ProjectionPositionRepository</code> 输入
          */
         @Test
         void resetProjectionPosition_对不存在的streamId_应仅调用resetToZero不触发save(@Mock ProjectionPositionRepository repo) {
@@ -234,8 +266,9 @@ class DefaultProjectionServiceTest {
         }
 
         /**
-         * \u8c03\u7528 <code>never()</code>\u3001<code>any()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param repo \u4f20\u7ed9 <code>verify()</code> \u7684 <code>ProjectionPositionRepository</code> \u8f93\u5165
+         * 调用 <code>never()</code>、<code>any()</code> 执行当前夹具操作。
+         *
+         * @param repo 传给 <code>verify()</code> 的 <code>ProjectionPositionRepository</code> 输入
          */
         private void verifyNoInteractionsBeyondReset(ProjectionPositionRepository repo) {
             // resetToZero 是唯一应被调用的方法

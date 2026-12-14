@@ -10,10 +10,17 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** \u901a\u8fc7 <code>contributors.size()</code>\u3001<code>contributors.get()</code>\u3001<code>contributors.set()</code> \u9a8c\u8bc1 <code>RuntimeFixturesContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>contributors.size()</code>、<code>contributors.get()</code>、<code>contributors.set()</code> 验证 <code>RuntimeFixturesContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class RuntimeFixturesContractTest {
 
-    /** \u9a8c\u8bc1<code>contributors.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>contributors.get(0).check().name()</code> \u7b49\u4e8e <code>"runtime-fixture"</code>\uff0c<code>contributors.set(0, contributors.get(0))</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>contributors.size()</code> 等于 <code>1</code>，<code>contributors.get(0).check().name()</code> 等于 <code>"runtime-fixture"</code>，<code>contributors.set(0, contributors.get(0))</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void readinessContributors_areStableAndCannotBeModified() {
         List<ReadinessContributor> contributors = new RuntimeFixtures().readinessContributors();
@@ -24,7 +31,9 @@ class RuntimeFixturesContractTest {
                 () -> contributors.set(0, contributors.get(0)));
     }
 
-    /** \u9a8c\u8bc1<code>services.size()</code> \u7b49\u4e8e <code>4</code>\uff0c<code>services.get(SpiKeys.DOMAIN_EVENT_PUBLISHER)</code> \u7b49\u4e8e <code>DomainEventPublisher.class</code>\uff0c<code>services.put("extra", Object.class)</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>services.size()</code> 等于 <code>4</code>，<code>services.get(SpiKeys.DOMAIN_EVENT_PUBLISHER)</code> 等于 <code>DomainEventPublisher.class</code>，<code>services.put("extra", Object.class)</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void serviceRegistry_hasFourStableKeysAndCannotBeModified() {
         Map<String, Class<?>> services = new RuntimeFixtures().services();

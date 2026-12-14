@@ -382,6 +382,9 @@ class EntityIdPathTest {
 
     /**
      * 为测试实体提供独立标识的值对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 4.0.0
      */
     private static final class TestOrderId implements EntityId {
 
@@ -432,6 +435,9 @@ class EntityIdPathTest {
 
     /**
      * 为测试实体提供独立标识的值对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 4.0.0
      */
     private static final class TestCustomerId implements EntityId {
 

@@ -22,10 +22,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link CacheKit.LocalCacheType} enum.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CacheKitLocalCacheTypeTest {
 
-    /** \u9a8c\u8bc1<code>types</code> \u4ec5\u5305\u542b <code>CacheKit.LocalCacheType.CAFFEINE</code>\u3001<code>CacheKit.LocalCacheType.GUAVA</code>\u3001<code>CacheKit.LocalCacheType.HUTOOL</code>\u3002 */
+    /**
+     * 验证<code>types</code> 仅包含 <code>CacheKit.LocalCacheType.CAFFEINE</code>、<code>CacheKit.LocalCacheType.GUAVA</code>、<code>CacheKit.LocalCacheType.HUTOOL</code>。
+     */
     @Test
     void values_shouldContainCaffeineGuavaHutool() {
         CacheKit.LocalCacheType[] types = CacheKit.LocalCacheType.values();
@@ -36,7 +39,9 @@ class CacheKitLocalCacheTypeTest {
                 CacheKit.LocalCacheType.HUTOOL);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.LocalCacheType.valueOf("CAFFEINE")</code> \u7b49\u4e8e <code>CacheKit.LocalCacheType.CAFFEINE</code>\uff0c<code>CacheKit.LocalCacheType.valueOf("GUAVA")</code> \u7b49\u4e8e <code>CacheKit.LocalCacheType.GUAVA</code>\uff0c<code>CacheKit.LocalCacheType.valueOf("HUTOOL")</code> \u7b49\u4e8e <code>CacheKit.LocalCacheType.HUTOOL</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.LocalCacheType.valueOf("CAFFEINE")</code> 等于 <code>CacheKit.LocalCacheType.CAFFEINE</code>，<code>CacheKit.LocalCacheType.valueOf("GUAVA")</code> 等于 <code>CacheKit.LocalCacheType.GUAVA</code>，<code>CacheKit.LocalCacheType.valueOf("HUTOOL")</code> 等于 <code>CacheKit.LocalCacheType.HUTOOL</code>。
+     */
     @Test
     void valueOf_shouldResolveByName() {
         assertThat(CacheKit.LocalCacheType.valueOf("CAFFEINE"))
@@ -47,7 +52,9 @@ class CacheKitLocalCacheTypeTest {
                 .isEqualTo(CacheKit.LocalCacheType.HUTOOL);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getDefaultType()</code> \u7b49\u4e8e <code>CacheKit.LocalCacheType.CAFFEINE</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.getDefaultType()</code> 等于 <code>CacheKit.LocalCacheType.CAFFEINE</code>。
+     */
     @Test
     void getDefaultType_shouldBeCaffeineByDefault() {
         CacheKit.setDefaultType(CacheKit.LocalCacheType.CAFFEINE);

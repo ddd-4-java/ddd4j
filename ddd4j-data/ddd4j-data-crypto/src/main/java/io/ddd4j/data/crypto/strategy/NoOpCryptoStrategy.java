@@ -27,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
  * 请求加解密内部服务实现
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class NoOpCryptoStrategy implements CryptoStrategy {

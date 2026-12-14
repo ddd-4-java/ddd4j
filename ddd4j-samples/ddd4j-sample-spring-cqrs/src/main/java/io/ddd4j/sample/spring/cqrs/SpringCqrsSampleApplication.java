@@ -7,11 +7,16 @@ import org.springframework.context.annotation.Import;
 
 /**
  * 复用共享订单业务的独立 Spring 入口，使用 MySQL 四表和原生 Spring 命令总线。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Import(SpringCommandConfig.class)
 @SpringBootApplication(excludeName = "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration")
 public class SpringCqrsSampleApplication {
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args Spring Boot 启动参数
      */
     public static void main(String[] args) {

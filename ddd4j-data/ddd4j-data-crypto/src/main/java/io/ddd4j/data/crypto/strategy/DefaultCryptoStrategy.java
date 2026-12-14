@@ -36,6 +36,7 @@ import java.util.Objects;
  * 传输完整性：SM3（国密摘要签名算法）
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class DefaultCryptoStrategy implements CryptoStrategy {

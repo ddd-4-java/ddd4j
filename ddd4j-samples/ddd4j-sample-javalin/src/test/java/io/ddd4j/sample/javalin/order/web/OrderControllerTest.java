@@ -35,23 +35,40 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>client.send()</code>\u3001<code>HttpRequest.newBuilder()</code>\u3001<code>URI.create()</code> \u9a8c\u8bc1 <code>OrderController</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>client.send()</code>、<code>HttpRequest.newBuilder()</code>、<code>URI.create()</code> 验证 <code>OrderController</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers
 class OrderControllerTest {
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 MySQL 服务的容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
-    /** \u8d1f\u8d23\u8f6c\u6362\u6d4b\u8bd5\u6216\u534f\u8bae\u6b63\u6587\u4e2d JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 负责转换测试或协议正文中 JSON 数据的 Jackson 映射器。
+     */
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** \u5f53\u524d\u7528\u4f8b\u914d\u7f6e\u5e76\u542f\u52a8\u7684\u5e94\u7528\u5b9e\u4f8b\u3002 */
+    /**
+     * 当前用例配置并启动的应用实例。
+     */
     private static JavalinSample.JavalinApplication application;
-    /** \u53d1\u9001\u4e0e\u63a5\u6536\u6d4b\u8bd5\u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 发送与接收测试请求的客户端。
+     */
     private static HttpClient client;
-    /** \u5f53\u524d\u670d\u52a1\u7684 HTTP \u57fa\u7840\u5730\u5740\u3002 */
+    /**
+     * 当前服务的 HTTP 基础地址。
+     */
     private static String baseUrl;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>JavalinSample.start()</code>\u3001<code>JavalinEntryContractTest.catalog()</code>\u3001<code>HttpClient.newBuilder()</code>\u3001<code>Duration.ofSeconds()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>JavalinSample.start()</code>、<code>JavalinEntryContractTest.catalog()</code>、<code>HttpClient.newBuilder()</code>、<code>Duration.ofSeconds()</code> 完成资源准备。
+     */
     @BeforeAll
     static void start() {
         application = JavalinSample.start(0, JavalinEntryContractTest.catalog(MYSQL), true);
@@ -59,7 +76,9 @@ class OrderControllerTest {
         baseUrl = "http://localhost:" + application.app().port();
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>application.close()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>application.close()</code> 完成资源回收或状态恢复。
+     */
     @AfterAll
     static void stop() {
         if (Objects.nonNull(application)) {
@@ -68,10 +87,11 @@ class OrderControllerTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>client.send()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>client.send(request, HttpResponse.BodyHandlers.ofString())</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>client.send()</code> 取得当前测试需要的结果。
+     *
+     * @param path 测试请求的资源路径或待访问文件路径
+     * @return 当前测试使用的结果，取自 <code>client.send(request, HttpResponse.BodyHandlers.ofString())</code>
+     * @throws Exception 发起测试请求时失败
      */
     private static HttpResponse<String> get(String path) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
@@ -81,12 +101,13 @@ class OrderControllerTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>client.send()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param idempotencyKey \u4f20\u7ed9 <code>Objects.nonNull()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>client.send(request.POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString())</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>client.send()</code> 取得当前测试需要的结果。
+     *
+     * @param path           测试请求的资源路径或待访问文件路径
+     * @param body           当前请求或响应中要读取的正文
+     * @param idempotencyKey 传给 <code>Objects.nonNull()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>client.send(request.POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString())</code>
+     * @throws Exception 发起测试请求时失败
      */
     private static HttpResponse<String> post(String path, String body, String idempotencyKey) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl + path))
@@ -100,8 +121,9 @@ class OrderControllerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>response.statusCode()</code> \u7b49\u4e8e <code>401</code>\u3002
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>response.statusCode()</code> 等于 <code>401</code>。
+     *
+     * @throws Exception 发起测试请求时失败
      */
     @Test
     void protectedRouteRequiresBearerToken() throws Exception {
@@ -111,8 +133,9 @@ class OrderControllerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>post("/api/goods/BOOK", JavalinEntryContractTest.GOODS, null).statusCode()</code> \u7b49\u4e8e <code>201</code>\uff0c<code>created.statusCode()</code> \u7b49\u4e8e <code>201</code>\uff0c<code>JSON.readTree(repeated.body())</code> \u7b49\u4e8e <code>JSON.readTree(first.body())</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>post("/api/goods/BOOK", JavalinEntryContractTest.GOODS, null).statusCode()</code> 等于 <code>201</code>，<code>created.statusCode()</code> 等于 <code>201</code>，<code>JSON.readTree(repeated.body())</code> 等于 <code>JSON.readTree(first.body())</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void createQueryAndPaymentUseSharedTradeAggregate() throws Exception {
@@ -137,8 +160,9 @@ class OrderControllerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>StrKit.isNotBlank(firstRequestId)</code>\u4e3a\u771f\uff0c<code>StrKit.isNotBlank(secondRequestId)</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>StrKit.isNotBlank(firstRequestId)</code>为真，<code>StrKit.isNotBlank(secondRequestId)</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void requestIdIsReturnedAndContextDoesNotLeak() throws Exception {

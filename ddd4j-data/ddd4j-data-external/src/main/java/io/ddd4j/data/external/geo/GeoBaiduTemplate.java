@@ -36,6 +36,7 @@ import java.util.Optional;
  * https://blog.csdn.net/Li_Chunxiao_/article/details/107082921
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class GeoBaiduTemplate {
@@ -92,11 +93,12 @@ public class GeoBaiduTemplate {
     }
 
     /**
-     * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>GeoBaiduTemplate</code> \u5b9e\u4f8b\u3002
-     * @param httpClient HTTP \u5ba2\u6237\u7aef
-     * @param ak \u767e\u5ea6\u5730\u56feAK\u5bc6\u94a5
-     * @param geocoderUrlTemplate <code>geocoderUrlTemplate</code> \u5b57\u6bb5
-     * @param ipUrlTemplate <code>ipUrlTemplate</code> \u5b57\u6bb5
+     * 用给定值初始化 <code>GeoBaiduTemplate</code> 实例。
+     *
+     * @param httpClient          HTTP 客户端
+     * @param ak                  百度地图AK密钥
+     * @param geocoderUrlTemplate <code>geocoderUrlTemplate</code> 字段
+     * @param ipUrlTemplate       <code>ipUrlTemplate</code> 字段
      */
     private GeoBaiduTemplate(HttpClient httpClient, String ak,
                              String geocoderUrlTemplate, String ipUrlTemplate) {

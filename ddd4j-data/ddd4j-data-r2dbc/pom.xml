@@ -14,7 +14,7 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <!-- 行映射仅读取表、列和主键注解。 -->
         <dependency>

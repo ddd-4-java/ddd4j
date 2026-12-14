@@ -36,14 +36,14 @@ import java.util.function.Function;
  * 都通过本门面统一注册和操作。业务代码面向 {@code CacheKit.get(biz, key)} 编程，
  * 不关心底层是哪种缓存引擎。
  *
- * <h2>两种注册方式</h2>
+ * <p><b>两种注册方式</b></p>
  * <ul>
  *   <li><b>{@code build()}</b> — 自建本地缓存（Caffeine/Guava/Hutool），门面内部根据配置自动创建实例</li>
  *   <li><b>{@code register()}</b> — 注册外部缓存实例（Jedis/Lettuce/Redisson/Memcached/JetCache 等），
  *       由调用方传入已创建的 {@link Cache} 对象</li>
  * </ul>
  *
- * <h3>使用示例</h3>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
  *   // ========== 1. 本地缓存（自建） ==========
  *   CacheKit.build("user", 300);
@@ -487,7 +487,7 @@ public final class CacheKit {
      * @param biz      业务标识
      * @param key      缓存键
      * @param quantity 扣减数量（> 0）
-     * @return 剩余库存（&gt;= 0）或错误码（&lt; 0）
+     * @return 剩余库存（大于等于 0）或负数错误码
      */
     public long stockDecrement(String biz, String key, long quantity) {
         Cache<String, Object> cache = getEffectiveCache(biz);
@@ -503,7 +503,7 @@ public final class CacheKit {
      * @param biz      业务标识
      * @param key      缓存键
      * @param quantity 回补数量（> 0）
-     * @return 回补后的库存（&gt;= 0）或错误码（&lt; 0）
+     * @return 回补后的库存（大于等于 0）或负数错误码
      */
     public long stockIncrement(String biz, String key, long quantity) {
         Cache<String, Object> cache = getEffectiveCache(biz);
@@ -612,10 +612,10 @@ public final class CacheKit {
     }
 
     /**
-     * \u83b7\u53d6\u751f\u6548\u7684\u7f13\u5b58\u5b9e\u4f8b\uff08\u4f18\u5148\u666e\u901a\u7f13\u5b58\uff0c\u5176\u6b21\u81ea\u52a8\u52a0\u8f7d\u7f13\u5b58\uff09\u3002
+     * 获取生效的缓存实例（优先普通缓存，其次自动加载缓存）。
      *
-     * @param biz \u4e1a\u52a1\u7f13\u5b58\u6ce8\u518c\u540d\u79f0
-     * @return \u53ef\u7528\u7684\u7f13\u5b58\u5b9e\u4f8b\uff0c\u672a\u6ce8\u518c\u65f6\u8fd4\u56de\u7a7a
+     * @param biz 业务缓存注册名称
+     * @return 可用的缓存实例，未注册时返回空
      */
     private Cache<String, Object> getEffectiveCache(String biz) {
         Cache<String, Object> cache = caches.get(biz);
@@ -625,12 +625,12 @@ public final class CacheKit {
     // ==================== 内部方法 ====================
 
     /**
-     * \u521b\u5efa\u672c\u5730\u7f13\u5b58\u5b9e\u4f8b\u3002
+     * 创建本地缓存实例。
      *
-     * @param type \u672c\u5730\u7f13\u5b58\u5b9e\u73b0\u7c7b\u578b
-     * @param config \u7f13\u5b58\u5bb9\u91cf\u3001\u8fc7\u671f\u548c\u7edf\u8ba1\u7b49\u914d\u7f6e
-     * @return \u65b0\u5efa\u7684\u672c\u5730\u7f13\u5b58
-     * @throws IllegalArgumentException \u6307\u5b9a\u7684\u7c7b\u578b\u4e0d\u53d7\u652f\u6301
+     * @param type   本地缓存实现类型
+     * @param config 缓存容量、过期和统计等配置
+     * @return 新建的本地缓存
+     * @throws IllegalArgumentException 指定的类型不受支持
      */
     private Cache<String, Object> createLocalCache(LocalCacheType type, CacheConfig config) {
         switch (type) {
@@ -647,6 +647,9 @@ public final class CacheKit {
 
     /**
      * 本地缓存实现类型（仅 build() 方式使用）
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum LocalCacheType {
         /**

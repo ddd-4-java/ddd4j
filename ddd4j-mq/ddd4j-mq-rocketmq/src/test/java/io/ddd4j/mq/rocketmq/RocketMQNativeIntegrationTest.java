@@ -49,6 +49,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 使用真实 RocketMQ NameServer/Broker 验证命名空间物理 topic 与原生因果属性。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class RocketMQNativeIntegrationTest {

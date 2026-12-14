@@ -13,6 +13,9 @@ import java.util.Objects;
 
 /**
  * 写入走框架命令总线。订单查询读取可从四表重建的独立读模型。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class CatalogCqrs implements CatalogEndpoints {
     /**

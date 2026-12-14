@@ -9,6 +9,9 @@ import java.util.Objects;
 
 /**
  * 包含商品、单价和数量的订单明细实体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 @Builder
@@ -71,11 +74,11 @@ public class TradeOrderItem implements Entity<Long> {
     private Integer deleted;
 
     /**
-     * 将成交时的商品规格、单价和数量保存为订单明细快照。
+     * 从目录报价构造独立的成交快照。
      *
-     * @param tenant 租户编号
-     * @param lineNo 订单内行号
-     * @param offer 成交时的目录规格及价格
+     * @param tenant   租户编号
+     * @param lineNo   订单内行号
+     * @param offer    成交时的目录规格及价格
      * @param quantity 购买数量
      * @return 新的订单明细
      */
@@ -99,10 +102,11 @@ public class TradeOrderItem implements Entity<Long> {
     }
 
     /**
-     * \u4f7f\u7528\u6210\u4ea4\u5355\u4ef7\u4e58\u4ee5\u8d2d\u4e70\u4ef6\u6570\u8ba1\u7b97\u660e\u7ec6\u5c0f\u8ba1\u3002
-     * @return \u5546\u54c1\u660e\u7ec6\u5c0f\u8ba1\uff0c\u5355\u4f4d\u4e3a\u4eba\u6c11\u5e01\u5206
-     * @throws IllegalArgumentException \u8d2d\u4e70\u4ef6\u6570\u975e\u6b63\u6216\u5355\u4ef7\u7f3a\u5931\u3001\u4e3a\u8d1f
-     * @throws ArithmeticException \u4e58\u79ef\u8d85\u51fa\u957f\u6574\u6570\u8303\u56f4
+     * 使用成交单价乘以购买件数计算明细小计。
+     *
+     * @return 商品明细小计，单位为人民币分
+     * @throws IllegalArgumentException 购买件数非正或单价缺失、为负
+     * @throws ArithmeticException      乘积超出长整数范围
      */
     long subtotalCent() {
         if (Objects.isNull(quantity) || quantity <= 0 || Objects.isNull(unitPriceCent) || unitPriceCent < 0) {

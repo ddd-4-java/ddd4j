@@ -27,31 +27,42 @@ import java.util.Objects;
  * 同时被 JAX-RS / Quarkus REST 原生支持。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class CreateGoodsRequest {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+    /**
+     * 当前请求或结果使用的业务编码。
+     */
     private final String code;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+    /**
+     * 当前请求或结果使用的显示名称。
+     */
     private final String name;
 
-    /** \u5546\u54c1\u793a\u4f8b\u4f7f\u7528\u7684\u9500\u552e\u4ef7\u683c\u3002 */
+    /**
+     * 商品示例使用的销售价格。
+     */
     private final BigDecimal price;
 
-    /** \u793a\u4f8b\u5546\u54c1\u53ef\u7528\u7684\u5e93\u5b58\u6570\u91cf\u3002 */
+    /**
+     * 示例商品可用的库存数量。
+     */
     private final Integer stock;
 
     /**
-     * 初始化 <code>CreateGoodsRequest</code> 使用的 <code>code</code>、<code>name</code>、<code>price</code>、<code>stock</code>。
+     * 收集新商品的编码、名称、价格与库存。
      *
-     * @param code \u5546\u54c1\u7f16\u7801
-     * @param name \u5546\u54c1\u540d\u79f0
-     * @param price \u5546\u54c1\u4ef7\u683c
-     * @param stock \u5e93\u5b58\u6570\u91cf
+     * @param code  商品编码
+     * @param name  商品名称
+     * @param price 商品价格
+     * @param stock 库存数量
      */
     @JsonCreator()
     public CreateGoodsRequest(@JsonProperty("code") String code, @JsonProperty("name") String name, @JsonProperty("price") BigDecimal price, @JsonProperty("stock") Integer stock) {
@@ -62,9 +73,9 @@ public final class CreateGoodsRequest {
     }
 
     /**
-     * 读取调用方收到的业务状态编码。
+     * 获取商品编码。
      *
-     * @return \u5546\u54c1\u7f16\u7801
+     * @return 商品编码
      */
     @JsonProperty("code")
     public String code() {
@@ -72,9 +83,9 @@ public final class CreateGoodsRequest {
     }
 
     /**
-     * 读取<code>name</code> 的当前值。
+     * 获取商品名称。
      *
-     * @return \u5546\u54c1\u540d\u79f0
+     * @return 商品名称
      */
     @JsonProperty("name")
     public String name() {
@@ -82,9 +93,9 @@ public final class CreateGoodsRequest {
     }
 
     /**
-     * 读取<code>price</code> 的当前值。
+     * 获取商品价格。
      *
-     * @return \u5546\u54c1\u4ef7\u683c
+     * @return 商品价格
      */
     @JsonProperty("price")
     public BigDecimal price() {
@@ -92,9 +103,9 @@ public final class CreateGoodsRequest {
     }
 
     /**
-     * 读取<code>stock</code> 的当前值。
+     * 获取库存数量。
      *
-     * @return \u5e93\u5b58\u6570\u91cf
+     * @return 库存数量
      */
     @JsonProperty("stock")
     public Integer stock() {

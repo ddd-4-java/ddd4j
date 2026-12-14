@@ -57,52 +57,94 @@ public final class Ddd4jOtel {
     public static final String METER_NAME = TRACER_NAME;
 
     /**
-     * 标准属性键。
+     * Span 属性键 {@code ddd4j.tenant.id}。
      */
     public static final AttributeKey<String> ATTR_TENANT_ID = AttributeKey.stringKey("ddd4j.tenant.id");
-    /** 用户标识属性键，记录当前操作用户 ID。 */
+    /**
+     * Span 属性键 {@code ddd4j.user.id}。
+     */
     public static final AttributeKey<String> ATTR_USER_ID = AttributeKey.stringKey("ddd4j.user.id");
-    /** 登录标识属性键，记录当前会话的登录 ID。 */
+    /**
+     * Span 属性键 {@code ddd4j.login.id}。
+     */
     public static final AttributeKey<String> ATTR_LOGIN_ID = AttributeKey.stringKey("ddd4j.login.id");
-    /** 用户编码属性键，记录当前操作用户的业务编码。 */
+    /**
+     * Span 属性键 {@code ddd4j.user.code}。
+     */
     public static final AttributeKey<String> ATTR_USER_CODE = AttributeKey.stringKey("ddd4j.user.code");
-    /** 请求标识属性键，记录一次请求链路的唯一 ID。 */
+    /**
+     * Span 属性键 {@code ddd4j.request.id}。
+     */
     public static final AttributeKey<String> ATTR_REQUEST_ID = AttributeKey.stringKey("ddd4j.request.id");
-    /** 领域事件类型属性键，记录事件的类型名称。 */
+    /**
+     * Span 属性键 {@code ddd4j.event.type}。
+     */
     public static final AttributeKey<String> ATTR_DOMAIN_EVENT_TYPE = AttributeKey.stringKey("ddd4j.event.type");
-    /** 聚合类型属性键，记录操作涉及的聚合根类型。 */
+    /**
+     * Span 属性键 {@code ddd4j.aggregate.type}。
+     */
     public static final AttributeKey<String> ATTR_AGGREGATE_TYPE = AttributeKey.stringKey("ddd4j.aggregate.type");
-    /** 聚合标识属性键，记录操作涉及的聚合根 ID。 */
+    /**
+     * Span 属性键 {@code ddd4j.aggregate.id}。
+     */
     public static final AttributeKey<String> ATTR_AGGREGATE_ID = AttributeKey.stringKey("ddd4j.aggregate.id");
-    /** 查询类型属性键，记录查询操作的类型名称。 */
+    /**
+     * Span 属性键 {@code ddd4j.query.type}。
+     */
     public static final AttributeKey<String> ATTR_QUERY_TYPE = AttributeKey.stringKey("ddd4j.query.type");
-    /** 投影名称属性键，记录投影处理的名称。 */
+    /**
+     * Span 属性键 {@code ddd4j.projection.name}。
+     */
     public static final AttributeKey<String> ATTR_PROJECTION_NAME = AttributeKey.stringKey("ddd4j.projection.name");
-    /** 缓存业务标识属性键，记录缓存所属的业务域。 */
+    /**
+     * Span 属性键 {@code ddd4j.cache.biz}。
+     */
     public static final AttributeKey<String> ATTR_CACHE_BIZ = AttributeKey.stringKey("ddd4j.cache.biz");
-    /** 缓存后端标识属性键，记录所使用的缓存实现类型。 */
+    /**
+     * Span 属性键 {@code ddd4j.cache.backend}。
+     */
     public static final AttributeKey<String> ATTR_CACHE_BACKEND = AttributeKey.stringKey("ddd4j.cache.backend");
-    /** 缓存命中标志属性键，标识本次缓存访问是否命中。 */
+    /**
+     * Span 属性键 {@code ddd4j.cache.hit}。
+     */
     public static final AttributeKey<Boolean> ATTR_CACHE_HIT = AttributeKey.booleanKey("ddd4j.cache.hit");
-    /** 消息系统属性键，记录消息中间件系统名称。 */
+    /**
+     * Span 属性键 {@code messaging.system}。
+     */
     public static final AttributeKey<String> ATTR_MESSAGING_SYSTEM = AttributeKey.stringKey("messaging.system");
-    /** 消息目标属性键，记录消息发送或消费的目的地（主题/队列）。 */
+    /**
+     * Span 属性键 {@code messaging.destination}。
+     */
     public static final AttributeKey<String> ATTR_MESSAGING_DESTINATION = AttributeKey.stringKey("messaging.destination");
-    /** 消息操作属性键，记录消息操作类型（send/receive 等）。 */
+    /**
+     * Span 属性键 {@code messaging.operation}。
+     */
     public static final AttributeKey<String> ATTR_MESSAGING_OPERATION = AttributeKey.stringKey("messaging.operation");
-    /** 数据库系统属性键，记录数据库系统名称。 */
+    /**
+     * Span 属性键 {@code db.system}。
+     */
     public static final AttributeKey<String> ATTR_DB_SYSTEM = AttributeKey.stringKey("db.system");
-    /** 数据库语句属性键，记录执行的语句摘要。 */
+    /**
+     * Span 属性键 {@code db.statement}。
+     */
     public static final AttributeKey<String> ATTR_DB_STATEMENT = AttributeKey.stringKey("db.statement");
 
-    /** \u6309\u89c2\u6d4b\u4f5c\u7528\u57df\u7f13\u5b58 OpenTelemetry Tracer\u3002 */
+    /**
+     * 按观测作用域缓存 OpenTelemetry Tracer。
+     */
     private static final AtomicReference<Tracer> TRACER_CACHE = new AtomicReference<>();
-    /** \u6309\u89c2\u6d4b\u4f5c\u7528\u57df\u7f13\u5b58 OpenTelemetry Meter\u3002 */
+    /**
+     * 按观测作用域缓存 OpenTelemetry Meter。
+     */
     private static final AtomicReference<Meter> METER_CACHE = new AtomicReference<>();
-    /** \u5f53\u524d\u8fdb\u7a0b\u662f\u5426\u80fd\u4f7f\u7528 OpenTelemetry API\u3002 */
+    /**
+     * 当前进程是否能使用 OpenTelemetry API。
+     */
     private static volatile boolean available = false;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>Ddd4jOtel</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>Ddd4jOtel</code> 实例。
+     */
     private Ddd4jOtel() {
     }
 
@@ -197,13 +239,20 @@ public final class Ddd4jOtel {
 
     /**
      * ThreadContext 属性桥接辅助类。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 4.0.0
      */
     static final class AttributesBuilderHelper {
 
-        /** \u7d2f\u79ef OpenTelemetry \u952e\u503c\u5c5e\u6027\u7684\u539f\u751f\u6784\u5efa\u5668\u3002 */
+        /**
+         * 累积 OpenTelemetry 键值属性的原生构建器。
+         */
         private final AttributesBuilder delegate = Attributes.builder();
 
-        /** \u8bfb\u53d6 DDD4J \u5f53\u524d\u7ebf\u7a0b\u4e2d\u7684\u8ddf\u8e2a\u76f8\u5173\u5c5e\u6027\u3002 */
+        /**
+         * 读取 DDD4J 当前线程中的跟踪相关属性。
+         */
         void readFromThreadContext() {
             String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
             if (Objects.nonNull(tenantId)) {
@@ -228,16 +277,18 @@ public final class Ddd4jOtel {
         }
 
         /**
-         * \u6784\u9020\u5df2\u6536\u96c6\u7684\u4e0d\u53ef\u53d8 OpenTelemetry \u5c5e\u6027\u96c6\u5408\u3002
-         * @return \u53ef\u7528\u4e8e Span \u6216\u6307\u6807\u7684\u5c5e\u6027\u96c6\u5408
+         * 构造已收集的不可变 OpenTelemetry 属性集合。
+         *
+         * @return 可用于 Span 或指标的属性集合
          */
         Attributes build() {
             return delegate.build();
         }
 
         /**
-         * \u628a\u5df2\u6536\u96c6\u7684\u8ddf\u8e2a\u5c5e\u6027\u5e94\u7528\u5230\u6307\u5b9a Span\u3002
-         * @param span \u63a5\u6536\u5f53\u524d\u8ddf\u8e2a\u5c5e\u6027\u7684 Span
+         * 把已收集的跟踪属性应用到指定 Span。
+         *
+         * @param span 接收当前跟踪属性的 Span
          */
         void applyTo(Span span) {
             Attributes attrs = build();

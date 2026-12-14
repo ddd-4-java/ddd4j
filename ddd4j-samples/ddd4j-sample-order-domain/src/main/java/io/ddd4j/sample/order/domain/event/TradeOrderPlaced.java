@@ -7,16 +7,27 @@ import lombok.Getter;
 
 /**
  * 订单和明细已提交的交易事件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class TradeOrderPlaced extends DomainEvent<StringEntityId> {
-    /** 租户编号。 */
+    /**
+     * 租户编号。
+     */
     private final String tenantId;
-    /** 租户内订单编号。 */
+    /**
+     * 租户内订单编号。
+     */
     private final String orderNo;
-    /** 下单总额，单位为分。 */
+    /**
+     * 下单总额，单位为分。
+     */
     private final long grossAmountCent;
-    /** 订单明细行数。 */
+    /**
+     * 订单明细行数。
+     */
     private final int itemCount;
 
     /**

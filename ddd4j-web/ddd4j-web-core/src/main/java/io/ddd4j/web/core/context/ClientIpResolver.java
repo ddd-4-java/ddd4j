@@ -16,35 +16,38 @@ package io.ddd4j.web.core.context;
 
 /**
  * 从代理头和远端地址中解析客户端地址。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface ClientIpResolver {
 
     /**
-     * 创建仅信任直连地址的解析器：忽略所有代理头。
+     * 仅信任连接的远端地址。
      *
-     * @return 只使用对端地址的解析器
+     * @return 远端地址解析器
      */
     static ClientIpResolver remoteAddressOnly() {
         return new DefaultClientIpResolver(false);
     }
 
     /**
-     * 创建信任代理头的解析器：优先从转发头中取客户端地址。
+     * 信任代理转发头的地址解析器。
      *
-     * @return 优先使用代理头的解析器
+     * @return 可信代理地址解析器
      */
     static ClientIpResolver trustedProxy() {
         return new DefaultClientIpResolver(true);
     }
 
     /**
-     * 解析客户端真实地址。
+     * 结合代理头与远端地址解析客户端 IP。
      *
-     * @param forwardedFor 转发链路头（如 {@code X-Forwarded-For}），可为空
-     * @param realIp 真实 IP 头（如 {@code X-Real-IP}），可为空
-     * @param remoteAddress 连接的对端地址
-     * @return 解析得到的客户端地址
+     * @param forwardedFor  代理转发地址
+     * @param realIp        真实 IP 请求头
+     * @param remoteAddress 连接远端地址
+     * @return 客户端 IP 地址
      */
     String resolve(String forwardedFor, String realIp, String remoteAddress);
 }

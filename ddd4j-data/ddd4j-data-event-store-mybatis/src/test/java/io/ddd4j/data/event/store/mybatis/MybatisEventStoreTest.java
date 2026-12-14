@@ -7,7 +7,9 @@ package io.ddd4j.data.event.store.mybatis;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import tools.jackson.databind.json.JsonMapper;
+import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.constant.EventStoreConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
@@ -21,12 +23,16 @@ import java.util.List;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * MyBatis EventStore 的 H2 强类型契约测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisEventStoreTest {
-
     /**
      * 测试事件流中使用的聚合类型名称。
      */
@@ -39,6 +45,30 @@ class MybatisEventStoreTest {
      * 读取及追加领域事件的事件存储。
      */
     private EventStore eventStore;
+
+    /**
+     * 同一连接工厂同时服务两个租户，按流读取仅返回当前租户，游标在表内唯一。
+     *
+     * @throws Exception 初始化事件流或查询共享表失败时
+     */
+    @Test
+    void tenantStreamsAreIndependentWithGlobalPositions() throws Exception {
+        TestAggregateRootId id = new TestAggregateRootId("shared:tenant");
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append("Order", id, List.of(new OrderCreatedEvent(id)), 0);
+            long first = eventStore.readAll(0, 10).get(0).position();
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            assertTrue(eventStore.read("Order", id).isEmpty());
+            assertTrue(eventStore.read("Order", id, 1, 2).isEmpty());
+            assertTrue(eventStore.readAll(0, 10).isEmpty());
+            eventStore.append("Order", id, List.of(new OrderCreatedEvent(id)), 0);
+            assertEquals(1, eventStore.readAll(0, 10).size());
+            assertTrue(eventStore.read("Order", id, 1, 1).get(0).position() > first);
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            assertEquals(first, eventStore.readAll(0, 10).get(0).position());
+        }
+    }
 
     /**
      * 测试前依次初始化<code>database</code>、初始化<code>eventStore</code>。
@@ -98,7 +128,7 @@ class MybatisEventStoreTest {
         TestAggregateRootId orderId = new TestAggregateRootId("order-unknown-type");
         eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0);
         database.execute("UPDATE " + EventStoreConstants.TABLE_NAME + " SET event_type = ? WHERE aggregate_id = ?",
-                "io.ddd4j.events.MissingForContractTest", orderId.asString());
+                "io.ddd4j.events.MissingForContractTest", orderId.asTypedString());
 
         IllegalStateException failure = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
                 () -> eventStore.read(ORDER_TYPE, orderId));
@@ -115,7 +145,9 @@ class MybatisEventStoreTest {
         eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0);
 
         AggregateRootId first = eventStore.read(ORDER_TYPE, orderId).get(0).aggregateId();
-        org.junit.jupiter.api.Assertions.assertEquals(6652084670470061437L, ObjectStreamClass.lookup(first.getClass()).getSerialVersionUID());
+        assertEquals(MybatisEventStore.class.getName() + "$StringAggregateRootId", first.getClass().getName());
+        assertEquals(6652084670470061437L, ObjectStreamClass.lookup(first.getClass()).getSerialVersionUID());
+        assertEquals(orderId.asTypedString(), first.asTypedString());
         AggregateRootId second = eventStore.read(ORDER_TYPE, orderId).get(0).aggregateId();
         org.junit.jupiter.api.Assertions.assertEquals(first, second);
         org.junit.jupiter.api.Assertions.assertEquals(first.hashCode(), second.hashCode());
@@ -134,7 +166,7 @@ class MybatisEventStoreTest {
         eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0);
 
         List<String> names = database.query(String.class, "select upper(constraint_name) from information_schema.table_constraints "
-                                + "where upper(table_name) = ?",
+                        + "where upper(table_name) = ?",
                 EventStoreConstants.TABLE_NAME.toUpperCase());
         org.junit.jupiter.api.Assertions.assertTrue(names.contains("UK_POSITION"),
                 "position unique constraint must be named uk_position: " + names);
@@ -209,8 +241,8 @@ class MybatisEventStoreTest {
         TestAggregateRootId orderId = new TestAggregateRootId("order-payload-type");
         eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0);
         String dataType = database.query(String.class, "select data_type from information_schema.columns"
-                                + " where upper(table_name) = ?"
-                                + " and upper(column_name) = ?",
+                        + " where upper(table_name) = ?"
+                        + " and upper(column_name) = ?",
                 EventStoreConstants.TABLE_NAME.toUpperCase(), EventStoreConstants.COLUMN_PAYLOAD.toUpperCase()).get(0);
         assertThat(dataType).startsWith("CHARACTER");
     }
@@ -269,7 +301,7 @@ class MybatisEventStoreTest {
                 java.util.Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent(orderId)), 0);
         database.execute("ALTER TABLE " + EventStoreConstants.TABLE_NAME + " ALTER COLUMN timestamp DROP NOT NULL");
         database.execute("UPDATE " + EventStoreConstants.TABLE_NAME + " SET timestamp = NULL WHERE aggregate_id = ?",
-                orderId.asString());
+                orderId.asTypedString());
 
         IllegalStateException failure = org.junit.jupiter.api.Assertions.assertThrows(
                 IllegalStateException.class, () -> eventStore.read(ORDER_TYPE, orderId));
@@ -278,6 +310,9 @@ class MybatisEventStoreTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -391,6 +426,9 @@ class MybatisEventStoreTest {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
         /**

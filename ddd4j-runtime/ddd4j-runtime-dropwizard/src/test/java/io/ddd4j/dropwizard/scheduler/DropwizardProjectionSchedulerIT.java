@@ -58,11 +58,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("DropwizardProjectionScheduler + ViewManager 真实 Dropwizard 启动 IT")
 class DropwizardProjectionSchedulerIT {
 
-    /** 保存 <code>support</code> 对应的 <code>DropwizardTestSupport&lt;Configuration&gt;</code> 数据。 */
+    /**
+     * 保存 <code>support</code> 对应的 <code>DropwizardTestSupport&lt;Configuration&gt;</code> 数据。
+     */
     private static DropwizardTestSupport<Configuration> support;
-    /** 注册任务和取消任务所用的视图调度器。 */
+    /**
+     * 注册任务和取消任务所用的视图调度器。
+     */
     private static DropwizardProjectionScheduler scheduler;
-    /** 保存 <code>view Manager</code> 对应的 <code>DropwizardProjectionViewManager</code> 数据。 */
+    /**
+     * 保存 <code>view Manager</code> 对应的 <code>DropwizardProjectionViewManager</code> 数据。
+     */
     private static DropwizardProjectionViewManager viewManager;
 
     /**
@@ -79,7 +85,9 @@ class DropwizardProjectionSchedulerIT {
         viewManager = app.viewManager;
     }
 
-    /** 释放测试资源，调用 <code>viewManager.isRunning</code>、<code>viewManager.stop</code>、<code>scheduler.shutdown</code>。 */
+    /**
+     * 释放测试资源，调用 <code>viewManager.isRunning</code>、<code>viewManager.stop</code>、<code>scheduler.shutdown</code>。
+     */
     @AfterAll
     static void stopDropwizard() {
         if (Objects.nonNull(viewManager) && viewManager.isRunning()) {
@@ -93,7 +101,9 @@ class DropwizardProjectionSchedulerIT {
         }
     }
 
-    /** 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。 */
+    /**
+     * 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。
+     */
     @Test
     void scheduler_schedule_应返回activeHandle_cancel后应inactive() {
         ViewScheduler.ViewScheduleHandle handle = scheduler.schedule(
@@ -106,7 +116,9 @@ class DropwizardProjectionSchedulerIT {
         assertThat(handle.isActive()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void viewManager_start_stop_应管理生命周期() {
         assertThat(viewManager.isRunning()).isFalse();
@@ -122,7 +134,9 @@ class DropwizardProjectionSchedulerIT {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         viewManager.start();
@@ -132,8 +146,8 @@ class DropwizardProjectionSchedulerIT {
     }
 
     /**
-     * \u968f\u673a\u7aef\u53e3\u914d\u7f6e\uff08application/admin \u8fde\u63a5\u5668 port 0 \u2192 \u5185\u6838\u5206\u914d\u7a7a\u95f2\u7aef\u53e3\uff09\uff0c
-     *  \u907f\u514d\u771f\u5b9e Jetty \u542f\u52a8\u649e\u56fa\u5b9a 8080/8081\u3002
+     * 将应用和管理连接器的端口都设为 0，由操作系统分配空闲端口，
+     * 避免 Jetty 启动时与占用 8080 或 8081 的服务冲突。
      *
      * @return 返回表达式 <code>configuration</code>
      */
@@ -154,18 +168,26 @@ class DropwizardProjectionSchedulerIT {
      * {@code Application.run} 内以生产接法调
      * {@link DropwizardProjectionScheduler#create} +
      * {@link DropwizardProjectionViewManager#create}。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class TestApplication extends Application<Configuration> {
 
-        /** 注册任务和取消任务所用的视图调度器。 */
+        /**
+         * 注册任务和取消任务所用的视图调度器。
+         */
         volatile DropwizardProjectionScheduler scheduler;
-        /** 保存 <code>view Manager</code> 对应的 <code>DropwizardProjectionViewManager</code> 数据。 */
+        /**
+         * 保存 <code>view Manager</code> 对应的 <code>DropwizardProjectionViewManager</code> 数据。
+         */
         volatile DropwizardProjectionViewManager viewManager;
 
         /**
          * 执行主流程。
+         *
          * @param configuration configuration 参数。
-         * @param environment environment 参数。
+         * @param environment   environment 参数。
          */
         @Override
         public void run(Configuration configuration, Environment environment) {
@@ -223,14 +245,19 @@ class DropwizardProjectionSchedulerIT {
 
     /**
      * 类型说明。
+     *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 3.0.x
      */
     private static class ProjectionViewStub implements ProjectionView<Object> {
 
-        /** 保存 <code>name</code> 对应的 <code>String</code> 数据。 */
+        /**
+         * 保存 <code>name</code> 对应的 <code>String</code> 数据。
+         */
         private final String name;
-        /** 控制投影任务执行时点的 Cron 表达式。 */
+        /**
+         * 控制投影任务执行时点的 Cron 表达式。
+         */
         private final String cron;
 
         /**
@@ -246,6 +273,7 @@ class DropwizardProjectionSchedulerIT {
 
         /**
          * 获取值。
+         *
          * @return 结果字符串。
          */
         @Override
@@ -255,6 +283,7 @@ class DropwizardProjectionSchedulerIT {
 
         /**
          * 获取值。
+         *
          * @return 结果字符串。
          */
         @Override
@@ -274,6 +303,7 @@ class DropwizardProjectionSchedulerIT {
 
         /**
          * handleEvents() 方法。
+         *
          * @param events 领域事件集合。
          */
         @Override

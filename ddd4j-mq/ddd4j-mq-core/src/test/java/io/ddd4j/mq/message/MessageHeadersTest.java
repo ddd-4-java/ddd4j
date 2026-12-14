@@ -21,13 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
- * 类型说明。
+ * 验证 <code>MessageHeaders</code> 在<code>messageIdHeader</code>等操作中的行为契约。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 class MessageHeadersTest {
 
-    /** \u9a8c\u8bc1<code>MessageHeaders.HEADER_MESSAGE_ID</code> \u7b49\u4e8e <code>MQDeliveryHeaders.MESSAGE_ID</code>\uff0c<code>MessageHeaders.HEADER_MESSAGE_ID</code> \u4e0d\u7b49\u4e8e <code>MessageHeaders.LEGACY_HEADER_MESSAGE_ID</code>\u3002 */
+    /**
+     * 验证<code>MessageHeaders.HEADER_MESSAGE_ID</code> 等于 <code>MQDeliveryHeaders.MESSAGE_ID</code>，<code>MessageHeaders.HEADER_MESSAGE_ID</code> 不等于 <code>MessageHeaders.LEGACY_HEADER_MESSAGE_ID</code>。
+     */
     @Test
     void messageIdHeader_shouldUseTheStableDeliveryContract() {
         assertEquals(MQDeliveryHeaders.MESSAGE_ID, MessageHeaders.HEADER_MESSAGE_ID);

@@ -27,7 +27,7 @@ import java.io.Serial;
  * 作为 {@code payload} 字段附在本 MQ 事件上发送到 MQ Broker。
  * 消费端收到后通过 {@link #payload} 反序列化还原为具体的领域事件子类。
  *
- * <h2>消息结构</h2>
+ * <p><b>消息结构</b></p>
  * <ul>
  *   <li>{@code getTopic()}：事件类型名称（如 {@code "OrderCreatedEvent"}）</li>
  *   <li>{@code getTag()}：固定 {@code "domain-event"}</li>
@@ -41,7 +41,9 @@ import java.io.Serial;
 @Getter
 public class DomainEventCarrier extends MQEvent {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     @Serial
     private static final long serialVersionUID = 1L;
 

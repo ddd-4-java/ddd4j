@@ -35,34 +35,54 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 使用 {@code @TempDir}，可在 macOS / Linux 直接跑通（不再写死 Windows 路径）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class LicenseKitTest {
 
-    /** \u7528\u4e8e\u5173\u8054\u6d4b\u8bd5\u8bb8\u53ef\u8bc1\u6216\u6d4b\u8bd5\u8d26\u53f7\u7684\u4e3b\u9898\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联测试许可证或测试账号的主题标识。
+     */
     private static final String SUBJECT = "ioserver-test";
-    /** \u6253\u5f00\u6d4b\u8bd5\u5bc6\u94a5\u5e93\u7684\u53e3\u4ee4\u3002 */
+    /**
+     * 打开测试密钥库的口令。
+     */
     private static final String STORE_PASS = "a123456";
-    /** \u6784\u9020\u672c\u7ec4\u6d4b\u8bd5\u8f93\u5165\u65f6\u590d\u7528\u7684\u56fa\u5b9a\u6807\u8bc6\u6216\u540d\u79f0\u3002 */
+    /**
+     * 构造本组测试输入时复用的固定标识或名称。
+     */
     private static final String KEY_PASS = "a123456";
-    /** \u6d4b\u8bd5\u7b7e\u53d1\u5bc6\u94a5\u5728 JKS \u4e2d\u7684\u522b\u540d\u3002 */
+    /**
+     * 测试签发密钥在 JKS 中的别名。
+     */
     private static final String PRIVATE_ALIAS = "privateKey";
-    /** \u6d4b\u8bd5\u9a8c\u7b7e\u8bc1\u4e66\u5728 JKS \u4e2d\u7684\u522b\u540d\u3002 */
+    /**
+     * 测试验签证书在 JKS 中的别名。
+     */
     private static final String PUBLIC_ALIAS = "publicCert";
 
-    /** JUnit \u4e3a\u672c\u6b21\u6d4b\u8bd5\u5206\u914d\u7684\u4e34\u65f6\u76ee\u5f55\u3002 */
+    /**
+     * JUnit 为本次测试分配的临时目录。
+     */
     @TempDir
     Path tempDir;
 
-    /** \u6d4b\u8bd5\u4f7f\u7528\u7684\u79c1\u94a5\u5e93\u6587\u4ef6\u8def\u5f84\u3002 */
+    /**
+     * 测试使用的私钥库文件路径。
+     */
     private String privateKeysStorePath;
-    /** \u6d4b\u8bd5\u4f7f\u7528\u7684\u516c\u94a5\u5e93\u6587\u4ef6\u8def\u5f84\u3002 */
+    /**
+     * 测试使用的公钥库文件路径。
+     */
     private String publicKeysStorePath;
-    /** \u6d4b\u8bd5\u751f\u6210\u3001\u5b89\u88c5\u6216\u8bfb\u53d6\u7684\u8bb8\u53ef\u8bc1\u6587\u4ef6\u8def\u5f84\u3002 */
+    /**
+     * 测试生成、安装或读取的许可证文件路径。
+     */
     private String licensePath;
 
     /**
-     * \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>tempDir.resolve()</code>\u3001<code>CacheKit.unregister()</code>\u3001<code>LicenseKeyStoreParam.builder()</code>\u3001<code>result.getPrivateKeysStorePath()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 测试执行前执行 <code>tempDir.resolve()</code>、<code>CacheKit.unregister()</code>、<code>LicenseKeyStoreParam.builder()</code>、<code>result.getPrivateKeysStorePath()</code> 完成资源准备。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @BeforeEach
     void setUp() throws Exception {
@@ -88,13 +108,17 @@ class LicenseKitTest {
         assertThat(result.getPublicKeysStorePath()).isEqualTo(publicKeysStorePath);
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u6ce8\u9500<code>CacheKit</code>\u3002 */
+    /**
+     * 测试后依次注销<code>CacheKit</code>。
+     */
     @AfterEach
     void tearDown() {
         CacheKit.unregister(LicenseCache.BIZ_LICENSE);
     }
 
-    /** \u9a8c\u8bc1<code>generated</code>\u4e3a\u771f\uff0c<code>installed</code>\u4e3a\u771f\uff0c<code>LicenseCache.exists(SUBJECT)</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>generated</code>为真，<code>installed</code>为真，<code>LicenseCache.exists(SUBJECT)</code>为假。
+     */
     @Test
     void shouldGenerateInstallVerifyAndCacheLicenseEndToEnd() {
         // 2. 签发证书
@@ -143,7 +167,9 @@ class LicenseKitTest {
         assertThat(LicenseCache.exists(SUBJECT)).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>verifier.verify()</code>\u4e3a\u5047\uff0c<code>verifier.verifyResult().getStatus()</code> \u7b49\u4e8e <code>LicenseVerificationResult.Status.NOT_INSTALLED</code>\uff0c<code>verifier.isInstalled()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>verifier.verify()</code>为假，<code>verifier.verifyResult().getStatus()</code> 等于 <code>LicenseVerificationResult.Status.NOT_INSTALLED</code>，<code>verifier.isInstalled()</code>为假。
+     */
     @Test
     void shouldReturnFalseWhenNotInstalled() {
         LicenseKit verifier = LicenseKit.of(SUBJECT, PUBLIC_ALIAS, STORE_PASS, licensePath, publicKeysStorePath);
@@ -154,7 +180,9 @@ class LicenseKitTest {
         assertThat(verifier.isInstalled()).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>manager.verify()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>manager.verify()</code>为真。
+     */
     @Test
     void shouldBypassVerifyWhenDisabled() {
         LicenseProperties props = new LicenseProperties();
@@ -170,7 +198,9 @@ class LicenseKitTest {
         assertThat(manager.verify()).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>LicenseCache.exists(SUBJECT)</code>\u4e3a\u771f\uff0c<code>LicenseCache.exists(SUBJECT)</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>LicenseCache.exists(SUBJECT)</code>为真，<code>LicenseCache.exists(SUBJECT)</code>为假。
+     */
     @Test
     void shouldEvictCache() {
         // 预填一个缓存项

@@ -25,18 +25,33 @@ import java.util.Objects;
 
 /**
  * 接入 Spring 应用可选的主体服务，并在关闭时恢复先前的兼容主体入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpringSubjectRegistration implements AutoCloseable {
 
+    /**
+     * 本次装配注册的当前主体提供器。
+     */
     private SubjectProvider registeredSubjectProvider;
+    /**
+     * 本次装配注册的主体数据提供器。
+     */
     private SubjectDataProvider registeredSubjectDataProvider;
+    /**
+     * 注册前的主体提供器，解除注册时用于恢复。
+     */
     private SubjectProvider previousSubjectProvider;
+    /**
+     * 注册前的主体数据提供器，解除注册时用于恢复。
+     */
     private SubjectDataProvider previousSubjectDataProvider;
 
     /**
      * 仅在 Spring 容器提供主体 Bean 时登记 SPI。
      *
-     * @param scope 运行时注册作用域
+     * @param scope    运行时注册作用域
      * @param provider Spring 主体 Bean 的查找入口
      * @return 应用主体提供器，未配置时为空
      */
@@ -51,7 +66,7 @@ public final class SpringSubjectRegistration implements AutoCloseable {
     /**
      * 在 SPI 启动成功后装配兼容的主体和权限数据入口。
      *
-     * @param subjectProvider 应用主体提供器，可为空
+     * @param subjectProvider     应用主体提供器，可为空
      * @param subjectDataProvider 应用权限数据提供器，可为空
      */
     public void installLegacyProviders(SubjectProvider subjectProvider, SubjectDataProvider subjectDataProvider) {

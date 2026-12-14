@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 公开异常构造器同时保留标准码和业务扩展码入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ExceptionCodeOverloadContractTest {
 

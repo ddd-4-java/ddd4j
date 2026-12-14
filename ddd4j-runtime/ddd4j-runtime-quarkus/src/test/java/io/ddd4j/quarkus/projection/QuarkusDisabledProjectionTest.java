@@ -15,6 +15,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 旧配置表达式和禁用值必须保持原生语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusDisabledProjectionTest.Profile.class)
@@ -43,6 +46,9 @@ class QuarkusDisabledProjectionTest {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Profile implements QuarkusTestProfile {
         /**

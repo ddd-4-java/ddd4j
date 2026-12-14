@@ -25,47 +25,68 @@ import java.util.Objects;
 
 /**
  * Stable HTTP representation that keeps the domain model independent of JSON concerns.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class GoodsResponse {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u793a\u4f8b\u5546\u54c1\u7684\u4e3b\u952e\u3002 */
+    /**
+     * 示例商品的主键。
+     */
     private final Long id;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+    /**
+     * 当前请求或结果使用的业务编码。
+     */
     private final String code;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+    /**
+     * 当前请求或结果使用的显示名称。
+     */
     private final String name;
 
-    /** \u5546\u54c1\u793a\u4f8b\u4f7f\u7528\u7684\u9500\u552e\u4ef7\u683c\u3002 */
+    /**
+     * 商品示例使用的销售价格。
+     */
     private final BigDecimal price;
 
-    /** \u793a\u4f8b\u5546\u54c1\u53ef\u7528\u7684\u5e93\u5b58\u6570\u91cf\u3002 */
+    /**
+     * 示例商品可用的库存数量。
+     */
     private final Integer stock;
 
-    /** \u5f53\u524d\u5546\u54c1\u3001\u8d26\u53f7\u6216\u6743\u9650\u8bb0\u5f55\u7684\u4e1a\u52a1\u72b6\u6001\u3002 */
+    /**
+     * 当前商品、账号或权限记录的业务状态。
+     */
     private final GoodsStatus status;
 
-    /** \u5546\u54c1\u521b\u5efa\u65f6\u95f4\u3002 */
+    /**
+     * 商品创建时间。
+     */
     private final LocalDateTime createTime;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u66f4\u65b0\u793a\u4f8b\u5546\u54c1\u7684\u65f6\u95f4\u3002 */
+    /**
+     * 最近一次更新示例商品的时间。
+     */
     private final LocalDateTime updateTime;
 
     /**
-     * 初始化 <code>GoodsResponse</code> 使用的 <code>id</code>、<code>code</code>、<code>name</code>、<code>price</code>、<code>stock</code>。
+     * 从商品的对外可见属性构造 HTTP 响应。
      *
-     * @param id \u5546\u54c1\u6807\u8bc6
-     * @param code \u5546\u54c1\u7f16\u7801
-     * @param name \u5546\u54c1\u540d\u79f0
-     * @param price \u5546\u54c1\u4ef7\u683c
-     * @param stock \u5e93\u5b58\u6570\u91cf
-     * @param status \u5546\u54c1\u72b6\u6001
-     * @param createTime \u521b\u5efa\u65f6\u95f4
-     * @param updateTime \u66f4\u65b0\u65f6\u95f4
+     * @param id         商品标识
+     * @param code       商品编码
+     * @param name       商品名称
+     * @param price      商品价格
+     * @param stock      库存数量
+     * @param status     商品状态
+     * @param createTime 创建时间
+     * @param updateTime 更新时间
      */
     @JsonCreator()
     public GoodsResponse(@JsonProperty("id") Long id, @JsonProperty("code") String code, @JsonProperty("name") String name, @JsonProperty("price") BigDecimal price, @JsonProperty("stock") Integer stock, @JsonProperty("status") GoodsStatus status, @JsonProperty("createTime") LocalDateTime createTime, @JsonProperty("updateTime") LocalDateTime updateTime) {
@@ -80,57 +101,91 @@ public final class GoodsResponse {
     }
 
     /**
-     * @param goods \u5546\u54c1\u9886\u57df\u5bf9\u8c61
-     * @return \u5546\u54c1 HTTP \u54cd\u5e94
+     * 将商品领域对象转换为 HTTP 响应。
+     *
+     * @param goods 商品领域对象
+     * @return 商品 HTTP 响应
      */
     public static GoodsResponse from(Goods goods) {
         Goods source = Objects.requireNonNull(goods, "goods must not be null");
         return new GoodsResponse(source.id(), source.getCode(), source.getName(), source.getPrice(), source.getStock(), source.getStatus(), source.getCreateTime(), source.getUpdateTime());
     }
 
-    /** @return \u5546\u54c1\u6807\u8bc6 */
+    /**
+     * 获取商品标识。
+     *
+     * @return 商品标识
+     */
     @JsonProperty("id")
     public Long id() {
         return id;
     }
 
-    /** @return \u5546\u54c1\u7f16\u7801 */
+    /**
+     * 获取商品编码。
+     *
+     * @return 商品编码
+     */
     @JsonProperty("code")
     public String code() {
         return code;
     }
 
-    /** @return \u5546\u54c1\u540d\u79f0 */
+    /**
+     * 获取商品名称。
+     *
+     * @return 商品名称
+     */
     @JsonProperty("name")
     public String name() {
         return name;
     }
 
-    /** @return \u5546\u54c1\u4ef7\u683c */
+    /**
+     * 获取商品价格。
+     *
+     * @return 商品价格
+     */
     @JsonProperty("price")
     public BigDecimal price() {
         return price;
     }
 
-    /** @return \u5e93\u5b58\u6570\u91cf */
+    /**
+     * 获取库存数量。
+     *
+     * @return 库存数量
+     */
     @JsonProperty("stock")
     public Integer stock() {
         return stock;
     }
 
-    /** @return \u5546\u54c1\u72b6\u6001 */
+    /**
+     * 获取商品状态。
+     *
+     * @return 商品状态
+     */
     @JsonProperty("status")
     public GoodsStatus status() {
         return status;
     }
 
-    /** @return \u521b\u5efa\u65f6\u95f4 */
+    /**
+     * 获取创建时间。
+     *
+     * @return 创建时间
+     */
     @JsonProperty("createTime")
     public LocalDateTime createTime() {
         return createTime;
     }
 
-    /** @return \u66f4\u65b0\u65f6\u95f4 */
+    /**
+     * 获取更新时间。
+     *
+     * @return 更新时间
+     */
     @JsonProperty("updateTime")
     public LocalDateTime updateTime() {
         return updateTime;

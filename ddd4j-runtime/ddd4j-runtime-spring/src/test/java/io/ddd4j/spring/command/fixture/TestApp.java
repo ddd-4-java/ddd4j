@@ -15,14 +15,19 @@
 package io.ddd4j.spring.command.fixture;
 
 import io.ddd4j.spring.config.SpringCommandConfig;
-import org.springframework.context.annotation.Import;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 import org.springframework.transaction.PlatformTransactionManager;
 
-/** 使用显式命令配置和事务管理器，让样例执行器在真实 Spring 代理内运行。 */
+/**
+ * 使用显式命令配置和事务管理器，让样例执行器在真实 Spring 代理内运行。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Import(SpringCommandConfig.class)
 @SpringBootConfiguration
 @EnableAutoConfiguration

@@ -42,15 +42,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
+ * 通过 <code>resetOpenTelemetry()</code>、<code>SdkTracerProvider.builder()</code>、<code>SimpleSpanProcessor.create()</code> 验证 <code>Ddd4jJavalinOtelScope</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class Ddd4jJavalinOtelScopeTest {
 
     /**
-     * \u8c03\u7528 <code>GlobalOpenTelemetry.resetForTest()</code>\u3001<code>Ddd4jOtel.class.getDeclaredField()</code>\u3001<code>field.setAccessible()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 调用 <code>GlobalOpenTelemetry.resetForTest()</code>、<code>Ddd4jOtel.class.getDeclaredField()</code>、<code>field.setAccessible()</code> 执行当前夹具操作。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     private static void resetOpenTelemetry() throws Exception {
         GlobalOpenTelemetry.resetForTest();
@@ -65,8 +67,9 @@ class Ddd4jJavalinOtelScopeTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>connection.getResponseCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>activeAfterDdd4jCompletion.get()</code>\u4e3a\u5047\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>connection.getResponseCode()</code> 等于 <code>200</code>，<code>activeAfterDdd4jCompletion.get()</code>为假。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void requestCompletionMustCloseOtelScope() throws Exception {

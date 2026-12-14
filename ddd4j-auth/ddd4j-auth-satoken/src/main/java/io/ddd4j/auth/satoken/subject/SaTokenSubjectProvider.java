@@ -26,6 +26,7 @@ import io.ddd4j.core.subject.SubjectProvider;
  * 多账号体系场景重写 {@link #getSubject(String)} 返回对应 {@link StpLogic} 包装的 Subject。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SaTokenSubjectProvider implements SubjectProvider {
 
@@ -40,12 +41,12 @@ public class SaTokenSubjectProvider implements SubjectProvider {
     }
 
     /**
-     * \u6309\u8d26\u53f7\u4f53\u7cfb\u83b7\u53d6 Subject\uff08\u5bf9\u9f50 Sa-Token {@code SaManager.getStpLogic(loginType)}\uff09\u3002
+     * 按账号体系获取 Subject（对齐 Sa-Token {@code SaManager.getStpLogic(loginType)}）。
      *
-     *  <p>\u672c\u5b9e\u73b0\u8fd4\u56de\u7684 Subject \u5185\u90e8\u4f1a\u6309 realm \u9009\u62e9\u5bf9\u5e94\u7684 StpLogic\u3002
+     * <p>返回绑定指定账号体系的 Subject。
      *
-     * @param realm \u8981\u53d6\u5f97\u4e3b\u4f53\u7684\u8ba4\u8bc1\u57df
-     * @return \u7ed1\u5b9a\u6307\u5b9a\u8ba4\u8bc1\u57df\u7684\u4e3b\u4f53
+     * @param realm 要取得主体的认证域
+     * @return 绑定指定认证域的主体
      */
     @Override
     public Subject getSubject(String realm) {

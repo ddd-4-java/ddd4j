@@ -18,10 +18,15 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 使用原生 Shiro Realm、Servlet Subject 绑定及 finally 恢复上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class ShiroConfiguration implements WebMvcConfigurer {
     /**
+     * 获取独立演示安全管理器。
+     *
      * @return 独立演示安全管理器；关闭时释放原生资源
      */
     @Bean(destroyMethod = "destroy")
@@ -31,6 +36,8 @@ public class ShiroConfiguration implements WebMvcConfigurer {
         return new DefaultWebSecurityManager(new IniRealm(ini));
     }
     /**
+     * 创建负责绑定和释放请求主体的 Shiro 过滤器。
+     *
      * @param manager 原生安全管理器
      * @return 真正创建及释放请求 Subject 的 Shiro 过滤器
      */

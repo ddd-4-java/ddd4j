@@ -39,13 +39,17 @@ import java.lang.annotation.*;
 public @interface DomainEntity {
 
     /**
-     * 执行 <code>aggregate Root</code> 对应的处理。
+     * 判断当前实体是否声明为聚合根。
      *
-     * @return \u662f\u5426\u6807\u8bb0\u805a\u5408\u6839
+     * @return 是否标记聚合根
      */
     boolean aggregateRoot() default false;
 
-    /** @return Spring \u7ec4\u4ef6\u540d\u79f0\uff1b\u7a7a\u5b57\u7b26\u4e32\u8868\u793a\u4f7f\u7528\u9ed8\u8ba4\u540d\u79f0 */
+    /**
+     * 获取 Spring 组件名称。
+     *
+     * @return Spring 组件名称；空字符串表示使用默认名称
+     */
     @AliasFor(annotation = Component.class, attribute = "value")
     String value() default "";
 }

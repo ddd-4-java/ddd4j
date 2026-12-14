@@ -29,25 +29,32 @@ import java.util.*;
  * 基于 Jedis 客户端的 Redis Stream 操作实现。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class JedisRedisStreamOperations implements RedisStreamOperations {
 
-    /** \u6267\u884c Redis Stream \u64cd\u4f5c\u7684 Jedis \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 执行 Redis Stream 操作的 Jedis 客户端。
+     */
     private final UnifiedJedis jedis;
 
     /**
-     * \u521b\u5efa Jedis Stream \u64cd\u4f5c\u9002\u914d\u5668\u3002
-     * @param jedis Jedis \u5ba2\u6237\u7aef
+     * 创建 Jedis Stream 操作适配器。
+     *
+     * @param jedis Jedis 客户端
      */
     public JedisRedisStreamOperations(UnifiedJedis jedis) {
         this.jedis = Objects.requireNonNull(jedis, "jedis");
     }
 
     /**
-     * add() 方法。
-     * @param stream 字符串参数。
-     * @param fields 字段列表。
-     * @return 结果字符串。
+     * 向 Redis Stream 添加消息。
+     *
+     * <p>Jedis 实现调用 <code>jedis.xadd(stream, XAddParams.xAddParams().id(StreamEntryID.NEW_ENTRY), fields).toString()</code>。</p>
+     *
+     * @param stream Stream 名称
+     * @param fields 消息字段
+     * @return 实际返回<code>jedis.xadd(stream, XAddParams.xAddParams().id(StreamEntryID.NEW_ENTRY), fields).toString()</code>
      */
     @Override
     public String add(String stream, Map<String, String> fields) {
@@ -55,9 +62,12 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
     }
 
     /**
-     * 创建对象。
-     * @param stream 字符串参数。
-     * @param group 消费组。
+     * 创建 Redis Stream 消费者组。
+     *
+     * <p>Jedis 实现调用 <code>jedis.xgroupCreate(stream, group, StreamEntryID.XGROUP_LAST_ENTRY, true)</code>。</p>
+     *
+     * @param stream Stream 名称
+     * @param group  消费者组名
      */
     @Override
     public void createGroup(String stream, String group) {
@@ -75,11 +85,11 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
      *
      * <p>Jedis 实现调用 <code>XReadGroupParams.xReadGroupParams().count(count).block(blockMillis)</code>。</p>
      *
-     * @param group 消费者组名
-     * @param consumer 消费者名称
-     * @param count 每次读取的最大条数
+     * @param group       消费者组名
+     * @param consumer    消费者名称
+     * @param count       每次读取的最大条数
      * @param blockMillis 阻塞等待毫秒数
-     * @param streams 要读取的 Stream 集合
+     * @param streams     要读取的 Stream 集合
      * @return 实际返回<code>result</code>
      */
     @Override
@@ -110,10 +120,13 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
     }
 
     /**
-     * ack() 方法。
-     * @param stream 字符串参数。
-     * @param group 消费组。
-     * @param entryId 字符串参数。
+     * 确认本次投递或将已处理的位置通知 broker。
+     *
+     * <p>Jedis 实现调用 <code>jedis.xack(stream, group, new StreamEntryID(entryId))</code>。</p>
+     *
+     * @param stream  Stream 名称
+     * @param group   消费者组名
+     * @param entryId 消息条目 ID
      */
     @Override
     public void ack(String stream, String group, String entryId) {
@@ -121,8 +134,9 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
     }
 
     /**
-     * nativeClient() 方法。
-     * @return 结果对象。
+     * 返回此适配器持有的原生客户端。
+     *
+     * @return 底层客户端实例
      */
     @Override
     public Object nativeClient() {
@@ -130,7 +144,7 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
     }
 
     /**
-     * 关闭并释放资源。
+     * 关闭当前操作对象使用的 Jedis 客户端。
      */
     @Override
     public void close() {

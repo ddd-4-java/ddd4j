@@ -12,6 +12,9 @@ import java.util.Map;
 
 /**
  * 原生会话、主体和权限入口；演示凭证不是生产账号体系。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/auth")
 @ApplicationScoped
@@ -24,6 +27,8 @@ public class AuthenticationResource {
     NativeAuth auth;
 
     /**
+     * 校验演示凭证并建立原生会话。
+     *
      * @param login 演示账号凭证
      * @return 原生会话令牌
      */
@@ -35,6 +40,8 @@ public class AuthenticationResource {
     }
 
     /**
+     * 查询本次请求已认证的主体。
+     *
      * @return 已认证主体
      */
     @GET
@@ -44,6 +51,8 @@ public class AuthenticationResource {
     }
 
     /**
+     * 校验资源权限后返回受保护的内容。
+     *
      * @param permission 所需权限
      * @return 授权资源
      */
@@ -57,6 +66,8 @@ public class AuthenticationResource {
     }
 
     /**
+     * 注销当前登录会话。
+     *
      * @return 退出确认
      */
     @POST
@@ -68,6 +79,9 @@ public class AuthenticationResource {
 
     /**
      * 登录输入。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class Login {

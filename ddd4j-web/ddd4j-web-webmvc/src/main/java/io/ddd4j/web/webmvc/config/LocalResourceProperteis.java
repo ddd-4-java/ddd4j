@@ -22,6 +22,9 @@ import java.util.Map;
 /**
  * 本地资源配置属性。
  * <p>用于配置本地静态资源的存储路径和映射关系。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class LocalResourceProperteis {

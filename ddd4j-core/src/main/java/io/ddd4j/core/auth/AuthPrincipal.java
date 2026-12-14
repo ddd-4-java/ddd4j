@@ -33,6 +33,7 @@ import java.util.*;
  * 通过 {@link io.ddd4j.core.subject.Subject#getPrincipal()} 获取当前会话的认证主体实例。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Accessors(chain = true)
 @Data
@@ -144,11 +145,12 @@ public class AuthPrincipal implements Serializable {
     private String userAgent;
 
     /**
-     * 角色对（RolePair），描述用户持有的单个角色及其验证要求。
+     * 角色标识对。
      *
-     * <p>承载角色的标识、编码、名称以及该角色是否需要多因子验证等信息。
+     * <p>封装角色的 Id、唯一编码、名称以及是否需要多因子验证等标识信息。
      *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Accessors(chain = true)
     @Data

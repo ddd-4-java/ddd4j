@@ -34,9 +34,9 @@ import java.lang.annotation.*;
 public @interface DomainEntity {
 
     /**
-     * \u662f\u5426\u662f\u805a\u5408\u6839
+     * 是否是聚合根。
      *
-     * @return \u662f\u805a\u5408\u6839\u65f6\u4e3a true
+     * @return 是聚合根时为 true
      */
     boolean aggregateRoot() default false;
 }

@@ -58,7 +58,9 @@ import java.util.Objects;
 @Slf4j
 public class GuiceJdbcProjectionModule extends AbstractModule {
 
-    /** \u6267\u884c\u6295\u5f71\u4f4d\u70b9 SQL \u7684 JDBC \u6570\u636e\u6e90\u3002 */
+    /**
+     * 执行投影位点 SQL 的 JDBC 数据源。
+     */
     private final DataSource dataSource;
 
     /**
@@ -71,7 +73,7 @@ public class GuiceJdbcProjectionModule extends AbstractModule {
     }
 
     /**
-     * configure() 方法。
+     * 配置 JDBC 投影位点存储及其数据源。
      */
     @Override
     protected void configure() {

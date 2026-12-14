@@ -38,16 +38,25 @@ import java.util.Objects;
  * <p>原生应用传入与 Shiro Realm 共享的仓储和 RBAC 服务。独立使用时，本模块创建内存仓储与演示数据。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthModule extends AbstractModule {
 
-    /** \u8bfb\u53d6\u548c\u4fdd\u5b58\u7528\u6237\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取和保存用户的仓储。
+     */
     private final InMemoryUserRepository userRepository;
-    /** \u8bfb\u53d6\u548c\u4fdd\u5b58\u89d2\u8272\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取和保存角色的仓储。
+     */
     private final InMemoryRoleRepository roleRepository;
-    /** \u67e5\u8be2\u548c\u7ef4\u62a4\u6743\u9650\u5b9a\u4e49\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 查询和维护权限定义的仓储。
+     */
     private final InMemoryPermissionRepository permissionRepository;
-    /** \u6267\u884c\u57fa\u4e8e\u89d2\u8272\u7684\u6388\u6743\u4e0e\u5206\u914d\u64cd\u4f5c\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 执行基于角色的授权与分配操作的应用服务。
+     */
     private final RbacService rbacService;
 
     /**
@@ -80,10 +89,11 @@ public class AuthModule extends AbstractModule {
     }
 
     /**
-     * \u4fdd\u5b58\u6784\u5efa\u8ba4\u8bc1\u4e0e\u6388\u6743\u7ec4\u4ef6\u9700\u8981\u7684\u793a\u4f8b\u4ed3\u50a8\u3002
-     * @param userRepository \u5f53\u524d\u793a\u4f8b\u4f7f\u7528\u7684\u5185\u5b58\u7528\u6237\u4ed3\u50a8
-     * @param roleRepository \u5f53\u524d\u793a\u4f8b\u4f7f\u7528\u7684\u5185\u5b58\u89d2\u8272\u4ed3\u50a8
-     * @param permissionRepository \u5f53\u524d\u793a\u4f8b\u4f7f\u7528\u7684\u5185\u5b58\u6743\u9650\u4ed3\u50a8
+     * 保存构建认证与授权组件需要的示例仓储。
+     *
+     * @param userRepository       当前示例使用的内存用户仓储
+     * @param roleRepository       当前示例使用的内存角色仓储
+     * @param permissionRepository 当前示例使用的内存权限仓储
      */
     private AuthModule(InMemoryUserRepository userRepository,
                        InMemoryRoleRepository roleRepository,
@@ -93,7 +103,9 @@ public class AuthModule extends AbstractModule {
         RbacConfig.initSeedData(rbacService);
     }
 
-    /** \u4e3a\u5f53\u524d\u8ba4\u8bc1\u793a\u4f8b\u5b89\u88c5\u7528\u6237\u3001\u89d2\u8272\u3001\u6743\u9650\u53ca\u4e3b\u4f53\u76f8\u5173 Guice \u7ed1\u5b9a\u3002 */
+    /**
+     * 为当前认证示例安装用户、角色、权限及主体相关 Guice 绑定。
+     */
     @Override
     protected void configure() {
         // ========================= RBAC 模块 =========================

@@ -13,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>tasks.add()</code>、<code>handles.add()</code>、<code>service.updateProjectionPosition()</code> 验证 <code>DefaultViewManager</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultViewManagerTest {
     /**
@@ -189,6 +192,9 @@ class DefaultViewManagerTest {
 
     /**
      * 实现 <code>ViewScheduleHandle</code>，供测试调用 <code>cancel()</code>、<code>isActive()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Handle implements ViewScheduler.ViewScheduleHandle {
         /**

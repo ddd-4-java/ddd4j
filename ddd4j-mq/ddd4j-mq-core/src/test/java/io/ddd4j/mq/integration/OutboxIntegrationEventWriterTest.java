@@ -39,12 +39,24 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 验证版本化集成事件与 Outbox 写入的元数据、持久化和脱敏契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class OutboxIntegrationEventWriterTest {
 
+    /**
+     * 作为领域事件来源的测试聚合标识。
+     */
     private static final TestAggregateRootId ROOT = new TestAggregateRootId("order-1");
+    /**
+     * 核对序列化契约所用的 JSON 映射器。
+     */
     private static final ObjectMapper MAPPER = JsonMapper.builder().findAndAddModules().build();
 
+    /**
+     * 写入事件时使用稳定的协议元数据和版本，避免暴露 Java 类型名。
+     */
     @Test
     void shouldWriteVersionedEventWithStableMetadataInsteadOfJavaType() {
         MQOutboxStore store = Mockito.mock(MQOutboxStore.class);
@@ -73,6 +85,11 @@ class OutboxIntegrationEventWriterTest {
                 .doesNotContain(TestDomainEvent.class.getName());
     }
 
+    /**
+     * 事件信封不可变、可经 JSON 传递并拒绝非法协议字段。
+     *
+     * @throws Exception 对事件信封进行 JSON 往返转换失败时
+     */
     @Test
     void envelopeMustBeImmutableJsonPortableAndRejectInvalidContract() throws Exception {
         IntegrationEventEnvelope envelope = envelope();
@@ -111,6 +128,11 @@ class OutboxIntegrationEventWriterTest {
                 .hasMessageContaining("eventType");
     }
 
+    /**
+     * 为领域事件构造可对外传输的消息信封。
+     *
+     * @return 包含事件标识和协议元数据的集成事件
+     */
     private static IntegrationEventEnvelope envelope() {
         return IntegrationEventEnvelope.builder()
                 .fromDomainEvent(domainEvent())
@@ -121,6 +143,11 @@ class OutboxIntegrationEventWriterTest {
                 .build();
     }
 
+    /**
+     * 创建用于检查集成事件协议的领域事件。
+     *
+     * @return 带来源标识的领域事件
+     */
     private static TestDomainEvent domainEvent() {
         TestDomainEvent parent = new TestDomainEvent(ROOT);
         TestDomainEvent event = new TestDomainEvent(ROOT, parent);
@@ -130,12 +157,26 @@ class OutboxIntegrationEventWriterTest {
 
     /**
      * 带因果关系的测试领域事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestDomainEvent extends DomainEvent<TestAggregateRootId> {
+        /**
+         * 将测试事件关联到来源聚合。
+         *
+         * @param root 事件的来源聚合标识
+         */
         private TestDomainEvent(TestAggregateRootId root) {
             super(new EntityIdPath(root));
         }
 
+        /**
+         * 将测试事件关联到来源聚合。
+         *
+         * @param root   事件的来源聚合标识
+         * @param parent 建立因果关系的前序事件
+         */
         private TestDomainEvent(TestAggregateRootId root, TestDomainEvent parent) {
             super(new EntityIdPath(root), parent);
         }
@@ -143,25 +184,54 @@ class OutboxIntegrationEventWriterTest {
 
     /**
      * 测试用聚合标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
+        /**
+         * 组合类型化聚合标识所用的实体类型。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
+        /**
+         * 用于标识往返转换的原始键值。
+         */
         private final String value;
 
+        /**
+         * 保存可用于事件序列化的测试标识。
+         *
+         * @param value 测试聚合的标识值
+         */
         private TestAggregateRootId(String value) {
             this.value = value;
         }
 
+        /**
+         * 读取标识所属的实体类型。
+         *
+         * @return 用于区分不同实体的类型
+         */
         @Override
         public EntityType getType() {
             return TYPE;
         }
 
+        /**
+         * 读取不含类型前缀的实体键。
+         *
+         * @return 标识的业务值
+         */
         @Override
         public String asString() {
             return value;
         }
 
+        /**
+         * 将实体类型和业务键组合为可持久化的标识。
+         *
+         * @return 带类型前缀的完整标识
+         */
         @Override
         public String asTypedString() {
             return TYPE.asString() + ":" + value;

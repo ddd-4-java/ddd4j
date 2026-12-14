@@ -27,16 +27,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link DomainModelHelper} 映射隔离测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DomainModelHelperTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>DomainModelHelper.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>DomainModelHelper.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         DomainModelHelper.clear();
     }
 
-    /** \u9a8c\u8bc1<code>mysqlMapping.getPoColumn("status")</code> \u7b49\u4e8e <code>"mysql_status"</code>\uff0c<code>jpaMapping.getPoColumn("status")</code> \u7b49\u4e8e <code>"jpa_status"</code>\u3002 */
+    /**
+     * 验证<code>mysqlMapping.getPoColumn("status")</code> 等于 <code>"mysql_status"</code>，<code>jpaMapping.getPoColumn("status")</code> 等于 <code>"jpa_status"</code>。
+     */
     @Test
     void mappingCacheShouldBeIsolatedByPersistenceType() {
         DomainModelInfo<Order> mysqlMapping = DomainModelHelper.getModelInfo(
@@ -48,7 +53,9 @@ class DomainModelHelperTest {
         assertThat(jpaMapping.getPoColumn("status")).isEqualTo("jpa_status");
     }
 
-    /** \u9a8c\u8bc1<code>properties</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"status"</code>\u3002 */
+    /**
+     * 验证<code>properties</code> 按顺序仅包含 <code>"status"</code>。
+     */
     @Test
     void metadataShouldExcludeStaticTransientAndSyntheticFields() {
         DomainModelInfo<Order> mapping = DomainModelHelper.getModelInfo(Order.class);
@@ -60,7 +67,9 @@ class DomainModelHelperTest {
         assertThat(properties).containsExactly("status");
     }
 
-    /** \u9a8c\u8bc1<code>mysqlAgain</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>mysql</code>\uff0c<code>jpa</code> \u6307\u5411\u4e0d\u540c\u5b9e\u4f8b <code>mysql</code>\u3002 */
+    /**
+     * 验证<code>mysqlAgain</code> 指向同一实例 <code>mysql</code>，<code>jpa</code> 指向不同实例 <code>mysql</code>。
+     */
     @Test
     void cacheShouldReuseMappingByContextAndRemoveAllContextsForModel() {
         DomainModelInfo<Order> mysql = DomainModelHelper.getModelInfo(
@@ -81,7 +90,9 @@ class DomainModelHelperTest {
                 property -> "new_" + property)).isNotSameAs(jpa);
     }
 
-    /** \u9a8c\u8bc1<code>DomainModelHelper.getModelInfo(null)</code>\u4e3a\u7a7a\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>DomainModelHelper.getModelInfo(null)</code>为空，被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void invalidModelShouldReturnNullAndMissingPersistenceTypeShouldFail() {
         assertThat(DomainModelHelper.getModelInfo(null)).isNull();
@@ -93,25 +104,40 @@ class DomainModelHelperTest {
 
     /**
      * 订单领域模型测试夹具，包含静态、瞬态与普通字段以验证元数据过滤。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order {
 
-        /** \u6784\u9020\u672c\u7ec4\u6d4b\u8bd5\u8f93\u5165\u65f6\u590d\u7528\u7684\u56fa\u5b9a\u6807\u8bc6\u6216\u540d\u79f0\u3002 */
+        /**
+         * 构造本组测试输入时复用的固定标识或名称。
+         */
         private static final String TYPE = "ORDER";
-        /** \u6d4b\u8bd5\u8bb0\u5f55\u7684\u6846\u67b6\u8fd0\u884c\u6216\u5173\u95ed\u72b6\u6001\u3002 */
+        /**
+         * 测试记录的框架运行或关闭状态。
+         */
         private transient String runtimeState;
-        /** \u6d4b\u8bd5\u66ff\u8eab\u8fd4\u56de\u3001\u6a21\u62df\u6216\u6355\u83b7\u7684\u72b6\u6001\u3002 */
+        /**
+         * 测试替身返回、模拟或捕获的状态。
+         */
         private String status;
     }
 
     /**
      * 关系型持久化对象测试夹具，用于区分按持久化类型隔离的映射缓存。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class MysqlOrderPO {
     }
 
     /**
      * 对象关系映射实体测试夹具，用于区分按持久化类型隔离的映射缓存。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class JpaOrderEntity {
     }

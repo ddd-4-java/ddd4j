@@ -33,9 +33,18 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * 显式 Spring 可靠投递装配入口，业务需提供 JPA、事务和 Broker 原生发送端口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpringMQDeliveryConfig implements DeferredImportSelector {
 
+    /**
+     * 返回消息可靠投递需要导入的配置类名。
+     *
+     * @param metadata 触发当前装配步骤的注解元数据
+     * @return Spring 装配投递组件所需的配置类
+     */
     @Override
     public String[] selectImports(AnnotationMetadata metadata) {
         return new String[]{DeliveryConfiguration.class.getName()};
@@ -43,6 +52,9 @@ public final class SpringMQDeliveryConfig implements DeferredImportSelector {
 
     /**
      * 只负责容器接线，不创建内存 Outbox 或伪造 Broker。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     public static class DeliveryConfiguration {

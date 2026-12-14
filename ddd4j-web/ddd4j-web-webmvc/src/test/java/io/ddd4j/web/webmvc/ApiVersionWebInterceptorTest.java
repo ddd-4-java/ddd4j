@@ -48,6 +48,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>对应规格 Scenario（版本上下文注入）：WebMVC 注入业务处理器可读 API 版本、未接线零影响；
  * 以及 API 版本解析的非法值拒绝在 MVC 链路上的 4xx 表现。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ApiVersionWebInterceptorTest {
 
@@ -286,6 +289,9 @@ class ApiVersionWebInterceptorTest {
     /**
      * 版本探针控制器：从 {@link Ddd4jWebMvcInterceptor#CONTEXT_ATTRIBUTE} 读取完整请求上下文，
      * 回显解析出的 API 版本（未接线时回显 {@code absent}）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     static class VersionProbeController {

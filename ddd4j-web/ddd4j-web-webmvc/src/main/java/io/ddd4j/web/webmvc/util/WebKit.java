@@ -36,6 +36,7 @@ import java.util.Objects;
  * <p>提供请求头获取、Cookie 操作、JSON 渲染和设备 ID 解析等实用方法。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class WebKit {

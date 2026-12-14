@@ -13,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 在真实 Quarkus 容器中验证读侧管理器的启动和停止事件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(QuarkusRuntimeLifecycleTest.LegacyCronProfile.class)
@@ -56,7 +59,12 @@ class QuarkusRuntimeLifecycleTest {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 使用独立的 Quarkus 测试容器，避免关闭事件停止其他套件中的投影。 */
+    /**
+     * 使用独立的 Quarkus 测试容器，避免关闭事件停止其他套件中的投影。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static class LegacyCronProfile extends QuarkusExplicitCronTest.Profile {
     }
 }

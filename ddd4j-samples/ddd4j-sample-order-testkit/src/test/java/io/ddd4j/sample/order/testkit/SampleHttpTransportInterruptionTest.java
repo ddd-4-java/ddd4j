@@ -1,7 +1,7 @@
 package io.ddd4j.sample.order.testkit;
 
-import io.ddd4j.kit.lang.StrKit;
 import com.sun.net.httpserver.HttpServer;
+import io.ddd4j.kit.lang.StrKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,16 +20,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 真实 HTTP 调用在中断前后保持原生异常与线程标记。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleHttpTransportInterruptionTest {
-    /** \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u672c\u5730 HTTP \u670d\u52a1\u3002 */
+    /**
+     * 当前测试使用的本地 HTTP 服务。
+     */
     private HttpServer server;
-    /** \u5f53\u524d\u6d4b\u8bd5\u670d\u52a1\u7684 HTTP \u8bf7\u6c42\u5730\u5740\u3002 */
+    /**
+     * 当前测试服务的 HTTP 请求地址。
+     */
     private String url;
 
     /**
-     * \u542f\u52a8\u4f7f\u7528\u52a8\u6001\u672c\u5730\u7aef\u53e3\u7684 HTTP \u6d4b\u8bd5\u670d\u52a1\u3002
-     * @throws IOException \u65e0\u6cd5\u7ed1\u5b9a\u6216\u542f\u52a8\u672c\u5730 HTTP \u670d\u52a1
+     * 启动使用动态本地端口的 HTTP 测试服务。
+     *
+     * @throws IOException 无法绑定或启动本地 HTTP 服务
      */
     @BeforeEach
     void startServer() throws IOException {
@@ -42,13 +50,17 @@ class SampleHttpTransportInterruptionTest {
         url = "http://127.0.0.1:" + server.getAddress().getPort();
     }
 
-    /** \u5173\u95ed\u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u7684 HTTP \u670d\u52a1\u3002 */
+    /**
+     * 关闭当前测试启动的 HTTP 服务。
+     */
     @AfterEach
     void stopServer() {
         server.stop(0);
     }
 
-    /** \u9a8c\u8bc1\u5916\u90e8\u4f20\u8f93\u5165\u53e3\u5c06\u4e2d\u65ad\u62a5\u544a\u4e3a I/O \u5f02\u5e38\u5e76\u6062\u590d\u7ebf\u7a0b\u4e2d\u65ad\u6807\u8bb0\u3002 */
+    /**
+     * 验证外部传输入口将中断报告为 I/O 异常并恢复线程中断标记。
+     */
     @Test
     void nativePublicTransportConvertsInterruptionToIoAndRestoresFlag() {
         Thread.currentThread().interrupt();
@@ -63,8 +75,9 @@ class SampleHttpTransportInterruptionTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u5bf9\u7aef\u5c1a\u672a\u54cd\u5e94\u65f6\u4e2d\u65ad\u8c03\u7528\u65b9\u4f1a\u5173\u95ed\u6d3b\u52a8\u8fde\u63a5\u3002
-     * @throws Exception \u6d4b\u8bd5\u8fde\u63a5\u3001\u7b49\u5f85\u6216\u7ebf\u7a0b\u7ed3\u679c\u83b7\u53d6\u5931\u8d25
+     * 验证对端尚未响应时中断调用方会关闭活动连接。
+     *
+     * @throws Exception 测试连接、等待或线程结果获取失败
      */
     @Test
     void interruptClosesActiveConnectionBeforeThePeerResponds() throws Exception {
@@ -117,7 +130,11 @@ class SampleHttpTransportInterruptionTest {
         }
     }
 
-    /** 验证已接收响应头、正文尚未写出时仍保留原始中断原因和线程标记。 */
+    /**
+     * 验证已接收响应头、正文尚未写出时仍保留原始中断原因和线程标记。
+     *
+     * @throws Exception 启动本地服务或等待请求线程退出失败时
+     */
     @Test
     void interruptPreservesCauseWhileReadingResponseBody() throws Exception {
         CountDownLatch headersSent = new CountDownLatch(1);

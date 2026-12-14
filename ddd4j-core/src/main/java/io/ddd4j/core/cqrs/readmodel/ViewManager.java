@@ -19,7 +19,7 @@ package io.ddd4j.core.cqrs.readmodel;
  *
  * <p>负责：
  * <ul>
- *   <li>启动：注册所有 {@link ProjectionView}，按 CRON 调度增量拉取</li>
+ *   <li>启动：注册读侧 {@link io.ddd4j.core.cqrs.query.View}，按运行时配置调度增量拉取</li>
  *   <li>停止：取消所有调度任务，关闭资源</li>
  *   <li>手动触发：支持业务侧强制立即拉取</li>
  * </ul>
@@ -39,19 +39,19 @@ package io.ddd4j.core.cqrs.readmodel;
 public interface ViewManager {
 
     /**
-     * 启动视图管理器（注册所有 View + 启动调度）。
+     * 启动视图管理器（注册所有 View + 启动调度），重复启动不得重复注册任务。
      */
     void start();
 
     /**
-     * 停止视图管理器（取消所有调度任务）。
+     * 停止视图管理器（取消所有调度任务），重复停止幂等；不等于回滚正在运行的事务。
      */
     void stop();
 
     /**
-     * \u5224\u65ad\u662f\u5426\u5df2\u542f\u52a8\u3002
+     * 判断是否已启动。
      *
-     * @return \u5df2\u542f\u52a8\u65f6\u4e3a true
+     * @return 已启动时为 true
      */
     boolean isRunning();
 

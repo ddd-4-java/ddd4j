@@ -27,9 +27,15 @@ import io.ddd4j.guice.subject.GuiceSubjectProvider;
 /**
  * 基础入口和完整入口共享的 SPI 绑定。事件总线、命令发现和可选存储由外层模块装配。
  * 运行时随 Injector 创建，应用关闭时由调用方释放。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class GuiceCoreModule extends AbstractModule {
 
+    /**
+     * 将运行时入口和核心服务绑定到 Guice 容器。
+     */
     @Override
     protected void configure() {
         bind(Ddd4jGuiceRuntime.class).asEagerSingleton();

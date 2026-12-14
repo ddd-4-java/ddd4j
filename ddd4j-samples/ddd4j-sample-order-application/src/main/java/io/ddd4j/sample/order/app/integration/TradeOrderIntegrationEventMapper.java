@@ -25,9 +25,15 @@ import java.util.Objects;
 
 /**
  * 将订单领域事实映射为稳定的 catalog 集成事件，不暴露 Java 类型作为公开协议。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class TradeOrderIntegrationEventMapper implements IntegrationEventMapper<TradeOrderPlaced> {
 
+    /**
+     * 处理事件或消息头 JSON 的映射器。
+     */
     private final ObjectMapper objectMapper;
 
     /**

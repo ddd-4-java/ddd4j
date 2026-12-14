@@ -18,14 +18,17 @@ import cn.hutool.core.date.SystemClock;
 import lombok.Data;
 
 /**
- * 类型说明。
+ * 雪花序列生成配置属性。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 @Data
 public class SequenceProperties {
 
-    /** 配置项前缀，标识发号器相关配置。 */
+    /**
+     * 配置项前缀（{@code @ConfigurationProperties} 绑定使用）。
+     */
     public static final String PREFIX = "sequence";
 
     /**

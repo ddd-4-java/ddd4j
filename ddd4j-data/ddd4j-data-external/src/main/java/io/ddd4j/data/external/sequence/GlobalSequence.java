@@ -22,6 +22,7 @@ import io.ddd4j.kit.lang.IdKit;
  * <p>基于雪花算法（Snowflake）生成全局唯一的分布式 ID</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GlobalSequence {
 

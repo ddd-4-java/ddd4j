@@ -46,6 +46,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>用可验证的 fake 事件源、fake Broker 和 fake checkpoint 断言真实行为：
  * 按全局 position 续读、Broker ACK 后才保存 checkpoint、失败或未知 ACK 不推进、
  * 无匹配事件仍推进、崩溃恢复不跳过、重复投递由 messageId 与 Inbox 去重。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class IntegrationEventRelayTest {
 
@@ -335,6 +338,9 @@ class IntegrationEventRelayTest {
 
     /**
      * 按 SPI 契约实现 readAll 包含语义并记录请求位点的内存事件源。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingEventStore implements EventStore {
 
@@ -347,27 +353,66 @@ class IntegrationEventRelayTest {
          */
         private final List<Long> requestedFrom = new ArrayList<>();
 
+        /**
+         * 以有序的事件列表模拟中继的读取来源。
+         *
+         * @param events 供中继依次读取的事件
+         */
         private RecordingEventStore(List<StoredEvent> events) {
             this.events = List.copyOf(events);
         }
 
+        /**
+         * 中继夹具只支持按全局位置读取，拒绝追加事件。
+         *
+         * @param aggregateType   事件流所属的聚合类型
+         * @param aggregateId     事件流所属的聚合标识
+         * @param events          按流内顺序追加的事件
+         * @param expectedVersion 追加前期望的聚合版本
+         * @throws UnsupportedOperationException 此夹具仅支持全局读取
+         */
         @Override
         public void append(String aggregateType, AggregateRootId aggregateId,
                            List<? extends DomainEvent<?>> events, long expectedVersion) {
             throw new UnsupportedOperationException();
         }
 
+        /**
+         * 中继夹具只支持按全局位置读取，拒绝按聚合流读取。
+         *
+         * @param aggregateType 事件流所属的聚合类型
+         * @param aggregateId   事件流所属的聚合标识
+         * @return 此操作始终抛出异常，不返回结果
+         * @throws UnsupportedOperationException 此夹具仅支持全局读取
+         */
         @Override
         public List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId) {
             throw new UnsupportedOperationException();
         }
 
+        /**
+         * 中继夹具只支持按全局位置读取，拒绝按聚合流读取。
+         *
+         * @param aggregateType 事件流所属的聚合类型
+         * @param aggregateId   事件流所属的聚合标识
+         * @param fromVersion   读取范围的起始版本
+         * @param toVersion     读取范围的结束版本
+         * @return 此操作始终抛出异常，不返回结果
+         * @throws UnsupportedOperationException 此夹具仅支持全局读取
+         */
         @Override
         public List<StoredEvent> read(String aggregateType, AggregateRootId aggregateId,
                                       long fromVersion, long toVersion) {
             throw new UnsupportedOperationException();
         }
 
+        /**
+         * 从指定的全局位置起读取一批事件。
+         *
+         * @param fromPosition 开始读取的全局位置
+         * @param limit        本轮操作的记录数上限
+         * @return 按位置排列的事件批次
+         */
         @Override
         public List<StoredEvent> readAll(long fromPosition, int limit) {
             requestedFrom.add(fromPosition);
@@ -380,6 +425,9 @@ class IntegrationEventRelayTest {
 
     /**
      * 记录投递尝试并可按 messageId 模拟失败或未知 ACK 的 fake Broker。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingBroker implements MQOutboxSender {
 
@@ -396,6 +444,11 @@ class IntegrationEventRelayTest {
          */
         private String failOnMessageId;
 
+        /**
+         * 记录代理收到的投递尝试并按消息标识模拟发送失败。
+         *
+         * @param record 待写入或投递的消息
+         */
         @Override
         public void send(MQOutboxRecord record) {
             attempts.add(record);
@@ -408,6 +461,9 @@ class IntegrationEventRelayTest {
 
     /**
      * 内存 checkpoint 存储，可丢弃保存以模拟 ACK 后、保存前崩溃。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InMemoryCheckpointStore implements RelayCheckpointStore {
 
@@ -424,19 +480,37 @@ class IntegrationEventRelayTest {
          */
         private boolean discardSaves;
 
+        /**
+         * 初始化用于观察消息确认顺序的内存检查点。
+         */
         private InMemoryCheckpointStore() {
             this(0L);
         }
 
+        /**
+         * 初始化用于观察消息确认顺序的内存检查点。
+         *
+         * @param position 本次测试保存的业务或消费位置
+         */
         private InMemoryCheckpointStore(long position) {
             this.position = position;
         }
 
+        /**
+         * 读取中继恢复时应从何处继续。
+         *
+         * @return 下一个待处理的事件位置
+         */
         @Override
         public long load() {
             return position;
         }
 
+        /**
+         * 按故障开关保留或丢弃检查点写入，模拟确认后进度未持久化。
+         *
+         * @param nextPosition 下次从事件存储读取的起点
+         */
         @Override
         public void save(long nextPosition) {
             if (discardSaves) {
@@ -449,6 +523,9 @@ class IntegrationEventRelayTest {
 
     /**
      * 以 consumerId 与 messageId 组合键去重的内存 Inbox 存储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InMemoryInboxStore implements MQInboxStore {
 
@@ -457,6 +534,14 @@ class IntegrationEventRelayTest {
          */
         private final Set<String> processed = ConcurrentHashMap.newKeySet();
 
+        /**
+         * 按消费者与消息标识登记首次处理。
+         *
+         * @param consumerId  独立去重的消费者标识
+         * @param messageId   全局消息标识
+         * @param processedAt 消费端登记处理完成的时间
+         * @return 首次登记成功时为 {@code true}，重复消息返回 {@code false}
+         */
         @Override
         public boolean recordIfAbsent(String consumerId, String messageId, Instant processedAt) {
             return processed.add(consumerId + "|" + messageId);
@@ -465,6 +550,9 @@ class IntegrationEventRelayTest {
 
     /**
      * 测试用聚合标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -481,20 +569,40 @@ class IntegrationEventRelayTest {
          */
         private final String value;
 
+        /**
+         * 保存可用于事件序列化的测试标识。
+         *
+         * @param value 测试聚合的标识值
+         */
         private TestAggregateRootId(String value) {
             this.value = value;
         }
 
+        /**
+         * 读取标识所属的实体类型。
+         *
+         * @return 用于区分不同实体的类型
+         */
         @Override
         public EntityType getType() {
             return TYPE;
         }
 
+        /**
+         * 读取不含类型前缀的实体键。
+         *
+         * @return 标识的业务值
+         */
         @Override
         public String asString() {
             return value;
         }
 
+        /**
+         * 将实体类型和业务键组合为可持久化的标识。
+         *
+         * @return 带类型前缀的完整标识
+         */
         @Override
         public String asTypedString() {
             return TYPE.asString() + ":" + value;
@@ -503,9 +611,17 @@ class IntegrationEventRelayTest {
 
     /**
      * 测试专用领域事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestDomainEvent extends DomainEvent<TestAggregateRootId> {
 
+        /**
+         * 将测试事件关联到来源聚合。
+         *
+         * @param root 事件的来源聚合标识
+         */
         private TestDomainEvent(TestAggregateRootId root) {
             super(new EntityIdPath(root));
         }

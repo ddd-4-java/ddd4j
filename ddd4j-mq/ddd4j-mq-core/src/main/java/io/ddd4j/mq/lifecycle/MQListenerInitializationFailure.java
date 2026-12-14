@@ -8,30 +8,46 @@ import java.util.Objects;
 
 /**
  * MQ监听器初始化失败的安全诊断信息。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQListenerInitializationFailure {
 
-    /** \u5f53\u524d\u6d88\u606f\u4ee3\u7406\u7684\u6ce8\u518c\u540d\u79f0\u3002 */
+    /**
+     * 当前消息代理的注册名称。
+     */
     private final String broker;
-    /** \u6d88\u606f\u6295\u9012\u6216\u8ba2\u9605\u7684\u4e3b\u9898\u3002 */
+    /**
+     * 消息投递或订阅的主题。
+     */
     private final String topic;
-    /** \u521d\u59cb\u5316\u5931\u8d25\u76d1\u542c\u5668\u6240\u5c5e\u7684\u6d88\u8d39\u8005\u7ec4\u3002 */
+    /**
+     * 初始化失败监听器所属的消费者组。
+     */
     private final String group;
-    /** \u7528\u4e8e\u5b9a\u4f4d\u521d\u59cb\u5316\u5931\u8d25\u7684\u76d1\u542c\u65b9\u6cd5\u6807\u8bc6\u3002 */
+    /**
+     * 用于定位初始化失败的监听方法标识。
+     */
     private final String listenerMethod;
-    /** \u542f\u52a8\u6d88\u606f\u7ec4\u4ef6\u5931\u8d25\u65f6\u662f\u5426\u963b\u6b62\u5e94\u7528\u5c31\u7eea\u3002 */
+    /**
+     * 启动消息组件失败时是否阻止应用就绪。
+     */
     private final boolean required;
-    /** \u53ef\u62a5\u544a\u7684\u76d1\u542c\u5668\u521d\u59cb\u5316\u5931\u8d25\u539f\u56e0\u3002 */
+    /**
+     * 可报告的监听器初始化失败原因。
+     */
     private final String reason;
 
     /**
-     * \u4fdd\u5b58\u76d1\u542c\u5668\u521d\u59cb\u5316\u5931\u8d25\u7684\u8bca\u65ad\u4fe1\u606f\u3002
-     * @param broker Broker \u6807\u8bc6
-     * @param topic \u6d88\u606f\u4e3b\u9898
-     * @param group \u6d88\u8d39\u7ec4
-     * @param listenerMethod \u76d1\u542c\u65b9\u6cd5
-     * @param required \u662f\u5426\u4e3a\u5fc5\u9700\u76d1\u542c\u5668
-     * @param reason \u5931\u8d25\u539f\u56e0
+     * 保存监听器初始化失败的诊断信息。
+     *
+     * @param broker         Broker 标识
+     * @param topic          消息主题
+     * @param group          消费组
+     * @param listenerMethod 监听方法
+     * @param required       是否为必需监听器
+     * @param reason         失败原因
      */
     public MQListenerInitializationFailure(String broker, String topic, String group,
                                            String listenerMethod, boolean required, String reason) {
@@ -44,96 +60,108 @@ public final class MQListenerInitializationFailure {
     }
 
     /**
-     * \u8fd4\u56deBroker \u6807\u8bc6\u3002
-     * @return Broker \u6807\u8bc6
+     * 返回Broker 标识。
+     *
+     * @return Broker 标识
      */
     public String broker() {
         return broker;
     }
 
     /**
-     * \u8fd4\u56de\u6d88\u606f\u4e3b\u9898\u3002
-     * @return \u6d88\u606f\u4e3b\u9898
+     * 返回消息主题。
+     *
+     * @return 消息主题
      */
     public String topic() {
         return topic;
     }
 
     /**
-     * \u8fd4\u56de\u6d88\u8d39\u7ec4\u3002
-     * @return \u6d88\u8d39\u7ec4
+     * 返回消费组。
+     *
+     * @return 消费组
      */
     public String group() {
         return group;
     }
 
     /**
-     * \u8fd4\u56de\u76d1\u542c\u65b9\u6cd5\u3002
-     * @return \u76d1\u542c\u65b9\u6cd5
+     * 返回监听方法。
+     *
+     * @return 监听方法
      */
     public String listenerMethod() {
         return listenerMethod;
     }
 
     /**
-     * \u8fd4\u56de\u662f\u5426\u5fc5\u987b\u542f\u52a8\u3002
-     * @return \u662f\u5426\u5fc5\u987b\u542f\u52a8
+     * 返回是否必须启动。
+     *
+     * @return 是否必须启动
      */
     public boolean required() {
         return required;
     }
 
     /**
-     * \u8fd4\u56de\u5931\u8d25\u539f\u56e0\u3002
-     * @return \u5931\u8d25\u539f\u56e0
+     * 返回失败原因。
+     *
+     * @return 失败原因
      */
     public String reason() {
         return reason;
     }
 
     /**
-     * \u8fd4\u56deBroker \u6807\u8bc6\u3002
-     * @return Broker \u6807\u8bc6
+     * 返回Broker 标识。
+     *
+     * @return Broker 标识
      */
     public String getBroker() {
         return broker;
     }
 
     /**
-     * \u8fd4\u56de\u6d88\u606f\u4e3b\u9898\u3002
-     * @return \u6d88\u606f\u4e3b\u9898
+     * 返回消息主题。
+     *
+     * @return 消息主题
      */
     public String getTopic() {
         return topic;
     }
 
     /**
-     * \u8fd4\u56de\u6d88\u8d39\u7ec4\u3002
-     * @return \u6d88\u8d39\u7ec4
+     * 返回消费组。
+     *
+     * @return 消费组
      */
     public String getGroup() {
         return group;
     }
 
     /**
-     * \u8fd4\u56de\u76d1\u542c\u65b9\u6cd5\u3002
-     * @return \u76d1\u542c\u65b9\u6cd5
+     * 返回监听方法。
+     *
+     * @return 监听方法
      */
     public String getListenerMethod() {
         return listenerMethod;
     }
 
     /**
-     * \u8fd4\u56de\u662f\u5426\u5fc5\u987b\u542f\u52a8\u3002
-     * @return \u662f\u5426\u5fc5\u987b\u542f\u52a8
+     * 返回是否必须启动。
+     *
+     * @return 是否必须启动
      */
     public boolean isRequired() {
         return required;
     }
 
     /**
-     * \u8fd4\u56de\u5931\u8d25\u539f\u56e0\u3002
-     * @return \u5931\u8d25\u539f\u56e0
+     * 返回失败原因。
+     *
+     * @return 失败原因
      */
     public String getReason() {
         return reason;

@@ -27,13 +27,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
+ * 验证 <code>AsyncCleanupInterceptor</code> 在<code>invokeClearsThreadContextEven</code>等操作中的行为契约。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class AsyncCleanupInterceptorTest {
 
-    /** \u9a8c\u8bc1<code>ThreadContext.get("async-key")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>ThreadContext.get("async-key")</code>为空。
+     */
     @Test
     void invokeClearsThreadContextAfterProceed() {
         Injector injector = Guice.createInjector(new AbstractModule() {
@@ -53,7 +56,9 @@ class AsyncCleanupInterceptorTest {
         assertNull(ThreadContext.get("async-key"));
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(BoomWorker.class).boom()</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>ThreadContext.get("async-key")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>injector.getInstance(BoomWorker.class).boom()</code> 抛出 <code>IllegalStateException.class</code>，<code>ThreadContext.get("async-key")</code>为空。
+     */
     @Test
     void invokeClearsThreadContextEvenWhenProceedThrows() {
         Injector injector = Guice.createInjector(new AbstractModule() {
@@ -78,12 +83,15 @@ class AsyncCleanupInterceptorTest {
     }
 
     /**
-     * 正常执行的测试组件，用于验证拦截器在方法成功返回后清理线程上下文。
+     * 提供 <code>work()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Worker {
 
         /**
-         * work() 方法。
+         * 为异步拦截器测试提供正常结束并可被调用的方法。
          */
         public void work() {
             assertTrue(true);
@@ -91,12 +99,15 @@ class AsyncCleanupInterceptorTest {
     }
 
     /**
-     * 抛出异常的测试组件，用于验证拦截器在方法异常时仍清理线程上下文。
+     * 提供 <code>boom()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class BoomWorker {
 
         /**
-         * boom() 方法。
+         * 构造 <code>IllegalStateException</code> 作为当前测试的输入或结果。
          */
         public void boom() {
             throw new IllegalStateException("boom");

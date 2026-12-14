@@ -25,16 +25,22 @@ import java.util.Objects;
 
 /**
  * Spring MVC 的显式 readiness HTTP 端点。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestController
 public final class Ddd4jWebMvcReadinessController {
 
-    /** \u63d0\u4f9b\u4f9d\u8d56\u5c31\u7eea\u72b6\u6001\u7684 Web \u7aef\u70b9\u3002 */
+    /**
+     * 提供依赖就绪状态的 Web 端点。
+     */
     private final ReadinessEndpoint readinessEndpoint;
 
     /**
-     * \u521b\u5efa Ddd4jWebMvcReadinessController \u5b9e\u4f8b\u3002
-     * @param readinessRegistry \u5c31\u7eea\u72b6\u6001\u6ce8\u518c\u8868
+     * 创建 Ddd4jWebMvcReadinessController 实例。
+     *
+     * @param readinessRegistry 就绪状态注册表
      */
     public Ddd4jWebMvcReadinessController(RuntimeReadinessRegistry readinessRegistry) {
         RuntimeReadinessRegistry registry = Objects.requireNonNull(readinessRegistry,

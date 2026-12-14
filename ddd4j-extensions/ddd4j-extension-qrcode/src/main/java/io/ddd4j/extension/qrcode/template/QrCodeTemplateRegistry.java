@@ -18,29 +18,32 @@ import java.util.Optional;
 
 /**
  * Registry for reusable QR outer-frame templates.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface QrCodeTemplateRegistry {
 
     /**
-     * 注册一个二维码外框模板定义。
+     * 注册二维码外框模板。
      *
-     * @param definition 待注册的模板定义
+     * @param definition 模板定义
      */
     void register(QrCodeTemplateDefinition definition);
 
     /**
-     * 根据模板编号查找已注册的模板定义。
+     * 按 ID 查找外框模板。
      *
-     * @param id 模板编号
-     * @return 模板定义，不存在时为空
+     * @param id 模板 ID
+     * @return 可选模板定义
      */
     Optional<QrCodeTemplateDefinition> find(String id);
 
     /**
-     * 根据模板编号移除已注册的模板定义。
+     * 移除外框模板。
      *
-     * @param id 模板编号
-     * @return 移除成功返回 {@code true}，模板不存在返回 {@code false}
+     * @param id 模板 ID
+     * @return 移除成功时为 true
      */
     boolean remove(String id);
 }

@@ -24,10 +24,17 @@ import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u901a\u8fc7 <code>delegate.addMessage()</code>\u3001<code>LocaleContextHolder.getLocaleContext()</code>\u3001<code>LocaleContextHolder.setLocale()</code> \u9a8c\u8bc1 <code>SpringI18nProviderContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>delegate.addMessage()</code>、<code>LocaleContextHolder.getLocaleContext()</code>、<code>LocaleContextHolder.setLocale()</code> 验证 <code>SpringI18nProviderContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class SpringI18nProviderContractTest {
 
-    /** \u9a8c\u8bc1<code>provider.getMessage("welcome", "Alice")</code> \u7b49\u4e8e <code>"\u6b22\u8fce Alice"</code>\uff0c<code>provider.getMessage("welcome", "Alice")</code> \u7b49\u4e8e <code>"Hello Alice"</code>\u3002 */
+    /**
+     * 验证<code>provider.getMessage("welcome", "Alice")</code> 等于 <code>"欢迎 Alice"</code>，<code>provider.getMessage("welcome", "Alice")</code> 等于 <code>"Hello Alice"</code>。
+     */
     @Test
     void resolvesMessageArgumentsUsingCurrentLocale() {
         StaticMessageSource delegate = new StaticMessageSource();

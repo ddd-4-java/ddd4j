@@ -2,9 +2,9 @@ name: JDK 17 dependency families
 
 on:
   push:
-    branches: [feature/2.0.x]
+    branches: [ feature/2.0.x ]
   pull_request:
-    branches: [feature/2.0.x]
+    branches: [ feature/2.0.x ]
   workflow_dispatch:
 
 permissions:

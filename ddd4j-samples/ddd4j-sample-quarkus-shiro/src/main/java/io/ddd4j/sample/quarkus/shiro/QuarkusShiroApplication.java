@@ -24,6 +24,7 @@ import io.quarkus.runtime.annotations.QuarkusMain;
  * 与 Quarkus + Sa-Token 示例业务代码完全一致。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusMain
 public class QuarkusShiroApplication {

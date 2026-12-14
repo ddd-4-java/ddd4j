@@ -24,13 +24,14 @@ import java.util.Optional;
  * 用户仓储接口（RBAC）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface UserRepository extends Repository<User, String> {
 
     /**
-     * \u67e5\u8be2\u5168\u90e8\u7528\u6237\u3002
+     * 查询全部用户。
      *
-     * @return \u4ed3\u50a8\u4e2d\u5df2\u6709\u7684\u7528\u6237\u96c6\u5408
+     * @return 仓储中已有的用户集合
      */
     List<User> findAll();
 

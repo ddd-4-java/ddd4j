@@ -23,10 +23,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link ShiroSubjectProvider}.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ShiroSubjectProviderTest {
 
-    /** \u9a8c\u8bc1<code>subject</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>subject</code>非空。
+     */
     @Test
     void getSubject_shouldReturnNonNullSubject() {
         ShiroSubjectProvider provider = new ShiroSubjectProvider();
@@ -36,7 +39,9 @@ class ShiroSubjectProviderTest {
         assertThat(subject).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>subject</code> \u7684\u7c7b\u578b\u4e3a <code>ShiroSubject.class</code>\u3002 */
+    /**
+     * 验证<code>subject</code> 的类型为 <code>ShiroSubject.class</code>。
+     */
     @Test
     void getSubject_shouldReturnShiroSubjectInstance() {
         ShiroSubjectProvider provider = new ShiroSubjectProvider();
@@ -46,7 +51,9 @@ class ShiroSubjectProviderTest {
         assertThat(subject).isInstanceOf(ShiroSubject.class);
     }
 
-    /** \u9a8c\u8bc1<code>first</code> \u6307\u5411\u4e0d\u540c\u5b9e\u4f8b <code>second</code>\u3002 */
+    /**
+     * 验证<code>first</code> 指向不同实例 <code>second</code>。
+     */
     @Test
     void getSubject_shouldReturnNewInstanceEachCall() {
         ShiroSubjectProvider provider = new ShiroSubjectProvider();
@@ -57,7 +64,9 @@ class ShiroSubjectProviderTest {
         assertThat(first).isNotSameAs(second);
     }
 
-    /** \u9a8c\u8bc1<code>subject</code>\u975e\u7a7a\uff0c<code>subject</code> \u7684\u7c7b\u578b\u4e3a <code>ShiroSubject.class</code>\u3002 */
+    /**
+     * 验证<code>subject</code>非空，<code>subject</code> 的类型为 <code>ShiroSubject.class</code>。
+     */
     @Test
     void getSubjectByRealm_shouldReturnNonNullSubject() {
         ShiroSubjectProvider provider = new ShiroSubjectProvider();
@@ -68,7 +77,9 @@ class ShiroSubjectProviderTest {
         assertThat(subject).isInstanceOf(ShiroSubject.class);
     }
 
-    /** \u9a8c\u8bc1<code>subject</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>subject</code>非空。
+     */
     @Test
     void getSubjectByRealm_withNullRealm_shouldStillReturnSubject() {
         ShiroSubjectProvider provider = new ShiroSubjectProvider();

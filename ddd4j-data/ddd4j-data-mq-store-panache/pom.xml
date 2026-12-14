@@ -68,14 +68,14 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-panache</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <!-- 消息实体直接使用 JPA 审计映射。显式选择完整的 JPA 依赖，避免普通 Panache
              仓储对监听器依赖的排除影响 Quarkus 构建期的类型解析。 -->
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-jpa</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
@@ -131,7 +131,7 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mq-store-jpa</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
     </dependencies>
 

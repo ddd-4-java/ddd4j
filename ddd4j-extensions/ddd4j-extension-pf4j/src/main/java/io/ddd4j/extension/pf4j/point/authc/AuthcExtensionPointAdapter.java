@@ -55,7 +55,7 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      * <p>此实现调用 <code>request.getHeader(AUTHORIZATION_HEADER)</code>。</p>
      *
      * @param request HTTP 请求
-     * @param params 请求参数
+     * @param params  请求参数
      * @return 根据执行路径返回<code>null</code>、<code>authHeader.substring(BEARER_PREFIX.length()).trim()</code>、<code>tokenParam.trim()</code>
      * @throws PluginRuntimeException 当前操作无法正常完成时
      */
@@ -82,7 +82,7 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      * <p>此实现调用 <code>request.getHeaderNames()</code>。</p>
      *
      * @param request HTTP 请求
-     * @param params 请求参数
+     * @param params  请求参数
      * @throws PluginRuntimeException 当前操作无法正常完成时
      */
     @Override
@@ -106,7 +106,7 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      * <p>此实现调用 <code>request.getParameterMap()</code>。</p>
      *
      * @param request HTTP 请求
-     * @param params 请求参数
+     * @param params  请求参数
      * @throws PluginRuntimeException 当前操作无法正常完成时
      */
     @Override

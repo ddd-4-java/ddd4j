@@ -16,6 +16,9 @@ package io.ddd4j.mq.integration;
 
 /**
  * 集成事件 Relay 单批处理结果，用于观测读取、发布、跳过与 checkpoint 推进情况。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RelayBatchResult {
 

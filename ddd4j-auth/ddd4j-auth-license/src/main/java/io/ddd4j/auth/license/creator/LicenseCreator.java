@@ -26,29 +26,37 @@ import java.util.prefs.Preferences;
 
 /**
  * 使用配置的私钥签发 TrueLicense V4 格式的许可证，并写入指定文件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseCreator {
 
-    /** \u672a\u6307\u5b9a\u6301\u6709\u4eba\u6216\u7b7e\u53d1\u8005\u65f6\u4f7f\u7528\u7684\u9ed8\u8ba4\u4e3b\u4f53\u6807\u8bc6\u3002 */
+    /**
+     * 未指定持有人或签发者时使用的默认主体标识。
+     */
     private static final X500Principal DEFAULT_HOLDER_AND_ISSUER =
             new X500Principal("CN=localhost, OU=localhost, O=localhost, L=SH, ST=SH, C=CN");
 
-    /** \u751f\u6210\u8bb8\u53ef\u8bc1\u6240\u9700\u7684\u7b7e\u53d1\u914d\u7f6e\u548c\u4e1a\u52a1\u5185\u5bb9\u3002 */
+    /**
+     * 生成许可证所需的签发配置和业务内容。
+     */
     private final LicenseCreatorParam param;
 
     /**
-     * \u4f7f\u7528\u8bb8\u53ef\u8bc1\u751f\u6210\u53c2\u6570\u521b\u5efa\u751f\u6210\u5668\u3002
-     * @param param \u8bb8\u53ef\u8bc1\u751f\u6210\u53c2\u6570
+     * 使用许可证生成参数创建生成器。
+     *
+     * @param param 许可证生成参数
      */
     public LicenseCreator(LicenseCreatorParam param) {
         this.param = Objects.requireNonNull(param, "param");
     }
 
     /**
-     * \u751f\u6210License\u8bc1\u4e66\u3002
+     * 生成License证书。
      *
-     * @return \u751f\u6210\u6210\u529f\u65f6\u4e3a true
+     * @return 生成成功时为 true
      */
     public boolean generateLicense() {
         try {
@@ -64,9 +72,9 @@ public class LicenseCreator {
     }
 
     /**
-     * \u521d\u59cb\u5316\u8bc1\u4e66\u751f\u6210\u5bc6\u94a5\u5e93\u53c2\u6570\u3002
+     * 初始化证书生成密钥库参数。
      *
-     * @return \u542b\u5bc6\u94a5\u5e93\u8def\u5f84\u3001\u522b\u540d\u548c\u51ed\u636e\u7684\u53c2\u6570
+     * @return 含密钥库路径、别名和凭据的参数
      */
     private CustomKeyStoreParam initKeyStoreParam() {
         return new CustomKeyStoreParam(LicenseCreator.class,

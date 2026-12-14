@@ -47,12 +47,15 @@ import java.util.*;
  * 需要 AOP / 拦截器 / 自定义 AuthzHandler 才能像 Sa-Token 注解一样工作）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/auth")
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthenticationResource {
 
-    /** \u6267\u884c\u57fa\u4e8e\u89d2\u8272\u7684\u6388\u6743\u4e0e\u5206\u914d\u64cd\u4f5c\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 执行基于角色的授权与分配操作的应用服务。
+     */
     @Inject
     RbacService rbacService;
 
@@ -196,16 +199,25 @@ public class AuthenticationResource {
 
     /**
      * 登录请求体。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class LoginRequest {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u8eab\u4efd\u51ed\u636e\u4f7f\u7528\u7684\u7528\u6237\u540d\u3002 */
+        /**
+         * 当前身份凭据使用的用户名。
+         */
         private final String username;
 
-        /** \u5f53\u524d\u767b\u5f55\u6216\u8d26\u53f7\u521b\u5efa\u8bf7\u6c42\u63d0\u4f9b\u7684\u53e3\u4ee4\u3002 */
+        /**
+         * 当前登录或账号创建请求提供的口令。
+         */
         private final String password;
 
         /**

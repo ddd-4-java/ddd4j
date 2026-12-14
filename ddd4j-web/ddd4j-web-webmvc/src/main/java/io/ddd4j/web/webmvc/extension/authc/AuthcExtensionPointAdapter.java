@@ -35,13 +35,18 @@ import java.util.Objects;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
 
-    /** Authorization \u8bf7\u6c42\u5934\u540d\u79f0\u3002 */
+    /**
+     * Authorization 请求头名称。
+     */
     public static final String AUTHORIZATION_HEADER = "Authorization";
-    /** Bearer \u4ee4\u724c\u524d\u7f00\u3002 */
+    /**
+     * Bearer 令牌前缀。
+     */
     public static final String BEARER_PREFIX = "Bearer ";
 
     /**
@@ -50,7 +55,7 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      * <p>此实现调用 <code>request.getHeader(AUTHORIZATION_HEADER)</code>。</p>
      *
      * @param request HTTP 请求
-     * @param params 请求参数
+     * @param params  请求参数
      * @return 根据执行路径返回<code>null</code>、<code>authHeader.substring(BEARER_PREFIX.length()).trim()</code>、<code>tokenParam.trim()</code>
      * @throws PluginRuntimeException 当前操作无法正常完成时
      */
@@ -76,7 +81,7 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      * <p>此实现调用 <code>request.getHeaderNames()</code>。</p>
      *
      * @param request HTTP 请求
-     * @param params 请求参数
+     * @param params  请求参数
      * @throws PluginRuntimeException 当前操作无法正常完成时
      */
     @Override
@@ -99,7 +104,7 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      * <p>此实现调用 <code>request.getParameterMap()</code>。</p>
      *
      * @param request HTTP 请求
-     * @param params 请求参数
+     * @param params  请求参数
      * @throws PluginRuntimeException 当前操作无法正常完成时
      */
     @Override

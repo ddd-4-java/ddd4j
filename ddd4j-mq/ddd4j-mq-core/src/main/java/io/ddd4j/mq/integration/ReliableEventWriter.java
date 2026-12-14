@@ -21,6 +21,9 @@ import java.time.Instant;
  *
  * <p>调用方必须把本方法与业务写入放在同一事务中；本端口不发送 Broker，
  * 成功结果通常只能是 {@link PublishResult#STORED_FOR_RETRY}。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface ReliableEventWriter {

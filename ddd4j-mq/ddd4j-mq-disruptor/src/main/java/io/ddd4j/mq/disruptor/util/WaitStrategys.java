@@ -32,6 +32,7 @@ import com.lmax.disruptor.*;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum WaitStrategys {
 
@@ -73,9 +74,9 @@ public enum WaitStrategys {
     };
 
     /**
-     * \u83b7\u53d6\u5bf9\u5e94\u7684 {@link WaitStrategy} \u5b9e\u4f8b\u3002
+     * 获取对应的 {@link WaitStrategy} 实例。
      *
-     * @return \u5bf9\u5e94\u7684\u7b49\u5f85\u7b56\u7565\u5b9e\u4f8b
+     * @return 对应的等待策略实例
      */
     public abstract WaitStrategy instance();
 }

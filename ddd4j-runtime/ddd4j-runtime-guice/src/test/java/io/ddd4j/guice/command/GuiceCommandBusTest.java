@@ -34,13 +34,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
+ * 验证 <code>GuiceCommandBus</code> 在<code>commandBus</code>等操作中的行为契约。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class GuiceCommandBusTest {
 
-    /** \u9a8c\u8bc1<code>commandBus</code>\u975e\u7a7a\uff0c<code>result</code>\u975e\u7a7a\uff0c<code>executed.get()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>commandBus</code>非空，<code>result</code>非空，<code>executed.get()</code>为真。
+     */
     @Test
     void commandBusRoutesToRegisteredExecutor() {
         AtomicBoolean executed = new AtomicBoolean(false);
@@ -75,7 +78,9 @@ class GuiceCommandBusTest {
         assertTrue(executed.get());
     }
 
-    /** \u9a8c\u8bc1<code>commandBus</code>\u975e\u7a7a\uff0c<code>commandBus.execute(command)</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>commandBus</code>非空，<code>commandBus.execute(command)</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void commandBusThrowsForUnregisteredCommand() {
         Injector injector = Guice.createInjector(new GuiceCommandModule());
@@ -86,7 +91,9 @@ class GuiceCommandBusTest {
         assertThrows(IllegalStateException.class, () -> commandBus.execute(command));
     }
 
-    /** \u9a8c\u8bc1<code>commandBus</code>\u975e\u7a7a\uff0c<code>commandBus.execute(null)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>commandBus</code>非空，<code>commandBus.execute(null)</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void commandBusThrowsForNullCommand() {
         Injector injector = Guice.createInjector(new GuiceCommandModule());
@@ -96,7 +103,9 @@ class GuiceCommandBusTest {
         assertThrows(IllegalArgumentException.class, () -> commandBus.execute(null));
     }
 
-    /** \u9a8c\u8bc1<code>commandBus</code>\u975e\u7a7a\uff0c<code>testExecuted.get()</code>\u4e3a\u771f\uff0c<code>anotherExecuted.get()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>commandBus</code>非空，<code>testExecuted.get()</code>为真，<code>anotherExecuted.get()</code>为真。
+     */
     @Test
     void commandBusWithMultipleExecutors() {
         AtomicBoolean testExecuted = new AtomicBoolean(false);
@@ -126,7 +135,9 @@ class GuiceCommandBusTest {
         assertTrue(anotherExecuted.get());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void commandBusDuplicateExecutorThrowsException() {
         TestCommandExecutor executor1 = new TestCommandExecutor(new AtomicBoolean());
@@ -139,19 +150,28 @@ class GuiceCommandBusTest {
     // Test command classes
 
     /**
-     * 已注册执行器的测试命令，用于验证命令路由到对应执行器。
+     * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class TestCommand implements Command {
     }
 
     /**
-     * 第二种测试命令，用于验证多执行器并存时的分发。
+     * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class AnotherCommand implements Command {
     }
 
     /**
-     * 未注册执行器的测试命令，用于验证命令总线对未知命令的异常处理。
+     * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class UnregisteredCommand implements Command {
     }
@@ -159,16 +179,22 @@ class GuiceCommandBusTest {
     // Test executor classes
 
     /**
-     * {@link TestCommand} 的执行器桩，执行时置位标记以供断言。
+     * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class TestCommandExecutor implements CommandExecutor<TestCommand> {
 
-        /** \u6807\u8bb0\u6d4b\u8bd5\u56de\u8c03\u6216\u4e1a\u52a1\u64cd\u4f5c\u5df2\u7ecf\u5b9e\u9645\u6267\u884c\u3002 */
+        /**
+         * 标记测试回调或业务操作已经实际执行。
+         */
         private final AtomicBoolean executed;
 
         /**
-         * \u8bbe\u7f6e <code>executed</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestCommandExecutor</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param executed \u7528\u4e8e\u521d\u59cb\u5316 <code>TestCommandExecutor</code> \u7684 <code>AtomicBoolean</code> \u503c
+         * 设置 <code>executed</code>，用于构造 <code>TestCommandExecutor</code> 测试实例。
+         *
+         * @param executed 用于初始化 <code>TestCommandExecutor</code> 的 <code>AtomicBoolean</code> 值
          */
         TestCommandExecutor(AtomicBoolean executed) {
             this.executed = executed;
@@ -187,9 +213,12 @@ class GuiceCommandBusTest {
         }
 
         /**
-         * 执行处理逻辑。
-         * @param command command 参数。
-         * @return 方法执行结果。
+         * 用当前处理器执行传入命令或操作。
+         *
+         * <p>测试夹具会调用 <code>executed.set(true)</code>、<code>R.ok()</code>。</p>
+         *
+         * @param command 命令对象
+         * @return 实际返回<code>R.ok()</code>
          */
         @Override
         public R<?> execute(TestCommand command) {
@@ -199,16 +228,22 @@ class GuiceCommandBusTest {
     }
 
     /**
-     * {@link AnotherCommand} 的执行器桩，执行时置位标记以供断言。
+     * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class AnotherCommandExecutor implements CommandExecutor<AnotherCommand> {
 
-        /** \u6807\u8bb0\u6d4b\u8bd5\u56de\u8c03\u6216\u4e1a\u52a1\u64cd\u4f5c\u5df2\u7ecf\u5b9e\u9645\u6267\u884c\u3002 */
+        /**
+         * 标记测试回调或业务操作已经实际执行。
+         */
         private final AtomicBoolean executed;
 
         /**
-         * \u8bbe\u7f6e <code>executed</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>AnotherCommandExecutor</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param executed \u7528\u4e8e\u521d\u59cb\u5316 <code>AnotherCommandExecutor</code> \u7684 <code>AtomicBoolean</code> \u503c
+         * 设置 <code>executed</code>，用于构造 <code>AnotherCommandExecutor</code> 测试实例。
+         *
+         * @param executed 用于初始化 <code>AnotherCommandExecutor</code> 的 <code>AtomicBoolean</code> 值
          */
         AnotherCommandExecutor(AtomicBoolean executed) {
             this.executed = executed;
@@ -227,9 +262,12 @@ class GuiceCommandBusTest {
         }
 
         /**
-         * 执行处理逻辑。
-         * @param command command 参数。
-         * @return 方法执行结果。
+         * 用当前处理器执行传入命令或操作。
+         *
+         * <p>测试夹具会调用 <code>executed.set(true)</code>、<code>R.ok()</code>。</p>
+         *
+         * @param command 命令对象
+         * @return 实际返回<code>R.ok()</code>
          */
         @Override
         public R<?> execute(AnotherCommand command) {

@@ -56,6 +56,7 @@ import java.util.Optional;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @ApplicationScoped
@@ -66,10 +67,14 @@ public class Ddd4jSampleConfig {
      */
     @Inject
     Instance<DomainEventPublisher> domainEventPublisher;
-    /** \u6839\u636e\u5f53\u524d\u8c03\u7528\u8303\u56f4\u63d0\u4f9b\u8ba4\u8bc1\u4e3b\u4f53\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 根据当前调用范围提供认证主体的组件。
+     */
     @Inject
     Instance<SubjectProvider> subjectProvider;
-    /** CDI \u73af\u5883\u4e2d\u53ef\u4f9b\u793a\u4f8b\u4e1a\u52a1\u4f7f\u7528\u7684\u56fd\u9645\u5316\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * CDI 环境中可供示例业务使用的国际化提供器。
+     */
     @Inject
     Instance<I18nProvider> i18nProvider;
 
@@ -104,10 +109,11 @@ public class Ddd4jSampleConfig {
     }
 
     /**
-     * \u8bb0\u5f55 CDI \u4e2d\u5b9e\u9645\u53d1\u73b0\u7684 SPI \u670d\u52a1\u5b9e\u73b0\u3002
-     * @param <T> \u5f53\u524d\u793a\u4f8b\u6240\u4f7f\u7528\u7684\u6570\u636e\u6216\u6846\u67b6\u7c7b\u578b
-     * @param name \u5f85\u8bfb\u53d6\u7684\u53c2\u6570\u3001Cookie\u3001\u8bf7\u6c42\u5934\u6216\u5176\u4ed6\u914d\u7f6e\u9879\u540d\u79f0
-     * @param instance \u9700\u8981\u8bb0\u5f55\u53d1\u73b0\u7ed3\u679c\u7684 CDI \u7ec4\u4ef6\u5b9e\u4f8b
+     * 记录 CDI 中实际发现的 SPI 服务实现。
+     *
+     * @param <T>      当前示例所使用的数据或框架类型
+     * @param name     待读取的参数、Cookie、请求头或其他配置项名称
+     * @param instance 需要记录发现结果的 CDI 组件实例
      */
     private <T> void logSPI(String name, Instance<T> instance) {
         if (instance.isUnsatisfied()) {

@@ -18,6 +18,9 @@ import java.util.Set;
 
 /**
  * 单应用原生 Shiro Realm 和会话管理；固定凭证仅用于样例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 
 public class NativeAuth implements AutoCloseable {
@@ -27,6 +30,8 @@ public class NativeAuth implements AutoCloseable {
     private final DefaultSecurityManager owned = new DefaultSecurityManager(new SampleRealm());
 
     /**
+     * 获取本样例拥有的引擎。
+     *
      * @return 本样例拥有的引擎
      */
     public SecurityManager manager() {
@@ -34,6 +39,8 @@ public class NativeAuth implements AutoCloseable {
     }
 
     /**
+     * 校验演示凭证并建立原生会话。
+     *
      * @param username 账号
      * @param password 凭证
      * @return 原生会话标识
@@ -62,6 +69,9 @@ public class NativeAuth implements AutoCloseable {
 
     /**
      * 根据示例用户及订单权限执行原生 Shiro 认证与授权。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class SampleRealm extends AuthorizingRealm {
         /**

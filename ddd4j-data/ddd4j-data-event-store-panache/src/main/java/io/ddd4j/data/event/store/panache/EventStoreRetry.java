@@ -14,8 +14,8 @@
  */
 package io.ddd4j.data.event.store.panache;
 
-import lombok.extern.slf4j.Slf4j;
 import jakarta.persistence.PersistenceException;
+import lombok.extern.slf4j.Slf4j;
 
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
@@ -37,6 +37,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * <p>退避：基础 10ms，指数翻倍 + 0-10ms 抖动。默认最多 5 次尝试，总耗时 ~310ms 上限。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 final class EventStoreRetry {
@@ -244,6 +245,9 @@ final class EventStoreRetry {
 
     /**
      * 表示一次可能抛出异常、由事件存储重试逻辑调用的操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     interface RetryableAction {
@@ -257,6 +261,9 @@ final class EventStoreRetry {
 
     /**
      * 抽象事件存储两次重试之间的等待，便于测试替换。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     interface Sleeper {

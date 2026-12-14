@@ -54,6 +54,7 @@ public class SampleCommandHandler implements CommandExecutor<SampleCommand> {
 
     /**
      * 执行处理逻辑。
+     *
      * @param command command 参数。
      * @return 方法执行结果。
      */

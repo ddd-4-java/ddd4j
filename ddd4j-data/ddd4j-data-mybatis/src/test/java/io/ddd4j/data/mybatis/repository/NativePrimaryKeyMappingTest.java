@@ -2,6 +2,7 @@ package io.ddd4j.data.mybatis.repository;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.data.mybatis.repository.impl.AbstractMybatisAggregateRepository;
 import io.ddd4j.kit.lang.BeanKit;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,6 +30,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 使用真实 MyBatis 映射验证继承主键、异名对象转换和普通 id 字段的隔离。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NativePrimaryKeyMappingTest {
     /**
@@ -168,14 +172,14 @@ class NativePrimaryKeyMappingTest {
     }
 
     /**
-     * 验证<code>conventional.extractId(po)</code> 等于 <code>901L</code>。
+     * 验证<code>conventional.primaryKey(po)</code> 等于 <code>901L</code>。
      */
     @Test
     void conventionalIdIsOnlyFallbackWhenNoKeyMetadataExists() {
         OrderRepository conventional = repositoryFor(ConventionalMapper.class);
         OrderPO po = repository.toPersistenceObject(order(101L, 901L, "ordinary"));
 
-        assertThat(conventional.extractId(po)).isEqualTo(901L);
+        assertThat(conventional.primaryKey(po)).isEqualTo(901L);
     }
 
     /**
@@ -214,6 +218,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 提供 MyBatis 增强 Mapper 的测试接口，供仓储或映射契约用例实例化。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface IdentityMapper extends EnhanceMapper<OrderPO> {
         /**
@@ -233,6 +240,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 为订单持久化测试提供的映射入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface OrderMapper extends IdentityMapper {
         /**
@@ -280,6 +290,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 实现 <code>OrderMapper</code>，供测试调用 <code>selectById()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface GeneratedKeyMapper extends OrderMapper {
         /**
@@ -299,6 +312,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 实现 <code>GeneratedKeyMapper</code>，供测试调用 <code>insert()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface ConventionalMapper extends GeneratedKeyMapper {
         /**
@@ -314,6 +330,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 实现 <code>OrderMapper</code>，供测试调用 <code>selectById()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface CompositeKeyMapper extends OrderMapper {
         /**
@@ -332,6 +351,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -354,6 +376,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 使用 <code>id</code>、<code>name</code> 验证当前测试的输入和数据映射。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -370,6 +395,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 将 <code>orderKey</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -382,6 +410,9 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 持久化层使用的订单测试数据模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -398,14 +429,20 @@ class NativePrimaryKeyMappingTest {
 
     /**
      * 订单测试查询对象，供构造仓储检索条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class OrderQuery extends Query<Order> {
     }
 
     /**
      * 实现 <code>MybatisAggregateRepository</code>，供测试调用 <code>toModel()</code>、<code>toPersistenceObject()</code>、<code>selectRows()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    static class OrderRepository extends MybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, Long> {
+    static class OrderRepository extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, Long> {
         /**
          * 使用 <code>super()</code> 初始化 <code>OrderRepository</code> 测试夹具。
          *
@@ -413,6 +450,16 @@ class NativePrimaryKeyMappingTest {
          */
         OrderRepository(OrderMapper mapper) {
             super(mapper, Order.class, OrderPO.class);
+        }
+
+        /**
+         * 从子类读取基础仓储解析的持久化主键。
+         *
+         * @param row 持久化行
+         * @return 解析出的主键
+         */
+        Serializable primaryKey(OrderPO row) {
+            return extractId(row);
         }
 
         /**

@@ -33,6 +33,7 @@ import java.util.Properties;
  * subscription 表达式 tag 过滤（见 {@link OnsMQClient}）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

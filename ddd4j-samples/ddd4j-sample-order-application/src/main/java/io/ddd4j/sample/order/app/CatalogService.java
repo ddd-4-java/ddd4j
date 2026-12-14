@@ -1,6 +1,5 @@
 package io.ddd4j.sample.order.app;
 
-import java.util.NoSuchElementException;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
@@ -12,18 +11,22 @@ import io.ddd4j.sample.order.client.query.TradeOrderQuery;
 import io.ddd4j.sample.order.domain.event.TradeOrderPlaced;
 import io.ddd4j.sample.order.domain.gateway.TradeSession;
 import io.ddd4j.sample.order.domain.model.*;
-import java.time.Instant;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 
 /**
  * 编排商品目录和交易用例，使用租户事务和领域事件完成状态变更。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CatalogService {
     /**
@@ -65,12 +68,12 @@ public class CatalogService {
     /**
      * 创建支持可靠集成事件写入的商品交易应用服务。
      *
-     * @param transactions            事务入口
-     * @param publisher               本地领域事件发布器
-     * @param clock                   业务时钟
-     * @param eventWriter             同事务 Outbox 写入端口
-     * @param integrationEventMapper  下单事件映射器
-     * @param integrationDestination  集成事件目的地
+     * @param transactions           事务入口
+     * @param publisher              本地领域事件发布器
+     * @param clock                  业务时钟
+     * @param eventWriter            同事务 Outbox 写入端口
+     * @param integrationEventMapper 下单事件映射器
+     * @param integrationDestination 集成事件目的地
      */
     public CatalogService(TradeSession.Transactions transactions, DomainEventPublisher publisher, Clock clock,
                           ReliableEventWriter eventWriter,
@@ -237,6 +240,7 @@ public class CatalogService {
 
     /**
      * 在请求租户内执行筛选和排序，提供编号时同时限定该编号。
+     *
      * @param query 商品交易查询条件
      * @return 有序的匹配聚合
      */
@@ -265,6 +269,7 @@ public class CatalogService {
 
     /**
      * 在请求租户内执行筛选和排序，提供编号时同时限定该编号。
+     *
      * @param query 商品交易查询条件
      * @return 有序的匹配聚合
      */
@@ -279,6 +284,9 @@ public class CatalogService {
 
     /**
      * 保存状态变更后的订单和待发布事件，供事务成功后返回和发布。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @lombok.Value
     private static class Changed {

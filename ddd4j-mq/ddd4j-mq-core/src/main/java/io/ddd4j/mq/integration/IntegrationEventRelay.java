@@ -37,6 +37,9 @@ import java.util.Objects;
  * <p>本类不承诺 EventStore 与 Broker 原子提交：发送成功但 checkpoint 保存前崩溃会以相同
  * messageId 重发，由消费端 Inbox 去重，重复投递是允许语义。装配方需保证同一 Relay
  * （同一 checkpoint 存储）同一时刻只有一个活跃实例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class IntegrationEventRelay {

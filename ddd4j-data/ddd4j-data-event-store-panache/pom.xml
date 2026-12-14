@@ -71,7 +71,25 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-panache</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>${revision}</version>
+        </dependency>
+        <!-- 五种实现共用同一物理事件表的往返测试。 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-event-store-mybatisplus</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-event-store-r2dbc</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.r2dbc</groupId>
+            <artifactId>r2dbc-h2</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>

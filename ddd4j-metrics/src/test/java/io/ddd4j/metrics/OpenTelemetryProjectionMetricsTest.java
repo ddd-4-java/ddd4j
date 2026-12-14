@@ -36,21 +36,32 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>使用 OTel SDK Testing 的 {@link InMemoryMetricReader} 进行真实指标断言。
  *
- * @author ddd4j
+ * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("OpenTelemetryProjectionMetrics")
 class OpenTelemetryProjectionMetricsTest {
 
-    /** \u8bfb\u53d6\u6d4b\u8bd5\u671f\u95f4\u4ea7\u751f\u7684\u6307\u6807\u5feb\u7167\u3002 */
+    /**
+     * 读取测试期间产生的指标快照。
+     */
     private InMemoryMetricReader metricReader;
-    /** \u7ed1\u5b9a\u5185\u5b58\u6307\u6807\u8bfb\u53d6\u5668\u7684 OpenTelemetry SDK \u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 绑定内存指标读取器的 OpenTelemetry SDK 提供器。
+     */
     private SdkMeterProvider meterProvider;
-    /** \u4f9b\u88ab\u6d4b\u6295\u5f71\u6307\u6807\u9002\u914d\u5668\u6ce8\u518c\u6307\u6807\u7684 Meter\u3002 */
+    /**
+     * 供被测投影指标适配器注册指标的 Meter。
+     */
     private Meter meter;
-    /** \u5f53\u524d\u7528\u4f8b\u4f7f\u7528\u7684 OpenTelemetry \u6295\u5f71\u6307\u6807\u9002\u914d\u5668\u3002 */
+    /**
+     * 当前用例使用的 OpenTelemetry 投影指标适配器。
+     */
     private OpenTelemetryProjectionMetrics metrics;
 
-    /** \u521b\u5efa\u9694\u79bb\u7684 Meter \u63d0\u4f9b\u5668\u3001\u6307\u6807\u8bfb\u53d6\u5668\u548c\u6295\u5f71\u6307\u6807\u9002\u914d\u5668\u3002 */
+    /**
+     * 创建隔离的 Meter 提供器、指标读取器和投影指标适配器。
+     */
     @BeforeEach
     void setUp() {
         metricReader = InMemoryMetricReader.create();
@@ -61,7 +72,9 @@ class OpenTelemetryProjectionMetricsTest {
         metrics = new OpenTelemetryProjectionMetrics(meter);
     }
 
-    /** \u6784\u9020\uff1anull Meter \u5e94\u629b NPE\u3002 */
+    /**
+     * 构造：null Meter 应抛 NPE。
+     */
     @Test
     @DisplayName("构造：null Meter 应抛 NPE")
     void constructor_nullMeter_shouldThrowNPE() {
@@ -69,7 +82,9 @@ class OpenTelemetryProjectionMetricsTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
-    /** \u4fbf\u6377\u6784\u9020\uff1anull OpenTelemetry \u5e94\u629b NPE\u3002 */
+    /**
+     * 便捷构造：null OpenTelemetry 应抛 NPE。
+     */
     @Test
     @DisplayName("便捷构造：null OpenTelemetry 应抛 NPE")
     void convenienceConstructor_nullOpenTelemetry_shouldThrowNPE() {
@@ -77,7 +92,9 @@ class OpenTelemetryProjectionMetricsTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
-    /** \u4fbf\u6377\u6784\u9020\uff1anull instrumentationScope \u5e94\u629b NPE\u3002 */
+    /**
+     * 便捷构造：null instrumentationScope 应抛 NPE。
+     */
     @Test
     @DisplayName("便捷构造：null instrumentationScope 应抛 NPE")
     void convenienceConstructor_nullScope_shouldThrowNPE() {
@@ -86,10 +103,10 @@ class OpenTelemetryProjectionMetricsTest {
     }
 
     /**
-     * \u6309\u6307\u6807\u540d\u79f0\u6536\u96c6 MetricData\u3002
+     * 按指标名称收集 MetricData。
      *
-     * @param metricName \u8981\u7b5b\u9009\u7684\u6307\u6807\u540d\u79f0
-     * @return \u540c\u540d\u6307\u6807\u7684\u91c7\u96c6\u7ed3\u679c
+     * @param metricName 要筛选的指标名称
+     * @return 同名指标的采集结果
      */
     private List<MetricData> collectMetricsByName(String metricName) {
         return metricReader.collectAllMetrics().stream()
@@ -98,13 +115,18 @@ class OpenTelemetryProjectionMetricsTest {
     }
 
     /**
-     * onRunStarted 指标记录的嵌套测试组。
+     * 验证投影启动计数、重复调用累加和事件流间隔离。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunStarted")
     class OnRunStartedTests {
 
-        /** \u5e94\u8bb0\u5f55\u8fd0\u884c\u6b21\u6570\u8ba1\u6570\u5668\u3002 */
+        /**
+         * 应记录运行次数计数器。
+         */
         @Test
         @DisplayName("应记录运行次数计数器")
         void shouldRecordRunCounter() {
@@ -121,7 +143,9 @@ class OpenTelemetryProjectionMetricsTest {
                     });
         }
 
-        /** \u591a\u6b21\u8c03\u7528\u5e94\u7d2f\u52a0\u3002 */
+        /**
+         * 多次调用应累加。
+         */
         @Test
         @DisplayName("多次调用应累加")
         void multipleCalls_shouldAccumulate() {
@@ -134,7 +158,9 @@ class OpenTelemetryProjectionMetricsTest {
                     .satisfies(point -> assertThat(point.getValue()).isEqualTo(2));
         }
 
-        /** \u4e0d\u540c streamId \u5e94\u72ec\u7acb\u8ba1\u6570\u3002 */
+        /**
+         * 不同 streamId 应独立计数。
+         */
         @Test
         @DisplayName("不同 streamId 应独立计数")
         void differentStreamIds_shouldBeIndependent() {
@@ -150,13 +176,18 @@ class OpenTelemetryProjectionMetricsTest {
     }
 
     /**
-     * onRunCompleted 指标记录的嵌套测试组。
+     * 验证投影完成时的事件计数与处理耗时。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunCompleted")
     class OnRunCompletedTests {
 
-        /** \u5e94\u8bb0\u5f55\u4e8b\u4ef6\u8ba1\u6570\u5668\u548c\u8fd0\u884c\u8017\u65f6\u3002 */
+        /**
+         * 应记录事件计数器和运行耗时。
+         */
         @Test
         @DisplayName("应记录事件计数器和运行耗时")
         void shouldRecordEventCounterAndDuration() {
@@ -183,7 +214,9 @@ class OpenTelemetryProjectionMetricsTest {
                     });
         }
 
-        /** \u591a\u6b21\u8c03\u7528\u5e94\u7d2f\u52a0\u3002 */
+        /**
+         * 多次调用应累加。
+         */
         @Test
         @DisplayName("多次调用应累加")
         void multipleCalls_shouldAccumulate() {
@@ -203,13 +236,18 @@ class OpenTelemetryProjectionMetricsTest {
     }
 
     /**
-     * onRunFailed 指标记录的嵌套测试组。
+     * 验证投影错误计数以及多次失败的累计结果。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunFailed")
     class OnRunFailedTests {
 
-        /** \u5e94\u8bb0\u5f55\u9519\u8bef\u8ba1\u6570\u5668\u3002 */
+        /**
+         * 应记录错误计数器。
+         */
         @Test
         @DisplayName("应记录错误计数器")
         void shouldRecordErrorCounter() {
@@ -225,7 +263,9 @@ class OpenTelemetryProjectionMetricsTest {
                     });
         }
 
-        /** \u591a\u6b21\u5931\u8d25\u5e94\u7d2f\u52a0\u3002 */
+        /**
+         * 多次失败应累加。
+         */
         @Test
         @DisplayName("多次失败应累加")
         void multipleFailures_shouldAccumulate() {

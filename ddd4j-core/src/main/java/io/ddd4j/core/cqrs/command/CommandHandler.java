@@ -34,16 +34,16 @@ import java.lang.annotation.*;
  * 命令契约与路由逻辑全部复用 ddd4j-core（ADR-0004：命令分发唯一入口），
  * 本注解只承担「发现」职责，不携带任何行为。
  *
- * <h2>使用示例</h2>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
- * &#64;CommandHandler(CreateOrderCommand.class)
+ * @CommandHandler(CreateOrderCommand.class)
  * public class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
- *     &#64;Override
+ *     @Override
  *     public Set<Class<? extends Command>> supportedCommands() {
  *         return Set.of(CreateOrderCommand.class);
  *     }
  *
- *     &#64;Override
+ *     @Override
  *     public R<?> execute(CreateOrderCommand cmd) {
  *         // ...
  *         return R.ok();

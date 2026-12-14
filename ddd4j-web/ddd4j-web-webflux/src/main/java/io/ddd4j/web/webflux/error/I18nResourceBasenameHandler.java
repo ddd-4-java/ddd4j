@@ -22,17 +22,19 @@ import java.io.IOException;
 import java.net.URL;
 
 /**
- * 类型说明。
+ * 国际化资源基名处理器：从资源路径中截取 {@code i18n} 片段并拼接基名。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 public class I18nResourceBasenameHandler implements ResourceBasenameHandler {
 
     /**
-     * 处理请求。
-     * @param resource resource 参数。
-     * @return 结果字符串。
-     * @throws IOException 打开文件流失败时抛出。
+     * 解析国际化资源的基名。
+     *
+     * @param resource 待解析的资源
+     * @return 形如 {@code i18n/<目录>/<文件名>} 的基名
+     * @throws IOException 读取资源 URL 失败时抛出
      */
     @Override
     public String handle(Resource resource) throws IOException {

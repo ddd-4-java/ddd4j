@@ -22,6 +22,9 @@ import java.util.Objects;
 
 /**
  * Web 框架采集到的原始请求元数据。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebRequestData {
 

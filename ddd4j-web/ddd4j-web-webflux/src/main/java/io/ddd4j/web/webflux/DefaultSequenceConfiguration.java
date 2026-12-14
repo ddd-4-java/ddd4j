@@ -24,18 +24,21 @@ import org.springframework.context.annotation.Configuration;
 import java.util.Objects;
 
 /**
- * \u96ea\u82b1\u5e8f\u5217\u751f\u6210\u5668\u7684\u9ed8\u8ba4\u88c5\u914d\u914d\u7f6e\u3002
+ * 雪花序列生成器的默认装配配置。
  *
- *  <p>\u6309 {@link SequenceProperties} \u63d0\u4f9b\u7684\u53c2\u6570\u6784\u5efa Hutool {@link Snowflake} Bean\u3002
+ * <p>按 {@link SequenceProperties} 提供的参数构建 Hutool {@link Snowflake} Bean。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class DefaultSequenceConfiguration {
 
     /**
-     * \u6784\u5efa\u96ea\u82b1 ID \u751f\u6210\u5668 Bean\u3002
-     * @param properties \u5e8f\u5217\u751f\u6210\u914d\u7f6e\uff08\u65f6\u95f4\u56de\u62e8\u3001\u968f\u673a\u4e0a\u9650\u3001\u7cfb\u7edf\u65f6\u949f\u5f00\u5173\uff09
-     * @return \u96ea\u82b1\u5e8f\u5217\u751f\u6210\u5668
+     * 构建雪花 ID 生成器 Bean。
+     *
+     * @param properties 序列生成配置（时间回拨、随机上限、系统时钟开关）
+     * @return 雪花序列生成器
      */
     @Bean
     public Snowflake sequence(SequenceProperties properties) {

@@ -24,6 +24,9 @@ import java.util.Optional;
 
 /**
  * 装配 Micronaut 的默认消息 Bean，允许应用按类型提供自己的实现。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Factory
 class MicronautI18nFactory {

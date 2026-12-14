@@ -21,24 +21,32 @@ import java.util.Objects;
 
 /**
  * Javalin 请求工具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebKit {
 
-    /** \u8bfb\u53d6\u5ba2\u6237\u7aef\u5730\u5740\u65f6\u8003\u8651\u7684\u8f6c\u53d1\u8bf7\u6c42\u5934\u5019\u9009\u3002 */
+    /**
+     * 读取客户端地址时考虑的转发请求头候选。
+     */
     private static final String[] IP_HEADER_CANDIDATES = {
             "X-Forwarded-For", "Proxy-Client-IP", "WL-Proxy-Client-IP", "HTTP_X_FORWARDED_FOR",
             "HTTP_X_FORWARDED", "HTTP_X_CLUSTER_CLIENT_IP", "HTTP_CLIENT_IP", "HTTP_FORWARDED_FOR",
             "HTTP_FORWARDED", "HTTP_VIA", "REMOTE_ADDR"
     };
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>WebKit</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>WebKit</code> 实例。
+     */
     private WebKit() {
     }
 
     /**
-     * 获取值。
-     * @param context JUnit 扩展上下文。
-     * @return 结果字符串。
+     * 解析请求的客户端地址。
+     *
+     * @param context Javalin 请求上下文
+     * @return 客户端地址
      */
     public static String getClientIp(Context context) {
         String ip = null;
@@ -52,22 +60,16 @@ public final class WebKit {
             ip = context.ip();
         }
         if (Objects.nonNull(ip) && ip.contains(",")) {
-            /**
-             * ip.split() 方法。
-             * @param " " 参数。
-             * @param " " 参数。
-             * @param 2 2 参数。
-             * @return 方法执行结果。
-             */
             return ip.split(",", 2)[0].trim();
         }
         return ip;
     }
 
     /**
-     * 判断布尔状态。
-     * @param context JUnit 扩展上下文。
-     * @return 判断结果。
+     * 判断请求是否为 AJAX 请求。
+     *
+     * @param context Javalin 请求上下文
+     * @return 是否为 AJAX 请求
      */
     public static boolean isAjax(Context context) {
         return "XMLHttpRequest".equalsIgnoreCase(context.header("X-Requested-With"));

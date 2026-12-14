@@ -3,40 +3,43 @@ package io.ddd4j.sample.order.testkit.http;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.util.Timeout;
 
 import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.hc.core5.http.Header;
-import org.apache.hc.core5.http.message.BasicHeader;
 import java.util.Objects;
 
-/** 构造样例回归使用的 HTTP 请求。 */
+/**
+ * 构造样例回归使用的 HTTP 请求。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class HttpRequest {
-    /** 保存 <code>request</code> 对应的 <code>HttpUriRequestBase</code> 数据。 */
+    /**
+     * 保存 <code>request</code> 对应的 <code>HttpUriRequestBase</code> 数据。
+     */
     private final HttpUriRequestBase request;
 
-    /** 创建每次独立交换使用的请求地址。 */
+    /**
+     * 创建每次独立交换使用的请求地址。
+     */
     private final URI uri;
 
-    /** 从发起交换到读完响应体的最长时间。 */
-    private final Duration timeout;
-
     /**
-     * 返回发送请求和读取完整响应共用的时限。
-     * @return 整次交换的时限
+     * 从发起交换到读完响应体的最长时间。
      */
-    Duration timeout() {
-        return timeout;
-    }
+    private final Duration timeout;
 
     /**
      * 初始化示例 HTTP 请求使用的方法、地址、头部或正文。
      *
-     * @param uri 请求目标地址
+     * @param uri     请求目标地址
      * @param timeout 整次交换的时限
      * @param request 待发送或处理的 HTTP 请求
      */
@@ -44,6 +47,25 @@ public final class HttpRequest {
         this.request = request;
         this.uri = uri;
         this.timeout = timeout;
+    }
+
+    /**
+     * 按 <code>new Builder</code> 的契约计算并返回结果。
+     *
+     * @param uri 请求目标 URI
+     * @return 当前操作得到的 <code>Builder</code> 结果
+     */
+    public static Builder newBuilder(URI uri) {
+        return new Builder(uri);
+    }
+
+    /**
+     * 返回发送请求和读取完整响应共用的时限。
+     *
+     * @return 整次交换的时限
+     */
+    Duration timeout() {
+        return timeout;
     }
 
     /**
@@ -60,28 +82,35 @@ public final class HttpRequest {
     }
 
     /**
-     * 按 <code>new Builder</code> 的契约计算并返回结果。
+     * 集中保存 <code>uri</code>、<code>headers</code>、<code>contentType</code>、<code>method</code>，供当前模块使用。
      *
-     * @param uri 请求目标 URI
-     * @return 当前操作得到的 <code>Builder</code> 结果
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    public static Builder newBuilder(URI uri) {
-        return new Builder(uri);
-    }
-
-    /** 集中保存 <code>uri</code>、<code>headers</code>、<code>contentType</code>、<code>method</code>，供当前模块使用。 */
     public static final class Builder {
-        /** 发起请求所使用的目标 URI。 */
+        /**
+         * 发起请求所使用的目标 URI。
+         */
         private final URI uri;
-        /** HTTP 消息的头部字段。 */
+        /**
+         * HTTP 消息的头部字段。
+         */
         private final List<Header> headers = new ArrayList<>();
-        /** 保存 <code>"text/plain; charset=UTF-8"</code>，供 <code>Builder</code> 的处理流程复用。 */
+        /**
+         * 保存 <code>"text/plain; charset=UTF-8"</code>，供 <code>Builder</code> 的处理流程复用。
+         */
         private String contentType = "text/plain; charset=UTF-8";
-        /** 保存 <code>"GET"</code>，供 <code>Builder</code> 的处理流程复用。 */
+        /**
+         * 保存 <code>"GET"</code>，供 <code>Builder</code> 的处理流程复用。
+         */
         private String method = "GET";
-        /** 保存 <code>body</code> 对应的 <code>String</code> 数据。 */
+        /**
+         * 保存 <code>body</code> 对应的 <code>String</code> 数据。
+         */
         private String body;
-        /** 等待 HTTP 操作完成的时间上限。 */
+        /**
+         * 等待 HTTP 操作完成的时间上限。
+         */
         private Duration timeout = Duration.ofSeconds(20);
 
         /**
@@ -96,7 +125,7 @@ public final class HttpRequest {
         /**
          * 读取<code>this</code> 的当前值。
          *
-         * @param name 传入此操作的 <code>String</code> 类型 <code>name</code>
+         * @param name  传入此操作的 <code>String</code> 类型 <code>name</code>
          * @param value 由当前成员保存或用于计算的值
          * @return 返回表达式 <code>this</code>
          */
@@ -126,7 +155,7 @@ public final class HttpRequest {
          * 读取<code>this</code> 的当前值。
          *
          * @param method 传入此操作的 <code>String</code> 类型 <code>method</code>
-         * @param body 此 HTTP 消息携带的正文
+         * @param body   此 HTTP 消息携带的正文
          * @return 返回表达式 <code>this</code>
          */
         public Builder method(String method, String body) {
@@ -192,9 +221,16 @@ public final class HttpRequest {
         }
     }
 
-    /** 集中保存 <code>BodyPublishers</code> 的声明，供当前模块使用。 */
+    /**
+     * 集中保存 <code>BodyPublishers</code> 的声明，供当前模块使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class BodyPublishers {
-        /** 初始化 <code>BodyPublishers</code> 并委托其默认构造路径。 */
+        /**
+         * 初始化 <code>BodyPublishers</code> 并委托其默认构造路径。
+         */
         private BodyPublishers() {
         }
 

@@ -1,7 +1,10 @@
 package io.ddd4j.spring.command;
 
 import io.ddd4j.core.api.R;
-import io.ddd4j.core.cqrs.command.*;
+import io.ddd4j.core.cqrs.command.Command;
+import io.ddd4j.core.cqrs.command.CommandBus;
+import io.ddd4j.core.cqrs.command.CommandExecutor;
+import io.ddd4j.core.cqrs.command.CommandRegistry;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -22,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用真实 H2 连接与 Spring 事务代理，验证容器发现与显式注册表两种装配方式的提交和回滚契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringCommandTransactionTest {
     /**
@@ -105,6 +111,9 @@ class SpringCommandTransactionTest {
 
     /**
      * 提供投影合同测试所需的事务边界或事务替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableTransactionManagement(proxyTargetClass = true)
@@ -113,6 +122,9 @@ class SpringCommandTransactionTest {
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class WriteCommand implements Command {
         /**

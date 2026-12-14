@@ -39,6 +39,7 @@ import java.util.Objects;
  * 请求加解密服务实现
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class FlksecCryptoStrategy implements CryptoStrategy {
@@ -77,12 +78,13 @@ public class FlksecCryptoStrategy implements CryptoStrategy {
     }
 
     /**
-     * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>FlksecCryptoStrategy</code> \u5b9e\u4f8b\u3002
-     * @param objectMapper JSON \u5bf9\u8c61\u6620\u5c04\u5668
-     * @param httpClient HTTP \u5ba2\u6237\u7aef
-     * @param address \u8fdc\u7a0b\u670d\u52a1\u5730\u5740
-     * @param port \u8fdc\u7a0b\u670d\u52a1\u7aef\u53e3
-     * @param scheme <code>scheme</code> \u5b57\u6bb5
+     * 用给定值初始化 <code>FlksecCryptoStrategy</code> 实例。
+     *
+     * @param objectMapper JSON 对象映射器
+     * @param httpClient   HTTP 客户端
+     * @param address      远程服务地址
+     * @param port         远程服务端口
+     * @param scheme       <code>scheme</code> 字段
      */
     private FlksecCryptoStrategy(ObjectMapper objectMapper, HttpClient httpClient, String address, String port, String scheme) {
         this.objectMapper = objectMapper;
@@ -297,6 +299,9 @@ public class FlksecCryptoStrategy implements CryptoStrategy {
 
     /**
      * 弗兰科信息加密响应
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -329,6 +334,9 @@ public class FlksecCryptoStrategy implements CryptoStrategy {
 
     /**
      * 弗兰科信息解密响应
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -361,6 +369,9 @@ public class FlksecCryptoStrategy implements CryptoStrategy {
 
     /**
      * 弗兰科信息签名响应
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @JsonInclude(JsonInclude.Include.NON_NULL)

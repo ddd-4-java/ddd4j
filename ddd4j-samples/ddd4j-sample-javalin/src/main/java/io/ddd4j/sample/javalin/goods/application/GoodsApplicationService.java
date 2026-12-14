@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsApplicationService {
 
@@ -48,13 +49,15 @@ public class GoodsApplicationService {
      * 内存模式下的 ID 生成器（实际生产应使用雪花算法等）
      */
     private static final AtomicLong ID_GENERATOR = new AtomicLong(1000L);
-    /** \u7528\u4e8e\u6301\u4e45\u5316\u53ca\u8bfb\u53d6\u793a\u4f8b\u5546\u54c1\u6a21\u578b\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 用于持久化及读取示例商品模型的仓储。
+     */
     private final GoodsRepository repository;
 
     /**
-     * 初始化 <code>GoodsApplicationService</code> 使用的 <code>repository</code>。
+     * 将商品操作绑定到宿主提供的仓储。
      *
-     * @param repository \u5546\u54c1\u4ed3\u50a8
+     * @param repository 商品仓储
      */
     public GoodsApplicationService(GoodsRepository repository) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
@@ -209,8 +212,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u68c0\u67e5\u5546\u54c1\u7f16\u7801\u662f\u5426\u6ee1\u8db3\u521b\u5efa\u6216\u67e5\u8be2\u89c4\u5219\u3002
-     * @param code \u5f85\u68c0\u67e5\u7684\u5546\u54c1\u5c5e\u6027
+     * 检查商品编码是否满足创建或查询规则。
+     *
+     * @param code 待检查的商品属性
      */
     private void validateCode(String code) {
         if (Objects.isNull(code) || StrKit.isBlank(code)) {
@@ -219,8 +223,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u68c0\u67e5\u5546\u54c1\u540d\u79f0\u662f\u5426\u6ee1\u8db3\u5199\u5165\u89c4\u5219\u3002
-     * @param name \u5f85\u68c0\u67e5\u7684\u5546\u54c1\u5c5e\u6027
+     * 检查商品名称是否满足写入规则。
+     *
+     * @param name 待检查的商品属性
      */
     private void validateName(String name) {
         if (Objects.isNull(name) || StrKit.isBlank(name)) {
@@ -229,8 +234,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u68c0\u67e5\u5546\u54c1\u4ef7\u683c\u662f\u5426\u6ee1\u8db3\u5199\u5165\u89c4\u5219\u3002
-     * @param price \u5f85\u68c0\u67e5\u7684\u5546\u54c1\u5c5e\u6027
+     * 检查商品价格是否满足写入规则。
+     *
+     * @param price 待检查的商品属性
      */
     private void validatePrice(BigDecimal price) {
         if (Objects.isNull(price) || price.signum() < 0) {
@@ -239,9 +245,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u751f\u6210\u4e0b\u4e00\u4e2a\u4e3b\u952e ID\uff08\u6f14\u793a\u7528\uff0c\u751f\u4ea7\u73af\u5883\u5e94\u4f7f\u7528\u5206\u5e03\u5f0f ID\uff09\u3002
+     * 生成下一个主键 ID（演示用，生产环境应使用分布式 ID）。
      *
-     * @return \u9012\u589e\u540e\u7684\u793a\u4f8b\u5546\u54c1\u4e3b\u952e
+     * @return 递增后的示例商品主键
      */
     private Long nextId() {
         return ID_GENERATOR.incrementAndGet();

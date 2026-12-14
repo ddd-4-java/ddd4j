@@ -26,6 +26,7 @@ import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy
  * 多 sheet 场景会污染；easyexcel 官方实现已修复）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DefaultColumnWidthStyleStrategy extends LongestMatchColumnWidthStyleStrategy {
 

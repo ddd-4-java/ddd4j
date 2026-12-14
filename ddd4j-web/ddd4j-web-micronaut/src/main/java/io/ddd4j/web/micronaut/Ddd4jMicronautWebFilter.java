@@ -52,15 +52,24 @@ import java.util.*;
  * Micronaut 4 Filter Method 请求上下文、Bearer Subject 与幂等适配器。
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ServerFilter(ServerFilter.MATCH_ALL_PATTERN)
 public final class Ddd4jMicronautWebFilter {
 
-    /** \u6839\u636e\u6846\u67b6\u8bf7\u6c42\u5143\u6570\u636e\u88c5\u914d\u5171\u7528 Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 根据框架请求元数据装配共用 Web 请求上下文。
+     */
     private final WebRequestContextFactory contextFactory;
-    /** \u5f00\u542f\u548c\u5173\u95ed\u5f53\u524d Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 开启和关闭当前 Web 请求上下文的组件。
+     */
     private final WebRequestLifecycle requestLifecycle;
-    /** \u5728\u8bf7\u6c42\u5904\u7406\u9636\u6bb5\u83b7\u53d6\u53ca\u91ca\u653e\u5e42\u7b49\u4fdd\u62a4\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 在请求处理阶段获取及释放幂等保护的组件。
+     */
     private final Optional<WebIdempotencyLifecycle> idempotencyLifecycle;
 
     /**
@@ -86,8 +95,8 @@ public final class Ddd4jMicronautWebFilter {
     /**
      * 使用指定上下文、认证及幂等组件创建过滤器。
      *
-     * @param contextFactory 请求上下文工厂
-     * @param requestLifecycle 请求生命周期
+     * @param contextFactory       请求上下文工厂
+     * @param requestLifecycle     请求生命周期
      * @param idempotencyLifecycle 幂等生命周期，可为空
      */
     public Ddd4jMicronautWebFilter(WebRequestContextFactory contextFactory, WebRequestLifecycle requestLifecycle,
@@ -98,8 +107,9 @@ public final class Ddd4jMicronautWebFilter {
     }
 
     /**
-     * \u5c1d\u8bd5\u5173\u95ed\u8bf7\u6c42\u4f5c\u7528\u57df\uff0c\u6e05\u7406\u6545\u969c\u4e0d\u6253\u65ad\u54cd\u5e94\u5904\u7406\u3002
-     * @param scope \u9700\u8981\u5728\u5f53\u524d\u8bf7\u6c42\u7ed3\u675f\u540e\u5173\u95ed\u7684\u4f5c\u7528\u57df
+     * 尝试关闭请求作用域，清理故障不打断响应处理。
+     *
+     * @param scope 需要在当前请求结束后关闭的作用域
      */
     private static void closeScope(AutoCloseable scope) {
         try {
@@ -109,9 +119,10 @@ public final class Ddd4jMicronautWebFilter {
     }
 
     /**
-     * \u63d0\u53d6\u8bf7\u6c42\u5934\uff0c\u6bcf\u4e2a\u6709\u503c\u7684\u8bf7\u6c42\u5934\u4fdd\u7559\u7b2c\u4e00\u4e2a\u503c\u3002
-     * @param request \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42\u6216\u4ea4\u6362\u4e0a\u4e0b\u6587
-     * @return \u4f9b\u8bf7\u6c42\u4e0a\u4e0b\u6587\u8bfb\u53d6\u7684\u8bf7\u6c42\u5934\u6620\u5c04
+     * 提取请求头，每个有值的请求头保留第一个值。
+     *
+     * @param request 当前框架 HTTP 请求或交换上下文
+     * @return 供请求上下文读取的请求头映射
      */
     private static Map<String, String> extractRequestHeaders(HttpRequest<?> request) {
         Map<String, String> headers = new HashMap<>();
@@ -126,8 +137,8 @@ public final class Ddd4jMicronautWebFilter {
     /**
      * 建立请求上下文并在响应或异常后结束会话与追踪。
      *
-     * @param request Micronaut 请求
-     * @param continuation 下游过滤链
+     * @param request           Micronaut 请求
+     * @param continuation      下游过滤链
      * @param propagatedContext 可传播上下文
      * @return 下游响应流
      */
@@ -187,9 +198,10 @@ public final class Ddd4jMicronautWebFilter {
     }
 
     /**
-     * \u4ece\u6846\u67b6\u8bf7\u6c42\u63d0\u53d6\u79df\u6237\u3001\u8ddf\u8e2a\u6807\u8bc6\u3001\u8ba4\u8bc1\u548c\u8def\u7531\u4fe1\u606f\uff0c\u7ec4\u88c5\u5171\u7528\u4e0a\u4e0b\u6587\u3002
-     * @param request \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42
-     * @return \u4f9b\u4e0a\u4e0b\u6587\u548c\u8ba4\u8bc1\u5904\u7406\u94fe\u4f7f\u7528\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 从框架请求提取租户、跟踪标识、认证和路由信息，组装共用上下文。
+     *
+     * @param request 当前框架 HTTP 请求
+     * @return 供上下文和认证处理链使用的请求上下文
      */
     private WebRequestContext createContext(HttpRequest<?> request) {
         InetSocketAddress remoteAddress = request.getRemoteAddress();
@@ -209,9 +221,10 @@ public final class Ddd4jMicronautWebFilter {
     }
 
     /**
-     * \u628a\u8bf7\u6c42\u6807\u8bc6\u548c\u8ddf\u8e2a\u6807\u8bc6\u5199\u56de Micronaut \u54cd\u5e94\u3002
-     * @param response \u5f53\u524d\u51c6\u5907\u5199\u51fa\u7684 HTTP \u54cd\u5e94
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 把请求标识和跟踪标识写回 Micronaut 响应。
+     *
+     * @param response 当前准备写出的 HTTP 响应
+     * @param context  当前框架调用所携带的请求上下文
      */
     private void addResponseHeaders(MutableHttpResponse<?> response, WebRequestContext context) {
         response.header(WebHeaders.REQUEST_ID, context.requestId());
@@ -219,9 +232,10 @@ public final class Ddd4jMicronautWebFilter {
     }
 
     /**
-     * \u8bf7\u6c42\u7ed3\u675f\u540e\u6309\u6210\u529f\u72b6\u6001\u5b8c\u6210\u6216\u91ca\u653e\u5df2\u53d6\u5f97\u7684\u5e42\u7b49\u4f5c\u7528\u57df\u3002
-     * @param scope \u53ef\u5b8c\u6210\u6216\u91ca\u653e\u7684\u5e42\u7b49\u4f5c\u7528\u57df
-     * @param successful \u8bf7\u6c42\u662f\u5426\u6309\u6b63\u5e38\u4e1a\u52a1\u7ed3\u679c\u5b8c\u6210
+     * 请求结束后按成功状态完成或释放已取得的幂等作用域。
+     *
+     * @param scope      可完成或释放的幂等作用域
+     * @param successful 请求是否按正常业务结果完成
      */
     private void closeIdempotency(Optional<WebIdempotencyLifecycle.Scope> scope, boolean successful) {
         scope.ifPresent(idempotencyScope -> {

@@ -35,10 +35,13 @@ import java.util.Objects;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AlternatingRowStyleStrategy implements CellWriteHandler {
 
-    /** \u7f13\u5b58\u5e76\u590d\u7528\u7684\u4ea4\u66ff\u5e95\u8272\u5355\u5143\u683c\u6837\u5f0f\u3002 */
+    /**
+     * 缓存并复用的交替底色单元格样式。
+     */
     private final WriteCellStyle zebraStyle;
 
     /**
@@ -61,8 +64,9 @@ public class AlternatingRowStyleStrategy implements CellWriteHandler {
     }
 
     /**
-     * afterCellDispose() 方法。
-     * @param context JUnit 扩展上下文。
+     * 在非表头的偶数相对行给内容单元格应用交替底色。
+     *
+     * @param context 当前已写入的单元格及其位置
      */
     @Override
     public void afterCellDispose(CellWriteHandlerContext context) {

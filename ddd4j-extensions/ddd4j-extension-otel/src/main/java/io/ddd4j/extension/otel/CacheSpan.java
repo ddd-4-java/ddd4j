@@ -26,10 +26,10 @@ import java.util.function.Supplier;
 /**
  * 缓存操作的 OTel Span 辅助工具。
  *
- * <p>为 {@code CacheKit} 提供零侵入式 span 包装。
+ * <p>为 {@code io.ddd4j.cache.CacheKit} 提供零侵入式 span 包装。
  * 无 OTel 时所有方法为 noop，零开销。
  *
- * <h2>使用示例</h2>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
  * Object value = CacheSpan.instrument("userCache", "redis", "get",
  *     () -> cache.get(key), () -> !cache.contains(key));
@@ -40,19 +40,21 @@ import java.util.function.Supplier;
  */
 public final class CacheSpan {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>CacheSpan</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>CacheSpan</code> 实例。
+     */
     private CacheSpan() {
     }
 
     /**
-     * \u5305\u88c5\u7f13\u5b58\u8bfb\u64cd\u4f5c\u3002
-     * @param biz \u4e1a\u52a1\u6807\u8bc6\uff08\u5982 "userCache"\uff09
-     * @param backend \u540e\u7aef\u6807\u8bc6\uff08\u5982 "redis"\u3001"caffeine"\uff09
-     * @param supplier \u7f13\u5b58\u8bfb\u64cd\u4f5c
-     * @param missCheck \u672a\u547d\u4e2d\u68c0\u67e5\uff08true \u8868\u793a cache miss\uff09
-     * @return supplier \u7684\u8fd4\u56de\u503c
+     * 包装缓存读操作。
      *
-     * @param <T> \u8fd4\u56de\u503c\u7c7b\u578b
+     * @param biz       业务标识（如 "userCache"）
+     * @param backend   后端标识（如 "redis"、"caffeine"）
+     * @param supplier  缓存读操作
+     * @param missCheck 未命中检查（true 表示 cache miss）
+     * @param <T>       返回值类型
+     * @return supplier 的返回值
      */
     public static <T> T instrument(String biz, String backend, Supplier<T> supplier, Supplier<Boolean> missCheck) {
         if (!Ddd4jOtel.isAvailable()) {

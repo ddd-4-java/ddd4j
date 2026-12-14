@@ -27,6 +27,7 @@ import org.apache.poi.ss.usermodel.Row;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DefaultRowHeightStyleStrategy extends AbstractRowHeightStyleStrategy {
 
@@ -35,7 +36,9 @@ public class DefaultRowHeightStyleStrategy extends AbstractRowHeightStyleStrateg
      */
     public static final short DEFAULT_HEADER_ROW_HEIGHT = 600;
 
-    /** \u9996\u884c\u8868\u5934\u4f7f\u7528\u7684\u9ad8\u5ea6\u3002 */
+    /**
+     * 首行表头使用的高度。
+     */
     private final short headerRowHeight;
 
     /**
@@ -55,9 +58,10 @@ public class DefaultRowHeightStyleStrategy extends AbstractRowHeightStyleStrateg
     }
 
     /**
-     * 设置值。
-     * @param row row 参数。
-     * @param relativeRowIndex relativeRowIndex 参数。
+     * 仅为第一行表头设置配置的高度。
+     *
+     * @param row              当前正在写入的行
+     * @param relativeRowIndex 相对表头或内容起点的行索引
      */
     @Override
     protected void setHeadColumnHeight(Row row, int relativeRowIndex) {
@@ -67,9 +71,10 @@ public class DefaultRowHeightStyleStrategy extends AbstractRowHeightStyleStrateg
     }
 
     /**
-     * 设置值。
-     * @param row row 参数。
-     * @param relativeRowIndex relativeRowIndex 参数。
+     * 保留内容行的 Excel 默认行高。
+     *
+     * @param row              当前正在写入的行
+     * @param relativeRowIndex 相对表头或内容起点的行索引
      */
     @Override
     protected void setContentColumnHeight(Row row, int relativeRowIndex) {

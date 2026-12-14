@@ -35,6 +35,7 @@ import java.util.*;
  * 观测性模块承接，本桥接只负责标识贯通。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class TraceContextBridge {
 
@@ -157,6 +158,9 @@ public final class TraceContextBridge {
 
     /**
      * 追踪作用域：关闭时恢复进入前的 TTL 上下文与 MDC 状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Scope implements AutoCloseable {
 

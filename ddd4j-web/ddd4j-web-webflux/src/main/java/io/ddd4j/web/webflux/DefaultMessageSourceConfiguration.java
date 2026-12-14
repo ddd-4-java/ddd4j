@@ -33,14 +33,17 @@ import java.util.Objects;
 
 /**
  * MessageSource 与属性源默认配置（Boot 条件装配已迁出至 ddd4j-boot 轨）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class DefaultMessageSourceConfiguration {
 
     /**
-     * \u5c5e\u6027\u6e90\u540e\u7f6e\u5904\u7406\u5668\u3002
+     * 属性源后置处理器。
      *
-     * @return \u5c5e\u6027\u6e90\u540e\u7f6e\u5904\u7406\u5668
+     * @return 属性源后置处理器
      */
     @Bean
     public SpringPropertySourcePostProcessor bladePropertySourcePostProcessor() {
@@ -48,9 +51,9 @@ public class DefaultMessageSourceConfiguration {
     }
 
     /**
-     * \u56fd\u9645\u5316\u914d\u7f6e\u5c5e\u6027 Bean\u3002
+     * 国际化配置属性 Bean。
      *
-     * @return \u56fd\u9645\u5316\u914d\u7f6e\u5c5e\u6027
+     * @return 国际化配置属性
      */
     @Bean
     @Primary
@@ -59,9 +62,9 @@ public class DefaultMessageSourceConfiguration {
     }
 
     /**
-     * \u8d44\u6e90 bundle \u57fa\u540d\u89e3\u6790\u5668\u3002
+     * 资源 bundle 基名解析器。
      *
-     * @return \u8d44\u6e90\u57fa\u540d\u89e3\u6790\u5668
+     * @return 资源基名解析器
      */
     @Bean
     public ResourceBasenameHandler resourceBasenameHandler() {
@@ -69,11 +72,11 @@ public class DefaultMessageSourceConfiguration {
     }
 
     /**
-     * \u4e3b MessageSource\uff1a\u652f\u6301\u591a bundle \u4e0e basename \u52a8\u6001\u89e3\u6790\u3002
+     * 主 MessageSource：支持多 bundle 与 basename 动态解析。
      *
-     * @param properties \u56fd\u9645\u5316\u914d\u7f6e\u5c5e\u6027
-     * @param resourceBasenameHandler \u8d44\u6e90\u57fa\u540d\u89e3\u6790\u5668
-     * @return \u4e3b\u6d88\u606f\u6e90
+     * @param properties              国际化配置属性
+     * @param resourceBasenameHandler 资源基名解析器
+     * @return 主消息源
      */
     @Bean
     @Primary
@@ -99,10 +102,10 @@ public class DefaultMessageSourceConfiguration {
     }
 
     /**
-     * \u5d4c\u5957 MessageSource\uff0c\u805a\u5408\u5bb9\u5668\u5185\u5168\u90e8 MessageSource \u5b9e\u73b0\u3002
+     * 嵌套 MessageSource，聚合容器内全部 MessageSource 实现。
      *
-     * @param messageSourceProvider \u5bb9\u5668\u5185\u7684\u6d88\u606f\u6e90\u63d0\u4f9b\u5668
-     * @return \u5d4c\u5957\u6d88\u606f\u6e90
+     * @param messageSourceProvider 容器内的消息源提供器
+     * @return 嵌套消息源
      */
     @Bean
     public NestedMessageSource nestedMessageSource(ObjectProvider<MessageSource> messageSourceProvider) {

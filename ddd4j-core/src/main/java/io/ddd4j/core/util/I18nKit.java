@@ -33,10 +33,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * 各框架适配层在启动时注册对应的 I18nProvider 实现。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class I18nKit {
 
-    /** \u4e3a\u5f53\u524d\u8c03\u7528\u63d0\u4f9b\u533a\u57df\u8bed\u8a00\u914d\u7f6e\u7684\u6ce8\u518c\u9879\u3002 */
+    /**
+     * 为当前调用提供区域语言配置的注册项。
+     */
     private static final Map<String, I18nProvider> LOCALE_PROVIDERS = new ConcurrentHashMap<>();
     /**
      * 当前使用的国际化消息提供器。
@@ -44,7 +47,9 @@ public final class I18nKit {
     @Getter
     private static volatile I18nProvider provider = I18nProvider.DEFAULT;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>I18nKit</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>I18nKit</code> 实例。
+     */
     private I18nKit() {
     }
 

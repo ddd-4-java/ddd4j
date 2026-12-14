@@ -8,20 +8,19 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 类型说明。
+ * 核对 Spring 认证主体登记器的优先级和 Bean 后处理行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 class SubjectRegistrarTest {
 
-    /** \u9a8c\u8bc1<code>result</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>provider</code>\uff0c<code>SubjectKit.subjectProvider</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>provider</code>\u3002 */
+    /**
+     * 验证<code>result</code> 指向同一实例 <code>provider</code>，<code>SubjectKit.subjectProvider</code> 指向同一实例 <code>provider</code>。
+     */
     @Test
     void shouldRegisterSubjectProviderAfterInitialization() {
         SubjectProvider provider = new SubjectProvider() {
-            /**
-             * 获取值。
-             * @return 方法执行结果。
-             */
             @Override
             public Subject getSubject() {
                 return null;

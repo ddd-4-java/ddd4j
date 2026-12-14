@@ -30,11 +30,14 @@ import java.util.Set;
  * 例如：{@code admin} 角色包含 {@code user:add} / {@code user:delete} / {@code user:list} 等权限。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class Role extends AggregateRoot<String> {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -152,8 +155,9 @@ public class Role extends AggregateRoot<String> {
     }
 
     /**
-     * \u8bfb\u53d6\u89d2\u8272 ID\u3002
-     * @return \u89d2\u8272 ID
+     * 读取角色 ID。
+     *
+     * @return 角色 ID
      */
     @Override
     public String id() {
@@ -162,6 +166,9 @@ public class Role extends AggregateRoot<String> {
 
     /**
      * 角色状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Status {
         /**

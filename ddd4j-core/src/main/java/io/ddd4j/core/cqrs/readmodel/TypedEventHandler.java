@@ -24,16 +24,16 @@ package io.ddd4j.core.cqrs.readmodel;
 public interface TypedEventHandler<E> {
 
     /**
-     * \u652f\u6301\u7684\u4e8b\u4ef6\u7c7b\u578b\u540d\u79f0\u3002
+     * 支持的事件类型名称。
      *
-     * @return \u4e8b\u4ef6\u7c7b\u578b\u540d\u79f0
+     * @return 事件类型名称
      */
     String getEventType();
 
     /**
-     * \u652f\u6301\u7684\u4e8b\u4ef6 Java \u7c7b\u578b\u3002
+     * 支持的事件 Java 类型。
      *
-     * @return \u4e8b\u4ef6 Java \u7c7b\u578b
+     * @return 事件 Java 类型
      */
     Class<E> getEventClass();
 

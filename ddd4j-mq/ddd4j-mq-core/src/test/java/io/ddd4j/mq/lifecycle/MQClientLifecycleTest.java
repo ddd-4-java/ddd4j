@@ -15,13 +15,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * 类型说明。
+ * 通过 <code>lifecycle.register()</code>、<code>closed.add()</code>、<code>lifecycle.close()</code> 验证 <code>MQClientLifecycle</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * @since 2.0.x
  */
 class MQClientLifecycleTest {
 
-    /** \u9a8c\u8bc1<code>closed</code> \u7b49\u4e8e <code>Arrays.asList("consumer", "connection")</code>\u3002 */
+    /**
+     * 验证<code>closed</code> 等于 <code>Arrays.asList("consumer", "connection")</code>。
+     */
     @Test
     void closesInReverseOrderOnlyOnce() {
         MQClientLifecycle lifecycle = new MQClientLifecycle();
@@ -35,7 +38,9 @@ class MQClientLifecycleTest {
         assertEquals(Arrays.asList("consumer", "connection"), closed);
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>lifecycle.register()</code>\u3001<code>closed.add()</code>\u3001<code>lifecycle.checkpoint()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>lifecycle.register()</code>、<code>closed.add()</code>、<code>lifecycle.checkpoint()</code>，验证该场景。
+     */
     @Test
     void rollsBackOnlyResourcesCreatedAfterCheckpoint() {
         MQClientLifecycle lifecycle = new MQClientLifecycle();
@@ -51,7 +56,9 @@ class MQClientLifecycleTest {
         assertEquals(Arrays.asList("consumer", "producer", "existing"), closed);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>successfulClose.get()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>exception.getSuppressed().length</code> \u7b49\u4e8e <code>2</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>successfulClose.get()</code> 等于 <code>1</code>，<code>exception.getSuppressed().length</code> 等于 <code>2</code>。
+     */
     @Test
     void continuesClosingAndAggregatesFailures() {
         MQClientLifecycle lifecycle = new MQClientLifecycle();

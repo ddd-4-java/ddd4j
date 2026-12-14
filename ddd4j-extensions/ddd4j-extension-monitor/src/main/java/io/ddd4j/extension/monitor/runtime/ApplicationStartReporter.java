@@ -34,6 +34,7 @@ import java.util.Properties;
  * <p>纯 Java，不依赖任何 Web 框架；上层框架在应用就绪后调用 {@link #init()} 即可。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### DDD4j-MONITOR : ApplicationStartReporter ###")
 public class ApplicationStartReporter {
@@ -43,15 +44,20 @@ public class ApplicationStartReporter {
      */
     public static CodeVersion CODE_VERSION = null;
 
-    /** \u53d1\u5e03\u5e94\u7528\u542f\u52a8\u6d88\u606f\u7684\u53d1\u9001\u7ec4\u4ef6\u3002 */
+    /**
+     * 发布应用启动消息的发送组件。
+     */
     private final Sender sender;
-    /** \u542f\u52a8\u901a\u77e5\u4e2d\u663e\u793a\u7684\u5e94\u7528\u540d\u79f0\u3002 */
+    /**
+     * 启动通知中显示的应用名称。
+     */
     private final String appName;
 
     /**
-     * \u521b\u5efa\u5e94\u7528\u542f\u52a8\u901a\u544a\u5668\u3002
-     * @param sender \u6d88\u606f\u53d1\u9001\u5668
-     * @param appName \u5e94\u7528\u540d\u79f0
+     * 创建应用启动通告器。
+     *
+     * @param sender  消息发送器
+     * @param appName 应用名称
      */
     public ApplicationStartReporter(Sender sender, String appName) {
         this.sender = sender;
@@ -59,10 +65,11 @@ public class ApplicationStartReporter {
     }
 
     /**
-     * \u628a\u975e\u7a7a\u767d\u5143\u6570\u636e\u8ffd\u52a0\u4e3a\u901a\u77e5\u4e2d\u7684 Markdown \u5b57\u6bb5\u3002
-     * @param sb \u901a\u77e5\u6587\u672c\u7f13\u51b2\u533a
-     * @param key \u5b57\u6bb5\u663e\u793a\u540d\u79f0
-     * @param value \u5f85\u5199\u5165\u7684\u5b57\u6bb5\u503c
+     * 把非空白元数据追加为通知中的 Markdown 字段。
+     *
+     * @param sb    通知文本缓冲区
+     * @param key   字段显示名称
+     * @param value 待写入的字段值
      */
     private static void markdownAppend(StringBuilder sb, String key, String value) {
         if (Objects.nonNull(value) && StrKit.isNotBlank(value)) {
@@ -70,7 +77,11 @@ public class ApplicationStartReporter {
         }
     }
 
-    /** @return \u6ce8\u5165\u7684\u5e94\u7528\u540d\u79f0\uff08\u7528\u4e8e\u542f\u52a8\u901a\u544a\u6587\u6848\uff09 */
+    /**
+     * 获取注入的应用名称。
+     *
+     * @return 注入的应用名称（用于启动通告文案）
+     */
     public String appName() {
         return appName;
     }
@@ -106,9 +117,10 @@ public class ApplicationStartReporter {
     }
 
     /**
-     * \u5c06\u5e94\u7528\u540d\u4e0e\u7248\u672c\u5143\u6570\u636e\u7ec4\u88c5\u4e3a\u542f\u52a8\u6210\u529f\u901a\u77e5\u3002
-     * @param v \u5f53\u524d\u6784\u5efa\u7684\u7248\u672c\u548c\u63d0\u4ea4\u4fe1\u606f
-     * @return \u53d1\u9001\u7ed9\u542f\u52a8\u901a\u77e5\u6e20\u9053\u7684 Markdown \u6587\u672c
+     * 将应用名与版本元数据组装为启动成功通知。
+     *
+     * @param v 当前构建的版本和提交信息
+     * @return 发送给启动通知渠道的 Markdown 文本
      */
     private String buildNotice(CodeVersion v) {
         StringBuilder sb = new StringBuilder();

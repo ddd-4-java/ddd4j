@@ -14,15 +14,18 @@
  */
 package io.ddd4j.sample.helidon;
 
-import jakarta.enterprise.context.Initialized;
-import jakarta.enterprise.event.Observes;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.Initialized;
+import jakarta.enterprise.event.Observes;
 
 /**
  * Helidon CDI 中共享 Order 端口的本地示例装配。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class HelidonOrderBeans {

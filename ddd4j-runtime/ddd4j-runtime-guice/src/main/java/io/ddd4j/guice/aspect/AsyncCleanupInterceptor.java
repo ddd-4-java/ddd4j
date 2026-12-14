@@ -33,15 +33,17 @@ import org.aopalliance.intercept.MethodInvocation;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class AsyncCleanupInterceptor implements MethodInterceptor {
 
     /**
-     * 调用目标逻辑。
-     * @param invocation invocation 参数。
-     * @return 结果对象。
-     * @throws Throwable 调用过程中出现异常时抛出。
+     * 执行异步被拦截方法，并根据结果安排线程上下文清理。
+     *
+     * @param invocation 待执行的拦截方法调用
+     * @return 异步调用或目标方法返回的结果
+     * @throws Throwable 目标方法执行或其异步包装失败
      */
     @Override
     public Object invoke(MethodInvocation invocation) throws Throwable {

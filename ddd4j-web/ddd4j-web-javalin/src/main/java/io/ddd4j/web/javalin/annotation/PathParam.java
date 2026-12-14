@@ -23,7 +23,9 @@ import java.lang.annotation.Documented;
 import java.lang.annotation.*;
 
 /**
- * \u65b9\u6cd5\u53c2\u6570\u6ce8\u89e3\uff1a\u6309\u540d\u79f0\u7ed1\u5b9a\u8def\u5f84\uff08Path\uff09\u53d8\u91cf\u5230\u63a7\u5236\u5668\u65b9\u6cd5\u53c2\u6570\u3002
+ * 方法参数注解：按名称绑定路径（Path）变量到控制器方法参数。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Target(ElementType.PARAMETER)
@@ -32,14 +34,16 @@ import java.lang.annotation.*;
 @Inherited
 public @interface PathParam {
     /**
-     * \u8def\u5f84\u53d8\u91cf\u540d\u3002
-     * @return \u8def\u5f84\u53d8\u91cf\u540d
+     * 路径变量名。
+     *
+     * @return 路径变量名
      */
     String value();
 
     /**
-     * \u8def\u5f84\u53d8\u91cf\u7f3a\u5931\u65f6\u4f7f\u7528\u7684\u7f3a\u7701\u503c\u3002
-     * @return \u7f3a\u7701\u503c
+     * 路径变量缺失时使用的缺省值。
+     *
+     * @return 缺省值
      */
     String defaultValue() default "";
 }

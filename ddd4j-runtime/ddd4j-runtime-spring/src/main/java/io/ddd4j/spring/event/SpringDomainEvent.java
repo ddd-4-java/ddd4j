@@ -32,7 +32,9 @@ import java.util.*;
  * <p>
  * 仅在 Spring 环境下使用，Quarkus/Javalin 环境使用纯 Java DomainEvent 接口。
  *
+ * @param <T> 事件来源对象的类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public abstract class SpringDomainEvent<T> extends ApplicationEvent {
@@ -181,6 +183,11 @@ public abstract class SpringDomainEvent<T> extends ApplicationEvent {
         taskScheduler.schedule(() -> publishForTenant(tenantId), sendTime.toInstant());
     }
 
+    /**
+     * 在独立的租户上下文中发布事件，结束后恢复原上下文。
+     *
+     * @param tenantId 当前业务租户标识
+     */
     private void publishForTenant(String tenantId) {
         try (var scope = ThreadContext.open(Map.of())) {
             ThreadContext.set(ContextConstants.TENANT_ID, tenantId);

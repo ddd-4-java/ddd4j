@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p>ONS 消费通过监听器返回的 {@link Action} 来确认消息。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class OnsAcknowledgment implements Acknowledgment {
 
@@ -56,7 +57,9 @@ public class OnsAcknowledgment implements Acknowledgment {
      * 消息 ID
      */
     private final String messageId;
-    /** \u7528\u4e8e\u5173\u8054\u540c\u4e00\u6b21\u64cd\u4f5c\u4ea7\u751f\u7684\u4e8b\u4ef6\u6216\u6d88\u606f\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联同一次操作产生的事件或消息的标识。
+     */
     private final String correlationId;
     /**
      * 消息 Key
@@ -191,7 +194,7 @@ public class OnsAcknowledgment implements Acknowledgment {
      * 向底层客户端报告本次投递处理失败，并按调用选项决定是否请求重新投递。
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
@@ -233,7 +236,7 @@ public class OnsAcknowledgment implements Acknowledgment {
      *
      * <p>此实现调用 <code>Optional.empty()</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>  类型参数
      * @param type 当前操作用于选择实现或转换结果的类型
      * @return 根据执行路径返回<code>Optional.empty()</code>、<code>Optional.of(type.cast(context))</code>、<code>Optional.of(type.cast(message))</code>
      */
@@ -255,9 +258,10 @@ public class OnsAcknowledgment implements Acknowledgment {
     }
 
     /**
-     * \u5360\u7528\u5f53\u524d\u6d88\u606f\u7684\u4e00\u6b21\u786e\u8ba4\u673a\u4f1a\uff0c\u968f\u540e\u6267\u884c\u539f\u751f\u52a8\u4f5c\u3002
-     * @param op \u672c\u6b21\u8981\u6267\u884c\u7684\u539f\u751f\u6d88\u606f\u786e\u8ba4\u6216\u62d2\u7edd\u64cd\u4f5c
-     * @throws UnsupportedOperationException \u5f53\u524d\u6d88\u606f\u7684\u786e\u8ba4\u673a\u4f1a\u5df2\u7ecf\u4f7f\u7528
+     * 占用当前消息的一次确认机会，随后执行原生动作。
+     *
+     * @param op 本次要执行的原生消息确认或拒绝操作
+     * @throws UnsupportedOperationException 当前消息的确认机会已经使用
      */
     private void runOnce(IoOperation op) {
         if (!acknowledged.compareAndSet(false, true)) {
@@ -266,15 +270,26 @@ public class OnsAcknowledgment implements Acknowledgment {
         op.run();
     }
 
-    /** @return ONS \u6d88\u8d39\u786e\u8ba4\u52a8\u4f5c */
+    /**
+     * 获取 ONS 消费确认动作。
+     *
+     * @return ONS 消费确认动作
+     */
     public Action action() {
         return action;
     }
 
-    /** \u8868\u793a\u6d88\u606f\u786e\u8ba4\u9002\u914d\u5668\u6267\u884c\u7684\u5e95\u5c42\u4ee3\u7406\u64cd\u4f5c\u3002 */
+    /**
+     * 表示消息确认适配器执行的底层代理操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @FunctionalInterface
     private interface IoOperation {
-        /** \u6267\u884c\u4e00\u6b21\u539f\u751f\u4ee3\u7406\u7684\u6d88\u606f\u786e\u8ba4\u64cd\u4f5c\u3002 */
+        /**
+         * 执行一次原生代理的消息确认操作。
+         */
         void run();
     }
 }

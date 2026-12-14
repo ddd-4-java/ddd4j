@@ -41,24 +41,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 真实 MQTT 3.1.1 Broker 上的适配器发布、消费和连接归属测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class MqttContainerIntegrationTest {
 
-    /** \u4e3a\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u9694\u79bb <code>Generic</code> \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为集成测试提供隔离 <code>Generic</code> 服务的容器。
+     */
     @Container
     static final GenericContainer<?> MOSQUITTO = new GenericContainer<>(
             DockerImageName.parse("eclipse-mosquitto:2.0.22"))
             .withCopyToContainer(Transferable.of(
-                    "listener 1883 0.0.0.0\nallow_anonymous true\npersistence false\n", 0644),
+                            "listener 1883 0.0.0.0\nallow_anonymous true\npersistence false\n", 0644),
                     "/mosquitto/config/mosquitto.conf")
             .withExposedPorts(1883)
             .waitingFor(Wait.forListeningPort())
             .withStartupTimeout(Duration.ofMinutes(2));
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener, properties)</code>\u4e3a\u771f\uff0c<code>bean.received.await(10, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>nativeClient.isConnected()</code>\u4e3a\u771f\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener, properties)</code>为真，<code>bean.received.await(10, TimeUnit.SECONDS)</code>为真，<code>nativeClient.isConnected()</code>为真。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void publishesAndConsumesPayloadIdWithoutTakingOwnershipOfInjectedClient() throws Exception {
@@ -124,8 +130,9 @@ class MqttContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener, properties)</code>\u4e3a\u771f\uff0c<code>bean.firstAttempt.await(10, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>bean.attempts.get()</code> \u7b49\u4e8e <code>2</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener, properties)</code>为真，<code>bean.firstAttempt.await(10, TimeUnit.SECONDS)</code>为真，<code>bean.attempts.get()</code> 等于 <code>2</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void failedQosOneHandlerIsRedeliveredAfterPersistentSessionReconnect() throws Exception {
@@ -176,16 +183,26 @@ class MqttContainerIntegrationTest {
         }
     }
 
-    /** \u4fdd\u5b58\u76d1\u542c\u56de\u8c03\u7ed3\u679c\uff0c\u4f9b\u65ad\u8a00\u68c0\u67e5\u4e8b\u4ef6\u4f20\u9012\u884c\u4e3a\u3002 */
+    /**
+     * 保存监听回调结果，供断言检查事件传递行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class RecordingListener {
-        /** \u7b49\u5f85\u6570\u636e\u5230\u8fbe\u7684\u540c\u6b65\u95e8\u95e9\u3002 */
+        /**
+         * 等待数据到达的同步门闩。
+         */
         private final CountDownLatch received = new CountDownLatch(1);
-        /** \u6d88\u606f\u6807\u8bc6\u3002 */
+        /**
+         * 消息标识。
+         */
         private volatile String messageId;
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>messageId = event.getMsgId()</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>messageId = event.getMsgId()</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         public void handle(MQEvent event) {
             messageId = event.getMsgId();
@@ -193,18 +210,30 @@ class MqttContainerIntegrationTest {
         }
     }
 
-    /** \u5c06 <code>firstAttempt</code>\u3001<code>secondAttempt</code>\u3001<code>attempts</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>firstAttempt</code>、<code>secondAttempt</code>、<code>attempts</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class FailsOnceListener {
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
         private final CountDownLatch firstAttempt = new CountDownLatch(1);
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
         private final CountDownLatch secondAttempt = new CountDownLatch(1);
-        /** \u8ddf\u8e2a\u6d4b\u8bd5\u64cd\u4f5c\u7684\u8c03\u7528\u6216\u91cd\u8bd5\u6b21\u6570\u3002 */
+        /**
+         * 跟踪测试操作的调用或重试次数。
+         */
         private final AtomicInteger attempts = new AtomicInteger();
 
         /**
-         * \u8c03\u7528 <code>attempts.incrementAndGet()</code>\u3001<code>firstAttempt.countDown()</code>\u3001<code>secondAttempt.countDown()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 调用 <code>attempts.incrementAndGet()</code>、<code>firstAttempt.countDown()</code>、<code>secondAttempt.countDown()</code> 执行当前夹具操作。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         public void handle(MQEvent event) {
             if (attempts.incrementAndGet() == 1) {

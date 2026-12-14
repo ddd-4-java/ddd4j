@@ -1,59 +1,64 @@
 package io.ddd4j.data.event.store.mybatis.mapper;
 
-import io.ddd4j.core.constant.EventStoreConstants;
-import lombok.Getter;
-import lombok.Setter;
+import cn.hutool.core.io.resource.ResourceUtil;
+import io.ddd4j.data.event.store.mybatis.entity.StoredEventEntity;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.UpdateProvider;
+import org.apache.ibatis.enhance.mapper.EnhanceMapper;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
-/** 同一条流按版本有序，跨流读取按全局位置有序。 */
-public interface EventMapper {
-    /** 独立模式的建表语句。 */
-    String CREATE_TABLE_SQL =
-            "CREATE TABLE IF NOT EXISTS " + EventStoreConstants.TABLE_NAME + " ("
-                    + EventStoreConstants.COLUMN_AGGREGATE_ID + " VARCHAR(255) NOT NULL, "
-                    + EventStoreConstants.COLUMN_AGGREGATE_TYPE + " VARCHAR(255) NOT NULL, "
-                    + EventStoreConstants.COLUMN_VERSION + " BIGINT NOT NULL, "
-                    + EventStoreConstants.COLUMN_POSITION + " BIGINT NOT NULL, "
-                    + EventStoreConstants.COLUMN_EVENT_TYPE + " VARCHAR(512) NOT NULL, "
-                    + EventStoreConstants.COLUMN_EVENT_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_CORRELATION_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_CAUSATION_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_PAYLOAD + " TEXT NOT NULL, "
-                    + EventStoreConstants.COLUMN_TIMESTAMP + " TIMESTAMP NOT NULL, "
-                    + "PRIMARY KEY (" + EventStoreConstants.COLUMN_AGGREGATE_TYPE + ", "
-                    + EventStoreConstants.COLUMN_AGGREGATE_ID + ", "
-                    + EventStoreConstants.COLUMN_VERSION + "), "
-                    + "CONSTRAINT uk_position UNIQUE (" + EventStoreConstants.COLUMN_POSITION + ")"
-                    + ")";
-
-    /** 事件字段及其属性别名。 */
+/**
+ * 同一条流按版本有序，跨流读取按全局位置有序。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
+public interface EventMapper extends EnhanceMapper<StoredEventEntity> {
+    /**
+     * 事件字段及其属性别名。
+     */
     String COLUMNS = "aggregate_type AS aggregateType, aggregate_id AS aggregateId, version, position, "
             + "event_type AS eventType, event_id AS eventId, correlation_id AS correlationId, "
             + "causation_id AS causationId, payload, timestamp";
 
     /**
-     * 在独立会话中初始化事件表。
+     * 独立模式选择新库建表资源。已存在的表须由宿主显式迁移。
+     *
+     * @param database JDBC 报告的数据库产品名称
+     * @return 适用于当前数据库的建表语句
      */
-    @Update(CREATE_TABLE_SQL)
-    void createTable();
+    static String createTableSql(String database) {
+        // MySQL 默认排序规则可能把大小写不同的租户视为同一租户。
+        String script = "MySQL".equalsIgnoreCase(database) || "MariaDB".equalsIgnoreCase(database)
+                ? "mysql/V2026_12_14_1__create_event_store.sql" : "standard/create_event_store.sql";
+        return ResourceUtil.readUtf8Str("io/ddd4j/schema/event-store/" + script);
+    }
+
+    /**
+     * 在独立会话中初始化事件表。
+     *
+     * @param database JDBC 报告的数据库产品名称
+     */
+    @UpdateProvider(type = EventMapper.class, method = "createTableSql")
+    void createTable(String database);
 
     /**
      * 查询单个聚合流的版本。
-     * @param type 聚合类型
-     * @param id 聚合标识
+     *
+     * @param tenant 当前租户
+     * @param type   聚合类型
+     * @param id     聚合标识
      * @return 当前版本，空流返回零
      */
-    @Select("SELECT COUNT(*) FROM DDD4J_EVENT_STORE WHERE aggregate_type=#{type} AND aggregate_id=#{id}")
-    long version(@Param("type") String type, @Param("id") String id);
+    @Select("SELECT COUNT(*) FROM DDD4J_EVENT_STORE WHERE tenant_id=#{tenant} AND aggregate_type=#{type} AND aggregate_id=#{id}")
+    long version(@Param("tenant") String tenant, @Param("type") String type, @Param("id") String id);
 
     /**
      * 读取全局最大事件位置。
+     *
      * @return 最大位置，表为空时返回零
      */
     @Select("SELECT COALESCE(MAX(position), 0) FROM DDD4J_EVENT_STORE")
@@ -61,50 +66,40 @@ public interface EventMapper {
 
     /**
      * 追加一条不可变的事件记录。
+     *
      * @param row 已分配版本与位置的事件行
      * @return 插入行数
      */
     @Insert("INSERT INTO DDD4J_EVENT_STORE (aggregate_type, aggregate_id, version, position, event_type, "
-            + "event_id, correlation_id, causation_id, payload, timestamp) VALUES "
+            + "event_id, correlation_id, causation_id, payload, timestamp, tenant_id, id, created_by, created_time, updated_by, deleted) VALUES "
             + "(#{aggregateType}, #{aggregateId}, #{version}, #{position}, #{eventType}, #{eventId}, "
-            + "#{correlationId}, #{causationId}, #{payload}, #{timestamp})")
-    int insert(Row row);
+            + "#{correlationId}, #{causationId}, #{payload}, #{timestamp}, "
+            + "#{tenantId}, #{id}, #{createdBy}, #{createdTime}, #{updatedBy}, #{deleted})")
+    int insert(StoredEventEntity row);
 
     /**
      * 按版本范围顺序读取一个聚合流。
-     * @param type 聚合类型
-     * @param id 聚合标识
-     * @param start 起始版本（含）
-     * @param end 终止版本（含）
+     *
+     * @param tenant 当前租户
+     * @param type   聚合类型
+     * @param id     聚合标识
+     * @param start  起始版本（含）
+     * @param end    终止版本（含）
      * @return 版本升序的事件行
      */
-    @Select("SELECT " + COLUMNS + " FROM DDD4J_EVENT_STORE WHERE aggregate_type=#{type} AND aggregate_id=#{id} "
+    @Select("SELECT " + COLUMNS + " FROM DDD4J_EVENT_STORE WHERE tenant_id=#{tenant} AND aggregate_type=#{type} AND aggregate_id=#{id} "
             + "AND version BETWEEN #{start} AND #{end} ORDER BY version")
-    List<Row> read(@Param("type") String type, @Param("id") String id,
-                   @Param("start") long start, @Param("end") long end);
+    List<StoredEventEntity> read(@Param("tenant") String tenant, @Param("type") String type, @Param("id") String id,
+                                 @Param("start") long start, @Param("end") long end);
 
     /**
      * 从全局位置开始跨流读取。
-     * @param start 起始全局位置（含）
-     * @param limit 最多返回条数
+     *
+     * @param tenant 当前租户
+     * @param start  起始全局位置（含）
+     * @param limit  最多返回条数
      * @return 全局位置升序的事件行
      */
-    @Select("SELECT " + COLUMNS + " FROM DDD4J_EVENT_STORE WHERE position >= #{start} ORDER BY position LIMIT #{limit}")
-    List<Row> readAll(@Param("start") long start, @Param("limit") int limit);
-
-    /** 仅用于当前 Mapper 的行映射。 */
-    @Getter
-    @Setter
-    final class Row {
-        private String aggregateType;
-        private String aggregateId;
-        private long version;
-        private long position;
-        private String eventType;
-        private String eventId;
-        private String correlationId;
-        private String causationId;
-        private String payload;
-        private LocalDateTime timestamp;
-    }
+    @Select("SELECT " + COLUMNS + " FROM DDD4J_EVENT_STORE WHERE tenant_id=#{tenant} AND position >= #{start} ORDER BY position LIMIT #{limit}")
+    List<StoredEventEntity> readAll(@Param("tenant") String tenant, @Param("start") long start, @Param("limit") int limit);
 }

@@ -32,6 +32,9 @@ import java.util.concurrent.*;
 /**
  * Dropwizard 数值 CRON 调度器；共享解析，本实例拥有 JDK 工作线程。
  * 保留旧六段数字方言、本地墙上时间及一百万秒搜索窗口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DropwizardProjectionScheduler implements ViewScheduler {
 
@@ -94,6 +97,8 @@ public class DropwizardProjectionScheduler implements ViewScheduler {
     }
 
     /**
+     * 检查运行时持有的线程池是否已终止。
+     *
      * @return 线程池是否完全停止
      */
     public boolean isTerminated() {
@@ -127,6 +132,9 @@ public class DropwizardProjectionScheduler implements ViewScheduler {
 
     /**
      * 旧 Dropwizard 六段数字语法的薄桥；墙上时间算法交给共享解析器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class CronExpression {
         /**
@@ -175,6 +183,9 @@ public class DropwizardProjectionScheduler implements ViewScheduler {
 
     /**
      * 自动重调度的 ViewScheduleHandle：每次任务执行完毕后计算下次延迟并重新提交。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private class ReschedulingHandle implements ViewScheduleHandle, Runnable {
 

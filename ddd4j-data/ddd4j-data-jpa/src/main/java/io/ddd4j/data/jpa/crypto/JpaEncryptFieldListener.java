@@ -41,10 +41,10 @@ import java.util.ServiceLoader;
  * 若未发现则加解密静默跳过（与无加密场景兼容）。</p>
  *
  * <pre><code>
- * &#64;Entity
- * &#64;EntityListeners(JpaEncryptFieldListener.class)
+ * {@literal @}Entity
+ * {@literal @}EntityListeners(JpaEncryptFieldListener.class)
  * public class UserEntity {
- *     &#64;EncryptField
+ *     {@literal @}EncryptField
  *     private String phone;
  * }
  * </code></pre>

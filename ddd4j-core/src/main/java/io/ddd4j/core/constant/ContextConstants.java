@@ -18,77 +18,80 @@ package io.ddd4j.core.constant;
  * 常用上下文对象常量名，本地线程持有
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ContextConstants {
-    /** 当前线程已进入一个独立的 Web 请求作用域。 */
+    /**
+     * 当前线程已进入一个独立的 Web 请求作用域。
+     */
     public static final String WEB_REQUEST = "ddd4j.web.request.active";
 
     /**
-     * 请求参数在上下文中的键名。
+     * 上下文中保存请求参数的键。
      */
     public static final String REQUEST_PARAMS = "request-params";
     /**
-     * 请求体在上下文中的键名。
+     * 上下文中保存请求体的键。
      */
     public static final String REQUEST_BODY = "request-body";
     /**
-     * 租户标识在上下文中的键名。
+     * 上下文中保存租户标识的键。
      */
     public static final String TENANT_ID = "tenant-id";
     /**
-     * 待执行 SQL（预编译语句）在上下文中的键名。
+     * 上下文中保存准备执行的 SQL的键。
      */
     public static final String PREPARING_SQL = "preparing-sql";
     /**
-     * SQL 绑定参数在上下文中的键名。
+     * 上下文中保存SQL 参数的键。
      */
     public static final String SQL_PARAMS = "sql-params";
     /**
-     * 最近一次 SQL 耗时在上下文中的键名。
+     * 上下文中保存上次 SQL 执行耗时的键。
      */
     public static final String LAST_SQL_SPENDS = "last-sql-spends";
     /**
-     * 系统标识在上下文中的键名。
+     * 上下文中保存系统标识的键。
      */
     public static final String SYSTEM_ID = "system-id";
     /**
-     * 门店标识在上下文中的键名。
+     * 上下文中保存门店标识的键。
      */
     public static final String SHOP_ID = "shop-id";
     /**
-     * 角色信息在上下文中的键名。
+     * 上下文中保存角色的键。
      */
     public static final String ROLE = "role";
     /**
-     * 区域设置（Locale）在上下文中的键名。
+     * 上下文中保存语言区域的键。
      */
     public static final String LOCALE = "locale";
     /**
-     * 第三方会话在上下文中的键名。
+     * 上下文中保存第三方会话的键。
      */
     public static final String THIRD_SESSION = "third-session";
     /**
-     * 会话信息在上下文中的键名。
+     * 上下文中保存当前会话的键。
      */
     public static final String SESSION = "session";
     /**
-     * 客户端类型在上下文中的键名。
+     * 上下文中保存客户端类型的键。
      */
     public static final String CLIENT_TYPE = "client-type";
     /**
-     * 应用标识在上下文中的键名。
+     * 上下文中保存应用标识的键。
      */
     public static final String APP_ID = "app-id";
     /**
-     * 用户标识在上下文中的键名。
+     * 上下文中保存用户标识的键。
      */
     public static final String USER_ID = "user-id";
     /**
-     * 授权请求头名称。
+     * 上下文中保存授权凭证的键。
      */
     public static final String AUTHORIZATION = "Authorization";
     /**
-     * 工程包名在上下文中的键名。
+     * 上下文中保存项目根包名的键。
      */
     public static String PROJECT_PACKAGE = "project-package";
 }

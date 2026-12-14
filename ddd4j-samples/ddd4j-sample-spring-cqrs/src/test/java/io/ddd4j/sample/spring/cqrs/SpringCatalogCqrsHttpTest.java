@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
  * 通过 <code>start()</code>、<code>app.addApplicationListener()</code>、<code>payload.getPayload()</code> 验证 <code>SpringCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class SpringCatalogCqrsHttpTest {
@@ -99,9 +102,9 @@ class SpringCatalogCqrsHttpTest {
     }
 
     /**
-     * \u8c03\u7528 <code>expect()</code>\u3001<code>json.readTree()</code>\u3001<code>order.path()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param app \u4f20\u7ed9 <code>expect()</code> \u7684 <code>ServletWebServerApplicationContext</code> \u8f93\u5165
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 调用 <code>expect()</code>、<code>json.readTree()</code>、<code>order.path()</code> 执行当前夹具操作。
+     * @param app 传给 <code>expect()</code> 的 <code>ServletWebServerApplicationContext</code> 输入
+     * @throws Exception 处理测试数据的序列化时失败
      */
     private void verifyProjection(ConfigurableWebServerApplicationContext app) throws Exception {
         expect(app, "POST", "/orders/catalog/projections/orders/T001", null, 200);
@@ -123,14 +126,14 @@ class SpringCatalogCqrsHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>response.body()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param app \u4f20\u7ed9 <code>HttpRequest.newBuilder()</code> \u7684 <code>ServletWebServerApplicationContext</code> \u8f93\u5165
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @param status \u5f53\u524d HTTP \u6216\u4e1a\u52a1\u6d41\u7a0b\u7684\u72b6\u6001
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>response.body()</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>response.body()</code> 取得当前测试需要的结果。
+     * @param app 传给 <code>HttpRequest.newBuilder()</code> 的 <code>ServletWebServerApplicationContext</code> 输入
+     * @param method 发给被测服务的 HTTP 方法
+     * @param path 测试请求的资源路径或待访问文件路径
+     * @param body 当前请求或响应中要读取的正文
+     * @param status 当前 HTTP 或业务流程的状态
+     * @return 当前测试使用的结果，取自 <code>response.body()</code>
+     * @throws Exception 发起测试请求时失败
      */
     private String expect(ConfigurableWebServerApplicationContext app, String method, String path,
                           String body, int status) throws Exception {

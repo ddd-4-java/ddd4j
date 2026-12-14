@@ -41,22 +41,38 @@ import java.util.function.Consumer;
 @SuppressWarnings("unchecked")
 public class InMemorySubject implements TokenScopedSubject {
 
-    /** 沿用原默认本地缓存的单索引容量。 */
+    /**
+     * 沿用原默认本地缓存的单索引容量。
+     */
     private static final int MAXIMUM_ENTRIES = 1000;
-    /** 表示账号永久禁用的标记值。 */
+    /**
+     * 表示账号永久禁用的标记值。
+     */
     private static final long PERMANENT_DISABLE = -1L;
 
-    /** 保证同一次会话变更的各个索引在同一临界区更新。 */
+    /**
+     * 保证同一次会话变更的各个索引在同一临界区更新。
+     */
     private static final Object SESSION_LOCK = new Object();
-    /** 令牌到认证主体的索引。 */
+    /**
+     * 令牌到认证主体的索引。
+     */
     private static final Map<String, AuthPrincipal> PRINCIPALS_BY_TOKEN = new SessionIndex<>();
-    /** 登录标识到认证主体的索引。 */
+    /**
+     * 登录标识到认证主体的索引。
+     */
     private static final Map<String, AuthPrincipal> PRINCIPALS_BY_LOGIN_ID = new SessionIndex<>();
-    /** 登录标识到当前会话令牌的索引。 */
+    /**
+     * 登录标识到当前会话令牌的索引。
+     */
     private static final Map<String, String> TOKENS_BY_LOGIN_ID = new SessionIndex<>();
-    /** 登录标识到禁用截止时间的索引。 */
+    /**
+     * 登录标识到禁用截止时间的索引。
+     */
     private static final Map<String, Long> DISABLED_UNTIL = new SessionIndex<>();
-    /** 后台调用当前线程绑定的令牌。 */
+    /**
+     * 后台调用当前线程绑定的令牌。
+     */
     private static final ThreadLocal<String> CURRENT_TOKEN = new ThreadLocal<>();
 
     /**
@@ -64,7 +80,9 @@ public class InMemorySubject implements TokenScopedSubject {
      */
     private final Consumer<Object> eventPublisher;
 
-    /** 非空时，当前凭证属于单个请求，不使用后台调用的线程绑定。 */
+    /**
+     * 非空时，当前凭证属于单个请求，不使用后台调用的线程绑定。
+     */
     private final AtomicReference<String> requestToken;
 
     /**
@@ -81,7 +99,7 @@ public class InMemorySubject implements TokenScopedSubject {
      * 复用原认证后端的会话索引与事件发布器，为当前请求分配独立凭证。
      *
      * @param backend 签发及验证令牌的内存后端
-     * @param token 当前请求的凭证，匿名请求为空
+     * @param token   当前请求的凭证，匿名请求为空
      */
     private InMemorySubject(InMemorySubject backend, String token) {
         eventPublisher = backend.eventPublisher;
@@ -140,7 +158,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>principalByLoginId(loginId)</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>     AuthPrincipal 子类型
      * @param loginId 登录账号 ID
      * @return 给定登录标识关联的主体
      */
@@ -154,7 +172,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>principalByToken(tokenValue)</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>        AuthPrincipal 子类型
      * @param tokenValue 会话凭证（Token / SessionId）
      * @return 给定令牌关联的主体
      */
@@ -280,7 +298,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>getPrincipalByToken(token)</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>   AuthPrincipal 子类型
      * @param token 会话凭证
      * @return 实际返回<code>getPrincipalByToken(token)</code>
      */
@@ -307,7 +325,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>hasPermission(getPrincipalByLoginId(loginId), permission)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId    用户账号 ID
      * @param permission 权限标识
      * @return 请求的权限被授予时为真
      */
@@ -334,7 +352,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>permissionChecks(getPrincipalByLoginId(loginId), permissions)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 请求的权限被授予时为真
      */
@@ -366,7 +384,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>isPermitted(loginId, permissions)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 至少有一项请求权限被授予时为真
      */
@@ -398,7 +416,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>allTrue(isPermitted(loginId, permissions))</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 所有请求权限都被授予时为真
      */
@@ -408,9 +426,10 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u68c0\u67e5\u7ed9\u5b9a\u6807\u8bc6\u662f\u5426\u5339\u914d\u4e3b\u4f53\u7684\u89d2\u8272\u7f16\u7801\u6216\u7f16\u53f7\u3002
-     * @param roleIdentifier \u5f85\u68c0\u67e5\u7684\u89d2\u8272\u6807\u8bc6
-     * @return \u5b58\u5728\u5339\u914d\u89d2\u8272\u65f6\u8fd4\u56de true
+     * 检查给定标识是否匹配主体的角色编码或编号。
+     *
+     * @param roleIdentifier 待检查的角色标识
+     * @return 存在匹配角色时返回 true
      */
     @Override
     public boolean hasRole(String roleIdentifier) {
@@ -418,10 +437,11 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u68c0\u67e5\u7ed9\u5b9a\u6807\u8bc6\u662f\u5426\u5339\u914d\u4e3b\u4f53\u7684\u89d2\u8272\u7f16\u7801\u6216\u7f16\u53f7\u3002
-     * @param loginId \u767b\u5f55\u6807\u8bc6
-     * @param roleIdentifier \u5f85\u68c0\u67e5\u7684\u89d2\u8272\u6807\u8bc6
-     * @return \u5b58\u5728\u5339\u914d\u89d2\u8272\u65f6\u8fd4\u56de true
+     * 检查给定标识是否匹配主体的角色编码或编号。
+     *
+     * @param loginId        登录标识
+     * @param roleIdentifier 待检查的角色标识
+     * @return 存在匹配角色时返回 true
      */
     @Override
     public boolean hasRole(Object loginId, String roleIdentifier) {
@@ -446,7 +466,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>roleChecks(getPrincipalByLoginId(loginId), roleIdentifiers)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 实际返回<code>roleChecks(getPrincipalByLoginId(loginId), roleIdentifiers)</code>
      */
@@ -478,7 +498,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>hasRoles(loginId, roleIdentifiers)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 至少具有一个指定角色时为真
      */
@@ -510,7 +530,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>allTrue(hasRoles(loginId, roleIdentifiers))</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 具有全部指定角色时为真
      */
@@ -573,7 +593,7 @@ public class InMemorySubject implements TokenScopedSubject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(userId)</code>。</p>
      *
-     * @param userId 用户 ID
+     * @param userId   用户 ID
      * @param deviceId 设备标识
      * @return 实际返回<code>Objects.nonNull(principal) &amp;&amp; Objects.equals(principal.getDeviceId(), deviceId)</code>
      */
@@ -637,21 +657,6 @@ public class InMemorySubject implements TokenScopedSubject {
     public void untieDisable(Object loginId) {
         synchronized (SESSION_LOCK) {
             DISABLED_UNTIL.remove(loginKey(loginId));
-        }
-    }
-
-    /**
-     * 限制单个会话索引的大小。访问顺序和淘汰均由 SESSION_LOCK 保护。
-     */
-    private static final class SessionIndex<V> extends LinkedHashMap<String, V> {
-
-        private SessionIndex() {
-            super(16, 0.75f, true);
-        }
-
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
-            return size() > MAXIMUM_ENTRIES;
         }
     }
 
@@ -752,9 +757,10 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u8865\u9f50\u4e3b\u4f53\u6807\u8bc6\u548c\u8bbe\u5907\u7c7b\u578b\uff0c\u5e76\u5c06\u767b\u5f55\u9644\u52a0\u4fe1\u606f\u5199\u5165\u4e3b\u4f53\u8d44\u6599\u3002
-     * @param request \u767b\u5f55\u8bf7\u6c42
-     * @return \u5df2\u8865\u9f50\u4fe1\u606f\u7684\u8ba4\u8bc1\u4e3b\u4f53
+     * 补齐主体标识和设备类型，并将登录附加信息写入主体资料。
+     *
+     * @param request 登录请求
+     * @return 已补齐信息的认证主体
      */
     private AuthPrincipal normalizePrincipal(AuthRequest request) {
         AuthPrincipal principal = request.getPrincipal();
@@ -776,9 +782,10 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u4e3a\u672c\u6b21\u767b\u5f55\u751f\u6210\u5305\u542b\u8ba4\u8bc1\u57df\u548c\u968f\u673a UUID \u7684\u4ee4\u724c\u3002
-     * @param request \u767b\u5f55\u8bf7\u6c42
-     * @return \u65b0\u767b\u5f55\u4ee4\u724c
+     * 为本次登录生成包含认证域和随机 UUID 的令牌。
+     *
+     * @param request 登录请求
+     * @return 新登录令牌
      */
     private String createToken(AuthRequest request) {
         String realm = StrKit.isBlank(request.getRealm()) ? "default" : request.getRealm();
@@ -786,10 +793,11 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u68c0\u67e5\u4e3b\u4f53\u5305\u542b\u7ed9\u5b9a\u7684\u975e\u7a7a\u767d\u6743\u9650\u6807\u8bc6\u3002
-     * @param principal \u5f53\u524d\u8ba4\u8bc1\u4e3b\u4f53
-     * @param permission \u5f85\u68c0\u67e5\u7684\u6743\u9650\u6807\u8bc6
-     * @return \u5b58\u5728\u8be5\u6743\u9650\u65f6\u8fd4\u56de true
+     * 检查主体包含给定的非空白权限标识。
+     *
+     * @param principal  当前认证主体
+     * @param permission 待检查的权限标识
+     * @return 存在该权限时返回 true
      */
     private boolean hasPermission(AuthPrincipal principal, String permission) {
         if (Objects.isNull(principal) || StrKit.isBlank(permission)) {
@@ -800,10 +808,11 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u9010\u4e2a\u68c0\u67e5\u6743\u9650\uff0c\u4fdd\u6301\u8f93\u5165\u987a\u5e8f\u3002
-     * @param principal \u5f53\u524d\u8ba4\u8bc1\u4e3b\u4f53
-     * @param permissions \u5f85\u68c0\u67e5\u7684\u6743\u9650\u6807\u8bc6\u5e8f\u5217
-     * @return \u6743\u9650\u68c0\u67e5\u7ed3\u679c\uff0c\u672a\u63d0\u4f9b\u6743\u9650\u65f6\u8fd4\u56de\u7a7a\u6570\u7ec4
+     * 逐个检查权限，保持输入顺序。
+     *
+     * @param principal   当前认证主体
+     * @param permissions 待检查的权限标识序列
+     * @return 权限检查结果，未提供权限时返回空数组
      */
     private boolean[] permissionChecks(AuthPrincipal principal, String... permissions) {
         if (Objects.isNull(permissions) || permissions.length == 0) {
@@ -817,10 +826,11 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u68c0\u67e5\u7ed9\u5b9a\u6807\u8bc6\u662f\u5426\u5339\u914d\u4e3b\u4f53\u7684\u89d2\u8272\u7f16\u7801\u6216\u7f16\u53f7\u3002
-     * @param principal \u5f53\u524d\u8ba4\u8bc1\u4e3b\u4f53
-     * @param roleIdentifier \u5f85\u68c0\u67e5\u7684\u89d2\u8272\u6807\u8bc6
-     * @return \u5b58\u5728\u5339\u914d\u89d2\u8272\u65f6\u8fd4\u56de true
+     * 检查给定标识是否匹配主体的角色编码或编号。
+     *
+     * @param principal      当前认证主体
+     * @param roleIdentifier 待检查的角色标识
+     * @return 存在匹配角色时返回 true
      */
     private boolean hasRole(AuthPrincipal principal, String roleIdentifier) {
         if (Objects.isNull(principal) || StrKit.isBlank(roleIdentifier)) {
@@ -830,10 +840,11 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u9010\u4e2a\u68c0\u67e5\u89d2\u8272\uff0c\u4fdd\u6301\u8f93\u5165\u987a\u5e8f\u3002
-     * @param principal \u5f53\u524d\u8ba4\u8bc1\u4e3b\u4f53
-     * @param roleIdentifiers \u5f85\u68c0\u67e5\u7684\u89d2\u8272\u6807\u8bc6\u5e8f\u5217
-     * @return \u89d2\u8272\u68c0\u67e5\u7ed3\u679c\uff0c\u672a\u63d0\u4f9b\u89d2\u8272\u65f6\u8fd4\u56de\u7a7a\u6570\u7ec4
+     * 逐个检查角色，保持输入顺序。
+     *
+     * @param principal       当前认证主体
+     * @param roleIdentifiers 待检查的角色标识序列
+     * @return 角色检查结果，未提供角色时返回空数组
      */
     private boolean[] roleChecks(AuthPrincipal principal, String... roleIdentifiers) {
         if (Objects.isNull(roleIdentifiers) || roleIdentifiers.length == 0) {
@@ -847,9 +858,10 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u6c47\u603b\u4e3b\u4f53\u7684\u4e3b\u89d2\u8272\u548c\u5176\u4ed6\u89d2\u8272\u7684\u7f16\u7801\u4e0e\u7f16\u53f7\u3002
-     * @param principal \u5f53\u524d\u8ba4\u8bc1\u4e3b\u4f53
-     * @return \u7528\u4e8e\u89d2\u8272\u5339\u914d\u7684\u5b57\u7b26\u4e32\u6807\u8bc6\u5217\u8868
+     * 汇总主体的主角色和其他角色的编码与编号。
+     *
+     * @param principal 当前认证主体
+     * @return 用于角色匹配的字符串标识列表
      */
     private List<String> roleIdentifiers(AuthPrincipal principal) {
         if (Objects.isNull(principal)) {
@@ -879,9 +891,10 @@ public class InMemorySubject implements TokenScopedSubject {
     }
 
     /**
-     * \u8981\u6c42\u81f3\u5c11\u5b58\u5728\u4e00\u4e2a\u68c0\u67e5\u7ed3\u679c\u4e14\u6240\u6709\u68c0\u67e5\u901a\u8fc7\u3002
-     * @param values \u6309\u8f93\u5165\u987a\u5e8f\u6392\u5217\u7684\u68c0\u67e5\u7ed3\u679c
-     * @return \u7ed3\u679c\u975e\u7a7a\u4e14\u5168\u4e3a true \u65f6\u8fd4\u56de true
+     * 要求至少存在一个检查结果且所有检查通过。
+     *
+     * @param values 按输入顺序排列的检查结果
+     * @return 结果非空且全为 true 时返回 true
      */
     private boolean allTrue(boolean[] values) {
         if (values.length == 0) {
@@ -893,5 +906,33 @@ public class InMemorySubject implements TokenScopedSubject {
             }
         }
         return true;
+    }
+
+    /**
+     * 限制单个会话索引的大小。访问顺序和淘汰均由 SESSION_LOCK 保护。
+     *
+     * @param <V> 会话索引保存的值类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
+     */
+    private static final class SessionIndex<V> extends LinkedHashMap<String, V> {
+
+        /**
+         * 会话索引通过静态入口维护。
+         */
+        private SessionIndex() {
+            super(16, 0.75f, true);
+        }
+
+        /**
+         * 会话索引超过容量时允许淘汰最早的条目。
+         *
+         * @param eldest 索引中最早的条目
+         * @return 当前条目数超过上限时为 {@code true}
+         */
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
+            return size() > MAXIMUM_ENTRIES;
+        }
     }
 }

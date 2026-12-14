@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 原生 HTTP/会话/订单验证；观测器只读线程状态，绝不清理所测状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 @Slf4j
@@ -328,6 +331,9 @@ class NativeAuthHttpTest {
 
     /**
      * 将 <code>base</code>、<code>client</code>、<code>tenantId</code>、<code>token</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Driver {
         /**
@@ -487,17 +493,21 @@ class NativeAuthHttpTest {
 
     /**
      * 提供 <code>observe()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ServerFilter("/**")
     @Order(-200)
     @Requires(property = "sample.test.observer", value = "true")
     static class OuterObserver {
         /**
-         * \u901a\u8fc7 <code>next.request()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param request \u5f85\u4ea4\u7ed9\u88ab\u6d4b\u670d\u52a1\u5904\u7406\u7684\u8bf7\u6c42
-         * @param next \u4f20\u7ed9 <code>next.request()</code> \u7684 <code>FilterContinuation&lt;MutableHttpResponse&lt;?&gt;&gt;</code> \u8f93\u5165
-         * @param propagated \u4f20\u7ed9 <code>propagated.add()</code> \u7684 <code>io.micronaut.core.propagation.MutablePropagatedContext</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>next.request(request).proceed()</code>
+         * 通过 <code>next.request()</code> 取得当前测试需要的结果。
+         *
+         * @param request    待交给被测服务处理的请求
+         * @param next       传给 <code>next.request()</code> 的 <code>FilterContinuation&lt;MutableHttpResponse&lt;?&gt;&gt;</code> 输入
+         * @param propagated 传给 <code>propagated.add()</code> 的 <code>io.micronaut.core.propagation.MutablePropagatedContext</code> 输入
+         * @return 当前测试使用的结果，取自 <code>next.request(request).proceed()</code>
          */
         @RequestFilter
         @ExecuteOn(TaskExecutors.BLOCKING)
@@ -529,17 +539,21 @@ class NativeAuthHttpTest {
 
     /**
      * 提供 <code>observe()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ServerFilter("/**")
     @Order(-50)
     @Requires(property = "sample.test.observer", value = "true")
     static class InnerObserver {
         /**
-         * \u901a\u8fc7 <code>next.proceed()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param request \u5f85\u4ea4\u7ed9\u88ab\u6d4b\u670d\u52a1\u5904\u7406\u7684\u8bf7\u6c42
-         * @param next \u4f20\u7ed9 <code>next.proceed()</code> \u7684 <code>FilterContinuation&lt;MutableHttpResponse&lt;?&gt;&gt;</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>next.proceed()</code>
-         * @throws InterruptedException \u7b49\u5f85\u6d4b\u8bd5\u64cd\u4f5c\u65f6\u88ab\u4e2d\u65ad
+         * 通过 <code>next.proceed()</code> 取得当前测试需要的结果。
+         *
+         * @param request 待交给被测服务处理的请求
+         * @param next    传给 <code>next.proceed()</code> 的 <code>FilterContinuation&lt;MutableHttpResponse&lt;?&gt;&gt;</code> 输入
+         * @return 当前测试使用的结果，取自 <code>next.proceed()</code>
+         * @throws InterruptedException 等待测试操作时被中断
          */
         @RequestFilter
         MutableHttpResponse<?> observe(io.micronaut.http.HttpRequest<?> request, FilterContinuation<MutableHttpResponse<?>> next) throws InterruptedException {

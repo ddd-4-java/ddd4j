@@ -25,14 +25,21 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Development Subject provider used to demonstrate the generic Bearer bridge.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @ApplicationScoped
 public class SampleSubjectProvider implements SubjectProvider {
 
-    /** \u5f53\u524d\u8fd0\u884c\u8ba4\u8bc1\u903b\u8f91\u4f7f\u7528\u7684\u539f\u751f\u4e3b\u4f53\u3002 */
+    /**
+     * 当前运行认证逻辑使用的原生主体。
+     */
     private final InMemorySubject subject;
-    /** \u5f53\u524d\u793a\u4f8b\u7b7e\u53d1\u6216\u8fd4\u56de\u5ba2\u6237\u7aef\u7684\u4f1a\u8bdd\u4ee4\u724c\u3002 */
+    /**
+     * 当前示例签发或返回客户端的会话令牌。
+     */
     private final String token;
 
     /**
@@ -56,7 +63,11 @@ public class SampleSubjectProvider implements SubjectProvider {
         return subject;
     }
 
-    /** @return \u6f14\u793a\u4e3b\u4f53\u7684\u767b\u5f55\u4ee4\u724c */
+    /**
+     * 获取演示主体的登录令牌。
+     *
+     * @return 演示主体的登录令牌
+     */
     public String token() {
         return token;
     }

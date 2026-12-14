@@ -29,10 +29,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** \u9a8c\u8bc1 <code>MicronautReadinessHealthIndicator</code> \u5728<code>shouldMapReadyAndUnavailableReports</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>Ddd4jMicronautReadinessHealthIndicator</code> 在<code>shouldMapReadyAndUnavailableReports</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jMicronautReadinessHealthIndicatorTest {
 
-    /** \u9a8c\u8bc1<code>ready.getStatus()</code> \u7b49\u4e8e <code>HealthStatus.UP</code>\uff0c<code>((Map&lt;?, ?&gt;) ready.getDetails()).get("checks")</code> \u7b49\u4e8e <code>1</code>\uff0c<code>unavailable.getDetails()</code> \u7b49\u4e8e <code>Collections.singletonMap("checks", 2)</code>\u3002 */
+    /**
+     * 验证<code>ready.getStatus()</code> 等于 <code>HealthStatus.UP</code>，<code>((Map&lt;?, ?&gt;) ready.getDetails()).get("checks")</code> 等于 <code>1</code>，<code>unavailable.getDetails()</code> 等于 <code>Collections.singletonMap("checks", 2)</code>。
+     */
     @Test
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()
@@ -54,9 +61,10 @@ class Ddd4jMicronautReadinessHealthIndicatorTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>result.get()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param healthIndicator \u4f20\u7ed9 <code>healthIndicator.getResult()</code> \u7684 <code>MicronautReadinessHealthIndicator</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>result.get()</code>
+     * 通过 <code>result.get()</code> 取得当前测试需要的结果。
+     *
+     * @param healthIndicator 传给 <code>healthIndicator.getResult()</code> 的 <code>Ddd4jMicronautReadinessHealthIndicator</code> 输入
+     * @return 当前测试使用的结果，取自 <code>result.get()</code>
      */
     private HealthResult result(MicronautReadinessHealthIndicator healthIndicator) {
         AtomicReference<HealthResult> result = new AtomicReference<>();

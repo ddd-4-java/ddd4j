@@ -28,26 +28,42 @@ import java.util.Objects;
 
 /**
  * {@link QLExpressEngine} 构建器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class QLExpressEngineBuilder {
 
-    /** \u6784\u9020\u5f15\u64ce\u524d\u6309\u63d2\u5165\u987a\u5e8f\u767b\u8bb0\u7684\u5177\u540d\u51fd\u6570\u3002 */
+    /**
+     * 构造引擎前按插入顺序登记的具名函数。
+     */
     private final Map<String, NamedQLFunction> functions = new LinkedHashMap<>();
-    /** \u662f\u5426\u6ce8\u518c\u6846\u67b6\u63d0\u4f9b\u7684\u5185\u7f6e\u8868\u8fbe\u5f0f\u51fd\u6570\u3002 */
+    /**
+     * 是否注册框架提供的内置表达式函数。
+     */
     private boolean builtInFunctions = true;
-    /** \u521d\u59cb\u5316\u8868\u8fbe\u5f0f\u6267\u884c\u5668\u65f6\u662f\u5426\u5141\u8bb8\u8bbf\u95ee\u975e\u516c\u5f00\u6210\u5458\u3002 */
+    /**
+     * 初始化表达式执行器时是否允许访问非公开成员。
+     */
     private boolean allowPrivateAccess;
-    /** \u521d\u59cb\u5316\u6267\u884c\u5668\u65f6\u662f\u5426\u5f00\u542f\u8868\u8fbe\u5f0f\u8ddf\u8e2a\u3002 */
+    /**
+     * 初始化执行器时是否开启表达式跟踪。
+     */
     private boolean traceExpression;
-    /** \u63a7\u5236\u8868\u8fbe\u5f0f\u53ef\u8bbf\u95ee\u5bf9\u8c61\u548c\u884c\u4e3a\u7684\u5f15\u64ce\u5b89\u5168\u7b56\u7565\u3002 */
+    /**
+     * 控制表达式可访问对象和行为的引擎安全策略。
+     */
     private QLSecurityStrategy securityStrategy = QLSecurityStrategy.isolation();
-    /** \u8c03\u7528\u65b9\u672a\u63d0\u4f9b\u6267\u884c\u9009\u9879\u65f6\u91c7\u7528\u7684\u9ed8\u8ba4\u914d\u7f6e\u3002 */
+    /**
+     * 调用方未提供执行选项时采用的默认配置。
+     */
     private QLExpressExecutionOptions defaultExecutionOptions = QLExpressExecutionOptions.defaults();
 
     /**
-     * builtInFunctions() 方法。
-     * @param enabled 是否启用。
-     * @return 当前对象自身，支持链式调用。
+     * 启用或禁用内置函数。
+     *
+     * @param enabled 是否启用
+     * @return 当前构建器
      */
     public QLExpressEngineBuilder builtInFunctions(boolean enabled) {
         this.builtInFunctions = enabled;
@@ -55,9 +71,10 @@ public final class QLExpressEngineBuilder {
     }
 
     /**
-     * allowPrivateAccess() 方法。
-     * @param allowed allowed 参数。
-     * @return 当前对象自身，支持链式调用。
+     * 配置私有成员访问。
+     *
+     * @param allowed 是否允许
+     * @return 当前构建器
      */
     public QLExpressEngineBuilder allowPrivateAccess(boolean allowed) {
         this.allowPrivateAccess = allowed;
@@ -65,9 +82,10 @@ public final class QLExpressEngineBuilder {
     }
 
     /**
-     * traceExpression() 方法。
-     * @param enabled 是否启用。
-     * @return 当前对象自身，支持链式调用。
+     * 配置表达式追踪。
+     *
+     * @param enabled 是否启用
+     * @return 当前构建器
      */
     public QLExpressEngineBuilder traceExpression(boolean enabled) {
         this.traceExpression = enabled;
@@ -75,9 +93,10 @@ public final class QLExpressEngineBuilder {
     }
 
     /**
-     * securityStrategy() 方法。
-     * @param securityStrategy securityStrategy 参数。
-     * @return 当前对象自身，支持链式调用。
+     * 配置执行安全策略。
+     *
+     * @param securityStrategy 安全策略
+     * @return 当前构建器
      */
     public QLExpressEngineBuilder securityStrategy(QLSecurityStrategy securityStrategy) {
         this.securityStrategy = Objects.requireNonNull(securityStrategy, "securityStrategy 不能为空");
@@ -85,9 +104,10 @@ public final class QLExpressEngineBuilder {
     }
 
     /**
-     * defaultExecutionOptions() 方法。
-     * @param options options 参数。
-     * @return 当前对象自身，支持链式调用。
+     * 配置默认执行选项。
+     *
+     * @param options 执行选项
+     * @return 当前构建器
      */
     public QLExpressEngineBuilder defaultExecutionOptions(QLExpressExecutionOptions options) {
         this.defaultExecutionOptions = Objects.requireNonNull(options, "options 不能为空");
@@ -95,9 +115,10 @@ public final class QLExpressEngineBuilder {
     }
 
     /**
-     * function() 方法。
-     * @param function 处理函数。
-     * @return 当前对象自身，支持链式调用。
+     * 注册构建时可用的自定义函数。
+     *
+     * @param function 自定义函数
+     * @return 当前构建器
      */
     public QLExpressEngineBuilder function(NamedQLFunction function) {
         NamedQLFunction checked = Objects.requireNonNull(function, "function 不能为空");
@@ -109,8 +130,9 @@ public final class QLExpressEngineBuilder {
     }
 
     /**
-     * 构建对象。
-     * @return 方法执行结果。
+     * 创建 QLExpress 引擎。
+     *
+     * @return QLExpress 引擎
      */
     public QLExpressEngine build() {
         Map<String, NamedQLFunction> initialFunctions = new LinkedHashMap<>();

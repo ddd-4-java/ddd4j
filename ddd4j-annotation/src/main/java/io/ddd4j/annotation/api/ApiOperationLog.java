@@ -22,6 +22,7 @@ import java.lang.annotation.*;
  * 操作日志注解
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
@@ -30,30 +31,30 @@ import java.lang.annotation.*;
 public @interface ApiOperationLog {
 
     /**
-     * \u64cd\u4f5c\u6a21\u5757
+     * 操作模块
      *
-     * @return \u64cd\u4f5c\u6a21\u5757
+     * @return 操作模块
      */
     String module() default "";
 
     /**
-     * \u4e1a\u52a1\u540d\u79f0
+     * 业务名称
      *
-     * @return \u4e1a\u52a1\u540d\u79f0
+     * @return 业务名称
      */
     String business() default "";
 
     /**
-     * \u64cd\u4f5c\u7c7b\u578b
+     * 操作类型
      *
-     * @return \u64cd\u4f5c\u7c7b\u578b
+     * @return 操作类型
      */
     BusinessType opt();
 
     /**
-     * \u662f\u5426\u9a6c\u4e0a\u5904\u7406
+     * 是否马上处理
      *
-     * @return \u662f\u5426\u7acb\u5373\u5904\u7406
+     * @return 是否立即处理
      */
     boolean immediate() default false;
 

@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>MockServerWebExchange.from()</code>、<code>MockServerHttpRequest.get()</code>、<code>context.get()</code> 验证 <code>DefaultWebFluxConfigurationRequestContext</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultWebFluxConfigurationRequestContextTest {
 

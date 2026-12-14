@@ -44,6 +44,9 @@ import java.util.concurrent.Callable;
 
 /**
  * Vert.x 商品交易 HTTP 适配层。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class VertxOrderRoutes {
 
@@ -161,6 +164,9 @@ public final class VertxOrderRoutes {
 
     /**
      * 登录令牌响应。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class TokenResponse {
 
@@ -175,6 +181,8 @@ public final class VertxOrderRoutes {
         private final String token;
 
         /**
+         * 将已签发的会话令牌包装为登录响应。
+         *
          * @param token 登录令牌
          */
         @JsonCreator()
@@ -183,6 +191,8 @@ public final class VertxOrderRoutes {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌
          */
         @JsonProperty("token")
@@ -191,6 +201,8 @@ public final class VertxOrderRoutes {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌
          */
         public String getToken() {

@@ -18,6 +18,9 @@ import java.lang.annotation.*;
 
 /**
  * 插件注解：用于标记插件的信息
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
@@ -26,14 +29,16 @@ import java.lang.annotation.*;
 public @interface PluginMapping {
 
     /**
-     * title() 方法。
-     * @return 结果字符串。
+     * 获取插件标题。
+     *
+     * @return 插件标题
      */
     public String title() default "";
 
     /**
-     * detail() 方法。
-     * @return 结果字符串。
+     * 获取插件详情。
+     *
+     * @return 插件详情
      */
     public String detail() default "";
 

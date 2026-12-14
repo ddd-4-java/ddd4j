@@ -32,6 +32,7 @@ import java.util.Properties;
  * 业务模块可在自己的 Module 中 install(new GuicePropertyLoader("my-config.properties")) 加载自定义属性。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class GuicePropertyLoader extends AbstractModule {
@@ -63,7 +64,7 @@ public class GuicePropertyLoader extends AbstractModule {
     }
 
     /**
-     * configure() 方法。
+     * 为 Guice 应用加载并绑定配置属性。
      */
     @Override
     protected void configure() {
@@ -82,9 +83,10 @@ public class GuicePropertyLoader extends AbstractModule {
     }
 
     /**
-     * \u4ece\u914d\u7f6e\u8d44\u6e90\u52a0\u8f7d\u5f85\u6ce8\u5165\u7684\u5c5e\u6027\u3002
-     * @param resourcePath \u8981\u52a0\u8f7d\u7684\u7c7b\u8def\u5f84\u5c5e\u6027\u6587\u4ef6
-     * @return \u8d44\u6e90\u4e2d\u7684\u914d\u7f6e\u5c5e\u6027
+     * 从配置资源加载待注入的属性。
+     *
+     * @param resourcePath 要加载的类路径属性文件
+     * @return 资源中的配置属性
      */
     private Properties loadProperties(String resourcePath) {
         try (InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourcePath)) {

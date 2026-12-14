@@ -22,6 +22,9 @@ import java.util.Objects;
 
 /**
  * 领域事件类型的稳定标识。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class EventType implements Serializable {
 

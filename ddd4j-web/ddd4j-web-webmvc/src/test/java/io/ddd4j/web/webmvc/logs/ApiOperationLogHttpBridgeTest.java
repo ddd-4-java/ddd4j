@@ -1,6 +1,5 @@
 package io.ddd4j.web.webmvc.logs;
 
-import lombok.extern.slf4j.Slf4j;
 import cn.hutool.core.lang.Snowflake;
 import com.google.common.base.Stopwatch;
 import io.ddd4j.core.constant.XHeaders;
@@ -15,6 +14,7 @@ import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
@@ -49,6 +49,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 日志 HTTP 桥接保留旧请求行为，并兼容原生 WebContextScope。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "io.ddd4j.acceptance")
 class ApiOperationLogHttpBridgeTest {
@@ -270,6 +273,9 @@ class ApiOperationLogHttpBridgeTest {
 
     /**
      * 检查历史 protected saveLog 扩展入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class RecordingProvider extends DefaultApiOperationLogProvider {
         /**
@@ -308,6 +314,9 @@ class ApiOperationLogHttpBridgeTest {
 
     /**
      * 日志测试目标。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Endpoint {
         /**

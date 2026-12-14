@@ -14,14 +14,7 @@
  */
 package io.ddd4j.data.mq.store.jpa.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -29,6 +22,9 @@ import java.time.Instant;
 
 /**
  * Inbox 消费去重记录，行主键由数据库生成，消费者与消息标识共同去重。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Entity
 @Table(name = "ddd4j_mq_inbox",
@@ -38,17 +34,29 @@ import java.time.Instant;
 @Setter
 public class InboxRecordEntity extends MessageStoreEntity {
 
+    /**
+     * 数据库生成的记录主键。
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
 
+    /**
+     * 参与收件箱去重的消费者标识。
+     */
     @Column(name = "consumer_id", nullable = false, length = 128)
     private String consumerId;
 
+    /**
+     * 跨重试保持不变的全局消息标识。
+     */
     @Column(name = "msg_id", nullable = false, length = 128)
     private String messageId;
 
+    /**
+     * 消费端登记消息已处理的时间。
+     */
     @Column(name = "processed_time", nullable = false)
     private Instant processedAt;
 

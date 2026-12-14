@@ -1,6 +1,5 @@
 package io.ddd4j.sample.quarkus.cqrs;
 
-import jakarta.inject.Singleton;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
@@ -8,12 +7,16 @@ import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
 import io.ddd4j.sample.order.start.CatalogRuntime;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.Set;
 
 /**
  * 将共用商品交易命令处理器注册到示例运行框架的命令总线。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Singleton
 public class CatalogCommandExecutor implements CommandExecutor<Command> {

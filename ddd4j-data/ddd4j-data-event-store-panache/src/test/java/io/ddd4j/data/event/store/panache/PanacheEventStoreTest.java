@@ -4,53 +4,84 @@
  */
 package io.ddd4j.data.event.store.panache;
 
-import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.util.Objects;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.ddd4j.core.constant.ContextConstants;
+import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
-import io.ddd4j.core.ddd.event.AggregateRootId;
-import io.ddd4j.core.ddd.event.DomainEvent;
-import io.ddd4j.core.ddd.event.EntityIdPath;
-import io.ddd4j.core.ddd.event.EntityType;
-import io.ddd4j.core.ddd.event.StringEntityType;
+import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.persistence.EntityTransaction;
-import io.ddd4j.core.ddd.event.EventId;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Panache EventStore 的 H2 强类型契约测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PanacheEventStoreTest {
-
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String ORDER_TYPE = "Order";
-
-    /** \u7528\u4e8e\u521b\u5efa JPA \u5b9e\u4f53\u7ba1\u7406\u5668\u7684\u5de5\u5382\u3002 */
+    /**
+     * 用于创建 JPA 实体管理器的工厂。
+     */
     private EntityManagerFactory entityManagerFactory;
-    /** \u6267\u884c JPA \u67e5\u8be2\u548c\u6301\u4e45\u5316\u64cd\u4f5c\u7684\u5b9e\u4f53\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 执行 JPA 查询和持久化操作的实体管理器。
+     */
     private EntityManager entityManager;
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private EventStore eventStore;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>System.nanoTime()</code>\u3001<code>configuration.buildSessionFactory()</code>\u3001<code>entityManagerFactory.createEntityManager()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 同一连接工厂同时服务两个租户，按流读取仅返回当前租户，游标在表内唯一。
+     *
+     * @throws Exception 初始化事件流或查询共享表失败时
+     */
+    @Test
+    void tenantStreamsAreIndependentWithGlobalPositions() throws Exception {
+        TestAggregateRootId id = new TestAggregateRootId("shared:tenant");
+        try (ThreadContext.Scope ignored = ThreadContext.open()) {
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            eventStore.append("Order", id, List.of(new OrderCreatedEvent(id)), 0);
+            long first = eventStore.readAll(0, 10).get(0).position();
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-b");
+            assertTrue(eventStore.read("Order", id).isEmpty());
+            assertTrue(eventStore.read("Order", id, 1, 2).isEmpty());
+            assertTrue(eventStore.readAll(0, 10).isEmpty());
+            eventStore.append("Order", id, List.of(new OrderCreatedEvent(id)), 0);
+            assertEquals(1, eventStore.readAll(0, 10).size());
+            assertTrue(eventStore.read("Order", id, 1, 1).get(0).position() > first);
+            ThreadContext.set(ContextConstants.TENANT_ID, "shop-a");
+            assertEquals(first, eventStore.readAll(0, 10).get(0).position());
+        }
+    }
+
+    /**
+     * 测试执行前执行 <code>System.nanoTime()</code>、<code>configuration.buildSessionFactory()</code>、<code>entityManagerFactory.createEntityManager()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         Configuration configuration = new Configuration()
@@ -66,7 +97,9 @@ class PanacheEventStoreTest {
         eventStore = new PanacheEventStore(entityManager);
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>entityManager.isOpen()</code>\u3001<code>entityManager.close()</code>\u3001<code>entityManagerFactory.isOpen()</code>\u3001<code>entityManagerFactory.close()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>entityManager.isOpen()</code>、<code>entityManager.close()</code>、<code>entityManagerFactory.isOpen()</code>、<code>entityManagerFactory.close()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         if (Objects.nonNull(entityManager) && entityManager.isOpen()) {
@@ -77,7 +110,9 @@ class PanacheEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\uff0c<code>events.get(0).aggregateType()</code> \u7b49\u4e8e <code>ORDER_TYPE</code>\uff0c<code>events.get(0).eventId()</code> \u7b49\u4e8e <code>event.getEventId()</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>1</code>，<code>events.get(0).aggregateType()</code> 等于 <code>ORDER_TYPE</code>，<code>events.get(0).eventId()</code> 等于 <code>event.getEventId()</code>。
+     */
     @Test
     void appendAndReadShouldPreserveTypedEventMetadata() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-1");
@@ -94,7 +129,9 @@ class PanacheEventStoreTest {
         assertThat(events.get(0).eventId()).isEqualTo(event.getEventId());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, orderId).clear()</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\uff0c<code>eventStore.read(ORDER_TYPE, orderId, 1, 1).clear()</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\uff0c<code>eventStore.readAll(0, 10).clear()</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>eventStore.read(ORDER_TYPE, orderId).clear()</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>eventStore.read(ORDER_TYPE, orderId, 1, 1).clear()</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>eventStore.readAll(0, 10).clear()</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void readResultsShouldBeUnmodifiableSnapshots() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-immutable");
@@ -108,7 +145,9 @@ class PanacheEventStoreTest {
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\u3002 */
+    /**
+     * 验证<code>eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0)</code> 抛出 <code>AggregateVersionConflictException.class</code>。
+     */
     @Test
     void readWithVersionRangeAndConflictShouldFollowCoreContract() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-2");
@@ -122,7 +161,9 @@ class PanacheEventStoreTest {
                 .isInstanceOf(AggregateVersionConflictException.class);
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\uff0c<code>events.get(0).position()</code> \u5c0f\u4e8e <code>events.get(1).position()</code>\uff0c<code>eventStore.readAll(events.get(1).position(), 10)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>2</code>，<code>events.get(0).position()</code> 小于 <code>events.get(1).position()</code>，<code>eventStore.readAll(events.get(1).position(), 10)</code> 的大小为 <code>1</code>。
+     */
     @Test
     void readAllShouldRemainPositionOrderedAcrossAggregateTypes() {
         TestAggregateRootId firstId = new TestAggregateRootId("order-3");
@@ -136,7 +177,9 @@ class PanacheEventStoreTest {
         assertThat(eventStore.readAll(events.get(1).position(), 10)).hasSize(1);
     }
 
-    /** 拒绝嵌套追加后，调用方仍可提交已刷新的修改。 */
+    /**
+     * 验证<code>eventStore.append( ORDER_TYPE, orderId, Collections.singletonList(new OrderCreatedEvent(orderId)), 1)</code> 抛出 <code>IllegalStateException.class</code>，<code>committed.get(0).eventId()</code> 等于 <code>original.getEventId()</code>，<code>committed.get(0).correlationId()</code> 等于 <code>callerCorrelation</code>。
+     */
     @Test
     void appendRejectionShouldLeaveCallerTransactionAndFlushedChangesIntact() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-caller-transaction");
@@ -196,17 +239,36 @@ class PanacheEventStoreTest {
         assertThat(eventStore.readAll(0, 10)).extracting(StoredEvent::position).containsExactly(1L);
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\u6839\u6807\u8bc6\uff0c\u4f9b\u4ed3\u50a8\u3001\u4e8b\u4ef6\u5e8f\u5217\u5316\u6216\u547d\u4ee4\u8def\u7531\u6784\u9020\u72ec\u7acb\u7684\u805a\u5408\u5b9e\u4f8b\u3002 */
+    /**
+     * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     final static class TestAggregateRootId implements AggregateRootId {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 0L;
-
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
+        private static final EntityType TYPE = new StringEntityType("Order");
+        /**
+         * 组成测试标识的原始值。
+         */
         private final String value;
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
-        private static final EntityType TYPE = new StringEntityType("Order");
+        /**
+         * 设置 <code>value</code>，用于构造 <code>TestAggregateRootId</code> 测试实例。
+         *
+         * @param value 组成测试标识的原始值
+         */
+        @JsonCreator()
+        TestAggregateRootId(@JsonProperty("value") String value) {
+            this.value = value;
+        }
 
         /**
          * 返回当前值或标识公开的类型。
@@ -241,17 +303,9 @@ class PanacheEventStoreTest {
         }
 
         /**
-         * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
-         */
-        @JsonCreator()
-        TestAggregateRootId(@JsonProperty("value") String value) {
-            this.value = value;
-        }
-
-        /**
-         * \u8bfb\u53d6<code>value</code> \u5b57\u6bb5\u3002
-         * @return <code>value</code> \u5b57\u6bb5
+         * 读取<code>value</code> 字段。
+         *
+         * @return <code>value</code> 字段
          */
         @JsonProperty("value")
         public String value() {
@@ -301,16 +355,24 @@ class PanacheEventStoreTest {
         }
     }
 
-    /** \u8868\u793a\u8ba2\u5355\u521b\u5efa\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6\uff0c\u4f9b\u65ad\u8a00\u9a8c\u8bc1\u4e8b\u4ef6\u5904\u7406\u94fe\u3002 */
+    /**
+     * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
         OrderCreatedEvent() {
             super();
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param orderId \u6d4b\u8bd5\u4e2d\u8981\u5b9a\u4f4d\u7684\u8ba2\u5355\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         *
+         * @param orderId 测试中要定位的订单标识
          */
         OrderCreatedEvent(TestAggregateRootId orderId) {
             super(new EntityIdPath(orderId));

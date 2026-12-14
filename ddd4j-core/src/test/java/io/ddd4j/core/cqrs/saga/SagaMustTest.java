@@ -17,10 +17,15 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>覆盖：注册顺序前向执行、失败后按注册逆序补偿、部分失败收敛终态
  * （补偿自身失败不阻断其余补偿）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SagaMustTest {
 
-    /** \u9a8c\u8bc1<code>state</code> \u7b49\u4e8e <code>SagaState.COMPLETED</code>\uff0c<code>trace</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"reserve"</code>\u3001<code>"charge"</code>\u3001<code>"create"</code>\uff0c<code>saga.failure()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>state</code> 等于 <code>SagaState.COMPLETED</code>，<code>trace</code> 按顺序仅包含 <code>"reserve"</code>、<code>"charge"</code>、<code>"create"</code>，<code>saga.failure()</code>为空。
+     */
     @Test
     void allStepsSucceedMustCompleteInRegistrationOrderWithoutCompensation() {
         List<String> trace = new ArrayList<>();
@@ -36,7 +41,9 @@ class SagaMustTest {
         assertThat(saga.failure()).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>state</code> \u7b49\u4e8e <code>SagaState.COMPENSATED</code>\uff0c<code>saga.executedCompensations()</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"s2"</code>\u3001<code>"s1"</code>\uff0c<code>saga.failure()</code> \u7684\u7c7b\u578b\u4e3a <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>state</code> 等于 <code>SagaState.COMPENSATED</code>，<code>saga.executedCompensations()</code> 按顺序仅包含 <code>"s2"</code>、<code>"s1"</code>，<code>saga.failure()</code> 的类型为 <code>IllegalStateException.class</code>。
+     */
     @Test
     void laterStepFailureMustCompensateExecutedStepsInReverseRegistrationOrder() {
         List<String> trace = new ArrayList<>();
@@ -59,7 +66,9 @@ class SagaMustTest {
                 .hasMessage("payment gateway down");
     }
 
-    /** \u9a8c\u8bc1<code>state</code> \u7b49\u4e8e <code>SagaState.FAILED</code>\uff0c<code>saga.executedCompensations()</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"s2"</code>\u3001<code>"s1"</code>\u3002 */
+    /**
+     * 验证<code>state</code> 等于 <code>SagaState.FAILED</code>，<code>saga.executedCompensations()</code> 按顺序仅包含 <code>"s2"</code>、<code>"s1"</code>。
+     */
     @Test
     void compensationFailureMustNotBlockRemainingCompensationsAndConvergeToTerminalState() {
         List<String> trace = new ArrayList<>();
@@ -81,7 +90,9 @@ class SagaMustTest {
         assertThat(saga.executedCompensations()).containsExactly("s2", "s1");
     }
 
-    /** \u9a8c\u8bc1<code>first.execute()</code> \u7b49\u4e8e <code>SagaState.COMPENSATED</code>\uff0c<code>second.state()</code> \u7b49\u4e8e <code>SagaState.RUNNING</code>\uff0c<code>second.execute()</code> \u7b49\u4e8e <code>SagaState.COMPLETED</code>\u3002 */
+    /**
+     * 验证<code>first.execute()</code> 等于 <code>SagaState.COMPENSATED</code>，<code>second.state()</code> 等于 <code>SagaState.RUNNING</code>，<code>second.execute()</code> 等于 <code>SagaState.COMPLETED</code>。
+     */
     @Test
     void freshInstanceMustStartFromCleanState() {
         List<String> trace = new ArrayList<>();

@@ -12,10 +12,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线令牌响应对象的公开 Bean 与值语义契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DropwizardTokenResponseContractTest {
 
-    /** \u9a8c\u8bc1<code>response.getToken()</code> \u7b49\u4e8e <code>"token-1"</code>\uff0c<code>response.token()</code> \u7b49\u4e8e <code>response.getToken()</code>\uff0c<code>response.getToken()</code> \u7b49\u4e8e <code>"token-3"</code>\u3002 */
+    /**
+     * 验证<code>response.getToken()</code> 等于 <code>"token-1"</code>，<code>response.token()</code> 等于 <code>response.getToken()</code>，<code>response.getToken()</code> 等于 <code>"token-3"</code>。
+     */
     @Test
     void tokenResponseKeepsBeanAndComponentAccessors() {
         TokenResponse response = new TokenResponse("token-1");

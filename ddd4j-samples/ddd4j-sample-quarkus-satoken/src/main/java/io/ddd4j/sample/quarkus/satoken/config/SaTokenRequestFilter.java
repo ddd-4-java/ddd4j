@@ -48,6 +48,9 @@ import java.util.Objects;
  * <p>Sa-Token Core 本身不感知 JAX-RS 请求。该过滤器为每个同步 REST 请求建立并清理
  * Sa-Token 上下文，将标准 Bearer Token 映射到 Sa-Token token header，并执行资源方法上的
  * {@code @SaCheckLogin}/{@code @SaCheckRole}/{@code @SaCheckPermission} 契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(Priorities.AUTHENTICATION)

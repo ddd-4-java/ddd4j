@@ -28,14 +28,15 @@ import java.util.Objects;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface DomainEventPublisher {
 
     /**
-     * \u53d1\u5e03\u9886\u57df\u4e8b\u4ef6
-     * @param event \u9886\u57df\u4e8b\u4ef6
+     * 发布领域事件
      *
-     * @param <ID> \u5b9e\u4f53\u6807\u8bc6\u7c7b\u578b
+     * @param <ID>  实体标识类型
+     * @param event 领域事件
      */
     <ID extends EntityId> void publish(DomainEvent<ID> event);
 
@@ -52,10 +53,10 @@ public interface DomainEventPublisher {
     }
 
     /**
-     * \u6279\u91cf\u53d1\u5e03\u9886\u57df\u4e8b\u4ef6
-     * @param events \u9886\u57df\u4e8b\u4ef6\u96c6\u5408
+     * 批量发布领域事件
      *
-     * @param <ID> \u5b9e\u4f53\u6807\u8bc6\u7c7b\u578b
+     * @param <ID>   实体标识类型
+     * @param events 领域事件集合
      */
     default <ID extends EntityId> void publishAll(Collection<DomainEvent<ID>> events) {
         if (Objects.nonNull(events)) {

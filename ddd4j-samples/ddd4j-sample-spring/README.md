@@ -11,7 +11,9 @@
 
 ## 直接调用商品交易控制器
 
-七个商品交易方法均返回 `Mono<ResponseEntity<JsonNode>>`。每次订阅都会在 Reactor 的 `boundedElastic` 工作线程执行业务调用。HTTP 客户端继续按原有路由使用状态码与 JSON 正文。原先直接读取 `ResponseEntity` 的 2.x、3.x Java 调用方需要重新编译，并在响应式链中消费返回值，例如 `controller.order(tenant, code).map(ResponseEntity::getStatusCode)`。
+七个商品交易方法均返回 `Mono<ResponseEntity<JsonNode>>`。每次订阅都会在 Reactor 的 `boundedElastic` 工作线程执行业务调用。HTTP
+客户端继续按原有路由使用状态码与 JSON 正文。原先直接读取 `ResponseEntity` 的 2.x、3.x Java 调用方需要重新编译，并在响应式链中消费返回值，例如
+`controller.order(tenant, code).map(ResponseEntity::getStatusCode)`。
 
 ## 源码依赖与构建
 

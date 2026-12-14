@@ -66,12 +66,12 @@ Javalin 本身 **没有 DI 容器**，所以本示例在 `main` 中手动 new �
 
 业务代码通过 ddd4j 的 `Contexts` 获取这些 SPI。
 
-| 框架        | DI 容器  | ddd4j runtime 模块      | SPI 注入方式                                  |
-|-------------|----------|-------------------------|-----------------------------------------------|
-| Spring      | ✅       | `ddd4j-runtime-spring`  | 容器启动期扫描 `@Bean` 注入 BaseContext       |
-| Quarkus     | ✅ (CDI) | `ddd4j-runtime-quarkus` | CDI Observer 启动期注入 BaseContext           |
+| 框架        | DI 容器  | ddd4j runtime 模块      | SPI 注入方式                                    |
+|-------------|----------|-------------------------|-------------------------------------------------|
+| Spring      | ✅       | `ddd4j-runtime-spring`  | 容器启动期扫描 `@Bean` 注入 BaseContext         |
+| Quarkus     | ✅ (CDI) | `ddd4j-runtime-quarkus` | CDI Observer 启动期注入 BaseContext             |
 | Guice       | ✅       | `ddd4j-runtime-guice`   | `GuiceRuntimeModule#configure` 注入 BaseContext |
-| **Javalin** | ❌       | 默认样例手动装配        | `start` 内由 `SpiRegistrationScope` 登记      |
+| **Javalin** | ❌       | 默认样例手动装配        | `start` 内由 `SpiRegistrationScope` 登记        |
 
 ---
 
@@ -240,7 +240,7 @@ mvn -pl ddd4j/ddd4j-samples/ddd4j-sample-javalin-cqrs test
 
 | 示例实现                                  | 生产替换                                                                |
 |-------------------------------------------|-------------------------------------------------------------------------|
-| `InMemoryOrderRepository`                 | MyBatis-Plus / MyBatis / Hibernate                                         |
+| `InMemoryOrderRepository`                 | MyBatis-Plus / MyBatis / Hibernate                                      |
 | `InMemoryGoodsRepository`                 | 同上                                                                    |
 | `OrderCacheService` / `GoodsCacheService` | 替换为 Caffeine / Redis / Redisson 后端（业务代码通过 `CacheKit` 解耦） |
 | `NoOpDomainEventPublisher`                | Guava EventBus / Reactor Sinks / Akka Actor                             |

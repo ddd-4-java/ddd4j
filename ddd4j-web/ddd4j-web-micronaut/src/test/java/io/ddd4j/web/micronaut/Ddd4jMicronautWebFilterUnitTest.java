@@ -39,18 +39,22 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * 类型说明。
+ * 验证 <code>Ddd4jMicronautWebFilterUnit</code> 在 <code>secondConstructor</code> 等场景中的行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class Ddd4jMicronautWebFilterUnitTest {
 
-    /** \u6784\u9020\u672c\u7ec4\u6d4b\u8bd5\u8f93\u5165\u65f6\u590d\u7528\u7684\u56fa\u5b9a\u6807\u8bc6\u6216\u540d\u79f0\u3002 */
+    /**
+     * 构造本组测试输入时复用的固定标识或名称。
+     */
     private static final String REQUEST_ID = "reqId-001";
 
     /**
-     * \u521b\u5efa <code>new WebRequestContextFactory</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new WebRequestContextFactory(()-&gt;REQUEST_ID, ClientIpResolver.remoteAddressOnly())</code>
+     * 创建 <code>new WebRequestContextFactory</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new WebRequestContextFactory(()-&gt;REQUEST_ID, ClientIpResolver.remoteAddressOnly())</code>
      */
     private WebRequestContextFactory newContextFactory() {
         return new WebRequestContextFactory(
@@ -59,8 +63,9 @@ class Ddd4jMicronautWebFilterUnitTest {
     }
 
     /**
-     * \u6784\u9020 <code>WebRequestLifecycle</code>\u3001<code>BearerSubjectAuthenticator</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>WebRequestLifecycle</code> \u7ed3\u679c
+     * 构造 <code>WebRequestLifecycle</code>、<code>BearerSubjectAuthenticator</code> 作为当前测试的输入或结果。
+     *
+     * @return 提供给后续契约断言的 <code>WebRequestLifecycle</code> 结果
      */
     private WebRequestLifecycle newLifecycle() {
         return new WebRequestLifecycle(
@@ -69,8 +74,8 @@ class Ddd4jMicronautWebFilterUnitTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>new Ddd4jMicronautWebFilter(
-     *                         null, newLifecycle(), null)</code> \u629b\u51fa <code>NullPointerException</code>\u3002
+     * 验证<code>new Ddd4jMicronautWebFilter(
+     * null, newLifecycle(), null)</code> 抛出 <code>NullPointerException</code>。
      */
     @Test
     void secondConstructorRejectsNullContextFactory() {
@@ -80,8 +85,8 @@ class Ddd4jMicronautWebFilterUnitTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>new Ddd4jMicronautWebFilter(
-     *                         newContextFactory(), null, null)</code> \u629b\u51fa <code>NullPointerException</code>\u3002
+     * 验证<code>new Ddd4jMicronautWebFilter(
+     * newContextFactory(), null, null)</code> 抛出 <code>NullPointerException</code>。
      */
     @Test
     void secondConstructorRejectsNullRequestLifecycle() {
@@ -90,7 +95,9 @@ class Ddd4jMicronautWebFilterUnitTest {
                         newContextFactory(), null, null));
     }
 
-    /** \u9a8c\u8bc1<code>filter</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>filter</code>非空。
+     */
     @Test
     void secondConstructorAcceptsNullIdempotency() {
         Ddd4jMicronautWebFilter filter = new Ddd4jMicronautWebFilter(
@@ -98,7 +105,9 @@ class Ddd4jMicronautWebFilterUnitTest {
         assertThat(filter).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>Flux.from(result).blockFirst()</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>response</code>\u3002 */
+    /**
+     * 验证<code>Flux.from(result).blockFirst()</code> 指向同一实例 <code>response</code>。
+     */
     @Test
     void publicPathProceedsThroughMicronautFilterChain() {
         Ddd4jMicronautWebFilter filter = new Ddd4jMicronautWebFilter(

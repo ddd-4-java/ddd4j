@@ -28,13 +28,13 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  *
  * <p>业务项目继承此类即可应用所有 Clean Architecture 包依赖规则：
  * <pre>
- * &#64;AnalyzeClasses(packages = "com.example.myapp")
+ * {@literal @}AnalyzeClasses(packages = "com.example.myapp")
  * class MyAppArchitectureTest extends CleanArchitectureTest {}
  * </pre>
  *
  * <p>运行 {@code mvn test} 时，{@code @ArchTest} 静态字段自动执行，违反规则 → JUnit 失败 → 构建失败。
  *
- * <h2>包含的规则</h2>
+ * <p><b>包含的规则</b></p>
  * <ul>
  *   <li>包依赖规则（Clean 四层）：domain 不依赖 adapter/infrastructure/web/framework</li>
  *   <li>聚合/装配规则：adapter 必须实现 domain.repository 接口</li>
@@ -50,11 +50,6 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
         packages = "..",
         importOptions = ImportOption.DoNotIncludeTests.class
 )
-/**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
- */
 public abstract class CleanArchitectureTest {
 
     // ============ 包依赖规则（Clean 四层核心约束）============

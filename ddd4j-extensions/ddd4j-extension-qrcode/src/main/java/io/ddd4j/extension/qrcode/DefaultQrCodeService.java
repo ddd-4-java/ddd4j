@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 package io.ddd4j.extension.qrcode;
+
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
 import com.google.zxing.MultiFormatReader;
@@ -46,26 +47,38 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Default QR code service with bounded, order-preserving batch execution.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DefaultQrCodeService implements QrCodeService, AutoCloseable {
 
-    /** \u9ed8\u8ba4\u5141\u8bb8\u7684\u6700\u5927\u6279\u91cf\u6570\u91cf\u3002 */
+    /**
+     * 默认允许的最大批量数量。
+     */
     public static final int DEFAULT_MAX_BATCH_SIZE = 100;
 
-    /** \u8c03\u5ea6\u6279\u91cf\u4e8c\u7ef4\u7801\u751f\u6210\u4efb\u52a1\u7684\u6267\u884c\u5668\u3002 */
+    /**
+     * 调度批量二维码生成任务的执行器。
+     */
     private final ExecutorService executorService;
-    /** \u5355\u4e2a\u6279\u91cf\u751f\u6210\u8bf7\u6c42\u5141\u8bb8\u5305\u542b\u7684\u6700\u5927\u9879\u76ee\u6570\u3002 */
+    /**
+     * 单个批量生成请求允许包含的最大项目数。
+     */
     private final int maxBatchSize;
 
-    /** \u4f7f\u7528\u9ed8\u8ba4\u5e76\u53d1\u5ea6\u548c\u6279\u91cf\u4e0a\u9650\u521b\u5efa\u4e8c\u7ef4\u7801\u670d\u52a1\u3002 */
+    /**
+     * 使用默认并发度和批量上限创建二维码服务。
+     */
     public DefaultQrCodeService() {
         this(Math.min(Runtime.getRuntime().availableProcessors(), 8), DEFAULT_MAX_BATCH_SIZE);
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u5e76\u53d1\u5ea6\u548c\u6279\u91cf\u4e0a\u9650\u521b\u5efa\u4e8c\u7ef4\u7801\u670d\u52a1\u3002
-     * @param concurrency \u5de5\u4f5c\u7ebf\u7a0b\u6570\u91cf
-     * @param maxBatchSize \u6700\u5927\u6279\u91cf\u6570\u91cf
+     * 使用指定并发度和批量上限创建二维码服务。
+     *
+     * @param concurrency  工作线程数量
+     * @param maxBatchSize 最大批量数量
      */
     public DefaultQrCodeService(int concurrency, int maxBatchSize) {
         if (concurrency <= 0 || maxBatchSize <= 0) {
@@ -144,9 +157,10 @@ public class DefaultQrCodeService implements QrCodeService, AutoCloseable {
     }
 
     /**
-     * \u6784\u9020\u6279\u91cf\u9879\u76ee\u7684\u6267\u884c\u4efb\u52a1\uff0c\u5728\u8fd0\u884c\u65f6\u6821\u9a8c\u9879\u76ee\u6807\u8bc6\u5e76\u751f\u6210\u4e8c\u7ef4\u7801\u3002
-     * @param item \u5f85\u751f\u6210\u4e8c\u7ef4\u7801\u7684\u6279\u91cf\u9879\u76ee
-     * @return \u4ea7\u751f\u8be5\u9879\u76ee\u6210\u529f\u7ed3\u679c\u7684\u53ef\u8c03\u5ea6\u4efb\u52a1
+     * 构造批量项目的执行任务，在运行时校验项目标识并生成二维码。
+     *
+     * @param item 待生成二维码的批量项目
+     * @return 产生该项目成功结果的可调度任务
      */
     private Callable<QrCodeBatchItemResult> createBatchTask(final QrCodeBatchItem item) {
         return () -> {
@@ -163,11 +177,12 @@ public class DefaultQrCodeService implements QrCodeService, AutoCloseable {
     }
 
     /**
-     * \u6784\u9020\u65e0\u6cd5\u5b8c\u6210\u7684\u6279\u91cf\u9879\u76ee\u7684\u8bca\u65ad\u7ed3\u679c\u3002
-     * @param item \u6267\u884c\u5931\u8d25\u7684\u9879\u76ee\uff0c\u7f3a\u5c11\u9879\u76ee\u6570\u636e\u65f6\u53ef\u4ee5\u4e3a\u7a7a
-     * @param errorCode \u5931\u8d25\u7c7b\u522b
-     * @param errorMessage \u5931\u8d25\u8bf4\u660e
-     * @return \u4fdd\u7559\u53ef\u7528\u9879\u76ee\u6807\u8bc6\u7684\u5931\u8d25\u7ed3\u679c
+     * 构造无法完成的批量项目的诊断结果。
+     *
+     * @param item         执行失败的项目，缺少项目数据时可以为空
+     * @param errorCode    失败类别
+     * @param errorMessage 失败说明
+     * @return 保留可用项目标识的失败结果
      */
     private QrCodeBatchItemResult failure(QrCodeBatchItem item, String errorCode, String errorMessage) {
         return QrCodeBatchItemResult.builder()
@@ -179,10 +194,11 @@ public class DefaultQrCodeService implements QrCodeService, AutoCloseable {
     }
 
     /**
-     * \u4f7f\u7528 ZXing \u6309\u6307\u5b9a\u5c3a\u5bf8\u5c06\u6587\u672c\u7f16\u7801\u4e3a PNG \u4e8c\u7ef4\u7801\u3002
-     * @param request \u5305\u542b\u7f16\u7801\u6587\u672c\u53ca\u50cf\u7d20\u5c3a\u5bf8\u7684\u8bf7\u6c42
-     * @return \u751f\u6210\u7684 PNG \u56fe\u50cf\u5b57\u8282
-     * @throws IllegalStateException \u7f16\u7801\u4e8c\u7ef4\u7801\u6216\u5199\u51fa\u56fe\u50cf\u5931\u8d25
+     * 使用 ZXing 按指定尺寸将文本编码为 PNG 二维码。
+     *
+     * @param request 包含编码文本及像素尺寸的请求
+     * @return 生成的 PNG 图像字节
+     * @throws IllegalStateException 编码二维码或写出图像失败
      */
     private QrCodeOutput encode(io.ddd4j.extension.qrcode.model.QrCodeRequest request) {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
@@ -196,10 +212,11 @@ public class DefaultQrCodeService implements QrCodeService, AutoCloseable {
     }
 
     /**
-     * \u5c06\u8f93\u5165\u5b57\u8282\u8bfb\u53d6\u4e3a\u56fe\u50cf\u540e\u8c03\u7528 ZXing \u8bc6\u522b\u4e8c\u7ef4\u7801\u3002
-     * @param bytes \u5f85\u8bc6\u522b\u7684\u56fe\u50cf\u5b57\u8282
-     * @return \u5305\u542b\u8bc6\u522b\u6587\u672c\u7684\u5355\u9879\u7ed3\u679c\u5217\u8868
-     * @throws IllegalStateException \u56fe\u50cf\u65e0\u6cd5\u8bfb\u53d6\u6216\u4e8c\u7ef4\u7801\u8bc6\u522b\u5931\u8d25
+     * 将输入字节读取为图像后调用 ZXing 识别二维码。
+     *
+     * @param bytes 待识别的图像字节
+     * @return 包含识别文本的单项结果列表
+     * @throws IllegalStateException 图像无法读取或二维码识别失败
      */
     private List<QrCodeDecodeResult> decode(byte[] bytes) {
         try {
@@ -216,8 +233,9 @@ public class DefaultQrCodeService implements QrCodeService, AutoCloseable {
     }
 
     /**
-     * \u4e3a\u6279\u91cf\u4e8c\u7ef4\u7801\u5de5\u4f5c\u4efb\u52a1\u521b\u5efa\u53ef\u8bc6\u522b\u7684\u5b88\u62a4\u7ebf\u7a0b\u5de5\u5382\u3002
-     * @return \u4ee5\u9012\u589e\u5e8f\u53f7\u4e3a\u7ebf\u7a0b\u547d\u540d\u7684\u7ebf\u7a0b\u5de5\u5382
+     * 为批量二维码工作任务创建可识别的守护线程工厂。
+     *
+     * @return 以递增序号为线程命名的线程工厂
      */
     private ThreadFactory daemonThreadFactory() {
         AtomicInteger counter = new AtomicInteger();

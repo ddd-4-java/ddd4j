@@ -53,10 +53,10 @@ import java.util.Objects;
 public class SecurityExceptionHandler {
 
     /**
-     * 401\uff1a\u672a\u8ba4\u8bc1\uff08\u51ed\u8bc1\u9519\u8bef / \u8d26\u53f7\u8fc7\u671f\uff09
+     * 401：未认证（凭证错误 / 账号过期）。
      *
-     * @param ex \u8ba4\u8bc1\u5f02\u5e38
-     * @return \u672a\u8ba4\u8bc1\u54cd\u5e94
+     * @param ex 认证异常
+     * @return 未认证响应
      */
     @ExceptionHandler({BadCredentialsException.class, AuthenticationException.class,
             AccountExpiredException.class})
@@ -66,10 +66,10 @@ public class SecurityExceptionHandler {
     }
 
     /**
-     * 403\uff1a\u8d26\u53f7\u9501\u5b9a / \u7981\u7528
+     * 403：账号锁定 / 禁用。
      *
-     * @param ex \u8d26\u53f7\u72b6\u6001\u5f02\u5e38
-     * @return \u7981\u6b62\u8bbf\u95ee\u54cd\u5e94
+     * @param ex 账号状态异常
+     * @return 禁止访问响应
      */
     @ExceptionHandler({LockedException.class, DisabledException.class})
     public ResponseEntity<R<String>> lockedException(Exception ex) {
@@ -78,10 +78,10 @@ public class SecurityExceptionHandler {
     }
 
     /**
-     * 403\uff1a\u65e0\u6743\u9650\u8bbf\u95ee
+     * 403：无权限访问。
      *
-     * @param ex \u6388\u6743\u5f02\u5e38
-     * @return \u672a\u8ba4\u8bc1\u6216\u7981\u6b62\u8bbf\u95ee\u54cd\u5e94
+     * @param ex 授权异常
+     * @return 未认证或禁止访问响应
      */
     @ExceptionHandler({AccessDeniedException.class})
     public ResponseEntity<R<String>> accessDeniedException(AccessDeniedException ex) {

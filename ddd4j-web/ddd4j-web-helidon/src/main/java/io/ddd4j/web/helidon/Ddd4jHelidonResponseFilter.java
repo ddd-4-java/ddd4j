@@ -26,6 +26,9 @@ import jakarta.ws.rs.ext.Provider;
 
 /**
  * 回传请求标识，并按响应状态提交或释放幂等请求会话。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(Priorities.USER)

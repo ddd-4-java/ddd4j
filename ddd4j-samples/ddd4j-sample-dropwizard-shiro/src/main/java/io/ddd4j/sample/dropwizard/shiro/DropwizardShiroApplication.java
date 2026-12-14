@@ -3,8 +3,8 @@ package io.ddd4j.sample.dropwizard.shiro;
 import io.ddd4j.auth.shiro.subject.ShiroSubjectProvider;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
-import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.Ddd4jBundle;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
 import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.ddd4j.web.dropwizard.Ddd4jDropwizardWebBundle;
@@ -22,6 +22,9 @@ import java.util.function.BiConsumer;
 
 /**
  * 原生 Dropwizard 认证样例；主入口与可调用入口共用全部 Bundle、资源及 Managed。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DropwizardShiroApplication extends Application<AuthConfiguration> {
     /**
@@ -50,6 +53,8 @@ public final class DropwizardShiroApplication extends Application<AuthConfigurat
     }
 
     /**
+     * 装配商品服务与 Shiro 示例的请求结束回调。
+     *
      * @param catalog   商品交易服务
      * @param completed 请求结束后的只读观测器
      */
@@ -59,6 +64,8 @@ public final class DropwizardShiroApplication extends Application<AuthConfigurat
     }
 
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args 原生 server/config 参数
      * @throws Exception 启动失败
      */

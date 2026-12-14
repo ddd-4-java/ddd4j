@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 管理端聚合API
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @RestController

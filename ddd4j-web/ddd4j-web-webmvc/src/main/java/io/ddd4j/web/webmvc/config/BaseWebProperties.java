@@ -24,14 +24,10 @@ import java.util.List;
  * <p>包含日志拦截、MVC 响应、认证令牌和 WebSocket 等相关配置。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 // @ConfigurationProperties(prefix = "base-web")
-/**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
- */
 public class BaseWebProperties {
     /**
      * 日志拦截配置
@@ -52,6 +48,9 @@ public class BaseWebProperties {
 
     /**
      * 日志拦截配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class Log {
@@ -67,6 +66,9 @@ public class BaseWebProperties {
 
     /**
      * MVC 响应配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class Mvc {
@@ -78,6 +80,9 @@ public class BaseWebProperties {
 
     /**
      * Bearer 认证配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class Auth {
@@ -89,6 +94,9 @@ public class BaseWebProperties {
 
     /**
      * WebSocket 配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class Ws {

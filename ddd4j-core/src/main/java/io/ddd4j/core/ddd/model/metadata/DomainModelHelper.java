@@ -58,10 +58,14 @@ import java.util.function.Function;
 @SuppressWarnings("unchecked")
 public final class DomainModelHelper {
 
-    /** \u6309\u9886\u57df\u548c\u6301\u4e45\u5316\u6a21\u578b\u7c7b\u578b\u7f13\u5b58\u7684\u6620\u5c04\u5143\u6570\u636e\u3002 */
+    /**
+     * 按领域和持久化模型类型缓存的映射元数据。
+     */
     private static final Map<ModelMappingKey, DomainModelInfo<?>> MODEL_INFO_CACHE = new ConcurrentHashMap<>();
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>DomainModelHelper</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>DomainModelHelper</code> 实例。
+     */
     private DomainModelHelper() {
     }
 
@@ -115,7 +119,8 @@ public final class DomainModelHelper {
 
     /**
      * 仅用 Domain Model 构建（PO provider 不传，列名全部走 fallback）。
-     * @param <M> 领域模型类型
+     *
+     * @param <M>        领域模型类型
      * @param modelClass 领域模型类型
      * @return 领域模型元数据
      */
@@ -125,6 +130,7 @@ public final class DomainModelHelper {
 
     /**
      * 移除 Domain Model 缓存（用于测试或热加载）。
+     *
      * @param modelClass 领域模型类型
      */
     public static void remove(Class<?> modelClass) {
@@ -140,17 +146,25 @@ public final class DomainModelHelper {
 
     /**
      * 按领域模型类型与持久化映射类型隔离的缓存键。
+     *
+     * @author ddd4j
+     * @since 2.0.x
      */
     private static final class ModelMappingKey {
-        /** \u9886\u57df\u6a21\u578b\u7684 Java \u7c7b\u578b\u3002 */
+        /**
+         * 领域模型的 Java 类型。
+         */
         private final Class<?> modelType;
-        /** \u8981\u4e0e\u9886\u57df\u6a21\u578b\u7ec4\u5408\u6620\u5c04\u7684\u6301\u4e45\u5316\u7c7b\u578b\u3002 */
+        /**
+         * 要与领域模型组合映射的持久化类型。
+         */
         private final Class<?> persistenceType;
 
         /**
-         * \u7528\u9886\u57df\u548c\u6301\u4e45\u5316\u7c7b\u578b\u6784\u9020\u5143\u6570\u636e\u7f13\u5b58\u952e\u3002
-         * @param modelType \u9886\u57df\u6a21\u578b\u7c7b\u578b
-         * @param persistenceType \u5bf9\u5e94\u7684\u6301\u4e45\u5316\u7c7b\u578b
+         * 用领域和持久化类型构造元数据缓存键。
+         *
+         * @param modelType       领域模型类型
+         * @param persistenceType 对应的持久化类型
          */
         private ModelMappingKey(Class<?> modelType, Class<?> persistenceType) {
             this.modelType = modelType;

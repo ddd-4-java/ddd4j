@@ -23,6 +23,8 @@ import java.util.Objects;
  * 不抛出异常的表达式执行结果。
  *
  * @param <T> 结果类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 
 public final class QLExpressExecutionResult<T> {
@@ -53,6 +55,8 @@ public final class QLExpressExecutionResult<T> {
     private final long elapsedNanos;
 
     /**
+     * 封装一次表达式求值的结果。
+     *
      * @param success      是否成功
      * @param value        表达式原始结果值
      * @param errorCode    异常类型

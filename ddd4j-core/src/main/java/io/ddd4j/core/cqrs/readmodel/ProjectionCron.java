@@ -10,6 +10,9 @@ import java.util.Objects;
  * 日和周还接受问号通配，周日为 0 或 7，日与周同时限制时取交集。
  * 不接受名称、宏、L/W/# 或年字段；原生平台额外方言不得静默转换。
  * 不创建线程、不选择默认时区，平台按其既有时区传入 ZonedDateTime。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class ProjectionCron {
     /**

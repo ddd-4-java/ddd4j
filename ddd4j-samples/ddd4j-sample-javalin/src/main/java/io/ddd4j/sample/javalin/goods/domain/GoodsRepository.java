@@ -29,6 +29,7 @@ import java.util.Optional;
  * 让 {@link GoodsQuery} 的充血查询方法（{@code page()} / {@code list()} / {@code count()}）可用。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface GoodsRepository extends Repository<Goods, Long> {
 

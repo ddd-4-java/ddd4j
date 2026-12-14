@@ -32,12 +32,17 @@ import com.alibaba.excel.write.handler.context.SheetWriteHandlerContext;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class FreezePaneStyleStrategy implements SheetWriteHandler {
 
-    /** \u51bb\u7ed3\u7a97\u683c\u6240\u4fdd\u7559\u7684\u5de6\u4fa7\u5217\u6570\u3002 */
+    /**
+     * 冻结窗格所保留的左侧列数。
+     */
     private final int colSplit;
-    /** \u51bb\u7ed3\u7a97\u683c\u6240\u4fdd\u7559\u7684\u9876\u90e8\u884c\u6570\u3002 */
+    /**
+     * 冻结窗格所保留的顶部行数。
+     */
     private final int rowSplit;
 
     /**
@@ -59,8 +64,9 @@ public class FreezePaneStyleStrategy implements SheetWriteHandler {
     }
 
     /**
-     * afterSheetCreate() 方法。
-     * @param context JUnit 扩展上下文。
+     * 创建工作表之后按配置冻结左侧列和顶部行。
+     *
+     * @param context 包含新建工作表的写入上下文
      */
     @Override
     public void afterSheetCreate(SheetWriteHandlerContext context) {

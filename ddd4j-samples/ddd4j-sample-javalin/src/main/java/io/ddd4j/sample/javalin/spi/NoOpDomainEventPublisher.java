@@ -39,7 +39,7 @@ public class NoOpDomainEventPublisher implements DomainEventPublisher {
      *
      * <p>此实现调用 <code>log.info("[DomainEvent] {}", event.getClass().getSimpleName())</code>。</p>
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>  实体标识类型
      * @param event 领域事件
      */
     @Override
@@ -53,7 +53,7 @@ public class NoOpDomainEventPublisher implements DomainEventPublisher {
     /**
      * 发布传入的领域事件序列。
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>   实体标识类型
      * @param events 领域事件集合
      */
     @Override

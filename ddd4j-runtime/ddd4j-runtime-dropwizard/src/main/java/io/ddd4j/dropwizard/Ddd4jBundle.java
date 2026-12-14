@@ -45,6 +45,10 @@ import java.util.function.Consumer;
 
 /**
  * Dropwizard 应用通过 bootstrap.addBundle(new Ddd4jBundle&lt;&gt;()) 接入 ddd4j。
+ *
+ * @param <C> Dropwizard 应用配置类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBundle<C> {
 
@@ -182,6 +186,8 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     }
 
     /**
+     * 取得启动阶段装配的受管运行时。
+     *
      * @return run 装配后的 Managed 实例，尚未装配时为空
      */
     public Optional<Ddd4jDropwizardRuntime> runtime() {

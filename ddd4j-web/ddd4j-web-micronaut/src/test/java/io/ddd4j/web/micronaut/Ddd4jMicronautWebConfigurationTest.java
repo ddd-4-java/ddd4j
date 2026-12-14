@@ -29,13 +29,16 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
+ * 通过 <code>cfg.getPublicPaths()</code>、<code>cfg.getDefaultAuthenticationMode()</code>、<code>cfg.isIdempotencyEnabled()</code> 验证 <code>Ddd4jMicronautWebConfiguration</code> 的运行行为。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x
  */
 class Ddd4jMicronautWebConfigurationTest {
 
-    /** \u9a8c\u8bc1<code>cfg.getDefaultAuthenticationMode()</code> \u7b49\u4e8e <code>AuthenticationMode.REQUIRED</code>\uff0c<code>cfg.isIdempotencyEnabled()</code>\u4e3a\u771f\uff0c<code>cfg.isTrustForwardedHeaders()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>cfg.getDefaultAuthenticationMode()</code> 等于 <code>AuthenticationMode.REQUIRED</code>，<code>cfg.isIdempotencyEnabled()</code>为真，<code>cfg.isTrustForwardedHeaders()</code>为假。
+     */
     @Test
     void defaults() {
         Ddd4jMicronautWebConfiguration cfg = new Ddd4jMicronautWebConfiguration();
@@ -47,7 +50,9 @@ class Ddd4jMicronautWebConfigurationTest {
         assertFalse(cfg.isTrustForwardedHeaders());
     }
 
-    /** \u9a8c\u8bc1<code>cfg.getPublicPaths()</code> \u7b49\u4e8e <code>List.of("/api")</code>\uff0c<code>cfg.getPublicPaths()</code> \u4e0e\u2026\u4e3a\u4e0d\u540c\u7684\u5b9e\u4f8b <code>paths</code>\uff0c<code>cfg.isIdempotencyEnabled()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>cfg.getPublicPaths()</code> 等于 <code>List.of("/api")</code>，<code>cfg.getPublicPaths()</code> 与…为不同的实例 <code>paths</code>，<code>cfg.isIdempotencyEnabled()</code>为假。
+     */
     @Test
     void setters() {
         Ddd4jMicronautWebConfiguration cfg = new Ddd4jMicronautWebConfiguration();
@@ -75,7 +80,9 @@ class Ddd4jMicronautWebConfigurationTest {
         assertFalse(cfg.isIdempotencyEnabled());
     }
 
-    /** \u9a8c\u8bc1<code>cfg.setPublicPaths(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>cfg.setDefaultAuthenticationMode(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>cfg.setIdempotencyTtl(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>cfg.setPublicPaths(null)</code> 抛出 <code>NullPointerException.class</code>，<code>cfg.setDefaultAuthenticationMode(null)</code> 抛出 <code>NullPointerException.class</code>，<code>cfg.setIdempotencyTtl(null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void nullRejected() {
         Ddd4jMicronautWebConfiguration cfg = new Ddd4jMicronautWebConfiguration();

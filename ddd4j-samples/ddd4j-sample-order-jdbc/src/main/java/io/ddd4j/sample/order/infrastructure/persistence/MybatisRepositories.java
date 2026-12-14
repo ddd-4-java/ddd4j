@@ -1,10 +1,9 @@
 package io.ddd4j.sample.order.infrastructure.persistence;
 
-import io.ddd4j.core.cqrs.query.Query;
-import java.util.stream.Collectors;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.sample.order.domain.exception.TradeOrderStateConflict;
 import io.ddd4j.sample.order.domain.gateway.GoodsSpuRepository;
 import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
@@ -20,9 +19,13 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * 在同一个 MyBatis 会话中提供商品和交易仓储。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RequiredArgsConstructor
 public class MybatisRepositories implements TradeSession {
@@ -263,16 +266,30 @@ public class MybatisRepositories implements TradeSession {
 
     /**
      * 在当前租户会话内读写商品聚合和可售规格。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class GoodsStore implements GoodsSpuRepository {
-        /** 按当前租户筛选主表并装配每个匹配聚合的子项。 */
+        /**
+         * 按当前租户筛选主表并装配每个匹配聚合的子项。
+         *
+         * @param code  可选的业务编码，未指定时按查询条件筛选
+         * @param query 当前操作的查询条件
+         * @return 属于当前租户并满足条件的聚合列表
+         */
         @Override
         public List<GoodsSpu> findMatching(String code, Query<GoodsSpu> query) {
             return mapper.matchingGoodsSpu(tenant, code, query).stream()
                     .map(MybatisRepositories.this::goods).collect(Collectors.toList());
         }
 
-        /** 按框架仓储契约查询当前租户中的聚合。 */
+        /**
+         * 按框架仓储契约查询当前租户中的聚合。
+         *
+         * @param query 当前操作的查询条件
+         * @return 当前租户可见且符合查询条件的聚合列表
+         */
         @Override
         public List<GoodsSpu> findList(Query<GoodsSpu> query) {
             return findMatching(null, query);
@@ -337,16 +354,30 @@ public class MybatisRepositories implements TradeSession {
 
     /**
      * 在当前租户会话内读写订单聚合及其明细。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class OrderStore implements TradeOrderRepository {
-        /** 按当前租户筛选主表并装配每个匹配聚合的子项。 */
+        /**
+         * 按当前租户筛选主表并装配每个匹配聚合的子项。
+         *
+         * @param code  可选的业务编码，未指定时按查询条件筛选
+         * @param query 当前操作的查询条件
+         * @return 属于当前租户并满足条件的聚合列表
+         */
         @Override
         public List<TradeOrder> findMatching(String code, Query<TradeOrder> query) {
             return mapper.matchingTradeOrder(tenant, code, query).stream()
                     .map(MybatisRepositories.this::order).collect(Collectors.toList());
         }
 
-        /** 按框架仓储契约查询当前租户中的聚合。 */
+        /**
+         * 按框架仓储契约查询当前租户中的聚合。
+         *
+         * @param query 当前操作的查询条件
+         * @return 当前租户可见且符合查询条件的聚合列表
+         */
         @Override
         public List<TradeOrder> findList(Query<TradeOrder> query) {
             return findMatching(null, query);

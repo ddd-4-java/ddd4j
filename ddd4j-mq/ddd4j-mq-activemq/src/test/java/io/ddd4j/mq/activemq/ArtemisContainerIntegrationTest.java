@@ -40,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 真实 Artemis Broker 上验证 JMS 适配器的发布、重投与生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class ArtemisContainerIntegrationTest {
@@ -235,6 +238,9 @@ class ArtemisContainerIntegrationTest {
 
     /**
      * 将 <code>attempts</code>、<code>secondAttempt</code>、<code>messageId</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class FailsOnceListener {
         /**
@@ -266,6 +272,9 @@ class ArtemisContainerIntegrationTest {
 
     /**
      * 将 <code>events</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class CausalListener {
         /**

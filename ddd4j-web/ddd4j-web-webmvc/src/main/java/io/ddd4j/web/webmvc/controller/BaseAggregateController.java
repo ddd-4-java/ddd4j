@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2024-2026 ddd4j project. All rights reserved.
+ * Copyright 2017-2026 the original author redacted-legacy-family.
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -31,8 +32,8 @@ import java.io.Serializable;
  *   <li>{@code Q}：查询参数对象</li>
  *   <li>{@code ID}：主键类型</li>
  * </ul>
- *
- * <p>标准路由：
+ * <p>
+ * 标准路由：
  * <pre>
  *   GET    /                  - 分页列表
  *   GET    /{id}              - 详情
@@ -47,16 +48,17 @@ import java.io.Serializable;
  * @param <Q>  查询参数
  * @param <ID> 主键
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID extends Serializable> {
 
     /**
-     * \u5206\u9875\u67e5\u8be2
+     * 分页查询
      *
-     * @return \u5206\u9875\u67e5\u8be2\u54cd\u5e94
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @param pageSize \u6bcf\u9875\u6570\u91cf
-     * @param pageNum \u9875\u7801
+     * @param query    查询条件
+     * @param pageSize 每页数量
+     * @param pageNum  页码
+     * @return 分页查询响应
      */
     @GetMapping
     public R<Page<M>> page(@RequestParam(defaultValue = "1") int pageNum,
@@ -66,10 +68,10 @@ public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID 
     }
 
     /**
-     * \u8be6\u60c5
+     * 详情
      *
-     * @return \u805a\u5408\u6839\u8be6\u60c5\u54cd\u5e94
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
+     * @param id 聚合根标识
+     * @return 聚合根详情响应
      */
     @GetMapping("/{id}")
     public R<M> getById(@PathVariable ID id) {
@@ -77,10 +79,10 @@ public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID 
     }
 
     /**
-     * \u65b0\u589e
+     * 新增
      *
-     * @return \u521b\u5efa\u540e\u7684\u805a\u5408\u6839\u54cd\u5e94
-     * @param model \u805a\u5408\u6839\u6a21\u578b
+     * @param model 聚合根模型
+     * @return 创建后的聚合根响应
      */
     @PostMapping
     public R<M> create(@RequestBody M model) {
@@ -88,11 +90,11 @@ public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID 
     }
 
     /**
-     * \u4fee\u6539
+     * 修改
      *
-     * @return \u66f4\u65b0\u540e\u7684\u805a\u5408\u6839\u54cd\u5e94
-     * @param model \u805a\u5408\u6839\u6a21\u578b
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
+     * @param model 聚合根模型
+     * @param id    聚合根标识
+     * @return 更新后的聚合根响应
      */
     @PutMapping("/{id}")
     public R<M> update(@PathVariable("id") ID id, @RequestBody M model) {
@@ -100,10 +102,10 @@ public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID 
     }
 
     /**
-     * \u5220\u9664
+     * 删除
      *
-     * @return \u5220\u9664\u64cd\u4f5c\u54cd\u5e94
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
+     * @param id 聚合根标识
+     * @return 删除操作响应
      */
     @DeleteMapping("/{id}")
     public R<Void> delete(@PathVariable("id") ID id) {
@@ -112,10 +114,10 @@ public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID 
     }
 
     /**
-     * \u4e1a\u52a1\u884c\u4e3a\uff1a\u7981\u7528\uff08\u805a\u5408\u6839\u4e1a\u52a1\u884c\u4e3a\uff09
+     * 业务行为：禁用（聚合根业务行为）
      *
-     * @return \u7981\u7528\u540e\u7684\u805a\u5408\u6839\u54cd\u5e94
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
+     * @param id 聚合根标识
+     * @return 禁用后的聚合根响应
      */
     @PostMapping("/{id}:disable")
     public R<M> disable(@PathVariable("id") ID id) {
@@ -123,10 +125,10 @@ public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID 
     }
 
     /**
-     * \u4e1a\u52a1\u884c\u4e3a\uff1a\u542f\u7528
+     * 业务行为：启用
      *
-     * @return \u542f\u7528\u540e\u7684\u805a\u5408\u6839\u54cd\u5e94
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
+     * @param id 聚合根标识
+     * @return 启用后的聚合根响应
      */
     @PostMapping("/{id}:enable")
     public R<M> enable(@PathVariable("id") ID id) {
@@ -136,53 +138,60 @@ public abstract class BaseAggregateController<M extends AggregateRoot<?>, Q, ID 
     // ------- 业务项目实现以下方法 -------
 
     /**
-     * \u5206\u9875\u67e5\u8be2\u805a\u5408\u6839\u3002
-     * @param pageNum \u9875\u7801
-     * @param pageSize \u6bcf\u9875\u6570\u91cf
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u805a\u5408\u6839\u5206\u9875\u7ed3\u679c
+     * 分页查询聚合根。
+     *
+     * @param pageNum  页码
+     * @param pageSize 每页数量
+     * @param query    查询条件
+     * @return 聚合根分页结果
      */
     protected abstract Page<M> listPage(int pageNum, int pageSize, Q query);
 
     /**
-     * \u67e5\u8be2\u805a\u5408\u6839\u8be6\u60c5\u3002
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
-     * @return \u805a\u5408\u6839\u8be6\u60c5
+     * 查询聚合根详情。
+     *
+     * @param id 聚合根标识
+     * @return 聚合根详情
      */
     protected abstract M detail(ID id);
 
     /**
-     * \u4fdd\u5b58\u805a\u5408\u6839\u3002
-     * @param model \u805a\u5408\u6839\u540d\u79f0\u6216\u6a21\u578b
-     * @return \u4fdd\u5b58\u540e\u7684\u805a\u5408\u6839
+     * 保存聚合根。
+     *
+     * @param model 聚合根名称或模型
+     * @return 保存后的聚合根
      */
     protected abstract M save(M model);
 
     /**
-     * \u4fee\u6539\u805a\u5408\u6839\u3002
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
-     * @param model \u805a\u5408\u6839\u540d\u79f0\u6216\u6a21\u578b
-     * @return \u4fee\u6539\u540e\u7684\u805a\u5408\u6839
+     * 修改聚合根。
+     *
+     * @param id    聚合根标识
+     * @param model 聚合根名称或模型
+     * @return 修改后的聚合根
      */
     protected abstract M modify(ID id, M model);
 
     /**
-     * \u5220\u9664\u805a\u5408\u6839\u3002
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
+     * 删除聚合根。
+     *
+     * @param id 聚合根标识
      */
     protected abstract void remove(ID id);
 
     /**
-     * \u7981\u7528\u805a\u5408\u6839\u3002
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
-     * @return \u7981\u7528\u540e\u7684\u805a\u5408\u6839
+     * 禁用聚合根。
+     *
+     * @param id 聚合根标识
+     * @return 禁用后的聚合根
      */
     protected abstract M doDisable(ID id);
 
     /**
-     * \u542f\u7528\u805a\u5408\u6839\u3002
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
-     * @return \u542f\u7528\u540e\u7684\u805a\u5408\u6839
+     * 启用聚合根。
+     *
+     * @param id 聚合根标识
+     * @return 启用后的聚合根
      */
     protected abstract M doEnable(ID id);
 

@@ -21,43 +21,49 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
-//JDK动态代理实现InvocationHandler接口
 /**
- * 类型说明。
- * @author ddd4j
- * @since 3.0.x
+ * JDK 动态代理（基于 {@link InvocationHandler}）。
+ *
+ * <p>拦截目标对象的方法调用并打印监听日志，用于插件调用链路的演示与调试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class JdkProxy implements InvocationHandler {
 
-    /** \u8f6c\u53d1\u63a5\u53e3\u4ee3\u7406\u65b9\u6cd5\u8c03\u7528\u7684\u76ee\u6807\u5b9e\u4f8b\u3002 */
+    /**
+     * 转发接口代理方法调用的目标实例。
+     */
     private Object target;//需要代理的目标对象
 
     /**
-     * \u6784\u9020\u8c03\u7528\u5904\u7406\u5668\u3002
-     * @param target \u9700\u8981\u4ee3\u7406\u7684\u76ee\u6807\u5bf9\u8c61
+     * 构造调用处理器。
+     *
+     * @param target 需要代理的目标对象
      */
     public JdkProxy(Object target) {
         this.target = target;
     }
 
-    //定义获取代理对象方法
     /**
-     * 获取值。
-     * @param targetObject 对象参数。
-     * @return 结果对象。
+     * 为目标实例创建 JDK 动态代理对象（要求目标实现接口）。
+     *
+     * @param targetObject 目标实例
+     * @return JDK 动态代理对象
      */
+    //定义获取代理对象方法
     public static Object getJDKProxy(Object targetObject) {
         //JDK动态代理只能针对实现了接口的类进行代理，newProxyInstance 函数所需参数就可看出
         return Proxy.newProxyInstance(targetObject.getClass().getClassLoader(), targetObject.getClass().getInterfaces(), new JdkProxy(targetObject));
     }
 
-    // 定义获取代理对象方法
     /**
-     * 获取值。
-     * @param <T> 类型参数。
-     * @param className 类型字面量。
-     * @return 结果值。
+     * 按目标类型实例化并创建 JDK 动态代理对象（要求目标类型实现接口）。
+     *
+     * @param <T>       目标类型
+     * @param className 目标类型
+     * @return 目标类型的 JDK 动态代理对象
      */
     public static <T> T getJDKProxy(Class<T> className) {
         JdkProxy target = new JdkProxy(BeanUtils.instantiateClass(className));
@@ -66,12 +72,13 @@ public class JdkProxy implements InvocationHandler {
     }
 
     /**
-     * 调用目标逻辑。
-     * @param proxy 代理实例。
-     * @param method 被调用的方法。
-     * @param args 命令行参数。
-     * @return 结果对象。
-     * @throws Throwable 调用过程中出现异常时抛出。
+     * 拦截代理对象的方法调用，执行前后打印监听日志。
+     *
+     * @param proxy  代理对象
+     * @param method 被调用的方法
+     * @param args   方法参数数组
+     * @return 方法调用的返回值
+     * @throws Throwable 反射调用或代理逻辑抛出的异常
      */
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {

@@ -61,11 +61,15 @@ import java.util.Set;
 @SuppressWarnings("unchecked")
 public abstract class DomainEvent<ID extends EntityId> implements Event, Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /** \u7528\u4e8e\u6309\u7c7b\u578b\u67e5\u627e\u9886\u57df\u4e8b\u4ef6\u7684\u6ce8\u518c\u8868\u3002 */
+    /**
+     * 用于按类型查找领域事件的注册表。
+     */
     private static final ClassValue<EventType> EVENT_TYPES = new ClassValue<>() {
         @Override
         protected EventType computeValue(Class<?> type) {

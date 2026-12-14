@@ -12,6 +12,9 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 专项示例的原生会话入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/")
 @Produces("application/json")

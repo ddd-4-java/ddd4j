@@ -66,10 +66,17 @@ import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>Ddd4jJavalinWeb</code> 在<code>readinessEndpointReflectsRegistry</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
 
-    /** 验证请求的首选应答语言进入领域消息解析。 */
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
     @Test
     void resolvesPreferredRequestLanguage() throws Exception {
         assertRequestLanguage();
@@ -91,13 +98,20 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class JavalinContractClient implements WebContractClient {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
+        /**
+         * 用于发送 HTTP 请求的客户端。
+         */
         private final HttpClient httpClient;
 
         /**
@@ -131,9 +145,10 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>JavalinContractClient</code> \u5b9e\u4f8b\u3002
-         * @param httpClient \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef
-         * @param port <code>port</code> \u5b57\u6bb5
+         * 用给定值初始化 <code>JavalinContractClient</code> 实例。
+         *
+         * @param httpClient 用于发送 HTTP 请求的客户端
+         * @param port       <code>port</code> 字段
          */
         @JsonCreator()
         private JavalinContractClient(@JsonProperty("httpClient") HttpClient httpClient, @JsonProperty("port") int port) {
@@ -142,8 +157,9 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u8bfb\u53d6\u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002
-         * @return \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef
+         * 读取用于发送 HTTP 请求的客户端。
+         *
+         * @return 用于发送 HTTP 请求的客户端
          */
         @JsonProperty("httpClient")
         public HttpClient httpClient() {
@@ -151,8 +167,9 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>port</code> \u5b57\u6bb5\u3002
-         * @return <code>port</code> \u5b57\u6bb5
+         * 读取<code>port</code> 字段。
+         *
+         * @return <code>port</code> 字段
          */
         @JsonProperty("port")
         public int port() {
@@ -271,8 +288,9 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * \u8c03\u7528 <code>routes.get()</code>\u3001<code>context.json()</code>\u3001<code>R.ok()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param routes \u4f20\u7ed9 <code>routes.get()</code> \u7684 <code>io.javalin.config.RoutesConfig</code> \u8f93\u5165
+     * 调用 <code>routes.get()</code>、<code>context.json()</code>、<code>R.ok()</code> 执行当前夹具操作。
+     *
+     * @param routes 传给 <code>routes.get()</code> 的 <code>io.javalin.config.RoutesConfig</code> 输入
      */
     private void registerContractRoutes(io.javalin.config.RoutesConfig routes) {
         routes.get(WebContractPaths.SUCCESS, context -> context.json(R.ok(Map.of("result", "ok"))));
@@ -309,7 +327,7 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
      * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
      *
      * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
-     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
         private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {

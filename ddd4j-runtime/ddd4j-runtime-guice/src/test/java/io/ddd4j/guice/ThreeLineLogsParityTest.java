@@ -14,11 +14,11 @@
  */
 package io.ddd4j.guice;
 
-import io.ddd4j.guice.module.GuiceLogsModule;
 import com.google.common.base.Stopwatch;
 import com.google.inject.Guice;
 import io.ddd4j.core.constant.Constants;
 import io.ddd4j.data.logs.ApiOperationLogProvider;
+import io.ddd4j.guice.module.GuiceLogsModule;
 import io.swagger.v3.oas.annotations.Operation;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -41,11 +41,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 检查实际 Guice 默认日志回调，不以非空 Bean 代替日志行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ThreeLineLogsParityTest {
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Guice.createInjector()</code>\u3001<code>LogManager.getLogger()</code>\u3001<code>logger.getLevel()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>Guice.createInjector()</code>、<code>LogManager.getLogger()</code>、<code>logger.getLevel()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void guiceDefaultProviderEmitsSuccessAndFailureAccessLogs() throws Exception {
@@ -56,10 +60,6 @@ class ThreeLineLogsParityTest {
         List<LogEvent> events = new ArrayList<>();
         AbstractAppender appender = new AbstractAppender(
                 "three-line-logs", null, PatternLayout.createDefaultLayout(), false, Property.EMPTY_ARRAY) {
-            /**
-             * append() 方法。
-             * @param event 事件消息。
-             */
             @Override
             public void append(LogEvent event) {
                 events.add(event.toImmutable());
@@ -112,15 +112,17 @@ class ThreeLineLogsParityTest {
     }
 
     /**
-     * 类型说明。
+     * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 3.0.x
+     * @since 2.0.x
      */
     public static class Endpoint {
         /**
-         * 处理请求。
-         * @param value 值。
-         * @return 结果字符串。
+         * 读取 <code>value</code> 供当前测试使用。
+         *
+         * @param value 当前用例传入的值
+         * @return 当前测试使用的结果，取自 <code>value</code>
          */
         @Operation(summary = "parity")
         public String handle(String value) {

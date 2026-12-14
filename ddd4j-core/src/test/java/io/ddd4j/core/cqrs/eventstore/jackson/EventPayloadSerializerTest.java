@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * {@link EventPayloadSerializer} 契约测试：round-trip、源 mapper 隔离、异常包装、
- * 兼容未知载荷字段的反序列化（含 entity-id-path/event-type 回读）。
+ * 默认严格模式下反序列化（含 entity-id-path/event-type 回读）。
  *
  * <p>注意：本版本不再使用 {@code activateDefaultTyping} 多态标记——
  * JSON 输出<b>不含</b>{@code @class}，反序列化端必须通过
@@ -51,18 +51,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class EventPayloadSerializerTest {
 
     /**
-     * 测试基 mapper：Jackson 3 内建 JavaTimeModule（自动注册），直接支持 java.time。
-     * Jackson 3 默认关闭 FAIL_ON_UNKNOWN_PROPERTIES（与 Jackson 2 相反），
-     * 此处显式启用，以验证 serializer 的副本可以放宽未知字段而不修改源 mapper。
+     * 测试基 mapper：Jackson 2 默认开启 FAIL_ON_UNKNOWN_PROPERTIES（与 Jackson 3 相反），
+     * 此处保留默认配置并显式 findAndAddModules 注册 JavaTimeModule 以支持 java.time。
+     * Jackson 2 的 JsonMapper.builder() 默认不含 JavaTimeModule（与 3 不同）。
      */
     private final ObjectMapper sourceMapper = JsonMapper.builder()
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
 
-    /** \u5e8f\u5217\u5316\u9886\u57df\u4e8b\u4ef6\u6216\u6062\u590d\u539f\u59cb\u5bf9\u8c61\u7684\u6d4b\u8bd5\u7ec4\u4ef6\u3002 */
+    /**
+     * 序列化领域事件或恢复原始对象的测试组件。
+     */
     private final EventPayloadSerializer serializer = new EventPayloadSerializer(sourceMapper);
 
-    /** \u9a8c\u8bc1<code>json</code> \u5305\u542b <code>"\"event-id\""</code>\uff0c<code>json</code> \u5305\u542b <code>"\"event-timestamp\""</code>\uff0c<code>json</code> \u4e0d\u5305\u542b <code>"\"aggregateVersion\""</code>\u3002 */
+    /**
+     * 验证<code>json</code> 包含 <code>"\"event-id\""</code>，<code>json</code> 包含 <code>"\"event-timestamp\""</code>，<code>json</code> 不包含 <code>"\"aggregateVersion\""</code>。
+     */
     @Test
     void serializeShouldCarryBusinessAndEventMetadata() {
         String json = serializer.serialize(new OrderPlacedEvent("thinkpad", 2));
@@ -76,7 +80,9 @@ class EventPayloadSerializerTest {
         assertThat(json).doesNotContain("\"aggregateVersion\"");
     }
 
-    /** \u9a8c\u8bc1<code>restored</code> \u7684\u7c7b\u578b\u4e3a <code>OrderPlacedEvent.class</code>\uff0c<code>((OrderPlacedEvent) restored).getProductName()</code> \u7b49\u4e8e <code>"thinkpad"</code>\uff0c<code>restored.getEventTimestamp().toInstant()</code> \u7b49\u4e8e <code>originalTimestamp.toInstant()</code>\u3002 */
+    /**
+     * 验证<code>restored</code> 的类型为 <code>OrderPlacedEvent.class</code>，<code>((OrderPlacedEvent) restored).getProductName()</code> 等于 <code>"thinkpad"</code>，<code>restored.getEventTimestamp().toInstant()</code> 等于 <code>originalTimestamp.toInstant()</code>。
+     */
     @Test
     void roundTripRestoresConcreteEventWithZonedDateTimeTimestamp() {
         OrderPlacedEvent original = new OrderPlacedEvent("thinkpad", 2);
@@ -93,7 +99,9 @@ class EventPayloadSerializerTest {
         assertThat(restored.getEventTimestamp().toInstant()).isEqualTo(originalTimestamp.toInstant());
     }
 
-    /** \u9a8c\u8bc1<code>restored.getEntityIdPath().asString()</code> \u7b49\u4e8e <code>"String:order-2"</code>\uff0c<code>restored.getEntityIdPath().last().asString()</code> \u7b49\u4e8e <code>"order-2"</code>\u3002 */
+    /**
+     * 验证<code>restored.getEntityIdPath().asString()</code> 等于 <code>"String:order-2"</code>，<code>restored.getEntityIdPath().last().asString()</code> 等于 <code>"order-2"</code>。
+     */
     @Test
     void roundTripPreservesEntityIdPath() {
         // 使用不同于无参构造器默认值的 ID，避免回读测试由构造器默认值假通过。
@@ -108,7 +116,9 @@ class EventPayloadSerializerTest {
         assertThat(restored.getEntityIdPath().last().asString()).isEqualTo("order-2");
     }
 
-    /** \u9a8c\u8bc1<code>restored.getEventType().asString()</code> \u7b49\u4e8e <code>"OrderPlacedEvent"</code>\u3002 */
+    /**
+     * 验证<code>restored.getEventType().asString()</code> 等于 <code>"OrderPlacedEvent"</code>。
+     */
     @Test
     void roundTripPreservesEventType() {
         // 验证 event-type 也能正确回读（修复前需要 @JsonIgnoreProperties 绕过）
@@ -120,7 +130,9 @@ class EventPayloadSerializerTest {
         assertThat(restored.getEventType().asString()).isEqualTo("OrderPlacedEvent");
     }
 
-    /** \u9a8c\u8bc1<code>json</code> \u4e0d\u5305\u542b <code>"\"&#64;class\""</code>\u3002 */
+    /**
+     * 验证<code>json</code> 不包含 <code>"\"@class\""</code>。
+     */
     @Test
     void serializedJsonDoesNotCarryPolymorphicClassMarker() {
         // 安全收紧：序列化产物不再包含 @class 标记
@@ -129,7 +141,9 @@ class EventPayloadSerializerTest {
         assertThat(json).doesNotContain("\"@class\"");
     }
 
-    /** \u9a8c\u8bc1<code>json</code> \u5305\u542b <code>"\"correlation-id\""</code>\uff0c<code>json</code> \u4e0d\u5305\u542b <code>"correlationId"</code>\u3002 */
+    /**
+     * 验证<code>json</code> 包含 <code>"\"correlation-id\""</code>，<code>json</code> 不包含 <code>"correlationId"</code>。
+     */
     @Test
     void causalityMetadataUsesHyphenatedPayloadFields() {
         OrderPlacedEvent cause = new OrderPlacedEvent("cause", 1);
@@ -141,8 +155,9 @@ class EventPayloadSerializerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>plainJson</code> \u4e0d\u5305\u542b <code>"&#64;class"</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>plainJson</code> 不包含 <code>"@class"</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void constructionLeavesSourceMapperUntouched() throws Exception {
@@ -154,14 +169,18 @@ class EventPayloadSerializerTest {
         assertThat(plainJson).doesNotContain("@class");
     }
 
-    /** \u9a8c\u8bc1<code>sourceMapper.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>sourceMapper.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)</code>为真。
+     */
     @Test
     void mapperKeepsDefaultStrictUnknownPropertyHandling() {
         // 源 mapper 保持严格；serializer 的内部副本允许历史事件读取未来版本新增的字段。
         assertThat(sourceMapper.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>restored.getProductName()</code> \u7b49\u4e8e <code>"thinkpad"</code>\uff0c<code>restored.getQuantity()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>sourceMapper.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>restored.getProductName()</code> 等于 <code>"thinkpad"</code>，<code>restored.getQuantity()</code> 等于 <code>2</code>，<code>sourceMapper.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)</code>为真。
+     */
     @Test
     void deserializeIgnoresUnknownPayloadPropertyWithoutChangingSourceMapper() {
         String payload = serializer.serialize(new OrderPlacedEvent("thinkpad", 2));
@@ -176,7 +195,9 @@ class EventPayloadSerializerTest {
         assertThat(sourceMapper.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>restored</code> \u7684\u7c7b\u578b\u4e3a <code>OrderPlacedEvent.class</code>\uff0c<code>((OrderPlacedEvent) restored).getProductName()</code> \u7b49\u4e8e <code>"thinkpad"</code>\u3002 */
+    /**
+     * 验证<code>restored</code> 的类型为 <code>OrderPlacedEvent.class</code>，<code>((OrderPlacedEvent) restored).getProductName()</code> 等于 <code>"thinkpad"</code>。
+     */
     @Test
     void unknownClassMarkerCannotChooseTheDeserializedType() {
         String payload = serializer.serialize(new OrderPlacedEvent("thinkpad", 2));
@@ -189,7 +210,9 @@ class EventPayloadSerializerTest {
         assertThat(((OrderPlacedEvent) restored).getProductName()).isEqualTo("thinkpad");
     }
 
-    /** \u9a8c\u8bc1<code>serializer.deserialize("{\"productName\":", OrderPlacedEvent.class)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>exception</code> \u7684\u5f02\u5e38\u6d88\u606f\u4e3a <code>"Failed to deserialize event"</code>\u3002 */
+    /**
+     * 验证<code>serializer.deserialize("{\"productName\":", OrderPlacedEvent.class)</code> 抛出 <code>IllegalStateException.class</code>，<code>exception</code> 的异常消息为 <code>"Failed to deserialize event"</code>。
+     */
     @Test
     void deserializeThrowsIllegalStateExceptionOnMalformedJson() {
         IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -199,7 +222,9 @@ class EventPayloadSerializerTest {
         assertThat(exception).hasCauseInstanceOf(JacksonException.class);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void constructorRejectsNullSourceMapper() {
         assertThrows(NullPointerException.class, () -> new EventPayloadSerializer(null));
@@ -207,16 +232,25 @@ class EventPayloadSerializerTest {
 
     /**
      * 测试聚合根标识：满足 {@link AggregateRootId} 契约。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 组成测试标识的原始值。
+         */
         private final String value;
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("TestAggregate");
 
         /**
@@ -252,8 +286,9 @@ class EventPayloadSerializerTest {
         }
 
         /**
-         * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 设置 <code>value</code>，用于构造 <code>TestAggregateRootId</code> 测试实例。
+         *
+         * @param value 组成测试标识的原始值
          */
         @JsonCreator()
         TestAggregateRootId(@JsonProperty("value") String value) {
@@ -261,8 +296,9 @@ class EventPayloadSerializerTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>value</code> \u5b57\u6bb5\u3002
-         * @return <code>value</code> \u5b57\u6bb5
+         * 读取<code>value</code> 字段。
+         *
+         * @return <code>value</code> 字段
          */
         @JsonProperty("value")
         public String value() {
@@ -314,24 +350,34 @@ class EventPayloadSerializerTest {
 
     /**
      * 测试事件载荷（朴素样例，无任何 Jackson workaround）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OrderPlacedEvent extends DomainEvent<TestAggregateRootId> {
 
-        /** \u7528\u4e8e\u9a8c\u8bc1\u5546\u54c1\u4ea4\u6613\u6216\u8ba2\u5355\u5feb\u7167\u7684\u540d\u79f0\u3002 */
+        /**
+         * 用于验证商品交易或订单快照的名称。
+         */
         private String productName;
-        /** \u6d4b\u8bd5\u8ba2\u5355\u6216\u5e93\u5b58\u4e8b\u4ef6\u643a\u5e26\u7684\u5546\u54c1\u6570\u91cf\u3002 */
+        /**
+         * 测试订单或库存事件携带的商品数量。
+         */
         private int quantity;
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderPlacedEvent</code> 测试夹具。
+         */
         OrderPlacedEvent() {
             // Jackson 回读
             super(new EntityIdPath(new TestAggregateRootId("order-1")));
         }
 
         /**
-         * \u8bbe\u7f6e <code>productName</code>\u3001<code>quantity</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>OrderPlacedEvent</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param productName \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u7684 <code>String</code> \u503c
-         * @param quantity \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u7684 <code>int</code> \u503c
+         * 设置 <code>productName</code>、<code>quantity</code>，用于构造 <code>OrderPlacedEvent</code> 测试实例。
+         *
+         * @param productName 用于初始化 <code>OrderPlacedEvent</code> 的 <code>String</code> 值
+         * @param quantity    用于初始化 <code>OrderPlacedEvent</code> 的 <code>int</code> 值
          */
         OrderPlacedEvent(String productName, int quantity) {
             this();
@@ -340,10 +386,11 @@ class EventPayloadSerializerTest {
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param productName \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u7684 <code>String</code> \u503c
-         * @param quantity \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u7684 <code>int</code> \u503c
-         * @param aggregateId \u7528\u4e8e\u5b9a\u4f4d\u88ab\u6d4b\u805a\u5408\u7684\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>OrderPlacedEvent</code> 测试夹具。
+         *
+         * @param productName 用于初始化 <code>OrderPlacedEvent</code> 的 <code>String</code> 值
+         * @param quantity    用于初始化 <code>OrderPlacedEvent</code> 的 <code>int</code> 值
+         * @param aggregateId 用于定位被测聚合的标识
          */
         OrderPlacedEvent(String productName, int quantity, String aggregateId) {
             super(new EntityIdPath(new TestAggregateRootId(aggregateId)));
@@ -352,10 +399,11 @@ class EventPayloadSerializerTest {
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param productName \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u7684 <code>String</code> \u503c
-         * @param quantity \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u7684 <code>int</code> \u503c
-         * @param causingEvent \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPlacedEvent</code> \u7684 <code>Event</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>OrderPlacedEvent</code> 测试夹具。
+         *
+         * @param productName  用于初始化 <code>OrderPlacedEvent</code> 的 <code>String</code> 值
+         * @param quantity     用于初始化 <code>OrderPlacedEvent</code> 的 <code>int</code> 值
+         * @param causingEvent 用于初始化 <code>OrderPlacedEvent</code> 的 <code>Event</code> 值
          */
         OrderPlacedEvent(String productName, int quantity, Event causingEvent) {
             super(new EntityIdPath(new TestAggregateRootId("order-1")), causingEvent);
@@ -364,32 +412,36 @@ class EventPayloadSerializerTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>productName</code> \u5b57\u6bb5\u3002
-         * @return <code>productName</code> \u5b57\u6bb5
+         * 读取<code>productName</code> 字段。
+         *
+         * @return <code>productName</code> 字段
          */
         public String getProductName() {
             return productName;
         }
 
         /**
-         * \u8bbe\u7f6e<code>productName</code> \u5b57\u6bb5\u3002
-         * @param productName \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>productName</code> 字段。
+         *
+         * @param productName 要写入的值
          */
         public void setProductName(String productName) {
             this.productName = productName;
         }
 
         /**
-         * \u8bfb\u53d6<code>quantity</code> \u5b57\u6bb5\u3002
-         * @return <code>quantity</code> \u5b57\u6bb5
+         * 读取<code>quantity</code> 字段。
+         *
+         * @return <code>quantity</code> 字段
          */
         public int getQuantity() {
             return quantity;
         }
 
         /**
-         * \u8bbe\u7f6e<code>quantity</code> \u5b57\u6bb5\u3002
-         * @param quantity \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>quantity</code> 字段。
+         *
+         * @param quantity 要写入的值
          */
         public void setQuantity(int quantity) {
             this.quantity = quantity;

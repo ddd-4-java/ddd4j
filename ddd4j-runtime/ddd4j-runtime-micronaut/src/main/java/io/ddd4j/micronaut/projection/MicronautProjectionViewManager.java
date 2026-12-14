@@ -23,6 +23,9 @@ import java.util.Objects;
 
 /**
  * Micronaut 装配适配器；视图执行和生命周期状态由共享管理器拥有。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class MicronautProjectionViewManager implements ViewManager {
     /**

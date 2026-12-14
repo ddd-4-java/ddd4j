@@ -35,19 +35,24 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 
 /**
- * 类型说明。
- * @author ddd4j
- * @since 3.0.x
+ * 通过 <code>message.setMsgId()</code>、<code>acknowledgment.nack()</code>、<code>acknowledgment.isAcknowledged()</code> 验证 <code>RocketAcknowledgmentContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RocketAcknowledgmentContractTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\uff0c<code>acknowledgment.shouldReconsume()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>acknowledgment.isAcknowledged()</code>为真，<code>acknowledgment.shouldReconsume()</code>为真。
+     */
     @Test
     void shouldRequestBrokerReconsumeOnNack() {
         MessageExt message = new MessageExt();
@@ -61,8 +66,9 @@ class RocketAcknowledgmentContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\u3002
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>。
+     *
+     * @throws Exception 发起测试请求时失败
      */
     @Test
     void shouldPropagateBrokerSendFailureToPublisher() throws Exception {
@@ -73,26 +79,12 @@ class RocketAcknowledgmentContractTest {
         properties.setEnabled(true);
         properties.setBroker("rocket");
         client.init(Collections.<MQListener>emptyList(), properties, new MQEventSerialization() {
-            /**
-             * serialize() 方法。
-             * @param <T> 类型参数。
-             * @param event 事件消息。
-             * @return 结果值。
-             */
             @Override
             @SuppressWarnings("unchecked")
             public <T> T serialize(Object event) {
                 return (T) "{}";
             }
 
-            /**
-             * deserialize() 方法。
-             * @param <S> 类型参数。
-             * @param <T> 类型参数。
-             * @param value 值。
-             * @param type 目标类型。
-             * @return 结果值。
-             */
             @Override
             public <S, T> T deserialize(S value, Class<T> type) {
                 return null;

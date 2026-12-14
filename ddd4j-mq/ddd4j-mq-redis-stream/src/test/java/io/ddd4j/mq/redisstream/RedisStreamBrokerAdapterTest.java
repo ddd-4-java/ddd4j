@@ -40,6 +40,7 @@ import static org.mockito.Mockito.*;
  * 验证 Redis Stream 消息确认的并发与重试行为，以及 Jedis、Redisson 和 Lettuce 的命令映射。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RedisStreamBrokerAdapterTest {
 

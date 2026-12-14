@@ -22,10 +22,19 @@ import java.util.Objects;
 
 /**
  * 将版本化集成事件转换成通用 Outbox 记录，复用现有存储与派发协议。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class OutboxIntegrationEventWriter implements ReliableEventWriter {
 
+    /**
+     * 在业务事务中登记待发消息的发件箱。
+     */
     private final MQOutboxStore store;
+    /**
+     * 将集成事件转换为发件箱记录的映射器。
+     */
     private final IntegrationEventOutboxMapper mapper;
 
     /**

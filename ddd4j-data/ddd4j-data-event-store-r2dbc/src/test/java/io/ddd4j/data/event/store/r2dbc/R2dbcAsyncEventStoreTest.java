@@ -14,29 +14,15 @@
  */
 package io.ddd4j.data.event.store.r2dbc;
 
+import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.constant.EventStoreConstants;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.AsyncStoredEvent;
-import io.ddd4j.core.ddd.event.AggregateRootId;
-import io.ddd4j.core.ddd.event.DomainEvent;
-import io.ddd4j.core.ddd.event.EntityIdPath;
-import io.ddd4j.core.ddd.event.EntityIdRegistry;
-import io.ddd4j.core.ddd.event.EntityType;
-import io.ddd4j.core.ddd.event.Event;
-import io.ddd4j.core.ddd.event.EventId;
-import io.ddd4j.core.ddd.event.StringEntityType;
+import io.ddd4j.core.ddd.event.*;
 import io.r2dbc.h2.CloseableConnectionFactory;
 import io.r2dbc.h2.H2ConnectionFactory;
 import io.r2dbc.h2.H2ConnectionOption;
-import io.r2dbc.spi.Batch;
-import io.r2dbc.spi.Connection;
-import io.r2dbc.spi.ConnectionFactory;
-import io.r2dbc.spi.ConnectionFactoryMetadata;
-import io.r2dbc.spi.ConnectionMetadata;
-import io.r2dbc.spi.IsolationLevel;
-import io.r2dbc.spi.Statement;
-import io.r2dbc.spi.TransactionDefinition;
-import io.r2dbc.spi.ValidationDepth;
+import io.r2dbc.spi.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,10 +31,9 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-import java.util.Objects;
 import java.time.Duration;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -74,18 +59,49 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @since 3.0.x
  */
 class R2dbcAsyncEventStoreTest {
-
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String AGGREGATE_TYPE = "Order";
-
-    /** \u4e3a\u6d4b\u8bd5 JPA \u5b9e\u4f53\u7ba1\u7406\u5668\u5efa\u7acb H2 \u4f1a\u8bdd\u7684\u5de5\u5382\u3002 */
+    /**
+     * 为测试 JPA 实体管理器建立 H2 会话的工厂。
+     */
     private CloseableConnectionFactory h2Factory;
-    /** \u6d4b\u8bd5\u5bb9\u5668\u8de8\u7528\u4f8b\u590d\u7528\u7684\u6570\u636e\u5e93\u8fde\u63a5\u3002 */
+    /**
+     * 测试容器跨用例复用的数据库连接。
+     */
     private Connection sharedConnection;
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private R2dbcAsyncEventStore eventStore;
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u6ce8\u518c<code>EntityIdRegistry</code>\u3002 */
+    /**
+     * 同一 Publisher 被不同租户订阅时，写入、流读取和重放的边界一致。
+     */
+    @Test
+    void tenantIsBoundAtSubscriptionAndPositionIsGlobal() {
+        TestOrderId id = new TestOrderId("shared:tenant");
+        Mono<Void> append = eventStore.append(AGGREGATE_TYPE, id, Flux.just(new OrderCreatedEvent(id, "tenant")), 0);
+        append.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a")).block();
+        StepVerifier.create(eventStore.read(AGGREGATE_TYPE, id)
+                .contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-b"))).verifyComplete();
+        append.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-b")).block();
+        Flux<AsyncStoredEvent> replay = eventStore.readAll(0, 10);
+        long first = replay.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a"))
+                .single().block().position();
+        long second = replay.contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-b"))
+                .single().block().position();
+        assertThat(second).isGreaterThan(first);
+        StepVerifier.create(eventStore.read(AGGREGATE_TYPE, id, 1, 1)
+                        .contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a")))
+                .expectNextCount(1).verifyComplete();
+        StepVerifier.create(replay).verifyComplete();
+    }
+
+    /**
+     * 测试前依次注册<code>EntityIdRegistry</code>。
+     */
     @BeforeEach
     void setUp() {
         h2Factory = H2ConnectionFactory.inMemory(
@@ -97,7 +113,9 @@ class R2dbcAsyncEventStoreTest {
         EntityIdRegistry.register(TestOrderId.TYPE_NAME, TestOrderId::new);
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u6ce8\u9500<code>EntityIdRegistry</code>\u3001\u5173\u95ed<code>sharedConnection</code>\u3002 */
+    /**
+     * 测试后依次注销<code>EntityIdRegistry</code>、关闭<code>sharedConnection</code>。
+     */
     @AfterEach
     void tearDown() {
         try {
@@ -113,7 +131,9 @@ class R2dbcAsyncEventStoreTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\uff0c<code>restoredFirst.aggregateId()</code> \u7b49\u4e8e <code>orderId</code>\uff0c<code>restoredSecond.position()</code> \u5927\u4e8e <code>restoredFirst.position()</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>2</code>，<code>restoredFirst.aggregateId()</code> 等于 <code>orderId</code>，<code>restoredSecond.position()</code> 大于 <code>restoredFirst.position()</code>。
+     */
     @Test
     void appendThenReadReturnsEventsInVersionOrderWithFullFieldRestoration() {
         TestOrderId orderId = new TestOrderId("order-001");
@@ -144,7 +164,9 @@ class R2dbcAsyncEventStoreTest {
                 .verifyComplete();
     }
 
-    /** \u9a8c\u8bc1<code>error</code> \u7684\u7c7b\u578b\u4e3a <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.aggregateId()</code> \u7b49\u4e8e <code>"order-002"</code>\uff0c<code>count</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>error</code> 的类型为 <code>AggregateVersionConflictException.class</code>，<code>conflict.aggregateId()</code> 等于 <code>"order-002"</code>，<code>count</code> 等于 <code>1</code>。
+     */
     @Test
     void appendVersionConflictEmitsConflictAndPersistsNothing() {
         TestOrderId orderId = new TestOrderId("order-002");
@@ -262,7 +284,9 @@ class R2dbcAsyncEventStoreTest {
                 .expectComplete().verify(timeout);
     }
 
-    /** \u9a8c\u8bc1<code>count</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>count</code> 等于 <code>1</code>。
+     */
     @Test
     void streamsWithSameIdAndDifferentAggregateTypesMustRemainIndependent() {
         TestOrderId sharedId = new TestOrderId("shared-id");
@@ -282,7 +306,9 @@ class R2dbcAsyncEventStoreTest {
                 .verifyComplete();
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\uff0c<code>events.get(0).version()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>events.get(1).version()</code> \u7b49\u4e8e <code>2</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>2</code>，<code>events.get(0).version()</code> 等于 <code>1</code>，<code>events.get(1).version()</code> 等于 <code>2</code>。
+     */
     @Test
     void readSupportsVersionRange() {
         TestOrderId orderId = new TestOrderId("order-003");
@@ -301,7 +327,9 @@ class R2dbcAsyncEventStoreTest {
                 .verifyComplete();
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\uff0c<code>events.get(0).position()</code> \u5c0f\u4e8e <code>events.get(1).position()</code>\uff0c<code>count</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>2</code>，<code>events.get(0).position()</code> 小于 <code>events.get(1).position()</code>，<code>count</code> 等于 <code>1</code>。
+     */
     @Test
     void readAllPaginatesByGlobalPosition() {
         TestOrderId orderA = new TestOrderId("order-a");
@@ -327,14 +355,18 @@ class R2dbcAsyncEventStoreTest {
                 .verifyComplete();
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>StepVerifier.create()</code>\u3001<code>eventStore.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>StepVerifier.create()</code>、<code>eventStore.read()</code>，验证该场景。
+     */
     @Test
     void readMissingAggregateReturnsEmpty() {
         StepVerifier.create(eventStore.read(AGGREGATE_TYPE, new TestOrderId("missing")))
                 .verifyComplete();
     }
 
-    /** \u9a8c\u8bc1<code>count</code>\u4e3a\u96f6\u3002 */
+    /**
+     * 验证<code>count</code>为零。
+     */
     @Test
     void appendEmptyListCompletesWithoutError() {
         StepVerifier.create(eventStore.append(AGGREGATE_TYPE, new TestOrderId("order-e"), Flux.empty(), 0))
@@ -344,7 +376,9 @@ class R2dbcAsyncEventStoreTest {
                 .verifyComplete();
     }
 
-    /** \u9a8c\u8bc1<code>error</code> \u7684\u7c7b\u578b\u4e3a <code>IllegalStateException.class</code>\uff0c<code>error.getMessage()</code> \u5305\u542b <code>"EntityIdRegistry.register"</code>\u3002 */
+    /**
+     * 验证<code>error</code> 的类型为 <code>IllegalStateException.class</code>，<code>error.getMessage()</code> 包含 <code>"EntityIdRegistry.register"</code>。
+     */
     @Test
     void readAllWithUnregisteredIdTypeFailsWithRegistrationGuidance() {
         EntityIdRegistry.unregister(TestOrderId.TYPE_NAME);
@@ -359,7 +393,9 @@ class R2dbcAsyncEventStoreTest {
                 .verify();
     }
 
-    /** \u9a8c\u8bc1\u54cd\u5e94\u5f0f\u5e8f\u5217\u4ee5 <code>IllegalArgumentException.class</code> \u5931\u8d25\u3002 */
+    /**
+     * 验证响应式序列以 <code>IllegalArgumentException.class</code> 失败。
+     */
     @Test
     void readAllLimitMustBePositive() {
         StepVerifier.create(eventStore.readAll(0, 0))
@@ -368,8 +404,9 @@ class R2dbcAsyncEventStoreTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>stored.timestamp().toInstant()</code> \u7b49\u4e8e <code>expected.toInstant()</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>stored.timestamp().toInstant()</code> 等于 <code>expected.toInstant()</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void persistedTimestampMustComeFromEvent() throws Exception {
@@ -391,18 +428,26 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 测试聚合根标识：注册到 {@link EntityIdRegistry} 以验证 typed id 还原。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     static final class TestOrderId implements AggregateRootId {
 
-        /** \u7528\u4e8e\u6784\u9020\u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u6216\u5b9e\u4f53\u6807\u8bc6\u7684\u903b\u8f91\u7c7b\u578b\u540d\u3002 */
+        /**
+         * 用于构造测试事件流或实体标识的逻辑类型名。
+         */
         private static final String TYPE_NAME = "TestOrderId";
 
-        /** \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 用于组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestOrderId</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param value \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 以给定状态构造 <code>TestOrderId</code> 测试对象。
+         *
+         * @param value 用于组成测试标识的原始值
          */
         TestOrderId(String value) {
             this.value = value;
@@ -472,24 +517,34 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 订单创建事件（朴素样例，无任何 Jackson workaround）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     static class OrderCreatedEvent extends DomainEvent<TestOrderId> {
 
-        /** \u8ba2\u5355\u6807\u8bc6\u3002 */
+        /**
+         * 订单标识。
+         */
         private String orderId;
-        /** \u7528\u6765\u6821\u9a8c\u4ea4\u6613\u6570\u636e\u6620\u5c04\u7684\u5ba2\u6237\u6807\u8bc6\u3002 */
+        /**
+         * 用来校验交易数据映射的客户标识。
+         */
         private String customerId;
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
         OrderCreatedEvent() {
             // Jackson 回读
             super();
         }
 
         /**
-         * \u8bbe\u7f6e <code>orderId</code>\u3001<code>customerId</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param orderId \u8ba2\u5355\u6807\u8bc6
-         * @param customerId \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u7684 <code>String</code> \u503c
+         * 设置 <code>orderId</code>、<code>customerId</code>，用于构造 <code>OrderCreatedEvent</code> 测试实例。
+         *
+         * @param orderId    订单标识
+         * @param customerId 用于初始化 <code>OrderCreatedEvent</code> 的 <code>String</code> 值
          */
         OrderCreatedEvent(TestOrderId orderId, String customerId) {
             super(new EntityIdPath(orderId));
@@ -498,32 +553,36 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u8bfb\u53d6\u8ba2\u5355\u6807\u8bc6\u3002
-         * @return \u8ba2\u5355\u6807\u8bc6
+         * 读取订单标识。
+         *
+         * @return 订单标识
          */
         public String getOrderId() {
             return orderId;
         }
 
         /**
-         * \u8bbe\u7f6e\u8ba2\u5355\u6807\u8bc6\u3002
-         * @param orderId \u8981\u5199\u5165\u7684\u503c
+         * 设置订单标识。
+         *
+         * @param orderId 要写入的值
          */
         public void setOrderId(String orderId) {
             this.orderId = orderId;
         }
 
         /**
-         * \u8bfb\u53d6<code>customerId</code> \u5b57\u6bb5\u3002
-         * @return <code>customerId</code> \u5b57\u6bb5
+         * 读取<code>customerId</code> 字段。
+         *
+         * @return <code>customerId</code> 字段
          */
         public String getCustomerId() {
             return customerId;
         }
 
         /**
-         * \u8bbe\u7f6e<code>customerId</code> \u5b57\u6bb5\u3002
-         * @param customerId \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>customerId</code> 字段。
+         *
+         * @param customerId 要写入的值
          */
         public void setCustomerId(String customerId) {
             this.customerId = customerId;
@@ -532,27 +591,39 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 订单明细事件：支持 respondTo 因果链构造。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     static class OrderItemAddedEvent extends DomainEvent<TestOrderId> {
 
-        /** \u8ba2\u5355\u6807\u8bc6\u3002 */
+        /**
+         * 订单标识。
+         */
         private String orderId;
-        /** \u5b9a\u4f4d\u6279\u91cf\u8bf7\u6c42\u4e2d\u5bf9\u5e94\u6d4b\u8bd5\u9879\u7684\u6807\u8bc6\u3002 */
+        /**
+         * 定位批量请求中对应测试项的标识。
+         */
         private String itemId;
-        /** \u6d4b\u8bd5\u8ba2\u5355\u6216\u5e93\u5b58\u4e8b\u4ef6\u643a\u5e26\u7684\u5546\u54c1\u6570\u91cf\u3002 */
+        /**
+         * 测试订单或库存事件携带的商品数量。
+         */
         private int quantity;
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderItemAddedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderItemAddedEvent</code> 测试夹具。
+         */
         OrderItemAddedEvent() {
             // Jackson 回读
             super();
         }
 
         /**
-         * \u8bbe\u7f6e <code>orderId</code>\u3001<code>itemId</code>\u3001<code>quantity</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>OrderItemAddedEvent</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param orderId \u8ba2\u5355\u6807\u8bc6
-         * @param itemId \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderItemAddedEvent</code> \u7684 <code>String</code> \u503c
-         * @param quantity \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderItemAddedEvent</code> \u7684 <code>int</code> \u503c
+         * 设置 <code>orderId</code>、<code>itemId</code>、<code>quantity</code>，用于构造 <code>OrderItemAddedEvent</code> 测试实例。
+         *
+         * @param orderId  订单标识
+         * @param itemId   用于初始化 <code>OrderItemAddedEvent</code> 的 <code>String</code> 值
+         * @param quantity 用于初始化 <code>OrderItemAddedEvent</code> 的 <code>int</code> 值
          */
         OrderItemAddedEvent(TestOrderId orderId, String itemId, int quantity) {
             super(new EntityIdPath(orderId));
@@ -562,11 +633,12 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderItemAddedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param orderId \u8ba2\u5355\u6807\u8bc6
-         * @param itemId \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderItemAddedEvent</code> \u7684 <code>String</code> \u503c
-         * @param quantity \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderItemAddedEvent</code> \u7684 <code>int</code> \u503c
-         * @param respondTo \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderItemAddedEvent</code> \u7684 <code>Event</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>OrderItemAddedEvent</code> 测试夹具。
+         *
+         * @param orderId   订单标识
+         * @param itemId    用于初始化 <code>OrderItemAddedEvent</code> 的 <code>String</code> 值
+         * @param quantity  用于初始化 <code>OrderItemAddedEvent</code> 的 <code>int</code> 值
+         * @param respondTo 用于初始化 <code>OrderItemAddedEvent</code> 的 <code>Event</code> 值
          */
         OrderItemAddedEvent(TestOrderId orderId, String itemId, int quantity, Event respondTo) {
             super(new EntityIdPath(orderId), respondTo);
@@ -576,48 +648,54 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u8bfb\u53d6\u8ba2\u5355\u6807\u8bc6\u3002
-         * @return \u8ba2\u5355\u6807\u8bc6
+         * 读取订单标识。
+         *
+         * @return 订单标识
          */
         public String getOrderId() {
             return orderId;
         }
 
         /**
-         * \u8bbe\u7f6e\u8ba2\u5355\u6807\u8bc6\u3002
-         * @param orderId \u8981\u5199\u5165\u7684\u503c
+         * 设置订单标识。
+         *
+         * @param orderId 要写入的值
          */
         public void setOrderId(String orderId) {
             this.orderId = orderId;
         }
 
         /**
-         * \u8bfb\u53d6<code>itemId</code> \u5b57\u6bb5\u3002
-         * @return <code>itemId</code> \u5b57\u6bb5
+         * 读取<code>itemId</code> 字段。
+         *
+         * @return <code>itemId</code> 字段
          */
         public String getItemId() {
             return itemId;
         }
 
         /**
-         * \u8bbe\u7f6e<code>itemId</code> \u5b57\u6bb5\u3002
-         * @param itemId \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>itemId</code> 字段。
+         *
+         * @param itemId 要写入的值
          */
         public void setItemId(String itemId) {
             this.itemId = itemId;
         }
 
         /**
-         * \u8bfb\u53d6<code>quantity</code> \u5b57\u6bb5\u3002
-         * @return <code>quantity</code> \u5b57\u6bb5
+         * 读取<code>quantity</code> 字段。
+         *
+         * @return <code>quantity</code> 字段
          */
         public int getQuantity() {
             return quantity;
         }
 
         /**
-         * \u8bbe\u7f6e<code>quantity</code> \u5b57\u6bb5\u3002
-         * @param quantity \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>quantity</code> 字段。
+         *
+         * @param quantity 要写入的值
          */
         public void setQuantity(int quantity) {
             this.quantity = quantity;
@@ -627,27 +705,39 @@ class R2dbcAsyncEventStoreTest {
     /**
      * 单连接工厂：始终返回同一个底层连接的包装，close() 为空操作。
      * 仅用于测试——确保 H2 内存数据库跨操作数据可见。生产环境应使用连接池。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     private static class SingleConnectionFactory implements ConnectionFactory {
 
-        /** \u7528\u4e8e\u65ad\u8a00 ORM \u6761\u4ef6\u6216\u5185\u5bb9\u5305\u88c5\u7684\u5305\u88c5\u5bf9\u8c61\u3002 */
+        /**
+         * 用于断言 ORM 条件或内容包装的包装对象。
+         */
         private final NoCloseConnection wrapper;
 
         /**
-         * \u4f7f\u7528 <code>this()</code> \u521d\u59cb\u5316 <code>SingleConnectionFactory</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param delegate \u7528\u4e8e\u521d\u59cb\u5316 <code>SingleConnectionFactory</code> \u7684 <code>Connection</code> \u503c
+         * 使用 <code>this()</code> 初始化 <code>SingleConnectionFactory</code> 测试夹具。
+         *
+         * @param delegate 用于初始化 <code>SingleConnectionFactory</code> 的 <code>Connection</code> 值
          */
         SingleConnectionFactory(Connection delegate) {
             this(new NoCloseConnection(delegate));
         }
 
+        /**
+         * 设置 <code>wrapper</code>，用于构造 <code>SingleConnectionFactory</code> 测试实例。
+         *
+         * @param wrapper 用于初始化 <code>SingleConnectionFactory</code> 的 <code>NoCloseConnection</code> 值
+         */
         SingleConnectionFactory(NoCloseConnection wrapper) {
             this.wrapper = wrapper;
         }
 
         /**
-         * \u901a\u8fc7 <code>Mono.just()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Mono.just(wrapper)</code>
+         * 通过 <code>Mono.just()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>Mono.just(wrapper)</code>
          */
         @Override
         public Publisher<? extends Connection> create() {
@@ -655,8 +745,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>()-&gt;"single-connection"</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>()-&gt;"single-connection"</code>
+         * 通过 <code>()-&gt;"single-connection"</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>()-&gt;"single-connection"</code>
          */
         @Override
         public ConnectionFactoryMetadata getMetadata() {
@@ -666,23 +757,30 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 包装连接：close() 为空操作，其他方法直接委托（与同步 {@link R2dbcEventStoreTest} 同款）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     private static class NoCloseConnection implements Connection {
 
-        /** \u4f9b\u6d4b\u8bd5\u66ff\u8eab\u8f6c\u53d1\u5b9e\u9645\u884c\u4e3a\u7684\u5e95\u5c42\u5b9e\u73b0\u3002 */
+        /**
+         * 供测试替身转发实际行为的底层实现。
+         */
         private final Connection delegate;
 
         /**
-         * \u8bbe\u7f6e <code>delegate</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>NoCloseConnection</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param delegate \u7528\u4e8e\u521d\u59cb\u5316 <code>NoCloseConnection</code> \u7684 <code>Connection</code> \u503c
+         * 设置 <code>delegate</code>，用于构造 <code>NoCloseConnection</code> 测试实例。
+         *
+         * @param delegate 用于初始化 <code>NoCloseConnection</code> 的 <code>Connection</code> 值
          */
         NoCloseConnection(Connection delegate) {
             this.delegate = delegate;
         }
 
         /**
-         * \u901a\u8fc7 <code>Mono.empty()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Mono.empty()</code>
+         * 通过 <code>Mono.empty()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>Mono.empty()</code>
          */
         @Override
         public Publisher<Void> close() {
@@ -690,8 +788,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.beginTransaction()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.beginTransaction()</code>
+         * 通过 <code>delegate.beginTransaction()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>delegate.beginTransaction()</code>
          */
         @Override
         public Publisher<Void> beginTransaction() {
@@ -699,9 +798,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.beginTransaction()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param definition \u4f20\u7ed9 <code>delegate.beginTransaction()</code> \u7684 <code>TransactionDefinition</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.beginTransaction(definition)</code>
+         * 通过 <code>delegate.beginTransaction()</code> 取得当前测试需要的结果。
+         *
+         * @param definition 传给 <code>delegate.beginTransaction()</code> 的 <code>TransactionDefinition</code> 输入
+         * @return 当前测试使用的结果，取自 <code>delegate.beginTransaction(definition)</code>
          */
         @Override
         public Publisher<Void> beginTransaction(TransactionDefinition definition) {
@@ -709,8 +809,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.commitTransaction()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.commitTransaction()</code>
+         * 通过 <code>delegate.commitTransaction()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>delegate.commitTransaction()</code>
          */
         @Override
         public Publisher<Void> commitTransaction() {
@@ -718,8 +819,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.rollbackTransaction()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.rollbackTransaction()</code>
+         * 通过 <code>delegate.rollbackTransaction()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>delegate.rollbackTransaction()</code>
          */
         @Override
         public Publisher<Void> rollbackTransaction() {
@@ -727,8 +829,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.createBatch()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.createBatch()</code>
+         * 通过 <code>delegate.createBatch()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>delegate.createBatch()</code>
          */
         @Override
         public Batch createBatch() {
@@ -736,9 +839,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.createStatement()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param sql \u5f53\u524d\u64cd\u4f5c\u8981\u4ea4\u7ed9\u6570\u636e\u5e93\u6267\u884c\u7684 SQL
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.createStatement(sql)</code>
+         * 通过 <code>delegate.createStatement()</code> 取得当前测试需要的结果。
+         *
+         * @param sql 当前操作要交给数据库执行的 SQL
+         * @return 当前测试使用的结果，取自 <code>delegate.createStatement(sql)</code>
          */
         @Override
         public Statement createStatement(String sql) {
@@ -746,9 +850,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.createSavepoint()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.createSavepoint(name)</code>
+         * 通过 <code>delegate.createSavepoint()</code> 取得当前测试需要的结果。
+         *
+         * @param name 当前测试指定的对象或属性名称
+         * @return 当前测试使用的结果，取自 <code>delegate.createSavepoint(name)</code>
          */
         @Override
         public Publisher<Void> createSavepoint(String name) {
@@ -756,9 +861,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.releaseSavepoint()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.releaseSavepoint(name)</code>
+         * 通过 <code>delegate.releaseSavepoint()</code> 取得当前测试需要的结果。
+         *
+         * @param name 当前测试指定的对象或属性名称
+         * @return 当前测试使用的结果，取自 <code>delegate.releaseSavepoint(name)</code>
          */
         @Override
         public Publisher<Void> releaseSavepoint(String name) {
@@ -766,9 +872,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.rollbackTransactionToSavepoint()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.rollbackTransactionToSavepoint(name)</code>
+         * 通过 <code>delegate.rollbackTransactionToSavepoint()</code> 取得当前测试需要的结果。
+         *
+         * @param name 当前测试指定的对象或属性名称
+         * @return 当前测试使用的结果，取自 <code>delegate.rollbackTransactionToSavepoint(name)</code>
          */
         @Override
         public Publisher<Void> rollbackTransactionToSavepoint(String name) {
@@ -776,9 +883,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.setAutoCommit()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param autoCommit \u4f20\u7ed9 <code>delegate.setAutoCommit()</code> \u7684 <code>boolean</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.setAutoCommit(autoCommit)</code>
+         * 通过 <code>delegate.setAutoCommit()</code> 取得当前测试需要的结果。
+         *
+         * @param autoCommit 传给 <code>delegate.setAutoCommit()</code> 的 <code>boolean</code> 输入
+         * @return 当前测试使用的结果，取自 <code>delegate.setAutoCommit(autoCommit)</code>
          */
         @Override
         public Publisher<Void> setAutoCommit(boolean autoCommit) {
@@ -786,8 +894,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.isAutoCommit()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.isAutoCommit()</code>
+         * 通过 <code>delegate.isAutoCommit()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>delegate.isAutoCommit()</code>
          */
         @Override
         public boolean isAutoCommit() {
@@ -795,8 +904,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.getMetadata()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.getMetadata()</code>
+         * 通过 <code>delegate.getMetadata()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>delegate.getMetadata()</code>
          */
         @Override
         public ConnectionMetadata getMetadata() {
@@ -804,9 +914,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.setTransactionIsolationLevel()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param isolationLevel \u4f20\u7ed9 <code>delegate.setTransactionIsolationLevel()</code> \u7684 <code>IsolationLevel</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.setTransactionIsolationLevel(isolationLevel)</code>
+         * 通过 <code>delegate.setTransactionIsolationLevel()</code> 取得当前测试需要的结果。
+         *
+         * @param isolationLevel 传给 <code>delegate.setTransactionIsolationLevel()</code> 的 <code>IsolationLevel</code> 输入
+         * @return 当前测试使用的结果，取自 <code>delegate.setTransactionIsolationLevel(isolationLevel)</code>
          */
         @Override
         public Publisher<Void> setTransactionIsolationLevel(IsolationLevel isolationLevel) {
@@ -814,8 +925,9 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.getTransactionIsolationLevel()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.getTransactionIsolationLevel()</code>
+         * 通过 <code>delegate.getTransactionIsolationLevel()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>delegate.getTransactionIsolationLevel()</code>
          */
         @Override
         public IsolationLevel getTransactionIsolationLevel() {
@@ -823,9 +935,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.setLockWaitTimeout()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param timeout \u7b49\u5f85\u6d4b\u8bd5\u4e8b\u4ef6\u7684\u8d85\u65f6\u65f6\u957f
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.setLockWaitTimeout(timeout)</code>
+         * 通过 <code>delegate.setLockWaitTimeout()</code> 取得当前测试需要的结果。
+         *
+         * @param timeout 等待测试事件的超时时长
+         * @return 当前测试使用的结果，取自 <code>delegate.setLockWaitTimeout(timeout)</code>
          */
         @Override
         public Publisher<Void> setLockWaitTimeout(Duration timeout) {
@@ -833,9 +946,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.setStatementTimeout()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param timeout \u7b49\u5f85\u6d4b\u8bd5\u4e8b\u4ef6\u7684\u8d85\u65f6\u65f6\u957f
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.setStatementTimeout(timeout)</code>
+         * 通过 <code>delegate.setStatementTimeout()</code> 取得当前测试需要的结果。
+         *
+         * @param timeout 等待测试事件的超时时长
+         * @return 当前测试使用的结果，取自 <code>delegate.setStatementTimeout(timeout)</code>
          */
         @Override
         public Publisher<Void> setStatementTimeout(Duration timeout) {
@@ -843,9 +957,10 @@ class R2dbcAsyncEventStoreTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>delegate.validate()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param depth \u4f20\u7ed9 <code>delegate.validate()</code> \u7684 <code>ValidationDepth</code> \u8f93\u5165
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>delegate.validate(depth)</code>
+         * 通过 <code>delegate.validate()</code> 取得当前测试需要的结果。
+         *
+         * @param depth 传给 <code>delegate.validate()</code> 的 <code>ValidationDepth</code> 输入
+         * @return 当前测试使用的结果，取自 <code>delegate.validate(depth)</code>
          */
         @Override
         public Publisher<Boolean> validate(ValidationDepth depth) {

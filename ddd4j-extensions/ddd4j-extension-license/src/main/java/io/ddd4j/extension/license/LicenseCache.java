@@ -33,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class LicenseCache {
@@ -46,7 +47,9 @@ public final class LicenseCache {
      */
     public static final long DEFAULT_TTL_SECONDS = 300L;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>LicenseCache</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>LicenseCache</code> 实例。
+     */
     private LicenseCache() {
     }
 

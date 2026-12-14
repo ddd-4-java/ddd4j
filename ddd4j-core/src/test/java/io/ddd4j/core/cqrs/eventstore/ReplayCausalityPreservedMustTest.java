@@ -30,10 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * 重放或补偿触发的派生事件 MUST 保留原 correlationId，并以重放源事件为 causationId。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ReplayCausalityPreservedMustTest {
 
-    /** \u9a8c\u8bc1<code>replayDerived.getCorrelationId().asString()</code> \u7b49\u4e8e <code>second.getCorrelationId().asString()</code>\uff0c<code>replayDerived.getCausationId().asString()</code> \u7b49\u4e8e <code>replayedSource.getEventId().asString()</code>\uff0c<code>replayedStored.causationId().asString()</code> \u7b49\u4e8e <code>second.getCausationId().asString()</code>\u3002 */
+    /**
+     * 验证<code>replayDerived.getCorrelationId().asString()</code> 等于 <code>second.getCorrelationId().asString()</code>，<code>replayDerived.getCausationId().asString()</code> 等于 <code>replayedSource.getEventId().asString()</code>，<code>replayedStored.causationId().asString()</code> 等于 <code>second.getCausationId().asString()</code>。
+     */
     @Test
     void derivedEventMustPreserveOriginalCorrelationAndPointToReplaySource() {
         InMemoryEventStore store = new InMemoryEventStore();
@@ -66,7 +69,9 @@ class ReplayCausalityPreservedMustTest {
                 "事件存储持久化的因果快照必须保留 causationId");
     }
 
-    /** \u9a8c\u8bc1<code>derived.getCorrelationId().asString()</code> \u7b49\u4e8e <code>source.getEventId().asString()</code>\uff0c<code>derived.getCausationId().asString()</code> \u7b49\u4e8e <code>source.getEventId().asString()</code>\u3002 */
+    /**
+     * 验证<code>derived.getCorrelationId().asString()</code> 等于 <code>source.getEventId().asString()</code>，<code>derived.getCausationId().asString()</code> 等于 <code>source.getEventId().asString()</code>。
+     */
     @Test
     void derivedEventWithoutCausalSourceMustFallBackToSourceEventId() {
         InMemoryEventStore store = new InMemoryEventStore();
@@ -89,15 +94,21 @@ class ReplayCausalityPreservedMustTest {
 
     /**
      * 测试用聚合根标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 设置 <code>value</code>，用于构造 <code>TestAggregateRootId</code> 测试实例。
+         *
+         * @param value 组成测试标识的原始值
          */
         private TestAggregateRootId(String value) {
             this.value = Objects.requireNonNull(value, "value must not be null");
@@ -136,12 +147,16 @@ class ReplayCausalityPreservedMustTest {
 
     /**
      * 无因果源的根事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RootEvent extends DomainEvent<TestAggregateRootId> {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>RootEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param aggregateId \u7528\u4e8e\u5b9a\u4f4d\u88ab\u6d4b\u805a\u5408\u7684\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>RootEvent</code> 测试夹具。
+         *
+         * @param aggregateId 用于定位被测聚合的标识
          */
         private RootEvent(TestAggregateRootId aggregateId) {
             super(new EntityIdPath(aggregateId));
@@ -150,13 +165,17 @@ class ReplayCausalityPreservedMustTest {
 
     /**
      * 由前置事件触发的派生事件（respondTo 构造语义）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class DerivedEvent extends DomainEvent<TestAggregateRootId> {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>DerivedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param aggregateId \u7528\u4e8e\u5b9a\u4f4d\u88ab\u6d4b\u805a\u5408\u7684\u6807\u8bc6
-         * @param respondTo \u7528\u4e8e\u521d\u59cb\u5316 <code>DerivedEvent</code> \u7684 <code>DomainEvent&lt;?&gt;</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>DerivedEvent</code> 测试夹具。
+         *
+         * @param aggregateId 用于定位被测聚合的标识
+         * @param respondTo   用于初始化 <code>DerivedEvent</code> 的 <code>DomainEvent&lt;?&gt;</code> 值
          */
         private DerivedEvent(TestAggregateRootId aggregateId, DomainEvent<?> respondTo) {
             super(new EntityIdPath(new StringEntityId(aggregateId.asString())), respondTo);

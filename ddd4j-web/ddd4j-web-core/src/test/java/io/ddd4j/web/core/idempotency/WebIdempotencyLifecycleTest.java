@@ -34,6 +34,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证幂等租约的获取、完成和释放。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class WebIdempotencyLifecycleTest {
