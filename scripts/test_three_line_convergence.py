@@ -578,6 +578,29 @@ class ThreeLineConvergenceTest(unittest.TestCase):
             self.assertEqual(1, repeated["uniqueReports"])
             self.assertEqual(2, repeated["executedTests"])
 
+    def test_scheduled_outbox_requires_both_application_mapper_variants(self):
+        path = SOURCE.parent.parent / "verification/three-line-parity/scenario-matrix.json"
+        scenario = next(row for row in json.loads(path.read_text(encoding="utf-8"))["scenarios"]
+                        if row["id"] == "ORDER-JDBC-SCHEDULED-OUTBOX")
+        source = ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/"
+                  "SpringMQDeliveryIntegrationTest.java")
+        method = "springConfigurationMustDispatchAndCloseOwnedEntityManagers"
+        cases = [method + "(boolean)[1]", method + "(boolean)[2]"]
+        previous = json.loads(json.dumps(scenario))
+        for version in ("1.0.x", "2.0.x", "3.0.x"):
+            self.assertEqual(cases, MODULE.required_cases_for_file(scenario, version, source))
+            if version != "3.0.x":
+                previous["caseNames"][version][source] = [method]
+        self.assertEqual([], MODULE.scenario_regressions([previous], [scenario]))
+        for version in ("1.0.x", "2.0.x", "3.0.x"):
+            for missing in cases:
+                with self.subTest(version=version, missing=missing):
+                    reduced = json.loads(json.dumps(scenario))
+                    reduced["caseNames"][version][source].remove(missing)
+                    reduced["caseNames"][version][source].append("unrelatedCase")
+                    issues = MODULE.scenario_regressions([previous], [reduced])
+                    self.assertTrue(any(missing in issue for issue in issues), issues)
+
     def test_scenario_execution_requires_the_mapped_case_not_only_its_class(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

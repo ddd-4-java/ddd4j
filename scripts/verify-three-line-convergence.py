@@ -302,6 +302,13 @@ def scenario_regressions(previous, current):
                 regressions.append(f"{label} {old['status']} -> {new['status']}")
             elif old["status"] == "supported":
                 old_names = required_case_names(old_row, version)
+                # Spring Outbox 已将旧的无参场景拆为有、无应用 ObjectMapper 两次执行。
+                # 仅展开历史基线。当前 XML 仍按原始名称逐条匹配，任意一次缺失均阻断。
+                if scenario_id == "ORDER-JDBC-SCHEDULED-OUTBOX" and version in ("1.0.x", "2.0.x"):
+                    legacy = "springConfigurationMustDispatchAndCloseOwnedEntityManagers"
+                    if old_names[legacy] == 1:
+                        del old_names[legacy]
+                        old_names.update([legacy + "(boolean)[1]", legacy + "(boolean)[2]"])
                 new_names = required_case_names(new_row, version)
                 # A consolidated test suite can retain coverage through individually required cases.
                 old_count, new_count = sum(old_names.values()), sum(new_names.values())
