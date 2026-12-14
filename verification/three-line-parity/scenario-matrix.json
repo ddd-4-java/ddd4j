@@ -3561,7 +3561,8 @@
       "caseNames": {
         "1.0.x": {
           "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
-            "springConfigurationMustDispatchAndCloseOwnedEntityManagers"
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
           ],
           "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
@@ -3570,7 +3571,8 @@
         },
         "2.0.x": {
           "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java": [
-            "springConfigurationMustDispatchAndCloseOwnedEntityManagers"
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
+            "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
           ],
           "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
