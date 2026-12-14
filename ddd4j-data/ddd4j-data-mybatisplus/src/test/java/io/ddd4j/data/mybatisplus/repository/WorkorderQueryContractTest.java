@@ -412,7 +412,12 @@ class WorkorderQueryContractTest {
      * @since 2.0.x
      */
     @Getter @Setter
-    static final class ConfigQuery extends Query<Config> { private String configCode; }
+    static final class ConfigQuery extends Query<Config> {
+        /**
+         * 工单配置的业务编码。
+         */
+        private String configCode;
+    }
 
     /**
      * 控制技师列表的筛选、分页及预约关联加载。
