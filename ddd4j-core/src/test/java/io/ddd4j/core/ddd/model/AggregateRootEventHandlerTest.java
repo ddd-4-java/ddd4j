@@ -15,27 +15,15 @@
 
 package io.ddd4j.core.ddd.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.util.Objects;
-
-import io.ddd4j.core.ddd.event.DomainEvent;
-import io.ddd4j.core.ddd.event.AggregateRootId;
-import io.ddd4j.core.ddd.event.EntityIdPath;
-import io.ddd4j.core.ddd.event.EntityType;
-import io.ddd4j.core.ddd.event.EventHandler;
-import io.ddd4j.core.ddd.event.StringEntityType;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.ddd4j.core.ddd.event.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
-import java.util.List;
+import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link AggregateRoot} 事件处理器机制的全覆盖测试：{@code @EventHandler}
@@ -50,7 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AggregateRootEventHandlerTest {
 
-    /** \u9a8c\u8bc1<code>counter.count</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>counter.count</code> 等于 <code>1</code>。
+     */
     @Test
     void eventHandlerInvokedOnce() {
         Counter counter = new Counter();
@@ -60,7 +50,9 @@ class AggregateRootEventHandlerTest {
         assertEquals(1, counter.count, "apply should dispatch the event to @EventHandler exactly once");
     }
 
-    /** \u9a8c\u8bc1<code>counter.count</code> \u7b49\u4e8e <code>3</code>\u3002 */
+    /**
+     * 验证<code>counter.count</code> 等于 <code>3</code>。
+     */
     @Test
     void eventHandlerInvokedForEachTrigger() {
         Counter counter = new Counter();
@@ -72,7 +64,9 @@ class AggregateRootEventHandlerTest {
         assertEquals(3, counter.count, "each apply should dispatch once");
     }
 
-    /** \u9a8c\u8bc1<code>counter.count</code> \u7b49\u4e8e <code>1</code>\uff0c<code>counter.sideEffectRan</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>counter.count</code> 等于 <code>1</code>，<code>counter.sideEffectRan</code>为假。
+     */
     @Test
     void ignoreOnReplayHandlerNotInvokedOnLoad() {
         Counter counter = new Counter();
@@ -83,7 +77,9 @@ class AggregateRootEventHandlerTest {
         assertFalse(counter.sideEffectRan, "ignoreOnReplay=true handler must be skipped on loadFromHistory");
     }
 
-    /** \u9a8c\u8bc1<code>counter.sideEffectRan</code>\u4e3a\u771f\uff0c<code>counter.count</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>counter.sideEffectRan</code>为真，<code>counter.count</code> 等于 <code>0</code>。
+     */
     @Test
     void ignoreOnReplayHandlerInvokedOnApply() {
         Counter counter = new Counter();
@@ -94,7 +90,9 @@ class AggregateRootEventHandlerTest {
         assertEquals(0, counter.count, "side-effect event has its own handler and must not touch count");
     }
 
-    /** \u9a8c\u8bc1<code>first.count</code> \u7b49\u4e8e <code>1</code>\uff0c<code>second.count</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>first.count</code> 等于 <code>1</code>，<code>second.count</code> 等于 <code>1</code>。
+     */
     @Test
     void handlerCacheReused() {
         Counter first = new Counter();
@@ -107,7 +105,9 @@ class AggregateRootEventHandlerTest {
         assertEquals(1, second.count, "instances must keep isolated state while sharing the cached handler map");
     }
 
-    /** \u9a8c\u8bc1<code>applying.count</code> \u7b49\u4e8e <code>1</code>\uff0c<code>replaying.count</code> \u7b49\u4e8e <code>2</code>\uff0c<code>replaying.domainEvents().isEmpty()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>applying.count</code> 等于 <code>1</code>，<code>replaying.count</code> 等于 <code>2</code>，<code>replaying.domainEvents().isEmpty()</code>为真。
+     */
     @Test
     void privateHandlerAccessible() {
         PrivateHandlerCounter applying = new PrivateHandlerCounter();
@@ -120,7 +120,9 @@ class AggregateRootEventHandlerTest {
         assertTrue(replaying.domainEvents().isEmpty(), "replay must not enqueue events");
     }
 
-    /** \u9a8c\u8bc1<code>counter.apply(new UnhandledEvent())</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>exception.getMessage().contains(UnhandledEvent.class.getName())</code>\u4e3a\u771f\uff0c<code>counter.count</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>counter.apply(new UnhandledEvent())</code> 抛出 <code>IllegalStateException.class</code>，<code>exception.getMessage().contains(UnhandledEvent.class.getName())</code>为真，<code>counter.count</code> 等于 <code>0</code>。
+     */
     @Test
     void applyThrowsWhenNoHandlerRegisteredAndDoesNotEnqueue() {
         Counter counter = new Counter();
@@ -147,14 +149,19 @@ class AggregateRootEventHandlerTest {
      */
     static class Counter extends AggregateRoot<String> {
 
-        /** \u8bb0\u5f55\u6d4b\u8bd5\u64cd\u4f5c\u6216\u5904\u7406\u5668\u6267\u884c\u6b21\u6570\u7684\u8ba1\u6570\u5668\u3002 */
+        /**
+         * 记录测试操作或处理器执行次数的计数器。
+         */
         int count;
 
-        /** \u89c2\u5bdf\u88ab\u6d4b\u64cd\u4f5c\u7684\u4e1a\u52a1\u526f\u4f5c\u7528\u662f\u5426\u53d1\u751f\u3002 */
+        /**
+         * 观察被测操作的业务副作用是否发生。
+         */
         boolean sideEffectRan;
 
         /**
-         * \u4e3a\u5f53\u524d\u7528\u4f8b\u63d0\u4f9b\u56fa\u5b9a\u7684 <code>id</code> \u8fd4\u56de\u503c\u3002
+         * 为当前用例提供固定的 <code>id</code> 返回值。
+         *
          * @return <code>"counter-1"</code>
          */
         @Override
@@ -162,19 +169,24 @@ class AggregateRootEventHandlerTest {
             return "counter-1";
         }
 
-        /** \u8c03\u7528 <code>apply()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002 */
+        /**
+         * 调用 <code>apply()</code> 执行当前夹具操作。
+         */
         void trigger() {
             apply(new IncrementEvent());
         }
 
-        /** \u8c03\u7528 <code>apply()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002 */
+        /**
+         * 调用 <code>apply()</code> 执行当前夹具操作。
+         */
         void triggerSideEffect() {
             apply(new CountNotifiedEvent());
         }
 
         /**
-         * \u5904\u7406\u4e00\u6b21\u589e\u91cf\u4e8b\u4ef6\u5e76\u628a\u516c\u5f00\u5904\u7406\u5668\u7684\u8c03\u7528\u8ba1\u6570\u52a0\u4e00\u3002
-         * @param event \u7531\u805a\u5408\u6216\u76d1\u542c\u5668\u6536\u5230\u7684\u6d4b\u8bd5\u4e8b\u4ef6
+         * 处理一次增量事件并把公开处理器的调用计数加一。
+         *
+         * @param event 由聚合或监听器收到的测试事件
          */
         @EventHandler
         public void on(IncrementEvent event) {
@@ -182,8 +194,9 @@ class AggregateRootEventHandlerTest {
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>this.sideEffectRan = true</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>this.sideEffectRan = true</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @EventHandler(ignoreOnReplay = true)
         public void onSideEffect(CountNotifiedEvent event) {
@@ -197,11 +210,14 @@ class AggregateRootEventHandlerTest {
      */
     static class PrivateHandlerCounter extends AggregateRoot<String> {
 
-        /** \u8bb0\u5f55\u6d4b\u8bd5\u64cd\u4f5c\u6216\u5904\u7406\u5668\u6267\u884c\u6b21\u6570\u7684\u8ba1\u6570\u5668\u3002 */
+        /**
+         * 记录测试操作或处理器执行次数的计数器。
+         */
         int count;
 
         /**
-         * \u4e3a\u5f53\u524d\u7528\u4f8b\u63d0\u4f9b\u56fa\u5b9a\u7684 <code>id</code> \u8fd4\u56de\u503c\u3002
+         * 为当前用例提供固定的 <code>id</code> 返回值。
+         *
          * @return <code>"private-counter-1"</code>
          */
         @Override
@@ -210,8 +226,9 @@ class AggregateRootEventHandlerTest {
         }
 
         /**
-         * \u5904\u7406\u4e00\u6b21\u589e\u91cf\u4e8b\u4ef6\u5e76\u628a\u79c1\u6709\u5904\u7406\u5668\u7684\u8c03\u7528\u8ba1\u6570\u52a0\u4e00\u3002
-         * @param event \u7531\u805a\u5408\u6216\u76d1\u542c\u5668\u6536\u5230\u7684\u6d4b\u8bd5\u4e8b\u4ef6
+         * 处理一次增量事件并把私有处理器的调用计数加一。
+         *
+         * @param event 由聚合或监听器收到的测试事件
          */
         @EventHandler
         private void on(IncrementEvent event) {
@@ -219,25 +236,45 @@ class AggregateRootEventHandlerTest {
         }
     }
 
-    /** \u4f9b\u4f20\u8f93\u3001\u5e8f\u5217\u5316\u6216\u5904\u7406\u5668\u5206\u53d1\u9a8c\u8bc1\u7684\u9886\u57df\u4e8b\u4ef6\u6837\u672c\u3002 */
+    /**
+     * 供传输、序列化或处理器分发验证的领域事件样本。
+     */
     static class IncrementEvent extends DomainEvent<IncrementEvent.CounterId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>IncrementEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>IncrementEvent</code> 测试夹具。
+         */
         IncrementEvent() {
             super(new EntityIdPath(new CounterId("counter-1")));
         }
 
-        /** \u4e3a\u6d4b\u8bd5\u805a\u5408\u63d0\u4f9b\u72ec\u7acb\u6807\u8bc6\u7684\u503c\u5bf9\u8c61\u3002 */
+        /**
+         * 为测试聚合提供独立标识的值对象。
+         */
         final static class CounterId implements AggregateRootId {
 
-            /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+            /**
+             * Java 序列化使用的版本标识。
+             */
             private static final long serialVersionUID = 0L;
-
-            /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+            /**
+             * 测试聚合注册和反序列化所用的实体类型标识。
+             */
+            private static final EntityType TYPE = new StringEntityType("Counter");
+            /**
+             * 组成测试标识的原始值。
+             */
             private final String value;
 
-            /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
-            private static final EntityType TYPE = new StringEntityType("Counter");
+            /**
+             * 设置 <code>value</code>，用于构造 <code>CounterId</code> 测试实例。
+             *
+             * @param value 组成测试标识的原始值
+             */
+            @JsonCreator()
+            CounterId(@JsonProperty("value") String value) {
+                this.value = value;
+            }
 
             /**
              * 返回当前值或标识公开的类型。
@@ -272,17 +309,9 @@ class AggregateRootEventHandlerTest {
             }
 
             /**
-             * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>CounterId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-             * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
-             */
-            @JsonCreator()
-            CounterId(@JsonProperty("value") String value) {
-                this.value = value;
-            }
-
-            /**
-             * \u8bfb\u53d6<code>value</code> \u5b57\u6bb5\u3002
-             * @return <code>value</code> \u5b57\u6bb5
+             * 读取<code>value</code> 字段。
+             *
+             * @return <code>value</code> 字段
              */
             @JsonProperty("value")
             public String value() {
@@ -333,19 +362,27 @@ class AggregateRootEventHandlerTest {
         }
     }
 
-    /** \u4f9b\u4f20\u8f93\u3001\u5e8f\u5217\u5316\u6216\u5904\u7406\u5668\u5206\u53d1\u9a8c\u8bc1\u7684\u9886\u57df\u4e8b\u4ef6\u6837\u672c\u3002 */
+    /**
+     * 供传输、序列化或处理器分发验证的领域事件样本。
+     */
     static class CountNotifiedEvent extends DomainEvent<IncrementEvent.CounterId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>CountNotifiedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>CountNotifiedEvent</code> 测试夹具。
+         */
         CountNotifiedEvent() {
             super(new EntityIdPath(new IncrementEvent.CounterId("counter-1")));
         }
     }
 
-    /** \u672a\u6ce8\u518c\u5904\u7406\u5668\u7684\u4e8b\u4ef6\u6837\u672c\uff0c\u7528\u4e8e\u9a8c\u8bc1\u8df3\u8fc7\u6216\u5206\u53d1\u7ed3\u679c\u3002 */
+    /**
+     * 未注册处理器的事件样本，用于验证跳过或分发结果。
+     */
     static class UnhandledEvent extends DomainEvent<IncrementEvent.CounterId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>UnhandledEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>UnhandledEvent</code> 测试夹具。
+         */
         UnhandledEvent() {
             super(new EntityIdPath(new IncrementEvent.CounterId("counter-1")));
         }

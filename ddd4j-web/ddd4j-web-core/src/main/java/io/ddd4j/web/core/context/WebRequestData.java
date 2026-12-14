@@ -14,51 +14,99 @@
  */
 package io.ddd4j.web.core.context;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.util.Objects;
-
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Web 框架采集到的原始请求元数据。
  */
 public final class WebRequestData {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 当前请求的标识。
+     */
     private final String requestId;
 
-    /** \u7528\u4e8e\u5173\u8054\u4e00\u6761\u8c03\u7528\u94fe\u7684\u8ddf\u8e2a\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联一条调用链的跟踪标识。
+     */
     private final String traceId;
 
-    /** \u5f53\u524d\u4e1a\u52a1\u6570\u636e\u6240\u5c5e\u7684\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 当前业务数据所属的租户标识。
+     */
     private final String tenantId;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u4e2d\u7528\u4e8e\u8ba4\u8bc1\u7684 Authorization \u5934\u539f\u503c\u3002 */
+    /**
+     * 当前请求中用于认证的 Authorization 头原值。
+     */
     private final String authorization;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u4f7f\u7528\u7684\u8bed\u8a00\u53ca\u533a\u57df\u914d\u7f6e\u3002 */
+    /**
+     * 当前请求使用的语言及区域配置。
+     */
     private final Locale locale;
 
-    /** \u4ee3\u7406\u4f20\u5165\u7684\u539f\u59cb X-Forwarded-For \u8bf7\u6c42\u5934\u3002 */
+    /**
+     * 代理传入的原始 X-Forwarded-For 请求头。
+     */
     private final String forwardedFor;
 
-    /** X-Real-IP \u8bf7\u6c42\u5934\u4e2d\u4ee3\u7406\u62a5\u544a\u7684\u6765\u6e90\u5730\u5740\u3002 */
+    /**
+     * X-Real-IP 请求头中代理报告的来源地址。
+     */
     private final String realIp;
 
-    /** \u670d\u52a1\u5668\u89c2\u5bdf\u5230\u7684\u8fde\u63a5\u5bf9\u7aef\u5730\u5740\u3002 */
+    /**
+     * 服务器观察到的连接对端地址。
+     */
     private final String remoteAddress;
 
-    /** \u5f53\u524d HTTP \u8bf7\u6c42\u7684\u65b9\u6cd5\u3002 */
+    /**
+     * 当前 HTTP 请求的方法。
+     */
     private final String method;
 
-    /** \u5f53\u524d\u6846\u67b6\u89e3\u6790\u51fa\u7684\u8bf7\u6c42\u8def\u5f84\u3002 */
+    /**
+     * 当前框架解析出的请求路径。
+     */
     private final String path;
+
+    /**
+     * 创建框架无关的原始请求数据。
+     *
+     * @param requestId     请求标识
+     * @param traceId       跟踪标识
+     * @param tenantId      租户标识
+     * @param authorization Authorization 请求头
+     * @param locale        区域设置
+     * @param forwardedFor  代理转发地址
+     * @param realIp        真实 IP 地址
+     * @param remoteAddress 远端地址
+     * @param method        HTTP 方法
+     * @param path          请求路径
+     */
+    @JsonCreator()
+    public WebRequestData(@JsonProperty("requestId") String requestId, @JsonProperty("traceId") String traceId, @JsonProperty("tenantId") String tenantId, @JsonProperty("authorization") String authorization, @JsonProperty("locale") Locale locale, @JsonProperty("forwardedFor") String forwardedFor, @JsonProperty("realIp") String realIp, @JsonProperty("remoteAddress") String remoteAddress, @JsonProperty("method") String method, @JsonProperty("path") String path) {
+        this.requestId = requestId;
+        this.traceId = traceId;
+        this.tenantId = tenantId;
+        this.authorization = authorization;
+        this.locale = locale;
+        this.forwardedFor = forwardedFor;
+        this.realIp = realIp;
+        this.remoteAddress = remoteAddress;
+        this.method = method;
+        this.path = path;
+    }
 
     /**
      * 返回Authorization 请求头。
@@ -158,34 +206,6 @@ public final class WebRequestData {
 
     public String getTraceId() {
         return traceId;
-    }
-
-    /**
-     * 创建框架无关的原始请求数据。
-     *
-     * @param requestId 请求标识
-     * @param traceId 跟踪标识
-     * @param tenantId 租户标识
-     * @param authorization Authorization 请求头
-     * @param locale 区域设置
-     * @param forwardedFor 代理转发地址
-     * @param realIp 真实 IP 地址
-     * @param remoteAddress 远端地址
-     * @param method HTTP 方法
-     * @param path 请求路径
-     */
-    @JsonCreator()
-    public WebRequestData(@JsonProperty("requestId") String requestId, @JsonProperty("traceId") String traceId, @JsonProperty("tenantId") String tenantId, @JsonProperty("authorization") String authorization, @JsonProperty("locale") Locale locale, @JsonProperty("forwardedFor") String forwardedFor, @JsonProperty("realIp") String realIp, @JsonProperty("remoteAddress") String remoteAddress, @JsonProperty("method") String method, @JsonProperty("path") String path) {
-        this.requestId = requestId;
-        this.traceId = traceId;
-        this.tenantId = tenantId;
-        this.authorization = authorization;
-        this.locale = locale;
-        this.forwardedFor = forwardedFor;
-        this.realIp = realIp;
-        this.remoteAddress = remoteAddress;
-        this.method = method;
-        this.path = path;
     }
 
     /**

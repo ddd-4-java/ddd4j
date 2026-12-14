@@ -85,7 +85,7 @@ public class WebVersionSuiteRunner {
             execution = subprocess.run([str(jdk / "bin/java"), "-classpath", str(classes) + ":" + classpath,
                                         "WebVersionSuiteRunner", *test_types], capture_output=True, text=True)
             self.assertEqual(0, execution.returncode, execution.stderr)
-            self.assertIn("web version tests=28", execution.stdout)
+            self.assertIn("web version tests=29", execution.stdout)
 
 
 if __name__ == "__main__":

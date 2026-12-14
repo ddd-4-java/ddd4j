@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * 验证 Shiro 请求引擎和调用方引擎的所有权边界。
  */
 class NativeAuthOwnershipTest {
-    /** \u9a8c\u8bc1<code>SecurityUtils.getSecurityManager()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\u3002 */
+    /**
+     * 验证<code>SecurityUtils.getSecurityManager()</code> 与…为同一实例 <code>caller</code>。
+     */
     @Test
     void applicationKeepsCallerVmManager() {
         SecurityManager previous = (SecurityManager) ReflectUtil.getStaticFieldValue(
@@ -41,7 +43,9 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>SecurityUtils.getSubject()</code> \u4e0e\u2026\u4e3a\u4e0d\u540c\u7684\u5b9e\u4f8b <code>previous</code>\uff0c<code>SecurityUtils.getSecurityManager()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>auth.manager()</code>\uff0c<code>ThreadContext.getSecurityManager()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\u3002 */
+    /**
+     * 验证<code>SecurityUtils.getSubject()</code> 与…为不同的实例 <code>previous</code>，<code>SecurityUtils.getSecurityManager()</code> 与…为同一实例 <code>auth.manager()</code>，<code>ThreadContext.getSecurityManager()</code> 与…为同一实例 <code>caller</code>。
+     */
     @Test
     void requestFiltersRestoreCallerThreadBindings() {
         NativeAuth auth = new NativeAuth();

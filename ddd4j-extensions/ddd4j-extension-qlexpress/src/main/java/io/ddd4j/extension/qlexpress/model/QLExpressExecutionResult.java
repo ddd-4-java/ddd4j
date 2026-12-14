@@ -27,26 +27,53 @@ import java.util.Objects;
 
 public final class QLExpressExecutionResult<T> {
 
-    /** \u8868\u8fbe\u5f0f\u662f\u5426\u6b63\u5e38\u5b8c\u6210\u3002 */
+    /**
+     * 表达式是否正常完成。
+     */
     private final boolean success;
 
-    /** \u8868\u8fbe\u5f0f\u6210\u529f\u6267\u884c\u540e\u8fd4\u56de\u7684\u503c\u3002 */
+    /**
+     * 表达式成功执行后返回的值。
+     */
     private final T value;
 
-    /** \u7a33\u5b9a\u6807\u8bc6\u6267\u884c\u5931\u8d25\u7c7b\u522b\u7684\u9519\u8bef\u7801\u3002 */
+    /**
+     * 稳定标识执行失败类别的错误码。
+     */
     private final String errorCode;
 
-    /** \u8868\u8fbe\u5f0f\u6267\u884c\u5931\u8d25\u65f6\u8fd4\u56de\u7684\u8bca\u65ad\u8bf4\u660e\u3002 */
+    /**
+     * 表达式执行失败时返回的诊断说明。
+     */
     private final String errorMessage;
 
-    /** \u5355\u6b21\u6267\u884c\u4ece\u5f00\u59cb\u5230\u7ed3\u675f\u7684\u8017\u65f6\uff0c\u5355\u4f4d\u4e3a\u7eb3\u79d2\u3002 */
+    /**
+     * 单次执行从开始到结束的耗时，单位为纳秒。
+     */
     private final long elapsedNanos;
+
+    /**
+     * @param success      是否成功
+     * @param value        表达式原始结果值
+     * @param errorCode    异常类型
+     * @param errorMessage 异常消息
+     * @param elapsedNanos 执行耗时，单位纳秒
+     */
+
+    @JsonCreator()
+    public QLExpressExecutionResult(@JsonProperty("success") boolean success, @JsonProperty("value") T value, @JsonProperty("errorCode") String errorCode, @JsonProperty("errorMessage") String errorMessage, @JsonProperty("elapsedNanos") long elapsedNanos) {
+        this.success = success;
+        this.value = value;
+        this.errorCode = errorCode;
+        this.errorMessage = errorMessage;
+        this.elapsedNanos = elapsedNanos;
+    }
 
     /**
      * 创建成功执行结果。
      *
-     * @param <T> 结果类型
-     * @param value 表达式结果
+     * @param <T>          结果类型
+     * @param value        表达式结果
      * @param elapsedNanos 执行耗时（纳秒）
      * @return 成功结果
      */
@@ -57,8 +84,8 @@ public final class QLExpressExecutionResult<T> {
     /**
      * 创建失败执行结果。
      *
-     * @param <T> 结果类型
-     * @param errorCode 错误码
+     * @param <T>          结果类型
+     * @param errorCode    错误码
      * @param errorMessage 错误消息
      * @param elapsedNanos 执行耗时（纳秒）
      * @return 失败结果
@@ -110,25 +137,6 @@ public final class QLExpressExecutionResult<T> {
      */
     public boolean isSuccess() {
         return success;
-    }
-
-    /**
-     * 保存脚本的执行状态、返回值以及错误信息。
-     *
-     * @param success \u662f\u5426\u6210\u529f
-     * @param value \u8868\u8fbe\u5f0f\u539f\u59cb\u7ed3\u679c\u503c
-     * @param errorCode \u5f02\u5e38\u7c7b\u578b
-     * @param errorMessage \u5f02\u5e38\u6d88\u606f
-     * @param elapsedNanos \u6267\u884c\u8017\u65f6\uff0c\u5355\u4f4d\u7eb3\u79d2
-     */
-
-    @JsonCreator()
-    public QLExpressExecutionResult(@JsonProperty("success") boolean success, @JsonProperty("value") T value, @JsonProperty("errorCode") String errorCode, @JsonProperty("errorMessage") String errorMessage, @JsonProperty("elapsedNanos") long elapsedNanos) {
-        this.success = success;
-        this.value = value;
-        this.errorCode = errorCode;
-        this.errorMessage = errorMessage;
-        this.elapsedNanos = elapsedNanos;
     }
 
     /**

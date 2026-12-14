@@ -4,21 +4,14 @@
  */
 package io.ddd4j.core.cqrs.eventstore;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.util.Objects;
-
-import io.ddd4j.core.ddd.event.AggregateRootId;
-import io.ddd4j.core.ddd.event.DomainEvent;
-import io.ddd4j.core.ddd.event.EntityIdPath;
-import io.ddd4j.core.ddd.event.EntityType;
-import io.ddd4j.core.ddd.event.StringEntityType;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.ddd4j.core.ddd.event.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -43,11 +36,14 @@ public abstract class EventStoreContractTest {
 
     /**
      * 创建对象。
+     *
      * @return 方法执行结果。
      */
     protected abstract EventStore createEventStore();
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\uff0c<code>events.get(0).aggregateType()</code> \u7b49\u4e8e <code>ORDER_TYPE</code>\uff0c<code>events.get(1).payload()</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>second</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>2</code>，<code>events.get(0).aggregateType()</code> 等于 <code>ORDER_TYPE</code>，<code>events.get(1).payload()</code> 指向同一实例 <code>second</code>。
+     */
     @Test
     void appendAndReadShouldPreserveTypedDomainEvents() {
         EventStore store = createEventStore();
@@ -65,7 +61,9 @@ public abstract class EventStoreContractTest {
         assertThat(events).extracting(StoredEvent::version).containsExactly(1L, 2L);
     }
 
-    /** \u9a8c\u8bc1<code>store.append(ORDER_TYPE, ORDER_1, Arrays.asList(new TestEvent((TestAggregateRootId) ORDER_1)), 0)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.aggregateType()</code> \u7b49\u4e8e <code>ORDER_TYPE</code>\uff0c<code>conflict.actualVersion()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>store.append(ORDER_TYPE, ORDER_1, Arrays.asList(new TestEvent((TestAggregateRootId) ORDER_1)), 0)</code> 抛出 <code>AggregateVersionConflictException.class</code>，<code>conflict.aggregateType()</code> 等于 <code>ORDER_TYPE</code>，<code>conflict.actualVersion()</code> 等于 <code>1</code>。
+     */
     @Test
     void appendWithStaleVersionShouldExposeTypedConflict() {
         EventStore store = createEventStore();
@@ -82,7 +80,9 @@ public abstract class EventStoreContractTest {
                 });
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>createEventStore()</code>\u3001<code>store.append()</code>\u3001<code>Arrays.asList()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>createEventStore()</code>、<code>store.append()</code>、<code>Arrays.asList()</code>，验证该场景。
+     */
     @Test
     void readWithVersionRangeShouldReturnInclusiveSlice() {
         EventStore store = createEventStore();
@@ -93,7 +93,9 @@ public abstract class EventStoreContractTest {
         assertThat(events).extracting(StoredEvent::version).containsExactly(1L, 2L);
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>createEventStore()</code>\u3001<code>store.append()</code>\u3001<code>Arrays.asList()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>createEventStore()</code>、<code>store.append()</code>、<code>Arrays.asList()</code>，验证该场景。
+     */
     @Test
     void readAllShouldPreserveGlobalPositionOrderAcrossAggregates() {
         EventStore store = createEventStore();
@@ -111,41 +113,18 @@ public abstract class EventStoreContractTest {
      */
     protected final static class TestAggregateRootId implements AggregateRootId {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 0L;
-
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
-        private final String value;
-
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
-
         /**
-         * 获取值。
-         * @return 方法执行结果。
+         * 组成测试标识的原始值。
          */
-        @Override
-        public EntityType getType() {
-            return TYPE;
-        }
-
-        /**
-         * asString() 方法。
-         * @return 结果字符串。
-         */
-        @Override
-        public String asString() {
-            return value;
-        }
-
-        /**
-         * asTypedString() 方法。
-         * @return 结果字符串。
-         */
-        @Override
-        public String asTypedString() {
-            return TYPE.asString() + ":" + value;
-        }
+        private final String value;
 
         /**
          * 创建聚合根标识实例。
@@ -158,8 +137,39 @@ public abstract class EventStoreContractTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>value</code> \u5b57\u6bb5\u3002
-         * @return <code>value</code> \u5b57\u6bb5
+         * 获取值。
+         *
+         * @return 方法执行结果。
+         */
+        @Override
+        public EntityType getType() {
+            return TYPE;
+        }
+
+        /**
+         * asString() 方法。
+         *
+         * @return 结果字符串。
+         */
+        @Override
+        public String asString() {
+            return value;
+        }
+
+        /**
+         * asTypedString() 方法。
+         *
+         * @return 结果字符串。
+         */
+        @Override
+        public String asTypedString() {
+            return TYPE.asString() + ":" + value;
+        }
+
+        /**
+         * 读取<code>value</code> 字段。
+         *
+         * @return <code>value</code> 字段
          */
         @JsonProperty("value")
         public String value() {
@@ -211,14 +221,16 @@ public abstract class EventStoreContractTest {
 
     /**
      * 类型说明。
+     *
      * @author ddd4j
      * @since 1.0.x
      */
     protected static final class TestEvent extends DomainEvent<TestAggregateRootId> {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>TestEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param aggregateId \u7528\u4e8e\u5b9a\u4f4d\u88ab\u6d4b\u805a\u5408\u7684\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>TestEvent</code> 测试夹具。
+         *
+         * @param aggregateId 用于定位被测聚合的标识
          */
         private TestEvent(TestAggregateRootId aggregateId) {
             super(new EntityIdPath(aggregateId));

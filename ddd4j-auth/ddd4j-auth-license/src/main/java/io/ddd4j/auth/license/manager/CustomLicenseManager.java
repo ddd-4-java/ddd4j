@@ -51,24 +51,33 @@ import static global.namespace.fun.io.bios.BIOS.preferences;
  */
 public class CustomLicenseManager {
 
-    /** \u7528\u4e8e\u8bb8\u53ef\u8bc1\u5b89\u88c5\u3001\u5378\u8f7d\u548c\u5728\u7ebf\u9a8c\u8bc1\u7684 TrueLicense \u6d88\u8d39\u7aef\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 用于安装、验签及卸载 V4 许可证的消费端。
+     */
     private final ConsumerLicenseManager consumer;
     /**
      * 从同一偏好存储读取、安装和卸载历史 V1 许可证的消费端。
      */
     private final ConsumerLicenseManager legacyConsumer;
-    /** \u662f\u5426\u4f7f\u7528\u7528\u6237\u7ea7\u504f\u597d\u5b58\u50a8\u4fdd\u5b58\u8bb8\u53ef\u8bc1\u3002 */
+    /**
+     * 是否使用用户级偏好存储保存许可证。
+     */
     private final boolean userPreferences;
-    /** \u8d1f\u8d23\u6309\u521b\u5efa\u7ea6\u675f\u7b7e\u53d1\u8bb8\u53ef\u8bc1\u7684 TrueLicense \u7ba1\u7406\u5668\u3002 */
+    /**
+     * 负责按创建约束签发许可证的 TrueLicense 管理器。
+     */
     private final VendorLicenseManager vendor;
-    /** \u8bb0\u5f55\u5b89\u88c5\u6216\u9a8c\u8bc1\u5931\u8d25\u540e\u5f53\u524d\u7ba1\u7406\u5668\u7684\u9a8c\u8bc1\u72b6\u6001\u662f\u5426\u5df2\u7ecf\u5931\u6548\u3002 */
+    /**
+     * 记录安装或验证失败后当前管理器的验证状态是否已经失效。
+     */
     private boolean verificationInvalidated;
 
     /**
-     * \u4f7f\u7528\u8bb8\u53ef\u8bc1\u4e3b\u9898\u3001\u5bc6\u94a5\u5e93\u548c\u5b58\u50a8\u8282\u70b9\u521b\u5efa\u7ba1\u7406\u5668\u3002
-     * @param subject \u8bb8\u53ef\u8bc1\u4e3b\u9898
-     * @param keyStoreParam \u5bc6\u94a5\u5e93\u53c2\u6570
-     * @param preferences \u8bb8\u53ef\u8bc1\u5b58\u50a8\u8282\u70b9
+     * 使用许可证主题、密钥库和存储节点创建管理器。
+     *
+     * @param subject       许可证主题
+     * @param keyStoreParam 密钥库参数
+     * @param preferences   许可证存储节点
      */
     public CustomLicenseManager(String subject, CustomKeyStoreParam keyStoreParam, Preferences preferences) {
         requireText(subject, "subject");
@@ -82,17 +91,19 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u628a\u5df2\u6709\u5bc6\u94a5\u5e93\u8f93\u5165\u5305\u88c5\u4e3a TrueLicense \u53ef\u6309\u9700\u8bfb\u53d6\u7684\u6e90\u3002
-     * @param keyStoreParam \u63d0\u4f9b\u5bc6\u94a5\u5e93\u8f93\u5165\u7684\u914d\u7f6e
-     * @return \u7531\u5bc6\u94a5\u5e93\u914d\u7f6e\u6253\u5f00\u8f93\u5165\u6d41\u7684\u8bb8\u53ef\u8bc1\u8d44\u6e90\u6e90
+     * 把已有密钥库输入包装为 TrueLicense 可按需读取的源。
+     *
+     * @param keyStoreParam 提供密钥库输入的配置
+     * @return 由密钥库配置打开输入流的许可证资源源
      */
     private static Source keyStoreSource(CustomKeyStoreParam keyStoreParam) {
         return () -> keyStoreParam::getStream;
     }
 
     /**
-     * \u6784\u9020\u62d2\u7edd\u5bf9\u5df2\u5931\u6548\u7ba1\u7406\u5668\u7ee7\u7eed\u6267\u884c\u9a8c\u8bc1\u7684\u5f02\u5e38\u3002
-     * @return \u5c01\u88c5\u9a8c\u8bc1\u72b6\u6001\u5931\u6548\u539f\u56e0\u7684\u7ba1\u7406\u5f02\u5e38
+     * 构造拒绝对已失效管理器继续执行验证的异常。
+     *
+     * @return 封装验证状态失效原因的管理异常
      */
     private static LicenseManagementException invalidatedException() {
         return new LicenseManagementException(
@@ -100,9 +111,10 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u628a\u73b0\u6709\u53e3\u4ee4\u8f6c\u6362\u4e3a TrueLicense \u53ef\u5173\u95ed\u7684\u5b57\u7b26\u6570\u7ec4\u4fdd\u62a4\u5bf9\u8c61\u3002
-     * @param value \u5bc6\u94a5\u5e93\u6216\u5bc6\u94a5\u6761\u76ee\u7684\u53e3\u4ee4
-     * @return \u5728\u5173\u95ed\u65f6\u6e05\u7a7a\u5b57\u7b26\u6570\u7ec4\u7684\u53e3\u4ee4\u4fdd\u62a4\u5bf9\u8c61
+     * 把现有口令转换为 TrueLicense 可关闭的字符数组保护对象。
+     *
+     * @param value 密钥库或密钥条目的口令
+     * @return 在关闭时清空字符数组的口令保护对象
      */
     private static PasswordProtection passwordProtection(String value) {
         Objects.requireNonNull(value, "password");
@@ -129,19 +141,21 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u5c06\u8bb8\u53ef\u8bc1\u6821\u9a8c\u5931\u8d25\u4fe1\u606f\u8f6c\u6362\u6210 TrueLicense \u6821\u9a8c\u5f02\u5e38\u3002
-     * @param text \u8bca\u65ad\u6240\u7528\u7684\u7eaf\u6587\u672c\u6d88\u606f
-     * @return \u5e26\u539f\u59cb\u6d88\u606f\u7684\u8bb8\u53ef\u8bc1\u6821\u9a8c\u5f02\u5e38
+     * 将许可证校验失败信息转换成 TrueLicense 校验异常。
+     *
+     * @param text 诊断所用的纯文本消息
+     * @return 带原始消息的许可证校验异常
      */
     private static LicenseValidationException validationException(String text) {
         return new LicenseValidationException(new PlainMessage(text));
     }
 
     /**
-     * \u8981\u6c42\u5fc5\u586b\u8bb8\u53ef\u8bc1\u914d\u7f6e\u5305\u542b\u975e\u7a7a\u767d\u5b57\u7b26\u3002
-     * @param value \u5f85\u6821\u9a8c\u7684\u503c
-     * @param name \u7528\u4e8e\u5b9a\u4f4d\u9519\u8bef\u7684\u914d\u7f6e\u540d\u79f0
-     * @throws IllegalArgumentException \u914d\u7f6e\u7f3a\u5931\u6216\u53ea\u542b\u7a7a\u767d\u5b57\u7b26
+     * 要求必填许可证配置包含非空白字符。
+     *
+     * @param value 待校验的值
+     * @param name  用于定位错误的配置名称
+     * @throws IllegalArgumentException 配置缺失或只含空白字符
      */
     private static void requireText(String value, String name) {
         if (!StringUtils.hasText(value)) {
@@ -159,11 +173,11 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u751f\u6210\u8bb8\u53ef\u8bc1\u5e76\u5199\u5165\u6307\u5b9a\u6587\u4ef6\u3002
+     * 生成许可证并写入指定文件。
      *
-     * @param content \u8bb8\u53ef\u8bc1\u6b63\u6587
-     * @param target \u8f93\u51fa\u6587\u4ef6
-     * @throws LicenseManagementException \u751f\u6210\u6216\u5199\u5165\u5931\u8d25\u65f6
+     * @param content 许可证正文
+     * @param target  输出文件
+     * @throws LicenseManagementException 生成或写入失败时
      */
     public synchronized void store(License content, File target) throws LicenseManagementException {
         vendor.generateKeyFrom(Objects.requireNonNull(content, "content"))
@@ -171,11 +185,11 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u5b89\u88c5\u8bb8\u53ef\u8bc1\uff0c\u968f\u540e\u7acb\u5373\u6267\u884c\u4e1a\u52a1\u6821\u9a8c\u5e76\u52a0\u8f7d\u8bb8\u53ef\u8bc1\u6b63\u6587\u3002
+     * 安装许可证，随后立即执行业务校验并加载许可证正文。
      *
-     * @param source \u8bb8\u53ef\u8bc1\u6587\u4ef6
-     * @return \u5df2\u5b89\u88c5\u7684\u8bb8\u53ef\u8bc1\u6b63\u6587
-     * @throws LicenseManagementException \u5b89\u88c5\u6216\u6821\u9a8c\u5931\u8d25\u65f6
+     * @param source 许可证文件
+     * @return 已安装的许可证正文
+     * @throws LicenseManagementException 安装或校验失败时
      */
     public synchronized License install(File source) throws LicenseManagementException {
         verificationInvalidated = true;
@@ -195,10 +209,10 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u6821\u9a8c\u5e76\u8fd4\u56de\u5f53\u524d\u5df2\u5b89\u88c5\u7684\u8bb8\u53ef\u8bc1\u6b63\u6587\u3002
+     * 校验并返回当前已安装的许可证正文。
      *
-     * @return \u5df2\u5b89\u88c5\u7684\u8bb8\u53ef\u8bc1\u6b63\u6587
-     * @throws LicenseManagementException \u6821\u9a8c\u6216\u8bfb\u53d6\u5931\u8d25\u65f6
+     * @return 已安装的许可证正文
+     * @throws LicenseManagementException 校验或读取失败时
      */
     public synchronized License verify() throws LicenseManagementException {
         if (verificationInvalidated) {
@@ -210,9 +224,9 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u5378\u8f7d\u5f53\u524d\u8bb8\u53ef\u8bc1\u3002
+     * 卸载当前许可证。
      *
-     * @throws LicenseManagementException \u5378\u8f7d\u5931\u8d25\u65f6
+     * @throws LicenseManagementException 卸载失败时
      */
     public synchronized void uninstall() throws LicenseManagementException {
         verificationInvalidated = true;
@@ -262,10 +276,10 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u4fdd\u7559\u65e7\u751f\u6210\u7aef\u7684\u65f6\u95f4\u7ea6\u675f\uff1a\u5141\u8bb8\u7b7e\u53d1\u5c1a\u672a\u751f\u6548\u7684\u8bb8\u53ef\u8bc1\uff0c\u4f46\u62d2\u7edd\u5df2\u8fc7\u671f\u6216\u53cd\u5411\u65f6\u95f4\u533a\u95f4\u3002
+     * 保留旧生成端的时间约束：允许签发尚未生效的许可证，但拒绝已过期或反向时间区间。
      *
-     * @param content \u5f85\u7b7e\u53d1\u8bb8\u53ef\u8bc1\u6b63\u6587
-     * @throws LicenseValidationException \u8bb8\u53ef\u8bc1\u6b63\u6587\u65e0\u6548\u65f6
+     * @param content 待签发许可证正文
+     * @throws LicenseValidationException 许可证正文无效时
      */
     protected synchronized void validateCreate(License content) throws LicenseValidationException {
         Objects.requireNonNull(content, "content");
@@ -284,20 +298,21 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u6d88\u8d39\u7aef\u6269\u5c55\u6821\u9a8c\u94a9\u5b50\u3002\u5f53\u524d\u65e0\u989d\u5916\u786c\u4ef6\u7ea6\u675f\u3002
+     * 消费端扩展校验钩子。当前无额外硬件约束。
      *
-     * @param content \u5f85\u6821\u9a8c\u8bb8\u53ef\u8bc1\u6b63\u6587
-     * @throws LicenseValidationException \u8bb8\u53ef\u8bc1\u6b63\u6587\u65e0\u6548\u65f6
+     * @param content 待校验许可证正文
+     * @throws LicenseValidationException 许可证正文无效时
      */
     protected synchronized void validate(License content) throws LicenseValidationException {
         Objects.requireNonNull(content, "content");
     }
 
     /**
-     * \u6309\u4e3b\u9898\u548c\u7b7e\u53d1\u89c4\u5219\u6784\u9020 TrueLicense \u7b7e\u53d1\u7aef\u3002
-     * @param subject \u8bb8\u53ef\u8bc1\u4e3b\u9898
-     * @param keyStoreParam \u63d0\u4f9b\u7b7e\u53d1\u5bc6\u94a5\u7684\u5bc6\u94a5\u5e93\u914d\u7f6e
-     * @return \u914d\u7f6e\u597d\u7684\u8bb8\u53ef\u8bc1\u7b7e\u53d1\u7aef\u7ba1\u7406\u5668
+     * 按主题和签发规则构造 TrueLicense 签发端。
+     *
+     * @param subject       许可证主题
+     * @param keyStoreParam 提供签发密钥的密钥库配置
+     * @return 配置好的许可证签发端管理器
      */
     private VendorLicenseManager vendor(String subject, CustomKeyStoreParam keyStoreParam) {
         LicenseManagementContext context = V4.builder()
@@ -349,9 +364,10 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u6838\u5bf9\u8bb8\u53ef\u8bc1\u6d88\u8d39\u8005\u7c7b\u578b\u53ca\u6570\u91cf\u4e0e\u672c\u5730\u5b58\u50a8\u6a21\u5f0f\u662f\u5426\u5339\u914d\u3002
-     * @param content \u5f85\u9a8c\u8bc1\u7684\u8bb8\u53ef\u8bc1\u5185\u5bb9
-     * @throws LicenseValidationException \u6d88\u8d39\u8005\u7c7b\u578b\u6216\u6570\u91cf\u4e0d\u7b26\u5408\u6d88\u8d39\u7aef\u9650\u5236
+     * 核对许可证消费者类型及数量与本地存储模式是否匹配。
+     *
+     * @param content 待验证的许可证内容
+     * @throws LicenseValidationException 消费者类型或数量不符合消费端限制
      */
     private void validateConsumer(License content) throws LicenseValidationException {
         Objects.requireNonNull(content, "content");
@@ -376,8 +392,9 @@ public class CustomLicenseManager {
     }
 
     /**
-     * \u5b89\u88c5\u5931\u8d25\u540e\u5c1d\u8bd5\u5378\u8f7d\uff0c\u628a\u6e05\u7406\u5931\u8d25\u4f5c\u4e3a\u539f\u5f02\u5e38\u7684\u6291\u5236\u5f02\u5e38\u4fdd\u7559\u3002
-     * @param primary \u5f15\u53d1\u6e05\u7406\u7684\u539f\u59cb\u5b89\u88c5\u5f02\u5e38
+     * 安装失败后尝试卸载，把清理失败作为原异常的抑制异常保留。
+     *
+     * @param primary 引发清理的原始安装异常
      */
     private void cleanupFailedInstallation(Throwable primary) {
         try {
@@ -388,29 +405,33 @@ public class CustomLicenseManager {
     }
 
     /**
-     * 类型说明。
-     * @author ddd4j
-     * @since 3.0.x
+     * 保存许可证管理回调所需的纯文本消息。
      */
     private static final class PlainMessage implements Message {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 1L;
 
-        /** \u8bb8\u53ef\u8bc1\u6821\u9a8c\u9519\u8bef\u4f7f\u7528\u7684\u56fa\u5b9a\u6d88\u606f\u6587\u672c\u3002 */
+        /**
+         * 许可证校验错误使用的固定消息文本。
+         */
         private final String text;
 
         /**
-         * \u5c01\u88c5\u8bb8\u53ef\u8bc1\u6821\u9a8c\u8bca\u65ad\u7684\u6587\u672c\u3002
-         * @param text \u56fa\u5b9a\u6d88\u606f\u6587\u672c
+         * 封装许可证校验诊断的文本。
+         *
+         * @param text 固定消息文本
          */
         private PlainMessage(String text) {
             this.text = text;
         }
 
         /**
-         * 返回对象的字符串表示。
-         * @return 对象的字符串表示。
+         * 生成用于调试和日志的对象描述。
+         *
+         * @return 表示当前对象状态的字符串
          */
         @Override
         public String toString() {
@@ -418,9 +439,10 @@ public class CustomLicenseManager {
         }
 
         /**
-         * 返回对象的字符串表示。
-         * @param locale locale 参数。
-         * @return 对象的字符串表示。
+         * 返回校验消息的固定文本。
+         *
+         * @param locale 调用方指定的显示区域
+         * @return 构造时提供的消息文本
          */
         @Override
         public String toString(Locale locale) {

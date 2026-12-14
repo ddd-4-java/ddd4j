@@ -1,5 +1,6 @@
 package io.ddd4j.data.jpa.entity;
 
+import java.lang.reflect.Field;
 import jakarta.persistence.Column;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -61,7 +62,7 @@ class TenantAwareEntityBaseTest {
 
     private static void assertColumn(String fieldName, String columnName, Class<?> type, boolean nullable,
                                      boolean updatable) throws NoSuchFieldException {
-        var field = AuditEntityBase.class.getDeclaredField(fieldName);
+        Field field = AuditEntityBase.class.getDeclaredField(fieldName);
         Column column = field.getAnnotation(Column.class);
         assertNotNull(column);
         assertEquals(type, field.getType());

@@ -16,7 +16,6 @@ package io.ddd4j.core.ddd.event;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -25,8 +24,9 @@ import java.util.Objects;
  */
 public final class AggregateVersion implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
-    @Serial
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -67,9 +67,10 @@ public final class AggregateVersion implements Serializable {
         if (this == object) {
             return true;
         }
-        if (!(object instanceof AggregateVersion that)) {
+        if (!(object instanceof AggregateVersion)) {
             return false;
         }
+        AggregateVersion that = (AggregateVersion) object;
         return value == that.value;
     }
 

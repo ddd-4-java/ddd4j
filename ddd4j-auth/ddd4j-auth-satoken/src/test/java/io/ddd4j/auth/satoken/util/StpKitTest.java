@@ -14,6 +14,7 @@
  */
 package io.ddd4j.auth.satoken.util;
 
+import java.lang.reflect.Method;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.dao.SaTokenDao;
@@ -221,31 +222,6 @@ class StpKitTest {
     }
 
     /**
-     * 验证组织、角色、校区组织、学校代码及身份标识分别来自其声明的 JWT 扩展字段。
-     */
-    @Test
-    void orgRoleAndSchoolAccessorsReadExtraData() {
-        new SaTokenSubject().login(AuthRequest.of("campus-login")
-                .extra("org_id", 81)
-                .extra("rid", 31)
-                .extra("xq_org_id", "042")
-                .extra("xxdm", "00123")
-                .extra("iden_id", "7"));
-
-        assertEquals("81", StpKit.getOrgIdAsString());
-        assertEquals(Integer.valueOf(81), StpKit.getOrgIdAsInteger());
-        assertEquals(Long.valueOf(81), StpKit.getOrgIdAsLong());
-        assertEquals("31", StpKit.getRoleIdAsString());
-        assertEquals(Integer.valueOf(31), StpKit.getRoleIdAsInteger());
-        assertEquals(Long.valueOf(31), StpKit.getRoleIdAsLong());
-        assertEquals("042", StpKit.getXqOrgIdAsString());
-        assertEquals(Integer.valueOf(42), StpKit.getXqOrgIdAsInteger());
-        assertEquals(Long.valueOf(42), StpKit.getXqOrgIdAsLong());
-        assertEquals("00123", StpKit.getXxdmAsString());
-        assertEquals(Integer.valueOf(7), StpKit.getIdentityIdAsInteger());
-    }
-
-    /**
      * 验证<code>StpKit.class.getMethod("getXqOrgIdAsString").invoke(null)</code>为空，<code>StpKit.class.getMethod("getXqOrgIdAsInteger").invoke(null)</code>为空，<code>StpKit.class.getMethod("getIdentityIdAsInteger").invoke(null)</code>为空。
      */
     @Test
@@ -307,7 +283,7 @@ class StpKitTest {
 
         assertEquals("081", claims.get("org_id"));
         assertEquals("042", claims.get("info_id"));
-        var accessor = assertDoesNotThrow(() -> StpKit.class.getMethod("getInfoIdAsLong"));
+        Method accessor = assertDoesNotThrow(() -> StpKit.class.getMethod("getInfoIdAsLong"));
         assertEquals(Long.valueOf(81), accessor.invoke(null));
     }
 
@@ -324,7 +300,7 @@ class StpKitTest {
                 StpUtil.stpLogic.getLoginType(), SaManager.getConfig().getJwtSecretKey());
 
         assertFalse(claims.containsKey("org_id"));
-        var accessor = assertDoesNotThrow(() -> StpKit.class.getMethod("getInfoIdAsLong"));
+        Method accessor = assertDoesNotThrow(() -> StpKit.class.getMethod("getInfoIdAsLong"));
         assertNull(accessor.invoke(null));
     }
 
@@ -336,8 +312,8 @@ class StpKitTest {
         new SaTokenSubject().login(AuthRequest.of("legacy-info-long-invalid")
                 .extra("org_id", "invalid").extra("orgId", "82").extra("info_id", "042"));
 
-        var accessor = assertDoesNotThrow(() -> StpKit.class.getMethod("getInfoIdAsLong"));
-        var error = assertThrows(InvocationTargetException.class, () -> accessor.invoke(null));
+        Method accessor = assertDoesNotThrow(() -> StpKit.class.getMethod("getInfoIdAsLong"));
+        InvocationTargetException error = assertThrows(InvocationTargetException.class, () -> accessor.invoke(null));
         assertInstanceOf(NumberFormatException.class, error.getCause());
     }
 
@@ -395,5 +371,30 @@ class StpKitTest {
         assertNotNull(StpKit.USER);
         assertEquals("xx", StpKit.XXX.getLoginType());
         assertSame(StpKit.XXX, SaManager.getStpLogic("xx", false));
+    }
+
+    /**
+     * 验证组织、角色、校区组织、学校代码及身份标识分别来自其声明的 JWT 扩展字段。
+     */
+    @Test
+    void orgRoleAndSchoolAccessorsReadExtraData() {
+        new SaTokenSubject().login(AuthRequest.of("campus-login")
+                .extra("org_id", 81)
+                .extra("rid", 31)
+                .extra("xq_org_id", "042")
+                .extra("xxdm", "00123")
+                .extra("iden_id", "7"));
+
+        assertEquals("81", StpKit.getOrgIdAsString());
+        assertEquals(Integer.valueOf(81), StpKit.getOrgIdAsInteger());
+        assertEquals(Long.valueOf(81), StpKit.getOrgIdAsLong());
+        assertEquals("31", StpKit.getRoleIdAsString());
+        assertEquals(Integer.valueOf(31), StpKit.getRoleIdAsInteger());
+        assertEquals(Long.valueOf(31), StpKit.getRoleIdAsLong());
+        assertEquals("042", StpKit.getXqOrgIdAsString());
+        assertEquals(Integer.valueOf(42), StpKit.getXqOrgIdAsInteger());
+        assertEquals(Long.valueOf(42), StpKit.getXqOrgIdAsLong());
+        assertEquals("00123", StpKit.getXxdmAsString());
+        assertEquals(Integer.valueOf(7), StpKit.getIdentityIdAsInteger());
     }
 }

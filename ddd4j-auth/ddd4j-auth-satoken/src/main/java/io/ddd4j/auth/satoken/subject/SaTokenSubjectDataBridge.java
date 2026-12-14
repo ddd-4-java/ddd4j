@@ -27,10 +27,11 @@ import java.util.Objects;
 public class SaTokenSubjectDataBridge implements StpInterface {
 
     /**
-     * \u8bfb\u53d6\u6307\u5b9a\u8ba4\u8bc1\u57df\u4e2d\u7684\u8d26\u53f7\u4e3b\u4f53\u5e76\u67e5\u8be2\u4e1a\u52a1\u6743\u9650\u3002
-     * @param loginId \u5f53\u524d\u8ba4\u8bc1\u57df\u5185\u7684\u8d26\u53f7\u6807\u8bc6
-     * @param loginType \u6240\u5c5e\u7684 Sa-Token \u8ba4\u8bc1\u57df
-     * @return \u8d26\u53f7\u6743\u9650\u5217\u8868\uff0c\u627e\u4e0d\u5230\u4e3b\u4f53\u65f6\u8fd4\u56de\u7a7a\u5217\u8868
+     * 读取指定认证域中的账号主体并查询业务权限。
+     *
+     * @param loginId   当前认证域内的账号标识
+     * @param loginType 所属的 Sa-Token 认证域
+     * @return 账号权限列表，找不到主体时返回空列表
      */
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
@@ -42,10 +43,11 @@ public class SaTokenSubjectDataBridge implements StpInterface {
     }
 
     /**
-     * \u8bfb\u53d6\u6307\u5b9a\u8ba4\u8bc1\u57df\u4e2d\u7684\u8d26\u53f7\u4e3b\u4f53\u5e76\u67e5\u8be2\u4e1a\u52a1\u89d2\u8272\u3002
-     * @param loginId \u5f53\u524d\u8ba4\u8bc1\u57df\u5185\u7684\u8d26\u53f7\u6807\u8bc6
-     * @param loginType \u6240\u5c5e\u7684 Sa-Token \u8ba4\u8bc1\u57df
-     * @return \u8d26\u53f7\u89d2\u8272\u5217\u8868\uff0c\u627e\u4e0d\u5230\u4e3b\u4f53\u65f6\u8fd4\u56de\u7a7a\u5217\u8868
+     * 读取指定认证域中的账号主体并查询业务角色。
+     *
+     * @param loginId   当前认证域内的账号标识
+     * @param loginType 所属的 Sa-Token 认证域
+     * @return 账号角色列表，找不到主体时返回空列表
      */
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {

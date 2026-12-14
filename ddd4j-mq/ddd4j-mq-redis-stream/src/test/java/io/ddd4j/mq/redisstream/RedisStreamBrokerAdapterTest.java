@@ -30,29 +30,23 @@ import redis.clients.jedis.StreamEntryID;
 import redis.clients.jedis.UnifiedJedis;
 
 import java.util.Collections;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * \u9a8c\u8bc1 Redis Stream \u6d88\u606f\u786e\u8ba4\u7684\u5e76\u53d1\u4e0e\u91cd\u8bd5\u884c\u4e3a\uff0c\u4ee5\u53ca Jedis\u3001Redisson \u548c Lettuce \u7684\u547d\u4ee4\u6620\u5c04\u3002
+ * 验证 Redis Stream 消息确认的并发与重试行为，以及 Jedis、Redisson 和 Lettuce 的命令映射。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
 class RedisStreamBrokerAdapterTest {
 
     /**
-     * \u9a8c\u8bc1\u8bf7\u6c42\u91cd\u65b0\u5165\u961f\u7684\u5426\u5b9a\u786e\u8ba4\u4f1a\u7b49\u5f85\u6b63\u5728\u6267\u884c\u7684 XACK\uff0c\u4e14\u6700\u7ec8\u53ea\u53d1\u9001\u4e00\u6b21 XACK\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证请求重新入队的否定确认会等待正在执行的 XACK，且最终只发送一次 XACK。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void nackMustWaitForInFlightXackBeforeClaimingRequeue() throws Exception {
@@ -89,7 +83,9 @@ class RedisStreamBrokerAdapterTest {
         }
     }
 
-    /** \u9a8c\u8bc1\u624b\u52a8\u786e\u8ba4\u901a\u8fc7 Jedis \u5411\u6307\u5b9a\u6d88\u8d39\u8005\u7ec4\u53d1\u9001 XACK\uff0c\u5e76\u6807\u8bb0\u6d88\u606f\u5df2\u786e\u8ba4\u3002 */
+    /**
+     * 验证手动确认通过 Jedis 向指定消费者组发送 XACK，并标记消息已确认。
+     */
     @Test
     void manualAckShouldMapToXack() {
         UnifiedJedis jedis = mock(UnifiedJedis.class);
@@ -108,7 +104,9 @@ class RedisStreamBrokerAdapterTest {
         assertTrue(ack.isAcknowledged());
     }
 
-    /** \u9a8c\u8bc1 XACK \u5931\u8d25\u65f6\u4fdd\u7559\u672a\u786e\u8ba4\u72b6\u6001\uff0c\u540c\u4e00\u786e\u8ba4\u5bf9\u8c61\u53ef\u4ee5\u91cd\u8bd5\u5e76\u6700\u7ec8\u6210\u529f\u3002 */
+    /**
+     * 验证 XACK 失败时保留未确认状态，同一确认对象可以重试并最终成功。
+     */
     @Test
     void failedXackMustRemainRetryableOnSameAcknowledgment() {
         UnifiedJedis jedis = mock(UnifiedJedis.class);
@@ -126,7 +124,9 @@ class RedisStreamBrokerAdapterTest {
         verify(jedis, times(2)).xack("orders", "workers", id);
     }
 
-    /** \u9a8c\u8bc1\u8bf7\u6c42\u91cd\u65b0\u5165\u961f\u65f6\u8df3\u8fc7 XACK\uff0c\u8ba9\u6d88\u606f\u7559\u5728\u5f85\u5904\u7406\u5217\u8868\uff0c\u540c\u65f6\u7ed3\u675f\u672c\u6b21\u672c\u5730\u786e\u8ba4\u3002 */
+    /**
+     * 验证请求重新入队时跳过 XACK，让消息留在待处理列表，同时结束本次本地确认。
+     */
     @Test
     void nackWithRequeueShouldLeaveEntryPendingAndMarkItHandled() {
         UnifiedJedis jedis = mock(UnifiedJedis.class);
@@ -140,7 +140,9 @@ class RedisStreamBrokerAdapterTest {
         assertTrue(acknowledgment.isAcknowledged());
     }
 
-    /** \u9a8c\u8bc1 Redisson \u9002\u914d\u5c42\u6dfb\u52a0\u6d88\u606f\u3001\u521b\u5efa\u6d88\u8d39\u8005\u7ec4\u53ca\u53d1\u9001\u786e\u8ba4\uff0c\u5e76\u5c06\u6d88\u606f\u6807\u8bc6\u8f6c\u4e3a\u5b57\u7b26\u4e32\u3002 */
+    /**
+     * 验证 Redisson 适配层添加消息、创建消费者组及发送确认，并将消息标识转为字符串。
+     */
     @Test
     void redissonOperationsShouldMapStreamCommands() {
         RedissonClient client = mock(RedissonClient.class);
@@ -159,7 +161,9 @@ class RedisStreamBrokerAdapterTest {
         verify(stream).ack("sample", new StreamMessageId(1L, 0L));
     }
 
-    /** \u9a8c\u8bc1 Lettuce \u9002\u914d\u5c42\u5c06\u6dfb\u52a0\u6d88\u606f\u3001\u521b\u5efa\u6d88\u8d39\u8005\u7ec4\u53ca\u786e\u8ba4\u6620\u5c04\u4e3a\u5bf9\u5e94\u7684 Redis \u547d\u4ee4\u3002 */
+    /**
+     * 验证 Lettuce 适配层将添加消息、创建消费者组及确认映射为对应的 Redis 命令。
+     */
     @Test
     void lettuceOperationsShouldMapStreamCommands() {
         RedisCommands<String, String> commands = mock(RedisCommands.class);

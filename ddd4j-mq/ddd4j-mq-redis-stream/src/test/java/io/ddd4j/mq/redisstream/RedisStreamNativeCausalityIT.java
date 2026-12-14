@@ -1,16 +1,16 @@
 package io.ddd4j.mq.redisstream;
 
 import io.ddd4j.core.context.BaseContext;
+import io.ddd4j.mq.delivery.MQDeliveryHeaders;
 import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.event.MQEventSerialization;
 import io.ddd4j.mq.listener.MQListener;
-import io.ddd4j.mq.delivery.MQDeliveryHeaders;
 import io.ddd4j.mq.message.Acknowledgment;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import redis.clients.jedis.UnifiedJedis;
-import redis.clients.jedis.resps.StreamEntry;
 import redis.clients.jedis.resps.StreamConsumersInfo;
+import redis.clients.jedis.resps.StreamEntry;
 
 import java.util.Collections;
 import java.util.List;
@@ -19,23 +19,27 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** 通过真实 Redis Stream 字段验证跨语言可读取的因果头；需显式指定 ddd4j.redis.native.url。 */
+/**
+ * 通过真实 Redis Stream 字段验证跨语言可读取的因果头；需显式指定 ddd4j.redis.native.url。
+ */
 class RedisStreamNativeCausalityIT {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>url != null &amp;&amp; url.startsWith("redis://")</code>\u4e3a\u771f\uff0c<code>entries.size()</code> \u7b49\u4e8e <code>3</code>\uff0c<code>third.get(MQDeliveryHeaders.CAUSATION_ID)</code> \u7b49\u4e8e <code>"causation-2"</code>\u3002 */
+    /**
+     * 验证<code>url != null &amp;&amp; url.startsWith("redis://")</code>为真，<code>entries.size()</code> 等于 <code>3</code>，<code>third.get(MQDeliveryHeaders.CAUSATION_ID)</code> 等于 <code>"causation-2"</code>。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void nativeStreamFieldsCoverAbsentSingleAndBothCausalityIds() {
@@ -91,9 +95,10 @@ class RedisStreamNativeCausalityIT {
     }
 
     /**
-     * \u8bfb\u53d6 <code>event</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param topic \u4f20\u7ed9 <code>event.setTopic()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>event</code>
+     * 读取 <code>event</code> 供当前测试使用。
+     *
+     * @param topic 传给 <code>event.setTopic()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>event</code>
      */
     private MQEvent event(String topic) {
         MQEvent event = new MQEvent();
@@ -102,8 +107,9 @@ class RedisStreamNativeCausalityIT {
     }
 
     /**
-     * \u9a8c\u8bc1<code>url != null &amp;&amp; url.startsWith("redis://")</code>\u4e3a\u771f\uff0c<code>handler.received.await(15, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>client.acknowledgment.get().correlationId()</code> \u7b49\u4e8e <code>"correlation-from-header"</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>url != null &amp;&amp; url.startsWith("redis://")</code>为真，<code>handler.received.await(15, TimeUnit.SECONDS)</code>为真，<code>client.acknowledgment.get().correlationId()</code> 等于 <code>"correlation-from-header"</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -151,26 +157,10 @@ class RedisStreamNativeCausalityIT {
         }
     }
 
-    /** \u5c06 <code>received</code>\u3001<code>event</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
-    public static final class Handler {
-        /** \u7b49\u5f85\u6570\u636e\u5230\u8fbe\u7684\u540c\u6b65\u95e8\u95e9\u3002 */
-        private final CountDownLatch received = new CountDownLatch(1);
-        /** \u4f9b\u6d4b\u8bd5\u7ebf\u7a0b\u5b89\u5168\u4fdd\u5b58\u5f53\u524d\u89c2\u5bdf\u7ed3\u679c\u7684\u5f15\u7528\u3002 */
-        private final AtomicReference<MQEvent> event = new AtomicReference<>();
-
-        /**
-         * \u8c03\u7528 <code>event.set()</code>\u3001<code>received.countDown()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param value \u5f53\u524d\u7528\u4f8b\u4f20\u5165\u7684\u503c
-         */
-        public void handle(MQEvent value) {
-            event.set(value);
-            received.countDown();
-        }
-    }
-
     /**
-     * \u9a8c\u8bc1<code>url != null &amp;&amp; url.startsWith("redis://")</code>\u4e3a\u771f\uff0c<code>handler.succeeded.await(15, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>handler.attempts.get()</code> \u7b49\u4e8e <code>2</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>url != null &amp;&amp; url.startsWith("redis://")</code>为真，<code>handler.succeeded.await(15, TimeUnit.SECONDS)</code>为真，<code>handler.attempts.get()</code> 等于 <code>2</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -224,28 +214,10 @@ class RedisStreamNativeCausalityIT {
         }
     }
 
-    /** \u5c06 <code>succeeded</code>\u3001<code>attempts</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
-    public static final class RetryHandler {
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
-        private final CountDownLatch succeeded = new CountDownLatch(1);
-        /** \u8ddf\u8e2a\u6d4b\u8bd5\u64cd\u4f5c\u7684\u8c03\u7528\u6216\u91cd\u8bd5\u6b21\u6570\u3002 */
-        private final AtomicInteger attempts = new AtomicInteger();
-
-        /**
-         * \u8c03\u7528 <code>attempts.incrementAndGet()</code>\u3001<code>succeeded.countDown()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param value \u5f53\u524d\u7528\u4f8b\u4f20\u5165\u7684\u503c
-         */
-        public void handle(MQEvent value) {
-            if (attempts.incrementAndGet() == 1) {
-                throw new IllegalStateException("fail first delivery");
-            }
-            succeeded.countDown();
-        }
-    }
-
     /**
-     * \u9a8c\u8bc1<code>url != null &amp;&amp; url.startsWith("redis://")</code>\u4e3a\u771f\uff0c<code>found</code>\u4e3a\u771f\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>url != null &amp;&amp; url.startsWith("redis://")</code>为真，<code>found</code>为真。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -299,8 +271,9 @@ class RedisStreamNativeCausalityIT {
     }
 
     /**
-     * \u9a8c\u8bc1<code>url != null &amp;&amp; url.startsWith("redis://")</code>\u4e3a\u771f\uff0c<code>firstHandler.delivered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>observer.xpending(streamKey, secondListener.getGroup()).getTotal()</code> \u7b49\u4e8e <code>0</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>url != null &amp;&amp; url.startsWith("redis://")</code>为真，<code>firstHandler.delivered.await(5, TimeUnit.SECONDS)</code>为真，<code>observer.xpending(streamKey, secondListener.getGroup()).getTotal()</code> 等于 <code>0</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -378,14 +351,69 @@ class RedisStreamNativeCausalityIT {
         }
     }
 
-    /** \u5c06 <code>delivered</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>received</code>、<code>event</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
+    public static final class Handler {
+        /**
+         * 等待数据到达的同步门闩。
+         */
+        private final CountDownLatch received = new CountDownLatch(1);
+        /**
+         * 供测试线程安全保存当前观察结果的引用。
+         */
+        private final AtomicReference<MQEvent> event = new AtomicReference<>();
+
+        /**
+         * 调用 <code>event.set()</code>、<code>received.countDown()</code> 执行当前夹具操作。
+         *
+         * @param value 当前用例传入的值
+         */
+        public void handle(MQEvent value) {
+            event.set(value);
+            received.countDown();
+        }
+    }
+
+    /**
+     * 将 <code>succeeded</code>、<code>attempts</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
+    public static final class RetryHandler {
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
+        private final CountDownLatch succeeded = new CountDownLatch(1);
+        /**
+         * 跟踪测试操作的调用或重试次数。
+         */
+        private final AtomicInteger attempts = new AtomicInteger();
+
+        /**
+         * 调用 <code>attempts.incrementAndGet()</code>、<code>succeeded.countDown()</code> 执行当前夹具操作。
+         *
+         * @param value 当前用例传入的值
+         */
+        public void handle(MQEvent value) {
+            if (attempts.incrementAndGet() == 1) {
+                throw new IllegalStateException("fail first delivery");
+            }
+            succeeded.countDown();
+        }
+    }
+
+    /**
+     * 将 <code>delivered</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
     public static final class AlwaysFailHandler {
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
         private final CountDownLatch delivered = new CountDownLatch(1);
 
         /**
-         * \u8c03\u7528 <code>delivered.countDown()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param value \u5f53\u524d\u7528\u4f8b\u4f20\u5165\u7684\u503c
+         * 调用 <code>delivered.countDown()</code> 执行当前夹具操作。
+         *
+         * @param value 当前用例传入的值
          */
         public void handle(MQEvent value) {
             delivered.countDown();
@@ -393,14 +421,19 @@ class RedisStreamNativeCausalityIT {
         }
     }
 
-    /** \u5b9e\u73b0 <code>RedisStreamMQClient</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>consume()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>RedisStreamMQClient</code>，供测试调用 <code>consume()</code> 并观察结果。
+     */
     private static final class AckCapturingClient extends RedisStreamMQClient {
-        /** \u4f9b\u6d4b\u8bd5\u7ebf\u7a0b\u5b89\u5168\u4fdd\u5b58\u5f53\u524d\u89c2\u5bdf\u7ed3\u679c\u7684\u5f15\u7528\u3002 */
+        /**
+         * 供测试线程安全保存当前观察结果的引用。
+         */
         private final AtomicReference<Acknowledgment> acknowledgment = new AtomicReference<>();
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>AckCapturingClient</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param properties \u7528\u4e8e\u6784\u5efa\u5f53\u524d\u6d4b\u8bd5\u8fd0\u884c\u73af\u5883\u7684\u5c5e\u6027
+         * 使用 <code>super()</code> 初始化 <code>AckCapturingClient</code> 测试夹具。
+         *
+         * @param properties 用于构建当前测试运行环境的属性
          */
         private AckCapturingClient(RedisStreamMQProperties properties) {
             super(properties);
@@ -410,8 +443,8 @@ class RedisStreamNativeCausalityIT {
          * 通过<code>acknowledgment.set(ack)</code>、<code>listener.getMethod().invoke(listener.getBean(), event)</code>处理当前调用。
          *
          * @param listener 供当前客户端注册的消息监听器
-         * @param event 当前发布、消费或处理的事件
-         * @param ack 传给 <code>acknowledgment.set(ack)</code>
+         * @param event    当前发布、消费或处理的事件
+         * @param ack      传给 <code>acknowledgment.set(ack)</code>
          * @throws Throwable 反射访问被测成员时失败
          */
         @Override

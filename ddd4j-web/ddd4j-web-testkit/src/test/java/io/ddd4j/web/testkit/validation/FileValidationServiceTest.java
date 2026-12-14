@@ -14,6 +14,8 @@
  */
 package io.ddd4j.web.testkit.validation;
 
+import java.util.Arrays;
+
 import io.github.easy4j.validation.file.DefaultUploadFile;
 import io.github.easy4j.validation.file.FileValidationService;
 import io.github.easy4j.validation.file.FileValidationPolicy;
@@ -21,7 +23,10 @@ import io.github.easy4j.validation.file.FileValidationFailure;
 import io.github.easy4j.validation.file.FileValidationResult;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.apache.poi.poifs.filesystem.POIFSFileSystem;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.commons.io.IOUtils;
+import java.io.InputStream;
+import java.util.Objects;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
@@ -198,12 +203,17 @@ class FileValidationServiceTest {
      * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
      */
     private byte[] ole(String entryName) throws IOException {
-        try (POIFSFileSystem fileSystem = new POIFSFileSystem();
-             ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-            fileSystem.getRoot().createDocument(entryName,
-                    new ByteArrayInputStream("content".getBytes(StandardCharsets.UTF_8)));
-            fileSystem.writeFilesystem(outputStream);
-            return outputStream.toByteArray();
+        if ("WordDocument".equals(entryName)) {
+            try (InputStream input = Objects.requireNonNull(
+                    getClass().getResourceAsStream("/validation/empty.doc"), "empty.doc")) {
+                return IOUtils.toByteArray(input);
+            }
+        }
+        try (HSSFWorkbook workbook = new HSSFWorkbook();
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            workbook.createSheet("data").createRow(0).createCell(0).setCellValue("content");
+            workbook.write(output);
+            return output.toByteArray();
         }
     }
 }

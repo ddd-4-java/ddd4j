@@ -24,11 +24,7 @@ import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -38,42 +34,66 @@ import java.util.stream.Collectors;
 @Setter
 public class Ddd4jQuarkusWebConfiguration {
 
-    /** Quarkus Web \u8bbf\u95ee\u76f8\u5173\u914d\u7f6e\u524d\u7f00\u3002 */
+    /**
+     * Quarkus Web 访问相关配置前缀。
+     */
     private static final String PREFIX = "ddd4j.web.";
-    /** \u517c\u5bb9\u65e7 Quarkus \u9274\u6743\u914d\u7f6e\u7684\u5c5e\u6027\u524d\u7f00\u3002 */
+    /**
+     * 兼容旧 Quarkus 鉴权配置的属性前缀。
+     */
     private static final String LEGACY_PREFIX = "ddd4j.quarkus.web.";
 
-    /** \u8df3\u8fc7\u9ed8\u8ba4\u8ba4\u8bc1\u62e6\u622a\u7684\u516c\u5f00\u8def\u5f84\u914d\u7f6e\u3002 */
+    /**
+     * 跳过默认认证拦截的公开路径配置。
+     */
     private List<String> publicPaths = new ArrayList<>(java.util.Arrays.asList("/health", "/q/health/**"));
-    /** \u672a\u5355\u72ec\u914d\u7f6e\u8def\u5f84\u65f6\u91c7\u7528\u7684\u9ed8\u8ba4\u9274\u6743\u6a21\u5f0f\u3002 */
+    /**
+     * 未单独配置路径时采用的默认鉴权模式。
+     */
     private AuthenticationMode defaultAuthenticationMode = AuthenticationMode.REQUIRED;
-    /** \u662f\u5426\u5df2\u7ecf\u914d\u7f6e\u65b0\u7684\u7edf\u4e00 Web \u8bbf\u95ee\u7b56\u7565\u3002 */
+    /**
+     * 是否已经配置新的统一 Web 访问策略。
+     */
     private boolean standardAccessConfigured;
-    /** \u517c\u5bb9\u914d\u7f6e\u662f\u5426\u8981\u6c42\u643a\u5e26 Bearer \u4ee4\u724c\u3002 */
+    /**
+     * 兼容配置是否要求携带 Bearer 令牌。
+     */
     private boolean legacyBearerRequired;
-    /** \u65e7\u7248\u914d\u7f6e\u4e2d\u542f\u7528\u8ba4\u8bc1\u7684\u8def\u5f84\u524d\u7f00\u3002 */
+    /**
+     * 旧版配置中启用认证的路径前缀。
+     */
     private String legacyProtectedPathPrefix = "/";
-    /** \u662f\u5426\u5141\u8bb8\u7528\u53cd\u5411\u4ee3\u7406\u8f6c\u53d1\u5934\u89e3\u6790\u5ba2\u6237\u7aef\u5730\u5740\u3002 */
+    /**
+     * 是否允许用反向代理转发头解析客户端地址。
+     */
     private boolean trustForwardedHeaders;
-    /** \u662f\u5426\u7ed9\u5339\u914d\u8def\u7531\u542f\u7528\u5e42\u7b49\u9632\u62a4\u3002 */
+    /**
+     * 是否给匹配路由启用幂等防护。
+     */
     private boolean idempotencyEnabled = true;
-    /** \u5e42\u7b49\u68c0\u67e5\u67e5\u627e\u7684\u672c\u5730\u7f13\u5b58\u6ce8\u518c\u540d\u3002 */
+    /**
+     * 幂等检查查找的本地缓存注册名。
+     */
     private String idempotencyCacheName = "ddd4j-web-idempotency";
-    /** \u5e42\u7b49\u6761\u76ee\u5728\u7f13\u5b58\u4e2d\u7684\u5b58\u6d3b\u65f6\u95f4\u914d\u7f6e\u3002 */
+    /**
+     * 幂等条目在缓存中的存活时间配置。
+     */
     private Duration idempotencyTtl = Duration.ofMinutes(5);
 
     /**
-     * load() 方法。
-     * @return 当前对象自身，支持链式调用。
+     * 从当前 MicroProfile 配置加载 Web 配置。
+     *
+     * @return Web 配置
      */
     public static Ddd4jQuarkusWebConfiguration load() {
         return from(ConfigProvider.getConfig());
     }
 
     /**
-     * from() 方法。
-     * @param config 二维码模块配置。
-     * @return 当前对象自身，支持链式调用。
+     * 从指定配置源读取标准属性与兼容属性。
+     *
+     * @param config MicroProfile 配置源
+     * @return Web 配置
      */
     public static Ddd4jQuarkusWebConfiguration from(Config config) {
         Config source = Objects.requireNonNull(config, "config must not be null");
@@ -97,10 +117,6 @@ public class Ddd4jQuarkusWebConfiguration {
         source.getOptionalValue(PREFIX + "trust-forwarded-headers", Boolean.class)
                 .ifPresent(configuration::setTrustForwardedHeaders);
         source.getOptionalValue(PREFIX + "idempotency.enabled", Boolean.class)
-                /**
-                 * .ifPresent() 方法。
-                 * @param configuration::setIdempotencyEnabled configuration::setIdempotencyEnabled 参数。
-                 */
                 .ifPresent(configuration::setIdempotencyEnabled);
         source.getOptionalValue(PREFIX + "idempotency.cache-name", String.class)
                 .ifPresent(configuration::setIdempotencyCacheName);
@@ -111,8 +127,9 @@ public class Ddd4jQuarkusWebConfiguration {
     }
 
     /**
-     * accessPolicy() 方法。
-     * @return 方法执行结果。
+     * 根据标准属性或旧版 Bearer 属性创建访问策略。
+     *
+     * @return 当前配置对应的访问策略
      */
     public WebAccessPolicy accessPolicy() {
         if (standardAccessConfigured) {

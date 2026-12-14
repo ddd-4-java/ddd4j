@@ -15,12 +15,10 @@
 package io.ddd4j.helidon.command;
 
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.ddd4j.core.cqrs.command.CommandHandler;
 import io.ddd4j.core.cqrs.command.CommandRegistry;
+import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.helidon.common.serviceloader.HelidonServiceLoader;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
 
 import java.util.Collection;
 import java.util.Objects;
@@ -32,12 +30,9 @@ import java.util.ServiceLoader;
  * 零新框架抽象（不 override {@code execute}，不提供自定义 Helidon Features/
  * Service 注册扩展点）。
  *
- * <p><b>仅服务 Helidon SE 运行时</b>（不开 MicroProfile CDI——MP 线的
- * {@code helidon-microprofile-cdi} 属另一装配面）；Spring 系运行时用
- * {@code ddd4j-data-cqrs-spring}，Quarkus 用 {@code ddd4j-data-cqrs-quarkus}，
- * Micronaut 用 {@code ddd4j-data-cqrs-micronaut}。
+ * <p>Helidon SE 使用显式构造或通过 {@link #discover} 从应用类路径发现执行器。
  *
- * <h2>装配语义（构造即快照，顺序不可变）</h2>
+ * <p><b>装配语义（构造即快照，顺序不可变）</b></p>
  * <p>
  * 构造器内先经 {@link HelidonServiceLoader}（Helidon SE 对 JDK
  * {@link java.util.ServiceLoader} 的官方包装：优先级排序＋系统属性排除）迭代
@@ -52,7 +47,7 @@ import java.util.ServiceLoader;
  * 的整批拒绝（all-or-nothing）{@link IllegalStateException} 在装配期立即暴露
  * ——构造失败即整体丢弃，不会留下半注册总线。
  *
- * <h3>{@link CommandHandler @CommandHandler} 发现</h3>
+ * <p><b>{@link CommandHandler @CommandHandler} 发现</b></p>
  * <p>
  * 发现机制为 <b>ServiceLoader 风格</b>（Helidon SE 的服务装配原语）：执行器实现类
  * 以 {@code public} 无参构造注册进集成方应用的
@@ -63,17 +58,12 @@ import java.util.ServiceLoader;
  * {@code getBeansOfType}／{@code MicronautCommandBus} 的编译期 Bean 定义
  * 均为「执行器集合的容器原生枚举」等价物，差异只在发现键。
  *
- * <h3>事务边界刻意不在本层（纯分发路由）</h3>
+ * <p><b>事务边界刻意不在本层（纯分发路由）</b></p>
  * <p>
  * Helidon 的事务栈是 {@code helidon-data-tx-jpa}（Helidon 4 线）等持久化集成，
  * 与本模块完全解耦——本模块<b>零事务依赖</b>：事务由集成方标注在<b>自己的
  * service／执行器实现</b>上（或外层事务边界内调用总线），总线不做
  * {@code execute} override、不参与事务边界（适配器只做纯分发路由）。
- *
- * <p>构造器上的 {@link Inject @Inject} 与类上的 {@link Singleton @Singleton}
- * （jakarta.inject，Helidon SE 核心即用 jakarta.inject 而非 CDI）为声明性刻板：
- * 无容器运行时集成方可直接 {@code new}，jakarta.inject 运行时（如未来的
- * Helidon DI 线）可按构造器注入装配。
  *
  * <p>Helidon MP 应用可通过 CDI producer 提供 {@link io.ddd4j.core.cqrs.command.CommandBus}
  * Bean，由 {@link io.ddd4j.helidon.extension.Ddd4jHelidonExtension} 在运行时启动时接入。
@@ -85,7 +75,6 @@ import java.util.ServiceLoader;
  * @see HelidonServiceLoader
  * @since 2.0.x
  */
-@Singleton
 public class HelidonCommandBus extends DefaultCommandBus {
 
     /**
@@ -98,7 +87,6 @@ public class HelidonCommandBus extends DefaultCommandBus {
      *                  通配形参同时兼容带具体泛型的服务加载器，非空
      * @param registry  命令注册中心（装配期专用），非空
      */
-    @Inject
     public HelidonCommandBus(HelidonServiceLoader<? extends CommandExecutor<?>> executors,
                              CommandRegistry registry) {
         super(collect(executors, registry));
@@ -127,10 +115,11 @@ public class HelidonCommandBus extends DefaultCommandBus {
     }
 
     /**
-     * \u4ece\u8fd0\u884c\u5bb9\u5668\u4e2d\u6536\u96c6\u547d\u4ee4\u6267\u884c\u5668\u5e76\u767b\u8bb0\u5171\u4eab\u547d\u4ee4\u8def\u7531\u3002
-     * @param executors \u5f53\u524d\u6846\u67b6\u5bb9\u5668\u63d0\u4f9b\u7684\u547d\u4ee4\u6267\u884c\u5668
-     * @param registry \u63a5\u6536\u547d\u4ee4\u6267\u884c\u5668\u7684\u5171\u4eab\u6ce8\u518c\u8868
-     * @return \u6784\u9020\u5b8c\u6210\u7684\u5171\u4eab\u547d\u4ee4\u6267\u884c\u7ec4\u4ef6
+     * 从运行容器中收集命令执行器并登记共享命令路由。
+     *
+     * @param executors 当前框架容器提供的命令执行器
+     * @param registry  接收命令执行器的共享注册表
+     * @return 构造完成的共享命令执行组件
      */
     private static Collection<CommandExecutor<?>> collect(
             HelidonServiceLoader<? extends CommandExecutor<?>> executors, CommandRegistry registry) {

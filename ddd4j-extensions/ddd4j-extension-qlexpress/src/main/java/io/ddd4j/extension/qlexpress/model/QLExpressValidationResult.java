@@ -24,11 +24,27 @@ import java.util.Objects;
  */
 public final class QLExpressValidationResult {
 
-    /** \u8868\u8fbe\u5f0f\u662f\u5426\u901a\u8fc7\u8bed\u6cd5\u9a8c\u8bc1\u3002 */
+    /**
+     * 表达式是否通过语法验证。
+     */
     private final boolean valid;
 
-    /** \u9a8c\u8bc1\u5931\u8d25\u65f6\u8fd4\u56de\u7ed9\u8c03\u7528\u65b9\u7684\u9519\u8bef\u8bf4\u660e\u3002 */
+    /**
+     * 验证失败时返回给调用方的错误说明。
+     */
     private final String message;
+
+    /**
+     * 创建语法校验结果。
+     *
+     * @param valid   是否有效
+     * @param message 校验消息
+     */
+    @JsonCreator()
+    public QLExpressValidationResult(@JsonProperty("valid") boolean valid, @JsonProperty("message") String message) {
+        this.valid = valid;
+        this.message = message;
+    }
 
     /**
      * 创建语法校验成功结果。
@@ -65,18 +81,6 @@ public final class QLExpressValidationResult {
      */
     public String getMessage() {
         return message;
-    }
-
-    /**
-     * 创建语法校验结果。
-     *
-     * @param valid 是否有效
-     * @param message 校验消息
-     */
-    @JsonCreator()
-    public QLExpressValidationResult(@JsonProperty("valid") boolean valid, @JsonProperty("message") String message) {
-        this.valid = valid;
-        this.message = message;
     }
 
     /**

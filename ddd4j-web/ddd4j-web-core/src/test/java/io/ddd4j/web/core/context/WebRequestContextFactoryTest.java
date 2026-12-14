@@ -14,18 +14,15 @@
  */
 package io.ddd4j.web.core.context;
 
+import io.ddd4j.kit.lang.StrKit;
 import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * 请求上下文构建与请求 ID 解析的兼容契约。
  */
 class WebRequestContextFactoryTest {
 
@@ -46,21 +43,25 @@ class WebRequestContextFactoryTest {
         assertEquals(fallback, WebRequestContextFactory.preferredLocale("*, fr;q=0"));
     }
 
-
-    /** \u53ef\u91cd\u590d\u67e5\u627e\u540c\u4e00\u6d4b\u8bd5\u8bb0\u5f55\u7684\u56fa\u5b9a\u6807\u8bc6\u3002 */
+    /**
+     * 可重复查找同一测试记录的固定标识。
+     */
     private static final RequestIdGenerator FIXED_ID = () -> "generated-request";
 
     /**
-     * \u521b\u5efa <code>new WebRequestData</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param requestId \u7528\u4e8e\u68c0\u67e5\u8bf7\u6c42\u5934\u53ca\u54cd\u5e94\u5bf9\u5e94\u5173\u7cfb\u7684\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new WebRequestData(requestId, "t-1", "tenant-a", "Bearer x", Locale.CHINA, "1.2.3.4", null, "10.0.0.1", "GET", "/api")</code>
+     * 创建 <code>new WebRequestData</code> 供当前测试路径调用。
+     *
+     * @param requestId 用于检查请求头及响应对应关系的标识
+     * @return 当前测试使用的结果，取自 <code>new WebRequestData(requestId, "t-1", "tenant-a", "Bearer x", Locale.CHINA, "1.2.3.4", null, "10.0.0.1", "GET", "/api")</code>
      */
     private static WebRequestData requestData(String requestId) {
         return new WebRequestData(requestId, "t-1", "tenant-a", "Bearer x", Locale.CHINA,
                 "1.2.3.4", null, "10.0.0.1", "GET", "/api");
     }
 
-    /** \u9a8c\u8bc1<code>context.requestId()</code> \u7b49\u4e8e <code>"provided-id"</code>\uff0c<code>context.clientIp()</code> \u7b49\u4e8e <code>"10.0.0.1"</code>\u3002 */
+    /**
+     * 验证<code>context.requestId()</code> 等于 <code>"provided-id"</code>，<code>context.clientIp()</code> 等于 <code>"10.0.0.1"</code>。
+     */
     @Test
     void createUsesRequestIdWhenProvided() {
         WebRequestContextFactory factory = new WebRequestContextFactory(FIXED_ID,
@@ -71,7 +72,9 @@ class WebRequestContextFactoryTest {
         assertEquals("10.0.0.1", context.clientIp());
     }
 
-    /** \u9a8c\u8bc1<code>context.requestId()</code> \u7b49\u4e8e <code>"generated-request"</code>\u3002 */
+    /**
+     * 验证<code>context.requestId()</code> 等于 <code>"generated-request"</code>。
+     */
     @Test
     void createGeneratesRequestIdWhenBlank() {
         WebRequestContextFactory factory = new WebRequestContextFactory(FIXED_ID,
@@ -81,7 +84,9 @@ class WebRequestContextFactoryTest {
         assertEquals("generated-request", context.requestId());
     }
 
-    /** \u9a8c\u8bc1<code>factory.create(requestData(null))</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>factory.create(requestData(null))</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void createRejectsBlankGeneratedRequestId() {
         WebRequestContextFactory factory = new WebRequestContextFactory(() -> "  ",
@@ -89,18 +94,22 @@ class WebRequestContextFactoryTest {
         assertThrows(IllegalStateException.class, () -> factory.create(requestData(null)));
     }
 
-    /** \u9a8c\u8bc1<code>factory.create(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>factory.create(null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void createRejectsNullData() {
         WebRequestContextFactory factory = new WebRequestContextFactory(FIXED_ID, (f, r, a) -> null);
         assertThrows(NullPointerException.class, () -> factory.create(null));
     }
 
-    /** \u9a8c\u8bc1<code>context.requestId().trim().isEmpty()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证请求 ID 去除首尾空格后仍有内容。
+     */
     @Test
     void defaultFactoryUsesDefaults() {
         WebRequestContextFactory factory = new WebRequestContextFactory();
         WebRequestContext context = factory.create(requestData(null));
-        org.junit.jupiter.api.Assertions.assertFalse(context.requestId().trim().isEmpty());
+        assertTrue(StrKit.hasLength(context.requestId().trim()));
     }
 }

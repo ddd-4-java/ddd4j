@@ -1,20 +1,25 @@
 package io.ddd4j.sample.order.app.executor;
 
+import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.api.R;
 import io.ddd4j.sample.order.app.CatalogService;
-import io.ddd4j.sample.order.client.command.ConfirmTradePaymentCmd;
 import io.ddd4j.sample.order.client.command.ChangeTradeOrderCmd;
+import io.ddd4j.sample.order.client.command.ConfirmTradePaymentCmd;
 import io.ddd4j.sample.order.client.command.CreateGoodsSpuCmd;
 import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 
-/** 商品建档和下单的应用执行器，供各框架命令总线注册。 */
+import java.util.Set;
+
+/**
+ * 商品建档和下单的应用执行器，供各框架命令总线注册。
+ */
 @RequiredArgsConstructor
 public final class CatalogCommands implements CommandExecutor<Command> {
-    /** \u843d\u5b9e\u5546\u54c1\u4ea4\u6613\u5199\u7528\u4f8b\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 落实商品交易写用例的应用服务。
+     */
     private final CatalogService service;
 
     /**

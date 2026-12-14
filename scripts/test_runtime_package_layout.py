@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 RUNTIME = Path(__file__).resolve().parents[1] / "ddd4j-runtime"
+JDK17 = "<java.version>17</java.version>" in (RUNTIME.parent / "pom.xml").read_text()
 FRAMEWORKS = ("guice", "spring", "quarkus", "micronaut", "helidon", "vertx", "dropwizard")
 ROLES = ("command", "event", "i18n", "subject", "projection", "scheduler")
 REPOSITORY_FRAMEWORKS = ("guice", "spring", "quarkus")
@@ -23,7 +24,8 @@ ROOT_TYPES = {
     "micronaut": {"Ddd4jMicronautFactory", "Ddd4jMicronautRuntime"},
     "vertx": {"Ddd4jVertxRuntime"},
     "helidon": {"Ddd4jHelidonConfig", "Ddd4jHelidonRuntime"},
-    "dropwizard": {"Ddd4jBundle", "Ddd4jDropwizardRuntime"},
+    "dropwizard": {"Ddd4jBundle", "Ddd4jDropwizardRuntime"} | (
+        {"Ddd4jLogbackAccessRequestLogFactory", "Ddd4jLogbackAccessRequestLayout"} if JDK17 else set()),
 }
 
 
@@ -73,7 +75,8 @@ class RuntimePackageLayoutTest(unittest.TestCase):
             for entry in entries:
                 with self.subTest(framework=framework, entry=entry):
                     self.assertTrue((root / (entry + ".java")).is_file())
-        spi = RUNTIME / "ddd4j-runtime-helidon/src/main/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension"
+        namespace = "javax" if "<java.version>1.8</java.version>" in (RUNTIME.parent / "pom.xml").read_text() else "jakarta"
+        spi = RUNTIME / f"ddd4j-runtime-helidon/src/main/resources/META-INF/services/{namespace}.enterprise.inject.spi.Extension"
         self.assertEqual(["io.ddd4j.helidon.extension.Ddd4jHelidonExtension"], spi.read_text().splitlines())
 
     def test_guice_modules_are_in_module_package(self):

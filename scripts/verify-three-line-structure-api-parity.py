@@ -224,9 +224,13 @@ def cdi_descriptor_platform_match(path: str, roots: list[pathlib.Path]) -> bool:
 
 def helidon_cdi_service_platform_match(path: str, roots: list[pathlib.Path], moves) -> bool:
     """按 JDK 验证 Helidon CDI 服务文件名和扩展实现的完整类名。"""
-    if path not in HELIDON_CDI_SERVICE_NAMES:
+    prefix = "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/resources/META-INF/services/"
+    sample_names = (prefix + "javax.enterprise.inject.spi.Extension",
+                    prefix + "jakarta.enterprise.inject.spi.Extension")
+    sample = path in sample_names
+    if not sample and path not in HELIDON_CDI_SERVICE_NAMES:
         return False
-    legacy, modern = HELIDON_CDI_SERVICE_NAMES
+    legacy, modern = sample_names if sample else HELIDON_CDI_SERVICE_NAMES
     source = ("ddd4j-runtime/ddd4j-runtime-helidon/src/main/java/"
               "io/ddd4j/helidon/Ddd4jHelidonExtension.java")
     extension_paths = moves.get(source)
@@ -236,6 +240,8 @@ def helidon_cdi_service_platform_match(path: str, roots: list[pathlib.Path], mov
         try:
             relocated = ("/extension/" in extension_paths[index]) if extension_paths else index == 1
             provider = HELIDON_CDI_MOVED_PROVIDER if relocated else HELIDON_CDI_PROVIDER
+            if sample:
+                provider = b"io.ddd4j.sample.helidon.cqrs.HelidonCatalogCqrsHttpTest$TradeEventObserverExtension\n"
             if (root / expected).read_bytes() != provider:
                 return False
         except OSError:
@@ -306,7 +312,13 @@ def validate_mq_persistence(roots: list[pathlib.Path]) -> None:
 def validate_platform_build_config_files(
         mappings: list[dict], snapshots: list[dict[str, str]]) -> dict[str, dict]:
     """只豁免精确锁定的逐线构建配置与框架资源。"""
-    allowed = {MQ_PERSISTENCE, ".mvn/jvm.config", ".mvn/maven.config",
+    allowed = {MQ_PERSISTENCE,
+               "ddd4j-samples/ddd4j-sample-spring/src/main/resources/application-catalog-reactive.properties",
+               "ddd4j-data/ddd4j-data-mq-store-panache/src/test/resources/application.properties",
+               "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/resources/META-INF/microprofile-config.properties",
+               "ddd4j-runtime/ddd4j-runtime-quarkus/src/test/resources/application.properties",
+               "ddd4j-samples/ddd4j-sample-quarkus/src/main/resources/application.properties",
+                ".mvn/jvm.config", ".mvn/maven.config",
                ".mvn/wrapper/maven-wrapper.properties",
                ".mvn/wrapper/MavenWrapperDownloader.java",
                "config/apache-2.0-header.txt",

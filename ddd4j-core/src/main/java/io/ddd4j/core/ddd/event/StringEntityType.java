@@ -17,7 +17,6 @@ package io.ddd4j.core.ddd.event;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.ddd4j.kit.lang.StrKit;
 
-import java.io.Serial;
 import java.util.Objects;
 
 /**
@@ -25,8 +24,9 @@ import java.util.Objects;
  */
 public final class StringEntityType implements EntityType {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
-    @Serial
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -68,9 +68,10 @@ public final class StringEntityType implements EntityType {
         if (this == object) {
             return true;
         }
-        if (!(object instanceof StringEntityType that)) {
+        if (!(object instanceof StringEntityType)) {
             return false;
         }
+        StringEntityType that = (StringEntityType) object;
         return Objects.equals(value, that.value);
     }
 

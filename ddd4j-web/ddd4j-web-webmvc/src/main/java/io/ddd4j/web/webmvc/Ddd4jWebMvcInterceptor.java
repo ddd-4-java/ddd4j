@@ -13,26 +13,15 @@
  * limitations under the License.
  */
 package io.ddd4j.web.webmvc;
-import java.util.Optional;
-import java.util.Objects;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.Enumeration;
-import io.ddd4j.web.core.context.WebRequestLifecycle;
-import io.ddd4j.web.core.context.WebRequestData;
-import io.ddd4j.web.core.context.WebRequestContextFactory;
-import io.ddd4j.web.core.context.WebRequestContext;
-import io.ddd4j.web.core.context.WebHeaders;
-import io.ddd4j.web.core.context.WebContextScope;
 
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
 import io.ddd4j.web.core.context.*;
-import io.ddd4j.web.core.version.ApiVersion;
-import io.ddd4j.web.webmvc.interceptor.ApiVersionWebInterceptor;
 import io.ddd4j.web.core.idempotency.WebIdempotencyLifecycle;
 import io.ddd4j.web.core.observability.WebOtelSupport;
+import io.ddd4j.web.core.version.ApiVersion;
+import io.ddd4j.web.webmvc.interceptor.ApiVersionWebInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -48,32 +37,47 @@ import java.util.function.Predicate;
  */
 public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
 
-    /** \u8bf7\u6c42\u4e0a\u4e0b\u6587\u5c5e\u6027\u952e\uff0c\u4f9b\u4e0b\u6e38\u5904\u7406\u5668\u8bfb\u53d6\u3002 */
+    /**
+     * 请求上下文属性键，供下游处理器读取。
+     */
     public static final String CONTEXT_ATTRIBUTE = Ddd4jWebMvcInterceptor.class.getName() + ".context";
-    /** \u4fdd\u5b58\u5f53\u524d\u8bf7\u6c42\u4f5c\u7528\u57df\u53ca\u6e05\u7406\u8fdb\u5ea6\u7684\u5c5e\u6027\u952e\u3002 */
+
+    /**
+     * 保存当前请求作用域及清理进度的属性键。
+     */
     private static final String STATE_ATTRIBUTE = Ddd4jWebMvcInterceptor.class.getName() + ".state";
-    /** \u5b58\u653e Spring MVC \u670d\u52a1\u7aef\u8ddf\u8e2a Span \u7684\u8bf7\u6c42\u5c5e\u6027\u540d\u3002 */
+    /**
+     * 存放 Spring MVC 服务端跟踪 Span 的请求属性名。
+     */
     private static final String OTEL_SPAN_ATTRIBUTE = Ddd4jWebMvcInterceptor.class.getName() + ".otelSpan";
 
-    /** \u6839\u636e\u6846\u67b6\u8bf7\u6c42\u5143\u6570\u636e\u88c5\u914d\u5171\u7528 Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 根据框架请求元数据装配共用 Web 请求上下文。
+     */
     private final WebRequestContextFactory contextFactory;
-    /** \u5f00\u542f\u548c\u5173\u95ed\u5f53\u524d Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 开启和关闭当前 Web 请求上下文的组件。
+     */
     private final WebRequestLifecycle requestLifecycle;
-    /** \u5728\u8bf7\u6c42\u5904\u7406\u9636\u6bb5\u83b7\u53d6\u53ca\u91ca\u653e\u5e42\u7b49\u4fdd\u62a4\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 在请求处理阶段获取及释放幂等保护的组件。
+     */
     private final Optional<WebIdempotencyLifecycle> idempotencyLifecycle;
 
     /**
-     * \u521b\u5efa Ddd4jWebMvcInterceptor \u5b9e\u4f8b\u3002
-     * @param authenticator Bearer \u8ba4\u8bc1\u5668
+     * 创建 Ddd4jWebMvcInterceptor 实例。
+     *
+     * @param authenticator Bearer 认证器
      */
     public Ddd4jWebMvcInterceptor(BearerSubjectAuthenticator authenticator) {
         this(new WebRequestContextFactory(), new WebRequestLifecycle(authenticator, WebAccessPolicy.required()), null);
     }
 
     /**
-     * \u521b\u5efa Ddd4jWebMvcInterceptor \u5b9e\u4f8b\u3002
-     * @param authenticator Bearer \u8ba4\u8bc1\u5668
-     * @param publicPath \u516c\u5f00\u8def\u5f84\u5224\u65ad\u5668
+     * 创建 Ddd4jWebMvcInterceptor 实例。
+     *
+     * @param authenticator Bearer 认证器
+     * @param publicPath    公开路径判断器
      */
     public Ddd4jWebMvcInterceptor(BearerSubjectAuthenticator authenticator, Predicate<String> publicPath) {
         this(new WebRequestContextFactory(), new WebRequestLifecycle(authenticator,
@@ -81,10 +85,11 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * \u521b\u5efa Ddd4jWebMvcInterceptor \u5b9e\u4f8b\u3002
-     * @param contextFactory \u8bf7\u6c42\u4e0a\u4e0b\u6587\u5de5\u5382
-     * @param requestLifecycle \u8bf7\u6c42\u751f\u547d\u5468\u671f
-     * @param idempotencyLifecycle \u65b9\u6cd5\u53c2\u6570
+     * 创建 Ddd4jWebMvcInterceptor 实例。
+     *
+     * @param contextFactory       请求上下文工厂
+     * @param requestLifecycle     请求生命周期
+     * @param idempotencyLifecycle 方法参数
      */
     public Ddd4jWebMvcInterceptor(WebRequestContextFactory contextFactory, WebRequestLifecycle requestLifecycle,
                                   WebIdempotencyLifecycle idempotencyLifecycle) {
@@ -94,9 +99,10 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * \u6536\u96c6 HTTP \u8bf7\u6c42\u4e2d\u53ef\u7528\u7684\u5934\u540d\u79f0\u53ca\u5176\u503c\u3002
-     * @param request \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42\u6216\u4ea4\u6362\u4e0a\u4e0b\u6587
-     * @return \u4f9b\u8bf7\u6c42\u4e0a\u4e0b\u6587\u8bfb\u53d6\u7684\u8bf7\u6c42\u5934\u6620\u5c04
+     * 收集 HTTP 请求中可用的头名称及其值。
+     *
+     * @param request 当前框架 HTTP 请求或交换上下文
+     * @return 供请求上下文读取的请求头映射
      */
     private static Map<String, String> extractHeaders(HttpServletRequest request) {
         Map<String, String> headers = new HashMap<>();
@@ -114,11 +120,12 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * preHandle() 方法。
-     * @param request 请求对象。
-     * @param response 响应对象。
-     * @param handler 处理器。
-     * @return 判断结果。
+     * 开启 MVC 请求跟踪并绑定请求、认证及幂等上下文。
+     *
+     * @param request  当前进入调用链的 HTTP 请求
+     * @param response 当前准备写出的 HTTP 响应
+     * @param handler  MVC 当前匹配的请求处理器
+     * @return 当前请求可以继续执行时返回 true
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
@@ -135,9 +142,9 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
         }
 
         WebRequestContext requestContext = createContext(request);
+        request.setAttribute(CONTEXT_ATTRIBUTE, requestContext);
         RequestState state = new RequestState(WebContextScope.open(requestContext));
         request.setAttribute(STATE_ATTRIBUTE, state);
-        request.setAttribute(CONTEXT_ATTRIBUTE, requestContext);
         response.setHeader(WebHeaders.REQUEST_ID, requestContext.requestId());
         response.setHeader(WebHeaders.TRACE_ID, requestContext.traceId());
         try {
@@ -155,11 +162,12 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * afterCompletion() 方法。
-     * @param request 请求对象。
-     * @param response 响应对象。
-     * @param handler 处理器。
-     * @param exception exception 参数。
+     * 以最终状态关闭 MVC 请求所持有的跟踪和幂等作用域。
+     *
+     * @param request   当前进入调用链的 HTTP 请求
+     * @param response  当前准备写出的 HTTP 响应
+     * @param handler   MVC 当前匹配的请求处理器
+     * @param exception 当前请求处理时抛出的异常
      */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
@@ -191,9 +199,10 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * \u4ece\u6846\u67b6\u8bf7\u6c42\u63d0\u53d6\u79df\u6237\u3001\u8ddf\u8e2a\u6807\u8bc6\u3001\u8ba4\u8bc1\u548c\u8def\u7531\u4fe1\u606f\uff0c\u7ec4\u88c5\u5171\u7528\u4e0a\u4e0b\u6587\u3002
-     * @param request \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42
-     * @return \u4f9b\u4e0a\u4e0b\u6587\u548c\u8ba4\u8bc1\u5904\u7406\u94fe\u4f7f\u7528\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 从框架请求提取租户、跟踪标识、认证和路由信息，组装共用上下文。
+     *
+     * @param request 当前框架 HTTP 请求
+     * @return 供上下文和认证处理链使用的请求上下文
      */
     private WebRequestContext createContext(HttpServletRequest request) {
         return contextFactory.create(new WebRequestData(
@@ -210,9 +219,10 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * \u6839\u636e\u5f53\u524d Web \u8bf7\u6c42\u89e3\u6790\u9700\u8981\u4f20\u9012\u7684 API \u7248\u672c\u3002
-     * @param request \u5f53\u524d\u8fdb\u5165\u8c03\u7528\u94fe\u7684 HTTP \u8bf7\u6c42
-     * @return \u89e3\u6790\u5230\u7684 API \u7248\u672c\uff0c\u7f3a\u5c11\u65f6\u4fdd\u7559\u7f3a\u7701\u884c\u4e3a
+     * 根据当前 Web 请求解析需要传递的 API 版本。
+     *
+     * @param request 当前进入调用链的 HTTP 请求
+     * @return 解析到的 API 版本，缺少时保留缺省行为
      */
     private ApiVersion resolveApiVersion(HttpServletRequest request) {
         Object attribute = request.getAttribute(ApiVersionWebInterceptor.API_VERSION_ATTRIBUTE);
@@ -220,36 +230,41 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
     }
 
     /**
-     * 类型说明。
-     * @author ddd4j
-     * @since 3.0.x
+     * 跟踪 MVC 请求上下文及其幂等作用域，以便请求完成时释放。
      */
     private static final class RequestState {
 
-        /** \u5f53\u524d\u8bf7\u6c42\u83b7\u5f97\u7684 DDD4J \u7ebf\u7a0b\u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u3002 */
+        /**
+         * 当前请求获得的 DDD4J 线程上下文作用域。
+         */
         private final WebContextScope contextScope;
-        /** \u5f53\u524d\u8bf7\u6c42\u53d6\u5f97\u7684\u5e42\u7b49\u5904\u7406\u4f5c\u7528\u57df\u3002 */
+        /**
+         * 当前请求取得的幂等处理作用域。
+         */
         private WebIdempotencyLifecycle.Scope idempotencyScope;
 
         /**
-         * \u4fdd\u5b58\u5f53\u524d\u8bf7\u6c42\u5f00\u59cb\u65f6\u53d6\u5f97\u7684\u4e0a\u4e0b\u6587\u548c\u8ddf\u8e2a\u8d44\u6e90\u3002
-         * @param contextScope \u7ba1\u7406\u5f53\u524d\u7ebf\u7a0b\u8bf7\u6c42\u8d44\u6e90\u7684\u4f5c\u7528\u57df
+         * 保存当前请求开始时取得的上下文和跟踪资源。
+         *
+         * @param contextScope 管理当前线程请求资源的作用域
          */
         private RequestState(WebContextScope contextScope) {
             this.contextScope = contextScope;
         }
 
         /**
-         * \u8bbe\u7f6e<code>idempotencyScope</code> \u5b57\u6bb5\u3002
-         * @param scope \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>idempotencyScope</code> 字段。
+         *
+         * @param scope 要写入的值
          */
         private void idempotencyScope(WebIdempotencyLifecycle.Scope scope) {
             this.idempotencyScope = scope;
         }
 
         /**
-         * \u6309\u8bf7\u6c42\u6700\u7ec8\u72b6\u6001\u5173\u95ed\u5e42\u7b49\u53ca\u5176\u4ed6\u8bf7\u6c42\u4f5c\u7528\u57df\u3002
-         * @param successful \u8bf7\u6c42\u662f\u5426\u6309\u6b63\u5e38\u4e1a\u52a1\u7ed3\u679c\u5b8c\u6210
+         * 按请求最终状态关闭幂等及其他请求作用域。
+         *
+         * @param successful 请求是否按正常业务结果完成
          */
         private void close(boolean successful) {
             try {

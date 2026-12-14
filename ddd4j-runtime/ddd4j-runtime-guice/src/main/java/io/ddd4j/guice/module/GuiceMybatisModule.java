@@ -18,25 +18,21 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.enhance.plugins.MybatisPlusEnhanceInterceptor;
-import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import com.google.inject.AbstractModule;
 import com.google.inject.Injector;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSession;
-import org.apache.ibatis.session.SqlSessionManager;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionManager;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 
 import javax.sql.DataSource;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * ddd4j MyBatis 的 Guice 桥接模块。
@@ -54,8 +50,6 @@ public class GuiceMybatisModule extends AbstractModule {
      * 数据源
      */
     private final DataSource dataSource;
-    /** \u914d\u7f6e MyBatis \u5bb9\u5668\u548c\u6570\u636e\u8bbf\u95ee\u80fd\u529b\u7684\u9002\u914d\u5165\u53e3\u3002 */
-    private Ddd4jMybatisConfigurer configurer = new Ddd4jMybatisConfigurer();
     /**
      * 注册的 Mapper 接口集
      */
@@ -64,6 +58,10 @@ public class GuiceMybatisModule extends AbstractModule {
      * Repository 实现类到 Mapper 接口的映射
      */
     private final Map<Class<?>, Class<?>> repositoryToMapper = new LinkedHashMap<>();
+    /**
+     * 配置 MyBatis 容器和数据访问能力的适配入口。
+     */
+    private Ddd4jMybatisConfigurer configurer = new Ddd4jMybatisConfigurer();
 
     /**
      * 创建 MyBatis Guice 桥接模块。
@@ -109,7 +107,9 @@ public class GuiceMybatisModule extends AbstractModule {
         return this;
     }
 
-    /** \u6309\u914d\u7f6e\u6ce8\u518c MyBatis \u4f1a\u8bdd\u548c ORM \u670d\u52a1\u7ed1\u5b9a\u3002 */
+    /**
+     * 按配置注册 MyBatis 会话和 ORM 服务绑定。
+     */
     @Override
     protected void configure() {
         for (Class<?> repositoryImpl : repositoryToMapper.keySet()) {

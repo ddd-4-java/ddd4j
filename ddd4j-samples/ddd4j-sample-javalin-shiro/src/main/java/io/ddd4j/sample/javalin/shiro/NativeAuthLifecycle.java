@@ -9,6 +9,7 @@ import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.Ddd4jGuiceRuntime;
 import io.ddd4j.guice.context.GuiceContext;
+import io.ddd4j.kit.lang.StrKit;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import jakarta.servlet.*;
@@ -152,7 +153,7 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
         try (var frameworkScope = io.ddd4j.core.context.ThreadContext.open()) {
             String token = request.getHeader("ddd4j-token");
             Subject.Builder builder = new Subject.Builder(securityManager);
-            if (Objects.nonNull(token) && !token.isBlank()) {
+            if (StrKit.hasText(token)) {
                 builder.sessionId(token);
             }
             ThreadContext.bind(builder.buildSubject());

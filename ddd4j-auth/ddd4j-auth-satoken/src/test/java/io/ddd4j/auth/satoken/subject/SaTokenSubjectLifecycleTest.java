@@ -13,14 +13,8 @@
  * limitations under the License.
  */
 package io.ddd4j.auth.satoken.subject;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
+import io.ddd4j.core.auth.AuthRequest;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.dao.SaTokenDao;
@@ -32,11 +26,7 @@ import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import io.ddd4j.auth.satoken.config.SaTokenAuthenticationMode;
 import io.ddd4j.auth.satoken.config.SaTokenSecurityConfigurer;
 import io.ddd4j.auth.satoken.config.SaTokenSecurityProperties;
-import io.ddd4j.core.auth.AuthLogoutMode;
-import io.ddd4j.core.auth.AuthPrincipal;
-import io.ddd4j.core.auth.AuthReplacedLoginExitMode;
-import io.ddd4j.core.auth.AuthReplacedRange;
-import io.ddd4j.core.auth.AuthRequest;
+import io.ddd4j.core.auth.*;
 import io.ddd4j.core.auth.session.AuthCookieConfig;
 import io.ddd4j.core.auth.session.AuthSessionConfig;
 import io.ddd4j.core.exception.AccountDisabledException;
@@ -62,20 +52,30 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SaTokenSubjectLifecycleTest {
 
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u914d\u7f6e\u3002 */
+    /**
+     * 进入测试场景前注册的配置。
+     */
     private SaTokenConfig originalConfig;
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u4f1a\u8bdd\u5b58\u50a8\u3002 */
+    /**
+     * 进入测试场景前注册的会话存储。
+     */
     private SaTokenDao originalDao;
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u8ba4\u8bc1\u903b\u8f91\u3002 */
+    /**
+     * 进入测试场景前注册的认证逻辑。
+     */
     private StpLogic originalLogic;
-    /** \u8fdb\u5165\u5f53\u524d\u6267\u884c\u8303\u56f4\u524d\u4fdd\u5b58\u7684\u7ec4\u4ef6\uff0c\u9000\u51fa\u65f6\u7528\u4e8e\u6062\u590d <code>SubjectDataProvider</code>\u3002 */
+    /**
+     * 进入当前执行范围前保存的组件，退出时用于恢复 <code>SubjectDataProvider</code>。
+     */
     private SubjectDataProvider originalDataProvider;
     /**
      * 用例修改前注册的服务提供器，供用例结束时恢复。
      */
     private SubjectProvider originalProvider;
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u6062\u590d\u6216\u5b89\u88c5\u914d\u7f6e<code>SaManager</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u539f\u751f\u5b58\u50a8<code>SaManager</code>\u3002 */
+    /**
+     * 测试前依次恢复或安装配置<code>SaManager</code>、恢复或安装原生存储<code>SaManager</code>。
+     */
     @BeforeEach
     void setUp() {
         originalConfig = SaManager.getConfig();
@@ -91,7 +91,9 @@ class SaTokenSubjectLifecycleTest {
         cn.dev33.satoken.context.mock.SaTokenContextMockUtil.setMockContext();
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u6e05\u9664\u4e0a\u4e0b\u6587<code>cn.dev33.satoken.context.mock.SaTokenContextMockUtil</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u767b\u5f55\u903b\u8f91<code>StpUtil</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u539f\u751f\u5b58\u50a8<code>SaManager</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u914d\u7f6e<code>SaManager</code>\u3001\u6ce8\u518c<code>SubjectKit</code>\u3002 */
+    /**
+     * 测试后依次清除上下文<code>cn.dev33.satoken.context.mock.SaTokenContextMockUtil</code>、恢复或安装登录逻辑<code>StpUtil</code>、恢复或安装原生存储<code>SaManager</code>、恢复或安装配置<code>SaManager</code>、注册<code>SubjectKit</code>。
+     */
     @AfterEach
     void tearDown() {
         cn.dev33.satoken.context.mock.SaTokenContextMockUtil.clearContext();
@@ -103,17 +105,19 @@ class SaTokenSubjectLifecycleTest {
     }
 
     /**
-     * \u521b\u5efa <code>new SaTokenSubject</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SaTokenSubject()</code>
+     * 创建 <code>new SaTokenSubject</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new SaTokenSubject()</code>
      */
     private SaTokenSubject subject() {
         return new SaTokenSubject();
     }
 
     /**
-     * \u521b\u5efa <code>new AuthPrincipal</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param loginId \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u8d26\u53f7\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId).setOrgId("org-1").setRoleId("role-1")</code>
+     * 创建 <code>new AuthPrincipal</code> 供当前测试路径调用。
+     *
+     * @param loginId 测试会话使用的账号标识
+     * @return 当前测试使用的结果，取自 <code>new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId).setOrgId("org-1").setRoleId("role-1")</code>
      */
     private AuthPrincipal principal(String loginId) {
         return new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId)
@@ -121,20 +125,24 @@ class SaTokenSubjectLifecycleTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>subject()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param loginId \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u8d26\u53f7\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>subject().login(AuthRequest.of(loginId).setPrincipal(principal(loginId)))</code>
+     * 通过 <code>subject()</code> 取得当前测试需要的结果。
+     *
+     * @param loginId 测试会话使用的账号标识
+     * @return 当前测试使用的结果，取自 <code>subject().login(AuthRequest.of(loginId).setPrincipal(principal(loginId)))</code>
      */
     private String login(String loginId) {
         return subject().login(AuthRequest.of(loginId).setPrincipal(principal(loginId)));
     }
 
-    /** \u9a8c\u8bc1<code>token</code> \u7b49\u4e8e <code>"preset-token-1"</code>\uff0c<code>SaManager.getSaTokenDao().getSession(StpUtil.stpLogic.splicingKeyTokenSession(token))</code>\u975e\u7a7a\uff0c<code>subject().getPrincipalByLoginId(1001L).getUserId()</code> \u7b49\u4e8e <code>"user-1001"</code>\u3002 */
+    /**
+     * 验证<code>token</code> 等于 <code>"preset-token-1"</code>，<code>SaManager.getSaTokenDao().getSession(StpUtil.stpLogic.splicingKeyTokenSession(token))</code>非空，<code>subject().getPrincipalByLoginId(1001L).getUserId()</code> 等于 <code>"user-1001"</code>。
+     */
     @Test
     void loginBuildsFullSessionFromConfig() {
         AuthSessionConfig sessionConfig = new AuthSessionConfig();
         sessionConfig.setTimeout(600);
         sessionConfig.setDeviceType("PC");
+        sessionConfig.setDeviceId("managed-device");
         sessionConfig.setActiveTimeout(300L);
         sessionConfig.setConcurrent(true);
         sessionConfig.setShare(true);
@@ -155,454 +163,11 @@ class SaTokenSubjectLifecycleTest {
 
         String token = subject().login(request);
 
-        assertNotNull(token);
+        assertEquals("preset-token-1", token);
+        assertNotNull(SaManager.getSaTokenDao().getSession(StpUtil.stpLogic.splicingKeyTokenSession(token)));
+        assertEquals("managed-device", StpUtil.stpLogic.getTerminalInfoByToken(token).getDeviceId());
         assertTrue(StpUtil.isLogin(1001L));
         assertEquals("user-1001", subject().getPrincipalByLoginId(1001L).getUserId());
-    }
-
-    /** \u9a8c\u8bc1<code>token</code>\u975e\u7a7a\uff0c<code>StpUtil.isLogin("user-2")</code>\u4e3a\u771f\u3002 */
-    @Test
-    void loginWithoutSessionConfigUsesDefaults() {
-        String token = subject().login(new AuthRequest("user-2"));
-
-        assertNotNull(token);
-        assertTrue(StpUtil.isLogin("user-2"));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.login(AuthRequest.of("banned"))</code> \u629b\u51fa <code>AccountDisabledException.class</code>\u3002 */
-    @Test
-    void loginMapsDisabledAccountToAccountDisabledException() {
-        SaTokenSubject saSubject = new SaTokenSubject() {
-            @Override
-            protected StpLogic stpLogic(String realm) {
-                return new StpLogic(StpUtil.TYPE) {
-                    @Override
-                    public void login(Object id, SaLoginParameter param) {
-                        throw new cn.dev33.satoken.exception.DisableServiceException(
-                                "login", "banned", "login", 0, 0, 3600L);
-                    }
-                };
-            }
-        };
-
-        assertThrows(AccountDisabledException.class, () -> saSubject.login(AuthRequest.of("banned")));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.login(AuthRequest.of("ghost"))</code> \u629b\u51fa <code>NotLoggedInException.class</code>\u3002 */
-    @Test
-    void loginMapsNotLoginFailureToNotLoggedInException() {
-        SaTokenSubject saSubject = new SaTokenSubject() {
-            @Override
-            protected StpLogic stpLogic(String realm) {
-                return new StpLogic(StpUtil.TYPE) {
-                    @Override
-                    public void login(Object id, SaLoginParameter param) {
-                        throw new NotLoginException(NotLoginException.INVALID_TOKEN,
-                                "account invalid", "login");
-                    }
-                };
-            }
-        };
-
-        assertThrows(NotLoggedInException.class, () -> saSubject.login(AuthRequest.of("ghost")));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.login(AuthRequest.of("ghost"))</code> \u629b\u51fa <code>NotLoggedInException.class</code>\u3002 */
-    @Test
-    void loginMapsGenericFailureToNotLoggedInException() {
-        SaTokenSubject saSubject = new SaTokenSubject() {
-            @Override
-            protected StpLogic stpLogic(String realm) {
-                return new StpLogic(StpUtil.TYPE) {
-                    @Override
-                    public void login(Object id, SaLoginParameter param) {
-                        throw new IllegalStateException("broker unavailable");
-                    }
-                };
-            }
-        };
-
-        assertThrows(NotLoggedInException.class, () -> saSubject.login(AuthRequest.of("ghost")));
-    }
-
-    /** \u9a8c\u8bc1<code>principal.getUserId()</code> \u7b49\u4e8e <code>"user-user-3"</code>\u3002 */
-    @Test
-    void getPrincipalResolvesActiveSession() {
-        login("user-3");
-
-        AuthPrincipal principal = subject().getPrincipal();
-
-        assertEquals("user-user-3", principal.getUserId());
-    }
-
-    /** \u9a8c\u8bc1<code>subject().getPrincipal()</code>\u4e3a\u7a7a\u3002 */
-    @Test
-    void getPrincipalReturnsNullWhenNotLoggedIn() {
-        assertNull(subject().getPrincipal());
-    }
-
-    /** \u9a8c\u8bc1<code>subject().getPrincipalByLoginId("nobody")</code>\u4e3a\u7a7a\u3002 */
-    @Test
-    void getPrincipalByLoginIdReturnsNullForUnknownAccount() {
-        assertNull(subject().getPrincipalByLoginId("nobody"));
-    }
-
-    /** \u9a8c\u8bc1<code>principal.getUserId()</code> \u7b49\u4e8e <code>"user-user-4"</code>\u3002 */
-    @Test
-    void getPrincipalByTokenDelegatesToVerify() {
-        String token = login("user-4");
-
-        AuthPrincipal principal = subject().getPrincipalByToken(token);
-
-        assertEquals("user-user-4", principal.getUserId());
-    }
-
-    /** \u9a8c\u8bc1<code>StpUtil.isLogin()</code>\u4e3a\u771f\uff0c<code>StpUtil.isLogin()</code>\u4e3a\u5047\u3002 */
-    @Test
-    void logoutTerminatesCurrentSession() {
-        login("user-5");
-        assertTrue(StpUtil.isLogin());
-
-        subject().logout();
-
-        assertFalse(StpUtil.isLogin());
-    }
-
-    /** \u9a8c\u8bc1<code>StpUtil.isLogin("user-6")</code>\u4e3a\u771f\uff0c<code>StpUtil.isLogin("user-6")</code>\u4e3a\u5047\uff0c<code>StpUtil.isLogin("user-7")</code>\u4e3a\u5047\u3002 */
-    @Test
-    void logoutAndKickoutByLoginId() {
-        login("user-6");
-        assertTrue(StpUtil.isLogin("user-6"));
-
-        subject().logout("user-6");
-        assertFalse(StpUtil.isLogin("user-6"));
-
-        login("user-7");
-        subject().kickout("user-7");
-        assertFalse(StpUtil.isLogin("user-7"));
-    }
-
-    /** \u9a8c\u8bc1<code>initialTimeout &gt; 0 &amp;&amp; initialTimeout &lt;= 30</code>\u4e3a\u771f\uff0c<code>refreshed</code> \u7b49\u4e8e <code>token</code>\uff0c<code>SaManager.getSaTokenDao().getTimeout( StpUtil.stpLogic.splicingKeyTokenValue(token)) &gt;= 60</code>\u4e3a\u771f\u3002 */
-    @Test
-    void refreshRenewsActiveSessionTimeout() {
-        String token = login("user-8");
-        SaManager.getSaTokenDao().updateTimeout(StpUtil.stpLogic.splicingKeyTokenValue(token), 30);
-        long initialTimeout = SaManager.getSaTokenDao().getTimeout(StpUtil.stpLogic.splicingKeyTokenValue(token));
-        assertTrue(initialTimeout > 0 && initialTimeout <= 30);
-
-        String refreshed = subject().refresh();
-
-        assertEquals(token, refreshed);
-        assertTrue(SaManager.getSaTokenDao().getTimeout(
-                StpUtil.stpLogic.splicingKeyTokenValue(token)) >= 60);
-    }
-
-    /** \u9a8c\u8bc1<code>subject().verify("")</code>\u4e3a\u7a7a\uff0c<code>subject().verify(null)</code>\u4e3a\u7a7a\u3002 */
-    @Test
-    void verifyRejectsBlankToken() {
-        assertNull(subject().verify(""));
-        assertNull(subject().verify(null));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.isPermitted("order:read")</code>\u4e3a\u771f\uff0c<code>saSubject.isPermitted("order:delete")</code>\u4e3a\u5047\uff0c<code>saSubject.isPermittedAll("order:read", "order:delete")</code>\u4e3a\u5047\u3002 */
-    @Test
-    void permissionMatrixReflectsDataProvider() {
-        login("user-9");
-        AtomicReference<List<String>> permissions =
-                new AtomicReference<>(Arrays.asList("order:read", "user:write"));
-        SubjectKit.setDataProvider(new SubjectDataProvider() {
-            @Override
-            public List<String> getPermissionList(AuthPrincipal ignored) {
-                return permissions.get();
-            }
-        });
-        SaTokenSubject saSubject = subject();
-
-        assertTrue(saSubject.isPermitted("order:read"));
-        assertFalse(saSubject.isPermitted("order:delete"));
-        assertTrue(saSubject.isPermitted("user-9", "order:read"));
-        assertTrue(saSubject.isPermittedAny("order:delete", "user:write"));
-        assertFalse(saSubject.isPermittedAny("order:delete"));
-        assertTrue(saSubject.isPermittedAll("order:read", "user:write"));
-        assertFalse(saSubject.isPermittedAll("order:read", "order:delete"));
-        assertArrayEquals(new boolean[]{true, false},
-                saSubject.isPermitted(new String[]{"order:read", "order:delete"}));
-        assertArrayEquals(new boolean[]{true, false},
-                saSubject.isPermitted("user-9", new String[]{"order:read", "order:delete"}));
-        assertTrue(saSubject.isPermittedAny("user-9", new String[]{"order:delete", "user:write"}));
-        assertTrue(saSubject.isPermittedAll("user-9", new String[]{"order:read", "user:write"}));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.isPermitted("anything")</code>\u4e3a\u5047\uff0c<code>saSubject.isPermitted("nobody", "anything")</code>\u4e3a\u5047\uff0c<code>saSubject.isPermittedAll("user-9")</code>\u4e3a\u5047\u3002 */
-    @Test
-    void permissionChecksReturnDefaultsWhenNotLoggedInOrEmpty() {
-        SaTokenSubject saSubject = subject();
-
-        assertFalse(saSubject.isPermitted("anything"));
-        assertFalse(saSubject.isPermitted("nobody", "anything"));
-        assertEquals(0, saSubject.isPermitted().length);
-        assertEquals(0, saSubject.isPermitted(new String[]{"user-9"}).length);
-        assertFalse(saSubject.isPermittedAny());
-        assertFalse(saSubject.isPermittedAll());
-        assertFalse(saSubject.isPermittedAny("user-9"));
-        assertFalse(saSubject.isPermittedAll("user-9"));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.hasRole("admin")</code>\u4e3a\u771f\uff0c<code>saSubject.hasRole("viewer")</code>\u4e3a\u5047\uff0c<code>saSubject.hasAllRole("admin", "viewer")</code>\u4e3a\u5047\u3002 */
-    @Test
-    void roleMatrixReflectsDataProvider() {
-        login("user-10");
-        AtomicReference<List<String>> roles = new AtomicReference<>(Arrays.asList("admin", "editor"));
-        SubjectKit.setDataProvider(new SubjectDataProvider() {
-            @Override
-            public List<String> getRoleList(AuthPrincipal ignored) {
-                return roles.get();
-            }
-        });
-        SaTokenSubject saSubject = subject();
-
-        assertTrue(saSubject.hasRole("admin"));
-        assertFalse(saSubject.hasRole("viewer"));
-        assertTrue(saSubject.hasRole("user-10", "admin"));
-        assertTrue(saSubject.hasAnyRole("viewer", "editor"));
-        assertFalse(saSubject.hasAnyRole("viewer"));
-        assertTrue(saSubject.hasAllRole("admin", "editor"));
-        assertFalse(saSubject.hasAllRole("admin", "viewer"));
-        assertArrayEquals(new boolean[]{true, false},
-                saSubject.hasRoles("admin", "viewer"));
-        assertArrayEquals(new boolean[]{true, false},
-                saSubject.hasRoles("user-10", new String[]{"admin", "viewer"}));
-        assertTrue(saSubject.hasAnyRole("user-10", new String[]{"viewer", "editor"}));
-        assertTrue(saSubject.hasAllRole("user-10", new String[]{"admin", "editor"}));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.hasRole("admin")</code>\u4e3a\u5047\uff0c<code>saSubject.hasRole("nobody", "admin")</code>\u4e3a\u5047\uff0c<code>saSubject.hasAllRole("user-10")</code>\u4e3a\u5047\u3002 */
-    @Test
-    void roleChecksReturnDefaultsWhenNotLoggedInOrEmpty() {
-        SaTokenSubject saSubject = subject();
-
-        assertFalse(saSubject.hasRole("admin"));
-        assertFalse(saSubject.hasRole("nobody", "admin"));
-        assertEquals(0, saSubject.hasRoles().length);
-        assertEquals(0, saSubject.hasRoles(new String[]{"user-10"}).length);
-        assertFalse(saSubject.hasAnyRole());
-        assertFalse(saSubject.hasAllRole());
-        assertFalse(saSubject.hasAnyRole("user-10"));
-        assertFalse(saSubject.hasAllRole("user-10"));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.isAuthenticated()</code>\u4e3a\u771f\uff0c<code>saSubject.isAuthenticated("user-11")</code>\u4e3a\u771f\uff0c<code>saSubject.getRoleId()</code> \u7b49\u4e8e <code>"role-1"</code>\u3002 */
-    @Test
-    void stateChecksReflectSession() {
-        login("user-11");
-
-        SaTokenSubject saSubject = subject();
-        assertTrue(saSubject.isAuthenticated());
-        assertTrue(saSubject.isAuthenticated("user-11"));
-        assertFalse(saSubject.isAuthenticated("nobody"));
-        assertFalse(saSubject.isRemembered());
-        assertEquals("user-11", saSubject.getLoginId());
-        assertEquals("user-user-11", saSubject.getUserId());
-        assertEquals("org-1", saSubject.getOrgId());
-        assertEquals("role-1", saSubject.getRoleId());
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.isAuthenticated()</code>\u4e3a\u5047\uff0c<code>saSubject.isAuthenticated("nobody")</code>\u4e3a\u5047\uff0c<code>saSubject.getRoleId()</code>\u4e3a\u7a7a\u3002 */
-    @Test
-    void stateChecksReturnNullWhenNotLoggedIn() {
-        SaTokenSubject saSubject = subject();
-
-        assertFalse(saSubject.isAuthenticated());
-        assertFalse(saSubject.isAuthenticated("nobody"));
-        assertThrows(cn.dev33.satoken.exception.NotLoginException.class, saSubject::getLoginId);
-        assertNull(saSubject.getUserId());
-        assertNull(saSubject.getOrgId());
-        assertNull(saSubject.getRoleId());
-    }
-
-    /** \u9a8c\u8bc1<code>subject().getExtra(token, "channel")</code> \u7b49\u4e8e <code>"mobile"</code>\u3002 */
-    @Test
-    void getExtraReadsTokenExtraData() {
-        SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
-        properties.setAuthenticationMode(SaTokenAuthenticationMode.JWT_SIMPLE);
-        properties.setJwtSecretKey("ddd4j-satoken-extra-test-secret-32bytes");
-        properties.setJwtIssuer("ddd4j-test");
-        properties.setJwtAudience("ddd4j-tests");
-        SaTokenSecurityConfigurer.configure(properties);
-
-        AuthRequest request = AuthRequest.of("user-12").setPrincipal(principal("user-12"))
-                .extra("channel", "mobile");
-        String token = subject().login(request);
-
-        assertEquals("mobile", subject().getExtra(token, "channel"));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.isDisabled("user-13")</code>\u4e3a\u5047\uff0c<code>saSubject.isDisabled("user-13")</code>\u4e3a\u771f\u3002 */
-    @Test
-    void disableLifecycleDelegatesToSaToken() {
-        SaTokenSubject saSubject = subject();
-
-        assertFalse(saSubject.isDisabled("user-13"));
-        saSubject.disable("user-13", 3600);
-        assertTrue(saSubject.isDisabled("user-13"));
-        saSubject.untieDisable("user-13");
-        assertFalse(saSubject.isDisabled("user-13"));
-    }
-
-    /** \u9a8c\u8bc1<code>token</code>\u975e\u7a7a\uff0c<code>SaManager.getStpLogic("admin").isLogin("admin-1")</code>\u4e3a\u771f\u3002 */
-    @Test
-    void loginToCustomRealmResolvesStpLogic() {
-        SaTokenSubject saSubject = subject();
-        AuthRequest request = AuthRequest.of("admin-1").setRealm("admin")
-                .setPrincipal(principal("admin-1"));
-
-        String token = saSubject.login(request);
-
-        assertNotNull(token);
-        assertTrue(SaManager.getStpLogic("admin").isLogin("admin-1"));
-    }
-
-    /** \u9a8c\u8bc1<code>token</code>\u975e\u7a7a\u3002 */
-    @Test
-    void toSaLogoutModeMapsNullToLogout() {
-        // 通过 overflowLogoutMode=null 触发 toSaLogoutMode(null) 分支
-        AuthSessionConfig sessionConfig = new AuthSessionConfig();
-        sessionConfig.setOverflowLogoutMode(null);
-        AuthRequest request = AuthRequest.of("user-14").setPrincipal(principal("user-14"))
-                .setSessionConfig(sessionConfig);
-
-        String token = subject().login(request);
-
-        assertNotNull(token);
-    }
-
-    /** \u9a8c\u8bc1<code>subject().verify("no-such-token")</code>\u4e3a\u7a7a\u3002 */
-    @Test
-    void verifyHandlesSessionAndJwtMismatchSafely() {
-        login("user-15");
-        Map<String, Object> extras = new HashMap<>();
-        extras.put("channel", "web");
-
-        // 非 JWT 模式下传入任意 token 应被拒
-        assertNull(subject().verify("no-such-token"));
-    }
-
-    /** \u9a8c\u8bc1<code>token</code>\u975e\u7a7a\u3002 */
-    @Test
-    void loginMapsReplacedOverflowMode() {
-        AuthSessionConfig sessionConfig = new AuthSessionConfig();
-        sessionConfig.setOverflowLogoutMode(AuthLogoutMode.REPLACED);
-        AuthRequest request = AuthRequest.of("user-16").setPrincipal(principal("user-16"))
-                .setSessionConfig(sessionConfig);
-
-        String token = subject().login(request);
-
-        assertNotNull(token);
-    }
-
-    /** \u9a8c\u8bc1<code>token</code>\u975e\u7a7a\u3002 */
-    @Test
-    void loginAcceptsNullSessionConfig() {
-        AuthRequest request = AuthRequest.of("user-17").setPrincipal(principal("user-17"));
-        request.setSessionConfig(null);
-
-        String token = subject().login(request);
-
-        assertNotNull(token);
-    }
-
-    /** \u9a8c\u8bc1<code>subject().getPrincipal()</code>\u4e3a\u7a7a\u3002 */
-    @Test
-    void getPrincipalReturnsNullWhenSessionVanished() {
-        String loginId = "user-18";
-        login(loginId);
-        SaManager.getSaTokenDao().delete(StpUtil.stpLogic.splicingKeySession(loginId));
-
-        assertNull(subject().getPrincipal());
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.isPermitted("nobody", new String[]{"order:read"}).length</code> \u7b49\u4e8e <code>0</code>\uff0c<code>saSubject.isPermitted("nobody", (String[]) null).length</code> \u7b49\u4e8e <code>0</code>\uff0c<code>saSubject.hasAllRole("nobody", (String[]) null)</code>\u4e3a\u5047\u3002 */
-    @Test
-    void loginIdVariantChecksReturnDefaultsForUnknownAccount() {
-        SaTokenSubject saSubject = subject();
-
-        assertEquals(0, saSubject.isPermitted("nobody", new String[]{"order:read"}).length);
-        assertEquals(0, saSubject.isPermitted("nobody", (String[]) null).length);
-        assertFalse(saSubject.isPermittedAny("nobody", new String[]{"order:read"}));
-        assertFalse(saSubject.isPermittedAny("nobody", (String[]) null));
-        assertFalse(saSubject.isPermittedAll("nobody", new String[]{"order:read"}));
-        assertFalse(saSubject.isPermittedAll("nobody", (String[]) null));
-        assertEquals(0, saSubject.hasRoles("nobody", new String[]{"admin"}).length);
-        assertEquals(0, saSubject.hasRoles("nobody", (String[]) null).length);
-        assertFalse(saSubject.hasAnyRole("nobody", new String[]{"admin"}));
-        assertFalse(saSubject.hasAnyRole("nobody", (String[]) null));
-        assertFalse(saSubject.hasAllRole("nobody", new String[]{"admin"}));
-        assertFalse(saSubject.hasAllRole("nobody", (String[]) null));
-    }
-
-    /** \u9a8c\u8bc1<code>saSubject.isTrustDeviceId("device-9")</code>\u4e3a\u5047\uff0c<code>saSubject.isTrustDeviceId(1001L, "device-9")</code>\u4e3a\u5047\u3002 */
-    @Test
-    void isTrustDeviceIdDelegatesWithJwtContext() {
-        SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
-        properties.setAuthenticationMode(SaTokenAuthenticationMode.JWT_SIMPLE);
-        properties.setJwtSecretKey("ddd4j-satoken-trust-test-secret-32bytes");
-        properties.setJwtIssuer("ddd4j-test");
-        properties.setJwtAudience("ddd4j-tests");
-        SaTokenSecurityConfigurer.configure(properties);
-
-        SaTokenSubject saSubject = subject();
-        saSubject.login(AuthRequest.of("user-19").setPrincipal(principal("user-19"))
-                .extra(io.ddd4j.core.constant.AuthConstants.FIELD_USER_ID, 1001L));
-
-        assertFalse(saSubject.isTrustDeviceId("device-9"));
-        assertFalse(saSubject.isTrustDeviceId(1001L, "device-9"));
-    }
-    /** 跨设备挤占时，保留新设备应使旧令牌失效。 */
-    @Test
-    void loginAppliesReplacementAcrossDeviceTypes() {
-        AuthSessionConfig oldDevice = new AuthSessionConfig().setDeviceType("desktop");
-        String oldToken = subject().login(AuthRequest.of("replace-device")
-                .setSessionConfig(oldDevice).setPrincipal(principal("replace-device")));
-
-        AuthSessionConfig newDevice = new AuthSessionConfig().setDeviceType("mobile").setConcurrent(false)
-                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.NEW_DEVICE)
-                .setReplacedRange(AuthReplacedRange.ALL_DEVICE_TYPE);
-        String newToken = subject().login(AuthRequest.of("replace-device")
-                .setSessionConfig(newDevice).setPrincipal(principal("replace-device")));
-
-        assertNull(subject().verify(oldToken));
-        assertNotNull(subject().verify(newToken));
-    }
-
-    /** 选择保留旧设备，会拒绝同设备类型的第二次登录并保持原令牌有效。 */
-    @Test
-    void preservesOldTerminalWhenReplacementRefusesNewLogin() {
-        String account = "preserve-terminal";
-        AuthSessionConfig original = new AuthSessionConfig().setDeviceType("desktop");
-        String originalToken = subject().login(AuthRequest.of(account)
-                .setSessionConfig(original).setPrincipal(principal(account)));
-        AuthSessionConfig second = new AuthSessionConfig().setDeviceType("desktop").setConcurrent(false)
-                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.OLD_DEVICE)
-                .setReplacedRange(AuthReplacedRange.CURRENT_DEVICE_TYPE);
-        assertThrows(NotLoggedInException.class, () -> subject().login(AuthRequest.of(account)
-                .setSessionConfig(second).setPrincipal(principal(account))));
-        assertNotNull(subject().verify(originalToken));
-    }
-
-    /** 按设备类型挤占时，另一类型设备保有原会话。 */
-    @Test
-    void limitsReplacementToCurrentDeviceType() {
-        String account = "limit-terminal";
-        AuthSessionConfig desktop = new AuthSessionConfig().setDeviceType("desktop");
-        String desktopToken = subject().login(AuthRequest.of(account)
-                .setSessionConfig(desktop).setPrincipal(principal(account)));
-        AuthSessionConfig mobile = new AuthSessionConfig().setDeviceType("mobile").setConcurrent(false)
-                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.NEW_DEVICE)
-                .setReplacedRange(AuthReplacedRange.CURRENT_DEVICE_TYPE);
-        String mobileToken = subject().login(AuthRequest.of(account)
-                .setSessionConfig(mobile).setPrincipal(principal(account)));
-        assertNotNull(subject().verify(desktopToken));
-        assertNotNull(subject().verify(mobileToken));
     }
 
     /**
@@ -660,6 +225,165 @@ class SaTokenSubjectLifecycleTest {
     }
 
     /**
+     * 验证<code>token</code>非空，<code>StpUtil.isLogin("user-2")</code>为真。
+     */
+    @Test
+    void loginWithoutSessionConfigUsesDefaults() {
+        String token = subject().login(new AuthRequest("user-2"));
+
+        assertNotNull(token);
+        assertTrue(StpUtil.isLogin("user-2"));
+    }
+
+    /**
+     * 验证<code>saSubject.login(AuthRequest.of("banned"))</code> 抛出 <code>AccountDisabledException.class</code>。
+     */
+    @Test
+    void loginMapsDisabledAccountToAccountDisabledException() {
+        SaTokenSubject saSubject = new SaTokenSubject() {
+            @Override
+            protected StpLogic stpLogic(String realm) {
+                return new StpLogic(StpUtil.TYPE) {
+                    @Override
+                    public void login(Object id, SaLoginParameter param) {
+                        throw new cn.dev33.satoken.exception.DisableServiceException(
+                                "login", "banned", "login", 0, 0, 3600L);
+                    }
+                };
+            }
+        };
+
+        assertThrows(AccountDisabledException.class, () -> saSubject.login(AuthRequest.of("banned")));
+    }
+
+    /**
+     * 验证<code>saSubject.login(AuthRequest.of("ghost"))</code> 抛出 <code>NotLoggedInException.class</code>。
+     */
+    @Test
+    void loginMapsNotLoginFailureToNotLoggedInException() {
+        SaTokenSubject saSubject = new SaTokenSubject() {
+            @Override
+            protected StpLogic stpLogic(String realm) {
+                return new StpLogic(StpUtil.TYPE) {
+                    @Override
+                    public void login(Object id, SaLoginParameter param) {
+                        throw new NotLoginException(NotLoginException.INVALID_TOKEN,
+                                "account invalid", "login");
+                    }
+                };
+            }
+        };
+
+        assertThrows(NotLoggedInException.class, () -> saSubject.login(AuthRequest.of("ghost")));
+    }
+
+    /**
+     * 验证<code>saSubject.login(AuthRequest.of("ghost"))</code> 抛出 <code>NotLoggedInException.class</code>。
+     */
+    @Test
+    void loginMapsGenericFailureToNotLoggedInException() {
+        SaTokenSubject saSubject = new SaTokenSubject() {
+            @Override
+            protected StpLogic stpLogic(String realm) {
+                return new StpLogic(StpUtil.TYPE) {
+                    @Override
+                    public void login(Object id, SaLoginParameter param) {
+                        throw new IllegalStateException("broker unavailable");
+                    }
+                };
+            }
+        };
+
+        assertThrows(NotLoggedInException.class, () -> saSubject.login(AuthRequest.of("ghost")));
+    }
+
+    /**
+     * 验证<code>principal.getUserId()</code> 等于 <code>"user-user-3"</code>。
+     */
+    @Test
+    void getPrincipalResolvesActiveSession() {
+        login("user-3");
+
+        AuthPrincipal principal = subject().getPrincipal();
+
+        assertEquals("user-user-3", principal.getUserId());
+    }
+
+    /**
+     * 验证<code>subject().getPrincipal()</code>为空。
+     */
+    @Test
+    void getPrincipalReturnsNullWhenNotLoggedIn() {
+        assertNull(subject().getPrincipal());
+    }
+
+    /**
+     * 验证<code>subject().getPrincipalByLoginId("nobody")</code>为空。
+     */
+    @Test
+    void getPrincipalByLoginIdReturnsNullForUnknownAccount() {
+        assertNull(subject().getPrincipalByLoginId("nobody"));
+    }
+
+    /**
+     * 验证<code>principal.getUserId()</code> 等于 <code>"user-user-4"</code>。
+     */
+    @Test
+    void getPrincipalByTokenDelegatesToVerify() {
+        String token = login("user-4");
+
+        AuthPrincipal principal = subject().getPrincipalByToken(token);
+
+        assertEquals("user-user-4", principal.getUserId());
+    }
+
+    /**
+     * 验证<code>StpUtil.isLogin()</code>为真，<code>StpUtil.isLogin()</code>为假。
+     */
+    @Test
+    void logoutTerminatesCurrentSession() {
+        login("user-5");
+        assertTrue(StpUtil.isLogin());
+
+        subject().logout();
+
+        assertFalse(StpUtil.isLogin());
+    }
+
+    /**
+     * 验证<code>StpUtil.isLogin("user-6")</code>为真，<code>StpUtil.isLogin("user-6")</code>为假，<code>StpUtil.isLogin("user-7")</code>为假。
+     */
+    @Test
+    void logoutAndKickoutByLoginId() {
+        login("user-6");
+        assertTrue(StpUtil.isLogin("user-6"));
+
+        subject().logout("user-6");
+        assertFalse(StpUtil.isLogin("user-6"));
+
+        login("user-7");
+        subject().kickout("user-7");
+        assertFalse(StpUtil.isLogin("user-7"));
+    }
+
+    /**
+     * 验证<code>initialTimeout &gt; 0 &amp;&amp; initialTimeout &lt;= 30</code>为真，<code>refreshed</code> 等于 <code>token</code>，<code>SaManager.getSaTokenDao().getTimeout( StpUtil.stpLogic.splicingKeyTokenValue(token)) &gt;= 60</code>为真。
+     */
+    @Test
+    void refreshRenewsActiveSessionTimeout() {
+        String token = login("user-8");
+        SaManager.getSaTokenDao().updateTimeout(StpUtil.stpLogic.splicingKeyTokenValue(token), 30);
+        long initialTimeout = SaManager.getSaTokenDao().getTimeout(StpUtil.stpLogic.splicingKeyTokenValue(token));
+        assertTrue(initialTimeout > 0 && initialTimeout <= 30);
+
+        String refreshed = subject().refresh();
+
+        assertEquals(token, refreshed);
+        assertTrue(SaManager.getSaTokenDao().getTimeout(
+                StpUtil.stpLogic.splicingKeyTokenValue(token)) >= 60);
+    }
+
+    /**
      * 验证<code>ttl &gt; 0 &amp;&amp; ttl &lt;= 300</code>为真。
      */
     @Test
@@ -681,6 +405,17 @@ class SaTokenSubjectLifecycleTest {
                 .setSessionConfig(new AuthSessionConfig().setTimeout(-1)));
 
         assertEquals(SaTokenDao.NEVER_EXPIRE, StpUtil.stpLogic.getTokenTimeout(token));
+    }
+
+    /**
+     * 验证<code>subject().refresh()</code> 抛出 <code>NotLoggedInException.class</code>。
+     */
+    @Test
+    void refreshRejectsRevokedToken() {
+        String token = login("refresh-revoked");
+        StpUtil.stpLogic.logoutByTokenValue(token);
+
+        assertThrows(NotLoggedInException.class, () -> subject().refresh());
     }
 
     /**
@@ -714,5 +449,453 @@ class SaTokenSubjectLifecycleTest {
         admin.logout("shared-id");
         assertNull(admin.verify(adminToken));
         assertNotNull(user.verify(userToken));
+    }
+
+    /**
+     * 验证<code>subject().verify(oldToken)</code>为空，<code>subject().verify(newToken)</code>非空。
+     */
+    @Test
+    void loginAppliesReplacementAcrossDeviceTypes() {
+        AuthSessionConfig oldDevice = new AuthSessionConfig().setDeviceType("desktop");
+        String oldToken = subject().login(AuthRequest.of("replace-device")
+                .setSessionConfig(oldDevice).setPrincipal(principal("replace-device")));
+
+        AuthSessionConfig newDevice = new AuthSessionConfig().setDeviceType("mobile").setConcurrent(false)
+                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.NEW_DEVICE)
+                .setReplacedRange(AuthReplacedRange.ALL_DEVICE_TYPE);
+        String newToken = subject().login(AuthRequest.of("replace-device")
+                .setSessionConfig(newDevice).setPrincipal(principal("replace-device")));
+
+        assertNull(subject().verify(oldToken));
+        assertNotNull(subject().verify(newToken));
+    }
+
+    /**
+     * 验证<code>subject().refresh()</code> 抛出 <code>NotLoggedInException.class</code>，<code>subject().getPrincipalByLoginId("refresh-missing-terminal")</code>为空。
+     */
+    @Test
+    void refreshRejectsMissingTerminalWithoutCreatingSession() {
+        login("refresh-missing-terminal");
+        SaManager.getSaTokenDao().deleteSession(StpUtil.stpLogic.splicingKeySession("refresh-missing-terminal"));
+
+        assertThrows(NotLoggedInException.class, () -> subject().refresh());
+        assertNull(subject().getPrincipalByLoginId("refresh-missing-terminal"));
+    }
+
+    /**
+     * 验证<code>subject().refresh()</code> 抛出 <code>NotLoggedInException.class</code>，<code>SaManager.getSaTokenDao().get(StpUtil.stpLogic.splicingKeyTokenValue(token))</code>为空，<code>SaManager.getSaTokenDao().get(activityKey)</code>为空。
+     */
+    @Test
+    void frozenTokenCannotRefreshAndCanStillBeRevoked() {
+        SaManager.getConfig().setActiveTimeout(60);
+        String token = login("refresh-frozen");
+        String activityKey = StpUtil.stpLogic.splicingKeyLastActiveTime(token);
+        SaManager.getSaTokenDao().update(activityKey, "1");
+
+        assertThrows(NotLoggedInException.class, () -> subject().refresh());
+        subject().logout();
+        assertNull(SaManager.getSaTokenDao().get(StpUtil.stpLogic.splicingKeyTokenValue(token)));
+        assertNull(SaManager.getSaTokenDao().get(activityKey));
+    }
+
+    /**
+     * 验证<code>subject().verify("")</code>为空，<code>subject().verify(null)</code>为空。
+     */
+    @Test
+    void verifyRejectsBlankToken() {
+        assertNull(subject().verify(""));
+        assertNull(subject().verify(null));
+    }
+
+    /**
+     * 验证<code>saSubject.isPermitted("order:read")</code>为真，<code>saSubject.isPermitted("order:delete")</code>为假，<code>saSubject.isPermittedAll("order:read", "order:delete")</code>为假。
+     */
+    @Test
+    void permissionMatrixReflectsDataProvider() {
+        login("user-9");
+        AtomicReference<List<String>> permissions =
+                new AtomicReference<>(Arrays.asList("order:read", "user:write"));
+        SubjectKit.setDataProvider(new SubjectDataProvider() {
+            @Override
+            public List<String> getPermissionList(AuthPrincipal ignored) {
+                return permissions.get();
+            }
+        });
+        SaTokenSubject saSubject = subject();
+
+        assertTrue(saSubject.isPermitted("order:read"));
+        assertFalse(saSubject.isPermitted("order:delete"));
+        assertTrue(saSubject.isPermitted("user-9", "order:read"));
+        assertTrue(saSubject.isPermittedAny("order:delete", "user:write"));
+        assertFalse(saSubject.isPermittedAny("order:delete"));
+        assertTrue(saSubject.isPermittedAll("order:read", "user:write"));
+        assertFalse(saSubject.isPermittedAll("order:read", "order:delete"));
+        assertArrayEquals(new boolean[]{true, false},
+                saSubject.isPermitted(new String[]{"order:read", "order:delete"}));
+        assertArrayEquals(new boolean[]{true, false},
+                saSubject.isPermitted("user-9", new String[]{"order:read", "order:delete"}));
+        assertTrue(saSubject.isPermittedAny("user-9", new String[]{"order:delete", "user:write"}));
+        assertTrue(saSubject.isPermittedAll("user-9", new String[]{"order:read", "user:write"}));
+    }
+
+    /**
+     * 验证<code>saSubject.isPermitted("anything")</code>为假，<code>saSubject.isPermitted("nobody", "anything")</code>为假，<code>saSubject.isPermittedAll("user-9")</code>为假。
+     */
+    @Test
+    void permissionChecksReturnDefaultsWhenNotLoggedInOrEmpty() {
+        SaTokenSubject saSubject = subject();
+
+        assertFalse(saSubject.isPermitted("anything"));
+        assertFalse(saSubject.isPermitted("nobody", "anything"));
+        assertEquals(0, saSubject.isPermitted().length);
+        assertEquals(0, saSubject.isPermitted(new String[]{"user-9"}).length);
+        assertFalse(saSubject.isPermittedAny());
+        assertFalse(saSubject.isPermittedAll());
+        assertFalse(saSubject.isPermittedAny("user-9"));
+        assertFalse(saSubject.isPermittedAll("user-9"));
+    }
+
+    /**
+     * 验证<code>saSubject.hasRole("admin")</code>为真，<code>saSubject.hasRole("viewer")</code>为假，<code>saSubject.hasAllRole("admin", "viewer")</code>为假。
+     */
+    @Test
+    void roleMatrixReflectsDataProvider() {
+        login("user-10");
+        AtomicReference<List<String>> roles = new AtomicReference<>(Arrays.asList("admin", "editor"));
+        SubjectKit.setDataProvider(new SubjectDataProvider() {
+            @Override
+            public List<String> getRoleList(AuthPrincipal ignored) {
+                return roles.get();
+            }
+        });
+        SaTokenSubject saSubject = subject();
+
+        assertTrue(saSubject.hasRole("admin"));
+        assertFalse(saSubject.hasRole("viewer"));
+        assertTrue(saSubject.hasRole("user-10", "admin"));
+        assertTrue(saSubject.hasAnyRole("viewer", "editor"));
+        assertFalse(saSubject.hasAnyRole("viewer"));
+        assertTrue(saSubject.hasAllRole("admin", "editor"));
+        assertFalse(saSubject.hasAllRole("admin", "viewer"));
+        assertArrayEquals(new boolean[]{true, false},
+                saSubject.hasRoles("admin", "viewer"));
+        assertArrayEquals(new boolean[]{true, false},
+                saSubject.hasRoles("user-10", new String[]{"admin", "viewer"}));
+        assertTrue(saSubject.hasAnyRole("user-10", new String[]{"viewer", "editor"}));
+        assertTrue(saSubject.hasAllRole("user-10", new String[]{"admin", "editor"}));
+    }
+
+    /**
+     * 验证<code>saSubject.hasRole("admin")</code>为假，<code>saSubject.hasRole("nobody", "admin")</code>为假，<code>saSubject.hasAllRole("user-10")</code>为假。
+     */
+    @Test
+    void roleChecksReturnDefaultsWhenNotLoggedInOrEmpty() {
+        SaTokenSubject saSubject = subject();
+
+        assertFalse(saSubject.hasRole("admin"));
+        assertFalse(saSubject.hasRole("nobody", "admin"));
+        assertEquals(0, saSubject.hasRoles().length);
+        assertEquals(0, saSubject.hasRoles(new String[]{"user-10"}).length);
+        assertFalse(saSubject.hasAnyRole());
+        assertFalse(saSubject.hasAllRole());
+        assertFalse(saSubject.hasAnyRole("user-10"));
+        assertFalse(saSubject.hasAllRole("user-10"));
+    }
+
+    /**
+     * 验证<code>saSubject.isAuthenticated()</code>为真，<code>saSubject.isAuthenticated("user-11")</code>为真，<code>saSubject.getRoleId()</code> 等于 <code>"role-1"</code>。
+     */
+    @Test
+    void stateChecksReflectSession() {
+        login("user-11");
+
+        SaTokenSubject saSubject = subject();
+        assertTrue(saSubject.isAuthenticated());
+        assertTrue(saSubject.isAuthenticated("user-11"));
+        assertFalse(saSubject.isAuthenticated("nobody"));
+        assertFalse(saSubject.isRemembered());
+        assertEquals("user-11", saSubject.getLoginId());
+        assertEquals("user-user-11", saSubject.getUserId());
+        assertEquals("org-1", saSubject.getOrgId());
+        assertEquals("role-1", saSubject.getRoleId());
+    }
+
+    /**
+     * 验证<code>saSubject.isAuthenticated()</code>为假，<code>saSubject.isAuthenticated("nobody")</code>为假，<code>saSubject.getRoleId()</code>为空。
+     */
+    @Test
+    void stateChecksReturnNullWhenNotLoggedIn() {
+        SaTokenSubject saSubject = subject();
+
+        assertFalse(saSubject.isAuthenticated());
+        assertFalse(saSubject.isAuthenticated("nobody"));
+        assertThrows(cn.dev33.satoken.exception.NotLoginException.class, saSubject::getLoginId);
+        assertNull(saSubject.getUserId());
+        assertNull(saSubject.getOrgId());
+        assertNull(saSubject.getRoleId());
+    }
+
+    /**
+     * 验证<code>subject().getExtra(token, "channel")</code> 等于 <code>"mobile"</code>。
+     */
+    @Test
+    void getExtraReadsTokenExtraData() {
+        SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
+        properties.setAuthenticationMode(SaTokenAuthenticationMode.JWT_SIMPLE);
+        properties.setJwtSecretKey("ddd4j-satoken-extra-test-secret-32bytes");
+        properties.setJwtIssuer("ddd4j-test");
+        properties.setJwtAudience("ddd4j-tests");
+        SaTokenSecurityConfigurer.configure(properties);
+
+        AuthRequest request = AuthRequest.of("user-12").setPrincipal(principal("user-12"))
+                .extra("channel", "mobile");
+        String token = subject().login(request);
+
+        assertEquals("mobile", subject().getExtra(token, "channel"));
+    }
+
+    /**
+     * 验证<code>saSubject.isDisabled("user-13")</code>为假，<code>saSubject.isDisabled("user-13")</code>为真。
+     */
+    @Test
+    void disableLifecycleDelegatesToSaToken() {
+        SaTokenSubject saSubject = subject();
+
+        assertFalse(saSubject.isDisabled("user-13"));
+        saSubject.disable("user-13", 3600);
+        assertTrue(saSubject.isDisabled("user-13"));
+        saSubject.untieDisable("user-13");
+        assertFalse(saSubject.isDisabled("user-13"));
+    }
+
+    /**
+     * 验证<code>token</code>非空，<code>SaManager.getStpLogic("admin").isLogin("admin-1")</code>为真。
+     */
+    @Test
+    void loginToCustomRealmResolvesStpLogic() {
+        SaTokenSubject saSubject = subject();
+        AuthRequest request = AuthRequest.of("admin-1").setRealm("admin")
+                .setPrincipal(principal("admin-1"));
+
+        String token = saSubject.login(request);
+
+        assertNotNull(token);
+        assertTrue(SaManager.getStpLogic("admin").isLogin("admin-1"));
+    }
+
+    /**
+     * 验证<code>token</code>非空。
+     */
+    @Test
+    void toSaLogoutModeMapsNullToLogout() {
+        // 通过 overflowLogoutMode=null 触发 toSaLogoutMode(null) 分支
+        AuthSessionConfig sessionConfig = new AuthSessionConfig();
+        sessionConfig.setOverflowLogoutMode(null);
+        AuthRequest request = AuthRequest.of("user-14").setPrincipal(principal("user-14"))
+                .setSessionConfig(sessionConfig);
+
+        String token = subject().login(request);
+
+        assertNotNull(token);
+    }
+
+    /**
+     * 验证<code>subject().verify("no-such-token")</code>为空。
+     */
+    @Test
+    void verifyHandlesSessionAndJwtMismatchSafely() {
+        login("user-15");
+        Map<String, Object> extras = new HashMap<>();
+        extras.put("channel", "web");
+
+        // 非 JWT 模式下传入任意 token 应被拒
+        assertNull(subject().verify("no-such-token"));
+    }
+
+    /**
+     * 验证<code>token</code>非空。
+     */
+    @Test
+    void loginMapsReplacedOverflowMode() {
+        AuthSessionConfig sessionConfig = new AuthSessionConfig();
+        sessionConfig.setOverflowLogoutMode(AuthLogoutMode.REPLACED);
+        AuthRequest request = AuthRequest.of("user-16").setPrincipal(principal("user-16"))
+                .setSessionConfig(sessionConfig);
+
+        String token = subject().login(request);
+
+        assertNotNull(token);
+    }
+
+    /**
+     * 验证<code>token</code>非空。
+     */
+    @Test
+    void loginAcceptsNullSessionConfig() {
+        AuthRequest request = AuthRequest.of("user-17").setPrincipal(principal("user-17"));
+        request.setSessionConfig(null);
+
+        String token = subject().login(request);
+
+        assertNotNull(token);
+    }
+
+    /**
+     * 验证<code>subject().getPrincipal()</code>为空。
+     */
+    @Test
+    void getPrincipalReturnsNullWhenSessionVanished() {
+        String loginId = "user-18";
+        login(loginId);
+        SaManager.getSaTokenDao().delete(StpUtil.stpLogic.splicingKeySession(loginId));
+
+        assertNull(subject().getPrincipal());
+    }
+
+    /**
+     * 验证<code>saSubject.isPermitted("nobody", new String[]{"order:read"}).length</code> 等于 <code>0</code>，<code>saSubject.isPermitted("nobody", (String[]) null).length</code> 等于 <code>0</code>，<code>saSubject.hasAllRole("nobody", (String[]) null)</code>为假。
+     */
+    @Test
+    void loginIdVariantChecksReturnDefaultsForUnknownAccount() {
+        SaTokenSubject saSubject = subject();
+
+        assertEquals(0, saSubject.isPermitted("nobody", new String[]{"order:read"}).length);
+        assertEquals(0, saSubject.isPermitted("nobody", (String[]) null).length);
+        assertFalse(saSubject.isPermittedAny("nobody", new String[]{"order:read"}));
+        assertFalse(saSubject.isPermittedAny("nobody", (String[]) null));
+        assertFalse(saSubject.isPermittedAll("nobody", new String[]{"order:read"}));
+        assertFalse(saSubject.isPermittedAll("nobody", (String[]) null));
+        assertEquals(0, saSubject.hasRoles("nobody", new String[]{"admin"}).length);
+        assertEquals(0, saSubject.hasRoles("nobody", (String[]) null).length);
+        assertFalse(saSubject.hasAnyRole("nobody", new String[]{"admin"}));
+        assertFalse(saSubject.hasAnyRole("nobody", (String[]) null));
+        assertFalse(saSubject.hasAllRole("nobody", new String[]{"admin"}));
+        assertFalse(saSubject.hasAllRole("nobody", (String[]) null));
+    }
+
+    /**
+     * 验证<code>saSubject.isTrustDeviceId("device-9")</code>为假，<code>saSubject.isTrustDeviceId(1001L, "device-9")</code>为假。
+     */
+    @Test
+    void isTrustDeviceIdDelegatesWithJwtContext() {
+        SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
+        properties.setAuthenticationMode(SaTokenAuthenticationMode.JWT_SIMPLE);
+        properties.setJwtSecretKey("ddd4j-satoken-trust-test-secret-32bytes");
+        properties.setJwtIssuer("ddd4j-test");
+        properties.setJwtAudience("ddd4j-tests");
+        SaTokenSecurityConfigurer.configure(properties);
+
+        SaTokenSubject saSubject = subject();
+        saSubject.login(AuthRequest.of("user-19").setPrincipal(principal("user-19"))
+                .extra(io.ddd4j.core.constant.AuthConstants.FIELD_USER_ID, 1001L));
+
+        assertFalse(saSubject.isTrustDeviceId("device-9"));
+        assertFalse(saSubject.isTrustDeviceId(1001L, "device-9"));
+    }
+
+    /** 选择保留旧设备，会拒绝同设备类型的第二次登录并保持原令牌有效。 */
+    @Test
+    void preservesOldTerminalWhenReplacementRefusesNewLogin() {
+        String account = "preserve-terminal";
+        AuthSessionConfig original = new AuthSessionConfig().setDeviceType("desktop");
+        String originalToken = subject().login(AuthRequest.of(account)
+                .setSessionConfig(original).setPrincipal(principal(account)));
+        AuthSessionConfig second = new AuthSessionConfig().setDeviceType("desktop").setConcurrent(false)
+                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.OLD_DEVICE)
+                .setReplacedRange(AuthReplacedRange.CURRENT_DEVICE_TYPE);
+        assertThrows(NotLoggedInException.class, () -> subject().login(AuthRequest.of(account)
+                .setSessionConfig(second).setPrincipal(principal(account))));
+        assertNotNull(subject().verify(originalToken));
+    }
+
+    /** 按设备类型挤占时，另一类型设备保有原会话。 */
+    @Test
+    void limitsReplacementToCurrentDeviceType() {
+        String account = "limit-terminal";
+        AuthSessionConfig desktop = new AuthSessionConfig().setDeviceType("desktop");
+        String desktopToken = subject().login(AuthRequest.of(account)
+                .setSessionConfig(desktop).setPrincipal(principal(account)));
+        AuthSessionConfig mobile = new AuthSessionConfig().setDeviceType("mobile").setConcurrent(false)
+                .setReplacedLoginExitMode(AuthReplacedLoginExitMode.NEW_DEVICE)
+                .setReplacedRange(AuthReplacedRange.CURRENT_DEVICE_TYPE);
+        String mobileToken = subject().login(AuthRequest.of(account)
+                .setSessionConfig(mobile).setPrincipal(principal(account)));
+        assertNotNull(subject().verify(desktopToken));
+        assertNotNull(subject().verify(mobileToken));
+    }
+
+    @Test
+    void omittedSessionTimeoutUsesConfiguredTtl() {
+        SaManager.getConfig().setTimeout(300);
+        String token = login("ttl-default");
+
+        long ttl = StpUtil.stpLogic.getTokenTimeout(token);
+        assertTrue(ttl > 0 && ttl <= 300, "Expected configured finite TTL, got " + ttl);
+    }
+
+    @Test
+    void explicitPermanentAndFiniteTimeoutsOverrideSdkTimeout() {
+        SaManager.getConfig().setTimeout(300);
+        String permanentToken = subject().login(AuthRequest.of("ttl-permanent")
+                .setSessionConfig(new AuthSessionConfig().setTimeout(-1)));
+        String finiteToken = subject().login(AuthRequest.of("ttl-finite")
+                .setSessionConfig(new AuthSessionConfig().setTimeout(600)));
+
+        assertEquals(SaTokenDao.NEVER_EXPIRE, StpUtil.stpLogic.getTokenTimeout(permanentToken));
+        long finiteTtl = StpUtil.stpLogic.getTokenTimeout(finiteToken);
+        assertTrue(finiteTtl > 300 && finiteTtl <= 600, "Expected explicit finite TTL, got " + finiteTtl);
+    }
+
+    @Test
+    void providerUsesRegisteredRealmForSessionsAndAccountOperations() {
+        String realm = "lifecycle-registered-realm";
+        String loginId = "lifecycle-shared-account";
+        StpLogic realmLogic = new StpLogic(realm);
+        try {
+            Subject realmSubject = new SaTokenSubjectProvider().getSubject(realm);
+            String realmToken = realmSubject.login(AuthRequest.of(loginId)
+                    .setPrincipal(principal(loginId).setUserId("realm-user")));
+            String defaultToken = login(loginId);
+
+            assertTrue(realmLogic.isLogin(loginId));
+            assertEquals("realm-user", realmSubject.getPrincipalByLoginId(loginId).getUserId());
+            assertNull(realmSubject.verify(defaultToken));
+            assertNull(subject().verify(realmToken));
+            realmSubject.disable(loginId, 60);
+            assertTrue(realmSubject.isDisabled(loginId));
+            assertFalse(subject().isDisabled(loginId));
+            realmSubject.untieDisable(loginId);
+            assertFalse(realmSubject.isDisabled(loginId));
+            realmSubject.logout(loginId);
+            assertNull(realmSubject.verify(realmToken));
+            assertNotNull(subject().verify(defaultToken));
+        } finally {
+            SaManager.removeStpLogic(realm);
+        }
+    }
+
+    @Test
+    void trustedDeviceLookupUsesTheSelectedRealmAndLoginAccount() {
+        String realm = "lifecycle-device-realm";
+        String loginId = "lifecycle-device-account";
+        String realmDeviceId = "lifecycle-realm-device";
+        String defaultDeviceId = "lifecycle-default-device";
+        try {
+            Subject realmSubject = new SaTokenSubjectProvider().getSubject(realm);
+            subject().login(AuthRequest.of(loginId).setPrincipal(principal(loginId))
+                    .setSessionConfig(new AuthSessionConfig().setDeviceId(defaultDeviceId)));
+            realmSubject.login(AuthRequest.of(loginId).setPrincipal(principal(loginId))
+                    .setSessionConfig(new AuthSessionConfig().setDeviceId(realmDeviceId)));
+
+            assertTrue(realmSubject.isTrustDeviceId(realmDeviceId));
+            assertTrue(realmSubject.isTrustDeviceId(loginId, realmDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId(defaultDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId(loginId, defaultDeviceId));
+            assertFalse(realmSubject.isTrustDeviceId("user-" + loginId, realmDeviceId));
+            assertTrue(subject().isTrustDeviceId(loginId, defaultDeviceId));
+            assertFalse(subject().isTrustDeviceId(loginId, realmDeviceId));
+        } finally {
+            SaManager.removeStpLogic(realm);
+        }
     }
 }

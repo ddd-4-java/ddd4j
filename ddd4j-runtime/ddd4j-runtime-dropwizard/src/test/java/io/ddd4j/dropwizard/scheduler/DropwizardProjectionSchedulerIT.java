@@ -14,6 +14,7 @@
  */
 package io.ddd4j.dropwizard.scheduler;
 
+import java.util.Objects;
 import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.dropwizard.core.Application;
@@ -81,13 +82,13 @@ class DropwizardProjectionSchedulerIT {
     /** 释放测试资源，调用 <code>viewManager.isRunning</code>、<code>viewManager.stop</code>、<code>scheduler.shutdown</code>。 */
     @AfterAll
     static void stopDropwizard() {
-        if (viewManager != null && viewManager.isRunning()) {
+        if (Objects.nonNull(viewManager) && viewManager.isRunning()) {
             viewManager.stop();
         }
-        if (scheduler != null) {
+        if (Objects.nonNull(scheduler)) {
             scheduler.shutdown();
         }
-        if (support != null) {
+        if (Objects.nonNull(support)) {
             support.after();
         }
     }

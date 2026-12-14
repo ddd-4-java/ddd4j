@@ -14,10 +14,8 @@
  */
 package io.ddd4j.web.core.auth;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.Contexts;
@@ -34,7 +32,9 @@ import java.util.Optional;
  */
 public final class BearerSubjectAuthenticator {
 
-    /** \u4ece HTTP Authorization \u5934\u8bfb\u53d6 Bearer \u4ee4\u724c\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 从 HTTP Authorization 头读取 Bearer 令牌的组件。
+     */
     private final BearerTokenResolver tokenResolver;
 
     /**
@@ -78,20 +78,21 @@ public final class BearerSubjectAuthenticator {
     }
 
     /**
-     * 尽力认证：无法解析出令牌时返回 {@link Optional#empty()}，不抛出异常。
+     * 解析 Authorization 头，并验证解析出的 Bearer Token。
      *
      * @param authorization 原始 Authorization 头值
-     * @return 认证结果；令牌缺失或认证失败时为空
-     * @throws WebStatusException Subject SPI 不可用或令牌无效时抛出
+     * @return 认证结果。如果未解析出 Bearer Token，返回 {@link Optional#empty()}
+     * @throws WebStatusException 已解析出令牌且 Subject SPI 不可用，或令牌无效或过期时抛出
      */
     public Optional<Authentication> authenticateOptional(String authorization) {
         return tokenResolver.resolve(authorization).map(this::authenticateToken);
     }
 
     /**
-     * \u6821\u9a8c Bearer \u4ee4\u724c\u5e76\u89e3\u6790\u5f53\u524d\u8bf7\u6c42\u4e3b\u4f53\u3002
-     * @param token \u4ece Authorization \u8bfb\u53d6\u7684 Bearer \u8bbf\u95ee\u4ee4\u724c
-     * @return \u4ee4\u724c\u6709\u6548\u65f6\u7684\u8ba4\u8bc1\u7ed3\u679c
+     * 校验 Bearer 令牌并解析当前请求主体。
+     *
+     * @param token 从 Authorization 读取的 Bearer 访问令牌
+     * @return 令牌有效时的认证结果
      */
     private Authentication authenticateToken(String token) {
         SubjectProvider provider = Contexts.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class)
@@ -104,7 +105,7 @@ public final class BearerSubjectAuthenticator {
         if (Objects.isNull(principal)) {
             throw new WebStatusException(401, "Bearer token is invalid or expired");
         }
-        Subject requestSubject = subject instanceof TokenScopedSubject scoped ? scoped.forToken(token) : subject;
+        Subject requestSubject = subject instanceof TokenScopedSubject ? ((TokenScopedSubject) subject).forToken(token) : subject;
         return new Authentication(token, principal, requestSubject);
     }
 
@@ -113,17 +114,39 @@ public final class BearerSubjectAuthenticator {
      */
     public final static class Authentication {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5df2\u4ece\u5f53\u524d\u8bf7\u6c42\u8bfb\u51fa\u5e76\u6821\u9a8c\u7684\u8ba4\u8bc1\u4ee4\u724c\u3002 */
+        /**
+         * 已从当前请求读出并校验的认证令牌。
+         */
         private final String token;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u8ba4\u8bc1\u540e\u7684\u4e1a\u52a1\u4e3b\u4f53\u4fe1\u606f\u3002 */
+        /**
+         * 当前请求认证后的业务主体信息。
+         */
         private final AuthPrincipal principal;
 
-        /** \u5f53\u524d\u8bf7\u6c42\u6240\u7ed1\u5b9a\u7684\u4e3b\u4f53\u64cd\u4f5c\u5165\u53e3\u3002 */
+        /**
+         * 当前请求所绑定的主体操作入口。
+         */
         private final Subject subject;
+
+        /**
+         * 构造认证结果。
+         *
+         * @param token     通过校验的 Bearer Token
+         * @param principal 认证通过的主体
+         * @param subject   完成校验的 Subject SPI
+         */
+        @JsonCreator()
+        public Authentication(@JsonProperty("token") String token, @JsonProperty("principal") AuthPrincipal principal, @JsonProperty("subject") Subject subject) {
+            this.token = token;
+            this.principal = principal;
+            this.subject = subject;
+        }
 
         /**
          * 获取通过校验的 Bearer Token。
@@ -150,20 +173,6 @@ public final class BearerSubjectAuthenticator {
          */
         public Subject getSubject() {
             return subject;
-        }
-
-        /**
-         * 构造认证结果。
-         *
-         * @param token     通过校验的 Bearer Token
-         * @param principal 认证通过的主体
-         * @param subject   完成校验的 Subject SPI
-         */
-        @JsonCreator()
-        public Authentication(@JsonProperty("token") String token, @JsonProperty("principal") AuthPrincipal principal, @JsonProperty("subject") Subject subject) {
-            this.token = token;
-            this.principal = principal;
-            this.subject = subject;
         }
 
         /**

@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 package io.ddd4j.mq.mqtt;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.mock;
 
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.mq.MQProperties;
@@ -28,25 +25,24 @@ import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 /**
- * 类型说明。
- * @author ddd4j
- * @since 3.0.x
+ * 验证 <code>MqttAdapterContract</code> 在 <code>shouldRejectUnsupportedOperations</code>、<code>shouldLeaveQosMessageUnacknowledged</code> 等场景中的行为。
  */
 class MqttAdapterContractTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
@@ -72,8 +68,9 @@ class MqttAdapterContractTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>properties.setEnabled()</code>\u3001<code>properties.setBroker()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>mock()</code>、<code>properties.setEnabled()</code>、<code>properties.setBroker()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldLeaveQosMessageUnacknowledgedWhenHandlerFails() throws Exception {
@@ -81,35 +78,17 @@ class MqttAdapterContractTest {
         MqttMQClient client = new MqttMQClient(mqttClient);
         MQProperties properties = new MQProperties();
         properties.setEnabled(true);
-        /**
-         * properties.setBroker() 方法。
-         * @param "mqtt" "mqtt" 参数。
-         */
         properties.setBroker("mqtt");
         FailingHandler handler = new FailingHandler();
         Method method = FailingHandler.class.getMethod("handle", MQEvent.class);
         MQListener listener = MQListener.of(handler, method, method.getAnnotation(MQEventListener.class));
         client.init(Collections.singletonList(listener), properties, new MQEventSerialization() {
-            /**
-             * serialize() 方法。
-             * @param <T> 类型参数。
-             * @param event 事件消息。
-             * @return 结果值。
-             */
             @Override
             @SuppressWarnings("unchecked")
             public <T> T serialize(Object event) {
                 return (T) "{}";
             }
 
-            /**
-             * deserialize() 方法。
-             * @param <S> 类型参数。
-             * @param <T> 类型参数。
-             * @param value 值。
-             * @param type 目标类型。
-             * @return 结果值。
-             */
             @Override
             public <S, T> T deserialize(S value, Class<T> type) {
                 MQEvent event = new MQEvent();
@@ -117,13 +96,9 @@ class MqttAdapterContractTest {
                 return type.cast(event);
             }
         }, null);
-        org.mockito.ArgumentCaptor<MqttCallback> callback = forClass(MqttCallback.class);
+        ArgumentCaptor<MqttCallback> callback = forClass(MqttCallback.class);
         verify(mqttClient).setCallback(callback.capture());
         MqttMessage message = new MqttMessage("{}".getBytes());
-        /**
-         * message.setQos() 方法。
-         * @param 1 1 参数。
-         */
         message.setQos(1);
 
         callback.getValue().messageArrived("orders/paid", message);
@@ -139,12 +114,13 @@ class MqttAdapterContractTest {
     }
 
     /**
-     * 必定抛出异常的监听方法宿主，用于验证消费失败时不回执消息。
+     * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
      */
     public static final class FailingHandler {
         /**
-         * 处理请求。
-         * @param event 事件消息。
+         * 构造 <code>IllegalStateException</code> 作为当前测试的输入或结果。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @MQEventListener(topic = "orders", tags = "*")
         public void handle(MQEvent event) {

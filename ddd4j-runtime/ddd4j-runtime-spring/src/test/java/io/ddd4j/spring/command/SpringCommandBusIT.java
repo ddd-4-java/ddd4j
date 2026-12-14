@@ -57,14 +57,18 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
  * @since 2.0.x
  */
 @DisplayName("SpringCommandBus 真实容器 IT")
-@SpringBootTest(classes = TestApp.class)
+@SpringBootTest(classes = TestApp.class, properties = "spring.application.name=ddd4j-runtime-spring-cqrs-it")
 class SpringCommandBusIT {
 
-    /** \u5f53\u524d\u6d4b\u8bd5\u6267\u884c\u547d\u4ee4\u6216\u53d1\u5e03\u4e8b\u4ef6\u4f7f\u7528\u7684\u603b\u7ebf\u3002 */
+    /**
+     * 当前测试执行命令或发布事件使用的总线。
+     */
     @Autowired
     private SpringCommandBus bus;
 
-    /** \u9a8c\u8bc1<code>result.isOk()</code>\u4e3a\u771f\uff0c<code>result.getData()</code> \u5305\u542b <code>SampleCommandHandler.HANDLED</code>\u3002 */
+    /**
+     * 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。
+     */
     @Test
     void execute_已注册命令_应路由到真实Handler并返回成功() {
         R<String> result = bus.execute(new SampleCommand());
@@ -73,7 +77,9 @@ class SpringCommandBusIT {
         assertThat(result.getData()).isEqualTo(SampleCommandHandler.HANDLED);
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>context.getStartupFailure()</code>\u3001<code>ConflictCommand.class.getName()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>context.getStartupFailure()</code>、<code>ConflictCommand.class.getName()</code>，验证该场景。
+     */
     @Test
     void 装配期冲突_整批拒绝应传播为容器启动失败() {
         new ApplicationContextRunner()
@@ -88,7 +94,9 @@ class SpringCommandBusIT {
                 });
     }
 
-    /** \u9a8c\u8bc1<code>exception</code>\u975e\u7a7a\uff0c<code>exception.getMessage()</code> \u5305\u542b <code>UnknownCommand.class.getName()</code>\u3002 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。
+     */
     @Test
     void execute_未注册命令_应抛ISE与ddd4j_core一致() {
         IllegalStateException exception = catchThrowableOfType(
@@ -119,19 +127,27 @@ class SpringCommandBusIT {
                 .isTrue();
     }
 
-    /** \u4f9b\u547d\u4ee4\u603b\u7ebf\u9a8c\u8bc1\u7c7b\u578b\u5339\u914d\u548c\u5206\u53d1\u7684\u547d\u4ee4\u6837\u672c\u3002 */
+    /**
+     * 供命令总线验证类型匹配和分发的命令样本。
+     */
     static class ConflictCommand implements Command {
     }
 
-    /** \u4e0e\u4e3b\u8981\u6d4b\u8bd5\u547d\u4ee4\u5e76\u884c\u6ce8\u518c\u7684\u7b2c\u4e8c\u79cd\u547d\u4ee4\u6837\u672c\u3002 */
+    /**
+     * 与主要测试命令并行注册的第二种命令样本。
+     */
     static class CompanionCommand implements Command {
     }
 
-    /** \u6ca1\u6709\u6ce8\u518c\u6267\u884c\u5668\u7684\u547d\u4ee4\u6837\u672c\uff0c\u7528\u6765\u9a8c\u8bc1\u547d\u4ee4\u5206\u53d1\u8fb9\u754c\u3002 */
+    /**
+     * 没有注册执行器的命令样本，用来验证命令分发边界。
+     */
     static class UnknownCommand implements Command {
     }
 
-    /** \u63a5\u6536\u6d4b\u8bd5\u547d\u4ee4\u5e76\u8fd4\u56de\u53ef\u65ad\u8a00\u7ed3\u679c\u7684\u6267\u884c\u5668\u66ff\u8eab\u3002 */
+    /**
+     * 接收测试命令并返回可断言结果的执行器替身。
+     */
     static class ExclusiveConflictHandler implements CommandExecutor<ConflictCommand> {
 
         /**

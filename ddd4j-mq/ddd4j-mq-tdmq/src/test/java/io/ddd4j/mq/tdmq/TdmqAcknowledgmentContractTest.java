@@ -16,30 +16,24 @@ package io.ddd4j.mq.tdmq;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * TDMQ 确认结果契约测试。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 class TdmqAcknowledgmentContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>entered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>acknowledgment.nack(true)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>entered.await(5, TimeUnit.SECONDS)</code>为真，<code>acknowledgment.nack(true)</code> 抛出 <code>IllegalStateException.class</code>，<code>acknowledgment.isAcknowledged()</code>为真。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void concurrentAckAndNackInvokeProtocolOnlyOnce() throws Exception {
@@ -80,7 +74,9 @@ class TdmqAcknowledgmentContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u5047\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>acknowledgment.isAcknowledged()</code>为假，<code>acknowledgment.isAcknowledged()</code>为真。
+     */
     @Test
     void failedCallbackLeavesAcknowledgmentRetryable() {
         AtomicInteger calls = new AtomicInteger();
@@ -97,7 +93,9 @@ class TdmqAcknowledgmentContractTest {
         assertTrue(acknowledgment.isAcknowledged());
     }
 
-    /** \u9a8c\u8bc1<code>requeue.get()</code> \u7b49\u4e8e <code>Boolean.TRUE</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>requeue.get()</code> 等于 <code>Boolean.TRUE</code>，<code>acknowledgment.isAcknowledged()</code>为真。
+     */
     @Test
     void shouldForwardRequeueIntentToProtocolAdapter() {
         AtomicReference<Boolean> requeue = new AtomicReference<>();

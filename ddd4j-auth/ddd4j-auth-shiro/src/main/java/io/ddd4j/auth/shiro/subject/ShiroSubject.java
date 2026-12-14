@@ -639,7 +639,7 @@ public class ShiroSubject implements io.ddd4j.core.subject.Subject {
         if (Objects.nonNull(request.getPrincipal())) {
             session.setAttribute(SESSION_KEY_PRINCIPAL, request.getPrincipal());
         }
-        if (Objects.nonNull(cfg) && cfg.getTimeout() != -1) {
+        if (cfg.getTimeout() != -1) {
             // 适配 Shiro Session 超时
             session.setTimeout(cfg.getTimeout() * 1000L);
         }

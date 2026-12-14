@@ -7,15 +7,16 @@ package io.ddd4j.mq.lifecycle;
 import io.ddd4j.core.health.ReadinessResult;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** 验证 MQ 启动状态和就绪状态快照。 */
+/**
+ * 验证 MQ 启动状态和就绪状态快照。
+ */
 class MQStartupStatusTest {
 
-    /** \u9a8c\u8bc1<code>contributor.check().ready()</code>\u4e3a\u771f\uff0c<code>result.ready()</code>\u4e3a\u5047\uff0c<code>result.details().get("state")</code> \u7b49\u4e8e <code>"DEGRADED"</code>\u3002 */
+    /**
+     * 验证<code>contributor.check().ready()</code>为真，<code>result.ready()</code>为假，<code>result.details().get("state")</code> 等于 <code>"DEGRADED"</code>。
+     */
     @Test
     void mapsReadyAndDegradedStatesToReadiness() {
         MQStartupStatus status = new MQStartupStatus("kafka");
@@ -31,7 +32,9 @@ class MQStartupStatusTest {
         assertEquals("DEGRADED", result.details().get("state"));
     }
 
-    /** \u9a8c\u8bc1<code>snapshot.state()</code> \u7b49\u4e8e <code>MQStartupState.FAILED</code>\uff0c<code>snapshot.failures().size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>snapshot.failures().add(failure(false))</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>snapshot.state()</code> 等于 <code>MQStartupState.FAILED</code>，<code>snapshot.failures().size()</code> 等于 <code>1</code>，<code>snapshot.failures().add(failure(false))</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void exposesImmutableFailureSnapshot() {
         MQStartupStatus status = new MQStartupStatus("rabbit");
@@ -45,9 +48,10 @@ class MQStartupStatusTest {
     }
 
     /**
-     * \u521b\u5efa <code>new MQListenerInitializationFailure</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param required \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>boolean</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new MQListenerInitializationFailure("kafka", "orders", "billing", "OrderListener#consume", required, "connection refused")</code>
+     * 创建 <code>new MQListenerInitializationFailure</code> 供当前测试路径调用。
+     *
+     * @param required 用于构造本次返回结果的 <code>boolean</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new MQListenerInitializationFailure("kafka", "orders", "billing", "OrderListener#consume", required, "connection refused")</code>
      */
     private MQListenerInitializationFailure failure(boolean required) {
         return new MQListenerInitializationFailure(

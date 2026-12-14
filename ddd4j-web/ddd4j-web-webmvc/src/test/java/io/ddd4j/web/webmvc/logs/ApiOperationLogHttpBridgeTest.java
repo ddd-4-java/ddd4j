@@ -1,5 +1,6 @@
 package io.ddd4j.web.webmvc.logs;
 
+import lombok.extern.slf4j.Slf4j;
 import cn.hutool.core.lang.Snowflake;
 import com.google.common.base.Stopwatch;
 import io.ddd4j.core.constant.XHeaders;
@@ -49,6 +50,7 @@ import static org.mockito.Mockito.when;
 /**
  * 日志 HTTP 桥接保留旧请求行为，并兼容原生 WebContextScope。
  */
+@Slf4j(topic = "io.ddd4j.acceptance")
 class ApiOperationLogHttpBridgeTest {
     /**
      * 写入当前测试或夹具诊断信息的日志记录器。
@@ -239,7 +241,7 @@ class ApiOperationLogHttpBridgeTest {
         }
         assertTrue(finished, "WebMVC startup probe timed out");
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        System.out.println("R05 WebMVC without logs classpath=" + classpath + "\n" + output);
+        log.info("R05 WebMVC without logs classpath=" + classpath + "\n" + output);
         assertEquals(0, process.exitValue(), output);
         assertTrue(output.contains("R05_WEBMVC_WITHOUT_LOGS_OK"), output);
     }

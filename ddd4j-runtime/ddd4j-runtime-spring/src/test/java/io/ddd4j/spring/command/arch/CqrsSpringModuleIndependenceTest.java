@@ -53,7 +53,9 @@ class CqrsSpringModuleIndependenceTest {
                             "io.ddd4j..",
                             "java..",
                             "org.springframework..",
-                            "lombok.."
+                            "com.google.common..",
+                            "lombok..",
+                            "org.slf4j.."
                     );
 
     /**

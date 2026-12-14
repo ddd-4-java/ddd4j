@@ -14,24 +14,16 @@
  */
 package io.ddd4j.spring.command;
 
-import io.ddd4j.core.cqrs.command.Command;
-import io.ddd4j.core.cqrs.command.CommandRegistry;
-import io.ddd4j.core.cqrs.command.CommandBus;
-import io.ddd4j.core.cqrs.command.DefaultCommandBus;
-import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.api.R;
+import io.ddd4j.core.cqrs.command.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Objects;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Collection;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Spring 命令总线。
@@ -46,7 +38,7 @@ import java.util.Set;
  *       （该注解融合了 {@code @Component}，被扫描的 Bean 同时实现接口即可自动注册）</li>
  * </ul>
  *
- * <h3>事务策略</h3>
+ * <h2>事务策略</h2>
  * <p>
  * {@link #execute(Command)} 采用<b>方法级</b> {@link Transactional @Transactional}：
  * Spring 事务切面的属性查找先查被调方法自身、再查其声明类——继承自父类的方法其声明类在父类上，
@@ -59,6 +51,7 @@ import java.util.Set;
  * @see io.ddd4j.spring.annotation.CommandExecutor
  * @since 3.0.0
  */
+@Slf4j
 @Component
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class SpringCommandBus implements CommandBus, SmartInitializingSingleton {
@@ -77,8 +70,9 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
     private volatile DiscoveredCommands discovered;
 
     /**
-     * \u521b\u5efa\u901a\u8fc7 Spring \u4e0a\u4e0b\u6587\u67e5\u627e\u6267\u884c\u5668\u7684\u547d\u4ee4\u603b\u7ebf\u3002
-     * @param applicationContext Spring \u5e94\u7528\u4e0a\u4e0b\u6587
+     * 创建通过 Spring 上下文查找执行器的命令总线。
+     *
+     * @param applicationContext Spring 应用上下文
      */
     @Autowired
     public SpringCommandBus(ApplicationContext applicationContext) {
@@ -139,6 +133,7 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
             });
         }
         discovered = new DiscoveredCommands(new DefaultCommandBus(snapshots), types);
+        log.info("SpringCommandBus 初始化完成，共注册 {} 个命令类型", types.size());
     }
 
     /**
@@ -169,6 +164,7 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
         }
         return snapshot.delegate.execute(command);
     }
+
     /**
      * 保存已装配的 Spring 命令总线及其支持命令类型的发现结果。
      */

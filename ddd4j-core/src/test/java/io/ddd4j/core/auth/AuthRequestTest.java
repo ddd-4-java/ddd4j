@@ -144,21 +144,6 @@ class AuthRequestTest {
     }
 
     /**
-     * 显式设置的正数秒数应写入顶层，并在读回后仍覆盖默认会话策略。
-     *
-     * @throws Exception 登录请求读写失败时抛出
-     */
-    @Test
-    void positiveTimeoutSurvivesRequestRoundTrip() throws Exception {
-        JsonMapper mapper = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
-        JsonNode json = mapper.valueToTree(AuthRequest.of("actual").setTimeout(120));
-        assertThat(json.get("timeout").asLong()).isEqualTo(120L);
-        AuthRequest restored = mapper.treeToValue(json, AuthRequest.class);
-        assertThat(restored.getSessionConfig().hasTimeoutOverride()).isTrue();
-        assertThat(restored.getTimeout()).isEqualTo(120L);
-    }
-
-    /**
      * 验证<code>actual.getLoginId()</code> 等于 <code>"actual"</code>，<code>actual.getLoginIdAsString()</code> 等于 <code>"actual"</code>，<code>mapper.readValue("{\"unmapped\":true}", AuthRequest.class)</code> 抛出 <code>UnrecognizedPropertyException.class</code>。
      *
      * @throws Exception 处理测试数据的序列化时失败
@@ -256,5 +241,20 @@ class AuthRequestTest {
         AuthRequest request = AuthRequest.of("u1").setRealm("user");
 
         assertThat(request.getRealm()).isEqualTo("user");
+    }
+
+    /**
+     * 显式设置的正数秒数应写入顶层，并在读回后仍覆盖默认会话策略。
+     *
+     * @throws Exception 登录请求读写失败时抛出
+     */
+    @Test
+    void positiveTimeoutSurvivesRequestRoundTrip() throws Exception {
+        JsonMapper mapper = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
+        JsonNode json = mapper.valueToTree(AuthRequest.of("actual").setTimeout(120));
+        assertThat(json.get("timeout").asLong()).isEqualTo(120L);
+        AuthRequest restored = mapper.treeToValue(json, AuthRequest.class);
+        assertThat(restored.getSessionConfig().hasTimeoutOverride()).isTrue();
+        assertThat(restored.getTimeout()).isEqualTo(120L);
     }
 }

@@ -1,5 +1,7 @@
 package io.ddd4j.sample.quarkus.satoken;
 
+import lombok.extern.slf4j.Slf4j;
+import java.util.Objects;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.ddd4j.sample.order.testkit.AuthSampleDriver;
 import io.ddd4j.sample.order.testkit.SampleContractAssertions;
@@ -205,6 +207,7 @@ class NativeOrderAuthTest {
      */
     @Provider
     @Priority(1001)
+    @Slf4j
     public static class CleanupObserver implements jakarta.ws.rs.container.ContainerRequestFilter {
         /**
          * 调用 <code>request.getUriInfo()</code>、<code>Thread.currentThread()</code>、<code>request.getHeaderString()</code> 执行当前夹具操作。
@@ -219,7 +222,7 @@ class NativeOrderAuthTest {
             ((org.jboss.resteasy.reactive.server.spi.ResteasyReactiveContainerRequestContext) request)
                     .getServerRequestContext().registerCompletionCallback(failure -> {
                         boolean present = cn.dev33.satoken.SaManager.getSaTokenContext().isValid();
-                        org.slf4j.LoggerFactory.getLogger(CleanupObserver.class).info(
+                        log.info(
                                 "S03 completion {} requestThread={} completionThread={} contextPresent={} failure={}",
                                 path, entered, Thread.currentThread().getName(), present, java.util.Objects.nonNull(failure));
                         observed.set(present ? Optional.of("native-context-present") : Optional.empty());

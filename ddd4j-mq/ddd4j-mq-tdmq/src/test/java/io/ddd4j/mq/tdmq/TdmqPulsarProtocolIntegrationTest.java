@@ -4,6 +4,7 @@
  */
 package io.ddd4j.mq.tdmq;
 
+import io.ddd4j.kit.lang.MapKit;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.event.MQEventSerialization;
@@ -32,7 +33,9 @@ class TdmqPulsarProtocolIntegrationTest {
 
     /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb Pulsar \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
     @Container
-    static final PulsarContainer PULSAR = new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:4.2.4"));
+    static final PulsarContainer PULSAR = new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:4.2.4"))
+            .withTmpFs(MapKit.builder("/pulsar/data", "rw,mode=1777")
+                    .put("/pulsar/logs", "rw,mode=1777").build());
 
     /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
     @AfterEach

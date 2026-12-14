@@ -14,35 +14,58 @@
  */
 package io.ddd4j.web.core.error;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.util.Objects;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.api.R;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * HTTP 状态与 ddd4j 响应体之间的统一错误表示。
  */
 public final class WebError {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u5bf9\u5e94 HTTP \u9519\u8bef\u54cd\u5e94\u7684\u72b6\u6001\u7801\u3002 */
+    /**
+     * 对应 HTTP 错误响应的状态码。
+     */
     private final int status;
 
-    /** \u54cd\u5e94\u4f53\u4e2d\u62a5\u544a\u7684\u4e1a\u52a1\u9519\u8bef\u7801\u3002 */
+    /**
+     * 响应体中报告的业务错误码。
+     */
     private final Serializable code;
 
-    /** \u54cd\u5e94\u4f53\u4e2d\u4f9b\u8c03\u7528\u65b9\u8bfb\u53d6\u7684\u9519\u8bef\u8bf4\u660e\u3002 */
+    /**
+     * 响应体中供调用方读取的错误说明。
+     */
     private final String message;
 
-    /** \u9519\u8bef\u54cd\u5e94\u4e2d\u968f\u72b6\u6001\u8fd4\u56de\u7684\u53ef\u9009\u4e1a\u52a1\u6570\u636e\u3002 */
+    /**
+     * 错误响应中随状态返回的可选业务数据。
+     */
     private final Object data;
+
+    /**
+     * 创建 Web 错误值对象。
+     *
+     * @param status  HTTP 状态码
+     * @param code    业务错误码
+     * @param message 错误消息
+     * @param data    错误数据
+     */
+    @JsonCreator()
+    public WebError(@JsonProperty("status") int status, @JsonProperty("code") Serializable code, @JsonProperty("message") String message, @JsonProperty("data") Object data) {
+        this.status = status;
+        this.code = code;
+        this.message = message;
+        this.data = data;
+    }
 
     /**
      * 将错误转换为统一响应对象。
@@ -91,22 +114,6 @@ public final class WebError {
 
     public int getStatus() {
         return status;
-    }
-
-    /**
-     * 创建 Web 错误值对象。
-     *
-     * @param status HTTP 状态码
-     * @param code 业务错误码
-     * @param message 错误消息
-     * @param data 错误数据
-     */
-    @JsonCreator()
-    public WebError(@JsonProperty("status") int status, @JsonProperty("code") Serializable code, @JsonProperty("message") String message, @JsonProperty("data") Object data) {
-        this.status = status;
-        this.code = code;
-        this.message = message;
-        this.data = data;
     }
 
     /**

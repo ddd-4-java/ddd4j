@@ -5,12 +5,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u901a\u8fc7 <code>JsonMapper.builder()</code>\u3001<code>mapper.writeValueAsString()</code>\u3001<code>mapper.readValue()</code> \u9a8c\u8bc1 <code>MQOutboxDispatchResultJsonContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>JsonMapper.builder()</code>、<code>mapper.writeValueAsString()</code>、<code>mapper.readValue()</code> 验证 <code>MQOutboxDispatchResultJsonContract</code> 的运行行为。
+ */
 class MQOutboxDispatchResultJsonContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>mapper.readTree(json).size()</code> \u7b49\u4e8e <code>5</code>\uff0c<code>restored</code> \u7b49\u4e8e <code>result</code>\uff0c<code>restored.toString()</code> \u7b49\u4e8e <code>"MQOutboxDispatchResult[claimed=5, published=1, rescheduled=2, dead=1, confirmationLost=1]"</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>mapper.readTree(json).size()</code> 等于 <code>5</code>，<code>restored</code> 等于 <code>result</code>，<code>restored.toString()</code> 等于 <code>"MQOutboxDispatchResult[claimed=5, published=1, rescheduled=2, dead=1, confirmationLost=1]"</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void dispatchOutcomeRoundTripKeepsAllFiveCounters() throws Exception {
@@ -27,6 +30,7 @@ class MQOutboxDispatchResultJsonContractTest {
         assertEquals(2, restored.getRescheduled());
         assertEquals(1, restored.getDead());
         assertEquals(1, restored.getConfirmationLost());
+        assertEquals(1, restored.confirmationLost());
         assertEquals("MQOutboxDispatchResult[claimed=5, published=1, rescheduled=2, dead=1, confirmationLost=1]", restored.toString());
     }
 }

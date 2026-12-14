@@ -14,23 +14,24 @@
  */
 package io.ddd4j.core.cqrs.readmodel;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.util.Objects;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>Arrays.asList()</code>\u3001<code>dispatcher.dispatch()</code>\u3001<code>handled.get()</code> \u9a8c\u8bc1 <code>TypedEventDispatcher</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>Arrays.asList()</code>、<code>dispatcher.dispatch()</code>、<code>handled.get()</code> 验证 <code>TypedEventDispatcher</code> 的运行行为。
+ */
 class TypedEventDispatcherTest {
 
-    /** \u9a8c\u8bc1<code>dispatched</code>\u4e3a\u771f\uff0c<code>handled.get()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>dispatched</code>为真，<code>handled.get()</code> 等于 <code>1</code>。
+     */
     @Test
     void shouldDispatchMatchingEvent() {
         AtomicInteger handled = new AtomicInteger();
@@ -44,7 +45,9 @@ class TypedEventDispatcherTest {
         assertEquals(1, handled.get());
     }
 
-    /** \u9a8c\u8bc1<code>dispatched</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>dispatched</code>为假。
+     */
     @Test
     void shouldIgnoreUnknownEventType() {
         TypedEventDispatcher dispatcher = new TypedEventDispatcher(Arrays.asList());
@@ -54,7 +57,9 @@ class TypedEventDispatcherTest {
         assertFalse(dispatched);
     }
 
-    /** \u9a8c\u8bc1<code>dispatcher.dispatch("person.created", "wrong")</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>dispatcher.dispatch("person.created", "wrong")</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void shouldRejectEventClassMismatch() {
         TypedEventDispatcher dispatcher = new TypedEventDispatcher(Arrays.asList(
@@ -64,14 +69,30 @@ class TypedEventDispatcherTest {
         assertThrows(IllegalArgumentException.class, () -> dispatcher.dispatch("person.created", "wrong"));
     }
 
-    /** \u5b9e\u73b0 <code>TypedEvent</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>getEventType()</code>\u3001<code>id()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>TypedEvent</code>，供测试调用 <code>getEventType()</code>、<code>id()</code> 并观察结果。
+     */
     final static class PersonCreatedEvent implements TypedEvent {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private final String id;
+
+        /**
+         * 设置 <code>id</code>，用于构造 <code>PersonCreatedEvent</code> 测试实例。
+         *
+         * @param id 标识当前测试对象的主键或事件标识
+         */
+        @JsonCreator()
+        PersonCreatedEvent(@JsonProperty("id") String id) {
+            this.id = id;
+        }
 
         /**
          * 返回用于识别此领域事件的事件类型。
@@ -84,17 +105,9 @@ class TypedEventDispatcherTest {
         }
 
         /**
-         * \u8bbe\u7f6e <code>id</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>PersonCreatedEvent</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param id \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6
-         */
-        @JsonCreator()
-        PersonCreatedEvent(@JsonProperty("id") String id) {
-            this.id = id;
-        }
-
-        /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @JsonProperty("id")
         public String id() {
@@ -144,15 +157,20 @@ class TypedEventDispatcherTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>TypedEventHandler</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>getEventType()</code>\u3001<code>getEventClass()</code>\u3001<code>handle()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>TypedEventHandler</code>，供测试调用 <code>getEventType()</code>、<code>getEventClass()</code>、<code>handle()</code> 并观察结果。
+     */
     static class PersonCreatedHandler implements TypedEventHandler<PersonCreatedEvent> {
 
-        /** \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55\u3002 */
+        /**
+         * 当前测试中已经交给处理器的记录。
+         */
         private final AtomicInteger handled;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>PersonCreatedHandler</code> \u5b9e\u4f8b\u3002
-         * @param handled \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55
+         * 用给定值初始化 <code>PersonCreatedHandler</code> 实例。
+         *
+         * @param handled 当前测试中已经交给处理器的记录
          */
         PersonCreatedHandler(AtomicInteger handled) {
             this.handled = handled;

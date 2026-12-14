@@ -1,14 +1,12 @@
 package io.ddd4j.web.testkit.validation;
 
+import jakarta.validation.Validator;
+import jakarta.validation.Configuration;
+import io.github.easy4j.validation.constraints.FileNotEmpty;
 import io.github.easy4j.validation.constraints.RequiresDataPermissions;
 import io.github.easy4j.validation.constraintvalidators.RequiresDataPermissionsValidator;
 import io.github.easy4j.validation.file.DefaultUploadFile;
-import io.github.easy4j.validation.constraints.FileNotEmpty;
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorFactory;
-import jakarta.validation.Validation;
-import jakarta.validation.ValidationException;
-import jakarta.validation.ValidatorFactory;
+import jakarta.validation.*;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.Test;
 
@@ -18,9 +16,13 @@ import java.nio.charset.StandardCharsets;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 单个 validation 模块中执行数据权限与 Easy4j 文件约束。 */
+/**
+ * 单个 validation 模块中执行数据权限与 Easy4j 文件约束。
+ */
 class DataPermissionValidationIntegrationTest {
-    /** \u9a8c\u8bc1<code>factory.getValidator().validate(new Request("denied", "%PDF-1.7"))</code> \u629b\u51fa <code>ValidationException.class</code>\u3002 */
+    /**
+     * 验证<code>factory.getValidator().validate(new Request("denied", "%PDF-1.7"))</code> 抛出 <code>ValidationException.class</code>。
+     */
     @Test
     void missingProviderMustNotAuthorizeNonNullData() {
         try (ValidatorFactory factory = Validation.byDefaultProvider().configure()
@@ -30,7 +32,9 @@ class DataPermissionValidationIntegrationTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>factory.getValidator().validate(new Request(null, "%PDF-1.7"))</code> \u629b\u51fa <code>ValidationException.class</code>\u3002 */
+    /**
+     * 验证<code>factory.getValidator().validate(new Request(null, "%PDF-1.7"))</code> 抛出 <code>ValidationException.class</code>。
+     */
     @Test
     void missingProviderIsConfigurationErrorEvenForNullData() {
         try (ValidatorFactory factory = Validation.byDefaultProvider().configure()
@@ -40,10 +44,12 @@ class DataPermissionValidationIntegrationTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>validator.validate(new Request("allowed", "%PDF-1.7"))</code>\u4e3a\u7a7a\uff0c<code>v.getPropertyPath().toString()</code> \u7b49\u4e8e <code>"orderId"</code>\uff0c<code>v.getPropertyPath().toString()</code> \u7b49\u4e8e <code>"file"</code>\u3002 */
+    /**
+     * 验证<code>validator.validate(new Request("allowed", "%PDF-1.7"))</code>为空，<code>v.getPropertyPath().toString()</code> 等于 <code>"orderId"</code>，<code>v.getPropertyPath().toString()</code> 等于 <code>"file"</code>。
+     */
     @Test
     void realValidationUsesCustomProviderAlongsideEasy4jFileConstraint() {
-        var configuration = Validation.byDefaultProvider().configure()
+        Configuration<?> configuration = Validation.byDefaultProvider().configure()
                 .messageInterpolator(new ParameterMessageInterpolator());
         ConstraintValidatorFactory defaults = configuration.getDefaultConstraintValidatorFactory();
         ConstraintValidatorFactory permissions = new ConstraintValidatorFactory() {
@@ -64,7 +70,7 @@ class DataPermissionValidationIntegrationTest {
             }
         };
         try (ValidatorFactory factory = configuration.constraintValidatorFactory(permissions).buildValidatorFactory()) {
-            var validator = factory.getValidator();
+            Validator validator = factory.getValidator();
             assertThat(validator.validate(new Request("allowed", "%PDF-1.7"))).isEmpty();
             assertThat(validator.validate(new Request("denied", "%PDF-1.7")))
                     .singleElement().satisfies(v -> {
@@ -77,19 +83,26 @@ class DataPermissionValidationIntegrationTest {
         }
     }
 
-    /** \u5c06 <code>orderId</code>\u3001<code>file</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>orderId</code>、<code>file</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
     private static final class Request {
-        /** \u8ba2\u5355\u6807\u8bc6\u3002 */
+        /**
+         * 订单标识。
+         */
         @RequiresDataPermissions(dataType = "order", message = "订单不可见")
         private final String orderId;
-        /** \u7528\u4f8b\u8bfb\u53d6\u6216\u5199\u5165\u7684\u4e34\u65f6\u6587\u4ef6\u3002 */
+        /**
+         * 用例读取或写入的临时文件。
+         */
         @FileNotEmpty(extensions = "pdf", strict = true)
         private final DefaultUploadFile file;
 
         /**
-         * \u6784\u9020\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684 <code>Request</code> \u5b9e\u4f8b\u3002
-         * @param orderId \u8ba2\u5355\u6807\u8bc6
-         * @param content \u7528\u4e8e\u521d\u59cb\u5316 <code>Request</code> \u7684 <code>String</code> \u503c
+         * 构造供当前测试使用的 <code>Request</code> 实例。
+         *
+         * @param orderId 订单标识
+         * @param content 用于初始化 <code>Request</code> 的 <code>String</code> 值
          */
         private Request(String orderId, String content) {
             this.orderId = orderId;

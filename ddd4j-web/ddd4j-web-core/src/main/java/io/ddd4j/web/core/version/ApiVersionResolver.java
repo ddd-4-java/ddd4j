@@ -14,10 +14,9 @@
  */
 package io.ddd4j.web.core.version;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.context.WebRequestContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -41,10 +40,8 @@ import java.util.regex.Pattern;
  * @see ApiVersion
  * @see ApiVersionDispatchPolicy
  */
+@Slf4j
 public final class ApiVersionResolver {
-
-    /** \u5f53\u524d\u7ec4\u4ef6\u4f7f\u7528\u7684\u65e5\u5fd7\u8bb0\u5f55\u5668\u3002 */
-    private static final Logger LOG = LoggerFactory.getLogger(ApiVersionResolver.class);
 
     /**
      * 路径版本段形态：完整的 v2、v2.1、v2.1.0 段（大小写不敏感，前后无多余内容）。
@@ -52,17 +49,21 @@ public final class ApiVersionResolver {
     private static final Pattern PATH_VERSION_PATTERN =
             Pattern.compile("^v\\d+(?:\\.\\d+){0,2}$", Pattern.CASE_INSENSITIVE);
 
-    /** 配置默认版本，头与路径双缺失时兜底。 */
+    /**
+     * 配置默认版本，头与路径双缺失时兜底。
+     */
     private final ApiVersion defaultVersion;
 
-    /** 非法版本值的处理模式。 */
+    /**
+     * 非法版本值的处理模式。
+     */
     private final ApiVersionMode mode;
 
     /**
      * 创建解析器。
      *
      * @param defaultVersion 配置默认版本（非 null）
-     * @param mode 非法版本值处理模式（非 null）
+     * @param mode           非法版本值处理模式（非 null）
      */
     public ApiVersionResolver(ApiVersion defaultVersion, ApiVersionMode mode) {
         this.defaultVersion = Objects.requireNonNull(defaultVersion, "defaultVersion must not be null");
@@ -112,7 +113,7 @@ public final class ApiVersionResolver {
      * 按冻结优先级解析版本。
      *
      * @param headerVersion {@code X-App-Version} 请求头值，可为 null 或空白（表示未携带）
-     * @param path 请求路径，可为 null 或空白（表示未知路径）
+     * @param path          请求路径，可为 null 或空白（表示未知路径）
      * @return 解析结果，恒非 null
      * @throws ApiVersionRejectedException {@link ApiVersionMode#STRICT} 且请求头版本值非法时抛出
      */
@@ -132,7 +133,7 @@ public final class ApiVersionResolver {
      * 非法则按模式回退默认版本或抛出拒绝异常。
      *
      * @param headerVersion 请求头原文（非空白）
-     * @param path 请求路径，可为 null 或空白
+     * @param path          请求路径，可为 null 或空白
      * @return 以请求头或默认版本构成的解析结果
      * @throws ApiVersionRejectedException 严格模式且请求头版本值非法时抛出
      */
@@ -145,13 +146,13 @@ public final class ApiVersionResolver {
             if (mode == ApiVersionMode.STRICT) {
                 throw new ApiVersionRejectedException("illegal api version value: " + trimmed);
             }
-            LOG.debug("illegal api version header falls back to default version: header={}, default={}",
+            log.debug("illegal api version header falls back to default version: header={}, default={}",
                     trimmed, defaultVersion);
             return new ApiVersionResult(defaultVersion, ApiVersionSource.DEFAULT, defaultVersion.toString());
         }
         String pathSegment = findPathVersionSegment(path);
         if (StrKit.isNotBlank(pathSegment) && !ApiVersion.parse(pathSegment).equals(headerParsed)) {
-            LOG.debug("api version header differs from path segment, header wins: header={}, path={}",
+            log.debug("api version header differs from path segment, header wins: header={}, path={}",
                     headerParsed, pathSegment);
         }
         return new ApiVersionResult(headerParsed, ApiVersionSource.HEADER, trimmed);

@@ -1,5 +1,6 @@
 package io.ddd4j.sample.javalin.shiro;
 
+import java.util.Objects;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Guice;
@@ -394,7 +395,7 @@ class NativeAuthHttpTest {
             assertSame(injector, io.ddd4j.guice.context.GuiceContext.getInjector());
             String base = "http://127.0.0.1:" + live.app().port();
             var http = new Driver(base, Map.of());
-            assertFalse(http.request("POST", "/auth/login", Map.of("loginId", "zhangsan", "password", "pass123"), Map.of()).path("token").asText().isBlank());
+            assertFalse(StrKit.isBlank(http.request("POST", "/auth/login", Map.of("loginId", "zhangsan", "password", "pass123"), Map.of()).path("token").asText()));
         }
         assertSame(previous, io.ddd4j.core.util.SubjectKit.subjectProvider);
     }

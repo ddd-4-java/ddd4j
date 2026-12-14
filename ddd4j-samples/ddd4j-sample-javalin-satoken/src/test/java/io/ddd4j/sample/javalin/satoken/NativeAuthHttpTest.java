@@ -1,5 +1,6 @@
 package io.ddd4j.sample.javalin.satoken;
 
+import java.util.Objects;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.context.SaTokenContextForThreadLocal;
 
@@ -418,7 +419,7 @@ class NativeAuthHttpTest {
             assertEquals("10001", http.request("GET", "/auth/me", null, Map.of("ddd4j-token", token)).path("loginId").asText());
             assertSame(owner, io.ddd4j.core.util.SubjectKit.subjectProvider);
             assertSame(injector, io.ddd4j.guice.context.GuiceContext.getInjector());
-            assertFalse(http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText().isBlank());
+            assertFalse(StrKit.isBlank(http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText()));
         }
         assertSame(previous, io.ddd4j.core.util.SubjectKit.subjectProvider);
     }

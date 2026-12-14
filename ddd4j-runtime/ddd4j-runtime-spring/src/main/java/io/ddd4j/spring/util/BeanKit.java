@@ -33,7 +33,9 @@ import java.util.*;
  */
 @UtilityClass
 public class BeanKit {
-    /** \u53cd\u5c04\u521b\u5efa\u5bf9\u8c61\u5931\u8d25\u65f6\u4f7f\u7528\u7684\u8bca\u65ad\u6a21\u677f\u3002 */
+    /**
+     * 反射创建对象失败时使用的诊断模板。
+     */
     private final String REFLECT_ERROR = "反射获取转换对象异常";
     /**
      * 将 Map 中的属性写入目标对象。
@@ -51,9 +53,10 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u4e0b\u5212\u7ebf\u5217\u540d\u8f6c\u6362\u4e3a\u9a7c\u5cf0\u5b57\u6bb5\u540d\u3002
-     * @param columnName \u6570\u636e\u5e93\u5217\u540d
-     * @return \u9a7c\u5cf0\u5b57\u6bb5\u540d\uff1b\u8f93\u5165\u6ca1\u6709\u53ef\u7528\u7247\u6bb5\u65f6\u8fd4\u56de {@code null}
+     * 将下划线列名转换为驼峰字段名。
+     *
+     * @param columnName 数据库列名
+     * @return 驼峰字段名；输入没有可用片段时返回 {@code null}
      */
     public String changeColumnToFieldName(String columnName) {
         Objects.requireNonNull(columnName);
@@ -66,29 +69,32 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u5bf9\u8c61\u5c5e\u6027\u8f6c\u6362\u4e3a\u5305\u542b\u7a7a\u503c\u7684 Map\u3002
-     * @param obj \u5f85\u8f6c\u6362\u6216\u68c0\u67e5\u7684\u5bf9\u8c61
-     * @return \u8f6c\u6362\u540e\u7684\u5c5e\u6027 Map\uff1b\u6e90\u5bf9\u8c61\u4e3a\u7a7a\u65f6\u8fd4\u56de {@code null}
+     * 将对象属性转换为包含空值的 Map。
+     *
+     * @param obj 待转换或检查的对象
+     * @return 转换后的属性 Map；源对象为空时返回 {@code null}
      */
     public Map<String, Object> toMap(Object obj) {
         return toMap(obj, true, new String[0]);
     }
 
     /**
-     * \u5c06\u5bf9\u8c61\u975e\u7a7a\u5c5e\u6027\u8f6c\u6362\u4e3a Map\u3002
-     * @param obj \u5f85\u8f6c\u6362\u6216\u68c0\u67e5\u7684\u5bf9\u8c61
-     * @return \u8f6c\u6362\u540e\u7684\u5c5e\u6027 Map\uff1b\u6e90\u5bf9\u8c61\u4e3a\u7a7a\u65f6\u8fd4\u56de {@code null}
+     * 将对象非空属性转换为 Map。
+     *
+     * @param obj 待转换或检查的对象
+     * @return 转换后的属性 Map；源对象为空时返回 {@code null}
      */
     public Map<String, Object> toMapClean(Object obj) {
         return toMap(obj, false, new String[0]);
     }
 
     /**
-     * \u6309\u7a7a\u503c\u548c\u5ffd\u7565\u5b57\u6bb5\u8bbe\u7f6e\u5c06\u5bf9\u8c61\u8f6c\u6362\u4e3a Map\u3002
-     * @param obj \u5f85\u8f6c\u6362\u6216\u68c0\u67e5\u7684\u5bf9\u8c61
-     * @param withNull \u662f\u5426\u5305\u542b\u7a7a\u503c
-     * @param ignoreFields \u8981\u5ffd\u7565\u7684\u5b57\u6bb5\u540d
-     * @return \u8f6c\u6362\u540e\u7684\u5c5e\u6027 Map\uff1b\u6e90\u5bf9\u8c61\u4e3a\u7a7a\u65f6\u8fd4\u56de {@code null}
+     * 按空值和忽略字段设置将对象转换为 Map。
+     *
+     * @param obj          待转换或检查的对象
+     * @param withNull     是否包含空值
+     * @param ignoreFields 要忽略的字段名
+     * @return 转换后的属性 Map；源对象为空时返回 {@code null}
      */
     public Map<String, Object> toMap(Object obj, boolean withNull, String... ignoreFields) {
         if (Objects.isNull(obj)) {
@@ -105,10 +111,11 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u5c5e\u6027 Map \u5217\u8868\u8f6c\u6362\u5e76\u8ffd\u52a0\u5230\u76ee\u6807\u5bf9\u8c61\u5217\u8868\u3002
-     * @param mapList \u5c5e\u6027 Map \u5217\u8868
-     * @param objectList \u63a5\u6536\u8f6c\u6362\u7ed3\u679c\u7684\u5217\u8868
-     * @param clazz \u5f85\u5b9e\u4f8b\u5316\u7684\u7c7b\u578b
+     * 将属性 Map 列表转换并追加到目标对象列表。
+     *
+     * @param mapList    属性 Map 列表
+     * @param objectList 接收转换结果的列表
+     * @param clazz      待实例化的类型
      */
     public void mapsToObjects(List<Map<String, Object>> mapList, List objectList, Class clazz) {
         if (Objects.nonNull(mapList) && !mapList.isEmpty() && Objects.nonNull(objectList)) {
@@ -124,10 +131,11 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u6e90\u5bf9\u8c61\u5217\u8868\u590d\u5236\u5e76\u8ffd\u52a0\u5230\u76ee\u6807\u5bf9\u8c61\u5217\u8868\u3002
-     * @param sourceList \u6e90\u5bf9\u8c61\u96c6\u5408
-     * @param targetList \u63a5\u6536\u590d\u5236\u7ed3\u679c\u7684\u5217\u8868
-     * @param targetClass \u76ee\u6807\u7c7b\u578b
+     * 将源对象列表复制并追加到目标对象列表。
+     *
+     * @param sourceList  源对象集合
+     * @param targetList  接收复制结果的列表
+     * @param targetClass 目标类型
      */
     public void objectsToObjects(List sourceList, List targetList, Class targetClass) {
         if (Objects.nonNull(sourceList) && !sourceList.isEmpty() && Objects.nonNull(targetList)) {
@@ -144,39 +152,43 @@ public class BeanKit {
     }
 
     /**
-     * \u4f7f\u7528\u9017\u53f7\u8fde\u63a5\u5b57\u7b26\u4e32\u5217\u8868\u3002
-     * @param list \u5f85\u8fde\u63a5\u7684\u5b57\u7b26\u4e32\u5217\u8868
-     * @return \u8f6c\u6362\u540e\u7684\u5b57\u7b26\u4e32
+     * 使用逗号连接字符串列表。
+     *
+     * @param list 待连接的字符串列表
+     * @return 转换后的字符串
      */
     public String listToString(List<String> list) {
         return io.ddd4j.kit.lang.BeanKit.listToString(list);
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u5206\u9694\u7b26\u8fde\u63a5\u5b57\u7b26\u4e32\u5217\u8868\u3002
-     * @param list \u5f85\u8fde\u63a5\u7684\u5b57\u7b26\u4e32\u5217\u8868
-     * @param separator \u5143\u7d20\u5206\u9694\u7b26
-     * @return \u8f6c\u6362\u540e\u7684\u5b57\u7b26\u4e32
+     * 使用指定分隔符连接字符串列表。
+     *
+     * @param list      待连接的字符串列表
+     * @param separator 元素分隔符
+     * @return 转换后的字符串
      */
     public String listToString(List<String> list, String separator) {
         return io.ddd4j.kit.lang.BeanKit.listToString(list, separator);
     }
 
     /**
-     * \u4f7f\u7528\u5206\u9694\u7b26\u548c\u5305\u56f4\u5b57\u7b26\u8fde\u63a5\u5b57\u7b26\u4e32\u5217\u8868\u3002
-     * @param list \u5f85\u8fde\u63a5\u7684\u5b57\u7b26\u4e32\u5217\u8868
-     * @param separator \u5143\u7d20\u5206\u9694\u7b26
-     * @param surround \u6bcf\u4e2a\u5143\u7d20\u7684\u5305\u56f4\u5b57\u7b26\u4e32
-     * @return \u8f6c\u6362\u540e\u7684\u5b57\u7b26\u4e32
+     * 使用分隔符和包围字符连接字符串列表。
+     *
+     * @param list      待连接的字符串列表
+     * @param separator 元素分隔符
+     * @param surround  每个元素的包围字符串
+     * @return 转换后的字符串
      */
     public String listToString(List<String> list, String separator, String surround) {
         return io.ddd4j.kit.lang.BeanKit.listToString(list, separator, surround);
     }
 
     /**
-     * \u901a\u8fc7\u65e0\u53c2\u6784\u9020\u5668\u521b\u5efa\u6307\u5b9a\u7c7b\u578b\u7684\u5b9e\u4f8b\u3002
-     * @param clazz \u5f85\u5b9e\u4f8b\u5316\u7684\u7c7b\u578b
-     * @return \u65b0\u521b\u5efa\u7684\u5b9e\u4f8b
+     * 通过无参构造器创建指定类型的实例。
+     *
+     * @param clazz 待实例化的类型
+     * @return 新创建的实例
      */
     public Object gainInstanceByReflect(Class clazz) {
         String className = clazz.getName();
@@ -184,9 +196,10 @@ public class BeanKit {
     }
 
     /**
-     * \u6839\u636e\u7c7b\u540d\u52a0\u8f7d\u7c7b\u578b\u5e76\u8c03\u7528\u6784\u9020\u5668\u5efa\u7acb\u5bf9\u8c61\u3002
-     * @param className \u5f53\u524d\u51c6\u5907\u52a0\u8f7d\u6216\u521b\u5efa\u7684\u7c7b\u540d
-     * @return \u901a\u8fc7\u53cd\u5c04\u521b\u5efa\u7684\u5b9e\u4f8b
+     * 根据类名加载类型并调用构造器建立对象。
+     *
+     * @param className 当前准备加载或创建的类名
+     * @return 通过反射创建的实例
      */
     private Object gainInstanceByReflect(String className) {
         Object target = null;
@@ -201,31 +214,34 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u6e90\u5bf9\u8c61\u5c5e\u6027\u590d\u5236\u5230\u76ee\u6807\u5bf9\u8c61\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
+     * 将源对象属性复制到目标对象。
+     *
+     * @param source 源对象
+     * @param target 目标对象或目标类型
      */
     public void objectToObject(Object source, Object target) {
         objectToObject(source, target, false, true, true);
     }
 
     /**
-     * \u6309\u7a7a\u503c\u7b56\u7565\u590d\u5236\u5bf9\u8c61\u5c5e\u6027\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @param ignoreNull \u662f\u5426\u8df3\u8fc7\u6e90\u5bf9\u8c61\u7684\u7a7a\u5c5e\u6027
+     * 按空值策略复制对象属性。
+     *
+     * @param source     源对象
+     * @param target     目标对象或目标类型
+     * @param ignoreNull 是否跳过源对象的空属性
      */
     public void objectToObject(Object source, Object target, boolean ignoreNull) {
         objectToObject(source, target, ignoreNull, false, false);
     }
 
     /**
-     * \u6309\u7a7a\u503c\u53ca\u5ba1\u8ba1\u5b57\u6bb5\u7b56\u7565\u590d\u5236\u5bf9\u8c61\u5c5e\u6027\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @param ignoreNull \u662f\u5426\u8df3\u8fc7\u6e90\u5bf9\u8c61\u7684\u7a7a\u5c5e\u6027
-     * @param withCreateInfo \u662f\u5426\u590d\u5236\u521b\u5efa\u5ba1\u8ba1\u5b57\u6bb5
-     * @param withUpdateInfo \u662f\u5426\u590d\u5236\u66f4\u65b0\u5ba1\u8ba1\u5b57\u6bb5
+     * 按空值及审计字段策略复制对象属性。
+     *
+     * @param source         源对象
+     * @param target         目标对象或目标类型
+     * @param ignoreNull     是否跳过源对象的空属性
+     * @param withCreateInfo 是否复制创建审计字段
+     * @param withUpdateInfo 是否复制更新审计字段
      */
     public void objectToObject(Object source, Object target, boolean ignoreNull, boolean withCreateInfo, boolean withUpdateInfo) {
         if (Objects.nonNull(source) && Objects.nonNull(target)) {
@@ -252,9 +268,10 @@ public class BeanKit {
     }
 
     /**
-     * \u6536\u96c6\u6e90 Bean \u4e2d\u7f3a\u5c11\u503c\u6216\u914d\u7f6e\u5ffd\u7565\u7684\u5c5e\u6027\u540d\u3002
-     * @param source \u9700\u8981\u8bfb\u53d6\u5c5e\u6027\u7684\u6e90 Bean
-     * @param ignorePropertiesList \u8c03\u7528\u65b9\u6307\u5b9a\u7684\u4e0d\u53c2\u4e0e\u6620\u5c04\u7684\u5c5e\u6027\u540d
+     * 收集源 Bean 中缺少值或配置忽略的属性名。
+     *
+     * @param source               需要读取属性的源 Bean
+     * @param ignorePropertiesList 调用方指定的不参与映射的属性名
      */
     private void ignoreNull(Object source, List<String> ignorePropertiesList) {
         Field[] fields = source.getClass().getDeclaredFields();
@@ -277,11 +294,12 @@ public class BeanKit {
     }
 
     /**
-     * \u6309\u66f4\u65b0\u6a21\u5f0f\u548c\u7a7a\u503c\u7b56\u7565\u590d\u5236\u5bf9\u8c61\u5c5e\u6027\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @param ignoreNull \u662f\u5426\u8df3\u8fc7\u6e90\u5bf9\u8c61\u7684\u7a7a\u5c5e\u6027
-     * @param isUpdate \u662f\u5426\u6309\u66f4\u65b0\u6a21\u5f0f\u590d\u5236
+     * 按更新模式和空值策略复制对象属性。
+     *
+     * @param source     源对象
+     * @param target     目标对象或目标类型
+     * @param ignoreNull 是否跳过源对象的空属性
+     * @param isUpdate   是否按更新模式复制
      */
     public void objectToObject(Object source, Object target, boolean ignoreNull, boolean isUpdate) {
         objectToObject(source, target, ignoreNull, !isUpdate, true);
@@ -317,12 +335,13 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u5bf9\u8c61\u8f6c\u6362\u4e3a\u6307\u5b9a\u7c7b\u578b\uff0c\u5ffd\u7565\u6e90\u5bf9\u8c61\u7684\u7a7a\u5c5e\u6027\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param <Q> \u7c7b\u578b\u53c2\u6570
-     * @param q \u5f85\u8f6c\u6362\u7684\u6e90\u5bf9\u8c61
-     * @param targetClass \u76ee\u6807\u7c7b\u578b
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\uff1b\u6e90\u5bf9\u8c61\u4e3a\u7a7a\u65f6\u8fd4\u56de {@code null}
+     * 将对象转换为指定类型，忽略源对象的空属性。
+     *
+     * @param <T>         类型参数
+     * @param <Q>         类型参数
+     * @param q           待转换的源对象
+     * @param targetClass 目标类型
+     * @return 转换或复制后的目标对象；源对象为空时返回 {@code null}
      */
     public <T, Q> T of(Q q, Class<T> targetClass) {
         if (Objects.isNull(q)) {
@@ -353,12 +372,13 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u6e90\u5bf9\u8c61\u5217\u8868\u8f6c\u6362\u4e3a\u76ee\u6807\u7c7b\u578b\u5217\u8868\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param <Q> \u7c7b\u578b\u53c2\u6570
-     * @param sources \u5f85\u8f6c\u6362\u7684\u6e90\u5217\u8868
-     * @param targetClass \u76ee\u6807\u7c7b\u578b
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\u5217\u8868\uff1b\u6e90\u96c6\u5408\u4e3a\u7a7a\u65f6\u9075\u5faa\u5bf9\u5e94\u65b9\u6cd5\u7684\u8fd4\u56de\u7ea6\u5b9a
+     * 将源对象列表转换为目标类型列表。
+     *
+     * @param <T>         类型参数
+     * @param <Q>         类型参数
+     * @param sources     待转换的源列表
+     * @param targetClass 目标类型
+     * @return 转换或复制后的目标对象列表；源集合为空时遵循对应方法的返回约定
      */
     public <T, Q> List<T> ofList(List<Q> sources, Class<T> targetClass) {
         if (Objects.isNull(sources) || sources.isEmpty()) {
@@ -371,11 +391,12 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u5c5e\u6027 Map \u5217\u8868\u8f6c\u6362\u4e3a\u76ee\u6807\u7c7b\u578b\u5217\u8868\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param sources \u5f85\u8f6c\u6362\u7684\u6e90\u5217\u8868
-     * @param targetClass \u76ee\u6807\u7c7b\u578b
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\u5217\u8868\uff1b\u6e90\u96c6\u5408\u4e3a\u7a7a\u65f6\u9075\u5faa\u5bf9\u5e94\u65b9\u6cd5\u7684\u8fd4\u56de\u7ea6\u5b9a
+     * 将属性 Map 列表转换为目标类型列表。
+     *
+     * @param <T>         类型参数
+     * @param sources     待转换的源列表
+     * @param targetClass 目标类型
+     * @return 转换或复制后的目标对象列表；源集合为空时遵循对应方法的返回约定
      */
     public <T> List<T> ofMapList(List<Map<String, Object>> sources, Class<T> targetClass) {
         if (Objects.isNull(sources) || sources.isEmpty()) {
@@ -388,9 +409,10 @@ public class BeanKit {
     }
 
     /**
-     * \u83b7\u53d6\u6e90\u5bf9\u8c61\u4e2d\u503c\u4e3a null \u7684\u5c5e\u6027\u540d\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @return \u503c\u4e3a\u7a7a\u7684\u5c5e\u6027\u540d\u6570\u7ec4
+     * 获取源对象中值为 null 的属性名。
+     *
+     * @param source 源对象
+     * @return 值为空的属性名数组
      */
     public String[] getNullPropertyNames(Object source) {
         BeanWrapper src = new BeanWrapperImpl(source);
@@ -412,9 +434,10 @@ public class BeanKit {
     }
 
     /**
-     * \u590d\u5236\u5bf9\u8c61\u6216\u96c6\u5408\u4e2d\u7684\u975e\u7a7a\u5c5e\u6027\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
+     * 复制对象或集合中的非空属性。
+     *
+     * @param source 源对象
+     * @param target 目标对象或目标类型
      */
     public void copy(Object source, Object target) {
         if (!isEmpty(source) && !isEmpty(target)) {
@@ -434,23 +457,25 @@ public class BeanKit {
     }
 
     /**
-     * \u590d\u5236\u6e90\u5bf9\u8c61\u5e76\u521b\u5efa\u76ee\u6807\u7c7b\u578b\u5b9e\u4f8b\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\uff1b\u6e90\u5bf9\u8c61\u4e3a\u7a7a\u65f6\u8fd4\u56de {@code null}
+     * 复制源对象并创建目标类型实例。
+     *
+     * @param <T>    类型参数
+     * @param source 源对象
+     * @param target 目标对象或目标类型
+     * @return 转换或复制后的目标对象；源对象为空时返回 {@code null}
      */
     public <T> T copy(Object source, Class<T> target) {
         return copy(source, target, (Class) null);
     }
 
     /**
-     * \u590d\u5236\u6e90\u5bf9\u8c61\u5e76\u5728\u6307\u5b9a\u7236\u7c7b\u578b\u8fb9\u754c\u505c\u6b62\u5c5e\u6027\u590d\u5236\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @param targetSuper \u5c5e\u6027\u590d\u5236\u505c\u6b62\u7684\u7236\u7c7b\u578b
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\uff1b\u6e90\u5bf9\u8c61\u4e3a\u7a7a\u65f6\u8fd4\u56de {@code null}
+     * 复制源对象并在指定父类型边界停止属性复制。
+     *
+     * @param <T>         类型参数
+     * @param source      源对象
+     * @param target      目标对象或目标类型
+     * @param targetSuper 属性复制停止的父类型
+     * @return 转换或复制后的目标对象；源对象为空时返回 {@code null}
      */
     public <T> T copy(Object source, Class<T> target, Class<?> targetSuper) {
         if (Objects.isNull(source)) {
@@ -470,11 +495,12 @@ public class BeanKit {
     }
 
     /**
-     * \u9010\u9879\u590d\u5236\u96c6\u5408\u5e76\u521b\u5efa\u76ee\u6807\u7c7b\u578b\u5b9e\u4f8b\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param sourceList \u6e90\u5bf9\u8c61\u96c6\u5408
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\u5217\u8868\uff1b\u6e90\u96c6\u5408\u4e3a\u7a7a\u65f6\u9075\u5faa\u5bf9\u5e94\u65b9\u6cd5\u7684\u8fd4\u56de\u7ea6\u5b9a
+     * 逐项复制集合并创建目标类型实例。
+     *
+     * @param <T>        类型参数
+     * @param sourceList 源对象集合
+     * @param target     目标对象或目标类型
+     * @return 转换或复制后的目标对象列表；源集合为空时遵循对应方法的返回约定
      */
     public <T> List<T> copy(Collection<?> sourceList, Class<T> target) {
         if (Objects.isNull(sourceList)) {
@@ -500,12 +526,13 @@ public class BeanKit {
     }
 
     /**
-     * \u590d\u5236\u6e90\u5bf9\u8c61\u5e76\u5ffd\u7565\u6307\u5b9a\u5c5e\u6027\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @param ignoreProperties \u8981\u5ffd\u7565\u7684\u5c5e\u6027\u540d
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\uff1b\u6e90\u5bf9\u8c61\u4e3a\u7a7a\u65f6\u8fd4\u56de {@code null}
+     * 复制源对象并忽略指定属性。
+     *
+     * @param <T>              类型参数
+     * @param source           源对象
+     * @param target           目标对象或目标类型
+     * @param ignoreProperties 要忽略的属性名
+     * @return 转换或复制后的目标对象；源对象为空时返回 {@code null}
      */
     public <T> T copy(Object source, Class<T> target, String... ignoreProperties) {
         if (Objects.isNull(source)) {
@@ -525,12 +552,13 @@ public class BeanKit {
     }
 
     /**
-     * \u9010\u9879\u590d\u5236\u96c6\u5408\u5e76\u5ffd\u7565\u6307\u5b9a\u5c5e\u6027\u3002
-     * @param <T> \u7c7b\u578b\u53c2\u6570
-     * @param sourceList \u6e90\u5bf9\u8c61\u96c6\u5408
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @param ignoreProperties \u8981\u5ffd\u7565\u7684\u5c5e\u6027\u540d
-     * @return \u8f6c\u6362\u6216\u590d\u5236\u540e\u7684\u76ee\u6807\u5bf9\u8c61\u5217\u8868\uff1b\u6e90\u96c6\u5408\u4e3a\u7a7a\u65f6\u9075\u5faa\u5bf9\u5e94\u65b9\u6cd5\u7684\u8fd4\u56de\u7ea6\u5b9a
+     * 逐项复制集合并忽略指定属性。
+     *
+     * @param <T>              类型参数
+     * @param sourceList       源对象集合
+     * @param target           目标对象或目标类型
+     * @param ignoreProperties 要忽略的属性名
+     * @return 转换或复制后的目标对象列表；源集合为空时遵循对应方法的返回约定
      */
     public <T> List<T> copy(Collection<?> sourceList, Class<T> target, String... ignoreProperties) {
         if (Objects.isNull(sourceList)) {
@@ -554,11 +582,12 @@ public class BeanKit {
     }
 
     /**
-     * \u5c06\u6e90\u5bf9\u8c61\u5c5e\u6027\u5199\u5165\u76ee\u6807 Map\u3002
-     * @param source \u6e90\u5bf9\u8c61
-     * @param target \u76ee\u6807\u5bf9\u8c61\u6216\u76ee\u6807\u7c7b\u578b
-     * @param withNull \u662f\u5426\u5305\u542b\u7a7a\u503c
-     * @param ignoredFieldCol \u8981\u5ffd\u7565\u7684\u5b57\u6bb5\u540d
+     * 将源对象属性写入目标 Map。
+     *
+     * @param source          源对象
+     * @param target          目标对象或目标类型
+     * @param withNull        是否包含空值
+     * @param ignoredFieldCol 要忽略的字段名
      */
     public void toMap(Object source, Map target, boolean withNull, String... ignoredFieldCol) {
         if (Objects.isNull(source)) {
@@ -611,9 +640,10 @@ public class BeanKit {
     }
 
     /**
-     * \u5224\u65ad\u5bf9\u8c61\u3001\u5bb9\u5668\u6216\u6587\u672c\u662f\u5426\u4e3a\u7a7a\u3002
-     * @param obj \u5f85\u8f6c\u6362\u6216\u68c0\u67e5\u7684\u5bf9\u8c61
-     * @return \u5bf9\u8c61\u662f\u5426\u4e3a\u7a7a
+     * 判断对象、容器或文本是否为空。
+     *
+     * @param obj 待转换或检查的对象
+     * @return 对象是否为空
      */
     protected boolean isEmpty(Object obj) {
         if (obj instanceof Optional<?>) {

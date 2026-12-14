@@ -1,5 +1,7 @@
 package io.ddd4j.sample.micronaut.shiro;
 
+import lombok.extern.slf4j.Slf4j;
+import java.util.Objects;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.sample.order.testkit.SampleHttpTransport;
 import io.micronaut.context.ApplicationContext;
@@ -39,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 原生 HTTP/会话/订单验证；观测器只读线程状态，绝不清理所测状态。
  */
 @Testcontainers
+@Slf4j
 class NativeAuthHttpTest {
     /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
     @Container
@@ -275,7 +278,7 @@ class NativeAuthHttpTest {
             assertTrue(FINISHED.contains(observation), "the exact disconnected route completed native cleanup");
             assertFalse(CLEAN.contains(false), "native and ddd4j state clean on actual server thread");
             assertFalse(THREADS.isEmpty());
-            System.out.println("S04 shiro server lifecycle observations=" + CLEAN.size() + " threads=" + new java.util.TreeSet<>(THREADS));
+            log.info("S04 shiro server lifecycle observations=" + CLEAN.size() + " threads=" + new java.util.TreeSet<>(THREADS));
         }
         assertFalse(CLEAN.contains(false), "all server-thread restoration observations remain clean after Context closes");
         assertSame(previousData, io.ddd4j.core.util.SubjectKit.getDataProvider());

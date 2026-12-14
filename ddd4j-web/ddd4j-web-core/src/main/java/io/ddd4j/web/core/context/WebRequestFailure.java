@@ -14,9 +14,8 @@
  */
 package io.ddd4j.web.core.context;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Objects;
 
@@ -25,17 +24,39 @@ import java.util.Objects;
  */
 public final class WebRequestFailure {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u5f53\u524d HTTP \u8bf7\u6c42\u7684\u65b9\u6cd5\u3002 */
+    /**
+     * 当前 HTTP 请求的方法。
+     */
     private final String method;
 
-    /** \u5f53\u524d\u6846\u67b6\u89e3\u6790\u51fa\u7684\u8bf7\u6c42\u8def\u5f84\u3002 */
+    /**
+     * 当前框架解析出的请求路径。
+     */
     private final String path;
 
-    /** \u5bfc\u81f4\u5f53\u524d\u8bf7\u6c42\u65e0\u6cd5\u6b63\u5e38\u5b8c\u6210\u7684\u539f\u59cb\u5f02\u5e38\u3002 */
+    /**
+     * 导致当前请求无法正常完成的原始异常。
+     */
     private final Throwable cause;
+
+    /**
+     * 创建请求失败记录。
+     *
+     * @param method HTTP 方法
+     * @param path   请求路径
+     * @param cause  原始异常
+     */
+    @JsonCreator()
+    public WebRequestFailure(@JsonProperty("method") String method, @JsonProperty("path") String path, @JsonProperty("cause") Throwable cause) {
+        this.method = method;
+        this.path = path;
+        this.cause = cause;
+    }
 
     /**
      * 返回异常原因。
@@ -65,20 +86,6 @@ public final class WebRequestFailure {
 
     public String getPath() {
         return path;
-    }
-
-    /**
-     * 创建请求失败记录。
-     *
-     * @param method HTTP 方法
-     * @param path 请求路径
-     * @param cause 原始异常
-     */
-    @JsonCreator()
-    public WebRequestFailure(@JsonProperty("method") String method, @JsonProperty("path") String path, @JsonProperty("cause") Throwable cause) {
-        this.method = method;
-        this.path = path;
-        this.cause = cause;
     }
 
     /**

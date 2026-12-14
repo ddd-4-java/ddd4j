@@ -14,9 +14,9 @@
  */
 package io.ddd4j.data.jpa.crypto;
 
-import io.ddd4j.data.crypto.strategy.CryptoStrategy;
 import io.ddd4j.data.crypto.annotation.EncryptField;
 import io.ddd4j.data.crypto.handler.Ddd4jFieldCryptoHandler;
+import io.ddd4j.data.crypto.strategy.CryptoStrategy;
 import io.ddd4j.kit.lang.StrKit;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PrePersist;
@@ -34,20 +34,20 @@ import java.util.ServiceLoader;
  *
  * <p>满足等保数据加密要求：SM4 对称加密 + SM3 摘要签名。</p>
  *
- * <h2>加解密 Handler 的获取</h2>
+ * <p><b>加解密 Handler 的获取</b></p>
  * <p>JPA 规范要求 {@code @EntityListeners} 监听器由 ORM 以<b>无参构造</b>实例化，
  * 无法通过构造器注入 {@link CryptoStrategy}。本监听器在无参构造时通过
  * {@link ServiceLoader} 延迟发现 {@link CryptoStrategy} 实现；若发现多个则取第一个，
  * 若未发现则加解密静默跳过（与无加密场景兼容）。</p>
  *
- * <pre>{@code
- * @Entity
- * @EntityListeners(JpaEncryptFieldListener.class)
+ * <pre><code>
+ * &#64;Entity
+ * &#64;EntityListeners(JpaEncryptFieldListener.class)
  * public class UserEntity {
- *     @EncryptField
+ *     &#64;EncryptField
  *     private String phone;
  * }
- * }</pre>
+ * </code></pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0
@@ -61,33 +61,70 @@ public class JpaEncryptFieldListener {
      */
     private static volatile Ddd4jFieldCryptoHandler cachedHandler;
 
-    /** \u5728\u5b9e\u4f53\u56de\u8c03\u4e2d\u5904\u7406\u9700\u8981\u52a0\u89e3\u5bc6\u7684\u5b57\u6bb5\u3002 */
+    /**
+     * 在实体回调中处理需要加解密的字段。
+     */
     private final Ddd4jFieldCryptoHandler fieldCryptoHandler;
 
-    /** \u901a\u8fc7 ServiceLoader \u53d1\u73b0\u52a0\u89e3\u5bc6\u7b56\u7565\u3002 */
+    /**
+     * 通过 ServiceLoader 发现加解密策略。
+     */
     public JpaEncryptFieldListener() {
         this.fieldCryptoHandler = resolveHandler();
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u52a0\u89e3\u5bc6\u7b56\u7565\u521b\u5efa\u76d1\u542c\u5668\u3002
-     * @param cryptoStrategy \u52a0\u89e3\u5bc6\u7b56\u7565
+     * 使用指定加解密策略创建监听器。
+     *
+     * @param cryptoStrategy 加解密策略
      */
     public JpaEncryptFieldListener(CryptoStrategy cryptoStrategy) {
         this.fieldCryptoHandler = new Ddd4jFieldCryptoHandler(cryptoStrategy);
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u5b57\u6bb5\u52a0\u89e3\u5bc6\u5904\u7406\u5668\u521b\u5efa\u76d1\u542c\u5668\u3002
-     * @param fieldCryptoHandler \u5b57\u6bb5\u52a0\u89e3\u5bc6\u5904\u7406\u5668
+     * 使用指定字段加解密处理器创建监听器。
+     *
+     * @param fieldCryptoHandler 字段加解密处理器
      */
     public JpaEncryptFieldListener(Ddd4jFieldCryptoHandler fieldCryptoHandler) {
         this.fieldCryptoHandler = fieldCryptoHandler;
     }
 
     /**
-     * \u6301\u4e45\u5316\u524d\u52a0\u5bc6\u5df2\u6807\u6ce8\u7684\u5b57\u6bb5\u3002
-     * @param entity \u5f85\u6301\u4e45\u5316\u5b9e\u4f53
+     * 通过 {@link ServiceLoader} 延迟发现 {@link CryptoStrategy} 实现。
+     *
+     * <p>首次调用时扫描 classpath，结果缓存在 {@link #cachedHandler}。
+     * 未发现任何实现时返回 {@code null}（加解密静默跳过）。</p>
+     *
+     * @return 加解密 Handler；未配置 {@link CryptoStrategy} 时返回 {@code null}
+     */
+    private static Ddd4jFieldCryptoHandler resolveHandler() {
+        if (Objects.isNull(cachedHandler)) {
+            synchronized (JpaEncryptFieldListener.class) {
+                if (Objects.isNull(cachedHandler)) {
+                    ServiceLoader<CryptoStrategy> loader = ServiceLoader.load(CryptoStrategy.class);
+                    CryptoStrategy strategy = null;
+                    for (CryptoStrategy candidate : loader) {
+                        strategy = candidate;
+                        log.info("Discovered CryptoStrategy via ServiceLoader: {}", candidate.getClass().getName());
+                        break;
+                    }
+                    cachedHandler = Objects.nonNull(strategy) ? new Ddd4jFieldCryptoHandler(strategy) : null;
+                    if (Objects.isNull(cachedHandler)) {
+                        log.warn("No CryptoStrategy found via ServiceLoader; @EncryptField will be skipped. " +
+                                "Register a CryptoStrategy implementation in META-INF/services/ to enable encryption.");
+                    }
+                }
+            }
+        }
+        return cachedHandler;
+    }
+
+    /**
+     * 持久化前加密已标注的字段。
+     *
+     * @param entity 待持久化实体
      */
     @PrePersist
     public void prePersist(Object entity) {
@@ -95,8 +132,9 @@ public class JpaEncryptFieldListener {
     }
 
     /**
-     * \u66f4\u65b0\u524d\u52a0\u5bc6\u5df2\u6807\u6ce8\u7684\u5b57\u6bb5\u3002
-     * @param entity \u5f85\u66f4\u65b0\u5b9e\u4f53
+     * 更新前加密已标注的字段。
+     *
+     * @param entity 待更新实体
      */
     @PreUpdate
     public void preUpdate(Object entity) {
@@ -104,8 +142,9 @@ public class JpaEncryptFieldListener {
     }
 
     /**
-     * \u52a0\u8f7d\u540e\u89e3\u5bc6\u5df2\u6807\u6ce8\u7684\u5b57\u6bb5\u3002
-     * @param entity \u5df2\u52a0\u8f7d\u5b9e\u4f53
+     * 加载后解密已标注的字段。
+     *
+     * @param entity 已加载实体
      */
     @PostLoad
     public void postLoad(Object entity) {
@@ -113,8 +152,9 @@ public class JpaEncryptFieldListener {
     }
 
     /**
-     * \u5728\u5199\u5165\u56de\u8c03\u4e2d\u52a0\u5bc6\u5b9e\u4f53\u58f0\u660e\u9700\u8981\u4fdd\u62a4\u7684\u5b57\u6bb5\u3002
-     * @param entity \u5f53\u524d JPA \u56de\u8c03\u5904\u7406\u7684\u5b9e\u4f53
+     * 在写入回调中加密实体声明需要保护的字段。
+     *
+     * @param entity 当前 JPA 回调处理的实体
      */
     private void encryptFields(Object entity) {
         if (Objects.isNull(fieldCryptoHandler)) {
@@ -136,8 +176,9 @@ public class JpaEncryptFieldListener {
     }
 
     /**
-     * \u5728\u8bfb\u53d6\u56de\u8c03\u4e2d\u89e3\u5bc6\u5b9e\u4f53\u58f0\u660e\u9700\u8981\u4fdd\u62a4\u7684\u5b57\u6bb5\u3002
-     * @param entity \u5f53\u524d JPA \u56de\u8c03\u5904\u7406\u7684\u5b9e\u4f53
+     * 在读取回调中解密实体声明需要保护的字段。
+     *
+     * @param entity 当前 JPA 回调处理的实体
      */
     private void decryptFields(Object entity) {
         if (Objects.isNull(fieldCryptoHandler)) {
@@ -171,35 +212,5 @@ public class JpaEncryptFieldListener {
         return FieldUtils.getAllFieldsList(clazz).stream()
                 .filter(field -> Objects.nonNull(field.getAnnotation(EncryptField.class)))
                 .toList();
-    }
-
-    /**
-     * 通过 {@link ServiceLoader} 延迟发现 {@link CryptoStrategy} 实现。
-     *
-     * <p>首次调用时扫描 classpath，结果缓存在 {@link #cachedHandler}。
-     * 未发现任何实现时返回 {@code null}（加解密静默跳过）。</p>
-     *
-     * @return 加解密 Handler；未配置 {@link CryptoStrategy} 时返回 {@code null}
-     */
-    private static Ddd4jFieldCryptoHandler resolveHandler() {
-        if (Objects.isNull(cachedHandler)) {
-            synchronized (JpaEncryptFieldListener.class) {
-                if (Objects.isNull(cachedHandler)) {
-                    ServiceLoader<CryptoStrategy> loader = ServiceLoader.load(CryptoStrategy.class);
-                    CryptoStrategy strategy = null;
-                    for (CryptoStrategy candidate : loader) {
-                        strategy = candidate;
-                        log.info("Discovered CryptoStrategy via ServiceLoader: {}", candidate.getClass().getName());
-                        break;
-                    }
-                    cachedHandler = Objects.nonNull(strategy) ? new Ddd4jFieldCryptoHandler(strategy) : null;
-                    if (Objects.isNull(cachedHandler)) {
-                        log.warn("No CryptoStrategy found via ServiceLoader; @EncryptField will be skipped. " +
-                                "Register a CryptoStrategy implementation in META-INF/services/ to enable encryption.");
-                    }
-                }
-            }
-        }
-        return cachedHandler;
     }
 }

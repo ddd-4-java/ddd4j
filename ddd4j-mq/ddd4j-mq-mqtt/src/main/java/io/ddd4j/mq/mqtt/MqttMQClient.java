@@ -47,13 +47,21 @@ import java.util.function.Consumer;
 @Slf4j(topic = "### DDD4J-MQ : MqttMQClient ###")
 public class MqttMQClient implements MQClient {
 
-    /** \u5f53\u524d\u6d88\u606f\u4ee3\u7406\u5ba2\u6237\u7aef\u4f7f\u7528\u7684\u8fde\u63a5\u548c\u8ba2\u9605\u914d\u7f6e\u3002 */
+    /**
+     * 当前消息代理客户端使用的连接和订阅配置。
+     */
     private final MqttMQProperties properties;
-    /** \u6301\u6709\u5f53\u524d\u5df2\u521b\u5efa\u4e14\u53ef\u7528\u7684\u539f\u751f\u6d88\u606f\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 持有当前已创建且可用的原生消息客户端。
+     */
     private final AtomicReference<org.eclipse.paho.client.mqttv3.MqttClient> clientRef = new AtomicReference<>();
-    /** \u534f\u8c03\u6d88\u606f\u5ba2\u6237\u7aef\u542f\u52a8\u3001\u521d\u59cb\u5316\u548c\u5173\u95ed\u7684\u751f\u547d\u5468\u671f\u3002 */
+    /**
+     * 协调消息客户端启动、初始化和关闭的生命周期。
+     */
     private final MQClientLifecycle lifecycle = new MQClientLifecycle();
-    /** \u7ec4\u4ef6\u7684\u542f\u52a8\u72b6\u6001\u548c\u542f\u52a8\u5931\u8d25\u8bca\u65ad\u4fe1\u606f\u3002 */
+    /**
+     * 组件的启动状态和启动失败诊断信息。
+     */
     private final MQStartupStatus startupStatus = new MQStartupStatus("mqtt");
 
     /**
@@ -78,9 +86,10 @@ public class MqttMQClient implements MQClient {
     }
 
     /**
-     * \u53d6\u6d88\u6307\u5b9a\u4e3b\u9898\u7684 MQTT \u8ba2\u9605\uff0c\u5e76\u5904\u7406\u539f\u751f\u5ba2\u6237\u7aef\u629b\u51fa\u7684\u5f02\u5e38\u3002
-     * @param client \u5f53\u524d\u4f7f\u7528\u7684\u539f\u751f\u4ee3\u7406\u6216 Redis \u5ba2\u6237\u7aef
-     * @param topic \u8981\u53d1\u5e03\u3001\u8ba2\u9605\u6216\u53d6\u6d88\u8ba2\u9605\u7684\u4ee3\u7406\u4e3b\u9898
+     * 取消指定主题的 MQTT 订阅，并处理原生客户端抛出的异常。
+     *
+     * @param client 当前使用的原生代理或 Redis 客户端
+     * @param topic  要发布、订阅或取消订阅的代理主题
      */
     private static void unsubscribe(org.eclipse.paho.client.mqttv3.MqttClient client, String topic) {
         try {
@@ -91,8 +100,9 @@ public class MqttMQClient implements MQClient {
     }
 
     /**
-     * \u65ad\u5f00 MQTT \u5ba2\u6237\u7aef\u8fde\u63a5\uff0c\u5e76\u5904\u7406\u539f\u751f\u5ba2\u6237\u7aef\u629b\u51fa\u7684\u5f02\u5e38\u3002
-     * @param client \u5f53\u524d\u4f7f\u7528\u7684\u539f\u751f\u4ee3\u7406\u6216 Redis \u5ba2\u6237\u7aef
+     * 断开 MQTT 客户端连接，并处理原生客户端抛出的异常。
+     *
+     * @param client 当前使用的原生代理或 Redis 客户端
      */
     private static void disconnectClient(org.eclipse.paho.client.mqttv3.MqttClient client) {
         try {
@@ -105,8 +115,9 @@ public class MqttMQClient implements MQClient {
     }
 
     /**
-     * \u91ca\u653e\u539f\u751f\u5ba2\u6237\u7aef\uff0c\u5e76\u5904\u7406\u539f\u751f\u5ba2\u6237\u7aef\u629b\u51fa\u7684\u5f02\u5e38\u3002
-     * @param client \u5f53\u524d\u4f7f\u7528\u7684\u539f\u751f\u4ee3\u7406\u6216 Redis \u5ba2\u6237\u7aef
+     * 释放原生客户端，并处理原生客户端抛出的异常。
+     *
+     * @param client 当前使用的原生代理或 Redis 客户端
      */
     private static void closeClient(org.eclipse.paho.client.mqttv3.MqttClient client) {
         try {
@@ -161,9 +172,9 @@ public class MqttMQClient implements MQClient {
     }
 
     /**
-     * MQTT \u65e0\u539f\u751f broker-side tag selector\uff0c\u4ec5 topic \u901a\u914d \u2192 \u5f3a\u5236\u5e94\u7528\u5c42 {@link TagMatcher} \u8fc7\u6ee4\u3002
+     * MQTT 无原生 broker-side tag selector，仅 topic 通配 → 强制应用层 {@link TagMatcher} 过滤。
      *
-     * @return \u5f53\u524d\u4ee3\u7406\u662f\u5426\u652f\u6301\u6309\u6807\u7b7e\u8fc7\u6ee4
+     * @return 当前代理是否支持按标签过滤
      */
     @Override
     public boolean supportsBrokerTagFilter() {
@@ -206,7 +217,7 @@ public class MqttMQClient implements MQClient {
      *
      * <p>MQTT 实现调用 <code>connection()</code>。</p>
      *
-     * @param listener 监听器定义
+     * @param listener     监听器定义
      * @param mqProperties 本次生产或订阅使用的消息客户端公共配置
      * @return 此实现返回<code>true</code>
      * @throws Exception 当前框架、存储或底层客户端无法完成此操作时
@@ -261,11 +272,11 @@ public class MqttMQClient implements MQClient {
     }
 
     /**
-     * \u4ece\u5230\u8fbe\u7684\u7269\u7406 topic \u672b\u6bb5\u89e3\u6790 tag\uff08\u4fdd\u6301\u4e0e\u751f\u4ea7\u8005 {@link #resolveTopic} \u62fc\u63a5\u89c4\u5219\u4e00\u81f4\uff09\u3002
+     * 从到达的物理 topic 末段解析 tag（保持与生产者 {@link #resolveTopic} 拼接规则一致）。
      *
-     * @param message \u6536\u5230\u7684\u539f\u751f MQTT \u6d88\u606f
-     * @param arrivedTopic \u6d88\u606f\u62b5\u8fbe\u65f6\u4f7f\u7528\u7684\u8ba2\u9605\u4e3b\u9898
-     * @return \u89e3\u6790\u5f97\u5230\u7684 MQTT \u6d88\u606f\u6807\u7b7e
+     * @param message      收到的原生 MQTT 消息
+     * @param arrivedTopic 消息抵达时使用的订阅主题
+     * @return 解析得到的 MQTT 消息标签
      */
     private String readTag(MqttMessage message, String arrivedTopic) {
         int lastSlash = arrivedTopic.lastIndexOf('/');
@@ -276,17 +287,18 @@ public class MqttMQClient implements MQClient {
     }
 
     /**
-     * QoS\uff1a\u6ce8\u5165\u539f\u751f\u5ba2\u6237\u7aef\u65f6\u53d6\u9ed8\u8ba4\u503c 1\uff0c\u5426\u5219\u8bfb properties\u3002
+     * QoS：注入原生客户端时取默认值 1，否则读 properties。
      *
-     * @return MQTT \u53d1\u5e03\u6216\u8ba2\u9605\u4f7f\u7528\u7684\u670d\u52a1\u8d28\u91cf\u7ea7\u522b
+     * @return MQTT 发布或订阅使用的服务质量级别
      */
     private int qos() {
         return properties.getQos();
     }
 
     /**
-     * \u53d6\u5f97\u5f53\u524d\u9002\u914d\u5668\u4f7f\u7528\u7684\u539f\u751f\u8fde\u63a5\u6216\u5ba2\u6237\u7aef\uff0c\u7f3a\u5c11\u5b9e\u4f8b\u65f6\u5efa\u7acb\u8fde\u63a5\u3002
-     * @return \u4f9b\u53d1\u5e03\u6216\u6d88\u8d39\u64cd\u4f5c\u4f7f\u7528\u7684\u539f\u751f\u8fde\u63a5\u6216\u5ba2\u6237\u7aef
+     * 取得当前适配器使用的原生连接或客户端，缺少实例时建立连接。
+     *
+     * @return 供发布或消费操作使用的原生连接或客户端
      */
     private synchronized org.eclipse.paho.client.mqttv3.MqttClient connection() {
         org.eclipse.paho.client.mqttv3.MqttClient c = clientRef.get();
@@ -307,7 +319,9 @@ public class MqttMQClient implements MQClient {
         return c;
     }
 
-    /** \u91ca\u653e\u6d88\u606f\u5ba2\u6237\u7aef\u62e5\u6709\u7684\u8fd0\u884c\u8d44\u6e90\uff0c\u5e76\u5728\u9000\u51fa\u65f6\u767b\u8bb0\u7ec4\u4ef6\u5df2\u505c\u6b62\u3002 */
+    /**
+     * 释放消息客户端拥有的运行资源，并在退出时登记组件已停止。
+     */
     @Override
     public void close() {
         try {

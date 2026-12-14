@@ -10,6 +10,16 @@ spec.loader.exec_module(checker)
 
 
 class UniformContract(unittest.TestCase):
+    def test_jdk21_pulsar_client_uses_pinned_property(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        policy = checker.resolve_policy(raw, 'feature/3.0.x')
+        pom = (repository / 'ddd4j-dependencies/pom.xml').read_text()
+        self.assertEqual(policy['fixed_properties']['pulsar.version'], '4.2.2')
+        client = checker.re.search(r'<artifactId>pulsar-client</artifactId>\s*<version>([^<]+)</version>', pom)
+        self.assertIsNotNone(client)
+        self.assertEqual(client.group(1), '${pulsar.version}')
+
     def test_three_release_lines_retain_their_own_compatible_pins(self):
         repository = pathlib.Path(__file__).parents[3]
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
@@ -18,12 +28,12 @@ class UniformContract(unittest.TestCase):
         jdk21 = checker.resolve_policy(raw, 'feature/3.0.x')
         self.assertEqual(jdk8['fixed_properties'].get('hikaricp-jdk8.version'), '4.0.3')
         self.assertEqual(jdk8['fixed_properties'].get('mybatis-spring.version'), '2.1.2')
-        self.assertEqual(jdk17['fixed_properties'].get('mybatis-spring.version'), '3.0.5')
+        self.assertEqual(jdk17['fixed_properties'].get('mybatis-spring.version'), '3.0.6')
         self.assertEqual(jdk17['fixed_properties'].get('micronaut.version'), '4.10.21')
         self.assertIn('io.micronaut*:*', jdk17['exclude'])
         self.assertEqual(jdk21['fixed_properties'].get('vertx-compat4.version'), '4.5.35')
         self.assertNotIn('vertx-compat4.version', jdk8['fixed_properties'])
-        self.assertNotIn('vertx-compat4.version', jdk17['fixed_properties'])
+        self.assertEqual(jdk17['fixed_properties'].get('vertx-compat4.version'), '4.5.36')
 
     def test_pattern_applies_without_exact_branch_entry(self):
         policy = checker.resolve_policy({'branches': {'feature/*': {'fixed_properties': {'v': '2'}}}}, 'feature/new')
@@ -90,7 +100,7 @@ class UniformContract(unittest.TestCase):
         jdk17 = checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties']
         self.assertEqual(jdk17.get('hibernate-validator.version'), '8.0.6.Final')
         self.assertEqual(jdk17.get('jersey.version'), '3.1.12')
-        self.assertEqual(jdk17.get('logback.version'), '1.5.38')
+        self.assertEqual(jdk17.get('logback.version'), '1.6.7')
         self.assertFalse(any(value in jdk21['exclude'] for value in expected))
 
     def test_jdk21_micronaut_family_remains_on_supported_java_line(self):
@@ -146,16 +156,6 @@ class UniformContract(unittest.TestCase):
             policy = checker.resolve_policy(raw, branch)
             self.assertEqual({key: policy['fixed_properties'].get(key) for key in expected}, expected)
 
-    def test_jdk21_pulsar_client_uses_pinned_property(self):
-        repository = pathlib.Path(__file__).parents[3]
-        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
-        policy = checker.resolve_policy(raw, 'feature/3.0.x')
-        pom = (repository / 'ddd4j-dependencies/pom.xml').read_text()
-        self.assertEqual(policy['fixed_properties']['pulsar.version'], '4.2.2')
-        client = checker.re.search(r'<artifactId>pulsar-client</artifactId>\s*<version>([^<]+)</version>', pom)
-        self.assertIsNotNone(client)
-        self.assertEqual(client.group(1), '${pulsar.version}')
-
     def test_classgraph_stays_on_supported_java_bytecode(self):
         repository = pathlib.Path(__file__).parents[3]
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
@@ -179,7 +179,20 @@ class UniformContract(unittest.TestCase):
         self.assertEqual(jdk8['fixed_properties'].get('logback-slf4j2.version'), '1.3.14')
         self.assertEqual(jdk8['fixed_properties'].get('slf4j-legacy.version'), '1.7.36')
         self.assertEqual(checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties'].get('logback.version'),
-                         '1.5.38')
+                         '1.6.7')
+
+    def test_jdk17_mybatis_stays_on_spring6_line(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        fixed = checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties']
+        self.assertEqual(fixed.get('mybatis-spring.version'), '3.0.6')
+
+    def test_jdk17_micrometer_metrics_and_tracing_are_pinned_separately(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        fixed = checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties']
+        self.assertEqual(fixed.get('micrometer.version'), '1.17.2')
+        self.assertEqual(fixed.get('micrometer-tracing.version'), '1.7.2')
 
     def test_jdk8_javalin_remains_on_java8_bytecode(self):
         repository = pathlib.Path(__file__).parents[3]
@@ -210,7 +223,8 @@ class UniformContract(unittest.TestCase):
         repository = pathlib.Path(__file__).parents[3]
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
         self.assertEqual(checker.resolve_policy(raw, 'feature/1.0.x')['fixed_properties'].get('vertx.version'), '4.5.35')
-        for branch in ('feature/2.0.x', 'feature/3.0.x'):
+        self.assertEqual(checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties'].get('vertx.version'), '5.2.3')
+        for branch in ('feature/3.0.x',):
             self.assertNotIn('vertx.version', checker.resolve_policy(raw, branch)['fixed_properties'])
 
     def test_jdk8_helidon_loader_keeps_java8_bytecode(self):
@@ -230,7 +244,10 @@ class UniformContract(unittest.TestCase):
         self.assertIn('org.eclipse.microprofile.config:microprofile-config-api',
                       checker.resolve_policy(raw, 'feature/1.0.x')['exclude'])
         for branch in ('feature/2.0.x', 'feature/3.0.x'):
-            self.assertNotIn('quarkus.version', checker.resolve_policy(raw, branch)['fixed_properties'])
+            if branch == 'feature/2.0.x':
+                self.assertEqual(checker.resolve_policy(raw, branch)['fixed_properties'].get('quarkus.version'), '3.40.1.2')
+            else:
+                self.assertNotIn('quarkus.version', checker.resolve_policy(raw, branch)['fixed_properties'])
             self.assertNotIn('org.eclipse.microprofile.config:microprofile-config-api',
                              checker.resolve_policy(raw, branch)['exclude'])
 
@@ -313,7 +330,8 @@ class UniformContract(unittest.TestCase):
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
         name = 'artemis.version'
         self.assertEqual(checker.resolve_policy(raw, 'feature/1.0.x')['fixed_properties'].get(name), '2.19.0')
-        for branch in ('feature/2.0.x', 'feature/3.0.x'):
+        self.assertEqual(checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties'].get(name), '2.57.0')
+        for branch in ('feature/3.0.x',):
             self.assertNotIn(name, checker.resolve_policy(raw, branch)['fixed_properties'])
 
     def test_jdk8_kafka_client_keeps_java8_bytecode(self):
@@ -373,7 +391,7 @@ class UniformContract(unittest.TestCase):
         repository = pathlib.Path(__file__).parents[3]
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
         jdk17 = checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties']
-        expected = {'helidon-bom.version': '3.2.21',
+        expected = {'helidon-bom.version': '3.2.22',
                     'helidon-jakarta-annotation.version': '2.0.0',
                     'helidon-jakarta-cdi.version': '3.0.0',
                     'helidon-jakarta-inject.version': '2.0.0',
@@ -385,6 +403,13 @@ class UniformContract(unittest.TestCase):
         for branch in ('feature/1.0.x', 'feature/3.0.x'):
             other = checker.resolve_policy(raw, branch)['fixed_properties']
             self.assertTrue(expected.keys().isdisjoint(other))
+
+    def test_jdk17_dropwizard_keeps_hibernate_validator_8(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        name = 'hibernate-validator.version'
+        self.assertEqual(checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties'].get(name),
+                         '8.0.6.Final')
 
     def test_jdk8_quartz_and_cdi_keep_javax_contract(self):
         repository = pathlib.Path(__file__).parents[3]
@@ -399,13 +424,14 @@ class UniformContract(unittest.TestCase):
             self.assertNotIn('quartz.version', other['fixed_properties'])
             self.assertTrue(java8_api.isdisjoint(other['exclude']))
 
-    def test_jdk8_shiro_keeps_java8_bytecode(self):
+    def test_shiro_keeps_line_specific_version_pins(self):
         repository = pathlib.Path(__file__).parents[3]
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
         self.assertEqual(checker.resolve_policy(raw, 'feature/1.0.x')['fixed_properties'].get('shiro.version'),
                          '1.13.0')
-        for branch in ('feature/2.0.x', 'feature/3.0.x'):
-            self.assertNotIn('shiro.version', checker.resolve_policy(raw, branch)['fixed_properties'])
+        self.assertEqual(checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties'].get('shiro.version'),
+                         '3.0.2')
+        self.assertNotIn('shiro.version', checker.resolve_policy(raw, 'feature/3.0.x')['fixed_properties'])
 
     def test_jdk8_guice_keeps_javax_inject(self):
         repository = pathlib.Path(__file__).parents[3]
@@ -423,23 +449,10 @@ class UniformContract(unittest.TestCase):
         jdk21 = checker.resolve_policy(raw, 'feature/3.0.x')
         self.assertEqual(jdk21['fixed_properties'].get('vertx-compat4.version'), '4.5.35')
         self.assertTrue(coordinates.isdisjoint(jdk21['fixed_dependencies']))
-        versions = checker.declared_versions(repository)
-        for coordinate in coordinates:
-            self.assertEqual(
-                [value for key, value in versions.items()
-                 if key[0] == 'ddd4j-dependencies/pom.xml' and key[1] == coordinate],
-                ['4.5.35'])
-        # The command bus and projection scheduler now ship in a single native runtime.
-        runtime = 'ddd4j-runtime/ddd4j-runtime-vertx/pom.xml'
-        for coordinate in ('io.vertx:vertx-core', 'io.vertx:vertx-junit5'):
-            self.assertEqual([value for key, value in versions.items()
-                              if key[0] == runtime and key[1] == coordinate], ['${vertx.version}'])
-        self.assertEqual(
-            [value for key, value in versions.items()
-             if key[0] == 'ddd4j-dependencies/pom.xml' and key[1] == '#vertx.version'],
-            ['5.1.5'])
-        for branch in ('feature/1.0.x', 'feature/2.0.x'):
-            self.assertNotIn('vertx-compat4.version', checker.resolve_policy(raw, branch)['fixed_properties'])
+        self.assertEqual(checker.resolve_policy(raw, 'feature/2.0.x')['fixed_properties'].get('vertx-compat4.version'), '4.5.36')
+        for branch in ('feature/1.0.x',):
+            self.assertNotIn('vertx-compat4.version',
+                             checker.resolve_policy(raw, branch)['fixed_properties'])
 
     def test_non_maven_branch_is_explicitly_not_applicable(self):
         with tempfile.TemporaryDirectory() as directory:

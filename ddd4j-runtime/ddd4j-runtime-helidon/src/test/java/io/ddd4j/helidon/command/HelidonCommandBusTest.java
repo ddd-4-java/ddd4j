@@ -14,9 +14,9 @@
  */
 package io.ddd4j.helidon.command;
 
+import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.CommandRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,8 +35,8 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
  * {@code HelidonServiceLoader} 包装 JDK {@link ServiceLoader} 迭代）＋真实执行器服务
  * （零 mock）——完整验证「{@code HelidonServiceLoader} 迭代收集 → CommandRegistry
  * 整批注册 → DefaultCommandBus 快照组装」的装配链与 ddd4j-core 的分发契约。
- * 三用例与 SPI 侧 {@code CommandRegistryTest} 及 {@code SpringCommandBusIT}／
- * {@code QuarkusCommandBusIT}／{@code MicronautCommandBusIT} 对齐：
+ * 三用例与 SPI 侧 {@code CommandRegistryTest} 及 {@code SpringCommandBusTest}／
+ * {@code QuarkusCommandBusTest}／{@code MicronautCommandBusTest} 对齐：
  * <ol>
  *   <li>execute 返回 R.success（真实路由到业务 Handler）</li>
  *   <li>多类型执行器之一冲突 → 整批拒绝的 ISE 自构造器传播（同 4.4 注册语义）</li>
@@ -52,7 +52,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
  * @since 1.0.x
  */
 @DisplayName("HelidonCommandBus 真实 ServiceLoader 发现 IT")
-class HelidonCommandBusIT {
+class HelidonCommandBusTest {
 
     /**
      * 每用例独立装配总线（构造即快照、无共享可变状态），保持用例间隔离。
@@ -65,7 +65,9 @@ class HelidonCommandBusIT {
         return HelidonCommandBus.discover(new CommandRegistry());
     }
 
-    /** 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。 */
+    /**
+     * 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。
+     */
     @Test
     void execute_已注册命令_应路由到真实Handler并返回成功() {
         HelidonCommandBus bus = assemble();
@@ -76,7 +78,9 @@ class HelidonCommandBusIT {
         assertThat(result.getData()).isEqualTo(SampleCommandHandler.HANDLED);
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。
+     */
     @Test
     void 装配期冲突_整批拒绝应自构造器传播() {
         // 预注册多类型占位执行器（SampleCommand + CompanionCommand），再以真实
@@ -93,7 +97,9 @@ class HelidonCommandBusIT {
         assertThat(exception.getMessage()).contains(SampleCommand.class.getName());
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。
+     */
     @Test
     void execute_未注册命令_应抛ISE与ddd4j_core一致() {
         HelidonCommandBus bus = assemble();
@@ -105,11 +111,15 @@ class HelidonCommandBusIT {
         assertThat(exception.getMessage()).contains(UnknownCommand.class.getName());
     }
 
-    /** 用于验证多类型处理器撞型拒绝的伴随命令。 */
+    /**
+     * 用于验证多类型处理器撞型拒绝的伴随命令。
+     */
     static class CompanionCommand implements Command {
     }
 
-    /** 用于验证未注册命令错误路径的测试命令。 */
+    /**
+     * 用于验证未注册命令错误路径的测试命令。
+     */
     static class UnknownCommand implements Command {
     }
 
@@ -122,9 +132,11 @@ class HelidonCommandBusIT {
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 
         /**
-         * 执行 <code>supported Commands</code>，调用 <code>Collections.unmodifiableSet</code>、<code>Arrays.asList</code>。
+         * 声明当前处理器可以接收的命令类型。
          *
-         * @return 当前操作得到的 <code>Set&lt;Class&lt;? extends Command&gt;&gt;</code> 结果
+         * <p>测试夹具会调用 <code>java.util.Arrays.asList(SampleCommand.class, CompanionCommand.class)</code>。</p>
+         *
+         * @return 支持的命令类型集合
          */
         @Override
         public Set<Class<? extends Command>> supportedCommands() {

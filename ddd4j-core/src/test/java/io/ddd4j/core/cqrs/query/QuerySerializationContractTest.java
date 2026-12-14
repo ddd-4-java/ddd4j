@@ -9,12 +9,32 @@ import java.io.ObjectOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** 查询属性和值条件的 Java 序列化契约。 */
+/**
+ * 查询属性和值条件的 Java 序列化契约。
+ */
 class QuerySerializationContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>roundTrip(property)</code> \u7b49\u4e8e <code>property</code>\uff0c<code>roundTrip(condition)</code> \u7b49\u4e8e <code>condition</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 通过 <code>input.readObject()</code> 取得当前测试需要的结果。
+     *
+     * @param value 当前用例传入的值
+     * @return 当前测试使用的结果，取自 <code>input.readObject()</code>
+     * @throws Exception 准备或读取夹具文件时失败
+     */
+    private static Object roundTrip(Object value) throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+            output.writeObject(value);
+        }
+        try (ObjectInputStream input = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            return input.readObject();
+        }
+    }
+
+    /**
+     * 验证<code>roundTrip(property)</code> 等于 <code>property</code>，<code>roundTrip(condition)</code> 等于 <code>condition</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void queryValuesRoundTripWithoutChangingComponents() throws Exception {
@@ -25,21 +45,5 @@ class QuerySerializationContractTest {
         assertEquals(condition, roundTrip(condition));
         assertEquals(property.hashCode(), roundTrip(property).hashCode());
         assertEquals(condition.hashCode(), roundTrip(condition).hashCode());
-    }
-
-    /**
-     * \u901a\u8fc7 <code>input.readObject()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param value \u5f53\u524d\u7528\u4f8b\u4f20\u5165\u7684\u503c
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>input.readObject()</code>
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u65f6\u5931\u8d25
-     */
-    private static Object roundTrip(Object value) throws Exception {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
-            output.writeObject(value);
-        }
-        try (ObjectInputStream input = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
-            return input.readObject();
-        }
     }
 }

@@ -25,25 +25,41 @@ import java.util.Locale;
  */
 public enum BrokerType {
 
-    /** 未启用 Broker。 */
+    /**
+     * 未启用 Broker。
+     */
     NONE,
     /**
      * 进程内 LMAX Disruptor 本地队列（非分布式 MQ）。
      */
     DISRUPTOR,
-    /** RabbitMQ。 */
+    /**
+     * RabbitMQ。
+     */
     RABBIT,
-    /** Kafka。 */
+    /**
+     * Kafka。
+     */
     KAFKA,
-    /** RocketMQ。 */
+    /**
+     * RocketMQ。
+     */
     ROCKET,
-    /** Pulsar。 */
+    /**
+     * Pulsar。
+     */
     PULSAR,
-    /** Redis Stream。 */
+    /**
+     * Redis Stream。
+     */
     REDIS_STREAM,
-    /** ActiveMQ。 */
+    /**
+     * ActiveMQ。
+     */
     ACTIVEMQ,
-    /** NATS。 */
+    /**
+     * NATS。
+     */
     NATS,
     /**
      * Eclipse Paho MQTT 客户端（连接外部 Broker，非嵌入式服务端）。
@@ -53,11 +69,17 @@ public enum BrokerType {
      * mica-mqtt AIO 客户端（sample mqtt-client2，连接外部 Broker）。
      */
     MQTT_MICA,
-    /** 阿里云 ONS。 */
+    /**
+     * 阿里云 ONS。
+     */
     ONS,
-    /** 腾讯云 TDMQ。 */
+    /**
+     * 腾讯云 TDMQ。
+     */
     TDMQ,
-    /** AWS SQS。 */
+    /**
+     * AWS SQS。
+     */
     SQS;
 
     /**
@@ -73,22 +95,43 @@ public enum BrokerType {
         String normalized = raw.trim()
                 .replace('_', '-')
                 .toLowerCase(Locale.ROOT);
-        return switch (normalized) {
-            case "disruptor", "local", "local-disruptor" -> DISRUPTOR;
-            case "rabbit" -> RABBIT;
-            case "kafka" -> KAFKA;
-            case "rocket" -> ROCKET;
-            case "pulsar" -> PULSAR;
-            case "redis", "redis-stream", "redisstream" -> REDIS_STREAM;
-            case "activemq", "artemis" -> ACTIVEMQ;
-            case "nats" -> NATS;
-            case "mqtt" -> MQTT;
-            case "mqtt-mica", "mica-mqtt", "mica" -> MQTT_MICA;
-            case "ons" -> ONS;
-            case "tdmq" -> TDMQ;
-            case "sqs" -> SQS;
-            default -> NONE;
-        };
+        switch (normalized) {
+            case "disruptor":
+            case "local":
+            case "local-disruptor":
+                return DISRUPTOR;
+            case "rabbit":
+                return RABBIT;
+            case "kafka":
+                return KAFKA;
+            case "rocket":
+                return ROCKET;
+            case "pulsar":
+                return PULSAR;
+            case "redis":
+            case "redis-stream":
+            case "redisstream":
+                return REDIS_STREAM;
+            case "activemq":
+            case "artemis":
+                return ACTIVEMQ;
+            case "nats":
+                return NATS;
+            case "mqtt":
+                return MQTT;
+            case "mqtt-mica":
+            case "mica-mqtt":
+            case "mica":
+                return MQTT_MICA;
+            case "ons":
+                return ONS;
+            case "tdmq":
+                return TDMQ;
+            case "sqs":
+                return SQS;
+            default:
+                return NONE;
+        }
     }
 
 

@@ -1,5 +1,7 @@
 package io.ddd4j.sample.quarkus.shiro;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.restassured.specification.RequestSpecification;
 
@@ -8,34 +10,44 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** \u4e3a HTTP \u5408\u540c\u6d4b\u8bd5\u521b\u5efa\u5546\u54c1\u548c\u8ba2\u5355\u6570\u636e\u5e76\u6301\u6709\u9694\u79bb\u6570\u636e\u5e93\u8d44\u6e90\u3002 */
+/**
+ * 为 HTTP 合同测试创建商品和订单数据并持有隔离数据库资源。
+ */
 final class CatalogTradeFixture {
-    /** \u7528\u4e8e\u533a\u5206\u8ba2\u5355\u8def\u7531\u3001\u6d88\u606f\u4e3b\u9898\u6216\u6295\u5f71\u4e8b\u4ef6\u6d41\u7684\u6d4b\u8bd5\u540d\u79f0\u3002 */
+    /**
+     * 用于区分订单路由、消息主题或投影事件流的测试名称。
+     */
     static final String ORDERS = "/orders/catalog/orders/";
-    /** \u7528\u4f8b\u67e5\u8be2\u6216\u5199\u5165\u6570\u636e\u65f6\u4f7f\u7528\u7684\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 用例查询或写入数据时使用的租户标识。
+     */
     static final String TENANT = "quarkus-auth";
-    /** \u5f53\u524d\u5408\u540c\u6216\u4ed3\u50a8\u64cd\u4f5c\u6240\u4f7f\u7528\u7684\u8ba2\u5355\u6837\u672c\u3002 */
-    static final Map<String, Object> ORDER = Map.of("shopId", 7,
-            "items", List.of(Map.of("skuCode", "SKU-1", "quantity", 2)));
+    /**
+     * 当前合同或仓储操作所使用的订单样本。
+     */
+    static final Map<String, Object> ORDER = ImmutableMap.of("shopId", 7,
+            "items", ImmutableList.of(ImmutableMap.of("skuCode", "SKU-1", "quantity", 2)));
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>CatalogTradeFixture</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>CatalogTradeFixture</code> 实例。
+     */
     private CatalogTradeFixture() {
     }
 
     /**
-     * \u8c03\u7528 <code>catalog.createGoods()</code>\u3001<code>result.getStatus()</code>\u3001<code>result.getBody()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param catalog \u4f20\u7ed9 <code>catalog.createGoods()</code> \u7684 <code>CatalogApi</code> \u8f93\u5165
+     * 调用 <code>catalog.createGoods()</code>、<code>result.getStatus()</code>、<code>result.getBody()</code> 执行当前夹具操作。
+     *
+     * @param catalog 传给 <code>catalog.createGoods()</code> 的 <code>CatalogApi</code> 输入
      */
     static void seed(CatalogApi catalog) {
-        var result = catalog.createGoods(TENANT, "BOOK", """
-                {"spuName":"Book","skuCode":"SKU-1","skuName":"Edition","shopId":7,"salePriceCent":1250}
-                """);
+        io.ddd4j.sample.order.adapter.http.Reply result = catalog.createGoods(TENANT, "BOOK", "{\"spuName\":\"Book\",\"skuCode\":\"SKU-1\",\"skuName\":\"Edition\",\"shopId\":7,\"salePriceCent\":1250}\n");
         assertTrue(result.getStatus() == 201 || result.getStatus() == 409, result.getBody());
     }
 
     /**
-     * \u901a\u8fc7 <code>io.restassured.RestAssured.given()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>io.restassured.RestAssured.given().header("X-Tenant-Id", TENANT)</code>
+     * 通过 <code>io.restassured.RestAssured.given()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>io.restassured.RestAssured.given().header("X-Tenant-Id", TENANT)</code>
      */
     static RequestSpecification given() {
         return io.restassured.RestAssured.given().header("X-Tenant-Id", TENANT);

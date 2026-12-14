@@ -14,6 +14,8 @@
  */
 package io.ddd4j.sample.helidon;
 
+import jakarta.enterprise.context.Initialized;
+import jakarta.enterprise.event.Observes;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
 import jakarta.annotation.PreDestroy;
@@ -44,8 +46,8 @@ public class HelidonOrderBeans {
      *
      * @param startup 框架启动阶段发出的应用事件
      */
-    void initializeIdempotencyCache(@jakarta.enterprise.event.Observes
-                                    @jakarta.enterprise.context.Initialized(ApplicationScoped.class) Object startup) {
+    void initializeIdempotencyCache(@Observes
+                                    @Initialized(ApplicationScoped.class) Object startup) {
         ownedIdempotencyCache = CacheKit.buildLocalIfAbsent(IDEMPOTENCY_CACHE_NAME, IDEMPOTENCY_CACHE_TTL_SECONDS);
     }
 

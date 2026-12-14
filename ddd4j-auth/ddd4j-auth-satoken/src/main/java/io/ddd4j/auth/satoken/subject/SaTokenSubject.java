@@ -14,11 +14,11 @@
  */
 package io.ddd4j.auth.satoken.subject;
 
-import cn.dev33.satoken.exception.SaTokenException;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.config.SaCookieConfig;
 import cn.dev33.satoken.exception.DisableServiceException;
 import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.exception.SaTokenException;
 import cn.dev33.satoken.jwt.SaJwtUtil;
 import cn.dev33.satoken.jwt.StpLogicJwtForSimple;
 import cn.dev33.satoken.jwt.exception.SaJwtException;
@@ -26,15 +26,11 @@ import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import cn.dev33.satoken.stp.parameter.enums.SaLogoutMode;
 import cn.dev33.satoken.stp.parameter.enums.SaReplacedLoginExitMode;
 import cn.dev33.satoken.stp.parameter.enums.SaReplacedRange;
 import io.ddd4j.auth.satoken.config.Ddd4jStpLogicJwtForSimple;
-import io.ddd4j.auth.satoken.util.StpKit;
-import io.ddd4j.core.auth.AuthLogoutMode;
-import io.ddd4j.core.auth.AuthPrincipal;
-import io.ddd4j.core.auth.AuthReplacedLoginExitMode;
-import io.ddd4j.core.auth.AuthReplacedRange;
-import io.ddd4j.core.auth.AuthRequest;
+import io.ddd4j.core.auth.*;
 import io.ddd4j.core.auth.session.AuthCookieConfig;
 import io.ddd4j.core.auth.session.AuthSessionConfig;
 import io.ddd4j.core.exception.AccountDisabledException;
@@ -66,36 +62,52 @@ public class SaTokenSubject implements Subject {
      */
     public static final String PRINCIPAL_KEY = "principal";
 
-    /** 当前主体使用的认证域，空值对应默认域。 */
+    /**
+     * 当前认证逻辑或认证主体使用的认证域。
+     */
     private final String realm;
 
     /**
-     * \u6846\u67b6\u65e0\u5173\u679a\u4e3e\u6620\u5c04\uff1a{@link AuthLogoutMode} -> sa-token \u7684 {@code SaLogoutMode}\u3002
-     *  \u8fd9\u4e24\u4e2a\u5b57\u6bb5\u6211\u4eec\u4ecd\u5199\u5165 {@link AuthSessionConfig}\uff0c\u4f46\u5177\u4f53\u751f\u6548\u9700\u8981\u5728\u66f4\u65b0\u7248 sa-token \u4e0b\u8865\u5168\u3002
-     *
-     * @param mode DDD4J \u6ce8\u9500\u6a21\u5f0f
-     * @return \u5bf9\u5e94\u7684 Sa-Token \u6ce8\u9500\u6a21\u5f0f
+     * 创建使用默认账号体系的主体。
      */
-    private static cn.dev33.satoken.stp.parameter.enums.SaLogoutMode toSaLogoutMode(AuthLogoutMode mode) {
+    public SaTokenSubject() {
+        this(null);
+    }
+
+    /**
+     * 创建绑定到指定账号体系的主体。
+     *
+     * @param realm 账号体系，空值表示使用默认账号体系
+     */
+    public SaTokenSubject(String realm) {
+        this.realm = realm;
+    }
+
+    /**
+     * 框架无关枚举映射：{@link AuthLogoutMode} -> sa-token 的 {@code SaLogoutMode}。
+     *
+     * @param mode DDD4J 注销模式
+     * @return 对应的 Sa-Token 注销模式
+     */
+    private static SaLogoutMode toSaLogoutMode(AuthLogoutMode mode) {
         if (Objects.isNull(mode)) {
-            return cn.dev33.satoken.stp.parameter.enums.SaLogoutMode.LOGOUT;
+            return SaLogoutMode.LOGOUT;
         }
         switch (mode) {
             case KICKOUT:
-                return cn.dev33.satoken.stp.parameter.enums.SaLogoutMode.KICKOUT;
+                return SaLogoutMode.KICKOUT;
             case REPLACED:
-                return cn.dev33.satoken.stp.parameter.enums.SaLogoutMode.REPLACED;
+                return SaLogoutMode.REPLACED;
             default:
-                return cn.dev33.satoken.stp.parameter.enums.SaLogoutMode.LOGOUT;
+                return SaLogoutMode.LOGOUT;
         }
     }
 
-    // ==================== 身份与会话读取 ====================
-
     /**
-     * \u628a\u660e\u786e\u8bbe\u7f6e\u7684 DDD4J Cookie \u5c5e\u6027\u8f6c\u6362\u4e3a Sa-Token \u539f\u751f\u914d\u7f6e\u3002
-     * @param auth DDD4J \u767b\u5f55\u4f7f\u7528\u7684 Cookie \u914d\u7f6e
-     * @return \u76f4\u63a5\u7528\u4e8e\u539f\u751f\u767b\u5f55\u7684 Cookie \u914d\u7f6e
+     * 把明确设置的 DDD4J Cookie 属性转换为 Sa-Token 原生配置。
+     *
+     * @param auth DDD4J 登录使用的 Cookie 配置
+     * @return 直接用于原生登录的 Cookie 配置
      */
     private static SaCookieConfig toSaCookieConfig(AuthCookieConfig auth) {
         SaCookieConfig sa = new SaCookieConfig();
@@ -105,16 +117,23 @@ public class SaTokenSubject implements Subject {
         if (Objects.nonNull(auth.getPath())) {
             sa.setPath(auth.getPath());
         }
-        if (Objects.nonNull(auth.isSecure())) {
-            sa.setSecure(auth.isSecure());
-        }
-        if (Objects.nonNull(auth.isHttpOnly())) {
-            sa.setHttpOnly(auth.isHttpOnly());
-        }
+        sa.setSecure(auth.isSecure());
+        sa.setHttpOnly(auth.isHttpOnly());
         if (Objects.nonNull(auth.getSameSite())) {
             sa.setSameSite(auth.getSameSite());
         }
         return sa;
+    }
+
+    // ==================== 身份与会话读取 ====================
+
+    /**
+     * 解析当前主体认证域使用的登录逻辑。
+     *
+     * @return 当前认证域对应的原生登录逻辑
+     */
+    private StpLogic currentLogic() {
+        return stpLogic(realm);
     }
 
     /**
@@ -133,7 +152,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 读取当前会话的认证主体。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.isLogin()</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic()</code>。</p>
      *
      * @param <T> AuthPrincipal 子类型
      * @return 当前会话绑定的主体
@@ -156,9 +175,9 @@ public class SaTokenSubject implements Subject {
     /**
      * 查询指定登录标识关联的认证主体。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.getSessionByLoginId(loginId, false)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().getSessionByLoginId(loginId, false)</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>     AuthPrincipal 子类型
      * @param loginId 登录账号 ID
      * @return 给定登录标识关联的主体
      */
@@ -176,7 +195,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>verify(tokenValue)</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>        AuthPrincipal 子类型
      * @param tokenValue 会话凭证（Token / SessionId）
      * @return 给定令牌关联的主体
      */
@@ -188,7 +207,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 以传入的凭据启动认证会话。
      *
-     * <p>Sa-Token 实现调用 <code>stpLogic(request.getRealm())</code>。</p>
+     * <p>Sa-Token 实现调用 <code>request.getRealm()</code>。</p>
      *
      * @param request 登录请求（loginId + 密码 + 扩展信息 + 有效期）
      * @return 实际返回<code>token</code>
@@ -265,7 +284,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 结束由当前调用指定的认证会话。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.stpLogic.logout()</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic()</code>。</p>
      */
     @Override
     public void logout() {
@@ -276,7 +295,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 结束由当前调用指定的认证会话。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.stpLogic.logout(loginId)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().logout(loginId)</code>。</p>
      *
      * @param loginId 账号 ID
      */
@@ -288,7 +307,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 强制结束指定身份关联的登录会话。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.stpLogic.kickout(loginId)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().kickout(loginId)</code>。</p>
      *
      * @param loginId 账号 ID
      */
@@ -300,9 +319,9 @@ public class SaTokenSubject implements Subject {
     /**
      * 刷新当前实现所持有的数据或状态。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.stpLogic.renewTimeout(StpUtil.stpLogic.getConfigOrGlobal().getTimeout())</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic()</code>。</p>
      *
-     * @return 实际返回<code>StpUtil.stpLogic.getTokenValue()</code>
+     * @return 实际返回<code>token</code>
      */
     @Override
     public String refresh() {
@@ -330,9 +349,9 @@ public class SaTokenSubject implements Subject {
     /**
      * 校验当前调用传入的数据或凭据。
      *
-     * <p>Sa-Token 实现调用 <code>resolveVerifiedLoginId(token)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>resolveVerifiedLoginId(token, currentLogic())</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>   AuthPrincipal 子类型
      * @param token 会话凭证
      * @return 根据执行路径返回<code>null</code>、<code>getPrincipalByLoginId(loginId)</code>
      */
@@ -354,14 +373,14 @@ public class SaTokenSubject implements Subject {
     /**
      * 解析并验证凭证对应的登录账号。
      *
-     * <p>普通 Session 模式由 Sa-Token 的 token-to-loginId 映射完成有效性与撤销校验。JWT Simple
-     * 模式额外通过 {@link SaJwtUtil} 校验签名和账号体系，再检查服务端映射。Sa-Token 1.45 的 JWT
-     * Simple 模式不把过期时间写入 JWT，而是由该映射的 TTL 负责过期和撤销，因此两项校验都不可省略。
+     * <p>Session 模式通过服务端令牌映射校验有效性与撤销。JWT Simple
+     * 同时校验签名、账号体系、签发方、受众与服务端映射，映射 TTL 决定会话到期。
      *
      * <p>无状态 JWT 不在此实现的支持范围：它不保存 {@link AuthPrincipal}，而 {@link Subject}
      * 必须返回完整主体。应用如需无状态 JWT，应提供可按 loginId 加载主体的 Subject 实现。
      *
      * @param token 请求携带的原始 token
+     * @param logic 当前账号体系的逻辑对象
      * @return 已验证的登录账号 ID；校验失败或凭证为空时返回 {@code null}
      */
     private Object resolveVerifiedLoginId(String token, StpLogic logic) {
@@ -389,10 +408,11 @@ public class SaTokenSubject implements Subject {
     }
 
     /**
-     * \u7528\u5f53\u524d\u767b\u5f55\u903b\u8f91\u68c0\u67e5 JWT \u540e\u8bfb\u53d6\u767b\u5f55\u6807\u8bc6\u3002
-     * @param token \u5f85\u68c0\u67e5\u6216\u8bfb\u53d6\u4e0a\u4e0b\u6587\u7684\u8bbf\u95ee\u4ee4\u724c
-     * @param logic \u5bf9\u5e94\u8d26\u53f7\u57df\u7684\u539f\u751f\u767b\u5f55\u903b\u8f91
-     * @return \u6709\u6548\u4ee4\u724c\u4e2d\u7684\u767b\u5f55\u6807\u8bc6\uff0c\u65e0\u6548\u65f6\u4e3a\u7a7a
+     * 用当前登录逻辑检查 JWT 后读取登录标识。
+     *
+     * @param token 待检查或读取上下文的访问令牌
+     * @param logic 对应账号域的原生登录逻辑
+     * @return 有效令牌中的登录标识，无效时为空
      */
     private Object jwtLoginId(String token, StpLogicJwtForSimple logic) {
         try {
@@ -435,7 +455,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId    用户账号 ID
      * @param permission 权限标识
      * @return 请求的权限被授予时为真
      */
@@ -476,7 +496,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 请求的权限被授予时为真
      */
@@ -522,7 +542,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 至少有一项请求权限被授予时为真
      */
@@ -569,7 +589,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 所有请求权限都被授予时为真
      */
@@ -611,7 +631,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId        用户账号 ID
      * @param roleIdentifier 角色标识
      * @return 具有指定角色时为真
      */
@@ -652,7 +672,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 实际返回<code>result</code>
      */
@@ -698,7 +718,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 至少具有一个指定角色时为真
      */
@@ -745,7 +765,7 @@ public class SaTokenSubject implements Subject {
      *
      * <p>Sa-Token 实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 具有全部指定角色时为真
      */
@@ -769,7 +789,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 检查当前会话是否已经认证。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.isLogin()</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().isLogin()</code>。</p>
      *
      * @return 当前会话通过身份认证时为真
      */
@@ -781,7 +801,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 检查当前会话是否已经认证。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.isLogin(loginId)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().isLogin(loginId)</code>。</p>
      *
      * @param loginId 用户账号 ID
      * @return 当前会话通过身份认证时为真
@@ -804,10 +824,10 @@ public class SaTokenSubject implements Subject {
     /**
      * 检查当前认证实现是否将给定设备识别为受信设备。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.isTrustDeviceId(StpKit.getUserIdAsLong(), deviceId)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic()</code>。</p>
      *
      * @param deviceId 设备标识
-     * @return 实际返回<code>StpUtil.isTrustDeviceId(StpKit.getUserIdAsLong(), deviceId)</code>
+     * @return 实际返回<code>logic.isTrustDeviceId(logic.getLoginId(), deviceId)</code>
      */
     @Override
     public boolean isTrustDeviceId(String deviceId) {
@@ -818,11 +838,11 @@ public class SaTokenSubject implements Subject {
     /**
      * 检查当前认证实现是否将给定设备识别为受信设备。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.isTrustDeviceId(userId, deviceId)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().isTrustDeviceId(userId, deviceId)</code>。</p>
      *
-     * @param userId 用户 ID
+     * @param userId   用户 ID
      * @param deviceId 设备标识
-     * @return 实际返回<code>StpUtil.isTrustDeviceId(userId, deviceId)</code>
+     * @return 实际返回<code>currentLogic().isTrustDeviceId(userId, deviceId)</code>
      */
     @Override
     public boolean isTrustDeviceId(Object userId, String deviceId) {
@@ -832,9 +852,9 @@ public class SaTokenSubject implements Subject {
     /**
      * 返回当前会话关联的登录标识。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.getLoginId()</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().getLoginId()</code>。</p>
      *
-     * @return 实际返回<code>StpUtil.getLoginId()</code>
+     * @return 实际返回<code>currentLogic().getLoginId()</code>
      */
     @Override
     public Object getLoginId() {
@@ -883,11 +903,11 @@ public class SaTokenSubject implements Subject {
     /**
      * 从指定 Token 的会话中获取扩展属性。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.getExtra(tokenValue, key)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().getExtra(tokenValue, key)</code>。</p>
      *
      * @param tokenValue 会话凭证
-     * @param key 扩展属性键
-     * @return 实际返回<code>StpUtil.getExtra(tokenValue, key)</code>
+     * @param key        扩展属性键
+     * @return 实际返回<code>currentLogic().getExtra(tokenValue, key)</code>
      */
     @Override
     public Object getExtra(String tokenValue, String key) {
@@ -899,7 +919,7 @@ public class SaTokenSubject implements Subject {
     /**
      * 封禁账号，被封禁的账号在封禁期内无法登录。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.stpLogic.disable(loginId, timeout)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().disable(loginId, timeout)</code>。</p>
      *
      * @param loginId 账号 ID
      * @param timeout 封禁时长（秒），{@code -1} 代表永久封禁
@@ -912,10 +932,10 @@ public class SaTokenSubject implements Subject {
     /**
      * 判断当前限制是否禁止指定身份执行相应操作。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.stpLogic.isDisable(loginId)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().isDisable(loginId)</code>。</p>
      *
      * @param loginId 账号 ID
-     * @return 实际返回<code>StpUtil.stpLogic.isDisable(loginId)</code>
+     * @return 实际返回<code>currentLogic().isDisable(loginId)</code>
      */
     @Override
     public boolean isDisabled(Object loginId) {
@@ -925,38 +945,13 @@ public class SaTokenSubject implements Subject {
     /**
      * 解除指定身份的禁用限制。
      *
-     * <p>Sa-Token 实现调用 <code>StpUtil.stpLogic.untieDisable(loginId)</code>。</p>
+     * <p>Sa-Token 实现调用 <code>currentLogic().untieDisable(loginId)</code>。</p>
      *
      * @param loginId 账号 ID
      */
     @Override
     public void untieDisable(Object loginId) {
         currentLogic().untieDisable(loginId);
-    }
-
-    /**
-     * 创建使用默认账号体系的主体。
-     */
-    public SaTokenSubject() {
-        this(null);
-    }
-
-    /**
-     * 创建绑定到指定账号体系的主体。
-     *
-     * @param realm 账号体系，空值表示使用默认账号体系
-     */
-    public SaTokenSubject(String realm) {
-        this.realm = realm;
-    }
-
-    /**
-     * 解析当前主体认证域使用的登录逻辑。
-     *
-     * @return 当前认证域对应的原生登录逻辑
-     */
-    private StpLogic currentLogic() {
-        return stpLogic(realm);
     }
 
 }

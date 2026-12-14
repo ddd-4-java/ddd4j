@@ -3,28 +3,39 @@ package io.ddd4j.sample.order.adapter.http;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import java.util.List;
-import java.util.Objects;
 import io.ddd4j.core.cqrs.query.DefaultQueryBus;
 import io.ddd4j.core.cqrs.query.QueryBus;
 import io.ddd4j.sample.order.app.projection.CatalogOrderView;
 import io.ddd4j.sample.order.client.command.ChangeTradeOrderCmd;
 
-/** 写入走框架命令总线。订单查询读取可从四表重建的独立读模型。 */
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 写入走框架命令总线。订单查询读取可从四表重建的独立读模型。
+ */
 public final class CatalogCqrs implements CatalogEndpoints {
-    /** \u5171\u7528\u7684\u5546\u54c1\u4ea4\u6613 HTTP \u64cd\u4f5c\u3002 */
+    /**
+     * 共用的商品交易 HTTP 操作。
+     */
     private final CatalogApi api;
-    /** CQRS \u793a\u4f8b\u7531\u8fd0\u884c\u6846\u67b6\u88c5\u914d\u7684\u547d\u4ee4\u603b\u7ebf\u3002 */
+    /**
+     * CQRS 示例由运行框架装配的命令总线。
+     */
     private final CommandBus commands;
-    /** \u4ece\u5df2\u63d0\u4ea4\u8ba2\u5355\u8bfb\u53d6\u6570\u636e\u7684\u6295\u5f71\u89c6\u56fe\u3002 */
+    /**
+     * 从已提交订单读取数据的投影视图。
+     */
     private final CatalogOrderView view;
-    /** \u5904\u7406\u8ba2\u5355\u5feb\u7167\u67e5\u8be2\u7684\u603b\u7ebf\u3002 */
+    /**
+     * 处理订单快照查询的总线。
+     */
     private final QueryBus projectedQueries;
 
     /**
      * 绑定框架命令总线和商品交易用例。
      *
-     * @param api 商品交易入口
+     * @param api      商品交易入口
      * @param commands 所用框架的命令总线
      */
     public CatalogCqrs(CatalogApi api, CommandBus commands) {
@@ -35,13 +46,23 @@ public final class CatalogCqrs implements CatalogEndpoints {
     }
 
     /**
+     * 获取商品交易命令执行器。
+     *
+     * @param api 商品交易入口
+     * @return 命令执行器
+     */
+    public static CommandExecutor<Command> executor(CatalogApi api) {
+        return api.executor();
+    }
+
+    /**
      * 将商品创建请求交给商品目录命令处理。
      *
      * <p>此实现调用 <code>api.createGoods(commands, tenant, code, body)</code>。</p>
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
-     * @param body 请求 JSON 正文
+     * @param code   租户内业务编号
+     * @param body   请求 JSON 正文
      * @return 实际返回<code>api.createGoods(commands, tenant, code, body)</code>
      */
     @Override
@@ -55,7 +76,7 @@ public final class CatalogCqrs implements CatalogEndpoints {
      * <p>此实现调用 <code>api.goods(tenant, code)</code>。</p>
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
+     * @param code   租户内业务编号
      * @return 实际返回<code>api.goods(tenant, code)</code>
      */
     @Override
@@ -69,8 +90,8 @@ public final class CatalogCqrs implements CatalogEndpoints {
      * <p>此实现调用 <code>api.placeOrder(commands, tenant, code, body)</code>。</p>
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
-     * @param body 请求 JSON 正文
+     * @param code   租户内业务编号
+     * @param body   请求 JSON 正文
      * @return 实际返回<code>api.placeOrder(commands, tenant, code, body)</code>
      */
     @Override
@@ -83,9 +104,9 @@ public final class CatalogCqrs implements CatalogEndpoints {
      *
      * <p>此实现调用 <code>api.confirmPayment(commands, tenant, orderNo, body)</code>。</p>
      *
-     * @param tenant 租户编号
+     * @param tenant  租户编号
      * @param orderNo 租户内订单编号
-     * @param body 请求 JSON 正文
+     * @param body    请求 JSON 正文
      * @return 实际返回<code>api.confirmPayment(commands, tenant, orderNo, body)</code>
      */
     @Override
@@ -98,7 +119,7 @@ public final class CatalogCqrs implements CatalogEndpoints {
      *
      * <p>此实现调用 <code>api.changeOrder(commands, tenant, orderNo, ChangeTradeOrderCmd.Action.CANCEL)</code>。</p>
      *
-     * @param tenant 租户编号
+     * @param tenant  租户编号
      * @param orderNo 租户内订单编号
      * @return 实际返回<code>api.changeOrder(commands, tenant, orderNo, ChangeTradeOrderCmd.Action.CANCEL)</code>
      */
@@ -112,7 +133,7 @@ public final class CatalogCqrs implements CatalogEndpoints {
      *
      * <p>此实现调用 <code>api.changeOrder(commands, tenant, orderNo, ChangeTradeOrderCmd.Action.FULFILL)</code>。</p>
      *
-     * @param tenant 租户编号
+     * @param tenant  租户编号
      * @param orderNo 租户内订单编号
      * @return 实际返回<code>api.changeOrder(commands, tenant, orderNo, ChangeTradeOrderCmd.Action.FULFILL)</code>
      */
@@ -127,7 +148,7 @@ public final class CatalogCqrs implements CatalogEndpoints {
      * <p>此实现调用 <code>api.order(tenant, code)</code>。</p>
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
+     * @param code   租户内业务编号
      * @return 根据执行路径返回<code>api.order(tenant, code)</code>、<code>api.projectedOrder(projectedQueries, tenant, code)</code>
      */
     @Override
@@ -142,21 +163,11 @@ public final class CatalogCqrs implements CatalogEndpoints {
      * 按已提交的订单快照重建读模型。
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
+     * @param code   租户内业务编号
      * @return 业务操作响应
      */
     public Reply project(String tenant, String code) {
         return api.project(view, tenant, code);
-    }
-
-    /**
-     * 获取商品交易命令执行器。
-     *
-     * @param api 商品交易入口
-     * @return 命令执行器
-     */
-    public static CommandExecutor<Command> executor(CatalogApi api) {
-        return api.executor();
     }
 
 }

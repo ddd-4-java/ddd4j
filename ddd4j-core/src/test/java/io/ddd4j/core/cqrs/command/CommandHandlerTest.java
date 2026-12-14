@@ -14,10 +14,9 @@
  */
 package io.ddd4j.core.cqrs.command;
 
-import io.ddd4j.core.api.R;
-
 import org.junit.jupiter.api.Test;
 
+import io.ddd4j.core.api.R;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -25,9 +24,7 @@ import java.lang.annotation.Target;
 import java.util.Collections;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link CommandHandler} 注解契约测试：守护发现机制赖以成立的元注解配置——
@@ -41,7 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 class CommandHandlerTest {
 
-    /** \u9a8c\u8bc1<code>target</code>\u975e\u7a7a\uff0c<code>retention</code>\u975e\u7a7a\uff0c<code>retention.value()</code> \u7b49\u4e8e <code>RetentionPolicy.RUNTIME</code>\u3002 */
+    /**
+     * 验证<code>target</code>非空，<code>retention</code>非空，<code>retention.value()</code> 等于 <code>RetentionPolicy.RUNTIME</code>。
+     */
     @Test
     void annotationDeclarationIsTypeTargetedAndRuntimeRetained() {
         Target target = CommandHandler.class.getAnnotation(Target.class);
@@ -55,7 +54,9 @@ class CommandHandlerTest {
                 "@CommandHandler must be visible at runtime for reflective scanning by adapters");
     }
 
-    /** \u9a8c\u8bc1<code>annotation</code>\u975e\u7a7a\uff0c<code>annotation.value()</code> \u7b49\u4e8e <code>CreateOrderCommand.class</code>\u3002 */
+    /**
+     * 验证<code>annotation</code>非空，<code>annotation.value()</code> 等于 <code>CreateOrderCommand.class</code>。
+     */
     @Test
     void valueAttributeIsReadableAtRuntime() {
         CommandHandler annotation = CreateOrderCmdExe.class.getAnnotation(CommandHandler.class);
@@ -92,6 +93,7 @@ class CommandHandlerTest {
 
         /**
          * 执行处理逻辑。
+         *
          * @param command command 参数。
          * @return 方法执行结果。
          */

@@ -66,10 +66,11 @@ public class SecuritySubject implements Subject {
     }
 
     /**
-     * \u628a\u539f\u751f\u4e3b\u4f53\u8f6c\u6362\u4e3a DDD4J \u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @param <T> \u8c03\u7528\u65b9\u671f\u671b\u7684\u8ba4\u8bc1\u4e3b\u4f53\u5b50\u7c7b\u578b
-     * @param principal \u6846\u67b6\u63d0\u4f9b\u7684\u4e3b\u4f53\u5bf9\u8c61
-     * @return \u8ba4\u8bc1\u4e3b\u4f53\uff0c\u5176\u4ed6\u5bf9\u8c61\u6216\u7a7a\u503c\u8fd4\u56de\u7a7a
+     * 把原生主体转换为 DDD4J 认证主体。
+     *
+     * @param <T>       调用方期望的认证主体子类型
+     * @param principal 框架提供的主体对象
+     * @return 认证主体，其他对象或空值返回空
      */
     private <T extends AuthPrincipal> T castPrincipal(Object principal) {
         if (principal instanceof AuthPrincipal) {
@@ -121,7 +122,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipal()</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>     AuthPrincipal 子类型
      * @param loginId 登录账号 ID
      * @return 给定登录标识关联的主体
      */
@@ -136,7 +137,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipal()</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>        AuthPrincipal 子类型
      * @param tokenValue 会话凭证（Token / SessionId）
      * @return 给定令牌关联的主体
      */
@@ -249,7 +250,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipal()</code>。</p>
      *
-     * @param <T> AuthPrincipal 子类型
+     * @param <T>   AuthPrincipal 子类型
      * @param token 会话凭证
      * @return 实际返回<code>getPrincipal()</code>
      */
@@ -284,7 +285,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId    用户账号 ID
      * @param permission 权限标识
      * @return 请求的权限被授予时为真
      */
@@ -325,7 +326,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 请求的权限被授予时为真
      */
@@ -371,7 +372,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 至少有一项请求权限被授予时为真
      */
@@ -418,7 +419,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId     用户账号 ID
      * @param permissions 权限标识列表
      * @return 所有请求权限都被授予时为真
      */
@@ -460,7 +461,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId        用户账号 ID
      * @param roleIdentifier 角色标识
      * @return 具有指定角色时为真
      */
@@ -501,7 +502,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 实际返回<code>result</code>
      */
@@ -547,7 +548,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 至少具有一个指定角色时为真
      */
@@ -594,7 +595,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>getPrincipalByLoginId(loginId)</code>。</p>
      *
-     * @param loginId 用户账号 ID
+     * @param loginId         用户账号 ID
      * @param roleIdentifiers 角色标识列表
      * @return 具有全部指定角色时为真
      */
@@ -673,7 +674,7 @@ public class SecuritySubject implements Subject {
      *
      * <p>此实现调用 <code>isTrustDeviceId(deviceId)</code>。</p>
      *
-     * @param userId 用户 ID
+     * @param userId   用户 ID
      * @param deviceId 设备标识
      * @return 实际返回<code>isTrustDeviceId(deviceId)</code>
      */
@@ -717,7 +718,7 @@ public class SecuritySubject implements Subject {
      * <p>此实现调用 <code>getPrincipalByToken(tokenValue)</code>。</p>
      *
      * @param tokenValue 会话凭证
-     * @param key 扩展属性键
+     * @param key        扩展属性键
      * @return 根据执行路径返回<code>null</code>、<code>principal.getProfile().get(key)</code>
      */
     @Override

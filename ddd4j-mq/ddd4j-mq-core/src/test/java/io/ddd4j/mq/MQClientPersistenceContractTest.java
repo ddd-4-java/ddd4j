@@ -1,5 +1,6 @@
 package io.ddd4j.mq;
 
+import java.util.HashMap;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
@@ -11,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
-import java.util.Map;
+import io.ddd4j.kit.lang.MapKit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -39,14 +40,14 @@ class MQClientPersistenceContractTest {
         MQClient client = client();
         client.init(Collections.emptyList(), properties(), serialization(), message ->
                 assertEquals(message.getTenantId(), ThreadContext.get(ContextConstants.TENANT_ID)));
-        var failure = new IllegalStateException("inner handler");
-        var inner = listener(message -> {
+        IllegalStateException failure = new IllegalStateException("inner handler");
+        MQListener inner = listener(message -> {
             assertNull(ThreadContext.get(ContextConstants.TENANT_ID));
             assertFalse(ThreadContext.contains("outer"));
             ThreadContext.set("inner", true);
             throw failure;
         });
-        var outer = listener(message -> {
+        MQListener outer = listener(message -> {
             assertEquals("orders", ThreadContext.get(ContextConstants.TENANT_ID));
             assertFalse(ThreadContext.contains("request"));
             ThreadContext.set("outer", true);
@@ -55,13 +56,13 @@ class MQClientPersistenceContractTest {
             assertFalse(ThreadContext.contains("inner"));
             assertEquals(Boolean.TRUE, ThreadContext.get("outer"));
         });
-        var order = event();
+        MQEvent order = event();
         order.setTenantId("orders");
-        try (var scope = ThreadContext.open(Map.of(ContextConstants.TENANT_ID, "caller", "request", 1))) {
+        try (ThreadContext.Scope scope = ThreadContext.open(new HashMap<>(MapKit.ofMap(ContextConstants.TENANT_ID, "caller", "request", 1)))) {
             client.consume(outer, order, null);
-            assertEquals(Map.of(ContextConstants.TENANT_ID, "caller", "request", 1), ThreadContext.getResources());
+            assertEquals(MapKit.ofMap(ContextConstants.TENANT_ID, "caller", "request", 1), ThreadContext.getResources());
             assertSame(failure, assertThrows(IllegalStateException.class, () -> client.consume(inner, event(), null)));
-            assertEquals(Map.of(ContextConstants.TENANT_ID, "caller", "request", 1), ThreadContext.getResources());
+            assertEquals(MapKit.ofMap(ContextConstants.TENANT_ID, "caller", "request", 1), ThreadContext.getResources());
         }
     }
 
@@ -107,7 +108,7 @@ class MQClientPersistenceContractTest {
             throw new IllegalStateException("store unavailable");
         });
 
-        try (var scope = ThreadContext.open(Map.of(ContextConstants.TENANT_ID, "caller"))) {
+        try (ThreadContext.Scope scope = ThreadContext.open(Collections.singletonMap(ContextConstants.TENANT_ID, "caller"))) {
             assertThrows(IllegalStateException.class, () -> client.consume(listener(invoked), event(), null));
             assertEquals("caller", ThreadContext.get(ContextConstants.TENANT_ID));
         }

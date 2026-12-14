@@ -40,8 +40,9 @@ public class GuiceDomainEventPublisher implements DomainEventPublisher {
     private final EventBus eventBus;
 
     /**
-     * \u4f7f\u7528 Guava EventBus \u521b\u5efa\u9886\u57df\u4e8b\u4ef6\u53d1\u5e03\u5668\u3002
-     * @param eventBus Guava \u4e8b\u4ef6\u603b\u7ebf
+     * 使用 Guava EventBus 创建领域事件发布器。
+     *
+     * @param eventBus Guava 事件总线
      */
     @Inject
     public GuiceDomainEventPublisher(EventBus eventBus) {
@@ -49,9 +50,12 @@ public class GuiceDomainEventPublisher implements DomainEventPublisher {
     }
 
     /**
-     * 发布数据。
-     * @param <ID> 类型参数。
-     * @param event 事件消息。
+     * 将传入的事件交给当前发布通道。
+     *
+     * <p>此实现调用 <code>log.warn("Attempted to publish null domain event")</code>。</p>
+     *
+     * @param <ID>  实体标识类型
+     * @param event 领域事件
      */
     @Override
     public <ID extends EntityId> void publish(DomainEvent<ID> event) {
@@ -70,8 +74,8 @@ public class GuiceDomainEventPublisher implements DomainEventPublisher {
      */
     @Override
     public void publish(Object event) {
-        if (event instanceof DomainEvent<?> domainEvent) {
-            publish(domainEvent);
+        if (event instanceof DomainEvent<?>) {
+            publish((DomainEvent<?>) event);
         } else if (Objects.nonNull(event)) {
             log.debug("Publishing Guice event: {}", event.getClass().getSimpleName());
             eventBus.post(event);

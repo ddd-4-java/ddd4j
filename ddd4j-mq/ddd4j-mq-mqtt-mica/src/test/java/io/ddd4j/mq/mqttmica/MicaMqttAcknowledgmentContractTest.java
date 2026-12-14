@@ -16,18 +16,16 @@ package io.ddd4j.mq.mqttmica;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 类型说明。
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.x
+ * 验证 <code>MicaMqttAcknowledgment</code> 在<code>requeueRequestsFail</code>、<code>nack</code>等操作中的行为契约。
  */
 class MicaMqttAcknowledgmentContractTest {
 
-    /** \u9a8c\u8bc1<code>acknowledgment.nack(true)</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\uff0c<code>acknowledgment.reject(true)</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\uff0c<code>acknowledgment.isAcknowledged()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>acknowledgment.nack(true)</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>acknowledgment.reject(true)</code> 抛出 <code>UnsupportedOperationException.class</code>，<code>acknowledgment.isAcknowledged()</code>为假。
+     */
     @Test
     void requeueRequestsFailWithoutClaimingAcknowledgment() {
         MicaMqttAcknowledgment acknowledgment = new MicaMqttAcknowledgment(11L, "orders/paid", null);
@@ -39,7 +37,9 @@ class MicaMqttAcknowledgmentContractTest {
         assertFalse(acknowledgment.isAcknowledged());
     }
 
-    /** \u9a8c\u8bc1<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>acknowledgment.isAcknowledged()</code>为真。
+     */
     @Test
     void nackWithoutRequeueMarksMessageHandled() {
         MicaMqttAcknowledgment acknowledgment = new MicaMqttAcknowledgment(12L, "orders/paid", null);

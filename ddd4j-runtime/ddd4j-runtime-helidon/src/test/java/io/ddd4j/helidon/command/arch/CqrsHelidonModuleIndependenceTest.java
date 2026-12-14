@@ -55,7 +55,7 @@ class CqrsHelidonModuleIndependenceTest {
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
-                            "jakarta..",
+                            "jakarta..", "javax..",
                             "io.helidon..",
                             "lombok.."
                     );

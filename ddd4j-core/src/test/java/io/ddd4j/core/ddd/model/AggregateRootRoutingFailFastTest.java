@@ -14,22 +14,13 @@
  */
 package io.ddd4j.core.ddd.model;
 
+import io.ddd4j.core.ddd.event.*;
+import org.junit.jupiter.api.Test;
+
 import java.util.Arrays;
 import java.util.Objects;
 
-import io.ddd4j.core.ddd.event.AggregateRootId;
-import io.ddd4j.core.ddd.event.DomainEvent;
-import io.ddd4j.core.ddd.event.EntityId;
-import io.ddd4j.core.ddd.event.EntityIdPath;
-import io.ddd4j.core.ddd.event.EntityType;
-import io.ddd4j.core.ddd.event.EventHandler;
-import io.ddd4j.core.ddd.event.StringEntityId;
-import io.ddd4j.core.ddd.event.StringEntityType;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link AggregateRoot#apply(DomainEvent)} 子实体路由首段断言（fail-fast）测试。
@@ -46,7 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AggregateRootRoutingFailFastTest {
 
-    /** \u9a8c\u8bc1<code>order.apply(new PathEvent(new EntityIdPath(new PlainId("order-1"))))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>exception.getMessage().contains("AggregateRootId")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>order.apply(new PathEvent(new EntityIdPath(new PlainId("order-1"))))</code> 抛出 <code>IllegalStateException.class</code>，<code>exception.getMessage().contains("AggregateRootId")</code>为真。
+     */
     @Test
     void applyRejectsPlainEntityIdRootSegment() {
         Order order = new Order("order-1");
@@ -58,7 +51,9 @@ class AggregateRootRoutingFailFastTest {
                 "fail-fast message should name the expected root segment type");
     }
 
-    /** \u9a8c\u8bc1<code>order.apply(new PathEvent(new EntityIdPath(new StringEntityId("order-1"))))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>exception.getMessage().contains("AggregateRootId")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>order.apply(new PathEvent(new EntityIdPath(new StringEntityId("order-1"))))</code> 抛出 <code>IllegalStateException.class</code>，<code>exception.getMessage().contains("AggregateRootId")</code>为真。
+     */
     @Test
     void applyRejectsStringEntityIdRootSegment() {
         Order order = new Order("order-1");
@@ -70,7 +65,9 @@ class AggregateRootRoutingFailFastTest {
                 "StringEntityId convenience root segment must also be rejected");
     }
 
-    /** \u9a8c\u8bc1<code>order.loadFromHistory(Arrays.asList(new PathEvent(new EntityIdPath(new PlainId("order-1")))))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>exception.getMessage().contains("AggregateRootId")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>order.loadFromHistory(Arrays.asList(new PathEvent(new EntityIdPath(new PlainId("order-1")))))</code> 抛出 <code>IllegalStateException.class</code>，<code>exception.getMessage().contains("AggregateRootId")</code>为真。
+     */
     @Test
     void loadFromHistoryRejectsNonAggregateRootIdRootSegment() {
         Order order = new Order("order-1");
@@ -82,7 +79,9 @@ class AggregateRootRoutingFailFastTest {
                 "replay path must fail fast on the same assertion");
     }
 
-    /** \u9a8c\u8bc1<code>order.handled</code> \u7b49\u4e8e <code>1</code>\uff0c<code>order.domainEvents().contains(event)</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>order.handled</code> 等于 <code>1</code>，<code>order.domainEvents().contains(event)</code>为真。
+     */
     @Test
     void applyAcceptsAggregateRootIdRootSegment() {
         Order order = new Order("order-1");
@@ -94,7 +93,9 @@ class AggregateRootRoutingFailFastTest {
         assertTrue(order.domainEvents().contains(event), "applied event should be registered");
     }
 
-    /** \u9a8c\u8bc1<code>order.handled</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>order.handled</code> 等于 <code>1</code>。
+     */
     @Test
     void applyAcceptsSubEntityPathRootedAtAggregateRootId() {
         Order order = new Order("order-1");
@@ -110,15 +111,20 @@ class AggregateRootRoutingFailFastTest {
      */
     static final class PlainId implements EntityId {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Plain");
 
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>PlainId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 设置 <code>value</code>，用于构造 <code>PlainId</code> 测试实例。
+         *
+         * @param value 组成测试标识的原始值
          */
         PlainId(String value) {
             this.value = value;
@@ -200,15 +206,20 @@ class AggregateRootRoutingFailFastTest {
      */
     static final class RootId implements AggregateRootId {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
 
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>RootId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 设置 <code>value</code>，用于构造 <code>RootId</code> 测试实例。
+         *
+         * @param value 组成测试标识的原始值
          */
         RootId(String value) {
             this.value = value;
@@ -292,8 +303,9 @@ class AggregateRootRoutingFailFastTest {
     static final class PathEvent extends DomainEvent<EntityId> {
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>PathEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
+         * 使用 <code>super()</code> 初始化 <code>PathEvent</code> 测试夹具。
+         *
+         * @param path 测试请求的资源路径或待访问文件路径
          */
         PathEvent(EntityIdPath path) {
             super(path);
@@ -305,23 +317,29 @@ class AggregateRootRoutingFailFastTest {
      */
     static final class Order extends AggregateRoot<String> {
 
-        /** \u8ba2\u5355\u6807\u8bc6\u3002 */
+        /**
+         * 订单标识。
+         */
         private final String orderId;
 
-        /** \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55\u3002 */
+        /**
+         * 当前测试中已经交给处理器的记录。
+         */
         int handled;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>Order</code> \u5b9e\u4f8b\u3002
-         * @param orderId \u8ba2\u5355\u6807\u8bc6
+         * 用给定值初始化 <code>Order</code> 实例。
+         *
+         * @param orderId 订单标识
          */
         Order(String orderId) {
             this.orderId = orderId;
         }
 
         /**
-         * \u8bfb\u53d6\u8ba2\u5355\u6807\u8bc6\u3002
-         * @return \u8ba2\u5355\u6807\u8bc6
+         * 读取订单标识。
+         *
+         * @return 订单标识
          */
         @Override
         public String id() {
@@ -329,8 +347,9 @@ class AggregateRootRoutingFailFastTest {
         }
 
         /**
-         * \u8bb0\u5f55\u805a\u5408\u5bf9\u4e00\u6761\u8def\u5f84\u4e8b\u4ef6\u7684\u5904\u7406\u6b21\u6570\u3002
-         * @param event \u7531\u805a\u5408\u6216\u76d1\u542c\u5668\u6536\u5230\u7684\u6d4b\u8bd5\u4e8b\u4ef6
+         * 记录聚合对一条路径事件的处理次数。
+         *
+         * @param event 由聚合或监听器收到的测试事件
          */
         @EventHandler
         void on(PathEvent event) {

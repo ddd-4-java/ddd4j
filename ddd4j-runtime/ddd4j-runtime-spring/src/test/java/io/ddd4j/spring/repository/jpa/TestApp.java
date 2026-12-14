@@ -15,7 +15,6 @@
 package io.ddd4j.spring.repository.jpa;
 
 import io.ddd4j.data.projection.jpa.ProjectionPositionEntity;
-
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -39,14 +38,14 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@EntityScan(basePackageClasses = ProjectionPositionEntity.class)
+@EntityScan(basePackages = "io.ddd4j.data.projection.jpa")
 @EnableJpaRepositories(basePackageClasses = SpringDataProjectionPositionRepository.class)
 class TestApp {
     /**
-     * 将 Spring Data 仓储适配为投影检查点仓储，并保留既有 Bean 名称。
+     * 创建 <code>new JpaProjectionPositionRepository</code> 供当前测试路径调用。
      *
-     * @param repository 由 Spring Data 创建的持久化仓储
-     * @return 随应用事务读写检查点的适配器
+     * @param repository 当前测试访问的仓储实例
+     * @return 当前测试使用的结果，取自 <code>new JpaProjectionPositionRepository(repository)</code>
      */
     @Bean
     JpaProjectionPositionRepository jpaProjectionPositionRepository(SpringDataProjectionPositionRepository repository) {

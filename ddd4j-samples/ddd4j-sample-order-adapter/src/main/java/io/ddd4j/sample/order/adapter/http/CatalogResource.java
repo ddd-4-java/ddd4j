@@ -1,20 +1,18 @@
 package io.ddd4j.sample.order.adapter.http;
 
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.HeaderParam;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-/** Jakarta REST 框架共用的商品建档、下单与查询入口。 */
+/**
+ * Jakarta REST 框架共用的商品建档、下单与查询入口。
+ */
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public abstract class CatalogResource {
-    /** \u8d1f\u8d23\u6267\u884c\u5546\u54c1\u4ea4\u6613\u7528\u4f8b\u7684 HTTP \u7aef\u53e3\u3002 */
+    /**
+     * 负责执行商品交易用例的 HTTP 端口。
+     */
     private final CatalogEndpoints api;
 
     /**
@@ -38,8 +36,8 @@ public abstract class CatalogResource {
      * 创建商品和初始规格。
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
-     * @param body 请求 JSON 正文
+     * @param code   租户内业务编号
+     * @param body   请求 JSON 正文
      * @return 业务操作响应
      */
     @POST
@@ -54,7 +52,7 @@ public abstract class CatalogResource {
      * 查询指定商品。
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
+     * @param code   租户内业务编号
      * @return 业务操作响应
      */
     @GET
@@ -69,8 +67,8 @@ public abstract class CatalogResource {
      * 创建交易订单。
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
-     * @param body 请求 JSON 正文
+     * @param code   租户内业务编号
+     * @param body   请求 JSON 正文
      * @return 业务操作响应
      */
     @POST
@@ -85,16 +83,16 @@ public abstract class CatalogResource {
      * 确认订单支付。
      *
      * @param idempotencyKey 支付请求幂等键
-     * @param tenant 租户编号
+     * @param tenant  租户编号
      * @param orderNo 租户内订单编号
-     * @param body 请求 JSON 正文
+     * @param body    请求 JSON 正文
      * @return 业务操作响应
      */
     @POST
     @Path("/orders/{orderNo}/payment")
     public Response confirmPayment(@HeaderParam("Idempotency-Key") String idempotencyKey,
-            @HeaderParam("X-Tenant-Id") String tenant,
-            @PathParam("orderNo") String orderNo, String body) {
+                                   @HeaderParam("X-Tenant-Id") String tenant,
+                                   @PathParam("orderNo") String orderNo, String body) {
         authorize("POST");
         Reply reply = api.confirmPayment(idempotencyKey, tenant, orderNo, body);
         return Response.status(reply.getStatus()).type(MediaType.APPLICATION_JSON).entity(reply.getBody()).build();
@@ -103,7 +101,7 @@ public abstract class CatalogResource {
     /**
      * 取消指定订单。
      *
-     * @param tenant 租户编号
+     * @param tenant  租户编号
      * @param orderNo 租户内订单编号
      * @return 业务操作响应
      */
@@ -118,7 +116,7 @@ public abstract class CatalogResource {
     /**
      * 完成指定订单的履约。
      *
-     * @param tenant 租户编号
+     * @param tenant  租户编号
      * @param orderNo 租户内订单编号
      * @return 业务操作响应
      */
@@ -134,7 +132,7 @@ public abstract class CatalogResource {
      * 查询指定订单。
      *
      * @param tenant 租户编号
-     * @param code 租户内业务编号
+     * @param code   租户内业务编号
      * @return 业务操作响应
      */
     @GET

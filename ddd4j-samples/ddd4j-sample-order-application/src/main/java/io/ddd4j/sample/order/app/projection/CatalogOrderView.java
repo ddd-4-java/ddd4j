@@ -4,23 +4,25 @@ import io.ddd4j.core.cqrs.query.QueryHandler;
 import io.ddd4j.core.cqrs.readmodel.ProjectionView;
 import io.ddd4j.sample.order.client.query.TradeOrderQuery;
 import io.ddd4j.sample.order.domain.model.TradeOrder;
-import java.util.Collection;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 
-/** 按租户和订单号从已提交的四表数据重建独立查询快照。 */
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+
+/**
+ * 按租户和订单号从已提交的四表数据重建独立查询快照。
+ */
 @RequiredArgsConstructor
 public final class CatalogOrderView
         implements ProjectionView<TradeOrderQuery>, QueryHandler<ProjectedTradeOrderQuery, TradeOrderSnapshot> {
-    /** \u6839\u636e\u79df\u6237\u548c\u8ba2\u5355\u53f7\u52a0\u8f7d\u5df2\u63d0\u4ea4\u8ba2\u5355\u7684\u67e5\u8be2\u51fd\u6570\u3002 */
+    /**
+     * 根据租户和订单号加载已提交订单的查询函数。
+     */
     private final Function<TradeOrderQuery, TradeOrder> readCommittedOrder;
-    /** \u6309\u79df\u6237\u548c\u8ba2\u5355\u53f7\u5206\u533a\u7684\u8ba2\u5355\u5feb\u7167\u3002 */
+    /**
+     * 按租户和订单号分区的订单快照。
+     */
     private final Map<String, ConcurrentHashMap<String, TradeOrderSnapshot>> orders = new ConcurrentHashMap<>();
 
     /**

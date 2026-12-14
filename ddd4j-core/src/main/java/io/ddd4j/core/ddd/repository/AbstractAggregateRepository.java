@@ -32,7 +32,7 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
     }
 
     // 只缓存类型，不能让缓存持有某次请求的租户、连接或 Mapper。
-    private static final ClassValue<Class<?>[]> TYPES = new ClassValue<>() {
+    private static final ClassValue<Class<?>[]> TYPES = new ClassValue<Class<?>[]>() {
         @Override
         protected Class<?>[] computeValue(@NonNull Class<?> repositoryType) {
             Class<?> base = AbstractAggregateRepository.class;

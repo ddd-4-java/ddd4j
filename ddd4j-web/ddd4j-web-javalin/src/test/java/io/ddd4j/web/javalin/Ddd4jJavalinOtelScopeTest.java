@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 package io.ddd4j.web.javalin;
+import java.util.Objects;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -101,7 +102,7 @@ class Ddd4jJavalinOtelScopeTest {
             assertTrue(activeDuringHandler.get());
             assertFalse(activeAfterDdd4jCompletion.get());
         } finally {
-            if (app != null) {
+            if (Objects.nonNull(app)) {
                 app.stop();
             }
             tracerProvider.close();

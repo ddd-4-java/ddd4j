@@ -3,9 +3,7 @@ package io.ddd4j.spring.config;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.spring.command.SpringCommandBus;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Conditional;
-import org.springframework.context.annotation.DeferredImportSelector;
+import org.springframework.context.annotation.*;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.type.AnnotationMetadata;
@@ -16,10 +14,6 @@ import org.springframework.core.type.AnnotationMetadata;
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public final class SpringCommandConfig implements DeferredImportSelector {
-    /** 创建显式命令配置的延迟导入器。 */
-    public SpringCommandConfig() {
-    }
-
     /**
      * 选择当前配置导入的 Spring 组件定义。
      *
@@ -35,10 +29,6 @@ public final class SpringCommandConfig implements DeferredImportSelector {
      * 延迟装配使既有扫描和用户的 Bean 定义优先。
      */
     public static class CommandConfiguration {
-        /** 供 Spring 注册默认命令总线。 */
-        public CommandConfiguration() {
-        }
-
         /**
          * 创建命令总线，保持既有 Bean 名。
          *

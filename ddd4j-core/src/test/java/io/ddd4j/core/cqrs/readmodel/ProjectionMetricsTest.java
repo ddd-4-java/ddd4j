@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 package io.ddd4j.core.cqrs.readmodel;
-import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -22,16 +21,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * {@link ProjectionMetrics} 与 {@link ProjectionRunner} 集成测试。
@@ -45,11 +39,15 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ProjectionMetricsTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>ProjectionService</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>ProjectionService</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private ProjectionService projectionService;
 
-    /** \u7528\u4e8e\u9694\u79bb <code>EventChunkReader&lt;String&gt;</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>EventChunkReader&lt;String&gt;</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private EventChunkReader<String> chunkReader;
 
@@ -58,17 +56,29 @@ class ProjectionMetricsTest {
      */
     static class RecordingMetrics implements ProjectionMetrics {
 
-        /** \u8bb0\u5f55\u88ab\u6d4b\u5165\u53e3\u5b9e\u9645\u89e6\u53d1\u7684\u8c03\u7528\u3002 */
+        /**
+         * 记录被测入口实际触发的调用。
+         */
         final List<String> calls = new ArrayList<>();
-        /** \u6700\u8fd1\u4e00\u6b21\u56de\u8c03\u6536\u5230\u7684\u6295\u5f71\u6d41\u6807\u8bc6\u3002 */
+        /**
+         * 最近一次回调收到的投影流标识。
+         */
         String lastStreamId;
-        /** \u6700\u8fd1\u4e00\u6b21\u8bb0\u5f55\u7684\u5904\u7406\u4e8b\u4ef6\u6570\u3002 */
+        /**
+         * 最近一次记录的处理事件数。
+         */
         int lastEventCount;
-        /** \u6700\u8fd1\u4e00\u6b21\u6536\u5230\u7684\u6295\u5f71\u5904\u7406\u8017\u65f6\uff0c\u5355\u4f4d\u4e3a\u7eb3\u79d2\u3002 */
+        /**
+         * 最近一次收到的投影处理耗时，单位为纳秒。
+         */
         long lastDurationNanos;
-        /** \u6700\u8fd1\u4e00\u6b21\u6295\u5f71\u901a\u77e5\u4e2d\u89c2\u5bdf\u5230\u7684\u4f4d\u70b9\u63a8\u8fdb\u91cf\u3002 */
+        /**
+         * 最近一次投影通知中观察到的位点推进量。
+         */
         long lastPositionAdvance;
-        /** \u6700\u8fd1\u4e00\u6b21\u89c2\u5bdf\u5230\u7684\u88ab\u6d4b\u64cd\u4f5c\u9519\u8bef\u4fe1\u606f\u3002 */
+        /**
+         * 最近一次观察到的被测操作错误信息。
+         */
         Throwable lastError;
 
         /**
@@ -89,9 +99,9 @@ class ProjectionMetricsTest {
          *
          * <p>测试夹具会调用 <code>calls.add("completed:" + streamId)</code>。</p>
          *
-         * @param streamId 投影流 ID
-         * @param eventCount 本次处理的事件数量
-         * @param durationNanos 本次运行耗时（纳秒）
+         * @param streamId        投影流 ID
+         * @param eventCount      本次处理的事件数量
+         * @param durationNanos   本次运行耗时（纳秒）
          * @param positionAdvance 本次位置推进量（nextEventNumber - previousEventNumber）
          */
         @Override
@@ -109,7 +119,7 @@ class ProjectionMetricsTest {
          * <p>测试夹具会调用 <code>calls.add("failed:" + streamId)</code>。</p>
          *
          * @param streamId 投影流 ID
-         * @param error 导致失败的异常
+         * @param error    导致失败的异常
          */
         @Override
         public void onRunFailed(String streamId, Throwable error) {
@@ -124,21 +134,30 @@ class ProjectionMetricsTest {
      */
     static class TestView implements ProjectionView<String> {
 
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         final String name;
-        /** \u6295\u5f71\u4efb\u52a1\u4f7f\u7528\u7684\u4e8b\u4ef6\u6d41\u6807\u8bc6\u3002 */
+        /**
+         * 投影任务使用的事件流标识。
+         */
         final String streamId;
-        /** \u5206\u6279\u8bfb\u53d6\u4e8b\u4ef6\u65f6\u914d\u7f6e\u7684\u5355\u6279\u5927\u5c0f\u3002 */
+        /**
+         * 分批读取事件时配置的单批大小。
+         */
         final int chunkSize;
-        /** \u5939\u5177\u5411\u6295\u5f71\u8fd0\u884c\u5668\u58f0\u660e\u8ba2\u9605\u7684\u4e8b\u4ef6\u7c7b\u578b\u3002 */
+        /**
+         * 夹具向投影运行器声明订阅的事件类型。
+         */
         final List<String> eventTypes;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>TestView</code> \u5b9e\u4f8b\u3002
-         * @param name <code>name</code> \u5b57\u6bb5
-         * @param streamId \u6295\u5f71\u4efb\u52a1\u4f7f\u7528\u7684\u4e8b\u4ef6\u6d41\u6807\u8bc6
-         * @param chunkSize <code>chunkSize</code> \u5b57\u6bb5
-         * @param eventTypes <code>eventTypes</code> \u5b57\u6bb5
+         * 用给定值初始化 <code>TestView</code> 实例。
+         *
+         * @param name       <code>name</code> 字段
+         * @param streamId   投影任务使用的事件流标识
+         * @param chunkSize  <code>chunkSize</code> 字段
+         * @param eventTypes <code>eventTypes</code> 字段
          */
         TestView(String name, String streamId, int chunkSize, List<String> eventTypes) {
             this.name = name;
@@ -208,12 +227,16 @@ class ProjectionMetricsTest {
         }
     }
 
-    /** \u8986\u76d6 <code>runOnce \u6210\u529f\u65f6 metrics \u56de\u8c03</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
+    /**
+     * 覆盖 <code>runOnce 成功时 metrics 回调</code> 场景及其预期行为。
+     */
     @Nested
     @DisplayName("runOnce 成功时 metrics 回调")
     class RunOnceSuccessMetrics {
 
-        /** \u9a8c\u8bc1<code>metrics.calls</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"started:orders"</code>\u3001<code>"completed:orders"</code>\uff0c<code>metrics.lastStreamId</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>metrics.lastDurationNanos</code> \u5927\u4e8e\u6216\u7b49\u4e8e <code>0</code>\u3002 */
+        /**
+         * 验证<code>metrics.calls</code> 按顺序仅包含 <code>"started:orders"</code>、<code>"completed:orders"</code>，<code>metrics.lastStreamId</code> 等于 <code>"orders"</code>，<code>metrics.lastDurationNanos</code> 大于或等于 <code>0</code>。
+         */
         @Test
         void runOnce_有事件_应触发started和completed回调() {
             RecordingMetrics metrics = new RecordingMetrics();
@@ -234,7 +257,9 @@ class ProjectionMetricsTest {
             assertThat(metrics.lastDurationNanos).isGreaterThanOrEqualTo(0);
         }
 
-        /** \u9a8c\u8bc1<code>metrics.calls</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"started:orders"</code>\u3001<code>"completed:orders"</code>\uff0c<code>metrics.lastEventCount</code> \u7b49\u4e8e <code>0</code>\uff0c<code>metrics.lastPositionAdvance</code> \u7b49\u4e8e <code>0</code>\u3002 */
+        /**
+         * 验证<code>metrics.calls</code> 按顺序仅包含 <code>"started:orders"</code>、<code>"completed:orders"</code>，<code>metrics.lastEventCount</code> 等于 <code>0</code>，<code>metrics.lastPositionAdvance</code> 等于 <code>0</code>。
+         */
         @Test
         void runOnce_空chunk_应触发started和completed回调且eventCount为0() {
             RecordingMetrics metrics = new RecordingMetrics();
@@ -252,7 +277,9 @@ class ProjectionMetricsTest {
             assertThat(metrics.lastPositionAdvance).isEqualTo(0);
         }
 
-        /** \u9a8c\u8bc1<code>metrics.calls</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"started:orders"</code>\u3001<code>"completed:orders"</code>\uff0c<code>metrics.lastPositionAdvance</code> \u7b49\u4e8e <code>0</code>\u3002 */
+        /**
+         * 验证<code>metrics.calls</code> 按顺序仅包含 <code>"started:orders"</code>、<code>"completed:orders"</code>，<code>metrics.lastPositionAdvance</code> 等于 <code>0</code>。
+         */
         @Test
         void runOnce_位置未前进_应触发completed且positionAdvance为0() {
             RecordingMetrics metrics = new RecordingMetrics();
@@ -271,12 +298,16 @@ class ProjectionMetricsTest {
         }
     }
 
-    /** \u8986\u76d6 <code>runOnce \u5931\u8d25\u65f6 metrics \u56de\u8c03</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
+    /**
+     * 覆盖 <code>runOnce 失败时 metrics 回调</code> 场景及其预期行为。
+     */
     @Nested
     @DisplayName("runOnce 失败时 metrics 回调")
     class RunOnceFailureMetrics {
 
-        /** \u9a8c\u8bc1<code>metrics.calls</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"started:orders"</code>\u3001<code>"failed:orders"</code>\uff0c<code>metrics.lastError</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>expectedError</code>\u3002 */
+        /**
+         * 验证<code>metrics.calls</code> 按顺序仅包含 <code>"started:orders"</code>、<code>"failed:orders"</code>，<code>metrics.lastError</code> 指向同一实例 <code>expectedError</code>。
+         */
         @Test
         void runOnce_chunkReader抛异常_应触发started和failed回调() {
             RecordingMetrics metrics = new RecordingMetrics();
@@ -295,7 +326,9 @@ class ProjectionMetricsTest {
             assertThat(metrics.lastError).isSameAs(expectedError);
         }
 
-        /** \u9a8c\u8bc1<code>runner.runOnce(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>metrics.calls</code>\u4e3a\u7a7a\u3002 */
+        /**
+         * 验证<code>runner.runOnce(null)</code> 抛出 <code>NullPointerException.class</code>，<code>metrics.calls</code>为空。
+         */
         @Test
         void runOnce_view校验失败_不应触发任何metrics回调() {
             RecordingMetrics metrics = new RecordingMetrics();
@@ -309,18 +342,24 @@ class ProjectionMetricsTest {
         }
     }
 
-    /** \u8986\u76d6 <code>NoopProjectionMetrics</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
+    /**
+     * 覆盖 <code>NoopProjectionMetrics</code> 场景及其预期行为。
+     */
     @Nested
     @DisplayName("NoopProjectionMetrics")
     class NoopMetricsTests {
 
-        /** \u9a8c\u8bc1<code>NoopProjectionMetrics.INSTANCE</code>\u975e\u7a7a\u3002 */
+        /**
+         * 验证<code>NoopProjectionMetrics.INSTANCE</code>非空。
+         */
         @Test
         void noopMetrics_单例不为null() {
             assertThat(NoopProjectionMetrics.INSTANCE).isNotNull();
         }
 
-        /** \u9a8c\u8bc1<code>result</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>chunk</code>\u3002 */
+        /**
+         * 验证<code>result</code> 指向同一实例 <code>chunk</code>。
+         */
         @Test
         void 使用noopMetrics_不影响正常流程() {
             ProjectionRunner<String> runner = new ProjectionRunner<>(projectionService, chunkReader,
@@ -337,7 +376,9 @@ class ProjectionMetricsTest {
             assertThat(result).isSameAs(chunk);
         }
 
-        /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>projectionService.readProjectionPosition()</code>\u3001<code>chunkReader.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+        /**
+         * 在测试框架中执行 <code>Arrays.asList()</code>、<code>projectionService.readProjectionPosition()</code>、<code>chunkReader.read()</code>，验证该场景。
+         */
         @Test
         void metrics参数为null_应默认使用noop() {
             ProjectionRunner<String> runner = new ProjectionRunner<>(projectionService, chunkReader, null);

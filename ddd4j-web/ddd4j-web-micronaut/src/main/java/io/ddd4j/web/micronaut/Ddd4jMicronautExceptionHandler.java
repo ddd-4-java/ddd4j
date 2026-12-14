@@ -24,6 +24,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Objects;
+
 /**
  * Micronaut 全局异常到 ddd4j R 响应的映射。
  *
@@ -33,6 +35,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Singleton
 public final class Ddd4jMicronautExceptionHandler extends BaseErrorConfiguration implements ExceptionHandler<Throwable, HttpResponse<?>> {
+
+    // 为 Netty 默认 4096 字节状态行预留 HTTP 版本、状态码和分隔符。
+    /**
+     * HTTP 状态原因短语允许的长度上限。
+     */
+    private static final int MAX_REASON_LENGTH = 4080;
 
     /**
      * 使用默认异常翻译器创建处理器。
@@ -62,10 +70,11 @@ public final class Ddd4jMicronautExceptionHandler extends BaseErrorConfiguration
     }
 
     /**
-     * \u5c06 Micronaut \u8bf7\u6c42\u5f02\u5e38\u8f6c\u6362\u4e3a\u5e26\u72b6\u6001\u548c\u6b63\u6587\u7684\u54cd\u5e94\u3002
-     * @param request \u5f53\u524d\u8fdb\u5165\u8c03\u7528\u94fe\u7684 HTTP \u8bf7\u6c42
-     * @param exception \u5f53\u524d\u8bf7\u6c42\u5904\u7406\u65f6\u629b\u51fa\u7684\u5f02\u5e38
-     * @return \u7edf\u4e00\u7684 Micronaut HTTP \u9519\u8bef\u54cd\u5e94
+     * 将 Micronaut 请求异常转换为带状态和正文的响应。
+     *
+     * @param request   当前进入调用链的 HTTP 请求
+     * @param exception 当前请求处理时抛出的异常
+     * @return 统一的 Micronaut HTTP 错误响应
      */
     @Override
     public HttpResponse<?> handle(HttpRequest request, Throwable exception) {
@@ -74,6 +83,11 @@ public final class Ddd4jMicronautExceptionHandler extends BaseErrorConfiguration
             log.error("Unhandled {} request failure: {} {}", frameworkName(), request.getMethodName(),
                     request.getPath(), exception);
         }
-        return HttpResponse.status(error.status(), error.message()).body(toResponse(error));
+        String reason = error.message();
+        if (Objects.nonNull(reason)
+                && (reason.length() > MAX_REASON_LENGTH || reason.indexOf('\r') >= 0 || reason.indexOf('\n') >= 0)) {
+            reason = null;
+        }
+        return HttpResponse.status(error.status(), reason).body(toResponse(error));
     }
 }
