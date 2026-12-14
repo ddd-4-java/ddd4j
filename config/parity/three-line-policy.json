@@ -1567,6 +1567,16 @@
       "evidence": "ddd4j-web/ddd4j-web-webmvc/src/test/java/io/ddd4j/web/webmvc/util/WebKitCookieContractTest.java"
     },
     {
+      "id": "jpa-typed-query-namespace",
+      "types": {
+        "1.0.x": "javax.persistence.TypedQuery",
+        "2.0.x": "jakarta.persistence.TypedQuery",
+        "3.0.x": "jakarta.persistence.TypedQuery"
+      },
+      "reason": "Panache 事件流查询的 bind 接收并返回同一 TypedQuery<T>，仅持久化 API 的命名空间随平台变化。三线验证租户、版本及全局位置。",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/PanacheEventStoreTest.java"
+    },
+    {
       "id": "jpa-tuple-namespace",
       "types": {
         "1.0.x": "javax.persistence.Tuple",
@@ -4977,9 +4987,9 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java",
       "testSha256ByJdk": {
-        "8": "f4242adb767bb878398e16e48055eb123bf8809dd30fd612028f33c309a41394",
+        "8": "40b4016f36c9161463233b80bbe213d28ceb9c7450b32fec4bd1d867fcb8218b",
         "17": "21c38f5025f1299e916367cee6968aad090fd73aeed04d8e8f580e66420f510b",
-        "21": "e885f3cd32b6523b7cfa004f0f1b054a779f4d81cd0570bf890de4024f63e08c"
+        "21": "0f73efa656d5b83ca9e6e8463781764e0501f7de313c8f7f12421ac1477370ce"
       },
       "reason": "JDK 8 用不可变集合复制入参并以收集器生成结果。按配置编码更新、分页及按需填充的顺序不变。"
     },
@@ -4992,9 +5002,9 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java",
       "testSha256ByJdk": {
-        "8": "f4242adb767bb878398e16e48055eb123bf8809dd30fd612028f33c309a41394",
+        "8": "40b4016f36c9161463233b80bbe213d28ceb9c7450b32fec4bd1d867fcb8218b",
         "17": "21c38f5025f1299e916367cee6968aad090fd73aeed04d8e8f580e66420f510b",
-        "21": "e885f3cd32b6523b7cfa004f0f1b054a779f4d81cd0570bf890de4024f63e08c"
+        "21": "0f73efa656d5b83ca9e6e8463781764e0501f7de313c8f7f12421ac1477370ce"
       },
       "reason": "JDK 8 用不可变集合复制入参并以收集器生成结果。按配置编码更新、分页及按需填充的顺序不变。"
     },
@@ -5067,9 +5077,9 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java",
       "testSha256ByJdk": {
-        "8": "f4242adb767bb878398e16e48055eb123bf8809dd30fd612028f33c309a41394",
+        "8": "40b4016f36c9161463233b80bbe213d28ceb9c7450b32fec4bd1d867fcb8218b",
         "17": "21c38f5025f1299e916367cee6968aad090fd73aeed04d8e8f580e66420f510b",
-        "21": "e885f3cd32b6523b7cfa004f0f1b054a779f4d81cd0570bf890de4024f63e08c"
+        "21": "0f73efa656d5b83ca9e6e8463781764e0501f7de313c8f7f12421ac1477370ce"
       },
       "reason": "JDK 8 保持条件参数与排序，显式展开 Optional 和分支，按配置编码查询及分页批量填充走原生 MyBatis。"
     },
@@ -5082,9 +5092,9 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java",
       "testSha256ByJdk": {
-        "8": "f4242adb767bb878398e16e48055eb123bf8809dd30fd612028f33c309a41394",
+        "8": "40b4016f36c9161463233b80bbe213d28ceb9c7450b32fec4bd1d867fcb8218b",
         "17": "21c38f5025f1299e916367cee6968aad090fd73aeed04d8e8f580e66420f510b",
-        "21": "e885f3cd32b6523b7cfa004f0f1b054a779f4d81cd0570bf890de4024f63e08c"
+        "21": "0f73efa656d5b83ca9e6e8463781764e0501f7de313c8f7f12421ac1477370ce"
       },
       "reason": "JDK 8 保持条件参数与排序，显式展开 Optional 和分支，按配置编码查询及分页批量填充走原生 MyBatis。"
     },
@@ -5097,9 +5107,9 @@
       ],
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java",
       "testSha256ByJdk": {
-        "8": "f4242adb767bb878398e16e48055eb123bf8809dd30fd612028f33c309a41394",
+        "8": "40b4016f36c9161463233b80bbe213d28ceb9c7450b32fec4bd1d867fcb8218b",
         "17": "21c38f5025f1299e916367cee6968aad090fd73aeed04d8e8f580e66420f510b",
-        "21": "e885f3cd32b6523b7cfa004f0f1b054a779f4d81cd0570bf890de4024f63e08c"
+        "21": "0f73efa656d5b83ca9e6e8463781764e0501f7de313c8f7f12421ac1477370ce"
       },
       "reason": "JDK 8 保持条件参数与排序，显式展开 Optional 和分支，按配置编码查询及分页批量填充走原生 MyBatis。"
     },
@@ -5166,7 +5176,7 @@
     {
       "path": "ddd4j-data/ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/repository/impl/RowMapping.java",
       "sourceSha256": [
-        "339d03bc0e5bd91f0cc7a5c5a7d9d40a04905c74719b92a83f37c82974a4e013",
+        "2d695bca02e7dd8906e325f4adcba9df3016e588b4bc04464272b9a0741489c7",
         "8d10c297364fcd23b7458cb72035a54d9aa1310330f2846a9e4303846abdd809",
         "8d10c297364fcd23b7458cb72035a54d9aa1310330f2846a9e4303846abdd809"
       ],
@@ -6493,9 +6503,9 @@
       "evidence": "ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java",
       "reason": "JDK 8 保持条件参数与排序，显式展开 Optional 和分支，按配置编码查询及分页批量填充走原生 MyBatis。",
       "testSha256ByJdk": {
-        "8": "f4242adb767bb878398e16e48055eb123bf8809dd30fd612028f33c309a41394",
+        "8": "40b4016f36c9161463233b80bbe213d28ceb9c7450b32fec4bd1d867fcb8218b",
         "17": "21c38f5025f1299e916367cee6968aad090fd73aeed04d8e8f580e66420f510b",
-        "21": "e885f3cd32b6523b7cfa004f0f1b054a779f4d81cd0570bf890de4024f63e08c"
+        "21": "0f73efa656d5b83ca9e6e8463781764e0501f7de313c8f7f12421ac1477370ce"
       }
     },
     {
@@ -6531,7 +6541,7 @@
     {
       "path": "ddd4j-data/ddd4j-data-jpa/src/main/java/io/ddd4j/data/jpa/entity/TenantAwareId.java",
       "sourceSha256": [
-        "301b8bdef991223d0962f86dc696241b61680122d74ef43c3ff5d1d86e7aa26b",
+        "55a402a2819dcc2e8485ec2ebfc8316d6fc534e275bd52fac4d4059c85b6f8c5",
         "59133816b00c2f487a56e2371f8bb801e9f1ff2bd8be714d332342a0e05b81ed",
         "59133816b00c2f487a56e2371f8bb801e9f1ff2bd8be714d332342a0e05b81ed"
       ],
@@ -9226,9 +9236,9 @@
       "path": "ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java",
       "productionPath": "ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java",
       "sourceSha256": [
-        "dd7fc3f0e1cd163586dbd4d66aa294535b94a1f87e1d6ada14b82db629765544",
+        "1bc9c70cc668f71cf4b574b7dc3a5c64cbd2af39ad1942584859725f53b0dab9",
         "8122b62e80c2b9bbd49c202824ebe33b3dc9afe648ca23639ab2bcc668612885",
-        "96aff3d221bccb0130141ad2fc1d94b29a095c07d079ad2dd78f9fe8ec04c37d"
+        "1fa4f8ea99e2490643508198113162af5c2441b1c741a92c175877b27c5226f7"
       ],
       "productionSha256": [
         "aaebfc6b44038e2a30161519d7255cd84266521b8353fb1604e2ab2aac91c150",
