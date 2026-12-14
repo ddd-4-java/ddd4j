@@ -20,9 +20,10 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class SampleReactiveConfigurationContractTest {
     /**
-     * \u901a\u8fc7 <code>application.run()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param type \u7528\u6765\u89e3\u6790\u3001\u68c0\u67e5\u6216\u6784\u9020\u6d4b\u8bd5\u5bf9\u8c61\u7684 Java \u7c7b\u578b
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>application.run("--spring.profiles.active=locale-contract", "--server.port=0")</code>
+     * 通过 <code>application.run()</code> 取得当前测试需要的结果。
+     *
+     * @param type 用来解析、检查或构造测试对象的 Java 类型
+     * @return 当前测试使用的结果，取自 <code>application.run("--spring.profiles.active=locale-contract", "--server.port=0")</code>
      */
     private static ConfigurableApplicationContext start(WebApplicationType type) {
         SpringApplication application = new SpringApplication(SpringSampleApplication.class);
@@ -32,8 +33,9 @@ class SampleReactiveConfigurationContractTest {
     }
 
     /**
-     * \u8c03\u7528 <code>MockServerWebExchange.from()</code>\u3001<code>MockServerHttpRequest.get()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>MockServerWebExchange</code> \u7ed3\u679c
+     * 调用 <code>MockServerWebExchange.from()</code>、<code>MockServerHttpRequest.get()</code> 执行当前夹具操作。
+     *
+     * @return 提供给后续契约断言的 <code>MockServerWebExchange</code> 结果
      */
     private static MockServerWebExchange exchange() {
         return MockServerWebExchange.from(MockServerHttpRequest.get("/locale-contract")
@@ -41,8 +43,9 @@ class SampleReactiveConfigurationContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>Modifier.isPublic(SampleReactiveConfiguration.class.getModifiers())</code>\u4e3a\u771f\uff0c<code>Modifier.isPublic(method.getModifiers())</code>\u4e3a\u771f\uff0c<code>resolver.resolveLocaleContext(exchange()).getLocale()</code> \u7b49\u4e8e <code>Locale.GERMANY</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>Modifier.isPublic(SampleReactiveConfiguration.class.getModifiers())</code>为真，<code>Modifier.isPublic(method.getModifiers())</code>为真，<code>resolver.resolveLocaleContext(exchange()).getLocale()</code> 等于 <code>Locale.GERMANY</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void publicApiExposesTheSameNativeAcceptHeaderDefault() throws Exception {
@@ -56,7 +59,9 @@ class SampleReactiveConfigurationContractTest {
         assertEquals(Locale.GERMANY, resolver.resolveLocaleContext(exchange()).getLocale());
     }
 
-    /** \u9a8c\u8bc1<code>context.isActive()</code>\u4e3a\u771f\uff0c<code>selected.getClass().getName()</code> \u7b49\u4e8e <code>"org.springframework.extension.web.server.i18n.XHeaderLocaleContextResolver"</code>\uff0c<code>nativeDefault.resolveLocaleContext(exchange()).getLocale()</code> \u7b49\u4e8e <code>Locale.GERMANY</code>\u3002 */
+    /**
+     * 验证<code>context.isActive()</code>为真，<code>selected.getClass().getName()</code> 等于 <code>"org.springframework.extension.web.server.i18n.XHeaderLocaleContextResolver"</code>，<code>nativeDefault.resolveLocaleContext(exchange()).getLocale()</code> 等于 <code>Locale.GERMANY</code>。
+     */
     @Test
     void realReactiveBootContextKeepsHeaderResolverSelectedAndNativeFallbackSeparate() {
         try (ConfigurableApplicationContext context = start(WebApplicationType.REACTIVE)) {
@@ -75,7 +80,9 @@ class SampleReactiveConfigurationContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>context.isActive()</code>\u4e3a\u771f\uff0c<code>context.containsBean("nativeWebFluxLocaleContextResolver")</code>\u4e3a\u5047\uff0c<code>context.containsBean("sampleReactiveConfiguration")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>context.isActive()</code>为真，<code>context.containsBean("nativeWebFluxLocaleContextResolver")</code>为假，<code>context.containsBean("sampleReactiveConfiguration")</code>为假。
+     */
     @Test
     void servletBootContextDoesNotRegisterReactiveFallback() {
         try (ConfigurableApplicationContext context = start(WebApplicationType.SERVLET)) {

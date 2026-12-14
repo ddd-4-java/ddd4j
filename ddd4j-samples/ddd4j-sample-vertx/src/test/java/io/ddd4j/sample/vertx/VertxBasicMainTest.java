@@ -37,32 +37,42 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 验证默认 Vert.x 应用真实 HTTP 行为和资源关闭顺序。 */
+/**
+ * 验证默认 Vert.x 应用真实 HTTP 行为和资源关闭顺序。
+ */
 @Testcontainers
 class VertxBasicMainTest {
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 MySQL 服务的容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
 
     /**
-     * \u901a\u8fc7 <code>CatalogRuntime.start()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param db \u4f20\u7ed9 <code>CatalogRuntime.start()</code> \u7684 <code>MySQLContainer&lt;?&gt;</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(), db.getJdbcUrl(), db.getUsername(), db.getPassword()))</code>
+     * 通过 <code>CatalogRuntime.start()</code> 取得当前测试需要的结果。
+     *
+     * @param db 传给 <code>CatalogRuntime.start()</code> 的 <code>MySQLContainer&lt;?&gt;</code> 输入
+     * @return 当前测试使用的结果，取自 <code>CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(), db.getJdbcUrl(), db.getUsername(), db.getPassword()))</code>
      */
     static CatalogEndpoints catalog(MySQLContainer<?> db) {
         return CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(),
                 db.getJdbcUrl(), db.getUsername(), db.getPassword()));
     }
 
-    /** \u5546\u54c1\u6d4b\u8bd5\u6240\u4f7f\u7528\u7684\u8def\u7531\u6216\u4e1a\u52a1\u7f16\u7801\u3002 */
+    /**
+     * 商品测试所使用的路由或业务编码。
+     */
     static final String GOODS = "{\"spuName\":\"Book\",\"skuCode\":\"S1\",\"skuName\":\"Paperback\",\"shopId\":7,\"salePriceCent\":500}\n";
-    /** \u6d4b\u8bd5\u8ba2\u5355\u7684\u56fa\u5b9a\u6807\u8bc6\uff0c\u7528\u4e8e\u7ec4\u7ec7\u548c\u67e5\u8be2\u6d4b\u8bd5\u6570\u636e\u3002 */
+    /**
+     * 测试订单的固定标识，用于组织和查询测试数据。
+     */
     static final String ORDER = "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n";
 
 
     /**
-     * \u9a8c\u8bc1<code>request(app, "POST", "/api/goods/BOOK", GOODS).statusCode()</code> \u7b49\u4e8e <code>201</code>\uff0c<code>data(read).getString("orderState")</code> \u7b49\u4e8e <code>"CONFIRMED"</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>request(app, "POST", "/api/goods/BOOK", GOODS).statusCode()</code> 等于 <code>201</code>，<code>data(read).getString("orderState")</code> 等于 <code>"CONFIRMED"</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void defaultApplicationAcceptsAnonymousOrders() throws Exception {
@@ -84,8 +94,9 @@ class VertxBasicMainTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>await(VertxOrderApplication.start(app.port(), catalog(MYSQL)))</code> \u629b\u51fa <code>ExecutionException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IOException.class</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>await(VertxOrderApplication.start(app.port(), catalog(MYSQL)))</code> 抛出 <code>ExecutionException.class</code>，被测调用 抛出 <code>IOException.class</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void failedListenReturnsTheErrorAndLeavesTheLiveAppAvailable() throws Exception {
@@ -104,8 +115,9 @@ class VertxBasicMainTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>api.createGoods("drain", "BOOK", GOODS).getStatus()</code> \u7b49\u4e8e <code>201</code>\uff0c<code>release.await(10, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>api.order("drain", "CLOSE-HELD").getStatus()</code> \u7b49\u4e8e <code>200</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u3001\u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u3001\u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>api.createGoods("drain", "BOOK", GOODS).getStatus()</code> 等于 <code>201</code>，<code>release.await(10, TimeUnit.SECONDS)</code>为真，<code>api.order("drain", "CLOSE-HELD").getStatus()</code> 等于 <code>200</code>。
+     *
+     * @throws Exception 准备或读取夹具文件、反射访问被测成员、等待并发操作时失败
      */
     @Test
     void closeWaitsForAdmittedBusinessAfterTheClientResets() throws Exception {
@@ -144,7 +156,9 @@ class VertxBasicMainTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>await(result)</code> \u629b\u51fa <code>ExecutionException.class</code>\uff0c<code>failure.getCause()</code> \u7684\u7c7b\u578b\u4e3a <code>IllegalArgumentException.class</code>\uff0c<code>SubjectKit.subjectProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>original</code>\u3002 */
+    /**
+     * 验证<code>await(result)</code> 抛出 <code>ExecutionException.class</code>，<code>failure.getCause()</code> 的类型为 <code>IllegalArgumentException.class</code>，<code>SubjectKit.subjectProvider</code> 与…为同一实例 <code>original</code>。
+     */
     @Test
     void invalidPortReturnsFailedFutureWithoutPublishingRuntime() {
         SubjectProvider original = SubjectKit.subjectProvider;
@@ -169,29 +183,32 @@ class VertxBasicMainTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>"http://127.0.0.1:" + app.port()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param app \u4f20\u7ed9 <code>app.port()</code> \u7684 <code>VertxOrderApplication</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>"http://127.0.0.1:" + app.port()</code>
+     * 通过 <code>"http://127.0.0.1:" + app.port()</code> 取得当前测试需要的结果。
+     *
+     * @param app 传给 <code>app.port()</code> 的 <code>VertxOrderApplication</code> 输入
+     * @return 当前测试使用的结果，取自 <code>"http://127.0.0.1:" + app.port()</code>
      */
     private static String base(VertxOrderApplication app) {
         return "http://127.0.0.1:" + app.port();
     }
 
     /**
-     * \u521b\u5efa <code>new JsonObject</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param response \u5f53\u524d\u8bf7\u6c42\u5df2\u6536\u5230\u7684\u54cd\u5e94
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new JsonObject(response.body())</code>
+     * 创建 <code>new JsonObject</code> 供当前测试路径调用。
+     *
+     * @param response 当前请求已收到的响应
+     * @return 当前测试使用的结果，取自 <code>new JsonObject(response.body())</code>
      */
     private static JsonObject data(SampleHttpTransport.Response response) {
         return new JsonObject(response.body());
     }
 
     /**
-     * \u901a\u8fc7 <code>result.toCompletionStage()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param <T> \u5f53\u524d\u5951\u7ea6\u6d4b\u8bd5\u6240\u4f7f\u7528\u7684 Java \u7c7b\u578b
-     * @param result \u4f20\u7ed9 <code>result.toCompletionStage()</code> \u7684 <code>Future&lt;T&gt;</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>result.toCompletionStage().toCompletableFuture().get(10, TimeUnit.SECONDS)</code>
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 通过 <code>result.toCompletionStage()</code> 取得当前测试需要的结果。
+     *
+     * @param <T>    当前契约测试所使用的 Java 类型
+     * @param result 传给 <code>result.toCompletionStage()</code> 的 <code>Future&lt;T&gt;</code> 输入
+     * @return 当前测试使用的结果，取自 <code>result.toCompletionStage().toCompletableFuture().get(10, TimeUnit.SECONDS)</code>
+     * @throws Exception 等待并发操作时失败
      */
     private static <T> T await(Future<T> result) throws Exception {
         return result.toCompletionStage().toCompletableFuture().get(10, TimeUnit.SECONDS);

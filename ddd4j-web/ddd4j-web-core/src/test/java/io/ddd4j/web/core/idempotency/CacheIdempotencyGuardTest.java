@@ -33,35 +33,49 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** \u9a8c\u8bc1 <code>CacheIdempotencyGuard</code> \u5728<code>acquire</code>\u3001<code>acquireCompleteAndRelease</code>\u3001<code>acquireLeaseCompleteAndRelease</code>\u3001<code>lease</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>CacheIdempotencyGuard</code> 在<code>acquire</code>、<code>acquireCompleteAndRelease</code>、<code>acquireLeaseCompleteAndRelease</code>、<code>lease</code>等操作中的行为契约。
+ */
 @ExtendWith(MockitoExtension.class)
 class CacheIdempotencyGuardTest {
 
-    /** \u5f53\u524d\u7528\u4f8b\u521b\u5efa\u6216\u67e5\u8be2\u7684\u7f13\u5b58\u540d\u79f0\u3002 */
+    /**
+     * 当前用例创建或查询的缓存名称。
+     */
     private static final String TEST_CACHE = "web-core-guard-test";
 
-    /** \u7528\u4e8e\u9694\u79bb <code>Cache&lt;String, Object&gt;</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>Cache&lt;String, Object&gt;</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private Cache<String, Object> plainCache;
 
-    /** \u7528\u4e8e\u9694\u79bb <code>CasCache&lt;String, Object&gt;</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>CasCache&lt;String, Object&gt;</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private CasCache<String, Object> casCache;
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         CacheKit.unregister(TEST_CACHE);
     }
 
-    /** \u9a8c\u8bc1\u9ed8\u8ba4\u548c\u81ea\u5b9a\u4e49\u7f13\u5b58\u914d\u7f6e\u90fd\u80fd\u591f\u6784\u5efa\u5e42\u7b49\u4fdd\u62a4\u7ec4\u4ef6\u3002 */
+    /**
+     * 验证默认和自定义缓存配置都能够构建幂等保护组件。
+     */
     @Test
     void defaultAndCustomConstruction() {
         assertDoesNotThrow(() -> new CacheIdempotencyGuard());
         assertDoesNotThrow(() -> new CacheIdempotencyGuard("custom-cache"));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void rejectsBlankCacheName() {
         assertThrows(IllegalArgumentException.class, () -> new CacheIdempotencyGuard(""));
@@ -69,21 +83,27 @@ class CacheIdempotencyGuardTest {
         assertThrows(IllegalArgumentException.class, () -> new CacheIdempotencyGuard(null));
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire(null, Duration.ofMinutes(1))</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>guard.acquire(null, Duration.ofMinutes(1))</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void acquireRejectsNullKey() {
         CacheIdempotencyGuard guard = new CacheIdempotencyGuard();
         assertThrows(IllegalArgumentException.class, () -> guard.acquire(null, Duration.ofMinutes(1)));
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("key", Duration.ofMinutes(1))</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>guard.acquire("key", Duration.ofMinutes(1))</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void acquireRejectsUnregisteredCache() {
         CacheIdempotencyGuard guard = new CacheIdempotencyGuard("never-registered-cache");
         assertThrows(IllegalStateException.class, () -> guard.acquire("key", Duration.ofMinutes(1)));
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("key", Duration.ofMinutes(1))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>guard.acquireLease("key", Duration.ofMinutes(1))</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>guard.acquire("key", Duration.ofMinutes(1))</code> 抛出 <code>IllegalStateException.class</code>，<code>guard.acquireLease("key", Duration.ofMinutes(1))</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void acquireRejectsCacheWithoutCasSupport() {
         CacheKit.register(TEST_CACHE, plainCache);
@@ -93,7 +113,9 @@ class CacheIdempotencyGuardTest {
                 () -> guard.acquireLease("key", Duration.ofMinutes(1)));
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("key-1", Duration.ofMinutes(5))</code>\u4e3a\u771f\uff0c<code>guard.acquire("key-1", Duration.ofMinutes(5))</code>\u4e3a\u5047\uff0c<code>guard.acquire("key-2", Duration.ofMinutes(5))</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>guard.acquire("key-1", Duration.ofMinutes(5))</code>为真，<code>guard.acquire("key-1", Duration.ofMinutes(5))</code>为假，<code>guard.acquire("key-2", Duration.ofMinutes(5))</code>为真。
+     */
     @Test
     void acquireCompleteAndReleaseWithRegisteredCasCache() {
         CacheKit.build(TEST_CACHE, 300L);
@@ -112,7 +134,9 @@ class CacheIdempotencyGuardTest {
         guard.release("key-2");
     }
 
-    /** \u9a8c\u8bc1<code>lease.isPresent()</code>\u4e3a\u771f\uff0c<code>guard.acquireLease("key-3", Duration.ofMinutes(5)).isPresent()</code>\u4e3a\u5047\uff0c<code>reacquired.isPresent()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>lease.isPresent()</code>为真，<code>guard.acquireLease("key-3", Duration.ofMinutes(5)).isPresent()</code>为假，<code>reacquired.isPresent()</code>为真。
+     */
     @Test
     void acquireLeaseCompleteAndReleaseWithOwnerToken() {
         CacheKit.build(TEST_CACHE, 300L);
@@ -133,7 +157,9 @@ class CacheIdempotencyGuardTest {
         guard.release(reacquired.get());
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("key-5", Duration.ofMinutes(5))</code>\u4e3a\u771f\uff0c<code>guard.acquire("key-5", Duration.ofMinutes(5))</code>\u4e3a\u5047\uff0c<code>guard.acquire("key-6", Duration.ofMinutes(5))</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>guard.acquire("key-5", Duration.ofMinutes(5))</code>为真，<code>guard.acquire("key-5", Duration.ofMinutes(5))</code>为假，<code>guard.acquire("key-6", Duration.ofMinutes(5))</code>为真。
+     */
     @Test
     void leaseWithoutOwnerTokenDelegatesToKeyMethods() {
         CacheKit.build(TEST_CACHE, 300L);
@@ -150,7 +176,9 @@ class CacheIdempotencyGuardTest {
         guard.release("key-6");
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("key", null)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>guard.acquire("key", Duration.ZERO)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\uff0c<code>guard.release("")</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>guard.acquire("key", null)</code> 抛出 <code>NullPointerException.class</code>，<code>guard.acquire("key", Duration.ZERO)</code> 抛出 <code>IllegalArgumentException.class</code>，<code>guard.release("")</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void validatesTtlAndKeyArguments() {
         CacheKit.build(TEST_CACHE, 300L);
@@ -165,7 +193,9 @@ class CacheIdempotencyGuardTest {
         assertThrows(IllegalArgumentException.class, () -> guard.release(""));
     }
 
-    /** \u9a8c\u8bc1<code>lease.isPresent()</code>\u4e3a\u771f\uff0c<code>lease.get().ttl()</code> \u7b49\u4e8e <code>Duration.ofMinutes(7)</code>\u3002 */
+    /**
+     * 验证<code>lease.isPresent()</code>为真，<code>lease.get().ttl()</code> 等于 <code>Duration.ofMinutes(7)</code>。
+     */
     @Test
     void leaseTtlIsPreserved() {
         CacheKit.build(TEST_CACHE, 300L);
@@ -177,7 +207,9 @@ class CacheIdempotencyGuardTest {
         guard.release(lease.get());
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("short", Duration.ofMillis(500))</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>guard.acquire("short", Duration.ofMillis(500))</code>为真。
+     */
     @Test
     void positiveFractionalSecondTtlNeverExpiresAtZeroSeconds() {
         CacheKit.register(TEST_CACHE, casCache);

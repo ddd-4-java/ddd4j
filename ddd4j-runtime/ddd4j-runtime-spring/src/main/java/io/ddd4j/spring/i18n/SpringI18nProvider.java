@@ -78,7 +78,7 @@ public class SpringI18nProvider implements I18nProvider {
     /**
      * 使用当前线程的 Locale 解析国际化消息。
      *
-     * @param key 消息代码
+     * @param key  消息代码
      * @param args 消息占位符参数
      * @return 当前 Locale 对应的消息文本
      */

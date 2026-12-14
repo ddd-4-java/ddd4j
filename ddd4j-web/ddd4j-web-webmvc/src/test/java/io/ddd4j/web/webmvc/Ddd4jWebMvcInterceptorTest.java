@@ -32,18 +32,23 @@ import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>Ddd4jWebMvcInterceptor</code> \u5728<code>shouldRestoreContext</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>Ddd4jWebMvcInterceptor</code> 在<code>shouldRestoreContext</code>等操作中的行为契约。
+ */
 class Ddd4jWebMvcInterceptorTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>ThreadContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>ThreadContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         ThreadContext.clear();
     }
 
     /**
-     * \u9a8c\u8bc1<code>interceptor.preHandle(request, response, new Object())</code>\u4e3a\u771f\uff0c<code>ThreadContext.getResources().isEmpty()</code>\u4e3a\u5047\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>interceptor.preHandle(request, response, new Object())</code>为真，<code>ThreadContext.getResources().isEmpty()</code>为假。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldBindAndClearPublicRequestContext() throws Exception {
@@ -61,7 +66,9 @@ class Ddd4jWebMvcInterceptorTest {
         assertTrue(ThreadContext.getResources().isEmpty());
     }
 
-    /** \u9a8c\u8bc1<code>interceptor.preHandle(request, response, new Object())</code>\u4e3a\u771f\uff0c<code>ThreadContext.get("tenant-id")</code> \u7b49\u4e8e <code>"inner-tenant"</code>\uff0c<code>ThreadContext.get("tenant-id")</code> \u7b49\u4e8e <code>"outer-tenant"</code>\u3002 */
+    /**
+     * 验证<code>interceptor.preHandle(request, response, new Object())</code>为真，<code>ThreadContext.get("tenant-id")</code> 等于 <code>"inner-tenant"</code>，<code>ThreadContext.get("tenant-id")</code> 等于 <code>"outer-tenant"</code>。
+     */
     @Test
     void shouldRestoreContextWhenIdempotencyCompletionFails() {
         IdempotencyGuard guard = new IdempotencyGuard() {

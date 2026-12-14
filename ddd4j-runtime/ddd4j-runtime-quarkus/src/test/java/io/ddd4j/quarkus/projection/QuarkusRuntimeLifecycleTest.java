@@ -18,19 +18,27 @@ import static org.assertj.core.api.Assertions.assertThat;
 @io.quarkus.test.junit.TestProfile(QuarkusRuntimeLifecycleTest.LegacyCronProfile.class)
 class QuarkusRuntimeLifecycleTest {
 
-    /** \u7ba1\u7406\u67e5\u8be2\u89c6\u56fe\u53ca\u5176\u6295\u5f71\u6267\u884c\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 管理查询视图及其投影执行的组件。
+     */
     @Inject
     QuarkusJpaViewManager viewManager;
 
-    /** \u6355\u83b7\u7ec4\u4ef6\u542f\u52a8\u65f6\u53d1\u5e03\u7684\u4e8b\u4ef6\u3002 */
+    /**
+     * 捕获组件启动时发布的事件。
+     */
     @Inject
     Event<StartupEvent> startupEvents;
 
-    /** \u6355\u83b7\u8d44\u6e90\u505c\u6b62\u6216\u8bf7\u6c42\u7ed3\u675f\u7684\u751f\u547d\u5468\u671f\u4e8b\u4ef6\u3002 */
+    /**
+     * 捕获资源停止或请求结束的生命周期事件。
+     */
     @Inject
     Event<ShutdownEvent> shutdownEvents;
 
-    /** \u9a8c\u8bc1<code>viewManager.isRunning()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void startupEventStartsViewManager() {
         viewManager.stop();
@@ -38,7 +46,9 @@ class QuarkusRuntimeLifecycleTest {
         assertThat(viewManager.isRunning()).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>viewManager.isRunning()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为假。
+     */
     @Test
     void shutdownEventStopsViewManager() {
         viewManager.start();

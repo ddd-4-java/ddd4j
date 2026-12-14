@@ -13,7 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class Java8MapsContractTest {
 
-    /** \u9a8c\u8bc1<code>values.get("name")</code> \u7b49\u4e8e <code>"alice"</code>\uff0c<code>values.get("count")</code> \u7b49\u4e8e <code>2</code>\u3002 */
+    /**
+     * 验证<code>values.get("name")</code> 等于 <code>"alice"</code>，<code>values.get("count")</code> 等于 <code>2</code>。
+     */
     @Test
     void createsResponseMap() {
         Map<String, Object> values = ImmutableMap.of("name", "alice", "count", 2);
@@ -21,20 +23,26 @@ class Java8MapsContractTest {
         assertEquals(2, values.get("count"));
     }
 
-    /** \u9a8c\u8bc1<code>Map.of(null, "value")</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>Map.of("key", null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>Map.of(null, "value")</code> 抛出 <code>NullPointerException.class</code>，<code>Map.of("key", null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void rejectsNullKeysAndValues() {
         assertThrows(NullPointerException.class, () -> ImmutableMap.of(null, "value"));
         assertThrows(NullPointerException.class, () -> ImmutableMap.of("key", null));
     }
 
-    /** \u9a8c\u8bc1<code>Map.of("key", 1, "key", 2)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>Map.of("key", 1, "key", 2)</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void rejectsDuplicateKeys() {
         assertThrows(IllegalArgumentException.class, () -> ImmutableMap.of("key", 1, "key", 2));
     }
 
-    /** \u9a8c\u8bc1<code>values.put("name", "bob")</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>values.put("name", "bob")</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void returnedMapCannotBeMutated() {
         Map<String, Object> values = ImmutableMap.of("name", "alice");

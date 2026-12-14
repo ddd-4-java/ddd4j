@@ -46,17 +46,24 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @RequiredArgsConstructor
 public class MQListenerBeanPostProcessor implements BeanPostProcessor, Ordered, EnvironmentAware {
 
-    /** \u4ea4\u7ed9\u6d88\u606f\u5ba2\u6237\u7aef\u8ba2\u9605\u548c\u8c03\u7528\u7684\u76d1\u542c\u5668\u96c6\u5408\u3002 */
+    /**
+     * 交给消息客户端订阅和调用的监听器集合。
+     */
     private final List<MQListener> listeners = new CopyOnWriteArrayList<>();
-    /** \u5f53\u524d\u6d88\u606f\u4ee3\u7406\u5ba2\u6237\u7aef\u4f7f\u7528\u7684\u8fde\u63a5\u548c\u8ba2\u9605\u914d\u7f6e\u3002 */
+    /**
+     * 当前消息代理客户端使用的连接和订阅配置。
+     */
     private final MQProperties properties;
 
-    /** \u4ece Spring \u73af\u5883\u786e\u5b9a\u7684\u9ed8\u8ba4\u6d88\u8d39\u8005\u7ec4\u524d\u7f00\u3002 */
+    /**
+     * 从 Spring 环境确定的默认消费者组前缀。
+     */
     private String defaultGroupPrefix = "application";
 
     /**
-     * \u4ece Spring \u914d\u7f6e\u73af\u5883\u63d0\u53d6\u9ed8\u8ba4\u6d88\u8d39\u8005\u7ec4\u540d\u79f0\u914d\u7f6e\u3002
-     * @param environment Spring \u5bb9\u5668\u63d0\u4f9b\u7684\u914d\u7f6e\u73af\u5883
+     * 从 Spring 配置环境提取默认消费者组名称配置。
+     *
+     * @param environment Spring 容器提供的配置环境
      */
     @Override
     public void setEnvironment(Environment environment) {
@@ -64,8 +71,9 @@ public class MQListenerBeanPostProcessor implements BeanPostProcessor, Ordered, 
     }
 
     /**
-     * \u58f0\u660e\u6d88\u606f\u76d1\u542c\u5668 Bean \u540e\u5904\u7406\u5668\u7684\u6267\u884c\u4f18\u5148\u7ea7\u3002
-     * @return Spring \u6700\u4f4e\u4f18\u5148\u7ea7
+     * 声明消息监听器 Bean 后处理器的执行优先级。
+     *
+     * @return Spring 最低优先级
      */
     @Override
     public int getOrder() {
@@ -73,12 +81,12 @@ public class MQListenerBeanPostProcessor implements BeanPostProcessor, Ordered, 
     }
 
     /**
-     * Bean \u521d\u59cb\u5316\u5b8c\u6210\u540e\u626b\u63cf {@link MQEventListener} \u65b9\u6cd5\u3002
+     * Bean 初始化完成后扫描 {@link MQEventListener} 方法。
      *
-     * @param bean Spring \u521d\u59cb\u5316\u540e\u7684 Bean \u5b9e\u4f8b
-     * @param beanName Bean \u5728\u5bb9\u5668\u4e2d\u7684\u540d\u79f0
-     * @return \u4ea4\u8fd8\u7ed9 Spring \u7684\u539f Bean \u5b9e\u4f8b
-     * @throws BeansException \u5904\u7406\u5df2\u521d\u59cb\u5316\u7684\u76d1\u542c Bean \u5931\u8d25
+     * @param bean     Spring 初始化后的 Bean 实例
+     * @param beanName Bean 在容器中的名称
+     * @return 交还给 Spring 的原 Bean 实例
+     * @throws BeansException 处理已初始化的监听 Bean 失败
      */
     @Override
     public Object postProcessAfterInitialization(@NonNull Object bean, @NonNull String beanName) throws BeansException {
@@ -108,10 +116,10 @@ public class MQListenerBeanPostProcessor implements BeanPostProcessor, Ordered, 
     }
 
     /**
-     * \u8fc7\u6ee4 Spring \u57fa\u7840\u8bbe\u65bd\u7c7b\uff0c\u907f\u514d\u8bef\u626b\u63cf\u3002
+     * 过滤 Spring 基础设施类，避免误扫描。
      *
-     * @param clazz \u5f85\u68c0\u67e5\u7684\u7c7b
-     * @return \u57fa\u7840\u8bbe\u65bd\u7c7b\u9700\u8981\u8df3\u8fc7\u76d1\u542c\u5668\u626b\u63cf\u65f6\u8fd4\u56de true
+     * @param clazz 待检查的类
+     * @return 基础设施类需要跳过监听器扫描时返回 true
      */
     private boolean isInfrastructureClass(Class<?> clazz) {
         return clazz.getName().startsWith("org.springframework")
@@ -120,13 +128,13 @@ public class MQListenerBeanPostProcessor implements BeanPostProcessor, Ordered, 
     }
 
     /**
-     * \u4ece\u6ce8\u89e3\u4e0e\u65b9\u6cd5\u5143\u6570\u636e\u6784\u5efa\u76d1\u542c\u5668\u5b9a\u4e49\uff0c\u8865\u9f50 group / namespace \u9ed8\u8ba4\u503c\u3002
+     * 从注解与方法元数据构建监听器定义，补齐 group / namespace 默认值。
      *
-     * @param bean Spring \u521d\u59cb\u5316\u540e\u7684 Bean \u5b9e\u4f8b
-     * @param beanName Bean \u5728\u5bb9\u5668\u4e2d\u7684\u540d\u79f0
-     * @param method \u76d1\u542c\u6ce8\u89e3\u6807\u8bb0\u7684\u65b9\u6cd5
-     * @param annotation \u4ece\u6d88\u8d39\u65b9\u6cd5\u8bfb\u53d6\u7684\u76d1\u542c\u6ce8\u89e3
-     * @return \u6839\u636e\u65b9\u6cd5\u548c\u6ce8\u89e3\u6784\u9020\u7684\u6d88\u606f\u76d1\u542c\u5668
+     * @param bean       Spring 初始化后的 Bean 实例
+     * @param beanName   Bean 在容器中的名称
+     * @param method     监听注解标记的方法
+     * @param annotation 从消费方法读取的监听注解
+     * @return 根据方法和注解构造的消息监听器
      */
     private MQListener buildListener(Object bean, String beanName, Method method, MQEventListener annotation) {
         String group = StringUtils.hasText(annotation.group())

@@ -29,12 +29,18 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public abstract class AbstractWebContractTest {
 
-    /** \u5408\u540c\u5ba2\u6237\u7aef\u6d4b\u8bd5\u6709\u6548\u4f1a\u8bdd\u4f7f\u7528\u7684 Bearer \u5934\u3002 */
+    /**
+     * 合同客户端测试有效会话使用的 Bearer 头。
+     */
     private static final String VALID_BEARER = "Bearer contract-valid-token";
-    /** \u8d1f\u8d23\u8f6c\u6362\u6d4b\u8bd5\u6216\u534f\u8bae\u6b63\u6587\u4e2d JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 负责转换测试或协议正文中 JSON 数据的 Jackson 映射器。
+     */
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    /** @return 待验证的 Web 契约客户端 */
+    /**
+     * @return 待验证的 Web 契约客户端
+     */
     protected abstract WebContractClient client();
 
     /**
@@ -63,8 +69,9 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u4e0d\u540c\u5f02\u5e38\u6620\u5c04\u5230\u9884\u671f HTTP \u72b6\u6001\u548c\u7edf\u4e00 JSON \u9519\u8bef\u7ed3\u6784\u3002
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证不同异常映射到预期 HTTP 状态和统一 JSON 错误结构。
+     *
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Test
     void shouldExposeTranslatedErrorStatusesAndEnvelopes() throws Exception {
@@ -79,8 +86,9 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u516c\u5f00\u4e0e\u53d7\u4fdd\u62a4\u8def\u5f84\u5206\u522b\u6309\u7b56\u7565\u63a5\u53d7\u6216\u62d2\u7edd\u4ee4\u724c\u3002
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证公开与受保护路径分别按策略接受或拒绝令牌。
+     *
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Test
     void shouldEnforceBearerAuthenticationAccordingToPolicy() throws Exception {
@@ -93,8 +101,9 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u5b57\u9762\u8bf7\u6c42\u5934\u900f\u4f20\u4ee5\u53ca\u54cd\u5e94\u643a\u5e26\u8bf7\u6c42\u6807\u8bc6\u3002
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证字面请求头透传以及响应携带请求标识。
+     *
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Test
     void shouldPropagateRequestHeadersAndReturnRequestId() throws Exception {
@@ -114,8 +123,9 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u4e00\u4e2a\u8bf7\u6c42\u7ed3\u675f\u540e\u540e\u7eed\u8bf7\u6c42\u4e0d\u80fd\u8bfb\u53d6\u524d\u4e00\u6b21\u7684\u8ba4\u8bc1\u4e0e\u4e0a\u4e0b\u6587\u3002
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证一个请求结束后后续请求不能读取前一次的认证与上下文。
+     *
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Test
     void shouldNotLeakContextBetweenRequests() throws Exception {
@@ -128,8 +138,9 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u91cd\u590d\u5e42\u7b49\u952e\u88ab\u62d2\u7edd\u5e76\u8fd4\u56de\u9884\u671f\u72b6\u6001\u3002
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证重复幂等键被拒绝并返回预期状态。
+     *
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     @Test
     void shouldRejectDuplicateIdempotencyKey() throws Exception {
@@ -141,20 +152,22 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u9519\u8bef HTTP \u72b6\u6001\u548c JSON \u5305\u88c5\u7b26\u5408\u8de8\u6846\u67b6\u5408\u540c\u3002
-     * @param path \u5f53\u524d\u88ab\u5904\u7406\u7684 HTTP \u8bf7\u6c42\u8def\u5f84
-     * @param expectedStatus \u5408\u540c\u7528\u4f8b\u8981\u6c42\u5339\u914d\u7684 HTTP \u72b6\u6001\u7801
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证错误 HTTP 状态和 JSON 包装符合跨框架合同。
+     *
+     * @param path           当前被处理的 HTTP 请求路径
+     * @param expectedStatus 合同用例要求匹配的 HTTP 状态码
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     private void assertError(String path, int expectedStatus) throws Exception {
         assertError(client().request("GET", path, java.util.Collections.emptyMap(), null), expectedStatus);
     }
 
     /**
-     * \u9a8c\u8bc1\u9519\u8bef HTTP \u72b6\u6001\u548c JSON \u5305\u88c5\u7b26\u5408\u8de8\u6846\u67b6\u5408\u540c\u3002
-     * @param response \u5f53\u524d\u51c6\u5907\u5199\u51fa\u7684 HTTP \u54cd\u5e94
-     * @param expectedStatus \u5408\u540c\u7528\u4f8b\u8981\u6c42\u5339\u914d\u7684 HTTP \u72b6\u6001\u7801
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证错误 HTTP 状态和 JSON 包装符合跨框架合同。
+     *
+     * @param response       当前准备写出的 HTTP 响应
+     * @param expectedStatus 合同用例要求匹配的 HTTP 状态码
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     private void assertError(WebContractResponse response, int expectedStatus) throws Exception {
         JsonNode body = body(response);
@@ -165,10 +178,11 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u6210\u529f HTTP \u72b6\u6001\u548c JSON \u5305\u88c5\u7b26\u5408\u8de8\u6846\u67b6\u5408\u540c\u3002
-     * @param response \u5f53\u524d\u51c6\u5907\u5199\u51fa\u7684 HTTP \u54cd\u5e94
-     * @param expectedStatus \u5408\u540c\u7528\u4f8b\u8981\u6c42\u5339\u914d\u7684 HTTP \u72b6\u6001\u7801
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 验证成功 HTTP 状态和 JSON 包装符合跨框架合同。
+     *
+     * @param response       当前准备写出的 HTTP 响应
+     * @param expectedStatus 合同用例要求匹配的 HTTP 状态码
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     private void assertSuccess(WebContractResponse response, int expectedStatus) throws Exception {
         JsonNode body = body(response);
@@ -179,10 +193,11 @@ public abstract class AbstractWebContractTest {
     }
 
     /**
-     * \u89e3\u6790\u6846\u67b6\u8fd4\u56de\u7684 JSON \u54cd\u5e94\u6b63\u6587\u3002
-     * @param response \u5f53\u524d\u51c6\u5907\u5199\u51fa\u7684 HTTP \u54cd\u5e94
-     * @return \u7528\u4e8e\u5408\u540c\u65ad\u8a00\u7684 JSON \u5bf9\u8c61
-     * @throws Exception \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 解析框架返回的 JSON 响应正文。
+     *
+     * @param response 当前准备写出的 HTTP 响应
+     * @return 用于合同断言的 JSON 对象
+     * @throws Exception 当前框架请求处理、消息读写或参数转换失败
      */
     private JsonNode body(WebContractResponse response) throws Exception {
         return OBJECT_MAPPER.readTree(response.body());

@@ -17,7 +17,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-/** 使用原生 Shiro Realm、Servlet Subject 绑定及 finally 恢复上下文。 */
+/**
+ * 使用原生 Shiro Realm、Servlet Subject 绑定及 finally 恢复上下文。
+ */
 @Configuration(proxyBeanMethods = false)
 public class ShiroConfiguration implements WebMvcConfigurer {
     /**
@@ -42,8 +44,9 @@ public class ShiroConfiguration implements WebMvcConfigurer {
         return registration;
     }
     /**
-     * \u5411 Spring MVC \u6ce8\u518c\u5f53\u524d\u793a\u4f8b\u4f7f\u7528\u7684\u539f\u751f\u8ba4\u8bc1\u62e6\u622a\u5668\u3002
-     * @param registry Spring MVC \u7684\u62e6\u622a\u5668\u6ce8\u518c\u5668
+     * 向 Spring MVC 注册当前示例使用的原生认证拦截器。
+     *
+     * @param registry Spring MVC 的拦截器注册器
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

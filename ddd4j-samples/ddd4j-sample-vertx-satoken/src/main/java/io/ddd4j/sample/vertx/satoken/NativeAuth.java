@@ -21,23 +21,41 @@ import java.util.Objects;
  * 单应用拥有的原生 Sa-Token 会话及权限提供器；关闭恢复前任状态。
  */
 public class NativeAuth implements AutoCloseable {
-    /** \u5b89\u88c5\u793a\u4f8b\u7ec4\u4ef6\u524d\u4fdd\u5b58\u7684 Sa-Token \u914d\u7f6e\u3002 */
+    /**
+     * 安装示例组件前保存的 Sa-Token 配置。
+     */
     private final SaTokenConfig previousConfig = SaManager.config;
-    /** \u5b89\u88c5\u793a\u4f8b\u7ec4\u4ef6\u524d\u4fdd\u5b58\u7684 Sa-Token \u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 安装示例组件前保存的 Sa-Token 上下文。
+     */
     private final cn.dev33.satoken.context.SaTokenContext previousContext = currentContext();
-    /** \u672c\u793a\u4f8b\u5b89\u88c5\u7684\u7ebf\u7a0b\u672c\u5730 Sa-Token \u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 本示例安装的线程本地 Sa-Token 上下文。
+     */
     private final cn.dev33.satoken.context.SaTokenContext context = new cn.dev33.satoken.context.SaTokenContextForThreadLocal();
-    /** \u5b89\u88c5\u793a\u4f8b\u7ec4\u4ef6\u524d\u4fdd\u5b58\u7684 Sa-Token \u6743\u9650\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 安装示例组件前保存的 Sa-Token 权限提供器。
+     */
     private final StpInterface previousPermissions = currentPermissions();
-    /** \u672c\u793a\u4f8b\u5b89\u88c5\u7684 Sa-Token \u4f1a\u8bdd\u914d\u7f6e\u3002 */
+    /**
+     * 本示例安装的 Sa-Token 会话配置。
+     */
     private final SaTokenConfig config;
-    /** \u5c06 DDD4J \u4e3b\u4f53\u89d2\u8272\u548c\u6743\u9650\u6570\u636e\u63a5\u5165 Sa-Token \u7684\u6865\u63a5\u7ec4\u4ef6\u3002 */
+    /**
+     * 将 DDD4J 主体角色和权限数据接入 Sa-Token 的桥接组件。
+     */
     private final StpInterface permissions;
-    /** \u5b89\u88c5\u793a\u4f8b\u7ec4\u4ef6\u524d\u4fdd\u5b58\u7684 DDD4J \u4e3b\u4f53\u6570\u636e\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 安装示例组件前保存的 DDD4J 主体数据提供器。
+     */
     private final SubjectDataProvider previousData = SubjectKit.dataProvider;
-    /** \u4e3a\u793a\u4f8b\u8d26\u53f7\u63d0\u4f9b\u6743\u9650\u548c\u89d2\u8272\u6570\u636e\u7684 DDD4J \u6570\u636e\u63d0\u4f9b\u5668\u3002 */
+    /**
+     * 为示例账号提供权限和角色数据的 DDD4J 数据提供器。
+     */
     private final SubjectDataProvider data;
-    /** \u4ec5\u5728\u539f DAO \u4e3a\u7a7a\u65f6\u6ce8\u518c\u7684\u793a\u4f8b\u4f1a\u8bdd\u5b58\u50a8\u3002 */
+    /**
+     * 仅在原 DAO 为空时注册的示例会话存储。
+     */
     private SaTokenDaoDefaultImpl ownedDao;
 
     /**
@@ -81,16 +99,18 @@ public class NativeAuth implements AutoCloseable {
 
     // SDK getter 会分配默认组件，直接读取原始槽位以区分未初始化和外部替换。
     /**
-     * \u8bfb\u53d6 Sa-Token \u4e0a\u4e0b\u6587\u7684\u539f\u59cb\u69fd\u4f4d\uff0c\u907f\u514d getter \u89e6\u53d1\u9ed8\u8ba4\u7ec4\u4ef6\u521d\u59cb\u5316\u3002
-     * @return \u5f53\u524d\u4e0a\u4e0b\u6587\uff0c\u53ef\u4ee5\u4e3a\u7a7a
+     * 读取 Sa-Token 上下文的原始槽位，避免 getter 触发默认组件初始化。
+     *
+     * @return 当前上下文，可以为空
      */
     private static cn.dev33.satoken.context.SaTokenContext currentContext() {
         return (cn.dev33.satoken.context.SaTokenContext) ReflectUtil.getStaticFieldValue(Objects.requireNonNull(ReflectUtil.getField(SaManager.class, "saTokenContext")));
     }
 
     /**
-     * \u8bfb\u53d6 Sa-Token DAO \u7684\u539f\u59cb\u69fd\u4f4d\uff0c\u907f\u514d\u521b\u5efa\u9ed8\u8ba4\u4f1a\u8bdd\u5b58\u50a8\u3002
-     * @return \u5df2\u6ce8\u518c\u7684\u4f1a\u8bdd\u5b58\u50a8\uff0c\u53ef\u4ee5\u4e3a\u7a7a
+     * 读取 Sa-Token DAO 的原始槽位，避免创建默认会话存储。
+     *
+     * @return 已注册的会话存储，可以为空
      */
     private static SaTokenDao currentDao() {
         return (SaTokenDao) ReflectUtil.getStaticFieldValue(Objects.requireNonNull(
@@ -98,8 +118,9 @@ public class NativeAuth implements AutoCloseable {
     }
 
     /**
-     * \u8bfb\u53d6\u6743\u9650\u63d0\u4f9b\u5668\u7684\u539f\u59cb\u69fd\u4f4d\uff0c\u907f\u514d getter \u5b89\u88c5\u9ed8\u8ba4\u7ec4\u4ef6\u3002
-     * @return \u5f53\u524d\u7684\u6743\u9650\u63d0\u4f9b\u5668\uff0c\u53ef\u4ee5\u4e3a\u7a7a
+     * 读取权限提供器的原始槽位，避免 getter 安装默认组件。
+     *
+     * @return 当前的权限提供器，可以为空
      */
     private static StpInterface currentPermissions() {
         return (StpInterface) ReflectUtil.getStaticFieldValue(Objects.requireNonNull(
@@ -107,8 +128,9 @@ public class NativeAuth implements AutoCloseable {
     }
 
     /**
-     * \u4f9d\u6b21\u6062\u590d\u6240\u6709\u7ec4\u4ef6\uff0c\u4fdd\u7559\u7b2c\u4e00\u4e2a\u5f02\u5e38\u53ca\u540e\u7eed\u88ab\u6291\u5236\u5f02\u5e38\u3002
-     * @param components \u6309\u987a\u5e8f\u6062\u590d\u7684\u5171\u4eab\u7ec4\u4ef6
+     * 依次恢复所有组件，保留第一个异常及后续被抑制异常。
+     *
+     * @param components 按顺序恢复的共享组件
      */
     private static void restore(Runnable... components) {
         Throwable failure = null;

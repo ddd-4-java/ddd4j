@@ -108,7 +108,8 @@ public class CleanArchitectureChecker {
 
     /**
      * 构造器（向后兼容）：仅做目录结构检查，不应用注解驱动规则。
-     * @param basePackage 基础包名
+     *
+     * @param basePackage 业务代码根包名
      */
     public CleanArchitectureChecker(String basePackage) {
         this(basePackage, null, null, null, null);
@@ -166,9 +167,9 @@ public class CleanArchitectureChecker {
     }
 
     /**
-     * \u4f7f\u7528 ArchUnit \u505a\u7c7b\u7ea7\u522b\u7684\u4f9d\u8d56\u68c0\u67e5\u3002
+     * 使用 ArchUnit 做类级别的依赖检查。
      *
-     * @param sourceRoot \u5f85\u5bfc\u5165\u5e76\u68c0\u67e5\u7684\u6e90\u7801\u6216\u7c7b\u76ee\u5f55\u6839\u8def\u5f84
+     * @param sourceRoot 待导入并检查的源码或类目录根路径
      */
     private void checkArchUnitRules(String sourceRoot) {
         // 尝试 importPath：优先用已编译的 class，否则用源文件目录
@@ -260,7 +261,8 @@ public class CleanArchitectureChecker {
 
     /**
      * 获取规范要求的目录结构描述。
-     * @return 获取的字符串内容
+     *
+     * @return Clean Architecture 目录结构说明
      */
     public String getExpectedStructure() {
         StringBuilder sb = new StringBuilder();

@@ -140,9 +140,10 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
 
     /**
      * 构造 Redisson 缓存（默认 ObjectMapper）。
-     * @param redissonClient 参数 redissonClient
-     * @param config 配置对象
-     * @param valueType 值类型
+     *
+     * @param redissonClient Redisson 客户端
+     * @param config         缓存配置
+     * @param valueType      缓存值类型
      */
     public RedissonCache(RedissonClient redissonClient, CacheConfig config, Class<V> valueType) {
         this(redissonClient, config, valueType, JsonMapper.builder().build());
@@ -185,7 +186,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>getIfPresent(key)</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key             当前操作使用的键
      * @param mappingFunction 传给 <code>mappingFunction.apply(key)</code>
      * @return 实际返回<code>value</code>
      */
@@ -206,7 +207,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>objectMapper.writeValueAsString(value)</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key   当前操作使用的键
      * @param value 要写入或作为比较条件传入的值
      */
     @Override
@@ -275,8 +276,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>redissonClient.getLock(keyPrefix + "lock:" + key).tryLock(waitSeconds, leaseSeconds, TimeUnit.SECONDS)</code>。</p>
      *
-     * @param key 锁键
-     * @param waitSeconds 最多等待时间（秒），0 表示不等待
+     * @param key          锁键
+     * @param waitSeconds  最多等待时间（秒），0 表示不等待
      * @param leaseSeconds 持有时间（秒），超过自动释放（防死锁）
      * @return 根据执行路径返回<code>redissonClient.getLock(keyPrefix + "lock:" + key).tryLock(waitSeconds, leaseSeconds, TimeUnit.SECONDS)</code>、<code>false</code>
      */
@@ -324,7 +325,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>objectMapper.writeValueAsString(value)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param value 缓存值
      * @return 根据执行路径返回<code>bucket.setIfAbsent(json, Duration.ofSeconds(expireSeconds))</code>、<code>bucket.setIfAbsent(json)</code>、<code>false</code>
      */
@@ -349,7 +350,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>objectMapper.writeValueAsString(expected)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key      缓存键
      * @param expected 期望的旧值（null 表示期望 key 不存在）
      * @param newValue 新值
      * @return 根据执行路径返回<code>bucket.setIfAbsent(newJson)</code>、<code>bucket.compareAndSet(expectedJson, newJson)</code>、<code>false</code>
@@ -374,7 +375,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>objectMapper.writeValueAsString(expected)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key      缓存键
      * @param expected 期望的旧值
      * @return 根据执行路径返回<code>bucket.compareAndSet(expectedJson, null)</code>、<code>false</code>
      */
@@ -394,8 +395,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>redissonClient.getAtomicLong(key(key)).addAndGet(delta)</code>。</p>
      *
-     * @param key 缓存键
-     * @param delta 增量（必须 不小于零）
+     * @param key   缓存键
+     * @param delta 增量（必须不小于零）
      * @return 实际返回<code>redissonClient.getAtomicLong(key(key)).addAndGet(delta)</code>
      */
     @Override
@@ -411,8 +412,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>increment(key, delta)</code>。</p>
      *
-     * @param key 缓存键
-     * @param delta 增量（必须 不小于零）
+     * @param key     缓存键
+     * @param delta   增量（必须不小于零）
      * @param seconds 过期时间（秒），仅对首次创建有效
      * @return 实际返回<code>result</code>
      */
@@ -429,8 +430,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>redissonClient.getAtomicLong(key(key)).addAndGet(-delta)</code>。</p>
      *
-     * @param key 缓存键
-     * @param delta 减量（必须 不小于零）
+     * @param key   缓存键
+     * @param delta 减量（必须不小于零）
      * @return 实际返回<code>redissonClient.getAtomicLong(key(key)).addAndGet(-delta)</code>
      */
     @Override
@@ -446,8 +447,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>redissonClient.getScript()</code>。</p>
      *
-     * @param key 缓存键
-     * @param delta 增量（必须 不小于零）
+     * @param key   缓存键
+     * @param delta 增量（必须不小于零）
      * @return 递增后的值
      */
     @Override
@@ -469,8 +470,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Redisson 实现调用 <code>incrementFloat(key, -delta)</code>。</p>
      *
-     * @param key 缓存键
-     * @param delta 减量（必须 不小于零）
+     * @param key   缓存键
+     * @param delta 减量（必须不小于零）
      * @return 实际返回<code>incrementFloat(key, -delta)</code>
      */
     @Override
@@ -486,8 +487,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>redissonClient.getScript()</code>。</p>
      *
-     * @param key 缓存键
-     * @param quantity 扣减数量（必须 大于零）
+     * @param key      缓存键
+     * @param quantity 扣减数量（必须大于零）
      * @return {@code >= 0} 剩余库存；负数表示失败（见返回值约定）
      */
     @Override
@@ -503,8 +504,8 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>redissonClient.getScript()</code>。</p>
      *
-     * @param key 缓存键
-     * @param quantity 回补数量（必须 大于零）
+     * @param key      缓存键
+     * @param quantity 回补数量（必须大于零）
      * @return {@code >= 0} 回补后的库存；负数表示失败
      */
     @Override
@@ -522,7 +523,7 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>redissonClient.getBucket(key(key)).expire(Duration.ofSeconds(seconds))</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key     当前操作使用的键
      * @param seconds 传给 <code>redissonClient.getBucket(key(key)).expire(Duration.ofSeconds(seconds))</code>
      * @return 实际返回<code>redissonClient.getBucket(key(key)).expire(Duration.ofSeconds(seconds))</code>
      */
@@ -574,9 +575,9 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>key(key)</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key           当前操作使用的键
      * @param expireSeconds 传给 <code>bucket.expire(Duration.ofSeconds(expireSeconds))</code>
-     * @param operation 传给 <code>operation.maxRetries()</code>
+     * @param operation     传给 <code>operation.maxRetries()</code>
      * @return 根据执行路径返回<code>null</code>、<code>newValue</code>
      */
     @Override
@@ -635,9 +636,9 @@ public class RedissonCache<V> implements CasCache<String, V>, CacheLock, AtomicC
      *
      * <p>Redisson 实现调用 <code>key(key)</code>。</p>
      *
-     * @param key 当前操作使用的键
+     * @param key              当前操作使用的键
      * @param expectedOldValue 传给 <code>serialize(expectedOldValue)</code>
-     * @param newValue 传给 <code>serialize(newValue)</code>
+     * @param newValue         传给 <code>serialize(newValue)</code>
      * @return 根据执行路径返回<code>bucket.setIfAbsent(newJson)</code>、<code>bucket.compareAndSet(expectedJson, newJson)</code>
      */
     @Override

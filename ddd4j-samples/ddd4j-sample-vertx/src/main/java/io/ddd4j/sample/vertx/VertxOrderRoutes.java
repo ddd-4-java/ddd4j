@@ -49,31 +49,37 @@ import java.util.concurrent.Callable;
  */
 public final class VertxOrderRoutes {
 
-    /** \u5546\u54c1\u4ea4\u6613\u54cd\u5e94\u58f0\u660e\u7684 JSON \u5a92\u4f53\u7c7b\u578b\u3002 */
+    /**
+     * 商品交易响应声明的 JSON 媒体类型。
+     */
     private static final String JSON_CONTENT_TYPE = "application/json";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>VertxOrderRoutes</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>VertxOrderRoutes</code> 实例。
+     */
     private VertxOrderRoutes() {
     }
 
     /**
-     * \u4e3a\u6307\u5b9a\u8ba4\u8bc1\u6a21\u5f0f\u88c5\u914d\u5546\u54c1\u4ea4\u6613\u8def\u7531\u3002
-     * @param vertx \u5f53\u524d\u5e94\u7528\u7684 Vert.x \u5b9e\u4f8b
-     * @param catalog \u5df2\u88c5\u914d\u7684\u5546\u54c1\u4ea4\u6613\u64cd\u4f5c
-     * @param mode HTTP \u8def\u7531\u4f7f\u7528\u7684\u8ba4\u8bc1\u6a21\u5f0f
-     * @return \u914d\u7f6e\u597d\u5546\u54c1\u4ea4\u6613\u8def\u7531\u7684 Router
+     * 为指定认证模式装配商品交易路由。
+     *
+     * @param vertx   当前应用的 Vert.x 实例
+     * @param catalog 已装配的商品交易操作
+     * @param mode    HTTP 路由使用的认证模式
+     * @return 配置好商品交易路由的 Router
      */
     public static Router router(Vertx vertx, CatalogEndpoints catalog, AuthenticationMode mode) {
         return router(vertx, catalog, mode, null);
     }
 
     /**
-     * \u7ec4\u88c5\u6307\u5b9a\u8ba4\u8bc1\u6a21\u5f0f\u4e0b\u7684 Vert.x \u5546\u54c1\u4ea4\u6613\u8def\u7531\u3002
-     * @param vertx \u62e5\u6709\u5f53\u524d HTTP \u670d\u52a1\u5668\u7684 Vert.x \u5b9e\u4f8b
-     * @param catalog \u5f53\u524d\u5546\u54c1\u4ea4\u6613\u5165\u53e3
-     * @param mode \u5f53\u524d\u5546\u54c1\u4ea4\u6613\u8def\u7531\u542f\u7528\u7684\u8ba4\u8bc1\u6a21\u5f0f
-     * @param lifecycle \u7531\u5f53\u524d\u5e94\u7528\u6301\u6709\u5e76\u5728\u5173\u95ed\u65f6\u56de\u6536\u7684\u8ba4\u8bc1\u751f\u547d\u5468\u671f
-     * @return \u5df2\u7ecf\u88c5\u914d\u5f53\u524d\u8bbf\u95ee\u7b56\u7565\u7684\u8def\u7531\u5668
+     * 组装指定认证模式下的 Vert.x 商品交易路由。
+     *
+     * @param vertx     拥有当前 HTTP 服务器的 Vert.x 实例
+     * @param catalog   当前商品交易入口
+     * @param mode      当前商品交易路由启用的认证模式
+     * @param lifecycle 由当前应用持有并在关闭时回收的认证生命周期
+     * @return 已经装配当前访问策略的路由器
      */
     static Router router(Vertx vertx, CatalogEndpoints catalog, AuthenticationMode mode,
                          VertxOrderApplication lifecycle) {
@@ -109,10 +115,11 @@ public final class VertxOrderRoutes {
     }
 
     /**
-     * \u5728\u5e94\u7528\u751f\u547d\u5468\u671f\u5185\u8c03\u5ea6\u5f53\u524d HTTP \u5546\u54c1\u4ea4\u6613\u64cd\u4f5c\u3002
-     * @param lifecycle \u7531\u5f53\u524d\u5e94\u7528\u6301\u6709\u5e76\u5728\u5173\u95ed\u65f6\u56de\u6536\u7684\u8ba4\u8bc1\u751f\u547d\u5468\u671f
-     * @param ctx \u5f53\u524d Web \u6846\u67b6\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @param call \u5f85\u6267\u884c\u7684\u4ea4\u6613\u8c03\u7528
+     * 在应用生命周期内调度当前 HTTP 商品交易操作。
+     *
+     * @param lifecycle 由当前应用持有并在关闭时回收的认证生命周期
+     * @param ctx       当前 Web 框架的请求上下文
+     * @param call      待执行的交易调用
      */
     private static void trade(VertxOrderApplication lifecycle, RoutingContext ctx, Callable<Reply> call) {
         Future<Reply> task = Objects.isNull(lifecycle) ? Ddd4jVertxContext.executeBlocking(ctx, call)
@@ -122,12 +129,13 @@ public final class VertxOrderRoutes {
     }
 
     /**
-     * \u7531\u5f53\u524d\u5e94\u7528\u8fd0\u884c\u6240\u63a5\u6536\u7684\u4e1a\u52a1\u64cd\u4f5c\u5e76\u53d1\u9001\u54cd\u5e94\u3002
-     * @param <T> \u5f53\u524d\u793a\u4f8b\u6240\u4f7f\u7528\u7684\u6570\u636e\u6216\u6846\u67b6\u7c7b\u578b
-     * @param lifecycle \u7531\u5f53\u524d\u5e94\u7528\u6301\u6709\u5e76\u5728\u5173\u95ed\u65f6\u56de\u6536\u7684\u8ba4\u8bc1\u751f\u547d\u5468\u671f
-     * @param context \u5f53\u524d Vert.x \u8def\u7531\u4e0a\u4e0b\u6587
-     * @param operation \u5f53\u524d\u8bf7\u6c42\u7684\u5546\u54c1\u4ea4\u6613\u64cd\u4f5c\u6216\u5f85\u6267\u884c\u7684\u5de5\u4f5c\u56de\u8c03
-     * @param status \u5546\u54c1\u72b6\u6001\u6761\u4ef6\u6587\u672c
+     * 由当前应用运行所接收的业务操作并发送响应。
+     *
+     * @param <T>       当前示例所使用的数据或框架类型
+     * @param lifecycle 由当前应用持有并在关闭时回收的认证生命周期
+     * @param context   当前 Vert.x 路由上下文
+     * @param operation 当前请求的商品交易操作或待执行的工作回调
+     * @param status    商品状态条件文本
      */
     private static <T> void execute(VertxOrderApplication lifecycle, RoutingContext context, Callable<T> operation, int status) {
         Future<T> task = Objects.isNull(lifecycle) ? Ddd4jVertxContext.executeBlocking(context, operation)
@@ -142,44 +150,51 @@ public final class VertxOrderRoutes {
     }
 
     /**
-     * \u5c06\u5df2\u786e\u5b9a\u7684\u72b6\u6001\u548c\u6b63\u6587\u5199\u5165\u5f53\u524d Vert.x \u54cd\u5e94\u3002
-     * @param context \u5f53\u524d Vert.x \u8def\u7531\u4e0a\u4e0b\u6587
-     * @param status \u5546\u54c1\u72b6\u6001\u6761\u4ef6\u6587\u672c
-     * @param response \u5f53\u524d\u539f\u751f HTTP \u54cd\u5e94\u6216\u54cd\u5e94\u6784\u5efa\u5668
+     * 将已确定的状态和正文写入当前 Vert.x 响应。
+     *
+     * @param context  当前 Vert.x 路由上下文
+     * @param status   商品状态条件文本
+     * @param response 当前原生 HTTP 响应或响应构建器
      */
     private static void respond(RoutingContext context, int status, Object response) {
         context.response().setStatusCode(status).putHeader("Content-Type", JSON_CONTENT_TYPE)
                 .end(Json.encode(response));
     }
 
-    /** 登录令牌响应。 */
+    /**
+     * 登录令牌响应。
+     */
     public final static class TokenResponse {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u793a\u4f8b\u7b7e\u53d1\u6216\u8fd4\u56de\u5ba2\u6237\u7aef\u7684\u4f1a\u8bdd\u4ee4\u724c\u3002 */
+        /**
+         * 当前示例签发或返回客户端的会话令牌。
+         */
         private final String token;
 
         /**
- * @param token 登录令牌
- */
+         * @param token 登录令牌
+         */
         @JsonCreator()
         public TokenResponse(@JsonProperty("token") String token) {
             this.token = token;
         }
 
         /**
- * @return 登录令牌
- */
+         * @return 登录令牌
+         */
         @JsonProperty("token")
         public String token() {
             return token;
         }
 
         /**
- * @return 登录令牌
- */
+         * @return 登录令牌
+         */
         public String getToken() {
             return token;
         }

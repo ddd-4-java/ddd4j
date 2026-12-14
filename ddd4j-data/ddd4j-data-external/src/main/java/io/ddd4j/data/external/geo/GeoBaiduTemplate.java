@@ -54,25 +54,30 @@ public class GeoBaiduTemplate {
      * 百度地图AK密钥
      */
     private final String ak;
-    /** \u5c06\u5730\u7406\u7f16\u7801\u8f93\u5165\u548c\u767e\u5ea6\u5bc6\u94a5\u586b\u5165\u8bf7\u6c42\u7684\u5730\u5740\u6a21\u677f\u3002 */
+    /**
+     * 将地理编码输入和百度密钥填入请求的地址模板。
+     */
     private final String geocoderUrlTemplate;
-    /** \u7528\u4e8e\u62fc\u63a5\u767e\u5ea6 IP \u5b9a\u4f4d\u8bf7\u6c42\u7684\u5730\u5740\u6a21\u677f\u3002 */
+    /**
+     * 用于拼接百度 IP 定位请求的地址模板。
+     */
     private final String ipUrlTemplate;
 
     /**
-     * 构造函数
+     * 使用默认 HTTP 客户端创建百度地理位置查询器。
      *
-     * @param ak         百度地图AK密钥
+     * @param ak 百度地图访问密钥
      */
     public GeoBaiduTemplate(String ak) {
         this(ak, geocoder, geocoder2);
     }
 
     /**
-     * \u914d\u7f6e\u767e\u5ea6\u5730\u7406\u7f16\u7801\u53ca IP \u5b9a\u4f4d\u4e24\u4e2a\u63a5\u53e3\u3002
-     * @param ak \u767e\u5ea6\u5730\u56fe\u63a5\u53e3\u5bc6\u94a5
-     * @param geocoderUrlTemplate \u5730\u7406\u7f16\u7801\u63a5\u53e3\u5730\u5740\u6a21\u677f
-     * @param ipUrlTemplate IP \u5b9a\u4f4d\u63a5\u53e3\u5730\u5740\u6a21\u677f
+     * 配置百度地理编码及 IP 定位两个接口。
+     *
+     * @param ak                  百度地图接口密钥
+     * @param geocoderUrlTemplate 地理编码接口地址模板
+     * @param ipUrlTemplate       IP 定位接口地址模板
      */
     GeoBaiduTemplate(String ak, String geocoderUrlTemplate, String ipUrlTemplate) {
         super();
@@ -82,9 +87,10 @@ public class GeoBaiduTemplate {
     }
 
     /**
-     * \u6f14\u793a\u5730\u5740\u4e0e IP \u5730\u7406\u4f4d\u7f6e\u67e5\u8be2\u3002
-     * @param args \u547d\u4ee4\u884c\u53c2\u6570
-     * @throws IOException \u767e\u5ea6\u5730\u56fe\u8bf7\u6c42\u5931\u8d25\u65f6\u629b\u51fa
+     * 演示地址与 IP 地理位置查询。
+     *
+     * @param args 命令行参数
+     * @throws IOException 百度地图请求失败时抛出
      */
     public static void main(String[] args) throws IOException {
 
@@ -102,9 +108,9 @@ public class GeoBaiduTemplate {
     /**
      * 调用百度API
      *
-     * @param addr 字符串参数
-     * @return 获取的Map
-     * @throws IOException 发生输入输出错误时抛出
+     * @param addr 待查询的地址
+     * @return 经纬度键值对
+     * @throws IOException 百度地图请求失败时抛出
      */
     public Map<String, BigDecimal> getLatAndLngByAddress(String addr) throws IOException {
 
@@ -122,9 +128,9 @@ public class GeoBaiduTemplate {
     /**
      * 调用百度API
      *
-     * @param addr 字符串参数
-     * @return 获取的Optional
-     * @throws IOException 发生输入输出错误时抛出
+     * @param addr 待查询的地址
+     * @return 百度地图返回的位置数据；无结果时为空
+     * @throws IOException 百度地图请求失败时抛出
      */
     public Optional<JSONObject> getLocationByAddress(String addr) throws IOException {
         String address = java.net.URLEncoder.encode(addr, "UTF-8");
@@ -174,8 +180,8 @@ public class GeoBaiduTemplate {
      * status: 0    #结果状态返回码
      * }
      *
-     * @param ip 字符串参数
-     * @return 获取的Optional
+     * @param ip 待查询的 IP 地址
+     * @return 百度地图返回的位置数据；无结果时为空
      */
     public Optional<JSONObject> getLocationByIp(String ip) {
         if (Objects.isNull(ip)) {

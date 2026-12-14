@@ -35,11 +35,14 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** \u9a8c\u8bc1 <code>Ddd4jMybatisConfigurerEncryption</code> \u5728 <code>configuredHandlerEncryptsOnWriteAnd</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>Ddd4jMybatisConfigurerEncryption</code> 在 <code>configuredHandlerEncryptsOnWriteAnd</code> 等场景中的行为。
+ */
 class Ddd4jMybatisConfigurerEncryptionTest {
     /**
-     * \u9a8c\u8bc1<code>rows.next()</code>\u4e3a\u771f\uff0c<code>mapper.read().getSecret()</code> \u7b49\u4e8e <code>"private value"</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>PersistenceException.class</code>\u3002
-     * @throws Exception \u6267\u884c\u6570\u636e\u5e93\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>rows.next()</code>为真，<code>mapper.read().getSecret()</code> 等于 <code>"private value"</code>，被测调用 抛出 <code>PersistenceException.class</code>。
+     *
+     * @throws Exception 执行数据库操作时失败
      */
     @Test
     void configuredHandlerEncryptsOnWriteAndRejectsAnInvalidSignatureOnRead() throws Exception {
@@ -73,34 +76,44 @@ class Ddd4jMybatisConfigurerEncryptionTest {
         }
     }
 
-    /** \u63d0\u4f9b <code>insert()</code>\u3001<code>read()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>insert()</code>、<code>read()</code> 等供当前测试使用的独立操作。
+     */
     interface EntryMapper {
         /**
-         * \u628a\u7ed9\u5b9a\u5939\u5177\u6570\u636e\u63d2\u5165\u5f53\u524d\u6d4b\u8bd5\u8868\u3002
-         * @param entry \u8981\u5411\u5f53\u524d\u6d4b\u8bd5\u8868\u5199\u5165\u7684\u5939\u5177\u5bf9\u8c61
-         * @return \u63d2\u5165\u64cd\u4f5c\u5f71\u54cd\u7684\u884c\u6570
+         * 把给定夹具数据插入当前测试表。
+         *
+         * @param entry 要向当前测试表写入的夹具对象
+         * @return 插入操作影响的行数
          */
         @Insert("INSERT INTO crypto_entry(secret, signature) VALUES(#{secret}, #{signature})")
         int insert(Entry entry);
 
         /**
-         * \u6309\u6620\u5c04 SQL \u8bfb\u53d6\u6d4b\u8bd5\u8bb0\u5f55\u3002
-         * @return \u4e0e\u67e5\u8be2\u5339\u914d\u7684\u6620\u5c04\u7ed3\u679c
+         * 按映射 SQL 读取测试记录。
+         *
+         * @return 与查询匹配的映射结果
          */
         @Select("SELECT secret, signature FROM crypto_entry")
         Entry read();
     }
 
-    /** \u5c06 <code>secret</code>\u3001<code>signature</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>secret</code>、<code>signature</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
     @Data
     @EncryptedTable
     @TableSignature
     public static class Entry {
-        /** \u5f53\u524d\u7b7e\u540d\u3001\u52a0\u5bc6\u6216\u4ee4\u724c\u6821\u9a8c\u6d4b\u8bd5\u4f7f\u7528\u7684\u5bc6\u94a5\u6837\u672c\u3002 */
+        /**
+         * 当前签名、加密或令牌校验测试使用的密钥样本。
+         */
         @EncryptedField
         @TableSignatureField
         private String secret;
-        /** \u9a8c\u7b7e\u3001\u52a0\u5bc6\u5b57\u6bb5\u6216\u6301\u4e45\u5316\u5f80\u8fd4\u6d4b\u8bd5\u4f7f\u7528\u7684\u7b7e\u540d\u503c\u3002 */
+        /**
+         * 验签、加密字段或持久化往返测试使用的签名值。
+         */
         @TableSignatureField(stored = true)
         private String signature;
     }

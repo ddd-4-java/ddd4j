@@ -38,24 +38,31 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 使用真实 Pulsar Broker 验证带 tag 的事件能到达同一逻辑 topic 的订阅者。 */
+/**
+ * 使用真实 Pulsar Broker 验证带 tag 的事件能到达同一逻辑 topic 的订阅者。
+ */
 @Testcontainers(disabledWithoutDocker = true)
 class PulsarContainerIntegrationTest {
 
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb Pulsar \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 Pulsar 服务的容器。
+     */
     @Container
     static final PulsarContainer PULSAR = new PulsarContainer(DockerImageName.parse("apachepulsar/pulsar:4.2.4"))
             .withTmpFs(ImmutableMap.of("/pulsar/data", "rw,mode=1777", "/pulsar/logs", "rw,mode=1777"));
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
     /**
-     * \u9a8c\u8bc1<code>delivered.await(30, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>received.get().getMsgId()</code> \u7b49\u4e8e <code>event.getMsgId()</code>\uff0c<code>acknowledgment.get().correlationId()</code> \u7b49\u4e8e <code>event.getCorrelationId()</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>delivered.await(30, TimeUnit.SECONDS)</code>为真，<code>received.get().getMsgId()</code> 等于 <code>event.getMsgId()</code>，<code>acknowledgment.get().correlationId()</code> 等于 <code>event.getCorrelationId()</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void taggedEventReachesSubscriberWithNativeCausalityProperties() throws Exception {
@@ -116,8 +123,9 @@ class PulsarContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>retried.await(30, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>attempts.get()</code> \u7b49\u4e8e <code>2</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>retried.await(30, TimeUnit.SECONDS)</code>为真，<code>attempts.get()</code> 等于 <code>2</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void failedListenerIsRedeliveredByNativeBroker() throws Exception {

@@ -42,9 +42,9 @@ import java.util.function.Consumer;
  * <p>接入新的 MQ 只需实现本接口，每个 broker 模块最终 3 个文件：
  * {@code XxxClient}（impl MQClient）+ {@code XxxAcknowledgment} + {@code XxxProperties}。
  *
- * <h3>核心流程</h3>
+ * <p><b>核心流程</b></p>
  * <ol>
- *   <li><b>发布</b>：{@link #initProducer} 返回 {@link Consumer}，
+ *   <li><b>发布</b>：{@link #initProducer(MQProperties)} 返回 {@link Consumer}{@code <MQEvent>}，
  *       由 {@link #init(List, MQProperties, MQEventSerialization, MQEventStorer)} 注册到 {@link BaseContext}
  *       key 为 {@link MQEvent#MQ_EVENT_PUBLISHER}。{@link MQEvent#publish()} 通过该 Consumer 推送到底层生产者</li>
  *   <li><b>消费</b>：{@link #initConsumer(MQListener, MQProperties)} 建立原生消费者，
@@ -77,7 +77,7 @@ public interface MQClient extends AutoCloseable {
      * 整体初始化：注册依赖 → 初始化生产者 → 注册所有消费者。
      *
      * <p>由框架适配层（如 ddd4j-mq-spring）在应用就绪时调用。本方法会把 {@link #initProducer} 返回的
-     * {@link Consumer} 注册到 {@link BaseContext}，{@link MQEvent#publish} 通过它推送消息。
+     * {@link Consumer}{@code <MQEvent>} 注册到 {@link BaseContext}，{@link MQEvent#publish()} 通过它推送消息。
      *
      * @param listeners     已扫描好的监听器列表
      * @param properties    MQ 配置（同时注册到 {@link BaseContext}，供 MQEvent 读 defaultTopic）
@@ -175,7 +175,7 @@ public interface MQClient extends AutoCloseable {
     /**
      * 初始化生产者，返回 MQ 事件的发布函数。
      *
-     * <p>返回的 {@link Consumer} 会被注册到 {@link BaseContext}，
+     * <p>返回的 {@link Consumer}{@code <MQEvent>} 会被注册到 {@link BaseContext}，
      * {@link MQEvent#publish()} 调用 {@code consumer.accept(event)} 把消息推送到 broker 生产者。
      *
      * @param properties MQ 配置
@@ -242,7 +242,8 @@ public interface MQClient extends AutoCloseable {
 
     /**
      * 序列化器（从 {@link BaseContext} 查找，由 {@link #init} 注册）。
-     * @return 返回的 MQEventSerialization 结果
+     *
+     * @return 当前注册的 MQ 事件序列化器
      */
     default MQEventSerialization serialization() {
         return BaseContext.<String, MQEventSerialization>get(MQ_SERIALIZATION);
@@ -250,7 +251,8 @@ public interface MQClient extends AutoCloseable {
 
     /**
      * MQ 配置（从 {@link BaseContext} 查找）。
-     * @return 返回的 MQProperties 结果
+     *
+     * @return 当前 MQ 配置
      */
     default MQProperties properties() {
         return BaseContext.<String, MQProperties>get(MQEvent.MQ_PROPERTIES);
@@ -260,6 +262,7 @@ public interface MQClient extends AutoCloseable {
      * 消费单个 MQ 事件（核心消费逻辑，由各 {@code initConsumer} 实现内调用）。
      *
      * <p>统一完成：策略匹配 → 租户注入 → 持久化 → 反射调用 {@code @MQEventListener} 方法 → 异常解包。
+     * 消费只使用当前消息的租户，退出时恢复外层调用的上下文，包括嵌套消费和异常路径。
      * 调用方在 consume 返回或抛异常后，根据 {@link Acknowledgment} 决定 ack/nack/requeue/DLQ。
      *
      * @param listener 监听器定义
@@ -294,12 +297,11 @@ public interface MQClient extends AutoCloseable {
     }
 
     /**
-     * \u4fbf\u6377\u91cd\u8f7d\uff1a\u65e0 Acknowledgment \u7684\u6d88\u8d39\uff08ack \u80fd\u529b\u7531 broker \u5185\u90e8\u5904\u7406\uff0c\u5982 RocketMQ \u8fd4\u56de\u503c\u8bed\u4e49\uff09\u3002
-     * @param listener \u76d1\u542c\u5668
-     * @param event \u4e8b\u4ef6
-     * @throws java.lang.Throwable \u6267\u884c\u5bf9\u5e94\u64cd\u4f5c\u5931\u8d25\u65f6\u629b\u51fa
+     * 便捷重载：无 Acknowledgment 的消费（ack 能力由 broker 内部处理，如 RocketMQ 返回值语义）。
      *
-     * @throws Throwable \u5df2\u89e3\u5305\u7684\u4e1a\u52a1\u5f02\u5e38
+     * @param listener 监听器定义
+     * @param event    已反序列化的 MQ 事件
+     * @throws Throwable 已解包的业务异常
      */
     default void consume(MQListener listener, MQEvent event) throws Throwable {
         consume(listener, event, null);
@@ -309,7 +311,8 @@ public interface MQClient extends AutoCloseable {
 
     /**
      * 日志器（各实现可覆写自定义 topic）。
-     * @return 返回的 Logger 结果
+     *
+     * @return 当前 Client 的日志器
      */
     default Logger logger() {
         return LogHolder.logger();
@@ -318,7 +321,7 @@ public interface MQClient extends AutoCloseable {
     /**
      * 解析最终的拼接符（concat）。
      *
-     * <p>优先级：{@link MQEvent#concat} &gt; 当前 Client 默认值（{@link #defaultConcat()}）。
+     * <p>优先级：{@code MQEvent.getConcat()} &gt; 当前 Client 默认值（{@link #defaultConcat()}）。
      * 注：不在 properties 层暴露 concat —— 避免全局配置覆盖 broker 惯例（Kafka 习惯 {@code "_"}、
      * Redis 习惯 {@code ":"}、MQTT 习惯 {@code "/"}）。如需差异化，由各 broker 自己的 Properties 类覆写。
      *
@@ -345,7 +348,7 @@ public interface MQClient extends AutoCloseable {
     }
 
     /**
-     * 解析命名空间：{@link MQEvent#namespace} 优先，回落到 {@link MQProperties#namespace}。
+     * 解析命名空间：{@code MQEvent.getNamespace()} 优先，回落到 {@code MQProperties.getNamespace()}。
      *
      * @param event      MQ 事件（可为 null）
      * @param properties MQ 配置（不可为 null）
@@ -359,7 +362,7 @@ public interface MQClient extends AutoCloseable {
     }
 
     /**
-     * 字符串版命名空间解析（{@link MQListener#namespace} 直接传入）。
+     * 字符串版命名空间解析（{@code MQListener.getNamespace()} 直接传入）。
      *
      * @param namespace  显式命名空间（可为 null）
      * @param properties MQ 配置（可为 null）
@@ -400,9 +403,10 @@ public interface MQClient extends AutoCloseable {
 
     /**
      * 便捷重载：从 {@link MQEvent} + {@link MQProperties} 解析物理地址（生产者侧）。
-     * @param event 事件
-     * @param properties 属性集合
-     * @return 解析的字符串内容
+     *
+     * @param event      待发布事件
+     * @param properties MQ 配置
+     * @return 生产者侧物理地址
      */
     default String resolveTopic(MQEvent event, MQProperties properties) {
         return resolveTopic(namespace(event, properties), event.getTopic(), event.getTag(), concat(event));
@@ -411,9 +415,10 @@ public interface MQClient extends AutoCloseable {
     /**
      * 便捷重载：从 {@link MQListener} + {@link MQProperties} 解析物理目的地（消费者侧，
      * tag 取监听器声明的 tags 首个正向 tag，保持订阅定位一致）。
-     * @param listener 监听器
-     * @param properties 属性集合
-     * @return 解析的字符串内容
+     *
+     * @param listener   监听器定义
+     * @param properties MQ 配置
+     * @return 消费者侧物理地址
      */
     default String resolveTopic(MQListener listener, MQProperties properties) {
         return resolveTopic(namespace(listener.getNamespace(), properties),
@@ -467,7 +472,8 @@ public interface MQClient extends AutoCloseable {
      *
      * <p>应用层读 header 仍可读 {@link io.ddd4j.mq.message.MessageHeaders#HEADER_DESTINATION_TAG}
      * 作为兼容，但 selector 必须用此 key。
-     * @return 返回的字符串内容
+     *
+     * @return tag 消息头名称
      */
     default String tagHeaderKey() {
         return "ddd4jTag";
@@ -563,7 +569,8 @@ public interface MQClient extends AutoCloseable {
      *
      * <p>默认 true 表示「我会用 tagsToSelector 传给 broker」。子 broker 可覆写返回 false 强制应用层过滤
      * （如 Redis Stream / MQTT 等无 selector 机制的 broker）。
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @return 支持 broker 端 tag 过滤时为 true
      */
     default boolean supportsBrokerTagFilter() {
         return true;
@@ -579,15 +586,25 @@ public interface MQClient extends AutoCloseable {
      * <p>CUSTOM：业务子类覆写 {@link #partitionKey(MQEvent)}，本枚举不适用。
      */
     enum PartitionKeyStrategy {
-        /** \u4e0d\u8bbe\u7f6e\u5206\u533a\u952e\u3002 */
+        /**
+         * 不设置分区键。
+         */
         NONE,
-            /** \u6309\u6d88\u606f\u6807\u7b7e\u5206\u533a\u3002 */
+            /**
+         * 按消息标签分区。
+         */
             TAG,
-            /** \u6309\u79df\u6237\u6807\u8bc6\u5206\u533a\u3002 */
+            /**
+         * 按租户标识分区。
+         */
             TENANT,
-            /** \u6309\u6807\u7b7e\u548c\u79df\u6237\u590d\u5408\u5206\u533a\u3002 */
+            /**
+         * 按标签和租户复合分区。
+         */
             TAG_TENANT,
-            /** \u7531\u4e1a\u52a1\u5b9e\u73b0\u81ea\u5b9a\u4e49\u5206\u533a\u952e\u3002 */
+            /**
+         * 由业务实现自定义分区键。
+         */
             CUSTOM
     }
 
@@ -680,14 +697,16 @@ public interface MQClient extends AutoCloseable {
     @Slf4j(topic = "### DDD4J-MQ ###")
     final class LogHolder {
 
-        /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>LogHolder</code> \u5b9e\u4f8b\u3002 */
+        /**
+         * 限制调用方直接创建 <code>LogHolder</code> 实例。
+         */
         private LogHolder() {
         }
 
         /**
-         * \u517c\u5bb9 {@link #logger()} \u7684\u5171\u4eab SLF4J \u65e5\u5fd7\u6301\u6709\u5668\u3002
+         * 返回共享消息客户端使用的日志记录器。
          *
-         * @return \u6d88\u606f\u5ba2\u6237\u7aef\u65e5\u5fd7\u8bb0\u5f55\u5668
+         * @return 消息客户端日志记录器
          */
 
         private static Logger logger() {

@@ -8,7 +8,9 @@ import javax.inject.Inject;
 import javax.ws.rs.Path;
 import javax.ws.rs.core.Context;
 
-/** Quarkus \u5546\u54c1\u4ea4\u6613 HTTP \u5165\u53e3\uff0c\u8f6c\u53d1\u5546\u54c1\u548c\u8ba2\u5355\u8bf7\u6c42\u5230\u5171\u7528\u7684\u4ea4\u6613\u7528\u4f8b\u3002 */
+/**
+ * Quarkus 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
+ */
 @Startup
 @Singleton
 @Path("/orders/catalog")

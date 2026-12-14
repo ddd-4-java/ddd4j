@@ -162,7 +162,7 @@ public class MQListener {
     /**
      * 返回策略匹配支持列表。
      *
-     * @return 支持列表，未配置时返回空列表
+     * @return 支持列表，未配置时返回不匹配任何策略的不可修改空列表
      */
     public List<String> supports() {
         return Objects.isNull(supports) ? java.util.Collections.emptyList() : supports;
@@ -210,7 +210,9 @@ public class MQListener {
      * 以固定 {@code required} 默认值为 {@code true}）。
      */
     public static class MQListenerBuilder {
-        /** \u542f\u52a8\u6d88\u606f\u7ec4\u4ef6\u5931\u8d25\u65f6\u662f\u5426\u963b\u6b62\u5e94\u7528\u5c31\u7eea\u3002 */
+        /**
+         * 启动消息组件失败时是否阻止应用就绪。
+         */
         private boolean required = true;
     }
 

@@ -28,25 +28,31 @@ import java.util.Set;
 @ApplicationPath("/")
 public class HelidonCqrsJaxRsApplication extends Application {
 
-    /** \u6ce8\u518c\u5230 JAX-RS \u7684 CQRS \u5546\u54c1\u4ea4\u6613\u8d44\u6e90\u96c6\u5408\u3002 */
+    /**
+     * 注册到 JAX-RS 的 CQRS 商品交易资源集合。
+     */
     private final Set<Object> catalog;
 
-    /** \u6ce8\u518c\u9ed8\u8ba4\u7684\u5546\u54c1\u4ea4\u6613 CQRS \u8d44\u6e90\u3002 */
+    /**
+     * 注册默认的商品交易 CQRS 资源。
+     */
     public HelidonCqrsJaxRsApplication() {
         this(new CatalogTradeResource());
     }
 
     /**
-     * \u4fdd\u5b58\u5f53\u524d JAX-RS \u793a\u4f8b\u9700\u6ce8\u518c\u7684\u5546\u54c1\u4ea4\u6613\u8d44\u6e90\u3002
-     * @param resource \u5f85\u767b\u8bb0\u7684\u5546\u54c1\u4ea4\u6613\u8d44\u6e90
+     * 保存当前 JAX-RS 示例需注册的商品交易资源。
+     *
+     * @param resource 待登记的商品交易资源
      */
     HelidonCqrsJaxRsApplication(CatalogTradeResource resource) {
         catalog = ImmutableSet.of(resource);
     }
 
     /**
-     * \u8bfb\u53d6<code>catalog</code> \u5b57\u6bb5\u3002
-     * @return <code>catalog</code> \u5b57\u6bb5
+     * 读取<code>catalog</code> 字段。
+     *
+     * @return <code>catalog</code> 字段
      */
     @Override
     public Set<Object> getSingletons() {
@@ -54,8 +60,9 @@ public class HelidonCqrsJaxRsApplication extends Application {
     }
 
     /**
-     * \u58f0\u660e\u7531 JAX-RS \u6846\u67b6\u521b\u5efa\u7684\u8d44\u6e90\u3001\u8fc7\u6ee4\u5668\u6216\u5f02\u5e38\u6620\u5c04\u5668\u3002
-     * @return \u5f53\u524d\u5e94\u7528\u7684 JAX-RS \u7ec4\u4ef6\u7c7b\u578b
+     * 声明由 JAX-RS 框架创建的资源、过滤器或异常映射器。
+     *
+     * @return 当前应用的 JAX-RS 组件类型
      */
     @Override
     public Set<Class<?>> getClasses() {

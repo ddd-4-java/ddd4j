@@ -12,29 +12,35 @@ import io.micronaut.http.annotation.*;
 import io.micronaut.scheduling.TaskExecutors;
 import io.micronaut.scheduling.annotation.ExecuteOn;
 
-/** Micronaut \u5546\u54c1\u4ea4\u6613 HTTP \u5165\u53e3\uff0c\u63a5\u5165\u793a\u4f8b\u7684\u547d\u4ee4\u603b\u7ebf\u53ca\u8ba2\u5355\u6295\u5f71\u3002 */
+/**
+ * Micronaut 商品交易 HTTP 入口，接入示例的命令总线及订单投影。
+ */
 @Context
 @Controller("/orders/catalog")
 @ExecuteOn(TaskExecutors.IO)
 public class CatalogTradeController {
-    /** \u5171\u7528\u7684\u5546\u54c1\u4ea4\u6613\u7528\u4f8b\u5165\u53e3\u3002 */
+    /**
+     * 共用的商品交易用例入口。
+     */
     private final CatalogCqrs catalog;
 
     /**
-     * \u4f7f\u7528\u7ed9\u5b9a\u547d\u4ee4\u6267\u884c\u5668\u548c\u547d\u4ee4\u603b\u7ebf\u88c5\u914d\u5546\u54c1\u4ea4\u6613\u5165\u53e3\u3002
-     * @param executor \u6ce8\u518c\u5230\u547d\u4ee4\u603b\u7ebf\u7684\u5546\u54c1\u4ea4\u6613\u547d\u4ee4\u6267\u884c\u5668
-     * @param commands \u793a\u4f8b\u6846\u67b6\u88c5\u914d\u7684\u547d\u4ee4\u603b\u7ebf
+     * 使用给定命令执行器和命令总线装配商品交易入口。
+     *
+     * @param executor 注册到命令总线的商品交易命令执行器
+     * @param commands 示例框架装配的命令总线
      */
     public CatalogTradeController(CatalogCommandExecutor executor, CommandBus commands) {
         catalog = new CatalogCqrs(executor.api(), commands);
     }
 
     /**
-     * \u5904\u7406\u5546\u54c1\u521b\u5efa\u8bf7\u6c42\uff0c\u5c06\u5546\u54c1\u547d\u4ee4\u4ea4\u7ed9\u5171\u7528\u7684\u5546\u54c1\u4ea4\u6613\u7528\u4f8b\u3002
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param code \u79df\u6237\u5185\u5546\u54c1\u7f16\u7801
-     * @param input \u5546\u54c1\u521b\u5efa\u6570\u636e
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * 处理商品创建请求，将商品命令交给共用的商品交易用例。
+     *
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内商品编码
+     * @param input  商品创建数据
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/goods/{code}")
     public HttpResponse<String> createGoods(@Header("X-Tenant-Id") String tenant,
@@ -44,10 +50,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * \u6309\u79df\u6237\u53ca\u5546\u54c1\u7f16\u7801\u8bfb\u53d6\u5546\u54c1\u548c\u89c4\u683c\u3002
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param code \u79df\u6237\u5185\u5546\u54c1\u7f16\u7801
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * 按租户及商品编码读取商品和规格。
+     *
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内商品编码
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Get("/goods/{code}")
     public HttpResponse<String> goods(@Header("X-Tenant-Id") String tenant,
@@ -57,11 +64,12 @@ public class CatalogTradeController {
     }
 
     /**
-     * \u6267\u884c\u4e0b\u5355\u547d\u4ee4\uff0c\u4f7f\u7528\u8def\u5f84\u4e2d\u7684\u8ba2\u5355\u53f7\u6807\u8bc6\u65b0\u8ba2\u5355\u3002
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param code \u79df\u6237\u5185\u4e1a\u52a1\u8ba2\u5355\u53f7
-     * @param input \u4e0b\u5355\u6570\u636e
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * 执行下单命令，使用路径中的订单号标识新订单。
+     *
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内业务订单号
+     * @param input  下单数据
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/orders/{code}")
     public HttpResponse<String> placeOrder(@Header("X-Tenant-Id") String tenant,
@@ -71,12 +79,13 @@ public class CatalogTradeController {
     }
 
     /**
-     * \u5411\u8ba2\u5355\u7528\u4f8b\u63d0\u4ea4\u5b9e\u4ed8\u91d1\u989d\u5e76\u8fd4\u56de\u786e\u8ba4\u7ed3\u679c\u3002
+     * 向订单用例提交实付金额并返回确认结果。
+     *
      * @param idempotencyKey 支付请求幂等键
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param orderNo \u79df\u6237\u5185\u4e1a\u52a1\u8ba2\u5355\u53f7
-     * @param body \u5e26\u4eba\u6c11\u5e01\u5206\u503c\u7684\u652f\u4ed8\u786e\u8ba4\u6570\u636e
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * @param tenant  请求头提供的租户标识
+     * @param orderNo 租户内业务订单号
+     * @param body    带人民币分值的支付确认数据
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/orders/{orderNo}/payment")
     public HttpResponse<String> confirmPayment(@Nullable @Header("Idempotency-Key") String idempotencyKey,
@@ -88,10 +97,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * \u63d0\u4ea4\u53d6\u6d88\u8ba2\u5355\u547d\u4ee4\u3002
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param orderNo \u79df\u6237\u5185\u4e1a\u52a1\u8ba2\u5355\u53f7
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * 提交取消订单命令。
+     *
+     * @param tenant  请求头提供的租户标识
+     * @param orderNo 租户内业务订单号
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/orders/{orderNo}/cancel")
     public HttpResponse<String> cancelOrder(@Header("X-Tenant-Id") String tenant, @PathVariable("orderNo") String orderNo) {
@@ -101,10 +111,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * \u63d0\u4ea4\u5b8c\u6210\u5c65\u7ea6\u547d\u4ee4\u3002
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param orderNo \u79df\u6237\u5185\u4e1a\u52a1\u8ba2\u5355\u53f7
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * 提交完成履约命令。
+     *
+     * @param tenant  请求头提供的租户标识
+     * @param orderNo 租户内业务订单号
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/orders/{orderNo}/fulfill")
     public HttpResponse<String> fulfillOrder(@Header("X-Tenant-Id") String tenant, @PathVariable("orderNo") String orderNo) {
@@ -114,10 +125,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * \u6309\u79df\u6237\u548c\u8ba2\u5355\u53f7\u67e5\u8be2\u8ba2\u5355\u6295\u5f71\u3002
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param code \u79df\u6237\u5185\u4e1a\u52a1\u8ba2\u5355\u53f7
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * 按租户和订单号查询订单投影。
+     *
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内业务订单号
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Get("/orders/{code}")
     public HttpResponse<String> order(@Header("X-Tenant-Id") String tenant,
@@ -127,10 +139,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * \u901a\u8fc7\u8bfb\u53d6\u5df2\u63d0\u4ea4\u8ba2\u5355\u91cd\u5efa\u8ba2\u5355\u6295\u5f71\u3002
-     * @param tenant \u8bf7\u6c42\u5934\u63d0\u4f9b\u7684\u79df\u6237\u6807\u8bc6
-     * @param code \u79df\u6237\u5185\u4e1a\u52a1\u8ba2\u5355\u53f7
-     * @return \u5305\u542b\u4e1a\u52a1\u72b6\u6001\u7801\u548c JSON \u6b63\u6587\u7684 HTTP \u54cd\u5e94
+     * 通过读取已提交订单重建订单投影。
+     *
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内业务订单号
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/projections/orders/{code}")
     public HttpResponse<String> project(@Header("X-Tenant-Id") String tenant,

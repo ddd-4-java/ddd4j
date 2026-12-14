@@ -78,8 +78,8 @@ public class SpringProjectionScheduler implements ViewScheduler, SmartLifecycle 
      * <p>Spring 实现调用 <code>taskScheduler.schedule(task, new CronTrigger(cron))</code>。</p>
      *
      * @param viewName 视图名称（用于日志 / 调试）
-     * @param cron CRON 表达式
-     * @param task 要执行的任务
+     * @param cron     CRON 表达式
+     * @param task     要执行的任务
      * @return 实际返回<code>handle</code>
      */
     @Override

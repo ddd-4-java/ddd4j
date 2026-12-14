@@ -23,13 +23,19 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 不同 Bean Validation API 下相同的异常响应契约。 */
+/**
+ * 不同 Bean Validation API 下相同的异常响应契约。
+ */
 class ValidationExceptionParityTest {
 
-    /** \u5f53\u524d\u7528\u4f8b\u5b9e\u9645\u8c03\u7528\u6216\u914d\u7f6e\u884c\u4e3a\u7684\u5904\u7406\u5668\u3002 */
+    /**
+     * 当前用例实际调用或配置行为的处理器。
+     */
     private GlobalExceptionHandler handler;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>properties.setEnabled()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>properties.setEnabled()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         handler = new GlobalExceptionHandler();
@@ -38,7 +44,9 @@ class ValidationExceptionParityTest {
         ReflectionTestUtils.setField(handler, "serverI18NProperties", properties);
     }
 
-    /** \u9a8c\u8bc1<code>validation.getCode()</code> \u7b49\u4e8e <code>ApiCode.BAD_REQUEST.getCode()</code>\uff0c<code>validation.getMsg().contains("\u53c2\u6570\u6821\u9a8c\u5f02\u5e38")</code>\u4e3a\u771f\uff0c<code>violation.getMsg()</code> \u7b49\u4e8e <code>"invalid constraint"</code>\u3002 */
+    /**
+     * 验证<code>validation.getCode()</code> 等于 <code>ApiCode.BAD_REQUEST.getCode()</code>，<code>validation.getMsg().contains("参数校验异常")</code>为真，<code>violation.getMsg()</code> 等于 <code>"invalid constraint"</code>。
+     */
     @Test
     void validationErrorsReturnBadRequest() {
         R<String> validation = handler.validationException(new ValidationException("invalid"));
@@ -51,7 +59,9 @@ class ValidationExceptionParityTest {
         assertEquals("invalid constraint", violation.getMsg());
     }
 
-    /** \u9a8c\u8bc1<code>declaration.getCode()</code> \u7b49\u4e8e <code>ApiCode.SERVER_ERROR.getCode()</code>\uff0c<code>definition.getCode()</code> \u7b49\u4e8e <code>ApiCode.SERVER_ERROR.getCode()</code>\uff0c<code>type.getMsg().contains("\u7ea6\u675f\u9a8c\u8bc1\u5668")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>declaration.getCode()</code> 等于 <code>ApiCode.SERVER_ERROR.getCode()</code>，<code>definition.getCode()</code> 等于 <code>ApiCode.SERVER_ERROR.getCode()</code>，<code>type.getMsg().contains("约束验证器")</code>为真。
+     */
     @Test
     void invalidConstraintDefinitionsReturnServerError() {
         R<String> declaration = handler.constraintDeclarationException(

@@ -19,13 +19,16 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>NativeAuthLifecycle</code> \u5728<code>restoresCallerBindings</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>NativeAuthLifecycle</code> 在<code>restoresCallerBindings</code>等操作中的行为契约。
+ */
 class NativeAuthLifecycleTest {
     /**
-     * \u8c03\u7528 <code>type.cast()</code>\u3001<code>Proxy.newProxyInstance()</code>\u3001<code>type.getClassLoader()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param <T> \u5f53\u524d\u5951\u7ea6\u6d4b\u8bd5\u6240\u4f7f\u7528\u7684 Java \u7c7b\u578b
-     * @param type \u7528\u6765\u89e3\u6790\u3001\u68c0\u67e5\u6216\u6784\u9020\u6d4b\u8bd5\u5bf9\u8c61\u7684 Java \u7c7b\u578b
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>T</code> \u7ed3\u679c
+     * 调用 <code>type.cast()</code>、<code>Proxy.newProxyInstance()</code>、<code>type.getClassLoader()</code> 执行当前夹具操作。
+     *
+     * @param <T>  当前契约测试所使用的 Java 类型
+     * @param type 用来解析、检查或构造测试对象的 Java 类型
+     * @return 提供给后续契约断言的 <code>T</code> 结果
      */
     private static <T> T servletProxy(Class<T> type) {
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
@@ -33,8 +36,9 @@ class NativeAuthLifecycleTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>actual</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>failure</code>\uff0c<code>observations</code> \u7b49\u4e8e <code>List.of(Optional.of("framework-context-present"))</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>actual</code> 与…为同一实例 <code>failure</code>，<code>observations</code> 等于 <code>List.of(Optional.of("framework-context-present"))</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void restoresCallerBindingsWhenSubjectProviderThrows() throws Exception {

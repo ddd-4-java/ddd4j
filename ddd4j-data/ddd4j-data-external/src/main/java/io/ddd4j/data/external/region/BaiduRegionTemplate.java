@@ -46,7 +46,9 @@ public class BaiduRegionTemplate {
      * 百度地图AK密钥
      */
     private final String ak;
-    /** \u5f53\u524d\u5730\u533a\u67e5\u8be2\u9002\u914d\u5668\u4f7f\u7528\u7684\u8bf7\u6c42\u5730\u5740\u6a21\u677f\u3002 */
+    /**
+     * 当前地区查询适配器使用的请求地址模板。
+     */
     private final String urlTemplate;
     /**
      * 缓存服务
@@ -54,16 +56,16 @@ public class BaiduRegionTemplate {
     private RegionCache regionCache;
 
     /**
-     * 构造函数（无缓存）
+     * 构造函数（无缓存）。
      *
-     * @param ak         百度地图AK密钥
+     * @param ak 百度地图AK密钥
      */
     public BaiduRegionTemplate(String ak) {
         this(ak, RegionCache.none());
     }
 
     /**
-     * 构造函数
+     * 构造函数（使用默认 HTTP 客户端）。
      *
      * @param ak          百度地图AK密钥
      * @param regionCache 缓存服务
@@ -73,10 +75,11 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u88c5\u914d\u4f7f\u7528\u767e\u5ea6\u63a5\u53e3\u67e5\u8be2 IP \u5f52\u5c5e\u5730\u533a\u7684\u5b9e\u73b0\u3002
-     * @param ak \u767e\u5ea6\u5b9a\u4f4d\u63a5\u53e3\u5bc6\u94a5
-     * @param regionCache \u8bfb\u53d6\u548c\u7f13\u5b58 IP \u5730\u533a\u67e5\u8be2\u7ed3\u679c\u7684\u7ec4\u4ef6
-     * @param urlTemplate \u53ef\u66ff\u6362\u7684\u5730\u533a\u67e5\u8be2\u5730\u5740\u6a21\u677f
+     * 装配使用百度接口查询 IP 归属地区的实现。
+     *
+     * @param ak          百度定位接口密钥
+     * @param regionCache 读取和缓存 IP 地区查询结果的组件
+     * @param urlTemplate 可替换的地区查询地址模板
      */
     BaiduRegionTemplate(String ak, RegionCache regionCache, String urlTemplate) {
         this.ak = ak;
@@ -85,9 +88,10 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u672c\u5730\u8c03\u8bd5\u5165\u53e3\uff1a\u67e5\u8be2\u6307\u5b9a IP \u7684\u7ecf\u7eac\u5ea6\u5e76\u6253\u5370\u7ed3\u679c\u3002
-     * @param args \u547d\u4ee4\u884c\u53c2\u6570\uff08\u672a\u4f7f\u7528\uff09
-     * @throws IOException HTTP \u8bf7\u6c42\u6216 JSON \u89e3\u6790\u5f02\u5e38
+     * 本地调试入口：查询指定 IP 的经纬度并打印结果。
+     *
+     * @param args 命令行参数（未使用）
+     * @throws IOException HTTP 请求或 JSON 解析异常
      */
     public static void main(String[] args) throws IOException {
 
@@ -98,8 +102,9 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u8ba1\u7b97\u672c\u5730\u65f6\u533a\u5f53\u524d\u65f6\u523b\u5230\u6b21\u65e5\u96f6\u70b9\u7684\u95f4\u9694\u3002
-     * @return \u5230\u6b21\u65e5\u96f6\u70b9\u5269\u4f59\u7684\u79d2\u6570
+     * 计算本地时区当前时刻到次日零点的间隔。
+     *
+     * @return 到次日零点剩余的秒数
      */
     private static long secondsUntilNextDay() {
         LocalDateTime tomorrowStart = LocalDate.now().plusDays(1).atStartOfDay();
@@ -178,9 +183,10 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u89e3\u6790\u6307\u5b9a IP \u5bf9\u5e94\u7684\u884c\u653f\u533a\u5212\u5730\u5740\uff08\u7701\u4efd/\u57ce\u5e02/\u8fd0\u8425\u5546\u7b49\uff09\u3002
-     * @param ip ipv4 \u5730\u5740
-     * @return \u884c\u653f\u533a\u5212\u5730\u5740\uff1b\u89e3\u6790\u5931\u8d25\u8fd4\u56de\u672a\u5339\u914d\u7684\u5360\u4f4d\u5730\u5740
+     * 解析指定 IP 对应的行政区划地址（省份/城市/运营商等）。
+     *
+     * @param ip ipv4 地址
+     * @return 行政区划地址；解析失败返回未匹配的占位地址
      */
     public RegionAddress getRegionAddress(String ip) {
         try {
@@ -213,9 +219,10 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u89e3\u6790\u6307\u5b9a IP \u5bf9\u5e94\u7684\u56fd\u5bb6\u533a\u57df\u679a\u4e3e\u3002
-     * @param ip ipv4 \u5730\u5740
-     * @return \u56fd\u5bb6\u533a\u57df\u679a\u4e3e\uff1b\u89e3\u6790\u5931\u8d25\u8fd4\u56de {@link RegionEnum#UK}
+     * 解析指定 IP 对应的国家区域枚举。
+     *
+     * @param ip ipv4 地址
+     * @return 国家区域枚举；解析失败返回 {@link RegionEnum#UK}
      */
     public RegionEnum getRegionByIp(String ip) {
         try {
@@ -245,9 +252,10 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u89e3\u6790\u6307\u5b9a IP \u5bf9\u5e94\u7684\u57ce\u5e02\u4e2d\u5fc3\u70b9\u7ecf\u7eac\u5ea6\u3002
-     * @param ip ipv4 \u5730\u5740
-     * @return \u7ecf\u7eac\u5ea6\u4f4d\u7f6e\uff1b\u89e3\u6790\u5931\u8d25\u8fd4\u56de {@code null}
+     * 解析指定 IP 对应的城市中心点经纬度。
+     *
+     * @param ip ipv4 地址
+     * @return 经纬度位置；解析失败返回 {@code null}
      */
     public Location getLocation(String ip) {
         try {
@@ -276,9 +284,10 @@ public class BaiduRegionTemplate {
     }
 
     /**
-     * \u5224\u65ad\u6307\u5b9a IP \u662f\u5426\u5c5e\u4e8e\u4e2d\u56fd\u5927\u9646\uff08\u5f53\u524d\u5b9e\u73b0\u67e5\u8be2\u5931\u8d25\u65f6\u6309\u5927\u9646\u5904\u7406\uff09\u3002
-     * @param ip ipv4 \u5730\u5740
-     * @return {@code true} \u8868\u793a\u6309\u5927\u9646 IP \u5904\u7406
+     * 判断指定 IP 是否属于中国大陆（当前实现查询失败时按大陆处理）。
+     *
+     * @param ip ipv4 地址
+     * @return {@code true} 表示按大陆 IP 处理
      */
     public boolean isMainlandIp(String ip) {
         try {
@@ -296,7 +305,9 @@ public class BaiduRegionTemplate {
         return true;
     }
 
-    /** \u57ce\u5e02\u4e2d\u5fc3\u70b9\u7ecf\u7eac\u5ea6\u3002 */
+    /**
+     * 城市中心点经纬度。
+     */
     @Data
     @AllArgsConstructor
     public class Location {

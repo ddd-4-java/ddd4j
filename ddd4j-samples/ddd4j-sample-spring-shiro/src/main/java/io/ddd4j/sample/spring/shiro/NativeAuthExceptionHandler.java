@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
-/** 将原生安全失败优先转换为 HTTP 状态，避免被通用 Web 异常处理器映射为 500。 */
+/**
+ * 将原生安全失败优先转换为 HTTP 状态，避免被通用 Web 异常处理器映射为 500。
+ */
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class NativeAuthExceptionHandler {

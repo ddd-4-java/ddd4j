@@ -13,9 +13,13 @@ import javax.sql.DataSource;
 import java.time.Clock;
 import java.util.Objects;
 
-/** 组装商品交易 HTTP 适配器、应用服务和四表持久化。 */
+/**
+ * 组装商品交易 HTTP 适配器、应用服务和四表持久化。
+ */
 public final class CatalogRuntime {
-    /** \u5c06\u5546\u54c1\u4ea4\u6613\u9886\u57df\u4e8b\u4ef6\u8f6c\u53d1\u7ed9\u8fd0\u884c\u6846\u67b6\u7684\u53d1\u5e03\u5668\u3002 */
+    /**
+     * 将商品交易领域事件转发给运行框架的发布器。
+     */
     private static final DomainEventPublisher FRAMEWORK_EVENTS = new DomainEventPublisher() {
         @Override
         public <ID extends EntityId> void publish(DomainEvent<ID> event) {
@@ -23,7 +27,9 @@ public final class CatalogRuntime {
         }
     };
 
-    /** \u9650\u5236\u5de5\u5177\u7c7b\u5b9e\u4f8b\u5316\u3002 */
+    /**
+     * 限制工具类实例化。
+     */
     private CatalogRuntime() {
     }
 
@@ -49,7 +55,7 @@ public final class CatalogRuntime {
     /**
      * 初始化商品交易四表并装配示例入口。
      *
-     * @param url 四表所在的 MySQL JDBC URL
+     * @param url      四表所在的 MySQL JDBC URL
      * @param username 数据库用户名
      * @param password 数据库密码
      * @return 商品交易入口
@@ -61,9 +67,9 @@ public final class CatalogRuntime {
     /**
      * 初始化商品交易四表并装配示例入口。
      *
-     * @param url 四表所在的 MySQL JDBC URL
-     * @param username 数据库用户名
-     * @param password 数据库密码
+     * @param url       四表所在的 MySQL JDBC URL
+     * @param username  数据库用户名
+     * @param password  数据库密码
      * @param publisher 框架原生领域事件发布器
      * @return 商品交易入口
      */
@@ -84,7 +90,7 @@ public final class CatalogRuntime {
     /**
      * 初始化商品交易四表并装配示例入口。
      *
-     * @param source 用于初始化和事务的数据源
+     * @param source    用于初始化和事务的数据源
      * @param publisher 框架原生领域事件发布器
      * @return 商品交易入口
      */
@@ -93,10 +99,11 @@ public final class CatalogRuntime {
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u4e8b\u52a1\u5165\u53e3\u3001\u53d1\u5e03\u5668\u548c UTC \u65f6\u949f\u7ec4\u88c5\u5546\u54c1\u4ea4\u6613\u7528\u4f8b\u3002
-     * @param transactions \u5546\u54c1\u4ea4\u6613\u7684\u4e8b\u52a1\u5165\u53e3
-     * @param publisher \u9886\u57df\u4e8b\u4ef6\u53d1\u5e03\u5668
-     * @return \u4f9b\u5404\u8fd0\u884c\u6846\u67b6\u590d\u7528\u7684\u5546\u54c1\u4ea4\u6613 HTTP \u64cd\u4f5c
+     * 使用指定事务入口、发布器和 UTC 时钟组装商品交易用例。
+     *
+     * @param transactions 商品交易的事务入口
+     * @param publisher    领域事件发布器
+     * @return 供各运行框架复用的商品交易 HTTP 操作
      */
     private static CatalogApi assemble(TradeSession.Transactions transactions, DomainEventPublisher publisher) {
         CatalogService service = new CatalogService(transactions, Objects.requireNonNull(publisher), Clock.systemUTC());
@@ -104,10 +111,11 @@ public final class CatalogRuntime {
     }
 
     /**
-     * \u8bfb\u53d6\u4e00\u4e2a\u5fc5\u586b\u7684\u8fd0\u884c\u73af\u5883\u53d8\u91cf\u3002
-     * @param key \u73af\u5883\u53d8\u91cf\u540d
-     * @return \u914d\u7f6e\u7684\u975e\u7a7a\u767d\u53d8\u91cf\u503c
-     * @throws IllegalStateException \u73af\u5883\u53d8\u91cf\u6ca1\u6709\u914d\u7f6e\u6216\u53ea\u5305\u542b\u7a7a\u767d
+     * 读取一个必填的运行环境变量。
+     *
+     * @param key 环境变量名
+     * @return 配置的非空白变量值
+     * @throws IllegalStateException 环境变量没有配置或只包含空白
      */
     private static String required(String key) {
         String value = System.getenv(key);

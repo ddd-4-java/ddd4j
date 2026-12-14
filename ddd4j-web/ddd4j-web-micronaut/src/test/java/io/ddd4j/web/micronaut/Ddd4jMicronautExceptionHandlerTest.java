@@ -111,7 +111,7 @@ class Ddd4jMicronautExceptionHandlerTest {
     }
 
     /**
-     * 验证<code>response.getStatus().getCode()</code> 等于 <code>409</code>，<code>response.reason()</code> 等于 <code>"inventory is locked"</code>，<code>((R&lt;?&gt;) response.body()).getMsg()</code> 等于 <code>"inventory is locked"</code>。
+     * 验证<code>response.code()</code> 等于 <code>409</code>，<code>response.reason()</code> 等于 <code>"inventory is locked"</code>，<code>((R&lt;?&gt;) response.body()).getMsg()</code> 等于 <code>"inventory is locked"</code>。
      */
     @Test
     void retainsSingleLineReasonAndErrorEnvelope() {
@@ -124,7 +124,7 @@ class Ddd4jMicronautExceptionHandlerTest {
     }
 
     /**
-     * 验证<code>response.getStatus().getCode()</code> 等于 <code>409</code>，<code>response.reason()</code> 等于 <code>"Conflict"</code>，<code>((R&lt;?&gt;) response.body()).getMsg()</code> 等于 <code>message</code>。
+     * 验证<code>response.code()</code> 等于 <code>409</code>，<code>response.reason()</code> 等于 <code>"Conflict"</code>，<code>((R&lt;?&gt;) response.body()).getMsg()</code> 等于 <code>message</code>。
      */
     @Test
     void keepsMultilineErrorInBodyAndUsesStandardReason() {
@@ -138,7 +138,7 @@ class Ddd4jMicronautExceptionHandlerTest {
     }
 
     /**
-     * 验证<code>response.getStatus().getCode()</code> 等于 <code>409</code>，<code>response.reason()</code> 的大小为 <code>"Conflict".length()</code>，<code>((R&lt;?&gt;) response.body()).getMsg()</code> 等于 <code>message</code>。
+     * 验证<code>response.code()</code> 等于 <code>409</code>，<code>response.reason()</code> 的大小为 <code>"Conflict".length()</code>，<code>((R&lt;?&gt;) response.body()).getMsg()</code> 等于 <code>message</code>。
      */
     @Test
     void longErrorKeepsBodyAndUsesStandardReason() {

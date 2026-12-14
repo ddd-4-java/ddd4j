@@ -12,18 +12,25 @@ import java.util.Objects;
  * 原生线程传播：逐线程保存并恢复 Sa-Token 前任状态。
  */
 final class NativeContext {
-    /** \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u9002\u914d\u5668\u8bfb\u53d6\u7684\u539f\u751f\u8bf7\u6c42\u3002 */
+    /**
+     * 当前框架请求适配器读取的原生请求。
+     */
     private final SaRequest request;
-    /** \u5bf9\u5e94\u5f53\u524d\u8ba4\u8bc1\u8bf7\u6c42\u7684\u539f\u751f\u54cd\u5e94\u9002\u914d\u5668\u3002 */
+    /**
+     * 对应当前认证请求的原生响应适配器。
+     */
     private final SaResponse response;
-    /** \u4fdd\u5b58\u672c\u6b21\u8ba4\u8bc1\u8bf7\u6c42\u5c5e\u6027\u7684\u5b58\u50a8\u9002\u914d\u5668\u3002 */
+    /**
+     * 保存本次认证请求属性的存储适配器。
+     */
     private final SaStorage storage;
 
     /**
-     * \u4e3a\u5f53\u524d\u8ba4\u8bc1\u8bf7\u6c42\u5efa\u7acb\u53ef\u4f20\u64ad\u5230\u5de5\u4f5c\u7ebf\u7a0b\u7684\u539f\u751f\u4e0a\u4e0b\u6587\u5bf9\u8c61\u3002
-     * @param request \u5f53\u524d\u8fdb\u5165 Sa-Token \u7684\u539f\u751f HTTP \u8bf7\u6c42
-     * @param response \u5f53\u524d\u539f\u751f HTTP \u54cd\u5e94\u6216\u54cd\u5e94\u6784\u5efa\u5668
-     * @param storage \u5f53\u524d\u8bf7\u6c42 Sa-Token \u5c5e\u6027\u5b58\u50a8
+     * 为当前认证请求建立可传播到工作线程的原生上下文对象。
+     *
+     * @param request  当前进入 Sa-Token 的原生 HTTP 请求
+     * @param response 当前原生 HTTP 响应或响应构建器
+     * @param storage  当前请求 Sa-Token 属性存储
      */
     NativeContext(SaRequest request, SaResponse response, SaStorage storage) {
         this.request = request;
@@ -32,8 +39,9 @@ final class NativeContext {
     }
 
     /**
-     * \u5728\u6267\u884c\u8ba4\u8bc1\u903b\u8f91\u7684\u5de5\u4f5c\u7ebf\u7a0b\u4e0a\u5b89\u88c5\u5f53\u524d\u8bf7\u6c42\u7684\u539f\u751f\u4e0a\u4e0b\u6587\u3002
-     * @return \u9000\u51fa\u5f53\u524d\u8c03\u7528\u65f6\u7528\u4e8e\u6062\u590d\u7684\u72b6\u6001
+     * 在执行认证逻辑的工作线程上安装当前请求的原生上下文。
+     *
+     * @return 退出当前调用时用于恢复的状态
      */
     public SaTokenContextModelBox updateThreadContext() {
         cn.dev33.satoken.context.SaTokenContext context = SaManager.getSaTokenContext();
@@ -43,8 +51,9 @@ final class NativeContext {
     }
 
     /**
-     * \u6062\u590d\u8fdb\u5165\u5f53\u524d\u8ba4\u8bc1\u5de5\u4f5c\u7ebf\u7a0b\u4e4b\u524d\u7684\u539f\u751f\u72b6\u6001\u3002
-     * @param previous \u8981\u6062\u590d\u7684\u7ebf\u7a0b\u8ba4\u8bc1\u4e0a\u4e0b\u6587
+     * 恢复进入当前认证工作线程之前的原生状态。
+     *
+     * @param previous 要恢复的线程认证上下文
      */
     public void restoreThreadContext(SaTokenContextModelBox previous) {
         cn.dev33.satoken.context.SaTokenContext context = SaManager.getSaTokenContext();

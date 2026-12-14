@@ -18,17 +18,22 @@ import java.util.Set;
  */
 @ApplicationPath("/")
 public class HelidonSaTokenApplication extends Application {
-    /** \u5f53\u524d HTTP \u793a\u4f8b\u4f7f\u7528\u7684\u5171\u7528\u5546\u54c1\u4ea4\u6613\u5165\u53e3\u3002 */
+    /**
+     * 当前 HTTP 示例使用的共用商品交易入口。
+     */
     private final CatalogTradeResource catalog;
 
-    /** \u4ece\u8fd0\u884c\u914d\u7f6e\u88c5\u914d\u5546\u54c1\u4ea4\u6613\u8d44\u6e90\u548c Sa-Token \u6f14\u793a\u3002 */
+    /**
+     * 从运行配置装配商品交易资源和 Sa-Token 演示。
+     */
     public HelidonSaTokenApplication() {
         this(CatalogRuntime.start());
     }
 
     /**
-     * \u4fdd\u5b58\u5f53\u524d JAX-RS \u793a\u4f8b\u9700\u6ce8\u518c\u7684\u5546\u54c1\u4ea4\u6613\u8d44\u6e90\u3002
-     * @param endpoints \u5df2\u88c5\u914d\u7684\u5171\u7528\u5546\u54c1\u4ea4\u6613 HTTP \u64cd\u4f5c
+     * 保存当前 JAX-RS 示例需注册的商品交易资源。
+     *
+     * @param endpoints 已装配的共用商品交易 HTTP 操作
      */
     HelidonSaTokenApplication(CatalogEndpoints endpoints) {
         this.catalog = new CatalogTradeResource(endpoints);
@@ -51,8 +56,9 @@ public class HelidonSaTokenApplication extends Application {
     }
 
     /**
-     * \u66b4\u9732\u5f53\u524d\u5e94\u7528\u5df2\u88c5\u914d\u597d\u7684\u5546\u54c1\u4ea4\u6613\u8d44\u6e90\u5b9e\u4f8b\u3002
-     * @return \u5f53\u524d\u5e94\u7528\u4f20\u5165 JAX-RS \u7684\u5355\u4f8b\u8d44\u6e90
+     * 暴露当前应用已装配好的商品交易资源实例。
+     *
+     * @return 当前应用传入 JAX-RS 的单例资源
      */
     @Override
     public Set<Object> getSingletons() {
@@ -60,8 +66,9 @@ public class HelidonSaTokenApplication extends Application {
     }
 
     /**
-     * \u58f0\u660e\u7531 JAX-RS \u6846\u67b6\u521b\u5efa\u7684\u8d44\u6e90\u3001\u8fc7\u6ee4\u5668\u6216\u5f02\u5e38\u6620\u5c04\u5668\u3002
-     * @return \u5f53\u524d\u5e94\u7528\u7684 JAX-RS \u7ec4\u4ef6\u7c7b\u578b
+     * 声明由 JAX-RS 框架创建的资源、过滤器或异常映射器。
+     *
+     * @return 当前应用的 JAX-RS 组件类型
      */
     @Override
     public Set<Class<?>> getClasses() {

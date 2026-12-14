@@ -14,7 +14,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/** 原生 Sa-Token 权限数据及 MVC 入口拦截；演示只读和可写账号。 */
+/**
+ * 原生 Sa-Token 权限数据及 MVC 入口拦截；演示只读和可写账号。
+ */
 @Configuration(proxyBeanMethods = false)
 public class SaTokenConfiguration implements WebMvcConfigurer {
     /**
@@ -36,8 +38,9 @@ public class SaTokenConfiguration implements WebMvcConfigurer {
     }
 
     /**
-     * \u5411 Spring MVC \u6ce8\u518c\u5f53\u524d\u793a\u4f8b\u4f7f\u7528\u7684\u539f\u751f\u8ba4\u8bc1\u62e6\u622a\u5668\u3002
-     * @param registry Spring MVC \u7684\u62e6\u622a\u5668\u6ce8\u518c\u5668
+     * 向 Spring MVC 注册当前示例使用的原生认证拦截器。
+     *
+     * @param registry Spring MVC 的拦截器注册器
      */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

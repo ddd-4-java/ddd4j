@@ -31,7 +31,7 @@ import java.util.Objects;
 public final class ActivemqKit {
 
     /**
-     * \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>ActivemqKit</code> \u5b9e\u4f8b\u3002
+     * 限制调用方直接创建 <code>ActivemqKit</code> 实例。
      */
     private ActivemqKit() {
     }
@@ -39,10 +39,11 @@ public final class ActivemqKit {
     /**
      * 拼接物理地址：{@code namespace.topic[.tag]}，
      * 支持 {@code queue:} / {@code topic:} 前缀强制类型。
-     * @param namespace 命名空间
-     * @param topic 消息主题
-     * @param tag 标签
-     * @return 解析的字符串内容
+     *
+     * @param namespace 消息命名空间
+     * @param topic     主题名称
+     * @param tag       消息标签
+     * @return 物理目的地名称
      */
     public static String resolvePhysical(String namespace, String topic, String tag) {
         String base = StrKit.hasText(topic) ? topic : "ddd4j.default.topic";
@@ -53,13 +54,12 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u6839\u636e\u7269\u7406\u5730\u5740\u524d\u7f00\u521b\u5efa JMS Destination\u3002
-     * @param session \u4f1a\u8bdd
-     * @param physical \u5b57\u7b26\u4e32\u53c2\u6570
-     * @return \u521b\u5efa\u7684Destination
-     * @throws javax.jms.JMSException \u6267\u884c\u5bf9\u5e94\u64cd\u4f5c\u5931\u8d25\u65f6\u629b\u51fa
+     * 根据物理地址前缀创建 JMS Destination。
      *
-     * @throws JMSException \u521b\u5efa\u76ee\u7684\u5730\u5931\u8d25\u65f6\u629b\u51fa
+     * @param session  JMS 会话
+     * @param physical 物理目的地名称
+     * @return JMS 目的地
+     * @throws JMSException 创建目的地失败时抛出
      */
     public static Destination createDestination(Session session, String physical) throws JMSException {
         if (physical.startsWith("queue:")) {
@@ -72,12 +72,11 @@ public final class ActivemqKit {
     }
 
     /**
-     * \u4ece JMS Message \u63d0\u53d6 payload \u5b57\u7b26\u4e32\uff08\u517c\u5bb9 BytesMessage / TextMessage\uff09\u3002
-     * @param message \u6d88\u606f\u5185\u5bb9
-     * @return \u63d0\u53d6\u7684\u5b57\u7b26\u4e32\u5185\u5bb9
-     * @throws javax.jms.JMSException \u6267\u884c\u5bf9\u5e94\u64cd\u4f5c\u5931\u8d25\u65f6\u629b\u51fa
+     * 从 JMS Message 提取 payload 字符串（兼容 BytesMessage / TextMessage）。
      *
-     * @throws JMSException \u8bfb\u53d6\u6d88\u606f\u5931\u8d25\u65f6\u629b\u51fa
+     * @param message JMS 消息
+     * @return 消息文本
+     * @throws JMSException 读取消息失败时抛出
      */
     public static String extractPayload(Message message) throws JMSException {
         if (message instanceof BytesMessage) {
@@ -96,9 +95,10 @@ public final class ActivemqKit {
 
     /**
      * 安全读取 JMS String 属性（异常返回 null）。
-     * @param message 消息内容
-     * @param key 键
-     * @return 字符串形式的字符串内容
+     *
+     * @param message JMS 消息
+     * @param key     属性名
+     * @return 属性值；读取失败时返回 {@code null}
      */
     public static String stringProperty(Message message, String key) {
         try {
@@ -110,8 +110,9 @@ public final class ActivemqKit {
 
     /**
      * 读取 JMS MessageID，异常返回 null。
-     * @param message 消息内容
-     * @return 返回的字符串内容
+     *
+     * @param message JMS 消息
+     * @return 消息标识；读取失败时返回 {@code null}
      */
     public static String messageIdOf(Message message) {
         try {
@@ -123,8 +124,9 @@ public final class ActivemqKit {
 
     /**
      * 读取 JMS CorrelationID，异常返回 null。
-     * @param message 消息内容
-     * @return 返回的字符串内容
+     *
+     * @param message JMS 消息
+     * @return 关联标识；读取失败时返回 {@code null}
      */
     public static String correlationIdOf(Message message) {
         try {
@@ -136,8 +138,9 @@ public final class ActivemqKit {
 
     /**
      * 把 JMS MessageID 哈希为 long 投递标签，异常返回 0。
-     * @param message 消息内容
-     * @return 对应的长整型数值
+     *
+     * @param message JMS 消息
+     * @return 消息标识的哈希值；读取失败时返回 0
      */
     public static long messageIdHash(Message message) {
         try {

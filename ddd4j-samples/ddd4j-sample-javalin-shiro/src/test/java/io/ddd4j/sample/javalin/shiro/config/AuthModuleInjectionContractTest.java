@@ -16,10 +16,14 @@ import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>Guice.createInjector()</code>\u3001<code>injector.getInstance()</code>\u3001<code>users.count()</code> \u9a8c\u8bc1 <code>AuthModuleInjectionContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>Guice.createInjector()</code>、<code>injector.getInstance()</code>、<code>users.count()</code> 验证 <code>AuthModuleInjectionContract</code> 的运行行为。
+ */
 class AuthModuleInjectionContractTest {
 
-    /** \u9a8c\u8bc1<code>users.count()</code> \u7b49\u4e8e <code>3</code>\uff0c<code>roles.count()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>subjectData.getPermissionList(principal)</code> \u7b49\u4e8e <code>Collections.singletonList(permissionCode)</code>\u3002 */
+    /**
+     * 验证仓储注入、现有账号的角色和权限，以及商品交易只读账号的权限边界。
+     */
     @Test
     void bindsSeededRepositoriesServiceAndSubjectDataProvider() {
         Injector injector = Guice.createInjector(new AuthModule());
@@ -49,7 +53,9 @@ class AuthModuleInjectionContractTest {
         assertEquals(Collections.singletonList(permissionCode), subjectData.getPermissionList(principal));
     }
 
-    /** \u9a8c\u8bc1<code>second.getInstance(InMemoryUserRepository.class)</code> \u4e0e\u2026\u4e3a\u4e0d\u540c\u7684\u5b9e\u4f8b <code>first.getInstance(InMemoryUserRepository.class)</code>\uff0c<code>second.getInstance(InMemoryRoleRepository.class)</code> \u4e0e\u2026\u4e3a\u4e0d\u540c\u7684\u5b9e\u4f8b <code>first.getInstance(InMemoryRoleRepository.class)</code>\uff0c<code>reinstalled.getInstance(InMemoryRoleRepository.class).findByCode("user").isPresent()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>second.getInstance(InMemoryUserRepository.class)</code> 与…为不同的实例 <code>first.getInstance(InMemoryUserRepository.class)</code>，<code>second.getInstance(InMemoryRoleRepository.class)</code> 与…为不同的实例 <code>first.getInstance(InMemoryRoleRepository.class)</code>，<code>reinstalled.getInstance(InMemoryRoleRepository.class).findByCode("user").isPresent()</code>为假。
+     */
     @Test
     void isolatesStandaloneModulesAndDoesNotReseedOnReinstallation() {
         AuthModule firstModule = new AuthModule();
@@ -72,7 +78,9 @@ class AuthModuleInjectionContractTest {
         assertFalse(reinstalled.getInstance(InMemoryRoleRepository.class).findByCode("user").isPresent());
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(GoodsApplicationService.class)</code>\u975e\u7a7a\uff0c<code>injector.getInstance(InMemoryUserRepository.class)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>users</code>\uff0c<code>roles.count()</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>injector.getInstance(GoodsApplicationService.class)</code>非空，<code>injector.getInstance(InMemoryUserRepository.class)</code> 与…为同一实例 <code>users</code>，<code>roles.count()</code> 等于 <code>0</code>。
+     */
     @Test
     void bindsGoodsAndRbacApplicationServices() {
         InMemoryUserRepository users = new InMemoryUserRepository();
@@ -89,7 +97,9 @@ class AuthModuleInjectionContractTest {
         assertEquals(0, roles.count());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void rejectsMissingExternallyOwnedRbacService() {
         InMemoryUserRepository users = new InMemoryUserRepository();

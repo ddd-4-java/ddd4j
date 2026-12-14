@@ -163,10 +163,9 @@ class DropwizardProjectionSchedulerIT {
         volatile DropwizardProjectionViewManager viewManager;
 
         /**
-         * 执行 <code>run</code>，调用 <code>Arrays.asList</code>、<code>DropwizardProjectionScheduler.create</code>、<code>DropwizardProjectionViewManager.create</code>。
-         *
-         * @param configuration 传入此操作的 <code>Configuration</code> 类型 <code>configuration</code>
-         * @param environment 传入此操作的 <code>Environment</code> 类型 <code>environment</code>
+         * 执行主流程。
+         * @param configuration configuration 参数。
+         * @param environment environment 参数。
          */
         @Override
         public void run(Configuration configuration, Environment environment) {
@@ -182,7 +181,7 @@ class DropwizardProjectionSchedulerIT {
         /**
          * 执行 <code>create Test Runner</code>，调用 <code>EventChunk.empty</code>。
          *
-         * @return 按条件返回 <code>0</code>、<code>null</code>
+         * @return 当前操作得到的 <code>ProjectionRunner&lt;Object&gt;</code> 结果
          */
         @SuppressWarnings("unchecked")
         private ProjectionRunner<Object> createTestRunner() {
@@ -207,7 +206,11 @@ class DropwizardProjectionSchedulerIT {
         }
     }
 
-    /** 为测试场景提供 <code>ProjectionView</code> 的实现。 */
+    /**
+     * 类型说明。
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
+     */
     private static class ProjectionViewStub implements ProjectionView<Object> {
 
         /** 保存 <code>name</code> 对应的 <code>String</code> 数据。 */
@@ -227,9 +230,8 @@ class DropwizardProjectionSchedulerIT {
         }
 
         /**
-         * 读取<code>name</code> 的当前值。
-         *
-         * @return 返回表达式 <code>name</code>
+         * 获取值。
+         * @return 结果字符串。
          */
         @Override
         public String getName() {
@@ -237,9 +239,8 @@ class DropwizardProjectionSchedulerIT {
         }
 
         /**
-         * 读取控制投影任务执行时点的 Cron 表达式。
-         *
-         * @return 返回表达式 <code>cron</code>
+         * 获取值。
+         * @return 结果字符串。
          */
         @Override
         public String getCron() {
@@ -257,9 +258,8 @@ class DropwizardProjectionSchedulerIT {
         }
 
         /**
-         * 提供测试夹具的空操作。
-         *
-         * @param events 传入此操作的 <code>Collection&lt;Object&gt;</code> 类型 <code>events</code>
+         * handleEvents() 方法。
+         * @param events 领域事件集合。
          */
         @Override
         public void handleEvents(Collection<Object> events) {

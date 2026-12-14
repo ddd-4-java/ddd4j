@@ -146,7 +146,7 @@ public class MemcachedCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>getIfPresent(key)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key             缓存键
      * @param mappingFunction 值加载函数
      * @return 实际返回<code>value</code>
      */
@@ -167,7 +167,7 @@ public class MemcachedCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>objectMapper.writeValueAsString(value)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param value 缓存值
      */
     @Override
@@ -257,9 +257,9 @@ public class MemcachedCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>serializeKey(key)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key           缓存键
      * @param expireSeconds 过期时间（秒），0 表示不修改 TTL
-     * @param operation CAS 操作回调（基于当前值计算新值）
+     * @param operation     CAS 操作回调（基于当前值计算新值）
      * @return 根据执行路径返回<code>null</code>、<code>newValue</code>
      */
     @Override
@@ -332,8 +332,8 @@ public class MemcachedCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>serializeKey(key)</code>。</p>
      *
-     * @param key 缓存键
-     * @param newValue 新值
+     * @param key             缓存键
+     * @param newValue        新值
      * @param expectedVersion 期望的版本号（来自 Memcached {@code gets} 返回的 cas 值）
      * @return 根据执行路径返回<code>false</code>、<code>memcachedClient.cas(cachedKey, 0, newJson, expectedVersion)</code>
      */
@@ -359,9 +359,9 @@ public class MemcachedCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>serializeKey(key)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key              缓存键
      * @param expectedOldValue 期望的旧值（null 表示仅当 key 不存在时写入 = putIfAbsent）
-     * @param newValue 新值
+     * @param newValue         新值
      * @return 根据执行路径返回<code>memcachedClient.add(cachedKey, expireSeconds, newJson)</code>、<code>false</code>、<code>memcachedClient.cas(cachedKey, 0, newJson, current.getCas())</code>
      */
     @Override

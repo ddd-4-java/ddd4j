@@ -47,11 +47,17 @@ import java.util.*;
  */
 public class RbacService implements SubjectDataProvider {
 
-    /** \u8bfb\u53d6\u548c\u4fdd\u5b58\u7528\u6237\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取和保存用户的仓储。
+     */
     private final UserRepository userRepository;
-    /** \u8bfb\u53d6\u548c\u4fdd\u5b58\u89d2\u8272\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取和保存角色的仓储。
+     */
     private final RoleRepository roleRepository;
-    /** \u67e5\u8be2\u548c\u7ef4\u62a4\u6743\u9650\u5b9a\u4e49\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 查询和维护权限定义的仓储。
+     */
     private final PermissionRepository permissionRepository;
 
     /**
@@ -509,9 +515,10 @@ public class RbacService implements SubjectDataProvider {
     // ============================ 私有辅助 ============================
 
     /**
-     * \u6839\u636e\u89d2\u8272\u7f16\u7801\u67e5\u627e\u89d2\u8272\u5e76\u6784\u9020\u8ba4\u8bc1\u4e3b\u4f53\u6240\u9700\u7684\u89d2\u8272\u4fe1\u606f\u3002
-     * @param roleCodes \u5f53\u524d\u8d26\u53f7\u62e5\u6709\u7684\u89d2\u8272\u7f16\u7801\u96c6\u5408
-     * @return \u7528\u4e8e\u6743\u9650\u8ba1\u7b97\u7684\u89d2\u8272\u4fe1\u606f\u5217\u8868
+     * 根据角色编码查找角色并构造认证主体所需的角色信息。
+     *
+     * @param roleCodes 当前账号拥有的角色编码集合
+     * @return 用于权限计算的角色信息列表
      */
     private List<AuthPrincipal.RolePair> buildRolePairs(Set<String> roleCodes) {
         List<AuthPrincipal.RolePair> pairs = new ArrayList<>();

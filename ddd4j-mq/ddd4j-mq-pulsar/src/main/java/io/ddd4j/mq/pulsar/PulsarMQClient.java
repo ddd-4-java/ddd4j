@@ -47,17 +47,29 @@ import java.util.function.Consumer;
 @Slf4j(topic = "### DDD4J-MQ : PulsarMQClient ###")
 public class PulsarMQClient implements MQClient {
 
-    /** \u5f53\u524d\u6d88\u606f\u4ee3\u7406\u5ba2\u6237\u7aef\u4f7f\u7528\u7684\u8fde\u63a5\u548c\u8ba2\u9605\u914d\u7f6e\u3002 */
+    /**
+     * 当前消息代理客户端使用的连接和订阅配置。
+     */
     private final PulsarProperties properties;
-    /** \u5f53\u524d\u9002\u914d\u5668\u5df2\u5efa\u7acb\u7684\u539f\u751f\u6d88\u8d39\u8005\u3002 */
+    /**
+     * 当前适配器已建立的原生消费者。
+     */
     private final List<org.apache.pulsar.client.api.Consumer<?>> consumers = new CopyOnWriteArrayList<>();
-    /** \u6309\u4e3b\u9898\u7ba1\u7406\u7684 Pulsar \u539f\u751f\u751f\u4ea7\u8005\u3002 */
+    /**
+     * 按主题管理的 Pulsar 原生生产者。
+     */
     private final ConcurrentMap<String, Producer<byte[]>> producers = new ConcurrentHashMap<>();
-    /** \u534f\u8c03\u6d88\u606f\u5ba2\u6237\u7aef\u542f\u52a8\u3001\u521d\u59cb\u5316\u548c\u5173\u95ed\u7684\u751f\u547d\u5468\u671f\u3002 */
+    /**
+     * 协调消息客户端启动、初始化和关闭的生命周期。
+     */
     private final MQClientLifecycle lifecycle = new MQClientLifecycle();
-    /** \u7ec4\u4ef6\u7684\u542f\u52a8\u72b6\u6001\u548c\u542f\u52a8\u5931\u8d25\u8bca\u65ad\u4fe1\u606f\u3002 */
+    /**
+     * 组件的启动状态和启动失败诊断信息。
+     */
     private final MQStartupStatus startupStatus = new MQStartupStatus("pulsar");
-    /** \u5efa\u7acb Pulsar \u751f\u4ea7\u8005\u548c\u6d88\u8d39\u8005\u7684\u539f\u751f\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 建立 Pulsar 生产者和消费者的原生客户端。
+     */
     private PulsarClient client;
 
     /**
@@ -83,19 +95,20 @@ public class PulsarMQClient implements MQClient {
     }
 
     /**
-     * \u5c06\u539f\u751f Pulsar \u6d88\u606f\u6807\u8bc6\u8f6c\u6362\u4e3a\u6587\u672c\u3002
-     * @param id \u539f\u751f\u4ee3\u7406\u63d0\u4f9b\u7684\u6d88\u606f\u6807\u8bc6
-     * @return \u6d88\u606f\u6807\u8bc6\u6587\u672c\uff0c\u539f\u751f\u503c\u4e3a\u7a7a\u65f6\u8fd4\u56de\u7a7a
+     * 将原生 Pulsar 消息标识转换为文本。
+     *
+     * @param id 原生代理提供的消息标识
+     * @return 消息标识文本，原生值为空时返回空
      */
     private static String messageIdString(MessageId id) {
         return Objects.isNull(id) ? null : id.toString();
     }
 
     /**
-     * \u4f18\u5148\u8bfb\u53d6 ddd4j \u6807\u51c6\u6d88\u606f ID\uff0c\u517c\u5bb9\u65e7\u952e\uff0c\u6700\u540e\u56de\u9000\u5230 Pulsar \u6295\u9012 ID\u3002
+     * 优先读取 ddd4j 标准消息 ID，兼容旧键，最后回退到 Pulsar 投递 ID。
      *
-     * @param message \u6536\u5230\u7684\u539f\u751f Pulsar \u6d88\u606f
-     * @return \u7528\u4e8e\u6d88\u8d39\u786e\u8ba4\u6216\u65e5\u5fd7\u8bb0\u5f55\u7684\u6d88\u606f\u6807\u8bc6
+     * @param message 收到的原生 Pulsar 消息
+     * @return 用于消费确认或日志记录的消息标识
      */
     static String messageId(Message<?> message) {
         String messageId = message.getProperty(MessageHeaders.HEADER_MESSAGE_ID);
@@ -106,8 +119,9 @@ public class PulsarMQClient implements MQClient {
     }
 
     /**
-     * \u5173\u95ed\u539f\u751f\u6d88\u8d39\u8005\uff0c\u5e76\u5904\u7406\u539f\u751f\u5ba2\u6237\u7aef\u629b\u51fa\u7684\u5f02\u5e38\u3002
-     * @param consumer \u672c\u6b21\u64cd\u4f5c\u6d89\u53ca\u7684\u539f\u751f\u6d88\u8d39\u8005
+     * 关闭原生消费者，并处理原生客户端抛出的异常。
+     *
+     * @param consumer 本次操作涉及的原生消费者
      */
     private static void closeConsumer(org.apache.pulsar.client.api.Consumer<?> consumer) {
         try {
@@ -118,8 +132,9 @@ public class PulsarMQClient implements MQClient {
     }
 
     /**
-     * \u5173\u95ed\u539f\u751f\u751f\u4ea7\u8005\uff0c\u5e76\u5904\u7406\u539f\u751f\u5ba2\u6237\u7aef\u629b\u51fa\u7684\u5f02\u5e38\u3002
-     * @param producer \u672c\u6b21\u64cd\u4f5c\u6d89\u53ca\u7684\u539f\u751f\u751f\u4ea7\u8005
+     * 关闭原生生产者，并处理原生客户端抛出的异常。
+     *
+     * @param producer 本次操作涉及的原生生产者
      */
     private static void closeProducer(Producer<byte[]> producer) {
         try {
@@ -131,8 +146,9 @@ public class PulsarMQClient implements MQClient {
     }
 
     /**
-     * \u5173\u95ed Pulsar \u5ba2\u6237\u7aef\uff0c\u5e76\u5904\u7406\u539f\u751f\u5ba2\u6237\u7aef\u629b\u51fa\u7684\u5f02\u5e38\u3002
-     * @param client \u5efa\u7acb Pulsar \u751f\u4ea7\u8005\u548c\u6d88\u8d39\u8005\u7684\u539f\u751f\u5ba2\u6237\u7aef
+     * 关闭 Pulsar 客户端，并处理原生客户端抛出的异常。
+     *
+     * @param client 建立 Pulsar 生产者和消费者的原生客户端
      */
     private static void closePulsarClient(PulsarClient client) {
         try {
@@ -177,22 +193,22 @@ public class PulsarMQClient implements MQClient {
     }
 
     /**
-     * \u4eff\u7167 {@code KafkaMQClient}\uff1a\u6839\u636e {@link io.ddd4j.mq.MQProperties#getPartitionKeyStrategy()}
-     *  \u8ba1\u7b97 Pulsar \u6d88\u606f routing key\uff0c\u4fdd\u8bc1\u540c key \u8fdb\u540c partition\uff08\u987a\u5e8f\u6295\u9012\uff09\u3002
+     * 仿照 {@code KafkaMQClient}：根据 {@link io.ddd4j.mq.MQProperties#getPartitionKeyStrategy()}
+     * 计算 Pulsar 消息 routing key，保证同 key 进同 partition（顺序投递）。
      *
-     *  <p>Pulsar \u5728 {@code Key_Shared} \u8ba2\u9605\u4e0b\u6309\u6b64 key \u505a\u54c8\u5e0c\u8def\u7531\uff1b\u751f\u4ea7\u7aef\u901a\u8fc7
-     *  {@code TypedMessageBuilder.key(...)} \u5199\u5165\u3002
+     * <p>Pulsar 在 {@code Key_Shared} 订阅下按此 key 做哈希路由；生产端通过
+     * {@code TypedMessageBuilder.key(...)} 写入。
      *
-     *  <ul>
-     *    <li>NONE \u2192 {@code null}\uff08\u8f6e\u8be2\uff0c\u65e0\u987a\u5e8f\u4fdd\u8bc1\uff09</li>
-     *    <li>TAG \u2192 event.tag</li>
-     *    <li>TENANT \u2192 event.tenantId</li>
-     *    <li>TAG_TENANT \u2192 \u590d\u7528\u7236\u7c7b {@code tag|tenant} \u590d\u5408 key\uff08\u9ed8\u8ba4\uff09</li>
-     *    <li>CUSTOM \u2192 \u7236\u7c7b\u9ed8\u8ba4\uff08\u5360\u4f4d\uff1a\u5b50\u7c7b\u81ea\u884c\u8986\u5199\uff09</li>
-     *  </ul>
+     * <ul>
+     *   <li>NONE → {@code null}（轮询，无顺序保证）</li>
+     *   <li>TAG → event.tag</li>
+     *   <li>TENANT → event.tenantId</li>
+     *   <li>TAG_TENANT → 复用父类 {@code tag|tenant} 复合 key（默认）</li>
+     *   <li>CUSTOM → 父类默认（占位：子类自行覆写）</li>
+     * </ul>
      *
-     * @param event \u51b3\u5b9a\u6d88\u606f\u8def\u7531\u7684\u53d1\u5e03\u4e8b\u4ef6
-     * @return \u7528\u4e8e Pulsar \u6d88\u606f\u8def\u7531\u7684\u952e
+     * @param event 决定消息路由的发布事件
+     * @return 用于 Pulsar 消息路由的键
      */
     @Override
     public String partitionKey(MQEvent event) {
@@ -268,10 +284,11 @@ public class PulsarMQClient implements MQClient {
     // ========================= 关闭 =========================
 
     /**
-     * \u67e5\u627e\u6307\u5b9a\u4e3b\u9898\u7684\u539f\u751f Pulsar \u751f\u4ea7\u8005\uff0c\u7f3a\u5c11\u65f6\u521b\u5efa\u3002
-     * @param topic \u8981\u53d1\u5e03\u3001\u8ba2\u9605\u6216\u53d6\u6d88\u8ba2\u9605\u7684\u4ee3\u7406\u4e3b\u9898
-     * @return \u53ef\u5411\u6307\u5b9a\u4e3b\u9898\u53d1\u5e03\u7684\u751f\u4ea7\u8005
-     * @throws Exception \u539f\u751f\u4ee3\u7406\u6216\u5ba2\u6237\u7aef\u64cd\u4f5c\u5931\u8d25
+     * 查找指定主题的原生 Pulsar 生产者，缺少时创建。
+     *
+     * @param topic 要发布、订阅或取消订阅的代理主题
+     * @return 可向指定主题发布的生产者
+     * @throws Exception 原生代理或客户端操作失败
      */
     private Producer<byte[]> producer(String topic) throws Exception {
         return producers.computeIfAbsent(topic, t -> {
@@ -293,7 +310,7 @@ public class PulsarMQClient implements MQClient {
      *
      * <p>此实现调用 <code>listener.getTopic()</code>。</p>
      *
-     * @param listener 监听器定义
+     * @param listener     监听器定义
      * @param mqProperties 本次生产或订阅使用的消息客户端公共配置
      * @return 此实现返回<code>true</code>
      * @throws Exception 当前框架、存储或底层客户端无法完成此操作时
@@ -366,13 +383,17 @@ public class PulsarMQClient implements MQClient {
         return true;
     }
 
-    /** 提供生命周期启动回调，当前实现的客户端在初始化阶段启动，此处无额外操作。 */
+    /**
+     * 提供生命周期启动回调，当前实现的客户端在初始化阶段启动，此处无额外操作。
+     */
     @Override
     public void start() {
         // Pulsar consumer 在 .subscribe() 时已启动
     }
 
-    /** \u91ca\u653e\u6d88\u606f\u5ba2\u6237\u7aef\u62e5\u6709\u7684\u8fd0\u884c\u8d44\u6e90\uff0c\u5e76\u5728\u9000\u51fa\u65f6\u767b\u8bb0\u7ec4\u4ef6\u5df2\u505c\u6b62\u3002 */
+    /**
+     * 释放消息客户端拥有的运行资源，并在退出时登记组件已停止。
+     */
     @Override
     public void close() {
         try {
