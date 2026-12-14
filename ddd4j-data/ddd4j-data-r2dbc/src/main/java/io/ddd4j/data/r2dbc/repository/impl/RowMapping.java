@@ -665,7 +665,40 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x
      */
-    private enum Role { BUSINESS, ID, TENANT_ID, CREATED_TIME, UPDATED_TIME, CREATED_BY, UPDATED_BY, DELETED }
+    private enum Role {
+        /**
+         * 业务属性。
+         */
+        BUSINESS,
+        /**
+         * 主键。
+         */
+        ID,
+        /**
+         * 租户标识。
+         */
+        TENANT_ID,
+        /**
+         * 创建时间。
+         */
+        CREATED_TIME,
+        /**
+         * 更新时间。
+         */
+        UPDATED_TIME,
+        /**
+         * 创建者。
+         */
+        CREATED_BY,
+        /**
+         * 更新者。
+         */
+        UPDATED_BY,
+        /**
+         * 逻辑删除标记。
+         */
+        DELETED
+    }
 
     /**
      * 记录单个持久化属性的反射字段、数据库列和读写规则。

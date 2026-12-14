@@ -30,7 +30,6 @@ import java.util.Objects;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-// Hibernate 5 只从已映射的父类收集子类复合主键的继承字段。
 @MappedSuperclass
 @Getter
 public class TenantAwareId implements Serializable {
