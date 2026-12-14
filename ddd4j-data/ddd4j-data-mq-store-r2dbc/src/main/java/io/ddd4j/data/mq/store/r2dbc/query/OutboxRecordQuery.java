@@ -2,6 +2,7 @@ package io.ddd4j.data.mq.store.r2dbc.query;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.data.mq.store.r2dbc.model.OutboxRecord;
+
 import java.util.Objects;
 
 /**

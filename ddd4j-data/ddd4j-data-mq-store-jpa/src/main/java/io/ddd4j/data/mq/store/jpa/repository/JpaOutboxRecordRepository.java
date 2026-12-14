@@ -27,9 +27,9 @@ public interface JpaOutboxRecordRepository {
      * 限量领取可派发记录，跳过被其他派发器抢先领取的行。
      *
      * @param leaseOwner 本次领取的持有者
-     * @param now 领取时间
+     * @param now        领取时间
      * @param leaseUntil 租约到期时间
-     * @param limit 数量上限
+     * @param limit      数量上限
      * @return 本事务确实取得租约的记录
      */
     List<OutboxRecordEntity> claim(String leaseOwner, Instant now, Instant leaseUntil, int limit);
@@ -37,8 +37,8 @@ public interface JpaOutboxRecordRepository {
     /**
      * 确认仍由当前持有者领取的消息。
      *
-     * @param messageId 全局消息标识
-     * @param leaseOwner 租约持有者
+     * @param messageId   全局消息标识
+     * @param leaseOwner  租约持有者
      * @param publishedAt 确认时间
      * @return 是否成功更新
      */
@@ -47,9 +47,9 @@ public interface JpaOutboxRecordRepository {
     /**
      * 查询当前有效租约的尝试次数。
      *
-     * @param messageId 全局消息标识
+     * @param messageId  全局消息标识
      * @param leaseOwner 租约持有者
-     * @param failedAt 失败时间
+     * @param failedAt   失败时间
      * @return 失去租约时为空
      */
     OptionalInt currentAttempts(String messageId, String leaseOwner, Instant failedAt);
@@ -57,13 +57,13 @@ public interface JpaOutboxRecordRepository {
     /**
      * 按原租约和尝试次数条件更新，避免覆盖新一轮领取。
      *
-     * @param messageId 全局消息标识
-     * @param leaseOwner 租约持有者
-     * @param failedAt 失败时间
+     * @param messageId       全局消息标识
+     * @param leaseOwner      租约持有者
+     * @param failedAt        失败时间
      * @param currentAttempts 决策时的尝试次数
-     * @param nextStatus 重新待发或死信
+     * @param nextStatus      重新待发或死信
      * @param nextAvailableAt 下次允许投递的时间
-     * @param lastError 最近失败原因
+     * @param lastError       最近失败原因
      * @return 是否成功更新
      */
     boolean reschedule(String messageId, String leaseOwner, Instant failedAt, int currentAttempts,
@@ -72,7 +72,7 @@ public interface JpaOutboxRecordRepository {
     /**
      * 仅重放尚未删除的死信。
      *
-     * @param messageId 全局消息标识
+     * @param messageId   全局消息标识
      * @param availableAt 重新可用时间
      * @return 是否成功重放
      */

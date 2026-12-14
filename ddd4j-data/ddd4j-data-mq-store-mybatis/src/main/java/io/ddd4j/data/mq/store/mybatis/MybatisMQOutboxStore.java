@@ -29,11 +29,15 @@ import java.util.function.Function;
  */
 public class MybatisMQOutboxStore implements MQOutboxStore {
 
-    /** 按当前业务或派发会话创建仓储，不缓存不同事务的 Mapper。 */
+    /**
+     * 按当前业务或派发会话创建仓储，不缓存不同事务的 Mapper。
+     */
     private final Function<OutboxRecordMapper, OutboxRecordOperations> repositories;
 
 
-    /** 业务写入使用调用方的事务。 */
+    /**
+     * 业务写入使用调用方的事务。
+     */
     private final MybatisTransactions<OutboxRecordMapper> transactions;
 
     /**
@@ -53,11 +57,11 @@ public class MybatisMQOutboxStore implements MQOutboxStore {
     /**
      * 不改变会话所有权，仅选择当前框架的记录仓储。
      *
-     * @param session 业务事务的原始会话
+     * @param session      业务事务的原始会话
      * @param repositories 当前框架的仓储构造器
      */
     protected MybatisMQOutboxStore(SqlSession session,
-                                    Function<OutboxRecordMapper, OutboxRecordOperations> repositories) {
+                                   Function<OutboxRecordMapper, OutboxRecordOperations> repositories) {
         this.repositories = Objects.requireNonNull(repositories, "repositories");
         this.transactions = new MybatisTransactions<>(session, OutboxRecordMapper.class);
         this.dispatch = transactions.forDispatch();
@@ -177,7 +181,7 @@ public class MybatisMQOutboxStore implements MQOutboxStore {
      * 在一个独立短事务内完成整次派发操作，事务结束后不再持有该会话的 Mapper。
      *
      * @param action 使用当前派发仓储完成的操作
-     * @param <T> 操作结果类型
+     * @param <T>    操作结果类型
      * @return 成功提交的操作结果
      */
     private <T> T independent(Function<OutboxRecordOperations, T> action) {

@@ -37,7 +37,7 @@ classDiagram
     AbstractJpaAggregateRepository <|-- BaseRepositoryImpl
     BaseRepositoryImpl <|-- JpaStoredEventRepositoryImpl
     JpaStoredEventRepository <|.. JpaStoredEventRepositoryImpl
-    JpaEventStore --> JpaStoredEventRepository : 委托事件读写
+    JpaEventStore --> JpaStoredEventRepository: 委托事件读写
 ```
 
 [JpaStoredEventRepository](src/main/java/io/ddd4j/data/event/store/jpa/repository/JpaStoredEventRepository.java)

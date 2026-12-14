@@ -22,7 +22,9 @@ import java.util.Objects;
  */
 public final class OutboxRecordMapper {
 
-    /** 宿主配置的消息头序列化器。 */
+    /**
+     * 宿主配置的消息头序列化器。
+     */
     private final ObjectMapper objectMapper;
 
     /**

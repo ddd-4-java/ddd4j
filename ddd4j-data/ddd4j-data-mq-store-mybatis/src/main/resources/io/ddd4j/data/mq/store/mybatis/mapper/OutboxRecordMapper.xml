@@ -30,7 +30,8 @@
         <include refid="eligible"/>
     </update>
     <select id="load" resultType="io.ddd4j.data.mq.store.mybatis.entity.OutboxRecordEntity">
-        SELECT msg_id AS messageId, destination, message_body AS payload, message_headers AS headers, status, tenant_id AS tenantId,
+        SELECT msg_id AS messageId, destination, message_body AS payload, message_headers AS headers, status, tenant_id
+        AS tenantId,
         next_retry_time AS availableAt, lease_owner AS leaseOwner, lease_expire_time AS leaseUntil,
         attempt_count AS attempts, error_msg AS lastError, published_time AS publishedAt
         FROM ddd4j_mq_outbox WHERE msg_id = #{id}

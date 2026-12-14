@@ -19,11 +19,7 @@ import jakarta.persistence.criteria.Root;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * 普通业务表的 Panache 仓储基类。实体映射和事务沿用宿主的 Panache 仓储。
@@ -50,19 +46,6 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
         if (isStorageRepository()) {
             registerToRegistry();
         }
-    }
-
-    /**
-     * 使用调用方给定的持久化上下文写入专用行，保留复合主键或数据库生成主键。
-     *
-     * @param manager 当前事务的实体管理器
-     * @param row 事件或消息行
-     * @return 已加入持久化上下文的实体
-     */
-    protected final P insertData(EntityManager manager, P row) {
-        PanacheTransactions.requireJoined(manager, "An active transaction is required");
-        manager.persist(Objects.requireNonNull(row, "row"));
-        return row;
     }
 
     /**
@@ -106,6 +89,19 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P extends 
         String idProperty = entity.getId(entity.getIdType().getJavaType()).getName();
         base.bindRows(rows, idProperty, tenantId);
         return repository;
+    }
+
+    /**
+     * 使用调用方给定的持久化上下文写入专用行，保留复合主键或数据库生成主键。
+     *
+     * @param manager 当前事务的实体管理器
+     * @param row     事件或消息行
+     * @return 已加入持久化上下文的实体
+     */
+    protected final P insertData(EntityManager manager, P row) {
+        PanacheTransactions.requireJoined(manager, "An active transaction is required");
+        manager.persist(Objects.requireNonNull(row, "row"));
+        return row;
     }
 
     /**

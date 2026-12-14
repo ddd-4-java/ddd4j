@@ -45,7 +45,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * @since 2.0.x
  */
 class MybatisPlusMQStoreTest {
-    /** 两种 Mapper 框架都必须复用基础行映射，且不允许通过业务 CRUD 抹除投递状态。 */
+    /**
+     * 两种 Mapper 框架都必须复用基础行映射，且不允许通过业务 CRUD 抹除投递状态。
+     */
     @Test
     void bothMapperRepositoriesPreserveProtocolAndTransactionScope() {
         try (SqlSession session = factory().openSession(false)) {

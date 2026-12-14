@@ -2,9 +2,11 @@
 
 ## 独立 JTA、资源本地事务与参与宿主事务
 
-`PanacheStoredEventRepository` 继承 `PanacheAggregateRepository`。[实现](src/main/java/io/ddd4j/data/event/store/panache/repository/impl/PanacheStoredEventRepositoryImpl.java)
+`PanacheStoredEventRepository` 继承
+`PanacheAggregateRepository`。[实现](src/main/java/io/ddd4j/data/event/store/panache/repository/impl/PanacheStoredEventRepositoryImpl.java)
 继承 Panache 的 `BaseRepositoryImpl`，使用 `StoredEventQuery` 绑定流条件，校验待写行租户后调用父类插入。
-普通 `TenantAwareEntity` 已把租户映射成非主键列，Hibernate 不允许子类将其重新声明为主键。事件实体继承 `AuditEntityBase`，在自身声明两个 `@Id`，保持五套实现的表结构一致。
+普通 `TenantAwareEntity` 已把租户映射成非主键列，Hibernate 不允许子类将其重新声明为主键。事件实体继承 `AuditEntityBase`
+，在自身声明两个 `@Id`，保持五套实现的表结构一致。
 
 Quarkus 容器内用 `PanacheEventStore.managed(entityManager)`。每次追加尝试由 Panache 基础层的
 `PanacheTransactions.requiringNew` 开启独立 JTA
@@ -27,17 +29,20 @@ JPQL
 。本模块的 [QuarkusProjectionPositionRepository](src/main/java/io/ddd4j/data/event/store/panache/repository/impl/QuarkusProjectionPositionRepository.java)
 保存读侧流的位置，不能据此推导业务事务已经覆盖事件写入。
 
-[StoredEventQuery](src/main/java/io/ddd4j/data/event/store/panache/query/StoredEventQuery.java) 把当前租户、聚合类型和类型化标识绑定为一次流查询。
-[PanacheStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/panache/repository/impl/PanacheStoredEventRepositoryImpl.java) 负责版本计数、位置分配、写入与读取。
-检查点实体 [PanacheProjectionPositionEntity](src/main/java/io/ddd4j/data/event/store/panache/entity/PanacheProjectionPositionEntity.java) 与事件实体同包。限定持久化单元时注意两种实体都会被包扫描选中。
+[StoredEventQuery](src/main/java/io/ddd4j/data/event/store/panache/query/StoredEventQuery.java)
+把当前租户、聚合类型和类型化标识绑定为一次流查询。
+[PanacheStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/panache/repository/impl/PanacheStoredEventRepositoryImpl.java)
+负责版本计数、位置分配、写入与读取。
+检查点实体 [PanacheProjectionPositionEntity](src/main/java/io/ddd4j/data/event/store/panache/entity/PanacheProjectionPositionEntity.java)
+与事件实体同包。限定持久化单元时注意两种实体都会被包扫描选中。
 位置仓储的 CDI 作用域与启用条件仍由 `QuarkusProjectionPositionRepository` 决定。
 
 ## 按改动定位源码
 
-| 源码入口                                                                                                                       | 维护时关注的行为                                                                         |
-|--------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| [PanacheEventStore](src/main/java/io/ddd4j/data/event/store/panache/PanacheEventStore.java)                                    | 从 Panache 的追加与读取入口追到 Quarkus 事务。检查并发追加时分别记录聚合版本和全局位置。 |
-| [EventStoreRetry](src/main/java/io/ddd4j/data/event/store/panache/EventStoreRetry.java)                                        | 写冲突的重试要跟随数据库异常分类。重试成功也要对照最终持久化条数。                       |
+| 源码入口                                                                                                                                        | 维护时关注的行为                                                                         |
+|-------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [PanacheEventStore](src/main/java/io/ddd4j/data/event/store/panache/PanacheEventStore.java)                                                     | 从 Panache 的追加与读取入口追到 Quarkus 事务。检查并发追加时分别记录聚合版本和全局位置。 |
+| [EventStoreRetry](src/main/java/io/ddd4j/data/event/store/panache/EventStoreRetry.java)                                                         | 写冲突的重试要跟随数据库异常分类。重试成功也要对照最终持久化条数。                       |
 | [QuarkusProjectionPositionRepository](src/main/java/io/ddd4j/data/event/store/panache/repository/impl/QuarkusProjectionPositionRepository.java) | 持久检查点的读取和保存决定应用重启后从哪里恢复。修改游标时同时检查第一批重放。           |
 
 ## 排查顺序

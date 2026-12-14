@@ -16,7 +16,10 @@ package io.ddd4j.data.event.store.mybatis;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import io.ddd4j.core.cqrs.eventstore.*;
+import io.ddd4j.core.cqrs.eventstore.EventDeserializer;
+import io.ddd4j.core.cqrs.eventstore.EventStore;
+import io.ddd4j.core.cqrs.eventstore.StoredAggregateId;
+import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
 import io.ddd4j.core.ddd.event.*;
 import io.ddd4j.data.event.store.mybatis.entity.StoredEventEntity;
@@ -41,9 +44,13 @@ import java.util.stream.Collectors;
  */
 public class MybatisEventStore implements EventStore {
 
-    /** 仅独立会话允许初始化事件表和整批重试。 */
+    /**
+     * 仅独立会话允许初始化事件表和整批重试。
+     */
     private final MybatisTransactions<EventMapper> transactions;
-    /** 使用同一会话策略的事件仓储。 */
+    /**
+     * 使用同一会话策略的事件仓储。
+     */
     private final StoredEventOperations repository;
 
     /**
@@ -116,8 +123,8 @@ public class MybatisEventStore implements EventStore {
      * 配置事件读写所用的会话和追加策略。
      *
      * @param transactions 事件 Mapper 的会话与事务策略
-     * @param retry      事件追加冲突的重试策略
-     * @param serializer 事件载荷的序列化器
+     * @param retry        事件追加冲突的重试策略
+     * @param serializer   事件载荷的序列化器
      */
     private MybatisEventStore(MybatisTransactions<EventMapper> transactions, EventStoreRetry retry,
                               EventPayloadSerializer serializer) {
@@ -128,8 +135,8 @@ public class MybatisEventStore implements EventStore {
      * 绑定仓储与重试策略，保证读写双方使用同一个序列化器。
      *
      * @param transactions 事件读写事务
-     * @param retry 追加冲突的重试策略
-     * @param serializer 载荷序列化器
+     * @param retry        追加冲突的重试策略
+     * @param serializer   载荷序列化器
      * @param repositories 当前框架的仓储构造器
      */
     private MybatisEventStore(MybatisTransactions<EventMapper> transactions, EventStoreRetry retry,

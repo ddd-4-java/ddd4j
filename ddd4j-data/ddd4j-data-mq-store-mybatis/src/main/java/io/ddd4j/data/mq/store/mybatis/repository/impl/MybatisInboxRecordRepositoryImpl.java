@@ -22,7 +22,9 @@ public final class MybatisInboxRecordRepositoryImpl
         extends BaseRepositoryImpl<InboxRecordMapper, InboxRecord, InboxRecordEntity, InboxRecordQuery, Long>
         implements MybatisInboxRecordRepository {
 
-    /** 消费者持有的会话。 */
+    /**
+     * 消费者持有的会话。
+     */
     private final MybatisTransactions<InboxRecordMapper> transactions;
 
     /**

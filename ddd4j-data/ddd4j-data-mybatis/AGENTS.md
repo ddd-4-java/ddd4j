@@ -22,7 +22,8 @@ Model 和 Query 注册。
 ## 原生 Mapper 如何被两种存储复用
 
 `MybatisAggregateRepository` 是约束 `EnhanceMapper<P>`、模型、行、查询和 ID 的接口。
-[AbstractMybatisAggregateRepository](src/main/java/io/ddd4j/data/mybatis/repository/impl/AbstractMybatisAggregateRepository.java) 保留业务 CRUD 和映射实现。
+[AbstractMybatisAggregateRepository](src/main/java/io/ddd4j/data/mybatis/repository/impl/AbstractMybatisAggregateRepository.java)
+保留业务 CRUD 和映射实现。
 [事件仓储](../ddd4j-data-event-store-mybatis/AGENTS.md)和[消息仓储](../ddd4j-data-mq-store-mybatis/AGENTS.md)
 都从 `BaseRepositoryImpl` 取得行类型和当前 Mapper 的写入能力。追加允许会话延迟回报批处理计数，消费去重必须拿到即时行数，否则回退到保存点。
 不能将消费会话当作普通全局业务 Mapper 注册。

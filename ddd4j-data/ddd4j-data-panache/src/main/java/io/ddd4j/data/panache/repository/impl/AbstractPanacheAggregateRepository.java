@@ -84,7 +84,7 @@ public abstract class AbstractPanacheAggregateRepository<M extends AggregateRoot
      * @param persistenceObjectClass 持久化实体类型
      */
     protected AbstractPanacheAggregateRepository(PanacheRepositoryBase<P, ID> rows, String idProperty, String tenantId,
-                                         Class<M> modelClass, Class<P> persistenceObjectClass) {
+                                                 Class<M> modelClass, Class<P> persistenceObjectClass) {
         super(Scope.SCOPED, modelClass, persistenceObjectClass);
         bindRows(rows, idProperty, tenantId);
     }

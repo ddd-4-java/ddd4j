@@ -35,9 +35,9 @@ public interface PanacheStoredEventRepository
     /**
      * 读取流内闭区间。
      *
-     * @param stream 租户及流标识
+     * @param stream      租户及流标识
      * @param fromVersion 起始版本
-     * @param toVersion 结束版本
+     * @param toVersion   结束版本
      * @return 版本升序排列的事件行
      */
     List<PanacheStoredEventEntity> findList(StoredEventQuery stream, long fromVersion, long toVersion);
@@ -46,7 +46,7 @@ public interface PanacheStoredEventRepository
      * 读取当前租户在全局序列上的事件。
      *
      * @param fromPosition 起始位置，包含该位置
-     * @param limit 读取上限
+     * @param limit        读取上限
      * @return 位置升序排列的事件行
      */
     List<PanacheStoredEventEntity> findFromPosition(long fromPosition, int limit);

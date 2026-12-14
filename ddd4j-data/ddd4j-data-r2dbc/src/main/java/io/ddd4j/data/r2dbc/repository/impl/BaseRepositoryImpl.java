@@ -35,6 +35,11 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
         extends AbstractR2dbcAggregateRepository<M, P, Q, ID> {
 
     /**
+     * 当前聚合及其数据行的映射定义。
+     */
+    private RowMapping<M, P, ID> mapping;
+
+    /**
      * 创建按专用协议读写的仓储。仅登记类型，禁止把事务资源注册为全局业务仓储。
      *
      * @param scope 专用存储的作用域
@@ -45,26 +50,6 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
             registerToRegistry();
         }
     }
-
-    /**
-     * 在订阅时校验当前事务并执行专用插入语句，不借用其他连接。
-     *
-     * @param connection 当前事务连接
-     * @param sql 参数化插入语句
-     * @param binder 绑定本次写入的参数
-     * @return 受影响的行数
-     */
-    protected final Mono<Long> insertData(Connection connection, String sql, UnaryOperator<Statement> binder) {
-        return Mono.defer(() -> {
-            R2dbcTransactions.requireTransaction(connection, "An active transaction is required");
-            return R2dbcStatements.execute(connection, sql, binder);
-        });
-    }
-
-    /**
-     * 当前聚合及其数据行的映射定义。
-     */
-    private RowMapping<M, P, ID> mapping;
 
     /**
      * 空业务子类由 {@link #bind} 在当前事务创建。
@@ -125,6 +110,21 @@ public abstract class BaseRepositoryImpl<M extends AggregateRoot<ID>, P, Q exten
     private static Mono<Integer> affected(Statement statement) {
         return Flux.from(statement.execute()).concatMap(Result::getRowsUpdated)
                 .reduce(0, (count, value) -> Math.addExact(count, Math.toIntExact(value)));
+    }
+
+    /**
+     * 在订阅时校验当前事务并执行专用插入语句，不借用其他连接。
+     *
+     * @param connection 当前事务连接
+     * @param sql        参数化插入语句
+     * @param binder     绑定本次写入的参数
+     * @return 受影响的行数
+     */
+    protected final Mono<Long> insertData(Connection connection, String sql, UnaryOperator<Statement> binder) {
+        return Mono.defer(() -> {
+            R2dbcTransactions.requireTransaction(connection, "An active transaction is required");
+            return R2dbcStatements.execute(connection, sql, binder);
+        });
     }
 
     /**

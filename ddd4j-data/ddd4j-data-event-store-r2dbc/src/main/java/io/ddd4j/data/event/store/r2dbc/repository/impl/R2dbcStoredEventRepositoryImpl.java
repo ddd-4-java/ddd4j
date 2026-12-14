@@ -25,17 +25,11 @@ public final class R2dbcStoredEventRepositoryImpl
         extends BaseRepositoryImpl<StoredEventRecord, StoredEventEntity, StoredEventQuery, Long>
         implements R2dbcStoredEventRepository {
 
-    /** 仅绑定专用存储协议，连接由调用方按操作传入。 */
-    public R2dbcStoredEventRepositoryImpl() {
-        super(Scope.STORAGE);
-    }
-
     /**
      * 首次使用时创建事件表的数据库语句。
      */
     private static final String CREATE_TABLE_SQL =
             ResourceUtil.readUtf8Str("io/ddd4j/schema/event-store/standard/create_event_store.sql");
-
     /**
      * 保留原有事件列的绑定顺序，末尾绑定租户、雪花标识和创建时间。
      */
@@ -44,7 +38,6 @@ public final class R2dbcStoredEventRepositoryImpl
                     + " (aggregate_id, aggregate_type, version, position, event_type, event_id, correlation_id, "
                     + "causation_id, payload, timestamp, tenant_id, id, created_time, created_by, updated_by, deleted)"
                     + " VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 0, 0, 0)";
-
     /**
      * 通过聚合类型、聚合标识和租户限定单条事件流的条件。
      */
@@ -53,13 +46,11 @@ public final class R2dbcStoredEventRepositoryImpl
      * 读取指定租户聚合流当前版本的语句。
      */
     private static final String CURRENT_VERSION_SQL = "SELECT COUNT(*) FROM " + EventStoreConstants.TABLE_NAME + STREAM;
-
     /**
      * 全局位置由所有租户共享，不能附加租户过滤。
      */
     private static final String NEXT_POSITION_SQL =
             "SELECT COALESCE(MAX(position), 0) + 1 FROM " + EventStoreConstants.TABLE_NAME;
-
     /**
      * 按版本范围读取聚合历史的语句。
      */
@@ -70,6 +61,12 @@ public final class R2dbcStoredEventRepositoryImpl
      */
     private static final String READ_ALL_SQL = "SELECT * FROM " + EventStoreConstants.TABLE_NAME
             + " WHERE position >= $1 AND tenant_id = $2 ORDER BY position ASC LIMIT $3";
+    /**
+     * 仅绑定专用存储协议，连接由调用方按操作传入。
+     */
+    public R2dbcStoredEventRepositoryImpl() {
+        super(Scope.STORAGE);
+    }
 
     @Override
     public Mono<Void> initialize(Connection connection) {
@@ -106,7 +103,7 @@ public final class R2dbcStoredEventRepositoryImpl
 
     @Override
     public Flux<StoredEventEntity> findList(Connection connection, String tenant, String aggregateType,
-                                             String aggregateId, long fromVersion, long toVersion) {
+                                            String aggregateId, long fromVersion, long toVersion) {
         return select(connection.createStatement(READ_RANGE_SQL)
                 .bind(0, aggregateType).bind(1, aggregateId).bind(2, tenant)
                 .bind(3, fromVersion).bind(4, toVersion));

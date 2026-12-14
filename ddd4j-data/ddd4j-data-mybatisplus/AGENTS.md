@@ -18,9 +18,11 @@ Model 和 Query 注册。
 ## 业务 Mapper 与框架表的边界
 
 [MybatisAggregateRepository](src/main/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepository.java)
-声明 Plus 契约。`AbstractMybatisAggregateRepository` 保留业务 Mapper 的注册、表元数据与批处理，`BaseRepositoryImpl` 提供普通行操作及专用插入。
+声明 Plus 契约。`AbstractMybatisAggregateRepository` 保留业务 Mapper 的注册、表元数据与批处理，`BaseRepositoryImpl`
+提供普通行操作及专用插入。
 [事件](../ddd4j-data-event-store-mybatisplus/AGENTS.md)和[消息](../ddd4j-data-mq-store-mybatisplus/AGENTS.md)
-使用 Plus 仓储，`MapperSession.current` 从业务代理取得真实会话。专用写入使用该会话的事件或消息 Mapper，不能把订单 Mapper 强转成事件 Mapper。
+使用 Plus 仓储，`MapperSession.current` 从业务代理取得真实会话。专用写入使用该会话的事件或消息 Mapper，不能把订单 Mapper
+强转成事件 Mapper。
 
 ## 空仓储与关联回填
 

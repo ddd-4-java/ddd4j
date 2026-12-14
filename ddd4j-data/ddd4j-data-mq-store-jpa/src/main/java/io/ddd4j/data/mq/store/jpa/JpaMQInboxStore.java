@@ -43,7 +43,9 @@ public class JpaMQInboxStore implements MQInboxStore {
      */
     protected final EntityManager entityManager;
 
-    /** 仅操作当前持久化上下文中的消息记录。 */
+    /**
+     * 仅操作当前持久化上下文中的消息记录。
+     */
     private final JpaInboxRecordRepository repository;
 
     /**
@@ -59,7 +61,7 @@ public class JpaMQInboxStore implements MQInboxStore {
      * 由容器适配器提供绑定同一事务上下文的仓储。
      *
      * @param entityManager 业务持久化上下文
-     * @param repository 当前框架的消费去重仓储
+     * @param repository    当前框架的消费去重仓储
      */
     protected JpaMQInboxStore(EntityManager entityManager, JpaInboxRecordRepository repository) {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");

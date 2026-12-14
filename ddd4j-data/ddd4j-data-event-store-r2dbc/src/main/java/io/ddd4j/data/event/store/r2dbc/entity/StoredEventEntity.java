@@ -16,26 +16,48 @@ import java.time.LocalDateTime;
 @Setter
 public final class StoredEventEntity extends TenantAwareEntity {
 
-    /** 事件行的雪花标识。 */
+    /**
+     * 事件行的雪花标识。
+     */
     private Long id;
-    /** 事件流的聚合类型。 */
+    /**
+     * 事件流的聚合类型。
+     */
     private String aggregateType;
-    /** 包含类型前缀的聚合标识。 */
+    /**
+     * 包含类型前缀的聚合标识。
+     */
     private String aggregateId;
-    /** 当前租户内的流版本。 */
+    /**
+     * 当前租户内的流版本。
+     */
     private long version;
-    /** 所有租户共享的全局位置。 */
+    /**
+     * 所有租户共享的全局位置。
+     */
     private long position;
-    /** 反序列化载荷使用的事件类名。 */
+    /**
+     * 反序列化载荷使用的事件类名。
+     */
     private String eventType;
-    /** 事件唯一标识。 */
+    /**
+     * 事件唯一标识。
+     */
     private String eventId;
-    /** 关联同一业务流程的标识。 */
+    /**
+     * 关联同一业务流程的标识。
+     */
     private String correlationId;
-    /** 触发本事件的上游事件标识。 */
+    /**
+     * 触发本事件的上游事件标识。
+     */
     private String causationId;
-    /** 事件序列化后的载荷。 */
+    /**
+     * 事件序列化后的载荷。
+     */
     private String payload;
-    /** 事件发生时间，按 UTC 存储。 */
+    /**
+     * 事件发生时间，按 UTC 存储。
+     */
     private LocalDateTime timestamp;
 }

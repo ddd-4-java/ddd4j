@@ -23,11 +23,15 @@ public final class PanacheStoredEventRepositoryImpl
         extends BaseRepositoryImpl<StoredEventRecord, PanacheStoredEventEntity, StoredEventQuery, PanacheStoredEventId>
         implements PanacheStoredEventRepository {
 
-    /** 计数和读取共用的租户、类型和标识条件。 */
+    /**
+     * 计数和读取共用的租户、类型和标识条件。
+     */
     private static final String STREAM = " FROM PanacheStoredEventEntity e WHERE e.tenantId = :tenant "
             + "AND e.aggregateType = :aggregateType AND e.aggregateId = :aggregateId";
 
-    /** 由资源本地事务或容器 JTA 绑定的实体管理器。 */
+    /**
+     * 由资源本地事务或容器 JTA 绑定的实体管理器。
+     */
     private final EntityManager entityManager;
 
     /**
@@ -68,7 +72,7 @@ public final class PanacheStoredEventRepositoryImpl
     @Override
     public List<PanacheStoredEventEntity> findList(StoredEventQuery stream, long fromVersion, long toVersion) {
         return stream.bind(entityManager.createQuery("SELECT e" + STREAM
-                        + " AND e.version BETWEEN :fromVersion AND :toVersion ORDER BY e.version ASC",
+                                + " AND e.version BETWEEN :fromVersion AND :toVersion ORDER BY e.version ASC",
                         PanacheStoredEventEntity.class))
                 .setParameter("fromVersion", fromVersion)
                 .setParameter("toVersion", toVersion)

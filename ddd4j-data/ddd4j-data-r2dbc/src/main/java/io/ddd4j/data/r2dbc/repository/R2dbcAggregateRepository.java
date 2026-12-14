@@ -19,9 +19,9 @@ import java.util.Objects;
 /**
  * R2DBC 业务聚合和专用存储的类型契约。通用实现由 {@link BaseRepositoryImpl} 提供。
  *
- * @param <M> 聚合或持久化记录模型
- * @param <P> 持久化行
- * @param <Q> 行查询类型
+ * @param <M>  聚合或持久化记录模型
+ * @param <P>  持久化行
+ * @param <Q>  行查询类型
  * @param <ID> 行标识类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -269,7 +269,9 @@ public interface R2dbcAggregateRepository<M extends AggregateRoot<ID>, P,
      */
     Mono<Boolean> update(M aggregate, Query<M> query);
 
-    /** 登记类型映射，实例仍由当前订阅持有。 */
+    /**
+     * 登记类型映射，实例仍由当前订阅持有。
+     */
     void registerToRegistry();
 
     /**

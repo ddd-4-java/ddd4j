@@ -12,9 +12,7 @@ import reactor.test.StepVerifier;
 
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证专用仓储复用的类型映射、注册边界及订阅时拒绝的通用写操作。
@@ -24,7 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class StorageRepositoryContractTest {
 
-    /** 专用仓储只登记模型、行和查询之间的关系，不能抢占同名业务仓储。 */
+    /**
+     * 专用仓储只登记模型、行和查询之间的关系，不能抢占同名业务仓储。
+     */
     @Test
     void resolvesTheRowAndQueryWithoutRegisteringAnInstance() {
         Object original = MappingKit.get("MODEL_NAME", "storedEventRecord");
@@ -39,7 +39,9 @@ class StorageRepositoryContractTest {
         assertThrows(BizRuntimeException.class, () -> RepositoryRegistry.repositoryForQuery(StoredEventQuery.class));
     }
 
-    /** 不借用连接也能完成模型与持久化行的转换。 */
+    /**
+     * 不借用连接也能完成模型与持久化行的转换。
+     */
     @Test
     void copiesStreamIdentityWithoutAnOpenConnection() {
         R2dbcStoredEventRepositoryImpl repository = new R2dbcStoredEventRepositoryImpl();
@@ -53,7 +55,9 @@ class StorageRepositoryContractTest {
         assertEquals(13L, repository.toPersistenceObject(model).getPosition());
     }
 
-    /** 通用覆盖和删除不得越过事件追加协议，响应式调用只能在订阅后报告拒绝。 */
+    /**
+     * 通用覆盖和删除不得越过事件追加协议，响应式调用只能在订阅后报告拒绝。
+     */
     @Test
     void rejectsHistoryRewritesOnSubscription() {
         R2dbcStoredEventRepositoryImpl repository = new R2dbcStoredEventRepositoryImpl();

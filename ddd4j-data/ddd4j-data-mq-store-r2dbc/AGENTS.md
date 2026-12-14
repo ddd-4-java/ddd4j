@@ -20,9 +20,12 @@ Publisher，让上游能等待完成、观察失败和取消。只创建 Publish
 提供响应式 inbox、outbox，并支持将事件流映射为等待 broker 确认的集成事件。业务事务中的投递记录、派发租约和事件 relay
 的检查点分别有自己的入口。
 
-[R2dbcInboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/r2dbc/repository/impl/R2dbcInboxRecordRepositoryImpl.java) 在传入的连接上登记消费键。
-[R2dbcOutboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/r2dbc/repository/impl/R2dbcOutboxRecordRepositoryImpl.java) 顺序领取到期消息并执行带持有者条件的更新。
-[OutboxRecordMapper](src/main/java/io/ddd4j/data/mq/store/r2dbc/mapper/OutboxRecordMapper.java) 在行回调中读取投递记录、状态和消息头。解码错误沿原 Publisher 返回，由派发事务回滚。
+[R2dbcInboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/r2dbc/repository/impl/R2dbcInboxRecordRepositoryImpl.java)
+在传入的连接上登记消费键。
+[R2dbcOutboxRecordRepositoryImpl](src/main/java/io/ddd4j/data/mq/store/r2dbc/repository/impl/R2dbcOutboxRecordRepositoryImpl.java)
+顺序领取到期消息并执行带持有者条件的更新。
+[OutboxRecordMapper](src/main/java/io/ddd4j/data/mq/store/r2dbc/mapper/OutboxRecordMapper.java)
+在行回调中读取投递记录、状态和消息头。解码错误沿原 Publisher 返回，由派发事务回滚。
 
 ## 按改动定位源码
 

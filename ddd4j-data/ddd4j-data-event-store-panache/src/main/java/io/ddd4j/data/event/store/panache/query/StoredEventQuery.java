@@ -18,11 +18,17 @@ import java.util.Objects;
 @Getter
 public final class StoredEventQuery extends Query<StoredEventRecord> {
 
-    /** 发起操作的租户。 */
+    /**
+     * 发起操作的租户。
+     */
     private final String tenantId;
-    /** 聚合类型。 */
+    /**
+     * 聚合类型。
+     */
     private final String aggregateType;
-    /** 带类型前缀的聚合标识。 */
+    /**
+     * 带类型前缀的聚合标识。
+     */
     private final String aggregateId;
 
     private StoredEventQuery(String aggregateType, AggregateRootId aggregateId) {
@@ -35,7 +41,7 @@ public final class StoredEventQuery extends Query<StoredEventRecord> {
      * 为当前租户构造事件流查询。
      *
      * @param aggregateType 聚合类型
-     * @param aggregateId 聚合标识
+     * @param aggregateId   聚合标识
      * @return 当前事件流的查询键
      */
     public static StoredEventQuery stream(String aggregateType, AggregateRootId aggregateId) {
@@ -46,7 +52,7 @@ public final class StoredEventQuery extends Query<StoredEventRecord> {
      * 将三项流条件一起绑定到计数或读取语句。
      *
      * @param query 使用流条件的 JPQL 查询
-     * @param <T> 查询结果类型
+     * @param <T>   查询结果类型
      * @return 完成绑定的查询
      */
     public <T> TypedQuery<T> bind(TypedQuery<T> query) {

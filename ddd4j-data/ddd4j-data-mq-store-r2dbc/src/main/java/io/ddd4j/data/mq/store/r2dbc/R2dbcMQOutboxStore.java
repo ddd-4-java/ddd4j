@@ -46,7 +46,9 @@ public final class R2dbcMQOutboxStore {
      * 管理独立响应式事务与连接释放的执行器。
      */
     private final R2dbcTransactions transactions;
-    /** 事务内的消息行读写，状态决策仍由投递策略负责。 */
+    /**
+     * 事务内的消息行读写，状态决策仍由投递策略负责。
+     */
     private final R2dbcOutboxRecordRepository repository;
 
     /**
@@ -104,7 +106,7 @@ public final class R2dbcMQOutboxStore {
             throw new IllegalArgumentException("limit must be greater than zero");
         }
         return Flux.defer(() -> transactions.executeIndependent("claim", connection ->
-                repository.claim(connection, leaseOwner, now, now.plus(policy.leaseDuration()), limit))
+                        repository.claim(connection, leaseOwner, now, now.plus(policy.leaseDuration()), limit))
                 .flatMapMany(Flux::fromIterable));
     }
 
@@ -142,14 +144,14 @@ public final class R2dbcMQOutboxStore {
         Objects.requireNonNull(policy, "policy must not be null");
         return transactions.executeIndependent("reschedule", connection ->
                 repository.currentAttempts(connection, messageId, leaseOwner, failedAt)
-                .flatMap(attempts -> {
-                    MQOutboxStatus nextStatus = policy.exhausted(attempts)
-                            ? MQOutboxStatus.DEAD : MQOutboxStatus.PENDING;
-                    Instant nextAvailableAt = policy.nextAvailableAt(attempts, failedAt, Math.random());
-                    return repository.reschedule(connection, messageId, leaseOwner, failedAt, attempts,
-                            nextStatus, nextAvailableAt, lastError);
-                })
-                .defaultIfEmpty(false));
+                        .flatMap(attempts -> {
+                            MQOutboxStatus nextStatus = policy.exhausted(attempts)
+                                    ? MQOutboxStatus.DEAD : MQOutboxStatus.PENDING;
+                            Instant nextAvailableAt = policy.nextAvailableAt(attempts, failedAt, Math.random());
+                            return repository.reschedule(connection, messageId, leaseOwner, failedAt, attempts,
+                                    nextStatus, nextAvailableAt, lastError);
+                        })
+                        .defaultIfEmpty(false));
     }
 
     /**

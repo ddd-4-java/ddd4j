@@ -2,10 +2,12 @@
 
 ## 同一存储提供两种执行模型
 
-`R2dbcStoredEventRepository` 继承 `R2dbcAggregateRepository`。[实现](src/main/java/io/ddd4j/data/event/store/r2dbc/repository/impl/R2dbcStoredEventRepositoryImpl.java)
+`R2dbcStoredEventRepository` 继承
+`R2dbcAggregateRepository`。[实现](src/main/java/io/ddd4j/data/event/store/r2dbc/repository/impl/R2dbcStoredEventRepositoryImpl.java)
 继承响应式 `BaseRepositoryImpl`，使用调用方的事务连接，按 `StoredEventEntity` 绑定追加参数。位置查询与事件追加必须在同一连接顺序完成，禁止在仓储中阻塞等待或自行订阅。
 
-异步入口通过 [R2dbcStoredEventRepository](src/main/java/io/ddd4j/data/event/store/r2dbc/repository/R2dbcStoredEventRepository.java) 读写事件。追加通过 `R2dbcTransactions.executeIndependent`
+异步入口通过 [R2dbcStoredEventRepository](src/main/java/io/ddd4j/data/event/store/r2dbc/repository/R2dbcStoredEventRepository.java)
+读写事件。追加通过 `R2dbcTransactions.executeIndependent`
 管理连接。即使返回空的 `Mono<Void>` 也必须等提交完成，提交前取消要回滚。
 
 `append`、`read` 和 `readAll` 在订阅时从 Reactor Context 取 `ContextConstants.TENANT_ID`，未提供时读取订阅线程的
@@ -37,16 +39,18 @@ flowchart LR
 把异步结果订阅到结束再检查数据库。过期版本应作为错误信号交给订阅者，失败批次不留下事件。按版本范围读取要区分同一 ID
 下的不同聚合类型。同步入口与原生异步入口分别保留错误传播。
 
-[R2dbcStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/r2dbc/repository/impl/R2dbcStoredEventRepositoryImpl.java) 使用入口传入的连接，按流查询版本，按全表分配位置。
-入口按顺序追加 [StoredEventEntity](src/main/java/io/ddd4j/data/event/store/r2dbc/entity/StoredEventEntity.java)。空关联标识由 `R2dbcStatements.bindNullable` 按类型绑定。
+[R2dbcStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/r2dbc/repository/impl/R2dbcStoredEventRepositoryImpl.java)
+使用入口传入的连接，按流查询版本，按全表分配位置。
+入口按顺序追加 [StoredEventEntity](src/main/java/io/ddd4j/data/event/store/r2dbc/entity/StoredEventEntity.java)。空关联标识由
+`R2dbcStatements.bindNullable` 按类型绑定。
 读取在驱动的行回调内取出字段，随后才在入口反序列化。检查点读写独立归 [R2dbcProjectionPositionRepository](src/main/java/io/ddd4j/data/event/store/r2dbc/repository/impl/R2dbcProjectionPositionRepository.java)。
 
 ## 按改动定位源码
 
-| 源码入口                                                                                                                                                                                                                         | 维护时关注的行为                                                               |
-|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| [R2dbcAsyncEventStore](src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStore.java)                                                                                                                                  | 沿发布者的订阅、追加、提交及回滚检查连接释放。取消订阅也是一个需要清理的出口。 |
-| [R2dbcEventStore](src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStore.java)                                                                                                                                            | 同步调用方从这个入口进入。修改异步实现时注意同步包装如何向上游传播异常。       |
+| 源码入口                                                                                                | 维护时关注的行为                                                               |
+|---------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| [R2dbcAsyncEventStore](src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcAsyncEventStore.java)         | 沿发布者的订阅、追加、提交及回滚检查连接释放。取消订阅也是一个需要清理的出口。 |
+| [R2dbcEventStore](src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcEventStore.java)                   | 同步调用方从这个入口进入。修改异步实现时注意同步包装如何向上游传播异常。       |
 | [R2dbcProjectionCommitter](src/main/java/io/ddd4j/data/event/store/r2dbc/R2dbcProjectionCommitter.java) | 视图写入和检查点推进在提交边界汇合。诊断时同时保留两个持久化结果。             |
 
 ## 排查顺序

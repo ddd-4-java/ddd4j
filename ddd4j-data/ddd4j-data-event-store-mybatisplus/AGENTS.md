@@ -2,8 +2,10 @@
 
 ## 让存储跟随业务 Mapper
 
-入口把 [MybatisPlusStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/mybatisplus/repository/impl/MybatisPlusStoredEventRepositoryImpl.java) 构造器交给原生入口。
-它继承 Plus 的 `BaseRepositoryImpl`，实现直接继承 Plus `MybatisAggregateRepository` 的 `MybatisPlusStoredEventRepository`。
+入口把 [MybatisPlusStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/mybatisplus/repository/impl/MybatisPlusStoredEventRepositoryImpl.java)
+构造器交给原生入口。
+它继承 Plus 的 `BaseRepositoryImpl`，实现直接继承 Plus `MybatisAggregateRepository` 的
+`MybatisPlusStoredEventRepository`。
 两种入口共用 `StoredEventOperations.append` 和事件表映射，实际写入由各自的父类执行。
 
 事件和检查点分别继承原生存储与原生检查点仓储。Plus 基础模块的 `MapperSession.current`
@@ -19,8 +21,10 @@
 [MybatisPlusEventStoreTest](src/test/java/io/ddd4j/data/event/store/mybatisplus/MybatisPlusEventStoreTest.java) 使用真实
 Mapper、独立读取会话和 H2，检查未提交隔离、回滚、提交后重读、版本区间及过期追加。
 
-追踪一次追加时，从 `MybatisPlusEventStore` 的构造器进入 [MybatisStoredEventRepositoryImpl](../ddd4j-data-event-store-mybatis/src/main/java/io/ddd4j/data/event/store/mybatis/repository/impl/MybatisStoredEventRepositoryImpl.java)。
-实体和 SQL 归原生模块。位置仓储在本包 `repository.impl` 下，连接与事件写入相同时才能随同一笔业务回滚。`rollbackAndCommitWithTheBusinessMapper` 同时核对两次事务的可见性。
+追踪一次追加时，从 `MybatisPlusEventStore`
+的构造器进入 [MybatisStoredEventRepositoryImpl](../ddd4j-data-event-store-mybatis/src/main/java/io/ddd4j/data/event/store/mybatis/repository/impl/MybatisStoredEventRepositoryImpl.java)。
+实体和 SQL 归原生模块。位置仓储在本包 `repository.impl` 下，连接与事件写入相同时才能随同一笔业务回滚。
+`rollbackAndCommitWithTheBusinessMapper` 同时核对两次事务的可见性。
 
 ## 共享规则
 

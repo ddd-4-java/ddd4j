@@ -25,45 +25,15 @@ import java.util.function.Consumer;
 public interface StoredEventOperations {
 
     /**
-     * 在一个会话中校验流版本，分配全局位置并追加全部事件。
-     *
-     * @param aggregateType 聚合类型
-     * @param aggregateId 带类型的聚合标识
-     * @param events 本次追加的有序事件
-     * @param expectedVersion 本批次之前的流版本
-     */
-    void insertBatch(String aggregateType, String aggregateId, List<? extends DomainEvent<?>> events, long expectedVersion);
-
-    /**
-     * 读取当前租户的流内闭区间。
-     *
-     * @param aggregateType 聚合类型
-     * @param aggregateId 带类型的聚合标识
-     * @param fromVersion 起始版本
-     * @param toVersion 结束版本
-     * @return 按版本升序排列的行
-     */
-    List<StoredEventEntity> findList(String aggregateType, String aggregateId, long fromVersion, long toVersion);
-
-    /**
-     * 从当前租户在全局序列中的指定位置开始读取。
-     *
-     * @param fromPosition 起始位置，包含该位置
-     * @param limit 读取上限
-     * @return 按位置升序排列的行
-     */
-    List<StoredEventEntity> findFromPosition(long fromPosition, int limit);
-
-    /**
      * 校验当前租户的流版本，按全局位置组装事件。调用方负责在同一会话逐行写入。
      *
-     * @param mapper 当前事务的事件表映射
-     * @param serializer 领域事件序列化器
-     * @param aggregateType 聚合类型
-     * @param aggregateId 带类型的聚合标识
-     * @param events 有序事件
+     * @param mapper          当前事务的事件表映射
+     * @param serializer      领域事件序列化器
+     * @param aggregateType   聚合类型
+     * @param aggregateId     带类型的聚合标识
+     * @param events          有序事件
      * @param expectedVersion 预期流版本
-     * @param insert 当前框架的写入操作
+     * @param insert          当前框架的写入操作
      */
     static void append(EventMapper mapper, EventPayloadSerializer serializer, String aggregateType,
                        String aggregateId, List<? extends DomainEvent<?>> events, long expectedVersion,
@@ -92,4 +62,34 @@ public interface StoredEventOperations {
             insert.accept(row);
         }
     }
+
+    /**
+     * 在一个会话中校验流版本，分配全局位置并追加全部事件。
+     *
+     * @param aggregateType   聚合类型
+     * @param aggregateId     带类型的聚合标识
+     * @param events          本次追加的有序事件
+     * @param expectedVersion 本批次之前的流版本
+     */
+    void insertBatch(String aggregateType, String aggregateId, List<? extends DomainEvent<?>> events, long expectedVersion);
+
+    /**
+     * 读取当前租户的流内闭区间。
+     *
+     * @param aggregateType 聚合类型
+     * @param aggregateId   带类型的聚合标识
+     * @param fromVersion   起始版本
+     * @param toVersion     结束版本
+     * @return 按版本升序排列的行
+     */
+    List<StoredEventEntity> findList(String aggregateType, String aggregateId, long fromVersion, long toVersion);
+
+    /**
+     * 从当前租户在全局序列中的指定位置开始读取。
+     *
+     * @param fromPosition 起始位置，包含该位置
+     * @param limit        读取上限
+     * @return 按位置升序排列的行
+     */
+    List<StoredEventEntity> findFromPosition(long fromPosition, int limit);
 }

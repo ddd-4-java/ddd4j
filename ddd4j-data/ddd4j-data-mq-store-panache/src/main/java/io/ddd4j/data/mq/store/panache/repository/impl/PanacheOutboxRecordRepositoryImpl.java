@@ -25,10 +25,14 @@ public final class PanacheOutboxRecordRepositoryImpl
         extends BaseRepositoryImpl<OutboxRecord, OutboxRecordEntity, OutboxRecordQuery, Long>
         implements PanacheOutboxRecordRepository {
 
-    /** CDI 注入的持久化上下文。 */
+    /**
+     * CDI 注入的持久化上下文。
+     */
     private final EntityManager entityManager;
 
-    /** 与 JPA 共享同一套租约条件和批量更新。 */
+    /**
+     * 与 JPA 共享同一套租约条件和批量更新。
+     */
     private final JpaOutboxRecordRepository transitions;
 
     /**
@@ -66,7 +70,7 @@ public final class PanacheOutboxRecordRepositoryImpl
 
     @Override
     public boolean reschedule(String messageId, String leaseOwner, Instant failedAt, int currentAttempts,
-                       MQOutboxStatus nextStatus, Instant nextAvailableAt, String lastError) {
+                              MQOutboxStatus nextStatus, Instant nextAvailableAt, String lastError) {
         return transitions.reschedule(messageId, leaseOwner, failedAt, currentAttempts, nextStatus, nextAvailableAt, lastError);
     }
 

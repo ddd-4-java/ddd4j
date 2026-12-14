@@ -14,7 +14,9 @@ import java.util.Objects;
  */
 public final class JpaInboxRecordRepositoryImpl implements JpaInboxRecordRepository {
 
-    /** 业务事务或独立派发事务绑定的实体管理器。 */
+    /**
+     * 业务事务或独立派发事务绑定的实体管理器。
+     */
     private final EntityManager entityManager;
 
     /**
@@ -26,21 +28,11 @@ public final class JpaInboxRecordRepositoryImpl implements JpaInboxRecordReposit
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager");
     }
 
-    @Override
-    public boolean insertIfAbsent(InboxRecordEntity record) {
-        if (exists(entityManager, record)) {
-            return false;
-        }
-        entityManager.persist(record);
-        entityManager.flush();
-        return true;
-    }
-
     /**
      * 使用当前持久化上下文检查消费组合，最终并发仲裁仍由唯一约束负责。
      *
      * @param entityManager 当前消费事务的持久化上下文
-     * @param record 消费登记记录
+     * @param record        消费登记记录
      * @return 该消费者是否已登记消息
      */
     public static boolean exists(EntityManager entityManager, InboxRecordEntity record) {
@@ -52,5 +44,15 @@ public final class JpaInboxRecordRepositoryImpl implements JpaInboxRecordReposit
                 .setParameter("messageId", record.getMessageId())
                 .setMaxResults(1)
                 .getResultList().isEmpty();
+    }
+
+    @Override
+    public boolean insertIfAbsent(InboxRecordEntity record) {
+        if (exists(entityManager, record)) {
+            return false;
+        }
+        entityManager.persist(record);
+        entityManager.flush();
+        return true;
     }
 }

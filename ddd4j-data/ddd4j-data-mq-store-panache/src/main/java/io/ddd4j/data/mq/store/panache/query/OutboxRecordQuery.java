@@ -2,6 +2,7 @@ package io.ddd4j.data.mq.store.panache.query;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.data.mq.store.panache.model.OutboxRecord;
+
 import java.util.Objects;
 
 /**

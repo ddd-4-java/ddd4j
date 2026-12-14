@@ -3,7 +3,8 @@
 ## 让存储跟随业务 Mapper
 
 `MybatisPlusInboxRecordRepository` 和 `MybatisPlusOutboxRecordRepository` 都继承 Plus 的 `MybatisAggregateRepository`。
-[去重仓储](src/main/java/io/ddd4j/data/mq/store/mybatisplus/repository/impl/MybatisPlusInboxRecordRepositoryImpl.java)和[待发仓储](src/main/java/io/ddd4j/data/mq/store/mybatisplus/repository/impl/MybatisPlusOutboxRecordRepositoryImpl.java)
+[去重仓储](src/main/java/io/ddd4j/data/mq/store/mybatisplus/repository/impl/MybatisPlusInboxRecordRepositoryImpl.java)
+和[待发仓储](src/main/java/io/ddd4j/data/mq/store/mybatisplus/repository/impl/MybatisPlusOutboxRecordRepositoryImpl.java)
 都继承 Plus 的 `BaseRepositoryImpl`。派发回调按短事务创建新仓储，不能把业务事务中的 Mapper 带到后台。
 
 两个入口分别继承原生 Inbox 和 Outbox。Plus 基础层 `MapperSession.current` 复用业务代理的真实会话。消息表专属 SQL
@@ -19,7 +20,9 @@ Inbox 要求保存点及即时执行。派发另借连接，不能把调用 Brok
 [MybatisPlusMQStoreTest](src/test/java/io/ddd4j/data/mq/store/mybatisplus/MybatisPlusMQStoreTest.java) 使用真实 Mapper
 验证订单和消息共同回滚，随后重新写入、去重、死信重放和确认。
 
-排查领取失败时，先确认 `MapperSession.current` 指向业务会话，再查 [OutboxRecordMapper](../ddd4j-data-mq-store-mybatis/src/main/java/io/ddd4j/data/mq/store/mybatis/mapper/OutboxRecordMapper.java) 的领取条件。
+排查领取失败时，先确认 `MapperSession.current`
+指向业务会话，再查 [OutboxRecordMapper](../ddd4j-data-mq-store-mybatis/src/main/java/io/ddd4j/data/mq/store/mybatis/mapper/OutboxRecordMapper.java)
+的领取条件。
 `expiredLeaseCannotOverwriteNewOwner` 覆盖后继派发器接管、消息头保留以及过期持有者不能确认或重排消息。
 
 ## 共享规则

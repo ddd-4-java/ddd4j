@@ -46,7 +46,9 @@ public class PanacheStoredEventEntity extends AuditEntityBase implements TenantA
     @Column(name = "id", nullable = false)
     public Long id;
 
-    /** 事件的租户列属于联合主键，不能覆盖普通业务实体中的非主键列。 */
+    /**
+     * 事件的租户列属于联合主键，不能覆盖普通业务实体中的非主键列。
+     */
     @Getter
     @Setter
     @Id

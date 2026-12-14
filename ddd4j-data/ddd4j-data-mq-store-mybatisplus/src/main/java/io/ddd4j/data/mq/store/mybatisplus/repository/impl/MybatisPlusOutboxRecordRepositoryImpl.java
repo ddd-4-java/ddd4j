@@ -25,7 +25,9 @@ public final class MybatisPlusOutboxRecordRepositoryImpl
         extends BaseRepositoryImpl<BaseMapper<OutboxRecordEntity>, OutboxRecord, OutboxRecordEntity, OutboxRecordQuery, Long>
         implements MybatisPlusOutboxRecordRepository {
 
-    /** 仅在当前业务事务或派发事务内有效。 */
+    /**
+     * 仅在当前业务事务或派发事务内有效。
+     */
     private final OutboxRecordMapper mapper;
 
     /**

@@ -5,7 +5,10 @@
 package io.ddd4j.data.event.store.panache;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import io.ddd4j.core.cqrs.eventstore.*;
+import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
+import io.ddd4j.core.cqrs.eventstore.EventStore;
+import io.ddd4j.core.cqrs.eventstore.StoredAggregateId;
+import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
 import io.ddd4j.core.ddd.event.AggregateRootId;
 import io.ddd4j.core.ddd.event.DomainEvent;
@@ -44,7 +47,9 @@ public class PanacheEventStore implements EventStore {
      */
     protected final EntityManager entityManager;
 
-    /** 与事务入口共用同一个实体管理器的事件仓储。 */
+    /**
+     * 与事务入口共用同一个实体管理器的事件仓储。
+     */
     private final PanacheStoredEventRepository repository;
 
     /**

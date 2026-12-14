@@ -2,6 +2,7 @@ package io.ddd4j.data.mq.store.mybatis.query;
 
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.data.mq.store.mybatis.model.InboxRecord;
+
 import java.util.Objects;
 
 /**
@@ -16,7 +17,7 @@ public final class InboxRecordQuery extends Query<InboxRecord> {
      * 构造消费登记的唯一性查询。
      *
      * @param consumerId 消费方标识
-     * @param messageId 全局消息标识
+     * @param messageId  全局消息标识
      * @return 匹配该记录的查询
      */
     public static InboxRecordQuery consumption(String consumerId, String messageId) {

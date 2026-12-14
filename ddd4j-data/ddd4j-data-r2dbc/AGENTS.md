@@ -46,8 +46,10 @@ SQL。[RowSelection](src/main/java/io/ddd4j/data/r2dbc/repository/impl/RowSelect
 
 ## 专用行与连接生命周期
 
-`R2dbcAggregateRepository` 是响应式接口，[AbstractR2dbcAggregateRepository](src/main/java/io/ddd4j/data/r2dbc/repository/impl/AbstractR2dbcAggregateRepository.java)
-保留业务连接与租户绑定。业务仓储用 `RowMapping` 生成表操作。[事件](../ddd4j-data-event-store-r2dbc/AGENTS.md)和[消息](../ddd4j-data-mq-store-r2dbc/AGENTS.md)
+`R2dbcAggregateRepository`
+是响应式接口，[AbstractR2dbcAggregateRepository](src/main/java/io/ddd4j/data/r2dbc/repository/impl/AbstractR2dbcAggregateRepository.java)
+保留业务连接与租户绑定。业务仓储用 `RowMapping` 生成表操作。[事件](../ddd4j-data-event-store-r2dbc/AGENTS.md)
+和[消息](../ddd4j-data-mq-store-r2dbc/AGENTS.md)
 仓储继承 `BaseRepositoryImpl`，每次写入显式接收连接、SQL 和参数绑定函数，订阅时校验事务。类型转换不要求先打开连接。
 [契约用例](../ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/StorageRepositoryContractTest.java)
 覆盖类型映射、实例隔离以及非法改写的错误信号。

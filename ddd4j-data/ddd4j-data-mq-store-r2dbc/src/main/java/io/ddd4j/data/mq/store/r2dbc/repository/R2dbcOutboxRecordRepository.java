@@ -25,7 +25,7 @@ public interface R2dbcOutboxRecordRepository
      * 在业务事务中追加待发记录。
      *
      * @param connection 当前事务连接
-     * @param record 待发消息
+     * @param record     待发消息
      * @return 写入完成信号
      */
     Mono<Void> insertData(Connection connection, MQOutboxRecord record);
@@ -35,9 +35,9 @@ public interface R2dbcOutboxRecordRepository
      *
      * @param connection 当前事务连接
      * @param leaseOwner 本次领取的持有者
-     * @param now 领取时间
+     * @param now        领取时间
      * @param leaseUntil 租约到期时间
-     * @param limit 数量上限
+     * @param limit      数量上限
      * @return 本事务确实取得租约的记录
      */
     Mono<List<MQOutboxRecord>> claim(Connection connection, String leaseOwner, Instant now,
@@ -46,9 +46,9 @@ public interface R2dbcOutboxRecordRepository
     /**
      * 确认仍由当前持有者领取的消息。
      *
-     * @param connection 当前事务连接
-     * @param messageId 全局消息标识
-     * @param leaseOwner 租约持有者
+     * @param connection  当前事务连接
+     * @param messageId   全局消息标识
+     * @param leaseOwner  租约持有者
      * @param publishedAt 确认时间
      * @return 是否成功更新
      */
@@ -58,9 +58,9 @@ public interface R2dbcOutboxRecordRepository
      * 查询当前有效租约的尝试次数。
      *
      * @param connection 当前事务连接
-     * @param messageId 全局消息标识
+     * @param messageId  全局消息标识
      * @param leaseOwner 租约持有者
-     * @param failedAt 失败时间
+     * @param failedAt   失败时间
      * @return 失去租约时为空
      */
     Mono<Integer> currentAttempts(Connection connection, String messageId, String leaseOwner, Instant failedAt);
@@ -68,14 +68,14 @@ public interface R2dbcOutboxRecordRepository
     /**
      * 按原租约和尝试次数条件更新，避免覆盖新一轮领取。
      *
-     * @param connection 当前事务连接
-     * @param messageId 全局消息标识
-     * @param leaseOwner 租约持有者
-     * @param failedAt 失败时间
+     * @param connection      当前事务连接
+     * @param messageId       全局消息标识
+     * @param leaseOwner      租约持有者
+     * @param failedAt        失败时间
      * @param currentAttempts 决策时的尝试次数
-     * @param nextStatus 重新待发或死信
+     * @param nextStatus      重新待发或死信
      * @param nextAvailableAt 下次允许投递的时间
-     * @param lastError 最近失败原因
+     * @param lastError       最近失败原因
      * @return 是否成功更新
      */
     Mono<Boolean> reschedule(Connection connection, String messageId, String leaseOwner, Instant failedAt,
@@ -84,8 +84,8 @@ public interface R2dbcOutboxRecordRepository
     /**
      * 仅重放尚未删除的死信。
      *
-     * @param connection 当前事务连接
-     * @param messageId 全局消息标识
+     * @param connection  当前事务连接
+     * @param messageId   全局消息标识
      * @param availableAt 重新可用时间
      * @return 是否成功重放
      */

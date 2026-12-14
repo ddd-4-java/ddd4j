@@ -37,6 +37,8 @@ MySQL，验证仅声明构造器的子类可以实际写入和读取聚合、操
 ## 容器内的事件和消息仓储
 
 [PanacheAggregateRepository](src/main/java/io/ddd4j/data/panache/repository/PanacheAggregateRepository.java)
-定义仓储契约，`AbstractPanacheAggregateRepository` 保留普通实体的租户绑定。专用仓储继承 `BaseRepositoryImpl`，持久化前检查当前实体管理器是否已加入事务。
-[事件](../ddd4j-data-event-store-panache/AGENTS.md)使用含租户的复合主键，[消息](../ddd4j-data-mq-store-panache/AGENTS.md)沿用 JPA 消息表生成主键。
+定义仓储契约，`AbstractPanacheAggregateRepository` 保留普通实体的租户绑定。专用仓储继承 `BaseRepositoryImpl`
+，持久化前检查当前实体管理器是否已加入事务。
+[事件](../ddd4j-data-event-store-panache/AGENTS.md)使用含租户的复合主键，[消息](../ddd4j-data-mq-store-panache/AGENTS.md)
+沿用 JPA 消息表生成主键。
 两类实体共用 `TenantAuditedRow` 读取租户和删除标志。不要向消息写入应用业务实体的租户赋值和逻辑删除规则。

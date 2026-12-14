@@ -20,7 +20,9 @@ public final class PanacheInboxRecordRepositoryImpl
         extends BaseRepositoryImpl<InboxRecord, InboxRecordEntity, InboxRecordQuery, Long>
         implements PanacheInboxRecordRepository {
 
-    /** CDI 注入的持久化上下文。 */
+    /**
+     * CDI 注入的持久化上下文。
+     */
     private final EntityManager entityManager;
 
     /**

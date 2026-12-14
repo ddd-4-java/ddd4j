@@ -2,11 +2,7 @@ package io.ddd4j.data.mybatis.transaction;
 
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
-import org.apache.ibatis.session.Configuration;
-import org.apache.ibatis.session.ExecutorType;
-import org.apache.ibatis.session.SqlSession;
-import org.apache.ibatis.session.SqlSessionFactory;
-import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+import org.apache.ibatis.session.*;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 
 import java.sql.Connection;
@@ -39,7 +35,7 @@ public final class MybatisTransactions<T> {
      * 每次操作打开独立会话，成功后提交。
      *
      * @param factory 会话工厂
-     * @param type 读写使用的 Mapper 接口
+     * @param type    读写使用的 Mapper 接口
      */
     public MybatisTransactions(SqlSessionFactory factory, Class<T> type) {
         this(factory, null, type);
@@ -49,7 +45,7 @@ public final class MybatisTransactions<T> {
      * 借用宿主会话。每次读写前验证非自动提交，事务与会话生命周期由宿主管理。
      *
      * @param session 宿主事务中的会话
-     * @param type 读写使用的 Mapper 接口
+     * @param type    读写使用的 Mapper 接口
      */
     public MybatisTransactions(SqlSession session, Class<T> type) {
         this(null, session, type);

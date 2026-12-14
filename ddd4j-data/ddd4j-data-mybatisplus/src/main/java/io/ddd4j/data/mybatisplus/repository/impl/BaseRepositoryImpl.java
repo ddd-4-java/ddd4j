@@ -64,32 +64,6 @@ public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends Agg
     }
 
     /**
-     * 返回会话的实际写入计数，便于调用方在需要立即确认时回滚到保存点。
-     *
-     * @param row 当前协议的写入行
-     * @param insert 已绑定当前会话的语句
-     * @return Mapper 返回的计数，批处理时包含延迟执行标记
-     */
-    protected final int insertImmediate(P row, ToIntFunction<P> insert) {
-        return insert.applyAsInt(Objects.requireNonNull(row, "row"));
-    }
-
-    /**
-     * 在已选定的会话中写入一行，保留 MyBatis 批处理的延迟计数语义。
-     *
-     * @param row 由专用协议准备的行
-     * @param insert 当前会话的插入语句
-     * @return 已交给 Mapper 的行
-     */
-    protected final P insertData(P row, ToIntFunction<P> insert) {
-        int affected = insertImmediate(row, insert);
-        if (affected != 1 && affected != BatchExecutor.BATCH_UPDATE_RETURN_VALUE) {
-            throw new IllegalStateException("Expected one inserted row, got " + affected);
-        }
-        return row;
-    }
-
-    /**
      * 供宿主在构造后注入 Mapper。
      */
     protected BaseRepositoryImpl() {
@@ -103,6 +77,32 @@ public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends Agg
      */
     protected BaseRepositoryImpl(MP baseMapper) {
         super(baseMapper);
+    }
+
+    /**
+     * 返回会话的实际写入计数，便于调用方在需要立即确认时回滚到保存点。
+     *
+     * @param row    当前协议的写入行
+     * @param insert 已绑定当前会话的语句
+     * @return Mapper 返回的计数，批处理时包含延迟执行标记
+     */
+    protected final int insertImmediate(P row, ToIntFunction<P> insert) {
+        return insert.applyAsInt(Objects.requireNonNull(row, "row"));
+    }
+
+    /**
+     * 在已选定的会话中写入一行，保留 MyBatis 批处理的延迟计数语义。
+     *
+     * @param row    由专用协议准备的行
+     * @param insert 当前会话的插入语句
+     * @return 已交给 Mapper 的行
+     */
+    protected final P insertData(P row, ToIntFunction<P> insert) {
+        int affected = insertImmediate(row, insert);
+        if (affected != 1 && affected != BatchExecutor.BATCH_UPDATE_RETURN_VALUE) {
+            throw new IllegalStateException("Expected one inserted row, got " + affected);
+        }
+        return row;
     }
 
     /**

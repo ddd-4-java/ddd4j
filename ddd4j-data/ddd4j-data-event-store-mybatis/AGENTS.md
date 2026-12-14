@@ -4,11 +4,15 @@
 
 `MybatisStoredEventRepository` 继承原生 `MybatisAggregateRepository`，以 `EventMapper` 为第一个泛型。
 `MybatisStoredEventRepositoryImpl` 从 `BaseRepositoryImpl` 取得当前会话的单行插入。
-[StoredEventOperations](src/main/java/io/ddd4j/data/event/store/mybatis/repository/StoredEventOperations.java) 统一校验版本、分配位置、构造事件行，供两种 Mapper 仓储共用。
+[StoredEventOperations](src/main/java/io/ddd4j/data/event/store/mybatis/repository/StoredEventOperations.java)
+统一校验版本、分配位置、构造事件行，供两种 Mapper 仓储共用。
 
-事件入口与投影共用技术根包。[MybatisTransactions](../ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/transaction/MybatisTransactions.java) 负责 Mapper 注册与会话生命周期。
-[MybatisStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/mybatis/repository/impl/MybatisStoredEventRepositoryImpl.java) 实现 `MybatisStoredEventRepository`。
-`insertBatch` 在同一次会话中比较版本、分配位置并依次写入 [StoredEventEntity](src/main/java/io/ddd4j/data/event/store/mybatis/entity/StoredEventEntity.java)。
+事件入口与投影共用技术根包。[MybatisTransactions](../ddd4j-data-mybatis/src/main/java/io/ddd4j/data/mybatis/transaction/MybatisTransactions.java)
+负责 Mapper 注册与会话生命周期。
+[MybatisStoredEventRepositoryImpl](src/main/java/io/ddd4j/data/event/store/mybatis/repository/impl/MybatisStoredEventRepositoryImpl.java)
+实现 `MybatisStoredEventRepository`。
+`insertBatch`
+在同一次会话中比较版本、分配位置并依次写入 [StoredEventEntity](src/main/java/io/ddd4j/data/event/store/mybatis/entity/StoredEventEntity.java)。
 读取分别经 `findList` 和 `findFromPosition`。入口决定是否允许重试，检查点仓储独立使用 `PositionMapper`。
 
 [MybatisEventStore](src/main/java/io/ddd4j/data/event/store/mybatis/MybatisEventStore.java) 实现 Core 的 `EventStore`

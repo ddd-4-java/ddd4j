@@ -16,15 +16,25 @@ import java.time.Instant;
 @Setter
 public final class InboxRecord extends AggregateRoot<Long> {
 
-    /** 数据库生成的行标识。 */
+    /**
+     * 数据库生成的行标识。
+     */
     private Long id;
-    /** 记录所属租户。 */
+    /**
+     * 记录所属租户。
+     */
     private String tenantId;
-    /** 全局消息标识。 */
+    /**
+     * 全局消息标识。
+     */
     private String messageId;
-    /** 消费方标识。 */
+    /**
+     * 消费方标识。
+     */
     private String consumerId;
-    /** 消费时间。 */
+    /**
+     * 消费时间。
+     */
     private Instant processedAt;
 
     @Override

@@ -15,15 +15,21 @@ import java.time.Instant;
 @Getter
 @Setter
 public final class OutboxRecordEntity extends AuditEntityBase {
-    /** 数据库生成的行标识。 */
+    /**
+     * 数据库生成的行标识。
+     */
     private Long id;
     /**
      * 用于领取和确认的全局消息标识。
      */
     private String messageId;
-    /** 消息头记录的租户标识，不参与租约判断。 */
+    /**
+     * 消息头记录的租户标识，不参与租约判断。
+     */
     private String tenantId;
-    /** 数据库中的消息状态码。 */
+    /**
+     * 数据库中的消息状态码。
+     */
     private short status;
     /**
      * 集成消息发送的目标地址。

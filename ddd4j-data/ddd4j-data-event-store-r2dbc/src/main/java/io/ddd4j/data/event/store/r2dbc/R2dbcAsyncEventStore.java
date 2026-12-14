@@ -83,7 +83,9 @@ public class R2dbcAsyncEventStore implements AsyncEventStore {
      * 管理独立响应式事务与连接释放的执行器。
      */
     private final R2dbcTransactions transactions;
-    /** 只使用当前订阅绑定的连接执行读写的事件仓储。 */
+    /**
+     * 只使用当前订阅绑定的连接执行读写的事件仓储。
+     */
     private final R2dbcStoredEventRepository repository;
 
     /**

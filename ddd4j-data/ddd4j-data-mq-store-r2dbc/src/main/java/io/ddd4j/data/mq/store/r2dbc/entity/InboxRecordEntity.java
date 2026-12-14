@@ -16,14 +16,24 @@ import java.time.Instant;
 @Setter
 public final class InboxRecordEntity extends AuditEntityBase {
 
-    /** 供审计查询使用的租户。 */
+    /**
+     * 供审计查询使用的租户。
+     */
     private String tenantId;
-    /** 数据库生成的主键。 */
+    /**
+     * 数据库生成的主键。
+     */
     private Long id;
-    /** 消费方标识。 */
+    /**
+     * 消费方标识。
+     */
     private String consumerId;
-    /** 全局消息标识。 */
+    /**
+     * 全局消息标识。
+     */
     private String messageId;
-    /** 首次消费时间。 */
+    /**
+     * 首次消费时间。
+     */
     private Instant processedAt;
 }

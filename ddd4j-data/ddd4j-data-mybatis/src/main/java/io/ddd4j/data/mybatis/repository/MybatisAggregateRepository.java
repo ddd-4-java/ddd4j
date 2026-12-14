@@ -22,15 +22,14 @@ import io.ddd4j.data.mybatis.repository.impl.BaseRepositoryImpl;
 import org.apache.ibatis.enhance.mapper.EnhanceMapper;
 
 import java.io.Serializable;
-import java.util.*;
 
 /**
  * MyBatis 业务聚合和专用存储的类型契约。通用实现由 {@link BaseRepositoryImpl} 提供。
  *
  * @param <MP> 框架 Mapper 类型
- * @param <M> 聚合或持久化记录模型
- * @param <P> 持久化行
- * @param <Q> 行查询类型
+ * @param <M>  聚合或持久化记录模型
+ * @param <P>  持久化行
+ * @param <Q>  行查询类型
  * @param <ID> 行标识类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x

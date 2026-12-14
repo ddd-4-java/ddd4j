@@ -75,7 +75,7 @@ class MybatisRepositoryIdTypeTest {
                     static %s Repo extends %s<Mapper, Model, Po, ModelQuery, %s> { }
                 }
                 """.formatted("MybatisAggregateRepository".equals(baseClass) ? "interface" : "class",
-                        baseClass, idType));
+                baseClass, idType));
         var compiler = ToolProvider.getSystemJavaCompiler();
         try (var files = compiler.getStandardFileManager(null, null, null)) {
             return compiler.getTask(null, files, diagnostic -> {

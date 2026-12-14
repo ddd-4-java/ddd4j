@@ -22,7 +22,9 @@ import java.util.function.Function;
  */
 public class MybatisMQInboxStore implements MQInboxStore {
 
-    /** 绑定消费会话的去重仓储。 */
+    /**
+     * 绑定消费会话的去重仓储。
+     */
     private final InboxRecordOperations repository;
 
     /**
@@ -37,11 +39,11 @@ public class MybatisMQInboxStore implements MQInboxStore {
     /**
      * 不改变会话所有权，仅选择当前框架的记录仓储。
      *
-     * @param session 业务事务的原始会话
+     * @param session      业务事务的原始会话
      * @param repositories 当前框架的仓储构造器
      */
     protected MybatisMQInboxStore(SqlSession session,
-                                    Function<MybatisTransactions<InboxRecordMapper>, InboxRecordOperations> repositories) {
+                                  Function<MybatisTransactions<InboxRecordMapper>, InboxRecordOperations> repositories) {
         this.repository = repositories.apply(
                 new MybatisTransactions<>(session, InboxRecordMapper.class));
     }

@@ -50,11 +50,15 @@ class PanacheMQStoreTest {
     @Inject
     PanacheMQOutboxStore outbox;
 
-    /** 当前测试的容器托管持久化上下文。 */
+    /**
+     * 当前测试的容器托管持久化上下文。
+     */
     @Inject
     EntityManager entityManager;
 
-    /** 业务 CRUD 不得绕过消费去重和派发租约，托管实体管理器也不能被静态仓储持有。 */
+    /**
+     * 业务 CRUD 不得绕过消费去重和派发租约，托管实体管理器也不能被静态仓储持有。
+     */
     @Test
     void messageRepositoriesDoNotExposeBusinessMutations() {
         PanacheInboxRecordRepositoryImpl consumer = new PanacheInboxRecordRepositoryImpl(entityManager);

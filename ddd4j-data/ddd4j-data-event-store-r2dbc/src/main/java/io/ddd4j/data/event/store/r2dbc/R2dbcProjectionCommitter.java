@@ -136,8 +136,8 @@ public final class R2dbcProjectionCommitter {
             return Mono.empty();
         }
         return R2dbcStatements.execute(connection, "update ddd4j_projection_position set next_event_number=$1 "
-                        + "where stream_id=$2 and next_event_number=$3",
-                statement -> statement.bind(0, nextPosition).bind(1, streamId).bind(2, expectedPosition))
+                                + "where stream_id=$2 and next_event_number=$3",
+                        statement -> statement.bind(0, nextPosition).bind(1, streamId).bind(2, expectedPosition))
                 .flatMap(updated -> {
                     if (updated != 1L) {
                         return Mono.error(new ProjectionConcurrentModificationException(streamId, expectedPosition));

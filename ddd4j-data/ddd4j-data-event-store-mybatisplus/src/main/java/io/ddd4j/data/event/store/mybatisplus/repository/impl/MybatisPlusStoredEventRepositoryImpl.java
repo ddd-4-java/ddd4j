@@ -26,19 +26,23 @@ public final class MybatisPlusStoredEventRepositoryImpl
         extends BaseRepositoryImpl<BaseMapper<StoredEventEntity>, StoredEventRecord, StoredEventEntity, StoredEventQuery, Long>
         implements MybatisPlusStoredEventRepository {
 
-    /** 绑定事件 Mapper 与事务的执行器。 */
+    /**
+     * 绑定事件 Mapper 与事务的执行器。
+     */
     private final MybatisTransactions<EventMapper> transactions;
-    /** 写入时使用与读端相同的载荷格式。 */
+    /**
+     * 写入时使用与读端相同的载荷格式。
+     */
     private final EventPayloadSerializer serializer;
 
     /**
      * 绑定事件表的读写环境。
      *
      * @param transactions 独立或宿主管理的会话
-     * @param serializer 事件载荷序列化器
+     * @param serializer   事件载荷序列化器
      */
     public MybatisPlusStoredEventRepositoryImpl(MybatisTransactions<EventMapper> transactions,
-                                             EventPayloadSerializer serializer) {
+                                                EventPayloadSerializer serializer) {
         super(Scope.STORAGE);
         this.transactions = Objects.requireNonNull(transactions, "transactions");
         this.serializer = Objects.requireNonNull(serializer, "serializer");
@@ -47,9 +51,9 @@ public final class MybatisPlusStoredEventRepositoryImpl
     /**
      * 在同一事务内校验流版本并按顺序追加事件。
      *
-     * @param aggregateType     事件所属的聚合类型
-     * @param aggregateId       事件所属的聚合标识
-     * @param events   按追加顺序排列的领域事件
+     * @param aggregateType   事件所属的聚合类型
+     * @param aggregateId     事件所属的聚合标识
+     * @param events          按追加顺序排列的领域事件
      * @param expectedVersion 追加前期望的流版本
      */
     @Override

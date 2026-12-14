@@ -35,7 +35,9 @@ public final class R2dbcOutboxRecordRepositoryImpl
     private static final String SELECT_COLUMNS = "msg_id, destination, message_body, message_headers, status, "
             + "next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time";
 
-    /** 将消息头与数据库行转换成投递快照。 */
+    /**
+     * 将消息头与数据库行转换成投递快照。
+     */
     private final OutboxRecordMapper mapper;
 
     /**
@@ -81,25 +83,25 @@ public final class R2dbcOutboxRecordRepositoryImpl
     @Override
     public Mono<Boolean> markPublished(Connection connection, String messageId, String leaseOwner, Instant publishedAt) {
         return R2dbcStatements.execute(connection,
-                "update ddd4j_mq_outbox set status=$1, published_time=$2, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 "
-                        + "and deleted=0 and lease_owner=$4 and status=$5 and lease_expire_time>=$2", statement -> statement
-                        .bind(0, MQOutboxStatus.PUBLISHED.code())
-                        .bind(1, publishedAt.atOffset(ZoneOffset.UTC))
-                        .bind(2, messageId)
-                        .bind(3, leaseOwner)
-                        .bind(4, MQOutboxStatus.LEASED.code()))
+                        "update ddd4j_mq_outbox set status=$1, published_time=$2, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 "
+                                + "and deleted=0 and lease_owner=$4 and status=$5 and lease_expire_time>=$2", statement -> statement
+                                .bind(0, MQOutboxStatus.PUBLISHED.code())
+                                .bind(1, publishedAt.atOffset(ZoneOffset.UTC))
+                                .bind(2, messageId)
+                                .bind(3, leaseOwner)
+                                .bind(4, MQOutboxStatus.LEASED.code()))
                 .map(updated -> updated == 1L);
     }
 
     @Override
     public Mono<Boolean> replay(Connection connection, String messageId, Instant availableAt) {
         return R2dbcStatements.execute(connection,
-                "update ddd4j_mq_outbox set status=$1, next_retry_time=$2, lease_owner=null, lease_expire_time=null, "
-                        + "attempt_count=0, error_msg=null, published_time=null, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 and deleted=0 and status=$4",
-                statement -> statement.bind(0, MQOutboxStatus.PENDING.code())
-                        .bind(1, availableAt.atOffset(ZoneOffset.UTC))
-                        .bind(2, messageId)
-                        .bind(3, MQOutboxStatus.DEAD.code()))
+                        "update ddd4j_mq_outbox set status=$1, next_retry_time=$2, lease_owner=null, lease_expire_time=null, "
+                                + "attempt_count=0, error_msg=null, published_time=null, updated_time=CURRENT_TIMESTAMP(3) where msg_id=$3 and deleted=0 and status=$4",
+                        statement -> statement.bind(0, MQOutboxStatus.PENDING.code())
+                                .bind(1, availableAt.atOffset(ZoneOffset.UTC))
+                                .bind(2, messageId)
+                                .bind(3, MQOutboxStatus.DEAD.code()))
                 .map(updated -> updated == 1L);
     }
 
@@ -159,19 +161,19 @@ public final class R2dbcOutboxRecordRepositoryImpl
     private Mono<MQOutboxRecord> claimOne(Connection connection, String messageId, String leaseOwner,
                                           Instant now, Instant leaseUntil) {
         return R2dbcStatements.execute(connection, """
-                        update ddd4j_mq_outbox
-                        set status=$1, lease_owner=$2, lease_expire_time=$3, attempt_count=attempt_count+1,
-                            updated_time=CURRENT_TIMESTAMP(3)
-                        where msg_id=$4 and deleted=0 and next_retry_time<=$7
-                          and (status=$5 or (status=$6 and lease_expire_time<$7))
-                        """,
-                statement -> statement.bind(0, MQOutboxStatus.LEASED.code())
-                        .bind(1, leaseOwner)
-                        .bind(2, leaseUntil.atOffset(ZoneOffset.UTC))
-                        .bind(3, messageId)
-                        .bind(4, MQOutboxStatus.PENDING.code())
-                        .bind(5, MQOutboxStatus.LEASED.code())
-                        .bind(6, now.atOffset(ZoneOffset.UTC)))
+                                update ddd4j_mq_outbox
+                                set status=$1, lease_owner=$2, lease_expire_time=$3, attempt_count=attempt_count+1,
+                                    updated_time=CURRENT_TIMESTAMP(3)
+                                where msg_id=$4 and deleted=0 and next_retry_time<=$7
+                                  and (status=$5 or (status=$6 and lease_expire_time<$7))
+                                """,
+                        statement -> statement.bind(0, MQOutboxStatus.LEASED.code())
+                                .bind(1, leaseOwner)
+                                .bind(2, leaseUntil.atOffset(ZoneOffset.UTC))
+                                .bind(3, messageId)
+                                .bind(4, MQOutboxStatus.PENDING.code())
+                                .bind(5, MQOutboxStatus.LEASED.code())
+                                .bind(6, now.atOffset(ZoneOffset.UTC)))
                 .flatMap(updated -> updated == 1L ? find(connection, messageId) : Mono.empty());
     }
 

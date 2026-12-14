@@ -22,7 +22,9 @@ public final class R2dbcInboxRecordRepositoryImpl
         extends BaseRepositoryImpl<InboxRecord, InboxRecordEntity, InboxRecordQuery, Long>
         implements R2dbcInboxRecordRepository {
 
-    /** 仅绑定专用存储协议，连接由调用方按操作传入。 */
+    /**
+     * 仅绑定专用存储协议，连接由调用方按操作传入。
+     */
     public R2dbcInboxRecordRepositoryImpl() {
         super(Scope.STORAGE);
     }

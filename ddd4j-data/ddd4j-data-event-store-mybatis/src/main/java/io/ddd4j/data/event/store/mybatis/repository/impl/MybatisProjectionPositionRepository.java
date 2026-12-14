@@ -20,7 +20,9 @@ import java.util.Optional;
  * @since 2.0.x
  */
 public class MybatisProjectionPositionRepository implements ProjectionPositionRepository {
-    /** 宿主会话或独立事务中的 Mapper，仅在操作期间使用。 */
+    /**
+     * 宿主会话或独立事务中的 Mapper，仅在操作期间使用。
+     */
     private final MybatisTransactions<PositionMapper> transactions;
 
     /**

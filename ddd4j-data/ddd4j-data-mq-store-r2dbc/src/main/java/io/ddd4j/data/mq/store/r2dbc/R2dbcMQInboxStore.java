@@ -34,7 +34,9 @@ import java.util.Objects;
  */
 public final class R2dbcMQInboxStore {
 
-    /** 无状态仓储，不保存业务连接。 */
+    /**
+     * 无状态仓储，不保存业务连接。
+     */
     private final R2dbcInboxRecordRepository repository = new R2dbcInboxRecordRepositoryImpl();
 
     /**

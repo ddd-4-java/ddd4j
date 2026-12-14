@@ -17,22 +17,10 @@ import java.util.function.IntSupplier;
 public interface InboxRecordOperations {
 
     /**
-     * 登记消费者和消息标识的唯一组合。
-     *
-     * @param consumerId 消费者标识
-     * @param messageId 全局消息标识
-     * @param processedAt 消费时间
-     * @param tenantId 可选的租户标识，供检索使用
-     * @return 首次登记为真，已处理过的消息为假
-     * @throws IllegalStateException 无法建立保存点、即时写入或识别唯一键冲突时抛出
-     */
-    boolean insertIfAbsent(String consumerId, String messageId, Instant processedAt, String tenantId);
-
-    /**
      * 在消费者当前连接上隔离唯一键冲突。重复消息只回滚登记操作。
      *
      * @param connection 消费者事务连接
-     * @param insert 在当前会话中立即执行的登记
+     * @param insert     在当前会话中立即执行的登记
      * @return 首次登记返回 true，重复消息返回 false
      */
     static boolean withSavepoint(Connection connection, IntSupplier insert) {
@@ -69,4 +57,16 @@ public interface InboxRecordOperations {
         return "23505".equals(failure.getSQLState())
                 || ("23000".equals(failure.getSQLState()) && failure.getErrorCode() == 1062);
     }
+
+    /**
+     * 登记消费者和消息标识的唯一组合。
+     *
+     * @param consumerId  消费者标识
+     * @param messageId   全局消息标识
+     * @param processedAt 消费时间
+     * @param tenantId    可选的租户标识，供检索使用
+     * @return 首次登记为真，已处理过的消息为假
+     * @throws IllegalStateException 无法建立保存点、即时写入或识别唯一键冲突时抛出
+     */
+    boolean insertIfAbsent(String consumerId, String messageId, Instant processedAt, String tenantId);
 }

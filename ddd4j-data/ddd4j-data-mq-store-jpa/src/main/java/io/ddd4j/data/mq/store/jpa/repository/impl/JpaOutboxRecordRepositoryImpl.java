@@ -20,7 +20,9 @@ import java.util.OptionalInt;
  */
 public final class JpaOutboxRecordRepositoryImpl implements JpaOutboxRecordRepository {
 
-    /** 业务事务或独立派发事务绑定的实体管理器。 */
+    /**
+     * 业务事务或独立派发事务绑定的实体管理器。
+     */
     private final EntityManager entityManager;
 
     /**

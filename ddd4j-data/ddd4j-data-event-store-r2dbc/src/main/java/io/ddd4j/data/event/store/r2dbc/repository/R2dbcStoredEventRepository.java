@@ -28,10 +28,10 @@ public interface R2dbcStoredEventRepository
     /**
      * 查询流的当前版本。
      *
-     * @param connection 追加事务连接
-     * @param tenant 订阅时绑定的租户
+     * @param connection    追加事务连接
+     * @param tenant        订阅时绑定的租户
      * @param aggregateType 聚合类型
-     * @param aggregateId 类型化聚合标识
+     * @param aggregateId   类型化聚合标识
      * @return 已写入的版本数
      */
     Mono<Long> count(Connection connection, String tenant, String aggregateType, String aggregateId);
@@ -48,7 +48,7 @@ public interface R2dbcStoredEventRepository
      * 写入已分配版本和全局位置的事件。
      *
      * @param connection 追加事务连接
-     * @param row 待写入的事件行
+     * @param row        待写入的事件行
      * @return 写入完成信号，提交由调用方负责
      */
     Mono<Void> insertData(Connection connection, StoredEventEntity row);
@@ -56,12 +56,12 @@ public interface R2dbcStoredEventRepository
     /**
      * 读取一条流内的事件。
      *
-     * @param connection 读取连接
-     * @param tenant 订阅时绑定的租户
+     * @param connection    读取连接
+     * @param tenant        订阅时绑定的租户
      * @param aggregateType 聚合类型
-     * @param aggregateId 类型化聚合标识
-     * @param fromVersion 起始版本，含
-     * @param toVersion 结束版本，含
+     * @param aggregateId   类型化聚合标识
+     * @param fromVersion   起始版本，含
+     * @param toVersion     结束版本，含
      * @return 版本升序的事件行
      */
     Flux<StoredEventEntity> findList(Connection connection, String tenant, String aggregateType,
@@ -70,10 +70,10 @@ public interface R2dbcStoredEventRepository
     /**
      * 从包含起点的全局序列中读取指定租户的事件。
      *
-     * @param connection 读取连接
-     * @param tenant 订阅时绑定的租户
+     * @param connection   读取连接
+     * @param tenant       订阅时绑定的租户
      * @param fromPosition 起始位置
-     * @param limit 读取上限
+     * @param limit        读取上限
      * @return 位置升序的事件行
      */
     Flux<StoredEventEntity> findFromPosition(Connection connection, String tenant, long fromPosition, int limit);

@@ -16,31 +16,57 @@ import java.time.Instant;
 @Setter
 public final class OutboxRecord extends AggregateRoot<Long> {
 
-    /** 数据库生成的行标识。 */
+    /**
+     * 数据库生成的行标识。
+     */
     private Long id;
-    /** 记录所属租户。 */
+    /**
+     * 记录所属租户。
+     */
     private String tenantId;
-    /** 全局消息标识。 */
+    /**
+     * 全局消息标识。
+     */
     private String messageId;
-    /** 消息目的地。 */
+    /**
+     * 消息目的地。
+     */
     private String destination;
-    /** 消息内容。 */
+    /**
+     * 消息内容。
+     */
     private String payload;
-    /** 消息头 JSON。 */
+    /**
+     * 消息头 JSON。
+     */
     private String headers;
-    /** 投递状态。 */
+    /**
+     * 投递状态。
+     */
     private short status;
-    /** 下次可领取时间。 */
+    /**
+     * 下次可领取时间。
+     */
     private Instant availableAt;
-    /** 租约持有者。 */
+    /**
+     * 租约持有者。
+     */
     private String leaseOwner;
-    /** 租约截止时间。 */
+    /**
+     * 租约截止时间。
+     */
     private Instant leaseUntil;
-    /** 尝试次数。 */
+    /**
+     * 尝试次数。
+     */
     private int attempts;
-    /** 最近一次错误。 */
+    /**
+     * 最近一次错误。
+     */
     private String lastError;
-    /** 确认时间。 */
+    /**
+     * 确认时间。
+     */
     private Instant publishedAt;
 
     @Override

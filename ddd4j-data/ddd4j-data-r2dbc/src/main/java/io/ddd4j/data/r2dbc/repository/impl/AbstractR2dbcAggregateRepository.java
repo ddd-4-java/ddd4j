@@ -155,9 +155,9 @@ public abstract class AbstractR2dbcAggregateRepository<M extends AggregateRoot<I
      */
     public Mono<Integer> saveOrUpdateBatch(Collection<M> aggregates) {
         return Flux.defer(() -> {
-            requireBusinessCrud();
-            return Flux.fromIterable(List.copyOf(aggregates)).concatMap(this::saveOrUpdate);
-        })
+                    requireBusinessCrud();
+                    return Flux.fromIterable(List.copyOf(aggregates)).concatMap(this::saveOrUpdate);
+                })
                 .count().map(Math::toIntExact);
     }
 
@@ -282,9 +282,9 @@ public abstract class AbstractR2dbcAggregateRepository<M extends AggregateRoot<I
      */
     public Mono<Integer> deleteByIds(Collection<ID> ids) {
         return Flux.defer(() -> {
-            requireBusinessCrud();
-            return Flux.fromIterable(new LinkedHashSet<>(List.copyOf(ids))).concatMap(this::deleteById);
-        })
+                    requireBusinessCrud();
+                    return Flux.fromIterable(new LinkedHashSet<>(List.copyOf(ids))).concatMap(this::deleteById);
+                })
                 .reduce(0, Integer::sum);
     }
 

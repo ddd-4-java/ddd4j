@@ -21,11 +21,11 @@ public interface R2dbcInboxRecordRepository
     /**
      * 仅当消费者尚未处理此消息时写入登记记录。
      *
-     * @param connection 消费者事务连接
-     * @param consumerId 消费者标识
-     * @param messageId 全局消息标识
+     * @param connection  消费者事务连接
+     * @param consumerId  消费者标识
+     * @param messageId   全局消息标识
      * @param processedAt 消费时间
-     * @param tenantId 可选的租户标识
+     * @param tenantId    可选的租户标识
      * @return 首次登记时发出真值
      */
     Mono<Boolean> insertIfAbsent(Connection connection, String consumerId, String messageId,

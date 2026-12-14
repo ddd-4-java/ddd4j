@@ -82,20 +82,14 @@ public abstract class AbstractMybatisAggregateRepository<MP extends EnhanceMappe
      */
     protected MP baseMapper;
 
-    @Override
-    public MP getBaseMapper() {
-        requireBusinessCrud();
-        return baseMapper;
-    }
-
-    // ========================= 构造器 =========================
-
     /**
      * 根据泛型参数推断模型与持久化对象类型。
      */
     protected AbstractMybatisAggregateRepository() {
         this(Scope.GLOBAL);
     }
+
+    // ========================= 构造器 =========================
 
     /**
      * 选择业务全局仓储或严格限制通用操作的专用仓储。
@@ -128,6 +122,12 @@ public abstract class AbstractMybatisAggregateRepository<MP extends EnhanceMappe
         super(Scope.GLOBAL, modelClass, persistenceObjectClass);
         this.domainModelInfo = DomainModelHelper.getModelInfo(modelClass, persistenceObjectClass, this::toColumn);
         setBaseMapper(baseMapper);
+    }
+
+    @Override
+    public MP getBaseMapper() {
+        requireBusinessCrud();
+        return baseMapper;
     }
 
     /**

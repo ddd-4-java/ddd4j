@@ -90,7 +90,7 @@ public interface EventMapper extends EnhanceMapper<StoredEventEntity> {
     @Select("SELECT " + COLUMNS + " FROM DDD4J_EVENT_STORE WHERE tenant_id=#{tenant} AND aggregate_type=#{type} AND aggregate_id=#{id} "
             + "AND version BETWEEN #{start} AND #{end} ORDER BY version")
     List<StoredEventEntity> read(@Param("tenant") String tenant, @Param("type") String type, @Param("id") String id,
-                   @Param("start") long start, @Param("end") long end);
+                                 @Param("start") long start, @Param("end") long end);
 
     /**
      * 从全局位置开始跨流读取。

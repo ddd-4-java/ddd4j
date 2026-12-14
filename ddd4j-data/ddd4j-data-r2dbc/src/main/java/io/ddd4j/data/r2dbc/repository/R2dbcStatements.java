@@ -42,8 +42,8 @@ public final class R2dbcStatements {
      * 订阅时创建语句，按顺序绑定并读取驱动返回的更新行数。
      *
      * @param connection 当前事务的连接
-     * @param sql 参数化更新语句
-     * @param binder 按驱动索引绑定参数的操作
+     * @param sql        参数化更新语句
+     * @param binder     按驱动索引绑定参数的操作
      * @return 受影响行数
      */
     public static Mono<Long> execute(Connection connection, String sql, UnaryOperator<Statement> binder) {
