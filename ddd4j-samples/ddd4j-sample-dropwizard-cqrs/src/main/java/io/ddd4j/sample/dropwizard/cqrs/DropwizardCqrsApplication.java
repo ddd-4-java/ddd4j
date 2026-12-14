@@ -1,8 +1,8 @@
 package io.ddd4j.sample.dropwizard.cqrs;
 
-import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.Ddd4jBundle;
 import io.ddd4j.dropwizard.Ddd4jLogbackAccessRequestLogFactory;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.ddd4j.web.core.auth.AuthenticationMode;
@@ -18,6 +18,9 @@ import java.util.function.Consumer;
 
 /**
  * Dropwizard 四表商品交易及快照投影。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DropwizardCqrsApplication extends Application<DropwizardCqrsConfiguration> {
     /**

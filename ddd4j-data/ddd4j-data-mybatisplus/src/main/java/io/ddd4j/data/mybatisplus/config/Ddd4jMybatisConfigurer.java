@@ -18,6 +18,9 @@ import java.util.function.Predicate;
 
 /**
  * 框架中立的 MyBatis-Plus 增强链装配器；安全策略由应用显式提供。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jMybatisConfigurer {
     /**

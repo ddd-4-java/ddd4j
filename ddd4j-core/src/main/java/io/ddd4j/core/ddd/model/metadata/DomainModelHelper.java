@@ -146,6 +146,9 @@ public final class DomainModelHelper {
 
     /**
      * 按领域模型类型与持久化映射类型隔离的缓存键。
+     *
+     * @author ddd4j
+     * @since 2.0.x
      */
     private static final class ModelMappingKey {
         /**

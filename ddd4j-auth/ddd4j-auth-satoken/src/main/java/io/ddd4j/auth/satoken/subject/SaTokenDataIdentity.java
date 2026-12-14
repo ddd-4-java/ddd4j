@@ -35,6 +35,9 @@ import java.util.function.Function;
 
 /**
  * 令牌级的可信数据身份，只包含授权后的租户、应用、用户标识。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Slf4j
@@ -226,6 +229,9 @@ public final class SaTokenDataIdentity {
 
     /**
      * 将当前请求使用的 Sa-Token 登录逻辑、令牌和数据身份绑定在一起。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RequestBinding {
 

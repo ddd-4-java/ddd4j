@@ -14,22 +14,20 @@
  */
 package io.ddd4j.spring.repository.jpa;
 
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.orm.jpa.persistenceunit.ManagedClassNameFilter;
 
 /**
  * 集成测试引导应用（Task 7.2，H2 内存库 IT 用）。
  *
- * <p>刻意不使用 {@code @SpringBootApplication}：本模块不依赖 Boot 运行时，
- * 测试栈以最小装配组合出真实容器——自动配置（DataSource/JPA/事务管理）＋
- * {@code @EntityScan} 扫描 {@link ProjectionPositionEntity}，显式注册
- * {@link JpaProjectionPositionRepository}，Spring Data 仓储接口由 JpaRepositories
- * 自动配置从本类所在包向下发现 {@link SpringDataProjectionPositionRepository}
- * （与 {@code ddd4j-data-event-store-jpa} 的 TestApp 同款模式）。
+ * <p>实体扫描限定为 {@link ProjectionPositionEntity}，验证只使用检查点的应用无需注册事件实体。
+ * Spring Data 从 {@link SpringDataProjectionPositionRepository} 所在包发现接口，
+ * 再将代理注入显式声明的 {@link JpaProjectionPositionRepository}。
  *
  * <p>数据源由 {@code application-test.yml}（H2 内存库，MODE=PostgreSQL）提供。
  *
@@ -38,14 +36,25 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@EntityScan(basePackages = "io.ddd4j.data.projection.jpa")
+@EntityScan(basePackageClasses = ProjectionPositionEntity.class)
 @EnableJpaRepositories(basePackageClasses = SpringDataProjectionPositionRepository.class)
 class TestApp {
+
     /**
-     * 创建 <code>new JpaProjectionPositionRepository</code> 供当前测试路径调用。
+     * 将共用实体包的扫描结果限定在本测试使用的检查点实体。
      *
-     * @param repository 当前测试访问的仓储实例
-     * @return 当前测试使用的结果，取自 <code>new JpaProjectionPositionRepository(repository)</code>
+     * @return 仅接受检查点实体全名的过滤器
+     */
+    @Bean
+    ManagedClassNameFilter projectionEntityFilter() {
+        return ProjectionPositionEntity.class.getName()::equals;
+    }
+
+    /**
+     * 使用真实 Spring Data 代理组装检查点仓储。
+     *
+     * @param repository 投影位置的 Spring Data 仓储
+     * @return 显式注册的检查点适配器
      */
     @Bean
     JpaProjectionPositionRepository jpaProjectionPositionRepository(SpringDataProjectionPositionRepository repository) {

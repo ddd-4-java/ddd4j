@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * {@code Session.recover()} 和 JMS {@code Message.acknowledge()} 操作。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ActiveMQAcknowledgment implements Acknowledgment {
 
@@ -274,6 +275,9 @@ public class ActiveMQAcknowledgment implements Acknowledgment {
 
     /**
      * JMS IO 操作函数式接口，用于包装可能抛出 {@link JMSException} 的操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     private interface IoOperation {

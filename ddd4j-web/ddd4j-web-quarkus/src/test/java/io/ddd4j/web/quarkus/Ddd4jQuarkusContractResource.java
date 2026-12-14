@@ -14,10 +14,10 @@
  */
 package io.ddd4j.web.quarkus;
 
-import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.web.core.context.WebContextScope;
 import io.ddd4j.web.core.error.WebStatusException;
 import jakarta.ws.rs.*;
@@ -30,6 +30,9 @@ import java.util.NoSuchElementException;
 
 /**
  * 为 Quarkus 通用 Web 合同暴露可请求的 JAX-RS 资源。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/contract")
 @Produces(MediaType.APPLICATION_JSON)

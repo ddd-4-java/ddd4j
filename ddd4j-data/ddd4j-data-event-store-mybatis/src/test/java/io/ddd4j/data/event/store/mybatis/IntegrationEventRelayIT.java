@@ -14,31 +14,32 @@
  */
 package io.ddd4j.data.event.store.mybatis;
 
-import io.ddd4j.mq.integration.IntegrationEventRelay;
-import io.ddd4j.mq.integration.RelayCheckpointStore;
-import io.ddd4j.mq.integration.RelayBatchResult;
-
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxSender;
-import io.ddd4j.mq.integration.IntegrationEventEnvelope;
-import io.ddd4j.mq.integration.IntegrationEventMapper;
+import io.ddd4j.mq.integration.*;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 在 H2 事件流上验证 ACK 后推进与失败恢复。 */
+/**
+ * 在 H2 事件流上验证 ACK 后推进与失败恢复。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class IntegrationEventRelayIT {
+    /**
+     * 事件流中用于筛选订单聚合的类型标识。
+     */
     private static final String ORDER_TYPE = "Order";
     /**
      * Relay 发布的目标 Broker 地址。
@@ -57,6 +58,53 @@ class IntegrationEventRelayIT {
      */
     private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER =
             JsonMapper.builder().findAndAddModules().build();
+
+    /**
+     * 创建带独立流前缀的真实事件存储。
+     *
+     * @return 使用独立内存库的 SQL 事件存储
+     */
+    private static MybatisEventStore newStore() {
+        return new MybatisEventStore(TestDatabase.create("jdbc:h2:mem:relay_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1"));
+    }
+
+    /**
+     * 构造把所有领域事件都映射为集成事件的应侧 mapper。
+     *
+     * @return 稳定协议映射器
+     */
+    private static IntegrationEventMapper<DomainEvent<?>> matchingMapper() {
+        return event -> IntegrationEventEnvelope.builder()
+                .fromDomainEvent(event)
+                .eventType(EVENT_TYPE)
+                .schemaVersion(1)
+                .payload(MAPPER.createObjectNode().put("orderNo", "A-" + event.getEventId().asString()))
+                .build();
+    }
+
+    /**
+     * 构造跳过指定领域事件的应侧 mapper，模拟无匹配集成事件。
+     *
+     * @param unmatched 不映射的事件标识
+     * @return 返回 null 表示无匹配的映射器
+     */
+    private static IntegrationEventMapper<DomainEvent<?>> skippingMapper(String unmatched) {
+        return event -> {
+            if (Objects.equals(event.getEventId().asString(), unmatched)) {
+                return null;
+            }
+            return IntegrationEventEnvelope.builder()
+                    .fromDomainEvent(event)
+                    .eventType(EVENT_TYPE)
+                    .schemaVersion(1)
+                    .payload(MAPPER.createObjectNode().put("orderNo", "A-" + event.getEventId().asString()))
+                    .build();
+        };
+    }
+
+    /**
+     * 消息代理恢复后中继从 SQL 事件存储继续追赶。
+     */
     @Test
     void relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore() {
         MybatisEventStore store = newStore();
@@ -124,50 +172,10 @@ class IntegrationEventRelayIT {
     }
 
     /**
-     * 创建带独立流前缀的真实事件存储。
-     *
-     * @return 使用独立内存库的 SQL 事件存储
-     */
-    private static MybatisEventStore newStore() {
-        return new MybatisEventStore(TestDatabase.create("jdbc:h2:mem:relay_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1"));
-    }
-
-    /**
-     * 构造把所有领域事件都映射为集成事件的应侧 mapper。
-     *
-     * @return 稳定协议映射器
-     */
-    private static IntegrationEventMapper<DomainEvent<?>> matchingMapper() {
-        return event -> IntegrationEventEnvelope.builder()
-                .fromDomainEvent(event)
-                .eventType(EVENT_TYPE)
-                .schemaVersion(1)
-                .payload(MAPPER.createObjectNode().put("orderNo", "A-" + event.getEventId().asString()))
-                .build();
-    }
-
-    /**
-     * 构造跳过指定领域事件的应侧 mapper，模拟无匹配集成事件。
-     *
-     * @param unmatched 不映射的事件标识
-     * @return 返回 null 表示无匹配的映射器
-     */
-    private static IntegrationEventMapper<DomainEvent<?>> skippingMapper(String unmatched) {
-        return event -> {
-            if (Objects.equals(event.getEventId().asString(), unmatched)) {
-                return null;
-            }
-            return IntegrationEventEnvelope.builder()
-                    .fromDomainEvent(event)
-                    .eventType(EVENT_TYPE)
-                    .schemaVersion(1)
-                    .payload(MAPPER.createObjectNode().put("orderNo", "A-" + event.getEventId().asString()))
-                    .build();
-        };
-    }
-
-    /**
      * 记录投递尝试并可按 messageId 模拟失败或未知 ACK 的 fake Broker。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingBroker implements MQOutboxSender {
 
@@ -184,6 +192,11 @@ class IntegrationEventRelayIT {
          */
         private String failOnMessageId;
 
+        /**
+         * 记录代理收到的投递尝试并按消息标识模拟发送失败。
+         *
+         * @param record 待写入或投递的消息
+         */
         @Override
         public void send(MQOutboxRecord record) {
             attempts.add(record);
@@ -196,6 +209,9 @@ class IntegrationEventRelayIT {
 
     /**
      * 内存 checkpoint 存储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InMemoryCheckpointStore implements RelayCheckpointStore {
 
@@ -204,11 +220,21 @@ class IntegrationEventRelayIT {
          */
         private long position;
 
+        /**
+         * 读取中继恢复时应从何处继续。
+         *
+         * @return 下一个待处理的事件位置
+         */
         @Override
         public long load() {
             return position;
         }
 
+        /**
+         * 记录中继完成确认后的下一个读取位置。
+         *
+         * @param nextPosition 下次从事件存储读取的起点
+         */
         @Override
         public void save(long nextPosition) {
             this.position = nextPosition;

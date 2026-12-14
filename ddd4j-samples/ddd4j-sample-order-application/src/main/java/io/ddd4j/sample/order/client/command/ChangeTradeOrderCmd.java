@@ -5,6 +5,9 @@ import lombok.Value;
 
 /**
  * 交易订单已有状态的变更命令。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 public class ChangeTradeOrderCmd implements Command {
@@ -23,6 +26,9 @@ public class ChangeTradeOrderCmd implements Command {
 
     /**
      * 允许执行的订单状态迁移。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Action {
         /**

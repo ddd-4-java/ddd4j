@@ -9,6 +9,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 核对 Spring 认证主体登记器的优先级和 Bean 后处理行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SubjectRegistrarTest {
 

@@ -36,6 +36,7 @@ import java.lang.annotation.*;
  *
  * <p><b>使用示例</b></p>
  * <pre>{@code
+ *
  * @MQEventListener(topic = "order", tags = "paid")
  * public void onOrderPaid(OrderPaidEvent event) {
  *     // 消费 order.paid 的消息
@@ -48,6 +49,7 @@ import java.lang.annotation.*;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Documented
 @Target(ElementType.METHOD)

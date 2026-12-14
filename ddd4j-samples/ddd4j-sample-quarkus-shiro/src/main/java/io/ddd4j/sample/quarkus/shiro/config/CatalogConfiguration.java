@@ -9,6 +9,9 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * 从 Quarkus 配置读取数据库连接，注册共用的商品交易入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class CatalogConfiguration {

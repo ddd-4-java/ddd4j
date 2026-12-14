@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 验证业务异常包装外部失败时保留完整诊断原因。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BizExceptionCauseTest {
 

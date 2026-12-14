@@ -25,6 +25,9 @@ import java.util.function.Consumer;
 
 /**
  * 数据访问审计投影。操作由框架提供注册路由或处理方法，避免带入原始请求数据。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Slf4j

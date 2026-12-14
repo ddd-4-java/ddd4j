@@ -14,8 +14,6 @@
  */
 package io.ddd4j.web.helidon;
 
-import io.ddd4j.core.util.I18nKit;
-import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -25,6 +23,7 @@ import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.web.core.context.WebContextScope;
 import io.ddd4j.web.core.error.WebStatusException;
 import io.ddd4j.web.testkit.AbstractWebContractTest;
@@ -43,6 +42,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.*;
 
@@ -51,6 +51,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @HelidonTest
 @AddBean(Ddd4jHelidonWebContractTest.ContractApplication.class)
@@ -58,13 +61,6 @@ import static org.mockito.Mockito.when;
         + "/contract/context,/contract/idempotent,/contract/errors/**")
 @AddConfig(key = "ddd4j.web.idempotency.cache-name", value = "helidon-contract")
 class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
-
-    /** 验证请求的首选应答语言进入领域消息解析。 */
-    @Test
-    void resolvesPreferredRequestLanguage() throws Exception {
-        assertRequestLanguage();
-    }
-
 
     /**
      * 执行真实请求供公共 HTTP 合同断言使用的客户端。
@@ -75,6 +71,16 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
      */
     @Inject
     private WebTarget target;
+
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
 
     /**
      * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
@@ -124,6 +130,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
 
     /**
      * 将测试资源注册到实际运行容器的应用入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationPath("/")
     public static class ContractApplication extends Application {
@@ -145,6 +154,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
 
     /**
      * 向测试容器注册 <code>success()</code>、<code>publicEndpoint()</code>、<code>protectedEndpoint()</code>、<code>created()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Path("/contract")
     @Produces(MediaType.APPLICATION_JSON)
@@ -250,6 +262,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class HelidonContractClient implements WebContractClient {
 

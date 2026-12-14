@@ -32,14 +32,35 @@ import java.util.Objects;
  * <p>逐事件等待 Broker ACK 后才推进 checkpoint；无匹配事件直接推进；失败、未知 ACK
  * 或取消均不越过当前事件。ACK 后 checkpoint 保存前崩溃允许以相同 messageId 重发，
  * 由 Inbox 去重，不承诺事件源与 Broker 原子提交。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class R2dbcIntegrationEventRelay {
 
+    /**
+     * 按全局位置提供待转发事件的事件存储。
+     */
     private final AsyncEventStore eventStore;
+    /**
+     * 将领域事件转换为可对外发布的集成事件的映射器。
+     */
     private final IntegrationEventMapper<DomainEvent<?>> mapper;
+    /**
+     * 将消息交给代理并接收发布确认的发送器。
+     */
     private final ReactiveIntegrationEventSender sender;
+    /**
+     * 保存中继下次读取位置的检查点仓储。
+     */
     private final ReactiveRelayCheckpointStore checkpointStore;
+    /**
+     * 集成消息发送的目标地址。
+     */
     private final String destination;
+    /**
+     * 将集成事件封装为待发送记录的映射器。
+     */
     private final IntegrationEventOutboxMapper outboxMapper;
 
     /**

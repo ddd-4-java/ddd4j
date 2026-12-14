@@ -30,11 +30,16 @@ import java.util.Objects;
 
 /**
  * 提供 Helidon 示例的令牌签发接口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/api")
 @Produces(MediaType.APPLICATION_JSON)
 public class HelidonTokenResource {
     /**
+     * 为指定演示账号签发登录令牌。
+     *
      * @param userId 演示用户标识
      * @return 登录令牌响应
      */
@@ -46,6 +51,9 @@ public class HelidonTokenResource {
 
     /**
      * 登录令牌响应。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class TokenResponse {
 
@@ -60,6 +68,8 @@ public class HelidonTokenResource {
         private final String token;
 
         /**
+         * 将已签发的会话令牌包装为登录响应。
+         *
          * @param token 登录令牌
          */
         @JsonCreator()
@@ -68,6 +78,8 @@ public class HelidonTokenResource {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌
          */
         @JsonProperty("token")
@@ -76,6 +88,8 @@ public class HelidonTokenResource {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌，供 JSON-B 按 Bean 属性序列化
          */
         @JsonbProperty("token")

@@ -21,6 +21,7 @@ import lombok.Getter;
  * 钉钉群机器人 {@link Sender} 适配器。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class DingTalkRobotSender implements Sender {
@@ -31,6 +32,8 @@ public class DingTalkRobotSender implements Sender {
     private final DingTalkClient client;
 
     /**
+     * 配置钉钉机器人发送凭据。
+     *
      * @param accessToken 钉钉机器人 access_token
      * @param secret      钉钉机器人加签密钥
      */

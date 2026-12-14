@@ -14,11 +14,11 @@
  */
 package io.ddd4j.data.event.store.panache;
 
-import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.cfg.Configuration;
@@ -37,6 +37,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * PostgreSQL 容器轨：验证 Panache EventStore 的共享 TEXT schema 与事件往返。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class PanacheEventStorePostgresIT {
@@ -119,6 +122,9 @@ class PanacheEventStorePostgresIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class TestAggregateRootId implements AggregateRootId {
 
@@ -232,6 +238,9 @@ class PanacheEventStorePostgresIT {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 

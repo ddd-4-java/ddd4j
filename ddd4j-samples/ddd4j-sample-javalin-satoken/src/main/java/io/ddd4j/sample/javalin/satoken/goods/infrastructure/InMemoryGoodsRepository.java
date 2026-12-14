@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
  * <p>Javalin 运行时由应用入口手动装配仓储。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryGoodsRepository implements GoodsRepository, Repository<Goods, Long> {
 

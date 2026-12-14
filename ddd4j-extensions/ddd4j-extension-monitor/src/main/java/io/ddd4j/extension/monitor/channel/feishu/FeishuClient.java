@@ -37,6 +37,7 @@ import java.time.Duration;
  * <p>本类只暴露 {@link #send(String)} —— 由 {@link FeishuRobotSender} 构造符合飞书协议的 message 后回调。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### DDD4j-MONITOR : FeishuClient ###")
 public class FeishuClient {
@@ -75,6 +76,8 @@ public class FeishuClient {
     }
 
     /**
+     * 获取配置的 webhook 完整 URL。
+     *
      * @return 配置的 webhook 完整 URL
      */
     public String webhookUrl() {
@@ -82,6 +85,8 @@ public class FeishuClient {
     }
 
     /**
+     * 获取配置的加签密钥。
+     *
      * @return 配置的加签密钥（无则为空字符串）
      */
     public String secret() {

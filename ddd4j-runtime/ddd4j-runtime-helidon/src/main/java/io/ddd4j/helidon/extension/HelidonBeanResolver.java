@@ -32,9 +32,15 @@ import java.util.Set;
 /**
  * 每个 Helidon 扩展实例独占的 CDI 引用集合。查找时合并裸类型与泛型候选，
  * 返回容器代理，并把已取得的上下文留给扩展在启动失败或关闭时释放。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class HelidonBeanResolver {
 
+    /**
+     * 容器关闭时需要释放的 CDI 创建上下文。
+     */
     private final List<CreationalContext<?>> references = new ArrayList<>();
 
     /**
@@ -140,7 +146,7 @@ final class HelidonBeanResolver {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     <T> T projectionBean(BeanManager beanManager, Type lookupType, Class<T> type,
-                                 Class<?> rejectedImplementation) {
+                         Class<?> rejectedImplementation) {
         Set<Bean<?>> beans = candidates(beanManager, type, lookupType);
         if (beans.isEmpty()) {
             return null;

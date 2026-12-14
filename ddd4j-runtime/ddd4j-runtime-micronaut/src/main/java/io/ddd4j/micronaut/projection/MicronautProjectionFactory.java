@@ -14,9 +14,8 @@
  */
 package io.ddd4j.micronaut.projection;
 
-import io.ddd4j.micronaut.scheduler.MicronautProjectionScheduler;
-
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.micronaut.scheduler.MicronautProjectionScheduler;
 import io.micronaut.context.BeanContext;
 import io.micronaut.context.annotation.Bean;
 import io.micronaut.context.annotation.Factory;
@@ -25,6 +24,9 @@ import jakarta.inject.Singleton;
 
 /**
  * 显式持久投影接线；不在基础模式装配事件源、存储或后台任务。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Factory
 @Requires(property = MicronautProjectionViewManager.ENABLED, value = "true")

@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过反射锁定 Sa-Token 集成公开的令牌负载字段名称。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaConstantsTest {
 

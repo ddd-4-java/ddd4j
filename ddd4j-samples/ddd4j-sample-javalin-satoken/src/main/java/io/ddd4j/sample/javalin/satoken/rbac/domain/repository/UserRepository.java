@@ -24,6 +24,7 @@ import java.util.Optional;
  * 用户仓储接口（RBAC）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface UserRepository extends Repository<User, String> {
 

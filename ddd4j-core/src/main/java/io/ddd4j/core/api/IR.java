@@ -23,6 +23,7 @@ import java.util.Objects;
  * 统一接口响应，标准的响应数据结构
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface IR extends Serializable {
 

@@ -20,6 +20,7 @@ import lombok.Data;
  * 企业微信群机器人配置属性。was {@code QiWeiProperties} 命名约定。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class WeComProperties {

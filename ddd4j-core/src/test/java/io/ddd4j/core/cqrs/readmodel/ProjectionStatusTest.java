@@ -28,12 +28,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link ProjectionStatus} 值对象契约测试 + {@link ViewManager#getProjectionStatus(String)} 默认行为测试。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("ProjectionStatus")
 class ProjectionStatusTest {
 
     /**
      * 覆盖 <code>值对象构造与校验</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("值对象构造与校验")
@@ -102,6 +106,9 @@ class ProjectionStatusTest {
 
     /**
      * 覆盖 <code>baseline 工厂方法</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("baseline 工厂方法")
@@ -135,6 +142,9 @@ class ProjectionStatusTest {
 
     /**
      * 覆盖 <code>不可变性与 equals/hashCode</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("不可变性与 equals/hashCode")
@@ -167,6 +177,9 @@ class ProjectionStatusTest {
 
     /**
      * 覆盖 <code>ViewManager.getProjectionStatus() 默认行为</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("ViewManager.getProjectionStatus() 默认行为")

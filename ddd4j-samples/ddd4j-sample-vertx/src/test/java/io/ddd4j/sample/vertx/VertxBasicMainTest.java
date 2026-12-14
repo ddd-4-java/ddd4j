@@ -31,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证默认 Vert.x 应用真实 HTTP 行为和资源关闭顺序。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class VertxBasicMainTest {

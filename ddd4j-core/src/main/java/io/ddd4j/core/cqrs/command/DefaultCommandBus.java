@@ -15,6 +15,7 @@
 package io.ddd4j.core.cqrs.command;
 
 import io.ddd4j.core.api.R;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -39,6 +40,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code super(...)} 调用之前</b>（不可用容器延迟回调（如
  * {@code SmartInitializingSingleton}）注册）。为此本类自 2.0.x 起不再
  * {@code final}：仅放开继承组装点，快照语义与路由逻辑不变。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class DefaultCommandBus implements CommandBus {

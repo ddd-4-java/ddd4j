@@ -41,6 +41,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsApplicationService {
 
@@ -54,6 +55,8 @@ public class GoodsApplicationService {
     private final GoodsRepository repository;
 
     /**
+     * 将商品操作绑定到宿主提供的仓储。
+     *
      * @param repository 商品仓储
      */
     public GoodsApplicationService(GoodsRepository repository) {

@@ -35,6 +35,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>Ddd4jBundle</code> 在<code>constructor</code>、<code>run</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class Ddd4jBundleTest {
@@ -107,6 +110,9 @@ class Ddd4jBundleTest {
 
     /**
      * 提供运行 HTTP 合同测试所需的配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestConfiguration extends Configuration {
     }

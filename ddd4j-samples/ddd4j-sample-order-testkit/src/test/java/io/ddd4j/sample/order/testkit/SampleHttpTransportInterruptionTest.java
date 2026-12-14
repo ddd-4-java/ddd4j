@@ -1,7 +1,7 @@
 package io.ddd4j.sample.order.testkit;
 
-import io.ddd4j.kit.lang.StrKit;
 import com.sun.net.httpserver.HttpServer;
+import io.ddd4j.kit.lang.StrKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 真实 HTTP 调用在中断前后保持原生异常与线程标记。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleHttpTransportInterruptionTest {
     /**
@@ -127,7 +130,11 @@ class SampleHttpTransportInterruptionTest {
         }
     }
 
-    /** 验证已接收响应头、正文尚未写出时仍保留原始中断原因和线程标记。 */
+    /**
+     * 验证已接收响应头、正文尚未写出时仍保留原始中断原因和线程标记。
+     *
+     * @throws Exception 启动本地服务或等待请求线程退出失败时
+     */
     @Test
     void interruptPreservesCauseWhileReadingResponseBody() throws Exception {
         CountDownLatch headersSent = new CountDownLatch(1);

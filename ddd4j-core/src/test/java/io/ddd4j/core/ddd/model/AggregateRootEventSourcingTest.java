@@ -165,6 +165,9 @@ class AggregateRootEventSourcingTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static final class Order extends AggregateRoot<String> {
         /**
@@ -261,6 +264,9 @@ class AggregateRootEventSourcingTest {
 
     /**
      * 表示订单创建的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static final class OrderCreated extends DomainEvent<OrderId> {
         /**
@@ -282,6 +288,9 @@ class AggregateRootEventSourcingTest {
 
     /**
      * 表示订单完成付款的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static final class OrderPaid extends DomainEvent<OrderId> {
         /**
@@ -303,6 +312,9 @@ class AggregateRootEventSourcingTest {
 
     /**
      * 表示订单已经发运的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static final class OrderShipped extends DomainEvent<OrderId> {
         /**
@@ -317,6 +329,9 @@ class AggregateRootEventSourcingTest {
 
     /**
      * 订单测试聚合的标识类型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static final class OrderId implements AggregateRootId {
 
@@ -407,6 +422,9 @@ class AggregateRootEventSourcingTest {
 
     /**
      * 测试订单聚合的实体类型标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static final class OrderEntityType implements EntityType {
         /**

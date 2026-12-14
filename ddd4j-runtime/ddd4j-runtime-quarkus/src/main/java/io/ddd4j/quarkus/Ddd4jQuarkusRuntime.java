@@ -29,6 +29,9 @@ import java.util.Objects;
 
 /**
  * Quarkus CDI 生命周期使用的 ddd4j 全局 SPI 注册作用域。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jQuarkusRuntime implements AutoCloseable {
 
@@ -103,6 +106,8 @@ public final class Ddd4jQuarkusRuntime implements AutoCloseable {
     }
 
     /**
+     * 获取运行时就绪状态注册表。
+     *
      * @return 运行时就绪状态注册表
      */
     public RuntimeReadinessRegistry readiness() {

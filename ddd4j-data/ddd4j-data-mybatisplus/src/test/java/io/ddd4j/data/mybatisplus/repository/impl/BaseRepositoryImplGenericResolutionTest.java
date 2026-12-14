@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>repository.modelType()</code>、<code>repository.persistenceType()</code>、<code>repository.queryType()</code> 验证 <code>BaseRepositoryImplGenericResolution</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BaseRepositoryImplGenericResolutionTest {
 
@@ -26,12 +29,18 @@ class BaseRepositoryImplGenericResolutionTest {
 
     /**
      * 替代数据库 Mapper，供仓储测试检查 CRUD 调用和映射结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface TestMapper extends BaseMapper<TestPo> {
     }
 
     /**
      * 实现 <code>BaseRepositoryImpl</code>，供测试调用 <code>modelType()</code>、<code>persistenceType()</code>、<code>queryType()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestRepository extends BaseRepositoryImpl<
             TestMapper, TestAggregate, TestPo, TestQuery, Long> {
@@ -65,6 +74,9 @@ class BaseRepositoryImplGenericResolutionTest {
 
     /**
      * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestAggregate extends AggregateRoot<Long> {
         /**
@@ -80,6 +92,9 @@ class BaseRepositoryImplGenericResolutionTest {
 
     /**
      * 将 <code>id</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestPo {
         /**
@@ -108,6 +123,9 @@ class BaseRepositoryImplGenericResolutionTest {
 
     /**
      * 用于控制查询条件或路由类型的测试查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestQuery extends Query<TestAggregate> {
     }

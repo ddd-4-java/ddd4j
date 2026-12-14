@@ -29,6 +29,7 @@ import java.util.UUID;
  * 连接/认证/命名空间等通用字段继承自 {@link MQProperties}，本类仅保留 broker 专属字段。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

@@ -1,7 +1,7 @@
 package io.ddd4j.spring.repository.jpa;
 
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -15,6 +15,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>JpaProjectionPositionRepository</code> 在<code>findAll</code>、<code>incrementByReportsTheStream</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaProjectionPositionRepositoryTest {
 

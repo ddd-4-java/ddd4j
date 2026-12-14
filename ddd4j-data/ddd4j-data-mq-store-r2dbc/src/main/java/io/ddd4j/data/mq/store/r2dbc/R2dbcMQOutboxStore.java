@@ -14,11 +14,11 @@
  */
 package io.ddd4j.data.mq.store.r2dbc;
 
-import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
-import io.ddd4j.data.r2dbc.repository.R2dbcStore;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import io.ddd4j.data.r2dbc.repository.R2dbcStore;
+import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
@@ -44,13 +44,25 @@ import java.util.function.UnaryOperator;
  *
  * <p>{@link #append(Connection, MQOutboxRecord)} 使用调用方已开启事务的连接；
  * 其余方法各自使用独立短事务，不在业务事务内等待 Broker。生产代码不使用 {@code block()}。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class R2dbcMQOutboxStore extends R2dbcStore {
 
+    /**
+     * 读取发件箱快照所需的列清单。
+     */
     private static final String SELECT_COLUMNS = "msg_id, destination, message_body, message_headers, status, "
             + "next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time";
 
+    /**
+     * 管理独立响应式事务与连接释放的执行器。
+     */
     private final R2dbcTransactions transactions;
+    /**
+     * 处理事件或消息头 JSON 的映射器。
+     */
     private final ObjectMapper objectMapper;
 
     /**
@@ -74,6 +86,19 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
     }
 
     /**
+     * 绑定参数并执行一条更新语句。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param sql        要执行的参数化语句
+     * @param binder     负责绑定语句参数的回调
+     * @return 数据库报告的影响行数
+     */
+    private static Mono<Long> execute(Connection connection, String sql, UnaryOperator<Statement> binder) {
+        return Mono.from(binder.apply(connection.createStatement(sql)).execute())
+                .flatMap(result -> Mono.from(result.getRowsUpdated()));
+    }
+
+    /**
      * 在调用方业务事务中追加待投递记录。
      *
      * @param connection 已开启业务事务的连接，调用方负责提交或回滚
@@ -86,8 +111,8 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
         return Mono.defer(() -> {
             requireTransaction(connection, "append requires an active business transaction");
             return execute(connection, "insert into ddd4j_mq_outbox (msg_id, destination, message_body, message_headers, "
-                            + "status, next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time, tenant_id) "
-                            + "values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)", statement -> {
+                    + "status, next_retry_time, lease_owner, lease_expire_time, attempt_count, error_msg, published_time, tenant_id) "
+                    + "values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)", statement -> {
                 statement.bind(0, record.messageId())
                         .bind(1, record.destination())
                         .bind(2, record.payload())
@@ -181,16 +206,16 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
                             where msg_id=$4 and deleted=0 and lease_owner=$5 and status=$6
                               and lease_expire_time>=$7 and attempt_count=$8
                             """, statement -> {
-                                statement.bind(0, nextStatus.code())
-                                        .bind(1, nextAvailableAt.atOffset(java.time.ZoneOffset.UTC))
-                                        .bind(3, messageId)
-                                        .bind(4, leaseOwner)
-                                        .bind(5, MQOutboxStatus.LEASED.code())
-                                        .bind(6, failedAt.atOffset(java.time.ZoneOffset.UTC))
-                                        .bind(7, attempts);
-                                bindNullable(statement, 2, lastError, String.class);
-                                return statement;
-                            }).map(updated -> updated == 1L);
+                        statement.bind(0, nextStatus.code())
+                                .bind(1, nextAvailableAt.atOffset(java.time.ZoneOffset.UTC))
+                                .bind(3, messageId)
+                                .bind(4, leaseOwner)
+                                .bind(5, MQOutboxStatus.LEASED.code())
+                                .bind(6, failedAt.atOffset(java.time.ZoneOffset.UTC))
+                                .bind(7, attempts);
+                        bindNullable(statement, 2, lastError, String.class);
+                        return statement;
+                    }).map(updated -> updated == 1L);
                 })
                 .defaultIfEmpty(false));
     }
@@ -215,19 +240,37 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
                 .map(updated -> updated == 1L));
     }
 
+    /**
+     * 按本轮领取上限筛选可尝试领取的消息。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param now        当前操作的时间基准
+     * @param limit      本次最多读取的记录数
+     * @return 尚需逐条竞争租约的候选消息标识
+     */
     private Mono<List<String>> candidateIds(Connection connection, Instant now, int limit) {
         return Flux.from(connection.createStatement("select msg_id from ddd4j_mq_outbox "
-                        + "where deleted=0 and next_retry_time<=$1 and (status=$2 or (status=$3 and lease_expire_time<$1)) "
-                        + "order by next_retry_time, msg_id limit $4")
-                .bind(0, now.atOffset(java.time.ZoneOffset.UTC))
-                .bind(1, MQOutboxStatus.PENDING.code())
-                .bind(2, MQOutboxStatus.LEASED.code())
-                .bind(3, limit)
-                .execute())
+                                + "where deleted=0 and next_retry_time<=$1 and (status=$2 or (status=$3 and lease_expire_time<$1)) "
+                                + "order by next_retry_time, msg_id limit $4")
+                        .bind(0, now.atOffset(java.time.ZoneOffset.UTC))
+                        .bind(1, MQOutboxStatus.PENDING.code())
+                        .bind(2, MQOutboxStatus.LEASED.code())
+                        .bind(3, limit)
+                        .execute())
                 .flatMap(result -> result.map((row, metadata) -> row.get(0, String.class)))
                 .collectList();
     }
 
+    /**
+     * 以条件更新竞争单条消息的投递租约。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param messageId  全局消息标识
+     * @param leaseOwner 本轮派发的租约持有者
+     * @param now        当前操作的时间基准
+     * @param policy     本次投递使用的租约和重试策略
+     * @return 领取成功时发出消息，未取得租约时为空
+     */
     private Mono<MQOutboxRecord> claimOne(Connection connection, String messageId, String leaseOwner,
                                           Instant now, MQDeliveryPolicy policy) {
         Instant leaseUntil = now.plus(policy.leaseDuration());
@@ -248,25 +291,47 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
                 .flatMap(updated -> updated == 1L ? find(connection, messageId) : Mono.empty());
     }
 
+    /**
+     * 按消息标识和有效租约读取尝试次数。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param messageId  全局消息标识
+     * @param leaseOwner 本轮派发的租约持有者
+     * @param now        当前操作的时间基准
+     * @return 与当前租约匹配的尝试次数
+     */
     private Mono<Integer> currentAttempts(Connection connection, String messageId, String leaseOwner, Instant now) {
         return Mono.from(connection.createStatement("select attempt_count from ddd4j_mq_outbox where msg_id=$1 "
-                        + "and deleted=0 and lease_owner=$2 and status=$3 and lease_expire_time>=$4")
-                .bind(0, messageId)
-                .bind(1, leaseOwner)
-                .bind(2, MQOutboxStatus.LEASED.code())
-                .bind(3, now.atOffset(java.time.ZoneOffset.UTC))
-                .execute())
+                                + "and deleted=0 and lease_owner=$2 and status=$3 and lease_expire_time>=$4")
+                        .bind(0, messageId)
+                        .bind(1, leaseOwner)
+                        .bind(2, MQOutboxStatus.LEASED.code())
+                        .bind(3, now.atOffset(java.time.ZoneOffset.UTC))
+                        .execute())
                 .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, Integer.class))));
     }
 
+    /**
+     * 按全局消息标识回读发件箱记录。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param messageId  全局消息标识
+     * @return 对应的消息记录，未找到时为空
+     */
     private Mono<MQOutboxRecord> find(Connection connection, String messageId) {
         return Mono.from(connection.createStatement("select " + SELECT_COLUMNS
-                        + " from ddd4j_mq_outbox where msg_id=$1")
-                .bind(0, messageId)
-                .execute())
+                                + " from ddd4j_mq_outbox where msg_id=$1")
+                        .bind(0, messageId)
+                        .execute())
                 .flatMap(result -> Mono.from(result.map((row, metadata) -> toRecord(row))));
     }
 
+    /**
+     * 从持久化数据恢复消息和投递状态。
+     *
+     * @param row 待映射的数据行
+     * @return 包含消息头与租约信息的发件箱记录
+     */
     private MQOutboxRecord toRecord(Row row) {
         return new MQOutboxRecord(
                 row.get("msg_id", String.class),
@@ -282,11 +347,24 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
                 instant(row, "published_time"));
     }
 
+    /**
+     * 将结果行的时间列转换为时间点。
+     *
+     * @param row    待映射的数据行
+     * @param column 持久化列名
+     * @return 指定列对应的时间点
+     */
     private Instant instant(Row row, String column) {
         OffsetDateTime value = row.get(column, OffsetDateTime.class);
         return Objects.isNull(value) ? null : value.toInstant();
     }
 
+    /**
+     * 将消息头序列化到发件箱列。
+     *
+     * @param headers 消息头键值对
+     * @return 消息头的 JSON 表示
+     */
     private String writeHeaders(Map<String, String> headers) {
         try {
             return objectMapper.writeValueAsString(headers);
@@ -295,6 +373,12 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
         }
     }
 
+    /**
+     * 解析发件箱中保存的消息头。
+     *
+     * @param headers 消息头的 JSON 文本
+     * @return 供消息发送端使用的键值对
+     */
     private Map<String, String> readHeaders(String headers) {
         try {
             return objectMapper.readValue(headers,
@@ -302,10 +386,5 @@ public final class R2dbcMQOutboxStore extends R2dbcStore {
         } catch (JsonProcessingException exception) {
             throw new IllegalArgumentException("Cannot deserialize Outbox headers", exception);
         }
-    }
-
-    private static Mono<Long> execute(Connection connection, String sql, UnaryOperator<Statement> binder) {
-        return Mono.from(binder.apply(connection.createStatement(sql)).execute())
-                .flatMap(result -> Mono.from(result.getRowsUpdated()));
     }
 }

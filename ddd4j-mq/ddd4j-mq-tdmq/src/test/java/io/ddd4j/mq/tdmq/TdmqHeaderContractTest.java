@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>TdmqHeaderContract</code> 在 <code>inMemoryRoute</code>、<code>legacyPublisher</code>、<code>injectedMetadataPublisher</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TdmqHeaderContractTest {
 
@@ -164,6 +167,9 @@ class TdmqHeaderContractTest {
 
     /**
      * 将 <code>event</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Probe {
         /**

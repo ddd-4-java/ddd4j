@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * 通过 <code>error.status()</code>、<code>error.code()</code>、<code>error.message()</code> 验证 <code>WebError</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebErrorTest {
 

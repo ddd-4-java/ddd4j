@@ -24,6 +24,7 @@ import java.net.URL;
 /**
  * 国际化资源基名处理器：从资源路径中截取 {@code i18n} 片段并拼接基名。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public class I18nResourceBasenameHandler implements ResourceBasenameHandler {

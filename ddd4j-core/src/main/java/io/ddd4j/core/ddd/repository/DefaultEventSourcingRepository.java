@@ -179,7 +179,7 @@ public class DefaultEventSourcingRepository<M extends AggregateRoot<ID>, ID exte
      * 记录当前聚合实例的持久化版本，其他同 ID 实例保持自己的版本。
      *
      * @param aggregate 当前加载或保存的聚合
-     * @param version 已成功读取或追加的版本
+     * @param version   已成功读取或追加的版本
      */
     private void trackVersion(M aggregate, long version) {
         discardCollectedAggregates();
@@ -193,35 +193,6 @@ public class DefaultEventSourcingRepository<M extends AggregateRoot<ID>, ID exte
         Reference<? extends M> reference;
         while (Objects.nonNull(reference = collectedAggregates.poll())) {
             trackedVersions.remove(reference);
-        }
-    }
-
-    /**
-     * 聚合版本索引使用的弱引用键；领域 equals/hashCode 不能合并不同加载实例。
-     *
-     * @param <T> 聚合类型
-     */
-    private static final class AggregateReference<T> extends WeakReference<T> {
-        private final int identityHashCode;
-
-        private AggregateReference(T aggregate, ReferenceQueue<T> queue) {
-            super(aggregate, queue);
-            identityHashCode = System.identityHashCode(aggregate);
-        }
-
-        @Override
-        public int hashCode() {
-            return identityHashCode;
-        }
-
-        @Override
-        public boolean equals(Object other) {
-            if (this == other) {
-                return true;
-            }
-            T aggregate = get();
-            return Objects.nonNull(aggregate) && other instanceof AggregateReference<?>
-                    && aggregate == ((AggregateReference<?>) other).get();
         }
     }
 
@@ -288,5 +259,56 @@ public class DefaultEventSourcingRepository<M extends AggregateRoot<ID>, ID exte
     private AggregateRootId resolve(ID aggregateId) {
         return Objects.requireNonNull(idAdapter.apply(aggregateId),
                 "idAdapter must not return null for id: " + aggregateId);
+    }
+
+    /**
+     * 聚合版本索引使用的弱引用键；领域 equals/hashCode 不能合并不同加载实例。
+     *
+     * @param <T> 聚合类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
+     */
+    private static final class AggregateReference<T> extends WeakReference<T> {
+        /**
+         * 创建弱引用时保存的对象身份哈希，回收后仍可用于定位引用。
+         */
+        private final int identityHashCode;
+
+        /**
+         * 弱引用聚合并缓存对象身份哈希，以便回收后仍能从索引中移除。
+         *
+         * @param aggregate 本次操作的领域聚合
+         * @param queue     接收已被回收的聚合引用的队列
+         */
+        private AggregateReference(T aggregate, ReferenceQueue<T> queue) {
+            super(aggregate, queue);
+            identityHashCode = System.identityHashCode(aggregate);
+        }
+
+        /**
+         * 读取建立引用时保留的对象身份哈希。
+         *
+         * @return 不会因聚合回收而变化的哈希值
+         */
+        @Override
+        public int hashCode() {
+            return identityHashCode;
+        }
+
+        /**
+         * 按被引用的聚合实例比较，避免合并标识相同的不同加载实例。
+         *
+         * @param other 用于比较的对象
+         * @return 引用相同或仍指向同一实例时为 {@code true}
+         */
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            T aggregate = get();
+            return Objects.nonNull(aggregate) && other instanceof AggregateReference<?>
+                    && aggregate == ((AggregateReference<?>) other).get();
+        }
     }
 }

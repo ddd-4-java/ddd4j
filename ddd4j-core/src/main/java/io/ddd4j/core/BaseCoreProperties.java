@@ -20,6 +20,7 @@ import lombok.Data;
  * 核心模块配置项（绑定由上层 Boot 或 {@code @Value} 完成）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class BaseCoreProperties {

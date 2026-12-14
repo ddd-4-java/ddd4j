@@ -22,6 +22,7 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>注册 {@link LicenseVerify} Bean：容器启动时安装许可证，容器关闭时卸载许可证。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)

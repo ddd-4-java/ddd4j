@@ -31,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link MicrometerProjectionMetrics} 测试。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("MicrometerProjectionMetrics")
 class MicrometerProjectionMetricsTest {
@@ -64,6 +65,9 @@ class MicrometerProjectionMetricsTest {
 
     /**
      * 覆盖 <code>onRunCompleted</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunCompleted")
@@ -132,6 +136,9 @@ class MicrometerProjectionMetricsTest {
 
     /**
      * 覆盖 <code>onRunFailed</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunFailed")
@@ -170,6 +177,9 @@ class MicrometerProjectionMetricsTest {
 
     /**
      * 覆盖 <code>onRunStarted</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunStarted")

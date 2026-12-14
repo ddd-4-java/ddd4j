@@ -23,6 +23,9 @@ import java.util.*;
  *
  * <p>This class intentionally avoids the former Spring Boot starter enum while
  * keeping the methods used by existing region templates.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RegionEnum implements Comparable<RegionEnum> {
 

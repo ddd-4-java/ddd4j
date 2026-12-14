@@ -27,6 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Verifies the shared Feishu post-message contract across the three JDK lines.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class FeishuRobotSenderContractTest {
 

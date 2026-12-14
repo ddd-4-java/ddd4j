@@ -25,6 +25,9 @@ import java.util.Objects;
 
 /**
  * HTTP 请求在 ddd4j 内部的框架无关表示。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebRequestContext {
 
@@ -127,6 +130,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取请求标识。
+     *
      * @return 请求标识
      */
     public String requestId() {
@@ -134,6 +139,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取追踪标识。
+     *
      * @return 追踪标识
      */
     public String traceId() {
@@ -141,6 +148,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取租户标识。
+     *
      * @return 租户标识
      */
     public String tenantId() {
@@ -148,6 +157,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 将宿主授权异常映射为禁止访问响应。
+     *
      * @return 授权头
      */
     public String authorization() {
@@ -155,6 +166,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取语言区域。
+     *
      * @return 语言区域
      */
     public Locale locale() {
@@ -162,6 +175,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取客户端 IP。
+     *
      * @return 客户端 IP
      */
     public String clientIp() {
@@ -169,6 +184,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取 HTTP 方法。
+     *
      * @return HTTP 方法
      */
     public String method() {
@@ -176,6 +193,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取请求路径。
+     *
      * @return 请求路径
      */
     public String path() {
@@ -202,6 +221,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取请求标识。
+     *
      * @return 请求标识
      */
     public String getRequestId() {
@@ -209,6 +230,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取追踪标识。
+     *
      * @return 追踪标识
      */
     public String getTraceId() {
@@ -216,6 +239,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取租户标识。
+     *
      * @return 租户标识
      */
     public String getTenantId() {
@@ -223,6 +248,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取授权头。
+     *
      * @return 授权头
      */
     public String getAuthorization() {
@@ -230,6 +257,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取语言区域。
+     *
      * @return 语言区域
      */
     public Locale getLocale() {
@@ -237,6 +266,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取客户端 IP。
+     *
      * @return 客户端 IP
      */
     public String getClientIp() {
@@ -244,6 +275,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取 HTTP 方法。
+     *
      * @return HTTP 方法
      */
     public String getMethod() {
@@ -251,6 +284,8 @@ public final class WebRequestContext {
     }
 
     /**
+     * 获取请求路径。
+     *
      * @return 请求路径
      */
     public String getPath() {

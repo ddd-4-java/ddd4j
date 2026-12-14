@@ -22,6 +22,7 @@ import io.ddd4j.data.crypto.enums.SymmetricAlgorithmType;
  * 请求内容的传输机密性和完整性所需的加解密策略
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface CryptoStrategy {
 

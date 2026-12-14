@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>delegate.addMessage()</code>、<code>LocaleContextHolder.getLocaleContext()</code>、<code>LocaleContextHolder.setLocale()</code> 验证 <code>SpringI18nProviderContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringI18nProviderContractTest {
 

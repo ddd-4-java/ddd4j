@@ -28,6 +28,9 @@ import java.util.Set;
 
 /**
  * 共享 Order 业务内核的 Helidon MP JAX-RS 应用声明。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationPath("/")
 public class HelidonOrderApplication extends Application {

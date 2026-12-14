@@ -25,6 +25,9 @@ import java.util.Objects;
 
 /**
  * Stable HTTP representation that keeps the domain model independent of JSON concerns.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class GoodsResponse {
 
@@ -74,6 +77,8 @@ public final class GoodsResponse {
     private final LocalDateTime updateTime;
 
     /**
+     * 从商品的对外可见属性构造 HTTP 响应。
+     *
      * @param id         商品标识
      * @param code       商品编码
      * @param name       商品名称
@@ -96,6 +101,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 将商品领域对象转换为 HTTP 响应。
+     *
      * @param goods 商品领域对象
      * @return 商品 HTTP 响应
      */
@@ -105,6 +112,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品标识。
+     *
      * @return 商品标识
      */
     @JsonProperty("id")
@@ -113,6 +122,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品编码。
+     *
      * @return 商品编码
      */
     @JsonProperty("code")
@@ -121,6 +132,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品名称。
+     *
      * @return 商品名称
      */
     @JsonProperty("name")
@@ -129,6 +142,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品价格。
+     *
      * @return 商品价格
      */
     @JsonProperty("price")
@@ -137,6 +152,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取库存数量。
+     *
      * @return 库存数量
      */
     @JsonProperty("stock")
@@ -145,6 +162,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品状态。
+     *
      * @return 商品状态
      */
     @JsonProperty("status")
@@ -153,6 +172,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取创建时间。
+     *
      * @return 创建时间
      */
     @JsonProperty("createTime")
@@ -161,6 +182,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取更新时间。
+     *
      * @return 更新时间
      */
     @JsonProperty("updateTime")

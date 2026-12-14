@@ -27,6 +27,7 @@ import java.util.concurrent.ConcurrentMap;
  * 内存版角色仓储（演示用）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryRoleRepository implements RoleRepository {
 
@@ -142,6 +143,9 @@ public class InMemoryRoleRepository implements RoleRepository {
 
     /**
      * 角色内部持久化行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class RoleRow {
 

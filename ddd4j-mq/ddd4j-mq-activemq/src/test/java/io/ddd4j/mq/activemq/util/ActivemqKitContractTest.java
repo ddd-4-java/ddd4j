@@ -24,6 +24,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * JMS 目的地和消息提取在三条 JDK 发布线保持相同契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ActivemqKitContractTest {
 

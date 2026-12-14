@@ -41,6 +41,7 @@ import io.ddd4j.sample.javalin.satoken.rbac.web.AuthorizationController;
  * 仅路由层（Controller）采用 Javalin {@link io.javalin.apibuilder.ApiBuilder} 风格。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthModule extends AbstractModule {
 

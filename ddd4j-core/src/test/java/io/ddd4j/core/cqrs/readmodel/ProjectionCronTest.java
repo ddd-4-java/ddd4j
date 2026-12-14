@@ -9,6 +9,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>ZonedDateTime.parse()</code>、<code>ProjectionCron.parse()</code>、<code>sunday.plusSeconds()</code> 验证 <code>ProjectionCron</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ProjectionCronTest {
     /**

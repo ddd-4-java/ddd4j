@@ -21,6 +21,9 @@ import java.util.Objects;
 
 /**
  * 判断字符串是否包含目标文本。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class ContainsFunction implements NamedQLFunction {
 

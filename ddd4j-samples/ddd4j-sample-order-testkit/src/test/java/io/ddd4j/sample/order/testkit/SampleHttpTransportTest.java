@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 真实 loopback 传输守护空体、JSON null、字符集、请求头及错误响应。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleHttpTransportTest {
     /**
@@ -155,7 +158,11 @@ class SampleHttpTransportTest {
         assertEquals("café", response.body());
     }
 
-    /** 保留 HTTP 成功响应中的不完整 JSON 信封，由调用方处理正文。 */
+    /**
+     * 保留 HTTP 成功响应中的不完整 JSON 信封，由调用方处理正文。
+     *
+     * @throws IOException 读取本地服务返回的响应失败时
+     */
     @Test
     void transportKeepsMalformedEnvelopeResponse() throws IOException {
         String malformed = "{\"data\":";
@@ -166,7 +173,11 @@ class SampleHttpTransportTest {
         assertEquals(malformed, response.body());
     }
 
-    /** 保留 HTTP 错误状态和不完整 JSON 正文。 */
+    /**
+     * 保留 HTTP 错误状态和不完整 JSON 正文。
+     *
+     * @throws IOException 读取本地服务返回的响应失败时
+     */
     @Test
     void transportKeepsMalformedBareErrorResponse() throws IOException {
         String malformed = "{\"error\":";

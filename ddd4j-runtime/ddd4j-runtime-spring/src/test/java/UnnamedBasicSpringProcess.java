@@ -2,6 +2,9 @@ import io.ddd4j.spring.projection.BasicSpringProcess;
 
 /**
  * 从默认包的 main 启动独立 JVM 探针。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class UnnamedBasicSpringProcess {
     /**

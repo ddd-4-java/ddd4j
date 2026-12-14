@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p>ONS 消费通过监听器返回的 {@link Action} 来确认消息。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class OnsAcknowledgment implements Acknowledgment {
 
@@ -270,6 +271,8 @@ public class OnsAcknowledgment implements Acknowledgment {
     }
 
     /**
+     * 获取 ONS 消费确认动作。
+     *
      * @return ONS 消费确认动作
      */
     public Action action() {
@@ -278,6 +281,9 @@ public class OnsAcknowledgment implements Acknowledgment {
 
     /**
      * 表示消息确认适配器执行的底层代理操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     private interface IoOperation {

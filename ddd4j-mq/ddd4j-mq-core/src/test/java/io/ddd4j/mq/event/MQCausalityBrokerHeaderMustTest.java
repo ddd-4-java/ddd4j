@@ -44,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * header 权威（非 Java 消费方可直接提取）、payload 内嵌字段迁移期镜像、双写同源一致。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQCausalityBrokerHeaderMustTest {
 
@@ -180,6 +181,9 @@ class MQCausalityBrokerHeaderMustTest {
 
     /**
      * 无因果源的根事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class RootEvent extends DomainEvent<StringEntityId> {
 
@@ -195,6 +199,9 @@ class MQCausalityBrokerHeaderMustTest {
 
     /**
      * 由前置事件触发的派生事件（respondTo 构造语义）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class DerivedEvent extends DomainEvent<StringEntityId> {
 

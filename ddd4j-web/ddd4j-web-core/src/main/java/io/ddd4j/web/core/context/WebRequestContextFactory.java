@@ -22,6 +22,9 @@ import java.util.Objects;
 
 /**
  * 将各 Web 框架采集的请求数据归一化为 ddd4j 请求上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebRequestContextFactory {
 

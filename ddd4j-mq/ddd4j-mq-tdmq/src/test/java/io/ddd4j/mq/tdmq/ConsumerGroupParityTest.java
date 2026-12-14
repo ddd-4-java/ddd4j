@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过真实订阅入口观察 group，不访问外部 Broker。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ConsumerGroupParityTest {
     /**

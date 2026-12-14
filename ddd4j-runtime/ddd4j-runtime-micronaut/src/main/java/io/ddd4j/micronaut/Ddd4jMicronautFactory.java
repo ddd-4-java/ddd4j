@@ -32,6 +32,9 @@ import java.util.Collection;
 
 /**
  * 组装 Micronaut 运行时及就绪注册表，托管启动和关闭。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Factory
 public class Ddd4jMicronautFactory {

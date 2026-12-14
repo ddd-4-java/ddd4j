@@ -10,6 +10,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>Arrays.asList()</code>、<code>Instant.parse()</code>、<code>mapper.writeValueAsString()</code> 验证 <code>ProjectionRunInfoValueContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ProjectionRunInfoValueContractTest {
 

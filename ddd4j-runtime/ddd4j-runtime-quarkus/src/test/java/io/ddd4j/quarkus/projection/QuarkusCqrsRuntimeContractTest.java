@@ -116,6 +116,9 @@ class QuarkusCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**
      * Quarkus 的 Quartz 调度器在纯单测中不可用，提供空实现。
      * 契约测试仅验证 ViewManager 生命周期（start/stop/isRunning），不依赖调度。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class NoopViewScheduler implements ViewScheduler {
 

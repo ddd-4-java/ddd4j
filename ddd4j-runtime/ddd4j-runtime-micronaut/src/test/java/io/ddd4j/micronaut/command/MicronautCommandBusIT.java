@@ -14,10 +14,10 @@
  */
 package io.ddd4j.micronaut.command;
 
+import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.CommandRegistry;
-import io.ddd4j.core.api.R;
 import io.micronaut.context.BeanContext;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
@@ -60,15 +60,21 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 @MicronautTest
 class MicronautCommandBusIT {
 
-    /** 保存 <code>bus</code> 对应的 <code>MicronautCommandBus</code> 数据。 */
+    /**
+     * 保存 <code>bus</code> 对应的 <code>MicronautCommandBus</code> 数据。
+     */
     @Inject
     MicronautCommandBus bus;
 
-    /** 保存 <code>context</code> 对应的 <code>BeanContext</code> 数据。 */
+    /**
+     * 保存 <code>context</code> 对应的 <code>BeanContext</code> 数据。
+     */
     @Inject
     BeanContext context;
 
-    /** 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。 */
+    /**
+     * 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。
+     */
     @Test
     void execute_已注册命令_应路由到真实Handler并返回成功() {
         R<String> result = bus.execute(new SampleCommand());
@@ -77,7 +83,9 @@ class MicronautCommandBusIT {
         assertThat(result.getData()).isEqualTo(SampleCommandHandler.HANDLED);
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。
+     */
     @Test
     void 装配期冲突_整批拒绝应自构造器传播() {
         // 预注册多类型占位执行器（SampleCommand + CompanionCommand），再以真实容器
@@ -94,7 +102,9 @@ class MicronautCommandBusIT {
         assertThat(exception.getMessage()).contains(SampleCommand.class.getName());
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。
+     */
     @Test
     void execute_未注册命令_应抛ISE与ddd4j_core一致() {
         IllegalStateException exception = catchThrowableOfType(
@@ -104,11 +114,21 @@ class MicronautCommandBusIT {
         assertThat(exception.getMessage()).contains(UnknownCommand.class.getName());
     }
 
-    /** 用于验证多类型处理器撞型拒绝的伴随命令。 */
+    /**
+     * 用于验证多类型处理器撞型拒绝的伴随命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class CompanionCommand implements Command {
     }
 
-    /** 用于验证未注册命令错误路径的测试命令。 */
+    /**
+     * 用于验证未注册命令错误路径的测试命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class UnknownCommand implements Command {
     }
 
@@ -116,6 +136,9 @@ class MicronautCommandBusIT {
      * 多类型占位执行器（SampleCommand + CompanionCommand）：与容器中的
      * {@link SampleCommandHandler} 在 SampleCommand 撞型，验证后注册方被整批拒绝
      * （CompanionCommand 一并不落库）且 ISE 自构造器传播。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 

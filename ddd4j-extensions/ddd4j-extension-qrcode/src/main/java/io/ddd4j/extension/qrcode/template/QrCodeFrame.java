@@ -22,6 +22,9 @@ import java.util.List;
 
 /**
  * 可复用的二维码外框模板。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeFrame {
@@ -70,6 +73,9 @@ public final class QrCodeFrame {
      * {@link QrCodeFrame} 构建器。
      *
      * <p>设置背景色并添加元素后构建不可变外框模板。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Builder {
         /**

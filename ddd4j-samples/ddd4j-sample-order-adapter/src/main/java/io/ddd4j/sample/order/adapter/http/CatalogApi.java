@@ -21,14 +21,13 @@ import io.ddd4j.sample.order.client.query.TradeOrderQuery;
 import io.ddd4j.sample.order.domain.exception.DuplicateTradeKey;
 import io.ddd4j.sample.order.domain.exception.TradeOrderStateConflict;
 
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * 商品交易应用服务的 HTTP 适配入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CatalogApi implements CatalogEndpoints {
     /**
@@ -367,6 +366,9 @@ public class CatalogApi implements CatalogEndpoints {
 
     /**
      * 可能因 JSON 处理失败而抛出异常的 HTTP 业务操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private interface Operation {
         /**

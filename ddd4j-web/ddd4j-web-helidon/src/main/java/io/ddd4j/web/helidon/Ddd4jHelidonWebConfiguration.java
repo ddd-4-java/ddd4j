@@ -28,6 +28,9 @@ import java.util.Objects;
 
 /**
  * Helidon MP Web 配置，统一使用 {@code ddd4j.web.*} 配置命名空间。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

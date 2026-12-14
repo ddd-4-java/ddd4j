@@ -14,7 +14,6 @@
  */
 package io.ddd4j.web.javalin;
 
-import io.ddd4j.core.util.I18nKit;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.cache.CacheKit;
@@ -28,6 +27,7 @@ import io.ddd4j.core.health.ReadinessResult;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
 import io.ddd4j.web.core.context.WebContextScope;
@@ -60,15 +60,11 @@ import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>Ddd4jJavalinWeb</code> 在<code>readinessEndpointReflectsRegistry</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
-
-    /** 验证请求的首选应答语言进入领域消息解析。 */
-    @Test
-    void resolvesPreferredRequestLanguage() throws Exception {
-        assertRequestLanguage();
-    }
-
 
     /**
      * 由当前测试启动和关闭的应用实例。
@@ -82,6 +78,16 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
      * 汇总当前组件就绪状态的注册表。
      */
     private RuntimeReadinessRegistry readinessRegistry;
+
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
 
     /**
      * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
@@ -200,6 +206,9 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class JavalinContractClient implements WebContractClient {
 

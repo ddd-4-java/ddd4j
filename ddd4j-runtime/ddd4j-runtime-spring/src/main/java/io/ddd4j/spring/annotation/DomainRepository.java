@@ -38,6 +38,8 @@ import java.lang.annotation.*;
 public @interface DomainRepository {
 
     /**
+     * 获取 Spring 组件名称。
+     *
      * @return Spring 组件名称；空字符串表示使用默认名称
      */
     @AliasFor(annotation = Repository.class, attribute = "value")

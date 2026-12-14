@@ -28,6 +28,9 @@ import java.util.concurrent.Callable;
 
 /**
  * Vert.x 请求状态访问与阻塞领域用例桥接。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class Ddd4jVertxContext {

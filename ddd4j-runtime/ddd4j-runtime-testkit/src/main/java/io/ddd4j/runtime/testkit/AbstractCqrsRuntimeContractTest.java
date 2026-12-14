@@ -209,6 +209,9 @@ public abstract class AbstractCqrsRuntimeContractTest {
 
     /**
      * 测试命令 A。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     public static final class CmdA implements Command {
         /**
@@ -217,6 +220,8 @@ public abstract class AbstractCqrsRuntimeContractTest {
         private final String payload;
 
         /**
+         * 构造携带文本载荷的契约测试命令。
+         *
          * @param payload 命令内容
          */
         public CmdA(String payload) {
@@ -224,6 +229,8 @@ public abstract class AbstractCqrsRuntimeContractTest {
         }
 
         /**
+         * 获取命令内容。
+         *
          * @return 命令内容
          */
         public String getPayload() {
@@ -233,6 +240,9 @@ public abstract class AbstractCqrsRuntimeContractTest {
 
     /**
      * 测试命令 B。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     public static final class CmdB implements Command {
         /**
@@ -241,6 +251,8 @@ public abstract class AbstractCqrsRuntimeContractTest {
         private final int value;
 
         /**
+         * 构造携带数值的契约测试命令。
+         *
          * @param value 命令数值
          */
         public CmdB(int value) {
@@ -248,6 +260,8 @@ public abstract class AbstractCqrsRuntimeContractTest {
         }
 
         /**
+         * 获取命令数值。
+         *
          * @return 命令数值
          */
         public int getValue() {
@@ -257,6 +271,9 @@ public abstract class AbstractCqrsRuntimeContractTest {
 
     /**
      * 未注册命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     public static final class UnregisteredCmd implements Command {
     }
@@ -265,6 +282,9 @@ public abstract class AbstractCqrsRuntimeContractTest {
 
     /**
      * CmdA 执行器桩。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     public static final class StubExecutorA implements CommandExecutor<CmdA> {
 
@@ -301,6 +321,8 @@ public abstract class AbstractCqrsRuntimeContractTest {
         }
 
         /**
+         * 检查命令是否已到达执行器。
+         *
          * @return 执行器是否已被调用
          */
         public boolean wasInvoked() {
@@ -310,6 +332,9 @@ public abstract class AbstractCqrsRuntimeContractTest {
 
     /**
      * CmdB 执行器桩。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     public static final class StubExecutorB implements CommandExecutor<CmdB> {
 
@@ -346,6 +371,8 @@ public abstract class AbstractCqrsRuntimeContractTest {
         }
 
         /**
+         * 检查命令是否已到达执行器。
+         *
          * @return 执行器是否已被调用
          */
         public boolean wasInvoked() {

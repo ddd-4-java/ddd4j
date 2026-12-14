@@ -36,6 +36,7 @@ import org.springframework.util.StringValueResolver;
  * 业务 Controller 应继承此类以获得统一的基础能力。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApiResponses({
         @ApiResponse(responseCode = "400", description = "参数类型不匹配或格式不正确", content = @Content(schema = @Schema(implementation = R.class))),

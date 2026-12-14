@@ -16,6 +16,9 @@ package io.ddd4j.core.cqrs.readmodel;
 
 /**
  * 将读模型更新与检查点推进收敛为一个条件提交端口，由具体存储/事务适配器实现。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface ProjectionCommitter {
 

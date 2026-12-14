@@ -37,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  *
  * @author ddd4j
+ * @since 2.0.x
  */
 @DisplayName("EventChunkReader SPI 契约")
 class EventChunkReaderContractTest {
@@ -119,6 +120,9 @@ class EventChunkReaderContractTest {
     /**
      * 内存版测试桩：把事件按号顺序存储，{@code read} 按 fromEventNumber（包含）顺序读取，
      * 受 chunkSize 限制。返回的 nextEventNumber 为最后一个已读事件号 + 1（或原值当未读到）。
+     *
+     * @author ddd4j
+     * @since 2.0.x
      */
     static class InMemoryEventChunkReader implements EventChunkReader<String> {
 
@@ -170,6 +174,9 @@ class EventChunkReaderContractTest {
 
         /**
          * 带事件号的载荷条目，用于按号顺序读取。
+         *
+         * @author ddd4j
+         * @since 2.0.x
          */
         private final static class Numbered {
 

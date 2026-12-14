@@ -29,6 +29,9 @@ import java.util.stream.Collectors;
 
 /**
  * Quarkus Web 配置，并兼容早期 {@code ddd4j.quarkus.web.*} 访问控制属性。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

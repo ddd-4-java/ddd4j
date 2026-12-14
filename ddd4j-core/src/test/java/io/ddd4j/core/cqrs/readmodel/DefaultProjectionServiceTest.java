@@ -39,6 +39,7 @@ import static org.mockito.Mockito.*;
  * </ul>
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("DefaultProjectionService")
 @ExtendWith(MockitoExtension.class)
@@ -46,6 +47,9 @@ class DefaultProjectionServiceTest {
 
     /**
      * 覆盖 <code>构造器</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("构造器")
@@ -64,6 +68,9 @@ class DefaultProjectionServiceTest {
 
     /**
      * 覆盖 <code>readProjectionPosition</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("readProjectionPosition")
@@ -110,6 +117,9 @@ class DefaultProjectionServiceTest {
 
     /**
      * 覆盖 <code>updateProjectionPosition</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("updateProjectionPosition")
@@ -203,6 +213,9 @@ class DefaultProjectionServiceTest {
 
     /**
      * 覆盖 <code>resetProjectionPosition</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("resetProjectionPosition")

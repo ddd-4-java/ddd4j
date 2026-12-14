@@ -28,10 +28,13 @@ import java.util.Objects;
  * <p>将 ddd4j 框架级别的配置属性源（如 application-ddd4j.yml）注入到 Spring 环境。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SpringPropertySourcePostProcessor implements BeanFactoryPostProcessor, Ordered {
 
     /**
+     * 在工厂支持配置环境时向其中添加框架属性源。
+     *
      * @param beanFactory 待处理的 Bean 工厂
      */
     @Override
@@ -60,6 +63,8 @@ public class SpringPropertySourcePostProcessor implements BeanFactoryPostProcess
     }
 
     /**
+     * 将属性源处理安排到最低优先级。
+     *
      * @return 最低优先级
      */
     @Override

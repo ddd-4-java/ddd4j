@@ -22,6 +22,7 @@ import java.util.Set;
  * <p>业务可注入云平台实例 ID、容器节点标识或可信硬件序列号，替代默认系统采集逻辑。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface LicenseMachineInfoProvider {
 

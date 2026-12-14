@@ -28,6 +28,7 @@ import java.util.List;
  *
  * <p>按插件 ID 与扩展点 ID 从 {@link PluginManager} 中定位扩展实例。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public class PluginUtils {

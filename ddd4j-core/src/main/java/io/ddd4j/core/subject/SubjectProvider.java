@@ -23,6 +23,7 @@ import io.ddd4j.core.util.SubjectKit;
  * 由框架适配层在启动时通过 {@link SubjectKit#register(SubjectProvider)} 注册。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface SubjectProvider {
 

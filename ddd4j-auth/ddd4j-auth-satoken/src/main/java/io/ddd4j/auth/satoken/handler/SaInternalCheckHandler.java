@@ -27,6 +27,7 @@ import java.lang.reflect.AnnotatedElement;
  * Sa-Token annotation handler for internal service API Key access.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SaInternalCheckHandler implements SaAnnotationHandlerInterface<SaInternalCheck> {
 

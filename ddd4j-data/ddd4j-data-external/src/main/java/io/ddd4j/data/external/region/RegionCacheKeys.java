@@ -21,6 +21,9 @@ import java.util.StringJoiner;
 
 /**
  * Redis-compatible cache keys formerly provided by redistpl-plus starter.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RegionCacheKeys {
 

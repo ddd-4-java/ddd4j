@@ -28,6 +28,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 WebFlux 静态资源处理器在三条兼容线上的共同配置契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultWebFluxConfigurerContractTest {
 

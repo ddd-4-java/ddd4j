@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * 重放或补偿触发的派生事件 MUST 保留原 correlationId，并以重放源事件为 causationId。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ReplayCausalityPreservedMustTest {
 
@@ -93,6 +94,9 @@ class ReplayCausalityPreservedMustTest {
 
     /**
      * 测试用聚合根标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -143,6 +147,9 @@ class ReplayCausalityPreservedMustTest {
 
     /**
      * 无因果源的根事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RootEvent extends DomainEvent<TestAggregateRootId> {
 
@@ -158,6 +165,9 @@ class ReplayCausalityPreservedMustTest {
 
     /**
      * 由前置事件触发的派生事件（respondTo 构造语义）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class DerivedEvent extends DomainEvent<TestAggregateRootId> {
 

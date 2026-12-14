@@ -16,19 +16,16 @@ package io.ddd4j.web.core.auth;
 
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
+import io.ddd4j.core.constant.SpiKeys;
+import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.core.subject.Subject;
+import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.memory.InMemorySubject;
 import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.web.core.context.WebRequestContext;
 import io.ddd4j.web.core.context.WebContextScope;
-import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
-import java.util.Collections;
-import io.ddd4j.core.constant.SpiKeys;
-import io.ddd4j.core.context.BaseContext;
-import io.ddd4j.core.subject.Subject;
-import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.web.core.context.WebRequestContext;
 import io.ddd4j.web.core.error.WebStatusException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -36,16 +33,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.Collections;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>BearerSubjectAuthenticator</code> 在<code>authenticate</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class BearerSubjectAuthenticatorTest {
@@ -98,7 +97,9 @@ class BearerSubjectAuthenticatorTest {
                 () -> new BearerSubjectAuthenticator().authenticate("Bearer valid-token"));
     }
 
-    /** 已注册的提供者在匿名请求上可以返回空主体，此时拒绝 Bearer 请求。 */
+    /**
+     * 已注册的提供者在匿名请求上可以返回空主体，此时拒绝 Bearer 请求。
+     */
     @Test
     void missingSubjectReturnsUnauthorized() {
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, provider(null));
@@ -107,10 +108,13 @@ class BearerSubjectAuthenticatorTest {
         assertEquals(401, failure.getStatus());
     }
 
-    /** 同一工作线程连续认证两个账号；在另一线程读权限及注销时仍只操作该令牌。 */
+    /**
+     * 同一工作线程连续认证两个账号；在另一线程读权限及注销时仍只操作该令牌。
+     */
     @Test
     void verifiedSessionsKeepTheirIdentityAcrossWorkers() {
-        InMemorySubject backend = new InMemorySubject(event -> { });
+        InMemorySubject backend = new InMemorySubject(event -> {
+        });
         InMemorySubjectProvider provider = new InMemorySubjectProvider(backend);
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, provider);
         String first = backend.login(AuthRequest.of("runtime-a").setPrincipal(new AuthPrincipal()

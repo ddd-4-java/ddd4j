@@ -8,13 +8,21 @@ import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
-/** 按流标识读写投影的下一事件位置。 */
+/**
+ * 按流标识读写投影的下一事件位置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public interface PositionMapper {
-    /** 检查点的公共查询字段。 */
+    /**
+     * 检查点的公共查询字段。
+     */
     String SELECT = "SELECT stream_id AS streamId, next_event_number AS nextEventNumber FROM ddd4j_projection_position";
 
     /**
      * 按流读取检查点。
+     *
      * @param id 流标识
      * @return 不存在时返回 null
      */
@@ -23,6 +31,7 @@ public interface PositionMapper {
 
     /**
      * 列出所有流的进度。
+     *
      * @return 检查点列表
      */
     @Select(SELECT)
@@ -30,6 +39,7 @@ public interface PositionMapper {
 
     /**
      * 更新已有检查点。
+     *
      * @param position 流标识与下次读取位置
      * @return 更新行数
      */
@@ -38,6 +48,7 @@ public interface PositionMapper {
 
     /**
      * 登记新流的检查点。
+     *
      * @param position 流标识与下次读取位置
      * @return 插入行数
      */
@@ -46,6 +57,7 @@ public interface PositionMapper {
 
     /**
      * 移除指定流的检查点。
+     *
      * @param id 流标识
      * @return 删除行数
      */

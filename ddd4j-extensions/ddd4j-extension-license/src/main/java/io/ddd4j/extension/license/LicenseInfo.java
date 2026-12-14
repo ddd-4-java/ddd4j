@@ -30,6 +30,7 @@ import java.util.Objects;
  * 本地（Caffeine）与远程（Redis）缓存均可安全序列化。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @Builder

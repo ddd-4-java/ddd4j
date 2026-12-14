@@ -39,6 +39,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 启动真实 Redis 容器，验证缓存 SPI 的 put/get/invalidate/expire 行为。
  *
  * <p>需要本地 Docker 可用；无 Docker 环境时 Testcontainers 会自动跳过。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class LettuceCacheRedisTest {
@@ -159,6 +162,9 @@ class LettuceCacheRedisTest {
 
     /**
      * 测试值对象（Jackson 需要公共字段或 getter/setter）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class User {
         /**

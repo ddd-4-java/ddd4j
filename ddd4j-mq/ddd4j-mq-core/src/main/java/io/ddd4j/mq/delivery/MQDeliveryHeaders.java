@@ -18,6 +18,9 @@ package io.ddd4j.mq.delivery;
  * 可靠投递的跨 Broker 标准消息头。
  *
  * <p>所有生产端都必须写入 {@link #MESSAGE_ID}；消费端据此实现 Inbox 去重。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQDeliveryHeaders {
 

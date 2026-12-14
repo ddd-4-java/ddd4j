@@ -21,6 +21,9 @@ import java.util.function.Predicate;
 
 /**
  * 决定一次 HTTP 请求采用何种认证模式。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface WebAccessPolicy {

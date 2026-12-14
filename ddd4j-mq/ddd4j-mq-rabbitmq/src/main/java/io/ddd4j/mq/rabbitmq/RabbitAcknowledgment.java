@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * RabbitMQ manual acknowledgment mapping.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class RabbitAcknowledgment implements Acknowledgment {
 
@@ -246,6 +247,9 @@ public class RabbitAcknowledgment implements Acknowledgment {
 
     /**
      * 表示消息确认适配器执行的底层代理操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     private interface IoOperation {

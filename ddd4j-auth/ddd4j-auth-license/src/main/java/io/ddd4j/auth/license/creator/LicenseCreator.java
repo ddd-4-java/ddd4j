@@ -26,6 +26,9 @@ import java.util.prefs.Preferences;
 
 /**
  * 使用配置的私钥签发 TrueLicense V4 格式的许可证，并写入指定文件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseCreator {

@@ -30,6 +30,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 验证内存主体登录成功与失败时发布的认证事件及当前主体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class InMemorySubjectAuthEventContractTest {
 

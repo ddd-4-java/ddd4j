@@ -50,6 +50,7 @@ import java.util.stream.Collectors;
  * {@link GoodsQuery#page()} 等充血查询方法无法找到仓储实例。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class InMemoryGoodsRepository implements GoodsRepository, Repository<Goods, Long> {

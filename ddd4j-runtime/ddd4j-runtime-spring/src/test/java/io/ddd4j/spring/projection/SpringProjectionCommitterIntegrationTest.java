@@ -14,29 +14,18 @@
  */
 package io.ddd4j.spring.projection;
 
-import io.ddd4j.core.cqrs.readmodel.EventChunk;
-import io.ddd4j.core.cqrs.readmodel.EventChunkReader;
-import io.ddd4j.core.cqrs.readmodel.NoopProjectionMetrics;
-import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
-import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
-import io.ddd4j.core.cqrs.readmodel.ProjectionService;
-import io.ddd4j.core.cqrs.readmodel.ProjectionView;
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
-import jakarta.persistence.EntityManager;
+import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import jakarta.persistence.EntityManagerFactory;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
+import org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
-import org.springframework.transaction.PlatformTransactionManager;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,12 +33,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 使用真实 ProjectionRunner 与 Spring 事务验证条件提交，而不是仅验证 Committer 接口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringProjectionCommitterIntegrationTest {
 
+    /**
+     * 用于核对投影检查点的事件流。
+     */
     private static final String STREAM = "orders";
+    /**
+     * 记录视图更新进度的标识。
+     */
     private static final String VIEW = "orders-read-model";
 
+    /**
+     * 运行器在同一事务中提交视图与检查点。
+     */
     @Test
     void runnerMustCommitViewAndCheckpointInOneTransaction() {
         EntityManagerFactory factory = factory();
@@ -63,6 +64,9 @@ class SpringProjectionCommitterIntegrationTest {
         factory.close();
     }
 
+    /**
+     * 检查点已被其他运行器推进时跳过视图处理。
+     */
     @Test
     void runnerMustSkipViewWorkWhenPositionWasAlreadyAdvanced() {
         EntityManagerFactory factory = factory();
@@ -77,6 +81,9 @@ class SpringProjectionCommitterIntegrationTest {
         factory.close();
     }
 
+    /**
+     * 视图处理失败时运行器回滚本批视图与检查点。
+     */
     @Test
     void runnerMustRollbackViewAndCheckpointWhenViewFails() {
         EntityManagerFactory factory = factory();
@@ -94,6 +101,14 @@ class SpringProjectionCommitterIntegrationTest {
         factory.close();
     }
 
+    /**
+     * 装配本次视图更新和检查点提交使用的投影运行器。
+     *
+     * @param factory      本轮投影操作使用的实体管理器工厂
+     * @param service      负责读取本批事件的投影服务
+     * @param nextPosition 本批提交后的下一读取位置
+     * @return 可执行单批投影的运行器
+     */
     private ProjectionRunner<String> runner(EntityManagerFactory factory, ProjectionService service, long nextPosition) {
         EventChunkReader<String> reader = (streamId, from, size, types) ->
                 new EventChunk<>(List.of("event"), nextPosition);
@@ -101,6 +116,12 @@ class SpringProjectionCommitterIntegrationTest {
                 new SpringProjectionCommitter(factory, new JpaTransactionManager(factory)));
     }
 
+    /**
+     * 将测试指定的写入操作包装为投影视图。
+     *
+     * @param work 收到事件后执行的视图操作
+     * @return 执行该写入操作的视图
+     */
     private ProjectionView<String> view(Runnable work) {
         return new ProjectionView<>() {
             @Override
@@ -125,6 +146,13 @@ class SpringProjectionCommitterIntegrationTest {
         };
     }
 
+    /**
+     * 以指定的起点模拟本批事件的读取。
+     *
+     * @param factory      本轮投影操作使用的实体管理器工厂
+     * @param readPosition 测试批次开始读取的位置
+     * @return 本次提交使用的投影服务
+     */
     private ProjectionService service(EntityManagerFactory factory, Long readPosition) {
         return new ProjectionService() {
             @Override
@@ -144,6 +172,13 @@ class SpringProjectionCommitterIntegrationTest {
         };
     }
 
+    /**
+     * 在投影事务中写入本批视图位置。
+     *
+     * @param factory      本轮投影操作使用的实体管理器工厂
+     * @param streamId     测试投影流的标识
+     * @param nextPosition 本批提交后的下一读取位置
+     */
     private void updateView(EntityManagerFactory factory, String streamId, long nextPosition) {
         var entityManager = SharedEntityManagerCreator.createSharedEntityManager(factory);
         ProjectionPositionEntity entity = entityManager.find(ProjectionPositionEntity.class, streamId);
@@ -155,6 +190,13 @@ class SpringProjectionCommitterIntegrationTest {
         entityManager.flush();
     }
 
+    /**
+     * 为本轮提交预置投影进度。
+     *
+     * @param factory      本轮投影操作使用的实体管理器工厂
+     * @param streamId     测试投影流的标识
+     * @param nextPosition 本批提交后的下一读取位置
+     */
     private void seed(EntityManagerFactory factory, String streamId, long nextPosition) {
         var entityManager = factory.createEntityManager();
         entityManager.getTransaction().begin();
@@ -168,6 +210,13 @@ class SpringProjectionCommitterIntegrationTest {
         entityManager.close();
     }
 
+    /**
+     * 从存储回读已提交的处理位置。
+     *
+     * @param factory  本轮投影操作使用的实体管理器工厂
+     * @param streamId 测试投影流的标识
+     * @return 本轮操作后实际保存的位置
+     */
     private long position(EntityManagerFactory factory, String streamId) {
         var entityManager = factory.createEntityManager();
         ProjectionPositionEntity entity = entityManager.find(ProjectionPositionEntity.class, streamId);
@@ -175,12 +224,17 @@ class SpringProjectionCommitterIntegrationTest {
         return Objects.isNull(entity) ? -1L : entity.getNextEventNumber();
     }
 
+    /**
+     * 为当前用例建立独立的持久化工厂。
+     *
+     * @return 负责创建测试实体管理器的工厂
+     */
     private EntityManagerFactory factory() {
         JdbcDataSource dataSource = new JdbcDataSource();
         dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
         LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setDataSource(dataSource);
-        factoryBean.setPackagesToScan("io.ddd4j.data.projection.jpa");
+        factoryBean.setManagedTypes(PersistenceManagedTypes.of(ProjectionPositionEntity.class.getName()));
         factoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
         factoryBean.getJpaPropertyMap().put("hibernate.hbm2ddl.auto", "create-drop");
         factoryBean.afterPropertiesSet();

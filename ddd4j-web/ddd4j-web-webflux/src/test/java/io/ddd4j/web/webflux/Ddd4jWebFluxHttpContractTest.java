@@ -14,8 +14,6 @@
  */
 package io.ddd4j.web.webflux;
 
-import io.ddd4j.core.util.I18nKit;
-import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,6 +24,7 @@ import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
 import io.ddd4j.web.core.context.WebRequestContextFactory;
@@ -42,6 +41,7 @@ import io.ddd4j.web.webflux.error.GlobalErrorAttributes;
 import io.ddd4j.web.webflux.error.GlobalErrorWebExceptionHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -67,15 +67,11 @@ import static org.mockito.Mockito.when;
 
 /**
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
-
-    /** 验证请求的首选应答语言进入领域消息解析。 */
-    @Test
-    void resolvesPreferredRequestLanguage() throws Exception {
-        assertRequestLanguage();
-    }
-
 
     /**
      * 当前用例使用的框架依赖注入容器。
@@ -85,6 +81,16 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
      * 执行真实请求供公共 HTTP 合同断言使用的客户端。
      */
     private WebContractClient contractClient;
+
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
 
     /**
      * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
@@ -139,6 +145,9 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
     /**
      * 向测试容器注册 <code>contractController()</code>、<code>ddd4jWebFluxFilter()</code>、<code>globalErrorWebExceptionHandler()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableWebFlux
@@ -182,6 +191,9 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
     /**
      * 为 HTTP 合同提供实际请求路由的 Spring 测试控制器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     static class ContractController {
@@ -257,6 +269,9 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class WebFluxContractClient implements WebContractClient {
 

@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线太平洋网络 IP 适配器的本地 HTTP 与缓存契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PconlineRegionHttpContractTest {
 
@@ -159,6 +162,9 @@ class PconlineRegionHttpContractTest {
 
     /**
      * 记录缓存操作，供测试验证调用结果或顺序。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingCache implements RegionCache {
         /**

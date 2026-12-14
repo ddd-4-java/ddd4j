@@ -8,6 +8,9 @@ import java.util.List;
 
 /**
  * 按选定的规格与购买数量下单。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class PlaceTradeOrderCmd implements Command {

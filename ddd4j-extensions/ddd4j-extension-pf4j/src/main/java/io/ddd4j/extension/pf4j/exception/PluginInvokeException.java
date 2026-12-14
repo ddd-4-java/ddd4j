@@ -21,6 +21,7 @@ import org.pf4j.PluginRuntimeException;
  *
  * <p>携带出错的插件 ID 与扩展点 ID，便于定位失败来源。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @SuppressWarnings("serial")

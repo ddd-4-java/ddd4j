@@ -1,12 +1,11 @@
 package io.ddd4j.helidon.projection;
 
-import io.ddd4j.helidon.scheduler.HelidonProjectionScheduler;
-
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.CommandRegistry;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.helidon.command.HelidonCommandBus;
+import io.ddd4j.helidon.scheduler.HelidonProjectionScheduler;
 import io.ddd4j.runtime.testkit.AbstractCqrsRuntimeContractTest;
 import io.ddd4j.runtime.testkit.CqrsRuntimeContract;
 import io.helidon.common.serviceloader.HelidonServiceLoader;
@@ -24,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用真实 Helidon SE 适配器，原生 MP/JAR/持久恢复另有集成证据。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class HelidonCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**

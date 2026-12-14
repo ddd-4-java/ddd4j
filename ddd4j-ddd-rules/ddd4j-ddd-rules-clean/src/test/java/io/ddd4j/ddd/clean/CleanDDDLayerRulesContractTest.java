@@ -27,9 +27,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 验证新业务领域层与静态服务定位器、集成消息基础设施的边界。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CleanDDDLayerRulesContractTest {
 
+    /**
+     * 领域对象不得直接依赖仓储注册表。
+     */
     @Test
     void repositoryRegistryMustNotBeUsedByDomainObjects() {
         JavaClasses classes = new ClassFileImporter().importClasses(ServiceLocatorDomain.class);
@@ -41,6 +47,9 @@ class CleanDDDLayerRulesContractTest {
                 .doesNotThrowAnyException();
     }
 
+    /**
+     * 领域对象不得访问全局上下文。
+     */
     @Test
     void globalContextsMustNotBeUsedByDomainObjects() {
         JavaClasses classes = new ClassFileImporter().importClasses(ServiceLocatorDomain.class);
@@ -52,6 +61,9 @@ class CleanDDDLayerRulesContractTest {
                 .doesNotThrowAnyException();
     }
 
+    /**
+     * 集成事件的发布职责保留在领域对象之外。
+     */
     @Test
     void integrationEventPublicationMustStayOutsideDomainObjects() {
         JavaClasses classes = new ClassFileImporter().importClasses(IntegrationEventDomain.class);

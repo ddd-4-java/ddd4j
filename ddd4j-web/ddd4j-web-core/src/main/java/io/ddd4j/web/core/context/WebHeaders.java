@@ -16,6 +16,9 @@ package io.ddd4j.web.core.context;
 
 /**
  * ddd4j Web 适配器共同识别的标准与扩展请求头。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebHeaders {
 

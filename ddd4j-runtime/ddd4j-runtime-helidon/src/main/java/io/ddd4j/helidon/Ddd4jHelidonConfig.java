@@ -22,6 +22,9 @@ import java.util.Optional;
 
 /**
  * Helidon MP 配置访问边界，避免核心代码依赖 MicroProfile Config。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jHelidonConfig {
 

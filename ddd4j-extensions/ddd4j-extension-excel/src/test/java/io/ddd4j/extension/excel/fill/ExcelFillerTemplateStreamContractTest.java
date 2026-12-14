@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线共同的模板流重读契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ExcelFillerTemplateStreamContractTest {
 

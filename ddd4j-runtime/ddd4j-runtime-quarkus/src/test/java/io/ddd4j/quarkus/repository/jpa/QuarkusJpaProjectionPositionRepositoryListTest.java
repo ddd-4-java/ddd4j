@@ -33,6 +33,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证投影位置查询返回可修改的独立结果快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class QuarkusJpaProjectionPositionRepositoryListTest {

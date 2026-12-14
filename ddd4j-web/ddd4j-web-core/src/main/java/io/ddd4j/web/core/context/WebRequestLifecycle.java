@@ -24,6 +24,9 @@ import java.util.Optional;
 
 /**
  * 在具体 Web 框架之外统一执行访问策略与 Subject 认证。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebRequestLifecycle {
 

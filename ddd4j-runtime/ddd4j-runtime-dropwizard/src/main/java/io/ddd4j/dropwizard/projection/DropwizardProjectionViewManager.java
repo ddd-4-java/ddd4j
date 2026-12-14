@@ -1,8 +1,7 @@
 package io.ddd4j.dropwizard.projection;
 
-import io.ddd4j.dropwizard.scheduler.DropwizardProjectionScheduler;
-
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.dropwizard.scheduler.DropwizardProjectionScheduler;
 import io.dropwizard.core.setup.Environment;
 
 import java.util.Collection;
@@ -11,6 +10,9 @@ import java.util.Objects;
 
 /**
  * Dropwizard 视图生命周期；共享管理器持有句柄，平台仅管理自有调度资源。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DropwizardProjectionViewManager implements ViewManager, AutoCloseable {
     /**

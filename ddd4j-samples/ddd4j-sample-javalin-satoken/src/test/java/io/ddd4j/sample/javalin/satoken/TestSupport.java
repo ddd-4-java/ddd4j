@@ -53,6 +53,9 @@ import io.javalin.json.JavalinJackson;
  *
  * <p>测试侧直接构造资源和服务，使 HTTP 集成测试聚焦于路由、认证和领域行为，
  * 避免把 Guice 容器生命周期混入每个测试用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class TestSupport {
 
@@ -145,6 +148,9 @@ public final class TestSupport {
 
     /**
      * 把领域事件交给可检查的测试替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class NoopDomainEventPublisher implements DomainEventPublisher {
         /**
@@ -161,6 +167,9 @@ public final class TestSupport {
 
     /**
      * 返回用于校验本地化入口的固定消息。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class NoopI18nProvider implements I18nProvider {
         /**

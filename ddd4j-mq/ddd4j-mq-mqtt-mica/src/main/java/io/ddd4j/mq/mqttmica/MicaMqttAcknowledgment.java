@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 请求 Broker 重投时显式抛出异常，不将消息伪装成已确认。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class MicaMqttAcknowledgment implements Acknowledgment {
 

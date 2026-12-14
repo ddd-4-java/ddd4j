@@ -14,9 +14,9 @@
  */
 package io.ddd4j.core.cqrs.command;
 
+import io.ddd4j.core.api.R;
 import org.junit.jupiter.api.Test;
 
-import io.ddd4j.core.api.R;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -180,30 +180,45 @@ class CommandRegistryTest {
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class CreateOrderCommand implements Command {
     }
 
     /**
      * 用于验证取消订单命令路由的样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class CancelOrderCommand implements Command {
     }
 
     /**
      * 用于验证订单发运命令路由的样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class ShipOrderCommand implements Command {
     }
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class TrackOrderCommand implements Command {
     }
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
 
@@ -235,6 +250,9 @@ class CommandRegistryTest {
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class CancelOrderCmdExe implements CommandExecutor<CancelOrderCommand> {
 
@@ -267,6 +285,9 @@ class CommandRegistryTest {
     /**
      * 声明多命令类型的执行器（CreateOrder + CancelOrder），
      * 用于验证整批拒绝语义：与 CreateOrderCmdExe 冲突时 CancelOrder 也不落库。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class OrderLifecycleCmdExe implements CommandExecutor<Command> {
 
@@ -300,6 +321,9 @@ class CommandRegistryTest {
     /**
      * 声明多命令类型的执行器（ShipOrder + TrackOrder），
      * 用于验证多类型路由与「executors() 中多类型执行器只出现一次」。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class OrderFulfillmentCmdExe implements CommandExecutor<Command> {
 

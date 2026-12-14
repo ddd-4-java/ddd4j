@@ -92,6 +92,8 @@ public interface MQClient extends AutoCloseable {
     }
 
     /**
+     * 获取 MQ 实现标识。
+     *
      * @return MQ 实现标识（如 {@code "kafka"} / {@code "rocket"} / {@code "rabbit"} / {@code "redis"} / {@code "redisStream"}）
      */
     String impl();
@@ -655,6 +657,9 @@ public interface MQClient extends AutoCloseable {
      * <p>TENANT：按 event.tenantId（同租户顺序）。
      * <p>TAG_TENANT：按 tag+tenant 复合 key（推荐，最常用）。
      * <p>CUSTOM：业务子类覆写 {@link #partitionKey(MQEvent)}，本枚举不适用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     enum PartitionKeyStrategy {
         /**
@@ -681,6 +686,9 @@ public interface MQClient extends AutoCloseable {
 
     /**
      * 兼容 {@link #logger()} 的共享 SLF4J 日志持有器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Slf4j(topic = "### DDD4J-MQ ###")
     final class LogHolder {

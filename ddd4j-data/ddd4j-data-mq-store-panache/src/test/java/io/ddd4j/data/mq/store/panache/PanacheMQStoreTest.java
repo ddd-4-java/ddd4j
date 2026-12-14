@@ -13,17 +13,38 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * 在托管事务中校验 Panache 消息写入与业务写入共同回滚。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @QuarkusTest
 class PanacheMQStoreTest {
+    /**
+     * 计算消息可用时间和租约边界的固定时刻。
+     */
     private static final Instant NOW = Instant.parse("2026-12-12T01:00:00Z");
+    /**
+     * 测试派发器使用的租约与重试策略。
+     */
     private static final MQDeliveryPolicy POLICY = new MQDeliveryPolicy(
             Duration.ofSeconds(30), 1, Duration.ofSeconds(1), Duration.ofSeconds(1), 0);
 
+    /**
+     * 负责消费去重的收件箱。
+     */
     @Inject
     PanacheMQInboxStore inbox;
+    /**
+     * 记录待发消息并参与业务事务的发件箱。
+     */
     @Inject
     PanacheMQOutboxStore outbox;
 
+    /**
+     * 缺少业务事务时拒绝写入，回滚时撤销两类记录。
+     */
     @Test
     void requiresBusinessTransactionAndRollsBackBothWrites() {
         MQOutboxRecord order = MQOutboxRecord.pending("order", "orders", "paid", Map.of(), NOW);

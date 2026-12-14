@@ -28,6 +28,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证不同 Javalin 版本均将 HTTP 方法写为相同的失败事件字符串。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BaseHandlerFailureEventTest {
 
@@ -144,6 +147,9 @@ class BaseHandlerFailureEventTest {
 
     /**
      * 实现 <code>BaseHandler</code>，供测试调用 <code>helpers()</code>、<code>emit()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestHandler extends BaseHandler {
         /**

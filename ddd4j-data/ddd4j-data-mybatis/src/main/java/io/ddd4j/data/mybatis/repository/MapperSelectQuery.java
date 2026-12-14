@@ -2,34 +2,54 @@ package io.ddd4j.data.mybatis.repository;
 
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.jdbc.SQL;
-import org.apache.ibatis.mapping.BoundSql;
-import org.apache.ibatis.mapping.MappedStatement;
-import org.apache.ibatis.mapping.ParameterMapping;
-import org.apache.ibatis.mapping.ResultMap;
-import org.apache.ibatis.mapping.SqlCommandType;
+import org.apache.ibatis.mapping.*;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSession;
 
-import org.apache.ibatis.exceptions.PersistenceException;
-
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.StringJoiner;
+import java.util.*;
 import java.util.function.Function;
 
-/** 在原生 selectList 的可见行和 ResultMap 上追加条件与数据库分页，沿用同一个 SqlSession。 */
+/**
+ * 在原生 selectList 的可见行和 ResultMap 上追加条件与数据库分页，沿用同一个 SqlSession。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 final class MapperSelectQuery {
+    /**
+     * 本次执行使用的参数化 SQL。
+     */
     private final SQL sql;
+    /**
+     * 是否按照投影别名读取结果。
+     */
     private final boolean projected;
+    /**
+     * 原 Mapper 语句的 SQL 和参数映射。
+     */
     private final BoundSql original;
+    /**
+     * 派生查询新增的绑定值。
+     */
     private final List<Object> values = new ArrayList<>();
 
+    /**
+     * 在原查询基础上构造筛选、排序和分页所需的派生语句。
+     *
+     * @param session      调用方提供的 MyBatis 会话
+     * @param original     原映射语句生成的 SQL 及参数
+     * @param query        业务查询对象
+     * @param column       按查询条件解析列名的函数
+     * @param domainColumn 将领域属性转换为数据库列的函数
+     * @param offset       跳过的记录数
+     * @param limit        本次最多读取的记录数
+     * @param count        是否仅统计匹配行数
+     * @param orders       已解析的排序声明
+     * @param defaultOrder 未指定排序时使用的排序项
+     */
     MapperSelectQuery(SqlSession session, BoundSql original, Query<?> query, Function<LambdaCondition, String> column,
                       Function<String, String> domainColumn, long offset, long limit, boolean count,
                       List<LambdaCondition> orders, String defaultOrder) {
@@ -97,6 +117,13 @@ final class MapperSelectQuery {
         }
     }
 
+    /**
+     * 按运算符生成谓词，并按占位符出现的顺序记录绑定值。
+     *
+     * @param name      映射后的数据库列名
+     * @param condition 待转换的领域查询条件
+     * @return 可拼入查询的条件片段
+     */
     private String predicate(String name, LambdaCondition condition) {
         Object value = condition.value();
         return switch (condition.operator()) {
@@ -120,11 +147,26 @@ final class MapperSelectQuery {
         };
     }
 
+    /**
+     * 记录本次查询的参数值并生成 MyBatis 占位符。
+     *
+     * @param value 待处理的字段值
+     * @return 指向当前参数的占位符
+     */
     private String bind(Object value) {
         values.add(value);
         return "?";
     }
 
+    /**
+     * 复用原 Mapper 的会话执行派生查询。
+     *
+     * @param <T>     操作结果类型
+     * @param session 调用方提供的 MyBatis 会话
+     * @param base    作为派生查询基础的映射语句
+     * @param count   是否仅统计匹配行数
+     * @return 按派生结果映射读取的行列表
+     */
     <T> List<T> execute(SqlSession session, MappedStatement base, boolean count) {
         Configuration configuration = session.getConfiguration();
         String id = base.getId() + (projected ? "!aggregateMaps" : count ? "!aggregateCount" : "!aggregateRows");
@@ -134,6 +176,14 @@ final class MapperSelectQuery {
         return session.selectList(id, this);
     }
 
+    /**
+     * 基于原映射在当前配置中注册派生查询。
+     *
+     * @param base          作为派生查询基础的映射语句
+     * @param count         是否仅统计匹配行数
+     * @param configuration 当前会话的 MyBatis 配置
+     * @param id            派生语句在当前配置中的唯一标识
+     */
     private void register(MappedStatement base, boolean count, Configuration configuration, String id) {
         synchronized (configuration) {
             if (!configuration.hasStatement(id, false)) {
@@ -151,6 +201,12 @@ final class MapperSelectQuery {
         }
     }
 
+    /**
+     * 将派生查询和绑定值组织为 MyBatis 可执行的 SQL。
+     *
+     * @param base 作为派生查询基础的映射语句
+     * @return 包含参数映射的查询语句
+     */
     private BoundSql boundSql(MappedStatement base) {
         Configuration configuration = base.getConfiguration();
         var parameters = new ArrayList<>(original.getParameterMappings());

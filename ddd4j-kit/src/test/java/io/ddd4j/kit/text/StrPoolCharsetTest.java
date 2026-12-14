@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 验证公共字节常量不依赖进程默认字符集。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class StrPoolCharsetTest {
 
@@ -34,6 +37,9 @@ class StrPoolCharsetTest {
 
     /**
      * 在独立 JVM 中验证默认编码变化不会影响换行常量的 UTF-8 字节。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class EncodingProbe {
 

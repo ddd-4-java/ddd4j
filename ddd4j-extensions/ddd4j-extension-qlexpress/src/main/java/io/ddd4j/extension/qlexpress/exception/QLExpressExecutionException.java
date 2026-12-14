@@ -16,6 +16,9 @@ package io.ddd4j.extension.qlexpress.exception;
 
 /**
  * QLExpress 表达式执行异常。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class QLExpressExecutionException extends RuntimeException {
 

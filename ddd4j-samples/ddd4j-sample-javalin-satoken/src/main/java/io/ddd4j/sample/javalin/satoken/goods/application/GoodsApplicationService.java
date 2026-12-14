@@ -30,6 +30,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 商品应用服务（第三轨：Model/Query 快速 CRUD 模式）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsApplicationService {
 

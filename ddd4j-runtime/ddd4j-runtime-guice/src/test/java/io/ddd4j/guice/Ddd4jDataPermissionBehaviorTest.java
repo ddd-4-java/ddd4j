@@ -1,12 +1,12 @@
 package io.ddd4j.guice;
 
-import io.ddd4j.guice.module.GuiceMybatisModule;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.enhance.annotation.datascope.DataScopePlus;
 import com.baomidou.mybatisplus.enhance.datascope.handler.DataScopeAnnotationHandler;
 import com.baomidou.mybatisplus.enhance.datascope.toolkit.DataScopeExpressions;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
+import io.ddd4j.guice.module.GuiceMybatisModule;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -25,6 +25,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>DataScopeExpressions.eq()</code>、<code>table.getAlias()</code> 验证 <code>Ddd4jDataPermissionBehavior</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jDataPermissionBehaviorTest {
 
@@ -97,6 +100,9 @@ class Ddd4jDataPermissionBehaviorTest {
 
     /**
      * 提供 <code>visible()</code>、<code>rename()</code>、<code>remove()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @DataScopePlus
     public interface Rows {

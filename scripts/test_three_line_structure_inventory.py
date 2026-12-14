@@ -1796,7 +1796,7 @@ class ThreeLineInventoryTest(unittest.TestCase):
 
     def test_exact_platform_test_adaptations_keep_other_test_content_identical(self):
         cases = [
-            ("ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
+            ("ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
              '                            "javax..",\n', "", ["2.0.x", "3.0.x"]),
             ("ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/HelidonServerBootTest.java",
              "server.cdiContainer().select(RuntimeReadinessRegistry.class).get()",

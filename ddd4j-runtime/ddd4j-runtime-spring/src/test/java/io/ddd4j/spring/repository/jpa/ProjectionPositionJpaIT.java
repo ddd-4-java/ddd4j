@@ -16,7 +16,7 @@ package io.ddd4j.spring.repository.jpa;
 
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,8 +24,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
+import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -83,7 +83,9 @@ class ProjectionPositionJpaIT {
     @Autowired
     private org.springframework.context.ApplicationContext context;
 
-    /** 使用 Spring 默认扫描过滤器时，应用显式提供的适配器不应成为自动装配候选。 */
+    /**
+     * 使用 Spring 默认扫描过滤器时，应用显式提供的适配器不应成为自动装配候选。
+     */
     @Test
     void defaultComponentScanDoesNotRegisterPositionAdapter() {
         ClassPathScanningCandidateComponentProvider scanner =

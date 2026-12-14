@@ -29,6 +29,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>parameters.put()</code>、<code>ParameterUtils.extractParameters()</code>、<code>Collections.singletonList()</code> 验证 <code>AggregateQueryResultFiller</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AggregateQueryResultFillerTest {
 
@@ -66,6 +69,9 @@ class AggregateQueryResultFillerTest {
 
     /**
      * 记录或暴露筛选条件的查询替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TrackingQuery extends Query<TestAggregate> {
 
@@ -89,6 +95,9 @@ class AggregateQueryResultFillerTest {
 
     /**
      * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestAggregate extends AggregateRoot<String> {
 

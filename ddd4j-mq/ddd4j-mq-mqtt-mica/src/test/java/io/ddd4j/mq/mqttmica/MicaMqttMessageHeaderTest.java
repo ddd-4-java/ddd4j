@@ -29,6 +29,9 @@ import static org.mockito.Mockito.*;
  *
  * <p>mica-mqtt 2.6.6 的编码器要求 USER_PROPERTY 使用 {@link UserProperties} 集合，
  * 不能使用便捷方法创建的单个 UserProperty。本测试覆盖稳定键优先与旧键回退。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MicaMqttMessageHeaderTest {
 

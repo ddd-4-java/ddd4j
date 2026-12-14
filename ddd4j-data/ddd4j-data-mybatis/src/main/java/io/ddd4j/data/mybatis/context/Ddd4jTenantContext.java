@@ -7,6 +7,9 @@ import java.util.Objects;
 
 /**
  * 复用增强组件的租户作用域，将唯一租户来源桥接到 DDD4J 请求上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class Ddd4jTenantContext {
     /**
@@ -79,6 +82,9 @@ public class Ddd4jTenantContext {
 
     /**
      * 兼容既有 Ddd4jTenantContext.Scope 的薄包装。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Scope implements AutoCloseable {
         /**

@@ -37,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>使用 OTel SDK Testing 的 {@link InMemoryMetricReader} 进行真实指标断言。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("OpenTelemetryProjectionMetrics")
 class OpenTelemetryProjectionMetricsTest {
@@ -115,6 +116,9 @@ class OpenTelemetryProjectionMetricsTest {
 
     /**
      * 验证投影启动计数、重复调用累加和事件流间隔离。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunStarted")
@@ -173,6 +177,9 @@ class OpenTelemetryProjectionMetricsTest {
 
     /**
      * 验证投影完成时的事件计数与处理耗时。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunCompleted")
@@ -230,6 +237,9 @@ class OpenTelemetryProjectionMetricsTest {
 
     /**
      * 验证投影错误计数以及多次失败的累计结果。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunFailed")

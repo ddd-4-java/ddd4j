@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 /**
  * Shiro 异常的 Spring Web 统一处理器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ControllerAdvice
 @ResponseBody

@@ -31,6 +31,7 @@ import java.time.Duration;
  * <p>纯 Java，使用 JDK {@link HttpClient} 推送 markdown 格式消息。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### DDD4j-MONITOR : WeComClient ###")
 public class WeComClient {
@@ -77,6 +78,8 @@ public class WeComClient {
     }
 
     /**
+     * 获取配置的企业微信 webhook key。
+     *
      * @return 配置的企业微信 webhook key
      */
     public String key() {
@@ -84,6 +87,8 @@ public class WeComClient {
     }
 
     /**
+     * 获取当前生效的 webhook 基础地址。
+     *
      * @return 当前生效的 webhook 基础地址（含 {@code ?key=}）
      */
     public String baseUrl() {

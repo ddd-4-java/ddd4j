@@ -33,6 +33,7 @@ import static io.javalin.apibuilder.ApiBuilder.get;
  * 商品充血查询资源（Javalin 适配，读侧）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsQueryResource {
 

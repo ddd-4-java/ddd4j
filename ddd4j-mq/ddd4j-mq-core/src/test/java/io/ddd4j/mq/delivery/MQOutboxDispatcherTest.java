@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 验证 <code>MQOutboxDispatcher</code> 在<code>dispatch</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQOutboxDispatcherTest {
 
@@ -194,6 +197,9 @@ class MQOutboxDispatcherTest {
 
     /**
      * 实现 <code>MQOutboxStore</code>，供测试调用 <code>append()</code>、<code>claim()</code>、<code>markPublished()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingStore implements MQOutboxStore {
 
@@ -317,6 +323,9 @@ class MQOutboxDispatcherTest {
 
     /**
      * 记录投递状态通知以验证可观测性和失败路径。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingObserver implements MQDeliveryObserver {
 

@@ -54,6 +54,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * PostgreSQL 容器轨：验证 JPA EventStore 的真实 DDL 与 CLOB 读回。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 @Slf4j
@@ -251,7 +254,9 @@ class JpaEventStorePostgresIT {
         }
     }
 
-    /** 同一业务标识在回滚后可以重试，提交后新连接才能同时读到业务行、事件和待发消息。 */
+    /**
+     * 同一业务标识在回滚后可以重试，提交后新连接才能同时读到业务行、事件和待发消息。
+     */
     @Test
     void realOutboxAndEventAppendShareCallerRollbackAndRetry() {
         String id = "order-shared-tx";
@@ -277,16 +282,22 @@ class JpaEventStorePostgresIT {
         }
     }
 
+    /**
+     * 核对共享表中指定事件流的记录。
+     *
+     * @param id       用于定位事件流的聚合标识
+     * @param expected 预期的记录数量
+     */
     private void assertSharedRows(String id, long expected) {
         try (EntityManager reader = entityManagerFactory.createEntityManager()) {
             assertEquals(expected, reader.createQuery(
-                    "select count(b) from TransactionBusinessEntity b where b.id = :id", Long.class)
+                            "select count(b) from TransactionBusinessEntity b where b.id = :id", Long.class)
                     .setParameter("id", id).getSingleResult());
             assertEquals(expected, reader.createQuery(
-                    "select count(e) from StoredEventEntity e where e.aggregateId = :id", Long.class)
+                            "select count(e) from StoredEventEntity e where e.aggregateId = :id", Long.class)
                     .setParameter("id", new TestAggregateRootId(id).asTypedString()).getSingleResult());
             assertEquals(expected, reader.createQuery(
-                    "select count(m) from OutboxRecordEntity m where m.messageId = :id", Long.class)
+                            "select count(m) from OutboxRecordEntity m where m.messageId = :id", Long.class)
                     .setParameter("id", id).getSingleResult());
         }
     }
@@ -523,6 +534,9 @@ class JpaEventStorePostgresIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class TestAggregateRootId implements AggregateRootId {
 
@@ -636,6 +650,9 @@ class JpaEventStorePostgresIT {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 

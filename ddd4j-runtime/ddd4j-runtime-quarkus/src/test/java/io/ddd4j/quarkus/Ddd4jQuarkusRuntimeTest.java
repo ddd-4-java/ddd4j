@@ -21,6 +21,9 @@ import io.ddd4j.runtime.testkit.RuntimeFixtures;
 
 /**
  * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jQuarkusRuntimeTest extends AbstractRuntimeContractTest {
 

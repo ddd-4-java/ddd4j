@@ -15,6 +15,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 Spring 原生工厂验证 Easy4j 数据权限约束及 Provider 隔离。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DataPermissionSpringIntegrationTest {
     /**
@@ -99,6 +102,9 @@ class DataPermissionSpringIntegrationTest {
 
     /**
      * 将 <code>orderId</code>、<code>name</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class Request {
         /**

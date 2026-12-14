@@ -9,6 +9,9 @@ import static io.javalin.apibuilder.ApiBuilder.post;
 
 /**
  * 将商品创建、下单和履约等操作注册为 Javalin HTTP 路由。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class CatalogTradeRoutes {
     /**

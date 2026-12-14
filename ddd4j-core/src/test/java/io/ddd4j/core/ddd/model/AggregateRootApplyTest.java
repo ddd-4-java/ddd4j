@@ -113,6 +113,9 @@ class AggregateRootApplyTest {
     /**
      * 测试聚合：满足 {@link Entity} 契约（实现 {@code id()}），提供两个处理器
      * （一个普通、一个 {@code ignoreOnReplay=true}）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class Order extends AggregateRoot<String> {
 
@@ -173,6 +176,9 @@ class AggregateRootApplyTest {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class OrderCreatedEvent extends DomainEvent<OrderCreatedEvent.OrderId> {
 
@@ -185,6 +191,9 @@ class AggregateRootApplyTest {
 
         /**
          * 订单测试聚合的标识类型。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 1.0.x
          */
         final static class OrderId implements AggregateRootId {
 
@@ -299,6 +308,9 @@ class AggregateRootApplyTest {
 
     /**
      * 供传输、序列化或处理器分发验证的领域事件样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class OrderNotifiedEvent extends DomainEvent<OrderCreatedEvent.OrderId> {
 
@@ -312,6 +324,9 @@ class AggregateRootApplyTest {
 
     /**
      * 未注册处理器的事件样本，用于验证跳过或分发结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class UnhandledEvent extends DomainEvent<OrderCreatedEvent.OrderId> {
 

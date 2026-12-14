@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 商品查询 HTTP 路由在三条平台线的共同契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(io.ddd4j.sample.quarkus.shiro.GoodsStandaloneProfile.class)

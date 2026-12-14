@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 验证 <code>Ddd4jDropwizardReadinessHealthCheck</code> 在<code>shouldMapReadyAndUnavailableReports</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jDropwizardReadinessHealthCheckTest {
 

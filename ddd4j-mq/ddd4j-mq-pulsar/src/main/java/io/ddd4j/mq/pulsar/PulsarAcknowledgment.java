@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 请求不重投的否定确认无法映射到 Pulsar 原生 nack，会显式失败并保留未确认状态。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class PulsarAcknowledgment implements Acknowledgment {
 
@@ -284,6 +285,9 @@ public class PulsarAcknowledgment implements Acknowledgment {
 
     /**
      * 表示消息确认适配器执行的底层代理操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     private interface IoOperation {

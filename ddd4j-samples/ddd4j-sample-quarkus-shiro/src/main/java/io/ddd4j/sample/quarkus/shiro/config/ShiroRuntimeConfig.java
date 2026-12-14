@@ -44,6 +44,9 @@ import java.util.Set;
  *
  * <p>用户名和密码已由应用服务校验；Realm 负责建立 Shiro 会话，并从当前 RBAC 仓储实时解析
  * 角色和权限，保证后续 Bearer Session 恢复后的鉴权仍由 Shiro Authorizer 执行。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class ShiroRuntimeConfig {
@@ -121,6 +124,9 @@ public class ShiroRuntimeConfig {
 
     /**
      * 根据示例账号、角色和权限配置执行 Shiro 认证与授权。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RbacRealm extends AuthorizingRealm {
 

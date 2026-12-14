@@ -26,6 +26,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>ReadinessResult.ready()</code>、<code>ReadinessResult.unavailable()</code>、<code>Collections.singletonList()</code> 验证 <code>RuntimeReadinessRegistry</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RuntimeReadinessRegistryTest {
 

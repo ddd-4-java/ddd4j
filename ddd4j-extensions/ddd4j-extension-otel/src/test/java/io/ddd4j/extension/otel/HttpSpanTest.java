@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@link HttpSpan} HTTP SERVER span 工具测试（无 SDK 依赖，纯行为验证）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class HttpSpanTest {
 

@@ -17,7 +17,7 @@ package io.ddd4j.spring.repository.jpa;
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;

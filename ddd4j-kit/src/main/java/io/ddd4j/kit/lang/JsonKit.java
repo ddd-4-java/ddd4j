@@ -595,6 +595,9 @@ public class JsonKit {
 
     /**
      * 解析秒级和毫秒级时间文本，缺少小数部分时补齐毫秒。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class BaseSimpleDateFormat extends SimpleDateFormat {
         /**

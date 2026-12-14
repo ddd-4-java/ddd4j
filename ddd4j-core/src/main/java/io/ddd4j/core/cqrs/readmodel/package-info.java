@@ -18,5 +18,8 @@
  * <p>This package hosts projections, view managers, projection positions and
  * typed event dispatching. It is the explicit read model boundary that separates
  * query-side state from command-side intent.</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 package io.ddd4j.core.cqrs.readmodel;

@@ -50,6 +50,8 @@ public final class ProjectionRunInfo {
     private final String lastError;
 
     /**
+     * 记录一次投影运行的状态。
+     *
      * @param lastRunAt      上次运行完成时间
      * @param lastEventCount 上次运行处理的事件数量
      * @param lastError      上次运行失败的错误信息（成功时为 null）

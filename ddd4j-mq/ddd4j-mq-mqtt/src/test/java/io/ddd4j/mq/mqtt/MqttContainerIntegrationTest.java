@@ -41,6 +41,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 真实 MQTT 3.1.1 Broker 上的适配器发布、消费和连接归属测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class MqttContainerIntegrationTest {
@@ -182,6 +185,9 @@ class MqttContainerIntegrationTest {
 
     /**
      * 保存监听回调结果，供断言检查事件传递行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class RecordingListener {
         /**
@@ -206,6 +212,9 @@ class MqttContainerIntegrationTest {
 
     /**
      * 将 <code>firstAttempt</code>、<code>secondAttempt</code>、<code>attempts</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class FailsOnceListener {
         /**

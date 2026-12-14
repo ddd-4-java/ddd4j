@@ -26,6 +26,9 @@ import java.util.*;
 
 /**
  * 从聚合根到事件源实体的有序标识路径。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class EntityIdPath implements Serializable {
     /**

@@ -12,6 +12,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 /**
  * 为 Spring JPA 投影检查点集成测试提供的启动配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration

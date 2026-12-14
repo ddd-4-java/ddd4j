@@ -14,9 +14,9 @@
  */
 package io.ddd4j.micronaut.scheduler;
 
-import io.ddd4j.micronaut.projection.MicronautProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
+import io.ddd4j.micronaut.projection.MicronautProjectionViewManager;
 import io.micronaut.context.annotation.Property;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
@@ -49,15 +49,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Property(name = MicronautProjectionViewManager.ENABLED, value = "true")
 class MicronautProjectionSchedulerIT {
 
-    /** 注册任务和取消任务所用的视图调度器。 */
+    /**
+     * 注册任务和取消任务所用的视图调度器。
+     */
     @Inject
     MicronautProjectionScheduler scheduler;
 
-    /** 保存 <code>view Manager</code> 对应的 <code>MicronautProjectionViewManager</code> 数据。 */
+    /**
+     * 保存 <code>view Manager</code> 对应的 <code>MicronautProjectionViewManager</code> 数据。
+     */
     @Inject
     ViewManager viewManager;
 
-    /** 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。 */
+    /**
+     * 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。
+     */
     @Test
     void scheduler_schedule_应返回activeHandle_cancel后应inactive() {
         ViewScheduler.ViewScheduleHandle handle = scheduler.schedule(
@@ -70,7 +76,9 @@ class MicronautProjectionSchedulerIT {
         assertThat(handle.isActive()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void viewManager_start_stop_应管理生命周期() {
         // 显式配置已启动管理器，从停止状态验证重新启动。
@@ -88,7 +96,9 @@ class MicronautProjectionSchedulerIT {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         // 前序测试可能已 stop，确保重新 start

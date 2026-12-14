@@ -20,6 +20,9 @@ import lombok.Getter;
 
 /**
  * Generated QR code together with application correlation metadata.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Builder

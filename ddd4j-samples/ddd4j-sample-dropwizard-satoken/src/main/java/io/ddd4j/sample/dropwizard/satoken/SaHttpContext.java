@@ -1,10 +1,10 @@
 package io.ddd4j.sample.dropwizard.satoken;
 
-import jakarta.servlet.http.Cookie;
 import cn.dev33.satoken.context.model.SaRequest;
 import cn.dev33.satoken.context.model.SaResponse;
 import cn.dev33.satoken.context.model.SaStorage;
 import cn.dev33.satoken.stp.StpUtil;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -14,6 +14,9 @@ import java.util.Objects;
 
 /**
  * 当前 Dropwizard 请求的原生 Sa-Token HTTP 适配；不使用 mock request 或 Subject。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class SaHttpContext implements SaRequest {
     /**

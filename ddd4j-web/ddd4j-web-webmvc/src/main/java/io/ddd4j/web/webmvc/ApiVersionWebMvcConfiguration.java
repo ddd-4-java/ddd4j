@@ -45,8 +45,10 @@ import java.util.Objects;
  *       非法版本值的处理模式。</li>
  * </ul>
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionWebInterceptor
  * @see io.ddd4j.web.webmvc.Ddd4jWebMvcInterceptor
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class ApiVersionWebMvcConfiguration implements WebMvcConfigurer {

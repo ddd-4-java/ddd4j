@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证投递租约、退避和重试耗尽的公开契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQDeliveryPolicyTest {
 

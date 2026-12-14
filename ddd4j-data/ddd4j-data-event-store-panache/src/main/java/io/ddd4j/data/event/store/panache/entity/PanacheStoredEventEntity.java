@@ -14,13 +14,18 @@
  */
 package io.ddd4j.data.event.store.panache.entity;
 
-import io.ddd4j.data.panache.entity.AuditEntityBase;
 import io.ddd4j.core.constant.EventStoreConstants;
+import io.ddd4j.data.panache.entity.AuditEntityBase;
 import jakarta.persistence.*;
 
 import java.time.Instant;
 
-/** Panache 保持原生公有字段风格，物理标识与流唯一键同 JPA 事件表。 */
+/**
+ * Panache 保持原生公有字段风格，物理标识与流唯一键同 JPA 事件表。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Entity
 @Table(name = EventStoreConstants.TABLE_NAME, uniqueConstraints = {
         @UniqueConstraint(name = "uk_event_store_stream_version", columnNames = {
@@ -31,12 +36,16 @@ import java.time.Instant;
 @IdClass(PanacheStoredEventId.class)
 public class PanacheStoredEventEntity extends AuditEntityBase {
 
-    /** 租户内唯一的事件行标识。 */
+    /**
+     * 租户内唯一的事件行标识。
+     */
     @Id
     @Column(name = "id", nullable = false)
     public Long id;
 
-    /** 所属租户。 */
+    /**
+     * 所属租户。
+     */
     @Id
     @Column(name = "tenant_id", nullable = false, length = 32)
     public String tenantId;

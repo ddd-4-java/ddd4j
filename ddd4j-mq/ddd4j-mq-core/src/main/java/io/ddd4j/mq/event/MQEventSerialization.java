@@ -18,6 +18,7 @@ package io.ddd4j.mq.event;
  * MQ 事件序列化/反序列化契约。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface MQEventSerialization {
 

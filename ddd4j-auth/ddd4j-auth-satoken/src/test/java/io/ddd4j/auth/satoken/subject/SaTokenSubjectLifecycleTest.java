@@ -14,7 +14,6 @@
  */
 package io.ddd4j.auth.satoken.subject;
 
-import io.ddd4j.core.auth.AuthRequest;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.dao.SaTokenDao;
@@ -49,6 +48,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link SaTokenSubject} 全生命周期契约测试（纯 Java，零 Spring）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaTokenSubjectLifecycleTest {
 
@@ -793,7 +795,9 @@ class SaTokenSubjectLifecycleTest {
         assertFalse(saSubject.isTrustDeviceId(1001L, "device-9"));
     }
 
-    /** 选择保留旧设备，会拒绝同设备类型的第二次登录并保持原令牌有效。 */
+    /**
+     * 选择保留旧设备，会拒绝同设备类型的第二次登录并保持原令牌有效。
+     */
     @Test
     void preservesOldTerminalWhenReplacementRefusesNewLogin() {
         String account = "preserve-terminal";
@@ -808,7 +812,9 @@ class SaTokenSubjectLifecycleTest {
         assertNotNull(subject().verify(originalToken));
     }
 
-    /** 按设备类型挤占时，另一类型设备保有原会话。 */
+    /**
+     * 按设备类型挤占时，另一类型设备保有原会话。
+     */
     @Test
     void limitsReplacementToCurrentDeviceType() {
         String account = "limit-terminal";
@@ -824,6 +830,9 @@ class SaTokenSubjectLifecycleTest {
         assertNotNull(subject().verify(mobileToken));
     }
 
+    /**
+     * 未显式设置会话超时时间时使用配置的存活时长。
+     */
     @Test
     void omittedSessionTimeoutUsesConfiguredTtl() {
         SaManager.getConfig().setTimeout(300);
@@ -833,6 +842,9 @@ class SaTokenSubjectLifecycleTest {
         assertTrue(ttl > 0 && ttl <= 300, "Expected configured finite TTL, got " + ttl);
     }
 
+    /**
+     * 永久会话和指定时限的会话均优先采用显式配置。
+     */
     @Test
     void explicitPermanentAndFiniteTimeoutsOverrideSdkTimeout() {
         SaManager.getConfig().setTimeout(300);
@@ -846,6 +858,9 @@ class SaTokenSubjectLifecycleTest {
         assertTrue(finiteTtl > 300 && finiteTtl <= 600, "Expected explicit finite TTL, got " + finiteTtl);
     }
 
+    /**
+     * 会话和账号操作使用已注册的认证域。
+     */
     @Test
     void providerUsesRegisteredRealmForSessionsAndAccountOperations() {
         String realm = "lifecycle-registered-realm";
@@ -874,6 +889,9 @@ class SaTokenSubjectLifecycleTest {
         }
     }
 
+    /**
+     * 按选定的认证域和登录账号查找可信设备。
+     */
     @Test
     void trustedDeviceLookupUsesTheSelectedRealmAndLoginAccount() {
         String realm = "lifecycle-device-realm";

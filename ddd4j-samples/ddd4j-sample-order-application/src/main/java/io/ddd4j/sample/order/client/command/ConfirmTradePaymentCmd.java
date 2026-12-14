@@ -5,6 +5,9 @@ import lombok.Value;
 
 /**
  * 按租户和订单号确认已收款金额，金额单位为分。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 public class ConfirmTradePaymentCmd implements Command {

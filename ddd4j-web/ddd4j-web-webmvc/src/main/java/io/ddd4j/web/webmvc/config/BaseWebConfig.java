@@ -44,6 +44,7 @@ import java.util.Objects;
  * <p>配置 Feign 拦截器、ObjectMapper、日期格式化、全局异常处理、WebSocket 客户端等。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration
 @Slf4j(topic = "### BASE-WEB : BaseWebConfig ###")

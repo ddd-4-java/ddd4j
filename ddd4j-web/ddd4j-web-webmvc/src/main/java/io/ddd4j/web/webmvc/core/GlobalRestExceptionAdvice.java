@@ -44,6 +44,7 @@ import java.util.stream.Collectors;
  * <p>统一处理参数校验异常、业务运行时异常、NPE、404 及通用运行时异常，返回统一错误响应。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestControllerAdvice
 @Slf4j(topic = "### BASE-WEB : GlobalRestExceptionAdvice ###")
@@ -109,6 +110,8 @@ public class GlobalRestExceptionAdvice {
     }
 
     /**
+     * 将认证失败映射为 HTTP 未认证响应。
+     *
      * @param exception 认证失败异常
      * @return 使用异常消息或默认说明的 401 响应
      */
@@ -120,6 +123,8 @@ public class GlobalRestExceptionAdvice {
     }
 
     /**
+     * 将授权失败映射为 HTTP 禁止访问响应。
+     *
      * @param exception 授权失败异常
      * @return 使用异常消息或默认说明的 403 响应
      */

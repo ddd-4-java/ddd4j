@@ -31,6 +31,7 @@ import java.util.Objects;
  * <p>实现 {@code Serializable}，便于随 {@link LicenseInfo} 一同进入 CacheKit 远程缓存。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class LicenseExtraModel implements Serializable {

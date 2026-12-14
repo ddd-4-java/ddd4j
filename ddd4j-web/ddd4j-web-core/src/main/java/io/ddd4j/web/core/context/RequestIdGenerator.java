@@ -18,6 +18,9 @@ import java.util.UUID;
 
 /**
  * 为缺失请求标识的请求生成服务端标识。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface RequestIdGenerator {

@@ -16,6 +16,9 @@ package io.ddd4j.core.cqrs.readmodel;
 
 /**
  * 在投影条件提交事务中执行的视图更新工作。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface ProjectionWork {

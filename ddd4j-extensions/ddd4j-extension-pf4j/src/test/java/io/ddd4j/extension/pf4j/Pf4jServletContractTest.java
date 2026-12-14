@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>AuthcExtensionPoint.class.getMethod()</code>、<code>AuthcExtensionPointAdapter.class.getMethod()</code>、<code>ParamSignatureExtensionPoint.class.getMethod()</code> 验证 <code>Pf4jServletContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Pf4jServletContractTest {
 

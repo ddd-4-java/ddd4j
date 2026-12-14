@@ -55,6 +55,8 @@ public final class PropertyRef implements Serializable {
     private final String property;
 
     /**
+     * 标识属性所属的模型和属性空间。
+     *
      * @param space     属性空间
      * @param ownerType 声明属性方法的类型
      * @param property  Java 属性名

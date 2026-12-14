@@ -8,6 +8,9 @@ import org.springframework.core.Ordered;
 
 /**
  * 将 Spring 容器中的 {@link SubjectProvider} 注册到 {@link SubjectKit}。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SubjectRegistrar implements BeanPostProcessor, Ordered {
 

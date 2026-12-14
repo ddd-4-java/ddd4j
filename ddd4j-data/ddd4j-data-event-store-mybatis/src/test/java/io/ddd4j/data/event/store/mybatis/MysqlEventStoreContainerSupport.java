@@ -25,6 +25,7 @@ import java.util.Collections;
  *
  * <p>Docker 不可用时保持未启动状态，由各 IT 用 {@code assumeTrue} 跳过。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 final class MysqlEventStoreContainerSupport {

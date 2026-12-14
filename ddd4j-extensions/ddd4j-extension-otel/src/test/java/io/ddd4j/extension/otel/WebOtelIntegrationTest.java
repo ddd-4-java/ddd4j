@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@link WebOtelIntegration} 8 个 web 框架的统一集成点测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebOtelIntegrationTest {
 

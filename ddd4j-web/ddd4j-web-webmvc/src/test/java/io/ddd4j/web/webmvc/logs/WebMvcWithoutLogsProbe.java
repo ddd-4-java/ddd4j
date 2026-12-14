@@ -1,7 +1,7 @@
 package io.ddd4j.web.webmvc.logs;
 
-import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.web.webmvc.util.WebUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -14,6 +14,9 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 /**
  * 没有日志依赖的真实 Spring MVC 初始化与请求分派入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "io.ddd4j.acceptance")
 public class WebMvcWithoutLogsProbe {
@@ -48,6 +51,9 @@ public class WebMvcWithoutLogsProbe {
 
     /**
      * 标准 MVC 配置，包含可选桥接所在包的组件扫描。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableWebMvc
@@ -57,6 +63,9 @@ public class WebMvcWithoutLogsProbe {
 
     /**
      * 实际请求分派目标。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     public static class Endpoint {

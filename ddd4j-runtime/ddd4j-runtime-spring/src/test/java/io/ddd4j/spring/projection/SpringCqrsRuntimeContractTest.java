@@ -14,8 +14,6 @@
  */
 package io.ddd4j.spring.projection;
 
-import io.ddd4j.spring.scheduler.SpringViewScheduler;
-
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.readmodel.InMemoryProjectionPositionRepository;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
@@ -24,6 +22,7 @@ import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import io.ddd4j.runtime.testkit.AbstractCqrsRuntimeContractTest;
 import io.ddd4j.runtime.testkit.CqrsRuntimeContract;
 import io.ddd4j.spring.command.SpringCommandBus;
+import io.ddd4j.spring.scheduler.SpringViewScheduler;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -269,6 +268,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 向测试容器注册 <code>manualManager()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration(proxyBeanMethods = false)
     static class ExistingManager {
@@ -287,6 +289,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 用来验证显式投影配置优先应用的测试组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration(proxyBeanMethods = false)
     @org.springframework.context.annotation.Import(io.ddd4j.spring.config.SpringProjectionConfig.class)
@@ -295,6 +300,9 @@ class SpringCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * Spring 测试配置：注册 CQRS 组件与测试执行器 Bean。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration
     static class SpringCqrsTestConfig {

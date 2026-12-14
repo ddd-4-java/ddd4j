@@ -14,10 +14,10 @@
  */
 package io.ddd4j.core.cqrs.eventstore;
 
-import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.core.ddd.event.*;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.repository.DefaultEventSourcingRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -48,6 +48,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 均值/中位数/P95/P99、环境说明、与直连 EventStore 的对比）。
  * 手工基线（非 JMH）：先预热后测量、关闭输出干扰；用于版本间回归对比，不用于绝对值宣称。
  * 默认不参与构建（类名 *IT 后缀），以 {@code -Dtest=EventStoreAppendCapacityBaselineIT} 显式运行。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 class EventStoreAppendCapacityBaselineIT {
@@ -313,6 +316,9 @@ class EventStoreAppendCapacityBaselineIT {
 
     /**
      * 单个指标：样本数组 + 统计摘要。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Metric {
 
@@ -384,6 +390,9 @@ class EventStoreAppendCapacityBaselineIT {
 
     /**
      * 基线聚合标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class BaselineOrderId implements AggregateRootId, Serializable {
 
@@ -461,6 +470,9 @@ class EventStoreAppendCapacityBaselineIT {
 
     /**
      * 基线事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class BaselineEvent extends DomainEvent<BaselineOrderId> {
 
@@ -483,6 +495,9 @@ class EventStoreAppendCapacityBaselineIT {
 
     /**
      * 基线聚合根。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class BaselineOrder extends AggregateRoot<String> {
 

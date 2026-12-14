@@ -14,10 +14,9 @@
  */
 package io.ddd4j.guice.projection;
 
-import io.ddd4j.guice.repository.GuiceInMemoryProjectionPositionRepository;
-
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler.ViewScheduleHandle;
+import io.ddd4j.guice.repository.GuiceInMemoryProjectionPositionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>GuiceViewManager</code> 在<code>schedule</code>、<code>scheduleAtFixedRate</code>、<code>getProjectionStatus</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GuiceViewManagerTest {
 

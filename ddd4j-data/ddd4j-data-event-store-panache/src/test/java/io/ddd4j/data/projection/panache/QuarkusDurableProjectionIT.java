@@ -29,6 +29,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 原生 ArC + Narayana + Hibernate/Panache：共享执行、历史位置和同事务回滚。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusDurableProjectionIT.DurableProfile.class)
@@ -126,6 +129,9 @@ class QuarkusDurableProjectionIT {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class DurableProfile implements QuarkusTestProfile {
         /**
@@ -141,6 +147,9 @@ class QuarkusDurableProjectionIT {
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class TxCommand implements Command {
         /**
@@ -160,6 +169,9 @@ class QuarkusDurableProjectionIT {
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationScoped
     @IfBuildProperty(name = "ddd4j.quarkus.cqrs.projection.mode", stringValue = "durable")
@@ -203,6 +215,9 @@ class QuarkusDurableProjectionIT {
 
     /**
      * 向测试容器注册 <code>reader()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationScoped
     @IfBuildProperty(name = "ddd4j.quarkus.cqrs.projection.mode", stringValue = "durable")
@@ -229,10 +244,17 @@ class QuarkusDurableProjectionIT {
 
     /**
      * 供运行时测试验证事件应用和位点推进的投影视图。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationScoped
     @IfBuildProperty(name = "ddd4j.quarkus.cqrs.projection.mode", stringValue = "durable")
     public static class ProjectionViewBean implements ProjectionView<Object> {
+        /**
+         * 核对正常启动和重放启动事件时读取视图名称的次数。
+         */
+        private final AtomicLong nameReads = new AtomicLong();
         /**
          * 测试使用或记录的多条投影位点。
          */
@@ -242,10 +264,12 @@ class QuarkusDurableProjectionIT {
          * 令当前替身在指定测试路径中返回失败。
          */
         volatile boolean fail;
-        /** 核对正常启动和重放启动事件时读取视图名称的次数。 */
-        private final AtomicLong nameReads = new AtomicLong();
 
-        /** @return 装配校验及调度读取视图名称的累计次数 */
+        /**
+         * 获取装配校验及调度读取视图名称的累计次数。
+         *
+         * @return 装配校验及调度读取视图名称的累计次数
+         */
         public long nameReads() {
             return nameReads.get();
         }

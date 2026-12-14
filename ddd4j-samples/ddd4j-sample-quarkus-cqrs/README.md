@@ -304,7 +304,7 @@ source position 推进 R08 原生 `ProjectionRunner` 的持久检查点，不能
 
 | 示例组件                                  | 生产建议                                  |
 |-------------------------------------------|-------------------------------------------|
-| `InMemoryOrderRepository`                 | MyBatis / MyBatis-Plus / Hibernate           |
+| `InMemoryOrderRepository`                 | MyBatis / MyBatis-Plus / Hibernate        |
 | `InMemoryGoodsRepository`                 | 同上                                      |
 | `OrderCacheService` / `GoodsCacheService` | 替换为 Caffeine / Redis / Redisson 后端   |
 | `@Observes OrderEvent`                    | 改为 `@ObservesAsync`（需 quarkus-vertx） |

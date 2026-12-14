@@ -12,6 +12,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线令牌响应对象的公开 Bean 与值语义契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DropwizardTokenResponseContractTest {
 

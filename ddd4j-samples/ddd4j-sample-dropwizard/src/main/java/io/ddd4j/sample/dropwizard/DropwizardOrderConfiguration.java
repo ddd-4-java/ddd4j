@@ -24,6 +24,9 @@ import java.util.Arrays;
 
 /**
  * Dropwizard Order 示例的应用配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

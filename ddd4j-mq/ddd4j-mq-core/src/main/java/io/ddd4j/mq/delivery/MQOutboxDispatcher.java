@@ -27,6 +27,9 @@ import java.util.function.Consumer;
  *
  * <p>领取和状态变更由 {@link MQOutboxStore} 在短事务中实现；本类在事务外调用 {@link MQOutboxSender}，
  * 因而 broker 延迟不会长期占用业务数据库锁。发送成功但条件确认失败时保留至少一次语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class MQOutboxDispatcher {

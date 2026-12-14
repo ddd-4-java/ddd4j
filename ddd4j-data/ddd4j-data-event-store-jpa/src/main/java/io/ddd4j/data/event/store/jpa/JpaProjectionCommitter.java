@@ -12,14 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.projection.jpa;
+package io.ddd4j.data.event.store.jpa;
 
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitResult;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitter;
 import io.ddd4j.core.cqrs.readmodel.ProjectionConcurrentModificationException;
 import io.ddd4j.core.cqrs.readmodel.ProjectionWork;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
 import jakarta.persistence.EntityManager;
 
 import java.util.List;
@@ -30,10 +30,15 @@ import java.util.Objects;
  *
  * <p>viewWork 执行后再次校验旧位置，发现并发推进时抛出异常强制整个事务回滚，
  * 防止已执行的视图副作用被错误提交。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class JpaProjectionCommitter implements ProjectionCommitter {
 
-    /** 宿主提供并负责关闭的实体管理器。 */
+    /**
+     * 宿主提供并负责关闭的实体管理器。
+     */
     private final EntityManager entityManager;
 
     /**
@@ -47,6 +52,12 @@ public final class JpaProjectionCommitter implements ProjectionCommitter {
 
     /**
      * 在同一事务内校验位置、执行视图工作并条件推进检查点。
+     *
+     * @param streamId         投影流标识
+     * @param expectedPosition 本批次开始时的期望位置
+     * @param nextPosition     下次从事件存储读取的起点
+     * @param viewWork         与检查点处于同一事务的视图写入操作
+     * @return 本批次成功提交或因位置变化而跳过的结果
      */
     @Override
     public ProjectionCommitResult commit(String streamId, long expectedPosition, long nextPosition,

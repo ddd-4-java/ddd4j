@@ -21,6 +21,7 @@ import lombok.experimental.UtilityClass;
  * 对象工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class ObjKit extends ObjectUtil {

@@ -25,6 +25,9 @@ import java.util.function.Supplier;
 
 /**
  * 从 Reactor Context 读取 ddd4j 请求级状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class Ddd4jWebFluxContext {
@@ -60,7 +63,7 @@ public class Ddd4jWebFluxContext {
      * 在订阅线程执行同步领域调用，绑定该订阅的请求语言和已认证主体，调用结束即恢复。
      *
      * @param operation 同步操作；阻塞操作由调用方选择适当的调度器
-     * @param <T> 领域操作结果类型
+     * @param <T>       领域操作结果类型
      * @return 领域操作结果，缺少请求上下文或操作返回 null 时为空流
      */
     public <T> Mono<T> withRequestContext(Supplier<T> operation) {

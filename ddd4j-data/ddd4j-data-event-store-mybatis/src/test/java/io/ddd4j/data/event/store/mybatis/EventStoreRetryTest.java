@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>覆盖：成功路径 / 单次失败后成功 / 耗尽重试 / 异常识别 / 退避计算。
  * 使用 {@link EventStoreRetry.Sleeper} 桩避免真实睡眠。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class EventStoreRetryTest {
 
@@ -284,6 +287,9 @@ class EventStoreRetryTest {
 
     /**
      * 桩 Sleeper：仅记录调用次数与延迟，不真正睡眠。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class RecordingSleeper implements EventStoreRetry.Sleeper {
         /**
@@ -304,6 +310,9 @@ class EventStoreRetryTest {
 
     /**
      * 仅用简单类名触发兼容路径；消息不含任何可重试关键字。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class ConstraintViolationException extends RuntimeException {
         /**

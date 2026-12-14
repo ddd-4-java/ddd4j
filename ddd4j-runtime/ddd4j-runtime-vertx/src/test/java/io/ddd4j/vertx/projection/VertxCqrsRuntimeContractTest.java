@@ -1,7 +1,5 @@
 package io.ddd4j.vertx.projection;
 
-import io.ddd4j.vertx.scheduler.VertxProjectionScheduler;
-
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
@@ -11,6 +9,7 @@ import io.ddd4j.runtime.testkit.AbstractCqrsRuntimeContractTest;
 import io.ddd4j.runtime.testkit.CqrsRuntimeContract;
 import io.ddd4j.vertx.Ddd4jVertxRuntime;
 import io.ddd4j.vertx.command.VertxCommandBus;
+import io.ddd4j.vertx.scheduler.VertxProjectionScheduler;
 import io.vertx.core.Context;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
@@ -30,31 +29,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 共享命令/位置契约与实际 Vert.x timer、worker、上下文、生命周期边界。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class VertxCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
-    /** 验证 worker 失败会交给 Vert.x 异常处理器，后续定时任务仍能运行。 */
-    @Test
-    void reportsWorkerFailureAndContinuesScheduling() throws Exception {
-        Vertx vertx = Vertx.vertx();
-        CompletableFuture<Throwable> reported = new CompletableFuture<>();
-        CompletableFuture<Void> retried = new CompletableFuture<>();
-        RuntimeException firstFailure = new IllegalArgumentException("first attempt");
-        AtomicBoolean first = new AtomicBoolean(true);
-        vertx.exceptionHandler(reported::complete);
-        try (VertxProjectionScheduler scheduler = new VertxProjectionScheduler(vertx)) {
-            scheduler.schedule("retry", "* * * * * *", () -> {
-                if (first.getAndSet(false)) {
-                    throw firstFailure;
-                }
-                retried.complete(null);
-            });
-            assertThat(reported.get(8, TimeUnit.SECONDS)).hasCause(firstFailure);
-            retried.get(8, TimeUnit.SECONDS);
-        } finally {
-            await(vertx.close());
-        }
-    }
-
     /**
      * 构造 <code>ProjectionView&lt;&gt;</code> 作为当前测试的输入或结果。
      *
@@ -95,6 +74,33 @@ class VertxCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
             return result.toCompletionStage().toCompletableFuture().get(8, TimeUnit.SECONDS);
         } catch (Exception failure) {
             throw new IllegalStateException(failure);
+        }
+    }
+
+    /**
+     * 验证 worker 失败会交给 Vert.x 异常处理器，后续定时任务仍能运行。
+     *
+     * @throws Exception 等待工作线程或定时任务返回结果失败时
+     */
+    @Test
+    void reportsWorkerFailureAndContinuesScheduling() throws Exception {
+        Vertx vertx = Vertx.vertx();
+        CompletableFuture<Throwable> reported = new CompletableFuture<>();
+        CompletableFuture<Void> retried = new CompletableFuture<>();
+        RuntimeException firstFailure = new IllegalArgumentException("first attempt");
+        AtomicBoolean first = new AtomicBoolean(true);
+        vertx.exceptionHandler(reported::complete);
+        try (VertxProjectionScheduler scheduler = new VertxProjectionScheduler(vertx)) {
+            scheduler.schedule("retry", "* * * * * *", () -> {
+                if (first.getAndSet(false)) {
+                    throw firstFailure;
+                }
+                retried.complete(null);
+            });
+            assertThat(reported.get(8, TimeUnit.SECONDS)).hasCause(firstFailure);
+            retried.get(8, TimeUnit.SECONDS);
+        } finally {
+            await(vertx.close());
         }
     }
 
@@ -529,6 +535,9 @@ class VertxCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 仅测试显式装配的存储替身；真实历史 H2 持久化在独立 native 进程验证。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestPositions implements ProjectionPositionRepository {
         /**

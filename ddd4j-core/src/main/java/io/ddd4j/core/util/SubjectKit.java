@@ -40,6 +40,7 @@ import java.util.Objects;
  * 业务代码统一通过 {@code SubjectKit.xxx()} 调用。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SubjectKit {
 

@@ -56,6 +56,8 @@ public final class LambdaCondition implements Serializable {
     private final Object value;
 
     /**
+     * 记录条件的属性、运算符和比较值。
+     *
      * @param propertyRef 类型安全属性引用
      * @param operator    操作符（如 {@code "="}、{@code "LIKE"}、{@code ">"}）
      * @param value       条件值

@@ -14,9 +14,9 @@
  */
 package io.ddd4j.quarkus.projection;
 
-import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import jakarta.enterprise.inject.Instance;
 import org.junit.jupiter.api.Test;
 
@@ -30,6 +30,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 三线共同的 Quarkus 投影拉取契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class QuarkusJpaProjectionServiceContractTest {
 
@@ -109,6 +112,9 @@ class QuarkusJpaProjectionServiceContractTest {
 
     /**
      * 实现 <code>QuarkusJpaProjectionService</code>，供测试调用 <code>pullAndApply()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingProjectionService extends QuarkusJpaProjectionService {
 

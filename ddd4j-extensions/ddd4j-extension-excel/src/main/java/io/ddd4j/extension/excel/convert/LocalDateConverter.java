@@ -35,6 +35,7 @@ import java.util.Objects;
  * <h2>用法</h2>
  * <pre>{@code
  * // 字段级
+ *
  * @ExcelProperty(value = "日期", converter = LocalDateConverter.class)
  * private LocalDate createTime;
  *
@@ -47,6 +48,7 @@ import java.util.Objects;
  * <p>如需自定义格式，使用 {@link #LocalDateConverter(String)} 构造。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class LocalDateConverter implements Converter<LocalDate> {
 

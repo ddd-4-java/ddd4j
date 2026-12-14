@@ -32,6 +32,7 @@ import com.lmax.disruptor.*;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum WaitStrategys {
 

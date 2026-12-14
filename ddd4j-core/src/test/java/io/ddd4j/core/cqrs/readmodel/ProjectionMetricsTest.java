@@ -34,6 +34,7 @@ import static org.mockito.Mockito.*;
  * 以及 NoopProjectionMetrics 的默认空实现不会影响正常流程。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("ProjectionMetrics")
 @ExtendWith(MockitoExtension.class)
@@ -53,6 +54,9 @@ class ProjectionMetricsTest {
 
     /**
      * 可记录的 metrics 实现：记录所有回调调用，便于断言。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     static class RecordingMetrics implements ProjectionMetrics {
 
@@ -131,6 +135,9 @@ class ProjectionMetricsTest {
 
     /**
      * 真实可记录的 view 实现。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     static class TestView implements ProjectionView<String> {
 
@@ -229,6 +236,9 @@ class ProjectionMetricsTest {
 
     /**
      * 覆盖 <code>runOnce 成功时 metrics 回调</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runOnce 成功时 metrics 回调")
@@ -300,6 +310,9 @@ class ProjectionMetricsTest {
 
     /**
      * 覆盖 <code>runOnce 失败时 metrics 回调</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runOnce 失败时 metrics 回调")
@@ -344,6 +357,9 @@ class ProjectionMetricsTest {
 
     /**
      * 覆盖 <code>NoopProjectionMetrics</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("NoopProjectionMetrics")

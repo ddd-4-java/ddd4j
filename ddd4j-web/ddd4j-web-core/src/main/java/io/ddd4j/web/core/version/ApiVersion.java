@@ -32,8 +32,10 @@ import java.util.Objects;
  *
  * <p>实例创建统一走 {@link #parse(String)} 与 {@link #of(int, int, int)}，创建后不可变、线程安全。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionResolver
  * @see ApiVersionDispatchPolicy
+ * @since 2.0.x
  */
 public final class ApiVersion implements Comparable<ApiVersion> {
 

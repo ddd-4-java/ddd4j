@@ -14,8 +14,8 @@
  */
 package io.ddd4j.data.mybatisplus.repository.impl;
 
-import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;
@@ -43,17 +43,23 @@ import java.util.Optional;
  * @param <P>  持久化对象类型
  * @param <Q>  领域查询类型
  * @param <ID> 聚合根标识类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### BASE-DATA : BaseRepository ###")
 public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends AggregateRoot<ID>, P, Q extends Query<M>, ID extends Serializable>
         extends MybatisAggregateRepository<MP, M, P, Q, ID> {
 
-    /** 供宿主在构造后注入 Mapper。 */
+    /**
+     * 供宿主在构造后注入 Mapper。
+     */
     protected BaseRepositoryImpl() {
         super();
     }
 
     /**
+     * 绑定聚合仓储读写业务行所需的持久化组件。
+     *
      * @param baseMapper 绑定到宿主 SQL 会话的 Mapper
      */
     protected BaseRepositoryImpl(MP baseMapper) {
@@ -61,6 +67,8 @@ public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends Agg
     }
 
     /**
+     * 按主键查找仓储可见的数据对象。
+     *
      * @param id 数据对象主键
      * @return 可见的数据对象，未命中返回空
      */
@@ -69,6 +77,8 @@ public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends Agg
     }
 
     /**
+     * 将新数据对象写入当前事务。
+     *
      * @param row 待插入的数据对象
      * @return 按 Mapper 配置回填生成主键的数据对象
      */
@@ -80,7 +90,9 @@ public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends Agg
     }
 
     /**
-     * @param id 数据对象主键
+     * 按主键更新数据对象的可写业务字段。
+     *
+     * @param id  数据对象主键
      * @param row 提供可写业务字段的数据对象，空值由字段更新策略处理
      * @return 更新后的数据对象，未命中返回空
      */
@@ -104,6 +116,8 @@ public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends Agg
     }
 
     /**
+     * 按主键删除仓储可见的数据行。
+     *
      * @param id 数据对象主键
      * @return 本次删除影响的行数
      */

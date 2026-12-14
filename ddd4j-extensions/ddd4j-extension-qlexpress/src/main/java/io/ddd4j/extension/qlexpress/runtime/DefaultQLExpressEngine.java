@@ -33,6 +33,9 @@ import java.util.*;
  * 基于 Runner 快照的默认表达式引擎。
  *
  * <p>函数替换或删除时重建 Runner，使正在执行的线程继续使用旧快照，后续执行使用新快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DefaultQLExpressEngine implements QLExpressEngine {
 

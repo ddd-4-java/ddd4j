@@ -31,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>覆盖存储读写、更新覆盖、删除、重置、findAll 拷贝语义以及 size/snapshot/clear 辅助方法。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("InMemoryProjectionPositionRepository")
 class InMemoryProjectionPositionRepositoryTest {

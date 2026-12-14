@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Redis Stream 记录在各线的 JSON 往返契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RedisStreamRecordJsonContractTest {
 

@@ -23,6 +23,8 @@ import java.util.List;
  * 按批补充聚合读模型的业务处理器，每批用于一次或一小组关联查询，避免无界 N+1。
  *
  * @param <M> 聚合类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface AggregateBatchFillHandler<M extends AggregateRoot<?>> {

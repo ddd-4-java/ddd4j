@@ -54,7 +54,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   // 2. Snowflake 分布式 ID（推荐使用，自动单例）
  *   long id1 = IdKit.nextSnowflakeId(1L, 1L);
  *
- *   // 3. 默认 Snowflake（基于 MAC + PID 自动生成 workerId 和 datacenterId）
+ *   // 3. 默认 Snowflake（复用有效的本机节点号，越界时由 Hutool 选择节点）
  *   long id2 = IdKit.nextSnowflakeId();
  * }</pre>
  *
@@ -229,6 +229,17 @@ public class IdKit extends IdUtil {
     }
 
     /**
+     * 同一进程的持久化适配器共用雪花生成器。保留原有的有效节点号，
+     * IP 末字节超出 5 位 workerId 范围时使用 Hutool 的默认节点选择。
+     *
+     * @return 本机生成的雪花标识
+     */
+    public static long nextSnowflakeId() {
+        int workerId = Byte.toUnsignedInt(getLastIPAddress());
+        return workerId <= 31 ? nextSnowflakeId(workerId) : IdUtil.getSnowflakeNextId();
+    }
+
+    /**
      * 获取 Snowflake 分布式 ID（使用自定义 workerId 和 dataCenterId）
      *
      * <p>使用 Hutool 的单例模式，避免创建多个 Snowflake 实例导致 ID 冲突。
@@ -378,6 +389,9 @@ public class IdKit extends IdUtil {
 
     /**
      * 保存 Snowflake 节点编号、时钟选择和序列生成配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class SnowflakeOptions {
         /**

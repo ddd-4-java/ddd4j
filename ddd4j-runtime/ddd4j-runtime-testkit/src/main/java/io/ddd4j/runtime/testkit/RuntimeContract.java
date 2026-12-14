@@ -20,6 +20,9 @@ import java.util.Map;
 
 /**
  * 各运行时适配器用于共享生命周期测试的最小控制面。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface RuntimeContract extends AutoCloseable {
 
@@ -29,11 +32,15 @@ public interface RuntimeContract extends AutoCloseable {
     void start();
 
     /**
+     * 获取运行时注册的服务键与接口类型。
+     *
      * @return 运行时注册的服务键与接口类型
      */
     Map<String, Class<?>> services();
 
     /**
+     * 获取当前就绪状态。
+     *
      * @return 当前就绪状态
      */
     ReadinessReport readiness();

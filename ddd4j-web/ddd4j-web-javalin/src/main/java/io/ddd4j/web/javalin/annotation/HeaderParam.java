@@ -19,6 +19,7 @@ import java.lang.annotation.*;
 /**
  * 方法参数注解：按名称绑定 HTTP 请求头（Header）到控制器方法参数。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Target(ElementType.PARAMETER)

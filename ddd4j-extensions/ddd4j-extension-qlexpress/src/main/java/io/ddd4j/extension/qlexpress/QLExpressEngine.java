@@ -25,6 +25,9 @@ import java.util.Set;
 
 /**
  * QLExpress 执行、校验和函数管理的公共抽象。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface QLExpressEngine {
 

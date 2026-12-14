@@ -23,6 +23,9 @@ import io.ddd4j.mq.delivery.MQOutboxRecord;
  *
  * <p>Broker 名称由装配层提供，指标仅写入受控结果和 broker 标签；消息 ID、目的地、负载、
  * Header 与异常内容均不会进入指标属性。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class OtelMQDeliveryObserver implements MQDeliveryObserver {
 
@@ -32,6 +35,8 @@ public final class OtelMQDeliveryObserver implements MQDeliveryObserver {
     private final String broker;
 
     /**
+     * 按消息代理类型区分投递观测数据。
+     *
      * @param broker 低基数 broker 类型，例如 kafka 或 rabbitmq
      */
     public OtelMQDeliveryObserver(String broker) {

@@ -41,6 +41,7 @@ import static org.mockito.Mockito.*;
  * {@link ProjectionService} 与 {@link EventChunkReader}。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("ProjectionRunner")
 @ExtendWith(MockitoExtension.class)
@@ -194,6 +195,9 @@ class ProjectionRunnerTest {
 
     /**
      * 真实可记录的 view 实现：记录被 handle 的事件，便于断言交互契约。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     static class TestView implements ProjectionView<String> {
 
@@ -298,6 +302,9 @@ class ProjectionRunnerTest {
 
     /**
      * 实现 <code>EventChunkReader</code>，供测试调用 <code>read()</code> 并观察结果。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     private static final class FixedReader implements EventChunkReader<String> {
         /**
@@ -319,6 +326,9 @@ class ProjectionRunnerTest {
 
     /**
      * 供运行时测试验证事件应用和位点推进的投影视图。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     private static final class RecordingView implements ProjectionView<String> {
         /**
@@ -395,6 +405,9 @@ class ProjectionRunnerTest {
 
     /**
      * 实现 <code>ProjectionMetrics</code>，供测试调用 <code>onCircuitOpened()</code> 并观察结果。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     private static final class RecordingMetrics implements ProjectionMetrics {
         /**
@@ -418,6 +431,9 @@ class ProjectionRunnerTest {
 
     /**
      * 覆盖 <code>构造器</code> 场景及其预期行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("构造器")
@@ -446,6 +462,9 @@ class ProjectionRunnerTest {
 
     /**
      * 验证投影运行一轮时处理事件并提交位置的正常路径。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runOnce 正常流程")
@@ -522,6 +541,9 @@ class ProjectionRunnerTest {
 
     /**
      * 验证投影读取空批次时的处理结果。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runOnce 空 chunk")
@@ -577,6 +599,9 @@ class ProjectionRunnerTest {
 
     /**
      * 验证事件批次位点未推进时的投影行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runOnce nextEventNumber 未前进")
@@ -616,6 +641,9 @@ class ProjectionRunnerTest {
 
     /**
      * 验证单轮投影处理对输入值和读取结果的约束。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runOnce 参数校验")
@@ -712,6 +740,9 @@ class ProjectionRunnerTest {
 
     /**
      * 验证事件读取器返回空引用时的兼容行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runOnce chunkReader 返回 null")
@@ -737,6 +768,9 @@ class ProjectionRunnerTest {
 
     /**
      * 验证批量运行多条投影流时的行为。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("runAll 多视图")

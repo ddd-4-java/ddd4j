@@ -15,6 +15,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 旧公开 JPA 实体/仓储在真实 Quarkus ORM 中读取历史类型并接受共享位置值。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusLegacyJpaNativeTest.JpaPositionProfile.class)
@@ -49,6 +52,9 @@ class QuarkusLegacyJpaNativeTest {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class JpaPositionProfile implements QuarkusTestProfile {
         /**

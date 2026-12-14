@@ -46,21 +46,45 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 使用真实 PostgreSQL 验证 R2DBC 可靠投递的事务与条件更新。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class R2dbcMQDeliveryStorePostgresIT {
 
+    /**
+     * 计算消息可用时间和租约边界的固定时刻。
+     */
     private static final Instant NOW = Instant.parse("2026-12-02T10:00:00Z");
+    /**
+     * 测试派发器使用的租约与重试策略。
+     */
     private static final MQDeliveryPolicy POLICY = new MQDeliveryPolicy(
             Duration.ofSeconds(30), 2, Duration.ofSeconds(1), Duration.ofSeconds(2), 0.0D);
 
+    /**
+     * 集成用例独享的 PostgreSQL 容器。
+     */
     @Container
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
 
+    /**
+     * 用于区分业务事务与独立读写的响应式连接工厂。
+     */
     private ConnectionFactory connectionFactory;
+    /**
+     * 记录待发消息并参与业务事务的发件箱。
+     */
     private R2dbcMQOutboxStore outbox;
+    /**
+     * 负责消费去重的收件箱。
+     */
     private R2dbcMQInboxStore inbox;
 
+    /**
+     * 为本轮用例建立隔离的数据库访问环境。
+     */
     @BeforeEach
     void setUp() {
         connectionFactory = new PostgresqlConnectionFactory(PostgresqlConnectionConfiguration.builder()
@@ -97,6 +121,9 @@ class R2dbcMQDeliveryStorePostgresIT {
         inbox = new R2dbcMQInboxStore();
     }
 
+    /**
+     * PostgreSQL 上发件箱写入和收件箱登记均随调用方事务回滚。
+     */
     @Test
     void postgresWriterAndInboxRollbackWithCallerTransaction() {
         R2dbcIntegrationEventWriter writer = new R2dbcIntegrationEventWriter(outbox,
@@ -116,6 +143,9 @@ class R2dbcMQDeliveryStorePostgresIT {
         assertThat(count("ddd4j_mq_inbox")).isZero();
     }
 
+    /**
+     * PostgreSQL 上同一消息的租约竞争只有一个持有者。
+     */
     @Test
     void postgresCompetingClaimHasOnlyOneOwner() {
         seed(record("event-1", NOW));
@@ -133,6 +163,9 @@ class R2dbcMQDeliveryStorePostgresIT {
                 .expectNext(false).verifyComplete();
     }
 
+    /**
+     * PostgreSQL 可重新领取租约已过期的消息并重放死信。
+     */
     @Test
     void postgresExpiredLeaseAndDeadReplayRecover() {
         seed(record("event-1", NOW));
@@ -152,6 +185,9 @@ class R2dbcMQDeliveryStorePostgresIT {
                 .verifyComplete();
     }
 
+    /**
+     * PostgreSQL 收件箱按消费者分别去重。
+     */
     @Test
     void postgresInboxDeduplicatesPerConsumer() {
         StepVerifier.create(inTransaction(connection -> inbox.recordIfAbsent(connection, "consumer", "event-1", NOW)))
@@ -164,6 +200,11 @@ class R2dbcMQDeliveryStorePostgresIT {
         assertThat(count("ddd4j_mq_inbox")).isEqualTo(2);
     }
 
+    /**
+     * 预置一条待派发的测试消息。
+     *
+     * @param record 包含投递状态的发件箱记录
+     */
     private void seed(MQOutboxRecord record) {
         Mono.usingWhen(connectionFactory.create(), connection ->
                         Mono.from(connection.beginTransaction())
@@ -174,6 +215,13 @@ class R2dbcMQDeliveryStorePostgresIT {
                 connection -> Mono.from(connection.close())).block();
     }
 
+    /**
+     * 将响应式测试操作放入同一连接的事务中。
+     *
+     * @param <T>  操作结果类型
+     * @param work 需在测试事务中完成的读写
+     * @return 提交后的结果或回滚时的错误信号
+     */
     private <T> Mono<T> inTransaction(Function<Connection, Mono<T>> work) {
         return Mono.usingWhen(connectionFactory.create(), connection ->
                         Mono.from(connection.beginTransaction())
@@ -184,6 +232,12 @@ class R2dbcMQDeliveryStorePostgresIT {
                 connection -> Mono.from(connection.close()));
     }
 
+    /**
+     * 独立查询已持久化的记录总数。
+     *
+     * @param table 待核对的表
+     * @return 数据库中可见的记录数
+     */
     private long count(String table) {
         return Mono.usingWhen(connectionFactory.create(), connection ->
                         Mono.from(connection.createStatement("select count(*) from " + table).execute())
@@ -193,16 +247,28 @@ class R2dbcMQDeliveryStorePostgresIT {
                 connection -> Mono.from(connection.close())).block();
     }
 
+    /**
+     * 回读消息当前的投递状态。
+     *
+     * @param messageId 全局消息标识
+     * @return 数据库保存的状态编码
+     */
     private short status(String messageId) {
         return Mono.usingWhen(connectionFactory.create(), connection ->
                         Mono.from(connection.createStatement("select status from ddd4j_mq_outbox where msg_id=$1")
-                                .bind(0, messageId).execute())
+                                        .bind(0, messageId).execute())
                                 .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, Short.class)))),
                 connection -> Mono.from(connection.close()),
                 (connection, error) -> Mono.from(connection.close()),
                 connection -> Mono.from(connection.close())).block();
     }
 
+    /**
+     * 执行准备数据或核对事务所需的 SQL。
+     *
+     * @param sql 要执行的参数化语句
+     * @return 语句执行的完成或失败信号
+     */
     private Mono<Void> execute(String sql) {
         return Mono.usingWhen(connectionFactory.create(), connection ->
                         Mono.from(connection.createStatement(sql).execute())
@@ -212,10 +278,22 @@ class R2dbcMQDeliveryStorePostgresIT {
                 connection -> Mono.from(connection.close()));
     }
 
+    /**
+     * 为租约竞争场景构造消息。
+     *
+     * @param messageId   全局消息标识
+     * @param availableAt 消息首次可投递的时间
+     * @return 在指定时间可领取的发件箱记录
+     */
     private MQOutboxRecord record(String messageId, Instant availableAt) {
         return MQOutboxRecord.pending(messageId, "orders", "{}", Map.of(), availableAt);
     }
 
+    /**
+     * 为领域事件构造可对外传输的消息信封。
+     *
+     * @return 包含事件标识和协议元数据的集成事件
+     */
     private IntegrationEventEnvelope envelope() {
         DomainEvent<StringEntityId> event = new DomainEvent<>(
                 new EntityIdPath(new StringEntityId("order-1"))) {

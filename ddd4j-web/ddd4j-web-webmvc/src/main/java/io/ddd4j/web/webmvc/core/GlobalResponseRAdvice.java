@@ -39,6 +39,7 @@ import java.util.Objects;
  * <p>将所有控制器返回值统一包装为 {@link R} 格式，支持 String 类型特殊处理及 {@link RawResponse} 注解跳过包装。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestControllerAdvice
 public class GlobalResponseRAdvice implements ResponseBodyAdvice<Object> {

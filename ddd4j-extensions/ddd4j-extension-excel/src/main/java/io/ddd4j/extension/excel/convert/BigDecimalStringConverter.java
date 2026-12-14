@@ -38,11 +38,13 @@ import java.util.Objects;
  * </ul>
  *
  * <pre>{@code
+ *
  * @ExcelProperty(value = "金额", converter = BigDecimalStringConverter.class)
  * private BigDecimal amount;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class BigDecimalStringConverter implements Converter<BigDecimal> {
 

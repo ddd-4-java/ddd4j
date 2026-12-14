@@ -84,22 +84,38 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
     private static final String CREATE_TABLE_SQL =
             ResourceUtil.readUtf8Str("io/ddd4j/schema/event-store/standard/create_event_store.sql");
 
-    /** 保留原有事件列的绑定顺序，末尾绑定租户、雪花标识和创建时间。 */
+    /**
+     * 保留原有事件列的绑定顺序，末尾绑定租户、雪花标识和创建时间。
+     */
     private static final String INSERT_SQL =
             "INSERT INTO " + EventStoreConstants.TABLE_NAME
                     + " (aggregate_id, aggregate_type, version, position, event_type, event_id, correlation_id, "
                     + "causation_id, payload, timestamp, tenant_id, id, created_time, created_by, updated_by, deleted)"
                     + " VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 0, 0, 0)";
 
+    /**
+     * 通过聚合类型、聚合标识和租户限定单条事件流的条件。
+     */
     private static final String STREAM = " WHERE aggregate_type = $1 AND aggregate_id = $2 AND tenant_id = $3";
+    /**
+     * 读取指定租户聚合流当前版本的语句。
+     */
     private static final String CURRENT_VERSION_SQL = "SELECT COUNT(*) FROM " + EventStoreConstants.TABLE_NAME + STREAM;
 
-    /** 全局位置由所有租户共享，不能附加租户过滤。 */
+    /**
+     * 全局位置由所有租户共享，不能附加租户过滤。
+     */
     private static final String NEXT_POSITION_SQL =
             "SELECT COALESCE(MAX(position), 0) FROM " + EventStoreConstants.TABLE_NAME;
 
+    /**
+     * 按版本范围读取聚合历史的语句。
+     */
     private static final String READ_RANGE_SQL = "SELECT * FROM " + EventStoreConstants.TABLE_NAME + STREAM
             + " AND version >= $4 AND version <= $5 ORDER BY version ASC";
+    /**
+     * 按全局位置读取事件批次的语句。
+     */
     private static final String READ_ALL_SQL = "SELECT * FROM " + EventStoreConstants.TABLE_NAME
             + " WHERE position >= $1 AND tenant_id = $2 ORDER BY position ASC LIMIT $3";
 
@@ -107,6 +123,9 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
      * 创建事件存储 R2DBC 连接的工厂。
      */
     private final ConnectionFactory connectionFactory;
+    /**
+     * 管理独立响应式事务与连接释放的执行器。
+     */
     private final R2dbcTransactions transactions;
 
     /**
@@ -141,6 +160,18 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
     }
 
     /**
+     * 在订阅线程取得租户，连接异步切换线程后只使用本次订阅捕获的值。
+     *
+     * @param context 订阅时可见的 Reactor 上下文
+     * @return 本次订阅读写使用的租户标识
+     */
+    private static String tenantId(ContextView context) {
+        return context.hasKey(ContextConstants.TENANT_ID)
+                ? EventStoreTenant.resolve(context.get(ContextConstants.TENANT_ID))
+                : EventStoreTenant.current();
+    }
+
+    /**
      * 向指定聚合的事件流追加这一批领域事件。
      *
      * <p>\u4e50\u89c2\u9501\u6821\u9a8c\u3001position \u5206\u914d\u4e0e\u5168\u90e8\u4e8b\u4ef6\u5199\u5165\u5728\u540c\u4e00\u4e8b\u52a1\u5185\u539f\u5b50\u5b8c\u6210\uff1b
@@ -171,7 +202,7 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
     /**
      * 开启事务校验预期版本，追加该聚合的完整事件批次。
      *
-     * @param tenant 订阅绑定的租户
+     * @param tenant          订阅绑定的租户
      * @param aggregateType   聚合类型名称
      * @param aggregateId     聚合根标识
      * @param events          这一批次要追加到聚合流的事件
@@ -248,14 +279,14 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
                 .bind(0, fromPosition).bind(1, tenant).bind(2, limit));
     }
 
-    /** 在订阅线程取得租户，连接异步切换线程后只使用本次订阅捕获的值。 */
-    private static String tenantId(ContextView context) {
-        return context.hasKey(ContextConstants.TENANT_ID)
-                ? EventStoreTenant.resolve(context.get(ContextConstants.TENANT_ID))
-                : EventStoreTenant.current();
-    }
-
-    /** 查询结束、失败或订阅取消时均归还连接。 */
+    /**
+     * 查询结束、失败或订阅取消时均归还连接。
+     *
+     * @param sql           要执行的参数化语句
+     * @param aggregateType 用于恢复事件的聚合类型
+     * @param bind          将参数绑定到查询语句的回调
+     * @return 按查询顺序发出的事件流
+     */
     private Flux<AsyncStoredEvent> select(String sql, String aggregateType,
                                           BiFunction<Statement, String, Statement> bind) {
         return Flux.deferContextual(context -> {
@@ -291,7 +322,7 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
     /**
      * 在当前数据库连接中查询聚合的已写入版本。
      *
-     * @param tenant 订阅绑定的租户
+     * @param tenant            订阅绑定的租户
      * @param connection        运行当前响应式 SQL 的数据库连接
      * @param aggregateType     聚合类型名称
      * @param aggregateIdString 事件表使用的字符串聚合标识
@@ -323,7 +354,7 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
      * 顺序写入全部事件：position 在事务内按 {@code MAX+1} 递增分配，
      * 首事件版本为 {@code expectedVersion + 1}；任一写入失败整体回滚。
      *
-     * @param tenant 订阅绑定的租户
+     * @param tenant            订阅绑定的租户
      * @param connection        当前事务使用的数据库连接
      * @param aggregateType     聚合类型
      * @param aggregateIdString 持久化使用的聚合根标识
@@ -354,7 +385,7 @@ public class R2dbcAsyncEventStore extends R2dbcStore implements AsyncEventStore 
                                 .bind(9, event.getEventTimestamp()
                                         .withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime())
                                 .bind(10, tenant)
-                                .bind(11, IdKit.nextSnowflakeId(IdKit.getLastIPAddress()))
+                                .bind(11, IdKit.nextSnowflakeId())
                                 .bind(12, LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS))
                                 .execute())
                         .flatMap(result -> Mono.from(result.getRowsUpdated()))

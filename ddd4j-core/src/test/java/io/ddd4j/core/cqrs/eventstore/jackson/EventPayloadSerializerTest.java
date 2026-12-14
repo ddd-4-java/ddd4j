@@ -224,6 +224,9 @@ class EventPayloadSerializerTest {
 
     /**
      * 测试聚合根标识：满足 {@link AggregateRootId} 契约。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -337,6 +340,9 @@ class EventPayloadSerializerTest {
 
     /**
      * 测试事件载荷（朴素样例，无任何 Jackson workaround）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OrderPlacedEvent extends DomainEvent<TestAggregateRootId> {
 

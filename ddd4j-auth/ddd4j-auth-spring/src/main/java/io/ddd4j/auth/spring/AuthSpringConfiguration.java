@@ -5,6 +5,9 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * 鉴权组件的 Spring 桥接配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class AuthSpringConfiguration {

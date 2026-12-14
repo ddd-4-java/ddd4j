@@ -16,11 +16,7 @@ import org.springframework.context.ApplicationContextException;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.support.GenericApplicationContext;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
@@ -31,6 +27,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 通过 <code>registrar()</code>、<code>Collections.singletonList()</code>、<code>registrar.onContextRefreshed()</code> 验证 <code>MQListenerLifecycleContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQListenerLifecycleContractTest {
 
@@ -97,6 +96,9 @@ class MQListenerLifecycleContractTest {
 
     /**
      * 实现 <code>MQClient</code>，供测试调用 <code>impl()</code>、<code>initProducer()</code>、<code>initConsumer()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class StubClient implements MQClient {
         /**
@@ -169,6 +171,9 @@ class MQListenerLifecycleContractTest {
 
     /**
      * 实现 <code>MQEventSerialization</code>，供测试调用 <code>serialize()</code>、<code>deserialize()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Serialization implements MQEventSerialization {
         /**

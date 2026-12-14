@@ -40,6 +40,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 领域批量操作直接复用 Mapper，并保留填充、回写和 JDBC 计数。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisAggregateBatchTest {
     /**
@@ -186,6 +189,9 @@ class MybatisAggregateBatchTest {
                 .isInstanceOf(org.apache.ibatis.exceptions.PersistenceException.class);
     }
 
+    /**
+     * 批量按键更新使用业务键条件并补全模型。
+     */
     @Test
     void updateByKeyBatchUsesBusinessKeyWrapperAndCompletesModels() {
         Mapper mapper = mock(Mapper.class);
@@ -202,6 +208,9 @@ class MybatisAggregateBatchTest {
         verify(session).clearCache();
     }
 
+    /**
+     * 单条和批量按键删除均按业务键构造条件。
+     */
     @Test
     void deleteByKeyAndBatchDeleteUseBusinessKeyWrapper() {
         Mapper mapper = mock(Mapper.class);
@@ -236,6 +245,9 @@ class MybatisAggregateBatchTest {
         }
     }
 
+    /**
+     * 关联填充分批执行且保留失败信号。
+     */
     @Test
     void fillUsesBoundedBatchesAndPropagatesFailures() {
         Repo repo = new Repo(mock(Mapper.class));
@@ -263,12 +275,27 @@ class MybatisAggregateBatchTest {
 
     /**
      * 替代数据库 Mapper，供仓储测试检查 CRUD 调用和映射结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface Mapper extends BaseMapper<Po> {
     }
 
     /**
+     * 验证租户业务键操作是否访问 Mapper。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    public interface TenantMapper extends BaseMapper<TenantPo> {
+    }
+
+    /**
      * 暴露聚合保存或回填入口的测试专用仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Repo extends MybatisAggregateRepository<Mapper, Model, Po, ModelQuery, Long> {
         /**
@@ -283,12 +310,18 @@ class MybatisAggregateBatchTest {
 
     /**
      * 用于控制查询条件或路由类型的测试查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class ModelQuery extends Query<Model> {
     }
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -335,6 +368,9 @@ class MybatisAggregateBatchTest {
 
     /**
      * 使用 <code>id</code> 验证领域和持久化对象之间转换。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -348,6 +384,9 @@ class MybatisAggregateBatchTest {
 
     /**
      * 将 <code>name</code>、<code>createdAt</code>、<code>updatedAt</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -369,20 +408,28 @@ class MybatisAggregateBatchTest {
         private LocalDateTime updatedAt;
     }
 
-    /** 标有租户字段的业务键持久化测试对象。 */
+    /**
+     * 标有租户字段的业务键持久化测试对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     public static class TenantPo extends Po {
-        /** 业务数据所属租户。 */
+        /**
+         * 业务数据所属租户。
+         */
         @TenantId
         private String tenantId;
     }
 
-    /** 验证租户业务键操作是否访问 Mapper。 */
-    public interface TenantMapper extends BaseMapper<TenantPo> {
-    }
-
-    /** 使用带租户字段的持久化对象验证批量接口。 */
+    /**
+     * 使用带租户字段的持久化对象验证批量接口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static class TenantRepo extends MybatisAggregateRepository<TenantMapper, Model, TenantPo, ModelQuery, Long> {
         /**
          * 使用指定的测试 Mapper 构造仓储。

@@ -30,6 +30,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 通过 <code>mock()</code>、<code>RabbitMQClient.messageId()</code>、<code>acknowledgment.nack()</code> 验证 <code>RabbitMQAdapterContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RabbitMQAdapterContractTest {
 

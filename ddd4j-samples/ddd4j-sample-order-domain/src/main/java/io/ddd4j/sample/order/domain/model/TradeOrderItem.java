@@ -9,6 +9,9 @@ import java.util.Objects;
 
 /**
  * 包含商品、单价和数量的订单明细实体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 @Builder

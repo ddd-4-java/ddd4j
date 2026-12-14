@@ -27,6 +27,9 @@ import java.util.List;
 
 /**
  * TrueLicense 集成测试的真实密钥库夹具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class LicenseTestSupport {
 

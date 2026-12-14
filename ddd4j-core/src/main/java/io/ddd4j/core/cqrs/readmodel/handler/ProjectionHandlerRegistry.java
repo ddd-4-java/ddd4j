@@ -24,6 +24,9 @@ import java.util.stream.Collectors;
  * 按独立视图身份注册投影处理器。同一事件允许多个视图订阅，各自维护检查点。
  * 注册先验证完整声明，再原子发布不可变订阅快照；同名视图整批拒绝。
  * 旧单值查询确定性返回最先注册的订阅者，多视图调用使用 {@link #findHandlers(Class)}。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ProjectionHandlerRegistry {
 

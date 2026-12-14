@@ -23,6 +23,9 @@ import java.util.concurrent.ConcurrentMap;
 
 /**
  * Thread-safe in-memory QR template registry.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryQrCodeTemplateRegistry implements QrCodeTemplateRegistry {
 

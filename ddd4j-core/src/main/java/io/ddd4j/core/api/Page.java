@@ -31,6 +31,7 @@ import java.util.stream.Stream;
  *
  * @param <T> 当前页记录类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @AllArgsConstructor
@@ -243,7 +244,7 @@ public class Page<T> implements Iterable<T> {
      * 按当前页顺序转换每条记录。新页保留分页信息和独立的扩展字段映射。
      *
      * @param mapper 单条记录的转换方法
-     * @param <R> 转换后的记录类型
+     * @param <R>    转换后的记录类型
      * @return 转换后的新页
      */
     public <R> Page<R> convert(Function<? super T, ? extends R> mapper) {
@@ -257,7 +258,7 @@ public class Page<T> implements Iterable<T> {
      * 使用整页批量处理后的记录生成新页。沿用原总数、页码和页大小，浅复制扩展统计。
      *
      * @param replacement 当前页的新记录
-     * @param <R> 新记录类型
+     * @param <R>         新记录类型
      * @return 使用给定列表的新页
      */
     public <R> Page<R> withRecords(List<R> replacement) {

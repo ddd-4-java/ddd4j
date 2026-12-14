@@ -26,6 +26,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * <p>{@code rescheduled} — 已安排重试数量
  * <p>{@code dead} — 预计进入死信数量
  * <p>{@code confirmationLost} — broker 已接收但租约确认丢失数量，后续可能重复投递
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQOutboxDispatchResult {
 
@@ -74,6 +77,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取已领取数量。
+     *
      * @return 已领取数量
      */
     public int claimed() {
@@ -81,6 +86,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取已确认发布数量。
+     *
      * @return 已确认发布数量
      */
     public int published() {
@@ -88,6 +95,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取已安排重试数量。
+     *
      * @return 已安排重试数量
      */
     public int rescheduled() {
@@ -95,6 +104,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取预计进入死信数量。
+     *
      * @return 预计进入死信数量
      */
     public int dead() {
@@ -102,6 +113,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取租约确认丢失数量。
+     *
      * @return 租约确认丢失数量
      */
     public int confirmationLost() {
@@ -156,6 +169,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取已领取数量。
+     *
      * @return 已领取数量
      */
     public int getClaimed() {
@@ -163,6 +178,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取已确认发布数量。
+     *
      * @return 已确认发布数量
      */
     public int getPublished() {
@@ -170,6 +187,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取已安排重试数量。
+     *
      * @return 已安排重试数量
      */
     public int getRescheduled() {
@@ -177,6 +196,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取预计进入死信数量。
+     *
      * @return 预计进入死信数量
      */
     public int getDead() {
@@ -184,6 +205,8 @@ public final class MQOutboxDispatchResult {
     }
 
     /**
+     * 获取租约确认丢失数量。
+     *
      * @return 租约确认丢失数量
      */
     public int getConfirmationLost() {

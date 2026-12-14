@@ -5,9 +5,9 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
-import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.data.event.store.jpa.fixture.TransactionBusinessEntity;
 import io.ddd4j.data.event.store.jpa.fixture.TransactionOutboxEntity;
 import jakarta.persistence.EntityManager;
@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用真实 Spring JPA 事务验证 Managed 参与模式的数据库结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 class JpaSpringParticipationIT {
@@ -247,6 +250,9 @@ class JpaSpringParticipationIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -303,6 +309,9 @@ class JpaSpringParticipationIT {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestEvent extends DomainEvent<TestAggregateRootId> {
 

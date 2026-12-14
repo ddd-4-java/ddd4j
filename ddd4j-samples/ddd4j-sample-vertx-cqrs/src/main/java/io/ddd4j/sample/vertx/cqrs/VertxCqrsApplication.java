@@ -5,8 +5,8 @@ import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
 import io.ddd4j.sample.order.adapter.http.Reply;
 import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.vertx.event.VertxDomainEventPublisher;
 import io.ddd4j.vertx.command.VertxCommandBus;
+import io.ddd4j.vertx.event.VertxDomainEventPublisher;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
 import io.vertx.ext.web.Router;
@@ -20,6 +20,9 @@ import java.util.function.Function;
 
 /**
  * Vert.x 四表交易示例，使用原生命令总线、事件总线和可重建订单视图。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class VertxCqrsApplication {
@@ -94,6 +97,9 @@ public final class VertxCqrsApplication {
 
     /**
      * 持有启动后的 Vert.x 商品交易 HTTP 服务及其关闭入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class CatalogServer implements AutoCloseable {
         /**

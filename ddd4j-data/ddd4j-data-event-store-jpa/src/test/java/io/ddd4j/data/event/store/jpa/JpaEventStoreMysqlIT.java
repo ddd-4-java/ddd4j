@@ -47,6 +47,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  * <p>Docker 不可用时自动跳过（{@code assumeTrue} + {@code disabledWithoutDocker}）。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 @Slf4j
@@ -204,6 +205,9 @@ class JpaEventStoreMysqlIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -261,6 +265,9 @@ class JpaEventStoreMysqlIT {
 
     /**
      * 业务事件样例：无参构造 + JavaBean 属性（Jackson payload 序列化约定）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     public static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 

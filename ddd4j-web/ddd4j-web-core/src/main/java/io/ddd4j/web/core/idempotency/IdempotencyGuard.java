@@ -19,6 +19,9 @@ import java.util.Optional;
 
 /**
  * HTTP 幂等状态机。acquire 成功后必须调用 complete 或 release。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface IdempotencyGuard {
 

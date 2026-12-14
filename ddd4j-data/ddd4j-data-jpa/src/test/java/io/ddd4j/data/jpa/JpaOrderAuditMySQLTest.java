@@ -1,23 +1,15 @@
 package io.ddd4j.data.jpa;
 
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
-import io.ddd4j.core.exception.BizRuntimeException;
-import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.annotation.orm.DomainField;
+import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.data.jpa.entity.AuditEntityBase;
-import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.kit.lang.MappingKit;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.TransactionRequiredException;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.SessionFactory;
@@ -28,24 +20,51 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * 在 MySQL 验证 JPA 订单仓储的审计填充、租户隔离、条件更新和关联查询。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers(disabledWithoutDocker = true)
 class JpaOrderAuditMySQLTest {
-    private static final LocalDateTime CREATED = LocalDateTime.of(2020, 1, 1, 0, 0);
+    /**
+     * 运行数据库契约用例的 MySQL 容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
             .withInitScript("db/catalog-trade/V1_0_0__catalog_trade.sql");
+    /**
+     * 核对更新未覆盖创建时间的固定基准。
+     */
+    private static final LocalDateTime CREATED = LocalDateTime.of(2020, 1, 1, 0, 0);
 
+    /**
+     * 构造用于查询和关联填充的工单数据。
+     *
+     * @param code          工单业务编码
+     * @param state         预设的业务状态
+     * @param appointmentId 可选的预约标识
+     * @return 具有指定业务编码与预约关联的记录
+     */
+    private static Work record(String code, String state, Long appointmentId) {
+        var work = new Work();
+        work.configCode = code;
+        work.state = state;
+        work.appointmentId = appointmentId;
+        return work;
+    }
+
+    /**
+     * 条件更新仅修改可见行并保留未提供的字段。
+     */
     @Test
     void conditionalUpdatePatchesOnlyVisibleRowsAndPreservesUnspecifiedFields() {
         try (var factory = orderSessionFactory(); var manager = factory.createEntityManager()) {
@@ -83,6 +102,9 @@ class JpaOrderAuditMySQLTest {
         }
     }
 
+    /**
+     * 其他租户无法迁移受管实体或恢复已删除的记录。
+     */
     @Test
     void managedEntityCannotBeMovedOrRevivedByAnotherTenant() {
         try (var factory = orderSessionFactory(); var manager = factory.createEntityManager()) {
@@ -108,6 +130,9 @@ class JpaOrderAuditMySQLTest {
         }
     }
 
+    /**
+     * 空仓储支持按配置编码更新，技师分页可按需补全预约。
+     */
     @Test
     void emptyConfigRepositoryAndOptionalTechnicianPageFill() {
         try (var factory = orderSessionFactory(); var manager = factory.createEntityManager()) {
@@ -134,6 +159,13 @@ class JpaOrderAuditMySQLTest {
         }
     }
 
+    /**
+     * 验证按配置编码更新和按页批量补充技师预约的边界。
+     *
+     * @param configs     当前租户的配置仓储
+     * @param other       对照租户的配置仓储
+     * @param technicians 支持分页及预约填充的技师仓储
+     */
     private void verifyWorkQueries(Configs configs, Configs other, Technicians technicians) {
         configs.save(record("other-config", "CREATED", null));
         var foreign = other.save(record("dispatch", "CREATED", null));
@@ -225,90 +257,9 @@ class JpaOrderAuditMySQLTest {
         assertThat(filled.getRecords()).extracting(Work::getAppointmentName).containsOnly("appointment-a");
     }
 
-    private static Work record(String code, String state, Long appointmentId) {
-        var work = new Work();
-        work.configCode = code;
-        work.state = state;
-        work.appointmentId = appointmentId;
-        return work;
-    }
-
-    static final class Configs extends BaseRepositoryImpl<Work, WorkRow, ConfigQuery, Long> {
-    }
-
-    static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, TechnicianQuery, Long> {
-        @Override
-        public void fill(Query<Work> query, List<Work> page) {
-            if (query instanceof TechnicianQuery requested && requested.shouldFill()) {
-                requested.batches.add(page.stream().map(Work::getConfigCode).toList());
-                var filter = new AppointmentQuery();
-                filter.idIn = page.stream().map(Work::getAppointmentId).distinct().toList();
-                Map<Long, Work> appointments = findList(filter).stream()
-                        .collect(Collectors.toMap(Work::id, Function.identity()));
-                page.forEach(tech -> tech.setAppointmentName(appointments.get(tech.appointmentId).configCode));
-            }
-        }
-    }
-
-    static final class ConfigQuery extends Query<Work> {
-        private String configCode;
-    }
-
-    static final class CodeSuffixQuery extends Query<Work> {
-        private String referenceLikeLeft;
-    }
-
-    static final class TechnicianQuery extends Query<Work> {
-        private String state;
-        private boolean includeAppointment;
-        private final transient List<List<String>> batches = new ArrayList<>();
-
-        @Override
-        public boolean shouldFill() {
-            return includeAppointment || super.shouldFill();
-        }
-    }
-
-    static final class AppointmentQuery extends Query<Work> {
-        private List<Long> idIn;
-    }
-
-    @Getter
-    @Setter
-    public static class Work extends AggregateRoot<Long> {
-        private Long id;
-        private String configCode;
-        private String state;
-        private Long appointmentId;
-        private String appointmentName;
-        @DomainField(column = "order_no")
-        private String reference;
-
-        @Override
-        public Long id() {
-            return id;
-        }
-    }
-
-    @Getter
-    @Setter
-    @Entity(name = "JpaWorkQueryRow")
-    @Table(name = "trade_order")
-    @OrderBy("order_no_desc")
-    public static class WorkRow extends AuditEntityBase {
-        @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
-        private Long id;
-        @Column(name = "order_no")
-        private String configCode;
-        @Column(name = "order_state")
-        private String state;
-        @Column(name = "shop_id")
-        private Long appointmentId;
-        @Column(name = "tenant_id", updatable = false)
-        private String organization;
-    }
-
+    /**
+     * 订单仓储落实审计、租户隔离、逻辑删除与事务回滚。
+     */
     @Test
     void businessRepositoryAppliesOrderAuditTenantDeleteAndRollback() {
         try (var factory = orderSessionFactory();
@@ -359,6 +310,9 @@ class JpaOrderAuditMySQLTest {
         }
     }
 
+    /**
+     * 只声明构造器的仓储同时支持聚合和数据对象读写。
+     */
     @Test
     void constructorOnlyRepositorySupportsAggregateAndDataCrud() {
         try (var factory = orderSessionFactory();
@@ -429,6 +383,11 @@ class JpaOrderAuditMySQLTest {
         }
     }
 
+    /**
+     * 按订单实体和测试数据库配置会话工厂。
+     *
+     * @return 本轮订单事务使用的 Hibernate 会话工厂
+     */
     private SessionFactory orderSessionFactory() {
         return new Configuration().addAnnotatedClass(OrderRow.class).addAnnotatedClass(WorkRow.class)
                 .setProperty("hibernate.connection.url", MYSQL.getJdbcUrl())
@@ -438,42 +397,291 @@ class JpaOrderAuditMySQLTest {
                 .buildSessionFactory();
     }
 
+    /**
+     * 按配置编码访问工单配置的单表仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class Configs extends BaseRepositoryImpl<Work, WorkRow, ConfigQuery, Long> {
+    }
+
+    /**
+     * 分页查询技师并按请求批量补充预约信息的仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class Technicians extends BaseRepositoryImpl<Work, WorkRow, TechnicianQuery, Long> {
+        /**
+         * 按查询要求为当前页的技师批量补充预约。
+         *
+         * @param query 当前操作的查询条件
+         * @param page  当前页的技师列表
+         */
+        @Override
+        public void fill(Query<Work> query, List<Work> page) {
+            if (query instanceof TechnicianQuery requested && requested.shouldFill()) {
+                requested.batches.add(page.stream().map(Work::getConfigCode).toList());
+                var filter = new AppointmentQuery();
+                filter.idIn = page.stream().map(Work::getAppointmentId).distinct().toList();
+                Map<Long, Work> appointments = findList(filter).stream()
+                        .collect(Collectors.toMap(Work::id, Function.identity()));
+                page.forEach(tech -> tech.setAppointmentName(appointments.get(tech.appointmentId).configCode));
+            }
+        }
+    }
+
+    /**
+     * 根据配置编码筛选工单配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class ConfigQuery extends Query<Work> {
+        /**
+         * 工单配置的业务编码。
+         */
+        private String configCode;
+    }
+
+    /**
+     * 按业务引用的后缀匹配工单记录。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class CodeSuffixQuery extends Query<Work> {
+        /**
+         * 用于验证按业务引用后缀匹配的搜索值。
+         */
+        private String referenceLikeLeft;
+    }
+
+    /**
+     * 控制技师列表的筛选、分页及预约关联加载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class TechnicianQuery extends Query<Work> {
+        /**
+         * 每次关联填充所接收的标识集合。
+         */
+        private final transient List<List<String>> batches = new ArrayList<>();
+        /**
+         * 技师列表限定的业务状态。
+         */
+        private String state;
+        /**
+         * 本次查询是否需要补充预约信息。
+         */
+        private boolean includeAppointment;
+
+        /**
+         * 判断当前查询是否需要加载关联数据。
+         *
+         * @return 需要执行关联填充时为 {@code true}
+         */
+        @Override
+        public boolean shouldFill() {
+            return includeAppointment || super.shouldFill();
+        }
+    }
+
+    /**
+     * 按技师标识筛选待批量加载的预约记录。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class AppointmentQuery extends Query<Work> {
+        /**
+         * 查询中允许命中的标识集合。
+         */
+        private List<Long> idIn;
+    }
+
+    /**
+     * 用于工单配置和技师关联查询的业务模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    public static class Work extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
+        private Long id;
+        /**
+         * 工单配置的业务编码。
+         */
+        private String configCode;
+        /**
+         * 当前业务状态。
+         */
+        private String state;
+        /**
+         * 当前业务行关联的预约标识。
+         */
+        private Long appointmentId;
+        /**
+         * 填充后可供业务读取的预约名称。
+         */
+        private String appointmentName;
+        /**
+         * 供后缀匹配查询使用的业务引用。
+         */
+        @DomainField(column = "order_no")
+        private String reference;
+
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
+        @Override
+        public Long id() {
+            return id;
+        }
+    }
+
+    /**
+     * 供工单查询与更新使用的持久化字段映射。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    @Entity(name = "JpaWorkQueryRow")
+    @Table(name = "trade_order")
+    @OrderBy("order_no_desc")
+    public static class WorkRow extends AuditEntityBase {
+        /**
+         * 当前测试记录的标识。
+         */
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        private Long id;
+        /**
+         * 工单配置的业务编码。
+         */
+        @Column(name = "order_no")
+        private String configCode;
+        /**
+         * 当前业务状态。
+         */
+        @Column(name = "order_state")
+        private String state;
+        /**
+         * 当前业务行关联的预约标识。
+         */
+        @Column(name = "shop_id")
+        private Long appointmentId;
+        /**
+         * 持久化行所属的组织。
+         */
+        @Column(name = "tenant_id", updatable = false)
+        private String organization;
+    }
+
+    /**
+     * 映射测试订单表，承载仓储读写和审计断言所需的列。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     @Entity(name = "JpaAuditOrderRow")
     @Table(name = "trade_order")
     public static class OrderRow extends AuditEntityBase {
+        /**
+         * 当前测试记录的标识。
+         */
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         private Long id;
+        /**
+         * 订单操作所属的租户。
+         */
         @Column(name = "tenant_id", updatable = false)
         private String tenant;
+        /**
+         * 订单业务编号。
+         */
         @Column(name = "order_no")
         private String number;
+        /**
+         * 当前业务状态。
+         */
         @Column(name = "order_state")
         private String state;
 
+        /**
+         * 设置用来验证创建者和创建时间的初始值。
+         *
+         * @param creator 首次写入时的创建者
+         * @param time    订单创建时间
+         */
         void setAuditOnInsert(long creator, LocalDateTime time) {
             createdBy = creator;
             createdTime = time;
         }
 
+        /**
+         * 将订单当前的业务状态写入持久化行。
+         *
+         * @param order 提供业务状态和操作者的订单
+         */
         void apply(Order order) {
             state = order.state;
             updatedBy = order.actor;
         }
 
+        /**
+         * 设置订单行的逻辑删除标记。
+         */
         void softDelete() {
             deleted = 1;
         }
     }
 
+    /**
+     * 用于检验仓储读写、主键和租户边界的订单聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Order extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
         private final Long id;
+        /**
+         * 订单业务编号。
+         */
         private final String number;
+        /**
+         * 当前业务状态。
+         */
         private final String state;
+        /**
+         * 本次订单写入的操作者。
+         */
         private final long actor;
 
+        /**
+         * 指定订单的标识、业务编号、初始状态和操作者。
+         *
+         * @param id     当前用例使用的记录标识
+         * @param number 订单业务编号
+         * @param state  预设的业务状态
+         * @param actor  本次写入的操作者标识
+         */
         Order(Long id, String number, String state, long actor) {
             this.id = id;
             this.number = number;
@@ -481,41 +689,100 @@ class JpaOrderAuditMySQLTest {
             this.actor = actor;
         }
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public Long id() {
             return id;
         }
     }
 
+    /**
+     * 采用默认字段映射的单表订单聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     static final class SimpleOrder extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
+        /**
+         * 订单操作所属的租户。
+         */
         private String tenant;
+        /**
+         * 订单业务编号。
+         */
         private String number;
+        /**
+         * 当前业务状态。
+         */
         private String state;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public Long id() {
             return id;
         }
     }
 
+    /**
+     * 只声明泛型的订单仓储，用于验证父类提供的默认读写能力。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Query<SimpleOrder>, Long> {
+        /**
+         * 仅向父类提供订单仓储所需的持久化资源。
+         *
+         * @param manager 测试事务使用的实体管理器
+         */
         SimpleOrders(EntityManager manager) {
             super(manager, SimpleOrder.class, OrderRow.class);
         }
     }
 
-    /** 业务仓储沿用 JPA 插入入口，为订单显式指定租户范围与删除策略。 */
-    static final class Orders extends JpaAggregateRepository<Order, OrderRow, Query<Order>, Long> {
+    /**
+     * 业务仓储沿用 JPA 插入入口，为订单显式指定租户范围与删除策略。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Query<Order>, Long> {
+        /**
+         * 订单操作所属的租户。
+         */
         private final String tenant;
 
+        /**
+         * 绑定当前租户的订单读写资源。
+         *
+         * @param manager 测试事务使用的实体管理器
+         * @param tenant  当前仓储绑定的租户
+         */
         Orders(EntityManager manager, String tenant) {
             super(manager, Order.class, OrderRow.class);
             this.tenant = tenant;
         }
 
+        /**
+         * 复制聚合的业务属性以供仓储写入。
+         *
+         * @param order 提供本次业务属性的订单
+         * @return 供当前仓储写入的行对象
+         */
         @Override
         public OrderRow toPersistenceObject(Order order) {
             var row = new OrderRow();
@@ -526,16 +793,34 @@ class JpaOrderAuditMySQLTest {
             return row;
         }
 
+        /**
+         * 将持久化行恢复为业务聚合。
+         *
+         * @param row 本次读写使用的数据对象
+         * @return 承载该行数据的聚合
+         */
         @Override
         public Order toModel(OrderRow row) {
             return new Order(row.id, row.number, row.state, row.getUpdatedBy());
         }
 
+        /**
+         * 按标识加载当前租户的有效订单。
+         *
+         * @param id 要定位的主键
+         * @return 未删除的订单，无法访问时为空
+         */
         @Override
         public Optional<Order> findById(Long id) {
             return activeRow(id).map(this::toModel);
         }
 
+        /**
+         * 仅修改已存在且当前仓储可见的聚合。
+         *
+         * @param order 提供本次业务属性的订单
+         * @return 按标识更新后的聚合，缺失时不新增
+         */
         @Override
         public Order updateById(Order order) {
             return activeRow(order.id()).map(row -> {
@@ -544,6 +829,12 @@ class JpaOrderAuditMySQLTest {
             }).orElse(null);
         }
 
+        /**
+         * 逐项按标识更新当前租户的有效订单。
+         *
+         * @param orders 待批量更新的订单
+         * @return 实际更新的订单数量
+         */
         @Override
         public int updateBatchById(Collection<Order> orders) {
             return (int) orders.stream().map(order -> activeRow(order.id()).map(row -> {
@@ -552,6 +843,12 @@ class JpaOrderAuditMySQLTest {
             })).filter(Optional::isPresent).count();
         }
 
+        /**
+         * 按标识删除当前仓储可见的记录。
+         *
+         * @param id 要定位的主键
+         * @return 实际删除了记录时为 {@code true}
+         */
         @Override
         public boolean removeById(Long id) {
             var row = activeRow(id);
@@ -559,6 +856,12 @@ class JpaOrderAuditMySQLTest {
             return row.isPresent();
         }
 
+        /**
+         * 按主键查找当前可见的订单行。
+         *
+         * @param id 当前用例使用的记录标识
+         * @return 命中的有效订单行，缺失时为空
+         */
         Optional<OrderRow> activeRow(Long id) {
             return entityManager.createQuery("""
                             from JpaAuditOrderRow where id = :id and tenant = :tenant and deleted = 0

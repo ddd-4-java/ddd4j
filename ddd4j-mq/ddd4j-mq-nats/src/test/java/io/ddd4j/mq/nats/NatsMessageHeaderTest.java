@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 验证 <code>NatsMessageHeader</code> 在 <code>shouldWriteStableHeaderAndPreferIt</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NatsMessageHeaderTest {
 

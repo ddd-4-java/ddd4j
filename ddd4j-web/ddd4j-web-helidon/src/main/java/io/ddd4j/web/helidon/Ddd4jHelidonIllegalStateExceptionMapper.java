@@ -22,6 +22,9 @@ import jakarta.ws.rs.ext.Provider;
 
 /**
  * 覆盖 Jersey 的默认 IllegalStateException 映射，保持 ddd4j 的 409 语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(Priorities.USER)

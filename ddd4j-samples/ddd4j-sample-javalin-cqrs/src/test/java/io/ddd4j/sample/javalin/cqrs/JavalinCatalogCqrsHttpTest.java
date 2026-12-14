@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 通过 <code>start()</code>、<code>request()</code>、<code>payments.size()</code> 验证 <code>JavalinCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class JavalinCatalogCqrsHttpTest {

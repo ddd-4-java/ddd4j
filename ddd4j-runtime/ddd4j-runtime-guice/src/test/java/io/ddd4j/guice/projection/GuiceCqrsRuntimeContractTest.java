@@ -14,15 +14,14 @@
  */
 package io.ddd4j.guice.projection;
 
-import io.ddd4j.guice.module.GuiceDddModule;
-import io.ddd4j.guice.repository.GuiceInMemoryProjectionPositionRepository;
-import io.ddd4j.guice.repository.GuiceJdbcProjectionPositionRepository;
-
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import io.ddd4j.guice.command.GuiceCommandBus;
+import io.ddd4j.guice.module.GuiceDddModule;
+import io.ddd4j.guice.repository.GuiceInMemoryProjectionPositionRepository;
+import io.ddd4j.guice.repository.GuiceJdbcProjectionPositionRepository;
 import io.ddd4j.runtime.testkit.AbstractCqrsRuntimeContractTest;
 import io.ddd4j.runtime.testkit.CqrsRuntimeContract;
 

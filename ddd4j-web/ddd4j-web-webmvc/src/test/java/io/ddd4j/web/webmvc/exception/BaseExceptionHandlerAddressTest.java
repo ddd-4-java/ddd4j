@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 验证 <code>BaseExceptionHandlerAddress</code> 在 <code>remoteAddressIsUsed</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BaseExceptionHandlerAddressTest {
 
@@ -32,6 +35,9 @@ class BaseExceptionHandlerAddressTest {
 
     /**
      * 将 <code>forwardedFor</code>、<code>realIp</code>、<code>remoteAddress</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class AddressRequest {
         /**

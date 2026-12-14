@@ -45,6 +45,7 @@ import java.util.Set;
  * {@link RbacService#computeEffectivePermissions} 完成（用户直接权限 ∪ 角色持有权限）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class AuthConfig {
@@ -109,6 +110,9 @@ public final class AuthConfig {
      * 授权：从 RBAC 仓储派生角色与权限集合（{@link RbacService#computeEffectivePermissions}）。
      *
      * <p>本类仅在 Shiro Realm 层做账号/权限映射，业务代码完全不感知 Shiro。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RbacRealm extends AuthorizingRealm {
 

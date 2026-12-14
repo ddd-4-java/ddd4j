@@ -35,6 +35,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>java.util.UUID.randomUUID()</code>、<code>HttpClient.newHttpClient()</code>、<code>start()</code> 验证 <code>MicronautOrderController</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class MicronautOrderControllerTest {
@@ -145,13 +148,14 @@ class MicronautOrderControllerTest {
 
     /**
      * 发送可选带支付幂等键的请求。
-     * @param client 测试 HTTP 客户端
-     * @param baseUrl 运行中服务的地址
-     * @param method HTTP 方法
-     * @param path 资源路径
-     * @param token 登录令牌，可为空
-     * @param body 请求体，可为空
-     * @param tenant 商品与订单的租户
+     *
+     * @param client         测试 HTTP 客户端
+     * @param baseUrl        运行中服务的地址
+     * @param method         HTTP 方法
+     * @param path           资源路径
+     * @param token          登录令牌，可为空
+     * @param body           请求体，可为空
+     * @param tenant         商品与订单的租户
      * @param idempotencyKey 支付幂等键，为空时省略请求头
      * @return 服务返回的原始响应
      * @throws Exception 请求发送或读取失败

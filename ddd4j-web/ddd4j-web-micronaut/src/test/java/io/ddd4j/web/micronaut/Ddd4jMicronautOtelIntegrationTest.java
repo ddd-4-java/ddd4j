@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 验证 ddd4j-web-micronaut 模块可与 WebOtelIntegration 集成。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jMicronautOtelIntegrationTest {
 

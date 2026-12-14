@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 参数必须在任何 ONS 客户端创建之前完成校验。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ConsumerGroupParityTest {
     /**

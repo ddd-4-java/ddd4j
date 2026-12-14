@@ -16,9 +16,15 @@ package io.ddd4j.core.cqrs.readmodel;
 
 /**
  * 投影条件提交期间发现检查点被其他实例推进，要求整个事务回滚的并发异常。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ProjectionConcurrentModificationException extends IllegalStateException {
 
+    /**
+     * Java 序列化兼容标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**

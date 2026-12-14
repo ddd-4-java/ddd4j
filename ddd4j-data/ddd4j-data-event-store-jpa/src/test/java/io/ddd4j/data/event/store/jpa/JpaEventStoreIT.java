@@ -4,13 +4,13 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
-import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
@@ -25,6 +25,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 强类型 {@link JpaEventStore} 的 H2 集成测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaEventStoreIT {
 
@@ -141,6 +144,9 @@ class JpaEventStoreIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -254,6 +260,9 @@ class JpaEventStoreIT {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 

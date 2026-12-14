@@ -60,6 +60,7 @@ import java.math.BigDecimal;
  * <p>本查询类刻意不依赖 Lombok，更贴近 Quarkus / Jakarta 生态的"显式优于隐式"风格。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsQuery extends Query<Goods> {
 
@@ -162,6 +163,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取商品编码。
+     *
      * @return 商品编码
      */
     public String getCode() {
@@ -169,6 +172,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置商品编码。
+     *
      * @param code 商品编码
      * @return 当前查询对象
      */
@@ -178,6 +183,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取模糊匹配的商品名称。
+     *
      * @return 模糊匹配的商品名称
      */
     public String getNameLike() {
@@ -185,6 +192,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置模糊匹配的商品名称。
+     *
      * @param nameLike 模糊匹配的商品名称
      * @return 当前查询对象
      */
@@ -194,6 +203,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取商品状态。
+     *
      * @return 商品状态
      */
     public GoodsStatus getStatus() {
@@ -201,6 +212,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置商品状态。
+     *
      * @param status 商品状态
      * @return 当前查询对象
      */
@@ -210,6 +223,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取最低价格。
+     *
      * @return 最低价格
      */
     public BigDecimal getPriceMin() {
@@ -217,6 +232,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置最低价格。
+     *
      * @param priceMin 最低价格
      * @return 当前查询对象
      */
@@ -226,6 +243,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取最高价格。
+     *
      * @return 最高价格
      */
     public BigDecimal getPriceMax() {
@@ -233,6 +252,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置最高价格。
+     *
      * @param priceMax 最高价格
      * @return 当前查询对象
      */

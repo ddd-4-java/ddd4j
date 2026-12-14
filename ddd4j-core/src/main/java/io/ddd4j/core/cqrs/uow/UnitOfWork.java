@@ -206,6 +206,9 @@ public final class UnitOfWork implements AutoCloseable {
 
     /**
      * 工作单元状态机：{@code ACTIVE} → {@code COMMITTED}／{@code ROLLED_BACK}（终态）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     public enum State {
         /**

@@ -18,6 +18,9 @@ import java.io.Serializable;
 
 /**
  * Web 适配层可移植的 HTTP 状态异常。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class WebStatusException extends RuntimeException {
 

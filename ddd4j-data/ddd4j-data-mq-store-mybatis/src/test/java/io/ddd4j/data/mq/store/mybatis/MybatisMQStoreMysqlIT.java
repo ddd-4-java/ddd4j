@@ -7,19 +7,33 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import javax.sql.DataSource;
-import java.sql.PreparedStatement;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * 在 MySQL 验证消息收发事务、物理主键、去重标识和审计列。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers(disabledWithoutDocker = true)
 class MybatisMQStoreMysqlIT extends MybatisMQStoreContract {
+    /**
+     * 运行数据库契约用例的 MySQL 容器。
+     */
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4").withInitScript(SCHEMA);
 
+    /**
+     * MySQL 表将行主键与消息标识分开并提供审计列。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void mysqlSchemaSeparatesRowIdentityFromMessageIdentityAndDefinesAuditFields() throws SQLException {
         for (String table : new String[]{"ddd4j_mq_outbox", "ddd4j_mq_inbox"}) {
@@ -47,6 +61,11 @@ class MybatisMQStoreMysqlIT extends MybatisMQStoreContract {
         }
     }
 
+    /**
+     * 连接本次消息存储契约用例的数据库。
+     *
+     * @return 支付表和消息表共享的数据源
+     */
     @Override
     DataSource dataSource() {
         MysqlDataSource source = new MysqlDataSource();

@@ -26,6 +26,9 @@ import java.time.temporal.ChronoUnit;
 /**
  * 事件历史行继承租户、雪花 ID 和审计映射。流内版本与全表位置分别受唯一约束保护。
  * 已持久化的事件只能读取，回滚和重放都不能改写历史。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Entity
 @Table(name = EventStoreConstants.TABLE_NAME, uniqueConstraints = {
@@ -104,18 +107,28 @@ public class StoredEventEntity extends TenantAwareEntity {
     public StoredEventEntity() {
     }
 
-    /** @param tenantId 本次追加所属的租户 */
+    /**
+     * 为待追加的事件行指定所属租户。
+     *
+     * @param tenantId 本次追加所属的租户
+     */
     public StoredEventEntity(String tenantId) {
         this.tenantId = tenantId;
     }
 
-    /** 与其他事件适配器统一使用 UTC 毫秒审计时间。 */
+    /**
+     * 与其他事件适配器统一使用 UTC 毫秒审计时间。
+     *
+     * @return 精确到毫秒的 UTC 时间
+     */
     @Override
     protected LocalDateTime auditTime() {
         return LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
     }
 
-    /** 防止直接修改受管实体绕过仓储的只追加限制。 */
+    /**
+     * 防止直接修改受管实体绕过仓储的只追加限制。
+     */
     @PreUpdate
     @PreRemove
     protected void rejectHistoryChange() {

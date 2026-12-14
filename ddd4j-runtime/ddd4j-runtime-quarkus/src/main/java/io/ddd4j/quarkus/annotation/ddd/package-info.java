@@ -19,6 +19,8 @@
  * 每个注解都是 {@link io.ddd4j.annotation.ddd.DDDAnnotation} 元注解标记，
  * 同时底层融合 Jakarta CDI 的 {@code @ApplicationScoped}。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see io.ddd4j.annotation.ddd.DDDAnnotation
+ * @since 2.0.x
  */
 package io.ddd4j.quarkus.annotation.ddd;

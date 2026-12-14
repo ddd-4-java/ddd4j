@@ -16,28 +16,42 @@ package io.ddd4j.core.cqrs.query;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.EqualsAndHashCode;
 import io.ddd4j.kit.lang.StrKit;
+import lombok.EqualsAndHashCode;
 
 import java.lang.reflect.Array;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.IntStream;
 
 /**
  * 把声明式查询字段或经过白名单检查的 HTTP 条件映射到已有条件模型。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @EqualsAndHashCode
 public final class QueryField {
+    /**
+     * 查询字段后缀与条件运算符的对应关系。
+     */
+    private static final Map<String, String> SUFFIXES = Map.ofEntries(
+            Map.entry("NotIn", "NOT_IN"), Map.entry("NotLike", "NOT_LIKE"),
+            Map.entry("MinEq", ">="), Map.entry("MaxEq", "<="), Map.entry("Start", ">="),
+            Map.entry("End", "<="), Map.entry("LikeLeft", "LIKE_LEFT"), Map.entry("LikeRight", "LIKE_RIGHT"),
+            Map.entry("Like", "LIKE"), Map.entry("Not", "<>"), Map.entry("Min", ">"),
+            Map.entry("Max", "<"), Map.entry("In", "IN"), Map.entry("IsNull", "IS_NULL"));
+    /**
+     * 条件或投影引用的领域属性。
+     */
     private final String property;
+    /**
+     * 应用于字段值的比较运算符。
+     */
     private final String operator;
 
     /**
      * 创建查询字段与运算符的映射。
+     *
      * @param property 领域属性名
      * @param operator 条件运算符
      */
@@ -48,32 +62,9 @@ public final class QueryField {
         this.operator = operator;
     }
 
-    /** @return 领域属性名 */
-    @JsonProperty("property")
-    public String property() {
-        return property;
-    }
-
-    /** @return 条件运算符 */
-    @JsonProperty("operator")
-    public String operator() {
-        return operator;
-    }
-
-    @Override
-    public String toString() {
-        return "QueryField[property=" + property + ", operator=" + operator + "]";
-    }
-
-    private static final Map<String, String> SUFFIXES = Map.ofEntries(
-            Map.entry("NotIn", "NOT_IN"), Map.entry("NotLike", "NOT_LIKE"),
-            Map.entry("MinEq", ">="), Map.entry("MaxEq", "<="), Map.entry("Start", ">="),
-            Map.entry("End", "<="), Map.entry("LikeLeft", "LIKE_LEFT"), Map.entry("LikeRight", "LIKE_RIGHT"),
-            Map.entry("Like", "LIKE"), Map.entry("Not", "<>"), Map.entry("Min", ">"),
-            Map.entry("Max", "<"), Map.entry("In", "IN"), Map.entry("IsNull", "IS_NULL"));
-
     /**
      * 识别最长的已知后缀，普通字段使用等值条件。
+     *
      * @param name 查询字段名
      * @return 领域属性和条件运算符
      */
@@ -85,9 +76,60 @@ public final class QueryField {
     }
 
     /**
+     * 将多值条件规范化为列表。
+     *
+     * @param value 待处理的字段值
+     * @return 供集合运算符逐项绑定的值
+     */
+    private static List<?> values(Object value) {
+        if (Objects.isNull(value)) {
+            return List.of();
+        }
+        if (value instanceof Collection<?> values) {
+            return values.stream().distinct().toList();
+        }
+        if (value.getClass().isArray()) {
+            return IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).distinct().toList();
+        }
+        return Arrays.stream(String.valueOf(value).split(",")).map(String::trim)
+                .filter(StrKit::isNotBlank).distinct().toList();
+    }
+
+    /**
+     * 获取领域属性名。
+     *
+     * @return 领域属性名
+     */
+    @JsonProperty("property")
+    public String property() {
+        return property;
+    }
+
+    /**
+     * 获取条件运算符。
+     *
+     * @return 条件运算符
+     */
+    @JsonProperty("operator")
+    public String operator() {
+        return operator;
+    }
+
+    /**
+     * 展示查询属性和比较方式。
+     *
+     * @return 属性与运算符的文本表示
+     */
+    @Override
+    public String toString() {
+        return "QueryField[property=" + property + ", operator=" + operator + "]";
+    }
+
+    /**
      * 创建供适配器安全绑定的条件。调用方决定是否跳过空值。
+     *
      * @param modelType 领域类型
-     * @param value 声明字段值或请求字段值
+     * @param value     声明字段值或请求字段值
      * @return WHERE 条件
      */
     public LambdaCondition condition(Class<?> modelType, Object value) {
@@ -101,22 +143,13 @@ public final class QueryField {
         return new LambdaCondition(ref, operator, value);
     }
 
-    /** 空的模糊搜索词不限制结果，普通等值条件仍可以匹配空字符串。 */
+    /**
+     * 空的模糊搜索词不限制结果，普通等值条件仍可以匹配空字符串。
+     *
+     * @param value 待处理的字段值
+     * @return 仅当模糊查询值应当忽略时为 {@code true}
+     */
     boolean emptyPattern(Object value) {
         return StrKit.isEmpty(value) && operator.contains("LIKE");
-    }
-
-    private static List<?> values(Object value) {
-        if (Objects.isNull(value)) {
-            return List.of();
-        }
-        if (value instanceof Collection<?> values) {
-            return values.stream().distinct().toList();
-        }
-        if (value.getClass().isArray()) {
-            return IntStream.range(0, Array.getLength(value)).mapToObj(i -> Array.get(value, i)).distinct().toList();
-        }
-        return Arrays.stream(String.valueOf(value).split(",")).map(String::trim)
-                .filter(StrKit::isNotBlank).distinct().toList();
     }
 }

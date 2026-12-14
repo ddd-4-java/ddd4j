@@ -21,6 +21,9 @@ import io.vertx.core.eventbus.MessageCodec;
  * 仅限当前 Vert.x 实例的领域事件消息编解码器。
  *
  * <p>领域事件保持对象形态在本地 EventBus 中传递，不允许把该 codec 用于集群或跨进程传输。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class LocalEventMessageCodec implements MessageCodec<Object, Object> {
 

@@ -31,6 +31,7 @@ import java.util.Objects;
  * 调用方必须 try-catch 或 throws 声明。适用于 IO/外部调用等必须显式处理的场景。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class BizCheckedException extends Exception {
 

@@ -26,6 +26,7 @@ import io.ddd4j.core.subject.SubjectProvider;
  * 多账号体系场景重写 {@link #getSubject(String)} 返回对应 {@link StpLogic} 包装的 Subject。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SaTokenSubjectProvider implements SubjectProvider {
 

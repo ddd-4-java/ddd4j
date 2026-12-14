@@ -14,10 +14,9 @@
  */
 package io.ddd4j.quarkus.projection;
 
+import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.quarkus.repository.jpa.QuarkusJpaProjectionPositionRepository;
-
-import io.ddd4j.core.cqrs.readmodel.*;
 import io.quarkus.arc.DefaultBean;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;

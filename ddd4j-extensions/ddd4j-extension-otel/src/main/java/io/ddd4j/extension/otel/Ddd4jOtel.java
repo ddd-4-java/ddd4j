@@ -239,6 +239,9 @@ public final class Ddd4jOtel {
 
     /**
      * ThreadContext 属性桥接辅助类。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 4.0.0
      */
     static final class AttributesBuilderHelper {
 

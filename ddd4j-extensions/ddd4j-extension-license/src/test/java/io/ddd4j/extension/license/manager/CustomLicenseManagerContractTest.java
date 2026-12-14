@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 许可证机器绑定在三条 JDK 线上的共同错误契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CustomLicenseManagerContractTest {
 

@@ -647,6 +647,9 @@ public final class CacheKit {
 
     /**
      * 本地缓存实现类型（仅 build() 方式使用）
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum LocalCacheType {
         /**

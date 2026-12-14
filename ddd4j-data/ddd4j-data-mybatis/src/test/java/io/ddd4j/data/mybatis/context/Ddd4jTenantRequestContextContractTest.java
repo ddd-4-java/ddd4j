@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * 验证 <code>Ddd4jTenantRequestContextContract</code> 在 <code>sharesTenantAndRestoresNestedScopes</code>、<code>removesTemporaryTenant</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jTenantRequestContextContractTest {
 

@@ -23,6 +23,7 @@ import org.aspectj.lang.JoinPoint;
  * <p>定义操作日志的记录生命周期方法，支持前置、返回、异常等阶段的日志处理</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface ApiOperationLogProvider {
 

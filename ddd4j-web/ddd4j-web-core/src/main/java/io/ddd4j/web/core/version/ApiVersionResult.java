@@ -21,7 +21,9 @@ import java.util.Objects;
  *
  * <p>不可变、线程安全，由 {@link ApiVersionResolver} 产出。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionResolver
+ * @since 2.0.x
  */
 public final class ApiVersionResult {
 

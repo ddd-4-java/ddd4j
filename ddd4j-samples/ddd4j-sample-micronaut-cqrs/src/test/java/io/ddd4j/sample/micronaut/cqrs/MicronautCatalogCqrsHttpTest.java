@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
  * 通过 <code>start()</code>、<code>app.getApplicationContext()</code>、<code>expect()</code> 验证 <code>MicronautCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class MicronautCatalogCqrsHttpTest {
@@ -132,6 +135,9 @@ class MicronautCatalogCqrsHttpTest {
 
     /**
      * 实现 <code>ApplicationEventListener</code>，供测试调用 <code>onApplicationEvent()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Singleton
     public static class PaidEvents implements ApplicationEventListener<TradeOrderPaymentConfirmed> {

@@ -26,6 +26,9 @@ import java.util.Objects;
  * 可靠消息的租约和退避策略。
  *
  * <p>默认值采用 60 秒租约、12 次最多尝试，以及 1 秒到 5 分钟的指数退避。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQDeliveryPolicy {
 
@@ -125,6 +128,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取投递租约时长。
+     *
      * @return 投递租约时长
      */
     @JsonProperty("leaseDuration")
@@ -133,6 +138,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取最多投递尝试次数。
+     *
      * @return 最多投递尝试次数
      */
     @JsonProperty("maxAttempts")
@@ -141,6 +148,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取初始退避时长。
+     *
      * @return 初始退避时长
      */
     @JsonProperty("initialBackoff")
@@ -149,6 +158,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取最大退避时长。
+     *
      * @return 最大退避时长
      */
     @JsonProperty("maxBackoff")
@@ -157,6 +168,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取退避抖动系数。
+     *
      * @return 退避抖动系数
      */
     @JsonProperty("jitterFactor")
@@ -262,6 +275,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取投递租约时长。
+     *
      * @return 投递租约时长
      */
     public Duration getLeaseDuration() {
@@ -269,6 +284,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取最多投递尝试次数。
+     *
      * @return 最多投递尝试次数
      */
     public int getMaxAttempts() {
@@ -276,6 +293,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取初始退避时长。
+     *
      * @return 初始退避时长
      */
     public Duration getInitialBackoff() {
@@ -283,6 +302,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取最大退避时长。
+     *
      * @return 最大退避时长
      */
     public Duration getMaxBackoff() {
@@ -290,6 +311,8 @@ public final class MQDeliveryPolicy {
     }
 
     /**
+     * 获取退避抖动系数。
+     *
      * @return 退避抖动系数
      */
     public double getJitterFactor() {

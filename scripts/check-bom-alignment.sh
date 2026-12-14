@@ -45,7 +45,8 @@ fail_count=0
 total_modules=0
 
 # 版本属性只允许一个维护位置；相同值的父子重复定义也会在后续升级时漂移。
-duplicate_properties=$(python3 - "pom.xml" "ddd4j-dependencies/pom.xml" <<'PY'
+duplicate_properties=$(
+  python3 - "pom.xml" "ddd4j-dependencies/pom.xml" <<'PY'
 import sys
 import xml.etree.ElementTree as ET
 
@@ -91,7 +92,8 @@ if [ -n "$duplicate_properties" ]; then
 fi
 
 # 只检查根 POM 声明的 Maven 3 模块和 Maven 4 子项目。
-reactor_report=$(python3 - <<'PY'
+reactor_report=$(
+  python3 - <<'PY'
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -144,7 +146,7 @@ PY
     echo -e "${RED}  ❌ $issue${NC}"
     fail_count=$((fail_count + 1))
   done
-} <<< "$reactor_report"
+} <<<"$reactor_report"
 
 # 发布 BOM 必须覆盖参与构建的公开 Jar；示例及内部测试工具允许不登记。
 echo ""

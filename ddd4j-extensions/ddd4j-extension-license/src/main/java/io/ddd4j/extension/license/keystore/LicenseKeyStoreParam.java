@@ -24,6 +24,7 @@ import lombok.Data;
  * （分别供发证方 / 校验方使用），无需依赖 {@code keytool} 命令。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @Builder

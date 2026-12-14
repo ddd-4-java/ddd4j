@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 通过 <code>BuiltInFunctions.all()</code>、<code>functions.size()</code>、<code>functions.get()</code> 验证 <code>BuiltInFunctionsContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BuiltInFunctionsContractTest {
 

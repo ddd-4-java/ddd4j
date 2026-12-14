@@ -29,6 +29,9 @@ import java.util.Objects;
  * 可持久化的 Outbox 消息快照。
  *
  * <p>该对象不绑定 JSON、数据库或 broker；存储适配器负责将其映射为自己的表结构。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQOutboxRecord {
 
@@ -156,6 +159,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取稳定消息标识。
+     *
      * @return 稳定消息标识
      */
     public String messageId() {
@@ -163,6 +168,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取 Broker 目的地。
+     *
      * @return Broker 目的地
      */
     public String destination() {
@@ -170,6 +177,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取已序列化事件负载。
+     *
      * @return 已序列化事件负载
      */
     public String payload() {
@@ -177,6 +186,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取不可修改的消息头快照。
+     *
      * @return 不可修改的消息头快照
      */
     public Map<String, String> headers() {
@@ -184,6 +195,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取当前投递状态。
+     *
      * @return 当前投递状态
      */
     public MQOutboxStatus status() {
@@ -191,6 +204,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取下一次可投递时间。
+     *
      * @return 下一次可投递时间
      */
     public Instant availableAt() {
@@ -198,6 +213,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取当前租约持有者。
+     *
      * @return 当前租约持有者
      */
     public String leaseOwner() {
@@ -205,6 +222,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取当前租约截止时间。
+     *
      * @return 当前租约截止时间
      */
     public Instant leaseUntil() {
@@ -212,6 +231,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取已尝试投递次数。
+     *
      * @return 已尝试投递次数
      */
     public int attempts() {
@@ -219,6 +240,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取最近一次投递错误。
+     *
      * @return 最近一次投递错误
      */
     public String lastError() {
@@ -226,6 +249,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取确认发布的时间。
+     *
      * @return 确认发布的时间
      */
     public Instant publishedAt() {
@@ -296,6 +321,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取稳定消息标识。
+     *
      * @return 稳定消息标识
      */
     public String getMessageId() {
@@ -303,6 +330,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取 Broker 目的地。
+     *
      * @return Broker 目的地
      */
     public String getDestination() {
@@ -310,6 +339,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取已序列化事件负载。
+     *
      * @return 已序列化事件负载
      */
     public String getPayload() {
@@ -317,6 +348,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取不可修改的消息头快照。
+     *
      * @return 不可修改的消息头快照
      */
     public Map<String, String> getHeaders() {
@@ -324,6 +357,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取当前投递状态。
+     *
      * @return 当前投递状态
      */
     public MQOutboxStatus getStatus() {
@@ -331,6 +366,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取下一次可投递时间。
+     *
      * @return 下一次可投递时间
      */
     public Instant getAvailableAt() {
@@ -338,6 +375,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取当前租约持有者。
+     *
      * @return 当前租约持有者
      */
     public String getLeaseOwner() {
@@ -345,6 +384,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取当前租约截止时间。
+     *
      * @return 当前租约截止时间
      */
     public Instant getLeaseUntil() {
@@ -352,6 +393,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取已尝试投递次数。
+     *
      * @return 已尝试投递次数
      */
     public int getAttempts() {
@@ -359,6 +402,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取最近一次投递错误。
+     *
      * @return 最近一次投递错误
      */
     public String getLastError() {
@@ -366,6 +411,8 @@ public final class MQOutboxRecord {
     }
 
     /**
+     * 获取确认发布的时间。
+     *
      * @return 确认发布的时间
      */
     public Instant getPublishedAt() {

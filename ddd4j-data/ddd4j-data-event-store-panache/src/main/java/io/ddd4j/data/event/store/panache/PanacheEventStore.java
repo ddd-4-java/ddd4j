@@ -5,13 +5,11 @@
 package io.ddd4j.data.event.store.panache;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
-import io.ddd4j.core.cqrs.eventstore.EventStore;
-import io.ddd4j.core.cqrs.eventstore.EventStoreTenant;
-import io.ddd4j.core.cqrs.eventstore.StoredAggregateId;
-import io.ddd4j.core.cqrs.eventstore.StoredEvent;
+import io.ddd4j.core.cqrs.eventstore.*;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
-import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.core.ddd.event.AggregateRootId;
+import io.ddd4j.core.ddd.event.DomainEvent;
+import io.ddd4j.core.ddd.event.EventId;
 import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import io.ddd4j.data.jpa.id.SnowflakeIdGenerator;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
@@ -33,16 +31,24 @@ import java.util.function.Supplier;
  * <p>该实现与 JPA/MyBatis adapter 共享 Core EventStore 契约：以聚合类型、聚合标识和
  * 版本定位流，保存事件元数据，并在读取时按显式事件类型反序列化。位置号遵循共同契约的
  * 已有的唯一约束和重试策略，避免丢失并发恢复能力。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class PanacheEventStore implements EventStore {
 
-    /** 宿主提供并负责关闭的实体管理器。 */
+    /**
+     * 宿主提供并负责关闭的实体管理器。
+     */
     protected final EntityManager entityManager;
 
     /**
      * 在数据库可重试故障后重新执行操作的策略。
      */
     private final EventStoreRetry retry;
+    /**
+     * 是否使用宿主提供的事务管理。
+     */
     private final boolean managed;
     /**
      * 将领域事件负载写为存储格式并从存储格式恢复的序列化器。
@@ -81,21 +87,30 @@ public class PanacheEventStore implements EventStore {
     }
 
     /**
-     * 使用 Quarkus 管理的实体管理器，每次追加或位置冲突重试都使用新的 JTA 事务。
-     * @param entityManager 容器提供的事务作用域代理
-     * @return 容器事务模式的事件存储
+     * 绑定事件持久化上下文和事务管理方式。
+     *
+     * @param entityManager 当前持久化上下文的实体管理器
+     * @param retry         事件追加冲突的重试策略
+     * @param serializer    事件载荷的序列化器
+     * @param managed       是否由宿主管理事务
      */
-    public static PanacheEventStore managed(EntityManager entityManager) {
-        return new PanacheEventStore(entityManager, new EventStoreRetry(),
-                new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()), true);
-    }
-
     private PanacheEventStore(EntityManager entityManager, EventStoreRetry retry,
                               EventPayloadSerializer serializer, boolean managed) {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
         this.managed = managed;
         this.retry = Objects.requireNonNull(retry, "retry must not be null");
         this.serializer = Objects.requireNonNull(serializer, "serializer must not be null");
+    }
+
+    /**
+     * 使用 Quarkus 管理的实体管理器，每次追加或位置冲突重试都使用新的 JTA 事务。
+     *
+     * @param entityManager 容器提供的事务作用域代理
+     * @return 容器事务模式的事件存储
+     */
+    public static PanacheEventStore managed(EntityManager entityManager) {
+        return new PanacheEventStore(entityManager, new EventStoreRetry(),
+                new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()), true);
     }
 
     /**
@@ -243,7 +258,7 @@ public class PanacheEventStore implements EventStore {
     /**
      * 统计该聚合已持久化的事件以获得当前版本。
      *
-     * @param tenantId 当前租户
+     * @param tenantId      当前租户
      * @param aggregateType 聚合类型名称
      * @param aggregateId   聚合根标识
      * @return 用于乐观锁校验的聚合当前版本

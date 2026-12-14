@@ -20,6 +20,9 @@ import java.util.Optional;
 
 /**
  * 只接受 RFC 6750 标准 Authorization Bearer 头。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class BearerTokenResolver {
 

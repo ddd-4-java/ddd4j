@@ -22,6 +22,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>event.setAggregateVersion()</code>、<code>objectMapper.writeValueAsString()</code> 验证 <code>DomainEventJson</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DomainEventJsonTest {
 
@@ -52,6 +55,9 @@ class DomainEventJsonTest {
 
     /**
      * 供传输、序列化或处理器分发验证的领域事件样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class SampleDomainEvent extends DomainEvent<StringEntityId> {
 

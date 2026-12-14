@@ -31,6 +31,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>覆盖：成功路径 / 单次失败后成功 / 耗尽重试 / 异常识别（Hibernate/SQL/JPA 三层）/ 退避计算。
  * 使用 {@link EventStoreRetry.Sleeper} 桩避免真实睡眠。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class EventStoreRetryTest {
 
@@ -172,6 +175,9 @@ class EventStoreRetryTest {
 
     /**
      * 收集收到的等待时长，供测试验证重试间隔。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class RecordingSleeper implements EventStoreRetry.Sleeper {
         /**

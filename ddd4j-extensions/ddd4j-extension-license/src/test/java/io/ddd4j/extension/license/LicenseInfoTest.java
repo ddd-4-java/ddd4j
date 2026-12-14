@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@link LicenseInfo} 单元测试：序列化能力 + 字段映射 + 有效期判断。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class LicenseInfoTest {
 

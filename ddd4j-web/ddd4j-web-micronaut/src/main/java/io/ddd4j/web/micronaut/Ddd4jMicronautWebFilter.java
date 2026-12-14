@@ -34,12 +34,18 @@ import org.reactivestreams.Publisher;
 import reactor.core.publisher.Flux;
 
 import java.net.InetSocketAddress;
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Micronaut 4 Filter Method 请求上下文、Bearer Subject 与幂等适配器。
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ServerFilter(ServerFilter.MATCH_ALL_PATTERN)
 public final class Ddd4jMicronautWebFilter {

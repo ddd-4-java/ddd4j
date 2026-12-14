@@ -38,6 +38,7 @@ import java.util.Objects;
  * <p>原生应用传入与 Shiro Realm 共享的仓储和 RBAC 服务。独立使用时，本模块创建内存仓储与演示数据。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthModule extends AbstractModule {
 

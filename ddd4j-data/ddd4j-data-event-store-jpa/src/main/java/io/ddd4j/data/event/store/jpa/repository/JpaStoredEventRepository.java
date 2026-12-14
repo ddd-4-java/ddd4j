@@ -14,118 +14,34 @@
  */
 package io.ddd4j.data.event.store.jpa.repository;
 
-import io.ddd4j.core.cqrs.eventstore.EventStoreTenant;
-import io.ddd4j.core.cqrs.query.Query;
-import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.data.event.store.jpa.entity.StoredEventEntityId;
 import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
 import io.ddd4j.data.event.store.jpa.query.StoredEventQuery;
-import io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl;
-import io.ddd4j.data.jpa.repository.internal.JpaCriteriaQueries;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 
 /**
- * 事件历史使用基础仓储的行插入、按条件计数、查询和模型映射。
- * 仓储可随宿主跨请求复用，每次操作重新获取租户。通用查询不能解除租户隔离。
- * 全局位置不能按租户分段，只有下面两个分配操作需要看到全表。
+ * 事件历史的 JPA 仓储。读取、计数、实体插入和模型映射沿用聚合仓储契约。
+ *
+ * <p>流版本与查询结果按当前租户隔离。事件只能通过事件存储追加，
+ * 不允许通过通用仓储入口覆盖或删除历史。位置锁与位置分配在同一事务中操作全表，
+ * 使不同租户的事件共享全局顺序。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
-public abstract class JpaStoredEventRepository
-        extends BaseRepositoryImpl<StoredEventRecord, StoredEventEntity, StoredEventQuery, StoredEventEntityId> {
+public interface JpaStoredEventRepository
+        extends JpaAggregateRepository<StoredEventRecord, StoredEventEntity, StoredEventQuery, StoredEventEntityId> {
 
-    private static final long serialVersionUID = 1L;
+    /**
+     * 每批校验通过后锁定全表末行一次。空表首次追加的竞争由唯一约束裁决。
+     */
+    void lockLatestPosition();
 
-    /** 版本校验通过后每批加锁一次。空表无行可锁，首次并发追加由唯一约束裁决。 */
-    public abstract void lockLatestPosition();
-
-    /** @return 包含当前事务先前追加记录的下一个全局位置 */
-    public abstract long nextPosition();
-
-    @Override
-    protected final List<Predicate> buildPredicates(CriteriaBuilder cb, Root<StoredEventEntity> root,
-                                                    Query<StoredEventRecord> query) {
-        List<Predicate> predicates = new ArrayList<>();
-        predicates.add(cb.equal(root.get("tenantId"), EventStoreTenant.current()));
-        JpaCriteriaQueries.filter(cb, root, predicates, query, this::persistenceProperty);
-        return predicates;
-    }
-
-    @Override
-    public final Optional<StoredEventEntity> findDataById(StoredEventEntityId id) {
-        if (Objects.isNull(id) || !EventStoreTenant.current().equals(id.getTenantId())) {
-            return Optional.empty();
-        }
-        return super.findDataById(id);
-    }
-
-    @Override
-    public final Optional<StoredEventRecord> findFirst() {
-        return findFirst(new StoredEventQuery());
-    }
-
-    @Override
-    public final List<StoredEventRecord> findAll() {
-        return findList(new StoredEventQuery());
-    }
-
-    @Override
-    public final long count() {
-        return count(new StoredEventQuery());
-    }
-
-    /** 新增只能写入当前租户，物理标识和审计由基础实体在持久化时生成。 */
-    @Override
-    public StoredEventEntity insertData(StoredEventEntity row) {
-        if (!EventStoreTenant.current().equals(Objects.requireNonNull(row, "row").getTenantId())) {
-            throw new IllegalArgumentException("Event tenant does not match the current tenant");
-        }
-        return super.insertData(row);
-    }
-
-    // 批量和按主键的操作最终进入单条写入路径。历史不可覆盖，也不能通过条件更新绕过实体回调。
-    @Override
-    public final StoredEventRecord save(StoredEventRecord record) {
-        throw appendOnly();
-    }
-
-    @Override
-    public final StoredEventRecord insertOrUpdate(StoredEventRecord record) {
-        throw appendOnly();
-    }
-
-    @Override
-    public final StoredEventRecord updateById(StoredEventRecord record) {
-        throw appendOnly();
-    }
-
-    @Override
-    public final Optional<StoredEventEntity> updateDataById(StoredEventEntityId id, StoredEventEntity row) {
-        throw appendOnly();
-    }
-
-    @Override
-    public final int deleteDataById(StoredEventEntityId id) {
-        throw appendOnly();
-    }
-
-    @Override
-    public final boolean update(AggregateRoot<?> aggregate, Query<StoredEventRecord> query) {
-        throw appendOnly();
-    }
-
-    @Override
-    public final boolean deleteByQuery(Query<StoredEventRecord> query) {
-        throw appendOnly();
-    }
-
-    private static UnsupportedOperationException appendOnly() {
-        return new UnsupportedOperationException("Use EventStore.append to write event history");
-    }
+    /**
+     * 读取包含当前事务内已追加事件的全局最大位置并分配后继位置。
+     *
+     * @return 下一条事件的全局位置，空表从一开始
+     */
+    long nextPosition();
 }

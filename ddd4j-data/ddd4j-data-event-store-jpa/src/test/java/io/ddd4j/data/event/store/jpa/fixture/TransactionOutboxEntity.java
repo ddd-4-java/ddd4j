@@ -24,6 +24,9 @@ import lombok.Setter;
 
 /**
  * 仅供 PostgreSQL 事务原子性集成测试使用的 Outbox 实体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

@@ -14,7 +14,6 @@
  */
 package io.ddd4j.web.quarkus;
 
-import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.constant.SpiKeys;
@@ -29,6 +28,7 @@ import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.URI;
@@ -45,16 +45,12 @@ import static org.mockito.Mockito.when;
 
 /**
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
-
-    /** 验证请求的首选应答语言进入领域消息解析。 */
-    @Test
-    void resolvesPreferredRequestLanguage() throws Exception {
-        assertRequestLanguage();
-    }
-
 
     /**
      * 执行真实请求供公共 HTTP 合同断言使用的客户端。
@@ -65,6 +61,16 @@ class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
      */
     @TestHTTPResource("/")
     URI baseUri;
+
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
 
     /**
      * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
@@ -114,6 +120,9 @@ class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class QuarkusContractClient implements WebContractClient {
 

@@ -31,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 DDD 注解的 Spring 组合注解及聚合根标记契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @DisplayName("ddd4j-runtime-spring DDD 注解与 Spring 元注解融合验收")
 class SpringDddAnnotationFusionTest {

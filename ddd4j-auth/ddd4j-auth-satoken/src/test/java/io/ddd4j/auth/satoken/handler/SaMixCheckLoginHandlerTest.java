@@ -40,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>SaMixCheckLoginHandler</code> 在<code>check</code>、<code>checkIgnoresLoginFlag</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaMixCheckLoginHandlerTest {
 
@@ -260,6 +263,9 @@ class SaMixCheckLoginHandlerTest {
 
     /**
      * 提供 <code>mixLoginOnly()</code>、<code>mixLoginThrowaway()</code>、<code>mixLoginPersistent()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @SuppressWarnings("unused")
     private static class Fixture {

@@ -39,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 以及非领域事件和 null 的防御行为。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MqDomainEventPublisherTest {
 
@@ -297,6 +298,9 @@ class MqDomainEventPublisherTest {
 
     /**
      * 测试用领域事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class TestDomainEvent extends DomainEvent<StringEntityId> {
 

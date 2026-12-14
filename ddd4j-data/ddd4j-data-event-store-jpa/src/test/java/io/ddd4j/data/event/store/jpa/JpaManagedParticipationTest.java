@@ -19,8 +19,11 @@ import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.*;
 import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntityId;
 import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.query.StoredEventQuery;
 import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
+import io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 
@@ -34,6 +37,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 容器管理事务参与入口的受控契约测试；这些测试替身不构成真实 JTA 证明。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaManagedParticipationTest {
 
@@ -177,6 +183,9 @@ class JpaManagedParticipationTest {
         assertEquals(1, flushCalls.get());
     }
 
+    /**
+     * 自定义仓储在为整批事件分配位置前只加锁一次。
+     */
     @Test
     void customRepositoryLocksOnceBeforeAllocatingPositionsForTheBatch() {
         RecordingRepository repository = new RecordingRepository();
@@ -242,9 +251,14 @@ class JpaManagedParticipationTest {
     }
 
     /**
-     * 记录仓储操作，供测试核对命令或投影写入。
+     * 独立实现事件仓储接口，记录追加前的锁定顺序和写入次数，并支持注入读取失败。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    private static final class RecordingRepository extends JpaStoredEventRepository {
+    private static final class RecordingRepository
+            extends BaseRepositoryImpl<StoredEventRecord, StoredEventEntity, StoredEventQuery, StoredEventEntityId>
+            implements JpaStoredEventRepository {
 
         /**
          * 测试事件读操作要报告或记录的失败。
@@ -258,18 +272,36 @@ class JpaManagedParticipationTest {
          * 内存存储实际收到的领域事件。
          */
         private int savedEvents;
+        /**
+         * 为事件批次分配位置前申请锁的次数。
+         */
         private int lockCalls;
 
+        /**
+         * 记录本批次申请事件位置锁的次数。
+         */
         @Override
         public void lockLatestPosition() {
             lockCalls++;
         }
 
+        /**
+         * 模拟尚无历史事件的空流。
+         *
+         * @param query 当前操作的查询条件
+         * @return 初始记录数零
+         */
         @Override
         public long count(Query<StoredEventRecord> query) {
             return 0;
         }
 
+        /**
+         * 模拟读取事件记录并按测试安排注入读取失败。
+         *
+         * @param query 当前操作的查询条件
+         * @return 当前租户可见且符合查询条件的聚合列表
+         */
         @Override
         public List<StoredEventRecord> findList(Query<StoredEventRecord> query) {
             if (Objects.nonNull(readFailure)) {
@@ -278,6 +310,12 @@ class JpaManagedParticipationTest {
             return readResults;
         }
 
+        /**
+         * 记录成功进入追加入口的事件行数。
+         *
+         * @param entity 本次模拟追加的事件实体
+         * @return 本次追加的事件实体
+         */
         @Override
         public StoredEventEntity insertData(StoredEventEntity entity) {
             savedEvents++;
@@ -298,6 +336,9 @@ class JpaManagedParticipationTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -354,6 +395,9 @@ class JpaManagedParticipationTest {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestEvent extends DomainEvent<TestAggregateRootId> {
 

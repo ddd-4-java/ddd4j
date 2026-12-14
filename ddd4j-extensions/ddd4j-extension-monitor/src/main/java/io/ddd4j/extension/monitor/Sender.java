@@ -33,6 +33,7 @@ import java.util.List;
  * 各通道若希望走更高效的协议层（钉钉的 {@code at} 结构、企微的 {@code at.atMobiles}），可重写以利用通道专属结构。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface Sender {
 

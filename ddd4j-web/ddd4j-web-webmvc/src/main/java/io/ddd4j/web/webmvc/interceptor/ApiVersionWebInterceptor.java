@@ -40,8 +40,10 @@ import java.util.Objects;
  * {@link Ordered#HIGHEST_PRECEDENCE}（既有两个拦截器顺移为 {@code MIN_VALUE+1}/{@code MIN_VALUE+2}）；
  * 由 {@code ApiVersionWebMvcConfiguration} 注册，未注册（或配置关闭不注册）时完全回退旧行为。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionResolver
  * @see io.ddd4j.web.webmvc.ApiVersionWebMvcConfiguration
+ * @since 2.0.x
  */
 public class ApiVersionWebInterceptor implements HandlerInterceptor, Ordered {
 

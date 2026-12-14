@@ -23,6 +23,9 @@ import jakarta.inject.Singleton;
  * Micronaut 本地示例的 Web 幂等缓存生命周期。
  *
  * <p>示例使用 Caffeine 验证 Web 幂等租约协议；生产环境必须显式注册共享的 Redis 或 Redisson CAS 缓存。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Context
 @Singleton

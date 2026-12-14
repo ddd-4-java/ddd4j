@@ -47,6 +47,25 @@ class DataStoreMatrixTest(unittest.TestCase):
                 with self.subTest(module=name):
                     self.assertIn(f'ddd4j-data-{tech}', required)
 
+    def test_jpa_events_and_projections_share_one_package_tree(self):
+        sources = DATA / 'ddd4j-data-event-store-jpa/src'
+        for kind, required in {
+            'main': ('JpaEventStore', 'JpaProjectionCommitter', 'entity/StoredEventEntity',
+                     'entity/ProjectionPositionEntity', 'repository/impl/JpaStoredEventRepositoryImpl',
+                     'repository/impl/EntityManagerProjectionPositionRepository'),
+            'test': ('JpaProjectionCommitterTest', 'JpaProjectionCommitterPostgresIT',
+                     'EntityManagerProjectionPositionRepositoryTest', 'arch/ProjectionJpaModuleIndependenceTest'),
+        }.items():
+            java = sources / kind / 'java'
+            package = java / 'io/ddd4j/data/event/store/jpa'
+            for name in required:
+                path = package / (name + '.java')
+                self.assertTrue(path.is_file(), path)
+            for path in (java / 'io/ddd4j/data').rglob('*.java'):
+                self.assertIn(package, path.parents, path)
+                expected = '.'.join(path.parent.relative_to(java).parts)
+                self.assertIn(f'package {expected};', path.read_text().splitlines(), path)
+
     def test_jpa_event_storage_has_no_retired_classes_or_runtime_mq_dependency(self):
         for module in ("ddd4j-data-jpa", "ddd4j-data-event-store-jpa"):
             main = DATA / module / "src/main/java"

@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
  * 通过 <code>first.hashCode()</code>、<code>same.hashCode()</code>、<code>data.getRequestId()</code> 验证 <code>WebRequestValueObjects</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebRequestValueObjectsTest {
 

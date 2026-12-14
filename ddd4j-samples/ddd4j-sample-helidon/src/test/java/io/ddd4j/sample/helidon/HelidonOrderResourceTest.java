@@ -32,6 +32,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>request()</code>、<code>anonymous.getStatus()</code>、<code>issueToken()</code> 验证 <code>HelidonOrderResource</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class HelidonOrderResourceTest {

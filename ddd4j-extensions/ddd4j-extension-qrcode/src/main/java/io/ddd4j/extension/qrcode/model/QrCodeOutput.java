@@ -21,6 +21,9 @@ import java.util.Objects;
 
 /**
  * 二维码 PNG 输出。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeOutput {

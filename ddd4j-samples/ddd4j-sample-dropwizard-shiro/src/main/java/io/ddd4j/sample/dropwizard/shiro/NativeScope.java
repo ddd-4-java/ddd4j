@@ -8,6 +8,9 @@ import java.util.Objects;
 
 /**
  * 原生 Shiro 工作线程作用域；恢复调用前主体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class NativeScope implements AutoCloseable {
     /**

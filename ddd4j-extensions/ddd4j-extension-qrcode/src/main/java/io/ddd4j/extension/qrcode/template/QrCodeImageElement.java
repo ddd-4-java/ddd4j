@@ -18,6 +18,9 @@ import java.awt.image.BufferedImage;
 
 /**
  * 图片外框元素。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class QrCodeImageElement extends QrCodeFrameElement {
 
@@ -59,6 +62,9 @@ public final class QrCodeImageElement extends QrCodeFrameElement {
      * {@link QrCodeImageElement} 构建器。
      *
      * <p>设置图片边界与层级后构建不可变元素。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Builder {
         /**

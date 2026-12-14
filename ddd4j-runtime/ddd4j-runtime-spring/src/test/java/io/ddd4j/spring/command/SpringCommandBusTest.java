@@ -15,9 +15,9 @@
 package io.ddd4j.spring.command;
 
 import io.ddd4j.core.api.R;
-import io.ddd4j.core.cqrs.command.CommandRegistry;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
+import io.ddd4j.core.cqrs.command.CommandRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -208,7 +208,9 @@ class SpringCommandBusTest {
         }
     }
 
-    /** 显式注册表中的非 Bean 执行器在容器回调后仍可接收命令。 */
+    /**
+     * 显式注册表中的非 Bean 执行器在容器回调后仍可接收命令。
+     */
     @Test
     void registryOnlyExecutorSurvivesContainerRefresh() {
         try (AnnotationConfigApplicationContext isolated = new AnnotationConfigApplicationContext()) {
@@ -248,6 +250,9 @@ class SpringCommandBusTest {
 
     /**
      * 向测试容器显式导入 Spring 命令总线配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration(proxyBeanMethods = false)
     @org.springframework.context.annotation.Import(io.ddd4j.spring.config.SpringCommandConfig.class)
@@ -256,6 +261,9 @@ class SpringCommandBusTest {
 
     /**
      * 向测试容器注册 <code>executor()</code>、<code>springCommandBus()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration(proxyBeanMethods = false)
     static class RegistryConfig {
@@ -284,6 +292,9 @@ class SpringCommandBusTest {
 
     /**
      * 向测试容器注册 <code>customBus()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration(proxyBeanMethods = false)
     static class CustomConfig {
@@ -302,6 +313,9 @@ class SpringCommandBusTest {
 
     /**
      * 测试命令
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static class TestCommand implements Command {
         /**
@@ -330,6 +344,9 @@ class SpringCommandBusTest {
 
     /**
      * 另一个测试命令
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static class AnotherCommand implements Command {
         /**
@@ -358,12 +375,18 @@ class SpringCommandBusTest {
 
     /**
      * 未注册的命令
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static class UnknownCommand implements Command {
     }
 
     /**
      * TestCommand 执行器
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static class TestCommandExecutor implements CommandExecutor<TestCommand> {
 
@@ -395,6 +418,9 @@ class SpringCommandBusTest {
 
     /**
      * AnotherCommand 执行器
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     static class AnotherCommandExecutor implements CommandExecutor<AnotherCommand> {
 
@@ -426,6 +452,9 @@ class SpringCommandBusTest {
 
     /**
      * 测试配置
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     @Configuration
     static class TestConfig {

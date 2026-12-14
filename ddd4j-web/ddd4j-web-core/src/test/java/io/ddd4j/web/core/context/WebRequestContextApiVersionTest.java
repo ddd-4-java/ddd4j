@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>验证旧八参构造器兼容（版本为 null、旧调用方零感知）、九参构造器携带版本、
  * equals/hashCode/toString 纳入新字段，以及 {@link WebRequestContextFactory} 的重载。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebRequestContextApiVersionTest {
 

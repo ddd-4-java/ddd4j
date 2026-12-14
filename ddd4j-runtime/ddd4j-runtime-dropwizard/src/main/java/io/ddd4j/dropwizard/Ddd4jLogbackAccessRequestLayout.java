@@ -15,6 +15,9 @@ import java.util.TimeZone;
  * 保留 Dropwizard 5 默认访问日志格式，通过实例转换器适配 Logback 1.6。
  * 上游 LogbackAccessRequestLayout 静态初始化依赖已删除的 classic.DEFAULT_CONVERTER_MAP，
  * 无法通过继承该布局修复，故直接复用 Logback Access 布局和 Dropwizard 的安全转换器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class Ddd4jLogbackAccessRequestLayout extends PatternLayout {
 

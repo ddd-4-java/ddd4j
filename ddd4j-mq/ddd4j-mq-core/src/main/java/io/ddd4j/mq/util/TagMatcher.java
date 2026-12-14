@@ -27,6 +27,7 @@ import java.util.stream.Stream;
  * 表达式中的 {@code ||} 可以带空格，也可以写成 {@code A||B}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class TagMatcher {
 

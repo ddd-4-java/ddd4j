@@ -21,7 +21,8 @@
 Plus 事件及消息存储在适配层复用原生存储，因而会传递引入原生基础 JAR。宿主只配置所用业务 Mapper 对应的一套插件。
 
 2.0.x 的原生装配入口是 `io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer`，Plus 使用
-`io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer`。原生模块的三个 SQL 观测类型从 `io.ddd4j.data.mybatis.adapter` 迁至
+`io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer`。原生模块的三个 SQL 观测类型从 `io.ddd4j.data.mybatis.adapter`
+迁至
 `io.ddd4j.data.mybatis.plugins.observation`。外部应用需要更新 import 并重新编译；自定义 SPI 实现还需更新
 `META-INF/services` 中的服务文件名和实现类名。
 

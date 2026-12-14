@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
  * <p>打印请求路径、请求方法及响应耗时，用于请求日志记录。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LogWebInterceptor extends BaseWebInterceptor {

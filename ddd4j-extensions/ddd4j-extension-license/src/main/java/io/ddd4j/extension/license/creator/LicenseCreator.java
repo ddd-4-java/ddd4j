@@ -34,6 +34,9 @@ import java.util.Objects;
 
 /**
  * 使用 JDK KeyStore 与签名 API 签发 ddd4j 许可证。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseCreator {

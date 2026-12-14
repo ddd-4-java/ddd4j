@@ -7,6 +7,9 @@ import jakarta.inject.Singleton;
 
 /**
  * 向 Micronaut 容器注册当前示例的原生认证主体提供器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Factory
 public class NativeSubjectConfiguration {

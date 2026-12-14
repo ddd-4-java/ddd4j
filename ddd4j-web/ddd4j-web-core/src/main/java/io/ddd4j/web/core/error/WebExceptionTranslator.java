@@ -16,6 +16,9 @@ package io.ddd4j.web.core.error;
 
 /**
  * 将运行时异常转换为稳定的 HTTP 与响应体语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface WebExceptionTranslator {

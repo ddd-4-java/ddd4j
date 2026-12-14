@@ -21,6 +21,7 @@ import org.pf4j.ExtensionPoint;
  *
  * <p>插件实现该接口，为主控提供明文加密与密文解密能力。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public interface CryptoExtensionPoint extends ExtensionPoint {

@@ -27,6 +27,7 @@ import java.util.Map;
  * 因为它强依赖 Spring {@link RequestEntity}，属于 Spring Web 适配层职责。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface SpringServletRequestExtensionPoint extends ExtensionPoint {
 

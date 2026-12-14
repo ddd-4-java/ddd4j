@@ -23,6 +23,9 @@ import java.util.UUID;
 
 /**
  * 全局唯一事件标识。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class EventId implements Serializable {
 

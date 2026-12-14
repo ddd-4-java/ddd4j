@@ -16,12 +16,21 @@ package io.ddd4j.core.cqrs.readmodel;
 
 /**
  * 投影条件提交结果，区分已提交与被其他实例推进后的跳过。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum ProjectionCommitResult {
-    /** 视图与检查点已在当前事务中完成。 */
+    /**
+     * 视图与检查点已在当前事务中完成。
+     */
     COMMITTED,
-    /** 检查点已被其他实例推进，本次旧位置工作不应重复执行。 */
+    /**
+     * 检查点已被其他实例推进，本次旧位置工作不应重复执行。
+     */
     SUPERSEDED,
-    /** 当前实现无法完成提交；实现也可直接抛出异常强制回滚。 */
+    /**
+     * 当前实现无法完成提交；实现也可直接抛出异常强制回滚。
+     */
     FAILED
 }

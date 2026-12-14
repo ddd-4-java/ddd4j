@@ -49,6 +49,7 @@ import io.ddd4j.extension.monitor.runtime.ApplicationStartReporter;
  * 用于从 {@link io.ddd4j.extension.monitor.config.BaseMonitorProperties} 装配。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Monitor {
 

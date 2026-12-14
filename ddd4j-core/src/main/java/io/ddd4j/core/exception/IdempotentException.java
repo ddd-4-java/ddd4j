@@ -25,6 +25,7 @@ import io.ddd4j.core.api.CustomApiCode;
  * 继承 {@link BizRuntimeException}，支持国际化消息和业务错误码。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class IdempotentException extends BizRuntimeException {
 

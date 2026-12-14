@@ -17,6 +17,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * UnitOfWork 事务边界行为契约测试（规格：{@code unit-of-work}）。
  *
  * <p>覆盖：提交生效、边界内失败回滚且原始异常原样传播、终态幂等保护。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class UnitOfWorkMustTest {
 

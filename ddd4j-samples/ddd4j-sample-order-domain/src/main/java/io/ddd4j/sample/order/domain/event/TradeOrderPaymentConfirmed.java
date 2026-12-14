@@ -8,6 +8,9 @@ import java.time.LocalDateTime;
 
 /**
  * 四表订单的支付已确认事件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class TradeOrderPaymentConfirmed extends DomainEvent<StringEntityId> {

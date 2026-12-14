@@ -22,6 +22,7 @@ import java.lang.annotation.*;
  * Api模块注解
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Contract
 @Retention(RetentionPolicy.RUNTIME)

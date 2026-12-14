@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线共享的事件载荷 JSON 契约；构造器参数由各线 Jackson 版本决定。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class EventPayloadParityContractTest {
 
@@ -82,6 +85,9 @@ class EventPayloadParityContractTest {
 
     /**
      * 可通过 Jackson 无参构造器恢复的领域事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class SampleEvent extends DomainEvent<StringEntityId> {
         /**

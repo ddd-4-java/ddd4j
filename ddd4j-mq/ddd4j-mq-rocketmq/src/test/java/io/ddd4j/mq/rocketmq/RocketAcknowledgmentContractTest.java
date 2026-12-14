@@ -36,6 +36,9 @@ import static org.mockito.Mockito.mock;
 
 /**
  * 通过 <code>message.setMsgId()</code>、<code>acknowledgment.nack()</code>、<code>acknowledgment.isAcknowledged()</code> 验证 <code>RocketAcknowledgmentContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RocketAcknowledgmentContractTest {
 

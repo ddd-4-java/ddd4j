@@ -11,6 +11,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * MQ客户端拥有资源的LIFO、幂等生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQClientLifecycle implements AutoCloseable {
 
@@ -139,6 +142,9 @@ public final class MQClientLifecycle implements AutoCloseable {
 
     /**
      * 把消息客户端持有的资源名称与对应的关闭动作绑定。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Resource {
         /**

@@ -33,6 +33,7 @@ import java.util.Objects;
  * <p>缓存通过 {@link CacheKit} 统一管理，不再直接依赖 Caffeine。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class WeatherTemplate {

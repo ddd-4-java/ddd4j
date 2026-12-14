@@ -8,6 +8,9 @@ import java.util.Objects;
 
 /**
  * MQ监听器初始化失败的安全诊断信息。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQListenerInitializationFailure {
 

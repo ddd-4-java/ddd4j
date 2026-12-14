@@ -34,6 +34,7 @@ import static io.ddd4j.core.constant.ContextConstants.TENANT_ID;
  * <p>自动向 Feign 请求中添加认证、租户、系统 ID 等请求头，支持通过 {@link FeignHeader} 注解精细控制。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class FeignHeaderInterceptor implements RequestInterceptor, Ordered {
     /**

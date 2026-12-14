@@ -26,6 +26,7 @@ import lombok.EqualsAndHashCode;
  * 同时兼容 {@link BrokerType#ACTIVEMQ}（历史 Classic v5 通过单独引入 {@code activemq-client} 5.x 也可适配）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

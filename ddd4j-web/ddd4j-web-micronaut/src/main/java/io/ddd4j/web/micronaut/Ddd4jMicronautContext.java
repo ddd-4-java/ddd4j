@@ -30,6 +30,9 @@ import java.util.Optional;
 
 /**
  * 通过 Micronaut PropagatedContext 传播 ddd4j 请求上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jMicronautContext implements ThreadPropagatedContextElement<WebContextScope> {
 

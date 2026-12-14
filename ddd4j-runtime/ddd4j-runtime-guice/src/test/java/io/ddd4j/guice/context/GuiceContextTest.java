@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>GuiceContext.setInjector()</code>、<code>injector()</code>、<code>GuiceContext.isInitialized()</code> 验证 <code>GuiceContext</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GuiceContextTest {
 
@@ -203,6 +206,9 @@ class GuiceContextTest {
 
     /**
      * 在当前用例所选线程上执行可观察的任务。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class CountingRunnable implements Runnable {
 
@@ -216,6 +222,9 @@ class GuiceContextTest {
 
     /**
      * 在当前用例所选线程上执行可观察的任务。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class BrokenRunnable implements Runnable {
 

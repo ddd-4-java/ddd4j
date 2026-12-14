@@ -25,6 +25,7 @@ import java.lang.annotation.*;
  * 返回值仍由框架正常序列化，不影响其他响应处理器或异常处理逻辑。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Contract
 @Target(ElementType.METHOD)

@@ -39,6 +39,9 @@ import static global.namespace.fun.io.bios.BIOS.preferences;
 
 /**
  * 签发 TrueLicense V4 许可证，并兼容已签发的 V1 许可证。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CustomLicenseManager {
 
@@ -390,6 +393,9 @@ public class CustomLicenseManager {
 
     /**
      * 保存许可证管理回调所需的纯文本消息。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class PlainMessage implements Message {
 

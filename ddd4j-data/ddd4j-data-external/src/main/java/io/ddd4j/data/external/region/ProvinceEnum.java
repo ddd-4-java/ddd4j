@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
  * http://www.mca.gov.cn/article/sj/xzqh/1980/201903/201903011447.html
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public enum ProvinceEnum {

@@ -40,6 +40,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>NatsAcknowledgment</code> 在<code>nativeHeaders</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NatsAcknowledgmentContractTest {
 
@@ -176,6 +179,9 @@ class NatsAcknowledgmentContractTest {
 
     /**
      * 将 <code>received</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class CapturingHandler {
         /**

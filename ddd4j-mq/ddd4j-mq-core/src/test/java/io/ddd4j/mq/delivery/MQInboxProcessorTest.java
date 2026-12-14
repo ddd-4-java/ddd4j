@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 Inbox 去重、处理失败及观察器回调契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQInboxProcessorTest {
 
@@ -78,6 +81,9 @@ class MQInboxProcessorTest {
 
     /**
      * 实现 <code>MQInboxStore</code>，供测试调用 <code>recordIfAbsent()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InMemoryInboxStore implements MQInboxStore {
 
@@ -109,6 +115,9 @@ class MQInboxProcessorTest {
 
     /**
      * 记录投递状态通知以验证可观测性和失败路径。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingObserver implements MQDeliveryObserver {
 

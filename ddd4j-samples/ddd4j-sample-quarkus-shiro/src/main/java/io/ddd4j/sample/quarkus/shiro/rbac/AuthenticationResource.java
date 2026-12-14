@@ -47,6 +47,7 @@ import java.util.*;
  * 需要 AOP / 拦截器 / 自定义 AuthzHandler 才能像 Sa-Token 注解一样工作）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/auth")
 @Produces(MediaType.APPLICATION_JSON)
@@ -198,6 +199,9 @@ public class AuthenticationResource {
 
     /**
      * 登录请求体。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class LoginRequest {
 

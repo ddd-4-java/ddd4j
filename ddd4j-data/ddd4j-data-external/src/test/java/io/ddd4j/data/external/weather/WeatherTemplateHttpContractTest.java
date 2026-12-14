@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线天气查询的本地 HTTP、JSON 与缓存契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WeatherTemplateHttpContractTest {
 

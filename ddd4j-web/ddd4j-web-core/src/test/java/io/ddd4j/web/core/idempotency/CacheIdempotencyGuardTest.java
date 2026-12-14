@@ -33,6 +33,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>CacheIdempotencyGuard</code> 在<code>acquire</code>、<code>acquireCompleteAndRelease</code>、<code>acquireLeaseCompleteAndRelease</code>、<code>lease</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class CacheIdempotencyGuardTest {

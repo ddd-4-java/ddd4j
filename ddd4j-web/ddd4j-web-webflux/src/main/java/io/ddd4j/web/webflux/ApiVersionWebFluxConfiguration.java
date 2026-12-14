@@ -39,8 +39,10 @@ import org.springframework.core.env.Environment;
  *       非法版本值的处理模式。</li>
  * </ul>
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionWebFilter
  * @see io.ddd4j.web.webflux.Ddd4jWebFluxFilter
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class ApiVersionWebFluxConfiguration {

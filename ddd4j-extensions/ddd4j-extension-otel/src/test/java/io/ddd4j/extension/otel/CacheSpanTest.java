@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link CacheSpan} 缓存操作 span 测试（无 SDK 依赖，纯行为验证）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CacheSpanTest {
 

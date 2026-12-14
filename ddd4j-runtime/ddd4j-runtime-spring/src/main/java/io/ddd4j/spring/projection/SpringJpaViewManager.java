@@ -14,8 +14,6 @@
  */
 package io.ddd4j.spring.projection;
 
-import io.ddd4j.spring.event.SpringEventHandlerRegistry;
-
 import io.ddd4j.core.cqrs.readmodel.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.ContextClosedEvent;

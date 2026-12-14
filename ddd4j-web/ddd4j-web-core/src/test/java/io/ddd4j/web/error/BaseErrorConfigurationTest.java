@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>BaseErrorConfiguration</code> 在<code>toResponse</code>、<code>httpStatusErrorFallsBack</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BaseErrorConfigurationTest {
 
@@ -151,6 +154,9 @@ class BaseErrorConfigurationTest {
 
     /**
      * 固定翻译结果的桩基类，便于断言模板方法管线。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class StubErrorConfiguration extends BaseErrorConfiguration {
 
@@ -205,6 +211,9 @@ class BaseErrorConfigurationTest {
 
     /**
      * 不覆盖 {@code doTranslate} 的桩基类，验证默认翻译策略接线。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class PassThroughConfiguration extends BaseErrorConfiguration {
 

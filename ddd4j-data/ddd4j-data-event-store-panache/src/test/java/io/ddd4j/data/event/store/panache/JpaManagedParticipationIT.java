@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用真实 Quarkus JTA 事务验证 JPA Managed 参与模式的数据库结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @QuarkusTest
@@ -270,6 +273,9 @@ class JpaManagedParticipationIT {
 
     /**
      * Test profile keeps Quarkus isolated and explicitly indexes the JPA test dependency.
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class JpaManagedTestProfile implements QuarkusTestProfile {
 
@@ -293,6 +299,9 @@ class JpaManagedParticipationIT {
 
     /**
      * 将 <code>businessValue</code>、<code>outboxValue</code>、<code>eventCount</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class DatabaseState {
 
@@ -325,6 +334,9 @@ class JpaManagedParticipationIT {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -381,6 +393,9 @@ class JpaManagedParticipationIT {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestEvent extends DomainEvent<TestAggregateRootId> {
 
@@ -404,6 +419,9 @@ class JpaManagedParticipationIT {
 
 /**
  * Quarkus 测试源码内的业务实体；JPA 模块 test fixture 不会传播到依赖方。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter
@@ -438,6 +456,9 @@ class JpaManagedBusinessEntity {
 
 /**
  * Quarkus 测试源码内的 Outbox 实体；只证明同一数据库资源的 JTA 原子性。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

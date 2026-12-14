@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>start()</code>、<code>server.vertx()</code>、<code>msg.body()</code> 验证 <code>VertxCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class VertxCatalogCqrsHttpTest {

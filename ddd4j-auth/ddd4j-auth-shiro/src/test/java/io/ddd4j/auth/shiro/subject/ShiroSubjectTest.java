@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>ShiroSubject</code> 在<code>defaults</code>、<code>login</code>、<code>works</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ShiroSubjectTest {
 
@@ -356,6 +359,9 @@ class ShiroSubjectTest {
 
     /**
      * 测试 Realm：固定用户/密码，admin 角色与 order:read 权限。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestRealm extends AuthorizingRealm {
 

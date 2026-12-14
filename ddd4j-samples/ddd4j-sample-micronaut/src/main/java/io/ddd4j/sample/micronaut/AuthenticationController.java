@@ -26,6 +26,9 @@ import java.util.Objects;
 
 /**
  * 本地 Bearer 获取入口，演示 HTTP Bearer 到 Subject SPI 的桥接。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Controller("/api/auth")
 public class AuthenticationController {
@@ -36,6 +39,8 @@ public class AuthenticationController {
     private final SubjectProvider subjectProvider;
 
     /**
+     * 绑定当前示例使用的认证组件。
+     *
      * @param subjectProvider 主体访问端口
      */
     public AuthenticationController(SubjectProvider subjectProvider) {
@@ -43,6 +48,8 @@ public class AuthenticationController {
     }
 
     /**
+     * 为指定演示账号签发登录令牌。
+     *
      * @param userId 演示用户标识
      * @return 登录令牌响应
      */
@@ -54,6 +61,9 @@ public class AuthenticationController {
 
     /**
      * 登录令牌响应。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class TokenResponse {
 
@@ -68,6 +78,8 @@ public class AuthenticationController {
         private final String token;
 
         /**
+         * 将已签发的会话令牌包装为登录响应。
+         *
          * @param token 登录令牌
          */
         @JsonCreator()
@@ -76,6 +88,8 @@ public class AuthenticationController {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌
          */
         @JsonProperty("token")

@@ -18,6 +18,9 @@ import com.alibaba.qlexpress4.runtime.function.CustomFunction;
 
 /**
  * 带稳定名称的 QLExpress 自定义函数。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface NamedQLFunction extends CustomFunction {
 

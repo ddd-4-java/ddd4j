@@ -25,6 +25,9 @@ import jakarta.ws.rs.ext.Provider;
 
 /**
  * Maps Quarkus request failures to the shared ddd4j HTTP error contract.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 public class DefaultExceptionHandler extends BaseErrorConfiguration implements ExceptionMapper<RuntimeException> {

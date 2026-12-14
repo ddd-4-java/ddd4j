@@ -31,17 +31,32 @@ import java.util.Collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 商品交易当前请求体及订单查询值契约。 */
+/**
+ * 商品交易当前请求体及订单查询值契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class TradeOrderJsonValueContractTest {
 
+    /**
+     * 核对订单传输结构使用的 JSON 映射器。
+     */
     private final JsonMapper mapper = JsonMapper.builder().findAndAddModules().build();
 
+    /**
+     * 禁用自动属性发现以核对显式映射的读取器。
+     */
     private final JsonMapper explicitReader = JsonMapper.builder()
             .addMixIn(MQOutboxDispatchResult.class, ExplicitProperties.class)
             .addMixIn(MQOutboxRecord.class, ExplicitProperties.class)
             .findAndAddModules().build();
 
-    /** 上架命令的五个公开属性能通过生产 mapper 读写。 */
+    /**
+     * 上架命令的五个公开属性能通过生产 mapper 读写。
+     *
+     * @throws Exception 业务消息的 JSON 序列化或反序列化失败时
+     */
     @Test
     void goodsCommandRoundTripsPublicBodyProperties() throws Exception {
         String request = "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\","
@@ -56,7 +71,11 @@ class TradeOrderJsonValueContractTest {
         assertThat(mapper.readTree(mapper.writeValueAsString(command))).isEqualTo(mapper.readTree(request));
     }
 
-    /** 订单项公开传输规格编号和数量，成交名称和单价由服务端查询。 */
+    /**
+     * 订单项公开传输规格编号和数量，成交名称和单价由服务端查询。
+     *
+     * @throws Exception 业务消息的 JSON 序列化或反序列化失败时
+     */
     @Test
     void orderItemRoundTripsSkuAndQuantity() throws Exception {
         String request = "{\"skuCode\":\"S1\",\"quantity\":2}";
@@ -67,7 +86,11 @@ class TradeOrderJsonValueContractTest {
         assertThat(mapper.readTree(mapper.writeValueAsString(item))).isEqualTo(mapper.readTree(request));
     }
 
-    /** 派发结果用显式构造器从全部五个字段恢复。 */
+    /**
+     * 派发结果用显式构造器从全部五个字段恢复。
+     *
+     * @throws Exception 业务消息的 JSON 序列化或反序列化失败时
+     */
     @Test
     void dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery() throws Exception {
         String json = "{\"claimed\":5,\"published\":1,\"rescheduled\":2,\"dead\":1,\"confirmationLost\":1}";
@@ -77,7 +100,11 @@ class TradeOrderJsonValueContractTest {
         assertThat(mapper.readTree(mapper.writeValueAsString(expected))).isEqualTo(mapper.readTree(json));
     }
 
-    /** 以当前 Outbox 的显式字段恢复快照和 UTC 领取时刻。 */
+    /**
+     * 以当前 Outbox 的显式字段恢复快照和 UTC 领取时刻。
+     *
+     * @throws Exception 业务消息的 JSON 序列化或反序列化失败时
+     */
     @Test
     void outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery() throws Exception {
         String json = "{\"messageId\":\"outbox-1\",\"destination\":\"trade-orders\",\"payload\":\"{}\","
@@ -92,7 +119,11 @@ class TradeOrderJsonValueContractTest {
         assertThat(mapper.readValue(mapper.writeValueAsString(expected), MQOutboxRecord.class)).isEqualTo(expected);
     }
 
-    /** JSON 往返保留实际下单字段，租户和订单号始终由路由及请求上下文提供。 */
+    /**
+     * JSON 往返保留实际下单字段，租户和订单号始终由路由及请求上下文提供。
+     *
+     * @throws Exception 业务消息的 JSON 序列化或反序列化失败时
+     */
     @Test
     void placementCommandRoundTripsBodyWithoutOverridingRequestKeys() throws Exception {
         String request = "{\"tenantId\":\"untrusted-tenant\",\"orderNo\":\"untrusted-order\","
@@ -114,7 +145,11 @@ class TradeOrderJsonValueContractTest {
         assertThat(mapper.readValue(serialized, PlaceTradeOrderCmd.class)).isEqualTo(command);
     }
 
-    /** 按路由生成的交易查询按租户和订单号比较，JSON 快照也无需订单状态输入。 */
+    /**
+     * 按路由生成的交易查询按租户和订单号比较，JSON 快照也无需订单状态输入。
+     *
+     * @throws Exception 业务消息的 JSON 序列化或反序列化失败时
+     */
     @Test
     void tradeOrderQueryRetainsValueContractWithoutStatus() throws Exception {
         TradeOrderQuery query = new TradeOrderQuery("T1", "O1");
@@ -130,7 +165,13 @@ class TradeOrderJsonValueContractTest {
         assertThat(json.has("status")).isFalse();
         assertThat(json.has("orderState")).isFalse();
     }
-    /** 只为当前 Outbox 值关闭 Bean getter 的自动发现。 */
+
+    /**
+     * 只为当前 Outbox 值关闭 Bean getter 的自动发现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
     private abstract static class ExplicitProperties {
     }

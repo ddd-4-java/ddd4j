@@ -19,7 +19,9 @@ import java.io.Serializable;
 /**
  * 双值枚举接口
  *
+ * @param <T> 可序列化的枚举编码类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface IEnum<T extends Serializable> {
     /**

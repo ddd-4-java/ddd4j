@@ -23,6 +23,7 @@ import java.lang.annotation.*;
  * 优先于读取请web请求头 租户、系统id;如果请求头没有；根据配置开启自动从 TenantContextHolder 填充租户ID
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Target(ElementType.METHOD)
 @Documented

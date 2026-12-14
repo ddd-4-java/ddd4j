@@ -25,6 +25,7 @@ import java.util.Map;
  *
  * <p>插件实现该接口，为主控提供参数签名与密钥（appkey/appSecret）查询能力。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public interface ParamSignatureExtensionPoint extends ExtensionPoint {

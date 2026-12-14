@@ -1,8 +1,7 @@
 package io.ddd4j.quarkus.scheduler;
 
-import io.ddd4j.quarkus.projection.QuarkusJpaViewManager;
 import io.ddd4j.quarkus.projection.QuarkusJpaProjectionService;
-
+import io.ddd4j.quarkus.projection.QuarkusJpaViewManager;
 import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
@@ -20,6 +19,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 在 legacy 模式下，业务子类使用默认 cron 启动。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusLegacyServiceTest.Profile.class)
@@ -76,6 +78,9 @@ class QuarkusLegacyServiceTest {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Profile implements QuarkusTestProfile {
         /**
@@ -91,6 +96,9 @@ class QuarkusLegacyServiceTest {
 
     /**
      * 真正的请求作用域对象；由定时线程创建并由该调用的原生上下文销毁。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @jakarta.enterprise.context.RequestScoped
     @IfBuildProperty(name = "r08.legacy-subclass", stringValue = "true")
@@ -140,6 +148,9 @@ class QuarkusLegacyServiceTest {
 
     /**
      * 向测试容器注册 <code>pullAndApply()</code>、<code>awaitCall()</code>、<code>calls()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationScoped
     @IfBuildProperty(name = "r08.legacy-subclass", stringValue = "true")

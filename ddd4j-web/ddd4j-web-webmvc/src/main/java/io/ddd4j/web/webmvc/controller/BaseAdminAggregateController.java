@@ -38,6 +38,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * @param <V> 管理端视图对象（VO）
  * @param <Q> 查询参数
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class BaseAdminAggregateController<V, Q> {
 

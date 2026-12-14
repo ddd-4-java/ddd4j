@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * 验证 <code>DefaultClientIpResolver</code> 在<code>resolvesRemoteAddress</code>、<code>prefersForwardedAddress</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultClientIpResolverTest {
 

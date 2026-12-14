@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线共同的 Spring 就绪检查项装配契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringCoreConfigReadinessContractTest {
 
@@ -47,6 +50,9 @@ class SpringCoreConfigReadinessContractTest {
 
     /**
      * 向运行时测试提供可控的就绪状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Order(2)
     static final class LateContributor implements ReadinessContributor {
@@ -65,6 +71,9 @@ class SpringCoreConfigReadinessContractTest {
 
     /**
      * 向运行时测试提供可控的就绪状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Order(1)
     static final class EarlyContributor implements ReadinessContributor {

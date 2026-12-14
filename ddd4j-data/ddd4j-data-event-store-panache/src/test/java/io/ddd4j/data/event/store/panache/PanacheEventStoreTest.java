@@ -33,9 +33,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Panache EventStore 的 H2 强类型契约测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PanacheEventStoreTest {
-    /** 同一连接工厂同时服务两个租户，按流读取仅返回当前租户，游标在表内唯一。 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
+    private static final String ORDER_TYPE = "Order";
+    /**
+     * 用于创建 JPA 实体管理器的工厂。
+     */
+    private EntityManagerFactory entityManagerFactory;
+    /**
+     * 执行 JPA 查询和持久化操作的实体管理器。
+     */
+    private EntityManager entityManager;
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
+    private EventStore eventStore;
+
+    /**
+     * 同一连接工厂同时服务两个租户，按流读取仅返回当前租户，游标在表内唯一。
+     *
+     * @throws Exception 初始化事件流或查询共享表失败时
+     */
     @Test
     void tenantStreamsAreIndependentWithGlobalPositions() throws Exception {
         TestAggregateRootId id = new TestAggregateRootId("shared:tenant");
@@ -54,25 +78,6 @@ class PanacheEventStoreTest {
             assertEquals(first, eventStore.readAll(0, 10).get(0).position());
         }
     }
-
-
-    /**
-     * 测试事件流中使用的聚合类型名称。
-     */
-    private static final String ORDER_TYPE = "Order";
-
-    /**
-     * 用于创建 JPA 实体管理器的工厂。
-     */
-    private EntityManagerFactory entityManagerFactory;
-    /**
-     * 执行 JPA 查询和持久化操作的实体管理器。
-     */
-    private EntityManager entityManager;
-    /**
-     * 读取及追加领域事件的事件存储。
-     */
-    private EventStore eventStore;
 
     /**
      * 测试执行前执行 <code>System.nanoTime()</code>、<code>configuration.buildSessionFactory()</code>、<code>entityManagerFactory.createEntityManager()</code> 完成资源准备。
@@ -236,6 +241,9 @@ class PanacheEventStoreTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -349,6 +357,9 @@ class PanacheEventStoreTest {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
         /**

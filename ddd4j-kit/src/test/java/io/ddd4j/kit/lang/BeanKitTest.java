@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link BeanKit} (bean copy / map / list helpers).
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BeanKitTest {
 
@@ -227,6 +228,9 @@ class BeanKitTest {
 
     /**
      * 拷贝测试的源数据对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     static class SourceBean {
@@ -242,6 +246,9 @@ class BeanKitTest {
 
     /**
      * 拷贝测试的目标数据对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     static class TargetBean {

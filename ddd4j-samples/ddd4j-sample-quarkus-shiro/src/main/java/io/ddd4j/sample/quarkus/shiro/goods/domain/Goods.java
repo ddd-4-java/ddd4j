@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
  * <p>仅包含数据字段（@Data），没有复杂的状态机、不维护聚合内集合、不发布领域事件。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @Builder

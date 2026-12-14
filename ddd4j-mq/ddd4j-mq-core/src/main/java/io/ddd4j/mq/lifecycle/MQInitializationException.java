@@ -6,6 +6,9 @@ package io.ddd4j.mq.lifecycle;
 
 /**
  * 必选MQ能力初始化失败。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQInitializationException extends IllegalStateException {
 

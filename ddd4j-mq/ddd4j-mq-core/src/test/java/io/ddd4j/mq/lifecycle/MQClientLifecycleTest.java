@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 通过 <code>lifecycle.register()</code>、<code>closed.add()</code>、<code>lifecycle.close()</code> 验证 <code>MQClientLifecycle</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQClientLifecycleTest {
 

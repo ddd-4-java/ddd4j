@@ -9,6 +9,9 @@ import java.util.List;
 
 /**
  * 原生认证入口配置，演示会话仅保存在内存。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

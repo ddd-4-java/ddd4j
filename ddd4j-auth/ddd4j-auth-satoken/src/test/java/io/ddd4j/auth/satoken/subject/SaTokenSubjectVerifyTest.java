@@ -43,6 +43,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Verifies that {@link SaTokenSubject} authenticates the supplied token rather than request state.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaTokenSubjectVerifyTest {
 

@@ -22,9 +22,17 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** 核对空集合、数组元素类型和可变参数追加顺序。 */
+/**
+ * 核对空集合、数组元素类型和可变参数追加顺序。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class ArrayKitContractTest {
 
+    /**
+     * 追加元素后保持数组组件类型与输入顺序。
+     */
     @Test
     void preservesComponentTypeAndAppendOrder() {
         assertNull(ArrayKit.convert(Collections.<String>emptyList()));

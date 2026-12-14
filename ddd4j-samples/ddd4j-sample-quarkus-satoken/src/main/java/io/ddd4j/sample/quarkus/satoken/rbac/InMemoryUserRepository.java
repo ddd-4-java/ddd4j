@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>使用 {@link ApplicationScoped} 暴露为 CDI 单例 Bean；底层为 {@link ConcurrentHashMap}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class InMemoryUserRepository {

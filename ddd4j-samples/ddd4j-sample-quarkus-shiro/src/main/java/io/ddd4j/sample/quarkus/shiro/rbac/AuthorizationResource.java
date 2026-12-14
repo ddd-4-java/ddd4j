@@ -55,6 +55,7 @@ import java.util.List;
  * {@code @SaCheckLogin} / {@code @SaCheckPermission} / {@code @SaCheckRole} 行为一致）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/admin")
 @Produces(MediaType.APPLICATION_JSON)

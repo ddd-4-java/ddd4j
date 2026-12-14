@@ -6,12 +6,31 @@ import org.junit.jupiter.api.Test;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Modifier;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** 验证 <code>QuarkusCommandBusPlatformContract</code> 在实际装配或测试替身中的行为。 */
+/**
+ * 验证 <code>QuarkusCommandBusPlatformContract</code> 在实际装配或测试替身中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class QuarkusCommandBusPlatformContractTest {
+
+    /**
+     * 执行 <code>has Annotation</code>，调用 <code>element.getAnnotations</code>、<code>typeName.equals</code>、<code>annotation.annotationType</code>。
+     *
+     * @param element  传入此操作的 <code>java.lang.reflect.AnnotatedElement</code> 类型 <code>element</code>
+     * @param typeName 传入此操作的 <code>String</code> 类型 <code>typeName</code>
+     * @return 按条件返回 <code>true</code>、<code>false</code>
+     */
+    private static boolean hasAnnotation(java.lang.reflect.AnnotatedElement element, String typeName) {
+        for (Annotation annotation : element.getAnnotations()) {
+            if (typeName.equals(annotation.annotationType().getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     /**
      * 验证<code>Modifier.isFinal(bus.getModifiers())</code>为假，<code>hasAnnotation(bus, namespace + "enterprise.context.ApplicationScoped")</code>为真，<code>hasAnnotation(bus, namespace + "enterprise.context.control.ActivateRequestContext")</code>为真。
@@ -35,21 +54,5 @@ class QuarkusCommandBusPlatformContractTest {
                     namespace + "enterprise.context.control.ActivateRequestContext"));
         }
         assertEquals(io.ddd4j.core.api.R.class, bus.getMethod("execute", Command.class).getReturnType());
-    }
-
-    /**
-     * 执行 <code>has Annotation</code>，调用 <code>element.getAnnotations</code>、<code>typeName.equals</code>、<code>annotation.annotationType</code>。
-     *
-     * @param element 传入此操作的 <code>java.lang.reflect.AnnotatedElement</code> 类型 <code>element</code>
-     * @param typeName 传入此操作的 <code>String</code> 类型 <code>typeName</code>
-     * @return 按条件返回 <code>true</code>、<code>false</code>
-     */
-    private static boolean hasAnnotation(java.lang.reflect.AnnotatedElement element, String typeName) {
-        for (Annotation annotation : element.getAnnotations()) {
-            if (typeName.equals(annotation.annotationType().getName())) {
-                return true;
-            }
-        }
-        return false;
     }
 }

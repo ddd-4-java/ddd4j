@@ -29,6 +29,9 @@ import java.util.Objects;
  * <p>{@code sortedParams} — 已排序的参数快照
  * <p>{@code elapsedNanos} — 耗时，单位为纳秒
  * <p>{@code error} — 执行异常，可为空
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SqlObservation {
 

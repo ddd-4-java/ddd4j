@@ -22,6 +22,9 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 通过 <code>mock()</code>、<code>event.setTopic()</code>、<code>event.setMsgId()</code> 验证 <code>OnsPublishSerialization</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class OnsPublishSerializationTest {
 

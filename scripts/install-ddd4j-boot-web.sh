@@ -3,17 +3,21 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-jdk=$(python3 - "$root/pom.xml" <<'PYTHON'
+jdk=$(
+  python3 - "$root/pom.xml" <<'PYTHON'
 import sys
 import xml.etree.ElementTree as ET
 print(ET.parse(sys.argv[1]).findtext("{*}properties/{*}java.version"))
 PYTHON
 )
 case "$jdk" in
-  1.8) revision=22c433aa155b276b0bf3ede2515edf8c6b3c902e ;;
-  17) revision=5201dea59e8d0c8691ed22608c543297426db704 ;;
-  21) revision=f5ae36355e83259eded49ba018a8e3c8d9ecacab ;;
-  *) echo "Unsupported JDK $jdk" >&2; exit 1 ;;
+1.8) revision=22c433aa155b276b0bf3ede2515edf8c6b3c902e ;;
+17) revision=5201dea59e8d0c8691ed22608c543297426db704 ;;
+21) revision=f5ae36355e83259eded49ba018a8e3c8d9ecacab ;;
+*)
+  echo "Unsupported JDK $jdk" >&2
+  exit 1
+  ;;
 esac
 source_dir=$(mktemp -d "${TMPDIR:-/tmp}/ddd4j-boot-web.XXXXXXXX")
 trap 'rm -rf -- "$source_dir"' EXIT
@@ -40,16 +44,17 @@ if [[ "$jdk" != 17 ]]; then
   modules+=(ddd4j-boot-auth/ddd4j-boot-auth-satoken ddd4j-boot-auth/ddd4j-boot-auth-shiro)
 fi
 if [[ "$jdk" == 1.8 ]]; then
-# Supply missing Javadoc tags in the pinned sources so doclint stays enabled.
-git -C "$source_dir" apply "$root/scripts/patches/boot-2.7-javadoc.diff"
+  # Supply missing Javadoc tags in the pinned sources so doclint stays enabled.
+  git -C "$source_dir" apply "$root/scripts/patches/boot-2.7-javadoc.diff"
 
-# Use the consuming JDK 8 line's Jackson family when building the adapters.
-jackson_version=$(python3 - "$root/ddd4j-dependencies/pom.xml" <<'PYTHON'
+  # Use the consuming JDK 8 line's Jackson family when building the adapters.
+  jackson_version=$(
+    python3 - "$root/ddd4j-dependencies/pom.xml" <<'PYTHON'
 import sys
 import xml.etree.ElementTree as ET
 print(ET.parse(sys.argv[1]).find("{*}properties/{*}jackson.version").text)
 PYTHON
-)
+  )
 
   args+=("-Djackson.version=$jackson_version" "-Djackson-bom.version=$jackson_version")
 elif [[ "$jdk" == 21 ]]; then

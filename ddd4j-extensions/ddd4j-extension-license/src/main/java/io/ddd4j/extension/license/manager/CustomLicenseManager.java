@@ -31,6 +31,9 @@ import java.util.function.Function;
  *
  * <p>该实现只校验已完成签名验证的许可证内容，不处理密钥存储或反序列化，
  * 从而让密码学边界保持在签发和安装流程中。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CustomLicenseManager {
 

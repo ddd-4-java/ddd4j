@@ -40,6 +40,7 @@ import static org.hamcrest.Matchers.hasKey;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 class RbacResourceTest {

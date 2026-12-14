@@ -50,6 +50,7 @@ import static io.javalin.apibuilder.ApiBuilder.*;
  * <p>{@code DELETE /auth/users/{id}} 需要 admin 角色 + {@code user:delete} 权限（AND 模式）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthenticationController {
 
@@ -233,6 +234,9 @@ public class AuthenticationController {
 
     /**
      * 登录请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -290,6 +294,9 @@ public class AuthenticationController {
 
     /**
      * 用户下线请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -329,6 +336,9 @@ public class AuthenticationController {
 
     /**
      * 角色校验请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -368,6 +378,9 @@ public class AuthenticationController {
 
     /**
      * 权限校验请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor

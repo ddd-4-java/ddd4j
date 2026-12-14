@@ -16,6 +16,9 @@ package io.ddd4j.web.core.context;
 
 /**
  * 从代理头和远端地址中解析客户端地址。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface ClientIpResolver {

@@ -16,6 +16,9 @@ import java.util.function.Function;
 
 /**
  * Javalin 四表商品交易，使用 Javalin 命令工厂和领域事件发布器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class JavalinCqrsApplication {

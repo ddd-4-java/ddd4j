@@ -24,6 +24,7 @@ import java.util.Objects;
  * 更新商品 REST 请求。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class UpdateGoodsRequest {
 

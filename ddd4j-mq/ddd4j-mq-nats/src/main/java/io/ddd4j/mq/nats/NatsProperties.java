@@ -31,6 +31,7 @@ import java.util.Objects;
  * 连接/认证/命名空间等通用字段继承自 {@link MQProperties}，本类仅保留 broker 专属字段。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @Data
@@ -53,6 +54,7 @@ public class NatsProperties extends MQProperties {
      * 连接超时（毫秒）
      */
     private long connectTimeoutMillis = 2000L;
+
     /**
      * 构造 NATS 配置（各字段带默认值，可经配置绑定覆盖）。
      */

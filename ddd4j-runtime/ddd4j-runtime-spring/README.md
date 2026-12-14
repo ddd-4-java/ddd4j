@@ -90,10 +90,16 @@ Spring Data JPA 和 Persistence API 的传递依赖。Java 17 和 21 分别使�
 
 ### 显式注册 JPA 投影检查点仓储
 
-使用数据库保存投影进度的应用，在自身配置中声明适配器。原先通过组件扫描加载适配器的应用，升级时加入以下配置。已有实体或 Spring Data 仓储扫描配置的应用，将对应包并入已有扫描范围即可。
+使用数据库保存投影进度的应用，在自身配置中声明适配器。原先通过组件扫描加载适配器的应用，升级时加入以下配置。事件与检查点实体位于同一个包，以下
+`@EntityScan` 会同时注册两种映射。
+
+仅需检查点的独立应用可以像 [TestApp](src/test/java/io/ddd4j/spring/repository/jpa/TestApp.java) 一样用
+`ManagedClassNameFilter`
+限定实体。该过滤器作用于整个持久化单元。已有业务实体扫描的应用应保留原扫描范围，按[订单样例](../../ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java)
+的方式单独加入检查点实体。
 
 ```java
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import io.ddd4j.spring.repository.jpa.JpaProjectionPositionRepository;
 import io.ddd4j.spring.repository.jpa.SpringDataProjectionPositionRepository;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -159,13 +165,20 @@ public class OrderAppService {
 
 ### 3.2 国际化
 
-应用接入 `SpringI18nProvider` 和 `SpringContextBridge` 后，领域代码调用 `io.ddd4j.core.util.I18nKit.get("order.created", orderNo)`。标准资源包 `i18n/messages` 使用 `order.created=订单 %s 已创建`；标准资源包未收录的消息交给应用的 Spring `MessageSource`，该消息源使用 `{0}` 参数。请求作用域的语言优先，普通 Spring 调用使用 `LocaleContextHolder`。后台任务也可以通过 `I18nKit.get(locale, key, args)` 显式指定语言。
+应用接入 `SpringI18nProvider` 和 `SpringContextBridge` 后，领域代码调用
+`io.ddd4j.core.util.I18nKit.get("order.created", orderNo)`。标准资源包 `i18n/messages` 使用 `order.created=订单 %s 已创建`
+；标准资源包未收录的消息交给应用的 Spring `MessageSource`，该消息源使用 `{0}` 参数。请求作用域的语言优先，普通 Spring 调用使用
+`LocaleContextHolder`。后台任务也可以通过 `I18nKit.get(locale, key, args)` 显式指定语言。
 
 ### 3.3 当前用户主体
 
-`SpringContextBridge` 优先注册应用的 `SubjectProvider`。如果应用只声明了 DDD4J `Subject` Bean，桥接器注册 `SpringSubjectProvider`，在使用时从容器解析它，可保留 Bean 的请求作用域。两个入口均未配置时，Spring 可以启动，要求 Bearer 认证的路由返回 401。
+`SpringContextBridge` 优先注册应用的 `SubjectProvider`。如果应用只声明了 DDD4J `Subject` Bean，桥接器注册
+`SpringSubjectProvider`，在使用时从容器解析它，可保留 Bean 的请求作用域。两个入口均未配置时，Spring 可以启动，要求 Bearer
+认证的路由返回 401。
 
-同步请求认证成功后，`io.ddd4j.core.util.SubjectKit.getSubject()` 返回该请求绑定的主体。WebFlux 业务可以直接订阅 `Ddd4jWebFluxContext.currentSubject()`，也可以用 `Ddd4jWebFluxContext.withRequestContext(() -> ...)` 在订阅线程执行同步领域方法。需要阻塞 I/O 时由应用指定合适的调度器。
+同步请求认证成功后，`io.ddd4j.core.util.SubjectKit.getSubject()` 返回该请求绑定的主体。WebFlux 业务可以直接订阅
+`Ddd4jWebFluxContext.currentSubject()`，也可以用 `Ddd4jWebFluxContext.withRequestContext(() -> ...)` 在订阅线程执行同步领域方法。需要阻塞
+I/O 时由应用指定合适的调度器。
 
 ---
 
@@ -185,7 +198,9 @@ public EventStore inMemoryEventStore() {
 }
 ```
 
-2.0.x 使用持久事件流时，按业务技术栈装配 [Data 的事件存储](../../ddd4j-data/AGENTS.md#事件存储怎样保护一次追加)。Spring 业务需要将事件追加纳入现有事务时，先核对实体管理器与事务的归属。原生 EventStoreDB 后端已退役，存量数据按[迁移说明](../../REFACTOR_MIGRATION.md)单独处理。
+2.0.x 使用持久事件流时，按业务技术栈装配 [Data 的事件存储](../../ddd4j-data/AGENTS.md#事件存储怎样保护一次追加)。Spring
+业务需要将事件追加纳入现有事务时，先核对实体管理器与事务的归属。原生 EventStoreDB
+后端已退役，存量数据按[迁移说明](../../REFACTOR_MIGRATION.md)单独处理。
 
 ### 4.2 领域事件 Jackson 序列化
 

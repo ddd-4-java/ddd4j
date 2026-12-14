@@ -19,6 +19,7 @@ import java.lang.annotation.*;
 /**
  * 方法参数注解：将当前请求的上下文对象注入到控制器方法参数。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Target(ElementType.PARAMETER)

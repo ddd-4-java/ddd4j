@@ -30,6 +30,7 @@ import java.util.Objects;
 /**
  * WebFlux 请求处理工具：AJAX 判定、请求体读取、客户端 IP 解析与设备标识提取。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Slf4j

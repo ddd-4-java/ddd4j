@@ -31,6 +31,7 @@ import static io.javalin.apibuilder.ApiBuilder.*;
  * 商品 REST 资源（Javalin 适配，写侧）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsResource {
 

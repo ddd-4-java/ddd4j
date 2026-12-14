@@ -23,11 +23,11 @@ import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.guice.i18n.GuiceI18nProvider;
 import io.ddd4j.sample.javalin.goods.application.GoodsApplicationService;
 import io.ddd4j.sample.javalin.goods.domain.Goods;
 import io.ddd4j.sample.javalin.goods.infrastructure.InMemoryGoodsRepository;
 import io.ddd4j.sample.javalin.spi.AnonymousSubjectProvider;
-import io.ddd4j.guice.i18n.GuiceI18nProvider;
 import io.ddd4j.sample.javalin.spi.NoOpDomainEventPublisher;
 import io.javalin.Javalin;
 import io.javalin.json.JavalinJackson;
@@ -54,6 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * （按 ID、按编码、分页、列表、计数）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class GoodsControllerTest {

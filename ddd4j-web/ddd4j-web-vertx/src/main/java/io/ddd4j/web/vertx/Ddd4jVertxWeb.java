@@ -39,6 +39,9 @@ import java.util.function.Function;
  * Vert.x Router 的标准请求上下文、认证、幂等和异常处理链。
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class Ddd4jVertxWeb {
@@ -361,6 +364,9 @@ public final class Ddd4jVertxWeb {
 
     /**
      * 保存 Vert.x 当前请求的认证结果及已取得的幂等作用域。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class AuthenticationResult {
 
@@ -408,6 +414,9 @@ public final class Ddd4jVertxWeb {
 
     /**
      * 在一次 HTTP 请求的处理阶段之间保存幂等状态及清理进度。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RequestState {
 

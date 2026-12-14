@@ -21,6 +21,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 三线 Micronaut 请求地址缺失及未解析时的共同上下文契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jMicronautRemoteAddressContractTest {
 

@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>JsonMapper.builder()</code>、<code>mapper.writeValueAsString()</code>、<code>mapper.readValue()</code> 验证 <code>MQOutboxDispatchResultJsonContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQOutboxDispatchResultJsonContractTest {
 

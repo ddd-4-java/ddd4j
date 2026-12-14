@@ -12,11 +12,7 @@ import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.resps.StreamConsumersInfo;
 import redis.clients.jedis.resps.StreamEntry;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -26,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过真实 Redis Stream 字段验证跨语言可读取的因果头；需显式指定 ddd4j.redis.native.url。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RedisStreamNativeCausalityIT {
 
@@ -353,6 +352,9 @@ class RedisStreamNativeCausalityIT {
 
     /**
      * 将 <code>received</code>、<code>event</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Handler {
         /**
@@ -377,6 +379,9 @@ class RedisStreamNativeCausalityIT {
 
     /**
      * 将 <code>succeeded</code>、<code>attempts</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class RetryHandler {
         /**
@@ -403,6 +408,9 @@ class RedisStreamNativeCausalityIT {
 
     /**
      * 将 <code>delivered</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class AlwaysFailHandler {
         /**
@@ -423,6 +431,9 @@ class RedisStreamNativeCausalityIT {
 
     /**
      * 实现 <code>RedisStreamMQClient</code>，供测试调用 <code>consume()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class AckCapturingClient extends RedisStreamMQClient {
         /**

@@ -6,6 +6,9 @@ import lombok.Data;
 
 /**
  * 上架一个指定门店可售的不限量套餐及其规格。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class CreateGoodsSpuCmd implements Command {

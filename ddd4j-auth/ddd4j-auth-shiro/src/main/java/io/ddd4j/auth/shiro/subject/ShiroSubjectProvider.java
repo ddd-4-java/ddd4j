@@ -25,6 +25,7 @@ import io.ddd4j.core.subject.SubjectProvider;
  * 这与 {@code SubjectProvider} 接口的 default 实现不同，必须在子类重写。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ShiroSubjectProvider implements SubjectProvider {
 

@@ -22,14 +22,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>Ddd4jHelidonConfig</code> 在<code>value</code>、<code>constructor</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class Ddd4jHelidonConfigTest {
@@ -40,7 +40,9 @@ class Ddd4jHelidonConfigTest {
     @Mock
     private Config config;
 
-    /** 未配置时不启动投影，显式开启时根据当前配置源决定是否装配。 */
+    /**
+     * 未配置时不启动投影，显式开启时根据当前配置源决定是否装配。
+     */
     @Test
     void projectionRequiresExplicitOptIn() {
         when(config.getOptionalValue("ddd4j.cqrs.projection.enabled", Boolean.class))

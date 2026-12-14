@@ -1,12 +1,11 @@
 package io.ddd4j.dropwizard.projection;
 
-import io.ddd4j.dropwizard.scheduler.DropwizardProjectionScheduler;
-
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.ddd4j.dropwizard.command.DropwizardCommandBus;
+import io.ddd4j.dropwizard.scheduler.DropwizardProjectionScheduler;
 import io.ddd4j.runtime.testkit.AbstractCqrsRuntimeContractTest;
 import io.ddd4j.runtime.testkit.CqrsRuntimeContract;
 import io.dropwizard.core.setup.Environment;
@@ -26,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 真实 runtime 命令/调度适配器的契约；内存仓储仅是隔离测试夹具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DropwizardCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**

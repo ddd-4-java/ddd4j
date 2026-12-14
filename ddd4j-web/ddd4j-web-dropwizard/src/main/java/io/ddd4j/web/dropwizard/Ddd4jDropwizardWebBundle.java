@@ -25,6 +25,10 @@ import java.util.function.Function;
 
 /**
  * 注册 ddd4j Jersey 过滤器与异常映射器的 Dropwizard Bundle。
+ *
+ * @param <C> 宿主提供的 Dropwizard 配置类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jDropwizardWebBundle<C extends Configuration> implements ConfiguredBundle<C> {
 

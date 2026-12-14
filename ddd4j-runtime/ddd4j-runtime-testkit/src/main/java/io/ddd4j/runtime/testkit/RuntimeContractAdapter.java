@@ -22,6 +22,9 @@ import java.util.function.Supplier;
 
 /**
  * 将框架运行时的启动和关闭动作适配为共享契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RuntimeContractAdapter implements RuntimeContract {
 

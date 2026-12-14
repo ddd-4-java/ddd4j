@@ -29,6 +29,7 @@ import java.util.UUID;
  * <p>在请求处理前将请求 ID、URL、客户端地址等信息注入 MDC，请求完成后清理。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class MdcInterceptor implements HandlerInterceptor {
 

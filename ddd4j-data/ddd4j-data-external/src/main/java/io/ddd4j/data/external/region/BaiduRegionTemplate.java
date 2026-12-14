@@ -36,6 +36,7 @@ import java.util.Optional;
  * <p>IP获取经纬度：   http://lbsyun.baidu.com/index.php?title=webapi/ip-api</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class BaiduRegionTemplate {
@@ -353,6 +354,9 @@ public class BaiduRegionTemplate {
 
     /**
      * 城市中心点经纬度。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @AllArgsConstructor

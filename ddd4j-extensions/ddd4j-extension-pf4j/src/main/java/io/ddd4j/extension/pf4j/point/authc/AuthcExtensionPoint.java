@@ -25,6 +25,7 @@ import java.util.Map;
  *
  * <p>插件实现该接口，为主控提供从请求中提取令牌、加工请求头与请求体、包装返回结果的能力。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public interface AuthcExtensionPoint extends ExtensionPoint {

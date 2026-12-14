@@ -132,6 +132,8 @@ public class QuarkusEventHandlerRegistry {
     }
 
     /**
+     * 获取事件处理器注册表的副本。
+     *
      * @return 已注册的事件处理器映射副本
      */
     public Map<Class<?>, Method> getHandlerTable() {

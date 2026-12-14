@@ -47,6 +47,7 @@ import java.util.stream.Collectors;
  *
  * @param <E> 枚举类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class EnumNameConverter<E extends Enum<E>> implements Converter<E> {
 

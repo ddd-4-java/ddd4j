@@ -4,23 +4,26 @@
 
 ## 从 com.dddframework 迁入 2.0.x
 
-迁移时先挑一个最普通的业务写操作。工单配置按 `configCode` 查出一行、修改值、保存。业务仓储可以是空类，业务代码只需写配置的筛选和修改。另一个标准是带关联的分页。列表只展示技师时，无须查预约。页面请求预约时，仓储才按本页的预约 ID 批量查一次。
+迁移时先挑一个最普通的业务写操作。工单配置按 `configCode`
+查出一行、修改值、保存。业务仓储可以是空类，业务代码只需写配置的筛选和修改。另一个标准是带关联的分页。列表只展示技师时，无须查预约。页面请求预约时，仓储才按本页的预约
+ID 批量查一次。
 
 ### 哪些代码放在哪一层
 
-| 原组件 | 在 2.0.x 中从哪里接入 | 应用仍负责什么 |
-| --- | --- | --- |
-| `base-core` | [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) 承接 Model 的持久化入口。[Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 生成条件，[RepositoryRegistry](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/RepositoryRegistry.java) 按类型和当前作用域查仓储 | 业务状态变更、事务边界，选择立即发布或提交后发布 |
-| `base-data` | [五种关系仓储](ddd4j-data/AGENTS.md) 将同一查询转换为各自的条件。MyBatis-Plus 沿用上游结果回调与 [AggregateQueryResultFiller](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/AggregateQueryResultFiller.java) | 绑定会话、租户和实体映射。有跨表关联时实现批量 `fill` |
-| `base-web` | [AggregateController](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/AggregateController.java) 提供通用读写入口。[WebAccessPolicy](ddd4j-web/ddd4j-web-core/src/main/java/io/ddd4j/web/core/auth/WebAccessPolicy.java) 和 [响应包装](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/core/GlobalResponseRAdvice.java) 分别处理访问策略与响应格式 | 决定允许访问的模型、操作、字段与数据范围，按需用 `@RawResponse` 保留原响应 |
-| `base-mq` | [Spring 监听发现](ddd4j-mq/ddd4j-mq-spring/src/main/java/io/ddd4j/mq/spring/registry/MQListenerBeanPostProcessor.java) 注册监听方法。[MQClient.consume](ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/MQClient.java) 统一策略匹配、租户作用域、可选存储和调用 | 选择 [Broker 适配器](ddd4j-mq/AGENTS.md)，决定确认、重试和消费事务 |
-| `base-kit` | [Kit](ddd4j-kit/AGENTS.md) 提供基础工具。[CacheKit](ddd4j-cache/src/main/java/io/ddd4j/cache/CacheKit.java) 按业务名访问缓存，提供 `putIfAbsent` 和 `increment` 等操作 | 选择缓存后端、键空间、过期策略及原子性要求 |
-| `base-monitor` | [监控扩展](ddd4j-extensions/ddd4j-extension-monitor/AGENTS.md) 负责启动上报和机器人通知。就绪检查由运行时接入。[Metrics](ddd4j-metrics/AGENTS.md) 采集投影指标 | 配置通知目标、告警阈值和日志脱敏，按部署环境启用 |
-| `base-parent`、`base-bom` | [父工程](ddd4j-parent/pom.xml)、[工件 BOM](ddd4j-bom/pom.xml) 与[依赖版本管理](ddd4j-dependencies/pom.xml) 分开维护。[认证组件](ddd4j-auth/AGENTS.md) 和[运行示例](ddd4j-samples/AGENTS.md) 独立接入 | 按服务选择宿主，手机登录、第三方登录和令牌签发策略由应用配置 |
+| 原组件                    | 在 2.0.x 中从哪里接入                                                                                                                                                                                                                                                                                                                                                           | 应用仍负责什么                                                             |
+|---------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| `base-core`               | [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) 承接 Model 的持久化入口。[Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 生成条件，[RepositoryRegistry](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/RepositoryRegistry.java) 按类型和当前作用域查仓储                                                      | 业务状态变更、事务边界，选择立即发布或提交后发布                           |
+| `base-data`               | [五种关系仓储](ddd4j-data/AGENTS.md) 将同一查询转换为各自的条件。MyBatis-Plus 沿用上游结果回调与 [AggregateQueryResultFiller](ddd4j-data/ddd4j-data-mybatisplus/src/main/java/io/ddd4j/data/mybatisplus/repository/AggregateQueryResultFiller.java)                                                                                                                             | 绑定会话、租户和实体映射。有跨表关联时实现批量 `fill`                      |
+| `base-web`                | [AggregateController](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/api/AggregateController.java) 提供通用读写入口。[WebAccessPolicy](ddd4j-web/ddd4j-web-core/src/main/java/io/ddd4j/web/core/auth/WebAccessPolicy.java) 和 [响应包装](ddd4j-web/ddd4j-web-webmvc/src/main/java/io/ddd4j/web/webmvc/core/GlobalResponseRAdvice.java) 分别处理访问策略与响应格式 | 决定允许访问的模型、操作、字段与数据范围，按需用 `@RawResponse` 保留原响应 |
+| `base-mq`                 | [Spring 监听发现](ddd4j-mq/ddd4j-mq-spring/src/main/java/io/ddd4j/mq/spring/registry/MQListenerBeanPostProcessor.java) 注册监听方法。[MQClient.consume](ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/MQClient.java) 统一策略匹配、租户作用域、可选存储和调用                                                                                                                | 选择 [Broker 适配器](ddd4j-mq/AGENTS.md)，决定确认、重试和消费事务         |
+| `base-kit`                | [Kit](ddd4j-kit/AGENTS.md) 提供基础工具。[CacheKit](ddd4j-cache/src/main/java/io/ddd4j/cache/CacheKit.java) 按业务名访问缓存，提供 `putIfAbsent` 和 `increment` 等操作                                                                                                                                                                                                          | 选择缓存后端、键空间、过期策略及原子性要求                                 |
+| `base-monitor`            | [监控扩展](ddd4j-extensions/ddd4j-extension-monitor/AGENTS.md) 负责启动上报和机器人通知。就绪检查由运行时接入。[Metrics](ddd4j-metrics/AGENTS.md) 采集投影指标                                                                                                                                                                                                                  | 配置通知目标、告警阈值和日志脱敏，按部署环境启用                           |
+| `base-parent`、`base-bom` | [父工程](ddd4j-parent/pom.xml)、[工件 BOM](ddd4j-bom/pom.xml) 与[依赖版本管理](ddd4j-dependencies/pom.xml) 分开维护。[认证组件](ddd4j-auth/AGENTS.md) 和[运行示例](ddd4j-samples/AGENTS.md) 独立接入                                                                                                                                                                            | 按服务选择宿主，手机登录、第三方登录和令牌签发策略由应用配置               |
 
 ### 工单查询怎样落到数据库
 
-下面以 MyBatis-Plus 为例。应用已提供 `Config`、`ConfigRow`、`ConfigMapper`，启动时将仓储绑定到能跟随事务的 Mapper。以下调用在同一租户和事务中执行。
+下面以 MyBatis-Plus 为例。应用已提供 `Config`、`ConfigRow`、`ConfigMapper`，启动时将仓储绑定到能跟随事务的
+Mapper。以下调用在同一租户和事务中执行。
 
 ```java
 @Getter @Setter
@@ -42,13 +45,19 @@ class ConfigService {
 }
 ```
 
-普通业务仓储移除 Jdbi 适配和独立的关系映射工件。原先直接使用 Jdbi Handle 的业务需按宿主选择同步适配器并调整事务绑定。原 Jdbi 事件存储和投影检查点按下文迁入 MyBatis。
+普通业务仓储移除 Jdbi 适配和独立的关系映射工件。原先直接使用 Jdbi Handle 的业务需按宿主选择同步适配器并调整事务绑定。原
+Jdbi 事件存储和投影检查点按下文迁入 MyBatis。
 
-五套仓储都由 Core 解析模型、PO、默认查询和主键类型。继承现有适配器的空仓储继续使用原泛型顺序。自定义仓储如曾覆盖 `resolveModelClass()`、`resolvePersistenceObjectClass()`、`resolveQueryClass()` 或 `registerToRegistry()`，改为声明具体泛型，移除这些覆写。直接实现 `AggregateCrudRepository` 的类需提供 `resolveModelClass()` 供同步作用域使用。通过无参构造创建两种 MyBatis 仓储时，应先调用 `setBaseMapper`，再使用模型和 Query 的快捷方法。
+五套仓储都由 Core 解析模型、PO、默认查询和主键类型。继承现有适配器的空仓储继续使用原泛型顺序。自定义仓储如曾覆盖
+`resolveModelClass()`、`resolvePersistenceObjectClass()`、`resolveQueryClass()` 或 `registerToRegistry()`
+，改为声明具体泛型，移除这些覆写。直接实现 `AggregateCrudRepository` 的类需提供 `resolveModelClass()` 供同步作用域使用。通过无参构造创建两种
+MyBatis 仓储时，应先调用 `setBaseMapper`，再使用模型和 Query 的快捷方法。
 
-如果多个仓储为同一模型声明不同的查询，需在初始化前显式选择通用控制器的默认查询，例如 `RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class)`。未选择时，遇到第二种查询会报错。按查询反查各自仓储的能力保留。
+如果多个仓储为同一模型声明不同的查询，需在初始化前显式选择通用控制器的默认查询，例如
+`RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class)`。未选择时，遇到第二种查询会报错。按查询反查各自仓储的能力保留。
 
-`first()` 与 `one()` 都取第一行。业务要求至多一行时使用 `findExactlyOne()`，多行会报错，零行返回空的 `Optional`。预约单可用 `new AppointOrderQuery().keyword("orderId,subOrderNos", orderId).first()` 按任一编号查找。下图展示带有额外筛选的读页流程。
+`first()` 与 `one()` 都取第一行。业务要求至多一行时使用 `findExactlyOne()`，多行会报错，零行返回空的 `Optional`。预约单可用
+`new AppointOrderQuery().keyword("orderId,subOrderNos", orderId).first()` 按任一编号查找。下图展示带有额外筛选的读页流程。
 
 ```mermaid
 flowchart TD
@@ -65,16 +74,23 @@ flowchart TD
     C --> R
 ```
 
-- 按两个城市字段搜索可用 `keyword("cityLike,serviceCityLike", city)`。按不同值筛选可用 `setOrs(Map.of("cateId", id, "cateId2In", childIds))`。无子分类时只传一级分类。两种入口合并为同一个 OR 组，同名键以显式备选条件为准。
-- 商品页在业务白名单中选取 `service_duration_desc` 或 `price_asc`，交给 `query.orderBy(sort)`。框架按领域属性解析，再由仓储映射到列。未显式排序时，普通行查询读取 PO 上的 `@OrderBy("create_time_desc")`。HTTP 绑定仍按接口字段白名单校验，客户端不能直接提交任意 OR 组、SQL 片段或忽略租户的开关。
-- 技师页用 `query.fills("appointment").page()` 选择关联。核对分页总数、实际预约查询次数和查询使用的 ID 集合，见 [MyBatis](ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java) 和 [MyBatis-Plus](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)。
-- 单表条件按属性声明。跨表统计、数据库特有函数、JSON 运算及复杂分组放在应用的专用 Mapper 或 XML 中。业务键由 MyBatis-Plus 仓储的 `@BizKey`、`getByKey`、`updateByKey` 处理。
+- 按两个城市字段搜索可用 `keyword("cityLike,serviceCityLike", city)`。按不同值筛选可用
+  `setOrs(Map.of("cateId", id, "cateId2In", childIds))`。无子分类时只传一级分类。两种入口合并为同一个 OR 组，同名键以显式备选条件为准。
+- 商品页在业务白名单中选取 `service_duration_desc` 或 `price_asc`，交给 `query.orderBy(sort)`
+  。框架按领域属性解析，再由仓储映射到列。未显式排序时，普通行查询读取 PO 上的 `@OrderBy("create_time_desc")`。HTTP
+  绑定仍按接口字段白名单校验，客户端不能直接提交任意 OR 组、SQL 片段或忽略租户的开关。
+- 技师页用 `query.fills("appointment").page()` 选择关联。核对分页总数、实际预约查询次数和查询使用的 ID
+  集合，见 [MyBatis](ddd4j-data/ddd4j-data-mybatis/src/test/java/io/ddd4j/data/mybatis/repository/WorkorderQueryContractTest.java)
+  和 [MyBatis-Plus](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java)。
+- 单表条件按属性声明。跨表统计、数据库特有函数、JSON 运算及复杂分组放在应用的专用 Mapper 或 XML 中。业务键由 MyBatis-Plus
+  仓储的 `@BizKey`、`getByKey`、`updateByKey` 处理。
 
 <a id="workorder-queries"></a>
 
 ### 从工单业务选择最少的扩展代码
 
-先看一个需要读多行的例子。工单页的 `WorkOrderRepositoryImpl` 需要按本页订单号统计未支付补款。迁移时让 `WorkOrderSupQuery` 继承 `Query<WorkOrderSup>`，保留 `Collection<String> orderIdIn` 和 `Integer status` 两个条件字段。有了普通仓储，统计就能在本次回填中完成。
+先看一个需要读多行的例子。工单页的 `WorkOrderRepositoryImpl` 需要按本页订单号统计未支付补款。迁移时让 `WorkOrderSupQuery`
+继承 `Query<WorkOrderSup>`，保留 `Collection<String> orderIdIn` 和 `Integer status` 两个条件字段。有了普通仓储，统计就能在本次回填中完成。
 
 ```java
 List<Map<String, Object>> unpaidByOrder(Collection<String> orderIds) {
@@ -92,57 +108,78 @@ List<Map<String, Object>> unpaidByOrder(Collection<String> orderIds) {
 }
 ```
 
-空的声明式集合不会产生过滤条件，所以在取关联数据之前先判断本页是否有订单。数据库先按租户、有效行和查询条件筛选，再分组，返回所有匹配的组，不应用普通分页大小，也不触发实体回填。没有补款的订单没有分组行，业务层决定如何展示。只统计总笔数可用 `query.selectCount("quantity").map()`，指定字段时只计非空值。无分组的空集求和保留 `null`。金额和计数按各驱动的数值类型读取。
+空的声明式集合不会产生过滤条件，所以在取关联数据之前先判断本页是否有订单。数据库先按租户、有效行和查询条件筛选，再分组，返回所有匹配的组，不应用普通分页大小，也不触发实体回填。没有补款的订单没有分组行，业务层决定如何展示。只统计总笔数可用
+`query.selectCount("quantity").map()`，指定字段时只计非空值。无分组的空集求和保留 `null`。金额和计数按各驱动的数值类型读取。
 
-同步适配器使用上面的 `maps()`。R2DBC 将同一份查询构造到 `groupBy(...)`，交给 `repo.maps(query)` 返回 `Flux`，取首行用 `repo.map(query)` 返回 `Mono`。继续组合到宿主的响应式事务中。[同步示例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java) · [响应式示例](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java)
+同步适配器使用上面的 `maps()`。R2DBC 将同一份查询构造到 `groupBy(...)`，交给 `repo.maps(query)` 返回 `Flux`，取首行用
+`repo.map(query)` 返回 `Mono`
+。继续组合到宿主的响应式事务中。[同步示例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java) · [响应式示例](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java)
 
-| 工单里实际发生的事 | 迁入 2.0.x 后业务开发者写什么 |
-| --- | --- |
-| 预约单用 `statusNotIn` 排除多个状态，搜索框有时为空 | 直接声明字段，逗号分隔的值或集合按顺序去重。空的模糊搜索条件忽略，等值条件保留原语义。 |
-| `OrderCompleteAppService` 取 SOP 模板后要校验步骤 | 在模板 Query 上覆盖 `shouldFill()` 返回 `true`，仓储实现一次批量 `fill`。调用方照常用 `first()`。 |
-| 服务分类按开关加载项目，技师页按需加载预约 | 前者覆盖 `shouldFill()` 返回 `Boolean.TRUE.equals(showProjectList) \|\| super.shouldFill()`。后者直接用 `fills("appointment")`。开关决定是否进入回填，具体加载哪些关联由仓储决定。空结果跳过回填。 |
-| `OrderIncomeAppService` 求合计，`WorkerUserAppService` 按状态统计 | 分别用 `selectSum(...).map()` 和 `selectAs(...).selectCount(...).groupBy(...).maps()`。普通列必须属于分组，别名只作为结果键。含条件函数的统计、联表及自定义 HAVING 留在专用 Mapper 或 XML。 |
-| 预约单和工单页面要把记录转成 VO，还要带上统计信息 | 单条转换用 `page.convert(this::toView)`，批量装配后用 `page.withRecords(views)`。新页继承总数、页码、页大小，独立持有扩展 Map。见 [PageTest](ddd4j-core/src/test/java/io/ddd4j/core/api/PageTest.java)。 |
-| 上门服务模板同一行有两种报价列表 | 从 `io.github.easy4j:mybatis-plus-enhance-extension` 导入 `com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler`。MyBatis-Plus 的 PO 启用 `@TableName(autoResultMap = true)`。在各自的 `List<具体类型>` 字段上标注 `@TableField(typeHandler = JsonListTypeHandler.class)`，复用字段泛型。旧表空列表写 SQL NULL，读 NULL 或空白串得到可修改的空列表。需要区别空数组与 NULL 的字段沿用原生 `JacksonTypeHandler`。 |
-| 预约派单与统计信号要等数据库提交 | Spring 同步事务中用 `event.publishAfterCommit()`，提交后发布，回滚丢弃，未进入事务时立即发布。回调沿用注册时的租户并恢复外层上下文。回调异常无法撤销已提交的写入。自定义多数据源事务、业务去重和跨进程投递仍由宿主处理。见 [事务用例](ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/event/SpringDomainEventTest.java)。 |
+| 工单里实际发生的事                                                | 迁入 2.0.x 后业务开发者写什么                                                                                                                                                                                                                                                                                                                                                                                               |
+|-------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 预约单用 `statusNotIn` 排除多个状态，搜索框有时为空               | 直接声明字段，逗号分隔的值或集合按顺序去重。空的模糊搜索条件忽略，等值条件保留原语义。                                                                                                                                                                                                                                                                                                                                      |
+| `OrderCompleteAppService` 取 SOP 模板后要校验步骤                 | 在模板 Query 上覆盖 `shouldFill()` 返回 `true`，仓储实现一次批量 `fill`。调用方照常用 `first()`。                                                                                                                                                                                                                                                                                                                           |
+| 服务分类按开关加载项目，技师页按需加载预约                        | 前者覆盖 `shouldFill()` 返回 `Boolean.TRUE.equals(showProjectList) \|\| super.shouldFill()`。后者直接用 `fills("appointment")`。开关决定是否进入回填，具体加载哪些关联由仓储决定。空结果跳过回填。                                                                                                                                                                                                                          |
+| `OrderIncomeAppService` 求合计，`WorkerUserAppService` 按状态统计 | 分别用 `selectSum(...).map()` 和 `selectAs(...).selectCount(...).groupBy(...).maps()`。普通列必须属于分组，别名只作为结果键。含条件函数的统计、联表及自定义 HAVING 留在专用 Mapper 或 XML。                                                                                                                                                                                                                                 |
+| 预约单和工单页面要把记录转成 VO，还要带上统计信息                 | 单条转换用 `page.convert(this::toView)`，批量装配后用 `page.withRecords(views)`。新页继承总数、页码、页大小，独立持有扩展 Map。见 [PageTest](ddd4j-core/src/test/java/io/ddd4j/core/api/PageTest.java)。                                                                                                                                                                                                                    |
+| 上门服务模板同一行有两种报价列表                                  | 从 `io.github.easy4j:mybatis-plus-enhance-extension` 导入 `com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler`。MyBatis-Plus 的 PO 启用 `@TableName(autoResultMap = true)`。在各自的 `List<具体类型>` 字段上标注 `@TableField(typeHandler = JsonListTypeHandler.class)`，复用字段泛型。旧表空列表写 SQL NULL，读 NULL 或空白串得到可修改的空列表。需要区别空数组与 NULL 的字段沿用原生 `JacksonTypeHandler`。 |
+| 预约派单与统计信号要等数据库提交                                  | Spring 同步事务中用 `event.publishAfterCommit()`，提交后发布，回滚丢弃，未进入事务时立即发布。回调沿用注册时的租户并恢复外层上下文。回调异常无法撤销已提交的写入。自定义多数据源事务、业务去重和跨进程投递仍由宿主处理。见 [事务用例](ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/event/SpringDomainEventTest.java)。                                                                                  |
 
 旧业务中还有仅存在于 PO 的删除标记。使用框架的逻辑删除映射或仓储内的显式过滤，避免把持久化列暴露成任意可绑定的查询字段。
 
 #### 旧框架的其他引用怎样处理
 
-本次对照在工单主代码中找到 38 种旧包导入写法，含一项通配符。101 个仓储直接继承 `BaseRepositoryImpl`，其中 23 个声明了 `fill`。迁移时先保留那 23 个仓储实际需要的关联规则，其他仓储有自定义筛选、映射或写入逻辑时再逐项迁入。下表按用途合并导入项，列出需要做决策的差异。
+本次对照在工单主代码中找到 38 种旧包导入写法，含一项通配符。101 个仓储直接继承 `BaseRepositoryImpl`，其中 23 个声明了
+`fill`。迁移时先保留那 23 个仓储实际需要的关联规则，其他仓储有自定义筛选、映射或写入逻辑时再逐项迁入。下表按用途合并导入项，列出需要做决策的差异。
 
-| 原引用 | 新版入口和迁移时要保留的行为 |
-| --- | --- |
-| `Model`、`Query`、`BaseRepository`、`BaseRepositoryImpl` | `AggregateRoot<ID>`、`Query<M>`、[仓储端口](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) 与各适配器基类。MyBatis 和 MyBatis-Plus 使用 `<Mapper, M, P, Q, ID>`。JPA、Panache 和 R2DBC 的聚合仓储及 `BaseRepositoryImpl` 从 `<M, P, ID>` 改为 `<M, P, Q, ID>`，在主键前填入具体查询类型并移除旧的 `resolveQueryClass()` 覆写。同步业务需要整套常用 CRUD 时可使用 `AggregateCrudRepository`。 |
-| `OrderBy`、`TenantId`、`OnCreate`、`OnUpdate` | 元数据在 `io.ddd4j.annotation.orm`。旧 PO 有自己的字段映射时保留映射。使用可选审计基类时避免重复声明同一列。租户过滤、审计值来源和写入时机需要[接好宿主插件](ddd4j-data/ddd4j-data-mybatisplus/AGENTS.md)。 |
-| `JsonStringTypeHandler`、`ListTypeHandler` | 对象用原生 JSON 处理器，Plus 列表按上面的表约定选择。原生 MyBatis 可单独引入 `io.github.easy4j:mybatis-enhance-typehandler`，需要可编辑空列表时继承 `org.apache.ibatis.enhance.typehandler.JsonListTypeHandler<T>`，原有 `ListTypeHandler<T>` 仍读取为 null。若旧处理器有业务转换规则，应保留转换及对应样本。 |
-| `BizAssert`、`ServiceException`、`ValidateException`、`ResultCode`、`R`、`Page` | 工单里用到的九类断言都可从 [AssertKit](ddd4j-core/src/main/java/io/ddd4j/core/util/AssertKit.java) 调用。异常处理器匹配 `BizRuntimeException` 与校验异常，响应使用 Core 的 `R`、`Page`。旧 `ResultCode.FAIL` 是 500，新 [ApiCode.FAIL](ddd4j-core/src/main/java/io/ddd4j/core/api/ApiCode.java) 是 1。工单将默认业务失败映射成 400 的约定留在应用异常处理器，避免改变其他服务的返回码。 |
-| `IEnum`、`I18nKit`、`SpringContext` | 业务枚举沿用 `getCode()`、`getDesc()`。消息查询复用 Core 的 `I18nKit.get`，由宿主绑定消息源。依赖 Spring 容器的代码使用 Spring Runtime 的 `SpringContext`。 |
-| `BeanKit`、`JsonKit`、`kit.lang.*`、`StrKit`、`CollKit`、`ObjKit`、`ArrayKit`、`MapKit`、`TimeKit`、`NumKit`、`IdKit` | 通用处理复用 `io.ddd4j.kit.lang`，按使用的方法导入。对象映射和持久化 JSON 要核对空值、日期格式与目标泛型。 |
-| `RedisKit` | 抢单计数可用 `CacheKit.putIfAbsent`、`increment` 等操作。业务选择具备所需原子性的共享后端。并发抢占、扣减与失败补偿要按完整业务操作验证。 |
-| `AggregateController`、`RawResponse`、`Inside`、`FeignHeader`、`RequestContext` | 通用 CRUD、请求头及 Feign 适配在 WebMVC，原始响应使用 `io.ddd4j.annotation.api.RawResponse`。内部接口继续由宿主校验调用方身份与权限，使用 Sa-Token 时可按实际范围接入 `SaInternalCheck`。 |
-| `DomainEvent`、`MQEventListener` | 依赖同步处理结果的 Spring 调用保留 `publish()`。只需要提交后触发的信号再选 `publishAfterCommit()`。Broker 的消费入口使用 MQ 的 `@MQEventListener`，由宿主接入对应客户端。 |
+| 原引用                                                                                                                | 新版入口和迁移时要保留的行为                                                                                                                                                                                                                                                                                                                                                                                         |
+|-----------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Model`、`Query`、`BaseRepository`、`BaseRepositoryImpl`                                                              | `AggregateRoot<ID>`、`Query<M>`、[仓储端口](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) 与各适配器基类。MyBatis 和 MyBatis-Plus 使用 `<Mapper, M, P, Q, ID>`。JPA、Panache 和 R2DBC 的聚合仓储及 `BaseRepositoryImpl` 从 `<M, P, ID>` 改为 `<M, P, Q, ID>`，在主键前填入具体查询类型并移除旧的 `resolveQueryClass()` 覆写。同步业务需要整套常用 CRUD 时可使用 `AggregateCrudRepository`。 |
+| `OrderBy`、`TenantId`、`OnCreate`、`OnUpdate`                                                                         | 元数据在 `io.ddd4j.annotation.orm`。旧 PO 有自己的字段映射时保留映射。使用可选审计基类时避免重复声明同一列。租户过滤、审计值来源和写入时机需要[接好宿主插件](ddd4j-data/ddd4j-data-mybatisplus/AGENTS.md)。                                                                                                                                                                                                          |
+| `JsonStringTypeHandler`、`ListTypeHandler`                                                                            | 对象用原生 JSON 处理器，Plus 列表按上面的表约定选择。原生 MyBatis 可单独引入 `io.github.easy4j:mybatis-enhance-typehandler`，需要可编辑空列表时继承 `org.apache.ibatis.enhance.typehandler.JsonListTypeHandler<T>`，原有 `ListTypeHandler<T>` 仍读取为 null。若旧处理器有业务转换规则，应保留转换及对应样本。                                                                                                        |
+| `BizAssert`、`ServiceException`、`ValidateException`、`ResultCode`、`R`、`Page`                                       | 工单里用到的九类断言都可从 [AssertKit](ddd4j-core/src/main/java/io/ddd4j/core/util/AssertKit.java) 调用。异常处理器匹配 `BizRuntimeException` 与校验异常，响应使用 Core 的 `R`、`Page`。旧 `ResultCode.FAIL` 是 500，新 [ApiCode.FAIL](ddd4j-core/src/main/java/io/ddd4j/core/api/ApiCode.java) 是 1。工单将默认业务失败映射成 400 的约定留在应用异常处理器，避免改变其他服务的返回码。                              |
+| `IEnum`、`I18nKit`、`SpringContext`                                                                                   | 业务枚举沿用 `getCode()`、`getDesc()`。消息查询复用 Core 的 `I18nKit.get`，由宿主绑定消息源。依赖 Spring 容器的代码使用 Spring Runtime 的 `SpringContext`。                                                                                                                                                                                                                                                          |
+| `BeanKit`、`JsonKit`、`kit.lang.*`、`StrKit`、`CollKit`、`ObjKit`、`ArrayKit`、`MapKit`、`TimeKit`、`NumKit`、`IdKit` | 通用处理复用 `io.ddd4j.kit.lang`，按使用的方法导入。对象映射和持久化 JSON 要核对空值、日期格式与目标泛型。                                                                                                                                                                                                                                                                                                           |
+| `RedisKit`                                                                                                            | 抢单计数可用 `CacheKit.putIfAbsent`、`increment` 等操作。业务选择具备所需原子性的共享后端。并发抢占、扣减与失败补偿要按完整业务操作验证。                                                                                                                                                                                                                                                                            |
+| `AggregateController`、`RawResponse`、`Inside`、`FeignHeader`、`RequestContext`                                       | 通用 CRUD、请求头及 Feign 适配在 WebMVC，原始响应使用 `io.ddd4j.annotation.api.RawResponse`。内部接口继续由宿主校验调用方身份与权限，使用 Sa-Token 时可按实际范围接入 `SaInternalCheck`。                                                                                                                                                                                                                            |
+| `DomainEvent`、`MQEventListener`                                                                                      | 依赖同步处理结果的 Spring 调用保留 `publish()`。只需要提交后触发的信号再选 `publishAfterCommit()`。Broker 的消费入口使用 MQ 的 `@MQEventListener`，由宿主接入对应客户端。                                                                                                                                                                                                                                            |
 
 ### 写入与异步边界
 
-同步聚合的 `save(list)` 走保存或更新，`update(list)` 仅更新已有主键。仓储的 `saveBatch` 用于纯新增。MyBatis-Plus 的裸手动事务复用当前 Mapper，避免另开的批处理会话提前提交。[回滚用例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)
+同步聚合的 `save(list)` 走保存或更新，`update(list)` 仅更新已有主键。仓储的 `saveBatch` 用于纯新增。MyBatis-Plus 的裸手动事务复用当前
+Mapper，避免另开的批处理会话提前提交。[回滚用例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/MybatisAggregateRepositoryMySQLTest.java)
 
-按门店批改时，用只携带修改值的聚合调用 `patch.update(query)`，明确传入门店条件。MyBatis 的更新列由 Mapper 决定，Plus 沿用字段更新策略。[JPA](ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java) 和 [Panache](ddd4j-data/ddd4j-data-panache/src/test/java/io/ddd4j/data/panache/OrderPanacheTest.java) 在事务内锁定可见实体，依靠脏检查与实体回调更新。[R2DBC](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java) 用 `repo.update(patch, query)` 返回 `Mono<Boolean>`，查询、填充和修改沿宿主连接组合。这三种绑定仓储跳过 null 和基本类型默认值，需要明确写入零或 false 的局部修改使用包装类型。
+按门店批改时，用只携带修改值的聚合调用 `patch.update(query)`，明确传入门店条件。MyBatis 的更新列由 Mapper 决定，Plus
+沿用字段更新策略。[JPA](ddd4j-data/ddd4j-data-jpa/src/test/java/io/ddd4j/data/jpa/JpaOrderAuditMySQLTest.java)
+和 [Panache](ddd4j-data/ddd4j-data-panache/src/test/java/io/ddd4j/data/panache/OrderPanacheTest.java)
+在事务内锁定可见实体，依靠脏检查与实体回调更新。[R2DBC](ddd4j-data/ddd4j-data-r2dbc/src/test/java/io/ddd4j/data/r2dbc/OrderR2dbcTest.java)
+用 `repo.update(patch, query)` 返回 `Mono<Boolean>`，查询、填充和修改沿宿主连接组合。这三种绑定仓储跳过 null
+和基本类型默认值，需要明确写入零或 false 的局部修改使用包装类型。
 
-Spring 应用可通过 [SpringDomainEvent](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/event/SpringDomainEvent.java) 的 `tenantIn` 与 `supports` 编写监听条件。延迟发布携带提交时的租户。消息消费使用消息自己的租户。两条路径在成功或异常退出时均恢复外层上下文。需要跨进程可靠投递时，将 Outbox 记录和业务写入纳入同一事务，参见下节。
+Spring
+应用可通过 [SpringDomainEvent](ddd4j-runtime/ddd4j-runtime-spring/src/main/java/io/ddd4j/spring/event/SpringDomainEvent.java)
+的 `tenantIn` 与 `supports` 编写监听条件。延迟发布携带提交时的租户。消息消费使用消息自己的租户。两条路径在成功或异常退出时均恢复外层上下文。需要跨进程可靠投递时，将
+Outbox 记录和业务写入纳入同一事务，参见下节。
 
 ## 2.0.x 事件流、检查点与 Relay 迁移
 
-- `ddd4j-data-event-store-jdbi` 迁至 `ddd4j-data-event-store-mybatis`。`MybatisEventStore`、`MybatisProjectionPositionRepository` 接收 `SqlSessionFactory` 或当前非自动提交的 `SqlSession`。原事件表与位置表可沿用，先核对列名、主键、`uk_position` 和时间精度。Plus 工程可选择 `ddd4j-data-event-store-mybatisplus`，改传业务 `BaseMapper`。
-- `ddd4j-data-mq-store-jdbc` 的旧构造参数不再适用。MyBatis 传宿主会话，Plus 传业务 Mapper。两者沿用原消息表，同一全局 `msg_id` 仍代表同一条消息。宿主统一提交或回滚，禁止在另开的业务会话里登记消息。
-- `ddd4j-data-event-store-esdb` 与 `EsdbEventStore` 退出 2.0.x。同步 `IntegrationEventRelay`、`RelayCheckpointStore` 和 `RelayBatchResult` 迁入 `ddd4j-mq-core` 的 `io.ddd4j.mq.integration`。Relay 消费 `EventStore.readAll`，不连接 EventStoreDB。
+- `ddd4j-data-event-store-jdbi` 迁至 `ddd4j-data-event-store-mybatis`。`MybatisEventStore`、
+  `MybatisProjectionPositionRepository` 接收 `SqlSessionFactory` 或当前非自动提交的 `SqlSession`。原事件表与位置表可沿用，先核对列名、主键、
+  `uk_position` 和时间精度。Plus 工程可选择 `ddd4j-data-event-store-mybatisplus`，改传业务 `BaseMapper`。
+- `ddd4j-data-mq-store-jdbc` 的旧构造参数不再适用。MyBatis 传宿主会话，Plus 传业务 Mapper。两者沿用原消息表，同一全局
+  `msg_id` 仍代表同一条消息。宿主统一提交或回滚，禁止在另开的业务会话里登记消息。
+- `ddd4j-data-event-store-esdb` 与 `EsdbEventStore` 退出 2.0.x。同步 `IntegrationEventRelay`、`RelayCheckpointStore` 和
+  `RelayBatchResult` 迁入 `ddd4j-mq-core` 的 `io.ddd4j.mq.integration`。Relay 消费 `EventStore.readAll`，不连接
+  EventStoreDB。
 
-**已有 EventStoreDB 数据不能直接切换。** 原生流修订号从 0 开始，关系流版本从 1 开始。全局日志游标可能稀疏且包含系统流，不能当作关系表的 `position`。仓库未提供自动转换器，本次调整不读写线上数据。
+**已有 EventStoreDB 数据不能直接切换。** 原生流修订号从 0 开始，关系流版本从 1 开始。全局日志游标可能稀疏且包含系统流，不能当作关系表的
+`position`。仓库未提供自动转换器，本次调整不读写线上数据。
 
 1. 停止旧端写入与 Relay，记录各流末尾、全局水位、投影和发送进度，保留可回退的备份与旧客户端。
-2. 按原始全局顺序导出目标业务流，排除系统流和其他应用的前缀。保留类型、原始标识、事件 ID、因果链、UTC 时间与载荷。检查截断、缺口及无法还原的类型，有异常先停止切换。
-3. 离线导入空目标库，逐流校验版本连续性、事件数和聚合重建结果，记录原始事件 ID 与新位置的对应关系。按各消费者最后已处理事件分别换算下一位置。无法确认投递边界时从保守位置重放，保留原 Inbox 去重记录。
+2. 按原始全局顺序导出目标业务流，排除系统流和其他应用的前缀。保留类型、原始标识、事件 ID、因果链、UTC
+   时间与载荷。检查截断、缺口及无法还原的类型，有异常先停止切换。
+3. 离线导入空目标库，逐流校验版本连续性、事件数和聚合重建结果，记录原始事件 ID
+   与新位置的对应关系。按各消费者最后已处理事件分别换算下一位置。无法确认投递边界时从保守位置重放，保留原 Inbox 去重记录。
 4. 核对视图、待发记录与重复消费结果，再切换读写和派发。新库产生新写入后回退须先对账并补齐增量，避免双写或丢事件。
 
 <a id="mq-store-2x"></a>
@@ -151,43 +188,58 @@ Spring 应用可通过 [SpringDomainEvent](ddd4j-runtime/ddd4j-runtime-spring/sr
 
 消息持久化工件位于 `ddd4j-data`。消费项目从同版本 `ddd4j-bom` 取得版本，按访问数据库的方式选用一个工件。
 
-| 使用方式 | 原 artifactId | 现行 artifactId | 实现包 |
-|---|---|---|---|
-| MyBatis | `ddd4j-data-mq-store-jdbc` | `ddd4j-data-mq-store-mybatis` | `io.ddd4j.data.mq.store.mybatis` |
-| MyBatis-Plus | 新增 | `ddd4j-data-mq-store-mybatisplus` | `io.ddd4j.data.mq.store.mybatisplus` |
-| Panache | 新增 | `ddd4j-data-mq-store-panache` | `io.ddd4j.data.mq.store.panache` |
-| JPA | `ddd4j-mq-delivery-jpa` | `ddd4j-data-mq-store-jpa` | `io.ddd4j.data.mq.store.jpa` |
-| R2DBC | `ddd4j-mq-delivery-r2dbc` | `ddd4j-data-mq-store-r2dbc` | `io.ddd4j.data.mq.store.r2dbc` |
+| 使用方式     | 原 artifactId              | 现行 artifactId                   | 实现包                               |
+|--------------|----------------------------|-----------------------------------|--------------------------------------|
+| MyBatis      | `ddd4j-data-mq-store-jdbc` | `ddd4j-data-mq-store-mybatis`     | `io.ddd4j.data.mq.store.mybatis`     |
+| MyBatis-Plus | 新增                       | `ddd4j-data-mq-store-mybatisplus` | `io.ddd4j.data.mq.store.mybatisplus` |
+| Panache      | 新增                       | `ddd4j-data-mq-store-panache`     | `io.ddd4j.data.mq.store.panache`     |
+| JPA          | `ddd4j-mq-delivery-jpa`    | `ddd4j-data-mq-store-jpa`         | `io.ddd4j.data.mq.store.jpa`         |
+| R2DBC        | `ddd4j-mq-delivery-r2dbc`  | `ddd4j-data-mq-store-r2dbc`       | `io.ddd4j.data.mq.store.r2dbc`       |
 
-使用旧快照的项目须替换依赖坐标和 Java import，再重新编译。JPA 使用方还要把 `persistence.xml`、`@EntityScan` 或 `setPackagesToScan` 中的 `io.ddd4j.mq.delivery.jpa` 改为 `io.ddd4j.data.mq.store.jpa`。响应式 writer、Relay 及其发送与检查点接口一并迁至 R2DBC 新包。MQ Core 的同步投递接口仍从 `io.ddd4j.mq.delivery` 引用。
+使用旧快照的项目须替换依赖坐标和 Java import，再重新编译。JPA 使用方还要把 `persistence.xml`、`@EntityScan` 或
+`setPackagesToScan` 中的 `io.ddd4j.mq.delivery.jpa` 改为 `io.ddd4j.data.mq.store.jpa`。响应式 writer、Relay 及其发送与检查点接口一并迁至
+R2DBC 新包。MQ Core 的同步投递接口仍从 `io.ddd4j.mq.delivery` 引用。
 
-可靠投递表为 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，MyBatis JAR 在 `META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL 建表脚本供宿主按需部署。本次在首版脚本部署前完成结构调整，适用于新建表。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [MyBatis 事务接入](ddd4j-data/ddd4j-data-mq-store-mybatis/AGENTS.md)
+可靠投递表为 `ddd4j_mq_outbox` 与 `ddd4j_mq_inbox`。JPA JAR 提供原 Flyway 版本和路径，MyBatis JAR 在
+`META-INF/ddd4j/mq-store/mysql/` 提供同一份 MySQL
+建表脚本供宿主按需部署。本次在首版脚本部署前完成结构调整，适用于新建表。[数据库定义](ddd4j-data/schema/mq-store/mysql/V2026_12_02_1__create_mq_delivery_tables.sql) · [MyBatis 事务接入](ddd4j-data/ddd4j-data-mq-store-mybatis/AGENTS.md)
 
 ## 2.0.x 的运行时包迁移
 
-本次按[运行时目录标准](ddd4j-runtime/AGENTS.md#runtime-layout-standard)调整运行时装配的职责归属。Guice 注入模块集中在 `io.ddd4j.guice.module`，按 `Guice<职责>Module` 命名。基础与完整装配入口为 `GuiceDddModule`。Helidon 的 CDI 扩展及其 SPI 服务声明统一使用 `io.ddd4j.helidon.extension.Ddd4jHelidonExtension`。仓库内引用已切换到新包，外部代码按新包重新导入。Vert.x 与 Dropwizard 应用继续调用原投影入口，无需手动创建工厂。Spring 继续使用原配置类，Quarkus 的配置键与默认值不变。
+本次按[运行时目录标准](ddd4j-runtime/AGENTS.md#runtime-layout-standard)调整运行时装配的职责归属。Guice 注入模块集中在
+`io.ddd4j.guice.module`，按 `Guice<职责>Module` 命名。基础与完整装配入口为 `GuiceDddModule`。Helidon 的 CDI 扩展及其 SPI
+服务声明统一使用 `io.ddd4j.helidon.extension.Ddd4jHelidonExtension`。仓库内引用已切换到新包，外部代码按新包重新导入。Vert.x
+与 Dropwizard 应用继续调用原投影入口，无需手动创建工厂。Spring 继续使用原配置类，Quarkus 的配置键与默认值不变。
 
-Micronaut 按类型注入或提供自定义 Bean 的应用无需修改。若使用 `@Replaces(factory = Ddd4jMicronautFactory.class)` 指定原工厂来替换默认 Bean，命令注册表与总线应改指 `io.ddd4j.micronaut.command.MicronautCommandFactory`，领域事件发布器应改指 `io.ddd4j.micronaut.event.MicronautEventFactory`，然后重新编译。Runtime 与就绪注册表仍由原工厂提供。
+Micronaut 按类型注入或提供自定义 Bean 的应用无需修改。若使用 `@Replaces(factory = Ddd4jMicronautFactory.class)`
+指定原工厂来替换默认 Bean，命令注册表与总线应改指 `io.ddd4j.micronaut.command.MicronautCommandFactory`，领域事件发布器应改指
+`io.ddd4j.micronaut.event.MicronautEventFactory`，然后重新编译。Runtime 与就绪注册表仍由原工厂提供。
 
-Spring 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。使用 `@Import(SpringCommandConfig.class)` 启用发现，也可以显式传入 `ApplicationContext` 和 `CommandRegistry`。正常返回（含业务失败结果）提交事务，运行时异常按 Spring 默认规则回滚。
+Spring 命令总线统一为 `io.ddd4j.spring.command.SpringCommandBus`。使用 `@Import(SpringCommandConfig.class)` 启用发现，也可以显式传入
+`ApplicationContext` 和 `CommandRegistry`。正常返回（含业务失败结果）提交事务，运行时异常按 Spring 默认规则回滚。
 
 七种运行时的实现位于 `io.ddd4j.{guice,spring,quarkus,micronaut,helidon,vertx,dropwizard}`。在各框架包下按职责查找实现：
 
-| 子包 | 职责 | 示例 |
-| --- | --- | --- |
-| `command` | 命令执行器发现及分派 | Guice 应用通过 `GuiceCommandModule` 注入命令总线，Javalin 应用调用 `command.javalin.JavalinCommandBus.create(...)` |
-| `event` | 发布领域事件、注册事件处理器、消息 Codec | 各框架的领域事件发布器；`vertx.event.LocalEventMessageCodec` |
-| `projection` | 运行视图、协调投影生命周期 | `spring.projection.SpringProjectionViewManager`、`guice.projection.javalin.JavalinProjectionViewManager` |
-| `repository` | 保存与读取投影检查点 | Guice 的 JDBC 和内存实现、Quarkus 的 JPA 实现；Spring 的 `repository.jpa` 和 `repository.legacy` 按各自的实体单独扫描 |
-| `scheduler` | 创建和取消调度任务 | `spring.scheduler.SpringProjectionScheduler`、`guice.scheduler.javalin.JavalinProjectionScheduler`、Quarkus 的 Quartz 与数值周期调度器 |
-| `health` | 接入原生健康检查 | Quarkus、Micronaut、Helidon、Dropwizard 的 Readiness 适配 |
+| 子包         | 职责                                     | 示例                                                                                                                                   |
+|--------------|------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| `command`    | 命令执行器发现及分派                     | Guice 应用通过 `GuiceCommandModule` 注入命令总线，Javalin 应用调用 `command.javalin.JavalinCommandBus.create(...)`                     |
+| `event`      | 发布领域事件、注册事件处理器、消息 Codec | 各框架的领域事件发布器；`vertx.event.LocalEventMessageCodec`                                                                           |
+| `projection` | 运行视图、协调投影生命周期               | `spring.projection.SpringProjectionViewManager`、`guice.projection.javalin.JavalinProjectionViewManager`                               |
+| `repository` | 保存与读取投影检查点                     | Guice 的 JDBC 和内存实现、Quarkus 的 JPA 实现；Spring 的 `repository.jpa` 和 `repository.legacy` 按各自的实体单独扫描                  |
+| `scheduler`  | 创建和取消调度任务                       | `spring.scheduler.SpringProjectionScheduler`、`guice.scheduler.javalin.JavalinProjectionScheduler`、Quarkus 的 Quartz 与数值周期调度器 |
+| `health`     | 接入原生健康检查                         | Quarkus、Micronaut、Helidon、Dropwizard 的 Readiness 适配                                                                              |
 
-Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；`MicronautProjectionFactory` 迁入 `projection`。四种运行时的持久投影由应用显式提供或注入检查点仓储。领域事件发布器均位于 `event`；Dropwizard 的 `DropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空 `repository` 包，应用继续提供 `ProjectionPositionRepository`。
+Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `projection`，调度器迁入 `scheduler`；
+`MicronautProjectionFactory` 迁入 `projection`。四种运行时的持久投影由应用显式提供或注入检查点仓储。领域事件发布器均位于
+`event`；Dropwizard 的 `DropwizardReadinessHealthCheck` 位于 `health`。这些运行时没有自有检查点存储实现，不新增空
+`repository` 包，应用继续提供 `ProjectionPositionRepository`。
 
-框架入口类及公开方法、构造参数、事务和资源所有权保持原行为。Java 完整类名已变，外部应用需更新 import、显式扫描、反射与 SPI 引用后重新编译；旧包不提供二进制兼容门面。Micronaut 与 Helidon 的投影开关仍是 `ddd4j.cqrs.projection.enabled`，不因职责目录迁移而更名。1.0.x、2.0.x、3.0.x 均已按各线 JDK 同步职责目录与消费者引用。
+框架入口类及公开方法、构造参数、事务和资源所有权保持原行为。Java 完整类名已变，外部应用需更新 import、显式扫描、反射与 SPI
+引用后重新编译；旧包不提供二进制兼容门面。Micronaut 与 Helidon 的投影开关仍是 `ddd4j.cqrs.projection.enabled`
+，不因职责目录迁移而更名。1.0.x、2.0.x、3.0.x 均已按各线 JDK 同步职责目录与消费者引用。
 
-使用已迁移类型的应用需要更新 import、显式扫描包和反射类名，然后重新编译。Quarkus 沿用 `ddd4j.quarkus.cqrs.projection.mode`；`durable` 由 CDI 选中的管理器装配持久投影，`legacy` 沿用原 cron 和业务回调。下文 R06 等历史记录使用迁移前的名称。
-
+使用已迁移类型的应用需要更新 import、显式扫描包和反射类名，然后重新编译。Quarkus 沿用 `ddd4j.quarkus.cqrs.projection.mode`；
+`durable` 由 CDI 选中的管理器装配持久投影，`legacy` 沿用原 cron 和业务回调。下文 R06 等历史记录使用迁移前的名称。
 
 默认 DDD 应用使用 `ddd4j-core` 的聚合、仓储和应用服务，配上所选框架的运行时与 Web
 适配。查询可以直接读取业务仓储。需要独立读模型时，再接入事件来源、投影和位置存储。Sa-Token 和 Shiro 也可以按业务需要独立选用。
@@ -199,20 +251,21 @@ Micronaut、Helidon、Vert.x、Dropwizard 原 `cqrs` 包中的管理器迁入 `p
 
 下表中的 Maven 坐标使用 `io.ddd4j` 和当前发布线的 BOM 版本。基础用法优先选择对应的 `ddd4j-runtime-*`。
 
-| 运行时                           | 显式投影入口                                                                                                                                                                         |
-|----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ddd4j-runtime-spring`           | 导入 `SpringProjectionConfig`，提供 `TaskScheduler`、`ProjectionRunner` 和业务视图。`SpringCoreConfig` 可用于基础接入。                                                              |
+| 运行时                           | 显式投影入口                                                                                                                                                                      |
+|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ddd4j-runtime-spring`           | 导入 `SpringProjectionConfig`，提供 `TaskScheduler`、`ProjectionRunner` 和业务视图。`SpringCoreConfig` 可用于基础接入。                                                           |
 | `ddd4j-runtime-guice`（Javalin） | 将 `GuiceRuntimeModule.basic()` 与 `new GuiceProjectionModule(views)` 一同传给 `Guice.createInjector(...)`，并绑定 `EventChunkReader<Object>` 和 `ProjectionPositionRepository`。 |
-| `ddd4j-runtime-quarkus`          | 构建时配置 `ddd4j.quarkus.cqrs.projection.mode=durable`，配置 Quartz、JTA、事件来源、位置仓储和业务视图。旧 cron 模式沿用现有配置。                                                  |
-| `ddd4j-runtime-micronaut`        | 设置 `ddd4j.cqrs.projection.enabled=true` 时提供唯一的真实事件读取器和持久位置仓储。                                                                                                 |
-| `ddd4j-runtime-helidon`          | MP 显式设置 `ddd4j.cqrs.projection.enabled=true` 并提供来源、持久位置和视图。SE 继续通过公开工厂和应用生命周期手动接线。                                                             |
-| `ddd4j-runtime-vertx`            | 应用显式装配 `VertxProjectionScheduler` 和共享投影管理器，随应用启停。基础入口为 `Ddd4jVertxRuntime.create(...)`。                                                                   |
-| `ddd4j-runtime-dropwizard`       | 通过 `Ddd4jBundle.withProjection(...)` 提供位置仓储、事件读取器和视图，由 Bundle 管理生命周期。                                                                                      |
+| `ddd4j-runtime-quarkus`          | 构建时配置 `ddd4j.quarkus.cqrs.projection.mode=durable`，配置 Quartz、JTA、事件来源、位置仓储和业务视图。旧 cron 模式沿用现有配置。                                               |
+| `ddd4j-runtime-micronaut`        | 设置 `ddd4j.cqrs.projection.enabled=true` 时提供唯一的真实事件读取器和持久位置仓储。                                                                                              |
+| `ddd4j-runtime-helidon`          | MP 显式设置 `ddd4j.cqrs.projection.enabled=true` 并提供来源、持久位置和视图。SE 继续通过公开工厂和应用生命周期手动接线。                                                          |
+| `ddd4j-runtime-vertx`            | 应用显式装配 `VertxProjectionScheduler` 和共享投影管理器，随应用启停。基础入口为 `Ddd4jVertxRuntime.create(...)`。                                                                |
+| `ddd4j-runtime-dropwizard`       | 通过 `Ddd4jBundle.withProjection(...)` 提供位置仓储、事件读取器和视图，由 Bundle 管理生命周期。                                                                                   |
 
 Java 8 的 Quarkus CQRS 示例默认运行内存流程。持久模式的 `durable-order` 和 `durable`
 用法见 [Quarkus CQRS 示例](ddd4j-samples/ddd4j-sample-quarkus-cqrs/README.md)。
 
-持久位置仓储和 EventStore 均可选择 JPA、MyBatis、MyBatis-Plus、Panache 或 R2DBC。按应用已有事务和一致性要求组合。只有读侧依赖独立投影的业务才需要同时运行对应的事件消费和更新逻辑。
+持久位置仓储和 EventStore 均可选择 JPA、MyBatis、MyBatis-Plus、Panache 或
+R2DBC。按应用已有事务和一致性要求组合。只有读侧依赖独立投影的业务才需要同时运行对应的事件消费和更新逻辑。
 
 ## 投影与持久化选择
 
@@ -599,10 +652,26 @@ checkpoint10/20、20条旧事件及11/19→sourceNext20的间隙输入。
 
 ## R04 JPA 持久化边界与兼容裁定（2026-11-18）
 
-**2.0.x 当前迁移说明**　中立检查点仓储已归入 `ddd4j-data-event-store-jpa`。从 `io.ddd4j.data.projection.jpa` 下的 `repository.impl` 导入 `EntityManagerProjectionPositionRepository`，从 `entity` 导入 `ProjectionPositionEntity`，同步更正实体扫描或 `persistence.xml`。仓储直接操作实体，原表和流标识保持不变。
-事件仓储已迁到 `io.ddd4j.data.event.store.jpa.repository` 和其 `impl` 子包。旧的 `implements JpaStoredEventRepository` 改为继承抽象仓储或默认实现。原流版本查询、事件列表查询和行保存改用 `count`、`findList` 及 `insertData`。自定义位置策略需在追加事务内实现 `lockLatestPosition()` 与 `nextPosition()`。共享事务入口位于 `io.ddd4j.data.jpa.repository.JpaAggregateRepository`。
+**2.0.x 当前迁移说明**　`ddd4j-data-event-store-jpa` 的事件与投影代码统一使用 `io.ddd4j.data.event.store.jpa`。从根包导入
+`JpaProjectionCommitter`，从 `entity` 导入 `ProjectionPositionEntity`，从 `repository.impl` 导入
+`EntityManagerProjectionPositionRepository`。更新 import、实体扫描或 `persistence.xml` 后重新编译。检查点表、流标识和事务边界保持不变。
 
-**升级前先处理事件表。** JPA、MyBatis、MyBatis-Plus、Panache、R2DBC 共用租户复合主键和类型化聚合标识。旧表不能依靠启动建表自动升级，存量数据须按[事件表迁移步骤](ddd4j-data/schema/event-store/README.md)核实归属并回填。检查点和 MQ 表结构保持不变。
+扫描整个 `entity` 包会同时注册事件与检查点实体。只使用检查点的宿主应显式注册 `ProjectionPositionEntity`
+，参见 [Spring 配置示例](ddd4j-runtime/ddd4j-runtime-spring/README.md#显式注册-jpa-投影检查点仓储)。
+
+在 `feature/2.0.x`，`JpaAggregateRepository` 与 `JpaStoredEventRepository` 都是接口。直接继承旧抽象类的仓储需要修改声明并重新编译。
+
+- 普通业务仓储继承 `io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl<M, P, Q, ID>`，保留原有构造参数、映射和事务边界。共享事务入口仍为
+  `JpaAggregateRepository.requireTransaction` 和 `JpaAggregateRepository.executeIndependent`。
+- 事件接口 `io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository` 继承
+  `JpaAggregateRepository<StoredEventRecord, StoredEventEntity, StoredEventQuery, StoredEventEntityId>`。默认实现
+  `repository.impl.JpaStoredEventRepositoryImpl` 直接继承同一泛型的 `BaseRepositoryImpl` 并实现事件接口。只定制位置策略时继承默认实现即可。
+- 独立实现须保留租户隔离和只追加约束。流版本查询、列表查询和追加复用 `count`、`findList` 及 `insertData`，在追加事务内执行
+  `lockLatestPosition()` 和 `nextPosition()`。
+
+**升级前先处理事件表。** JPA、MyBatis、MyBatis-Plus、Panache、R2DBC
+共用租户复合主键和类型化聚合标识。旧表不能依靠启动建表自动升级，存量数据须按[事件表迁移步骤](ddd4j-data/schema/event-store/README.md)
+核实归属并回填。检查点和 MQ 表结构保持不变。
 
 以下记录 R04 当时的兼容边界。中立入口使用既有 `ProjectionPositionEntity`，无需 Spring 容器。
 调用方管理 EntityManager、事务和线程范围；写操作要求已加入事务，失败时由调用方回滚。中立仓库 flush 写入但不提交、关闭或清空整个上下文。

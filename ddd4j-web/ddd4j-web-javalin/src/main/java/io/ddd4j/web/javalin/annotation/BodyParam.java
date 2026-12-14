@@ -21,6 +21,7 @@ import java.lang.annotation.*;
  *
  * <p>配合参数名解析，将原始请求体或反序列化结果注入标注了本注解的参数。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Target(ElementType.PARAMETER)

@@ -33,15 +33,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 验证旧查询后缀被转换成受控的 Lambda 条件，而不是字符串拼接或直接透传 SQL。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class LegacyQueryBinderTest {
 
+    /**
+     * 清除旧版查询用例设置的映射和上下文。
+     */
     @AfterEach
     void tearDown() {
         RepositoryRegistry.unregister(LegacyAggregate.class);
         RepositoryRegistry.unregisterQuery(LegacyQuery.class);
     }
 
+    /**
+     * 旧版字段后缀能够转换为 Lambda 查询条件。
+     */
     @Test
     void shouldBindLegacySuffixesToLambdaConditions() {
         LegacyQuery query = new LegacyQuery();
@@ -64,6 +73,9 @@ class LegacyQueryBinderTest {
                 .satisfies(condition -> assertThat(condition.getValue()).isEqualTo(List.of("1", "2")));
     }
 
+    /**
+     * 绑定降序规则并忽略空集合条件。
+     */
     @Test
     void shouldBindDescendingSortAndIgnoreEmptyInCollection() {
         LegacyQuery query = new LegacyQuery();
@@ -81,6 +93,9 @@ class LegacyQueryBinderTest {
         assertThat(query.getWhereConditions()).isEmpty();
     }
 
+    /**
+     * 业务排序别名仍须符合入口的字段白名单。
+     */
     @Test
     void businessSortAliasesStillRequireTheEndpointAllowList() {
         var query = new LegacyQuery();
@@ -92,6 +107,9 @@ class LegacyQueryBinderTest {
         assertThat(query.getOrderByConditions()).hasSize(1);
     }
 
+    /**
+     * 拒绝未知属性和原始 SQL 片段。
+     */
     @Test
     void shouldRejectUnknownPropertyAndRawSqlFragments() {
         LegacyQuery unknown = new LegacyQuery();
@@ -107,6 +125,9 @@ class LegacyQueryBinderTest {
                 .hasMessageContaining("having");
     }
 
+    /**
+     * 严格唯一查询拒绝多条命中，原有首条查询语义保持不变。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void findExactlyOneMustRejectMultipleRowsButKeepLegacyFirstSemantics() {
@@ -130,30 +151,70 @@ class LegacyQueryBinderTest {
 
     /**
      * 测试用聚合属性，覆盖文本、时间和数值条件的白名单。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class LegacyAggregate extends AggregateRoot<String> {
+        /**
+         * 当前测试记录的标识。
+         */
         private String id;
+        /**
+         * 在属性映射或查询中使用的名称。
+         */
         private String name;
+        /**
+         * 记录的创建时间。
+         */
         private LocalDateTime createdAt;
+        /**
+         * 旧版请求绑定数值条件时使用的年龄属性。
+         */
         private Integer age;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public String id() {
             return id;
         }
 
+        /**
+         * 为测试聚合指定标识。
+         *
+         * @param id 当前用例使用的记录标识
+         */
         public void setId(String id) {
             this.id = id;
         }
 
+        /**
+         * 暴露可由旧版查询绑定的名称属性。
+         *
+         * @return 聚合名称
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * 暴露可用于时间范围筛选的创建时间。
+         *
+         * @return 聚合创建时间
+         */
         public LocalDateTime getCreatedAt() {
             return createdAt;
         }
 
+        /**
+         * 暴露可用于数值条件的年龄属性。
+         *
+         * @return 年龄值
+         */
         public Integer getAge() {
             return age;
         }
@@ -161,6 +222,9 @@ class LegacyQueryBinderTest {
 
     /**
      * 测试用查询类型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class LegacyQuery extends Query<LegacyAggregate> {
     }

@@ -27,10 +27,13 @@ import java.util.Objects;
  * <p>将 {@code ddd4j.*} 系统属性加入 Spring Environment，供框架模块读取。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class BasePropertySourcePostProcessor implements BeanFactoryPostProcessor, Ordered {
 
     /**
+     * 在工厂支持配置环境时向其中添加框架属性源。
+     *
      * @param beanFactory 待处理的 Bean 工厂
      */
     @Override
@@ -57,6 +60,8 @@ public class BasePropertySourcePostProcessor implements BeanFactoryPostProcessor
     }
 
     /**
+     * 将属性源处理安排到最低优先级。
+     *
      * @return 最低优先级
      */
     @Override

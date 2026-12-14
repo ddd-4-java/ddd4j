@@ -30,6 +30,9 @@ import java.util.Objects;
 
 /**
  * Helidon MP CDI Extension 使用的显式 ddd4j 运行时生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jHelidonRuntime implements AutoCloseable {
 

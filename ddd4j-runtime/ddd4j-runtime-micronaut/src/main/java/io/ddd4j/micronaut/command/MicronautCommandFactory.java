@@ -23,6 +23,9 @@ import jakarta.inject.Singleton;
 
 /**
  * 按应用已有 Bean 分别补充命令注册表与总线。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Factory
 public class MicronautCommandFactory {

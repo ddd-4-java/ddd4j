@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Kafka 消费组解析和客户端资源所有权的回归契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class KafkaMQClientLifecycleContractTest {
     /**
@@ -399,6 +402,9 @@ class KafkaMQClientLifecycleContractTest {
 
     /**
      * 提供 <code>onLifecycleEvent()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Handler {
         /**
@@ -413,6 +419,9 @@ class KafkaMQClientLifecycleContractTest {
 
     /**
      * 实现 <code>MockProducer</code>，供测试调用 <code>send()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class AsyncCallbackProducer extends MockProducer<String, String> {
         /**
@@ -444,6 +453,9 @@ class KafkaMQClientLifecycleContractTest {
 
     /**
      * 实现 <code>MockConsumer</code>，供测试调用 <code>close()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class TrackingConsumer extends MockConsumer<String, String> {
         /**
@@ -470,6 +482,9 @@ class KafkaMQClientLifecycleContractTest {
 
     /**
      * 实现 <code>TrackingConsumer</code>，供测试调用 <code>commitSync()</code>、<code>seek()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class WakeupCommitConsumer extends TrackingConsumer {
         /**
@@ -502,6 +517,9 @@ class KafkaMQClientLifecycleContractTest {
 
     /**
      * 实现 <code>AbstractExecutorService</code>，供测试调用 <code>shutdown()</code>、<code>shutdownNow()</code>、<code>isShutdown()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RejectingExecutor extends AbstractExecutorService {
         /**

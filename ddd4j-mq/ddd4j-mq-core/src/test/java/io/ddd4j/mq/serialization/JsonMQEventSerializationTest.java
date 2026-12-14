@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 通过 <code>serialization.serialize()</code>、<code>ZonedDateTime.parse()</code>、<code>serialization.deserialize()</code> 验证 <code>JsonMQEventSerialization</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JsonMQEventSerializationTest {
 
@@ -39,6 +42,9 @@ class JsonMQEventSerializationTest {
 
     /**
      * 将 <code>eventTimestamp</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TimestampPayload {
         /**
@@ -49,6 +55,9 @@ class JsonMQEventSerializationTest {
 
     /**
      * 提供 <code>getSelf()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class SelfReference {
         /**

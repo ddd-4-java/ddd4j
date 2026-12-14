@@ -33,6 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 配置禁用重投时，请求重投会显式失败，不会删除消息。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SqsAcknowledgment implements Acknowledgment {
 
@@ -292,6 +293,9 @@ public class SqsAcknowledgment implements Acknowledgment {
 
     /**
      * 表示消息确认适配器执行的底层代理操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     private interface IoOperation {

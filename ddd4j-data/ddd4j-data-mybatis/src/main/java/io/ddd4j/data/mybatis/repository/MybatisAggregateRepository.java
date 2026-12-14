@@ -24,11 +24,10 @@ import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.core.ddd.model.DomainModel;
-import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
-import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.kit.lang.BeanKit;
 import io.ddd4j.kit.lang.ReflectKit;
 import io.ddd4j.kit.lang.StrKit;
@@ -108,8 +107,8 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     /**
      * 使用显式模型类型和 MyBatis 映射器创建仓库。
      *
-     * @param baseMapper       MyBatis 映射器
-     * @param modelClass       聚合根模型类型
+     * @param baseMapper             MyBatis 映射器
+     * @param modelClass             聚合根模型类型
      * @param persistenceObjectClass 持久化对象类型
      */
     protected MybatisAggregateRepository(MP baseMapper, Class<M> modelClass, Class<P> persistenceObjectClass) {
@@ -120,6 +119,7 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
 
     /**
      * 注入宿主管理的 Mapper 后，充血模型和查询才能使用本仓储。
+     *
      * @param baseMapper 业务映射器
      */
     public final void setBaseMapper(MP baseMapper) {
@@ -219,6 +219,12 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         removeById(id);
     }
 
+    /**
+     * 按标识删除当前仓储可见的记录。
+     *
+     * @param id 要定位的主键
+     * @return 实际删除了记录时为 {@code true}
+     */
     @Override
     public boolean removeById(ID id) {
         return Objects.nonNull(id) && deleteRow(id) > 0;
@@ -428,6 +434,12 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         return records;
     }
 
+    /**
+     * 仅按查询声明为本批聚合补充关联数据。
+     *
+     * @param query   业务查询对象
+     * @param records 本次查询得到的聚合列表
+     */
     private void fillRequested(Query<M> query, List<M> records) {
         if (!records.isEmpty() && query.shouldFill()) {
             fill(query, records);
@@ -536,6 +548,16 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         return this.<Long>queryMapper(query, 0, -1, true).get(0);
     }
 
+    /**
+     * 通过当前 Mapper 执行查询、投影或计数。
+     *
+     * @param <T>    操作结果类型
+     * @param query  业务查询对象
+     * @param offset 跳过的记录数
+     * @param limit  本次最多读取的记录数
+     * @param count  是否仅统计匹配行数
+     * @return 按查询结果类型映射的记录
+     */
     private <T> List<T> queryMapper(Query<M> query, long offset, long limit, boolean count) {
         MetaObject proxy = Objects.requireNonNull(mapperProxy(), "Native conditional queries require a mapped selectList");
         SqlSession session = (SqlSession) proxy.getValue("sqlSession");
@@ -546,10 +568,17 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
                 : QueryOrder.resolve(query, persistenceObjectClass, name -> sortProperty(name, resultMap));
         var compiled = new MapperSelectQuery(session, base.getBoundSql(null), query, condition -> queryColumn(condition, resultMap),
                 name -> domainColumn(name, resultMap), offset, limit, count, orders, !count && limit >= 0
-                        ? columnForProperty(defaultSortProperty(resultMap), resultMap) : null);
+                ? columnForProperty(defaultSortProperty(resultMap), resultMap) : null);
         return compiled.execute(session, base, count);
     }
 
+    /**
+     * 根据持久化映射解析排序字段。
+     *
+     * @param name      调用方声明的排序字段
+     * @param resultMap 行对象对应的结果映射
+     * @return 与该排序项对应的属性名
+     */
     private String sortProperty(String name, ResultMap resultMap) {
         for (var field : resultMap.getResultMappings()) {
             if (name.equalsIgnoreCase(field.getColumn())) {
@@ -561,12 +590,25 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown default sort field: " + name));
     }
 
+    /**
+     * 从结果映射中解析默认排序属性。
+     *
+     * @param resultMap 行对象对应的结果映射
+     * @return 用于稳定分页的排序属性
+     */
     private String defaultSortProperty(ResultMap resultMap) {
         return resultMap.getIdResultMappings().stream().filter(m -> m.getFlags().contains(ResultFlag.ID))
                 .map(ResultMapping::getProperty).findFirst().orElseGet(() ->
                         Objects.nonNull(FieldUtils.getField(persistenceObjectClass, "id", true)) ? "id" : persistenceIdProperty());
     }
 
+    /**
+     * 校验查询条件所属的模型并解析列名。
+     *
+     * @param condition 待转换的领域查询条件
+     * @param rows      持久化行的映射元数据
+     * @return 与该条件对应的持久化列
+     */
     private String queryColumn(LambdaCondition condition, ResultMap rows) {
         condition.propertyRef().requireCompatible(modelClass, persistenceObjectClass);
         String property = condition.property();
@@ -576,6 +618,13 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         return domainColumn(property, rows);
     }
 
+    /**
+     * 将领域属性解析为持久化列。
+     *
+     * @param property 领域属性名
+     * @param rows     持久化行的映射元数据
+     * @return 经映射校验的数据库列名
+     */
     private String domainColumn(String property, ResultMap rows) {
         var info = domainModelInfo.findField(property);
         if (Objects.isNull(info)) {
@@ -589,6 +638,13 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
                 ? mapping.poField() : persistenceProperty(property), rows);
     }
 
+    /**
+     * 根据属性在行映射中查找列。
+     *
+     * @param property 领域属性名
+     * @param rows     持久化行的映射元数据
+     * @return 该属性映射的数据库列名
+     */
     private String columnForProperty(String property, ResultMap rows) {
         String column = rows.getResultMappings().stream().filter(field -> property.equals(field.getProperty()))
                 .map(ResultMapping::getColumn).filter(Objects::nonNull).findFirst().orElseGet(() -> {
@@ -600,6 +656,12 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         return checkedColumn(column);
     }
 
+    /**
+     * 校验将直接写入查询语句的列标识符。
+     *
+     * @param column 持久化列名
+     * @return 通过校验的列名
+     */
     private String checkedColumn(String column) {
         if (!column.matches("[A-Za-z_][A-Za-z0-9_]*")) {
             throw new IllegalArgumentException("Invalid mapped query column: " + column);
@@ -743,8 +805,8 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
     /**
      * 按字段类型和注解填充审计时间或当前租户信息。
      *
-     * @param po    当前要写入或填充的持久化对象
-     * @param field 待处理的 Java 反射字段
+     * @param po          当前要写入或填充的持久化对象
+     * @param field       待处理的 Java 反射字段
      * @param refreshTime 是否覆盖已有时间
      */
     private void fillField(P po, Field field, boolean refreshTime) {
@@ -870,13 +932,25 @@ public abstract class MybatisAggregateRepository<MP extends EnhanceMapper<P>, M 
         return "id";
     }
 
+    /**
+     * 判断 Mapper 是否提供指定的映射语句。
+     *
+     * @param configuration 当前会话的 MyBatis 配置
+     * @param mapperType    目标 Mapper 接口
+     * @param method        待查找的 Mapper 方法名
+     * @return 可以通过当前映射调用该方法时为 {@code true}
+     */
     private boolean hasStatement(Configuration configuration, Class<?> mapperType, String method) {
         return configuration.hasStatement(mapperType.getName() + "." + method)
                 || ClassUtils.getAllInterfaces(mapperType).stream()
                 .anyMatch(parent -> configuration.hasStatement(parent.getName() + "." + method));
     }
 
-    /** MyBatis Mapper 代理持有当前 SqlSession 和映射接口。 */
+    /**
+     * MyBatis Mapper 代理持有当前 SqlSession 和映射接口。
+     *
+     * @return 用于读取代理内部属性的 MyBatis 元对象
+     */
     private MetaObject mapperProxy() {
         if (Proxy.isProxyClass(baseMapper.getClass()) && Proxy.getInvocationHandler(baseMapper) instanceof MapperProxy) {
             return SystemMetaObject.forObject(Proxy.getInvocationHandler(baseMapper));

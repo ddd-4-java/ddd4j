@@ -128,6 +128,9 @@ public final class AnnotationFusionVerifier {
 
 /**
  * 提供带领域服务注解的示例 Bean，用于验证注解整合。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @DomainService
 class BusinessDomainService {

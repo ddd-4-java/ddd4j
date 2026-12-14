@@ -424,6 +424,9 @@ public class KafkaMQClient implements MQClient {
     /**
      * 标记当前 poll 批次需要重试（handleRecord seek 回退后抛出）。
      * 仅在消费者循环内部使用，不逃逸到外部调用方。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class BatchRetryException extends RuntimeException {
         /**
@@ -439,6 +442,9 @@ public class KafkaMQClient implements MQClient {
 
     /**
      * 异步发送回调（统一收口，不阻塞 producer.send()）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class SendCallback implements Callback {
 
@@ -480,6 +486,9 @@ public class KafkaMQClient implements MQClient {
 
     /**
      * 单个消费者及其执行器的生命周期，异常退出时立即释放原生资源。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class ConsumerWorker implements Runnable {
         /**

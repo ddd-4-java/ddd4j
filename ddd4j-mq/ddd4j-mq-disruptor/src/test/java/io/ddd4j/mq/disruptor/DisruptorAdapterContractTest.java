@@ -30,6 +30,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>DisruptorAdapterContract</code> 在 <code>shouldDeliverRawTopicExactlyOnce</code>、<code>shouldDeliverUsingConfiguredNamespace</code>、<code>shouldRetainStableMessageId</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DisruptorAdapterContractTest {
 
@@ -197,6 +200,9 @@ class DisruptorAdapterContractTest {
 
     /**
      * 记录真实消费者反序列化后的事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RecordingListener {
         /**

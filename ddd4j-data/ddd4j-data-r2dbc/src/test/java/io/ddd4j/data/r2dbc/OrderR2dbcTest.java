@@ -1,26 +1,22 @@
 package io.ddd4j.data.r2dbc;
 
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
-import io.ddd4j.core.exception.BizRuntimeException;
-import io.ddd4j.kit.lang.MappingKit;
-import io.ddd4j.annotation.orm.OnCreate;
-import io.ddd4j.annotation.orm.OnUpdate;
-import io.ddd4j.annotation.orm.OrderBy;
-import io.ddd4j.annotation.orm.TenantId;
-import io.ddd4j.annotation.orm.DomainField;
+import io.ddd4j.annotation.orm.*;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.data.r2dbc.entity.TenantAwareEntity;
 import io.ddd4j.data.r2dbc.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
+import io.ddd4j.kit.lang.MappingKit;
 import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.ConnectionFactories;
 import io.r2dbc.spi.ConnectionFactory;
 import io.r2dbc.spi.ConnectionFactoryOptions;
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
-import jakarta.persistence.Transient;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.Setter;
 import org.junit.jupiter.api.Test;
@@ -34,22 +30,77 @@ import reactor.test.StepVerifier;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.ArrayList;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * 验证响应式订单仓储的行映射、租户隔离、批量读写和事务回滚。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers(disabledWithoutDocker = true)
 class OrderR2dbcTest {
-    private static final LocalDateTime CREATED = LocalDateTime.of(2020, 1, 1, 0, 0);
+    /**
+     * 运行数据库契约用例的 MySQL 容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
             .withInitScript("db/catalog-trade/V1_0_0__catalog_trade.sql");
+    /**
+     * 核对更新未覆盖创建时间的固定基准。
+     */
+    private static final LocalDateTime CREATED = LocalDateTime.of(2020, 1, 1, 0, 0);
 
+    /**
+     * 使用订单测试数据库创建响应式连接工厂。
+     *
+     * @return 用于开启独立连接的工厂
+     */
+    private static ConnectionFactory connectionFactory() {
+        return ConnectionFactories.get(ConnectionFactoryOptions.builder()
+                .option(ConnectionFactoryOptions.DRIVER, "mysql")
+                .option(ConnectionFactoryOptions.HOST, MYSQL.getHost())
+                .option(ConnectionFactoryOptions.PORT, MYSQL.getMappedPort(3306))
+                .option(ConnectionFactoryOptions.USER, MYSQL.getUsername())
+                .option(ConnectionFactoryOptions.PASSWORD, MYSQL.getPassword())
+                .option(ConnectionFactoryOptions.DATABASE, MYSQL.getDatabaseName()).build());
+    }
 
+    /**
+     * 绑定订单标识并读取数据库中的数值。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param sql        要执行的参数化语句
+     * @param id         当前用例使用的记录标识
+     * @return 用于核对写入结果的整数信号
+     */
+    private static Mono<Integer> query(Connection connection, String sql, long id) {
+        return Flux.from(connection.createStatement(sql).bind(0, id).execute())
+                .flatMap(result -> result.map((row, meta) -> row.get(0, Integer.class))).single();
+    }
+
+    /**
+     * 核对分组投影中的业务别名和统计值。
+     *
+     * @param groups 分组查询返回的投影行
+     */
+    private static void checkGroups(List<Map<String, Object>> groups) {
+        assertThat(groups).extracting(row -> row.get("orderKind")).containsExactly("open", "paid");
+        assertThat(((Number) groups.get(0).get("rowCount")).longValue()).isEqualTo(2L);
+        assertThat(((Number) groups.get(0).get("assignedCount")).longValue()).isEqualTo(1L);
+        assertThat(((Number) groups.get(0).get("idTotal")).longValue()).isEqualTo(11L);
+        assertThat(((Number) groups.get(1).get("idTotal")).longValue()).isEqualTo(22L);
+    }
+
+    /**
+     * 空配置仓储按声明的编码筛选且只能更新当前租户。
+     */
     @Test
     void emptyConfigurationRepositoryQueriesDeclaredCodeAndUpdatesOnlyCurrentTenant() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -87,6 +138,9 @@ class OrderR2dbcTest {
                 .expectError(BizRuntimeException.class).verify();
     }
 
+    /**
+     * 条件更新限定为同一事务内的可见行。
+     */
     @Test
     void conditionalUpdateUsesVisibleRowsInTheSameTransaction() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -115,15 +169,18 @@ class OrderR2dbcTest {
         });
         StepVerifier.create(result).expectNext("pending").verifyComplete();
         StepVerifier.create(transactions.execute(connection -> BaseRepositoryImpl
-                .bind(Configurations.class, connection, "patch-a")
-                .update(WorkRecord.record(null, "wrong", null), new WorkQuery())))
+                        .bind(Configurations.class, connection, "patch-a")
+                        .update(WorkRecord.record(null, "wrong", null), new WorkQuery())))
                 .expectError(IllegalArgumentException.class).verify();
         StepVerifier.create(transactions.execute(connection -> BaseRepositoryImpl
-                .bind(Configurations.class, connection, "patch-a")
-                .update(WorkRecord.record(null, "wrong", null), WorkQuery.statistics())))
+                        .bind(Configurations.class, connection, "patch-a")
+                        .update(WorkRecord.record(null, "wrong", null), WorkQuery.statistics())))
                 .expectError(IllegalArgumentException.class).verify();
     }
 
+    /**
+     * 分组投影限制可见性且不做分页和关联填充，普通查询保留默认填充。
+     */
     @Test
     void projectsVisibleGroupsWithoutPagingOrFillingAndSupportsDefaultFill() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -149,6 +206,9 @@ class OrderR2dbcTest {
         StepVerifier.create(result).expectNext(1).verifyComplete();
     }
 
+    /**
+     * 技师列表只为当前页可见记录批量加载一次预约。
+     */
     @Test
     void technicianPageFillsAppointmentsOnceForVisiblePageOnly() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -158,12 +218,12 @@ class OrderR2dbcTest {
             var localAppointments = BaseRepositoryImpl.bind(Appointments.class, connection, "tech-a");
             var foreignAppointments = BaseRepositoryImpl.bind(Appointments.class, connection, "tech-b");
             return localAppointments.save(Appointment.named("a-1")).flatMap(own ->
-                    foreignAppointments.save(Appointment.named("a-2")).flatMap(foreign ->
-                            other.save(WorkRecord.record("t-foreign", "technician", foreign.id()))
-                                    .thenMany(Flux.range(1, 4).concatMap(i -> techs.save(
-                                            WorkRecord.record("t-" + i, "technician", i == 4 ? foreign.id() : own.id()))))
-                                    .then(techs.save(WorkRecord.record("t-0", "technician", own.id())))
-                                    .flatMap(deleted -> techs.removeById(deleted.id()))))
+                            foreignAppointments.save(Appointment.named("a-2")).flatMap(foreign ->
+                                    other.save(WorkRecord.record("t-foreign", "technician", foreign.id()))
+                                            .thenMany(Flux.range(1, 4).concatMap(i -> techs.save(
+                                                    WorkRecord.record("t-" + i, "technician", i == 4 ? foreign.id() : own.id()))))
+                                            .then(techs.save(WorkRecord.record("t-0", "technician", own.id())))
+                                            .flatMap(deleted -> techs.removeById(deleted.id()))))
                     .then(techs.findFirst(new WorkQuery()))
                     .switchIfEmpty(Mono.error(new AssertionError("Missing technician")))
                     .doOnNext(newest -> assertThat(newest.getConfigCode()).isEqualTo("t-4"))
@@ -184,6 +244,10 @@ class OrderR2dbcTest {
         });
         StepVerifier.create(result).verifyComplete();
     }
+
+    /**
+     * 单表聚合只需指定聚合类型和表映射。
+     */
     @Test
     void singleTableAggregateNeedsOnlyItsTypeAndTable() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -213,6 +277,9 @@ class OrderR2dbcTest {
         StepVerifier.create(crud).expectNext(false).verifyComplete();
     }
 
+    /**
+     * 聚合能够提供自己的标识。
+     */
     @Test
     void aggregateCanSupplyItsOwnIdentity() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -234,6 +301,9 @@ class OrderR2dbcTest {
                 .expectError(io.r2dbc.spi.R2dbcDataIntegrityViolationException.class).verify();
     }
 
+    /**
+     * 工单式仓储复用列映射和继承的字符串主键。
+     */
     @Test
     void workorderStyleRepositoryUsesMappedColumnsAndInheritedStringKey() {
         ConnectionFactory factory = connectionFactory();
@@ -285,13 +355,16 @@ class OrderR2dbcTest {
                     .then(configs.updateById(draft).hasElement())
                     .doOnNext(updated -> assertThat(updated).isFalse())
                     .then(Mono.defer(() -> Flux.from(connection.createStatement(
-                                    "select deleted from trade_order where tenant_id = ? and order_no = ?")
-                            .bind(0, "business-a").bind(1, draft.id()).execute())
+                                            "select deleted from trade_order where tenant_id = ? and order_no = ?")
+                                    .bind(0, "business-a").bind(1, draft.id()).execute())
                             .concatMap(rows -> rows.map((row, meta) -> row.get(0, Integer.class))).single()));
         });
         StepVerifier.create(createView.then(result)).expectNext(1).verifyComplete();
     }
 
+    /**
+     * 仅提供构造器的仓储子类可直接操作聚合和数据对象。
+     */
     @Test
     void constructorOnlySubclassSupportsAggregateAndDataCrud() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -341,6 +414,9 @@ class OrderR2dbcTest {
         StepVerifier.create(crud).expectComplete().verify(Duration.ofSeconds(15));
     }
 
+    /**
+     * 订单审计、租户隔离和事务边界遵循共用契约。
+     */
     @Test
     void sharesOrderAuditTenantAndTransactionSemantics() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -349,12 +425,12 @@ class OrderR2dbcTest {
             return a.save(new Order(null, "one", "CREATED", 0)).flatMap(first ->
                     a.saveBatch(List.of(new Order(null, "two", "CREATED", 0))).collectList().flatMap(batch ->
                             a.findDataById(first.id()).doOnNext(row -> {
-                                assertThat(row.getCreatedTime()).isEqualTo(CREATED);
-                                assertThat(row.getCreatedBy()).isEqualTo(11L);
-                                assertThat(row.getUpdatedBy()).isZero();
-                                assertThat(row.getUpdatedTime()).isNull();
-                                assertThat(row.getDeleted()).isZero();
-                            }).then(a.updateById(new Order(first.id(), "one", "CONFIRMED", 31)))
+                                        assertThat(row.getCreatedTime()).isEqualTo(CREATED);
+                                        assertThat(row.getCreatedBy()).isEqualTo(11L);
+                                        assertThat(row.getUpdatedBy()).isZero();
+                                        assertThat(row.getUpdatedTime()).isNull();
+                                        assertThat(row.getDeleted()).isZero();
+                                    }).then(a.updateById(new Order(first.id(), "one", "CONFIRMED", 31)))
                                     .then(a.updateBatchById(List.of(new Order(first.id(), "one", "CANCELLED", 41),
                                             new Order(batch.get(0).id(), "two", "CANCELLED", 42))))
                                     .doOnNext(count -> assertThat(count).isEqualTo(2))
@@ -390,6 +466,9 @@ class OrderR2dbcTest {
         })).expectNext(1).verifyComplete();
     }
 
+    /**
+     * 取消订阅时回滚新增记录并释放数据库锁。
+     */
     @Test
     void cancellationRollsBackTheInsertAndReleasesTheDatabaseLock() {
         var transactions = new R2dbcTransactions(connectionFactory());
@@ -412,83 +491,171 @@ class OrderR2dbcTest {
         }
     }
 
-    private static ConnectionFactory connectionFactory() {
-        return ConnectionFactories.get(ConnectionFactoryOptions.builder()
-                .option(ConnectionFactoryOptions.DRIVER, "mysql")
-                .option(ConnectionFactoryOptions.HOST, MYSQL.getHost())
-                .option(ConnectionFactoryOptions.PORT, MYSQL.getMappedPort(3306))
-                .option(ConnectionFactoryOptions.USER, MYSQL.getUsername())
-                .option(ConnectionFactoryOptions.PASSWORD, MYSQL.getPassword())
-                .option(ConnectionFactoryOptions.DATABASE, MYSQL.getDatabaseName()).build());
-    }
-
-    private static Mono<Integer> query(Connection connection, String sql, long id) {
-        return Flux.from(connection.createStatement(sql).bind(0, id).execute())
-                .flatMap(result -> result.map((row, meta) -> row.get(0, Integer.class))).single();
-    }
-
+    /**
+     * 按字符串标识访问并绑定配置值的工单聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     static final class WorkConfig extends AggregateRoot<String> {
+        /**
+         * 工单配置继承的字符串主键。
+         */
         private String key;
+        /**
+         * 配置写入后需要保持的正文。
+         */
         private String content;
+        /**
+         * 配置所属门店的标识。
+         */
         private Long ownerShop;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public String id() {
             return key;
         }
     }
 
+    /**
+     * 供工单查询与更新使用的持久化字段映射。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     static class WorkRow {
+        /**
+         * 工单配置继承的字符串主键。
+         */
         @Id
         @Column(name = "config_key")
         private String key;
+        /**
+         * 持久化行所属的组织。
+         */
         @TenantId
         @Column(name = "org_key")
         private String organization;
+        /**
+         * 记录的创建时间。
+         */
         @OnCreate
         @Column(name = "filed_at")
         private LocalDateTime createdAt;
+        /**
+         * 记录最后一次更新的时间。
+         */
         @OnCreate
         @OnUpdate
         @Column(name = "changed_at")
         private LocalDateTime updatedAt;
     }
 
+    /**
+     * 使用独立列名映射配置值的持久化对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     static final class WorkConfigPO extends WorkRow {
+        /**
+         * 配置写入后需要保持的正文。
+         */
         @Column(name = "setting_val")
         private String content;
+        /**
+         * 配置所属门店的标识。
+         */
         @Column(name = "owning_shop", insertable = false, updatable = false)
         private Long ownerShop;
+        /**
+         * 控制业务查询可见性的逻辑删除标记。
+         */
         @Column(name = "closed_flag")
         private Integer deleted;
+        /**
+         * 需要在持久化映射中保留的展示标签。
+         */
         @Transient
         private List<String> displayLabels;
     }
 
+    /**
+     * 按配置编码访问工单配置的单表仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Configs extends BaseRepositoryImpl<WorkConfig, WorkConfigPO, Query<WorkConfig>, String> {
     }
 
+    /**
+     * 映射测试订单表，承载仓储读写和审计断言所需的列。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     @Table(name = "trade_order")
     public static final class OrderRow extends TenantAwareEntity {
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
+        /**
+         * 关联业务订单与投影行的订单号。
+         */
         private String orderNo;
+        /**
+         * 用于核对单条和批量写入的订单状态。
+         */
         private String orderState;
     }
 
+    /**
+     * 用于检验仓储读写、主键和租户边界的订单聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Order extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
         private final Long id;
+        /**
+         * 订单业务编号。
+         */
         private final String number;
+        /**
+         * 当前业务状态。
+         */
         private final String state;
+        /**
+         * 本次订单写入的操作者。
+         */
         private final long actor;
 
+        /**
+         * 指定订单的标识、业务编号、初始状态和操作者。
+         *
+         * @param id     当前用例使用的记录标识
+         * @param number 订单业务编号
+         * @param state  预设的业务状态
+         * @param actor  本次写入的操作者标识
+         */
         Order(Long id, String number, String state, long actor) {
             this.id = id;
             this.number = number;
@@ -496,82 +663,204 @@ class OrderR2dbcTest {
             this.actor = actor;
         }
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public Long id() {
             return id;
         }
     }
 
+    /**
+     * 采用默认字段映射的单表订单聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     static final class SimpleOrder extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
+        /**
+         * 关联业务订单与投影行的订单号。
+         */
         private String orderNo;
+        /**
+         * 用于核对单条和批量写入的订单状态。
+         */
         private String orderState;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public Long id() {
             return id;
         }
     }
 
+    /**
+     * 供直接持久化和应用分配主键两类订单共用的字段。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     static abstract class OrderFields extends AggregateRoot<Long> {
+        /**
+         * 订单业务编号。
+         */
         @DomainField(column = "order_no")
         private String number;
+        /**
+         * 当前业务状态。
+         */
         @DomainField(column = "order_state")
         private String state;
 
+        /**
+         * 将测试订单的业务状态改为已确认。
+         */
         void confirm() {
             state = "CONFIRMED";
         }
     }
 
+    /**
+     * 直接映射到订单表的聚合，用于验证无需独立持久化对象的读写。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Table(name = "trade_order")
     static final class DirectOrder extends OrderFields {
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public Long id() {
             return id;
         }
     }
 
+    /**
+     * 使用应用指定主键写入的订单聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Table(name = "trade_order")
     static final class AssignedOrder extends OrderFields {
+        /**
+         * 当前测试记录的标识。
+         */
         @Id
         private Long id;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public Long id() {
             return id;
         }
     }
 
+    /**
+     * 使用聚合本身作为行对象的响应式订单仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class AggregateOrders extends BaseRepositoryImpl<DirectOrder, DirectOrder, Query<DirectOrder>, Long> {
+        /**
+         * 使用指定连接和租户验证聚合的默认行映射。
+         *
+         * @param resource 当前事务使用的响应式连接
+         * @param tenantId 订单所属的租户
+         */
         AggregateOrders(Connection resource, String tenantId) {
             super(resource, tenantId);
         }
     }
 
+    /**
+     * 保存应用分配主键的订单并校验主键回读。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class AssignedOrders extends BaseRepositoryImpl<AssignedOrder, AssignedOrder, Query<AssignedOrder>, Long> {
+        /**
+         * 使用指定连接和租户验证聚合自行分配主键。
+         *
+         * @param resource 当前事务使用的响应式连接
+         * @param tenantId 订单所属的租户
+         */
         AssignedOrders(Connection resource, String tenantId) {
             super(resource, tenantId);
         }
     }
 
+    /**
+     * 只声明泛型的订单仓储，用于验证父类提供的默认读写能力。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class SimpleOrders extends BaseRepositoryImpl<SimpleOrder, OrderRow, Query<SimpleOrder>, Long> {
+        /**
+         * 仅向父类提供订单仓储所需的持久化资源。
+         *
+         * @param connection 本次操作使用的数据库连接
+         * @param tenantId   订单所属的租户
+         */
         SimpleOrders(Connection connection, String tenantId) {
             super(connection, tenantId);
         }
     }
 
+    /**
+     * 验证订单聚合与持久化行之间映射和 CRUD 契约的仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Orders extends BaseRepositoryImpl<Order, OrderRow, Query<Order>, Long> {
+        /**
+         * 绑定当前租户的订单读写资源。
+         *
+         * @param connection 本次操作使用的数据库连接
+         * @param tenantId   订单所属的租户
+         */
         Orders(Connection connection, String tenantId) {
             super(connection, tenantId);
         }
 
+        /**
+         * 复制聚合的业务属性以供仓储写入。
+         *
+         * @param order 提供本次业务属性的订单
+         * @return 供当前仓储写入的行对象
+         */
         @Override
         public OrderRow toPersistenceObject(Order order) {
             OrderRow row = new OrderRow();
@@ -584,30 +873,61 @@ class OrderR2dbcTest {
             return row;
         }
 
+        /**
+         * 将持久化行恢复为业务聚合。
+         *
+         * @param row 本次读写使用的数据对象
+         * @return 承载该行数据的聚合
+         */
         @Override
         public Order toModel(OrderRow row) {
             return new Order(row.getId(), row.getOrderNo(), row.getOrderState(), row.getUpdatedBy());
         }
     }
+
+    /**
+     * 供响应式配置查询和技师分页共用的业务记录。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     @Table(name = "trade_order")
     @OrderBy("order_no_desc")
     static class WorkRecord extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
+        /**
+         * 工单配置的业务编码。
+         */
         @DomainField(column = "order_no")
         private String configCode;
+        /**
+         * 用于分组和筛选的业务类别。
+         */
         @DomainField(column = "order_kind")
         private String kind;
+        /**
+         * 当前业务行关联的预约标识。
+         */
         @DomainField(column = "shop_id")
         private Long appointmentId;
+        /**
+         * 通过关联填充载入的预约。
+         */
         private transient Appointment appointment;
 
-        @Override
-        public Long id() {
-            return id;
-        }
-
+        /**
+         * 构造用于查询和关联填充的工单数据。
+         *
+         * @param code          工单业务编码
+         * @param kind          工单分类
+         * @param appointmentId 可选的预约标识
+         * @return 具有指定业务编码与预约关联的记录
+         */
         static WorkRecord record(String code, String kind, Long appointmentId) {
             var record = new WorkRecord();
             record.setConfigCode(code);
@@ -615,12 +935,39 @@ class OrderR2dbcTest {
             record.setAppointmentId(appointmentId);
             return record;
         }
+
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
+        @Override
+        public Long id() {
+            return id;
+        }
     }
 
+    /**
+     * 声明工单筛选条件并验证默认排序的查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class WorkQuery extends Query<WorkRecord> {
+        /**
+         * 工单配置的业务编码。
+         */
         private String configCode;
+        /**
+         * 用于分组和筛选的业务类别。
+         */
         private String kind;
 
+        /**
+         * 配置工单查询的分组与汇总选项。
+         *
+         * @return 可继续组合条件的统计查询
+         */
         static WorkQuery statistics() {
             var query = new WorkQuery();
             query.keyword("configCodeLikeRight", "stat-").fills("appointment").size(1);
@@ -632,18 +979,35 @@ class OrderR2dbcTest {
                     .orderByAsc(WorkRecord::getKind);
         }
 
+        /**
+         * 选择技师列表需要返回的投影字段。
+         *
+         * @return 带列别名的技师查询
+         */
         static WorkQuery selectedTechnicians() {
             var query = new WorkQuery();
             query.kind = "technician";
             return query.ors("configCodeLikeLeft", "-1", "configCodeIn", List.of("t-3", "t-foreign", "t-0"));
         }
 
+        /**
+         * 按业务编码构造配置查询。
+         *
+         * @param code 工单业务编码
+         * @return 限定配置编码的查询对象
+         */
         static WorkQuery byCode(String code) {
             var query = new WorkQuery();
             query.configCode = code;
             return query;
         }
 
+        /**
+         * 配置技师分页范围和预约填充开关。
+         *
+         * @param withAppointments 是否为本页技师批量加载预约
+         * @return 本页技师查询
+         */
         static WorkQuery pageOfTechnicians(boolean withAppointments) {
             var query = new WorkQuery();
             query.kind = "technician";
@@ -656,22 +1020,41 @@ class OrderR2dbcTest {
         }
     }
 
+    /**
+     * 用于验证技师与预约按标识批量关联的预约记录。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     @Table(name = "goods_spu")
     static class Appointment extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
+        /**
+         * 区分预约记录的业务编码。
+         */
         @DomainField(column = "spu_code")
         private String code;
+        /**
+         * 由业务名称列映射的展示文本。
+         */
         @DomainField(column = "spu_name")
         private String label;
+        /**
+         * 供分组查询区分的产品类别。
+         */
         private String productKind;
 
-        @Override
-        public Long id() {
-            return id;
-        }
-
+        /**
+         * 为预约构造具名测试数据。
+         *
+         * @param code 工单业务编码
+         * @return 带指定业务编码的预约
+         */
         static Appointment named(String code) {
             var appointment = new Appointment();
             appointment.code = code;
@@ -679,37 +1062,90 @@ class OrderR2dbcTest {
             appointment.productKind = "OTHER";
             return appointment;
         }
+
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
+        @Override
+        public Long id() {
+            return id;
+        }
     }
 
+    /**
+     * 按技师标识筛选待批量加载的预约记录。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class AppointmentQuery extends Query<Appointment> {
+        /**
+         * 查询中允许命中的标识集合。
+         */
         private List<Long> idIn;
     }
 
+    /**
+     * 在同一响应式事务中批量读取预约的仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Appointments extends BaseRepositoryImpl<Appointment, Appointment, AppointmentQuery, Long> {
     }
 
+    /**
+     * 验证默认关联加载请求在查询执行期间的处理。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class DefaultFillQuery extends WorkQuery {
+        /**
+         * 判断当前查询是否需要加载关联数据。
+         *
+         * @return 需要执行关联填充时为 {@code true}
+         */
         @Override
         public boolean shouldFill() {
             return true;
         }
     }
 
-    private static void checkGroups(List<Map<String, Object>> groups) {
-        assertThat(groups).extracting(row -> row.get("orderKind")).containsExactly("open", "paid");
-        assertThat(((Number) groups.get(0).get("rowCount")).longValue()).isEqualTo(2L);
-        assertThat(((Number) groups.get(0).get("assignedCount")).longValue()).isEqualTo(1L);
-        assertThat(((Number) groups.get(0).get("idTotal")).longValue()).isEqualTo(11L);
-        assertThat(((Number) groups.get(1).get("idTotal")).longValue()).isEqualTo(22L);
-    }
-
+    /**
+     * 使用声明式查询按编码访问配置的测试仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Configurations extends BaseRepositoryImpl<WorkRecord, WorkRecord, WorkQuery, Long> {
     }
 
+    /**
+     * 分页查询技师并按请求批量补充预约信息的仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Technicians extends BaseRepositoryImpl<WorkRecord, WorkRecord, WorkQuery, Long> {
+        /**
+         * 每次关联填充所接收的标识集合。
+         */
         final List<List<String>> batches = new ArrayList<>();
+        /**
+         * 关联填充回调的执行次数。
+         */
         int fillCalls;
 
+        /**
+         * 按查询要求为当前页的技师批量补充预约。
+         *
+         * @param query       当前操作的查询条件
+         * @param technicians 当前页需要补充预约信息的技师
+         * @return 本页关联填充完成或失败的信号
+         */
         @Override
         protected Mono<Void> fill(Query<WorkRecord> query, List<WorkRecord> technicians) {
             fillCalls++;

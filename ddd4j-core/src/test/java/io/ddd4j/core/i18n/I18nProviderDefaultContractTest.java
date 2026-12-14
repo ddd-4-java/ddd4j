@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * 验证三线默认国际化提供者的资源与纯文本格式化契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class I18nProviderDefaultContractTest {
 
@@ -73,7 +76,9 @@ class I18nProviderDefaultContractTest {
         assertEquals("Missing {}", I18nProvider.DEFAULT.getMessage("Missing {}"));
     }
 
-    /** 显式语言优先于当前请求，并按目标语言格式化数字；调用后恢复外层语言。 */
+    /**
+     * 显式语言优先于当前请求，并按目标语言格式化数字；调用后恢复外层语言。
+     */
     @Test
     void resolvesAndFormatsUsingTheRequestedLocale() {
         try (ThreadContext.Scope ignored = ThreadContext.open(Map.of(ContextConstants.LOCALE, Locale.GERMANY))) {

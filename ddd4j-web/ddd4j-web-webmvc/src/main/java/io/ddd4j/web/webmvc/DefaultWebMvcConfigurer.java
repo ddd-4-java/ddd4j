@@ -57,6 +57,9 @@ import java.util.Objects;
 /**
  * Spring WebMVC 自定义配置器。
  * <p>配置消息转换器（Jackson JSON/日期序列化）、拦截器、静态资源映射等。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DefaultWebMvcConfigurer implements WebMvcConfigurer {
 

@@ -32,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Tests for {@link CacheKit} facade.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CacheKitTest {
 
@@ -359,6 +360,9 @@ class CacheKitTest {
 
     /**
      * Minimal in-memory Cache used to test the {@code register()} path.
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class InMemoryCache implements io.ddd4j.core.cache.Cache<String, Object> {
         /**

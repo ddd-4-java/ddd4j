@@ -22,6 +22,9 @@ import java.util.Objects;
 /**
  * Binds simple {@code ${name}} placeholders in reusable frame text elements.
  * Image data remains behind {@code QrCodeResourceResolver}; this binder never performs I/O.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class QrCodeTemplateBinder {
 

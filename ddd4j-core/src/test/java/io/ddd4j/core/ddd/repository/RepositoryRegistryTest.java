@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 仓储注册表的聚合、查询、上下文优先级及清理契约测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RepositoryRegistryTest {
 
@@ -74,6 +77,9 @@ class RepositoryRegistryTest {
         RepositoryRegistry.unregisterQuery(OrderQuery.class);
     }
 
+    /**
+     * 拒绝有歧义的默认查询并保留原注册结果。
+     */
     @Test
     void rejectsAmbiguousDefaultWithoutReplacingExistingQuery() {
         RepositoryRegistry.registerMappings(Order.class, OrderRow.class, OrderQuery.class);
@@ -84,9 +90,9 @@ class RepositoryRegistryTest {
         assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", Order.class)).isEqualTo(OrderQuery.class);
     }
 
-    static final class OtherOrderQuery extends Query<Order> {
-    }
-
+    /**
+     * 显式指定的默认查询不受注册顺序影响。
+     */
     @Test
     void explicitDefaultSurvivesEitherRegistrationOrder() {
         RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class);
@@ -103,6 +109,9 @@ class RepositoryRegistryTest {
         }
     }
 
+    /**
+     * 备用查询不覆盖默认仓储和持久化类型映射。
+     */
     @Test
     void alternateQueryDoesNotReplaceDefaultRepositoryOrPersistenceType() {
         RepositoryRegistry.registerDefaultQuery(Order.class, OrderQuery.class);
@@ -120,9 +129,9 @@ class RepositoryRegistryTest {
         assertThat(MappingKit.<Class<?>, Class<?>>get("MODEL_QUERY", OtherOrderQuery.class)).isNull();
     }
 
-    private static final class OtherRow {
-    }
-
+    /**
+     * 跨多层泛型继承解析实际查询类型。
+     */
     @Test
     void resolvesQueryAcrossGenericRepositoryLevels() {
         OrderQueries repository = new OrderQueries();
@@ -132,6 +141,9 @@ class RepositoryRegistryTest {
         assertThat(repository.resolveIdClass()).isEqualTo(String.class);
     }
 
+    /**
+     * 注册时立即拒绝缺少查询类型的仓储。
+     */
     @Test
     void missingQueryTypeFailsAtRegistration() {
         assertThatThrownBy(Intermediate::new)
@@ -139,6 +151,9 @@ class RepositoryRegistryTest {
                 .hasMessageContaining(Intermediate.class.getName());
     }
 
+    /**
+     * 通用查询基类不会占用业务查询索引。
+     */
     @Test
     void genericQueryBaseIsNeverRegisteredAsABusinessQuery() {
         CrudOnly repository = new CrudOnly();
@@ -149,27 +164,9 @@ class RepositoryRegistryTest {
                 .isInstanceOf(BizRuntimeException.class);
     }
 
-    private static class Intermediate<Q extends Query<Order>>
-            extends AbstractAggregateRepository<Order, OrderRow, Q, String> {
-        @Override
-        public Order toModel(OrderRow row) {
-            return new Order(row.id);
-        }
-
-        @Override
-        public OrderRow toPersistenceObject(Order order) {
-            OrderRow row = new OrderRow();
-            row.id = order.id();
-            return row;
-        }
-    }
-
-    private static final class OrderQueries extends Intermediate<OrderQuery> {
-    }
-
-    private static final class CrudOnly extends Intermediate<Query<Order>> {
-    }
-
+    /**
+     * 仅按模型注册时建立行映射并保留查询索引。
+     */
     @Test
     void modelOnlyRegistrationMapsRowWithoutClaimingAnyQuery() {
         RepositoryRegistry.register(Order.class, OrderRow.class, null, globalRepo);
@@ -181,6 +178,9 @@ class RepositoryRegistryTest {
                 .isInstanceOf(BizRuntimeException.class);
     }
 
+    /**
+     * 嵌套作用域异常退出时先恢复外层查询，最外层退出时移除局部仓储。
+     */
     @Test
     void failedNestedScopeRestoresOuterQueryAndThenRemovesLocalRepository() {
         RepositoryRegistry.withRepository(Order.class, globalRepo, () -> {
@@ -195,10 +195,9 @@ class RepositoryRegistryTest {
         assertThatThrownBy(() -> new OrderQuery().repository()).isInstanceOf(BizRuntimeException.class);
     }
 
-    private static final class OrderRow {
-        private String id;
-    }
-
+    /**
+     * 查询优先使用事务范围的模型仓储并在结束后恢复显式绑定。
+     */
     @Test
     void queryUsesTransactionScopedModelRepositoryAndRestoresExplicitBinding() {
         RepositoryRegistry.register(Order.class, OrderQuery.class, globalRepo);
@@ -335,8 +334,6 @@ class RepositoryRegistryTest {
         assertThat(RepositoryRegistry.repository(Order.class)).isSameAs(globalRepo);
     }
 
-    // ========================= Fixtures =========================
-
     /**
      * 验证<code>RepositoryRegistry.repository(TestAggregate.class)</code> 与…为同一实例 <code>repository</code>，<code>RepositoryRegistry.repository(TestAggregate.class).findById(aggregate.id()).get()</code> 等于 <code>aggregate</code>，<code>RepositoryRegistry.repository(TestAggregate.class)</code> 抛出 <code>BizRuntimeException.class</code>。
      */
@@ -353,7 +350,95 @@ class RepositoryRegistryTest {
     }
 
     /**
+     * 同一订单模型的另一种查询，验证注册顺序不影响默认查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static final class OtherOrderQuery extends Query<Order> {
+    }
+
+    /**
+     * 备用持久化类型，用于检查重复注册不会覆盖已有映射。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    private static final class OtherRow {
+    }
+
+    /**
+     * 保留查询泛型的仓储中间层，验证具体子类的类型解析。
+     *
+     * @param <Q> 由具体订单仓储指定的查询类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    private static class Intermediate<Q extends Query<Order>>
+            extends AbstractAggregateRepository<Order, OrderRow, Q, String> {
+        /**
+         * 将持久化行恢复为业务聚合。
+         *
+         * @param row 本次读写使用的数据对象
+         * @return 承载该行数据的聚合
+         */
+        @Override
+        public Order toModel(OrderRow row) {
+            return new Order(row.id);
+        }
+
+        /**
+         * 复制聚合的业务属性以供仓储写入。
+         *
+         * @param order 提供本次业务属性的订单
+         * @return 供当前仓储写入的行对象
+         */
+        @Override
+        public OrderRow toPersistenceObject(Order order) {
+            OrderRow row = new OrderRow();
+            row.id = order.id();
+            return row;
+        }
+    }
+
+    /**
+     * 将中间仓储的查询参数绑定到具体订单查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    private static final class OrderQueries extends Intermediate<OrderQuery> {
+    }
+
+    /**
+     * 使用通用查询基类的仓储，验证注册时不会占用业务查询索引。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    private static final class CrudOnly extends Intermediate<Query<Order>> {
+    }
+
+    // ========================= Fixtures =========================
+
+    /**
+     * 默认订单仓储登记到持久化类型索引的行对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    private static final class OrderRow {
+        /**
+         * 当前测试记录的标识。
+         */
+        private String id;
+    }
+
+    /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
         /**
@@ -383,12 +468,18 @@ class RepositoryRegistryTest {
 
     /**
      * 订单测试查询对象，供构造仓储检索条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderQuery extends Query<Order> {
     }
 
     /**
      * 提供可控制的数据读写以验证仓储调用契约。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class StubOrderRepository implements Repository<Order, Serializable> {
         /**
@@ -440,6 +531,9 @@ class RepositoryRegistryTest {
 
     /**
      * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregate extends AggregateRoot<StringEntityId> {
         /**
@@ -469,6 +563,9 @@ class RepositoryRegistryTest {
 
     /**
      * 提供可控制的数据读写以验证仓储调用契约。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InMemoryRepository implements Repository<TestAggregate, StringEntityId> {
         /**

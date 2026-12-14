@@ -25,6 +25,9 @@ import java.util.List;
 
 /**
  * 可作为业务 Dropwizard {@code Configuration} 嵌套属性的 ddd4j Web 配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

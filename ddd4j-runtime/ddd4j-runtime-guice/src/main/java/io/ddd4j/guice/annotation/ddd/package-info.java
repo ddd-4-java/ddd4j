@@ -17,6 +17,8 @@
  *
  * <p>11 个 DDD 构造型注解的同名复制 + Guice {@code @Singleton} 元注解融合实现。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see io.ddd4j.annotation.ddd.DDDAnnotation
+ * @since 2.0.x
  */
 package io.ddd4j.guice.annotation.ddd;

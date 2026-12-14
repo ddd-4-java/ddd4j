@@ -1,9 +1,9 @@
-package io.ddd4j.data.projection.jpa.repository.impl;
+package io.ddd4j.data.event.store.jpa.repository.impl;
 
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TransactionRequiredException;
 
@@ -16,13 +16,20 @@ import java.util.Optional;
  * 查询返回不可变位置值和不可修改列表；缺行 reset 创建零位置。
  * 写操作参与调用方已开启的事务并 flush，失败由调用方回滚；不自行提交、清空或关闭上下文。
  * 同一实体管理器可与 EventStore、业务写入共享事务。应用负责事务范围和线程隔离。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class EntityManagerProjectionPositionRepository implements ProjectionPositionRepository {
 
-    /** 宿主提供并负责关闭的实体管理器。 */
+    /**
+     * 宿主提供并负责关闭的实体管理器。
+     */
     private final EntityManager entityManager;
 
     /**
+     * 使用指定的实体管理器读写投影检查点。
+     *
      * @param entityManager 已配置 ProjectionPositionEntity 的实体管理器，由调用方管理生命周期
      */
     public EntityManagerProjectionPositionRepository(EntityManager entityManager) {
@@ -50,6 +57,12 @@ public final class EntityManagerProjectionPositionRepository implements Projecti
         return findEntity(streamId).map(EntityManagerProjectionPositionRepository::snapshot);
     }
 
+    /**
+     * 按投影流标识查找检查点。
+     *
+     * @param streamId 投影流标识
+     * @return 检查点实体，未建立时为空
+     */
     private Optional<ProjectionPositionEntity> findEntity(String streamId) {
         return Optional.ofNullable(entityManager.find(ProjectionPositionEntity.class, streamId));
     }

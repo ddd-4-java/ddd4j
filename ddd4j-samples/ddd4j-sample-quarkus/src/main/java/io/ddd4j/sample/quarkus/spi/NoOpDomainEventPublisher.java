@@ -37,6 +37,7 @@ import java.util.Objects;
  * 这里用最简化的方式演示 SPI 接口的契约与 CDI 注入流程。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.arc.properties.IfBuildProperty(name = "sample.goods.standalone", stringValue = "true")
 @ApplicationScoped

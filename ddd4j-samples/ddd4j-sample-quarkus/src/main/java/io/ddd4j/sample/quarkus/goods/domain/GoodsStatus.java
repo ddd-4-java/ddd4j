@@ -21,6 +21,7 @@ package io.ddd4j.sample.quarkus.goods.domain;
  * 不存在任何状态机约束——这是"第三轨"轻量 CRUD 模式的典型特征。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum GoodsStatus {
 

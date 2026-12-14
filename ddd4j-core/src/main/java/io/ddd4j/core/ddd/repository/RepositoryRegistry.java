@@ -26,8 +26,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Supplier;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * 仓储注册表（纯 Java，零 ORM 耦合）。
@@ -83,10 +83,14 @@ public final class RepositoryRegistry {
      */
     private static final Map<Class<?>, Repository> QUERY_INSTANCES = new ConcurrentHashMap<>();
 
-    /** 仅多查询模型需要宿主显式选择默认类型。 */
+    /**
+     * 仅多查询模型需要宿主显式选择默认类型。
+     */
     private static final Map<Class<?>, Class<? extends Query>> DEFAULT_QUERIES = new ConcurrentHashMap<>();
 
-    /** 记录本注册表写入的查询类型，包含只登记类型的事务仓储，供 clear 精确清理。 */
+    /**
+     * 记录本注册表写入的查询类型，包含只登记类型的事务仓储，供 clear 精确清理。
+     */
     private static final Map<Class<? extends Query>, Class<?>> QUERY_MODELS = new HashMap<>();
 
     /**
@@ -107,9 +111,10 @@ public final class RepositoryRegistry {
 
     /**
      * 多个查询共用一个模型时，宿主在创建仓储之前指定通用控制器使用的默认查询。
+     *
      * @param modelClass 聚合类型
      * @param queryClass 默认业务查询
-     * @param <M> 聚合类型
+     * @param <M>        聚合类型
      */
     public static synchronized <M extends AggregateRoot<?>> void registerDefaultQuery(
             Class<M> modelClass, Class<? extends Query<M>> queryClass) {
@@ -126,14 +131,14 @@ public final class RepositoryRegistry {
     /**
      * 注册宿主管理的同步仓储及其类型映射。未声明具体 Query 时仅按聚合查找实例。
      *
-     * @param modelClass 聚合类型
+     * @param modelClass       聚合类型
      * @param persistenceClass 持久化类型
-     * @param queryClass 默认业务查询类型，可为空
-     * @param repository 宿主管理的仓储
-     * @param <M> 聚合类型
+     * @param queryClass       默认业务查询类型，可为空
+     * @param repository       宿主管理的仓储
+     * @param <M>              聚合类型
      */
     public static <M extends AggregateRoot<?>> void register(Class<M> modelClass, Class<?> persistenceClass,
-            Class<? extends Query<M>> queryClass, Repository<M, ?> repository) {
+                                                             Class<? extends Query<M>> queryClass, Repository<M, ?> repository) {
         if (Objects.isNull(modelClass)) {
             return;
         }
@@ -147,9 +152,10 @@ public final class RepositoryRegistry {
 
     /**
      * 仅登记类型。持有租户、事务或连接的仓储不能作为进程级默认实例。
-     * @param modelClass 聚合类型
+     *
+     * @param modelClass       聚合类型
      * @param persistenceClass 持久化类型
-     * @param queryClass 默认业务查询类型，可为空
+     * @param queryClass       默认业务查询类型，可为空
      */
     public static synchronized void registerMappings(Class<?> modelClass, Class<?> persistenceClass,
                                                      Class<? extends Query> queryClass) {
@@ -165,12 +171,24 @@ public final class RepositoryRegistry {
         }
     }
 
+    /**
+     * 判断查询能否占用指定聚合的默认查询入口。
+     *
+     * @param modelClass 领域聚合类型
+     * @param queryClass 聚合对应的查询类型
+     * @return 尚无默认查询或类型与已选查询一致时为 {@code true}
+     */
     private static boolean isDefaultQuery(Class<?> modelClass, Class<? extends Query> queryClass) {
         Class<?> selected = DEFAULT_QUERIES.get(modelClass);
         return Objects.isNull(selected) || selected.equals(queryClass);
     }
 
-    /** 在注册锁内校验冲突，成功后再发布双向索引。 */
+    /**
+     * 在注册锁内校验冲突，成功后再发布双向索引。
+     *
+     * @param modelClass 领域聚合类型
+     * @param queryClass 聚合对应的查询类型
+     */
     private static void registerQueryMapping(Class<?> modelClass, Class<? extends Query> queryClass) {
         Class<?> selected = DEFAULT_QUERIES.get(modelClass);
         Class<?> previous = MappingKit.get("MODEL_QUERY", modelClass);
@@ -218,11 +236,11 @@ public final class RepositoryRegistry {
     /**
      * 将同步仓储绑定到当前调用，支持嵌套、异常恢复和事务连接的正确作用域。
      *
-     * @param <M> 领域聚合类型
-     * @param <T> 作用域操作的结果类型
+     * @param <M>        领域聚合类型
+     * @param <T>        作用域操作的结果类型
      * @param modelClass 当前聚合类型
      * @param repository 仅在本次同步调用内可见的仓储
-     * @param action 在当前仓储作用域内执行的操作
+     * @param action     在当前仓储作用域内执行的操作
      * @return 作用域回调的返回值
      */
     public static <M extends AggregateRoot<?>, T> T withRepository(

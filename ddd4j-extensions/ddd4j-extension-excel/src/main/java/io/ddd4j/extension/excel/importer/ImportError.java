@@ -28,6 +28,7 @@ import java.util.Optional;
  * <p>设计原则：导入永远不抛异常到调用方，错误统一通过 {@code ImportResult.getErrors()} 返回。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class ImportError {

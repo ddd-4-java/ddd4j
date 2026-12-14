@@ -21,6 +21,9 @@ import java.util.regex.Pattern;
 
 /**
  * IP address helpers independent of Boot starters.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class IpAddressKit {
 

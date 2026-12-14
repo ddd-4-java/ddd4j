@@ -1,22 +1,67 @@
-CREATE TABLE IF NOT EXISTS DDD4J_EVENT_STORE (
-    tenant_id VARCHAR(32) NOT NULL /* 租户标识，无租户历史使用保留分区 */,
+CREATE TABLE IF NOT EXISTS DDD4J_EVENT_STORE
+(
+    tenant_id
+    VARCHAR
+(
+    32
+) NOT NULL /* 租户标识，无租户历史使用保留分区 */,
     id BIGINT NOT NULL /* 事件行雪花标识 */,
-    aggregate_type VARCHAR(255) NOT NULL /* 聚合类型 */,
-    aggregate_id VARCHAR(255) NOT NULL /* 带有类型前缀的聚合标识 */,
+    aggregate_type VARCHAR
+(
+    255
+) NOT NULL /* 聚合类型 */,
+    aggregate_id VARCHAR
+(
+    255
+) NOT NULL /* 带有类型前缀的聚合标识 */,
     version BIGINT NOT NULL /* 租户内聚合流版本，从 1 递增 */,
     position BIGINT NOT NULL /* 跨租户唯一的全局读取位置 */,
-    event_type VARCHAR(512) NOT NULL /* 领域事件类型全名 */,
-    event_id VARCHAR(64) /* 事件标识 */,
-    correlation_id VARCHAR(64) /* 关联事件标识 */,
-    causation_id VARCHAR(64) /* 因果事件标识 */,
+    event_type VARCHAR
+(
+    512
+) NOT NULL /* 领域事件类型全名 */,
+    event_id VARCHAR
+(
+    64
+) /* 事件标识 */,
+    correlation_id VARCHAR
+(
+    64
+) /* 关联事件标识 */,
+    causation_id VARCHAR
+(
+    64
+) /* 因果事件标识 */,
     payload TEXT NOT NULL /* 序列化的事件载荷 */,
-    timestamp TIMESTAMP(6) NOT NULL /* 事件发生时间，UTC */,
+    timestamp TIMESTAMP
+(
+    6
+) NOT NULL /* 事件发生时间，UTC */,
     created_by BIGINT DEFAULT 0 NOT NULL /* 创建者 ID */,
-    created_time TIMESTAMP(3) NOT NULL /* 创建时间，UTC */,
+    created_time TIMESTAMP
+(
+    3
+) NOT NULL /* 创建时间，UTC */,
     updated_by BIGINT DEFAULT 0 NOT NULL /* 更新者 ID，历史只追加 */,
-    updated_time TIMESTAMP(3) NULL /* 更新时间，历史只追加 */,
+    updated_time TIMESTAMP
+(
+    3
+) NULL /* 更新时间，历史只追加 */,
     deleted SMALLINT DEFAULT 0 NOT NULL /* 保留审计标记，事件不可逻辑删除 */,
-    PRIMARY KEY (tenant_id, id),
-    CONSTRAINT uk_event_store_stream_version UNIQUE (tenant_id, aggregate_type, aggregate_id, version),
-    CONSTRAINT uk_position UNIQUE (position)
+    PRIMARY KEY
+(
+    tenant_id,
+    id
+),
+    CONSTRAINT uk_event_store_stream_version UNIQUE
+(
+    tenant_id,
+    aggregate_type,
+    aggregate_id,
+    version
+),
+    CONSTRAINT uk_position UNIQUE
+(
+    position
 )
+    )

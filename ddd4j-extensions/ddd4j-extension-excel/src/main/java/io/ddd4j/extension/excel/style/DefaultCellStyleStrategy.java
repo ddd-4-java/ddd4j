@@ -37,6 +37,7 @@ import org.apache.poi.ss.usermodel.HorizontalAlignment;
  * 仅在构造期注入预构建的样式对象。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DefaultCellStyleStrategy extends HorizontalCellStyleStrategy {
 

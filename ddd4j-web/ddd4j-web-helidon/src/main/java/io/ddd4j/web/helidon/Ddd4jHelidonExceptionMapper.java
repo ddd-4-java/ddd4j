@@ -32,6 +32,9 @@ import java.util.Objects;
  *
  * <p>翻译、5xx 日志与响应体构造复用 {@link BaseErrorConfiguration}，
  * 此处只保留 JAX-RS 的 {@code Response} 写出与 {@link WebApplicationException} 归一。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 public final class Ddd4jHelidonExceptionMapper extends BaseErrorConfiguration implements ExceptionMapper<RuntimeException> {

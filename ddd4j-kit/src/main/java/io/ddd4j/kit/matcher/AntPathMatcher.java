@@ -754,6 +754,15 @@ public class AntPathMatcher implements PathMatcher {
      * Tests whether a string matches against a pattern via a {@link Pattern}.
      * <p>The pattern may contain special characters: '*' means zero or more characters; '?' means one and
      * only one character; '{' and '}' indicate a URI template pattern. For example {@code /users/{user}}.
+     *
+     * @author Alef Arendsen
+     * @author Juergen Hoeller
+     * @author Rob Harrop
+     * @author Arjen Poutsma
+     * @author Rossen Stoyanchev
+     * @author Sam Brannen
+     * @author Vladislav Kisel
+     * @since 16.07.2003
      */
     protected static class AntPathStringMatcher {
 
@@ -913,6 +922,15 @@ public class AntPathMatcher implements PathMatcher {
      * <li>if it's got more "{foo}" than the other pattern</li>
      * <li>if it's shorter than the other pattern</li>
      * </ul>
+     *
+     * @author Alef Arendsen
+     * @author Juergen Hoeller
+     * @author Rob Harrop
+     * @author Arjen Poutsma
+     * @author Rossen Stoyanchev
+     * @author Sam Brannen
+     * @author Vladislav Kisel
+     * @since 16.07.2003
      */
     protected static class AntPatternComparator implements Comparator<String> {
 
@@ -1013,6 +1031,15 @@ public class AntPathMatcher implements PathMatcher {
         /**
          * Value class that holds information about the pattern, for example, number of
          * occurrences of "*", "**", and "{" pattern elements.
+         *
+         * @author Alef Arendsen
+         * @author Juergen Hoeller
+         * @author Rob Harrop
+         * @author Arjen Poutsma
+         * @author Rossen Stoyanchev
+         * @author Sam Brannen
+         * @author Vladislav Kisel
+         * @since 16.07.2003
          */
         private static class PatternInfo {
 
@@ -1170,6 +1197,15 @@ public class AntPathMatcher implements PathMatcher {
 
     /**
      * A simple cache for patterns that depend on the configured path separator.
+     *
+     * @author Alef Arendsen
+     * @author Juergen Hoeller
+     * @author Rob Harrop
+     * @author Arjen Poutsma
+     * @author Rossen Stoyanchev
+     * @author Sam Brannen
+     * @author Vladislav Kisel
+     * @since 16.07.2003
      */
     private static class PathSeparatorPatternCache {
 

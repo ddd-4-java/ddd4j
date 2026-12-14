@@ -28,6 +28,7 @@ package io.ddd4j.core.subject;
  * 调用方需按"可能未登录"处理。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AnonymousSubjectProvider implements SubjectProvider {
 

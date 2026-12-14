@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 校验 Dropwizard Web 配置的默认值和可配置项。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jDropwizardWebConfigurationTest {
 

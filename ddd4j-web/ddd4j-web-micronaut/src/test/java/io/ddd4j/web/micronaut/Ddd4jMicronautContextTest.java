@@ -31,6 +31,9 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 /**
  * 验证 <code>Ddd4jMicronautContext</code> 在<code>constructor</code>、<code>openingScope</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jMicronautContextTest {
 

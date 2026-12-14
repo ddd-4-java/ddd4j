@@ -292,6 +292,9 @@ public class BaseContext {
 
     /**
      * 保存一次上下文绑定的值及回滚链中的前一个节点。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     private static final class ContextEntry {
         /**
@@ -324,6 +327,9 @@ public class BaseContext {
 
     /**
      * 一次待提交的全局注册。查找方法继续返回原始注册值。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     public static final class Registration {
         /**

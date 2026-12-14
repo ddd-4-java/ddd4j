@@ -14,9 +14,9 @@
  */
 package io.ddd4j.dropwizard.command;
 
+import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.api.R;
 import io.dropwizard.core.Application;
 import io.dropwizard.core.Configuration;
 import io.dropwizard.core.server.DefaultServerFactory;
@@ -28,14 +28,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.ServiceLoader;
-import java.util.Set;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
@@ -93,22 +86,14 @@ class DropwizardCommandBusIT {
         support.before();
     }
 
-    /** 释放测试资源，调用 <code>support.after</code>。 */
+    /**
+     * 释放测试资源，调用 <code>support.after</code>。
+     */
     @AfterAll
     static void stopDropwizard() {
         if (Objects.nonNull(support)) {
             support.after();
         }
-    }
-
-    /**
-     * 每用例独立装配总线（构造即快照、无共享可变状态），保持用例间隔离。
-     * 发现轨为真实 JDK {@link ServiceLoader}（{@link #discover}）。
-     *
-     * @return 经真实 ServiceLoader 发现装配的总线
-     */
-    private DropwizardCommandBus assemble() {
-        return DropwizardCommandBus.create(support.getApplication(), discover());
     }
 
     /**
@@ -148,7 +133,19 @@ class DropwizardCommandBusIT {
         return configuration;
     }
 
-    /** 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>，<code>support.getLocalPort()</code>为正。 */
+    /**
+     * 每用例独立装配总线（构造即快照、无共享可变状态），保持用例间隔离。
+     * 发现轨为真实 JDK {@link ServiceLoader}（{@link #discover}）。
+     *
+     * @return 经真实 ServiceLoader 发现装配的总线
+     */
+    private DropwizardCommandBus assemble() {
+        return DropwizardCommandBus.create(support.getApplication(), discover());
+    }
+
+    /**
+     * 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>，<code>support.getLocalPort()</code>为正。
+     */
     @Test
     void execute_已注册命令_应路由到真实Handler并返回成功() {
         // run 装配轨：TestApplication.run 内经 create(this, discover()) 组装的生产
@@ -166,7 +163,9 @@ class DropwizardCommandBusIT {
         assertThat(support.getLocalPort()).isPositive();
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。
+     */
     @Test
     void 装配期冲突_整批拒绝应自工厂传播() {
         // 供入「多类型占位执行器（SampleCommand + CompanionCommand）+ 真实
@@ -185,7 +184,9 @@ class DropwizardCommandBusIT {
         assertThat(exception.getMessage()).contains(SampleCommand.class.getName());
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。
+     */
     @Test
     void execute_未注册命令_应抛ISE与ddd4j_core一致() {
         DropwizardCommandBus bus = assemble();
@@ -197,11 +198,21 @@ class DropwizardCommandBusIT {
         assertThat(exception.getMessage()).contains(UnknownCommand.class.getName());
     }
 
-    /** 与被测主命令一同注册以触发装配冲突的测试命令。 */
+    /**
+     * 与被测主命令一同注册以触发装配冲突的测试命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class CompanionCommand implements Command {
     }
 
-    /** 从命令总线发出但没有已登记处理器的测试命令。 */
+    /**
+     * 从命令总线发出但没有已登记处理器的测试命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class UnknownCommand implements Command {
     }
 
@@ -210,6 +221,9 @@ class DropwizardCommandBusIT {
      * {@link SampleCommandHandler} 在 SampleCommand 撞型，验证后供入方被整批拒绝
      * （CompanionCommand 一并不落库）且 ISE 自工厂传播。刻意不注册进
      * services 文件（占位方经 {@code create} 的 Collection 直入，撞型由发现轨触发）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 
@@ -241,17 +255,22 @@ class DropwizardCommandBusIT {
      * {@link DropwizardCommandBus#create(Application, Collection)}——ServiceLoader
      * 发现候选 → 整批注册 → 快照组装，总线随真实启动完成装配（装配锚点即
      * {@code this} 应用实例）。不注册任何 Jersey 资源／health check／metrics。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class TestApplication extends Application<Configuration> {
 
-        /** 保存 <code>bus From Run</code> 对应的 <code>DropwizardCommandBus</code> 数据。 */
+        /**
+         * 保存 <code>bus From Run</code> 对应的 <code>DropwizardCommandBus</code> 数据。
+         */
         private volatile DropwizardCommandBus busFromRun;
 
         /**
          * 执行 <code>run</code>，调用 <code>DropwizardCommandBus.create</code>。
          *
          * @param configuration 传入此操作的 <code>Configuration</code> 类型 <code>configuration</code>
-         * @param environment 传入此操作的 <code>Environment</code> 类型 <code>environment</code>
+         * @param environment   传入此操作的 <code>Environment</code> 类型 <code>environment</code>
          */
         @Override
         public void run(Configuration configuration, Environment environment) {

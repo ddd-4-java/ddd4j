@@ -39,6 +39,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 验证 <code>SynchronousWebRequestSession</code> 在<code>open</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class SynchronousWebRequestSessionTest {

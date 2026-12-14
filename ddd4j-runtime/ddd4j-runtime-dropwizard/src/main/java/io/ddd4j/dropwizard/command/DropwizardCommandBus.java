@@ -10,6 +10,9 @@ import java.util.Objects;
 
 /**
  * Dropwizard 命令装配；路由与异常完全复用共享总线，事务归应用执行器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DropwizardCommandBus extends DefaultCommandBus {
     /**

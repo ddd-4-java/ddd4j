@@ -5,6 +5,9 @@ import lombok.Value;
 
 /**
  * 门店可购买的目录规格及成交依据。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 public class GoodsSkuOffer implements ValueObject {

@@ -32,11 +32,13 @@ import java.util.Objects;
  * <p>默认格式 {@code yyyy-MM-dd HH:mm:ss}。
  *
  * <pre>{@code
+ *
  * @ExcelProperty(value = "创建时间", converter = LocalDateTimeConverter.class)
  * private LocalDateTime createTime;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class LocalDateTimeConverter implements Converter<LocalDateTime> {
 

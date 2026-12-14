@@ -28,6 +28,7 @@ import java.util.Objects;
  *
  * <p>按 {@link SequenceProperties} 提供的参数构建 Hutool {@link Snowflake} Bean。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)

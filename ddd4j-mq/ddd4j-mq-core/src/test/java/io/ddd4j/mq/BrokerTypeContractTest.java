@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>BrokerType.from()</code>、<code>BrokerType.values()</code>、<code>brokerType.toConfigValue()</code> 验证 <code>BrokerTypeContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BrokerTypeContractTest {
 

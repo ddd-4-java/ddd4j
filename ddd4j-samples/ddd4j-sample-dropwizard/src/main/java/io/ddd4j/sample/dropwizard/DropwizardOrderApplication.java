@@ -29,6 +29,9 @@ import java.util.UUID;
 
 /**
  * 共享 Order 业务内核的 Dropwizard 启动入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DropwizardOrderApplication extends Application<DropwizardOrderConfiguration> {
 
@@ -42,6 +45,8 @@ public final class DropwizardOrderApplication extends Application<DropwizardOrde
     private final String cacheName = "dropwizard-order-" + UUID.randomUUID();
 
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args 启动参数
      * @throws Exception 启动失败时抛出
      */

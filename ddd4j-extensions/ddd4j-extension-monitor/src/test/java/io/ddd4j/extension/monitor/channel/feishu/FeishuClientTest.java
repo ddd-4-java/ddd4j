@@ -48,6 +48,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class FeishuClientTest {
 
@@ -180,6 +181,9 @@ class FeishuClientTest {
 
     /**
      * 实现 <code>HttpHandler</code>，供测试调用 <code>handle()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Recorder implements HttpHandler {
         /**

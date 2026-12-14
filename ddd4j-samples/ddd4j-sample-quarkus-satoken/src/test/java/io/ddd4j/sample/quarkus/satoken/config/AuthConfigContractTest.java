@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 权限数据提供者在三线上的共同契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AuthConfigContractTest {
 

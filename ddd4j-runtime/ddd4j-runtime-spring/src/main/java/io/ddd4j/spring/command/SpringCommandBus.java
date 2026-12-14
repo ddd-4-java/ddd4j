@@ -61,7 +61,9 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
      */
     private final ApplicationContext applicationContext;
 
-    /** 显式注册表入口在构造期完成发现，容器刷新时保留调用方提供的路由。 */
+    /**
+     * 显式注册表入口在构造期完成发现，容器刷新时保留调用方提供的路由。
+     */
     private final boolean discoverOnRefresh;
     // 只在完整发现成功后发布快照；路由和执行完全归共享内核。
     /**
@@ -83,7 +85,7 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
     /**
      * 将容器执行器加入显式注册表，并纳入调用方预注册的路由。
      *
-     * @param context 提供执行器的应用上下文
+     * @param context  提供执行器的应用上下文
      * @param registry 调用方维护的命令注册表
      */
     public SpringCommandBus(ApplicationContext context, CommandRegistry registry) {
@@ -167,6 +169,9 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
 
     /**
      * 保存已装配的 Spring 命令总线及其支持命令类型的发现结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     private static final class DiscoveredCommands {
         /**

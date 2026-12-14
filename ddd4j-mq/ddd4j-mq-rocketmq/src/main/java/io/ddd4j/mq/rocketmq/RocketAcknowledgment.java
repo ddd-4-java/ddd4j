@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * This adapter records whether ddd4j wants the message consumed successfully or retried.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class RocketAcknowledgment implements Acknowledgment {
 

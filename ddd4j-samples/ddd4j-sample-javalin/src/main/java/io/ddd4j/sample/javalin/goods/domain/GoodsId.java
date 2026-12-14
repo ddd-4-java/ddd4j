@@ -23,6 +23,7 @@ import java.util.Objects;
  * <p>值对象：不可变、自描述、相等性基于值（而非引用）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsId implements Serializable {
 

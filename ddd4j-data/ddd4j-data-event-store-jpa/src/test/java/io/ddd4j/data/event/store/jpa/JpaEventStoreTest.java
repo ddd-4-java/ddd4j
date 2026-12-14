@@ -45,6 +45,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>JpaEventStore</code> 在<code>independentAppend</code>、<code>appendAndRead</code>、<code>reopenedStore</code>、<code>repeatedReads</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaEventStoreTest {
 
@@ -116,7 +119,9 @@ class JpaEventStoreTest {
         entityManager.close();
     }
 
-    /** 直接通过基础仓储定位复合主键，校验审计和全部改写入口。 */
+    /**
+     * 直接通过基础仓储定位复合主键，校验审计和全部改写入口。
+     */
     @Test
     void inheritedCrudReadsTenantKeyButCannotRewriteEventHistory() {
         TestAggregateRootId aggregateId = new TestAggregateRootId("same:id");
@@ -170,7 +175,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** 同一存储实例跨请求复用时，租户内版本独立，读取受限，位置跨租户递增。 */
+    /**
+     * 同一存储实例跨请求复用时，租户内版本独立，读取受限，位置跨租户递增。
+     */
     @Test
     void sameAggregateAcrossTenantsHasIndependentVersionsAndGlobalPositions() {
         TestAggregateRootId id = new TestAggregateRootId("shared");
@@ -285,7 +292,9 @@ class JpaEventStoreTest {
         }
     }
 
-    /** 三个查询入口都返回独立的只读快照，后续追加不改变已读结果。 */
+    /**
+     * 三个查询入口都返回独立的只读快照，后续追加不改变已读结果。
+     */
     @Test
     void allReadEntrypointsReturnUnmodifiableSnapshots() {
         TestAggregateRootId orderId = new TestAggregateRootId("read-snapshot");
@@ -765,6 +774,9 @@ class JpaEventStoreTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregateRootId implements AggregateRootId {
 
@@ -822,6 +834,9 @@ class JpaEventStoreTest {
 
     /**
      * 业务事件样例：无参构造 + JavaBean 属性（payload 序列化约定）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 

@@ -6,6 +6,9 @@ import java.time.LocalDateTime;
 
 /**
  * trade_order 持久化对象。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class TradeOrderPO {

@@ -20,6 +20,9 @@ import org.apache.commons.lang3.StringUtils;
 
 /**
  * 二维码生成请求。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Builder

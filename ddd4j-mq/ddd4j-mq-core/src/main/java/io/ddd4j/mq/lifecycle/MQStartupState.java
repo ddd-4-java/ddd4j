@@ -6,6 +6,9 @@ package io.ddd4j.mq.lifecycle;
 
 /**
  * MQ客户端启动状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum MQStartupState {
     /**

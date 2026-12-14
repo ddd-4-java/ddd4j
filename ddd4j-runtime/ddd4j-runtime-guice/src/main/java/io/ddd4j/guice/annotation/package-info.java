@@ -16,5 +16,8 @@
  * ddd4j-runtime-guice 注解模块。
  *
  * <p>在 Guice 适配层内提供 DDD 构造型注解与 Javalin Web 参数注解。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 package io.ddd4j.guice.annotation;

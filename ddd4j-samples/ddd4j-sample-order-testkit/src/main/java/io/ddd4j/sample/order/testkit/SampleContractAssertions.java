@@ -20,6 +20,9 @@ import java.util.Objects;
 
 /**
  * 各鉴权样例共用的认证、授权与请求作用域断言。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SampleContractAssertions {
     /**

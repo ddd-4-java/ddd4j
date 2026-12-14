@@ -37,6 +37,9 @@ import java.util.*;
  * 在 Javalin 创建阶段安装统一请求上下文、Bearer Subject、异常与幂等处理链。
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class Ddd4jJavalinWeb {
@@ -291,6 +294,9 @@ public final class Ddd4jJavalinWeb {
 
     /**
      * 单次请求的处理状态，聚合请求上下文作用域、追踪作用域与幂等作用域并按序关闭。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RequestState {
 

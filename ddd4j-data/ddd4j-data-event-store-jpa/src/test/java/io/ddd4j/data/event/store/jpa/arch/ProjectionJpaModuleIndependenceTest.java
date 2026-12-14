@@ -12,18 +12,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.projection.jpa.arch;
+package io.ddd4j.data.event.store.jpa.arch;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import io.ddd4j.data.event.store.jpa.JpaEventStore;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/** 约束中立 JPA 实现的依赖方向，容器装配由 runtime 负责。 */
-@AnalyzeClasses(packages = "io.ddd4j.data.projection.jpa", importOptions = {ImportOption.DoNotIncludeTests.class})
+/**
+ * 约束 JPA 事件存储与投影检查点的依赖方向，容器装配由 runtime 负责。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
+@AnalyzeClasses(packages = "io.ddd4j.data.event.store.jpa", importOptions = {ImportOption.DoNotIncludeTests.class})
 class ProjectionJpaModuleIndependenceTest {
 
     /**
@@ -38,29 +44,36 @@ class ProjectionJpaModuleIndependenceTest {
                             "io.ddd4j.quarkus..");
 
     /**
-     * JPA 实现模块依赖允许清单：仅 JDK（java..）、Jakarta API（jakarta..）、
-     * io.ddd4j 家族模块、Spring 家族（Spring Data／刻板／事务等，
-     * JPA 实现本质依赖）、Hibernate（JPA 供应商 API 面预留）与 Lombok 编译期标记。
+     * 检查整个 JPA 事件存储包。事件序列化使用的 Jackson 依赖另按入口限定。
      */
     @ArchTest
     static final ArchRule jpa_impl_deps_allowlist =
-            classes().that().resideInAPackage("io.ddd4j.data.projection.jpa..")
+            classes().that().resideInAPackage("io.ddd4j.data.event.store.jpa..")
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
                             "jakarta..",
-                    "javax..",
+                            "javax..",
                             "org.springframework..",
                             "org.hibernate..",
-                            "lombok.."
+                            "lombok..",
+                            "com.fasterxml.jackson.databind.."
                     );
 
     /**
-     * JPA 实现模块不得依赖 Quarkus（其实现归 ddd4j-data-projection-panache）。
+     * 只有事件入口需要创建默认序列化器，检查点、实体和仓储均不得直接依赖 Jackson。
+     */
+    @ArchTest
+    static final ArchRule only_event_store_configures_jackson =
+            noClasses().that().doNotHaveFullyQualifiedName(JpaEventStore.class.getName())
+                    .should().dependOnClassesThat().resideInAPackage("com.fasterxml.jackson..");
+
+    /**
+     * JPA 实现模块不得依赖 Quarkus。
      */
     @ArchTest
     static final ArchRule no_quarkus_in_jpa_module =
-            noClasses().that().resideInAPackage("io.ddd4j.data.projection.jpa..")
+            noClasses().that().resideInAPackage("io.ddd4j.data.event.store.jpa..")
                     .should().dependOnClassesThat().resideInAPackage("io.quarkus..");
 
     /**
@@ -68,7 +81,7 @@ class ProjectionJpaModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule no_micronaut_in_jpa_module =
-            noClasses().that().resideInAPackage("io.ddd4j.data.projection.jpa..")
+            noClasses().that().resideInAPackage("io.ddd4j.data.event.store.jpa..")
                     .should().dependOnClassesThat().resideInAPackage("io.micronaut..");
 
     /**
@@ -76,7 +89,7 @@ class ProjectionJpaModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule no_vertx_in_jpa_module =
-            noClasses().that().resideInAPackage("io.ddd4j.data.projection.jpa..")
+            noClasses().that().resideInAPackage("io.ddd4j.data.event.store.jpa..")
                     .should().dependOnClassesThat().resideInAPackage("io.vertx..");
 
     /**
@@ -84,6 +97,6 @@ class ProjectionJpaModuleIndependenceTest {
      */
     @ArchTest
     static final ArchRule no_dropwizard_in_jpa_module =
-            noClasses().that().resideInAPackage("io.ddd4j.data.projection.jpa..")
+            noClasses().that().resideInAPackage("io.ddd4j.data.event.store.jpa..")
                     .should().dependOnClassesThat().resideInAPackage("io.dropwizard..");
 }

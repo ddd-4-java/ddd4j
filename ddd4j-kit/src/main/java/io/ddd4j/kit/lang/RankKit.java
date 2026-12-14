@@ -148,6 +148,8 @@ public class RankKit {
      * 排名实体模型
      *
      * @param <T> 排名项的数据类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RankModel<T> {
         /**

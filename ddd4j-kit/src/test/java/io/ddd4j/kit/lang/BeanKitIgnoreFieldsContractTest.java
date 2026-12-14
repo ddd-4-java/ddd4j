@@ -13,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 验证三线 Bean 属性忽略列表的共同契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BeanKitIgnoreFieldsContractTest {
 
@@ -36,6 +39,9 @@ class BeanKitIgnoreFieldsContractTest {
 
     /**
      * 具备姓名和年龄属性的 Bean 转 Map 样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Person {
         /**

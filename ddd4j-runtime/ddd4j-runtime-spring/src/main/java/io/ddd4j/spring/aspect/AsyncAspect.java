@@ -26,6 +26,7 @@ import org.aspectj.lang.annotation.Pointcut;
  * {@code ddd4j-boot-spring-aspect}（Spring Boot starter）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Aspect
 public class AsyncAspect {

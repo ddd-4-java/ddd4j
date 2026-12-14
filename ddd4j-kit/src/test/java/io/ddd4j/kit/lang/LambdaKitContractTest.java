@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 LambdaKit 从 Lambda 表达式提取方法名及字段名的公开契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class LambdaKitContractTest {
 
@@ -43,6 +46,9 @@ class LambdaKitContractTest {
 
     /**
      * 提供常规 getter 的方法引用解析样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Person {
         /**

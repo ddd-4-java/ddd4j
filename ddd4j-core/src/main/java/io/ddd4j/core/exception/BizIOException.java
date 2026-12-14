@@ -32,6 +32,7 @@ import java.util.Objects;
  * 适用于文件/网络/数据库等 IO 操作失败场景。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class BizIOException extends IOException {
 

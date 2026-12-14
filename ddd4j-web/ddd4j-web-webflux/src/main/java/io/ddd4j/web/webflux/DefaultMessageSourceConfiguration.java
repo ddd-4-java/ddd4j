@@ -33,6 +33,9 @@ import java.util.Objects;
 
 /**
  * MessageSource 与属性源默认配置（Boot 条件装配已迁出至 ddd4j-boot 轨）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class DefaultMessageSourceConfiguration {

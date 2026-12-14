@@ -18,6 +18,9 @@ import lombok.Getter;
 
 /**
  * 文本外框元素。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeTextElement extends QrCodeFrameElement {
@@ -71,6 +74,9 @@ public final class QrCodeTextElement extends QrCodeFrameElement {
      * {@link QrCodeTextElement} 构建器。
      *
      * <p>设置文本边界、字体与颜色后构建不可变元素。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Builder {
         /**

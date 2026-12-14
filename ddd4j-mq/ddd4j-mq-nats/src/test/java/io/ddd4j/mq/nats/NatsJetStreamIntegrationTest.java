@@ -48,6 +48,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * NATS JetStream 容器轨：验证 ddd4j 配置连接与持久化发布确认。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class NatsJetStreamIntegrationTest {
@@ -383,6 +386,9 @@ class NatsJetStreamIntegrationTest {
 
     /**
      * 将 <code>received</code>、<code>tags</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TagFilteringListener {
         /**
@@ -407,6 +413,9 @@ class NatsJetStreamIntegrationTest {
 
     /**
      * 保存监听回调结果，供断言检查事件传递行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class RecordingListener {
         /**
@@ -441,6 +450,9 @@ class NatsJetStreamIntegrationTest {
 
     /**
      * 将 <code>attempts</code>、<code>receivedTwice</code>、<code>firstMessageId</code>、<code>secondMessageId</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class FailOnceListener {
         /**

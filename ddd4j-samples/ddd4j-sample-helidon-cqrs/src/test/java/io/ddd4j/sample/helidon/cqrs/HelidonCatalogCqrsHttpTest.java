@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>start()</code>、<code>request()</code>、<code>TradeEventObserver.PAID.size()</code> 验证 <code>HelidonCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class HelidonCatalogCqrsHttpTest {
@@ -131,6 +134,9 @@ class HelidonCatalogCqrsHttpTest {
 
     /**
      * 实现 <code>Extension</code>，供测试调用 <code>install()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TradeEventObserverExtension implements Extension {
         /**
@@ -146,6 +152,9 @@ class HelidonCatalogCqrsHttpTest {
 
     /**
      * 向测试容器注册 <code>onPayment()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationScoped
     public static class TradeEventObserver {

@@ -14,12 +14,12 @@
  */
 package io.ddd4j.data.event.store.panache;
 
-import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.panache.entity.PanacheStoredEventEntity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
@@ -52,6 +52,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *       （含 "uk_position" 关键字），第二次让 SQL 正常通过——验证 EventStoreRetry 自动捕获并重试成功</li>
  *   <li><b>空事件列表</b>：早期返回，不触发 Sleeper</li>
  * </ol>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PanacheEventStoreRetryTest {
 
@@ -201,6 +204,9 @@ class PanacheEventStoreRetryTest {
 
     /**
      * 实现 <code>Sleeper</code>，供测试调用 <code>sleep()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class CountingSleeper implements EventStoreRetry.Sleeper {
         /**
@@ -228,6 +234,9 @@ class PanacheEventStoreRetryTest {
      * Hibernate 6 的 SQL 拦截器：第一次 INSERT 调用抛 PersistenceException（模拟
      * uk_position 冲突），第二次正常透传。等价于生产中"两个事务并发争抢 uk_position
      * → 第一个回滚 → 第二个重试成功"的场景。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class FaultInjector implements StatementInspector {
         /**
@@ -260,6 +269,9 @@ class PanacheEventStoreRetryTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -373,6 +385,9 @@ class PanacheEventStoreRetryTest {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestEvent extends DomainEvent<TestAggregateRootId> {
         /**

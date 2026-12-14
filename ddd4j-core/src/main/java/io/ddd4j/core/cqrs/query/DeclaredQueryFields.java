@@ -14,51 +14,28 @@
  */
 package io.ddd4j.core.cqrs.query;
 
-import lombok.EqualsAndHashCode;
 import io.ddd4j.core.ddd.model.metadata.DomainFieldInfo;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
 import io.ddd4j.kit.lang.ReflectKit;
+import lombok.EqualsAndHashCode;
 import org.apache.commons.lang3.reflect.FieldUtils;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
-/** 缓存查询类到领域属性的映射。字段值每次执行时从当前查询实例读取。 */
+/**
+ * 缓存查询类到领域属性的映射。字段值每次执行时从当前查询实例读取。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 final class DeclaredQueryFields {
-    @EqualsAndHashCode
-    private static final class Binding {
-        private final Field field;
-        private final QueryField predicate;
-
-        Binding(Field field, QueryField predicate) {
-            this.field = field;
-            this.predicate = predicate;
-        }
-
-        public Field field() {
-            return field;
-        }
-
-        public QueryField predicate() {
-            return predicate;
-        }
-
-        @Override
-        public String toString() {
-            return "Binding[field=" + field + ", predicate=" + predicate + "]";
-        }
-    }
-
+    /**
+     * 按查询类型缓存的字段与条件绑定。
+     */
     private static final ClassValue<List<Binding>> BINDINGS = new ClassValue<>() {
         @Override
         protected List<Binding> computeValue(Class<?> type) {
@@ -90,8 +67,19 @@ final class DeclaredQueryFields {
         }
     };
 
-    private DeclaredQueryFields() {}
+    /**
+     * 字段映射由查询类型共享，无需创建解析器实例。
+     */
+    private DeclaredQueryFields() {
+    }
 
+    /**
+     * 将候选查询字段按领域属性归类。
+     *
+     * @param type   声明查询字段的查询类型
+     * @param values 查询字段名及其候选值
+     * @return 属性与候选条件的对应关系
+     */
     static Map<String, LambdaCondition> alternatives(Class<? extends Query> type, Map<String, ?> values) {
         if (Objects.isNull(values) || values.isEmpty()) {
             return Map.of();
@@ -122,6 +110,13 @@ final class DeclaredQueryFields {
         return group;
     }
 
+    /**
+     * 把查询对象中声明的条件和显式条件合并。
+     *
+     * @param query    业务查询对象
+     * @param explicit 调用方显式添加的条件
+     * @return 实际交给仓储的查询条件
+     */
     static List<LambdaCondition> conditions(Query<?> query, List<LambdaCondition> explicit) {
         List<Binding> bindings = BINDINGS.get(query.getClass());
         if (bindings.isEmpty()) {
@@ -139,5 +134,62 @@ final class DeclaredQueryFields {
             }
         }
         return result;
+    }
+
+    /**
+     * 查询字段与其匹配条件的绑定，供声明式查询读取字段值时复用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @EqualsAndHashCode
+    private static final class Binding {
+        /**
+         * 读取查询条件值的反射字段。
+         */
+        private final Field field;
+        /**
+         * 根据字段名称推导的属性和运算符。
+         */
+        private final QueryField predicate;
+
+        /**
+         * 将查询字段与解析出的谓词配对。
+         *
+         * @param field     查询对象中声明条件的字段
+         * @param predicate 字段对应的条件定义
+         */
+        Binding(Field field, QueryField predicate) {
+            this.field = field;
+            this.predicate = predicate;
+        }
+
+        /**
+         * 读取声明条件的查询字段。
+         *
+         * @return 用于从查询对象取值的字段
+         */
+        public Field field() {
+            return field;
+        }
+
+        /**
+         * 读取与字段配对的条件定义。
+         *
+         * @return 字段对应的属性和运算符
+         */
+        public QueryField predicate() {
+            return predicate;
+        }
+
+        /**
+         * 列出查询字段及其对应的谓词。
+         *
+         * @return 字段绑定的可读表示
+         */
+        @Override
+        public String toString() {
+            return "Binding[field=" + field + ", predicate=" + predicate + "]";
+        }
     }
 }

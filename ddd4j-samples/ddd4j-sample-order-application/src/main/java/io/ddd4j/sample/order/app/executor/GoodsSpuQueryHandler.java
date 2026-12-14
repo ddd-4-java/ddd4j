@@ -8,6 +8,9 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 处理租户内商品查询。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RequiredArgsConstructor
 public final class GoodsSpuQueryHandler implements QueryHandler<GoodsSpuQuery, GoodsSpu> {

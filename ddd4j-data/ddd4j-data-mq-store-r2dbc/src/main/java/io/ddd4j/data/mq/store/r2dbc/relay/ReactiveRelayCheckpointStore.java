@@ -20,6 +20,9 @@ import reactor.core.publisher.Mono;
  * 响应式 Relay 的进程外 checkpoint 端口，保存值为下一个待读全局 position。
  *
  * <p>同一 Relay 的多实例互斥或条件写由实现保证，本端口不单独提供分布式锁。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface ReactiveRelayCheckpointStore {
 

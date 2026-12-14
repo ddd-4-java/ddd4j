@@ -35,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>覆盖 export → read 回环：写入数据 → 字节 → 重新读回 → 断言。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ExcelKitTest {
 
@@ -175,6 +176,9 @@ class ExcelKitTest {
 
     /**
      * 将 <code>d</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class DateVO {
         /**

@@ -13,11 +13,13 @@
 本轮验收：
 
 - `./mvnw -o -pl :ddd4j-extension-validation,:ddd4j-auth-datascope,:ddd4j-extension-otel -am clean verify`：
-  12 个项目成功，**897 项测试，0 失败、0 错误、0 跳过**。validation 13 项；其他模块分别为 26、76、591、91、96、4 项。
+  12 个项目成功， **897 项测试，0 失败、0 错误、0 跳过**。validation 13 项；其他模块分别为 26、76、591、91、96、4 项。
 - 删除的测试只针对退役包装的值对象格式、JSON 往返和旧构造器；文件内容、真实 Office、大小、空值、伪造文件、SPI 和权限联动的行为验证保留。
-  Web 四类约束测试迁入 validation，直接导入 Easy4j 注解。首次执行因测试生成 OOXML 缺少 schema 报错，补充 test-only `poi-ooxml-lite` 后完整验收通过。
+  Web 四类约束测试迁入 validation，直接导入 Easy4j 注解。首次执行因测试生成 OOXML 缺少 schema 报错，补充 test-only
+  `poi-ooxml-lite` 后完整验收通过。
 - 检查最终 JAR 仅含 3 个 DataScope 类，不含已删除的 20 个重复类型；旧 Web 模块目录、reactor/BOM 引用已移除。
-- 独立 Java 进程使用 Maven runtime classpath（不含测试类和测试依赖），通过真实 DOCX、XLSX 检测；实际加载的 Easy4j JAR 与组件源码仓库 target 构件 SHA-256 相同。
+- 独立 Java 进程使用 Maven runtime classpath（不含测试类和测试依赖），通过真实 DOCX、XLSX 检测；实际加载的 Easy4j JAR 与组件源码仓库
+  target 构件 SHA-256 相同。
 - 无 record 扫描和检查器 7 项自测通过，修改范围 `git diff --check` 通过。
 - 当前 2.0.x 场景证据已迁移。其他版本线未修改，三线整体 API/结构一致性未验收；不修改校验规则来掩盖其他线尚未迁移的差异。
 - 本次落实直接集成和去重，数据权限默认策略及上游异常原因丢失问题仍是独立待处理项；没有在本轮修改授权行为。
@@ -42,15 +44,15 @@ Easy4j 注解适配器和 DDD4J 服务均调用这一入口。DDD4J 的原公开
 最终 `codegraph status` 显示最新。执行了引擎、上传适配/SPI、常用约束三组精确查询。
 DDD4J 原索引有待同步项，因此其关键迁移位置和消费方结合当前源码核实，没有将旧索引作为验收证据。
 
-| 能力 | 实际归属与调用关系 | 整合决定 |
-|---|---|---|
-| 常用 Bean Validation | `constraints` → 对应 `ConstraintValidator`；手机号使用 libphonenumber，正则使用现有工具/资源 | 直接通过 Easy4j 依赖暴露，不新建同名 DDD4J 校验器 |
-| 上传对象 | `UploadFileAdapters.adapt` 对已有 `UploadFile` 直接返回；其他对象通过 SPI 选择唯一适配器，多个匹配会拒绝 | DDD4J `ValidatableFile` 继承 `UploadFile`，已有实现使用默认方法兼容 |
-| 默认文件对象 | `DefaultUploadFile` 保存元数据与输入流工厂 | `DefaultValidatableFile` 委派该对象 |
-| 文件注解 | `FileNotEmptyValidator` / `FilesNotEmptyValidator` → `FileValidationEngine` | engine 只适配注解与数组，共用公开的文件服务 |
-| 类型检测 | `TikaFileTypeDetector` → `TikaUtil.detectContentMimeType` | 不传客户端文件名参与内容判断；DDD4J 检测器仅限制 Office/PDF 范围 |
-| 内容 SPI | `FileContentCheckStrategy.load` → ServiceLoader → 按扩展名选择 provider，支持通配回退，重复扩展名拒绝 | 默认 DDD4J 服务也执行此策略；旧多规则回调仅作为附加业务适配 |
-| 数据权限 | Easy4j 中没有业务 DataScope 约束 | 保留 DDD4J 专用契约，迁入 validation，不强塞到通用外部库 |
+| 能力                 | 实际归属与调用关系                                                                                       | 整合决定                                                            |
+|----------------------|----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| 常用 Bean Validation | `constraints` → 对应 `ConstraintValidator`；手机号使用 libphonenumber，正则使用现有工具/资源             | 直接通过 Easy4j 依赖暴露，不新建同名 DDD4J 校验器                   |
+| 上传对象             | `UploadFileAdapters.adapt` 对已有 `UploadFile` 直接返回；其他对象通过 SPI 选择唯一适配器，多个匹配会拒绝 | DDD4J `ValidatableFile` 继承 `UploadFile`，已有实现使用默认方法兼容 |
+| 默认文件对象         | `DefaultUploadFile` 保存元数据与输入流工厂                                                               | `DefaultValidatableFile` 委派该对象                                 |
+| 文件注解             | `FileNotEmptyValidator` / `FilesNotEmptyValidator` → `FileValidationEngine`                              | engine 只适配注解与数组，共用公开的文件服务                         |
+| 类型检测             | `TikaFileTypeDetector` → `TikaUtil.detectContentMimeType`                                                | 不传客户端文件名参与内容判断；DDD4J 检测器仅限制 Office/PDF 范围    |
+| 内容 SPI             | `FileContentCheckStrategy.load` → ServiceLoader → 按扩展名选择 provider，支持通配回退，重复扩展名拒绝    | 默认 DDD4J 服务也执行此策略；旧多规则回调仅作为附加业务适配         |
+| 数据权限             | Easy4j 中没有业务 DataScope 约束                                                                         | 保留 DDD4J 专用契约，迁入 validation，不强塞到通用外部库            |
 
 CodeGraph 将部分注解动态调用标为「未找到测试」；实际 Hibernate Validator 测试已执行，
 静态图的未发现不能解释为没有测试，也不能替代运行证据。
@@ -95,11 +97,11 @@ flowchart TD
 
 1. 红灯：新增两项整合测试均因真实目标缺失失败。旧 DDD4J 上传对象不能被 Easy4j 注解接受；
    Easy4j 的 PDF 内容 provider 拒绝标记未进入 DDD4J 流程。日志（`2026-11-24-validation-integration/tdd-red.log`）
-2. 上游 `JAVA_HOME=<Corretto 17.0.21> mvn -o clean install`：**131 项测试，0 失败、0 错误、0 跳过**。
+2. 上游 `JAVA_HOME=<Corretto 17.0.21> mvn -o clean install`： **131 项测试，0 失败、0 错误、0 跳过**。
    保留原 122 项，并增加公共引擎结果、边界、兼容策略、SPI、异常及业务回调测试。
    日志（`2026-11-24-validation-integration/easy4j-clean-install.log`）
-3. DDD4J `./mvnw -o -pl :ddd4j-extension-validation,:ddd4j-auth-datascope,:ddd4j-extension-otel -am clean verify`：
-   **12 个 Maven 项目成功，903 项测试，0 失败、0 错误、0 跳过**。
+3. DDD4J `./mvnw -o -pl :ddd4j-extension-validation,:ddd4j-auth-datascope,:ddd4j-extension-otel -am clean verify`： **12
+   个 Maven 项目成功，903 项测试，0 失败、0 错误、0 跳过**。
    annotation 26、kit 76、core 591、mq-core 91、validation 19、OTel 96、auth-datascope 4。
    Javadoc 严格配置未放宽。日志（`2026-11-24-validation-integration/ddd4j-clean-verify.log`）
 4. `python3 scripts/check_no_records.py` 通过；检查器自测 7 项通过。两仓 `git diff --check` 通过。

@@ -25,6 +25,9 @@ import java.util.Objects;
  *
  * <p>用于轻量业务和兼容迁移场景。具有独立领域语义的聚合应定义专用
  * {@link EntityId} 类型，避免不同聚合的字符串标识被误用。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class StringEntityId implements EntityId {
 

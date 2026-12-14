@@ -17,6 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>覆盖：注册顺序前向执行、失败后按注册逆序补偿、部分失败收敛终态
  * （补偿自身失败不阻断其余补偿）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SagaMustTest {
 

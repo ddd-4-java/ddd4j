@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Covers the retry classification and interrupt contract shared by all three lines.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class EventStoreRetryClassificationParityTest {
 
@@ -86,6 +89,9 @@ class EventStoreRetryClassificationParityTest {
 
     /**
      * 用于触发被测运行时异常分支的测试异常。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class ConstraintViolationException extends RuntimeException {
         /**

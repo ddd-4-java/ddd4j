@@ -1,9 +1,9 @@
 package io.ddd4j.mq;
 
-import java.util.HashMap;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.kit.lang.MapKit;
 import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.event.MQEventSerialization;
 import io.ddd4j.mq.listener.MQListener;
@@ -12,18 +12,17 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
-import io.ddd4j.kit.lang.MapKit;
+import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>MQClientPersistenceContract</code> 在 <code>persist</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQClientPersistenceContractTest {
 
@@ -35,6 +34,11 @@ class MQClientPersistenceContractTest {
         BaseContext.clear();
     }
 
+    /**
+     * 嵌套消费即使处理失败也要恢复调用方的租户。
+     *
+     * @throws Throwable 处理器将消费失败传递给客户端时
+     */
     @Test
     void nestedConsumptionRestoresTheCallingTenantEvenWhenTheInnerHandlerFails() throws Throwable {
         MQClient client = client();
@@ -66,10 +70,13 @@ class MQClientPersistenceContractTest {
         }
     }
 
-    public interface MessageHandler {
-        void handle(MQEvent event) throws Throwable;
-    }
-
+    /**
+     * 将处理方法封装为客户端可以注册的监听器。
+     *
+     * @param handler 执行消息处理的回调
+     * @return 本次订阅使用的监听器描述
+     * @throws NoSuchMethodException 找不到约定的监听方法时
+     */
     private MQListener listener(MessageHandler handler) throws NoSuchMethodException {
         return MQListener.builder().bean(handler).method(MessageHandler.class.getMethod("handle", MQEvent.class))
                 .topic("orders").tags("*").supports(Collections.singletonList("*"))
@@ -198,7 +205,26 @@ class MQClientPersistenceContractTest {
     }
 
     /**
+     * 模拟监听器的消息处理回调，允许处理失败向上传递。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    public interface MessageHandler {
+        /**
+         * 接收订阅消息以观察客户端分发行为。
+         *
+         * @param event 当前用例交给处理器的事件
+         * @throws Throwable 处理器将消费失败传递给客户端时
+         */
+        void handle(MQEvent event) throws Throwable;
+    }
+
+    /**
      * 将 <code>invoked</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Handler {
         /**

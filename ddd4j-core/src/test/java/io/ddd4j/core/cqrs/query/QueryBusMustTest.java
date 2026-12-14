@@ -18,6 +18,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>覆盖：按类型路由返回处理器结果、查询路径无写副作用（重复 ask 读模型不变）、
  * 未知查询类型拒绝。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class QueryBusMustTest {
 
@@ -112,12 +115,18 @@ class QueryBusMustTest {
 
     /**
      * 只读查询对象：订单数统计。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class CountOrdersQuery {
     }
 
     /**
      * 只读查询对象：订单明细。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class FindOrderQuery {
         /**

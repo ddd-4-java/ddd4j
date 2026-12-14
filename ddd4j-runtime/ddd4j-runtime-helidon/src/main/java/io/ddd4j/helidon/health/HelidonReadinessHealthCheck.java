@@ -27,6 +27,9 @@ import java.util.Objects;
 
 /**
  * 将 ddd4j 依赖就绪状态映射到 Helidon MP Readiness。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Readiness
 @ApplicationScoped

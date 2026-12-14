@@ -31,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link MicrometerProjectionMetrics} 测试。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("Quarkus MicrometerProjectionMetrics")
 class MicrometerProjectionMetricsTest {
@@ -64,6 +65,9 @@ class MicrometerProjectionMetricsTest {
 
     /**
      * onRunCompleted 成功场景指标校验用例组。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunCompleted")
@@ -132,6 +136,9 @@ class MicrometerProjectionMetricsTest {
 
     /**
      * onRunFailed 失败场景指标校验用例组。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunFailed")
@@ -170,6 +177,9 @@ class MicrometerProjectionMetricsTest {
 
     /**
      * onRunStarted 默认不产生指标的校验用例组。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("onRunStarted")

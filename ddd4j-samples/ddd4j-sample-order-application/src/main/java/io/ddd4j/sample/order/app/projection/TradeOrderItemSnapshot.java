@@ -9,6 +9,9 @@ import java.time.LocalDateTime;
 
 /**
  * 对外查询的不可变成交快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 @AllArgsConstructor(access = AccessLevel.PRIVATE)

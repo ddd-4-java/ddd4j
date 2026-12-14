@@ -26,6 +26,9 @@ import java.util.Objects;
 
 /**
  * WebFlux 全局错误属性提取（纯 Spring Framework，不依赖 Boot {@code DefaultErrorAttributes}）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Component
 public class GlobalErrorAttributes {

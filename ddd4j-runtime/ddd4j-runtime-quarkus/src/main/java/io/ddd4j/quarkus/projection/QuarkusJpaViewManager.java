@@ -14,8 +14,8 @@
  */
 package io.ddd4j.quarkus.projection;
 
-import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.quarkus.config.QuarkusProjectionConfig;
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ClientProxy;
 import io.quarkus.arc.DefaultBean;

@@ -26,6 +26,9 @@ import java.util.Objects;
  * <p>收敛各 Web 框架适配器（WebMVC/WebFlux/Quarkus/Helidon/Dropwizard/Micronaut）
  * 重复的响应语义：{@link WebError} 到 {@link R} 响应体的转换、服务端错误的判定，
  * 以及 JSON 序列化失败时的兜底响应体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebErrorResponseBuilder {
 
@@ -47,6 +50,8 @@ public final class WebErrorResponseBuilder {
     }
 
     /**
+     * 获取可在多个请求间复用的默认响应构造器。
+     *
      * @return 共享的默认构造器实例（无状态，可安全复用）。
      */
     public static WebErrorResponseBuilder defaults() {
@@ -74,6 +79,8 @@ public final class WebErrorResponseBuilder {
     }
 
     /**
+     * 获取可直接写入响应流的兜底内容。
+     *
      * @return 兜底响应体的 UTF-8 字节，供流式响应直接写出。
      */
     public byte[] fallbackBody() {

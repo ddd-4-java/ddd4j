@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>MQClientInitializationContract</code> 在 <code>producerFailure</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQClientInitializationContractTest {
 
@@ -529,6 +532,9 @@ class MQClientInitializationContractTest {
 
     /**
      * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Handler {
         /**
@@ -542,6 +548,9 @@ class MQClientInitializationContractTest {
 
     /**
      * 实现 <code>MQClient</code>，供测试调用 <code>withProducerFailure()</code>、<code>beforeProducerInit()</code>、<code>beforeConsumerInit()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestClient implements MQClient {
         /**

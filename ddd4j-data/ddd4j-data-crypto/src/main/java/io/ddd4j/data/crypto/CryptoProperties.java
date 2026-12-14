@@ -27,6 +27,7 @@ import lombok.Data;
  * <p>用于配置加密解密方式、对称加密算法、密钥等参数</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class CryptoProperties {

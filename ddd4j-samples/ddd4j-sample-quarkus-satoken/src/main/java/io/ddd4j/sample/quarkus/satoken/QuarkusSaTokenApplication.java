@@ -23,6 +23,7 @@ import io.quarkus.runtime.annotations.QuarkusMain;
  * <p>Quarkus 使用 CDI 容器，ddd4j-runtime-quarkus 在启动期自动注入核心 SPI 到 BaseContext。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusMain
 public class QuarkusSaTokenApplication {

@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
  * <p>根据配置的加密类型，委派对应的加解密策略执行加密、解密和签名操作</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class DefaultCryptoProvider implements CryptoProvider {

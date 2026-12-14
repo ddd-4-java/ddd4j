@@ -25,6 +25,9 @@ import java.util.Optional;
  * 同步 Web 请求的上下文、认证与幂等事务边界。
  *
  * <p>该会话必须在创建它的线程关闭；响应式适配器应使用各自的上下文传播机制。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SynchronousWebRequestSession implements AutoCloseable {
 

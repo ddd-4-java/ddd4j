@@ -11,6 +11,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>attachments.put()</code>、<code>QLExpressExecutionOptions.builder()</code>、<code>options.toNativeOptions()</code> 验证 <code>QLExpressExecutionOptionsContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class QLExpressExecutionOptionsContractTest {
 

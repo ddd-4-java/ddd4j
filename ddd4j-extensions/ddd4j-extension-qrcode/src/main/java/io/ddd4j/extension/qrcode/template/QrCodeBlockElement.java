@@ -16,6 +16,9 @@ package io.ddd4j.extension.qrcode.template;
 
 /**
  * 二维码区域占位元素。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class QrCodeBlockElement extends QrCodeFrameElement {
 
@@ -41,6 +44,9 @@ public final class QrCodeBlockElement extends QrCodeFrameElement {
      * {@link QrCodeBlockElement} 构建器。
      *
      * <p>逐步设置区域坐标、尺寸与层级后构建不可变元素。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Builder {
         /**

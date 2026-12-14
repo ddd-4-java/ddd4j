@@ -7,6 +7,9 @@ import lombok.Getter;
 
 /**
  * 订单和明细已提交的交易事件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class TradeOrderPlaced extends DomainEvent<StringEntityId> {

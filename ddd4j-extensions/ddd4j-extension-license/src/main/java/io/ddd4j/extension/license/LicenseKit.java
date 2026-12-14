@@ -44,6 +44,7 @@ import java.util.Objects;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseKit {
@@ -213,6 +214,8 @@ public class LicenseKit {
     }
 
     /**
+     * 检查当前是否已安装许可证。
+     *
      * @return 证书是否安装成功
      */
     public boolean isInstalled() {
@@ -229,6 +232,8 @@ public class LicenseKit {
     }
 
     /**
+     * 获取 License 配置。
+     *
      * @return License 配置（只读视图）
      */
     public LicenseProperties getProperties() {

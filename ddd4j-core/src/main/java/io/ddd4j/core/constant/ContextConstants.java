@@ -18,9 +18,12 @@ package io.ddd4j.core.constant;
  * 常用上下文对象常量名，本地线程持有
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ContextConstants {
-    /** 当前线程已进入一个独立的 Web 请求作用域。 */
+    /**
+     * 当前线程已进入一个独立的 Web 请求作用域。
+     */
     public static final String WEB_REQUEST = "ddd4j.web.request.active";
 
     /**

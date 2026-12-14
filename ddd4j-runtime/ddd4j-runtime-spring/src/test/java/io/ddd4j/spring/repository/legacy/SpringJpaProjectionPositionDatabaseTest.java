@@ -5,11 +5,7 @@
 package io.ddd4j.spring.repository.legacy;
 
 import io.ddd4j.core.constant.ProjectionConstants;
-import io.ddd4j.core.cqrs.readmodel.DefaultProjectionService;
-import io.ddd4j.core.cqrs.readmodel.EventChunk;
-import io.ddd4j.core.cqrs.readmodel.EventChunkReader;
-import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
-import io.ddd4j.core.cqrs.readmodel.ProjectionView;
+import io.ddd4j.core.cqrs.readmodel.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +21,9 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
  * 通过 <code>data.saveAndFlush()</code>、<code>positions.resetToZero()</code>、<code>databasePosition()</code> 验证 <code>SpringJpaProjectionPositionDatabase</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @SpringBootTest(classes = SpringJpaProjectionPositionTestApp.class, properties = {
         "spring.datasource.url=jdbc:h2:mem:runtimeprojection;DB_CLOSE_DELAY=-1",

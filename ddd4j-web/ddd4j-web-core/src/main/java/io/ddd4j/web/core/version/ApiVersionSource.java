@@ -17,7 +17,9 @@ package io.ddd4j.web.core.version;
 /**
  * API 版本解析结果的来源标识，对应解析优先级的三个层级。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionResolver
+ * @since 2.0.x
  */
 public enum ApiVersionSource {
 

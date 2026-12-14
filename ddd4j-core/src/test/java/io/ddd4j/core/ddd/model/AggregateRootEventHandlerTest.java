@@ -146,6 +146,9 @@ class AggregateRootEventHandlerTest {
      * OrderCreatedEvent/OrderNotifiedEvent 模式）：处理器映射按事件类型做键，
      * 同一聚合内两个处理器共享同一事件类型时注册结果依赖
      * {@link Class#getDeclaredMethods()} 的未定义顺序，故拆分为独立事件类型。</p>
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class Counter extends AggregateRoot<String> {
 
@@ -207,6 +210,9 @@ class AggregateRootEventHandlerTest {
     /**
      * 处理器为 {@code private} 的聚合：验证 apply 与 loadFromHistory 的
      * {@code setAccessible} 路径（javadoc 宣告 private 处理器可用）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class PrivateHandlerCounter extends AggregateRoot<String> {
 
@@ -238,6 +244,9 @@ class AggregateRootEventHandlerTest {
 
     /**
      * 供传输、序列化或处理器分发验证的领域事件样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class IncrementEvent extends DomainEvent<IncrementEvent.CounterId> {
 
@@ -250,6 +259,9 @@ class AggregateRootEventHandlerTest {
 
         /**
          * 为测试聚合提供独立标识的值对象。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 1.0.x
          */
         final static class CounterId implements AggregateRootId {
 
@@ -364,6 +376,9 @@ class AggregateRootEventHandlerTest {
 
     /**
      * 供传输、序列化或处理器分发验证的领域事件样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class CountNotifiedEvent extends DomainEvent<IncrementEvent.CounterId> {
 
@@ -377,6 +392,9 @@ class AggregateRootEventHandlerTest {
 
     /**
      * 未注册处理器的事件样本，用于验证跳过或分发结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class UnhandledEvent extends DomainEvent<IncrementEvent.CounterId> {
 

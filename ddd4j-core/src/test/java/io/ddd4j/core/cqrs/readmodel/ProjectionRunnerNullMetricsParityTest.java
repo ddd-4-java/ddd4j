@@ -9,6 +9,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 通过 <code>mock()</code>、<code>view.getName()</code>、<code>view.getStreamId()</code> 验证 <code>ProjectionRunnerNullMetricsParity</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ProjectionRunnerNullMetricsParityTest {
 

@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>GuiceCommandBus</code> 在<code>commandBus</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GuiceCommandBusTest {
 
@@ -221,18 +224,27 @@ class GuiceCommandBusTest {
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class TestCommand implements Command {
     }
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class AnotherCommand implements Command {
     }
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class UnregisteredCommand implements Command {
     }
@@ -241,6 +253,9 @@ class GuiceCommandBusTest {
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class TestCommandExecutor implements CommandExecutor<TestCommand> {
 
@@ -287,6 +302,9 @@ class GuiceCommandBusTest {
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class AnotherCommandExecutor implements CommandExecutor<AnotherCommand> {
 

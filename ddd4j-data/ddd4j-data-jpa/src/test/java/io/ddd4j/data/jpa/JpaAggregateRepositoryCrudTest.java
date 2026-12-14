@@ -17,6 +17,7 @@ package io.ddd4j.data.jpa;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
+import io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
@@ -43,6 +44,7 @@ import static org.mockito.Mockito.when;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaAggregateRepositoryCrudTest {
 
@@ -160,8 +162,11 @@ class JpaAggregateRepositoryCrudTest {
 
     /**
      * 实现 <code>JpaAggregateRepository</code>，供测试调用 <code>getEntityManager()</code>、<code>callPersistenceProperty()</code>、<code>persistenceProperty()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, Query<Order>, String> {
+    static final class TestRepository extends BaseRepositoryImpl<Order, OrderPO, Query<Order>, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
@@ -210,6 +215,9 @@ class JpaAggregateRepositoryCrudTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
 
@@ -244,6 +252,9 @@ class JpaAggregateRepositoryCrudTest {
 
     /**
      * 持久化层使用的订单测试数据模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderPO {
         /**

@@ -23,6 +23,9 @@ import java.util.Objects;
 
 /**
  * Spring Security UserDetails carrying the framework-neutral ddd4j principal.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthUserDetails extends User {
 

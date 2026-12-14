@@ -99,6 +99,9 @@ public class LotteryKit {
      * 可参与加权随机抽取的元素模型。
      *
      * <p>携带奖励数量、出现权重与每日限额三类信息，由抽取方通过 {@code lottery} 方法定位中奖元素。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @Builder

@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>Instant.parse()</code>、<code>Collections.singletonMap()</code>、<code>JsonMapper.builder()</code> 验证 <code>MQOutboxRecordJsonContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQOutboxRecordJsonContractTest {
 

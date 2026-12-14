@@ -43,6 +43,7 @@ import java.util.function.Supplier;
  * 消除业务代码对 Spring 模块的强依赖，使 Javalin / Quarkus 消费方可用。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class AssertKit {

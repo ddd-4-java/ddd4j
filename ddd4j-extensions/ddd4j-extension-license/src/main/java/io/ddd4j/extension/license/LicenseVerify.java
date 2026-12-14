@@ -31,6 +31,9 @@ import java.util.Objects;
  *
  * <p>安装时使用 JDK KeyStore 中的公钥验证签名，并缓存已验证的许可证内容。
  * 缓存命中仍会检查有效期和机器约束，避免把缓存当成授权旁路。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseVerify {
@@ -120,6 +123,8 @@ public class LicenseVerify {
     }
 
     /**
+     * 检查许可证是否安装成功。
+     *
      * @return 是否安装成功
      */
     public boolean isInstallSuccess() {
@@ -202,6 +207,8 @@ public class LicenseVerify {
     }
 
     /**
+     * 检查验证结果是否已缓存。
+     *
      * @return 是否已有缓存结果
      */
     public boolean isCached() {

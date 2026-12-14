@@ -38,6 +38,7 @@ import java.io.Serializable;
  * @param <Q>  查询参数
  * @param <ID> 主键
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class BaseClientAggregateController<V, Q, ID extends Serializable> {
 

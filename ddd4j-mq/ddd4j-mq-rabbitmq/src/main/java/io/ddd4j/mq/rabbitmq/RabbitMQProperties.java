@@ -26,6 +26,7 @@ import lombok.EqualsAndHashCode;
  * autoAck / persist / retries / username / password / exchange 等），仅声明 RabbitMQ 专属字段。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

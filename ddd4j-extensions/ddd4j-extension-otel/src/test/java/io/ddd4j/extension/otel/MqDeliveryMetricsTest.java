@@ -36,6 +36,9 @@ import static org.mockito.Mockito.*;
  *
  * <p>测试将 Meter 替换为 mock，只验证稳定的指标名、低基数标签和计数值；生产模块
  * 不内置 SDK、exporter 或 Collector。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MqDeliveryMetricsTest {
 

@@ -29,6 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 由 ddd4j-MQ 的 consume 流程根据执行结果决定 ack/nack/requeue。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class TdmqAcknowledgment implements Acknowledgment {

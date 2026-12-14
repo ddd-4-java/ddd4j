@@ -27,6 +27,7 @@ import java.lang.reflect.Method;
  *
  * <p>拦截目标对象的方法调用并打印监听日志，用于插件调用链路的演示与调试。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Slf4j

@@ -28,6 +28,7 @@ import java.util.Map;
  * 通用 PF4J 插件体系请使用 io.github.redacted-legacy-family:pf4j-extension。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface AuthcExtensionPoint extends ExtensionPoint {
 

@@ -27,6 +27,7 @@ import java.util.Objects;
  * 同时被 JAX-RS / Quarkus REST 原生支持。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class UpdateGoodsRequest {
 
@@ -46,6 +47,8 @@ public final class UpdateGoodsRequest {
     private final BigDecimal price;
 
     /**
+     * 收集商品变更请求中的名称和价格。
+     *
      * @param name  新商品名称
      * @param price 新商品价格
      */
@@ -56,6 +59,8 @@ public final class UpdateGoodsRequest {
     }
 
     /**
+     * 获取新商品名称。
+     *
      * @return 新商品名称
      */
     @JsonProperty("name")
@@ -64,6 +69,8 @@ public final class UpdateGoodsRequest {
     }
 
     /**
+     * 获取新商品价格。
+     *
      * @return 新商品价格
      */
     @JsonProperty("price")

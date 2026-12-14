@@ -17,6 +17,9 @@ FOUNDATIONS = {
 def verify_jpa_repositories():
     event = DATA / "ddd4j-data-event-store-jpa/target/classes/io/ddd4j/data"
     base = DATA / "ddd4j-data-jpa/target/classes/io/ddd4j/data"
+    for path in event.rglob("*.class"):
+        if event / "event/store/jpa" not in path.parents:
+            raise SystemExit(f"JPA 事件或投影类位于统一包之外 {path}")
     for retired in ("JpaStore", "JpaProjectionPositionStore", "JpaTransactions"):
         if any(DATA.glob(f"ddd4j-data-*/target/classes/**/{retired}.class")):
             raise SystemExit(f"已退役的 JPA 类型重新出现 {retired}")
@@ -32,31 +35,34 @@ def verify_jpa_repositories():
             repository + "count", repository + "findList", repository + "insertData",
             aggregate + "executeIndependent",
         },
-        "event/store/jpa/repository/JpaStoredEventRepository": {
+        "event/store/jpa/repository/impl/JpaStoredEventRepositoryImpl": {
             package + "jpa/repository/impl/BaseRepositoryImpl.insertData",
             package + "jpa/repository/impl/BaseRepositoryImpl.findDataById",
             "io/ddd4j/core/cqrs/eventstore/EventStoreTenant.current",
             criteria + "filter",
-        },
-        "event/store/jpa/repository/impl/JpaStoredEventRepositoryImpl": {
             "jakarta/persistence/TypedQuery.setLockMode", "jakarta/persistence/TypedQuery.setFlushMode",
             "registerToRegistry",
         },
         "jpa/repository/JpaAggregateRepository": {
-            criteria + "count", criteria + "rows", "jakarta/persistence/EntityTransaction.begin",
+            "jakarta/persistence/EntityTransaction.begin",
             "jakarta/persistence/EntityTransaction.commit", "jakarta/persistence/EntityTransaction.rollback",
+        },
+        "jpa/repository/impl/AbstractJpaAggregateRepository": {
+            criteria + "count", criteria + "rows",
         },
         "jpa/repository/impl/BaseRepositoryImpl": {
             "jakarta/persistence/EntityManager.persist",
         },
-        "projection/jpa/repository/impl/EntityManagerProjectionPositionRepository": {
+        "event/store/jpa/repository/impl/EntityManagerProjectionPositionRepository": {
             "jakarta/persistence/EntityManager.find", "jakarta/persistence/EntityManager.persist",
             "jakarta/persistence/EntityManager.refresh", "jakarta/persistence/EntityManager.remove",
         },
-        "projection/jpa/JpaProjectionCommitter": {
+        "event/store/jpa/JpaProjectionCommitter": {
             aggregate + "requireTransaction",
         },
     }
+    # 直接继承与泛型由 StoredEventEntityMappingTest 反射核对。这里另查生产字节码，
+    # 确保事件入口按接口分派，避免仅在字段上保留接口、运行时强转为默认实现。
     for name, expected in calls.items():
         path = (base if name.startswith("jpa/") else event) / (name + ".class")
         if not path.is_file():
@@ -68,8 +74,13 @@ def verify_jpa_repositories():
         invoked.update(re.findall(r"(?m)^\s*#\d+ REF_invoke\w+ ([^:]+):", bootstrap))
         if expected - invoked:
             raise SystemExit(f"{name} 缺少实际调用 {sorted(expected - invoked)}")
-        if name.endswith("/JpaEventStore") and "jakarta/persistence/EntityManager.createQuery" in invoked:
-            raise SystemExit("JpaEventStore 不得绕过事件仓储直接执行 JPQL")
+        if name.endswith("/JpaEventStore"):
+            if "jakarta/persistence/EntityManager.createQuery" in invoked:
+                raise SystemExit("JpaEventStore 不得绕过事件仓储直接执行 JPQL")
+            dispatched = set(re.findall(r"\binvokeinterface\s+.*// InterfaceMethod ([^:]+):", bytecode))
+            missing = {method for method in expected if method.startswith(repository)} - dispatched
+            if missing:
+                raise SystemExit(f"JpaEventStore 必须通过事件仓储接口调用 {sorted(missing)}")
 
 
 def main():

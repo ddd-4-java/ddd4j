@@ -20,6 +20,9 @@ import java.util.Objects;
 
 /**
  * 自定义函数参数读取工具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class FunctionArguments {
 

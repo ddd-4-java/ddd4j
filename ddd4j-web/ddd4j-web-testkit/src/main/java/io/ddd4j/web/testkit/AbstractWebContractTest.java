@@ -26,6 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 所有 Web 适配器必须通过的响应、鉴权、上下文与幂等契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class AbstractWebContractTest {
 
@@ -39,6 +42,8 @@ public abstract class AbstractWebContractTest {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     /**
+     * 获取待验证的 Web 契约客户端。
+     *
      * @return 待验证的 Web 契约客户端
      */
     protected abstract WebContractClient client();

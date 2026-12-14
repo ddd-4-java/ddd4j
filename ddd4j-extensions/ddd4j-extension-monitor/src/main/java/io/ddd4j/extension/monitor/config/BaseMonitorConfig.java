@@ -27,6 +27,7 @@ import io.ddd4j.extension.monitor.runtime.ApplicationStartReporter;
  * 由上层框架（Spring/Quarkus/Javalin）完成装配与生命周期管理。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class BaseMonitorConfig {
 

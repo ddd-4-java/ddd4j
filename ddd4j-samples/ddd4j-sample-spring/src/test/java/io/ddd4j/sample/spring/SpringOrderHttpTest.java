@@ -1,37 +1,39 @@
 package io.ddd4j.sample.spring;
 
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
+import io.ddd4j.core.ddd.event.NoopDomainEventPublisher;
+import io.ddd4j.sample.order.app.CatalogService;
+import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
+import io.ddd4j.sample.order.client.query.TradeOrderQuery;
 import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
-import org.springframework.context.PayloadApplicationEvent;
+import io.ddd4j.sample.order.domain.model.GoodsSpu;
+import io.ddd4j.sample.order.domain.model.TradeOrder;
+import io.ddd4j.sample.order.infrastructure.CatalogDatabase;
+import io.ddd4j.sample.order.testkit.http.HttpClient;
+import io.ddd4j.sample.order.testkit.http.HttpRequest;
+import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.PayloadApplicationEvent;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
-
-import io.ddd4j.core.ddd.event.NoopDomainEventPublisher;
-import io.ddd4j.sample.order.app.CatalogService;
-import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
-import io.ddd4j.sample.order.client.query.TradeOrderQuery;
-import io.ddd4j.sample.order.domain.model.GoodsSpu;
-import io.ddd4j.sample.order.domain.model.TradeOrder;
-import io.ddd4j.sample.order.infrastructure.CatalogDatabase;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 实际随机端口 MVC/WebFlux 验证默认订单契约及可选能力缺省边界。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class SpringOrderHttpTest {
@@ -58,13 +60,13 @@ class SpringOrderHttpTest {
     /**
      * 读取 <code>response</code> 供当前测试使用。
      *
-     * @param context 当前框架保存请求或运行时状态的上下文
-     * @param tenant  当前请求的数据租户
-     * @param method  发给被测服务的 HTTP 方法
-     * @param path    测试请求的资源路径或待访问文件路径
-     * @param status  当前 HTTP 或业务流程的状态
+     * @param context    当前框架保存请求或运行时状态的上下文
+     * @param tenant     当前请求的数据租户
+     * @param method     发给被测服务的 HTTP 方法
+     * @param path       测试请求的资源路径或待访问文件路径
+     * @param status     当前 HTTP 或业务流程的状态
      * @param paymentKey 支付请求携带的幂等键，留空时省略请求头
-     * @param body    当前请求或响应中要读取的正文
+     * @param body       当前请求或响应中要读取的正文
      * @return 当前测试使用的结果，取自 <code>response</code>
      */
     private static HttpResponse<String> request(ConfigurableApplicationContext context, String tenant, String method,
@@ -181,6 +183,9 @@ class SpringOrderHttpTest {
 
     /**
      * 提供 <code>localeObservation()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @org.springframework.context.annotation.Configuration(proxyBeanMethods = false)
     @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication(type = org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type.REACTIVE)

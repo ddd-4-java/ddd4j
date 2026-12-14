@@ -1,21 +1,35 @@
 package io.ddd4j.data.mq.store.panache;
 
-import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import io.ddd4j.data.mq.store.jpa.JpaMQInboxStore;
-import jakarta.inject.Singleton;
+import io.ddd4j.data.panache.transaction.PanacheTransactions;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import jakarta.persistence.EntityManager;
 
-/** 将去重登记绑定到 Panache 消费业务所在的 JTA 事务。 */
+/**
+ * 将去重登记绑定到 Panache 消费业务所在的 JTA 事务。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Singleton
 public class PanacheMQInboxStore extends JpaMQInboxStore {
 
-    /** @param entityManager Quarkus 管理的事务作用域实体管理器代理 */
+    /**
+     * 绑定与消费业务共用事务的收件箱存储。
+     *
+     * @param entityManager Quarkus 管理的事务作用域实体管理器代理
+     */
     @Inject
     public PanacheMQInboxStore(EntityManager entityManager) {
         super(entityManager);
     }
 
+    /**
+     * 通过 Panache 校验实体管理器已加入当前 JTA 事务。
+     *
+     * @param message 未加入业务事务时的异常提示
+     */
     @Override
     protected void requireBusinessTransaction(String message) {
         PanacheTransactions.requireJoined(entityManager, message);

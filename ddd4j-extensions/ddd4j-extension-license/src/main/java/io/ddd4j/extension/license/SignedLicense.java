@@ -25,6 +25,9 @@ import java.util.Objects;
  *
  * <p>文件内容只包含格式版本、签名算法、Base64 编码的 JSON 负载和签名，
  * 不使用 Java 对象反序列化或 XMLDecoder。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SignedLicense {
 

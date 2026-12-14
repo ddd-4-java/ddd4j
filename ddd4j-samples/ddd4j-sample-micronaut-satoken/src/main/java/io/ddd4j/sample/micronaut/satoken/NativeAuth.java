@@ -20,6 +20,9 @@ import java.util.Objects;
 
 /**
  * 单应用拥有的原生 Sa-Token 会话及权限提供器；关闭恢复前任状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Context
 public final class NativeAuth {
@@ -91,6 +94,7 @@ public final class NativeAuth {
     }
 
     // SDK getter 会分配默认组件，直接读取原始槽位以区分未初始化和外部替换。
+
     /**
      * 读取 Sa-Token DAO 的原始槽位，避免创建默认会话存储。
      *
@@ -139,6 +143,8 @@ public final class NativeAuth {
     }
 
     /**
+     * 校验演示凭证并建立原生会话。
+     *
      * @param username 演示账号
      * @param password 演示密码
      * @return 原生会话令牌

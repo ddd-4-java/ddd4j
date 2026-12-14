@@ -20,14 +20,13 @@ import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
 import io.ddd4j.web.core.error.WebStatusException;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ServiceLoader;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * 将 HTTP 幂等键映射到框架无关的幂等状态机。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebIdempotencyLifecycle {
 
@@ -45,7 +44,9 @@ public final class WebIdempotencyLifecycle {
      */
     private final Duration ttl;
 
-    /** 当前应用声明的业务幂等入口，在创建生命周期时装载一次。 */
+    /**
+     * 当前应用声明的业务幂等入口，在创建生命周期时装载一次。
+     */
     private final List<ApplicationIdempotencyPolicy> applicationPolicies = new ArrayList<>();
 
     /**
@@ -132,6 +133,9 @@ public final class WebIdempotencyLifecycle {
      *
      * <p>请求成功时调用 {@link #complete()} 落库完成；失败时由 {@link #close()}
      * 释放租约，让后续重试可以重新执行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Scope implements AutoCloseable {
 

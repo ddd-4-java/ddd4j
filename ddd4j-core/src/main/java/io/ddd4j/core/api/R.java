@@ -29,6 +29,7 @@ import java.util.Objects;
  *
  * @param <T> 响应数据类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class R<T> implements IR {

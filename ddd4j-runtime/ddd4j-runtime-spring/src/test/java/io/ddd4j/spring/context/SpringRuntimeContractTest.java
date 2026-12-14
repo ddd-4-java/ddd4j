@@ -22,13 +22,11 @@ import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
-import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.Subject;
+import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.core.util.I18nKit;
-import org.springframework.context.support.StaticMessageSource;
-import java.util.Locale;
+import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.runtime.testkit.AbstractRuntimeContractTest;
 import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;
@@ -36,16 +34,24 @@ import io.ddd4j.runtime.testkit.RuntimeFixtures;
 import io.ddd4j.spring.config.SpringCoreConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.context.support.StaticMessageSource;
+
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
 
-    /** 原生 Spring 消息源可直接供静态门面使用，缺少资源时仍保留业务文案。 */
+    /**
+     * 原生 Spring 消息源可直接供静态门面使用，缺少资源时仍保留业务文案。
+     */
     @Test
     void usesTheApplicationMessageSourceWithoutAProviderBean() {
         try (var context = new AnnotationConfigApplicationContext()) {
@@ -59,7 +65,9 @@ class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
         }
     }
 
-    /** 仅声明 Subject Bean 的应用仍能通过静态门面和认证 SPI 获取同一后端。 */
+    /**
+     * 仅声明 Subject Bean 的应用仍能通过静态门面和认证 SPI 获取同一后端。
+     */
     @Test
     void resolvesApplicationSubjectWithoutExplicitProvider() {
         Subject subject = new RuntimeFixtures().subjectProvider().getSubject();
@@ -75,6 +83,9 @@ class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
         }
     }
 
+    /**
+     * 应用未提供主体 Bean 时允许主体缺省。
+     */
     @Test
     void bridgeKeepsSubjectOptionalWhenApplicationProvidesNoBean() {
         var previousSpi = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
@@ -87,12 +98,16 @@ class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
         }
     }
 
+    /**
+     * 桥接组件关闭后恢复原有主体及主体数据提供器。
+     */
     @Test
     void bridgeRestoresLegacySubjectAndDataProvidersOnClose() {
         SubjectProvider previousSubject = SubjectKit.subjectProvider;
         SubjectDataProvider previousData = SubjectKit.dataProvider;
         SubjectProvider applicationSubject = new RuntimeFixtures().subjectProvider();
-        SubjectDataProvider applicationData = new SubjectDataProvider() { };
+        SubjectDataProvider applicationData = new SubjectDataProvider() {
+        };
 
         try (var context = new AnnotationConfigApplicationContext()) {
             context.registerBean(SpringContextBridge.class);

@@ -63,22 +63,28 @@ class ProjectionSpringModuleIndependenceTest {
                             "lombok.."
                     );
 
-    /** 条件提交适配器需要 JPA 工厂以取得与当前 Spring 事务绑定的实体管理器。 */
+    /**
+     * 条件提交适配器需要 JPA 工厂以取得与当前 Spring 事务绑定的实体管理器。
+     */
     @ArchTest
     static final ArchRule projection_committer_dependencies = classes().that()
             .haveFullyQualifiedName("io.ddd4j.spring.projection.SpringProjectionCommitter")
             .should().onlyDependOnClassesThat(Predicates.resideInAnyPackage(
-                    "io.ddd4j..", "java..", "org.springframework..", "lombok..")
+                            "io.ddd4j..", "java..", "org.springframework..", "lombok..")
                     .or(Predicates.equivalentTo(EntityManagerFactory.class)));
 
-    /** 指标适配器可以访问 Micrometer 的仪表 API。 */
+    /**
+     * 指标适配器可以访问 Micrometer 的仪表 API。
+     */
     @ArchTest
     static final ArchRule metrics_dependencies = classes().that()
             .haveFullyQualifiedName("io.ddd4j.spring.projection.MicrometerProjectionMetrics")
             .should().onlyDependOnClassesThat().resideInAnyPackage(
                     "io.ddd4j..", "java..", "org.springframework..", "lombok..", "io.micrometer.core.instrument..");
 
-    /** 旧版视图管理器和调度器通过 SLF4J 记录生命周期。 */
+    /**
+     * 旧版视图管理器和调度器通过 SLF4J 记录生命周期。
+     */
     @ArchTest
     static final ArchRule legacy_view_dependencies = classes().that()
             .haveFullyQualifiedName("io.ddd4j.spring.projection.SpringJpaViewManager").or()

@@ -8,6 +8,9 @@ import jakarta.inject.Singleton;
 
 /**
  * 当前样例只装配本应用原生认证。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class OrderBeans {

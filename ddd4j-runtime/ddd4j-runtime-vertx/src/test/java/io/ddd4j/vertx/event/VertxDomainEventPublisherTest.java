@@ -26,6 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 验证 <code>VertxDomainEventPublisher</code> 在<code>shouldPublishLocalEvent</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class VertxDomainEventPublisherTest {
 
@@ -57,6 +60,9 @@ class VertxDomainEventPublisherTest {
 
     /**
      * 将 <code>name</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class LocalEvent {
         /**

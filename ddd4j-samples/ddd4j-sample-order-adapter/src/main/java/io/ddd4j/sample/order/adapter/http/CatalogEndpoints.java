@@ -5,6 +5,9 @@ import io.ddd4j.kit.lang.StrKit;
 
 /**
  * 商品交易 HTTP 适配器使用的四个用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface CatalogEndpoints {
     /**
@@ -50,9 +53,9 @@ public interface CatalogEndpoints {
      * 校验支付请求头，再交给当前入口的命令总线。相同租户、订单与实付金额的重试复用支付结果。
      *
      * @param idempotencyKey 客户端为同一次支付重试提供的非空请求键
-     * @param tenant 租户编号
-     * @param orderNo 租户内订单编号
-     * @param body 含实付金额的请求正文
+     * @param tenant         租户编号
+     * @param orderNo        租户内订单编号
+     * @param body           含实付金额的请求正文
      * @return 缺少请求键时返回 400，否则返回支付确认结果
      */
     default Reply confirmPayment(String idempotencyKey, String tenant, String orderNo, String body) {

@@ -20,6 +20,7 @@ import lombok.Data;
  * 文本消息体。was {@code TextVO}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class Text {

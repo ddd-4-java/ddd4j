@@ -35,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 使用 {@code @TempDir}，可在 macOS / Linux 直接跑通（不再写死 Windows 路径）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class LicenseKitTest {
 

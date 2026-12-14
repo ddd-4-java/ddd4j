@@ -28,6 +28,7 @@ import java.util.Set;
  * 基于 JVM 与网卡信息的默认机器信息采集策略。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class DefaultLicenseMachineInfoProvider implements LicenseMachineInfoProvider {
@@ -137,6 +138,9 @@ public final class DefaultLicenseMachineInfoProvider implements LicenseMachineIn
 
     /**
      * 表示读取许可绑定所需网络接口信息的回调。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     private interface NetworkInterfaceConsumer {

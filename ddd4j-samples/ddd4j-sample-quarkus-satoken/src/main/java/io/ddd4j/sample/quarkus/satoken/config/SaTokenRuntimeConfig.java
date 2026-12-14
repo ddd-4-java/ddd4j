@@ -18,6 +18,9 @@ import java.util.Objects;
 
 /**
  * 装配原生会话和权限，并在退出时恢复本样例仍占有的组件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class SaTokenRuntimeConfig {
@@ -70,6 +73,7 @@ public class SaTokenRuntimeConfig {
     }
 
     // 1.45.0 的公开 getter 会初始化组件，按原值保存或比较可空槽位。
+
     /**
      * 读取已安装的原生权限组件，保留尚未安装的状态。
      *

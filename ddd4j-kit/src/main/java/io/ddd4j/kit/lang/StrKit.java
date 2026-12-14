@@ -25,6 +25,7 @@ import java.util.*;
  * 字符串工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class StrKit extends StrUtil {

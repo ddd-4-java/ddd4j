@@ -27,6 +27,9 @@ import java.util.Objects;
  * QLExpress 单次执行选项。
  *
  * <p>默认开启编译缓存，并设置 3 秒超时和 10000 的数组长度上限。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Builder(toBuilder = true)

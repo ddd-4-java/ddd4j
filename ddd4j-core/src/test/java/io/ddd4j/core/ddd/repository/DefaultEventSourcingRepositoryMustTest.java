@@ -25,6 +25,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link DefaultEventSourcingRepository} 行为契约测试（规格：{@code event-sourcing-repository}）。
  *
  * <p>覆盖：add/update 的 append 追加语义、replay 重放重建、乐观并发冲突拒绝。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultEventSourcingRepositoryMustTest {
 
@@ -274,6 +277,9 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 测试聚合根标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestOrderId implements AggregateRootId, Serializable {
 
@@ -352,6 +358,9 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 测试聚合根：create → rename → archive 三个业务动作各产生一个事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestOrder extends AggregateRoot<String> {
 
@@ -391,12 +400,20 @@ class DefaultEventSourcingRepositoryMustTest {
 
         /**
          * 按领域标识相等，验证仓储不会把不同加载实例的版本合并。
+         *
+         * @param other 用于比较的对象
+         * @return 标识值相同时为 {@code true}
          */
         @Override
         public boolean equals(Object other) {
             return this == other || (other instanceof TestOrder && Objects.equals(id, ((TestOrder) other).id));
         }
 
+        /**
+         * 根据标识值计算哈希码。
+         *
+         * @return 与标识相等规则一致的哈希值
+         */
         @Override
         public int hashCode() {
             return Objects.hashCode(id);
@@ -466,6 +483,9 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 事件样例：订单已创建。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderCreated extends DomainEvent<TestOrderId> {
 
@@ -488,6 +508,9 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 事件样例：订单已重命名。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderRenamed extends DomainEvent<TestOrderId> {
 
@@ -535,6 +558,9 @@ class DefaultEventSourcingRepositoryMustTest {
 
     /**
      * 事件样例：订单已归档。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OrderArchived extends DomainEvent<TestOrderId> {
 

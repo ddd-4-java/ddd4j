@@ -18,6 +18,9 @@ import java.util.List;
 
 /**
  * ddd4j 提供的无状态内置函数集合。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class BuiltInFunctions {
 

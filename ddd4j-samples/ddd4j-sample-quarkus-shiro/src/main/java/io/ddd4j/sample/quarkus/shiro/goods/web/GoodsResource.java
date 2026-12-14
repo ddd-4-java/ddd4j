@@ -34,6 +34,7 @@ import java.util.List;
  * 商品 JAX-RS 资源（读写 HTTP 入口）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 

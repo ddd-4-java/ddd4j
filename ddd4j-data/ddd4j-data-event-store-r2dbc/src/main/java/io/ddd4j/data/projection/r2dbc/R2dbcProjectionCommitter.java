@@ -28,11 +28,20 @@ import java.util.function.Function;
  *
  * <p>视图回调收到当前事务连接，必须使用该连接更新关系型视图。旧位置已推进时不执行
  * 回调；回调后条件更新失败时抛出并发异常并回滚视图和检查点。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class R2dbcProjectionCommitter {
 
+    /**
+     * 区分尚未建立的检查点与合法起始位置的哨兵值。
+     */
     private static final long MISSING_POSITION = -1L;
 
+    /**
+     * 为每次独立事务提供连接的工厂。
+     */
     private final ConnectionFactory connectionFactory;
 
     /**
@@ -78,19 +87,43 @@ public final class R2dbcProjectionCommitter {
                 this::rollbackAndClose);
     }
 
+    /**
+     * 检查当前检查点与批次起点是否一致。
+     *
+     * @param current          已读出的检查点位置，缺失时使用内部哨兵值
+     * @param expectedPosition 本批次开始时的期望位置
+     * @return 检查点已偏移或缺失且批次并非从零开始时为 {@code true}
+     */
     private boolean superseded(long current, long expectedPosition) {
         return current == MISSING_POSITION ? expectedPosition != 0L : current != expectedPosition;
     }
 
+    /**
+     * 在投影事务内读取流的下一个事件号。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param streamId   投影流标识
+     * @return 已保存的位置，缺少记录时返回内部哨兵值
+     */
     private Mono<Long> readPosition(Connection connection, String streamId) {
         return Mono.from(connection.createStatement(
-                        "select next_event_number from ddd4j_projection_position where stream_id=$1")
-                .bind(0, streamId)
-                .execute())
+                                "select next_event_number from ddd4j_projection_position where stream_id=$1")
+                        .bind(0, streamId)
+                        .execute())
                 .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, Long.class))))
                 .defaultIfEmpty(MISSING_POSITION);
     }
 
+    /**
+     * 依据读取到的位置创建检查点或按期望位置条件更新。
+     *
+     * @param connection       本次操作使用的数据库连接
+     * @param streamId         投影流标识
+     * @param expectedPosition 本批次开始时的期望位置
+     * @param nextPosition     提交成功后下一个待读位置
+     * @param current          已读出的检查点位置，缺失时使用内部哨兵值
+     * @return 检查点写入的完成或失败信号
+     */
     private Mono<Void> advance(Connection connection, String streamId, long expectedPosition,
                                long nextPosition, long current) {
         if (current == MISSING_POSITION) {
@@ -112,12 +145,26 @@ public final class R2dbcProjectionCommitter {
                 });
     }
 
+    /**
+     * 绑定参数并执行一条更新语句。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @param sql        要执行的参数化语句
+     * @param binder     负责绑定语句参数的回调
+     * @return 数据库报告的影响行数
+     */
     private Mono<Long> execute(Connection connection, String sql,
                                Function<io.r2dbc.spi.Statement, io.r2dbc.spi.Statement> binder) {
         return Mono.from(binder.apply(connection.createStatement(sql)).execute())
                 .flatMap(result -> Mono.from(result.getRowsUpdated()));
     }
 
+    /**
+     * 回滚失败或取消的事务并释放连接。
+     *
+     * @param connection 本次操作使用的数据库连接
+     * @return 回滚和释放连接的终止信号
+     */
     private Mono<Void> rollbackAndClose(Connection connection) {
         return Mono.defer(() -> Mono.from(connection.rollbackTransaction()))
                 .onErrorResume(ignored -> Mono.empty())

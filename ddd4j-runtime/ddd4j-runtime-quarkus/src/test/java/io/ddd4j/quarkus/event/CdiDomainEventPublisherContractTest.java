@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 三线共同的 CDI 领域事件分派契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CdiDomainEventPublisherContractTest {
 

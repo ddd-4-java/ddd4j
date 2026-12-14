@@ -25,6 +25,7 @@ import java.util.Locale;
  * <p>用于 Spring MVC 参数绑定中 {@link LocalTime} 类型的字符串解析与打印。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class LocalTimeFormatter implements Formatter<LocalTime> {
     /**

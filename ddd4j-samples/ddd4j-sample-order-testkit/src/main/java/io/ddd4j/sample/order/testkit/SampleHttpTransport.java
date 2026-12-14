@@ -12,14 +12,21 @@ import java.util.concurrent.ExecutionException;
 
 /**
  * 使用 Apache HttpClient 的 三条版本线共用的样例 HTTP 传输。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SampleHttpTransport {
 
-    /** 限制工具类实例化。 */
+    /**
+     * 限制工具类实例化。
+     */
     private SampleHttpTransport() {
     }
 
     /**
+     * 向示例服务发送 HTTP 请求并读取响应。
+     *
      * @param url        服务地址与请求路径
      * @param method     HTTP 方法
      * @param headers    驱动的缺省请求头
@@ -57,17 +64,25 @@ public final class SampleHttpTransport {
 
     /**
      * 实际 HTTP 响应的状态与正文。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Response {
-        /** HTTP 响应状态码。 */
+        /**
+         * HTTP 响应状态码。
+         */
         private final int statusCode;
-        /** HTTP 响应正文。 */
+        /**
+         * HTTP 响应正文。
+         */
         private final String body;
 
         /**
          * 保存测试客户端接收到的状态码与响应正文。
+         *
          * @param statusCode HTTP 响应状态码
-         * @param body HTTP 响应正文
+         * @param body       HTTP 响应正文
          */
         private Response(int statusCode, String body) {
             this.statusCode = statusCode;
@@ -75,6 +90,8 @@ public final class SampleHttpTransport {
         }
 
         /**
+         * 获取 HTTP 响应状态码。
+         *
          * @return HTTP 响应状态码
          */
         public int statusCode() {
@@ -82,6 +99,8 @@ public final class SampleHttpTransport {
         }
 
         /**
+         * 按响应字符集解码 HTTP 正文。
+         *
          * @return 按响应声明字符集解码的正文，缺省 UTF-8
          */
         public String body() {

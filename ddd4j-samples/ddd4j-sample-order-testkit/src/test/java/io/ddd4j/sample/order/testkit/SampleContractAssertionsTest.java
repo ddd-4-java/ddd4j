@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 控制夹具验证共用断言的检错能力；不是 HTTP、原生认证引擎或平台验收。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleContractAssertionsTest {
     /**
@@ -182,6 +185,9 @@ class SampleContractAssertionsTest {
 
     /**
      * 模拟登录会话和请求边界的可替换鉴权测试驱动。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class AuthDriver implements AuthSampleDriver {
         /**

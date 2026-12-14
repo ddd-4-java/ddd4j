@@ -41,69 +41,23 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 /**
  * 验证订单业务与 Outbox 写入处于同一事务，并保持旧本地事件发布行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ReliableCatalogServiceTest {
 
-    @Test
-    void shouldWriteOrderAndIntegrationEventInsideSameTransaction() {
-        AtomicBoolean active = new AtomicBoolean();
-        AtomicBoolean committed = new AtomicBoolean();
-        TradeSession.Transactions transactions = transactions(active, committed, new AtomicBoolean());
-        ReliableEventWriter writer = Mockito.mock(ReliableEventWriter.class);
-        Mockito.when(writer.append(any(), anyString(), any())).thenAnswer(invocation -> {
-            assertThat(active).isTrue();
-            return PublishResult.STORED_FOR_RETRY;
-        });
-        DomainEventPublisher publisher = Mockito.mock(DomainEventPublisher.class);
-        CatalogService service = new CatalogService(transactions, publisher,
-                Clock.fixed(Instant.parse("2026-12-02T10:00:00Z"), ZoneOffset.UTC),
-                writer, new TradeOrderIntegrationEventMapper(), "catalog.orders");
-
-        TradeOrder order = service.place(command());
-
-        assertThat(order.getOrderNo()).isEqualTo("O-1");
-        assertThat(committed).isTrue();
-        assertThat(active).isFalse();
-        ArgumentCaptor<IntegrationEventEnvelope> captor = ArgumentCaptor.forClass(IntegrationEventEnvelope.class);
-        verify(writer).append(captor.capture(), eq("catalog.orders"), eq(Instant.parse("2026-12-02T10:00:00Z")));
-        IntegrationEventEnvelope event = captor.getValue();
-        assertThat(event.eventType()).isEqualTo("catalog.trade-order-placed");
-        assertThat(event.schemaVersion()).isEqualTo(1);
-        assertThat(event.aggregateType()).isEqualTo("TradeOrder");
-        assertThat(event.aggregateId()).isEqualTo("O-1");
-        assertThat(event.tenantId()).isEqualTo("tenant-a");
-        assertThat(event.payload().path("grossAmountCent").asLong()).isEqualTo(1250L);
-        verify(publisher).publish(any(TradeOrderPlaced.class));
-    }
-
-    @Test
-    void outboxFailureMustAbortBusinessTransactionWithoutPublishingSuccess() {
-        AtomicBoolean active = new AtomicBoolean();
-        AtomicBoolean rolledBack = new AtomicBoolean();
-        TradeSession.Transactions transactions = transactions(active, new AtomicBoolean(), rolledBack);
-        ReliableEventWriter writer = Mockito.mock(ReliableEventWriter.class);
-        Mockito.when(writer.append(any(), anyString(), any()))
-                .thenThrow(new IllegalStateException("outbox failed"));
-        DomainEventPublisher publisher = Mockito.mock(DomainEventPublisher.class);
-        CatalogService service = new CatalogService(transactions, publisher, Clock.systemUTC(),
-                writer, new TradeOrderIntegrationEventMapper(), "catalog.orders");
-
-        assertThatThrownBy(() -> service.place(command()))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("outbox failed");
-        assertThat(rolledBack).isTrue();
-        assertThat(active).isFalse();
-        verify(publisher, never()).publish(any(TradeOrderPlaced.class));
-    }
-
+    /**
+     * 创建可触发订单和集成事件写入的下单命令。
+     *
+     * @return 本轮交易的下单参数
+     */
     private static PlaceTradeOrderCmd command() {
         PlaceTradeOrderCmd command = new PlaceTradeOrderCmd();
         command.setTenantId("tenant-a");
@@ -116,8 +70,16 @@ class ReliableCatalogServiceTest {
         return command;
     }
 
+    /**
+     * 通过可观察的状态模拟交易的提交与回滚。
+     *
+     * @param active     标记模拟事务是否处于活动状态
+     * @param committed  记录交易是否已经提交
+     * @param rolledBack 记录交易是否已经回滚
+     * @return 记录事务生命周期的交易接口
+     */
     private static TradeSession.Transactions transactions(AtomicBoolean active, AtomicBoolean committed,
-                                                           AtomicBoolean rolledBack) {
+                                                          AtomicBoolean rolledBack) {
         TradeSession session = session();
         return new TradeSession.Transactions() {
             @Override
@@ -137,6 +99,11 @@ class ReliableCatalogServiceTest {
         };
     }
 
+    /**
+     * 绑定订单处理所需的仓储和事务资源。
+     *
+     * @return 当前订单业务会话
+     */
     private static TradeSession session() {
         GoodsSpuRepository goods = new GoodsSpuRepository() {
             @Override
@@ -191,6 +158,64 @@ class ReliableCatalogServiceTest {
                 return orders;
             }
         };
+    }
+
+    /**
+     * 订单与集成事件登记在同一事务中。
+     */
+    @Test
+    void shouldWriteOrderAndIntegrationEventInsideSameTransaction() {
+        AtomicBoolean active = new AtomicBoolean();
+        AtomicBoolean committed = new AtomicBoolean();
+        TradeSession.Transactions transactions = transactions(active, committed, new AtomicBoolean());
+        ReliableEventWriter writer = Mockito.mock(ReliableEventWriter.class);
+        Mockito.when(writer.append(any(), anyString(), any())).thenAnswer(invocation -> {
+            assertThat(active).isTrue();
+            return PublishResult.STORED_FOR_RETRY;
+        });
+        DomainEventPublisher publisher = Mockito.mock(DomainEventPublisher.class);
+        CatalogService service = new CatalogService(transactions, publisher,
+                Clock.fixed(Instant.parse("2026-12-02T10:00:00Z"), ZoneOffset.UTC),
+                writer, new TradeOrderIntegrationEventMapper(), "catalog.orders");
+
+        TradeOrder order = service.place(command());
+
+        assertThat(order.getOrderNo()).isEqualTo("O-1");
+        assertThat(committed).isTrue();
+        assertThat(active).isFalse();
+        ArgumentCaptor<IntegrationEventEnvelope> captor = ArgumentCaptor.forClass(IntegrationEventEnvelope.class);
+        verify(writer).append(captor.capture(), eq("catalog.orders"), eq(Instant.parse("2026-12-02T10:00:00Z")));
+        IntegrationEventEnvelope event = captor.getValue();
+        assertThat(event.eventType()).isEqualTo("catalog.trade-order-placed");
+        assertThat(event.schemaVersion()).isEqualTo(1);
+        assertThat(event.aggregateType()).isEqualTo("TradeOrder");
+        assertThat(event.aggregateId()).isEqualTo("O-1");
+        assertThat(event.tenantId()).isEqualTo("tenant-a");
+        assertThat(event.payload().path("grossAmountCent").asLong()).isEqualTo(1250L);
+        verify(publisher).publish(any(TradeOrderPlaced.class));
+    }
+
+    /**
+     * 发件箱失败时撤销业务事务并阻止成功通知。
+     */
+    @Test
+    void outboxFailureMustAbortBusinessTransactionWithoutPublishingSuccess() {
+        AtomicBoolean active = new AtomicBoolean();
+        AtomicBoolean rolledBack = new AtomicBoolean();
+        TradeSession.Transactions transactions = transactions(active, new AtomicBoolean(), rolledBack);
+        ReliableEventWriter writer = Mockito.mock(ReliableEventWriter.class);
+        Mockito.when(writer.append(any(), anyString(), any()))
+                .thenThrow(new IllegalStateException("outbox failed"));
+        DomainEventPublisher publisher = Mockito.mock(DomainEventPublisher.class);
+        CatalogService service = new CatalogService(transactions, publisher, Clock.systemUTC(),
+                writer, new TradeOrderIntegrationEventMapper(), "catalog.orders");
+
+        assertThatThrownBy(() -> service.place(command()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("outbox failed");
+        assertThat(rolledBack).isTrue();
+        assertThat(active).isFalse();
+        verify(publisher, never()).publish(any(TradeOrderPlaced.class));
     }
 
 }

@@ -33,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class LicenseCache {

@@ -26,10 +26,17 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
-/** 验证 Quarkus 重复发送生命周期事件时仍能归还全局服务。 */
+/**
+ * 验证 Quarkus 重复发送生命周期事件时仍能归还全局服务。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class DddInitializerLifecycleTest {
 
-    /** 启动通知可重复，首次启动前的提供器必须在停止时恢复。 */
+    /**
+     * 启动通知可重复，首次启动前的提供器必须在停止时恢复。
+     */
     @Test
     void restoresOriginalProvidersAfterRepeatedStart() {
         SubjectProvider beforeSubject = SubjectKit.subjectProvider;
@@ -54,6 +61,7 @@ class DddInitializerLifecycleTest {
 
     /**
      * CDI 容器销毁时也必须能找到两个清理回调。
+     *
      * @throws NoSuchMethodException 生命周期回调缺失
      */
     @Test

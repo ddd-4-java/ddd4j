@@ -34,6 +34,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>Ddd4jVertxContext</code> 在<code>request</code>、<code>subject</code>、<code>executeBlockingRunsTask</code>、<code>executeBlockingFails</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class Ddd4jVertxContextTest {

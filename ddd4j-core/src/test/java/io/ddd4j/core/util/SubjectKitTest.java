@@ -30,6 +30,7 @@ import static org.mockito.Mockito.*;
  * Tests for {@link SubjectKit} facade.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SubjectKitTest {
 
@@ -209,6 +210,9 @@ class SubjectKitTest {
 
     /**
      * 用于测试身份映射是否保留自定义主体类型的认证对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class CustomPrincipal extends AuthPrincipal {
     }

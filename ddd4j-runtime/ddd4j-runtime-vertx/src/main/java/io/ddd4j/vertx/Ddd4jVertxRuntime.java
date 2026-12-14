@@ -27,16 +27,16 @@ import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
+import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.memory.InMemorySubject;
 import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
-import io.ddd4j.vertx.i18n.VertxI18nProvider;
-import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKitRegistrationScope;
 import io.ddd4j.vertx.command.VertxCommandBus;
+import io.ddd4j.vertx.event.VertxDomainEventPublisher;
+import io.ddd4j.vertx.i18n.VertxI18nProvider;
+import io.ddd4j.vertx.i18n.VertxI18nRegistration;
 import io.ddd4j.vertx.projection.VertxProjectionFactory;
 import io.ddd4j.vertx.projection.VertxProjectionViewManager;
-import io.ddd4j.vertx.event.VertxDomainEventPublisher;
-import io.ddd4j.vertx.i18n.VertxI18nRegistration;
 import io.ddd4j.vertx.subject.VertxSubjectProvider;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
@@ -46,6 +46,9 @@ import java.util.concurrent.Callable;
 
 /**
  * Vert.x 显式运行时。调用方拥有 Vertx 实例，本类不会代为关闭它。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jVertxRuntime implements AutoCloseable {
 
@@ -183,6 +186,8 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
     }
 
     /**
+     * 获取按需装配的投影管理器。
+     *
      * @return 显式启用时的唯一管理器；基础模式为空
      */
     public Optional<VertxProjectionViewManager> projectionManager() {

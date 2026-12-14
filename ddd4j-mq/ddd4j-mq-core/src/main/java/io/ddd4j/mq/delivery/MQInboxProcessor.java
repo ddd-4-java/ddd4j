@@ -26,6 +26,9 @@ import java.util.function.Consumer;
  *
  * <p>调用此类的方法与业务处理器必须由同一个事务拦截器包裹：首次记录和业务写入一起提交，
  * 处理器抛异常时一起回滚，重复消息则不再执行业务处理但仍应由调用方 ACK。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class MQInboxProcessor {

@@ -17,17 +17,26 @@ package io.ddd4j.spring.subject;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
-import java.util.Objects;
 import org.springframework.beans.factory.ObjectProvider;
 
-/** 按请求选择 Spring 的认证主体。 */
+import java.util.Objects;
+
+/**
+ * 按请求选择 Spring 的认证主体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public class SpringSubjectProvider implements SubjectProvider {
 
-    /** 在每次调用时解析应用绑定的主体，支持请求作用域。 */
+    /**
+     * 在每次调用时解析应用绑定的主体，支持请求作用域。
+     */
     private final ObjectProvider<Subject> subjects;
 
     /**
      * 创建Spring 的请求主体提供者。
+     *
      * @param subjects 应用容器的主体查找入口
      */
     public SpringSubjectProvider(ObjectProvider<Subject> subjects) {
@@ -36,6 +45,7 @@ public class SpringSubjectProvider implements SubjectProvider {
 
     /**
      * 优先返回当前请求已认证的主体，其次解析运行时配置的后端。
+     *
      * @return 用于本次调用的主体
      */
     @Override

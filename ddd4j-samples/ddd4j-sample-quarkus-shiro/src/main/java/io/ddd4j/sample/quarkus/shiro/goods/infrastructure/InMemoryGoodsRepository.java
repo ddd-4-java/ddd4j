@@ -40,6 +40,7 @@ import java.util.stream.Collectors;
  * <p>Quarkus 下用 {@link ApplicationScoped} 取代 Spring 的 {@code @Repository} / {@code @Component}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class InMemoryGoodsRepository implements GoodsRepository, Repository<Goods, Long> {

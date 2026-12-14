@@ -21,6 +21,9 @@ import java.util.Objects;
 
 /**
  * 聚合根的单调版本号。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class AggregateVersion implements Serializable {
 

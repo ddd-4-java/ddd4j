@@ -26,6 +26,9 @@ import java.util.Objects;
 
 /**
  * Micronaut Web 适配配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @ConfigurationProperties("ddd4j.web")

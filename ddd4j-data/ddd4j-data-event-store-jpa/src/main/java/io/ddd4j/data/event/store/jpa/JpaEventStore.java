@@ -15,13 +15,11 @@
 package io.ddd4j.data.event.store.jpa;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
-import io.ddd4j.core.cqrs.eventstore.EventStore;
-import io.ddd4j.core.cqrs.eventstore.EventStoreTenant;
-import io.ddd4j.core.cqrs.eventstore.StoredAggregateId;
-import io.ddd4j.core.cqrs.eventstore.StoredEvent;
+import io.ddd4j.core.cqrs.eventstore.*;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
-import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.core.ddd.event.AggregateRootId;
+import io.ddd4j.core.ddd.event.DomainEvent;
+import io.ddd4j.core.ddd.event.EventId;
 import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
 import io.ddd4j.data.event.store.jpa.query.StoredEventQuery;
@@ -61,7 +59,9 @@ import java.util.function.Supplier;
  */
 public class JpaEventStore implements EventStore {
 
-    /** 宿主提供并负责关闭的实体管理器。 */
+    /**
+     * 宿主提供并负责关闭的实体管理器。
+     */
     protected final EntityManager entityManager;
 
     /**
@@ -475,6 +475,9 @@ public class JpaEventStore implements EventStore {
 
     /**
      * 标识 JPA 事件存储使用独立事务、调用方事务或托管事务的方式。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
      */
     private enum TransactionMode {
         /**

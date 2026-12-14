@@ -13,6 +13,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * MQ客户端的线程安全启动状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQStartupStatus {
 
@@ -130,6 +133,9 @@ public final class MQStartupStatus {
 
     /**
      * 不可变启动状态快照。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Snapshot {
         /**

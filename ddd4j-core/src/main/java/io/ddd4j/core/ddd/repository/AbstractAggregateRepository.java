@@ -15,23 +15,19 @@ import java.util.Objects;
 /**
  * 关系仓储共用的类型与注册逻辑。构造时只解析类型，资源绑定完成后由适配器发起注册。
  *
- * @param <M> 领域聚合
- * @param <P> 持久化对象
- * @param <Q> 默认查询
+ * @param <M>  领域聚合
+ * @param <P>  持久化对象
+ * @param <Q>  默认查询
  * @param <ID> 聚合标识
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P, Q extends Query<M>,
         ID extends Serializable> implements DomainObjectMapper<M, P> {
 
-    /** 只有宿主管理的同步仓储允许作为全局实例。 */
-    protected enum Scope {
-        /** 由宿主管理，可通过全局注册表查找仓储实例。 */
-        GLOBAL,
-        /** 只登记类型，实例由当前事务或响应式订阅提供。 */
-        SCOPED
-    }
-
-    // 只缓存类型，不能让缓存持有某次请求的租户、连接或 Mapper。
+    /**
+     * 按仓储实现类缓存的泛型实参。
+     */
     private static final ClassValue<Class<?>[]> TYPES = new ClassValue<Class<?>[]>() {
         @Override
         protected Class<?>[] computeValue(@NonNull Class<?> repositoryType) {
@@ -49,22 +45,39 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
         }
     };
 
-    /** 领域聚合类型。 */
+    // 只缓存类型，不能让缓存持有某次请求的租户、连接或 Mapper。
+    /**
+     * 领域聚合类型。
+     */
     protected final Class<M> modelClass;
-    /** 持久化对象类型。 */
+    /**
+     * 持久化对象类型。
+     */
     protected final Class<P> persistenceObjectClass;
-    /** 默认查询类型。 */
+    /**
+     * 默认查询类型。
+     */
     protected final Class<Q> queryClass;
-    /** 主键类型。 */
+    /**
+     * 主键类型。
+     */
     protected final Class<ID> idClass;
+    /**
+     * 仓储所属的作用域。
+     */
     private final Scope scope;
-
-    /** 事务或订阅内使用的仓储默认只登记类型。 */
+    /**
+     * 事务或订阅内使用的仓储默认只登记类型。
+     */
     protected AbstractAggregateRepository() {
         this(Scope.SCOPED);
     }
 
-    /** @param scope 仓储的实例作用域 */
+    /**
+     * 初始化聚合仓储的类型与作用域信息。
+     *
+     * @param scope 仓储的实例作用域
+     */
     protected AbstractAggregateRepository(Scope scope) {
         this.scope = Objects.requireNonNull(scope, "scope");
         this.modelClass = resolveType(0);
@@ -74,8 +87,10 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
     }
 
     /**
-     * @param scope 仓储的实例作用域
-     * @param modelClass 显式指定的聚合类型
+     * 初始化聚合仓储的类型与作用域信息。
+     *
+     * @param scope                  仓储的实例作用域
+     * @param modelClass             显式指定的聚合类型
      * @param persistenceObjectClass 显式指定的持久化类型
      */
     protected AbstractAggregateRepository(Scope scope, Class<M> modelClass, Class<P> persistenceObjectClass) {
@@ -86,6 +101,13 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
         this.idClass = resolveType(3);
     }
 
+    /**
+     * 从仓储继承关系中解析指定位置的类型实参。
+     *
+     * @param <T>   待解析的仓储泛型类型
+     * @param index 从零开始的位置
+     * @return 实际绑定的类型
+     */
     @SuppressWarnings("unchecked")
     private <T> Class<T> resolveType(int index) {
         Class<?> type = TYPES.get(getClass())[index];
@@ -97,27 +119,45 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
         return (Class<T>) type;
     }
 
-    /** @return 当前仓储的聚合类型 */
+    /**
+     * 解析当前仓储的聚合类型。
+     *
+     * @return 当前仓储的聚合类型
+     */
     public final Class<M> resolveModelClass() {
         return modelClass;
     }
 
-    /** @return 当前仓储的持久化类型 */
+    /**
+     * 解析当前仓储的持久化类型。
+     *
+     * @return 当前仓储的持久化类型
+     */
     protected final Class<P> resolvePersistenceObjectClass() {
         return persistenceObjectClass;
     }
 
-    /** @return 当前仓储的默认查询类型 */
+    /**
+     * 解析当前仓储的默认查询类型。
+     *
+     * @return 当前仓储的默认查询类型
+     */
     protected final Class<Q> resolveQueryClass() {
         return queryClass;
     }
 
-    /** @return 当前仓储的主键类型 */
+    /**
+     * 解析当前仓储的主键类型。
+     *
+     * @return 当前仓储的主键类型
+     */
     protected final Class<ID> resolveIdClass() {
         return idClass;
     }
 
-    /** 登记双向类型映射。事务和响应式仓储实例由各自的作用域管理。 */
+    /**
+     * 登记双向类型映射。事务和响应式仓储实例由各自的作用域管理。
+     */
     @SuppressWarnings("unchecked")
     public final void registerToRegistry() {
         if (scope == Scope.GLOBAL) {
@@ -128,5 +168,22 @@ public abstract class AbstractAggregateRepository<M extends AggregateRoot<?>, P,
         } else {
             RepositoryRegistry.registerMappings(modelClass, persistenceObjectClass, queryClass);
         }
+    }
+
+    /**
+     * 只有宿主管理的同步仓储允许作为全局实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    protected enum Scope {
+        /**
+         * 由宿主管理，可通过全局注册表查找仓储实例。
+         */
+        GLOBAL,
+        /**
+         * 只登记类型，实例由当前事务或响应式订阅提供。
+         */
+        SCOPED
     }
 }

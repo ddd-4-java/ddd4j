@@ -15,6 +15,9 @@ import static org.mockito.Mockito.withSettings;
 
 /**
  * 无可选追踪时真实交换属性不接受 null，且业务失败仍保持原异常。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jWebFluxOptionalTracingTest {
     /**

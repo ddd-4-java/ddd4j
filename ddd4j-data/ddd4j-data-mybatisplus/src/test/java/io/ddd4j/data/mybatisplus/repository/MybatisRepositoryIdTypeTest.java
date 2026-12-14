@@ -13,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 编译期拒绝聚合 ID 和仓储 ID 不匹配，保留合法组合。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisRepositoryIdTypeTest {
     /**

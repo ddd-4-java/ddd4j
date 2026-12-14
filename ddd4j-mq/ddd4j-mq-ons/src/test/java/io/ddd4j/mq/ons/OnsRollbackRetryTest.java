@@ -25,6 +25,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>OnsRollbackRetry</code> 在 <code>requiredConsumerFailureAllowsRetry</code>、<code>rolledBackPublisher</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class OnsRollbackRetryTest {
 
@@ -77,6 +80,9 @@ class OnsRollbackRetryTest {
 
     /**
      * 实现 <code>AutoCloseable</code>，供测试调用 <code>failRequiredConsumer()</code>、<code>startAgain()</code>、<code>close()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RetryFixture implements AutoCloseable {
         /**

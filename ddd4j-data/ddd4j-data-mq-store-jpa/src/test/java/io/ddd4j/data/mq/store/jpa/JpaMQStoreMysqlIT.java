@@ -16,12 +16,24 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 使用 MySQL 正式表结构验证 JPA 对收件记录和待投递消息的读写。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers(disabledWithoutDocker = true)
 class JpaMQStoreMysqlIT {
+    /**
+     * 运行数据库契约用例的 MySQL 容器。
+     */
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
             .withInitScript("db/migration/V2026_12_02_1__create_mq_delivery_tables.sql");
 
+    /**
+     * JPA 与 JDBC 使用同一套消息表结构读写。
+     */
     @Test
     void jpaReadsAndWritesTheSameSchemaAsJdbc() {
         Instant now = Instant.parse("2026-12-02T10:00:00Z");

@@ -28,6 +28,7 @@ import jakarta.enterprise.inject.Produces;
  * 由本类显式把 Shiro 实现注册成 CDI 可发现的 Bean。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class SubjectConfig {

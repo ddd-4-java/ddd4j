@@ -24,6 +24,7 @@ import io.opentelemetry.api.OpenTelemetry;
  * 旧版本使用反射设置 INSTANCE 字段。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class OpenTelemetrySdkSetter {
 

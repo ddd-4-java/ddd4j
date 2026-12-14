@@ -17,6 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>Validation.byDefaultProvider()</code>、<code>factory.getValidator()</code>、<code>validator.validate()</code> 验证 <code>ValidationContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ValidationContractTest {
 
@@ -38,6 +41,9 @@ class ValidationContractTest {
 
     /**
      * 将 <code>allowed</code>、<code>number</code>、<code>phone</code>、<code>date</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InvalidValues {
 

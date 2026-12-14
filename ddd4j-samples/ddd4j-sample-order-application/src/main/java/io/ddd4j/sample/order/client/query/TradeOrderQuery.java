@@ -7,6 +7,9 @@ import lombok.Value;
 
 /**
  * 按租户和订单号查询交易快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 @EqualsAndHashCode(callSuper = false)

@@ -18,6 +18,9 @@ import io.ddd4j.kit.lang.StrKit;
 
 /**
  * 默认客户端地址解析器。只有显式信任反向代理时才读取转发头。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DefaultClientIpResolver implements ClientIpResolver {
 

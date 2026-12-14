@@ -59,7 +59,26 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @since 3.0.x
  */
 class R2dbcAsyncEventStoreTest {
-    /** 同一 Publisher 被不同租户订阅时，写入、流读取和重放的边界一致。 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
+    private static final String AGGREGATE_TYPE = "Order";
+    /**
+     * 为测试 JPA 实体管理器建立 H2 会话的工厂。
+     */
+    private CloseableConnectionFactory h2Factory;
+    /**
+     * 测试容器跨用例复用的数据库连接。
+     */
+    private Connection sharedConnection;
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
+    private R2dbcAsyncEventStore eventStore;
+
+    /**
+     * 同一 Publisher 被不同租户订阅时，写入、流读取和重放的边界一致。
+     */
     @Test
     void tenantIsBoundAtSubscriptionAndPositionIsGlobal() {
         TestOrderId id = new TestOrderId("shared:tenant");
@@ -75,29 +94,10 @@ class R2dbcAsyncEventStoreTest {
                 .single().block().position();
         assertThat(second).isGreaterThan(first);
         StepVerifier.create(eventStore.read(AGGREGATE_TYPE, id, 1, 1)
-                .contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a")))
+                        .contextWrite(context -> context.put(ContextConstants.TENANT_ID, "shop-a")))
                 .expectNextCount(1).verifyComplete();
         StepVerifier.create(replay).verifyComplete();
     }
-
-
-    /**
-     * 测试事件流中使用的聚合类型名称。
-     */
-    private static final String AGGREGATE_TYPE = "Order";
-
-    /**
-     * 为测试 JPA 实体管理器建立 H2 会话的工厂。
-     */
-    private CloseableConnectionFactory h2Factory;
-    /**
-     * 测试容器跨用例复用的数据库连接。
-     */
-    private Connection sharedConnection;
-    /**
-     * 读取及追加领域事件的事件存储。
-     */
-    private R2dbcAsyncEventStore eventStore;
 
     /**
      * 测试前依次注册<code>EntityIdRegistry</code>。
@@ -428,6 +428,9 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 测试聚合根标识：注册到 {@link EntityIdRegistry} 以验证 typed id 还原。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     static final class TestOrderId implements AggregateRootId {
 
@@ -514,6 +517,9 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 订单创建事件（朴素样例，无任何 Jackson workaround）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     static class OrderCreatedEvent extends DomainEvent<TestOrderId> {
 
@@ -585,6 +591,9 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 订单明细事件：支持 respondTo 因果链构造。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     static class OrderItemAddedEvent extends DomainEvent<TestOrderId> {
 
@@ -696,6 +705,9 @@ class R2dbcAsyncEventStoreTest {
     /**
      * 单连接工厂：始终返回同一个底层连接的包装，close() 为空操作。
      * 仅用于测试——确保 H2 内存数据库跨操作数据可见。生产环境应使用连接池。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     private static class SingleConnectionFactory implements ConnectionFactory {
 
@@ -745,6 +757,9 @@ class R2dbcAsyncEventStoreTest {
 
     /**
      * 包装连接：close() 为空操作，其他方法直接委托（与同步 {@link R2dbcEventStoreTest} 同款）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.x
      */
     private static class NoCloseConnection implements Connection {
 

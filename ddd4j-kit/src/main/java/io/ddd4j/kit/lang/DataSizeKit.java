@@ -21,6 +21,7 @@ import cn.hutool.core.io.unit.DataSizeUtil;
  *
  * <p>继承 Hutool {@code DataSizeUtil}，提供如 {@code 10MB}、{@code 512kb} 等容量字符串与字节数之间的互转能力。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public class DataSizeKit extends DataSizeUtil {

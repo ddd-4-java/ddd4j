@@ -36,6 +36,9 @@ import java.util.function.Function;
  *
  * <p>当前请求和显式令牌只读取本令牌的主体。没有请求凭证时可按账号查询。
  * 有请求凭证时，只有验证通过且明确查询其他账号才读取其账号会话。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class SaTokenDataSubjectProvider extends SaTokenSubjectProvider {
@@ -168,6 +171,9 @@ public final class SaTokenDataSubjectProvider extends SaTokenSubjectProvider {
 
     /**
      * 在指定认证域的 Sa-Token 主体上接入数据身份。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TokenSubject extends SaTokenSubject {
 

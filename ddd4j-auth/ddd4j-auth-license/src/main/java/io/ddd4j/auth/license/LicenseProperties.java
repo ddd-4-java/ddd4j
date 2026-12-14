@@ -22,6 +22,7 @@ import lombok.Data;
  *
  * <p>承载证书 subject、公钥别称、密钥库密码、证书生成路径与签名算法等许可证校验所需配置项。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 // @ConfigurationProperties(prefix = LicenseProperties.PREFIX)

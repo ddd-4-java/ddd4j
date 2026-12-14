@@ -11,38 +11,34 @@ import jakarta.persistence.Column;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Expression;
-import jakarta.persistence.criteria.Order;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Selection;
+import jakarta.persistence.criteria.*;
 import jakarta.persistence.metamodel.SingularAttribute;
 
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/** 两种 Jakarta ORM 适配器共用的 Criteria 条件与分页。查询在传入的实体管理器上执行。 */
+/**
+ * 两种 Jakarta ORM 适配器共用的 Criteria 条件与分页。查询在传入的实体管理器上执行。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class JpaCriteriaQueries {
+    /**
+     * 查询构造只依赖调用方传入的元模型和条件。
+     */
     private JpaCriteriaQueries() {
     }
 
     /**
      * 通过领域字段已有的映射声明取得 Criteria 需要的实体属性。
-     * @param manager 当前实体管理器
-     * @param model 领域模型
-     * @param entity 实体类型
+     *
+     * @param manager  当前实体管理器
+     * @param model    领域模型
+     * @param entity   实体类型
      * @param property 领域属性
      * @return 映射后的实体属性名
      */
@@ -61,6 +57,8 @@ public final class JpaCriteriaQueries {
     }
 
     /**
+     * 从持久化属性的映射中解析列名。
+     *
      * @param attribute JPA 元模型属性
      * @return 单表属性的显式列名或默认下划线列名
      */
@@ -71,15 +69,17 @@ public final class JpaCriteriaQueries {
     }
 
     /**
-     * @param <P> 实体类型
-     * @param manager 事务中的实体管理器
-     * @param entity 实体类
-     * @param query 业务查询
+     * 按查询条件和分页参数加载实体。
+     *
+     * @param <P>      实体类型
+     * @param manager  事务中的实体管理器
+     * @param entity   实体类
+     * @param query    业务查询
      * @param property 领域属性到实体属性的转换
-     * @param where 含租户隔离的条件
-     * @param offset 起始位置
-     * @param limit 读取条数，负值读取全部
-     * @param paged 有界分页需追加主键作为稳定排序条件
+     * @param where    含租户隔离的条件
+     * @param offset   起始位置
+     * @param limit    读取条数，负值读取全部
+     * @param paged    有界分页需追加主键作为稳定排序条件
      * @return 当前页的实体
      */
     public static <P> List<P> rows(EntityManager manager, Class<P> entity, Query<?> query,
@@ -108,19 +108,20 @@ public final class JpaCriteriaQueries {
     /**
      * 在数据库中按领域属性分组和汇总。输入范围由调用方的可见性和业务条件决定，
      * 不套用实体分页大小，避免当前页的部分订单缺少统计数据。
-     * @param <P> 持久化类型
-     * @param manager 当前事务的实体管理器
-     * @param entity 实体类型
-     * @param query 带别名或汇总字段的查询
-     * @param property 领域字段到实体属性的转换
+     *
+     * @param <P>           持久化类型
+     * @param manager       当前事务的实体管理器
+     * @param entity        实体类型
+     * @param query         带别名或汇总字段的查询
+     * @param property      领域字段到实体属性的转换
      * @param orderProperty 显式排序的属性映射
-     * @param where 与读取实体相同的过滤条件
+     * @param where         与读取实体相同的过滤条件
      * @return 按业务别名取值的结果行
      */
     public static <P> List<Map<String, Object>> project(EntityManager manager, Class<P> entity, Query<?> query,
-                                                         Function<String, String> property,
-                                                         Function<LambdaCondition, String> orderProperty,
-                                                         BiFunction<CriteriaBuilder, Root<P>, List<Predicate>> where) {
+                                                        Function<String, String> property,
+                                                        Function<LambdaCondition, String> orderProperty,
+                                                        BiFunction<CriteriaBuilder, Root<P>, List<Predicate>> where) {
         List<QueryProjection> projections = query.getProjections();
         CriteriaBuilder cb = manager.getCriteriaBuilder();
         CriteriaQuery<Tuple> criteria = cb.createTupleQuery();
@@ -158,10 +159,12 @@ public final class JpaCriteriaQueries {
     }
 
     /**
-     * @param <P> 实体类型
+     * 统计满足当前查询条件的记录数。
+     *
+     * @param <P>     实体类型
      * @param manager 事务中的实体管理器
-     * @param entity 实体类
-     * @param where 与数据查询相同的过滤条件
+     * @param entity  实体类
+     * @param where   与数据查询相同的过滤条件
      * @return 匹配的总数
      */
     public static <P> long count(EntityManager manager, Class<P> entity,
@@ -175,10 +178,12 @@ public final class JpaCriteriaQueries {
     }
 
     /**
+     * 应用声明的排序规则并为分页选择稳定的顺序。
+     *
      * @param criteria 查询或投影
-     * @param cb Criteria 构建器
-     * @param root 实体根
-     * @param query 业务查询
+     * @param cb       Criteria 构建器
+     * @param root     实体根
+     * @param query    业务查询
      * @param property 领域属性到实体属性的转换
      */
     public static void order(CriteriaQuery<?> criteria, CriteriaBuilder cb, Root<?> root,
@@ -186,6 +191,16 @@ public final class JpaCriteriaQueries {
         applyOrder(criteria, cb, root, query, property, false);
     }
 
+    /**
+     * 将查询中的排序声明应用到 Criteria 查询。
+     *
+     * @param criteria 待追加排序的 Criteria 查询
+     * @param cb       用于构造查询谓词的 Criteria 构建器
+     * @param root     当前查询的实体根节点
+     * @param query    业务查询对象
+     * @param property 从查询属性到实体属性的解析函数
+     * @param paged    是否应用分页边界
+     */
     private static void applyOrder(CriteriaQuery<?> criteria, CriteriaBuilder cb, Root<?> root, Query<?> query,
                                    Function<LambdaCondition, String> property, boolean paged) {
         List<Order> orders = new ArrayList<Order>();
@@ -211,11 +226,13 @@ public final class JpaCriteriaQueries {
     }
 
     /**
-     * @param cb Criteria 构建器
-     * @param root 当前实体
+     * 将查询条件合入已有的行可见性约束。
+     *
+     * @param cb         Criteria 构建器
+     * @param root       当前实体
      * @param predicates 当前查询已有的可见性约束
-     * @param query 业务筛选条件
-     * @param property 经过校验的实体属性映射
+     * @param query      业务筛选条件
+     * @param property   经过校验的实体属性映射
      */
     public static void filter(CriteriaBuilder cb, Root<?> root, List<Predicate> predicates,
                               Query<?> query, Function<LambdaCondition, String> property) {
@@ -233,11 +250,13 @@ public final class JpaCriteriaQueries {
     }
 
     /**
+     * 按领域条件的运算符构造 Criteria 谓词。
+     *
      * @param criteriaBuilder Criteria 构建器
-     * @param root 当前实体
-     * @param predicates 已有隔离条件
-     * @param condition 领域查询条件
-     * @param property 已校验的实体属性名
+     * @param root            当前实体
+     * @param predicates      已有隔离条件
+     * @param condition       领域查询条件
+     * @param property        已校验的实体属性名
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static void add(CriteriaBuilder criteriaBuilder, Root<?> root, List<Predicate> predicates,
@@ -264,6 +283,12 @@ public final class JpaCriteriaQueries {
         }
     }
 
+    /**
+     * 将集合谓词的操作数转换为可遍历的值集合。
+     *
+     * @param value 待处理的字段值
+     * @return 用于构建集合条件的各项取值
+     */
     private static Collection<?> toCollection(Object value) {
         if (value instanceof Collection<?> collection) {
             return collection;

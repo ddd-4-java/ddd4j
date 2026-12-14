@@ -86,6 +86,9 @@ class IdempotencyGuardTest {
 
     /**
      * 记录完成与释放调用的桩实现，便于断言租约到按键操作的委托行为。
+     *
+     * @author ddd4j
+     * @since 1.0.x
      */
     private static final class RecordingGuard implements IdempotencyGuard {
 

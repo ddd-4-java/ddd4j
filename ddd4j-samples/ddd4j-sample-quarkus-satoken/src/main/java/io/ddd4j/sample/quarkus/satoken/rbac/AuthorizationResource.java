@@ -55,6 +55,7 @@ import java.util.List;
  * <p>本类仅做 HTTP 适配 + 注解鉴权，业务逻辑全部委托 {@link RbacService}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/admin")
 @Produces(MediaType.APPLICATION_JSON)

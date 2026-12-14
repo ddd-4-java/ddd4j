@@ -24,6 +24,9 @@ import java.util.prefs.PreferencesFactory;
 
 /**
  * 许可证测试专用的进程内 Preferences 工厂，避免接触操作系统用户配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class LicenseTestPreferencesFactory implements PreferencesFactory {
 
@@ -99,6 +102,9 @@ public final class LicenseTestPreferencesFactory implements PreferencesFactory {
 
     /**
      * 将 <code>NONE</code>、<code>RUNTIME</code>、<code>ERROR</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     enum RemoveFailureMode {
         /**
@@ -117,6 +123,9 @@ public final class LicenseTestPreferencesFactory implements PreferencesFactory {
 
     /**
      * 实现 <code>AbstractPreferences</code>，供测试调用 <code>putSpi()</code>、<code>getSpi()</code>、<code>removeSpi()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InMemoryPreferences extends AbstractPreferences {
 

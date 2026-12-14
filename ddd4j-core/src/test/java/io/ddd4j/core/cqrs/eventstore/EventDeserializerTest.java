@@ -31,6 +31,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * 1. 格式非法（{@link EventDeserializer#isValidClassName}）
  * 2. 白名单拒绝（{@link ClassNameFilter#allows(String)}）
  * 3. 类加载失败（{@code Class.forName} 抛 {@link ClassNotFoundException}）
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class EventDeserializerTest {
 
@@ -44,6 +47,9 @@ class EventDeserializerTest {
 
     /**
      * 类名格式合法性校验用例：覆盖合法全限定名、空值、单包段、数字开头与特殊字符。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Nested
     class ClassNameValidation {
@@ -96,6 +102,9 @@ class EventDeserializerTest {
 
     /**
      * 反序列化回退用例：类名非法或类不存在时回退为 Map 结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Nested
     class DeserializeFallback {
@@ -123,6 +132,9 @@ class EventDeserializerTest {
 
     /**
      * 类名白名单过滤 SPI 用例：覆盖默认过滤器、白名单注册与 null 注册防护。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Nested
     class ClassNameFilterSPI {

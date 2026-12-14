@@ -28,10 +28,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Runtime 适配器共享的 SPI 注册、重复启动与关闭清理契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class AbstractRuntimeContractTest {
 
     /**
+     * 为契约测试创建待验证的运行时。
+     *
      * @return 待验证的运行时适配器
      */
     protected abstract RuntimeContract createRuntime();

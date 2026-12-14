@@ -23,6 +23,7 @@ import java.util.Objects;
  * License 结构化验证结果。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Builder
@@ -91,6 +92,9 @@ public class LicenseVerificationResult {
 
     /**
      * 许可证校验状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Status {
         /**

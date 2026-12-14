@@ -209,6 +209,9 @@ public class MQListener {
     /**
      * {@link MQListener} 构建器（Lombok {@code @Builder} 生成的骨架，此处显式声明
      * 以固定 {@code required} 默认值为 {@code true}）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class MQListenerBuilder {
         /**

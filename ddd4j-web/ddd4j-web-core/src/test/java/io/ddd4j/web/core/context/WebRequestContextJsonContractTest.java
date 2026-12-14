@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 三线共同的请求上下文 JSON 往返契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebRequestContextJsonContractTest {
 

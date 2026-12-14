@@ -47,17 +47,17 @@ FileValidationResult result = new FileValidationService().validate(file, policy)
 
 这是按用户要求删除旧名字包装的源码/API 变更，需要重新编译消费者，不提供同名兼容壳。
 
-| 旧入口 | 直接使用的组件入口 |
-|---|---|
-| `ValidatableFile` | `io.github.easy4j.validation.file.UploadFile` |
-| `DefaultValidatableFile` | `io.github.easy4j.validation.file.DefaultUploadFile`；首参数为表单字段名 |
-| `InputStreamSource` | `io.github.easy4j.validation.file.InputStreamSource` |
-| `FileValidationService` / `FileValidationPolicy` / `FileValidationResult` / `FileValidationFailure` | `io.github.easy4j.validation.file` 下对应类型 |
-| `DetectedFileType` / `FileTypeDetector` | `io.github.easy4j.validation.file` 下对应类型 |
-| `OfficeFileTypeDetector` | `TikaFileTypeDetector`；允许范围通过策略白名单表达 |
-| `FileContentCheckProvider` | `io.github.easy4j.validation.provider.FileContentCheckProvider` |
-| `FileValidationException` / `validateOrThrow` | 读取组件结果，按业务自身异常契约处理 |
-| `io.ddd4j.web.validation.constraints.*` | `io.github.easy4j.validation.constraints.*` |
+| 旧入口                                                                                              | 直接使用的组件入口                                                       |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| `ValidatableFile`                                                                                   | `io.github.easy4j.validation.file.UploadFile`                            |
+| `DefaultValidatableFile`                                                                            | `io.github.easy4j.validation.file.DefaultUploadFile`；首参数为表单字段名 |
+| `InputStreamSource`                                                                                 | `io.github.easy4j.validation.file.InputStreamSource`                     |
+| `FileValidationService` / `FileValidationPolicy` / `FileValidationResult` / `FileValidationFailure` | `io.github.easy4j.validation.file` 下对应类型                            |
+| `DetectedFileType` / `FileTypeDetector`                                                             | `io.github.easy4j.validation.file` 下对应类型                            |
+| `OfficeFileTypeDetector`                                                                            | `TikaFileTypeDetector`；允许范围通过策略白名单表达                       |
+| `FileContentCheckProvider`                                                                          | `io.github.easy4j.validation.provider.FileContentCheckProvider`          |
+| `FileValidationException` / `validateOrThrow`                                                       | 读取组件结果，按业务自身异常契约处理                                     |
+| `io.ddd4j.web.validation.constraints.*`                                                             | `io.github.easy4j.validation.constraints.*`                              |
 
 文件失败原因直接采用组件结果，不再由 Office 包装器转换成 `TYPE_UNDETECTABLE`。
 通用约束以组件语义为准：手机号使用 `isValidNumber`，数字/手机号/日期的 null 处理遵循组件实现；
@@ -67,14 +67,17 @@ FileValidationResult result = new FileValidationService().validate(file, policy)
 
 注解、Provider 和 Validator 统一由 Easy4j 提供，DDD4J 不再声明另一套类型：
 
-| 旧类型（data/auth 两套包） | 上游类型 |
-| --- | --- |
-| `annotation.RequiresDataPermissions` | `io.github.easy4j.validation.constraints.RequiresDataPermissions` |
-| `DataScopeProvider` | `io.github.easy4j.validation.provider.DataScopeProvider` |
-| `RequiresDataPermissionsValidator` | `io.github.easy4j.validation.constraintvalidators.RequiresDataPermissionsValidator` |
+| 旧类型（data/auth 两套包）           | 上游类型                                                                            |
+|--------------------------------------|-------------------------------------------------------------------------------------|
+| `annotation.RequiresDataPermissions` | `io.github.easy4j.validation.constraints.RequiresDataPermissions`                   |
+| `DataScopeProvider`                  | `io.github.easy4j.validation.provider.DataScopeProvider`                            |
+| `RequiresDataPermissionsValidator`   | `io.github.easy4j.validation.constraintvalidators.RequiresDataPermissionsValidator` |
 
-更新 import 并重新编译消费者。普通 Bean Validation 通过现有 `ConstraintValidatorFactory` 显式传入 Provider；Spring 应用注册上游 Provider Bean 并使用原生 `LocalValidatorFactoryBean`，标准 `@Inject` 负责注入。不需要旧的 DataScopeAutoConfiguration、静态 SpringContextUtils 或重复工厂。
+更新 import 并重新编译消费者。普通 Bean Validation 通过现有 `ConstraintValidatorFactory` 显式传入 Provider；Spring 应用注册上游
+Provider Bean 并使用原生 `LocalValidatorFactoryBean`，标准 `@Inject` 负责注入。不需要旧的 DataScopeAutoConfiguration、静态
+SpringContextUtils 或重复工厂。
 
-未配置 Provider 必须报配置错误，不能默认放行；配置后 null 仍产生约束违规。旧 `nonNullAllowed()` 和默认 Provider Bean 已删除。这是明确的授权行为变更。SQL 数据范围机制保持其独立配置。
+未配置 Provider 必须报配置错误，不能默认放行；配置后 null 仍产生约束违规。旧 `nonNullAllowed()` 和默认 Provider Bean
+已删除。这是明确的授权行为变更。SQL 数据范围机制保持其独立配置。
 
 auth 与 OTel 直接依赖上游权限契约。

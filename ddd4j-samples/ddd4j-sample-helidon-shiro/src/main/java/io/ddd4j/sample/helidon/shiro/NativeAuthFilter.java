@@ -20,6 +20,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 同步 JAX-RS 请求作用域；响应及 Jersey FINISHED 保底，按 owner 恢复前任上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(900)

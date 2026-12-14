@@ -33,6 +33,7 @@ import java.util.List;
  * 但 SubjectDataProvider 的实现逻辑与 Spring / Javalin 示例完全一致。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class AuthConfig {

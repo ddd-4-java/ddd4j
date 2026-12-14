@@ -24,6 +24,7 @@ import lombok.Data;
  * 与 ddd4j 原有的配置，供 {@link MQClient} 各实现使用。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class MQProperties {

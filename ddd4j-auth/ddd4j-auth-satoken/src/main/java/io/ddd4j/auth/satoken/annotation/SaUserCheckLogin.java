@@ -26,6 +26,7 @@ import java.lang.annotation.Target;
  * <p> 可标注在函数、类上（效果等同于标注在此类的所有方法上）
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @SaCheckLogin(type = "user")
 @Retention(RetentionPolicy.RUNTIME)

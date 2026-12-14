@@ -28,9 +28,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * MyBatis EventStore 的 H2 强类型契约测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisEventStoreTest {
-    /** 同一连接工厂同时服务两个租户，按流读取仅返回当前租户，游标在表内唯一。 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
+    private static final String ORDER_TYPE = "Order";
+    /**
+     * 负责获取 JDBC 连接并执行 SQL 操作的访问入口。
+     */
+    private TestDatabase database;
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
+    private EventStore eventStore;
+
+    /**
+     * 同一连接工厂同时服务两个租户，按流读取仅返回当前租户，游标在表内唯一。
+     *
+     * @throws Exception 初始化事件流或查询共享表失败时
+     */
     @Test
     void tenantStreamsAreIndependentWithGlobalPositions() throws Exception {
         TestAggregateRootId id = new TestAggregateRootId("shared:tenant");
@@ -49,20 +69,6 @@ class MybatisEventStoreTest {
             assertEquals(first, eventStore.readAll(0, 10).get(0).position());
         }
     }
-
-
-    /**
-     * 测试事件流中使用的聚合类型名称。
-     */
-    private static final String ORDER_TYPE = "Order";
-    /**
-     * 负责获取 JDBC 连接并执行 SQL 操作的访问入口。
-     */
-    private TestDatabase database;
-    /**
-     * 读取及追加领域事件的事件存储。
-     */
-    private EventStore eventStore;
 
     /**
      * 测试前依次初始化<code>database</code>、初始化<code>eventStore</code>。
@@ -160,7 +166,7 @@ class MybatisEventStoreTest {
         eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0);
 
         List<String> names = database.query(String.class, "select upper(constraint_name) from information_schema.table_constraints "
-                                + "where upper(table_name) = ?",
+                        + "where upper(table_name) = ?",
                 EventStoreConstants.TABLE_NAME.toUpperCase());
         org.junit.jupiter.api.Assertions.assertTrue(names.contains("UK_POSITION"),
                 "position unique constraint must be named uk_position: " + names);
@@ -235,8 +241,8 @@ class MybatisEventStoreTest {
         TestAggregateRootId orderId = new TestAggregateRootId("order-payload-type");
         eventStore.append(ORDER_TYPE, orderId, List.of(new OrderCreatedEvent(orderId)), 0);
         String dataType = database.query(String.class, "select data_type from information_schema.columns"
-                                + " where upper(table_name) = ?"
-                                + " and upper(column_name) = ?",
+                        + " where upper(table_name) = ?"
+                        + " and upper(column_name) = ?",
                 EventStoreConstants.TABLE_NAME.toUpperCase(), EventStoreConstants.COLUMN_PAYLOAD.toUpperCase()).get(0);
         assertThat(dataType).startsWith("CHARACTER");
     }
@@ -304,6 +310,9 @@ class MybatisEventStoreTest {
 
     /**
      * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -417,6 +426,9 @@ class MybatisEventStoreTest {
 
     /**
      * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
         /**

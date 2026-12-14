@@ -32,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * {@link Ddd4jOtel} 主入口测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jOtelTest {
 

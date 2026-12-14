@@ -18,6 +18,8 @@ package io.ddd4j.mq.integration;
  * 应用层事件映射端口，由业务显式决定哪些领域事实可以公开以及如何形成稳定协议。
  *
  * @param <E> 输入领域事件或应用事件类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface IntegrationEventMapper<E> {

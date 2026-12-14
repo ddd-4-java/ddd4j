@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 通过 <code>contributors.size()</code>、<code>contributors.get()</code>、<code>contributors.set()</code> 验证 <code>RuntimeFixturesContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class RuntimeFixturesContractTest {
 

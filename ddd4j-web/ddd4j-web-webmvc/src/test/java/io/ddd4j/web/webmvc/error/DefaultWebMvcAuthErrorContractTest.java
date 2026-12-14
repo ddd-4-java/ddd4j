@@ -35,6 +35,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /**
  * 验证 <code>/authentication</code> 等路由经示例 HTTP 框架执行后的请求行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultWebMvcAuthErrorContractTest {
 
@@ -176,6 +179,9 @@ class DefaultWebMvcAuthErrorContractTest {
 
     /**
      * 向测试容器注册 <code>exceptionTranslator()</code>、<code>nestedMessageSource()</code>、<code>serverI18nProperties()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration
     @EnableWebMvc
@@ -215,6 +221,9 @@ class DefaultWebMvcAuthErrorContractTest {
 
     /**
      * 为 HTTP 合同提供实际请求路由的 Spring 测试控制器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     static class Endpoint {

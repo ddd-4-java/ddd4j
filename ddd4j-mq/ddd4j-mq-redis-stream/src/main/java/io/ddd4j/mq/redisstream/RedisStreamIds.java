@@ -20,6 +20,7 @@ import java.util.Objects;
  * Redis Stream ID 工具类，用于从消息 ID 中提取投递标签。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class RedisStreamIds {
 

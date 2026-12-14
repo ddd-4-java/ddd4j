@@ -25,6 +25,7 @@ import java.lang.annotation.*;
  * 支持基于请求参数（ARGS）或 Token 的幂等控制策略，可配置过期时间、重试次数等参数。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Contract
 @Documented

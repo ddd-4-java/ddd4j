@@ -15,8 +15,8 @@
 package io.ddd4j.data.mq.store.jpa;
 
 import io.ddd4j.data.jpa.entity.AuditEntityBase;
-import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
 import io.ddd4j.data.mq.store.jpa.entity.InboxRecordEntity;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
 import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
 import io.ddd4j.mq.delivery.MQOutboxStatus;
@@ -32,23 +32,31 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过真实 Hibernate 与 H2 验证 Outbox/Inbox 的事务、竞争和恢复语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaMQDeliveryStoreTest {
 
+    /**
+     * 计算消息可用时间和租约边界的固定时刻。
+     */
     private static final Instant NOW = Instant.parse("2026-12-02T10:00:00Z");
+    /**
+     * 为相互独立的测试事务提供实体管理器的工厂。
+     */
     private EntityManagerFactory entityManagerFactory;
 
+    /**
+     * 为本轮用例建立隔离的数据库访问环境。
+     */
     @BeforeEach
     void setUp() {
         entityManagerFactory = Persistence.createEntityManagerFactory("ddd4j-data-mq-store-test");
@@ -61,11 +69,17 @@ class JpaMQDeliveryStoreTest {
         entityManager.close();
     }
 
+    /**
+     * 关闭本轮测试创建的实体管理器工厂。
+     */
     @AfterEach
     void tearDown() {
         entityManagerFactory.close();
     }
 
+    /**
+     * 消息实体复用审计映射，批量更新保留创建时间。
+     */
     @Test
     void messageAuditUsesSharedMappingAndBulkUpdatesKeepCreationTime() {
         assertThat(AuditEntityBase.class.isAssignableFrom(InboxRecordEntity.class)).isTrue();
@@ -85,6 +99,9 @@ class JpaMQDeliveryStoreTest {
         assertThat(claimed.getUpdatedTime().getNano() % 1_000_000).isZero();
     }
 
+    /**
+     * 发件箱登记随调用方事务一起回滚。
+     */
     @Test
     void outboxAppendMustJoinAndRollbackCallerTransaction() {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
@@ -103,6 +120,9 @@ class JpaMQDeliveryStoreTest {
         assertThat(findOutbox("commit-1")).isNotNull();
     }
 
+    /**
+     * 过期消息可以重新领取，失去租约的执行者无法完成投递。
+     */
     @Test
     void claimAndOwnershipMustSurviveExpiryWhileRejectingStaleOwner() {
         append(outbox("message-1"));
@@ -132,6 +152,9 @@ class JpaMQDeliveryStoreTest {
         assertThat(newStore().markPublished("message-2", "worker-b", NOW.plusSeconds(62))).isTrue();
     }
 
+    /**
+     * 用尽重试次数的记录进入死信，显式重放时重置投递状态。
+     */
     @Test
     void exhaustedRecordMustBecomeDeadAndExplicitReplayMustResetDelivery() {
         append(outbox("dead-1"));
@@ -154,6 +177,9 @@ class JpaMQDeliveryStoreTest {
                 .satisfies(record -> assertThat(record.attempts()).isEqualTo(1));
     }
 
+    /**
+     * 收件箱按消费者去重，回滚首次登记后允许重试。
+     */
     @Test
     void inboxMustDeduplicatePerConsumerAndRollbackFirstRecord() {
         EntityManager first = entityManagerFactory.createEntityManager();
@@ -182,6 +208,11 @@ class JpaMQDeliveryStoreTest {
         retry.close();
     }
 
+    /**
+     * 并发登记同一条收件箱消息时只有一次被认定为首次处理。
+     *
+     * @throws Exception 并发写入或读取登记结果失败时
+     */
     @Test
     void concurrentInboxInsertMustAllowOnlyOneFirstRecord() throws Exception {
         EntityManagerFactory factory = entityManagerFactory;
@@ -209,6 +240,15 @@ class JpaMQDeliveryStoreTest {
         entityManager.close();
     }
 
+    /**
+     * 等待并发任务就绪后登记同一条收件箱消息。
+     *
+     * @param factory 本轮投影操作使用的实体管理器工厂
+     * @param ready   记录参与竞争的任务是否已就绪的闭锁
+     * @param start   允许所有竞争任务同时开始的信号
+     * @return 仅首次登记成功时为 {@code true}
+     * @throws Exception 并发写入或读取登记结果失败时
+     */
     private boolean insertInbox(EntityManagerFactory factory, CountDownLatch ready, CountDownLatch start)
             throws Exception {
         EntityManager entityManager = factory.createEntityManager();
@@ -230,6 +270,13 @@ class JpaMQDeliveryStoreTest {
         }
     }
 
+    /**
+     * 将并发登记的结果折算为成功次数。
+     *
+     * @param result 异步登记收件箱的执行结果
+     * @return 首次登记计一，重复登记计零
+     * @throws Exception 并发写入或读取登记结果失败时
+     */
     private int inserted(Future<Boolean> result) throws Exception {
         try {
             return result.get(15, TimeUnit.SECONDS) ? 1 : 0;
@@ -238,10 +285,20 @@ class JpaMQDeliveryStoreTest {
         }
     }
 
+    /**
+     * 为本轮派发创建 JPA 发件箱。
+     *
+     * @return 使用测试实体管理器工厂的存储
+     */
     private JpaMQOutboxStore newStore() {
         return new JpaMQOutboxStore(entityManagerFactory.createEntityManager());
     }
 
+    /**
+     * 在测试业务事务中登记一条待发消息。
+     *
+     * @param record 包含投递状态的发件箱记录
+     */
     private void append(MQOutboxRecord record) {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         entityManager.getTransaction().begin();
@@ -250,6 +307,12 @@ class JpaMQDeliveryStoreTest {
         entityManager.close();
     }
 
+    /**
+     * 按消息标识从持久化上下文回读投递进度。
+     *
+     * @param messageId 全局消息标识
+     * @return 发件箱实体快照
+     */
     private OutboxRecordEntity findOutbox(String messageId) {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         OutboxRecordEntity result = entityManager.createQuery(
@@ -259,11 +322,23 @@ class JpaMQDeliveryStoreTest {
         return result;
     }
 
+    /**
+     * 创建等待派发的测试消息。
+     *
+     * @param messageId 全局消息标识
+     * @return 带固定目标和给定消息标识的待发记录
+     */
     private MQOutboxRecord outbox(String messageId) {
         return MQOutboxRecord.pending(messageId, "catalog.orders", "{\"eventType\":\"catalog.order\"}",
                 Map.of("ddd4j-message-id", messageId), NOW);
     }
 
+    /**
+     * 为重试和死信用例设置尝试上限。
+     *
+     * @param maxAttempts 允许尝试的最大次数
+     * @return 本次派发使用的重试策略
+     */
     private MQDeliveryPolicy policy(int maxAttempts) {
         return new MQDeliveryPolicy(Duration.ofSeconds(60), maxAttempts,
                 Duration.ofSeconds(1), Duration.ofSeconds(60), 0.0D);

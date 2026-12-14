@@ -4,6 +4,9 @@ import io.micronaut.runtime.Micronaut;
 
 /**
  * 只装配共享四表商品交易和 Micronaut 原生命令总线。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MicronautCqrsApplication {
     /**

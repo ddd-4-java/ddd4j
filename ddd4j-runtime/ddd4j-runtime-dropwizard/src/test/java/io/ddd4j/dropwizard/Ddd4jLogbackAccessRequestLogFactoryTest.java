@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Logback 升级后默认访问日志、禁用配置与自定义扩展仍保持原有契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jLogbackAccessRequestLogFactoryTest {
 

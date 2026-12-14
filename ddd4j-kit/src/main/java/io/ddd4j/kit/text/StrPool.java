@@ -22,6 +22,9 @@ import java.nio.charset.StandardCharsets;
  *
  * <p>Constants are compile-time values and are used to avoid scattering
  * repeated protocol, file suffix, expression, and query literals.</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface StrPool {
 

@@ -305,6 +305,9 @@ public class DisruptorMQClient implements MQClient {
 
     /**
      * 保留原监听器和注册时按配置解析的有效路由，避免修改共享监听器对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RequiredArgsConstructor
     private static final class RegisteredListener {

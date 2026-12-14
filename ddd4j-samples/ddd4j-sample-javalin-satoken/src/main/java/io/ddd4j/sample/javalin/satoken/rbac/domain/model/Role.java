@@ -30,6 +30,7 @@ import java.util.Set;
  * 例如：{@code admin} 角色包含 {@code user:add} / {@code user:delete} / {@code user:list} 等权限。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class Role extends AggregateRoot<String> {
@@ -165,6 +166,9 @@ public class Role extends AggregateRoot<String> {
 
     /**
      * 角色状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Status {
         /**

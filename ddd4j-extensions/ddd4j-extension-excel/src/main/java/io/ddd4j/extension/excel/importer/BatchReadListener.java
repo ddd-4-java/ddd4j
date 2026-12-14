@@ -44,6 +44,7 @@ import java.util.function.Consumer;
  *
  * @param <T> 数据类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class BatchReadListener<T> implements ReadListener<T> {

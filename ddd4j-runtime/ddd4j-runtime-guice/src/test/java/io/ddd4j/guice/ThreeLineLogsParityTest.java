@@ -14,11 +14,11 @@
  */
 package io.ddd4j.guice;
 
-import io.ddd4j.guice.module.GuiceLogsModule;
 import com.google.common.base.Stopwatch;
 import com.google.inject.Guice;
 import io.ddd4j.core.constant.Constants;
 import io.ddd4j.data.logs.ApiOperationLogProvider;
+import io.ddd4j.guice.module.GuiceLogsModule;
 import io.swagger.v3.oas.annotations.Operation;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -41,6 +41,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 检查实际 Guice 默认日志回调，不以非空 Bean 代替日志行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ThreeLineLogsParityTest {
     /**
@@ -110,6 +113,9 @@ class ThreeLineLogsParityTest {
 
     /**
      * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Endpoint {
         /**

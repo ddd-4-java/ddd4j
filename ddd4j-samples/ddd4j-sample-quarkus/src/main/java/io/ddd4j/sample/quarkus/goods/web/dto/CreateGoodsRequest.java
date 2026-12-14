@@ -27,6 +27,7 @@ import java.util.Objects;
  * 同时被 JAX-RS / Quarkus REST 原生支持。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class CreateGoodsRequest {
 
@@ -56,6 +57,8 @@ public final class CreateGoodsRequest {
     private final Integer stock;
 
     /**
+     * 收集新商品的编码、名称、价格与库存。
+     *
      * @param code  商品编码
      * @param name  商品名称
      * @param price 商品价格
@@ -70,6 +73,8 @@ public final class CreateGoodsRequest {
     }
 
     /**
+     * 获取商品编码。
+     *
      * @return 商品编码
      */
     @JsonProperty("code")
@@ -78,6 +83,8 @@ public final class CreateGoodsRequest {
     }
 
     /**
+     * 获取商品名称。
+     *
      * @return 商品名称
      */
     @JsonProperty("name")
@@ -86,6 +93,8 @@ public final class CreateGoodsRequest {
     }
 
     /**
+     * 获取商品价格。
+     *
      * @return 商品价格
      */
     @JsonProperty("price")
@@ -94,6 +103,8 @@ public final class CreateGoodsRequest {
     }
 
     /**
+     * 获取库存数量。
+     *
      * @return 库存数量
      */
     @JsonProperty("stock")

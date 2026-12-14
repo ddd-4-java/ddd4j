@@ -42,6 +42,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WeComClientTest {
 
@@ -105,6 +106,9 @@ class WeComClientTest {
 
     /**
      * 简易 recorder，记录最近一次请求的 method / query / body。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Recorder implements HttpHandler {
         /**

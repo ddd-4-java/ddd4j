@@ -19,10 +19,10 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * 通知配置，原名称为 {@code AtVO}。
+ * 配置机器人通知需要提醒的手机号或全体成员。
  *
- * <p>传入机器人消息体时使用，控制消息是否 @ 一些用户或 @ 全体。
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class At {

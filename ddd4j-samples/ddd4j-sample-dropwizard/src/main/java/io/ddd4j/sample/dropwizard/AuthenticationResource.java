@@ -14,6 +14,9 @@ import lombok.Data;
 
 /**
  * 原生 Dropwizard Bearer 示例令牌入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/api/auth")
 @Produces(MediaType.APPLICATION_JSON)
@@ -32,6 +35,9 @@ public final class AuthenticationResource {
 
     /**
      * 封装签发给示例客户端的会话令牌。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     public static class TokenResponse {
@@ -47,6 +53,8 @@ public final class AuthenticationResource {
         private String token;
 
         /**
+         * 将已签发的会话令牌包装为登录响应。
+         *
          * @param token 登录令牌
          */
         @JsonCreator()
@@ -55,6 +63,8 @@ public final class AuthenticationResource {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌
          */
         @JsonProperty("token")

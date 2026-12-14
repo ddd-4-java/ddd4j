@@ -18,6 +18,9 @@ import lombok.Value;
 
 /**
  * 单个二维码解码结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 public class QrCodeDecodeResult {

@@ -32,6 +32,7 @@ import java.util.Properties;
  * 业务模块可在自己的 Module 中 install(new GuicePropertyLoader("my-config.properties")) 加载自定义属性。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class GuicePropertyLoader extends AbstractModule {

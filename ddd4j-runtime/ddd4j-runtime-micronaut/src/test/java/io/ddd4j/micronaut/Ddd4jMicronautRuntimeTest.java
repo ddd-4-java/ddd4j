@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Micronaut 生命周期和就绪状态的运行时契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jMicronautRuntimeTest extends AbstractRuntimeContractTest {
 
@@ -115,6 +118,9 @@ class Ddd4jMicronautRuntimeTest extends AbstractRuntimeContractTest {
 
     /**
      * 实现 <code>ViewManager</code>，供测试调用 <code>start()</code>、<code>stop()</code>、<code>isRunning()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class FailingViewManager implements ViewManager {
         /**

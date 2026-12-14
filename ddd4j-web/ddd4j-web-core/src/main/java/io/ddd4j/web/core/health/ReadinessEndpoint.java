@@ -19,6 +19,9 @@ import java.util.function.BooleanSupplier;
 
 /**
  * 将任意就绪状态转换为不包含下游诊断信息的 Web 响应。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class ReadinessEndpoint {
 

@@ -48,6 +48,7 @@ import java.util.Objects;
  * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/auth")
 @Produces(MediaType.APPLICATION_JSON)
@@ -201,6 +202,9 @@ public class AuthenticationResource {
 
     /**
      * 登录请求体。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class LoginRequest {
 

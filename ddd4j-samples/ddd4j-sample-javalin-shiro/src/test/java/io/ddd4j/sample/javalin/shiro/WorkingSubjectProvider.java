@@ -20,6 +20,9 @@ import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
 
 /**
  * 测试专用 SubjectProvider：返回 {@link WorkingShiroSubject}，以绕开上游 ShiroSubject.login bug。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class WorkingSubjectProvider implements SubjectProvider {
 

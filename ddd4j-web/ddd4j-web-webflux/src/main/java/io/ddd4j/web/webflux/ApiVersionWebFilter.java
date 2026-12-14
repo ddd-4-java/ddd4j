@@ -43,8 +43,10 @@ import java.util.Objects;
  * 由 {@code ApiVersionWebFluxConfiguration} 注册为 WebFilter Bean（WebFlux 自动收集排序），
  * 未注册（或配置关闭不注册）时完全回退旧行为。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionResolver
  * @see io.ddd4j.web.webflux.ApiVersionWebFluxConfiguration
+ * @since 2.0.x
  */
 public final class ApiVersionWebFilter implements WebFilter, Ordered {
 

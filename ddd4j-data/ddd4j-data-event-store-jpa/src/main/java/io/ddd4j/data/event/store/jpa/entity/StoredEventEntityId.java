@@ -16,17 +16,24 @@ package io.ddd4j.data.event.store.jpa.entity;
 
 import io.ddd4j.data.jpa.entity.TenantAwareId;
 
-/** 事件行的物理标识。聚合类型、聚合标识和流版本由租户内唯一键保护。 */
+/**
+ * 事件行的物理标识。聚合类型、聚合标识和流版本由租户内唯一键保护。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public class StoredEventEntityId extends TenantAwareId {
 
-    private static final long serialVersionUID = 1L;
-
-    /** 供 JPA 实例化。 */
+    /**
+     * 供 JPA 实例化。
+     */
     public StoredEventEntityId() {
     }
 
     /**
-     * @param id 事件行雪花标识
+     * 用事件行标识和租户标识构造复合主键。
+     *
+     * @param id       事件行雪花标识
      * @param tenantId 租户标识
      */
     public StoredEventEntityId(Long id, String tenantId) {

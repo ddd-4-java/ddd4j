@@ -34,6 +34,7 @@ import java.util.Properties;
  * <p>纯 Java，不依赖任何 Web 框架；上层框架在应用就绪后调用 {@link #init()} 即可。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### DDD4j-MONITOR : ApplicationStartReporter ###")
 public class ApplicationStartReporter {
@@ -77,6 +78,8 @@ public class ApplicationStartReporter {
     }
 
     /**
+     * 获取注入的应用名称。
+     *
      * @return 注入的应用名称（用于启动通告文案）
      */
     public String appName() {

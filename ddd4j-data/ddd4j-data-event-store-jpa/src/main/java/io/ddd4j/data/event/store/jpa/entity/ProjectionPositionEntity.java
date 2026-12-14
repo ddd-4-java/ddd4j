@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.ddd4j.data.projection.jpa.entity;
+package io.ddd4j.data.event.store.jpa.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -82,6 +82,8 @@ public class ProjectionPositionEntity {
     }
 
     /**
+     * 获取投影流标识。
+     *
      * @return 投影流标识
      */
     public String getStreamId() {
@@ -89,6 +91,8 @@ public class ProjectionPositionEntity {
     }
 
     /**
+     * 设置投影流标识。
+     *
      * @param streamId 投影流标识
      */
     public void setStreamId(String streamId) {
@@ -96,6 +100,8 @@ public class ProjectionPositionEntity {
     }
 
     /**
+     * 获取下一个待处理事件号。
+     *
      * @return 下一个待处理事件号
      */
     public long getNextEventNumber() {
@@ -103,6 +109,8 @@ public class ProjectionPositionEntity {
     }
 
     /**
+     * 设置下一个待处理事件号。
+     *
      * @param nextEventNumber 下一个待处理事件号
      */
     public void setNextEventNumber(long nextEventNumber) {

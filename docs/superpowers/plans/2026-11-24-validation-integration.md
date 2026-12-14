@@ -7,7 +7,6 @@
 - [x] 对齐 CI 与接入文档，保留原有依赖约束和强制覆盖率门禁。
 - [x] 三线上游完整验证、DDD4J 消费回归、提交与工作区保护核验。
 
-
 验收证据：`../../reports/2026-11-25-validation-req-parity.md`。
 
 ## 数据权限下沉到 Easy4j（2026-11-25）
@@ -27,7 +26,6 @@
 - [x] DDD4J 复用公共服务；迁移 DataScope，调整 reactor/BOM/消费者和文档。
 - [x] 执行两仓测试与受影响 clean verify、检查构件内容及重复实现，记录验证限制。
 
-
 本地验收证据：上游 Corretto 17 / Maven 3.9.16 `mvn -o clean install` 131 项测试通过；
 DDD4J `./mvnw -o -pl :ddd4j-web-testkit,:ddd4j-extension-otel -am clean verify`
 12 项 reactor、903 项测试通过，均无失败、错误或跳过。无 record 检查及其 7 项自测通过。
@@ -43,7 +41,8 @@ CodeGraph 上游索引在用户授权后创建并检查为最新，72 文件、9
 
 以上为同一规格的后续修正；前述 903 项测试是修正前证据，不代表本轮验收。
 
-本轮：12 个 reactor clean verify 成功，897 项测试零失败/错误/跳过；validation 13 项。最终 JAR 只有 3 个 DataScope 类型；纯运行 classpath 的真实 DOCX/XLSX 校验通过。记录见报告“后续直接集成修正”。
+本轮：12 个 reactor clean verify 成功，897 项测试零失败/错误/跳过；validation 13 项。最终 JAR 只有 3 个 DataScope 类型；纯运行
+classpath 的真实 DOCX/XLSX 校验通过。记录见报告“后续直接集成修正”。
 
 ## 退役空校验模块
 

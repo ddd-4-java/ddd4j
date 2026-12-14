@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Disruptor 本地消息确认实现：ack 为消费完成；requeue 重新发布到 RingBuffer。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DisruptorAcknowledgment implements Acknowledgment {
 
@@ -47,6 +48,8 @@ public class DisruptorAcknowledgment implements Acknowledgment {
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
+     * 将消费确认操作关联到当前环形缓冲区事件。
+     *
      * @param event       当前 ddd4j Disruptor 事件
      * @param ringBuffer  RingBuffer（requeue 用）
      * @param deliveryTag 投递序号

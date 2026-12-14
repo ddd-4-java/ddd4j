@@ -217,6 +217,9 @@ public final class MqDeliveryMetrics {
 
     /**
      * 保存投递计数器及创建它的 Meter，以便按 Meter 复用指标。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.0
      */
     private static final class CounterHandle {
         /**

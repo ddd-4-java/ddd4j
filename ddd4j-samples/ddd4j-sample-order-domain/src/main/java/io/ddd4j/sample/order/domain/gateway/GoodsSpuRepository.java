@@ -1,20 +1,25 @@
 package io.ddd4j.sample.order.domain.gateway;
 
 import io.ddd4j.core.cqrs.query.Query;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.sample.order.domain.model.GoodsSkuOffer;
 import io.ddd4j.sample.order.domain.model.GoodsSpu;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
 /**
  * 商品聚合和门店规格报价的持久化端口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface GoodsSpuRepository extends Repository<GoodsSpu, Long> {
     /**
      * 读取当前租户内匹配编号和条件的聚合，并按查询指定的顺序返回。
-     * @param code 可选业务编号
+     *
+     * @param code  可选业务编号
      * @param query 聚合筛选和排序条件
      * @return 包含子项的有序聚合列表
      */

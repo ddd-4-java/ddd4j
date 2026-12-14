@@ -376,6 +376,9 @@ public class GuiceViewManager implements ViewManager, ViewScheduler, AutoCloseab
 
     /**
      * 保存 Guice 投影任务的定时 Future，并提供取消入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class GuiceViewScheduleHandle implements ViewScheduleHandle {
 

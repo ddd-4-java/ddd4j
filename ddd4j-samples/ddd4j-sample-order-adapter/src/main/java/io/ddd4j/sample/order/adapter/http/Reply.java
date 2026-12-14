@@ -5,6 +5,9 @@ import lombok.Value;
 
 /**
  * 框架适配层传输的 HTTP 状态码与 JSON。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 public class Reply {

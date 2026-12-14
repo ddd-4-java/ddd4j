@@ -30,6 +30,7 @@ import java.util.Set;
  * 权限集合由 {@code RbacService} 通过用户的角色聚合得到（角色继承）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class User extends AggregateRoot<String> {
@@ -173,6 +174,9 @@ public class User extends AggregateRoot<String> {
 
     /**
      * 用户状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Status {
         /**

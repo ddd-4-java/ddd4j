@@ -47,6 +47,7 @@ import java.util.concurrent.TimeUnit;
  * <p>用途：让端到端流程无需手动执行 keytool，测试与初始化脚本可直接调用本类。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseKeyStoreGenerator {
@@ -304,6 +305,9 @@ public class LicenseKeyStoreGenerator {
 
     /**
      * 生成结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @AllArgsConstructor

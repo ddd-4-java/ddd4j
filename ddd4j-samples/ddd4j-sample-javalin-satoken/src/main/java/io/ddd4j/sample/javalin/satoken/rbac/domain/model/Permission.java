@@ -28,6 +28,7 @@ import java.util.Objects;
  * 例如：{@code user:add} / {@code user:delete} / {@code goods:view} / {@code order:pay}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class Permission extends AggregateRoot<String> {
@@ -127,6 +128,9 @@ public class Permission extends AggregateRoot<String> {
 
     /**
      * 权限状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Status {
         /**

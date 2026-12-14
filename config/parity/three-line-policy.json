@@ -852,7 +852,7 @@
       "reason": "三线验证相同 Broker Header 与 payload 排除契约，JDK 21 仅使用 Jackson 3 导入命名空间"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
+      "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
       "replacements": [
         {
           "from": "                            \"javax..\",\n",
@@ -863,7 +863,7 @@
         "2.0.x",
         "3.0.x"
       ],
-      "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
       "reason": "JPA 模块独立性测试仅在 JDK 8 线允许 javax 包名；Jakarta 线不再允许该包名"
     },
     {
@@ -6299,8 +6299,8 @@
       "reason": "低线用不可变集合保存控制字段，保持分页、填充及未知属性校验。"
     },
     {
-      "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitter.java",
-      "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java",
+      "path": "ddd4j-data/ddd4j-data-event-store-jpa/src/main/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitter.java",
+      "evidence": "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java",
       "sourceSha256": [
         "af13c535a43b3266c974227325b7dc75b9001594755e6bea4d6ff5b20a28e955",
         "21f71527678a042020b21feecb240320d6916542fcdee2fb0a5d02da060c0dff",

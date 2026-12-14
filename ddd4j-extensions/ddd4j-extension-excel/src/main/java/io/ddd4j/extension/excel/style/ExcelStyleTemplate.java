@@ -27,6 +27,7 @@ import org.apache.poi.ss.usermodel.IndexedColors;
  * <p>新增模板只需追加枚举值并填写预设即可。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum ExcelStyleTemplate {
 

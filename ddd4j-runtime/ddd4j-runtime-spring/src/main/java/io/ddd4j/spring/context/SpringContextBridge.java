@@ -21,10 +21,10 @@ import io.ddd4j.core.context.SpiRegistrationScope;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
-import io.ddd4j.spring.i18n.SpringI18nProvider;
-import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.Subject;
+import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.spring.i18n.SpringI18nProvider;
 import io.ddd4j.spring.subject.SpringSubjectProvider;
 import io.ddd4j.spring.subject.SpringSubjectRegistration;
 import lombok.extern.slf4j.Slf4j;
@@ -76,10 +76,13 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
      */
     private final ObjectProvider<CommandBus> commandBusProvider;
     /**
+     * 当前 Spring 上下文持有的主体注册句柄。
+     */
+    private final SpringSubjectRegistration subjectRegistration = new SpringSubjectRegistration();
+    /**
      * 管理当前示例或测试所拥有的 SPI 注册资源。
      */
     private SpiRegistrationScope registrationScope;
-    private final SpringSubjectRegistration subjectRegistration = new SpringSubjectRegistration();
 
     /**
      * 创建 Spring 服务到框架上下文的桥接器。

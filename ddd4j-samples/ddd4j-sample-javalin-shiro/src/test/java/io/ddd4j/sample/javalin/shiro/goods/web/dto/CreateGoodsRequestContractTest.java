@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
  * 验证 <code>CreateGoodsRequest</code> 在<code>supportsBeanAndComponentAccessors</code>、<code>remainsSubclassable</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CreateGoodsRequestContractTest {
 

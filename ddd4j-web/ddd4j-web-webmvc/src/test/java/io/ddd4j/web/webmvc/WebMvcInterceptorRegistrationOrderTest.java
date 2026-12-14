@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 验证 <code>WebMvcInterceptorRegistrationOrder</code> 在 <code>versionRunsBeforeContextEven</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebMvcInterceptorRegistrationOrderTest {
 
@@ -112,6 +115,9 @@ class WebMvcInterceptorRegistrationOrderTest {
 
     /**
      * 实现 <code>InterceptorRegistry</code>，供测试调用 <code>entries()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class RecordingRegistry extends InterceptorRegistry {
         /**

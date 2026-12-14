@@ -15,6 +15,9 @@ import java.util.Objects;
 
 /**
  * 组装商品交易 HTTP 适配器、应用服务和四表持久化。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class CatalogRuntime {
     /**

@@ -18,6 +18,9 @@ import java.util.Map;
 
 /**
  * Web 适配器测试提供的框架无关请求客户端。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface WebContractClient {
 

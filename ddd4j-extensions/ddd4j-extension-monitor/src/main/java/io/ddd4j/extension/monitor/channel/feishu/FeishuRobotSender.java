@@ -30,6 +30,7 @@ import java.util.Map;
  * 如需文本/消息卡片等更丰富的协议层，请调用 {@code send(Map)} 直接传完整 JSON payload。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class FeishuRobotSender implements Sender {
 
@@ -39,6 +40,8 @@ public class FeishuRobotSender implements Sender {
     private final FeishuClient client;
 
     /**
+     * 配置飞书机器人消息接收地址。
+     *
      * @param webhookUrl 飞书机器人 webhook 完整地址（含 hook token）
      * @param secret     加签密钥（无则置 null 或空字符串）
      */
@@ -85,6 +88,9 @@ public class FeishuRobotSender implements Sender {
 
     /**
      * 飞书 post 富文本消息 JSON 字符串构造辅助结构，仅本类使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor

@@ -32,9 +32,9 @@ import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.cqrs.query.QueryOrder;
 import io.ddd4j.core.cqrs.query.QueryProjection;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.model.metadata.DomainModelHelper;
 import io.ddd4j.core.ddd.model.metadata.DomainModelInfo;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.kit.lang.BeanKit;
@@ -67,6 +67,8 @@ import java.util.stream.Collectors;
  * @param <P>  持久化对象类型
  * @param <Q>  领域查询类型
  * @param <ID> 聚合根标识类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @SuppressWarnings("unchecked")
@@ -153,7 +155,20 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return buf.toString();
     }
 
-    /** Mapper 专属列映射由 MyBatis-Plus 的 TableInfo 决定。 */
+    /**
+     * 拒绝空业务键，防止把空值误当成数据库查询条件。
+     *
+     * @param key 用于定位记录的业务键
+     */
+    private static void requireBusinessKey(Serializable key) {
+        if (Objects.isNull(key) || key instanceof String text && !StrKit.hasText(text)) {
+            throw new IllegalArgumentException("业务key不能为null或空白");
+        }
+    }
+
+    /**
+     * Mapper 专属列映射由 MyBatis-Plus 的 TableInfo 决定。
+     */
     private void configureTable() {
         // PO 元数据（auto-fill、bizKey、tenantId、tableLogic 等，委托给 MP TableInfoHelper）
         this.tableInfo = resolveTableInfo(persistenceObjectClass);
@@ -199,15 +214,6 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * 注入宿主管理的 Mapper 后，充血模型和查询才能使用本仓储。
-     * @param baseMapper 业务映射器
-     */
-    public final void setBaseMapper(MP baseMapper) {
-        this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper");
-        registerToRegistry();
-    }
-
-    /**
      * 返回当前仓储持有的 Mapper；原生 PO 操作直接使用该组件。
      *
      * @return MyBatis-Plus Mapper
@@ -221,9 +227,19 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
+     * 注入宿主管理的 Mapper 后，充血模型和查询才能使用本仓储。
+     *
+     * @param baseMapper 业务映射器
+     */
+    public final void setBaseMapper(MP baseMapper) {
+        this.baseMapper = Objects.requireNonNull(baseMapper, "baseMapper");
+        registerToRegistry();
+    }
+
+    /**
      * 配置可选的批量聚合填充处理器及最大批次大小。
      *
-     * @param handler      实际批量加载与填充逻辑
+     * @param handler       实际批量加载与填充逻辑
      * @param fillBatchSize 单批最大数量，必须为正数
      */
     public void setBatchFillHandler(AggregateBatchFillHandler<M> handler, int fillBatchSize) {
@@ -291,6 +307,9 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return translateProperty(condition.property());
     }
 
+    // ========================= MyBatis-Plus 原生 Wrapper API（CQRS 查询优势） =========================
+    // 仅保留增加租户/系统条件的业务入口；其他 Wrapper 直接使用 MyBatis-Plus。
+
     /**
      * 按持久化映射解析领域属性对应的 SQL 列。
      *
@@ -309,9 +328,6 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
                 .orElseThrow(() -> new IllegalArgumentException("Persistence property " + property
                         + " does not exist on " + persistenceObjectClass.getName()));
     }
-
-    // ========================= MyBatis-Plus 原生 Wrapper API（CQRS 查询优势） =========================
-    // 仅保留增加租户/系统条件的业务入口；其他 Wrapper 直接使用 MyBatis-Plus。
 
     /**
      * 创建带租户/系统隔离的 {@link QueryWrapper}（CQRS 读侧复杂查询入口）。
@@ -386,6 +402,8 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return count;
     }
 
+    // 集合 Mapper 会另开批处理会话。裸手动事务需复用当前 Mapper，提交与回滚由宿主决定。
+
     /**
      * 批量保存或更新；主键识别与批量执行由 Mapper 负责。
      *
@@ -415,7 +433,11 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return count;
     }
 
-    // 集合 Mapper 会另开批处理会话。裸手动事务需复用当前 Mapper，提交与回滚由宿主决定。
+    /**
+     * 判断写入是否应继续使用当前手动提交的会话。
+     *
+     * @return 当前会话由调用方手动提交时为 {@code true}
+     */
     private boolean usesManualTransaction() {
         return MapperSession.usesManualTransaction(getBaseMapper());
     }
@@ -565,11 +587,23 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         removeById(id);
     }
 
+    /**
+     * 按标识删除当前仓储可见的记录。
+     *
+     * @param id 要定位的主键
+     * @return 实际删除了记录时为 {@code true}
+     */
     @Override
     public boolean removeById(ID id) {
         return Objects.nonNull(id) && getBaseMapper().deleteById(id) > 0;
     }
 
+    /**
+     * 批量读取指定主键对应的可见聚合。
+     *
+     * @param ids 待处理的主键集合
+     * @return 与输入标识匹配的聚合
+     */
     @Override
     public List<M> findByIds(Collection<ID> ids) {
         if (Objects.isNull(ids) || ids.isEmpty()) {
@@ -578,6 +612,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return getBaseMapper().selectByIds(ids).stream().map(this::toModel).toList();
     }
 
+    /**
+     * 批量删除指定标识对应的记录。
+     *
+     * @param ids 待处理的主键集合
+     * @return 实际影响的行数
+     */
     @Override
     public int deleteByIds(Collection<ID> ids) {
         return Objects.isNull(ids) || ids.isEmpty() ? 0 : getBaseMapper().deleteByIds(ids);
@@ -851,15 +891,6 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
     }
 
     /**
-     * 拒绝空业务键，防止把空值误当成数据库查询条件。
-     */
-    private static void requireBusinessKey(Serializable key) {
-        if (Objects.isNull(key) || key instanceof String text && !StrKit.hasText(text)) {
-            throw new IllegalArgumentException("业务key不能为null或空白");
-        }
-    }
-
-    /**
      * 按业务键查询聚合根。
      *
      * @param key 业务键
@@ -907,7 +938,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         }
     }
 
-    /** Plus 的单条入口已委派给批量方法，先保留业务对单条方法的重写。 */
+    /**
+     * Plus 的单条入口已委派给批量方法，先保留业务对单条方法的重写。
+     *
+     * @param query 当前操作的查询条件
+     * @param model 需要补充关联数据的聚合
+     */
     @Override
     public void fillOne(Query<M> query, M model) {
         fill(query, model);
@@ -1016,6 +1052,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         return wrapper;
     }
 
+    /**
+     * 将仓储可见性约束和业务条件合并到同一个查询中。
+     *
+     * @param query 业务查询对象
+     * @return 已包含过滤条件的查询包装器
+     */
     private QueryWrapper<P> filteredWrapper(Query<M> query) {
         query.requireEntityQuery();
         // 保留业务子类对可见行的限制，计数与写入无需读页的排序。
@@ -1047,6 +1089,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         }
     }
 
+    /**
+     * 将一个领域谓词转换为包装器上的条件。
+     *
+     * @param wrapper   接收查询条件的包装器
+     * @param condition 待转换的领域查询条件
+     */
     private void applyCondition(QueryWrapper<P> wrapper, LambdaCondition condition) {
         String column = translateProperty(condition);
         switch (condition.operator()) {
@@ -1088,6 +1136,12 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
         }
     }
 
+    /**
+     * 根据持久化映射解析排序字段。
+     *
+     * @param name 调用方声明的排序字段
+     * @return 与该排序项对应的属性名
+     */
     private String sortProperty(String name) {
         var table = tableInfo();
         if (name.equals(table.getKeyProperty()) || name.equalsIgnoreCase(table.getKeyColumn())) {
@@ -1390,7 +1444,7 @@ public abstract class MybatisAggregateRepository<MP extends BaseMapper<P>, M ext
      *
      * @param field             待处理的 Java 反射字段
      * @param persistenceObject 数据库持久化对象
-     * @param refreshTime 是否覆盖已有时间
+     * @param refreshTime       是否覆盖已有时间
      * @throws IllegalAccessException 无法读写目标反射字段
      */
     private void fillDateField(Field field, P persistenceObject, boolean refreshTime) throws IllegalAccessException {

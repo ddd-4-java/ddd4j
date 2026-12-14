@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 真正 MP 启动必须拒绝显式启用但未提供来源和持久位置的配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class HelidonExplicitProjectionTest {
     /**

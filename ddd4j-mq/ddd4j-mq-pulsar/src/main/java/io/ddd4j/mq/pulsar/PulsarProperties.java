@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit;
  * <p>版本通过 {@code pulsar-bom} 与 {@code ${pulsar.version}} 对齐。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

@@ -19,6 +19,9 @@ import java.io.IOException;
 
 /**
  * Framework-neutral port for resolving logos and frame images.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface QrCodeResourceResolver {
 

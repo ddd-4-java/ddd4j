@@ -23,6 +23,9 @@ import java.util.List;
 
 /**
  * Decoded QR code results with application correlation metadata.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public final class QrCodeScanResult {

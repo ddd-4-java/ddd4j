@@ -1,19 +1,19 @@
 package io.ddd4j.data.mq.store.mybatisplus;
 
-import io.ddd4j.mq.delivery.MQDeliveryPolicy;
-import io.ddd4j.mq.delivery.MQOutboxRecord;
-import org.h2.tools.RunScript;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import io.ddd4j.mq.delivery.MQDeliveryPolicy;
+import io.ddd4j.mq.delivery.MQOutboxRecord;
 import lombok.Data;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.h2.jdbcx.JdbcDataSource;
+import org.h2.tools.RunScript;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
@@ -25,7 +25,18 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * 验证支付记录和收发消息使用同一个 Plus 业务会话提交或回滚。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class MybatisPlusMQStoreTest {
+    /**
+     * 支付和消息记录使用业务 Mapper 所在的事务。
+     *
+     * @throws Exception 访问支付和消息记录所在的测试数据库失败时
+     */
     @Test
     void mapperOwnsPaymentAndMessageTransaction() throws Exception {
         Instant now = Instant.parse("2026-12-12T01:00:00Z");
@@ -63,16 +74,11 @@ class MybatisPlusMQStoreTest {
         }
     }
 
-    @Data
-    @TableName("payment_receipt")
-    static class Payment {
-        @TableId
-        private Long id;
-    }
-
-    interface PaymentMapper extends BaseMapper<Payment> {
-    }
-
+    /**
+     * 为当前用例建立独立的持久化工厂。
+     *
+     * @return 负责创建测试会话的工厂
+     */
     private SqlSessionFactory factory() {
         JdbcDataSource source = new JdbcDataSource();
         source.setURL("jdbc:h2:mem:" + java.util.UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1");
@@ -80,5 +86,30 @@ class MybatisPlusMQStoreTest {
                 "orders", new JdbcTransactionFactory(), source));
         config.addMapper(PaymentMapper.class);
         return new MybatisSqlSessionFactoryBuilder().build(config);
+    }
+
+    /**
+     * 提供支付记录的写入入口和当前业务会话。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    interface PaymentMapper extends BaseMapper<Payment> {
+    }
+
+    /**
+     * 支付记录，用于观察消息或事件写入与业务行的事务一致性。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Data
+    @TableName("payment_receipt")
+    static class Payment {
+        /**
+         * 当前测试记录的标识。
+         */
+        @TableId
+        private Long id;
     }
 }

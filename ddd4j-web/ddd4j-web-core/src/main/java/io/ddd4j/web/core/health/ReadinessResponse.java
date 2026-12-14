@@ -24,6 +24,9 @@ import java.util.Objects;
  * Readiness HTTP 响应体，仅暴露整体状态，避免泄露下游依赖信息。
  *
  * <p>{@code ready} 表示当前应用是否可接收流量。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class ReadinessResponse {
 

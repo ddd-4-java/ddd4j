@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>AsyncCleanupInterceptor</code> 在<code>invokeClearsThreadContextEven</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AsyncCleanupInterceptorTest {
 
@@ -67,6 +70,9 @@ class AsyncCleanupInterceptorTest {
 
     /**
      * 提供 <code>work()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Worker {
 
@@ -80,6 +86,9 @@ class AsyncCleanupInterceptorTest {
 
     /**
      * 提供 <code>boom()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class BoomWorker {
 

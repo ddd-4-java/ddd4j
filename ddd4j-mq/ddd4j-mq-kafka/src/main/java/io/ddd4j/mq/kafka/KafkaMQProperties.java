@@ -34,6 +34,7 @@ import java.util.Properties;
  * defaultTopic / autoAck / persist / retries / username / password 等），仅声明 Kafka 专属字段。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

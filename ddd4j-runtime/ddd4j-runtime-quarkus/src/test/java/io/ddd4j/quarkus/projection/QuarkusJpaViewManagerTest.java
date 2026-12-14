@@ -37,6 +37,7 @@ import static org.mockito.Mockito.when;
  * <p>由于 Quarkus CDI 容器不在单元测试中启动，通过反射注入 mock Instance 模拟 CDI 行为。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("QuarkusJpaViewManager")
 @ExtendWith(MockitoExtension.class)
@@ -71,6 +72,9 @@ class QuarkusJpaViewManagerTest {
 
     /**
      * getProjectionStatus 各分支行为的校验用例组。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("getProjectionStatus")

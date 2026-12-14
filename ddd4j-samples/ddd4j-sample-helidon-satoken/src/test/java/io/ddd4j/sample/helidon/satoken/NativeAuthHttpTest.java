@@ -1,6 +1,5 @@
 package io.ddd4j.sample.helidon.satoken;
 
-import lombok.extern.slf4j.Slf4j;
 import cn.dev33.satoken.stp.StpUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
@@ -15,6 +14,7 @@ import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
 import jakarta.ws.rs.ext.Provider;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
@@ -39,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 服务端只读观测：HTTP 认证授权、业务失败、原生线程边界及断连后结束。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 @Slf4j
@@ -299,6 +302,9 @@ class NativeAuthHttpTest {
 
     /**
      * 把共享鉴权断言转发到示例应用的调用驱动。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Driver implements AuthSampleDriver {
         /**
@@ -473,6 +479,9 @@ class NativeAuthHttpTest {
 
     /**
      * 实现 <code>ContainerRequestFilter</code>、<code>ContainerResponseFilter</code>、<code>ApplicationEventListener</code>，供测试调用 <code>onEvent()</code>、<code>onRequest()</code>、<code>filter()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(800)
@@ -531,6 +540,9 @@ class NativeAuthHttpTest {
 
     /**
      * 实现 <code>ContainerRequestFilter</code>，供测试调用 <code>filter()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(1100)

@@ -35,6 +35,7 @@ import java.time.LocalDateTime;
  * 持久化由应用服务统一编排。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @Builder

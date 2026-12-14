@@ -33,8 +33,10 @@ import java.util.Objects;
  *
  * <p>无状态、线程安全，可安全复用单例。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionRegistry
  * @see ApiVersionDispatchResult
+ * @since 2.0.x
  */
 public final class ApiVersionDispatchPolicy {
 

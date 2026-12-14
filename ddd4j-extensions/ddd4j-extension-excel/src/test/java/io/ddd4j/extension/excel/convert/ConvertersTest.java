@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Converter 单元测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ConvertersTest {
 
@@ -139,11 +140,30 @@ class ConvertersTest {
 
     /**
      * 将 <code>ACTIVE</code>、<code>INACTIVE</code>、<code>PENDING</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    enum TestEnum {/** 当前测试枚举用于覆盖分支的 <code>ACTIVE</code> 值。 */ ACTIVE, /** 当前测试枚举用于覆盖分支的 <code>INACTIVE</code> 值。 */ INACTIVE, /** 当前测试枚举用于覆盖分支的 <code>PENDING</code> 值。 */ PENDING}
+    enum TestEnum {
+        /**
+         * 当前测试枚举用于覆盖分支的 <code>ACTIVE</code> 值。
+         */
+        ACTIVE,
+        /**
+         * 当前测试枚举用于覆盖分支的 <code>INACTIVE</code> 值。
+         */
+        INACTIVE,
+        /**
+         * 当前测试枚举用于覆盖分支的 <code>PENDING</code> 值。
+         */
+        PENDING
+    }
 
     /**
      * 用户自定义枚举 converter 子类（典型用法样板）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class TestEnumConverter extends EnumNameConverter<TestEnum> {
         /**

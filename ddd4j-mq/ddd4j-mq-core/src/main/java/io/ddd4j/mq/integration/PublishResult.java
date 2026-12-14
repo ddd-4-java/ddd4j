@@ -16,14 +16,25 @@ package io.ddd4j.mq.integration;
 
 /**
  * 集成事件处理结果，区分 Broker 发布与可恢复存储，避免把调用返回当成已投递。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum PublishResult {
-    /** 已由目标 Broker 确认。 */
+    /**
+     * 已由目标 Broker 确认。
+     */
     PUBLISHED,
-    /** 没有可用发布路由，不能视为成功。 */
+    /**
+     * 没有可用发布路由，不能视为成功。
+     */
     NO_ROUTE,
-    /** 已写入可恢复存储，等待后续投递；不等于 Broker 已确认。 */
+    /**
+     * 已写入可恢复存储，等待后续投递；不等于 Broker 已确认。
+     */
     STORED_FOR_RETRY,
-    /** 调用结果未知，例如 ACK 超时或确认丢失，调用方不得盲目改写为成功。 */
+    /**
+     * 调用结果未知，例如 ACK 超时或确认丢失，调用方不得盲目改写为成功。
+     */
     UNKNOWN
 }

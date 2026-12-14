@@ -47,6 +47,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Default QR code service with bounded, order-preserving batch execution.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DefaultQrCodeService implements QrCodeService, AutoCloseable {
 

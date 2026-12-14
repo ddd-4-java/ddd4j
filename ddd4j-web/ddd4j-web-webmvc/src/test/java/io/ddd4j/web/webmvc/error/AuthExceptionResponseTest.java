@@ -27,6 +27,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /**
  * 验证 <code>/authentication</code> 等路由经示例 HTTP 框架执行后的请求行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AuthExceptionResponseTest {
 
@@ -81,6 +84,9 @@ class AuthExceptionResponseTest {
 
     /**
      * 为 HTTP 合同提供实际请求路由的 Spring 测试控制器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     static class Endpoint {

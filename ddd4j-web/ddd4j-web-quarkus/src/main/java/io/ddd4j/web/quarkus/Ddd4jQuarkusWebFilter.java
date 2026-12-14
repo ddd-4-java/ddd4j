@@ -29,13 +29,19 @@ import jakarta.ws.rs.container.ContainerResponseContext;
 import org.jboss.resteasy.reactive.server.ServerRequestFilter;
 import org.jboss.resteasy.reactive.server.ServerResponseFilter;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Quarkus REST 同步请求上下文、Bearer Subject 与幂等过滤器。
  *
  * <p>同时集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用
  * WebOtelIntegration（OTel 集成可选，无依赖时不生效）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class Ddd4jQuarkusWebFilter {
 

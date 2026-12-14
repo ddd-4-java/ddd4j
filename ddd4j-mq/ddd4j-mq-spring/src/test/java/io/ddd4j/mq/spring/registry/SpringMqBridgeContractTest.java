@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Spring 模块只发现并装配监听器，不承载 broker 报文；ddd4j-message-id 由实际 adapter 负责。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringMqBridgeContractTest {
 
@@ -56,6 +59,9 @@ class SpringMqBridgeContractTest {
 
     /**
      * 提供 <code>onPaid()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderListener {
 
@@ -71,6 +77,9 @@ class SpringMqBridgeContractTest {
 
     /**
      * 表示测试订单已支付的领域事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderPaidEvent extends MQEvent {
     }

@@ -9,6 +9,9 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 测试用真实 SPI 内容规则：拒绝带 blocked 标记的 PDF。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class PdfContentProvider implements FileContentCheckProvider {
     /**

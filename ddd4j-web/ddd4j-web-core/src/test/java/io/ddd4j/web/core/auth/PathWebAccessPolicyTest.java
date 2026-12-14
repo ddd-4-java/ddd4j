@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 路径免认证、前缀匹配与默认认证模式契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PathWebAccessPolicyTest {
 

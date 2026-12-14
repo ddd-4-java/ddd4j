@@ -36,6 +36,7 @@ import java.util.Objects;
  * {@code @Bean} 构造方法注入完成。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Aspect
 @Slf4j

@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 验证 <code>TdmqClientLifecycle</code> 在 <code>closedAdapter</code>、<code>producerHandle</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TdmqClientLifecycleTest {
 

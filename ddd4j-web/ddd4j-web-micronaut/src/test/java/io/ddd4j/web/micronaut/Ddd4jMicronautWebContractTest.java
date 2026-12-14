@@ -14,7 +14,6 @@
  */
 package io.ddd4j.web.micronaut;
 
-import io.ddd4j.core.util.I18nKit;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.ddd4j.cache.CacheKit;
@@ -26,6 +25,7 @@ import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.web.core.context.WebRequestContext;
 import io.ddd4j.web.core.error.WebStatusException;
 import io.ddd4j.web.testkit.AbstractWebContractTest;
@@ -63,15 +63,11 @@ import static org.mockito.Mockito.when;
 
 /**
  * 通过 <code>contractClient.request()</code>、<code>response.status()</code>、<code>response.body()</code> 验证 <code>Ddd4jMicronautWebContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
-
-    /** 验证请求的首选应答语言进入领域消息解析。 */
-    @Test
-    void resolvesPreferredRequestLanguage() throws Exception {
-        assertRequestLanguage();
-    }
-
 
     /**
      * 当前测试启动并负责释放的本地服务。
@@ -81,6 +77,16 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
      * 执行真实请求供公共 HTTP 合同断言使用的客户端。
      */
     private WebContractClient contractClient;
+
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
 
     /**
      * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>ApplicationContext.run()</code>、<code>BaseContext.inject()</code> 完成资源准备。
@@ -198,6 +204,9 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final static class MicronautContractClient implements WebContractClient {
 
@@ -320,6 +329,9 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
 
 /**
  * 由应用框架注册、供测试发起真实请求的控制器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Controller("/contract")
 final class MicronautContractController {

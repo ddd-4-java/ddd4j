@@ -18,6 +18,9 @@ import io.micronaut.runtime.Micronaut;
 
 /**
  * 共享 Order 业务内核的 Micronaut 启动入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MicronautOrderApplication {
 
@@ -28,6 +31,8 @@ public final class MicronautOrderApplication {
     }
 
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args 启动参数
      */
     public static void main(String[] args) {

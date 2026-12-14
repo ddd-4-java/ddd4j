@@ -49,6 +49,7 @@ public class AuthcExtensionPointAdapter implements AuthcExtensionPoint {
      * Bearer Token 前缀
      */
     public static final String BEARER_PREFIX = "Bearer ";
+
     /**
      * 从请求中获取认证令牌。
      *

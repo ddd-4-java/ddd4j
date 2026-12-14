@@ -18,6 +18,9 @@ import io.dropwizard.core.Configuration;
 
 /**
  * Dropwizard CQRS 配置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @lombok.Getter
 @lombok.Setter

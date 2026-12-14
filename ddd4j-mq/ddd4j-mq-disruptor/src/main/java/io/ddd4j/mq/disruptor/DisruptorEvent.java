@@ -22,6 +22,9 @@ import lombok.Setter;
  * LMAX RingBuffer 中承载的 ddd4j 消息事件。
  *
  * <p>该事件模型由 ddd4j 自己维护，确保本地消息模块不依赖未发布的扩展库。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter

@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * 验证 <code>WebPayloadJsonContract</code> 在 <code>requestFailureRetainsMethodAndPath</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebPayloadJsonContractTest {
 

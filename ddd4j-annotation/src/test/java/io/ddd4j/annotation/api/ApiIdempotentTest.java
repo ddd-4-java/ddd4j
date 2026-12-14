@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link ApiIdempotent} annotation defaults and overrides.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ApiIdempotentTest {
 
@@ -144,6 +145,9 @@ class ApiIdempotentTest {
 
     /**
      * 为反射测试提供使用默认配置及自定义属性的幂等注解样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Fixture {
 

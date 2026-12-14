@@ -37,6 +37,7 @@ import java.util.Objects;
  * 注解 SaMixCheckLogin 的处理器
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SaMixCheckLoginHandler implements SaAnnotationHandlerInterface<SaMixCheckLogin> {
 

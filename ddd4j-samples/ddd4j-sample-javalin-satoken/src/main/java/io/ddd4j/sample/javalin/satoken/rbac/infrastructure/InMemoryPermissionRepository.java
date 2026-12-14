@@ -29,6 +29,7 @@ import java.util.concurrent.ConcurrentMap;
  * 内存版权限仓储（演示用）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryPermissionRepository implements PermissionRepository {
 
@@ -159,6 +160,9 @@ public class InMemoryPermissionRepository implements PermissionRepository {
 
     /**
      * 权限内部持久化行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class PermissionRow {
 

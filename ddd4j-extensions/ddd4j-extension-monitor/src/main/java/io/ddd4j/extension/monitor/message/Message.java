@@ -25,6 +25,7 @@ import java.util.List;
  * <p>序列化后的 JSON 与钉钉 / 企微 webhook 协议兼容。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class Message {

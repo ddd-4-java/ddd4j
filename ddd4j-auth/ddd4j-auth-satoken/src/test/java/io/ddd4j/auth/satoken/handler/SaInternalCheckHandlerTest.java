@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@link SaInternalCheckHandler} tests.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaInternalCheckHandlerTest {
 
@@ -112,6 +113,9 @@ class SaInternalCheckHandlerTest {
 
     /**
      * 实现 <code>SaInternalCheckHandler</code>，供测试调用 <code>readApiKey()</code>、<code>checkApiKey()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class TestSaInternalCheckHandler extends SaInternalCheckHandler {
 
@@ -164,6 +168,9 @@ class SaInternalCheckHandlerTest {
 
     /**
      * 提供 <code>internalEndpoint()</code>、<code>customInternalEndpoint()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class Fixture {
 

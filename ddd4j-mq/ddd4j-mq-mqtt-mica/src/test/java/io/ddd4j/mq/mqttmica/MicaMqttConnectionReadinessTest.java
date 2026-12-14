@@ -22,6 +22,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 订阅必须等到 MQTT CONNACK 完成，避免 mica 将订阅留在仅供重连处理的队列中。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MicaMqttConnectionReadinessTest {
 

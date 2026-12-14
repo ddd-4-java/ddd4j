@@ -53,10 +53,15 @@ import java.util.Objects;
  * <p>本 sample 与 satoken 不同的关键点：Shiro 是线程级 Subject，
  * 通过 {@link ThreadContext#bind(Subject)} 绑定当前线程 Subject。
  * 在 HTTP 请求进入时绑定、请求结束后清理即可让 Shiro 工作。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class TestSupport {
 
-    /** 让测试服务和客户端使用同一个 IPv4 回环地址。 */
+    /**
+     * 让测试服务和客户端使用同一个 IPv4 回环地址。
+     */
     public static final String LOOPBACK_HOST = "127.0.0.1";
 
     /**
@@ -204,6 +209,9 @@ public final class TestSupport {
 
     /**
      * 把领域事件交给可检查的测试替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class NoopDomainEventPublisher implements DomainEventPublisher {
         /**
@@ -219,6 +227,9 @@ public final class TestSupport {
 
     /**
      * 返回用于校验本地化入口的固定消息。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class NoopI18nProvider implements I18nProvider {
         /**

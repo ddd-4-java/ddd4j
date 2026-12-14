@@ -21,6 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>authentication.token()</code>、<code>authentication.getToken()</code>、<code>authentication.principal()</code> 验证 <code>BearerAuthenticationValueContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class BearerAuthenticationValueContractTest {
 

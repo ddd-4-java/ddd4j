@@ -45,6 +45,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 启动真实 Kafka broker，验证"生产 → 序列化 → broker → 消费 → 反序列化 → 监听器回调"全链路。
  *
  * <p>需要本地 Docker 可用；无 Docker 环境时 Testcontainers 会自动跳过。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class KafkaMQClientRoundTripTest {
@@ -127,6 +130,9 @@ class KafkaMQClientRoundTripTest {
 
     /**
      * 测试事件：订单已支付（Jackson 需要无参构造 + 公共字段/访问器）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class OrderPaidEvent extends MQEvent {
         /**
@@ -141,6 +147,9 @@ class KafkaMQClientRoundTripTest {
 
     /**
      * 监听 Bean：@MQEventListener 注解驱动，收到事件后放行 latch。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class OrderListenerBean {
         /**

@@ -24,6 +24,7 @@ import lombok.NoArgsConstructor;
  * <p>演示用最小字段集：权限编码、显示名、描述。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @NoArgsConstructor

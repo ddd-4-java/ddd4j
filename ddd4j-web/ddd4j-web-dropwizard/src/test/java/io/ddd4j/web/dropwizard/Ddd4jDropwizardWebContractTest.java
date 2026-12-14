@@ -14,8 +14,6 @@
  */
 package io.ddd4j.web.dropwizard;
 
-import io.ddd4j.core.util.I18nKit;
-import org.junit.jupiter.api.Test;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -25,6 +23,7 @@ import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.I18nKit;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
 import io.ddd4j.web.core.context.WebContextScope;
@@ -46,6 +45,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.*;
@@ -55,16 +55,12 @@ import static org.mockito.Mockito.when;
 
 /**
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(DropwizardExtensionsSupport.class)
 class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
-
-    /** 验证请求的首选应答语言进入领域消息解析。 */
-    @Test
-    void resolvesPreferredRequestLanguage() throws Exception {
-        assertRequestLanguage();
-    }
-
 
     /**
      * 当前 HTTP 合同应用登记的请求过滤器。
@@ -74,7 +70,6 @@ class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
             new WebRequestLifecycle(new BearerSubjectAuthenticator(),
                     WebAccessPolicy.requiredExcept(path -> !WebContractPaths.PROTECTED.equals(path))),
             new WebIdempotencyLifecycle(new CacheIdempotencyGuard("dropwizard-contract")));
-
     /**
      * 测试应用启动时注册的框架资源列表。
      */
@@ -85,11 +80,20 @@ class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
             .addProvider(new Ddd4jDropwizardExceptionMapper(new DefaultWebExceptionTranslator()))
             .addProvider(new Ddd4jDropwizardIllegalStateExceptionMapper())
             .build();
-
     /**
      * 执行真实请求供公共 HTTP 合同断言使用的客户端。
      */
     private final WebContractClient contractClient = new DropwizardContractClient();
+
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
+    @Test
+    void resolvesPreferredRequestLanguage() throws Exception {
+        assertRequestLanguage();
+    }
 
     /**
      * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
@@ -139,6 +143,9 @@ class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class DropwizardContractClient implements WebContractClient {
 
@@ -168,6 +175,9 @@ class Ddd4jDropwizardWebContractTest extends AbstractWebContractTest {
 
     /**
      * 向测试容器注册 <code>success()</code>、<code>publicEndpoint()</code>、<code>protectedEndpoint()</code>、<code>created()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Path("/contract")
     @Produces(MediaType.APPLICATION_JSON)

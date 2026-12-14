@@ -13,6 +13,9 @@ import java.util.Objects;
 
 /**
  * 将MQ启动状态映射为框架无关Readiness。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQReadinessContributor implements ReadinessContributor {
 

@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线共同的领域事件类型、因果关系与策略过滤契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DomainEventContractTest {
 
@@ -66,6 +69,9 @@ class DomainEventContractTest {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestEvent extends DomainEvent<StringEntityId> {
 

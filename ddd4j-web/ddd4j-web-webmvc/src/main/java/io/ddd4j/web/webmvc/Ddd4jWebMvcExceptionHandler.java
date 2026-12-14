@@ -36,6 +36,9 @@ import java.util.Objects;
  *
  * <p>Spring MVC 请求通过注入的翻译器构造响应。认证响应方法也可由调用方直接使用，
  * 此时按框架默认状态与消息构造响应。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice

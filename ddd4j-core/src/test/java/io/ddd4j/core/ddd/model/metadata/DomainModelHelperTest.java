@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link DomainModelHelper} 映射隔离测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DomainModelHelperTest {
 
@@ -103,6 +104,9 @@ class DomainModelHelperTest {
 
     /**
      * 订单领域模型测试夹具，包含静态、瞬态与普通字段以验证元数据过滤。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order {
 
@@ -122,12 +126,18 @@ class DomainModelHelperTest {
 
     /**
      * 关系型持久化对象测试夹具，用于区分按持久化类型隔离的映射缓存。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class MysqlOrderPO {
     }
 
     /**
      * 对象关系映射实体测试夹具，用于区分按持久化类型隔离的映射缓存。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class JpaOrderEntity {
     }

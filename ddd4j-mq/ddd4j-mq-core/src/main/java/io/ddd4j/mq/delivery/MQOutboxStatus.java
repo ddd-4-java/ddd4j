@@ -16,6 +16,9 @@ package io.ddd4j.mq.delivery;
 
 /**
  * Outbox 消息的可持久化生命周期状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum MQOutboxStatus {
 
@@ -36,17 +39,18 @@ public enum MQOutboxStatus {
      */
     DEAD((short) 3);
 
+    /**
+     * 数据库保存的稳定投递状态码。
+     */
     private final short code;
 
+    /**
+     * 为投递状态指定稳定的持久化编码。
+     *
+     * @param code 数据库存储使用的状态编码
+     */
     MQOutboxStatus(short code) {
         this.code = code;
-    }
-
-    /**
-     * @return 数据库存储使用的稳定状态编码
-     */
-    public short code() {
-        return code;
     }
 
     /**
@@ -63,5 +67,14 @@ public enum MQOutboxStatus {
             case 3 -> DEAD;
             default -> throw new IllegalArgumentException("Unknown outbox status code: " + code);
         };
+    }
+
+    /**
+     * 获取数据库存储使用的稳定状态编码。
+     *
+     * @return 数据库存储使用的稳定状态编码
+     */
+    public short code() {
+        return code;
     }
 }

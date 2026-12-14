@@ -15,6 +15,9 @@ import io.micronaut.web.router.RouteAttributes;
 
 /**
  * 同步 JSON 路由的原生认证边界；使用 Micronaut 传播作用域恢复各参与线程的前任状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ServerFilter("/**")
 @Order(-100)
@@ -25,6 +28,8 @@ public final class NativeAuthFilter {
     private final SubjectProvider subjects;
 
     /**
+     * 配置原生认证会话和当前主体的请求处理入口。
+     *
      * @param auth     原生全局资源
      * @param subjects 原生 Subject 适配
      */
@@ -33,6 +38,8 @@ public final class NativeAuthFilter {
     }
 
     /**
+     * 将当前认证主体绑定到请求上下文并调用后续处理器。
+     *
      * @param request    当前请求
      * @param next       同步下游
      * @param propagated Micronaut 可传播上下文

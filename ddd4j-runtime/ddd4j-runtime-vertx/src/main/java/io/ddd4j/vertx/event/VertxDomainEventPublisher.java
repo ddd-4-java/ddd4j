@@ -27,6 +27,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 将领域事件发布到 Vert.x 本地 EventBus。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class VertxDomainEventPublisher implements DomainEventPublisher {

@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 验证三线 Quarkus 过滤器读取远端地址时保留主机名与 IP 地址。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jQuarkusWebFilterRemoteAddressTest {
 

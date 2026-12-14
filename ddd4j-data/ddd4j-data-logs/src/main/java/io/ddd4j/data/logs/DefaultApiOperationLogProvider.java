@@ -35,6 +35,7 @@ import java.util.stream.Stream;
  * <p>通过 AOP 切面记录 API 调用日志，包括请求 URI、IP、参数、耗时等信息</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class DefaultApiOperationLogProvider implements ApiOperationLogProvider {

@@ -26,6 +26,9 @@ import java.util.Objects;
  * <p>{@code sql} — 已执行的 SQL
  * <p>{@code elapsedNanos} — 耗时，单位为纳秒
  * <p>{@code error} — 执行异常，可为空
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SqlObservation {
 
@@ -66,6 +69,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取 SQL 执行耗时。
+     *
      * @return SQL 执行耗时，单位为毫秒
      */
     public long elapsedMillis() {
@@ -73,6 +78,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取 MyBatis 语句标识。
+     *
      * @return MyBatis 语句标识
      */
     @JsonProperty("statementId")
@@ -81,6 +88,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取已执行的 SQL。
+     *
      * @return 已执行的 SQL
      */
     @JsonProperty("sql")
@@ -89,6 +98,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取 SQL 执行耗时。
+     *
      * @return SQL 执行耗时，单位为纳秒
      */
     @JsonProperty("elapsedNanos")
@@ -97,6 +108,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取执行异常。
+     *
      * @return 执行异常；成功时为空
      */
     @JsonProperty("error")
@@ -105,6 +118,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取 MyBatis 语句标识。
+     *
      * @return MyBatis 语句标识
      */
     public String getStatementId() {
@@ -112,6 +127,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取已执行的 SQL。
+     *
      * @return 已执行的 SQL
      */
     public String getSql() {
@@ -119,6 +136,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取 SQL 执行耗时。
+     *
      * @return SQL 执行耗时，单位为纳秒
      */
     public long getElapsedNanos() {
@@ -126,6 +145,8 @@ public final class SqlObservation {
     }
 
     /**
+     * 获取执行异常。
+     *
      * @return 执行异常；成功时为空
      */
     public Throwable getError() {

@@ -51,6 +51,7 @@ import java.util.Objects;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ThreadContext
  * @see ContextConstants
+ * @since 2.0.x
  */
 @Slf4j
 public class ContextWebInterceptor implements WebInterceptor {

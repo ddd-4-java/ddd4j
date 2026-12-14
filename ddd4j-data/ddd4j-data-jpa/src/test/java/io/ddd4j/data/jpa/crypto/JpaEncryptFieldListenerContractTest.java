@@ -25,6 +25,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * 三线 JPA 监听器对标注字段和普通字段的加解密契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaEncryptFieldListenerContractTest {
 
@@ -87,6 +90,9 @@ class JpaEncryptFieldListenerContractTest {
 
     /**
      * 将 <code>secret</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class BaseEntity {
         /**
@@ -98,6 +104,9 @@ class JpaEncryptFieldListenerContractTest {
 
     /**
      * 将 <code>plain</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestEntity extends BaseEntity {
         /**

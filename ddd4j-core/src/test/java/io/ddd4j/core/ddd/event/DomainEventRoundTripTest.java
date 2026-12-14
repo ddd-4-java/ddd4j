@@ -132,6 +132,9 @@ class DomainEventRoundTripTest {
 
     /**
      * 朴素样例事件：无任何 Jackson 注解 workaround，字段式 payload。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class SampleEvent extends DomainEvent<StringEntityId> {
 

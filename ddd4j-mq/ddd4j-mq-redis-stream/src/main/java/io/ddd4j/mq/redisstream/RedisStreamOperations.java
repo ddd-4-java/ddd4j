@@ -24,6 +24,7 @@ import java.util.Set;
  * <p>屏蔽 Jedis、Lettuce、Redisson 三种客户端的差异，提供统一的 Redis Stream 操作。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface RedisStreamOperations extends AutoCloseable {
 

@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 租户资源分页转换的三线行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TenantAwareResourceTransferContractTest {
 
@@ -48,6 +51,9 @@ class TenantAwareResourceTransferContractTest {
 
     /**
      * 实现 <code>TenantAwareResource</code>，供测试调用 <code>convert()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class ExposedResource extends TenantAwareResource {
         /**

@@ -14,9 +14,6 @@
  */
 package io.ddd4j.dropwizard;
 
-import io.ddd4j.dropwizard.health.DropwizardReadinessHealthCheck;
-import io.ddd4j.dropwizard.event.DropwizardDomainEventPublisher;
-
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.readmodel.EventChunkReader;
@@ -25,11 +22,13 @@ import io.ddd4j.core.cqrs.readmodel.ProjectionView;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import io.ddd4j.core.health.ReadinessContributor;
 import io.ddd4j.core.i18n.I18nProvider;
-import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.memory.InMemorySubject;
 import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.ddd4j.dropwizard.command.DropwizardCommandBus;
+import io.ddd4j.dropwizard.event.DropwizardDomainEventPublisher;
+import io.ddd4j.dropwizard.health.DropwizardReadinessHealthCheck;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.projection.DropwizardProjectionFactory;
 import io.ddd4j.dropwizard.projection.DropwizardProjectionViewManager;
 import io.ddd4j.dropwizard.subject.DropwizardSubjectProvider;
@@ -46,6 +45,10 @@ import java.util.function.Consumer;
 
 /**
  * Dropwizard 应用通过 bootstrap.addBundle(new Ddd4jBundle&lt;&gt;()) 接入 ddd4j。
+ *
+ * @param <C> Dropwizard 应用配置类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBundle<C> {
 
@@ -183,6 +186,8 @@ public final class Ddd4jBundle<C extends Configuration> implements ConfiguredBun
     }
 
     /**
+     * 取得启动阶段装配的受管运行时。
+     *
      * @return run 装配后的 Managed 实例，尚未装配时为空
      */
     public Optional<Ddd4jDropwizardRuntime> runtime() {

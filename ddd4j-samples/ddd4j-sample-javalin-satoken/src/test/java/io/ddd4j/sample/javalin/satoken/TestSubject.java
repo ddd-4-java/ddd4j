@@ -25,6 +25,9 @@ import java.util.Objects;
  * 走 {@code StpKit.getUserId()} → {@code StpUtil.getExtra("uid")}，未集成 sa-token-jwt 时抛
  * {@code ApiDisabledException}。本测试侧通过覆盖 getUserId 回退到 ddd4j 默认从
  * {@link io.ddd4j.core.auth.AuthPrincipal} 读取的方式，无需修改任何业务代码。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class TestSubject extends SaTokenSubject {
 

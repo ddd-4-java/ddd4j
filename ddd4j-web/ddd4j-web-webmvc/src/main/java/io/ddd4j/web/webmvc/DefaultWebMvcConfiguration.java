@@ -51,6 +51,9 @@ import java.util.TimeZone;
 /**
  * Spring WebMVC 默认配置。
  * <p>装配 Profile 管理器、请求上下文过滤器、国际化解析器、验证器及自定义配置器。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class DefaultWebMvcConfiguration {

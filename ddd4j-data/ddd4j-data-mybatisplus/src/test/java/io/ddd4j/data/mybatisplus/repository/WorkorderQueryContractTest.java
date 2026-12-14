@@ -1,17 +1,26 @@
 package io.ddd4j.data.mybatisplus.repository;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.EqualsAndHashCode;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
-import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.annotation.orm.OrderBy;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import io.ddd4j.data.mybatisplus.context.Ddd4jTenantContext;
 import io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.kit.lang.MappingKit;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.ibatis.annotations.Param;
@@ -23,15 +32,6 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.enhance.typehandler.JsonListTypeHandler;
 
 import java.util.List;
 import java.util.Map;
@@ -41,12 +41,26 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * 验证 Plus 配置仓储按编码更新、技师分页补预约及多个列表字段的独立映射。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers(disabledWithoutDocker = true)
 class WorkorderQueryContractTest {
+    /**
+     * 运行数据库契约用例的 MySQL 容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
             .withInitScript("workorder/query-contract.sql");
 
+    /**
+     * 创建工单查询使用的 MyBatis-Plus 映射配置。
+     *
+     * @return 加载工单映射的配置
+     */
     private MybatisConfiguration configuration() {
         var configuration = new MybatisConfiguration();
         configuration.setMapUnderscoreToCamelCase(true);
@@ -58,6 +72,9 @@ class WorkorderQueryContractTest {
         return configuration;
     }
 
+    /**
+     * 增强类型处理器独立映射两个列表字段。
+     */
     @Test
     void mapsTwoListFieldsWithTheEnhanceHandler() {
         var configuration = configuration();
@@ -78,58 +95,9 @@ class WorkorderQueryContractTest {
         }
     }
 
-    @EqualsAndHashCode
-    static final class Provider {
-        private final int price;
-
-        @JsonCreator
-        Provider(@JsonProperty("price") int price) {
-            this.price = price;
-        }
-
-        @JsonProperty("price")
-        public int price() {
-            return price;
-        }
-
-        @Override
-        public String toString() {
-            return "Provider[price=" + price + "]";
-        }
-    }
-
-    @EqualsAndHashCode
-    static final class Region {
-        private final String city;
-
-        @JsonCreator
-        Region(@JsonProperty("city") String city) {
-            this.city = city;
-        }
-
-        @JsonProperty("city")
-        public String city() {
-            return city;
-        }
-
-        @Override
-        public String toString() {
-            return "Region[city=" + city + "]";
-        }
-    }
-
-    @Getter @Setter
-    @TableName(value = "work_config", autoResultMap = true)
-    static class Prices {
-        @TableId private Long id;
-        @TableField(value = "config_code", typeHandler = JsonListTypeHandler.class)
-        private List<Provider> providers;
-        @TableField(value = "config_value", typeHandler = JsonListTypeHandler.class)
-        private List<Region> regions;
-    }
-
-    interface PricesMapper extends BaseMapper<Prices> {}
-
+    /**
+     * 空仓储能按编码定位配置，并为技师分页补充预约。
+     */
     @Test
     void emptyConfigRepositoryAndPagedTechnicianAppointments() {
         var configuration = configuration();
@@ -256,68 +224,39 @@ class WorkorderQueryContractTest {
         }
     }
 
-    @Getter @Setter
-    static class Config extends AggregateRoot<Long> {
-        private Long id;
-        private String configCode;
-        private String configValue;
-        @Override public Long id() { return id; }
+    /**
+     * 使用 Plus 结果映射读取含有两个列表的价格配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    interface PricesMapper extends BaseMapper<Prices> {
     }
 
-    @Getter @Setter
-    static class Technician extends AggregateRoot<Long> {
-        private Long id;
-        private Long shopId;
-        private Long appointmentId;
-        private transient String appointment;
-        @Override public Long id() { return id; }
-    }
-
-    @Getter @Setter
-    static final class ConfigQuery extends Query<Config> { private String configCode; }
-
-    @Getter @Setter
-    static final class TechnicianQuery extends Query<Technician> {
-        private Long shopId;
-        private boolean includeAppointments;
-
-        @Override
-        public boolean shouldFill() {
-            return includeAppointments || super.shouldFill();
-        }
-    }
-
-    @Getter @Setter
-    @TableName("work_config")
-    static class ConfigRow {
-        @TableId private Long id;
-        private String configCode;
-        private String configValue;
-        @TableLogic private Integer deleted;
-    }
-
-    @Getter @Setter
-    @TableName("work_technician")
-    @OrderBy("appointment_id_desc")
-    static class TechnicianRow {
-        @TableId private Long id;
-        private Long shopId;
-        private Long appointmentId;
-        @TableLogic private Integer deleted;
-    }
-
-    @Getter @Setter
-    static class Appointment {
-        private Long id;
-        private String title;
-    }
-
+    /**
+     * 负责工单配置表的行级读写。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     interface ConfigMapper extends BaseMapper<ConfigRow> {
 
     }
 
+    /**
+     * 读取技师分页和预约关联所需的持久化记录。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     interface TechnicianMapper extends BaseMapper<TechnicianRow> {
 
+        /**
+         * 按本页需要的标识一次读取预约。
+         *
+         * @param ids 待操作的主键集合
+         * @return 对应的预约列表
+         */
         @Select("""
                 <script>
                 SELECT id,title FROM work_appointment WHERE id IN
@@ -327,21 +266,369 @@ class WorkorderQueryContractTest {
         List<Appointment> appointments(@Param("ids") List<Long> ids);
     }
 
+    /**
+     * 价格配置中的服务提供方，验证列表元素的价格字段映射。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @EqualsAndHashCode
+    static final class Provider {
+        /**
+         * 在 JSON 列表往返中核对的报价。
+         */
+        private final int price;
+
+        /**
+         * 保存需要通过 JSON 列往返的报价。
+         *
+         * @param price 往返映射的报价
+         */
+        @JsonCreator
+        Provider(@JsonProperty("price") int price) {
+            this.price = price;
+        }
+
+        /**
+         * 读取 JSON 列表中供应方的报价。
+         *
+         * @return 供序列化往返断言的价格
+         */
+        @JsonProperty("price")
+        public int price() {
+            return price;
+        }
+
+        /**
+         * 展示供应方报价。
+         *
+         * @return 报价的文本表示
+         */
+        @Override
+        public String toString() {
+            return "Provider[price=" + price + "]";
+        }
+    }
+
+    /**
+     * 价格配置中的服务区域，验证城市字段的反序列化。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @EqualsAndHashCode
+    static final class Region {
+        /**
+         * 在 JSON 列表往返中核对的城市。
+         */
+        private final String city;
+
+        /**
+         * 保存需要通过 JSON 列往返的城市。
+         *
+         * @param city 往返映射的城市名
+         */
+        @JsonCreator
+        Region(@JsonProperty("city") String city) {
+            this.city = city;
+        }
+
+        /**
+         * 读取 JSON 列表中的区域名称。
+         *
+         * @return 供序列化往返断言的城市
+         */
+        @JsonProperty("city")
+        public String city() {
+            return city;
+        }
+
+        /**
+         * 展示区域所在城市。
+         *
+         * @return 城市的文本表示
+         */
+        @Override
+        public String toString() {
+            return "Region[city=" + city + "]";
+        }
+    }
+
+    /**
+     * 将服务提供方和区域两个独立列表映射到同一配置行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    @TableName(value = "work_config", autoResultMap = true)
+    static class Prices {
+        /**
+         * 当前测试记录的标识。
+         */
+        @TableId
+        private Long id;
+        /**
+         * 使用独立类型映射的供应方报价列表。
+         */
+        @TableField(value = "config_code", typeHandler = JsonListTypeHandler.class)
+        private List<Provider> providers;
+        /**
+         * 与供应方列表分开映射的区域列表。
+         */
+        @TableField(value = "config_value", typeHandler = JsonListTypeHandler.class)
+        private List<Region> regions;
+    }
+
+    /**
+     * 通过配置编码定位并更新的工单配置聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    static class Config extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
+        private Long id;
+        /**
+         * 工单配置的业务编码。
+         */
+        private String configCode;
+        /**
+         * 按配置编码命中后需要更新的值。
+         */
+        private String configValue;
+
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
+        @Override
+        public Long id() {
+            return id;
+        }
+    }
+
+    /**
+     * 可按需附带预约记录的技师聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    static class Technician extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
+        private Long id;
+        /**
+         * 用于隔离门店数据的标识。
+         */
+        private Long shopId;
+        /**
+         * 当前业务行关联的预约标识。
+         */
+        private Long appointmentId;
+        /**
+         * 通过关联填充载入的预约。
+         */
+        private transient String appointment;
+
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
+        @Override
+        public Long id() {
+            return id;
+        }
+    }
+
+    /**
+     * 根据配置编码筛选工单配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    static final class ConfigQuery extends Query<Config> {
+        /**
+         * 工单配置的业务编码。
+         */
+        private String configCode;
+    }
+
+    /**
+     * 控制技师列表的筛选、分页及预约关联加载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    static final class TechnicianQuery extends Query<Technician> {
+        /**
+         * 用于隔离门店数据的标识。
+         */
+        private Long shopId;
+        /**
+         * 是否为本页技师加载关联预约。
+         */
+        private boolean includeAppointments;
+
+        /**
+         * 判断当前查询是否需要加载关联数据。
+         *
+         * @return 需要执行关联填充时为 {@code true}
+         */
+        @Override
+        public boolean shouldFill() {
+            return includeAppointments || super.shouldFill();
+        }
+    }
+
+    /**
+     * 映射工单配置表的配置编码和值。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    @TableName("work_config")
+    static class ConfigRow {
+        /**
+         * 当前测试记录的标识。
+         */
+        @TableId
+        private Long id;
+        /**
+         * 工单配置的业务编码。
+         */
+        private String configCode;
+        /**
+         * 按配置编码命中后需要更新的值。
+         */
+        private String configValue;
+        /**
+         * 控制业务查询可见性的逻辑删除标记。
+         */
+        @TableLogic
+        private Integer deleted;
+    }
+
+    /**
+     * 供技师分页与预约关联使用的持久化行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    @TableName("work_technician")
+    @OrderBy("appointment_id_desc")
+    static class TechnicianRow {
+        /**
+         * 当前测试记录的标识。
+         */
+        @TableId
+        private Long id;
+        /**
+         * 用于隔离门店数据的标识。
+         */
+        private Long shopId;
+        /**
+         * 当前业务行关联的预约标识。
+         */
+        private Long appointmentId;
+        /**
+         * 控制业务查询可见性的逻辑删除标记。
+         */
+        @TableLogic
+        private Integer deleted;
+    }
+
+    /**
+     * 用于验证技师与预约按标识批量关联的预约记录。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Getter
+    @Setter
+    static class Appointment {
+        /**
+         * 当前测试记录的标识。
+         */
+        private Long id;
+        /**
+         * 预约列表展示的标题。
+         */
+        private String title;
+    }
+
+    /**
+     * 使用声明式查询按编码访问配置的测试仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Configurations extends BaseRepositoryImpl<ConfigMapper, Config, ConfigRow, ConfigQuery, Long> {
     }
 
+    /**
+     * 用附加条件限制可见配置的仓储，验证默认筛选不会被覆盖。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class RestrictedConfigurations extends BaseRepositoryImpl<ConfigMapper, Config, ConfigRow, ConfigQuery, Long> {
+        /**
+         * 在父类可见性条件上追加固定的配置编码限制。
+         *
+         * @param query 当前操作的查询条件
+         * @return 带附加业务约束的查询包装器
+         */
         @Override
         protected QueryWrapper<ConfigRow> getBaseWrapper(Query<Config> query) {
             return super.getBaseWrapper(query).eq("config_code", "decoy");
         }
     }
 
+    /**
+     * 分页查询技师并按请求批量补充预约信息的仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class Technicians extends BaseRepositoryImpl<TechnicianMapper, Technician, TechnicianRow, TechnicianQuery, Long> {
+        /**
+         * 关联填充回调的执行次数。
+         */
         int fillCalls;
+        /**
+         * 读取关联预约的批次数。
+         */
         int appointmentReads;
+        /**
+         * 本次批量读取使用的预约主键。
+         */
         List<Long> appointmentKeys;
 
+        /**
+         * 按查询要求为当前页的技师批量补充预约。
+         *
+         * @param query 当前操作的查询条件
+         * @param rows  当前页的技师记录
+         */
         @Override
         public void fill(Query<Technician> query, List<Technician> rows) {
             fillCalls++;

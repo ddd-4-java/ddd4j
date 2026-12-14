@@ -9,11 +9,7 @@ import io.ddd4j.sample.order.app.projection.CatalogOrderView;
 import io.ddd4j.sample.order.app.projection.ProjectedTradeOrderQuery;
 import io.ddd4j.sample.order.client.query.TradeOrderQuery;
 import io.ddd4j.sample.order.domain.InvalidDomainDependency;
-import io.ddd4j.sample.order.domain.model.GoodsSku;
-import io.ddd4j.sample.order.domain.model.GoodsSkuOffer;
-import io.ddd4j.sample.order.domain.model.GoodsSpu;
-import io.ddd4j.sample.order.domain.model.TradeOrder;
-import io.ddd4j.sample.order.domain.model.TradeOrderItem;
+import io.ddd4j.sample.order.domain.model.*;
 import io.ddd4j.sample.order.infrastructure.CatalogDatabase;
 import org.junit.jupiter.api.Test;
 
@@ -30,8 +26,35 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证商品交易示例的层间制品边界、聚合约束和投影并发顺序。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CatalogArchitectureTest {
+    /**
+     * 构造架构测试所用的单行订单明细。
+     *
+     * @return 数量为一的示例订单明细
+     */
+    private static TradeOrderItem line() {
+        return TradeOrderItem.fromOffer("tenant", 1, new GoodsSkuOffer(5L, "Book", "Edition", 1200L), 1L);
+    }
+
+    /**
+     * 等待并发测试中的指定阶段，在超时或中断时使断言失败。
+     *
+     * @param latch 用来同步两个并发测试阶段的门闩
+     * @throws AssertionError 等待门闩超时或当前线程被中断
+     */
+    private static void await(CountDownLatch latch) {
+        try {
+            assertTrue(latch.await(5, TimeUnit.SECONDS));
+        } catch (InterruptedException failure) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError(failure);
+        }
+    }
+
     /**
      * 验证真实商品交易类满足 COLA 依赖规则。
      */
@@ -58,30 +81,6 @@ class CatalogArchitectureTest {
                 .importClasses(InvalidDomainDependency.class);
         var result = ColaDDDLayerRules.DOMAIN_NOT_DEPEND_ON_APPLICATION.evaluate(classes);
         assertTrue(result.hasViolation());
-    }
-
-    /**
-     * 构造架构测试所用的单行订单明细。
-     *
-     * @return 数量为一的示例订单明细
-     */
-    private static TradeOrderItem line() {
-        return TradeOrderItem.fromOffer("tenant", 1, new GoodsSkuOffer(5L, "Book", "Edition", 1200L), 1L);
-    }
-
-    /**
-     * 等待并发测试中的指定阶段，在超时或中断时使断言失败。
-     *
-     * @param latch 用来同步两个并发测试阶段的门闩
-     * @throws AssertionError 等待门闩超时或当前线程被中断
-     */
-    private static void await(CountDownLatch latch) {
-        try {
-            assertTrue(latch.await(5, TimeUnit.SECONDS));
-        } catch (InterruptedException failure) {
-            Thread.currentThread().interrupt();
-            throw new AssertionError(failure);
-        }
     }
 
     /**

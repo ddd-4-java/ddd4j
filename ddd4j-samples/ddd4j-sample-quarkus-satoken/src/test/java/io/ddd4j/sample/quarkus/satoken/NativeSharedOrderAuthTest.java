@@ -40,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Quarkus RESTEasy Reactive 上真实 Sa-Token 鉴权、共享订单及断开清理。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @QuarkusTestResource(CatalogDatabaseResource.class)
@@ -217,6 +220,9 @@ class NativeSharedOrderAuthTest {
 
     /**
      * 将 <code>id</code>、<code>entered</code>、<code>release</code>、<code>completed</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class CompletionProbe {
         /**
@@ -255,6 +261,9 @@ class NativeSharedOrderAuthTest {
 
     /**
      * Holds only the designated real request and observes native completion without cleaning it.
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(Priorities.AUTHENTICATION + 1)

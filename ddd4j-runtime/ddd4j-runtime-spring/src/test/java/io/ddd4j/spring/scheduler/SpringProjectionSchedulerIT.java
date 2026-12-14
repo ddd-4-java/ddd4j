@@ -14,8 +14,8 @@
  */
 package io.ddd4j.spring.scheduler;
 
-import io.ddd4j.spring.projection.SpringProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.spring.projection.SpringProjectionViewManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +28,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -54,15 +53,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(classes = SpringProjectionSchedulerIT.TestConfig.class)
 class SpringProjectionSchedulerIT {
 
-    /** 注册任务和取消任务所用的视图调度器。 */
+    /**
+     * 注册任务和取消任务所用的视图调度器。
+     */
     @Autowired
     private SpringProjectionScheduler scheduler;
 
-    /** 保存 <code>view Manager</code> 对应的 <code>SpringProjectionViewManager</code> 数据。 */
+    /**
+     * 保存 <code>view Manager</code> 对应的 <code>SpringProjectionViewManager</code> 数据。
+     */
     @Autowired
     private SpringProjectionViewManager viewManager;
 
-    /** 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。 */
+    /**
+     * 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。
+     */
     @Test
     void scheduler_schedule_应返回activeHandle_cancel后应inactive() {
         ViewScheduler.ViewScheduleHandle handle = scheduler.schedule(
@@ -75,7 +80,9 @@ class SpringProjectionSchedulerIT {
         assertThat(handle.isActive()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真，<code>viewManager.isRunning()</code>为假。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真，<code>viewManager.isRunning()</code>为假。
+     */
     @Test
     void viewManager_start_stop_应管理生命周期() {
         // SmartLifecycle + isAutoStartup()=true → 容器启动后已自动 start
@@ -96,7 +103,9 @@ class SpringProjectionSchedulerIT {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         viewManager.start();
@@ -108,7 +117,12 @@ class SpringProjectionSchedulerIT {
 
     // ======== 测试配置 ========
 
-    /** 集中保存 <code>TestConfig</code> 的声明，供当前模块使用。 */
+    /**
+     * 集中保存 <code>TestConfig</code> 的声明，供当前模块使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @SpringBootConfiguration
     @EnableAutoConfiguration
     @Import({SpringProjectionScheduler.class, SpringProjectionViewManager.class})
@@ -168,7 +182,7 @@ class SpringProjectionSchedulerIT {
          * 按 <code>projection Runner</code> 的契约计算并返回结果。
          *
          * @param service 传入此操作的 <code>ProjectionService</code> 类型 <code>service</code>
-         * @param reader 传入此操作的 <code>EventChunkReader&lt;Object&gt;</code> 类型 <code>reader</code>
+         * @param reader  传入此操作的 <code>EventChunkReader&lt;Object&gt;</code> 类型 <code>reader</code>
          * @return 当前操作得到的 <code>ProjectionRunner&lt;Object&gt;</code> 结果
          */
         @Bean
@@ -200,12 +214,21 @@ class SpringProjectionSchedulerIT {
 
     // ======== 测试替身 ========
 
-    /** 为测试场景提供 <code>ProjectionView</code> 的实现。 */
+    /**
+     * 为测试场景提供 <code>ProjectionView</code> 的实现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class ProjectionViewStub implements ProjectionView<Object> {
 
-        /** 保存 <code>name</code> 对应的 <code>String</code> 数据。 */
+        /**
+         * 保存 <code>name</code> 对应的 <code>String</code> 数据。
+         */
         private final String name;
-        /** 控制投影任务执行时点的 Cron 表达式。 */
+        /**
+         * 控制投影任务执行时点的 Cron 表达式。
+         */
         private final String cron;
 
         /**

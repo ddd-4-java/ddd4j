@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Pulsar 五种分区键策略在三条发布线保持相同路由契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class PulsarPartitionKeyContractTest {
 

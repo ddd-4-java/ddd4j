@@ -1,10 +1,10 @@
-package io.ddd4j.data.projection.jpa;
+package io.ddd4j.data.event.store.jpa;
 
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPositionRepository;
-import io.ddd4j.data.projection.jpa.entity.ProjectionPositionEntity;
-import io.ddd4j.data.projection.jpa.repository.impl.EntityManagerProjectionPositionRepository;
+import io.ddd4j.data.event.store.jpa.entity.ProjectionPositionEntity;
+import io.ddd4j.data.event.store.jpa.repository.impl.EntityManagerProjectionPositionRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.cfg.Configuration;
@@ -19,6 +19,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 无 Spring 容器、文件数据库关闭重开及失败事务的持久化契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class EntityManagerProjectionPositionRepositoryTest {
     /**

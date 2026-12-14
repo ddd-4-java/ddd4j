@@ -25,6 +25,7 @@ import java.util.Map;
  *
  * <p>插件实现该接口，为主控提供对 HTTP 请求的改写（wrap）能力。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public interface ServletRequestExtensionPoint extends ExtensionPoint {

@@ -36,6 +36,9 @@ import java.util.Objects;
  *
  * <p>2.0.x 使用 Jackson 2 {@link ObjectMapper}；本类避免将 MVC 转换器实现
  * 与 Spring 默认转换器的内部配置耦合。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CustomHttpMessageConverter extends AbstractGenericHttpMessageConverter<Object> {
 

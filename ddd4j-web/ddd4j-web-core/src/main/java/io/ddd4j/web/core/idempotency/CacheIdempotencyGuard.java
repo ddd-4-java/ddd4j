@@ -29,6 +29,9 @@ import java.util.UUID;
  *
  * <p>生产环境必须预先注册具备 CAS 能力的共享缓存，例如 Redis 或 Redisson。
  * 此类不会创建本地回退缓存，避免多实例部署时出现静默失效的幂等保护。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class CacheIdempotencyGuard implements IdempotencyGuard {
 

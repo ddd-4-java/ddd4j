@@ -25,6 +25,9 @@ import java.util.Objects;
 
 /**
  * Spring MVC 的显式 readiness HTTP 端点。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestController
 public final class Ddd4jWebMvcReadinessController {

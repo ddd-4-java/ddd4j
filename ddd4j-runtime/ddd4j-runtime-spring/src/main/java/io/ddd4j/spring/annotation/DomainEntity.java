@@ -39,11 +39,15 @@ import java.lang.annotation.*;
 public @interface DomainEntity {
 
     /**
+     * 判断当前实体是否声明为聚合根。
+     *
      * @return 是否标记聚合根
      */
     boolean aggregateRoot() default false;
 
     /**
+     * 获取 Spring 组件名称。
+     *
      * @return Spring 组件名称；空字符串表示使用默认名称
      */
     @AliasFor(annotation = Component.class, attribute = "value")

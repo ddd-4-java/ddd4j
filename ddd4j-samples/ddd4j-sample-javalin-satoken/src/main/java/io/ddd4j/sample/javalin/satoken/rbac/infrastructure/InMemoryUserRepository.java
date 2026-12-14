@@ -32,6 +32,7 @@ import java.util.concurrent.ConcurrentMap;
  * <p>使用 {@link ConcurrentHashMap} 存储用户的字段映射。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryUserRepository implements UserRepository {
 
@@ -165,6 +166,9 @@ public class InMemoryUserRepository implements UserRepository {
 
     /**
      * 用户内部持久化行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class UserRow {
 

@@ -15,12 +15,27 @@ REQUIRED = {
         "customRepositoryMustControlVersionConflict",
         "customRepositoryMustControlPositionAndPersistence",
     },
-    "event.store.mybatis.MybatisEventStoreTest": {"tenantStreamsAreIndependentWithGlobalPositions"},
+    "event.store.mybatis.MybatisEventStoreTest": {
+        "tenantStreamsAreIndependentWithGlobalPositions",
+        "readBackAggregateIdsUseValueEquality",
+    },
     "event.store.mybatis.MybatisEventStoreMysqlIT": {"mysqlTenantKeysRemainCaseSensitive"},
     "event.store.mybatisplus.MybatisPlusEventStoreTest": {"tenantStreamsAreIndependentWithGlobalPositions"},
     "event.store.panache.PanacheEventStoreTest": {"tenantStreamsAreIndependentWithGlobalPositions"},
+    "event.store.panache.PanacheManagedEventStoreTest": {
+        "independentAppendSurvivesRollbackOfSuspendedTransaction",
+    },
+    "event.store.panache.JpaManagedParticipationIT": {
+        "managedParticipationShouldCommitAllRowsAndKeepBusinessEntityManaged",
+        "managedParticipationShouldFollowOuterRollback",
+        "caughtOperationFailureShouldStillRollBackOuterTransaction",
+        "markerFailureShouldKeepOriginalFailureAndFrameworkShouldAbort",
+    },
     "event.store.panache.SharedEventTableTest": {"fiveAdaptersContinueOneStreamWithoutCrossingTenants"},
     "event.store.r2dbc.R2dbcAsyncEventStoreTest": {"tenantIsBoundAtSubscriptionAndPositionIsGlobal"},
+    "event.store.r2dbc.R2dbcEventStorePostgresIT": {
+        "appendAndReadShouldRoundTripTypedMetadataOnPostgres",
+    },
     "event.store.jpa.JpaManagedParticipationTest": {
         "customRepositoryLocksOnceBeforeAllocatingPositionsForTheBatch",
         "managedOperationsMustNotUseResourceLocalOrEntityManagerLifecycleMethods",
@@ -30,13 +45,19 @@ REQUIRED = {
         "realOutboxAndEventAppendShareCallerRollbackAndRetry",
         "participatingFailureShouldMakeCaughtTransactionUncommittableWithoutPartialWrites",
     },
-    "projection.jpa.EntityManagerProjectionPositionRepositoryTest": {
+    "event.store.jpa.EntityManagerProjectionPositionRepositoryTest": {
         "commitsSnapshotsAndResetAcrossFactoryRestart",
         "failureAfterFlushedCheckpointRollsBackDurably",
         "requiresCallerTransactionWithoutStartingOrClosingOne",
         "incrementRefreshesTargetWithoutDetachingOtherPendingEntities",
     },
-    "projection.jpa.JpaProjectionCommitterPostgresIT": {
+    "event.store.jpa.JpaProjectionCommitterTest": {
+        "firstCommitMustInsertCheckpointAndViewInSameTransaction",
+        "viewFailureMustRollbackCheckpointAndView",
+        "staleExpectedPositionMustNotRunViewWork",
+        "advanceAfterViewWorkMustRollbackViewSideEffects",
+    },
+    "event.store.jpa.JpaProjectionCommitterPostgresIT": {
         "firstCommitInsertsPostgresViewAndCheckpointTogether",
         "postgresViewFailureRollsBackBothChanges",
         "stalePostgresPositionSkipsViewWork",
@@ -67,4 +88,4 @@ def verify(data):
 
 if __name__ == "__main__":
     verify(DATA)
-    print(f"已验证 {sum(map(len, REQUIRED.values()))} 个五种事件存储、JPA 仓储及事务用例")
+    print(f"已验证 {sum(map(len, REQUIRED.values()))} 个用例，覆盖五种事件存储、JPA 仓储及事务")

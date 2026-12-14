@@ -39,6 +39,7 @@ import java.util.concurrent.CountDownLatch;
  * 在应用启动时调用 {@link #setInjector(Injector)} 注入。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class GuiceContext {

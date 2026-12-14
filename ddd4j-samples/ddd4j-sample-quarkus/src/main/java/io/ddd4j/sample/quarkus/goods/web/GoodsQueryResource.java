@@ -55,6 +55,7 @@ import java.util.stream.Collectors;
  * 展示 ddd4j Query 在 Quarkus JAX-RS 下的集成方式。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.arc.properties.IfBuildProperty(name = "sample.goods.standalone", stringValue = "true")
 @Path("/query/goods")
@@ -68,6 +69,8 @@ public class GoodsQueryResource extends TenantAwareResource {
     private final GoodsApplicationService applicationService;
 
     /**
+     * 将商品查询委托给应用服务。
+     *
      * @param applicationService 商品应用服务
      */
     @Inject

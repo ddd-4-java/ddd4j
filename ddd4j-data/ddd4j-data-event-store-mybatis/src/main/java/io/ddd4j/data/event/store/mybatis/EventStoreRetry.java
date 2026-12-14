@@ -16,6 +16,7 @@ package io.ddd4j.data.event.store.mybatis;
 
 
 import lombok.extern.slf4j.Slf4j;
+
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
@@ -37,6 +38,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * 默认最大 5 次尝试（含首次）；四次退避总时长上限 190ms（10+20+40+80+抖动）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 final class EventStoreRetry {
@@ -236,6 +238,10 @@ final class EventStoreRetry {
 
     /**
      * 单次尝试的业务逻辑。
+     *
+     * @param <T> 单次操作成功时的返回类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     interface RetryableAction<T> {
@@ -250,6 +256,9 @@ final class EventStoreRetry {
 
     /**
      * 抽象 {@code Thread.sleep} 以便测试不真正等待。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @FunctionalInterface
     interface Sleeper {

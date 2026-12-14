@@ -7,7 +7,12 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/** 原生 MyBatis 业务表的审计字段。列映射和逻辑删除由 Mapper SQL 声明。 */
+/**
+ * 原生 MyBatis 业务表的审计字段。列映射和逻辑删除由 Mapper SQL 声明。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Getter
 @Setter
 public abstract class AuditEntityBase {

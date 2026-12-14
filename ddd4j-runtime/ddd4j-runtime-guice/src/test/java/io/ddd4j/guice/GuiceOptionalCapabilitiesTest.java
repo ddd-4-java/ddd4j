@@ -1,8 +1,5 @@
 package io.ddd4j.guice;
 
-import lombok.extern.slf4j.Slf4j;
-import io.ddd4j.guice.module.GuiceDddModule;
-import io.ddd4j.guice.module.GuiceLogsModule;
 import cn.hutool.core.lang.Snowflake;
 import com.google.common.base.Stopwatch;
 import com.google.inject.Guice;
@@ -10,7 +7,10 @@ import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.data.logs.ApiOperationLogProvider;
 import io.ddd4j.data.logs.DefaultApiOperationLogProvider;
 import io.ddd4j.data.logs.aspect.ApiOperationLogAspect;
+import io.ddd4j.guice.module.GuiceDddModule;
+import io.ddd4j.guice.module.GuiceLogsModule;
 import io.swagger.v3.oas.annotations.Operation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证显式日志装配及没有 WebMVC/Servlet 的真实 JVM 日志调用。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "io.ddd4j.acceptance")
 class GuiceOptionalCapabilitiesTest {
@@ -184,6 +187,9 @@ class GuiceOptionalCapabilitiesTest {
 
     /**
      * 验证实际剥离能力依赖后的核心运行时生命周期。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     // 隔离进程不含外层测试所需的日志扩展，探针须独立持有日志器。
     @Slf4j(topic = "io.ddd4j.acceptance")
@@ -218,6 +224,9 @@ class GuiceOptionalCapabilitiesTest {
 
     /**
      * 独立进程入口，先证实缺少 HTTP 类型，再执行 Guice 默认日志和扩展回调。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Slf4j(topic = "io.ddd4j.acceptance")
     public static class LoggingProbe {
@@ -290,6 +299,9 @@ class GuiceOptionalCapabilitiesTest {
 
     /**
      * 日志目标方法。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Endpoint {
         /**

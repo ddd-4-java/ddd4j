@@ -41,6 +41,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 实际 main/start 装配、原生认证和共享订单 HTTP 验收。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeAuthHttpTest {
@@ -504,6 +507,9 @@ class NativeAuthHttpTest {
 
     /**
      * 将 <code>json</code>、<code>base</code>、<code>credentials</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Driver {
         /**

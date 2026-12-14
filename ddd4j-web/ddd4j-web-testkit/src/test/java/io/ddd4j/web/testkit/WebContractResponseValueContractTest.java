@@ -11,6 +11,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>Collections.singletonMap()</code>、<code>Collections.singletonList()</code>、<code>response.hashCode()</code> 验证 <code>WebContractResponseValueContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebContractResponseValueContractTest {
 

@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 从而不会推进任何投影位置。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("NoopEventChunkReader")
 class NoopEventChunkReaderTest {

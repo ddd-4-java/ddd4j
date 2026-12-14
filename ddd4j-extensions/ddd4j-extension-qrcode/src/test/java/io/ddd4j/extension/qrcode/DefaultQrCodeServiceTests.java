@@ -31,6 +31,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>service.generate()</code>、<code>GenerateQrCodeCommand.builder()</code>、<code>QrCodeRequest.builder()</code> 验证 <code>DefaultQrCodeService</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultQrCodeServiceTests {
 

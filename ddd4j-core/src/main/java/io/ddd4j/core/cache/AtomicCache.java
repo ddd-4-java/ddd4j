@@ -38,6 +38,7 @@ package io.ddd4j.core.cache;
  * </ul>
  *
  * @param <K> 缓存键类型
+ * @param <V> 缓存值类型，参与原子增减时须满足实现的数值要求
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */

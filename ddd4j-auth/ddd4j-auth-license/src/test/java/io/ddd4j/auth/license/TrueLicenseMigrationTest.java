@@ -44,6 +44,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * TrueLicense V4 签发与历史 V1 消费的真实密钥回归测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TrueLicenseMigrationTest {
 
@@ -679,6 +682,9 @@ class TrueLicenseMigrationTest {
 
     /**
      * 实现 <code>CustomLicenseManager</code>，供测试调用 <code>validateCreate()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class ExpiredFixtureManager extends CustomLicenseManager {
 
@@ -706,6 +712,9 @@ class TrueLicenseMigrationTest {
 
     /**
      * 实现 <code>CustomLicenseManager</code>，供测试调用 <code>validateCreate()</code>、<code>validate()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class HookRejectingManager extends CustomLicenseManager {
 
@@ -769,6 +778,9 @@ class TrueLicenseMigrationTest {
 
     /**
      * 实现 <code>CustomLicenseManager</code>，供测试调用 <code>rejectConsumerValidation()</code>、<code>validate()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RuntimeRejectingManager extends CustomLicenseManager {
 
@@ -814,6 +826,9 @@ class TrueLicenseMigrationTest {
 
     /**
      * 提供代理消息协议信息和负载的测试样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestMessage implements Message {
 

@@ -20,6 +20,7 @@ import io.ddd4j.extension.monitor.Sender;
  * 企业微信群机器人 {@link Sender} 适配器。was {@code QiWeiRobotSender}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class WeComRobotSender implements Sender {
 
@@ -29,6 +30,8 @@ public class WeComRobotSender implements Sender {
     private final WeComClient client;
 
     /**
+     * 配置企业微信机器人的发送密钥。
+     *
      * @param key 企业微信机器人 Webhook key
      */
     public WeComRobotSender(String key) {

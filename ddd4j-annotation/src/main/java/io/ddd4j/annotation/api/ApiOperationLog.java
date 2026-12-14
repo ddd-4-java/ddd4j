@@ -22,6 +22,7 @@ import java.lang.annotation.*;
  * 操作日志注解
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)

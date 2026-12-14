@@ -46,12 +46,16 @@ import java.util.Optional;
 public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends AggregateRoot<?>, P, Q extends Query<M>, ID extends Serializable>
         extends MybatisAggregateRepository<MP, M, P, Q, ID> {
 
-    /** 供宿主在构造后注入 Mapper。 */
+    /**
+     * 供宿主在构造后注入 Mapper。
+     */
     protected BaseRepositoryImpl() {
         super();
     }
 
     /**
+     * 绑定聚合仓储读写业务行所需的持久化组件。
+     *
      * @param baseMapper 绑定到宿主 SQL 会话的 Mapper
      */
     protected BaseRepositoryImpl(MP baseMapper) {
@@ -59,6 +63,8 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
     }
 
     /**
+     * 按主键查找仓储可见的数据对象。
+     *
      * @param id 数据对象主键
      * @return 可见的数据对象，未命中返回空
      */
@@ -67,6 +73,8 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
     }
 
     /**
+     * 将新数据对象写入当前事务。
+     *
      * @param row 待插入的数据对象
      * @return 按 Mapper 配置回填生成主键的数据对象
      */
@@ -75,7 +83,9 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
     }
 
     /**
-     * @param id 数据对象主键
+     * 按主键更新数据对象的可写业务字段。
+     *
+     * @param id  数据对象主键
      * @param row 提供可写业务字段的数据对象
      * @return 更新后的数据对象，未命中返回空
      */
@@ -99,6 +109,8 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
     }
 
     /**
+     * 按主键删除仓储可见的数据行。
+     *
      * @param id 数据对象主键
      * @return 本次删除影响的行数
      */
@@ -106,7 +118,9 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
         return Objects.isNull(id) ? 0 : deleteRow(id);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int deleteRow(ID id) {
         if (baseMapper instanceof MybatisCrudMapper<?> mapper) {
@@ -115,13 +129,17 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
         throw new UnsupportedOperationException("Bind delete SQL through MybatisCrudMapper or override deleteRow");
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected int deleteRows(Collection<ID> ids) {
         return ids.stream().filter(Objects::nonNull).distinct().mapToInt(this::deleteRow).sum();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected List<P> selectRows(Query<M> query, long offset, long limit) {
         if (Objects.isNull(query)) {
@@ -130,7 +148,9 @@ public abstract class BaseRepositoryImpl<MP extends EnhanceMapper<P>, M extends 
         return super.selectRows(query, offset, limit);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     protected long countRows(Query<M> query) {
         return Objects.isNull(query) ? selectRows(null, 0, -1).size() : super.countRows(query);

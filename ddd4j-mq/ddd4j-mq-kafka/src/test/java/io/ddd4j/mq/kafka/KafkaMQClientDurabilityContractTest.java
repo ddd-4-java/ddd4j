@@ -27,6 +27,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>KafkaMQClientDurabilityContract</code> 在 <code>shouldSeekFailedRecordForRedelivery</code>、<code>shouldSeekRecord</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class KafkaMQClientDurabilityContractTest {
 
@@ -191,6 +194,9 @@ class KafkaMQClientDurabilityContractTest {
 
     /**
      * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class SuccessfulHandler {
         /**
@@ -205,6 +211,9 @@ class KafkaMQClientDurabilityContractTest {
 
     /**
      * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class FailingHandler {
         /**

@@ -24,6 +24,9 @@ import java.util.Objects;
 
 /**
  * 请求上下文作用域，关闭时恢复 ThreadContext 与 MDC 的进入前状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebContextScope implements AutoCloseable {
 

@@ -26,6 +26,9 @@ import java.util.Objects;
  *
  * <p>ownerToken 保证过期请求不能完成或释放后续请求重新获取的同一个幂等键。
  * 调用方只应将实例交回创建它的 {@link IdempotencyGuard}。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class IdempotencyLease {
 

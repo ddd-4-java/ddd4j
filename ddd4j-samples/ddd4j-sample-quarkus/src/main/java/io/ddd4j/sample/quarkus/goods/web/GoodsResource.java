@@ -57,6 +57,7 @@ import java.util.Locale;
  * 所有业务方法都委托给 {@link GoodsApplicationService}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.arc.properties.IfBuildProperty(name = "sample.goods.standalone", stringValue = "true")
 @Path("/goods")
@@ -70,6 +71,8 @@ public class GoodsResource extends TenantAwareResource {
     private final GoodsApplicationService applicationService;
 
     /**
+     * 将商品请求交给应用服务处理。
+     *
      * @param applicationService 商品应用服务
      */
     @Inject

@@ -15,6 +15,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>ProjectionRunnerFailureContract</code> 在 <code>positionReadFailureReportsMetric</code>、<code>handlerFailureReportsMetric</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class ProjectionRunnerFailureContractTest {

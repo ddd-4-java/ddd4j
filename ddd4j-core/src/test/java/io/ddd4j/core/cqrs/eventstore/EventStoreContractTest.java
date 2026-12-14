@@ -18,6 +18,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 强类型 {@link EventStore} 的抽象契约测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class EventStoreContractTest {
 
@@ -110,6 +113,9 @@ public abstract class EventStoreContractTest {
 
     /**
      * 契约测试用订单聚合根标识：满足 {@link AggregateRootId} 契约。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     protected final static class TestAggregateRootId implements AggregateRootId {
 

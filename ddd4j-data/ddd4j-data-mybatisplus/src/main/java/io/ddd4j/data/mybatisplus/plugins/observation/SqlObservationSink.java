@@ -16,6 +16,9 @@ package io.ddd4j.data.mybatisplus.plugins.observation;
 
 /**
  * MyBatis-Plus SQL 执行观测消费端 SPI。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface SqlObservationSink {

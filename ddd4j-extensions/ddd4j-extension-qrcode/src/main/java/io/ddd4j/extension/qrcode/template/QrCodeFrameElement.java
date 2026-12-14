@@ -18,6 +18,9 @@ import lombok.Getter;
 
 /**
  * 二维码外框元素的公共坐标属性。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public abstract class QrCodeFrameElement {

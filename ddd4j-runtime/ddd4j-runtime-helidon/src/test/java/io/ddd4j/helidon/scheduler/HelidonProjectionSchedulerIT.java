@@ -14,14 +14,12 @@
  */
 package io.ddd4j.helidon.scheduler;
 
-import io.ddd4j.helidon.projection.HelidonProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.helidon.projection.HelidonProjectionViewManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
-import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -113,7 +111,9 @@ class HelidonProjectionSchedulerIT {
         };
     }
 
-    /** 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。 */
+    /**
+     * 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。
+     */
     @Test
     void scheduler_schedule_应返回activeHandle_cancel后应inactive() {
         HelidonProjectionScheduler scheduler = createScheduler();
@@ -130,7 +130,9 @@ class HelidonProjectionSchedulerIT {
         scheduler.shutdown();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void viewManager_start_stop_应管理生命周期() {
         HelidonProjectionScheduler scheduler = createScheduler();
@@ -154,7 +156,9 @@ class HelidonProjectionSchedulerIT {
         scheduler.shutdown();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         HelidonProjectionScheduler scheduler = createScheduler();

@@ -108,6 +108,9 @@ class AggregateRootRoutingFailFastTest {
 
     /**
      * 路由拒绝测试专用：普通 {@link EntityId}（非 {@link AggregateRootId}）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class PlainId implements EntityId {
 
@@ -203,6 +206,9 @@ class AggregateRootRoutingFailFastTest {
 
     /**
      * 合法聚合根标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class RootId implements AggregateRootId {
 
@@ -299,6 +305,9 @@ class AggregateRootRoutingFailFastTest {
     /**
      * 路径事件：携带任意形态的实体标识路径，处理器统一存在，
      * 保证异常只能来自首段断言而非「找不到处理器」。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class PathEvent extends DomainEvent<EntityId> {
 
@@ -314,6 +323,9 @@ class AggregateRootRoutingFailFastTest {
 
     /**
      * 测试聚合：为 {@link PathEvent} 提供处理器，统计派发次数。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
 

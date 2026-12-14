@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>Arrays.asList()</code>、<code>dispatcher.dispatch()</code>、<code>handled.get()</code> 验证 <code>TypedEventDispatcher</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TypedEventDispatcherTest {
 
@@ -71,6 +74,9 @@ class TypedEventDispatcherTest {
 
     /**
      * 实现 <code>TypedEvent</code>，供测试调用 <code>getEventType()</code>、<code>id()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     final static class PersonCreatedEvent implements TypedEvent {
 
@@ -159,6 +165,9 @@ class TypedEventDispatcherTest {
 
     /**
      * 实现 <code>TypedEventHandler</code>，供测试调用 <code>getEventType()</code>、<code>getEventClass()</code>、<code>handle()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class PersonCreatedHandler implements TypedEventHandler<PersonCreatedEvent> {
 

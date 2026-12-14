@@ -34,6 +34,7 @@ import java.util.Map;
  * <p>拦截所有请求体，将请求参数转换为 JSON 并存入 {@link ThreadContext}，同时记录请求日志。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestControllerAdvice
 @Slf4j(topic = "==> RequestBody")

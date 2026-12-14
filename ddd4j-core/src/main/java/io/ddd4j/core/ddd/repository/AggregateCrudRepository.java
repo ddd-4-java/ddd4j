@@ -12,8 +12,10 @@ import java.util.function.Supplier;
 /**
  * 关系型聚合仓储的日常 CRUD。写入结果保留领域类型及生成的标识。事务由业务宿主管理。
  *
- * @param <M> 业务聚合类型
+ * @param <M>  业务聚合类型
  * @param <ID> 主键类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface AggregateCrudRepository<M extends AggregateRoot<?>, ID extends Serializable> extends Repository<M, ID> {
 
@@ -24,13 +26,18 @@ public interface AggregateCrudRepository<M extends AggregateRoot<?>, ID extends 
      */
     void registerToRegistry();
 
-    /** @return 仓储负责的聚合类型 */
+    /**
+     * 解析仓储负责的聚合类型。
+     *
+     * @return 仓储负责的聚合类型
+     */
     Class<M> resolveModelClass();
 
     /**
      * 在当前调用内使用本仓储，退出时恢复外层模型与查询的绑定。
+     *
      * @param action 同步领域操作
-     * @param <T> 返回类型
+     * @param <T>    返回类型
      * @return 操作结果
      */
     default <T> T withRepository(Supplier<T> action) {

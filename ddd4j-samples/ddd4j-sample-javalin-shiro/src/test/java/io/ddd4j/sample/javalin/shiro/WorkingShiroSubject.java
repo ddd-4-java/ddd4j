@@ -41,6 +41,9 @@ import java.util.Objects;
  * 并在 session 中保存 AuthPrincipal，再在 {@link #getPrincipal()} 中从 session 取出。</p>
  *
  * <p><b>仅用于测试目的，不得在生产代码中复用。</b></p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class WorkingShiroSubject extends ShiroSubject {
 

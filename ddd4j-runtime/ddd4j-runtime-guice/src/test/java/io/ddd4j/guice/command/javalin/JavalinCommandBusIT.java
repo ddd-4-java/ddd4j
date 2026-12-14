@@ -14,13 +14,12 @@
  */
 package io.ddd4j.guice.command.javalin;
 
-import java.util.Objects;
 import com.google.inject.Guice;
 import io.ddd4j.core.api.R;
-import io.ddd4j.core.cqrs.command.CommandBus;
-import io.ddd4j.guice.module.GuiceCommandModule;
 import io.ddd4j.core.cqrs.command.Command;
+import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
+import io.ddd4j.guice.module.GuiceCommandModule;
 import io.javalin.Javalin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -83,7 +82,9 @@ class JavalinCommandBusIT {
         }
     }
 
-    /** 同一业务执行器可由 Javalin 配置期工厂或 Guice Injector 路由。 */
+    /**
+     * 同一业务执行器可由 Javalin 配置期工厂或 Guice Injector 路由。
+     */
     @Test
     void factoryAndInjectorRouteTheSameExecutor() {
         SampleCommandHandler handler = new SampleCommandHandler();
@@ -171,12 +172,18 @@ class JavalinCommandBusIT {
 
     /**
      * 与主要测试命令并行注册的第二种命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class CompanionCommand implements Command {
     }
 
     /**
      * 没有注册执行器的命令样本，用来验证命令分发边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class UnknownCommand implements Command {
     }
@@ -186,6 +193,9 @@ class JavalinCommandBusIT {
      * {@link SampleCommandHandler} 在 SampleCommand 撞型，验证后供入方被整批拒绝
      * （CompanionCommand 一并不落库）且 ISE 自工厂传播。刻意不注册进
      * services 文件（占位方经 {@code create} 的 Collection 直入，撞型由发现轨触发）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 

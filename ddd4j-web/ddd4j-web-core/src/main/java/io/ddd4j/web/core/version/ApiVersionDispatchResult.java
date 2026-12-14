@@ -25,7 +25,9 @@ import java.util.Objects;
  * {@link #STATUS_NOT_FOUND} 主版本无注册、{@link #STATUS_REJECTED} 严格模式拒绝。
  *
  * @param <T> 处理器类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersionDispatchPolicy
+ * @since 2.0.x
  */
 public final class ApiVersionDispatchResult<T> {
 

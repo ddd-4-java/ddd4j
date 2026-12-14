@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 验证 <code>HelidonServerBoot</code> 在 <code>startsHelidon</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class HelidonServerBootTest {
 

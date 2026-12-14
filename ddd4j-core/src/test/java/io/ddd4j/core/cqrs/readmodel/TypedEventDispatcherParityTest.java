@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>Collections.emptyList()</code>、<code>dispatcher.size()</code>、<code>dispatcher.dispatch()</code> 验证 <code>TypedEventDispatcherParity</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TypedEventDispatcherParityTest {
 
@@ -77,6 +80,9 @@ class TypedEventDispatcherParityTest {
 
     /**
      * 实现 <code>TypedEvent</code>，供测试调用 <code>getEventType()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class CreatedEvent implements TypedEvent {
         /**
@@ -92,6 +98,9 @@ class TypedEventDispatcherParityTest {
 
     /**
      * 实现 <code>TypedEvent</code>，供测试调用 <code>getEventType()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class UnknownEvent implements TypedEvent {
         /**
@@ -107,6 +116,9 @@ class TypedEventDispatcherParityTest {
 
     /**
      * 实现 <code>TypedEventHandler</code>，供测试调用 <code>getEventType()</code>、<code>getEventClass()</code>、<code>handle()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class CreatedHandler implements TypedEventHandler<CreatedEvent> {
         /**

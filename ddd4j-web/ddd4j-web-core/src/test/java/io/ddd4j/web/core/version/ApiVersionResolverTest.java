@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * <p>对应规格 Scenario（API 版本解析）：请求头优先、路径版本段回退、双缺失回落默认版本、
  * 非法版本值回退默认版本、非法版本值拒绝。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ApiVersionResolverTest {
 

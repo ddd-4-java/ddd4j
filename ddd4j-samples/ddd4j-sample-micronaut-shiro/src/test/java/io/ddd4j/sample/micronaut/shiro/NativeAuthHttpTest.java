@@ -1,6 +1,5 @@
 package io.ddd4j.sample.micronaut.shiro;
 
-import lombok.extern.slf4j.Slf4j;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.sample.order.testkit.SampleHttpTransport;
 import io.micronaut.context.ApplicationContext;
@@ -13,6 +12,7 @@ import io.micronaut.http.filter.FilterContinuation;
 import io.micronaut.runtime.server.EmbeddedServer;
 import io.micronaut.scheduling.TaskExecutors;
 import io.micronaut.scheduling.annotation.ExecuteOn;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.SimpleAccount;
 import org.apache.shiro.mgt.DefaultSecurityManager;
@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 原生 HTTP/会话/订单验证；观测器只读线程状态，绝不清理所测状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 @Slf4j
@@ -311,6 +314,9 @@ class NativeAuthHttpTest {
 
     /**
      * 用于验证请求取消及线程清理的 Shiro Realm。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class CancellationRealm extends SimpleAccountRealm {
         /**
@@ -326,6 +332,9 @@ class NativeAuthHttpTest {
 
     /**
      * 将 <code>base</code>、<code>client</code>、<code>tenantId</code>、<code>token</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Driver {
         /**
@@ -485,6 +494,9 @@ class NativeAuthHttpTest {
 
     /**
      * 提供 <code>observe()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ServerFilter("/**")
     @Order(-200)
@@ -529,6 +541,9 @@ class NativeAuthHttpTest {
 
     /**
      * 将 <code>auth</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ServerFilter("/**")
     @Order(-50)

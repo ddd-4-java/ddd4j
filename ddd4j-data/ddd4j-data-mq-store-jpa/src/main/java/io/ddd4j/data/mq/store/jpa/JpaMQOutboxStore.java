@@ -14,9 +14,9 @@
  */
 package io.ddd4j.data.mq.store.jpa;
 
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.data.mq.store.jpa.entity.MessageStoreEntity;
 import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
-import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.delivery.MQDeliveryPolicy;
 import io.ddd4j.mq.delivery.MQOutboxRecord;
@@ -35,10 +35,15 @@ import java.util.function.Supplier;
  *
  * <p>{@link #append} 必须加入业务事务；其他入口使用独立短事务，保证 Broker
  * 调用不会长期占用业务数据库锁。旧 owner 不能确认或重排已被接管的消息。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class JpaMQOutboxStore implements MQOutboxStore {
 
-    /** 宿主提供并负责关闭的实体管理器。 */
+    /**
+     * 宿主提供并负责关闭的实体管理器。
+     */
     protected final EntityManager entityManager;
 
     /**
@@ -50,13 +55,19 @@ public class JpaMQOutboxStore implements MQOutboxStore {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager must not be null");
     }
 
-    /** @param message 事务缺失时的提示，Panache 子类仅允许已加入的 JTA 事务 */
+    /**
+     * 校验消息记录能随当前业务事务一同提交或回滚。
+     *
+     * @param message 事务缺失时的提示，Panache 子类仅允许已加入的 JTA 事务
+     */
     protected void requireBusinessTransaction(String message) {
         JpaAggregateRepository.requireTransaction(entityManager, message);
     }
 
     /**
      * 在调用方业务事务中持久化待投递记录，失败时由调用方整体回滚。
+     *
+     * @param record 待写入或投递的消息
      */
     @Override
     public void append(MQOutboxRecord record) {
@@ -68,6 +79,12 @@ public class JpaMQOutboxStore implements MQOutboxStore {
 
     /**
      * 在独立短事务内原子领取待投递或过期租约记录。
+     *
+     * @param leaseOwner 本次派发的租约持有者
+     * @param now        本轮操作的时间基准
+     * @param limit      本轮操作的记录数上限
+     * @param policy     决定租约时长和重试上限的投递策略
+     * @return 本轮实际领取的记录
      */
     @Override
     public List<MQOutboxRecord> claim(String leaseOwner, Instant now, int limit, MQDeliveryPolicy policy) {
@@ -117,6 +134,11 @@ public class JpaMQOutboxStore implements MQOutboxStore {
 
     /**
      * 仅由未过期租约的持有者确认 Broker 已接收。
+     *
+     * @param messageId   全局消息标识
+     * @param leaseOwner  本次派发的租约持有者
+     * @param publishedAt 代理确认接收消息的时间
+     * @return 发布状态写入成功时为 {@code true}
      */
     @Override
     public boolean markPublished(String messageId, String leaseOwner, Instant publishedAt) {
@@ -138,6 +160,13 @@ public class JpaMQOutboxStore implements MQOutboxStore {
 
     /**
      * 仅由未过期租约的持有者登记重试或死信，使用当前 attempts 判断上限。
+     *
+     * @param messageId  全局消息标识
+     * @param leaseOwner 本次派发的租约持有者
+     * @param failedAt   本次投递失败的时间
+     * @param lastError  最近一次投递失败的原因
+     * @param policy     决定租约时长和重试上限的投递策略
+     * @return 成功变更投递状态时为 {@code true}
      */
     @Override
     public boolean reschedule(String messageId, String leaseOwner, Instant failedAt, String lastError,
@@ -183,6 +212,10 @@ public class JpaMQOutboxStore implements MQOutboxStore {
 
     /**
      * 将死信重置为待投递，清空旧租约、错误和尝试次数。
+     *
+     * @param messageId   全局消息标识
+     * @param availableAt 消息下一次可领取的时间
+     * @return 成功重置死信时为 {@code true}
      */
     @Override
     public boolean replay(String messageId, Instant availableAt) {
@@ -203,9 +236,10 @@ public class JpaMQOutboxStore implements MQOutboxStore {
 
     /**
      * 在独立短事务中执行操作并提交，失败时完整回滚。JTA 适配器可覆盖事务边界。
+     *
      * @param operation 操作名
-     * @param action 需要事务保护的读写
-     * @param <T> 返回值类型
+     * @param action    需要事务保护的读写
+     * @param <T>       返回值类型
      * @return 操作结果
      */
     protected <T> T independent(String operation, Supplier<T> action) {

@@ -9,6 +9,9 @@ import jakarta.ws.rs.core.Response;
 
 /**
  * JAX-RS 的商品交易 CQRS 入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public abstract class CatalogCqrsResource extends CatalogResource {
     /**

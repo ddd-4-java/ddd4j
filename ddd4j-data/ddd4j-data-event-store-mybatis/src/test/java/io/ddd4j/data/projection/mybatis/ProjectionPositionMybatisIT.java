@@ -16,8 +16,8 @@ package io.ddd4j.data.projection.mybatis;
 
 import io.ddd4j.core.cqrs.readmodel.DefaultProjectionPosition;
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
-import org.h2.jdbcx.JdbcDataSource;
 import io.ddd4j.data.event.store.mybatis.TestDatabase;
+import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

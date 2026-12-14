@@ -57,6 +57,7 @@ import static io.javalin.apibuilder.ApiBuilder.*;
  * </table>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsController {
 
@@ -66,6 +67,8 @@ public class GoodsController {
     private final GoodsApplicationService applicationService;
 
     /**
+     * 绑定处理商品请求的应用服务。
+     *
      * @param applicationService 商品应用服务
      */
     public GoodsController(GoodsApplicationService applicationService) {
@@ -233,6 +236,9 @@ public class GoodsController {
 
     /**
      * 创建商品请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class CreateGoodsRequest {
 
@@ -268,6 +274,8 @@ public class GoodsController {
         }
 
         /**
+         * 收集新商品的编码、名称、价格与库存。
+         *
          * @param code  商品编码
          * @param name  商品名称
          * @param price 商品价格
@@ -282,6 +290,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品编码。
+         *
          * @return 商品编码
          */
         @JsonProperty("code")
@@ -290,6 +300,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品名称。
+         *
          * @return 商品名称
          */
         @JsonProperty("name")
@@ -298,6 +310,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品价格。
+         *
          * @return 商品价格
          */
         @JsonProperty("price")
@@ -306,6 +320,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取库存数量。
+         *
          * @return 库存数量
          */
         @JsonProperty("stock")
@@ -314,6 +330,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品编码。
+         *
          * @return 商品编码
          */
         public String getCode() {
@@ -321,6 +339,8 @@ public class GoodsController {
         }
 
         /**
+         * 设置商品编码。
+         *
          * @param code 商品编码
          */
         public void setCode(String code) {
@@ -328,6 +348,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品名称。
+         *
          * @return 商品名称
          */
         public String getName() {
@@ -335,6 +357,8 @@ public class GoodsController {
         }
 
         /**
+         * 设置商品名称。
+         *
          * @param name 商品名称
          */
         public void setName(String name) {
@@ -342,6 +366,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品价格。
+         *
          * @return 商品价格
          */
         public BigDecimal getPrice() {
@@ -349,6 +375,8 @@ public class GoodsController {
         }
 
         /**
+         * 设置商品价格。
+         *
          * @param price 商品价格
          */
         public void setPrice(BigDecimal price) {
@@ -356,6 +384,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取库存数量。
+         *
          * @return 库存数量
          */
         public Integer getStock() {
@@ -363,6 +393,8 @@ public class GoodsController {
         }
 
         /**
+         * 设置库存数量。
+         *
          * @param stock 库存数量
          */
         public void setStock(Integer stock) {
@@ -431,6 +463,9 @@ public class GoodsController {
 
     /**
      * 更新商品请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class UpdateGoodsRequest {
 
@@ -456,6 +491,8 @@ public class GoodsController {
         }
 
         /**
+         * 收集商品变更请求中的名称和价格。
+         *
          * @param name  新商品名称
          * @param price 新商品价格
          */
@@ -466,6 +503,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取新商品名称。
+         *
          * @return 新商品名称
          */
         @JsonProperty("name")
@@ -474,6 +513,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取新商品价格。
+         *
          * @return 新商品价格
          */
         @JsonProperty("price")
@@ -482,6 +523,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品名称。
+         *
          * @return 商品名称
          */
         public String getName() {
@@ -489,6 +532,8 @@ public class GoodsController {
         }
 
         /**
+         * 设置商品名称。
+         *
          * @param name 商品名称
          */
         public void setName(String name) {
@@ -496,6 +541,8 @@ public class GoodsController {
         }
 
         /**
+         * 获取商品价格。
+         *
          * @return 商品价格
          */
         public BigDecimal getPrice() {
@@ -503,6 +550,8 @@ public class GoodsController {
         }
 
         /**
+         * 设置商品价格。
+         *
          * @param price 商品价格
          */
         public void setPrice(BigDecimal price) {

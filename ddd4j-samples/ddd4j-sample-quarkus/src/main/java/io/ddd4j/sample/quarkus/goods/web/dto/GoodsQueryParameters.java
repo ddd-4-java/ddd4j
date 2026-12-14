@@ -27,6 +27,9 @@ import java.util.Objects;
 
 /**
  * HTTP query parameters translated into the framework-independent goods query.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 @Setter
@@ -74,6 +77,8 @@ public class GoodsQueryParameters {
     private String orderBys;
 
     /**
+     * 将请求中的商品筛选参数转换为领域查询。
+     *
      * @return 根据 HTTP 参数构造的商品查询对象
      */
     public GoodsQuery toQuery() {

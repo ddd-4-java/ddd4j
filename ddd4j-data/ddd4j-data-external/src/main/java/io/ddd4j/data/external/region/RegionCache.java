@@ -18,6 +18,9 @@ import java.time.Duration;
 
 /**
  * Cache abstraction used by region templates.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface RegionCache {
 

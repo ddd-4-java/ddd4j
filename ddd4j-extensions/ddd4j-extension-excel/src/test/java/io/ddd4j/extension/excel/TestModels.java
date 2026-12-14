@@ -33,6 +33,7 @@ import java.util.List;
  * 测试用 POJO（共享给各测试类）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @NoArgsConstructor
@@ -58,6 +59,9 @@ public class TestModels {
 
     /**
      * 用户导出/导入 VO（覆盖常见类型）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor

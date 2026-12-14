@@ -24,6 +24,7 @@ import java.util.Optional;
  * 权限仓储接口（RBAC）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface PermissionRepository extends Repository<Permission, String> {
 

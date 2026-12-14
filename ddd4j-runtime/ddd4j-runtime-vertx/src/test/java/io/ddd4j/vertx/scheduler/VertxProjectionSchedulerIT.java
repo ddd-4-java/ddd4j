@@ -14,9 +14,8 @@
  */
 package io.ddd4j.vertx.scheduler;
 
-import java.util.Objects;
-import io.ddd4j.vertx.projection.VertxProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.vertx.projection.VertxProjectionViewManager;
 import io.vertx.core.Vertx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,10 +56,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("VertxProjectionScheduler + ViewManager 真实 Vert.x 实例生命周期 IT")
 class VertxProjectionSchedulerIT {
 
-    /** 保存 <code>vertx</code> 对应的 <code>Vertx</code> 数据。 */
+    /**
+     * 保存 <code>vertx</code> 对应的 <code>Vertx</code> 数据。
+     */
     private Vertx vertx;
 
-    /** 初始化测试资源，调用 <code>Vertx.vertx</code>。 */
+    /**
+     * 初始化测试资源，调用 <code>Vertx.vertx</code>。
+     */
     @BeforeEach
     void startVertx() {
         vertx = Vertx.vertx();
@@ -133,7 +137,9 @@ class VertxProjectionSchedulerIT {
         };
     }
 
-    /** 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。 */
+    /**
+     * 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。
+     */
     @Test
     void scheduler_schedule_应返回activeHandle_cancel后应inactive() {
         VertxProjectionScheduler scheduler =
@@ -149,7 +155,9 @@ class VertxProjectionSchedulerIT {
         assertThat(handle.isActive()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void viewManager_start_stop_应管理生命周期() {
         ProjectionRunner<Object> runner = createRunner();
@@ -170,7 +178,9 @@ class VertxProjectionSchedulerIT {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         ProjectionRunner<Object> runner = createRunner();

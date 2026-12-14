@@ -12,6 +12,9 @@ import java.util.Objects;
 
 /**
  * 原生 MyBatis 增强链装配，保留显式 Mapper/XML SQL 模型。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jMybatisConfigurer {
     /**

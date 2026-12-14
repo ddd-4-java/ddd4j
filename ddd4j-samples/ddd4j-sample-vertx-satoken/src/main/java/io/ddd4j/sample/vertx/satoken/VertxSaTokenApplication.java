@@ -36,6 +36,9 @@ import java.util.function.BiConsumer;
 
 /**
  * 原生 SaToken 商品交易示例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class VertxSaTokenApplication {
@@ -93,6 +96,8 @@ public final class VertxSaTokenApplication {
     }
 
     /**
+     * 在指定端口启动示例 HTTP 服务。
+     *
      * @param port 监听端口
      * @return 已启动原生应用
      */
@@ -102,6 +107,7 @@ public final class VertxSaTokenApplication {
     }
 
     // 所有入口共用路由；包内观测器只观察工作线程恢复后的结果，不修改上下文。
+
     /**
      * 启动包含商品交易路由的 Vert.x HTTP 服务。
      *
@@ -132,6 +138,8 @@ public final class VertxSaTokenApplication {
     }
 
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args 启动参数；端口来自 sample.port
      * @throws Exception 原生监听失败
      */
@@ -160,6 +168,8 @@ public final class VertxSaTokenApplication {
     }
 
     /**
+     * 获取实际监听端口。
+     *
      * @return 实际监听端口
      */
     public int port() {
@@ -239,7 +249,8 @@ public final class VertxSaTokenApplication {
                     return switch (operation) {
                         case "catalog-createGoods" -> catalog.createGoods(tenant, code, ctx.body().asString());
                         case "catalog-goods" -> catalog.goods(tenant, code);
-                        case "catalog-confirmPayment" -> catalog.confirmPayment(ctx.request().getHeader("Idempotency-Key"), tenant, code, ctx.body().asString());
+                        case "catalog-confirmPayment" ->
+                                catalog.confirmPayment(ctx.request().getHeader("Idempotency-Key"), tenant, code, ctx.body().asString());
                         case "catalog-cancelOrder" -> catalog.cancelOrder(tenant, code);
                         case "catalog-fulfillOrder" -> catalog.fulfillOrder(tenant, code);
                         case "catalog-placeOrder" -> catalog.placeOrder(tenant, code, ctx.body().asString());
@@ -283,6 +294,8 @@ public final class VertxSaTokenApplication {
     }
 
     /**
+     * 停止接收新请求并等待在途业务完成。
+     *
      * @return 停止接入，等待已进入业务的工作，再释放自身资源；不回滚已提交请求
      */
     public synchronized Future<Void> close() {

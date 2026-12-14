@@ -24,6 +24,9 @@ import java.util.Optional;
 
 /**
  * Web 契约测试使用的最小响应快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebContractResponse {
 
@@ -73,6 +76,8 @@ public final class WebContractResponse {
     }
 
     /**
+     * 获取响应体。
+     *
      * @return 响应体
      */
     public String getBody() {
@@ -80,6 +85,8 @@ public final class WebContractResponse {
     }
 
     /**
+     * 获取响应头。
+     *
      * @return 响应头
      */
     public Map<String, List<String>> getHeaders() {
@@ -87,6 +94,8 @@ public final class WebContractResponse {
     }
 
     /**
+     * 获取 HTTP 状态码。
+     *
      * @return HTTP 状态码
      */
     public int getStatus() {
@@ -94,6 +103,8 @@ public final class WebContractResponse {
     }
 
     /**
+     * 获取 HTTP 状态码。
+     *
      * @return HTTP 状态码
      */
     @JsonProperty("status")
@@ -102,6 +113,8 @@ public final class WebContractResponse {
     }
 
     /**
+     * 获取响应头。
+     *
      * @return 响应头
      */
     @JsonProperty("headers")
@@ -110,6 +123,8 @@ public final class WebContractResponse {
     }
 
     /**
+     * 按响应字符集解码 HTTP 正文。
+     *
      * @return 响应体
      */
     @JsonProperty("body")

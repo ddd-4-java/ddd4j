@@ -34,9 +34,17 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 在同一张真实 H2 表中交替写入，用另一种适配器续写并按全局位置重放。 */
+/**
+ * 在同一张真实 H2 表中交替写入，用另一种适配器续写并按全局位置重放。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class SharedEventTableTest {
 
+    /**
+     * 五种适配器能接续同一条流且保持租户隔离。
+     */
     @Test
     void fiveAdaptersContinueOneStreamWithoutCrossingTenants() {
         String database = "event_contract_" + System.nanoTime();

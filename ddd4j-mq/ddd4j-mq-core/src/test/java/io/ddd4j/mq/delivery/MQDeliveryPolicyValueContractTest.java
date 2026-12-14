@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
  * 验证 <code>MQDeliveryPolicyValueContract</code> 在 <code>explicitJsonPropertiesRemainAvailable</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQDeliveryPolicyValueContractTest {
 
@@ -69,6 +72,9 @@ class MQDeliveryPolicyValueContractTest {
 
     /**
      * 只提供显式访问器的样本，用于验证实际 Bean 访问规则。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
     private abstract static class ExplicitGettersOnly {
