@@ -66,7 +66,7 @@ class ProjectionJpaModuleIndependenceTest {
     @ArchTest
     static final ArchRule only_event_store_configures_jackson =
             noClasses().that().doNotHaveFullyQualifiedName(JpaEventStore.class.getName())
-                    .should().dependOnClassesThat().resideInAPackage("com.fasterxml.jackson..");
+                    .should().dependOnClassesThat().resideInAnyPackage("com.fasterxml.jackson..", "tools.jackson..");
 
     /**
      * JPA 实现模块不得依赖 Quarkus。

@@ -23,4 +23,3 @@
  * @since 2.0.x
  */
 package io.ddd4j.guice;
-

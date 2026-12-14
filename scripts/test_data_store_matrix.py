@@ -157,6 +157,21 @@ class DataStoreMatrixTest(unittest.TestCase):
         direct = "  14: invokeinterface #9, 2 // InterfaceMethod io/r2dbc/spi/Connection.createStatement:()V"
         with self.assertRaisesRegex(SystemExit, "createStatement"):
             verify(entry, dispatch + "\n" + direct, {method})
+        for namespace in ("javax", "jakarta"):
+            bypass = f"  19: invokeinterface #10, 2 // InterfaceMethod {namespace}/persistence/EntityManager.persist:()V"
+            with self.subTest(namespace=namespace), self.assertRaisesRegex(SystemExit, "persist"):
+                verify(entry, dispatch + "\n" + bypass, {method})
+
+    def test_method_references_require_a_bootstrap_method_argument(self):
+        gate = runpy.run_path(str(ROOT / "scripts/verify-data-store-foundations.py"))
+        method = "javax/persistence/EntityManager.remove"
+        for opcode in ("invokeinterface", "REF_invokeInterface"):
+            with self.subTest(opcode=opcode):
+                handle = f"      #164 {opcode} {method}:(Ljava/lang/Object;)V"
+                self.assertNotIn(method, gate["invocations"](handle))
+                bootstrap = "BootstrapMethods:\n" + handle
+                self.assertIn(method, gate["invocations"](bootstrap, interfaces_only=True))
+                self.assertIn(method, gate["invocations"](bootstrap))
 
     def test_compiled_repository_gate_rejects_indirect_bases_and_incorrect_types(self):
         gate = runpy.run_path(str(ROOT / "scripts/verify-data-store-foundations.py"))

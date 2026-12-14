@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 
 DATA = Path(__file__).resolve().parents[1] / "ddd4j-data"
 # 技术后缀、入口前缀、每个入口都应直接使用的基础类型。
@@ -18,10 +19,11 @@ def invocations(bytecode, interfaces_only=False):
     # 只认指令和方法引用，常量池中未使用的符号不能证明调用。
     if interfaces_only:
         pattern = r"\binvokeinterface\s+.*// InterfaceMethod ([^:]+):"
-        reference = r"REF_invokeInterface"
+        # JDK 8 的 javap 以小写指令名输出方法句柄，高版本使用 REF_ 前缀。
+        reference = r"(?:REF_invokeInterface|invokeinterface)"
     else:
         pattern = r"\binvoke\w+\s+.*// (?:InterfaceMethod|Method) ([^:]+):"
-        reference = r"REF_(?:invoke\w+|newInvokeSpecial)"
+        reference = r"(?:REF_(?:invoke\w+|newInvokeSpecial)|invoke(?:virtual|static|special|interface)|newinvokespecial)"
     invoked = set(re.findall(pattern, bytecode))
     bootstrap = bytecode.partition("BootstrapMethods:")[2]
     invoked.update(re.findall(r"(?m)^\s*#\d+ " + reference + r" ([^:]+):", bootstrap))
@@ -33,7 +35,8 @@ def verify_dispatch(name, bytecode, expected):
     if missing:
         raise SystemExit(f"{name} 缺少仓储或 Mapper 接口调用 {sorted(missing)}")
     forbidden = {
-        "jakarta/persistence/EntityManager." + method
+        namespace + "/persistence/EntityManager." + method
+        for namespace in ("javax", "jakarta")
         for method in ("createQuery", "createNativeQuery", "createNamedQuery", "persist", "merge", "remove")
     } | {"io/r2dbc/spi/Connection.createStatement", "io/r2dbc/spi/Connection.createBatch",
          "java/sql/Connection.prepareStatement", "java/sql/Connection.createStatement"}
@@ -149,6 +152,12 @@ def verify_foundation_repositories():
 
 
 def verify_jpa_repositories():
+    # 按项目声明选择持久化 API，不能根据待检字节码反推允许的包名。
+    version = ET.parse(DATA.parent / "pom.xml").findtext("{*}properties/{*}java.version")
+    namespaces = {"1.8": "javax", "17": "jakarta", "21": "jakarta"}
+    if version not in namespaces:
+        raise SystemExit(f"未识别的 Java 基线 {version}")
+    persistence = namespaces[version] + "/persistence/"
     event = DATA / "ddd4j-data-event-store-jpa/target/classes/io/ddd4j/data"
     base = DATA / "ddd4j-data-jpa/target/classes/io/ddd4j/data"
     # 校验实际方法调用，避免只在字段、签名或测试中引用基础类型。
@@ -167,22 +176,22 @@ def verify_jpa_repositories():
             package + "jpa/repository/impl/BaseRepositoryImpl.findDataById",
             "io/ddd4j/core/cqrs/eventstore/EventStoreTenant.current",
             criteria + "filter",
-            "jakarta/persistence/TypedQuery.setLockMode", "jakarta/persistence/TypedQuery.setFlushMode",
+            persistence + "TypedQuery.setLockMode", persistence + "TypedQuery.setFlushMode",
             "registerToRegistry",
         },
         "jpa/repository/JpaAggregateRepository": {
-            "jakarta/persistence/EntityTransaction.begin",
-            "jakarta/persistence/EntityTransaction.commit", "jakarta/persistence/EntityTransaction.rollback",
+            persistence + "EntityTransaction.begin",
+            persistence + "EntityTransaction.commit", persistence + "EntityTransaction.rollback",
         },
         "jpa/repository/impl/AbstractJpaAggregateRepository": {
             criteria + "count", criteria + "rows",
         },
         "jpa/repository/impl/BaseRepositoryImpl": {
-            "jakarta/persistence/EntityManager.persist",
+            persistence + "EntityManager.persist",
         },
         "event/store/jpa/repository/impl/EntityManagerProjectionPositionRepository": {
-            "jakarta/persistence/EntityManager.find", "jakarta/persistence/EntityManager.persist",
-            "jakarta/persistence/EntityManager.refresh", "jakarta/persistence/EntityManager.remove",
+            persistence + "EntityManager.find", persistence + "EntityManager.persist",
+            persistence + "EntityManager.refresh", persistence + "EntityManager.remove",
         },
         "event/store/jpa/JpaProjectionCommitter": {
             aggregate + "requireTransaction",

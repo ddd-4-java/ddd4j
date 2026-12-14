@@ -1336,6 +1336,48 @@ class ThreeLineInventoryTest(unittest.TestCase):
         result, _ = self.run_checker("inventory")
         self.assertNotEqual(0, result.returncode)
 
+    def test_event_store_architecture_checks_pin_namespace_and_rule_body(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        path = "ddd4j-data/ddd4j-data-event-store-mybatis/src/test/java/io/ddd4j/data/event/store/mybatis/arch/ProjectionMybatisModuleIndependenceTest.java"
+        source = '@ArchTest ArchRule noCodec = noClasses().should().dependOnClassesThat().resideInAPackage("com.fasterxml.jackson.databind..");'
+        adapted = source.replace('com.fasterxml.jackson.databind', 'tools.jackson.databind')
+        entry = {"path": path, "evidence": "Jackson namespace", "sha256ByJdk": {}}
+        for root, version, content in zip(self.roots, ("8", "17", "21"), (source, source, adapted)):
+            self.write(root, path, content)
+            entry["sha256ByJdk"][version] = hashlib.sha256(content.encode()).hexdigest()
+        verify = checker.validate_platform_test_namespace_mappings
+        self.assertIn(path, verify([entry], self.roots))
+        for changed in (source, adapted.replace("noClasses()", "classes()"), adapted.replace("..", ".")):
+            self.write(self.roots[2], path, changed)
+            entry["sha256ByJdk"]["21"] = hashlib.sha256(changed.encode()).hexdigest()
+            with self.assertRaises(ValueError):
+                verify([entry], self.roots)
+
+    def test_spring_projection_fixture_requires_its_own_database_contract(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        path = "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/TestApp.java"
+        contract = "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/ProjectionPositionJpaIT.java"
+        text = "@SpringBootTest(classes = TestApp.class)\n@Test\nvoid roundTrip() {}"
+        helper = "class TestApp {}"
+        entry = {"path": path, "contractPath": contract, "reason": "Spring entity scan",
+                 "sourceSha256": [hashlib.sha256(helper.encode()).hexdigest()] * 3,
+                 "contractSha256": [hashlib.sha256(text.encode()).hexdigest()] * 3,
+                 "testMethods": ["roundTrip"]}
+        for root in self.roots:
+            self.write(root, path, helper)
+            self.write(root, contract, text)
+        verify = checker.validate_platform_test_helper_mappings
+        self.assertIn(path, verify([entry], self.roots))
+        changed = text.replace("TestApp.class", "Another.class")
+        self.write(self.roots[0], contract, changed)
+        entry["contractSha256"][0] = hashlib.sha256(changed.encode()).hexdigest()
+        with self.assertRaises(ValueError):
+            verify([entry], self.roots)
+
     def test_quarkus_arch_namespace_mapping_rejects_changed_rule(self):
         path = ("ddd4j-runtime/ddd4j-runtime-quarkus/src/test/java/"
                 "io/ddd4j/quarkus/command/arch/CqrsQuarkusModuleIndependenceTest.java")
