@@ -359,7 +359,7 @@ public class JedisCache<V> implements CasCache<String, V>, AtomicCache<String, V
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Jedis 实现调用 <code>jedis.incrBy(key(key), delta)</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 增量（必须 >= 0）
+     * @param delta 增量（必须大于或等于 0）
      * @return 实际返回<code>jedis.incrBy(key(key), delta)</code>
      */
     @Override
@@ -376,7 +376,7 @@ public class JedisCache<V> implements CasCache<String, V>, AtomicCache<String, V
      * <p>Jedis 实现调用 <code>jedis.incrBy(key(key), delta)</code>。</p>
      *
      * @param key     缓存键
-     * @param delta   增量（必须 >= 0）
+     * @param delta   增量（必须大于或等于 0）
      * @param seconds 过期时间（秒），仅对首次创建有效
      * @return 实际返回<code>result</code>
      */
@@ -395,7 +395,7 @@ public class JedisCache<V> implements CasCache<String, V>, AtomicCache<String, V
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Jedis 实现调用 <code>jedis.incrBy(key(key), -delta)</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 减量（必须 >= 0）
+     * @param delta 减量（必须大于或等于 0）
      * @return 实际返回<code>jedis.incrBy(key(key), -delta)</code>
      */
     @Override
@@ -412,7 +412,7 @@ public class JedisCache<V> implements CasCache<String, V>, AtomicCache<String, V
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Jedis 实现调用 <code>jedis.incrByFloat(key(key), delta)</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 增量（必须 >= 0）
+     * @param delta 增量（必须大于或等于 0）
      * @return 实际返回<code>jedis.incrByFloat(key(key), delta)</code>
      */
     @Override
@@ -429,7 +429,7 @@ public class JedisCache<V> implements CasCache<String, V>, AtomicCache<String, V
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Jedis 实现调用 <code>jedis.incrByFloat(key(key), -delta)</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 减量（必须 >= 0）
+     * @param delta 减量（必须大于或等于 0）
      * @return 实际返回<code>jedis.incrByFloat(key(key), -delta)</code>
      */
     @Override
@@ -446,7 +446,7 @@ public class JedisCache<V> implements CasCache<String, V>, AtomicCache<String, V
      * <p>Jedis 实现调用 <code>jedis.eval(STOCK_DECR_SCRIPT, 1, key(key), String.valueOf(quantity))</code>。</p>
      *
      * @param key      缓存键
-     * @param quantity 扣减数量（必须 > 0）
+     * @param quantity 扣减数量（必须大于 0）
      * @return 实际返回<code>result instanceof Long ? (Long)result : Long.parseLong(String.valueOf(result))</code>
      */
     @Override
@@ -463,7 +463,7 @@ public class JedisCache<V> implements CasCache<String, V>, AtomicCache<String, V
      * <p>Jedis 实现调用 <code>jedis.eval(STOCK_INCR_SCRIPT, 1, key(key), String.valueOf(quantity))</code>。</p>
      *
      * @param key      缓存键
-     * @param quantity 回补数量（必须 > 0）
+     * @param quantity 回补数量（必须大于 0）
      * @return 实际返回<code>result instanceof Long ? (Long)result : Long.parseLong(String.valueOf(result))</code>
      */
     @Override

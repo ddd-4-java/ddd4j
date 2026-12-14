@@ -37,11 +37,11 @@ import java.util.Objects;
  *   <li>写入：按指定格式输出（默认保留 2 位小数、千分位）</li>
  * </ul>
  *
- * <pre>{@code
+ * <pre>
  *
- * @ExcelProperty(value = "金额", converter = BigDecimalStringConverter.class)
+ * {@literal @}ExcelProperty(value = "金额", converter = BigDecimalStringConverter.class)
  * private BigDecimal amount;
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x

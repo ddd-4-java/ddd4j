@@ -27,15 +27,15 @@ import java.lang.annotation.Target;
  * 翻译为 PO 列名。
  *
  * <p><b>使用场景</b>：当 Domain Model 字段名与 PO 字段名/列名不一致时使用。
- * <pre>{@code
+ * <pre>
  * public class User {
- *     @DomainField(column = "user_name")
+ *     {@literal @}DomainField(column = "user_name")
  *     private String userName;
  * }
  * // 充血查询
  * new UserQuery().eq(User::getUserName, "alice");
  * // property="userName" → @DomainField 匹配 → "user_name"
- * }</pre>
+ * </pre>
  *
  * <p>翻译优先级链（{@code ModelHelper.getModelInfo()} 加速）：
  * <ol>

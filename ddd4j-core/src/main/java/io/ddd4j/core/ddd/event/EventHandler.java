@@ -27,11 +27,11 @@ import java.lang.annotation.Target;
  * 未标注此注解时回退到 {@code on<EventType>} 命名约定（3.0.x 兼容）。
  *
  * <p><b>使用</b></p>
- * <pre>{@code
- * public class Order extends AggregateRoot<OrderId> {
+ * <pre>
+ * public class Order extends AggregateRoot&lt;OrderId&gt; {
  *     private Money total;
  *
- *     @EventHandler
+ *     {@literal @}EventHandler
  *     public void on(OrderCreatedEvent event) {
  *         this.total = event.getTotal();
  *     }
@@ -40,7 +40,7 @@ import java.lang.annotation.Target;
  *         apply(new OrderPaidEvent(id, amount));
  *     }
  * }
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x

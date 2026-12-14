@@ -45,11 +45,11 @@ import java.util.function.Supplier;
 public class WebSocketService {
 
     /**
-     * 会话缓存（clientId -> WebSocketSession）
+     * 会话缓存（clientId → WebSocketSession）
      */
     private static final Map<String, WebSocketSession> SESSIONS = new ConcurrentHashMap<>();
     /**
-     * 连接管理器缓存（clientId -> WebSocketConnectionManager）
+     * 连接管理器缓存（clientId → WebSocketConnectionManager）
      */
     private static final Map<String, WebSocketConnectionManager> MANAGERS = new ConcurrentHashMap<>();
 

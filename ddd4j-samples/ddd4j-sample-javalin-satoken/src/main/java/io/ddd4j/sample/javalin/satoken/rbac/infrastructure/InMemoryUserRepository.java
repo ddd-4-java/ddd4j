@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentMap;
 public class InMemoryUserRepository implements UserRepository {
 
     /**
-     * 用户 ID -> 用户行
+     * 用户 ID → 用户行
      */
     private final ConcurrentMap<String, UserRow> rows = new ConcurrentHashMap<>();
 

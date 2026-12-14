@@ -380,7 +380,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 增量（必须 >= 0）
+     * @param delta 增量（必须大于或等于 0）
      * @return 实际返回<code>toLong(newVal)</code>
      */
     @Override
@@ -400,7 +400,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 减量（必须 >= 0）
+     * @param delta 减量（必须大于或等于 0）
      * @return 实际返回<code>toLong(newVal)</code>
      */
     @Override
@@ -420,7 +420,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 增量（必须 >= 0）
+     * @param delta 增量（必须大于或等于 0）
      * @return 实际返回<code>toDouble(newVal)</code>
      */
     @Override
@@ -440,7 +440,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      * <p>满足 <code>delta &lt; 0</code> 时抛出 <code>IllegalArgumentException</code>。 Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
      * @param key   缓存键
-     * @param delta 减量（必须 >= 0）
+     * @param delta 减量（必须大于或等于 0）
      * @return 实际返回<code>toDouble(newVal)</code>
      */
     @Override
@@ -462,7 +462,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      * <p>Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
      * @param key      缓存键
-     * @param quantity 扣减数量（必须 > 0）
+     * @param quantity 扣减数量（必须大于 0）
      * @return 根据执行路径返回<code>AtomicCache.STOCK_ILLEGAL_ARG</code>、<code>(Long)holder[0]</code>
      */
     @Override
@@ -500,7 +500,7 @@ public class CaffeineCache<K, V> implements CasCache<K, V>, AtomicCache<K, V> {
      * <p>Caffeine 实现调用 <code>cache.asMap()</code>。</p>
      *
      * @param key      缓存键
-     * @param quantity 回补数量（必须 > 0）
+     * @param quantity 回补数量（必须大于 0）
      * @return 根据执行路径返回<code>AtomicCache.STOCK_ILLEGAL_ARG</code>、<code>toLong(val)</code>
      */
     @Override

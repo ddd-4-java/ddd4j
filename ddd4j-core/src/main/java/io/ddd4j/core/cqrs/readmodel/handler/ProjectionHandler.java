@@ -39,22 +39,22 @@ import java.util.Collection;
  * {@code ProjectionRunner} 所需形态，业务代码不需要感知两者差异。
  *
  * <h2>使用示例（业务实现，阶段 8 sample 将给出完整版）</h2>
- * <pre>{@code
+ * <pre>
  * public class OrderSummaryHandler implements ProjectionHandler {
- *     @Override
+ *     {@literal @}Override
  *     public String getName() { return "order-summary"; }
  *
- *     @Override
- *     public Collection<Class<? extends DomainEvent<?>>> eventTypes() {
+ *     {@literal @}Override
+ *     public Collection&lt;Class&lt;? extends DomainEvent&lt;?&gt;&gt;&gt; eventTypes() {
  *         return Set.of(OrderCreated.class, OrderPaid.class);
  *     }
  *
- *     @Override
- *     public void handle(DomainEvent<?> event) {
+ *     {@literal @}Override
+ *     public void handle(DomainEvent&lt;?&gt; event) {
  *         // 单事件增量更新读模型（事务由业务 bean 自管，本 SPI 不包装）
  *     }
  * }
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ProjectionHandlerRegistry

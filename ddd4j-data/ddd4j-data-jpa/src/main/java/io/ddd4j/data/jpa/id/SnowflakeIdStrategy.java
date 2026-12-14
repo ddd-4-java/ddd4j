@@ -24,14 +24,14 @@ import io.ddd4j.kit.lang.IdKit;
  * 主机地址末字节超出节点号范围时，沿用 Hutool 的默认节点选择。
  *
  * <h2>用法</h2>
- * <pre>{@code
+ * <pre>
  *   // 编程式生成
  *   Long id = new SnowflakeIdStrategy().generate();
  *
  *   // 或通过 CDI 注入（配合 IdGeneratorProducer + 配置 ddd4j.quarkus.data.id-strategy=snowflake）
- *   @Inject IdGenerationStrategy<Long> strategy;
+ *   {@literal @}Inject IdGenerationStrategy&lt;Long&gt; strategy;
  *   Long id = strategy.generate();
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see IdKit#nextSnowflakeId()

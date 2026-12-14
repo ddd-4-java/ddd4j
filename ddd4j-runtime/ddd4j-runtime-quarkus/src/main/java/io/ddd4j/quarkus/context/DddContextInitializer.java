@@ -43,12 +43,12 @@ import java.util.Objects;
  * 自动按「线程优先 → 全局兜底」策略查找 publisher。
  * <p>
  * 使用示例（业务项目）：
- * <pre>{@code
- * @ApplicationScoped
+ * <pre>
+ * {@literal @}ApplicationScoped
  * public class MyDomainEventPublisher implements DomainEventPublisher { ... }
  *
  * // 启动期自动注入，无需业务方手动注册
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.0

@@ -29,12 +29,12 @@ import java.util.Objects;
  * 审计、错误统计等横切处理。
  *
  * <h2>使用示例</h2>
- * <pre>{@code
- * @EventListener
+ * <pre>
+ * {@literal @}EventListener
  * public void onException(ExceptionEvent event) {
  *     alertService.notify(event.getSource(), event.getPayload());
  * }
- * }</pre>
+ * </pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
