@@ -1568,6 +1568,7 @@
     },
     {
       "id": "jpa-typed-query-namespace",
+      "member": "ddd4j-data/ddd4j-data-event-store-panache|io/ddd4j/data/event/store/panache/query/StoredEventQuery|bind",
       "types": {
         "1.0.x": "javax.persistence.TypedQuery",
         "2.0.x": "jakarta.persistence.TypedQuery",
@@ -6784,7 +6785,7 @@
       "sha256ByJdk": {
         "8": null,
         "17": null,
-        "21": "e1b8b1fe5824173c89965ca0e9a778a676f9de6c9fa7a2501a923c77ef394022"
+        "21": "23c6ed69264d31e2dfaad21a31b93b6fb005c37587cbd2439dbaf16015ed42e7"
       },
       "evidence": "仅 Maven 4/JDK 21 线测试 Web API 版本套件；文件内容与缺失位置逐线锁定"
     },

@@ -10,10 +10,11 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "ddd4j-web/ddd4j-web-core/src"
 M2 = Path.home() / ".m2/repository"
+JACKSON = ET.parse(ROOT / "ddd4j-dependencies/pom.xml").findtext("{*}properties/{*}jackson.version")
 DEPENDENCIES = [
     M2 / "com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar",
-    M2 / "tools/jackson/core/jackson-core/3.2.1/jackson-core-3.2.1.jar",
-    M2 / "tools/jackson/core/jackson-databind/3.2.1/jackson-databind-3.2.1.jar",
+    M2 / f"tools/jackson/core/jackson-core/{JACKSON}/jackson-core-{JACKSON}.jar",
+    M2 / f"tools/jackson/core/jackson-databind/{JACKSON}/jackson-databind-{JACKSON}.jar",
     M2 / "org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar",
     M2 / "org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar",
     M2 / "org/junit/jupiter/junit-jupiter-api/5.8.2/junit-jupiter-api-5.8.2.jar",

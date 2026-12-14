@@ -194,6 +194,27 @@ class ThreeLineTypeMappingTest(unittest.TestCase):
                 MODULE.normalize_descriptor(f"(L{new_type};)V", mappings, "2.0.x"),
             )
 
+    def test_panache_typed_query_only_matches_the_registered_member(self):
+        mappings = json.loads((SOURCE.parents[1] / "config/parity/three-line-policy.json").read_text())["typeMappings"]
+        name = ("ddd4j-data/ddd4j-data-event-store-panache|"
+                "io/ddd4j/data/event/store/panache/query/StoredEventQuery|bind")
+        legacy = (name + "|(Ljavax/persistence/TypedQuery;)Ljavax/persistence/TypedQuery;"
+                  "|generic=<T:Ljava/lang/Object;>(Ljavax/persistence/TypedQuery<TT;>;)"
+                  "Ljavax/persistence/TypedQuery<TT;>;|throws=|constant=|params=query")
+        modern = legacy.replace("javax/", "jakarta/")
+
+        def compare(left, right):
+            apis, _ = MODULE.normalize_api_entries([{left}, {right}, {right}], [set()] * 3, mappings)
+            return apis[0] == apis[1] == apis[2]
+
+        self.assertTrue(compare(legacy, modern))
+        for original, changed in (("|bind|", "|unbind|"), ("/StoredEventQuery|", "/OtherQuery|"),
+                                  ("event-store-panache|", "event-store-jpa|")):
+            self.assertFalse(compare(legacy.replace(original, changed), modern.replace(original, changed)))
+        self.assertFalse(compare(legacy, modern.replace("params=query", "params=other")))
+        self.assertFalse(compare(legacy, modern.replace("<TT;>", "<Ljava/lang/String;>")))
+        self.assertFalse(compare(legacy, modern.replace(";)Ljakarta/persistence/TypedQuery;", ";)V")))
+
     def test_jdk8_jpa_repository_jakarta_entity_manager_alias_is_exact(self):
         policy = json.loads((SOURCE.parents[1] / "config/parity/three-line-policy.json").read_text())
         mappings = policy["typeMappings"]
