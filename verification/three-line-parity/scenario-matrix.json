@@ -2067,7 +2067,7 @@
           "status": "supported",
           "tests": [
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/ProjectionPositionJpaIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/arch/ProjectionJpaModuleIndependenceTest.java"
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/arch/ProjectionJpaModuleIndependenceTest.java"
           ]
         },
         "2.0.x": {
@@ -2081,7 +2081,7 @@
           "status": "supported",
           "tests": [
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/repository/jpa/ProjectionPositionJpaIT.java",
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/arch/ProjectionJpaModuleIndependenceTest.java"
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/arch/ProjectionJpaModuleIndependenceTest.java"
           ]
         }
       }
@@ -2258,7 +2258,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusProjectionPositionRepositoryIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusProjectionPositionRepositoryIT.java"
           ]
         },
         "2.0.x": {
@@ -2270,7 +2270,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusProjectionPositionRepositoryIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusProjectionPositionRepositoryIT.java"
           ]
         }
       }
@@ -2293,7 +2293,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusLegacyJpaNativeTest.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusLegacyJpaNativeTest.java"
           ]
         },
         "2.0.x": {
@@ -2305,7 +2305,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusLegacyJpaNativeTest.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusLegacyJpaNativeTest.java"
           ]
         }
       }
@@ -2317,7 +2317,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java"
           ]
         },
         "2.0.x": {
@@ -2329,7 +2329,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java"
           ]
         }
       },
@@ -5079,7 +5079,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java",
             "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java",
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java"
           ]
         },
         "2.0.x": {
@@ -5095,7 +5095,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java",
             "ddd4j-samples/ddd4j-sample-quarkus/src/test/java/io/ddd4j/sample/quarkus/goods/GoodsResourceTest.java",
-            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java"
+            "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java"
           ]
         }
       },
@@ -5112,7 +5112,7 @@
             "shouldPageViaQueryEndpoint",
             "shouldCountViaQueryEndpoint"
           ],
-          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java": [
+          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java": [
             "historicalPositionFailureRollbackRetryAndSingleScheduler",
             "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"
           ]
@@ -5146,7 +5146,7 @@
             "shouldPageViaQueryEndpoint",
             "shouldCountViaQueryEndpoint"
           ],
-          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/QuarkusDurableProjectionIT.java": [
+          "ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/QuarkusDurableProjectionIT.java": [
             "historicalPositionFailureRollbackRetryAndSingleScheduler",
             "commandKeepsExecutorOwnedJtaBoundaryAndFailureResult"
           ]
@@ -6248,7 +6248,7 @@
             "sourceAwareRunPreservesGapPositionAndHistory",
             "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition"
           ],
-          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java": [
             "postgresViewFailureRollsBackBothChanges"
           ],
           "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java": [
@@ -6280,7 +6280,7 @@
             "sourceAwareRunPreservesGapPositionAndHistory",
             "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition"
           ],
-          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java": [
             "postgresViewFailureRollsBackBothChanges"
           ],
           "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java": [
@@ -6294,7 +6294,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java",
             "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java",
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java"
           ]
         },
@@ -6312,7 +6312,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-spring-cqrs/src/test/java/io/ddd4j/sample/spring/cqrs/SpringCatalogCqrsHttpTest.java",
             "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java",
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java",
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/projection/SpringProjectionCommitterIntegrationTest.java"
           ]
         }
@@ -6331,7 +6331,7 @@
             "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition",
             "chunkByEventReturnsEmptyFluxForUnregisteredEventType"
           ],
-          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java": [
             "postgresViewFailureRollsBackBothChanges"
           ]
         },
@@ -6357,7 +6357,7 @@
             "failedViewDoesNotLoseOtherSubscribersAndCanResumeAtOwnPosition",
             "chunkByEventReturnsEmptyFluxForUnregisteredEventType"
           ],
-          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java": [
+          "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java": [
             "postgresViewFailureRollsBackBothChanges"
           ]
         }
@@ -6368,7 +6368,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
             "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java"
           ]
         },
         "2.0.x": {
@@ -6384,7 +6384,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
             "ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/handler/ProjectionDispatcherTest.java",
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java"
           ]
         }
       }
@@ -9242,7 +9242,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java"
           ]
         },
         "2.0.x": {
@@ -9254,7 +9254,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/JpaProjectionCommitterPostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java"
           ]
         }
       }
@@ -9286,7 +9286,7 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
           ]
         },
         "2.0.x": {
@@ -9298,7 +9298,7 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/projection/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
+            "ddd4j-data/ddd4j-data-event-store-r2dbc/src/test/java/io/ddd4j/data/event/store/r2dbc/R2dbcProjectionCommitterPostgresIT.java"
           ]
         }
       }

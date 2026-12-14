@@ -68,7 +68,7 @@ class ThreeLineConvergenceTest(unittest.TestCase):
         catalog_module = "ddd4j-samples/ddd4j-sample-quarkus-cqrs"
         storage_module = "ddd4j-data/ddd4j-data-event-store-panache"
         catalog = "io.ddd4j.sample.quarkus.cqrs.QuarkusCatalogCqrsHttpTest"
-        storage = "io.ddd4j.data.projection.panache.QuarkusDurableProjectionIT"
+        storage = "io.ddd4j.data.event.store.panache.QuarkusDurableProjectionIT"
         postgres = "io.ddd4j.data.event.store.panache.PanacheEventStorePostgresIT"
         catalog_case = "nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView"
         storage_cases = ["historicalPositionFailureRollbackRetryAndSingleScheduler",
