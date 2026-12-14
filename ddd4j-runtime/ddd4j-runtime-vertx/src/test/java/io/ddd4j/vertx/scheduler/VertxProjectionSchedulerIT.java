@@ -14,6 +14,7 @@
  */
 package io.ddd4j.vertx.scheduler;
 
+import java.util.Objects;
 import io.ddd4j.vertx.projection.VertxProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.vertx.core.Vertx;
@@ -71,7 +72,7 @@ class VertxProjectionSchedulerIT {
      */
     @AfterEach
     void closeVertx() throws Exception {
-        if (vertx != null) {
+        if (Objects.nonNull(vertx)) {
             vertx.close().toCompletionStage().toCompletableFuture().get(10, TimeUnit.SECONDS);
         }
     }

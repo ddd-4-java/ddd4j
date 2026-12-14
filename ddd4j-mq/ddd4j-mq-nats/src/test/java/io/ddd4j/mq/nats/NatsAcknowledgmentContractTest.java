@@ -33,24 +33,27 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-/** \u9a8c\u8bc1 <code>NatsAcknowledgment</code> \u5728<code>nativeHeaders</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>NatsAcknowledgment</code> 在<code>nativeHeaders</code>等操作中的行为契约。
+ */
 class NatsAcknowledgmentContractTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>acknowledgment.isAcknowledged()</code>为真。
+     */
     @Test
     void shouldMapNackToJetStreamNakForRedelivery() {
         Message message = mock(Message.class);
@@ -62,7 +65,9 @@ class NatsAcknowledgmentContractTest {
         assertTrue(acknowledgment.isAcknowledged());
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>headers.put()</code>\u3001<code>message.getHeaders()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>mock()</code>、<code>headers.put()</code>、<code>message.getHeaders()</code>，验证该场景。
+     */
     @Test
     void shouldPreferNativeCorrelationHeaderInAcknowledgment() {
         Message message = mock(Message.class);
@@ -78,8 +83,9 @@ class NatsAcknowledgmentContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>handler.received</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>event</code>\uff0c<code>handler.received.getCorrelationId()</code> \u7b49\u4e8e <code>"native-correlation"</code>\uff0c<code>handler.received.getTag()</code> \u7b49\u4e8e <code>"priority"</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>handler.received</code> 与…为同一实例 <code>event</code>，<code>handler.received.getCorrelationId()</code> 等于 <code>"native-correlation"</code>，<code>handler.received.getTag()</code> 等于 <code>"priority"</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void nativeHeadersShouldOverridePayloadBeforeListener() throws Exception {
@@ -128,24 +134,10 @@ class NatsAcknowledgmentContractTest {
         client.close();
     }
 
-    /** \u5c06 <code>received</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
-    public static final class CapturingHandler {
-        /** \u5f53\u524d\u6d4b\u8bd5\u63a5\u6536\u7684\u6570\u636e\uff0c\u4f9b\u65ad\u8a00\u6838\u5bf9\u6295\u9012\u5185\u5bb9\u6216\u6b21\u6570\u3002 */
-        private MQEvent received;
-
-        /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>received = event</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
-         */
-        @MQEventListener(topic = "orders", tags = "priority")
-        public void handle(MQEvent event) {
-            received = event;
-        }
-    }
-
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -180,5 +172,25 @@ class NatsAcknowledgmentContractTest {
         client.close();
         verify(connection, never()).close();
         verify(connection, never()).drain(any(java.time.Duration.class));
+    }
+
+    /**
+     * 将 <code>received</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
+    public static final class CapturingHandler {
+        /**
+         * 当前测试接收的数据，供断言核对投递内容或次数。
+         */
+        private MQEvent received;
+
+        /**
+         * 根据本次调用更新 <code>received = event</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
+         */
+        @MQEventListener(topic = "orders", tags = "priority")
+        public void handle(MQEvent event) {
+            received = event;
+        }
     }
 }

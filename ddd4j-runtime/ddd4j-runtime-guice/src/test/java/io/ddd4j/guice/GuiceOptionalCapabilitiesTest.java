@@ -1,5 +1,6 @@
 package io.ddd4j.guice;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.module.GuiceLogsModule;
 import cn.hutool.core.lang.Snowflake;
@@ -38,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * 验证显式日志装配及没有 WebMVC/Servlet 的真实 JVM 日志调用。
  */
+@Slf4j(topic = "io.ddd4j.acceptance")
 class GuiceOptionalCapabilitiesTest {
     /**
      * 按 <code>("getMethod".equals(invoked.getName()))</code> 等实际条件选择当前用例返回的结果。
@@ -99,7 +101,7 @@ class GuiceOptionalCapabilitiesTest {
         }
         assertTrue(finished, "basic probe timed out");
         String output = new String(com.google.common.io.ByteStreams.toByteArray(process.getInputStream()), StandardCharsets.UTF_8);
-        System.out.println("R07 basic classpath=" + classpath + "\n" + output);
+        log.info("R07 basic classpath=" + classpath + "\n" + output);
         assertEquals(0, process.exitValue(), output);
         assertTrue(output.contains("R07_BASIC_OK"), output);
     }
@@ -127,7 +129,7 @@ class GuiceOptionalCapabilitiesTest {
         }
         assertTrue(finished, "isolated logging probe timed out");
         String output = new String(com.google.common.io.ByteStreams.toByteArray(process.getInputStream()), StandardCharsets.UTF_8);
-        System.out.println("R05 isolated classpath=" + classpath + "\n" + output);
+        log.info("R05 isolated classpath=" + classpath + "\n" + output);
         assertEquals(0, process.exitValue(), output);
         assertTrue(output.contains("R05_NO_WEBMVC_LOGGING_OK"), output);
     }
@@ -183,6 +185,7 @@ class GuiceOptionalCapabilitiesTest {
     /**
      * 验证实际剥离能力依赖后的核心运行时生命周期。
      */
+    @Slf4j(topic = "io.ddd4j.acceptance")
     public static class BasicProbe {
         /**
          * 调用 <code>Class.forName()</code>、<code>Guice.createInjector()</code>、<code>GuiceRuntimeModule.basic()</code> 执行当前夹具操作。
@@ -207,7 +210,7 @@ class GuiceOptionalCapabilitiesTest {
                         io.ddd4j.core.cqrs.readmodel.ViewManager.class)))) {
                     throw new AssertionError("Unselected projection binding");
                 }
-                System.out.println("R07_BASIC_OK");
+                log.info("R07_BASIC_OK");
             }
         }
     }
@@ -215,6 +218,7 @@ class GuiceOptionalCapabilitiesTest {
     /**
      * 独立进程入口，先证实缺少 HTTP 类型，再执行 Guice 默认日志和扩展回调。
      */
+    @Slf4j(topic = "io.ddd4j.acceptance")
     public static class LoggingProbe {
         /**
          * 调用 <code>Class.forName()</code>、<code>LogManager.getLogger()</code>、<code>logger.getLevel()</code> 执行当前夹具操作。
@@ -274,7 +278,7 @@ class GuiceOptionalCapabilitiesTest {
                 assertTrue(events.stream().anyMatch(event -> event.getLevel() == Level.ERROR
                         && event.getMessage().getFormattedMessage().contains("isolated-failure")));
                 new ThreeLineLogsParityTest().guiceDefaultProviderEmitsSuccessAndFailureAccessLogs();
-                System.out.println("R05_NO_WEBMVC_LOGGING_OK default-provider,success,failure,protected-hook,native-request-id,uri,ip,args");
+                log.info("R05_NO_WEBMVC_LOGGING_OK default-provider,success,failure,protected-hook,native-request-id,uri,ip,args");
             } finally {
                 logger.removeAppender(appender);
                 logger.setLevel(previous);

@@ -117,7 +117,7 @@ public class ProjectionRunner<E> {
                             ProjectionMetrics metrics, ProjectionCommitter projectionCommitter) {
         this.projectionService = Objects.requireNonNull(projectionService, "projectionService must not be null");
         this.chunkReader = Objects.requireNonNull(chunkReader, "chunkReader must not be null");
-        this.metrics = (metrics != null ? metrics : NoopProjectionMetrics.INSTANCE);
+        this.metrics = (Objects.nonNull(metrics) ? metrics : NoopProjectionMetrics.INSTANCE);
         this.projectionCommitter = projectionCommitter;
     }
 

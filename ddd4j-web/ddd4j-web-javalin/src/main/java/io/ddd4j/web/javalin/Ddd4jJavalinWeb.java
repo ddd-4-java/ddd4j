@@ -14,6 +14,8 @@
  */
 package io.ddd4j.web.javalin;
 
+import lombok.extern.slf4j.Slf4j;
+import java.util.Objects;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.web.core.auth.AuthenticationMode;
@@ -29,8 +31,6 @@ import io.ddd4j.web.core.idempotency.WebIdempotencyLifecycle;
 import io.ddd4j.web.core.observability.WebOtelSupport;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
@@ -39,10 +39,9 @@ import java.util.*;
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
  */
+@Slf4j
 public final class Ddd4jJavalinWeb {
 
-    /** 保存 <code>LoggerFactory.getLogger(Ddd4jJavalinWeb.class)</code>，供 <code>Ddd4jJavalinWeb</code> 的处理流程复用。 */
-    private static final Logger log = LoggerFactory.getLogger(Ddd4jJavalinWeb.class);
 
     /** \u4fdd\u5b58\u5f53\u524d\u8bf7\u6c42\u4f5c\u7528\u57df\u53ca\u6e05\u7406\u8fdb\u5ea6\u7684\u5c5e\u6027\u952e\u3002 */
     private static final String STATE_ATTRIBUTE = Ddd4jJavalinWeb.class.getName() + ".state";

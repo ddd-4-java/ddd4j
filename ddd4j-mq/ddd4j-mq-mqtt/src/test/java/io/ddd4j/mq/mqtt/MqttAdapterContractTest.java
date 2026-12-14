@@ -25,21 +25,24 @@ import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
-/** \u9a8c\u8bc1 <code>MqttAdapterContract</code> \u5728 <code>shouldRejectUnsupportedOperations</code>\u3001<code>shouldLeaveQosMessageUnacknowledged</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>MqttAdapterContract</code> 在 <code>shouldRejectUnsupportedOperations</code>、<code>shouldLeaveQosMessageUnacknowledged</code> 等场景中的行为。
+ */
 class MqttAdapterContractTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
@@ -65,8 +68,9 @@ class MqttAdapterContractTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>properties.setEnabled()</code>\u3001<code>properties.setBroker()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>mock()</code>、<code>properties.setEnabled()</code>、<code>properties.setBroker()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldLeaveQosMessageUnacknowledgedWhenHandlerFails() throws Exception {
@@ -92,7 +96,7 @@ class MqttAdapterContractTest {
                 return type.cast(event);
             }
         }, null);
-        org.mockito.ArgumentCaptor<MqttCallback> callback = forClass(MqttCallback.class);
+        ArgumentCaptor<MqttCallback> callback = forClass(MqttCallback.class);
         verify(mqttClient).setCallback(callback.capture());
         MqttMessage message = new MqttMessage("{}".getBytes());
         message.setQos(1);
@@ -109,11 +113,14 @@ class MqttAdapterContractTest {
         verify(mqttClient, never()).close();
     }
 
-    /** \u63d0\u4f9b <code>handle()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     */
     public static final class FailingHandler {
         /**
-         * \u6784\u9020 <code>IllegalStateException</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 构造 <code>IllegalStateException</code> 作为当前测试的输入或结果。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @MQEventListener(topic = "orders", tags = "*")
         public void handle(MQEvent event) {

@@ -13,21 +13,19 @@ import org.junit.jupiter.api.Test;
 import java.util.Properties;
 import java.util.function.Consumer;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.doThrow;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
-/** \u9a8c\u8bc1 <code>OnsProducerLifecycle</code> \u5728 <code>closedAdapter</code>\u3001<code>producerHandle</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>OnsProducerLifecycle</code> 在 <code>closedAdapter</code>、<code>producerHandle</code> 等场景中的行为。
+ */
 class OnsProducerLifecycleTest {
 
-    /** \u9a8c\u8bc1<code>client.initProducer(new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getCause()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>startupFailure</code>\u3002 */
+    /**
+     * 验证<code>client.initProducer(new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>，<code>failure.getCause()</code> 与…为同一实例 <code>startupFailure</code>。
+     */
     @Test
     void failedOwnedProducerStartShutsDownCreatedProducer() {
         Producer nativeProducer = mock(Producer.class);
@@ -54,7 +52,9 @@ class OnsProducerLifecycleTest {
         verify(nativeProducer, times(1)).shutdown();
     }
 
-    /** \u9a8c\u8bc1<code>client.initProducer(new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>client.initProducer(new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void failedBorrowedProducerStartDoesNotShutDownProducer() {
         Producer nativeProducer = mock(Producer.class);
@@ -66,7 +66,9 @@ class OnsProducerLifecycleTest {
         verify(nativeProducer, never()).shutdown();
     }
 
-    /** \u9a8c\u8bc1<code>client.initConsumer(listener, new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>client.initConsumer(listener, new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void failedConsumerSubscriptionShutsDownCreatedConsumer() {
         com.aliyun.openservices.ons.api.Consumer nativeConsumer = mock(com.aliyun.openservices.ons.api.Consumer.class);
@@ -92,7 +94,9 @@ class OnsProducerLifecycleTest {
         verify(nativeConsumer, times(1)).shutdown();
     }
 
-    /** \u9a8c\u8bc1<code>client.initConsumer(listener, new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>client.initConsumer(listener, new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void failedConsumerStartShutsDownCreatedConsumer() {
         com.aliyun.openservices.ons.api.Consumer nativeConsumer = mock(com.aliyun.openservices.ons.api.Consumer.class);
@@ -117,7 +121,9 @@ class OnsProducerLifecycleTest {
         verify(nativeConsumer, times(1)).shutdown();
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>client.initProducer()</code>\u3001<code>client.close()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>mock()</code>、<code>client.initProducer()</code>、<code>client.close()</code>，验证该场景。
+     */
     @Test
     void repeatedInitializationStartsInjectedProducerOnce() {
         Producer producer = mock(Producer.class);
@@ -131,7 +137,9 @@ class OnsProducerLifecycleTest {
         verify(producer, never()).shutdown();
     }
 
-    /** \u9a8c\u8bc1<code>client.initProducer(new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>client.initProducer(new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void closedAdapterRejectsProducerInitialization() {
         Producer producer = mock(Producer.class);
@@ -144,7 +152,9 @@ class OnsProducerLifecycleTest {
         verify(producer, never()).shutdown();
     }
 
-    /** \u9a8c\u8bc1<code>client.initConsumer(listener, new MQProperties())</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>client.initConsumer(listener, new MQProperties())</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void closedAdapterRejectsConsumerBeforeCreatingBroker() {
         OnsProperties properties = new OnsProperties() {
@@ -160,7 +170,9 @@ class OnsProducerLifecycleTest {
         assertThrows(IllegalStateException.class, () -> client.initConsumer(listener, new MQProperties()));
     }
 
-    /** \u9a8c\u8bc1<code>publisher.accept(new MQEvent())</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getMessage()</code> \u7b49\u4e8e <code>"ONS client is closed"</code>\u3002 */
+    /**
+     * 验证<code>publisher.accept(new MQEvent())</code> 抛出 <code>IllegalStateException.class</code>，<code>failure.getMessage()</code> 等于 <code>"ONS client is closed"</code>。
+     */
     @Test
     void producerHandleRejectsPublishAfterClose() {
         Producer producer = mock(Producer.class);

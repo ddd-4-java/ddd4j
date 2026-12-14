@@ -18,9 +18,9 @@ import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.extension.context.NestedMessageSource;
 import org.springframework.extension.utils.SpringContextUtils;
-import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
@@ -40,7 +40,9 @@ import java.util.ResourceBundle;
 public class I18nKit {
 
     // 国际化文件前缀
-    /** \u52a0\u8f7d\u56fd\u9645\u5316\u8d44\u6e90\u6587\u4ef6\u65f6\u4f7f\u7528\u7684\u7edf\u4e00\u540d\u79f0\u524d\u7f00\u3002 */
+    /**
+     * 加载国际化资源文件时使用的统一名称前缀。
+     */
     private final String I18N_FILE_PREFIX = "i18n/messages";
 
     /**
@@ -73,7 +75,7 @@ public class I18nKit {
      * 获取并格式化当前语言环境下的消息。
      *
      * @param source 消息键或原文
-     * @param args 格式化参数
+     * @param args   格式化参数
      * @return 格式化后的本地化消息
      */
     public String get(String source, Object... args) {
@@ -90,10 +92,11 @@ public class I18nKit {
     }
 
     /**
-     * \u5c06\u53c2\u6570\u5e94\u7528\u5230\u672c\u5730\u5316\u6d88\u606f\u6a21\u677f\u3002
-     * @param template \u5e26\u5360\u4f4d\u7b26\u7684\u6d88\u606f\u6a21\u677f
-     * @param args \u4f9d\u5e8f\u4ee3\u5165\u6d88\u606f\u6a21\u677f\u7684\u53c2\u6570\u503c
-     * @return \u66ff\u6362\u5360\u4f4d\u7b26\u540e\u7684\u6d88\u606f\u6587\u672c
+     * 将参数应用到本地化消息模板。
+     *
+     * @param template 带占位符的消息模板
+     * @param args     依序代入消息模板的参数值
+     * @return 替换占位符后的消息文本
      */
     private String format(String template, Object... args) {
         if (Objects.isNull(template) || !org.springframework.util.StringUtils.hasLength(template) || Objects.isNull(args) || args.length == 0) {
@@ -279,23 +282,32 @@ public class I18nKit {
     /**
      * 从 Spring 消息源获取格式化消息。
      *
-     * @param key 消息键
+     * @param key  消息键
      * @param args 格式化参数
      * @return 本地化消息
      */
     public static String getMessage(String key, String[] args) {
-        return SpringContextUtils.getContext().getApplicationContext().getBean(NestedMessageSource.class).getMessage(key, args, LocaleContextHolder.getLocale());
+        return messageSource().getMessage(key, args, LocaleContextHolder.getLocale());
     }
 
     /**
      * 从 Spring 消息源获取消息，未命中时使用默认文案。
      *
-     * @param key 消息键
-     * @param args 格式化参数
+     * @param key        消息键
+     * @param args       格式化参数
      * @param defaultMsg 默认文案
      * @return 本地化消息
      */
     public static String getMessage(String key, String[] args, String defaultMsg) {
-        return SpringContextUtils.getContext().getApplicationContext().getBean(NestedMessageSource.class).getMessage(key, args, defaultMsg, LocaleContextHolder.getLocale());
+        return messageSource().getMessage(key, args, defaultMsg, LocaleContextHolder.getLocale());
+    }
+
+    /**
+     * 从 Spring 容器取得本地化消息入口。
+     *
+     * @return 用于解析消息键的 MessageSource
+     */
+    private static NestedMessageSource messageSource() {
+        return SpringContextUtils.getContext().getApplicationContext().getBean(NestedMessageSource.class);
     }
 }

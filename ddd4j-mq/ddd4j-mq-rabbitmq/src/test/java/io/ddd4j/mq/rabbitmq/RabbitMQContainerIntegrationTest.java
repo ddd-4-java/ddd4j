@@ -13,37 +13,30 @@
  * limitations under the License.
  */
 package io.ddd4j.mq.rabbitmq;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.GetResponse;
-import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.delivery.MQDeliveryHeaders;
-import io.ddd4j.mq.listener.MQListener;
-import io.ddd4j.mq.message.Acknowledgment;
+import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.lifecycle.MQInitializationException;
 import io.ddd4j.mq.lifecycle.MQStartupState;
+import io.ddd4j.mq.listener.MQListener;
+import io.ddd4j.mq.message.Acknowledgment;
 import io.ddd4j.mq.serialization.JsonMQEventSerialization;
 import org.junit.jupiter.api.Test;
+import org.testcontainers.rabbitmq.RabbitMQContainer;
+import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.images.builder.Transferable;
-import org.testcontainers.rabbitmq.RabbitMQContainer;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -67,21 +60,28 @@ import static org.junit.jupiter.api.Assertions.*;
 @Testcontainers(disabledWithoutDocker = true)
 class RabbitMQContainerIntegrationTest {
 
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb RabbitMQ \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 RabbitMQ 服务的容器。
+     */
     @Container
     static final RabbitMQContainer RABBIT = new RabbitMQContainer("rabbitmq:4.1.8-management")
             .withEnv("RABBITMQ_ERLANG_COOKIE", "ddd4j-test-cookie-for-rabbitmq")
             .withTmpFs(Collections.singletonMap("/var/lib/rabbitmq", "rw,size=512m"))
             .withCopyToContainer(Transferable.of("ddd4j-test-cookie-for-rabbitmq", 0600),
                     "/var/lib/rabbitmq/.erlang.cookie");
-    /** \u7528\u4e8e\u53d1\u5e03\u3001\u8ba2\u9605\u6216\u7ed1\u5b9a\u6d4b\u8bd5\u6d88\u606f\u7684\u4ea4\u6362\u673a\u540d\u79f0\u3002 */
+    /**
+     * 用于发布、订阅或绑定测试消息的交换机名称。
+     */
     private static final String EXCHANGE = "ddd4j.it.rabbit";
-    /** \u6d4b\u8bd5\u6d88\u8d39\u8005\u8bfb\u5199\u6d88\u606f\u7684\u4ee3\u7406\u961f\u5217\u540d\u79f0\u3002 */
+    /**
+     * 测试消费者读写消息的代理队列名称。
+     */
     private static final String QUEUE = "ddd4j.it.rabbit.verify";
 
     /**
-     * \u8bfb\u53d6 <code>properties</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>properties</code>
+     * 读取 <code>properties</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>properties</code>
      */
     private static RabbitMQProperties brokerProperties() {
         RabbitMQProperties properties = new RabbitMQProperties();
@@ -94,8 +94,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>received</code>\u975e\u7a7a\uff0c<code>received.getBody().length</code> \u7b49\u4e8e <code>body.length</code>\u3002
-     * @throws Exception \u88c5\u914d\u8fd0\u884c\u6d4b\u8bd5\u6240\u9700\u7684\u7ec4\u4ef6\u65f6\u5931\u8d25
+     * 验证<code>received</code>非空，<code>received.getBody().length</code> 等于 <code>body.length</code>。
+     *
+     * @throws Exception 装配运行测试所需的组件时失败
      */
     @Test
     void rabbitMQPropertiesConnectsToContainerBroker() throws Exception {
@@ -141,8 +142,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>RABBIT.getAmqpPort()</code>\u975e\u7a7a\uff0c<code>RABBIT.getHost()</code>\u975e\u7a7a\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>RABBIT.getAmqpPort()</code>非空，<code>RABBIT.getHost()</code>非空。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void rabbitMQContainerExposesStandardAmqpPort() throws Exception {
@@ -153,8 +155,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>raw</code>\u975e\u7a7a\uff0c<code>headers.get(MQDeliveryHeaders.MESSAGE_ID).toString()</code> \u7b49\u4e8e <code>event.getMsgId()</code>\uff0c<code>acknowledgment.get().correlationId()</code> \u7b49\u4e8e <code>"native-correlation"</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>raw</code>非空，<code>headers.get(MQDeliveryHeaders.MESSAGE_ID).toString()</code> 等于 <code>event.getMsgId()</code>，<code>acknowledgment.get().correlationId()</code> 等于 <code>"native-correlation"</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void clientShouldRoundTripCausalityThroughNativeAmqpHeaders() throws Exception {
@@ -246,8 +249,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>producer.accept(event)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getCause() instanceof com.rabbitmq.client.ShutdownSignalException</code>\u4e3a\u771f\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>producer.accept(event)</code> 抛出 <code>IllegalStateException.class</code>，<code>failure.getCause() instanceof com.rabbitmq.client.ShutdownSignalException</code>为真。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void producerMustReportClosedConnectionInsteadOfReturningSuccess() throws Exception {
@@ -282,8 +286,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener, properties)</code>\u4e3a\u771f\uff0c<code>bean.redelivered.await(10, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>bean.lastMessageId</code> \u7b49\u4e8e <code>event.getMsgId()</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener, properties)</code>为真，<code>bean.redelivered.await(10, TimeUnit.SECONDS)</code>为真，<code>bean.lastMessageId</code> 等于 <code>event.getMsgId()</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void failedListenerShouldBeNackedAndRedeliveredByTheBroker() throws Exception {
@@ -337,8 +342,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>first</code>\u975e\u7a7a\uff0c<code>retry.isAcknowledged()</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>first</code>非空，<code>retry.isAcknowledged()</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void nativeAcknowledgmentShouldRequeueThenPermanentlyConfirm() throws Exception {
@@ -371,8 +377,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.init(Collections.singletonList(listener), properties, new JsonMQEventSerialization(), null)</code> \u629b\u51fa <code>MQInitializationException.class</code>\uff0c<code>setup.isOpen()</code>\u4e3a\u771f\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>client.init(Collections.singletonList(listener), properties, new JsonMQEventSerialization(), null)</code> 抛出 <code>MQInitializationException.class</code>，<code>setup.isOpen()</code>为真。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void requiredListenerDeclarationFailureShouldRollBackOwnedChannels() throws Exception {
@@ -411,8 +418,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.startupStatus().snapshot().state()</code> \u7b49\u4e8e <code>MQStartupState.DEGRADED</code>\uff0c<code>client.lifecycle().checkpoint()</code> \u7b49\u4e8e <code>0</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>client.startupStatus().snapshot().state()</code> 等于 <code>MQStartupState.DEGRADED</code>，<code>client.lifecycle().checkpoint()</code> 等于 <code>0</code>。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void optionalListenerDeclarationFailureShouldKeepProducerAvailable() throws Exception {
@@ -461,8 +469,9 @@ class RabbitMQContainerIntegrationTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener, properties)</code>\u4e3a\u771f\uff0c<code>bean.entered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>bean.attempts.get()</code> \u7b49\u4e8e <code>1</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener, properties)</code>为真，<code>bean.entered.await(5, TimeUnit.SECONDS)</code>为真，<code>bean.attempts.get()</code> 等于 <code>1</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue() throws Exception {
@@ -527,18 +536,27 @@ class RabbitMQContainerIntegrationTest {
         }
     }
 
-    /** \u5c06 <code>attempts</code>\u3001<code>redelivered</code>\u3001<code>lastMessageId</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>attempts</code>、<code>redelivered</code>、<code>lastMessageId</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
     public static final class RetryingListener {
-        /** \u8ddf\u8e2a\u6d4b\u8bd5\u64cd\u4f5c\u7684\u8c03\u7528\u6216\u91cd\u8bd5\u6b21\u6570\u3002 */
+        /**
+         * 跟踪测试操作的调用或重试次数。
+         */
         private final AtomicInteger attempts = new AtomicInteger();
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
         private final CountDownLatch redelivered = new CountDownLatch(1);
-        /** \u6700\u8fd1\u4e00\u6b21\u6295\u9012\u6216\u786e\u8ba4\u65f6\u8bfb\u53d6\u7684\u6d88\u606f\u6807\u8bc6\u3002 */
+        /**
+         * 最近一次投递或确认时读取的消息标识。
+         */
         private volatile String lastMessageId;
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>lastMessageId = event.getMsgId()</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>lastMessageId = event.getMsgId()</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         public void handle(MQEvent event) {
             lastMessageId = event.getMsgId();
@@ -549,19 +567,28 @@ class RabbitMQContainerIntegrationTest {
         }
     }
 
-    /** \u5c06 <code>attempts</code>\u3001<code>entered</code>\u3001<code>release</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+    /**
+     * 将 <code>attempts</code>、<code>entered</code>、<code>release</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
     public static final class BlockingListener {
-        /** \u8ddf\u8e2a\u6d4b\u8bd5\u64cd\u4f5c\u7684\u8c03\u7528\u6216\u91cd\u8bd5\u6b21\u6570\u3002 */
+        /**
+         * 跟踪测试操作的调用或重试次数。
+         */
         private final AtomicInteger attempts = new AtomicInteger();
-        /** \u7b49\u5f85\u88ab\u6d4b\u64cd\u4f5c\u5df2\u8fdb\u5165\u6267\u884c\u7684\u540c\u6b65\u95e8\u95e9\u3002 */
+        /**
+         * 等待被测操作已进入执行的同步门闩。
+         */
         private final CountDownLatch entered = new CountDownLatch(1);
-        /** \u7528\u6765\u63a7\u5236\u6d4b\u8bd5\u7ebf\u7a0b\u9000\u51fa\u7b49\u5f85\u6216\u89c2\u5bdf\u64cd\u4f5c\u5b8c\u6210\u7684\u540c\u6b65\u95e8\u95e9\u3002 */
+        /**
+         * 用来控制测试线程退出等待或观察操作完成的同步门闩。
+         */
         private final CountDownLatch release = new CountDownLatch(1);
 
         /**
-         * \u8c03\u7528 <code>attempts.incrementAndGet()</code>\u3001<code>entered.countDown()</code>\u3001<code>release.await()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
-         * @throws InterruptedException \u7b49\u5f85\u6d4b\u8bd5\u64cd\u4f5c\u65f6\u88ab\u4e2d\u65ad
+         * 调用 <code>attempts.incrementAndGet()</code>、<code>entered.countDown()</code>、<code>release.await()</code> 执行当前夹具操作。
+         *
+         * @param event 交给被测入口处理的测试领域事件
+         * @throws InterruptedException 等待测试操作时被中断
          */
         public void handle(MQEvent event) throws InterruptedException {
             attempts.incrementAndGet();

@@ -11,13 +11,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 验证 Quarkus 资源的 CDI 作用域与商品交易入口的装配契约。
+ * Quarkus REST 资源在三条兼容线保持相同的 CDI 生命周期。
  */
 class ResourceScopeContractTest {
 
-    /** 商品交易路由由 CDI 单例承载，其余受检路由保留应用作用域。 */
+    /**
+     * 验证<code>CatalogTradeResource.class.isAnnotationPresent(Singleton.class)</code>为真，<code>resource.isAnnotationPresent(ApplicationScoped.class)</code>为真。
+     */
     @Test
-    void catalogUsesSingletonAndOtherResourcesUseApplicationScope() {
+    void resourcesAreApplicationScoped() {
         assertTrue(CatalogTradeResource.class.isAnnotationPresent(Singleton.class));
         for (Class<?> resource : new Class<?>[]{
                 GoodsQueryResource.class,

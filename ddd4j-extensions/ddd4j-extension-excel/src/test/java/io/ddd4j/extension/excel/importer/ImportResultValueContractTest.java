@@ -20,14 +20,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** 三线共同的导入结果防御性拷贝契约。 */
+/**
+ * 三线共同的导入结果防御性拷贝契约。
+ */
 class ImportResultValueContractTest {
 
-    /** \u9a8c\u8bc1<code>result.getData().size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>result.getData().get(0)</code> \u7b49\u4e8e <code>"first"</code>\uff0c<code>result.getErrors().clear()</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>result.getData().size()</code> 等于 <code>2</code>，<code>result.getData().get(0)</code> 等于 <code>"first"</code>，<code>result.getErrors().clear()</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void factoryCopiesInputsAndPreservesNullElements() {
         List<String> data = new ArrayList<>(Arrays.asList("first", null));
@@ -49,7 +51,9 @@ class ImportResultValueContractTest {
         assertThrows(UnsupportedOperationException.class, () -> result.getErrors().clear());
     }
 
-    /** \u9a8c\u8bc1<code>result.getTotalCount()</code> \u7b49\u4e8e <code>0</code>\uff0c<code>result.successRate()</code> \u7b49\u4e8e <code>0.0</code>\uff0c<code>result.hasErrors()</code> \u7b49\u4e8e <code>false</code>\u3002 */
+    /**
+     * 验证<code>result.getTotalCount()</code> 等于 <code>0</code>，<code>result.successRate()</code> 等于 <code>0.0</code>，<code>result.hasErrors()</code> 等于 <code>false</code>。
+     */
     @Test
     void emptyResultHasNoRowsOrErrors() {
         ImportResult<String> result = ImportResult.empty();

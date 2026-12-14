@@ -20,24 +20,90 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** \u9a8c\u8bc1 <code>ThreadContext</code> \u5728<code>shouldClearResources</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>ThreadContext</code> 在<code>shouldClearResources</code>等操作中的行为契约。
+ */
 class ThreadContextTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>ThreadContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>ThreadContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         ThreadContext.clear();
     }
 
     /**
-     * \u9a8c\u8bc1<code>childResources.get()</code> \u542b\u5bf9\u5e94\u6761\u76ee <code>"tenant-id"</code>\u3001<code>"tenant-b"</code>\uff0c<code>ThreadContext.getResources()</code> \u542b\u5bf9\u5e94\u6761\u76ee <code>"tenant-id"</code>\u3001<code>"tenant-a"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>(Object) ThreadContext.get("tenant-id")</code> 等于 <code>"tenant-a"</code>，<code>ThreadContext.getResources()</code> 含对应条目 <code>"tenant-id"</code>、<code>"tenant-a"</code>，<code>childResources.get("shared-value")</code> 指向同一实例 <code>sharedValue</code>。
+     *
+     * @throws Exception 等待并发操作时失败
+     */
+    @Test
+    void shouldIsolateMutableResourceMapOnPlainChildThread() throws Exception {
+        Object sharedValue = new Object();
+        ThreadContext.set("tenant-id", "tenant-a");
+        ThreadContext.set("shared-value", sharedValue);
+
+        FutureTask<Map<Object, Object>> task = new FutureTask<>(() -> {
+            assertThat((Object) ThreadContext.get("tenant-id")).isEqualTo("tenant-a");
+            ThreadContext.set("tenant-id", "tenant-b");
+            ThreadContext.set("child-only", true);
+            return ThreadContext.getResources();
+        });
+        Thread child = new Thread(task, "thread-context-child");
+        ThreadContext.set("parent-only", true);
+        child.start();
+        Map<Object, Object> childResources = task.get(5, TimeUnit.SECONDS);
+
+        assertThat(ThreadContext.getResources()).containsEntry("tenant-id", "tenant-a")
+                .doesNotContainKey("child-only");
+        assertThat(childResources).containsEntry("tenant-id", "tenant-b")
+                .containsEntry("child-only", true)
+                .doesNotContainKey("parent-only");
+        assertThat(childResources.get("shared-value")).isSameAs(sharedValue);
+    }
+
+    /**
+     * 验证<code>(Object) ThreadContext.get("tenant-id")</code> 等于 <code>"request"</code>。
+     *
+     * @throws Exception 等待并发操作时失败
+     */
+    @Test
+    void shouldRestoreExistingWorkerContextAfterWrappedTaskFails() throws Exception {
+        ExecutorService raw = Executors.newSingleThreadExecutor();
+        ExecutorService wrapped = TtlExecutors.getTtlExecutorService(raw);
+        try {
+            raw.submit(() -> ThreadContext.set("tenant-id", "worker")).get(5, TimeUnit.SECONDS);
+            ThreadContext.set("tenant-id", "request");
+            IllegalStateException failure = new IllegalStateException("worker failure");
+
+            Future<?> failedTask = wrapped.submit(() -> {
+                assertThat((Object) ThreadContext.get("tenant-id")).isEqualTo("request");
+                try (ThreadContext.Scope ignored = ThreadContext.open()) {
+                    ThreadContext.set("tenant-id", "inner");
+                    ThreadContext.set("task-only", true);
+                    throw failure;
+                }
+            });
+
+            assertThatThrownBy(() -> failedTask.get(5, TimeUnit.SECONDS)).hasCause(failure);
+            assertThat(raw.submit(ThreadContext::getResources).get(5, TimeUnit.SECONDS))
+                    .containsOnlyKeys("tenant-id").containsEntry("tenant-id", "worker");
+            assertThat((Object) ThreadContext.get("tenant-id")).isEqualTo("request");
+        } finally {
+            raw.shutdownNow();
+        }
+    }
+
+    /**
+     * 验证<code>childResources.get()</code> 含对应条目 <code>"tenant-id"</code>、<code>"tenant-b"</code>，<code>ThreadContext.getResources()</code> 含对应条目 <code>"tenant-id"</code>、<code>"tenant-a"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldIsolateMutableResourceMapFromThreadPoolTask() throws Exception {
@@ -63,8 +129,9 @@ class ThreadContextTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>firstTenant.get()</code> \u7b49\u4e8e <code>"tenant-a"</code>\uff0c<code>secondTenant.get()</code> \u7b49\u4e8e <code>"tenant-b"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>firstTenant.get()</code> 等于 <code>"tenant-a"</code>，<code>secondTenant.get()</code> 等于 <code>"tenant-b"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldCaptureResourcesForEachThreadPoolTask() throws Exception {
@@ -83,7 +150,9 @@ class ThreadContextTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>(Object) ThreadContext.get("tenant-id")</code> \u7b49\u4e8e <code>"tenant-b"</code>\uff0c<code>(Object) ThreadContext.get("tenant-id")</code> \u7b49\u4e8e <code>"tenant-a"</code>\u3002 */
+    /**
+     * 验证<code>(Object) ThreadContext.get("tenant-id")</code> 等于 <code>"tenant-b"</code>，<code>(Object) ThreadContext.get("tenant-id")</code> 等于 <code>"tenant-a"</code>。
+     */
     @Test
     void shouldRestoreResourcesAfterNestedScopes() {
         ThreadContext.set("tenant-id", "tenant-a");
@@ -99,7 +168,9 @@ class ThreadContextTest {
         assertThat((Object) ThreadContext.get("tenant-id")).isEqualTo("tenant-a");
     }
 
-    /** \u9a8c\u8bc1<code>(Object) ThreadContext.get("tenant-id")</code> \u7b49\u4e8e <code>"tenant-b"</code>\uff0c<code>(Object) ThreadContext.get("tenant-id")</code> \u7b49\u4e8e <code>"tenant-a"</code>\u3002 */
+    /**
+     * 验证<code>(Object) ThreadContext.get("tenant-id")</code> 等于 <code>"tenant-b"</code>，<code>(Object) ThreadContext.get("tenant-id")</code> 等于 <code>"tenant-a"</code>。
+     */
     @Test
     void shouldReplaceAndRestoreResourcesForScope() {
         ThreadContext.set("tenant-id", "tenant-a");
@@ -113,7 +184,9 @@ class ThreadContextTest {
         assertThat((Object) ThreadContext.get("tenant-id")).isEqualTo("tenant-a");
     }
 
-    /** \u9a8c\u8bc1<code>(Object) ThreadContext.get("tenant-id")</code> \u7b49\u4e8e <code>"tenant-a"</code>\u3002 */
+    /**
+     * 验证<code>(Object) ThreadContext.get("tenant-id")</code> 等于 <code>"tenant-a"</code>。
+     */
     @Test
     void shouldDefensivelyCopyResourceMaps() {
         Map<Object, Object> resources = new HashMap<>();
@@ -127,7 +200,9 @@ class ThreadContextTest {
         assertThat((Object) ThreadContext.get("tenant-id")).isEqualTo("tenant-a");
     }
 
-    /** \u9a8c\u8bc1<code>ThreadContext.getResources()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>ThreadContext.getResources()</code>为空。
+     */
     @Test
     void shouldClearResourcesWhenReplacementIsNull() {
         ThreadContext.set("tenant-id", "tenant-a");

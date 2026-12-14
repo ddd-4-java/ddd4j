@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice.scheduler.javalin;
 
+import java.util.Objects;
 import io.ddd4j.guice.projection.javalin.JavalinProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.javalin.Javalin;
@@ -66,7 +67,7 @@ class JavalinProjectionSchedulerIT {
     /** 释放测试资源，调用 <code>app.stop</code>。 */
     @AfterEach
     void stopJavalin() {
-        if (app != null) {
+        if (Objects.nonNull(app)) {
             app.stop();
         }
     }

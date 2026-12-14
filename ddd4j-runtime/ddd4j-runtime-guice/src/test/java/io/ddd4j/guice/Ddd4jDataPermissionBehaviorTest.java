@@ -1,5 +1,6 @@
 package io.ddd4j.guice;
 
+import java.util.Objects;
 import io.ddd4j.guice.module.GuiceMybatisModule;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.enhance.datascope.handler.DataScopeAnnotationHandler;
@@ -42,7 +43,7 @@ class Ddd4jDataPermissionBehaviorTest {
     void structuredPermissionUsesTheSameExecutionChain() throws Exception {
         verify(new Ddd4jMybatisConfigurer().dataPermission(new DataScopeAnnotationHandler(
                 (table, where, id, annotation) -> DataScopeExpressions.eq(
-                        table.getAlias() == null ? null : table.getAlias().getName(), "dept_id", 10))),
+                        Objects.isNull(table.getAlias()) ? null : table.getAlias().getName(), "dept_id", 10))),
                 "structured_scope");
     }
 

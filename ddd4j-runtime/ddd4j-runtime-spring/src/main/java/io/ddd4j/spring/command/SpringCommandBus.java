@@ -14,25 +14,17 @@
  */
 package io.ddd4j.spring.command;
 
-import io.ddd4j.core.cqrs.command.Command;
-import io.ddd4j.core.cqrs.command.CommandRegistry;
-import io.ddd4j.core.cqrs.command.CommandBus;
-import io.ddd4j.core.cqrs.command.DefaultCommandBus;
-import io.ddd4j.core.cqrs.command.CommandExecutor;
+import com.google.common.collect.ImmutableSet;
 import io.ddd4j.core.api.R;
+import io.ddd4j.core.cqrs.command.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Objects;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Collection;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Spring 命令总线。
@@ -40,14 +32,14 @@ import java.util.Set;
  * 基于框架中立的 ddd4j 命令 SPI 实现，在容器刷新后扫描所有 {@link CommandExecutor} Bean
  * 并构建命令类型到执行器的路由表。与 Quarkus {@code QuarkusCommandBus} 行为对齐。
  *
- * <h3>发现机制</h3>
+ * <h2>发现机制</h2>
  * <ul>
  *   <li>扫描容器中所有实现 {@link CommandExecutor} 接口的 Bean</li>
  *   <li>兼容 {@code @io.ddd4j.spring.annotation.CommandExecutor} 注解标记的 Bean
  *       （该注解融合了 {@code @Component}，被扫描的 Bean 同时实现接口即可自动注册）</li>
  * </ul>
  *
- * <h3>事务策略</h3>
+ * <h2>事务策略</h2>
  * <p>
  * {@link #execute(Command)} 采用<b>方法级</b> {@link Transactional @Transactional}：
  * Spring 事务切面的属性查找先查被调方法自身、再查其声明类——继承自父类的方法其声明类在父类上，
@@ -60,6 +52,7 @@ import java.util.Set;
  * @see io.ddd4j.spring.annotation.CommandExecutor
  * @since 3.0.0
  */
+@Slf4j
 @Component
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class SpringCommandBus implements CommandBus, SmartInitializingSingleton {
@@ -78,8 +71,9 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
     private volatile DiscoveredCommands discovered;
 
     /**
-     * \u521b\u5efa\u901a\u8fc7 Spring \u4e0a\u4e0b\u6587\u67e5\u627e\u6267\u884c\u5668\u7684\u547d\u4ee4\u603b\u7ebf\u3002
-     * @param applicationContext Spring \u5e94\u7528\u4e0a\u4e0b\u6587
+     * 创建通过 Spring 上下文查找执行器的命令总线。
+     *
+     * @param applicationContext Spring 应用上下文
      */
     @Autowired
     public SpringCommandBus(ApplicationContext applicationContext) {
@@ -125,10 +119,7 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
         List<CommandExecutor<?>> snapshots = new ArrayList<>();
         Set<Class<? extends Command>> types = new HashSet<>();
         for (CommandExecutor executor : executors) {
-            Set<Class<? extends Command>> supported = Collections.unmodifiableSet(new HashSet<>(executor.supportedCommands()));
-            if (supported.contains(null)) {
-                throw new NullPointerException("supported command type must not be null");
-            }
+            Set<Class<? extends Command>> supported = ImmutableSet.copyOf(executor.supportedCommands());
             types.addAll(supported);
             snapshots.add(new CommandExecutor<Command>() {
                 @Override
@@ -143,6 +134,7 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
             });
         }
         discovered = new DiscoveredCommands(new DefaultCommandBus(snapshots), types);
+        log.info("SpringCommandBus 初始化完成，共注册 {} 个命令类型", types.size());
     }
 
     /**
@@ -173,6 +165,7 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
         }
         return snapshot.delegate.execute(command);
     }
+
     /**
      * 保存已装配的 Spring 命令总线及其支持命令类型的发现结果。
      */
@@ -194,7 +187,7 @@ public class SpringCommandBus implements CommandBus, SmartInitializingSingleton 
          */
         private DiscoveredCommands(DefaultCommandBus delegate, Set<Class<? extends Command>> types) {
             this.delegate = delegate;
-            this.types = Collections.unmodifiableSet(new HashSet<>(types));
+            this.types = ImmutableSet.copyOf(types);
         }
     }
 }

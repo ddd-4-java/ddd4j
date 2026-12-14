@@ -9,14 +9,16 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>Proxy.newProxyInstance()</code>\u3001<code>ApplicationEventPublisher.class.getClassLoader()</code>\u3001<code>method.getName()</code> \u9a8c\u8bc1 <code>SpringDomainEventPublisherContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>Proxy.newProxyInstance()</code>、<code>ApplicationEventPublisher.class.getClassLoader()</code>、<code>method.getName()</code> 验证 <code>SpringDomainEventPublisherContract</code> 的运行行为。
+ */
 class SpringDomainEventPublisherContractTest {
 
-    /** \u9a8c\u8bc1<code>published.size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>published.get(0)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>event</code>\uff0c<code>published.get(1)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>event</code>\u3002 */
+    /**
+     * 验证<code>published.size()</code> 等于 <code>2</code>，<code>published.get(0)</code> 与…为同一实例 <code>event</code>，<code>published.get(1)</code> 与…为同一实例 <code>event</code>。
+     */
     @Test
     void publishesDomainEventsThroughBothOverloadsAndIgnoresOtherObjects() {
         List<Object> published = new ArrayList<>();
@@ -31,7 +33,8 @@ class SpringDomainEventPublisherContractTest {
                     throw new UnsupportedOperationException(method.getName());
                 });
         SpringDomainEventPublisher publisher = new SpringDomainEventPublisher(delegate);
-        DomainEvent<StringEntityId> event = new DomainEvent<StringEntityId>("order-1") { };
+        DomainEvent<StringEntityId> event = new DomainEvent<StringEntityId>("order-1") {
+        };
 
         publisher.publish(event);
         publisher.publish((Object) event);
@@ -44,7 +47,9 @@ class SpringDomainEventPublisherContractTest {
         assertSame(event, published.get(1));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void requiresSpringPublisher() {
         assertThrows(NullPointerException.class, () -> new SpringDomainEventPublisher(null));

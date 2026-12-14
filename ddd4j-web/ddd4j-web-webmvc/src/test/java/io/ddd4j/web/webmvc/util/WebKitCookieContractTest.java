@@ -5,14 +5,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>request.setCookies()</code>\u3001<code>WebKit.getCookieVal()</code>\u3001<code>WebKit.getCookie()</code> \u9a8c\u8bc1 <code>WebKitCookieContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>request.setCookies()</code>、<code>WebKit.getCookieVal()</code>、<code>WebKit.getCookie()</code> 验证 <code>WebKitCookieContract</code> 的运行行为。
+ */
 class WebKitCookieContractTest {
 
-    /** \u9a8c\u8bc1<code>WebKit.getCookieVal(request, "session")</code> \u7b49\u4e8e <code>"token"</code>\uff0c<code>WebKit.getCookie(request, "session").getValue()</code> \u7b49\u4e8e <code>"token"</code>\uff0c<code>removed.getMaxAge()</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>WebKit.getCookieVal(request, "session")</code> 等于 <code>"token"</code>，<code>WebKit.getCookie(request, "session").getValue()</code> 等于 <code>"token"</code>，<code>removed.getMaxAge()</code> 等于 <code>0</code>。
+     */
     @Test
     void readsWritesAndRemovesCookieAcrossServletNamespace() {
         MockHttpServletRequest request = new MockHttpServletRequest();

@@ -26,8 +26,8 @@ import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
-import io.opentelemetry.sdk.trace.export.SpanExporter;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
+import io.opentelemetry.sdk.trace.export.SpanExporter;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -47,16 +47,17 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
-/** \u901a\u8fc7 <code>resetOpenTelemetry()</code>\u3001<code>SdkTracerProvider.builder()</code>\u3001<code>SimpleSpanProcessor.create()</code> \u9a8c\u8bc1 <code>Ddd4jQuarkusOtelScope</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>resetOpenTelemetry()</code>、<code>SdkTracerProvider.builder()</code>、<code>SimpleSpanProcessor.create()</code> 验证 <code>Ddd4jQuarkusOtelScope</code> 的运行行为。
+ */
 class Ddd4jQuarkusOtelScopeTest {
 
     /**
-     * \u8c03\u7528 <code>mock()</code>\u3001<code>headers.put()</code>\u3001<code>request.getMethod()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u6839\u636e\u6d4b\u8bd5\u6761\u4ef6\u8fd4\u56de\u7684\u53ef\u80fd\u503c\uff0c\u5305\u62ec <code>null</code>\u3001<code>request</code>
+     * 调用 <code>mock()</code>、<code>headers.put()</code>、<code>request.getMethod()</code> 执行当前夹具操作。
+     *
+     * @return 根据测试条件返回的可能值，包括 <code>null</code>、<code>request</code>
      */
     private static ContainerRequestContext request() {
         ContainerRequestContext request = mock(ContainerRequestContext.class);
@@ -84,8 +85,9 @@ class Ddd4jQuarkusOtelScopeTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>response</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>response</code>
+     * 读取 <code>response</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>response</code>
      */
     private static ContainerResponseContext response() {
         ContainerResponseContext response = mock(ContainerResponseContext.class);
@@ -95,8 +97,9 @@ class Ddd4jQuarkusOtelScopeTest {
     }
 
     /**
-     * \u8c03\u7528 <code>GlobalOpenTelemetry.resetForTest()</code>\u3001<code>Ddd4jOtel.class.getDeclaredField()</code>\u3001<code>field.setAccessible()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 调用 <code>GlobalOpenTelemetry.resetForTest()</code>、<code>Ddd4jOtel.class.getDeclaredField()</code>、<code>field.setAccessible()</code> 执行当前夹具操作。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     private static void resetOpenTelemetry() throws Exception {
         GlobalOpenTelemetry.resetForTest();
@@ -111,8 +114,9 @@ class Ddd4jQuarkusOtelScopeTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>observed[0]</code>\u4e3a\u771f\uff0c<code>observed[1]</code>\u4e3a\u5047\u3002
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>observed[0]</code>为真，<code>observed[1]</code>为假。
+     *
+     * @throws Exception 发起测试请求时失败
      */
     @Test
     void idempotencyCompletionFailureMustStillCloseRequestScopes() throws Exception {
@@ -164,8 +168,9 @@ class Ddd4jQuarkusOtelScopeTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>observed[0]</code>\u4e3a\u771f\uff0c<code>observed[1]</code>\u4e3a\u5047\u3002
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>observed[0]</code>为真，<code>observed[1]</code>为假。
+     *
+     * @throws Exception 发起测试请求时失败
      */
     @Test
     void authenticationFailureMustCloseRequestOtelScopeImmediately() throws Exception {

@@ -14,19 +14,13 @@
  */
 package io.ddd4j.core.cqrs.command;
 
-import io.ddd4j.core.api.R;
-
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import io.ddd4j.core.api.R;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link CommandRegistry} 注册与路由契约测试。
@@ -42,10 +36,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class CommandRegistryTest {
 
-    /** \u5f53\u524d\u7528\u4f8b\u6ce8\u518c\u88ab\u6d4b\u7ec4\u4ef6\u548c\u89c2\u5bdf\u6307\u6807\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 当前用例注册被测组件和观察指标的容器。
+     */
     private final CommandRegistry registry = new CommandRegistry();
 
-    /** \u9a8c\u8bc1<code>found</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>executor</code>\u3002 */
+    /**
+     * 验证<code>found</code> 与…为同一实例 <code>executor</code>。
+     */
     @Test
     void registeredExecutorIsFoundByExactCommandType() {
         CreateOrderCmdExe executor = new CreateOrderCmdExe();
@@ -56,7 +54,9 @@ class CommandRegistryTest {
         assertSame(executor, found, "findExecutor should return the registered executor instance");
     }
 
-    /** \u9a8c\u8bc1<code>registry.findExecutor(CancelOrderCommand.class)</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>registry.findExecutor(CancelOrderCommand.class)</code>为空。
+     */
     @Test
     void findExecutorReturnsNullForUnregisteredCommandType() {
         registry.register(new CreateOrderCmdExe());
@@ -65,13 +65,17 @@ class CommandRegistryTest {
                 "unregistered command type should return null (bus layer owns the missing-executor error)");
     }
 
-    /** \u9a8c\u8bc1<code>registry.register(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>registry.register(null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void registerRejectsNullExecutor() {
         assertThrows(NullPointerException.class, () -> registry.register(null));
     }
 
-    /** \u9a8c\u8bc1<code>registry.register(new CreateOrderCmdExe())</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>ex</code> \u7684\u5f02\u5e38\u6d88\u606f\u5305\u542b <code>CreateOrderCommand.class.getName()</code>\u3002 */
+    /**
+     * 验证<code>registry.register(new CreateOrderCmdExe())</code> 抛出 <code>IllegalStateException.class</code>，<code>ex</code> 的异常消息包含 <code>CreateOrderCommand.class.getName()</code>。
+     */
     @Test
     void duplicateCommandTypeRegistrationThrowsIllegalStateWithCommandName() {
         registry.register(new CreateOrderCmdExe());
@@ -82,16 +86,20 @@ class CommandRegistryTest {
         assertThat(ex).hasMessageContaining(CreateOrderCommand.class.getName());
     }
 
-    /** \u9a8c\u8bc1<code>registry.register(multiTypeExecutor)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>ex</code> \u7684\u5f02\u5e38\u6d88\u606f\u5305\u542b <code>CreateOrderCommand.class.getName()</code>\uff0c<code>registry.executors()</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /**
+     * 验证<code>registry.register(multiTypeExecutor)</code> 抛出 <code>IllegalStateException.class</code>，<code>ex</code> 的异常消息包含 <code>CreateOrderCommand.class.getName()</code>，<code>registry.executors()</code> 的大小为 <code>1</code>。
+     */
     @Test
     void conflictingBatchRegistrationIsRejectedEntirely() {
-        registry.register(new CreateOrderCmdExe());
+        CreateOrderCmdExe original = new CreateOrderCmdExe();
+        registry.register(original);
         OrderLifecycleCmdExe multiTypeExecutor = new OrderLifecycleCmdExe();
 
         IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> registry.register(multiTypeExecutor));
 
         assertThat(ex).hasMessageContaining(CreateOrderCommand.class.getName());
+        assertSame(original, registry.findExecutor(CreateOrderCommand.class));
         assertNull(registry.findExecutor(CancelOrderCommand.class),
                 "non-conflicting types of the rejected executor must NOT be registered (all-or-nothing)");
         assertThat(registry.executors())
@@ -99,7 +107,9 @@ class CommandRegistryTest {
                 .doesNotContain(multiTypeExecutor);
     }
 
-    /** \u9a8c\u8bc1<code>registry.executors().add(new CancelOrderCmdExe())</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>registry.executors().add(new CancelOrderCmdExe())</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void executorsViewIsImmutable() {
         registry.register(new CreateOrderCmdExe());
@@ -108,7 +118,9 @@ class CommandRegistryTest {
                 () -> registry.executors().add(new CancelOrderCmdExe()));
     }
 
-    /** \u9a8c\u8bc1<code>registry.findExecutor(CreateOrderCommand.class)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>createExecutor</code>\uff0c<code>registry.findExecutor(CancelOrderCommand.class)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>cancelExecutor</code>\uff0c<code>registry.executors()</code> \u7684\u5927\u5c0f\u4e3a <code>3</code>\u3002 */
+    /**
+     * 验证<code>registry.findExecutor(CreateOrderCommand.class)</code> 与…为同一实例 <code>createExecutor</code>，<code>registry.findExecutor(CancelOrderCommand.class)</code> 与…为同一实例 <code>cancelExecutor</code>，<code>registry.executors()</code> 的大小为 <code>3</code>。
+     */
     @Test
     void multipleExecutorsRouteToTheirOwnCommandTypes() {
         CreateOrderCmdExe createExecutor = new CreateOrderCmdExe();
@@ -128,23 +140,71 @@ class CommandRegistryTest {
                 .containsOnlyOnce(multiTypeExecutor);
     }
 
-    /** \u4f9b\u547d\u4ee4\u603b\u7ebf\u9a8c\u8bc1\u7c7b\u578b\u5339\u914d\u548c\u5206\u53d1\u7684\u547d\u4ee4\u6837\u672c\u3002 */
+    /**
+     * 验证<code>snapshot</code> 按顺序仅包含 <code>original</code>，<code>registry.executors()</code> 仅包含 <code>original</code>、<code>later</code>。
+     */
+    @Test
+    void executorsCollectionIsASnapshotOfCompletedRegistrations() {
+        CreateOrderCmdExe original = new CreateOrderCmdExe();
+        registry.register(original);
+        Collection<CommandExecutor<?>> snapshot = registry.executors();
+        CancelOrderCmdExe later = new CancelOrderCmdExe();
+
+        registry.register(later);
+
+        assertThat(snapshot).containsExactly(original);
+        assertThat(registry.executors()).containsExactlyInAnyOrder(original, later);
+    }
+
+    /**
+     * 验证<code>registry.register(original)</code> 抛出 <code>IllegalStateException.class</code>，<code>registry.findExecutor(CreateOrderCommand.class)</code> 与…为同一实例 <code>original</code>，<code>registry.executors()</code> 按顺序仅包含 <code>original</code>。
+     */
+    @Test
+    void registeringTheSameExecutorTwicePreservesTheOriginalRegistration() {
+        CreateOrderCmdExe original = new CreateOrderCmdExe();
+        registry.register(original);
+
+        assertThrows(IllegalStateException.class, () -> registry.register(original));
+
+        assertSame(original, registry.findExecutor(CreateOrderCommand.class));
+        assertThat(registry.executors()).containsExactly(original);
+    }
+
+    /**
+     * 验证<code>registry.findExecutor(null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
+    @Test
+    void findExecutorRejectsNullCommandType() {
+        assertThrows(NullPointerException.class, () -> registry.findExecutor(null));
+    }
+
+    /**
+     * 供命令总线验证类型匹配和分发的命令样本。
+     */
     static class CreateOrderCommand implements Command {
     }
 
-    /** \u7528\u4e8e\u9a8c\u8bc1\u53d6\u6d88\u8ba2\u5355\u547d\u4ee4\u8def\u7531\u7684\u6837\u672c\u3002 */
+    /**
+     * 用于验证取消订单命令路由的样本。
+     */
     static class CancelOrderCommand implements Command {
     }
 
-    /** \u7528\u4e8e\u9a8c\u8bc1\u8ba2\u5355\u53d1\u8fd0\u547d\u4ee4\u8def\u7531\u7684\u6837\u672c\u3002 */
+    /**
+     * 用于验证订单发运命令路由的样本。
+     */
     static class ShipOrderCommand implements Command {
     }
 
-    /** \u4f9b\u547d\u4ee4\u603b\u7ebf\u9a8c\u8bc1\u7c7b\u578b\u5339\u914d\u548c\u5206\u53d1\u7684\u547d\u4ee4\u6837\u672c\u3002 */
+    /**
+     * 供命令总线验证类型匹配和分发的命令样本。
+     */
     static class TrackOrderCommand implements Command {
     }
 
-    /** \u63a5\u6536\u6d4b\u8bd5\u547d\u4ee4\u5e76\u8fd4\u56de\u53ef\u65ad\u8a00\u7ed3\u679c\u7684\u6267\u884c\u5668\u66ff\u8eab\u3002 */
+    /**
+     * 接收测试命令并返回可断言结果的执行器替身。
+     */
     static class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {
 
         /**
@@ -173,7 +233,9 @@ class CommandRegistryTest {
         }
     }
 
-    /** \u63a5\u6536\u6d4b\u8bd5\u547d\u4ee4\u5e76\u8fd4\u56de\u53ef\u65ad\u8a00\u7ed3\u679c\u7684\u6267\u884c\u5668\u66ff\u8eab\u3002 */
+    /**
+     * 接收测试命令并返回可断言结果的执行器替身。
+     */
     static class CancelOrderCmdExe implements CommandExecutor<CancelOrderCommand> {
 
         /**
@@ -211,14 +273,14 @@ class CommandRegistryTest {
         /**
          * 声明当前处理器可以接收的命令类型。
          *
-         * <p>测试夹具会调用 <code>Arrays.&lt;Class&lt;? extends Command&gt;&gt;asList(CreateOrderCommand.class, CancelOrderCommand.class)</code>。</p>
+         * <p>测试夹具会调用 <code>Arrays.&lt;Class&lt;? extends Command&gt;&gt;asList(CancelOrderCommand.class, CreateOrderCommand.class)</code>。</p>
          *
          * @return 支持的命令类型集合
          */
         @Override
         public Set<Class<? extends Command>> supportedCommands() {
-            return new HashSet<>(Arrays.<Class<? extends Command>>asList(
-                    CreateOrderCommand.class, CancelOrderCommand.class));
+            return new LinkedHashSet<>(Arrays.<Class<? extends Command>>asList(
+                    CancelOrderCommand.class, CreateOrderCommand.class));
         }
 
         /**

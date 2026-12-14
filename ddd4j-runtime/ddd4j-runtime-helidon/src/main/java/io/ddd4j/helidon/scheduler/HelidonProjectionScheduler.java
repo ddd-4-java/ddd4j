@@ -14,7 +14,6 @@
  */
 package io.ddd4j.helidon.scheduler;
 
-import javax.inject.Singleton;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCron;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 
@@ -31,7 +30,6 @@ import java.util.concurrent.*;
  * SE 调用方显式 shutdown；MP Extension 仅关闭自行创建的实例。
  * 保留旧六段数字方言、本地墙上时间和一百万秒搜索窗口。
  */
-@Singleton
 public class HelidonProjectionScheduler implements ViewScheduler {
 
     /**

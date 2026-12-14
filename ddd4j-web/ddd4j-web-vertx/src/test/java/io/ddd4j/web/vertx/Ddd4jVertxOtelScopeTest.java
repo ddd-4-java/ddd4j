@@ -24,8 +24,8 @@ import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
-import io.opentelemetry.sdk.trace.export.SpanExporter;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
+import io.opentelemetry.sdk.trace.export.SpanExporter;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
 import io.vertx.ext.web.Router;
@@ -42,12 +42,15 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>resetOpenTelemetry()</code>\u3001<code>SdkTracerProvider.builder()</code>\u3001<code>SimpleSpanProcessor.create()</code> \u9a8c\u8bc1 <code>Ddd4jVertxOtelScope</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>resetOpenTelemetry()</code>、<code>SdkTracerProvider.builder()</code>、<code>SimpleSpanProcessor.create()</code> 验证 <code>Ddd4jVertxOtelScope</code> 的运行行为。
+ */
 class Ddd4jVertxOtelScopeTest {
 
     /**
-     * \u8c03\u7528 <code>GlobalOpenTelemetry.resetForTest()</code>\u3001<code>Ddd4jOtel.class.getDeclaredField()</code>\u3001<code>field.setAccessible()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 调用 <code>GlobalOpenTelemetry.resetForTest()</code>、<code>Ddd4jOtel.class.getDeclaredField()</code>、<code>field.setAccessible()</code> 执行当前夹具操作。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     private static void resetOpenTelemetry() throws Exception {
         GlobalOpenTelemetry.resetForTest();
@@ -62,8 +65,9 @@ class Ddd4jVertxOtelScopeTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>connection.getResponseCode()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>nextTick.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>activeAfterNextEventLoopTick.get()</code>\u4e3a\u5047\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>connection.getResponseCode()</code> 等于 <code>200</code>，<code>nextTick.await(5, TimeUnit.SECONDS)</code>为真，<code>activeAfterNextEventLoopTick.get()</code>为假。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void responseEndMustCloseOtelScopeOnEventLoop() throws Exception {

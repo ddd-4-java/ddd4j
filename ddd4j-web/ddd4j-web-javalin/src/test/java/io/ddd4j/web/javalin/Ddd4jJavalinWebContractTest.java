@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.javalin;
 
+import java.util.Objects;
 import io.ddd4j.core.util.I18nKit;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -250,7 +251,7 @@ class Ddd4jJavalinWebContractTest extends AbstractWebContractTest {
                 for (Map.Entry<String, String> entry : headers.entrySet()) {
                     conn.setRequestProperty(entry.getKey(), entry.getValue());
                 }
-                if (body != null) {
+                if (Objects.nonNull(body)) {
                     conn.setDoOutput(true);
                     try (OutputStream os = conn.getOutputStream()) {
                         os.write(body.getBytes(StandardCharsets.UTF_8));

@@ -15,6 +15,7 @@
 package io.ddd4j.guice;
 
 
+import java.util.Arrays;
 import io.ddd4j.guice.module.GuiceCacheModule;
 import io.ddd4j.guice.module.GuiceCryptoModule;
 import io.ddd4j.guice.module.GuiceDddModule;
@@ -25,23 +26,16 @@ import io.ddd4j.runtime.testkit.RuntimeFixtures;
 
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
-import io.ddd4j.core.ddd.event.DomainEvent;
-import io.ddd4j.core.ddd.event.EntityId;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Arrays;
-
-import io.ddd4j.core.api.R;
-
-import org.apache.ibatis.session.SqlSessionManager;
-
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Key;
+import io.ddd4j.core.api.R;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
+import io.ddd4j.core.ddd.event.DomainEvent;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
+import io.ddd4j.core.ddd.event.EntityId;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.guice.annotation.ddd.AnnotationFusionVerifier;
@@ -52,6 +46,9 @@ import io.ddd4j.guice.subject.GuiceSubjectProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -59,32 +56,9 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class GuiceRuntimeModuleTest {
 
-    /** Object 入口应把普通对象和领域事件各发布一次，并忽略空值。 */
-    @Test
-    void objectPublisherDeliversPlainAndDomainEvents() {
-        Injector injector = Guice.createInjector(GuiceDddModule.basic());
-        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
-            List<Object> received = new ArrayList<>();
-            injector.getInstance(EventBus.class).register(new Object() {
-                @Subscribe
-                public void on(Object event) {
-                    received.add(event);
-                }
-            });
-            DomainEventPublisher publisher = injector.getInstance(DomainEventPublisher.class);
-            Object plainEvent = new Object();
-            Object domainEvent = new DomainEvent<EntityId>() {
-            };
-
-            publisher.publish(plainEvent);
-            publisher.publish(domainEvent);
-            publisher.publish((Object) null);
-
-            assertEquals(Arrays.asList(plainEvent, domainEvent), received);
-        }
-    }
-
-    /** \u9a8c\u8bc1<code>handled</code> \u7b49\u4e8e <code>java.util.Collections.singletonList("event")</code>\u3002 */
+    /**
+     * 验证<code>handled</code> 等于 <code>java.util.Collections.singletonList("event")</code>。
+     */
     @Test
     void projectionRunnerMustUseExplicitReaderBinding() {
         io.ddd4j.core.cqrs.readmodel.EventChunkReader<Object> reader = (stream, from, size, types) ->
@@ -128,7 +102,9 @@ class GuiceRuntimeModuleTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         CacheKit.unregister("guice-local-1");
@@ -136,7 +112,9 @@ class GuiceRuntimeModuleTest {
         CacheKit.unregister("guice-external");
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(ViewManager.class)</code>\u975e\u7a7a\uff0c<code>injector.getInstance(ViewManager.class).getClass()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>GuiceViewManager.class</code>\uff0c<code>injector.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>injector.getInstance(ViewManager.class)</code>非空，<code>injector.getInstance(ViewManager.class).getClass()</code> 与…为同一实例 <code>GuiceViewManager.class</code>，<code>injector.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class)</code>非空。
+     */
     @Test
     void ddd4jGuiceModuleWiresCoreServices() {
         Injector injector = Guice.createInjector(new GuiceDddModule());
@@ -151,7 +129,9 @@ class GuiceRuntimeModuleTest {
         assertNotNull(injector.getInstance(io.ddd4j.guice.Ddd4jGuiceRuntime.class));
     }
 
-    /** \u9a8c\u8bc1<code>injector</code>\u975e\u7a7a\uff0c<code>CacheKit.getCache("guice-local-1")</code>\u975e\u7a7a\uff0c<code>CacheKit.getCache("guice-external")</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>injector</code>非空，<code>CacheKit.getCache("guice-local-1")</code>非空，<code>CacheKit.getCache("guice-external")</code>非空。
+     */
     @Test
     void cacheGuiceModuleBuildsLocalAndExternalCaches() {
         CacheKit.build("guice-external", 300L);
@@ -169,7 +149,9 @@ class GuiceRuntimeModuleTest {
         assertNotNull(CacheKit.getCache("guice-external"));
     }
 
-    /** \u9a8c\u8bc1<code>injector</code>\u975e\u7a7a\uff0c<code>injector.getInstance(RepositoryStub.class)</code>\u975e\u7a7a\uff0c<code>injector.getInstance(RepositoryStub.class)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>injector.getInstance(RepositoryStub.class)</code>\u3002 */
+    /**
+     * 验证<code>injector</code>非空，<code>injector.getInstance(RepositoryStub.class)</code>非空，<code>injector.getInstance(RepositoryStub.class)</code> 与…为同一实例 <code>injector.getInstance(RepositoryStub.class)</code>。
+     */
     @Test
     void mybatisGuiceModuleBindsRepositories() {
         Injector injector = Guice.createInjector(new GuiceMybatisModule(new NoopDataSource())
@@ -181,7 +163,9 @@ class GuiceRuntimeModuleTest {
         assertSame(injector.getInstance(RepositoryStub.class), injector.getInstance(RepositoryStub.class));
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(io.ddd4j.data.crypto.CryptoProperties.class)</code>\u975e\u7a7a\uff0c<code>injector.getInstance(io.ddd4j.data.logs.ApiOperationLogProvider.class)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>injector.getInstance(io.ddd4j.data.crypto.CryptoProperties.class)</code>非空，<code>injector.getInstance(io.ddd4j.data.logs.ApiOperationLogProvider.class)</code>非空。
+     */
     @Test
     void cryptoAndLogsModulesProvideBindings() {
         Injector injector = Guice.createInjector(new GuiceCryptoModule(), new GuiceLogsModule());
@@ -190,13 +174,17 @@ class GuiceRuntimeModuleTest {
         assertNotNull(injector.getInstance(io.ddd4j.data.logs.ApiOperationLogProvider.class));
     }
 
-    /** \u9a8c\u8bc1<code>AnnotationFusionVerifier.main(new String[0])</code> \u6b63\u5e38\u8fd4\u56de\u3002 */
+    /**
+     * 验证<code>AnnotationFusionVerifier.main(new String[0])</code> 正常返回。
+     */
     @Test
     void annotationFusionVerifierMainPasses() {
         assertDoesNotThrow(() -> AnnotationFusionVerifier.main(new String[0]));
     }
 
-    /** \u9a8c\u8bc1<code>provider.getMessage("plain")</code> \u7b49\u4e8e <code>"Plain message"</code>\uff0c<code>provider.getMessage("greeting", "World")</code> \u7b49\u4e8e <code>"Hello World"</code>\uff0c<code>provider.getMessage(null)</code> \u7b49\u4e8e <code>null</code>\u3002 */
+    /**
+     * 验证<code>provider.getMessage("plain")</code> 等于 <code>"Plain message"</code>，<code>provider.getMessage("greeting", "World")</code> 等于 <code>"Hello World"</code>，<code>provider.getMessage(null)</code> 等于 <code>null</code>。
+     */
     @Test
     void i18nProviderResolvesBundles() {
         Injector injector = Guice.createInjector(GuiceDddModule.basic());
@@ -212,7 +200,9 @@ class GuiceRuntimeModuleTest {
         assertEquals(null, provider.getMessage(null));
     }
 
-    /** \u9a8c\u8bc1<code>received.get()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>event</code>\u3002 */
+    /**
+     * 验证<code>received.get()</code> 与…为同一实例 <code>event</code>。
+     */
     @Test
     void domainEventPublisherPostsToEventBus() {
         com.google.common.eventbus.EventBus bus = new com.google.common.eventbus.EventBus();
@@ -235,6 +225,31 @@ class GuiceRuntimeModuleTest {
         assertSame(event, received.get());
     }
 
+    /** Object 入口应把普通对象和领域事件各发布一次，并忽略空值。 */
+    @Test
+    void objectPublisherDeliversPlainAndDomainEvents() {
+        Injector injector = Guice.createInjector(GuiceDddModule.basic());
+        try (Ddd4jGuiceRuntime runtime = injector.getInstance(Ddd4jGuiceRuntime.class)) {
+            List<Object> received = new ArrayList<>();
+            injector.getInstance(EventBus.class).register(new Object() {
+                @Subscribe
+                public void on(Object event) {
+                    received.add(event);
+                }
+            });
+            DomainEventPublisher publisher = injector.getInstance(DomainEventPublisher.class);
+            Object plainEvent = new Object();
+            Object domainEvent = new DomainEvent<EntityId>() {
+            };
+
+            publisher.publish(plainEvent);
+            publisher.publish(domainEvent);
+            publisher.publish((Object) null);
+
+            assertEquals(Arrays.asList(plainEvent, domainEvent), received);
+        }
+    }
+
     /**
      * 验证<code>injector.getInstance(TestDomainService.class)</code>非空，<code>injector.getInstance(TestDomainService.class)</code> 与…为同一实例 <code>injector.getInstance(TestDomainService.class)</code>。
      */
@@ -247,7 +262,9 @@ class GuiceRuntimeModuleTest {
                 injector.getInstance(TestDomainService.class));
     }
 
-    /** \u9a8c\u8bc1<code>injector</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>injector</code>非空。
+     */
     @Test
     void dddAnnotationModuleWithScanDisabledIsSafe() {
         Injector injector = Guice.createInjector(new GuiceAnnotationModule(false, "io.ddd4j.guice"));
@@ -255,7 +272,9 @@ class GuiceRuntimeModuleTest {
         assertNotNull(injector);
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(com.google.common.eventbus.EventBus.class)</code>\u975e\u7a7a\uff0c<code>injector.getInstance(io.ddd4j.core.cqrs.readmodel.ProjectionService.class)</code>\u975e\u7a7a\uff0c<code>injector.getInstance(io.ddd4j.core.cqrs.command.CommandBus.class)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>injector.getInstance(com.google.common.eventbus.EventBus.class)</code>非空，<code>injector.getInstance(io.ddd4j.core.cqrs.readmodel.ProjectionService.class)</code>非空，<code>injector.getInstance(io.ddd4j.core.cqrs.command.CommandBus.class)</code>非空。
+     */
     @Test
     void providesMethodsInstantiateOnDemand() {
         Injector injector = Guice.createInjector(new GuiceDddModule());
@@ -268,7 +287,9 @@ class GuiceRuntimeModuleTest {
         assertNotNull(injector.getInstance(io.ddd4j.core.cqrs.command.CommandBus.class));
     }
 
-    /** \u9a8c\u8bc1<code>provider.getSubject()</code>\u4e3a\u7a7a\uff0c<code>injected.getSubject()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>subject</code>\uff0c<code>emptyProvider.getSubject()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>provider.getSubject()</code>为空，<code>injected.getSubject()</code> 与…为同一实例 <code>subject</code>，<code>emptyProvider.getSubject()</code>为空。
+     */
     @Test
     void subjectProviderResolvesOptionalBinding() {
         io.ddd4j.guice.subject.GuiceSubjectProvider provider = new io.ddd4j.guice.subject.GuiceSubjectProvider();
@@ -294,7 +315,9 @@ class GuiceRuntimeModuleTest {
         assertNull(emptyProvider.getSubject());
     }
 
-    /** \u9a8c\u8bc1<code>factory</code>\u975e\u7a7a\uff0c<code>session</code>\u975e\u7a7a\uff0c<code>((org.apache.ibatis.session.SqlSessionManager) session).isManagedSessionStarted()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>factory</code>非空，<code>session</code>非空，<code>((org.apache.ibatis.session.SqlSessionManager) session).isManagedSessionStarted()</code>为假。
+     */
     @Test
     void mybatisModuleBuildsFactoryAndInjectsMappers() {
         GuiceMybatisModule module = new GuiceMybatisModule(new NoopDataSource())
@@ -310,10 +333,13 @@ class GuiceRuntimeModuleTest {
         assertNotNull(session);
 
         module.initRepositories(injector);
-        assertFalse(((SqlSessionManager) session).isManagedSessionStarted());
+        // 工厂注入的是线程安全管理代理，尚未打开任何托管事务或 JDBC 会话。
+        assertFalse(((org.apache.ibatis.session.SqlSessionManager) session).isManagedSessionStarted());
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>first</code>\u3002 */
+    /**
+     * 验证<code>injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class)</code> 与…为同一实例 <code>first</code>。
+     */
     @Test
     void dddAnnotationModuleBindsTopLevelAnnotatedBean() {
         Injector injector = Guice.createInjector(
@@ -324,7 +350,9 @@ class GuiceRuntimeModuleTest {
         assertSame(first, injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class));
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(io.ddd4j.core.cqrs.command.CommandBus.class)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>injector.getInstance(io.ddd4j.core.cqrs.command.CommandBus.class)</code>非空。
+     */
     @Test
     void commandBusCollectsCommandExecutors() {
         Injector injector = Guice.createInjector(new AbstractModule() {
@@ -338,7 +366,9 @@ class GuiceRuntimeModuleTest {
         assertNotNull(injector.getInstance(io.ddd4j.core.cqrs.command.CommandBus.class));
     }
 
-    /** \u9a8c\u8bc1<code>io.ddd4j.cache.CacheKit.getCache("guice-type-test")</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>io.ddd4j.cache.CacheKit.getCache("guice-type-test")</code>非空。
+     */
     @Test
     void cacheModuleSupportsDefaultTypeOverride() {
         Guice.createInjector(new GuiceCacheModule()
@@ -349,7 +379,9 @@ class GuiceRuntimeModuleTest {
         io.ddd4j.cache.CacheKit.unregister("guice-type-test");
     }
 
-    /** \u9a8c\u8bc1<code>injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class)</code>非空。
+     */
     @Test
     void dddAnnotationModuleOneArgConstructorEnablesScan() {
         Injector injector = Guice.createInjector(
@@ -358,24 +390,33 @@ class GuiceRuntimeModuleTest {
         assertNotNull(injector.getInstance(io.ddd4j.guice.testbeans.OrderService.class));
     }
 
-    /** \u4e3a\u6d4b\u8bd5\u6ce8\u5165\u63d0\u4f9b\u7684 Mapper \u66ff\u8eab\u63a5\u53e3\u3002 */
+    /**
+     * 为测试注入提供的 Mapper 替身接口。
+     */
     public interface MapperStub {
     }
 
-    /** \u9a8c\u8bc1\u5bb9\u5668\u6309\u9886\u57df\u7ec4\u4ef6\u6ce8\u89e3\u53d1\u73b0\u670d\u52a1\u7684\u6d4b\u8bd5\u5bf9\u8c61\u3002 */
+    /**
+     * 验证容器按领域组件注解发现服务的测试对象。
+     */
     @DomainService
     public static class TestDomainService {
     }
 
-    /** \u7528\u4e8e\u68c0\u67e5\u6ce8\u89e3\u7ec4\u4ef6\u80fd\u5426\u83b7\u5f97\u4ed3\u50a8\u4f9d\u8d56\u7684\u66ff\u8eab\u3002 */
+    /**
+     * 用于检查注解组件能否获得仓储依赖的替身。
+     */
     public static class RepositoryStub {
     }
 
-    /** \u5b9e\u73b0 <code>DataSource</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>getConnection()</code>\u3001<code>getConnection()</code>\u3001<code>getLogWriter()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>DataSource</code>，供测试调用 <code>getConnection()</code>、<code>getConnection()</code>、<code>getLogWriter()</code> 并观察结果。
+     */
     public static final class NoopDataSource implements javax.sql.DataSource {
 
         /**
-         * \u4e3a\u5f53\u524d\u7528\u4f8b\u63d0\u4f9b\u56fa\u5b9a\u7684 <code>getConnection</code> \u8fd4\u56de\u503c\u3002
+         * 为当前用例提供固定的 <code>getConnection</code> 返回值。
+         *
          * @return <code>null</code>
          */
         @Override
@@ -384,10 +425,11 @@ class GuiceRuntimeModuleTest {
         }
 
         /**
-         * \u8bfb\u53d6 <code>null</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-         * @param username \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u7528\u6237\u540d
-         * @param password \u6d4b\u8bd5\u8d26\u53f7\u7684\u53e3\u4ee4
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>null</code>
+         * 读取 <code>null</code> 供当前测试使用。
+         *
+         * @param username 测试会话使用的用户名
+         * @param password 测试账号的口令
+         * @return 当前测试使用的结果，取自 <code>null</code>
          */
         @Override
         public java.sql.Connection getConnection(String username, String password) {
@@ -395,7 +437,8 @@ class GuiceRuntimeModuleTest {
         }
 
         /**
-         * \u4e3a\u5f53\u524d\u7528\u4f8b\u63d0\u4f9b\u56fa\u5b9a\u7684 <code>getLogWriter</code> \u8fd4\u56de\u503c\u3002
+         * 为当前用例提供固定的 <code>getLogWriter</code> 返回值。
+         *
          * @return <code>null</code>
          */
         @Override
@@ -404,15 +447,17 @@ class GuiceRuntimeModuleTest {
         }
 
         /**
-         * \u4f5c\u4e3a\u7a7a\u5b9e\u73b0\u7684\u6d4b\u8bd5\u66ff\u8eab\uff0c\u8c03\u7528\u65f6\u4fdd\u6301\u5f53\u524d\u5939\u5177\u72b6\u6001\u3002
-         * @param out \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>java.io.PrintWriter</code> \u53c2\u6570 <code>out</code>
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
+         *
+         * @param out 本次调用使用的 <code>java.io.PrintWriter</code> 参数 <code>out</code>
          */
         @Override
         public void setLogWriter(java.io.PrintWriter out) {
         }
 
         /**
-         * \u4e3a\u5f53\u524d\u7528\u4f8b\u63d0\u4f9b\u56fa\u5b9a\u7684 <code>getLoginTimeout</code> \u8fd4\u56de\u503c\u3002
+         * 为当前用例提供固定的 <code>getLoginTimeout</code> 返回值。
+         *
          * @return <code>0</code>
          */
         @Override
@@ -421,16 +466,18 @@ class GuiceRuntimeModuleTest {
         }
 
         /**
-         * \u4f5c\u4e3a\u7a7a\u5b9e\u73b0\u7684\u6d4b\u8bd5\u66ff\u8eab\uff0c\u8c03\u7528\u65f6\u4fdd\u6301\u5f53\u524d\u5939\u5177\u72b6\u6001\u3002
-         * @param seconds \u7b49\u5f85\u6216\u63a8\u8fdb\u7684\u79d2\u6570
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
+         *
+         * @param seconds 等待或推进的秒数
          */
         @Override
         public void setLoginTimeout(int seconds) {
         }
 
         /**
-         * \u901a\u8fc7 <code>java.util.logging.Logger.getGlobal()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>java.util.logging.Logger.getGlobal()</code>
+         * 通过 <code>java.util.logging.Logger.getGlobal()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>java.util.logging.Logger.getGlobal()</code>
          */
         @Override
         public java.util.logging.Logger getParentLogger() {
@@ -438,10 +485,11 @@ class GuiceRuntimeModuleTest {
         }
 
         /**
-         * \u8bfb\u53d6 <code>null</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-         * @param <T> \u5f53\u524d\u5951\u7ea6\u6d4b\u8bd5\u6240\u4f7f\u7528\u7684 Java \u7c7b\u578b
-         * @param iface \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>Class&lt;T&gt;</code> \u53c2\u6570 <code>iface</code>
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>null</code>
+         * 读取 <code>null</code> 供当前测试使用。
+         *
+         * @param <T>   当前契约测试所使用的 Java 类型
+         * @param iface 本次调用使用的 <code>Class&lt;T&gt;</code> 参数 <code>iface</code>
+         * @return 当前测试使用的结果，取自 <code>null</code>
          */
         @Override
         public <T> T unwrap(Class<T> iface) {
@@ -449,9 +497,10 @@ class GuiceRuntimeModuleTest {
         }
 
         /**
-         * \u8bfb\u53d6 <code>false</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-         * @param iface \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>Class&lt;?&gt;</code> \u53c2\u6570 <code>iface</code>
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>false</code>
+         * 读取 <code>false</code> 供当前测试使用。
+         *
+         * @param iface 本次调用使用的 <code>Class&lt;?&gt;</code> 参数 <code>iface</code>
+         * @return 当前测试使用的结果，取自 <code>false</code>
          */
         @Override
         public boolean isWrapperFor(Class<?> iface) {
@@ -459,7 +508,9 @@ class GuiceRuntimeModuleTest {
         }
     }
 
-    /** \u63a5\u6536\u6d4b\u8bd5\u547d\u4ee4\u5e76\u8fd4\u56de\u53ef\u65ad\u8a00\u7ed3\u679c\u7684\u6267\u884c\u5668\u66ff\u8eab\u3002 */
+    /**
+     * 接收测试命令并返回可断言结果的执行器替身。
+     */
     public static class ExecutorStub implements io.ddd4j.core.cqrs.command.CommandExecutor<io.ddd4j.core.cqrs.command.Command> {
 
         /**

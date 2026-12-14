@@ -18,7 +18,6 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import io.ddd4j.data.logs.ApiOperationLogProvider;
 import io.ddd4j.data.logs.DefaultApiOperationLogProvider;
-
 import javax.inject.Singleton;
 
 /**
@@ -33,7 +32,7 @@ import javax.inject.Singleton;
 public class GuiceLogsModule extends AbstractModule {
 
     /**
-     * 提供默认 API 操作日志实现，保留成功与失败调用的日志回调。
+     * 提供 API 操作日志提供者。
      *
      * @return ApiOperationLogProvider 实例
      */

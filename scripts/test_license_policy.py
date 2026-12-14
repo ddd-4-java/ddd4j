@@ -16,12 +16,9 @@ from license_policy import (
 
 class LicensePolicyTest(unittest.TestCase):
 
-    def test_distinguishes_epl_1_from_epl_2_in_upstream_declarations(self):
-        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License 1.0"))
-        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License, Version 1.0"))
-        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License - v 1.0"))
-        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License v1.0"))
-        self.assertEqual("EPL-2.0", normalize_license("Eclipse Public License 2.0"))
+    def test_normalizes_mpl_1_1_upstream_name(self):
+        self.assertEqual("MPL-1.1", normalize_license("Mozilla Public License Version 1.1"))
+        self.assertNotEqual("MPL-1.1", normalize_license("Mozilla Public License Version 1.0"))
 
     def test_legacy_apache_requires_review_and_mozilla_version_is_preserved(self):
         for declaration in ("Apache-1.1", "The Apache Software License, Version 1.1"):
@@ -29,6 +26,34 @@ class LicensePolicyTest(unittest.TestCase):
             entry = InventoryEntry("oro:oro:2.0.8", (declaration,), "oro")
             self.assertTrue(verify_policy([entry], {}))
         self.assertEqual("MPL-1.1", normalize_license("Mozilla Public License Version 1.1"))
+
+    def test_blocks_apache_1_1_without_treating_it_as_apache_2(self):
+        coordinate = "oro:oro:2.0.8"
+        for name in ("Apache-1.1", "The Apache Software License, Version 1.1"):
+            with self.subTest(name=name):
+                self.assertEqual("Apache-1.1", normalize_license(name))
+                entry = InventoryEntry(coordinate, (name,), "Apache ORO")
+                self.assertEqual(
+                    [f"license requires an evidenced selection: {coordinate}"],
+                    verify_policy([entry], {}),
+                )
+
+    def test_reports_sbom_coordinates_missing_from_third_party_inventory(self):
+        existing = InventoryEntry("known:library:1.0", ("MIT",), "Library")
+        older_version = InventoryEntry("vendor:missing:1.0", ("MIT",), "Older version")
+        missing = "vendor:missing:2.0"
+        sbom = {existing.coordinate, missing, "io.ddd4j:ddd4j-core:2.0.0"}
+        self.assertEqual(
+            [f"published SBOM coordinate missing from license inventory: {missing}"],
+            verify_policy([existing, older_version], {}, sbom_coordinates=sbom),
+        )
+
+    def test_distinguishes_epl_1_from_epl_2_in_upstream_declarations(self):
+        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License 1.0"))
+        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License, Version 1.0"))
+        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License - v 1.0"))
+        self.assertEqual("EPL-1.0", normalize_license("Eclipse Public License v1.0"))
+        self.assertEqual("EPL-2.0", normalize_license("Eclipse Public License 2.0"))
 
     def write(self, name, content):
         temporary = tempfile.TemporaryDirectory()
@@ -132,6 +157,20 @@ g:a:1\tApache-2.0 OR MIT\tApache-2.0\thttps://github.com/example/p/blob/v1/LICEN
             [entry], {}, sbom_coordinates=set(),
             build_tool_exclusions={"g:tool:1": "build plugin dependency"},
         ))
+
+
+    def test_rejects_build_tool_exclusions_for_components_in_sbom(self):
+        entry = InventoryEntry("g:library:1", ("Apache-2.0",), "Library")
+        for reason in ("provided by runtime", "optional integration", "test dependency"):
+            with self.subTest(reason=reason):
+                errors = verify_policy(
+                    [entry], {}, sbom_coordinates={entry.coordinate},
+                    build_tool_exclusions={entry.coordinate: reason},
+                )
+                self.assertEqual(
+                    ["build-tool exclusion overlaps published SBOM: g:library:1"],
+                    errors,
+                )
 
 
 if __name__ == "__main__":

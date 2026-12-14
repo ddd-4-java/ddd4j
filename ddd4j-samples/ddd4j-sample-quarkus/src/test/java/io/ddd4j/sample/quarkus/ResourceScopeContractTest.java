@@ -1,5 +1,8 @@
 package io.ddd4j.sample.quarkus;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import java.lang.reflect.Method;
 import io.ddd4j.sample.order.adapter.http.CatalogCqrsResource;
 import io.ddd4j.sample.order.adapter.http.CatalogResource;
 import io.ddd4j.sample.quarkus.goods.web.GoodsQueryResource;
@@ -7,20 +10,18 @@ import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Singleton;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Method;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 验证 Quarkus 资源的 CDI 作用域与商品交易入口的装配契约。
+ * Quarkus REST 资源在三条兼容线保持相同的 CDI 生命周期。
  */
 class ResourceScopeContractTest {
 
-    /** 商品交易路由由 CDI 单例承载，其余受检路由保留应用作用域。 */
+    /**
+     * 验证<code>GoodsQueryResource.class.isAnnotationPresent(ApplicationScoped.class)</code>为真，<code>CatalogTradeResource.class.isAnnotationPresent(Singleton.class)</code>为真。
+     */
     @Test
-    void catalogUsesSingletonAndOtherResourcesUseApplicationScope() {
+    void resourcesAreApplicationScoped() {
         assertTrue(GoodsQueryResource.class.isAnnotationPresent(ApplicationScoped.class));
         assertTrue(CatalogTradeResource.class.isAnnotationPresent(Singleton.class));
     }

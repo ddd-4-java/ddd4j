@@ -34,12 +34,6 @@ import org.apache.rocketmq.client.producer.DefaultMQProducer;
 public class RocketMQProperties extends MQProperties {
 
     /**
-     * 构造 RocketMQ 配置（各字段带默认值，可经配置绑定覆盖）。
-     */
-    public RocketMQProperties() {
-    }
-
-    /**
      * NameServer 地址（例：{@code localhost:9876} 或 {@code 192.168.1.1:9876;192.168.1.2:9876}）。
      */
     private String nameServer = "localhost:9876";
@@ -72,8 +66,15 @@ public class RocketMQProperties extends MQProperties {
     private int mqClientApiTimeoutMillis = 30_000;
 
     /**
+     * 构造 RocketMQ 配置（各字段带默认值，可经配置绑定覆盖）。
+     */
+    public RocketMQProperties() {
+    }
+
+    /**
      * 基于本配置创建原生生产者（含 nameServer）。
-     * @return 新建的DefaultMQProducer
+     *
+     * @return 已应用 nameServer / 发送超时 / API 超时的原生生产者（未 start）
      */
     public DefaultMQProducer newProducer() {
         DefaultMQProducer producer = new DefaultMQProducer(getProducerGroup());
@@ -87,8 +88,9 @@ public class RocketMQProperties extends MQProperties {
 
     /**
      * 基于本配置创建原生消费者（含 nameServer）。
-     * @param group 分组
-     * @return 新建的DefaultMQPushConsumer
+     *
+     * @param group 消费者组名
+     * @return 已应用 nameServer / API 超时的原生消费者（未 start）
      */
     public DefaultMQPushConsumer newConsumer(String group) {
         DefaultMQPushConsumer consumer = new DefaultMQPushConsumer(group);

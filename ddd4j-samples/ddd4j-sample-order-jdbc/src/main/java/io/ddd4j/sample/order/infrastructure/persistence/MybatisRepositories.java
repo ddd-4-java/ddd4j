@@ -1,43 +1,148 @@
 package io.ddd4j.sample.order.infrastructure.persistence;
 
+import com.google.common.collect.ImmutableList;
 import io.ddd4j.core.cqrs.query.Query;
 import java.util.stream.Collectors;
-import java.util.ArrayList;
-import java.util.Collections;
-import io.ddd4j.sample.order.domain.gateway.TradeSession;
-import io.ddd4j.sample.order.domain.gateway.GoodsSpuRepository;
-import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.Objects;
-import io.ddd4j.sample.order.domain.model.GoodsSpu;
-import io.ddd4j.sample.order.domain.model.GoodsSkuOffer;
-import io.ddd4j.sample.order.domain.model.TradeOrderItem;
-import io.ddd4j.sample.order.domain.model.GoodsSku;
-import io.ddd4j.sample.order.domain.model.TradeOrder;
 import io.ddd4j.sample.order.domain.exception.TradeOrderStateConflict;
+import io.ddd4j.sample.order.domain.gateway.GoodsSpuRepository;
+import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
+import io.ddd4j.sample.order.domain.gateway.TradeSession;
+import io.ddd4j.sample.order.domain.model.*;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSkuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.GoodsSpuPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.TradeOrderItemPO;
 import io.ddd4j.sample.order.infrastructure.persistence.po.TradeOrderPO;
-import java.util.List;
-import java.util.Optional;
-import java.util.NoSuchElementException;
 import lombok.RequiredArgsConstructor;
 
-/** 在同一个 MyBatis 会话中提供商品和交易仓储。 */
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * 在同一个 MyBatis 会话中提供商品和交易仓储。
+ */
 @RequiredArgsConstructor
 public class MybatisRepositories implements TradeSession {
-    /** \u7528\u4e8e\u8bfb\u5199\u5546\u54c1 JSON \u5b57\u7b26\u4e32\u6570\u7ec4\u7684\u6620\u5c04\u5668\u3002 */
+    /**
+     * 用于读写商品 JSON 字符串数组的映射器。
+     */
     private static final ObjectMapper JSON = new ObjectMapper();
-    /** \u53cd\u5e8f\u5217\u5316\u5546\u54c1 JSON \u5b57\u7b26\u4e32\u6570\u7ec4\u7684\u76ee\u6807\u7c7b\u578b\u3002 */
-    private static final TypeReference<List<String>> STRING_LIST = new TypeReference<List<String>>() { };
+    /**
+     * 反序列化商品 JSON 字符串数组的目标类型。
+     */
+    private static final TypeReference<List<String>> STRING_LIST = new TypeReference<List<String>>() {
+    };
 
-    /** \u5f53\u524d MyBatis \u4f1a\u8bdd\u7ed1\u5b9a\u7684\u5546\u54c1\u4ea4\u6613\u6620\u5c04\u5668\u3002 */
+    /**
+     * 当前 MyBatis 会话绑定的商品交易映射器。
+     */
     private final CatalogMapper mapper;
-    /** \u5f53\u524d\u4ed3\u50a8\u4f1a\u8bdd\u53ef\u8bbf\u95ee\u7684\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 当前仓储会话可访问的租户标识。
+     */
     private final String tenant;
+
+    /**
+     * 将商品规格持久化行映射为领域对象。
+     *
+     * @param row 商品规格持久化记录
+     * @return 商品规格领域对象
+     */
+    private static GoodsSku sku(GoodsSkuPO row) {
+        return GoodsSku.builder()
+                .id(row.getId())
+                .tenantId(row.getTenantId())
+                .spuId(row.getSpuId())
+                .skuCode(row.getSkuCode())
+                .skuName(row.getSkuName())
+                .salePriceCent(row.getSalePriceCent())
+                .listPriceCent(row.getListPriceCent())
+                .stockMode(row.getStockMode())
+                .stockLimit(row.getStockLimit())
+                .createdBy(row.getCreatedBy())
+                .createdTime(row.getCreatedTime())
+                .updatedBy(row.getUpdatedBy())
+                .updatedTime(row.getUpdatedTime())
+                .deleted(row.getDeleted())
+                .build();
+    }
+
+    /**
+     * 将成交明细持久化行映射为订单明细领域对象。
+     *
+     * @param row 成交明细持久化记录
+     * @return 订单明细领域对象
+     */
+    private static TradeOrderItem line(TradeOrderItemPO row) {
+        return TradeOrderItem.builder()
+                .id(row.getId())
+                .tenantId(row.getTenantId())
+                .orderId(row.getOrderId())
+                .lineNo(row.getLineNo())
+                .skuId(row.getSkuId())
+                .productNameSnapshot(row.getProductNameSnapshot())
+                .skuNameSnapshot(row.getSkuNameSnapshot())
+                .quantity(row.getQuantity())
+                .unitPriceCent(row.getUnitPriceCent())
+                .createdBy(row.getCreatedBy())
+                .createdTime(row.getCreatedTime())
+                .updatedBy(row.getUpdatedBy())
+                .updatedTime(row.getUpdatedTime())
+                .deleted(row.getDeleted())
+                .build();
+    }
+
+    /**
+     * 将商品字符串列表写成数据库 JSON 数组。
+     *
+     * @param shopIds 要保存的字符串列表，可以为空引用
+     * @return JSON 数组，空引用保留为空
+     * @throws IllegalStateException 无法将列表序列化为 JSON
+     */
+    private static String writeStringList(List<String> shopIds) {
+        if (Objects.isNull(shopIds)) {
+            return null;
+        }
+        try {
+            return JSON.writeValueAsString(shopIds);
+        } catch (JsonProcessingException failure) {
+            throw new IllegalStateException("无法写入字符串数组", failure);
+        }
+    }
+
+    /**
+     * 读取商品 JSON 数组并返回不可变列表。
+     *
+     * @param shopIds 数据库中的 JSON 数组，可以为空引用
+     * @return 解析后的列表，空引用保留为空
+     * @throws IllegalStateException 无法将 JSON 解析为字符串列表
+     */
+    private static List<String> readStringList(String shopIds) {
+        if (Objects.isNull(shopIds)) {
+            return null;
+        }
+        try {
+            return ImmutableList.copyOf(JSON.readValue(shopIds, STRING_LIST));
+        } catch (JsonProcessingException failure) {
+            throw new IllegalStateException("无法读取字符串数组", failure);
+        }
+    }
+
+    /**
+     * 将数据库查询不到记录统一表示为缺失业务对象。
+     *
+     * @param <T>   查询结果类型
+     * @param value 数据库查询结果
+     * @return 查询到的业务对象
+     * @throws NoSuchElementException 查询结果为空
+     */
+    private static <T> T required(T value) {
+        return Optional.ofNullable(value).orElseThrow(() -> new NoSuchElementException("记录不存在或规格在此门店不可售"));
+    }
 
     /**
      * 取得当前事务中的商品仓储。
@@ -59,7 +164,107 @@ public class MybatisRepositories implements TradeSession {
         return new OrderStore();
     }
 
-    /** \u5728\u5f53\u524d\u79df\u6237\u4f1a\u8bdd\u5185\u8bfb\u5199\u5546\u54c1\u805a\u5408\u548c\u53ef\u552e\u89c4\u683c\u3002 */
+    /**
+     * 为当前租户写入商品及其规格。
+     *
+     * @param goods 待保存的商品聚合
+     * @return 数据库生成的商品主键
+     */
+    private Long insertGoods(GoodsSpu goods) {
+        GoodsSpuPO row = new GoodsSpuPO();
+        row.setTenantId(tenant);
+        row.setSpuCode(goods.getSpuCode());
+        row.setSpuName(goods.getSpuName());
+        row.setProductKind(goods.getProductKind());
+        row.setReviewState(goods.getReviewState());
+        row.setIsVisible(goods.getIsVisible());
+        row.setIsOnSale(goods.getIsOnSale());
+        row.setApplicableShopIds(writeStringList(goods.getApplicableShopIds()));
+        mapper.insertGoods(row);
+        for (GoodsSku sku : goods.getSkus()) {
+            GoodsSkuPO child = new GoodsSkuPO();
+            child.setTenantId(tenant);
+            child.setSpuId(row.getId());
+            child.setSkuCode(sku.getSkuCode());
+            child.setSkuName(sku.getSkuName());
+            child.setSalePriceCent(sku.getSalePriceCent());
+            child.setStockMode(sku.getStockMode());
+            mapper.insertSku(child);
+        }
+        return row.getId();
+    }
+
+    /**
+     * 根据商品行和所属规格行还原商品聚合。
+     *
+     * @param row 当前租户的商品持久化记录
+     * @return 含规格的商品聚合
+     */
+    private GoodsSpu goods(GoodsSpuPO row) {
+        List<GoodsSku> skus = mapper.skus(tenant, row.getId()).stream().map(MybatisRepositories::sku).collect(Collectors.collectingAndThen(Collectors.toList(), java.util.Collections::unmodifiableList));
+        return GoodsSpu.restore(
+                row.getId(), row.getTenantId(), row.getSpuCode(),
+                row.getSpuName(), row.getProductKind(), row.getCategoryId(),
+                readStringList(row.getImageUrls()), readStringList(row.getApplicableShopIds()), row.getReviewState(),
+                row.getReviewNote(), row.getIsVisible(), row.getIsOnSale(),
+                row.getCreatedBy(), row.getCreatedTime(), row.getUpdatedBy(),
+                row.getUpdatedTime(), row.getDeleted(), skus);
+    }
+
+    /**
+     * 写入订单和成交明细，给明细关联生成后的订单主键。
+     *
+     * @param order 待保存的订单聚合
+     * @return 数据库生成的订单主键
+     */
+    private Long insertOrder(TradeOrder order) {
+        TradeOrderPO row = new TradeOrderPO();
+        row.setTenantId(tenant);
+        row.setOrderNo(order.getOrderNo());
+        row.setShopId(order.getShopId());
+        row.setGrossAmountCent(order.getGrossAmountCent());
+        row.setOrderKind(order.getOrderKind());
+        row.setFulfillmentMode(order.getFulfillmentMode());
+        row.setOrderState(order.getOrderState());
+        row.setFulfillmentState(order.getFulfillmentState());
+        row.setRefundState(order.getRefundState());
+        mapper.insertOrder(row);
+        for (TradeOrderItem line : order.getItems()) {
+            TradeOrderItemPO child = new TradeOrderItemPO();
+            child.setTenantId(tenant);
+            child.setOrderId(row.getId());
+            child.setLineNo(line.getLineNo());
+            child.setSkuId(line.getSkuId());
+            child.setProductNameSnapshot(line.getProductNameSnapshot());
+            child.setSkuNameSnapshot(line.getSkuNameSnapshot());
+            child.setQuantity(line.getQuantity());
+            child.setUnitPriceCent(line.getUnitPriceCent());
+            mapper.insertItem(child);
+        }
+        return row.getId();
+    }
+
+    /**
+     * 根据订单行及其明细行还原订单聚合。
+     *
+     * @param row 当前租户的订单持久化记录
+     * @return 含成交明细的订单聚合
+     */
+    private TradeOrder order(TradeOrderPO row) {
+        List<TradeOrderItem> items = mapper.items(tenant, row.getId()).stream().map(MybatisRepositories::line).collect(Collectors.collectingAndThen(Collectors.toList(), java.util.Collections::unmodifiableList));
+        return TradeOrder.restore(
+                row.getId(), row.getTenantId(), row.getOrderNo(),
+                row.getOrderKind(), row.getFulfillmentMode(), row.getShopId(),
+                row.getBuyerId(), row.getOrderState(), row.getFulfillmentState(),
+                row.getRefundState(), row.getPlacedTime(), row.getPaidTime(),
+                row.getGrossAmountCent(), row.getMerchantDiscountCent(), row.getPaidAmountCent(),
+                row.getCreatedBy(), row.getCreatedTime(), row.getUpdatedBy(),
+                row.getUpdatedTime(), row.getDeleted(), items);
+    }
+
+    /**
+     * 在当前租户会话内读写商品聚合和可售规格。
+     */
     private final class GoodsStore implements GoodsSpuRepository {
         /** 按当前租户筛选主表并装配每个匹配聚合的子项。 */
         @Override
@@ -93,7 +298,7 @@ public class MybatisRepositories implements TradeSession {
          * <p>满足 <code>Objects.nonNull(goods.id())</code> 时抛出 <code>UnsupportedOperationException</code>。 此实现调用 <code>goods.id()</code>。</p>
          *
          * @param goods 传给 <code>goods.id()</code>
-         * @return 此操作产生的<code>GoodsSpu</code>结果
+         * @return 实际返回<code>findById(insertGoods(goods)).orElseThrow(NoSuchElementException::new)</code>
          */
         @Override
         public GoodsSpu save(GoodsSpu goods) {
@@ -121,7 +326,7 @@ public class MybatisRepositories implements TradeSession {
          *
          * <p>此实现调用 <code>required(mapper.offer(tenant, shopId, skuCode))</code>。</p>
          *
-         * @param shopId 门店主键
+         * @param shopId  门店主键
          * @param skuCode 租户内 SKU 编号
          * @return 实际返回<code>required(mapper.offer(tenant, shopId, skuCode))</code>
          */
@@ -131,7 +336,9 @@ public class MybatisRepositories implements TradeSession {
         }
     }
 
-    /** \u5728\u5f53\u524d\u79df\u6237\u4f1a\u8bdd\u5185\u8bfb\u5199\u8ba2\u5355\u805a\u5408\u53ca\u5176\u660e\u7ec6\u3002 */
+    /**
+     * 在当前租户会话内读写订单聚合及其明细。
+     */
     private final class OrderStore implements TradeOrderRepository {
         /** 按当前租户筛选主表并装配每个匹配聚合的子项。 */
         @Override
@@ -165,7 +372,7 @@ public class MybatisRepositories implements TradeSession {
          * <p>满足 <code>Objects.nonNull(order.id())</code> 时抛出 <code>UnsupportedOperationException</code>。 此实现调用 <code>order.id()</code>。</p>
          *
          * @param order 传给 <code>order.id()</code>
-         * @return 此操作产生的<code>TradeOrder</code>结果
+         * @return 实际返回<code>findById(insertOrder(order)).orElseThrow(NoSuchElementException::new)</code>
          */
         @Override
         public TradeOrder save(TradeOrder order) {
@@ -192,7 +399,7 @@ public class MybatisRepositories implements TradeSession {
          * 通过<code>row.setTenantId(tenant)</code>、<code>row.setId(order.id())</code>处理当前调用。
          *
          * @param order 传给 <code>row.setId(order.id())</code>
-         * @return 此操作产生的<code>TradeOrder</code>结果
+         * @return 实际返回<code>findById(order.id()).orElseThrow(NoSuchElementException::new)</code>
          */
         @Override
         public TradeOrder updateById(TradeOrder order) {
@@ -222,192 +429,5 @@ public class MybatisRepositories implements TradeSession {
         public TradeOrder findByOrderNo(String code) {
             return order(required(mapper.order(tenant, code)));
         }
-    }
-
-    /**
-     * \u4e3a\u5f53\u524d\u79df\u6237\u5199\u5165\u5546\u54c1\u53ca\u5176\u89c4\u683c\u3002
-     * @param goods \u5f85\u4fdd\u5b58\u7684\u5546\u54c1\u805a\u5408
-     * @return \u6570\u636e\u5e93\u751f\u6210\u7684\u5546\u54c1\u4e3b\u952e
-     */
-    private Long insertGoods(GoodsSpu goods) {
-        GoodsSpuPO row = new GoodsSpuPO();
-        row.setTenantId(tenant);
-        row.setSpuCode(goods.getSpuCode());
-        row.setSpuName(goods.getSpuName());
-        row.setProductKind(goods.getProductKind());
-        row.setReviewState(goods.getReviewState());
-        row.setIsVisible(goods.getIsVisible());
-        row.setIsOnSale(goods.getIsOnSale());
-        row.setApplicableShopIds(writeStringList(goods.getApplicableShopIds()));
-        mapper.insertGoods(row);
-        for (GoodsSku sku : goods.getSkus()) {
-            GoodsSkuPO child = new GoodsSkuPO();
-            child.setTenantId(tenant);
-            child.setSpuId(row.getId());
-            child.setSkuCode(sku.getSkuCode());
-            child.setSkuName(sku.getSkuName());
-            child.setSalePriceCent(sku.getSalePriceCent());
-            child.setStockMode(sku.getStockMode());
-            mapper.insertSku(child);
-        }
-        return row.getId();
-    }
-
-    /**
-     * \u6839\u636e\u5546\u54c1\u884c\u548c\u6240\u5c5e\u89c4\u683c\u884c\u8fd8\u539f\u5546\u54c1\u805a\u5408\u3002
-     * @param row \u5f53\u524d\u79df\u6237\u7684\u5546\u54c1\u6301\u4e45\u5316\u8bb0\u5f55
-     * @return \u542b\u89c4\u683c\u7684\u5546\u54c1\u805a\u5408
-     */
-    private GoodsSpu goods(GoodsSpuPO row) {
-        List<GoodsSku> skus = mapper.skus(tenant, row.getId()).stream().map(MybatisRepositories::sku).collect(Collectors.toList());
-        return GoodsSpu.restore(
-                row.getId(), row.getTenantId(), row.getSpuCode(),
-                row.getSpuName(), row.getProductKind(), row.getCategoryId(),
-                readStringList(row.getImageUrls()), readStringList(row.getApplicableShopIds()), row.getReviewState(),
-                row.getReviewNote(), row.getIsVisible(), row.getIsOnSale(),
-                row.getCreatedBy(), row.getCreatedTime(), row.getUpdatedBy(),
-                row.getUpdatedTime(), row.getDeleted(), skus);
-    }
-
-    /**
-     * \u5c06\u5546\u54c1\u89c4\u683c\u6301\u4e45\u5316\u884c\u6620\u5c04\u4e3a\u9886\u57df\u5bf9\u8c61\u3002
-     * @param row \u5546\u54c1\u89c4\u683c\u6301\u4e45\u5316\u8bb0\u5f55
-     * @return \u5546\u54c1\u89c4\u683c\u9886\u57df\u5bf9\u8c61
-     */
-    private static GoodsSku sku(GoodsSkuPO row) {
-        return GoodsSku.builder()
-                .id(row.getId())
-                .tenantId(row.getTenantId())
-                .spuId(row.getSpuId())
-                .skuCode(row.getSkuCode())
-                .skuName(row.getSkuName())
-                .salePriceCent(row.getSalePriceCent())
-                .listPriceCent(row.getListPriceCent())
-                .stockMode(row.getStockMode())
-                .stockLimit(row.getStockLimit())
-                .createdBy(row.getCreatedBy())
-                .createdTime(row.getCreatedTime())
-                .updatedBy(row.getUpdatedBy())
-                .updatedTime(row.getUpdatedTime())
-                .deleted(row.getDeleted())
-                .build();
-    }
-
-    /**
-     * \u5199\u5165\u8ba2\u5355\u548c\u6210\u4ea4\u660e\u7ec6\uff0c\u7ed9\u660e\u7ec6\u5173\u8054\u751f\u6210\u540e\u7684\u8ba2\u5355\u4e3b\u952e\u3002
-     * @param order \u5f85\u4fdd\u5b58\u7684\u8ba2\u5355\u805a\u5408
-     * @return \u6570\u636e\u5e93\u751f\u6210\u7684\u8ba2\u5355\u4e3b\u952e
-     */
-    private Long insertOrder(TradeOrder order) {
-        TradeOrderPO row = new TradeOrderPO();
-        row.setTenantId(tenant);
-        row.setOrderNo(order.getOrderNo());
-        row.setShopId(order.getShopId());
-        row.setGrossAmountCent(order.getGrossAmountCent());
-        row.setOrderKind(order.getOrderKind());
-        row.setFulfillmentMode(order.getFulfillmentMode());
-        row.setOrderState(order.getOrderState());
-        row.setFulfillmentState(order.getFulfillmentState());
-        row.setRefundState(order.getRefundState());
-        mapper.insertOrder(row);
-        for (TradeOrderItem line : order.getItems()) {
-            TradeOrderItemPO child = new TradeOrderItemPO();
-            child.setTenantId(tenant);
-            child.setOrderId(row.getId());
-            child.setLineNo(line.getLineNo());
-            child.setSkuId(line.getSkuId());
-            child.setProductNameSnapshot(line.getProductNameSnapshot());
-            child.setSkuNameSnapshot(line.getSkuNameSnapshot());
-            child.setQuantity(line.getQuantity());
-            child.setUnitPriceCent(line.getUnitPriceCent());
-            mapper.insertItem(child);
-        }
-        return row.getId();
-    }
-
-    /**
-     * \u6839\u636e\u8ba2\u5355\u884c\u53ca\u5176\u660e\u7ec6\u884c\u8fd8\u539f\u8ba2\u5355\u805a\u5408\u3002
-     * @param row \u5f53\u524d\u79df\u6237\u7684\u8ba2\u5355\u6301\u4e45\u5316\u8bb0\u5f55
-     * @return \u542b\u6210\u4ea4\u660e\u7ec6\u7684\u8ba2\u5355\u805a\u5408
-     */
-    private TradeOrder order(TradeOrderPO row) {
-        List<TradeOrderItem> items = mapper.items(tenant, row.getId()).stream().map(MybatisRepositories::line).collect(Collectors.toList());
-        return TradeOrder.restore(
-                row.getId(), row.getTenantId(), row.getOrderNo(),
-                row.getOrderKind(), row.getFulfillmentMode(), row.getShopId(),
-                row.getBuyerId(), row.getOrderState(), row.getFulfillmentState(),
-                row.getRefundState(), row.getPlacedTime(), row.getPaidTime(),
-                row.getGrossAmountCent(), row.getMerchantDiscountCent(), row.getPaidAmountCent(),
-                row.getCreatedBy(), row.getCreatedTime(), row.getUpdatedBy(),
-                row.getUpdatedTime(), row.getDeleted(), items);
-    }
-
-    /**
-     * \u5c06\u6210\u4ea4\u660e\u7ec6\u6301\u4e45\u5316\u884c\u6620\u5c04\u4e3a\u8ba2\u5355\u660e\u7ec6\u9886\u57df\u5bf9\u8c61\u3002
-     * @param row \u6210\u4ea4\u660e\u7ec6\u6301\u4e45\u5316\u8bb0\u5f55
-     * @return \u8ba2\u5355\u660e\u7ec6\u9886\u57df\u5bf9\u8c61
-     */
-    private static TradeOrderItem line(TradeOrderItemPO row) {
-        return TradeOrderItem.builder()
-                .id(row.getId())
-                .tenantId(row.getTenantId())
-                .orderId(row.getOrderId())
-                .lineNo(row.getLineNo())
-                .skuId(row.getSkuId())
-                .productNameSnapshot(row.getProductNameSnapshot())
-                .skuNameSnapshot(row.getSkuNameSnapshot())
-                .quantity(row.getQuantity())
-                .unitPriceCent(row.getUnitPriceCent())
-                .createdBy(row.getCreatedBy())
-                .createdTime(row.getCreatedTime())
-                .updatedBy(row.getUpdatedBy())
-                .updatedTime(row.getUpdatedTime())
-                .deleted(row.getDeleted())
-                .build();
-    }
-
-    /**
-     * \u5c06\u5546\u54c1\u5b57\u7b26\u4e32\u5217\u8868\u5199\u6210\u6570\u636e\u5e93 JSON \u6570\u7ec4\u3002
-     * @param shopIds \u8981\u4fdd\u5b58\u7684\u5b57\u7b26\u4e32\u5217\u8868\uff0c\u53ef\u4ee5\u4e3a\u7a7a\u5f15\u7528
-     * @return JSON \u6570\u7ec4\uff0c\u7a7a\u5f15\u7528\u4fdd\u7559\u4e3a\u7a7a
-     * @throws IllegalStateException \u65e0\u6cd5\u5c06\u5217\u8868\u5e8f\u5217\u5316\u4e3a JSON
-     */
-    private static String writeStringList(List<String> shopIds) {
-        if (Objects.isNull(shopIds)) {
-            return null;
-        }
-        try {
-            return JSON.writeValueAsString(shopIds);
-        } catch (JsonProcessingException failure) {
-            throw new IllegalStateException("无法写入字符串数组", failure);
-        }
-    }
-
-    /**
-     * \u8bfb\u53d6\u5546\u54c1 JSON \u6570\u7ec4\u5e76\u8fd4\u56de\u4e0d\u53ef\u53d8\u5217\u8868\u3002
-     * @param shopIds \u6570\u636e\u5e93\u4e2d\u7684 JSON \u6570\u7ec4\uff0c\u53ef\u4ee5\u4e3a\u7a7a\u5f15\u7528
-     * @return \u89e3\u6790\u540e\u7684\u5217\u8868\uff0c\u7a7a\u5f15\u7528\u4fdd\u7559\u4e3a\u7a7a
-     * @throws IllegalStateException \u65e0\u6cd5\u5c06 JSON \u89e3\u6790\u4e3a\u5b57\u7b26\u4e32\u5217\u8868
-     */
-    private static List<String> readStringList(String shopIds) {
-        if (Objects.isNull(shopIds)) {
-            return null;
-        }
-        try {
-            return Collections.unmodifiableList(new ArrayList<>(JSON.readValue(shopIds, STRING_LIST)));
-        } catch (JsonProcessingException failure) {
-            throw new IllegalStateException("无法读取字符串数组", failure);
-        }
-    }
-
-    /**
-     * \u5c06\u6570\u636e\u5e93\u67e5\u8be2\u4e0d\u5230\u8bb0\u5f55\u7edf\u4e00\u8868\u793a\u4e3a\u7f3a\u5931\u4e1a\u52a1\u5bf9\u8c61\u3002
-     * @param <T> \u67e5\u8be2\u7ed3\u679c\u7c7b\u578b
-     * @param value \u6570\u636e\u5e93\u67e5\u8be2\u7ed3\u679c
-     * @return \u67e5\u8be2\u5230\u7684\u4e1a\u52a1\u5bf9\u8c61
-     * @throws NoSuchElementException \u67e5\u8be2\u7ed3\u679c\u4e3a\u7a7a
-     */
-    private static <T> T required(T value) {
-        return Optional.ofNullable(value).orElseThrow(() -> new NoSuchElementException("记录不存在或规格在此门店不可售"));
     }
 }

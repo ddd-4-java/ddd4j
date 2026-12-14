@@ -1,15 +1,18 @@
 package io.ddd4j.dropwizard;
 
-import org.junit.jupiter.api.Test;
-
 import javax.el.ExpressionFactory;
+import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** \u9a8c\u8bc1 <code>ElRuntime</code> \u5728 <code>expressionFactory</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>ElRuntime</code> 在 <code>expressionFactory</code> 等场景中的行为。
+ */
 class ElRuntimeTest {
 
-    /** \u9a8c\u8bc1<code>ExpressionFactory.newInstance()</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>ExpressionFactory.newInstance()</code>非空。
+     */
     @Test
     void expressionFactoryShouldLoadFromCurrentPlatform() {
         assertThat(ExpressionFactory.newInstance()).isNotNull();

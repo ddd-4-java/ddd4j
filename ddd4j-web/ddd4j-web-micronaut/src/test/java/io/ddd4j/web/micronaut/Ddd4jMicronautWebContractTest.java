@@ -14,6 +14,7 @@
  */
 package io.ddd4j.web.micronaut;
 
+import java.util.Objects;
 import io.ddd4j.core.util.I18nKit;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -179,7 +180,7 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
                 for (Map.Entry<String, String> entry : headers.entrySet()) {
                     conn.setRequestProperty(entry.getKey(), entry.getValue());
                 }
-                if (body != null) {
+                if (Objects.nonNull(body)) {
                     conn.setDoOutput(true);
                     conn.setRequestProperty("Content-Type", "application/json");
                     try (OutputStream os = conn.getOutputStream()) {

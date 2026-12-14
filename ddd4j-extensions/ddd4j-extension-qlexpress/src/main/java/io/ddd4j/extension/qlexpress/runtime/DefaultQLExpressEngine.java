@@ -27,12 +27,7 @@ import io.ddd4j.extension.qlexpress.model.QLExpressExecutionResult;
 import io.ddd4j.extension.qlexpress.model.QLExpressValidationResult;
 import io.ddd4j.kit.lang.StrKit;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 基于 Runner 快照的默认表达式引擎。
@@ -41,22 +36,33 @@ import java.util.Set;
  */
 public final class DefaultQLExpressEngine implements QLExpressEngine {
 
-    /** \u4fdd\u62a4\u81ea\u5b9a\u4e49\u51fd\u6570\u6ce8\u518c\u548c\u6267\u884c\u5668\u66ff\u6362\u7684\u9501\u3002 */
+    /**
+     * 保护自定义函数注册和执行器替换的锁。
+     */
     private final Object functionLock = new Object();
-    /** \u6bcf\u6b21\u6784\u9020\u539f\u751f\u8868\u8fbe\u5f0f\u6267\u884c\u5668\u65f6\u4f7f\u7528\u7684\u521d\u59cb\u5316\u914d\u7f6e\u3002 */
+    /**
+     * 每次构造原生表达式执行器时使用的初始化配置。
+     */
     private final InitOptions initOptions;
-    /** \u8c03\u7528\u6267\u884c\u5165\u53e3\u672a\u63d0\u4f9b\u81ea\u5b9a\u4e49\u914d\u7f6e\u65f6\u4f7f\u7528\u7684\u9009\u9879\u3002 */
+    /**
+     * 调用执行入口未提供自定义配置时使用的选项。
+     */
     private final QLExpressExecutionOptions defaultExecutionOptions;
-    /** \u6309\u540d\u79f0\u7ba1\u7406\u5e76\u88c5\u914d\u5230\u539f\u751f\u6267\u884c\u5668\u7684\u8868\u8fbe\u5f0f\u51fd\u6570\u3002 */
+    /**
+     * 按名称管理并装配到原生执行器的表达式函数。
+     */
     private final Map<String, NamedQLFunction> functions;
-    /** \u5f53\u524d\u53d1\u5e03\u7ed9\u8868\u8fbe\u5f0f\u8c03\u7528\u4f7f\u7528\u7684\u539f\u751f\u6267\u884c\u5668\u3002 */
+    /**
+     * 当前发布给表达式调用使用的原生执行器。
+     */
     private volatile Express4Runner runner;
 
     /**
-     * \u6839\u636e\u521d\u59cb\u5316\u9009\u9879\u548c\u51fd\u6570\u5feb\u7167\u521b\u5efa\u8868\u8fbe\u5f0f\u5f15\u64ce\u3002
-     * @param initOptions \u5f15\u64ce\u521d\u59cb\u5316\u9009\u9879
-     * @param defaultExecutionOptions \u9ed8\u8ba4\u6267\u884c\u9009\u9879
-     * @param initialFunctions \u521d\u59cb\u51fd\u6570\u96c6\u5408
+     * 根据初始化选项和函数快照创建表达式引擎。
+     *
+     * @param initOptions             引擎初始化选项
+     * @param defaultExecutionOptions 默认执行选项
+     * @param initialFunctions        初始函数集合
      */
     public DefaultQLExpressEngine(InitOptions initOptions,
                                   QLExpressExecutionOptions defaultExecutionOptions,
@@ -72,9 +78,10 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
     }
 
     /**
-     * \u68c0\u67e5\u51fd\u6570\u975e\u7a7a\u4e14\u5b58\u5728\u53ef\u6ce8\u518c\u7684\u540d\u79f0\u3002
-     * @param function \u5f85\u6ce8\u518c\u7684\u5177\u540d\u51fd\u6570
-     * @return \u6821\u9a8c\u901a\u8fc7\u7684\u51fd\u6570\u5bf9\u8c61
+     * 检查函数非空且存在可注册的名称。
+     *
+     * @param function 待注册的具名函数
+     * @return 校验通过的函数对象
      */
     private static NamedQLFunction requireFunction(NamedQLFunction function) {
         NamedQLFunction checked = Objects.requireNonNull(function, "function 不能为空");
@@ -83,9 +90,10 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
     }
 
     /**
-     * \u8981\u6c42\u6ce8\u518c\u540d\u79f0\u542b\u975e\u7a7a\u767d\u5b57\u7b26\u3002
-     * @param functionName \u5019\u9009\u7684\u51fd\u6570\u540d\u79f0
-     * @throws IllegalArgumentException \u540d\u79f0\u4e3a\u7a7a\u6216\u4ec5\u5305\u542b\u7a7a\u767d
+     * 要求注册名称含非空白字符。
+     *
+     * @param functionName 候选的函数名称
+     * @throws IllegalArgumentException 名称为空或仅包含空白
      */
     private static void requireFunctionName(String functionName) {
         if (!StrKit.hasText(functionName)) {
@@ -94,9 +102,10 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
     }
 
     /**
-     * \u8981\u6c42\u8c03\u7528\u65b9\u63d0\u4f9b\u975e\u7a7a\u767d\u7684\u8868\u8fbe\u5f0f\u5185\u5bb9\u3002
-     * @param expression \u5f85\u6821\u9a8c\u7684\u8868\u8fbe\u5f0f
-     * @throws IllegalArgumentException \u8868\u8fbe\u5f0f\u4e3a\u7a7a\u6216\u4ec5\u5305\u542b\u7a7a\u767d
+     * 要求调用方提供非空白的表达式内容。
+     *
+     * @param expression 待校验的表达式
+     * @throws IllegalArgumentException 表达式为空或仅包含空白
      */
     private static void requireExpression(String expression) {
         if (!StrKit.hasText(expression)) {
@@ -110,7 +119,7 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
      * <p>此实现调用 <code>execute(expression, context, defaultExecutionOptions)</code>。</p>
      *
      * @param expression 表达式
-     * @param context 输入上下文
+     * @param context    输入上下文
      * @return 实际返回<code>execute(expression, context, defaultExecutionOptions)</code>
      */
     @Override
@@ -124,8 +133,8 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
      * <p>此实现调用 <code>requireExpression(expression)</code>。</p>
      *
      * @param expression 表达式
-     * @param context 输入上下文
-     * @param options 执行选项
+     * @param context    输入上下文
+     * @param options    执行选项
      * @return 实际返回<code>result.getResult()</code>
      */
     @Override
@@ -146,9 +155,9 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
      *
      * <p>此实现调用 <code>execute(expression, context, defaultExecutionOptions, resultType)</code>。</p>
      *
-     * @param <T> 结果类型
+     * @param <T>        结果类型
      * @param expression 表达式
-     * @param context 输入上下文
+     * @param context    输入上下文
      * @param resultType 目标类型
      * @return 实际返回<code>execute(expression, context, defaultExecutionOptions, resultType)</code>
      */
@@ -162,10 +171,10 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
      *
      * <p>此实现调用 <code>execute(expression, context, options)</code>。</p>
      *
-     * @param <T> 结果类型
+     * @param <T>        结果类型
      * @param expression 表达式
-     * @param context 输入上下文
-     * @param options 执行选项
+     * @param context    输入上下文
+     * @param options    执行选项
      * @param resultType 目标类型
      * @return 根据执行路径返回<code>null</code>、<code>checkedResultType.cast(value)</code>
      */
@@ -190,7 +199,7 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
      * <p>此实现调用 <code>executeSafely(expression, context, defaultExecutionOptions)</code>。</p>
      *
      * @param expression 表达式
-     * @param context 输入上下文
+     * @param context    输入上下文
      * @return 实际返回<code>executeSafely(expression, context, defaultExecutionOptions)</code>
      */
     @Override
@@ -204,8 +213,8 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
      * <p>此实现调用 <code>System.nanoTime()</code>。</p>
      *
      * @param expression 表达式
-     * @param context 输入上下文
-     * @param options 执行选项
+     * @param context    输入上下文
+     * @param options    执行选项
      * @return 实际返回<code>QLExpressExecutionResult.success(value, System.nanoTime() - startedAt)</code>
      */
     @Override
@@ -338,8 +347,9 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
     }
 
     /**
-     * \u5e94\u7528\u521d\u59cb\u5316\u9009\u9879\u5e76\u628a\u5f53\u524d\u767b\u8bb0\u7684\u51fd\u6570\u5b89\u88c5\u5230\u65b0\u7684\u539f\u751f\u6267\u884c\u5668\u3002
-     * @return \u521d\u59cb\u5316\u5e76\u5b8c\u6210\u51fd\u6570\u6ce8\u518c\u7684\u8868\u8fbe\u5f0f\u6267\u884c\u5668
+     * 应用初始化选项并把当前登记的函数安装到新的原生执行器。
+     *
+     * @return 初始化并完成函数注册的表达式执行器
      */
     private Express4Runner createRunner() {
         Express4Runner newRunner = new Express4Runner(initOptions);

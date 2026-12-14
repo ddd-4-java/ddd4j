@@ -15,13 +15,14 @@
 package io.ddd4j.cache;
 
 import io.ddd4j.cache.CacheKit.LocalCacheType;
+import io.ddd4j.core.cache.Cache;
 import io.ddd4j.core.cache.CacheStats;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,23 +35,31 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class CacheKitTest {
 
-    /** \u6d4b\u8bd5\u671f\u95f4\u6ce8\u518c\u53ca\u6e05\u7406\u7684\u4e1a\u52a1\u7f13\u5b58\u540d\u79f0\u3002 */
+    /**
+     * 测试期间注册及清理的业务缓存名称。
+     */
     private static final String BIZ = "cache-kit-test";
 
-    /** \u6e05\u7406\u540c\u540d\u7f13\u5b58\u5e76\u628a\u672c\u5730\u7f13\u5b58\u5b9e\u73b0\u6062\u590d\u4e3a Caffeine\u3002 */
+    /**
+     * 清理同名缓存并把本地缓存实现恢复为 Caffeine。
+     */
     @BeforeEach
     void setUp() {
         CacheKit.unregister(BIZ);
         CacheKit.setDefaultType(LocalCacheType.CAFFEINE);
     }
 
-    /** \u6ce8\u9500\u5f53\u524d\u7528\u4f8b\u4f7f\u7528\u7684\u4e1a\u52a1\u7f13\u5b58\u3002 */
+    /**
+     * 注销当前用例使用的业务缓存。
+     */
     @AfterEach
     void tearDown() {
         CacheKit.unregister(BIZ);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getCacheNames()</code> \u5305\u542b <code>BIZ</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.getCacheNames()</code> 包含 <code>BIZ</code>。
+     */
     @Test
     void build_shouldCreateLocalCache() {
         CacheKit.build(BIZ, 300);
@@ -58,7 +67,9 @@ class CacheKitTest {
         assertThat(CacheKit.getCacheNames()).contains(BIZ);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getCache(BIZ)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>CacheKit.getCache(BIZ)</code>非空。
+     */
     @Test
     void build_withBuilder_shouldCreateLocalCache() {
         CacheKit.build(BIZ, b -> b.maximumSize(10).expireAfterWriteSeconds(60));
@@ -66,7 +77,9 @@ class CacheKitTest {
         assertThat(CacheKit.getCache(BIZ)).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getCache(BIZ)</code>\u975e\u7a7a\uff0c<code>CacheKit.getCacheNames()</code> \u5305\u542b <code>BIZ</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.getCache(BIZ)</code>非空，<code>CacheKit.getCacheNames()</code> 包含 <code>BIZ</code>。
+     */
     @Test
     void build_withGuavaType_shouldCreateGuavaCache() {
         CacheKit.build(BIZ, b -> b.maximumSize(10), LocalCacheType.GUAVA);
@@ -75,7 +88,9 @@ class CacheKitTest {
         assertThat(CacheKit.getCacheNames()).contains(BIZ);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getCache(BIZ)</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>CacheKit.getCache(BIZ)</code>非空。
+     */
     @Test
     void build_withHutoolType_shouldCreateHutoolCache() {
         CacheKit.build(BIZ, b -> b.maximumSize(10), LocalCacheType.HUTOOL);
@@ -83,7 +98,9 @@ class CacheKitTest {
         assertThat(CacheKit.getCache(BIZ)).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>(String) CacheKit.get(BIZ, "k1")</code> \u7b49\u4e8e <code>"v1"</code>\u3002 */
+    /**
+     * 验证<code>(String) CacheKit.get(BIZ, "k1")</code> 等于 <code>"v1"</code>。
+     */
     @Test
     void putAndGet_shouldStoreAndRetrieveValue() {
         CacheKit.build(BIZ, 300);
@@ -92,7 +109,9 @@ class CacheKitTest {
         assertThat((String) CacheKit.get(BIZ, "k1")).isEqualTo("v1");
     }
 
-    /** \u9a8c\u8bc1<code>(Object) CacheKit.get(BIZ, "missing")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>(Object) CacheKit.get(BIZ, "missing")</code>为空。
+     */
     @Test
     void get_shouldReturnNullForMissingKey() {
         CacheKit.build(BIZ, 300);
@@ -100,13 +119,17 @@ class CacheKitTest {
         assertThat((Object) CacheKit.get(BIZ, "missing")).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>(Object) CacheKit.get("non-existent-biz", "k")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>(Object) CacheKit.get("non-existent-biz", "k")</code>为空。
+     */
     @Test
     void get_shouldReturnNullWhenBizNotRegistered() {
         assertThat((Object) CacheKit.get("non-existent-biz", "k")).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>value</code> \u7b49\u4e8e <code>"loaded"</code>\uff0c<code>loadCount.get()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>value</code> 等于 <code>"loaded"</code>，<code>loadCount.get()</code> 等于 <code>1</code>。
+     */
     @Test
     void getWithLoader_shouldLoadOnMiss() {
         CacheKit.build(BIZ, 300);
@@ -128,7 +151,9 @@ class CacheKitTest {
         assertThat(loadCount.get()).isEqualTo(1);
     }
 
-    /** \u9a8c\u8bc1<code>(Object) CacheKit.get(BIZ, "k1")</code>\u4e3a\u7a7a\uff0c<code>(String) CacheKit.get(BIZ, "k2")</code> \u7b49\u4e8e <code>"v2"</code>\u3002 */
+    /**
+     * 验证<code>(Object) CacheKit.get(BIZ, "k1")</code>为空，<code>(String) CacheKit.get(BIZ, "k2")</code> 等于 <code>"v2"</code>。
+     */
     @Test
     void invalidate_shouldRemoveSingleKey() {
         CacheKit.build(BIZ, 300);
@@ -141,7 +166,9 @@ class CacheKitTest {
         assertThat((String) CacheKit.get(BIZ, "k2")).isEqualTo("v2");
     }
 
-    /** \u9a8c\u8bc1<code>(Object) CacheKit.get(BIZ, "k1")</code>\u4e3a\u7a7a\uff0c<code>(Object) CacheKit.get(BIZ, "k2")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>(Object) CacheKit.get(BIZ, "k1")</code>为空，<code>(Object) CacheKit.get(BIZ, "k2")</code>为空。
+     */
     @Test
     void invalidateAll_shouldClearAllKeys() {
         CacheKit.build(BIZ, 300);
@@ -154,7 +181,9 @@ class CacheKitTest {
         assertThat((Object) CacheKit.get(BIZ, "k2")).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.exists(BIZ, "k1")</code>\u4e3a\u771f\uff0c<code>CacheKit.exists(BIZ, "missing")</code>\u4e3a\u5047\uff0c<code>CacheKit.exists("non-existent-biz", "k1")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>CacheKit.exists(BIZ, "k1")</code>为真，<code>CacheKit.exists(BIZ, "missing")</code>为假，<code>CacheKit.exists("non-existent-biz", "k1")</code>为假。
+     */
     @Test
     void exists_shouldReportPresence() {
         CacheKit.build(BIZ, 300);
@@ -165,7 +194,9 @@ class CacheKitTest {
         assertThat(CacheKit.exists("non-existent-biz", "k1")).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>stats</code>\u975e\u7a7a\uff0c<code>stats.hitCount()</code> \u5927\u4e8e\u6216\u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>stats</code>非空，<code>stats.hitCount()</code> 大于或等于 <code>1</code>。
+     */
     @Test
     void getStats_shouldReturnNonNullWhenRecordStatsEnabled() {
         CacheKit.build(BIZ, b -> b.maximumSize(10).recordStats(true));
@@ -178,7 +209,9 @@ class CacheKitTest {
         assertThat(stats.hitCount()).isGreaterThanOrEqualTo(1);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getCacheNames()</code> \u5305\u542b <code>BIZ</code>\uff0c<code>CacheKit.getCache(BIZ)</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>cache</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.getCacheNames()</code> 包含 <code>BIZ</code>，<code>CacheKit.getCache(BIZ)</code> 指向同一实例 <code>cache</code>。
+     */
     @Test
     void register_shouldRegisterExternalCache() {
         Map<String, Object> store = new HashMap<>();
@@ -190,21 +223,27 @@ class CacheKitTest {
         assertThat(CacheKit.getCache(BIZ)).isSameAs(cache);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.register(null, new InMemoryCache(new HashMap&lt;&gt;()))</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.register(null, new InMemoryCache(new HashMap&lt;&gt;()))</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void register_shouldRejectNullBiz() {
         assertThatThrownBy(() -> CacheKit.register(null, new InMemoryCache(new HashMap<>())))
                 .isInstanceOf(NullPointerException.class);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.register(BIZ, null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.register(BIZ, null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void register_shouldRejectNullCache() {
         assertThatThrownBy(() -> CacheKit.register(BIZ, null))
                 .isInstanceOf(NullPointerException.class);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getCacheNames()</code> \u5305\u542b <code>BIZ</code>\uff0c<code>CacheKit.getCacheNames()</code> \u4e0d\u5305\u542b <code>BIZ</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.getCacheNames()</code> 包含 <code>BIZ</code>，<code>CacheKit.getCacheNames()</code> 不包含 <code>BIZ</code>。
+     */
     @Test
     void unregister_shouldRemoveCache() {
         CacheKit.build(BIZ, 300);
@@ -215,7 +254,9 @@ class CacheKitTest {
         assertThat(CacheKit.getCacheNames()).doesNotContain(BIZ);
     }
 
-    /** \u9a8c\u8bc1<code>value</code> \u7b49\u4e8e <code>"auto-k1"</code>\u3002 */
+    /**
+     * 验证<code>value</code> 等于 <code>"auto-k1"</code>。
+     */
     @Test
     void buildWithLoader_shouldAutoLoadOnGet() {
         CacheKit.buildWithLoader(BIZ, key -> "auto-" + key,
@@ -226,7 +267,9 @@ class CacheKitTest {
         assertThat(value).isEqualTo("auto-k1");
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.putIfAbsent(BIZ, "k1", "v1")</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.putIfAbsent(BIZ, "k1", "v1")</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void putIfAbsent_shouldRejectWhenCacheNotCasCapable() {
         // Hutool cache does not implement CasCache
@@ -236,12 +279,80 @@ class CacheKitTest {
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
-    /** \u9a8c\u8bc1<code>CacheKit.getDefaultType()</code> \u7b49\u4e8e <code>LocalCacheType.GUAVA</code>\u3002 */
+    /**
+     * 验证<code>CacheKit.getDefaultType()</code> 等于 <code>LocalCacheType.GUAVA</code>。
+     */
     @Test
     void setDefaultType_shouldUpdateDefaultType() {
         CacheKit.setDefaultType(LocalCacheType.GUAVA);
 
         assertThat(CacheKit.getDefaultType()).isEqualTo(LocalCacheType.GUAVA);
+    }
+
+    /**
+     * 验证<code>owners</code> 的大小为 <code>1</code>，<code>CacheKit.getCache(BIZ)</code> 指向同一实例 <code>owners.get(0)</code>。
+     *
+     * @throws Exception 等待并发操作时失败
+     */
+    @Test
+    void concurrentBuildersReturnExactlyOneOwnedRegistration() throws Exception {
+        int clients = 8;
+        CyclicBarrier start = new CyclicBarrier(clients);
+        ExecutorService pool = Executors.newFixedThreadPool(clients);
+        try {
+            List<Future<Cache<String, Object>>> attempts = new ArrayList<>();
+            for (int i = 0; i < clients; i++) {
+                attempts.add(pool.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    return CacheKit.buildLocalIfAbsent(BIZ, 300);
+                }));
+            }
+            List<Cache<String, Object>> owners = new ArrayList<>();
+            for (Future<Cache<String, Object>> attempt : attempts) {
+                Cache<String, Object> owned = attempt.get(10, TimeUnit.SECONDS);
+                if (Objects.nonNull(owned)) {
+                    owners.add(owned);
+                }
+            }
+            assertThat(owners).hasSize(1);
+            assertThat(CacheKit.getCache(BIZ)).isSameAs(owners.get(0));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    /**
+     * 验证<code>CacheKit.buildLocalIfAbsent(BIZ, 300)</code>为空，<code>CacheKit.getCache(BIZ)</code> 指向同一实例 <code>replacement</code>，<code>(Object) CacheKit.get(BIZ, "key")</code> 等于 <code>"external"</code>。
+     */
+    @Test
+    void releasingOldOwnerPreservesReplacementAndItsData() {
+        Cache<String, Object> owned = CacheKit.buildLocalIfAbsent(BIZ, 300);
+        Cache<String, Object> replacement = new InMemoryCache(new HashMap<>());
+        replacement.put("key", "external");
+        CacheKit.register(BIZ, replacement);
+
+        assertThat(CacheKit.buildLocalIfAbsent(BIZ, 300)).isNull();
+        CacheKit.unregisterLocalIfOwned(BIZ, null);
+        CacheKit.unregisterLocalIfOwned(BIZ, owned);
+        assertThat(CacheKit.getCache(BIZ)).isSameAs(replacement);
+        assertThat((Object) CacheKit.get(BIZ, "key")).isEqualTo("external");
+    }
+
+    /**
+     * 验证<code>CacheKit.getCache(BIZ)</code> 指向同一实例 <code>owned</code>，<code>CacheKit.getCache(BIZ)</code> 指向同一实例 <code>loading</code>，<code>CacheKit.buildLocalIfAbsent(BIZ, 300)</code>为空。
+     */
+    @Test
+    void releasingOrdinaryCacheExposesAndBorrowsSameNameLoadingCache() {
+        Cache<String, Object> owned = CacheKit.buildLocalIfAbsent(BIZ, 300);
+        Cache<String, Object> loading = new InMemoryCache(new HashMap<>());
+        CacheKit.registerLoading(BIZ, loading);
+        assertThat(CacheKit.getCache(BIZ)).isSameAs(owned);
+
+        CacheKit.unregisterLocalIfOwned(BIZ, owned);
+        assertThat(CacheKit.getCache(BIZ)).isSameAs(loading);
+        assertThat(CacheKit.buildLocalIfAbsent(BIZ, 300)).isNull();
+        CacheKit.unregisterLocalIfOwned(BIZ, owned);
+        assertThat(CacheKit.getCache(BIZ)).isSameAs(loading);
     }
 
     // ========================= Fixtures =========================
@@ -250,12 +361,15 @@ class CacheKitTest {
      * Minimal in-memory Cache used to test the {@code register()} path.
      */
     static class InMemoryCache implements io.ddd4j.core.cache.Cache<String, Object> {
-        /** \u4fdd\u5b58\u6d4b\u8bd5\u6570\u636e\u7684\u5185\u5b58\u5b58\u50a8\u3002 */
+        /**
+         * 保存测试数据的内存存储。
+         */
         private final Map<String, Object> store;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>InMemoryCache</code> \u5b9e\u4f8b\u3002
-         * @param store \u4fdd\u5b58\u6d4b\u8bd5\u6570\u636e\u7684\u5185\u5b58\u5b58\u50a8
+         * 用给定值初始化 <code>InMemoryCache</code> 实例。
+         *
+         * @param store 保存测试数据的内存存储
          */
         InMemoryCache(Map<String, Object> store) {
             this.store = store;
@@ -279,7 +393,7 @@ class CacheKitTest {
          *
          * <p>测试夹具会调用 <code>store.computeIfAbsent(key, mappingFunction)</code>。</p>
          *
-         * @param key 缓存键
+         * @param key             缓存键
          * @param mappingFunction 值加载函数
          * @return 实际返回<code>store.computeIfAbsent(key, mappingFunction)</code>
          */
@@ -293,7 +407,7 @@ class CacheKitTest {
          *
          * <p>测试夹具会调用 <code>store.put(key, value)</code>。</p>
          *
-         * @param key 缓存键
+         * @param key   缓存键
          * @param value 缓存值
          */
         @Override

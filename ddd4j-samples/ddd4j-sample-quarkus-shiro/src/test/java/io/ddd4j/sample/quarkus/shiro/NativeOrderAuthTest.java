@@ -1,5 +1,7 @@
 package io.ddd4j.sample.quarkus.shiro;
 
+import lombok.extern.slf4j.Slf4j;
+import java.util.Objects;
 import java.util.NoSuchElementException;
 import com.google.common.collect.ImmutableMap;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
@@ -181,6 +183,7 @@ class NativeOrderAuthTest {
      */
     @Provider
     @Priority(999)
+    @Slf4j
     public static class CleanupObserver implements ContainerResponseFilter {
         /**
          * 执行 <code>filter</code>，调用 <code>request.getUriInfo</code>、<code>Thread.currentThread</code>、<code>request.getHeaderString</code>。
@@ -194,7 +197,7 @@ class NativeOrderAuthTest {
             String entered = Thread.currentThread().getName();
             boolean cancellation = "true".equals(request.getHeaderString("X-S03-Hold"));
                         boolean present = java.util.Objects.nonNull(org.apache.shiro.util.ThreadContext.getSubject());
-                        org.slf4j.LoggerFactory.getLogger(CleanupObserver.class).info(
+                        log.info(
                                 "S03 completion {} requestThread={} completionThread={} contextPresent={} failure={}",
                                 path, entered, Thread.currentThread().getName(), present, response.getStatus() >= 500);
                         observed.set(present ? Optional.of("native-context-present") : Optional.empty());

@@ -14,12 +14,7 @@
  */
 package io.ddd4j.core.cqrs.readmodel;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -34,7 +29,9 @@ import java.util.concurrent.ConcurrentMap;
  */
 public class InMemoryProjectionPositionRepository implements ProjectionPositionRepository {
 
-    /** \u6309\u4e8b\u4ef6\u6d41\u6807\u8bc6\u4fdd\u5b58\u6700\u8fd1\u8bfb\u53d6\u4f4d\u7f6e\u7684\u5185\u5b58\u6620\u5c04\u3002 */
+    /**
+     * 按事件流标识保存最近读取位置的内存映射。
+     */
     private final ConcurrentMap<String, ProjectionPosition> store = new ConcurrentHashMap<>();
 
     /**

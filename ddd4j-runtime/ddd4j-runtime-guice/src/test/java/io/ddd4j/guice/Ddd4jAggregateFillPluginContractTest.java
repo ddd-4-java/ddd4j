@@ -14,9 +14,9 @@
  */
 package io.ddd4j.guice;
 
+import com.baomidou.mybatisplus.enhance.plugins.inner.QueryResultCallbackInterceptor;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import com.baomidou.mybatisplus.enhance.plugins.inner.QueryResultCallbackInterceptor;
 import io.ddd4j.data.mybatisplus.repository.AggregateQueryResultFiller;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -27,11 +27,7 @@ import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.mapping.MappedStatement;
 import org.apache.ibatis.plugin.Invocation;
-import org.apache.ibatis.session.Configuration;
-import org.apache.ibatis.session.ResultHandler;
-import org.apache.ibatis.session.RowBounds;
-import org.apache.ibatis.session.SqlSession;
-import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+import org.apache.ibatis.session.*;
 import org.apache.ibatis.transaction.Transaction;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.h2.jdbcx.JdbcDataSource;
@@ -40,14 +36,16 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Method;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>configuration()</code>\u3001<code>configuration.addInterceptor()</code>\u3001<code>configuration.getInterceptors()</code> \u9a8c\u8bc1 <code>Ddd4jAggregateFillPluginContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>configuration()</code>、<code>configuration.addInterceptor()</code>、<code>configuration.getInterceptors()</code> 验证 <code>Ddd4jAggregateFillPluginContract</code> 的运行行为。
+ */
 class Ddd4jAggregateFillPluginContractTest {
 
-    /** \u9a8c\u8bc1<code>configuration.getInterceptors().size()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>configuration.getInterceptors().size()</code> 等于 <code>1</code>。
+     */
     @Test
     void registersCallbackInPlainMyBatisAndFillsOnce() {
         Configuration configuration = configuration();
@@ -63,8 +61,9 @@ class Ddd4jAggregateFillPluginContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>interceptor.plugin(executor)</code> \u6b63\u5e38\u8fd4\u56de\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>interceptor.plugin(executor)</code> 正常返回。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void interceptsSixArgumentQuery() throws Exception {
@@ -87,8 +86,9 @@ class Ddd4jAggregateFillPluginContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>interceptor.intercept(invocation)</code> \u6b63\u5e38\u8fd4\u56de\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 验证<code>interceptor.intercept(invocation)</code> 正常返回。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void interceptsInvocationAndFillsRealQueryResult() throws Exception {
@@ -111,8 +111,9 @@ class Ddd4jAggregateFillPluginContractTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>configuration</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>configuration</code>
+     * 读取 <code>configuration</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>configuration</code>
      */
     private Configuration configuration() {
         JdbcDataSource dataSource = new JdbcDataSource();
@@ -124,18 +125,20 @@ class Ddd4jAggregateFillPluginContractTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>configuration.getMappedStatement()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param configuration \u4f20\u7ed9 <code>configuration.getMappedStatement()</code> \u7684 <code>Configuration</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>configuration.getMappedStatement(AggregateMapper.class.getName() + ".find")</code>
+     * 通过 <code>configuration.getMappedStatement()</code> 取得当前测试需要的结果。
+     *
+     * @param configuration 传给 <code>configuration.getMappedStatement()</code> 的 <code>Configuration</code> 输入
+     * @return 当前测试使用的结果，取自 <code>configuration.getMappedStatement(AggregateMapper.class.getName() + ".find")</code>
      */
     private MappedStatement statement(Configuration configuration) {
         return configuration.getMappedStatement(AggregateMapper.class.getName() + ".find");
     }
 
     /**
-     * \u901a\u8fc7 <code>environment.getTransactionFactory()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param configuration \u4f20\u7ed9 <code>configuration.getEnvironment()</code> \u7684 <code>Configuration</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>environment.getTransactionFactory().newTransaction(environment.getDataSource(), null, true)</code>
+     * 通过 <code>environment.getTransactionFactory()</code> 取得当前测试需要的结果。
+     *
+     * @param configuration 传给 <code>configuration.getEnvironment()</code> 的 <code>Configuration</code> 输入
+     * @return 当前测试使用的结果，取自 <code>environment.getTransactionFactory().newTransaction(environment.getDataSource(), null, true)</code>
      */
     private Transaction transaction(Configuration configuration) {
         Environment environment = configuration.getEnvironment();
@@ -143,9 +146,10 @@ class Ddd4jAggregateFillPluginContractTest {
     }
 
     /**
-     * \u6838\u5bf9<code>results.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>((TestAggregate) results.get(0)).id()</code> \u7b49\u4e8e <code>"aggregate-1"</code>\u3002
-     * @param results \u4f20\u7ed9 <code>assertEquals()</code> \u7684 <code>List&lt;?&gt;</code> \u8f93\u5165
-     * @param query \u7528\u6765\u8bfb\u53d6\u6d4b\u8bd5\u6570\u636e\u7684\u67e5\u8be2\u5bf9\u8c61
+     * 核对<code>results.size()</code> 等于 <code>1</code>，<code>((TestAggregate) results.get(0)).id()</code> 等于 <code>"aggregate-1"</code>。
+     *
+     * @param results 传给 <code>assertEquals()</code> 的 <code>List&lt;?&gt;</code> 输入
+     * @param query   用来读取测试数据的查询对象
      */
     private void assertFilledOnce(List<?> results, TrackingQuery query) {
         assertEquals(1, results.size());
@@ -155,27 +159,35 @@ class Ddd4jAggregateFillPluginContractTest {
         assertSame(results.get(0), query.filled.get(0));
     }
 
-    /** \u63d0\u4f9b <code>find()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>find()</code> 等供当前测试使用的独立操作。
+     */
     public interface AggregateMapper {
 
         /**
-         * \u6309\u6620\u5c04 SQL \u8bfb\u53d6\u6d4b\u8bd5\u8bb0\u5f55\u3002
-         * @param query \u968f\u6620\u5c04\u67e5\u8be2\u4f20\u5165\u7684\u6d4b\u8bd5\u9886\u57df\u6761\u4ef6
-         * @return \u4e0e\u67e5\u8be2\u5339\u914d\u7684\u6620\u5c04\u7ed3\u679c
+         * 按映射 SQL 读取测试记录。
+         *
+         * @param query 随映射查询传入的测试领域条件
+         * @return 与查询匹配的映射结果
          */
         @Select("SELECT 'aggregate-1' AS id")
         List<TestAggregate> find(@Param("query") TrackingQuery query);
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\uff0c\u4f9b\u9a8c\u8bc1\u805a\u5408\u6807\u8bc6\u548c\u4ed3\u50a8\u6216\u4e8b\u4ef6\u5904\u7406\u884c\u4e3a\u3002 */
+    /**
+     * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     */
     public static final class TestAggregate extends AggregateRoot<String> {
 
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private String id;
 
         /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @Override
         public String id() {
@@ -183,20 +195,27 @@ class Ddd4jAggregateFillPluginContractTest {
         }
 
         /**
-         * \u8bbe\u7f6e<code>id</code> \u5b57\u6bb5\u3002
-         * @param id \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>id</code> 字段。
+         *
+         * @param id 要写入的值
          */
         public void setId(String id) {
             this.id = id;
         }
     }
 
-    /** \u8bb0\u5f55\u6216\u66b4\u9732\u7b5b\u9009\u6761\u4ef6\u7684\u67e5\u8be2\u66ff\u8eab\u3002 */
+    /**
+     * 记录或暴露筛选条件的查询替身。
+     */
     public static final class TrackingQuery extends Query<TestAggregate> {
 
-        /** \u8bb0\u5f55 ORM \u7ed3\u679c\u586b\u5145\u903b\u8f91\u5b9e\u9645\u6267\u884c\u7684\u6b21\u6570\u3002 */
+        /**
+         * 记录 ORM 结果填充逻辑实际执行的次数。
+         */
         private int fillCount;
-        /** \u4fdd\u5b58\u5df2\u4ea4\u7ed9 ORM \u7ed3\u679c\u586b\u5145\u5165\u53e3\u7684\u6570\u636e\u3002 */
+        /**
+         * 保存已交给 ORM 结果填充入口的数据。
+         */
         private List<? extends AggregateRoot<?>> filled;
 
         /**

@@ -15,12 +15,10 @@
 package io.ddd4j.helidon.command;
 
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.ddd4j.core.cqrs.command.CommandHandler;
 import io.ddd4j.core.cqrs.command.CommandRegistry;
+import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.helidon.common.serviceloader.HelidonServiceLoader;
-import javax.inject.Inject;
-import javax.inject.Singleton;
 
 import java.util.Collection;
 import java.util.Objects;
@@ -32,12 +30,9 @@ import java.util.ServiceLoader;
  * 零新框架抽象（不 override {@code execute}，不提供自定义 Helidon Features/
  * Service 注册扩展点）。
  *
- * <p><b>仅服务 Helidon SE 运行时</b>（不开 MicroProfile CDI——MP 线的
- * {@code helidon-microprofile-cdi} 属另一装配面）；Spring 系运行时用
- * {@code ddd4j-data-cqrs-spring}，Quarkus 用 {@code ddd4j-data-cqrs-quarkus}，
- * Micronaut 用 {@code ddd4j-data-cqrs-micronaut}。
+ * <p>Helidon SE 使用显式构造或通过 {@link #discover} 从应用类路径发现执行器。
  *
- * <h2>装配语义（构造即快照，顺序不可变）</h2>
+ * <p><b>装配语义（构造即快照，顺序不可变）</b></p>
  * <p>
  * 构造器内先经 {@link HelidonServiceLoader}（Helidon SE 对 JDK
  * {@link java.util.ServiceLoader} 的官方包装：优先级排序＋系统属性排除）迭代
@@ -52,7 +47,7 @@ import java.util.ServiceLoader;
  * 的整批拒绝（all-or-nothing）{@link IllegalStateException} 在装配期立即暴露
  * ——构造失败即整体丢弃，不会留下半注册总线。
  *
- * <h3>{@link CommandHandler @CommandHandler} 发现</h3>
+ * <p><b>{@link CommandHandler @CommandHandler} 发现</b></p>
  * <p>
  * 发现机制为 <b>ServiceLoader 风格</b>（Helidon SE 的服务装配原语）：执行器实现类
  * 以 {@code public} 无参构造注册进集成方应用的
@@ -63,7 +58,7 @@ import java.util.ServiceLoader;
  * {@code getBeansOfType}／{@code MicronautCommandBus} 的编译期 Bean 定义
  * 均为「执行器集合的容器原生枚举」等价物，差异只在发现键。
  *
- * <h3>事务边界刻意不在本层（纯分发路由）</h3>
+ * <p><b>事务边界刻意不在本层（纯分发路由）</b></p>
  * <p>
  * Helidon 的事务栈是 {@code helidon-data-tx-jpa}（Helidon 4 线）等持久化集成，
  * 与本模块完全解耦——本模块<b>零事务依赖</b>：事务由集成方标注在<b>自己的
@@ -78,9 +73,8 @@ import java.util.ServiceLoader;
  * @see CommandRegistry
  * @see CommandHandler
  * @see HelidonServiceLoader
- * @since 1.0.x
+ * @since 2.0.x
  */
-@Singleton
 public class HelidonCommandBus extends DefaultCommandBus {
 
     /**
@@ -93,7 +87,6 @@ public class HelidonCommandBus extends DefaultCommandBus {
      *                  通配形参同时兼容带具体泛型的服务加载器，非空
      * @param registry  命令注册中心（装配期专用），非空
      */
-    @Inject
     public HelidonCommandBus(HelidonServiceLoader<? extends CommandExecutor<?>> executors,
                              CommandRegistry registry) {
         super(collect(executors, registry));

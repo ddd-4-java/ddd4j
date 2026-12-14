@@ -26,8 +26,8 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * ddd4j-data-cqrs-helidon 模块独立性自检：Helidon 适配器的依赖面锁定（ADR-0004）。
  *
  * <p>本模块是 CQRS 命令侧 SPI 在 Helidon SE 运行时的装配适配器，允许依赖
- * Helidon SE 全家桶（helidon-common-service-loader）与 Javax API
- * （javax.inject），但不得：
+ * Helidon SE 全家桶（helidon-common-service-loader）与 Jakarta API
+ * （jakarta.inject），但不得：
  * <ul>
  *   <li>引入 Spring（Spring 系运行时适配归 ddd4j-data-cqrs-spring）</li>
  *   <li>引入 Quarkus（Quarkus 运行时适配归 ddd4j-data-cqrs-quarkus）</li>
@@ -38,15 +38,15 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * 新增依赖必须显式加白并经 ADR 修订。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 2.0.x
  */
 @AnalyzeClasses(packages = "io.ddd4j.helidon.command", importOptions = {ImportOption.DoNotIncludeTests.class})
 class CqrsHelidonModuleIndependenceTest {
 
     /**
      * Helidon 适配器依赖允许清单：仅 JDK（java..）、io.ddd4j 家族模块
-     * （命令契约与路由来自 ddd4j-core）、Javax API
-     * （javax..，@Singleton/@Inject 注入刻板——Helidon SE 核心即用 javax.inject
+     * （命令契约与路由来自 ddd4j-core）、Jakarta API
+     * （jakarta..，@Singleton/@Inject 注入刻板——Helidon SE 核心即用 jakarta.inject
      * 而非 CDI）与 Helidon 全家桶（io.helidon..，HelidonServiceLoader 收集）。
      */
     @ArchTest
@@ -55,7 +55,7 @@ class CqrsHelidonModuleIndependenceTest {
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
-                            "javax..",
+                            "jakarta..", "javax..",
                             "io.helidon..",
                             "lombok.."
                     );

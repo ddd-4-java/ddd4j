@@ -14,13 +14,12 @@
  */
 package io.ddd4j.web.error;
 
+import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.core.api.R;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
 import io.ddd4j.web.core.error.WebError;
 import io.ddd4j.web.core.error.WebExceptionTranslator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Objects;
 
@@ -39,17 +38,21 @@ import java.util.Objects;
  * {@code Response}、Micronaut {@code HttpResponse} 等）与框架特定异常的预处理
  * （覆盖 {@link #doTranslate(Throwable)}）。
  */
+@Slf4j
 public abstract class BaseErrorConfiguration {
 
-    /** \u5f53\u524d\u7ec4\u4ef6\u4f7f\u7528\u7684\u65e5\u5fd7\u8bb0\u5f55\u5668\u3002 */
-    private static final Logger LOG = LoggerFactory.getLogger(BaseErrorConfiguration.class);
-
-    /** \u5c06\u6267\u884c\u5f02\u5e38\u8f6c\u6362\u6210\u5171\u7528 Web \u9519\u8bef\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 将执行异常转换成共用 Web 错误的组件。
+     */
     private final WebExceptionTranslator translator;
-    /** \u751f\u6210\u5e94\u7528\u7edf\u4e00\u9519\u8bef\u54cd\u5e94\u4f53\u7684\u6784\u9020\u5668\u3002 */
+    /**
+     * 生成应用统一错误响应体的构造器。
+     */
     private final WebErrorResponseBuilder responseBuilder;
 
-    /** 使用默认异常翻译器和响应构造器。 */
+    /**
+     * 使用默认异常翻译器和响应构造器。
+     */
     protected BaseErrorConfiguration() {
         this(new DefaultWebExceptionTranslator());
     }
@@ -66,7 +69,7 @@ public abstract class BaseErrorConfiguration {
     /**
      * 使用指定异常翻译器和响应构造器。
      *
-     * @param translator 异常翻译器
+     * @param translator      异常翻译器
      * @param responseBuilder 错误响应构造器
      */
     protected BaseErrorConfiguration(WebExceptionTranslator translator, WebErrorResponseBuilder responseBuilder) {
@@ -77,9 +80,9 @@ public abstract class BaseErrorConfiguration {
     /**
      * 框架已给出 HTTP 状态时的兜底错误表示：消息为空时回退到状态短语。
      *
-     * @param status HTTP 状态码
+     * @param status          HTTP 状态码
      * @param fallbackMessage 默认错误消息
-     * @param message 错误消息
+     * @param message         错误消息
      * @return HTTP 状态错误
      */
     protected static WebError httpStatusError(int status, String fallbackMessage, String message) {
@@ -140,11 +143,11 @@ public abstract class BaseErrorConfiguration {
      * 统一的未处理错误日志：status &gt;= 500 时按 error 级别记录，子类在写响应前调用。
      *
      * @param throwable 原始异常
-     * @param error Web 错误
+     * @param error     Web 错误
      */
     protected void logUnhandled(Throwable throwable, WebError error) {
         if (isServerError(error)) {
-            LOG.error("Unhandled {} request failure", frameworkName(), throwable);
+            log.error("Unhandled {} request failure", frameworkName(), throwable);
         }
     }
 

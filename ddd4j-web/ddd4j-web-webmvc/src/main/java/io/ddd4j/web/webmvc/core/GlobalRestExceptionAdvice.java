@@ -14,19 +14,20 @@
  */
 package io.ddd4j.web.webmvc.core;
 
-import org.springframework.util.StringUtils;
-import org.springframework.http.ResponseEntity;
-import io.ddd4j.core.exception.AuthorizationException;
-import io.ddd4j.core.exception.AuthenticationException;
-import io.ddd4j.core.api.R;
 import io.ddd4j.core.api.ApiCode;
+import io.ddd4j.core.api.R;
+import io.ddd4j.core.exception.AuthenticationException;
+import io.ddd4j.core.exception.AuthorizationException;
 import io.ddd4j.core.exception.BizRuntimeException;
 import io.ddd4j.core.exception.ValidateException;
 import io.ddd4j.core.util.ExceptionKit;
+import javax.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -35,7 +36,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -51,10 +51,11 @@ public class GlobalRestExceptionAdvice {
 
     /**
      * 处理参数绑定异常。
-     * @param request 请求对象
-     * @param model 模型对象
-     * @param e 异常对象
-     * @return 绑定的R
+     *
+     * @param request HTTP 请求
+     * @param model   视图模型
+     * @param e       捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({BindException.class})
     public R<String> bindException(HttpServletRequest request, Model model, BindException e) {
@@ -66,9 +67,10 @@ public class GlobalRestExceptionAdvice {
 
     /**
      * 处理参数校验异常。
-     * @param request 请求对象
-     * @param e 异常对象
-     * @return 返回的 R 结果
+     *
+     * @param request HTTP 请求
+     * @param e       捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({ValidateException.class})
     public R<String> validatorException(HttpServletRequest request, ValidateException e) {
@@ -79,9 +81,10 @@ public class GlobalRestExceptionAdvice {
 
     /**
      * 处理方法参数无效异常。
-     * @param request 请求对象
-     * @param e 异常对象
-     * @return 返回的 R 结果
+     *
+     * @param request HTTP 请求
+     * @param e       捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MethodArgumentNotValidException.class})
     public R<String> methodArgumentNotValidExceptionHandler(HttpServletRequest request, MethodArgumentNotValidException e) {
@@ -93,53 +96,16 @@ public class GlobalRestExceptionAdvice {
 
     /**
      * 处理 404 地址未找到异常。
-     * @param request 请求对象
-     * @param e 异常对象
-     * @return 处理的R
+     *
+     * @param request HTTP 请求
+     * @param e       捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(NoHandlerFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public R<String> handle(HttpServletRequest request, NoHandlerFoundException e) {
         log.error("", e);
         return R.of(404, "地址错误！！！" + request.getRequestURI() + "非法访问!");
-    }
-
-    /**
-     * 处理业务运行时异常。
-     * @param request 请求对象
-     * @param e 异常对象
-     * @return 返回的 R 结果
-     */
-    @ExceptionHandler({BizRuntimeException.class})
-    public R<String> serviceException(HttpServletRequest request, BizRuntimeException e) {
-        log.warn("服务异常：", e);
-        return R.fail(e.getMessage());
-    }
-
-    /**
-     * 处理空指针异常。
-     * @param request 请求对象
-     * @param e 异常对象
-     * @return 返回的 R 结果
-     */
-    @ExceptionHandler({NullPointerException.class})
-    public R<String> nullPointerException(HttpServletRequest request, NullPointerException e) {
-        String projectStackTrace = ExceptionKit.getProjectStackTraces(e);
-        log.error("空指针异常\n**StackTraces:** {}", projectStackTrace);
-        return R.of(ApiCode.FAIL.getCode(), e.getMessage());
-    }
-
-    /**
-     * 处理通用运行时异常。
-     * @param request 请求对象
-     * @param e 异常对象
-     * @return 返回的 R 结果
-     */
-    @ExceptionHandler({RuntimeException.class})
-    public R<String> runTimeException(HttpServletRequest request, RuntimeException e) {
-        String projectStackTrace = ExceptionKit.getProjectStackTraces(e);
-        log.error("运行时异常\n**StackTraces:** {}", projectStackTrace);
-        return R.of(ApiCode.FAIL.getCode(), e.getMessage());
     }
 
     /**
@@ -163,4 +129,46 @@ public class GlobalRestExceptionAdvice {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
                 ApiCode.FORBIDDEN.toResponse(StringUtils.hasText(message) ? message : ApiCode.FORBIDDEN.getReason()));
     }
+
+    /**
+     * 处理业务运行时异常。
+     *
+     * @param request HTTP 请求
+     * @param e       捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler({BizRuntimeException.class})
+    public R<String> serviceException(HttpServletRequest request, BizRuntimeException e) {
+        log.warn("服务异常：", e);
+        return R.fail(e.getMessage());
+    }
+
+    /**
+     * 处理空指针异常。
+     *
+     * @param request HTTP 请求
+     * @param e       捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler({NullPointerException.class})
+    public R<String> nullPointerException(HttpServletRequest request, NullPointerException e) {
+        String projectStackTrace = ExceptionKit.getProjectStackTraces(e);
+        log.error("空指针异常\n**StackTraces:** {}", projectStackTrace);
+        return R.of(ApiCode.FAIL.getCode(), e.getMessage());
+    }
+
+    /**
+     * 处理通用运行时异常。
+     *
+     * @param request HTTP 请求
+     * @param e       捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler({RuntimeException.class})
+    public R<String> runTimeException(HttpServletRequest request, RuntimeException e) {
+        String projectStackTrace = ExceptionKit.getProjectStackTraces(e);
+        log.error("运行时异常\n**StackTraces:** {}", projectStackTrace);
+        return R.of(ApiCode.FAIL.getCode(), e.getMessage());
+    }
+
 }

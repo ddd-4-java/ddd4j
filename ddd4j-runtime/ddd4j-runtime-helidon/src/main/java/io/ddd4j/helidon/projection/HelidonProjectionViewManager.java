@@ -1,7 +1,5 @@
 package io.ddd4j.helidon.projection;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import io.ddd4j.core.cqrs.readmodel.*;
 
 import java.util.Collection;
@@ -9,7 +7,6 @@ import java.util.Collection;
 /**
  * Helidon 视图适配器；手动 SE 与 MP 生命周期均委派共享管理器。
  */
-@Singleton
 public class HelidonProjectionViewManager implements ViewManager {
     /**
      * 执行 Helidon 投影视图生命周期的共享管理器。
@@ -24,7 +21,6 @@ public class HelidonProjectionViewManager implements ViewManager {
      * @param views     视图快照
      */
     @SuppressWarnings("unchecked")
-    @Inject
     public HelidonProjectionViewManager(ViewScheduler scheduler, ProjectionRunner<?> runner,
                                         Collection<ProjectionView<?>> views) {
         delegate = new DefaultViewManager<>(scheduler, (ProjectionRunner<Object>) runner,

@@ -6,15 +6,16 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>Collections.emptyList()</code>\u3001<code>dispatcher.size()</code>\u3001<code>dispatcher.dispatch()</code> \u9a8c\u8bc1 <code>TypedEventDispatcherParity</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>Collections.emptyList()</code>、<code>dispatcher.size()</code>、<code>dispatcher.dispatch()</code> 验证 <code>TypedEventDispatcherParity</code> 的运行行为。
+ */
 class TypedEventDispatcherParityTest {
 
-    /** \u9a8c\u8bc1<code>dispatcher.size()</code> \u7b49\u4e8e <code>0</code>\uff0c<code>dispatcher.dispatch("created", new CreatedEvent())</code>\u4e3a\u5047\uff0c<code>dispatcher.dispatch((TypedEvent) null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>dispatcher.size()</code> 等于 <code>0</code>，<code>dispatcher.dispatch("created", new CreatedEvent())</code>为假，<code>dispatcher.dispatch((TypedEvent) null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void emptyHandlersAndUnknownEventsAreIgnored() {
         TypedEventDispatcher dispatcher = new TypedEventDispatcher(Collections.emptyList());
@@ -27,7 +28,9 @@ class TypedEventDispatcherParityTest {
         assertThrows(NullPointerException.class, () -> dispatcher.dispatch((TypedEvent) null));
     }
 
-    /** \u9a8c\u8bc1<code>dispatcher.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>dispatcher.dispatch(new CreatedEvent())</code>\u4e3a\u771f\uff0c<code>last.get()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>dispatcher.size()</code> 等于 <code>1</code>，<code>dispatcher.dispatch(new CreatedEvent())</code>为真，<code>last.get()</code> 等于 <code>1</code>。
+     */
     @Test
     void duplicateEventTypeUsesTheLastHandler() {
         AtomicInteger first = new AtomicInteger();
@@ -41,7 +44,9 @@ class TypedEventDispatcherParityTest {
         assertEquals(1, last.get());
     }
 
-    /** \u9a8c\u8bc1<code>dispatcher.dispatchAll(Arrays.asList( new CreatedEvent(), new UnknownEvent(), new CreatedEvent()))</code> \u7b49\u4e8e <code>2</code>\uff0c<code>handled.get()</code> \u7b49\u4e8e <code>2</code>\u3002 */
+    /**
+     * 验证<code>dispatcher.dispatchAll(Arrays.asList( new CreatedEvent(), new UnknownEvent(), new CreatedEvent()))</code> 等于 <code>2</code>，<code>handled.get()</code> 等于 <code>2</code>。
+     */
     @Test
     void dispatchAllCountsOnlyHandledEvents() {
         AtomicInteger handled = new AtomicInteger();
@@ -53,7 +58,9 @@ class TypedEventDispatcherParityTest {
         assertEquals(2, handled.get());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\uff0c<code>dispatcher.dispatch("created", "wrong class")</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>，被测调用 抛出 <code>IllegalArgumentException.class</code>，<code>dispatcher.dispatch("created", "wrong class")</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void invalidHandlersAndMismatchedEventClassAreRejected() {
         assertThrows(NullPointerException.class,
@@ -68,7 +75,9 @@ class TypedEventDispatcherParityTest {
                 () -> dispatcher.dispatch("created", "wrong class"));
     }
 
-    /** \u5b9e\u73b0 <code>TypedEvent</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>getEventType()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>TypedEvent</code>，供测试调用 <code>getEventType()</code> 并观察结果。
+     */
     private static final class CreatedEvent implements TypedEvent {
         /**
          * 返回用于识别此领域事件的事件类型。
@@ -81,7 +90,9 @@ class TypedEventDispatcherParityTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>TypedEvent</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>getEventType()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>TypedEvent</code>，供测试调用 <code>getEventType()</code> 并观察结果。
+     */
     private static final class UnknownEvent implements TypedEvent {
         /**
          * 返回用于识别此领域事件的事件类型。
@@ -94,25 +105,33 @@ class TypedEventDispatcherParityTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>TypedEventHandler</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>getEventType()</code>\u3001<code>getEventClass()</code>\u3001<code>handle()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>TypedEventHandler</code>，供测试调用 <code>getEventType()</code>、<code>getEventClass()</code>、<code>handle()</code> 并观察结果。
+     */
     private static final class CreatedHandler implements TypedEventHandler<CreatedEvent> {
-        /** \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55\u3002 */
+        /**
+         * 当前测试中已经交给处理器的记录。
+         */
         private final AtomicInteger handled;
-        /** \u533a\u5206\u5f53\u524d\u6d4b\u8bd5\u4e8b\u4ef6\u7684\u903b\u8f91\u7c7b\u578b\u3002 */
+        /**
+         * 区分当前测试事件的逻辑类型。
+         */
         private final String eventType;
 
         /**
-         * \u4f7f\u7528 <code>this()</code> \u521d\u59cb\u5316 <code>CreatedHandler</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param handled \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55
+         * 使用 <code>this()</code> 初始化 <code>CreatedHandler</code> 测试夹具。
+         *
+         * @param handled 当前测试中已经交给处理器的记录
          */
         private CreatedHandler(AtomicInteger handled) {
             this(handled, "created");
         }
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>CreatedHandler</code> \u5b9e\u4f8b\u3002
-         * @param handled \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55
-         * @param eventType <code>eventType</code> \u5b57\u6bb5
+         * 用给定值初始化 <code>CreatedHandler</code> 实例。
+         *
+         * @param handled   当前测试中已经交给处理器的记录
+         * @param eventType <code>eventType</code> 字段
          */
         private CreatedHandler(AtomicInteger handled, String eventType) {
             this.handled = handled;

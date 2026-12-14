@@ -17,6 +17,7 @@ package io.ddd4j.auth.satoken.config;
 import cn.dev33.satoken.jwt.SaJwtUtil;
 import cn.dev33.satoken.jwt.StpLogicJwtForSimple;
 import cn.dev33.satoken.jwt.exception.SaJwtException;
+import io.ddd4j.core.constant.AuthConstants;
 import io.ddd4j.kit.lang.StrKit;
 import lombok.Getter;
 
@@ -36,23 +37,28 @@ import java.util.Objects;
 @Getter
 public class Ddd4jStpLogicJwtForSimple extends StpLogicJwtForSimple {
 
-    /** 当前认证域签发与验证令牌使用的密钥。 */
+    /** 签发方声明的 JWT 标准键，供调用方读取已验证的令牌。 */
+    public static final String ISSUER_CLAIM = AuthConstants.JWT_ISSUER;
+    /** 受众声明的 JWT 标准键，供调用方读取已验证的令牌。 */
+    public static final String AUDIENCE_CLAIM = AuthConstants.JWT_AUDIENCE;
+
+    /**
+     * 签发 JWT 时使用的签名密钥。
+     */
     private final String signingSecret;
-
-
-    /** JWT 签发方声明的键。 */
-    public static final String ISSUER_CLAIM = "iss";
-    /** JWT 受众声明的键。 */
-    public static final String AUDIENCE_CLAIM = "aud";
-
-    /** \u5199\u5165\u6216\u6821\u9a8c JWT \u7684\u7b7e\u53d1\u65b9\u58f0\u660e\u3002 */
+    /**
+     * 写入或校验 JWT 的签发方声明。
+     */
     private final String issuer;
-    /** \u5199\u5165\u6216\u6821\u9a8c JWT \u7684\u53d7\u4f17\u58f0\u660e\u3002 */
+    /**
+     * 写入或校验 JWT 的受众声明。
+     */
     private final String audience;
 
     /**
-     * \u4f7f\u7528\u5b89\u5168\u914d\u7f6e\u521b\u5efa JWT Simple \u8d26\u53f7\u903b\u8f91\u3002
-     * @param properties Sa-Token \u5b89\u5168\u914d\u7f6e
+     * 使用安全配置创建 JWT Simple 账号逻辑。
+     *
+     * @param properties Sa-Token 安全配置
      */
     public Ddd4jStpLogicJwtForSimple(SaTokenSecurityProperties properties) {
         super(properties.getLoginType());
@@ -62,8 +68,9 @@ public class Ddd4jStpLogicJwtForSimple extends StpLogicJwtForSimple {
     }
 
     /**
-     * 从当前认证域读取签名密钥，避免不同域依赖同一个全局配置。
-     * @return 当前域的 JWT 签名密钥
+     * 读取<code>signingSecret</code> 字段。
+     *
+     * @return <code>signingSecret</code> 字段
      */
     @Override
     public String jwtSecretKey() {
@@ -71,12 +78,13 @@ public class Ddd4jStpLogicJwtForSimple extends StpLogicJwtForSimple {
     }
 
     /**
-     * \u590d\u5236\u6269\u5c55\u58f0\u660e\u5e76\u5199\u5165\u914d\u7f6e\u7684\u7b7e\u53d1\u65b9\u4e0e\u63a5\u6536\u65b9\u540e\u751f\u6210\u4ee4\u724c\u3002
-     * @param loginId \u5f53\u524d\u8ba4\u8bc1\u57df\u5185\u7684\u8d26\u53f7\u6807\u8bc6
-     * @param deviceType \u4ee4\u724c\u7b7e\u53d1\u65f6\u5173\u8054\u7684\u8bbe\u5907\u7c7b\u578b
-     * @param timeout \u539f\u751f\u4ee4\u724c\u751f\u6210\u6240\u7528\u7684\u8d85\u65f6\u65f6\u957f
-     * @param extraData \u968f\u4ee4\u724c\u4e00\u8d77\u4fdd\u5b58\u7684\u989d\u5916\u58f0\u660e
-     * @return \u5e26\u5f53\u524d\u8d26\u53f7\u8303\u56f4\u548c JWT \u58f0\u660e\u7684\u4ee4\u724c
+     * 复制扩展声明并写入配置的签发方与接收方后生成令牌。
+     *
+     * @param loginId    当前认证域内的账号标识
+     * @param deviceType 令牌签发时关联的设备类型
+     * @param timeout    原生令牌生成所用的超时时长
+     * @param extraData  随令牌一起保存的额外声明
+     * @return 带当前账号范围和 JWT 声明的令牌
      */
     @Override
     public String createTokenValue(Object loginId, String deviceType, long timeout, Map<String, Object> extraData) {
@@ -84,15 +92,16 @@ public class Ddd4jStpLogicJwtForSimple extends StpLogicJwtForSimple {
         if (Objects.nonNull(extraData)) {
             payloads.putAll(extraData);
         }
-        payloads.put(ISSUER_CLAIM, issuer);
-        payloads.put(AUDIENCE_CLAIM, audience);
+        payloads.put(AuthConstants.JWT_ISSUER, issuer);
+        payloads.put(AuthConstants.JWT_AUDIENCE, audience);
         return SaJwtUtil.createToken(getLoginType(), loginId, deviceType, timeout, payloads, jwtSecretKey());
     }
 
     /**
      * 校验签名、账号体系和 ddd4j 附加的 issuer/audience 声明。
-     * @param token 令牌
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @param token 待校验的 Token
+     * @return 声明与当前配置一致时为 true
      */
     public boolean hasExpectedClaims(String token) {
         if (StrKit.isBlank(token)) {
@@ -100,8 +109,8 @@ public class Ddd4jStpLogicJwtForSimple extends StpLogicJwtForSimple {
         }
         try {
             Map<String, Object> payloads = SaJwtUtil.getPayloadsNotCheck(token, getLoginType(), jwtSecretKey());
-            return Objects.equals(issuer, String.valueOf(payloads.get(ISSUER_CLAIM)))
-                    && Objects.equals(audience, String.valueOf(payloads.get(AUDIENCE_CLAIM)));
+            return Objects.equals(issuer, String.valueOf(payloads.get(AuthConstants.JWT_ISSUER)))
+                    && Objects.equals(audience, String.valueOf(payloads.get(AuthConstants.JWT_AUDIENCE)));
         } catch (SaJwtException | IllegalArgumentException exception) {
             return false;
         }

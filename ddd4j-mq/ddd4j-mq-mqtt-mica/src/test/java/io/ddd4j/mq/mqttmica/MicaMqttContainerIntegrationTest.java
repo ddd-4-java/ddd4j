@@ -42,20 +42,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers(disabledWithoutDocker = true)
 class MicaMqttContainerIntegrationTest {
 
-    /** \u4e3a\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u9694\u79bb <code>Generic</code> \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为集成测试提供隔离 <code>Generic</code> 服务的容器。
+     */
     @Container
     static final GenericContainer<?> MOSQUITTO = new GenericContainer<>(
             DockerImageName.parse("eclipse-mosquitto:2.0.22"))
             .withCopyToContainer(Transferable.of(
-                    "listener 1883 0.0.0.0\nallow_anonymous true\npersistence false\n", 0644),
+                            "listener 1883 0.0.0.0\nallow_anonymous true\npersistence false\n", 0644),
                     "/mosquitto/config/mosquitto.conf")
             .withExposedPorts(1883)
             .waitingFor(Wait.forListeningPort())
             .withStartupTimeout(Duration.ofMinutes(2));
 
     /**
-     * \u9a8c\u8bc1<code>client.initConsumer(listener, properties)</code>\u4e3a\u771f\uff0c<code>bean.received.await(10, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>nativeClient.isConnected()</code>\u4e3a\u771f\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>client.initConsumer(listener, properties)</code>为真，<code>bean.received.await(10, TimeUnit.SECONDS)</code>为真，<code>nativeClient.isConnected()</code>为真。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void publishesAndConsumesPayloadIdWithoutClosingInjectedClient() throws Exception {
@@ -148,34 +151,52 @@ class MicaMqttContainerIntegrationTest {
         }
     }
 
-    /** \u4fdd\u5b58\u76d1\u542c\u56de\u8c03\u7ed3\u679c\uff0c\u4f9b\u65ad\u8a00\u68c0\u67e5\u4e8b\u4ef6\u4f20\u9012\u884c\u4e3a\u3002 */
+    /**
+     * 保存监听回调结果，供断言检查事件传递行为。
+     */
     public static final class RecordingListener {
-        /** \u7528\u6765\u8bc6\u522b\u6d4b\u8bd5\u63a2\u9488\u4efb\u52a1\u7684\u7f16\u53f7\u3002 */
+        /**
+         * 用来识别测试探针任务的编号。
+         */
         private final String probeId;
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
         private final CountDownLatch probeReceived = new CountDownLatch(1);
-        /** \u7b49\u5f85\u6570\u636e\u5230\u8fbe\u7684\u540c\u6b65\u95e8\u95e9\u3002 */
+        /**
+         * 等待数据到达的同步门闩。
+         */
         private final CountDownLatch received = new CountDownLatch(1);
-        /** \u6d88\u606f\u6807\u8bc6\u3002 */
-        private volatile String messageId;
-        /** \u7528\u4e8e\u5173\u8054\u540c\u4e00\u6b21\u64cd\u4f5c\u4ea7\u751f\u7684\u4e8b\u4ef6\u6216\u6d88\u606f\u7684\u6807\u8bc6\u3002 */
-        private volatile String correlationId;
-        /** \u5f53\u524d\u4e8b\u4ef6\u643a\u5e26\u7684\u4e0a\u6e38\u4e8b\u4ef6\u6807\u8bc6\u3002 */
-        private volatile String causationId;
-        /** \u5f53\u524d\u6d4b\u8bd5\u671f\u95f4\u6536\u96c6\u7684\u9886\u57df\u4e8b\u4ef6\uff0c\u4f9b\u65ad\u8a00\u6bd4\u8f83\u53d1\u5e03\u5185\u5bb9\u6216\u987a\u5e8f\u3002 */
+        /**
+         * 当前测试期间收集的领域事件，供断言比较发布内容或顺序。
+         */
         private final LinkedBlockingQueue<MQEvent> events = new LinkedBlockingQueue<>();
+        /**
+         * 消息标识。
+         */
+        private volatile String messageId;
+        /**
+         * 用于关联同一次操作产生的事件或消息的标识。
+         */
+        private volatile String correlationId;
+        /**
+         * 当前事件携带的上游事件标识。
+         */
+        private volatile String causationId;
 
         /**
-         * \u8bbe\u7f6e <code>probeId</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>RecordingListener</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param probeId \u7528\u4e8e\u521d\u59cb\u5316 <code>RecordingListener</code> \u7684 <code>String</code> \u503c
+         * 设置 <code>probeId</code>，用于构造 <code>RecordingListener</code> 测试实例。
+         *
+         * @param probeId 用于初始化 <code>RecordingListener</code> 的 <code>String</code> 值
          */
         private RecordingListener(String probeId) {
             this.probeId = probeId;
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>messageId = event.getMsgId()</code>\u3001<code>correlationId = event.getCorrelationId()</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>messageId = event.getMsgId()</code>、<code>correlationId = event.getCorrelationId()</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         public void handle(MQEvent event) {
             if (probeId.equals(event.getMsgId())) {

@@ -16,7 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * 验证 Shiro 请求引擎和调用方引擎的所有权边界。
  */
 class NativeAuthOwnershipTest {
-    /** \u9a8c\u8bc1<code>SecurityUtils.getSecurityManager()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\u3002 */
+    /**
+     * 验证<code>SecurityUtils.getSecurityManager()</code> 与…为同一实例 <code>caller</code>。
+     */
     @Test
     void applicationKeepsCallerVmManager() {
         SecurityManager previous = (SecurityManager) ReflectUtil.getStaticFieldValue(
@@ -37,7 +39,9 @@ class NativeAuthOwnershipTest {
         }
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>SecurityUtils.getSubject()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>request</code>\uff0c<code>ThreadContext.getSecurityManager()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>SecurityUtils.getSubject()</code> 与…为同一实例 <code>request</code>，<code>ThreadContext.getSecurityManager()</code> 与…为同一实例 <code>caller</code>。
+     */
     @Test
     void routeRestoresCallerThreadAfterFailure() {
         NativeAuth auth = new NativeAuth();

@@ -6,14 +6,16 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>event.setMsgId()</code>\u3001<code>event.setCorrelationId()</code>\u3001<code>event.setCausationId()</code> \u9a8c\u8bc1 <code>MQEventHeaderMap</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>event.setMsgId()</code>、<code>event.setCorrelationId()</code>、<code>event.setCausationId()</code> 验证 <code>MQEventHeaderMap</code> 的运行行为。
+ */
 class MQEventHeaderMapTest {
 
-    /** \u9a8c\u8bc1<code>headers.get(MQDeliveryHeaders.MESSAGE_ID)</code> \u7b49\u4e8e <code>"event-1"</code>\uff0c<code>headers.get(MQDeliveryHeaders.CORRELATION_ID)</code> \u7b49\u4e8e <code>"correlation-1"</code>\uff0c<code>headers.put(MQDeliveryHeaders.CORRELATION_ID, "changed")</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>headers.get(MQDeliveryHeaders.MESSAGE_ID)</code> 等于 <code>"event-1"</code>，<code>headers.get(MQDeliveryHeaders.CORRELATION_ID)</code> 等于 <code>"correlation-1"</code>，<code>headers.put(MQDeliveryHeaders.CORRELATION_ID, "changed")</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void exposesOnlyPresentCausalityAsImmutableBrokerHeaders() {
         MQEvent event = new MQEvent();
@@ -30,8 +32,9 @@ class MQEventHeaderMapTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>event.headerMap().containsKey(MQDeliveryHeaders.CORRELATION_ID)</code>\u4e3a\u5047\uff0c<code>event.headerMap().containsKey(MQDeliveryHeaders.CAUSATION_ID)</code>\u4e3a\u5047\uff0c<code>payload.contains("causationId")</code>\u4e3a\u5047\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>event.headerMap().containsKey(MQDeliveryHeaders.CORRELATION_ID)</code>为假，<code>event.headerMap().containsKey(MQDeliveryHeaders.CAUSATION_ID)</code>为假，<code>payload.contains("causationId")</code>为假。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void omitsAbsentCausalityAndAvoidsDuplicatePayloadFields() throws Exception {

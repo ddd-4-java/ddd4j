@@ -30,13 +30,14 @@ import java.util.stream.Collectors;
 public class ArrayKit extends ArrayUtil {
 
     /**
-     * \u5c06\u96c6\u5408\u8f6c\u6362\u4e3a\u6570\u7ec4\u3002
-     * @param coll \u6e90\u96c6\u5408
-     * @param <T> \u5143\u7d20\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u6570\u7ec4\uff1b\u96c6\u5408\u4e3a\u7a7a\u65f6\u8fd4\u56de null
+     * 将集合转换为数组。
+     *
+     * @param coll 源集合
+     * @param <T>  元素类型
+     * @return 转换后的数组；集合为空时返回 null
      */
     public <T> T[] convert(Collection<T> coll) {
-        if (Objects.isNull(coll) || coll.size() == 0) {
+        if (Objects.isNull(coll) || coll.isEmpty()) {
             return null;
         }
         Class tClass = null;
@@ -48,10 +49,11 @@ public class ArrayKit extends ArrayUtil {
     }
 
     /**
-     * \u5c06\u6570\u7ec4\u8f6c\u6362\u4e3a\u5217\u8868\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @param <T> \u5143\u7d20\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u5217\u8868\uff1b\u6570\u7ec4\u4e3a\u7a7a\u65f6\u8fd4\u56de null
+     * 将数组转换为列表。
+     *
+     * @param array 源数组
+     * @param <T>   元素类型
+     * @return 转换后的列表；数组为空时返回 null
      */
     public <T> List<T> convert(T[] array) {
         if (isEmpty(array)) {
@@ -61,20 +63,22 @@ public class ArrayKit extends ArrayUtil {
     }
 
     /**
-     * \u4fdd\u7559\u539f\u6570\u7ec4\u5143\u7d20\u987a\u5e8f\u5e76\u628a\u7ed9\u5b9a\u5143\u7d20\u8ffd\u52a0\u5230\u672b\u5c3e\u3002
-     * @param <T> \u6570\u7ec4\u5143\u7d20\u7c7b\u578b
-     * @param array \u8981\u6269\u5145\u7684\u539f\u6570\u7ec4
-     * @param e \u8981\u8ffd\u52a0\u7684\u5143\u7d20
-     * @return \u5305\u542b\u539f\u59cb\u548c\u65b0\u589e\u5143\u7d20\u7684\u6570\u7ec4
+     * 保留原数组元素顺序并把给定元素追加到末尾。
+     *
+     * @param <T>   数组元素类型
+     * @param array 要扩充的原数组
+     * @param e     要追加的元素
+     * @return 包含原始和新增元素的数组
      */
     public <T> T[] append(T[] array, T... e) {
         return ArrayUtil.append(array, e);
     }
 
     /**
-     * \u5c31\u5730\u6392\u5e8f\u6570\u7ec4\u3002
-     * @param array \u5f85\u6392\u5e8f\u6570\u7ec4
-     * @param <T> \u5143\u7d20\u7c7b\u578b
+     * 就地排序数组。
+     *
+     * @param array 待排序数组
+     * @param <T>   元素类型
      */
     public <T> void sort(T[] array) {
         if (isEmpty(array)) {
@@ -84,20 +88,22 @@ public class ArrayKit extends ArrayUtil {
     }
 
     /**
-     * \u5224\u65ad\u6570\u7ec4\u662f\u5426\u5b58\u5728\u5e76\u542b\u6709\u5143\u7d20\u3002
-     * @param <T> \u6570\u7ec4\u5143\u7d20\u7c7b\u578b
-     * @param array \u5f85\u68c0\u67e5\u7684\u6570\u7ec4
-     * @return \u6570\u7ec4\u5f15\u7528\u975e\u7a7a\u4e14\u957f\u5ea6\u5927\u4e8e\u96f6\u65f6\u8fd4\u56de true
+     * 判断数组是否存在并含有元素。
+     *
+     * @param <T>   数组元素类型
+     * @param array 待检查的数组
+     * @return 数组引用非空且长度大于零时返回 true
      */
     public <T> boolean isNotEmpty(T[] array) {
         return Objects.nonNull(array) && array.length != 0;
     }
 
     /**
-     * \u5224\u65ad\u6570\u7ec4\u662f\u5426\u4e3a\u7a7a\u5f15\u7528\u6216\u96f6\u957f\u5ea6\u3002
-     * @param <T> \u6570\u7ec4\u5143\u7d20\u7c7b\u578b
-     * @param array \u5f85\u68c0\u67e5\u7684\u6570\u7ec4
-     * @return \u6570\u7ec4\u5f15\u7528\u4e3a\u7a7a\u6216\u957f\u5ea6\u4e3a\u96f6\u65f6\u8fd4\u56de true
+     * 判断数组是否为空引用或零长度。
+     *
+     * @param <T>   数组元素类型
+     * @param array 待检查的数组
+     * @return 数组引用为空或长度为零时返回 true
      */
     public <T> boolean isEmpty(T[] array) {
         return Objects.isNull(array) || array.length == 0;

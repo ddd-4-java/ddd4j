@@ -16,14 +16,16 @@ package io.ddd4j.web.core.auth;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** 认证结果的值语义与双访问器契约。 */
+/**
+ * 认证结果的值语义与双访问器契约。
+ */
 class AuthenticationValueContractTest {
 
-    /** \u9a8c\u8bc1<code>second</code> \u7b49\u4e8e <code>first</code>\uff0c<code>second.hashCode()</code> \u7b49\u4e8e <code>first.hashCode()</code>\uff0c<code>first.getSubject()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>second</code> 等于 <code>first</code>，<code>second.hashCode()</code> 等于 <code>first.hashCode()</code>，<code>first.getSubject()</code>为空。
+     */
     @Test
     void equalResultsHaveEqualHashAndReadableToken() {
         BearerSubjectAuthenticator.Authentication first =

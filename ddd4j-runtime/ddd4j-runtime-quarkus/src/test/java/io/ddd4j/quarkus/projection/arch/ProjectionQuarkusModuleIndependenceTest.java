@@ -53,7 +53,7 @@ class ProjectionQuarkusModuleIndependenceTest {
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
-                            "javax..",
+                            "jakarta..", "javax..",
                             "io.quarkus..",
                             "lombok.."
                     );
@@ -65,7 +65,7 @@ class ProjectionQuarkusModuleIndependenceTest {
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
-                            "javax..",
+                            "jakarta..", "javax..",
                             "io.quarkus..",
                             "lombok..",
                             "org.eclipse.microprofile.config..",

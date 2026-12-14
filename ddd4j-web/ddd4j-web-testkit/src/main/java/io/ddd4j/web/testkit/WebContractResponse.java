@@ -14,9 +14,8 @@
  */
 package io.ddd4j.web.testkit;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 import java.util.Map;
@@ -28,17 +27,39 @@ import java.util.Optional;
  */
 public final class WebContractResponse {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u8981\u5199\u5165 HTTP \u54cd\u5e94\u7684\u72b6\u6001\u7801\u3002 */
+    /**
+     * 要写入 HTTP 响应的状态码。
+     */
     private final int status;
 
-    /** HTTP \u5408\u540c\u8bb0\u5f55\u7684\u54cd\u5e94\u5934\u6620\u5c04\u3002 */
+    /**
+     * HTTP 合同记录的响应头映射。
+     */
     private final Map<String, List<String>> headers;
 
-    /** HTTP \u5408\u540c\u8bb0\u5f55\u7684\u54cd\u5e94\u6b63\u6587\u3002 */
+    /**
+     * HTTP 合同记录的响应正文。
+     */
     private final String body;
+
+    /**
+     * 创建 Web 契约响应快照。
+     *
+     * @param status  HTTP 状态码
+     * @param headers 响应头
+     * @param body    响应体
+     */
+    @JsonCreator()
+    public WebContractResponse(@JsonProperty("status") int status, @JsonProperty("headers") Map<String, List<String>> headers, @JsonProperty("body") String body) {
+        this.status = status;
+        this.headers = headers;
+        this.body = body;
+    }
 
     /**
      * 按名称查询首个响应头值，忽略名称大小写。
@@ -51,48 +72,46 @@ public final class WebContractResponse {
         return headers.entrySet().stream().filter(entry -> entry.getKey().equalsIgnoreCase(name)).map(Map.Entry::getValue).filter(values -> Objects.nonNull(values) && !values.isEmpty()).map(values -> values.get(0)).findFirst();
     }
 
-    /** @return 响应体 */
+    /**
+     * @return 响应体
+     */
     public String getBody() {
         return body;
     }
 
-    /** @return 响应头 */
+    /**
+     * @return 响应头
+     */
     public Map<String, List<String>> getHeaders() {
         return headers;
     }
 
-    /** @return HTTP 状态码 */
+    /**
+     * @return HTTP 状态码
+     */
     public int getStatus() {
         return status;
     }
 
     /**
-     * 创建 Web 契约响应快照。
-     *
-     * @param status HTTP 状态码
-     * @param headers 响应头
-     * @param body 响应体
+     * @return HTTP 状态码
      */
-    @JsonCreator()
-    public WebContractResponse(@JsonProperty("status") int status, @JsonProperty("headers") Map<String, List<String>> headers, @JsonProperty("body") String body) {
-        this.status = status;
-        this.headers = headers;
-        this.body = body;
-    }
-
-    /** @return HTTP 状态码 */
     @JsonProperty("status")
     public int status() {
         return status;
     }
 
-    /** @return 响应头 */
+    /**
+     * @return 响应头
+     */
     @JsonProperty("headers")
     public Map<String, List<String>> headers() {
         return headers;
     }
 
-    /** @return 响应体 */
+    /**
+     * @return 响应体
+     */
     @JsonProperty("body")
     public String body() {
         return body;

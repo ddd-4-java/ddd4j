@@ -262,6 +262,27 @@ class ThreeLineInventoryTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("stale platform tool script", result.stderr)
 
+    def test_sample_observer_requires_exact_provider_and_only_current_namespace(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        prefix = "ddd4j-samples/ddd4j-sample-helidon-cqrs/src/test/resources/META-INF/services/"
+        legacy = prefix + "javax.enterprise.inject.spi.Extension"
+        modern = prefix + "jakarta.enterprise.inject.spi.Extension"
+        provider = "io.ddd4j.sample.helidon.cqrs.HelidonCatalogCqrsHttpTest$TradeEventObserverExtension\n"
+        self.write(self.roots[0], legacy, provider)
+        for root in self.roots[1:]:
+            self.write(root, modern, provider)
+        for path in (legacy, modern):
+            self.assertTrue(checker.helidon_cdi_service_platform_match(path, self.roots, {}))
+        self.write(self.roots[1], legacy, provider)
+        self.assertFalse(checker.helidon_cdi_service_platform_match(modern, self.roots, {}))
+        (self.roots[1] / legacy).unlink()
+        self.write(self.roots[2], modern, provider + "other.Extension\n")
+        self.assertFalse(checker.helidon_cdi_service_platform_match(legacy, self.roots, {}))
+        (self.roots[2] / modern).unlink()
+        self.assertFalse(checker.helidon_cdi_service_platform_match(modern, self.roots, {}))
+
     def test_helidon_cdi_service_descriptor_tracks_namespace_without_missing_provider(self):
         prefix = "ddd4j-runtime/ddd4j-runtime-helidon/src/main/resources/META-INF/services/"
         legacy = prefix + "javax.enterprise.inject.spi.Extension"

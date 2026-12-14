@@ -14,33 +14,30 @@
  */
 package io.ddd4j.core.cqrs.query;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.io.InvalidObjectException;
-
-import java.io.ObjectStreamException;
-
 import io.ddd4j.kit.text.StrPool;
 
+import java.io.InvalidObjectException;
+import java.io.ObjectStreamException;
 import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * Lambda 查询条件记录（ORM 无关）。
+ * ORM 无关的 Lambda 查询条件。
  *
- * <p>存储从 {@link io.ddd4j.kit.lang.SFunction} 方法引用中解析出的属性名、操作符和值，
+ * <p>保存类型安全的 {@link PropertyRef}、操作符和值，
  * 由各 ORM 模块的 Repository 转换为原生查询条件。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-
 public final class LambdaCondition implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = -4292780888118581043L;
 
     /**
@@ -59,27 +56,19 @@ public final class LambdaCondition implements Serializable {
     private final Object value;
 
     /**
- * @param propertyRef 类型安全属性引用
- * @param operator 操作符（如 {@code "="}、{@code "LIKE"}、{@code ">"}）
- * @param value 条件值
- */
-
-    @JsonCreator()
-    public LambdaCondition(@JsonProperty("propertyRef") PropertyRef propertyRef, @JsonProperty("operator") String operator, @JsonProperty("value") Object value) {
+     * @param propertyRef 类型安全属性引用
+     * @param operator    操作符（如 {@code "="}、{@code "LIKE"}、{@code ">"}）
+     * @param value       条件值
+     */
+    @JsonCreator
+    public LambdaCondition(@JsonProperty("propertyRef") PropertyRef propertyRef,
+                           @JsonProperty("operator") String operator,
+                           @JsonProperty("value") Object value) {
         Objects.requireNonNull(propertyRef, "propertyRef must not be null");
         Objects.requireNonNull(operator, "operator must not be null");
         this.propertyRef = propertyRef;
         this.operator = operator;
         this.value = value;
-    }
-
-    /**
-     * 获取属性名。
-     *
-     * @return Java 属性名
-     */
-    public String property() {
-        return propertyRef.property();
     }
 
     /**
@@ -100,6 +89,15 @@ public final class LambdaCondition implements Serializable {
      */
     public static LambdaCondition desc(PropertyRef property) {
         return new LambdaCondition(property, StrPool.DESC, null);
+    }
+
+    /**
+     * 获取属性名。
+     *
+     * @return Java 属性名
+     */
+    public String property() {
+        return propertyRef.property();
     }
 
     /**
@@ -202,7 +200,9 @@ public final class LambdaCondition implements Serializable {
             return false;
         }
         LambdaCondition other = (LambdaCondition) obj;
-        return Objects.equals(this.propertyRef, other.propertyRef) && Objects.equals(this.operator, other.operator) && Objects.equals(this.value, other.value);
+        return Objects.equals(propertyRef, other.propertyRef)
+                && Objects.equals(operator, other.operator)
+                && Objects.equals(value, other.value);
     }
 
     /**

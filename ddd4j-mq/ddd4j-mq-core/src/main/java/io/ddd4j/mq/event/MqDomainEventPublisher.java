@@ -65,7 +65,9 @@ public class MqDomainEventPublisher implements DomainEventPublisher {
      */
     static final String DOMAIN_EVENT_TAG = "domain-event";
 
-    /** \u5c06\u9886\u57df\u4e8b\u4ef6\u8f6c\u6362\u4e3a\u6d88\u606f\u8d1f\u8f7d\u7684\u534f\u8bae\u5e8f\u5217\u5316\u5668\u3002 */
+    /**
+     * 将领域事件转换为消息负载的协议序列化器。
+     */
     private final MQEventSerialization serialization;
 
     /**
@@ -89,7 +91,7 @@ public class MqDomainEventPublisher implements DomainEventPublisher {
      *
      * <p>此实现调用 <code>toCarrier(event)</code>。</p>
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>  实体标识类型
      * @param event 领域事件
      */
     @Override
@@ -122,7 +124,7 @@ public class MqDomainEventPublisher implements DomainEventPublisher {
     /**
      * 发布传入的领域事件序列。
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>   实体标识类型
      * @param events 领域事件集合
      */
     @Override

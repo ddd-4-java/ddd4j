@@ -1,6 +1,6 @@
 package io.ddd4j.sample.quarkus;
 
-import com.google.common.collect.ImmutableMap;
+import java.util.Collections;
 import io.quarkus.test.junit.QuarkusTestProfile;
 
 import java.util.Map;
@@ -10,11 +10,12 @@ import java.util.Map;
  */
 public final class GoodsStandaloneProfile implements QuarkusTestProfile {
     /**
-     * \u901a\u8fc7 <code>Map.of()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Map.of("sample.goods.standalone", "true")</code>
+     * 通过 <code>Collections.singletonMap()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>Collections.singletonMap("sample.goods.standalone", "true")</code>
      */
     @Override
     public Map<String, String> getConfigOverrides() {
-        return ImmutableMap.of("sample.goods.standalone", "true");
+        return Collections.singletonMap("sample.goods.standalone", "true");
     }
 }

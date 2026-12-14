@@ -14,6 +14,7 @@
  */
 package io.ddd4j.auth.satoken.util;
 
+import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.stp.StpUtil;
 import io.ddd4j.auth.satoken.SaConstants;
@@ -38,12 +39,12 @@ public class StpKit {
     /**
      * Admin 会话对象，管理 Admin 表所有账号的登录、权限认证
      */
-    public static final StpLogic ADMIN = new StpLogic("admin");
+    public static final StpLogic ADMIN = SaManager.getStpLogic("admin");
 
     /**
      * User 会话对象，管理 User 表所有账号的登录、权限认证
      */
-    public static final StpLogic USER = new StpLogic("user");
+    public static final StpLogic USER = SaManager.getStpLogic("user");
 
     /**
      * XX 会话对象，（项目中有多少套账号表，就声明几个 StpLogic 会话对象）
@@ -78,9 +79,9 @@ public class StpKit {
     }
 
     /**
-     * 从当前令牌读取 uid，缺少时读取 userId。
+     * 获取当前会话的用户 ID（从 JWT 扩展信息中读取）。
      *
-     * @return 用户 ID，令牌缺少对应字段时为空
+     * @return 用户 ID
      */
     public static Object getUserId() {
         return getIdClaim(SaConstants.PAYLOAD_USER_ID, "userId");
@@ -114,9 +115,9 @@ public class StpKit {
     }
 
     /**
-     * 从当前令牌读取 org_id，缺少时读取 orgId。
+     * 获取当前会话的机构/组织 ID。
      *
-     * @return 组织 ID，令牌缺少对应字段时为空
+     * @return 机构 ID
      */
     public static Object getOrgId() {
         return getIdClaim(SaConstants.PAYLOAD_ORG_ID, "orgId");
@@ -177,10 +178,10 @@ public class StpKit {
     }
 
     /**
-     * 沿用历史契约，将当前令牌的 org_id 转为 Long。
+     * 以 Long 读取旧版信息条目访问器约定的 JWT 机构字段 {@code org_id}。
      *
-     * @return 组织 ID 的 Long 值，令牌缺少对应字段时为空
-     * @throws NumberFormatException 组织 ID 无法转换为 Long 时抛出
+     * @return 机构 ID，载荷中缺失时返回 null
+     * @throws NumberFormatException 字段值无法转换为 Long 时抛出
      */
     public static Long getInfoIdAsLong() {
         return getExtraAs(SaConstants.PAYLOAD_ORG_ID, FunctionKit.TO_LONG);
@@ -189,7 +190,7 @@ public class StpKit {
     /**
      * 获取当前会话的信息条目 ID（String 类型）。
      *
-     * @return 信息条目 ID
+     * @return 信息条目 ID，载荷中缺失时返回 null
      */
     public static String getInfoIdAsString() {
         return getExtraAs(SaConstants.PAYLOAD_INFO_ID, FunctionKit.TO_STRING);
@@ -198,16 +199,16 @@ public class StpKit {
     /**
      * 获取当前会话的信息条目 ID（Integer 类型）。
      *
-     * @return 信息条目 ID
+     * @return 信息条目 ID，载荷中缺失时返回 null
      */
     public static Integer getInfoIdAsInteger() {
         return getExtraAs(SaConstants.PAYLOAD_INFO_ID, FunctionKit.TO_INTEGER);
     }
 
     /**
-     * 从当前令牌读取 rid，缺少时读取 roleId。
+     * 获取当前会话的角色 ID。
      *
-     * @return 角色 ID，令牌缺少对应字段时为空
+     * @return 角色 ID
      */
     public static Object getRoleId() {
         return getIdClaim(SaConstants.PAYLOAD_ROLE_ID, "roleId");
@@ -259,9 +260,21 @@ public class StpKit {
     }
 
     /**
+     * 优先读取约定的声明键，没有值时回退到兼容字段。
+     *
+     * @param claimKey 优先读取的 JWT 声明键
+     * @param fieldKey 兼容旧数据的回退字段键
+     * @return 解析到的声明值，均缺失时返回空
+     */
+    private static Object getIdClaim(String claimKey, String fieldKey) {
+        Object value = StpUtil.getExtra(claimKey);
+        return Objects.nonNull(value) ? value : StpUtil.getExtra(fieldKey);
+    }
+
+    /**
      * 获取当前 Token 的扩展信息, 并转换为 String 类型（此函数只在jwt模式下生效）
      *
-     * @param key 键
+     * @param key 扩展信息键
      * @return 账号id
      */
     public static String getExtraAsString(String key) {
@@ -271,7 +284,7 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息,并转换为 int 类型（此函数只在jwt模式下生效）
      *
-     * @param key 键
+     * @param key 扩展信息键
      * @return 账号id
      */
     public static Integer getExtraAsInteger(String key) {
@@ -281,7 +294,7 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息, 并转换为 long 类型（此函数只在jwt模式下生效）
      *
-     * @param key 键
+     * @param key 扩展信息键
      * @return 账号id
      */
     public static Long getExtraAsLong(String key) {
@@ -307,9 +320,9 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息, 并通过 Jackson 转换为指定类型（此函数只在jwt模式下生效）
      *
-     * @param <T> 数据元素类型
      * @param key       键值
      * @param valueType 转换类型
+     * @param <T>       扩展数据类型
      * @return 对应的扩展数据
      */
     public static <T> T getExtraAs(String key, Class<T> valueType) {
@@ -320,8 +333,8 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息, 并转换为 long 类型（此函数只在jwt模式下生效）
      *
-     * @param tokenValue 令牌值
-     * @param key 键
+     * @param tokenValue 指定的 Token 值
+     * @param key        扩展信息键
      * @return 账号id
      */
     public static Long getExtraAsLong(String tokenValue, String key) {
@@ -331,10 +344,10 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息, 并通过自定义函数转换为指定类型（此函数只在jwt模式下生效）
      *
-     * @param tokenValue 令牌值
-     * @param key    缓存key
-     * @param mapper 对象转换函数
-     * @param <T>    指定的类型
+     * @param key        缓存key
+     * @param mapper     对象转换函数
+     * @param <T>        指定的类型
+     * @param tokenValue 指定的 Token 值
      * @return 转换函数转换后的对象
      */
     public static <T> T getExtraAs(String tokenValue, String key, Function<Object, T> mapper) {
@@ -348,10 +361,10 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息, 并通过 Jackson 转换为指定类型（此函数只在jwt模式下生效）
      *
-     * @param <T> 数据元素类型
      * @param tokenValue 指定的 Token 值
      * @param key        键值
      * @param valueType  转换类型
+     * @param <T>        扩展数据类型
      * @return 对应的扩展数据
      */
     public static <T> T getExtraAs(String tokenValue, String key, Class<T> valueType) {
@@ -362,8 +375,8 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息, 并转换为 String 类型（此函数只在jwt模式下生效）
      *
-     * @param tokenValue 令牌值
-     * @param key 键
+     * @param tokenValue 指定的 Token 值
+     * @param key        扩展信息键
      * @return 账号id
      */
     public String getExtraAsString(String tokenValue, String key) {
@@ -373,23 +386,12 @@ public class StpKit {
     /**
      * 获取当前 Token 的扩展信息,并转换为 int 类型（此函数只在jwt模式下生效）
      *
-     * @param tokenValue 令牌值
-     * @param key 键
+     * @param tokenValue 指定的 Token 值
+     * @param key        扩展信息键
      * @return 账号id
      */
     public Integer getExtraAsInteger(String tokenValue, String key) {
         return getExtraAs(tokenValue, key, FunctionKit.TO_INTEGER);
     }
 
-    /**
-     * 优先读取约定的声明键，没有值时回退到兼容字段。
-     *
-     * @param claimKey 优先读取的 JWT 声明键
-     * @param fieldKey 兼容旧数据的回退字段键
-     * @return 解析到的声明值，均缺失时返回空
-     */
-    private static Object getIdClaim(String claimKey, String fieldKey) {
-        Object value = StpUtil.getExtra(claimKey);
-        return Objects.nonNull(value) ? value : StpUtil.getExtra(fieldKey);
-    }
 }

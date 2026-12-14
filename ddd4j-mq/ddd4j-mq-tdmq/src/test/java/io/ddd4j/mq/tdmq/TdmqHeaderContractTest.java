@@ -17,16 +17,39 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>TdmqHeaderContract</code> \u5728 <code>inMemoryRoute</code>\u3001<code>legacyPublisher</code>\u3001<code>injectedMetadataPublisher</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>TdmqHeaderContract</code> 在 <code>inMemoryRoute</code>、<code>legacyPublisher</code>、<code>injectedMetadataPublisher</code> 等场景中的行为。
+ */
 class TdmqHeaderContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>probe.event.getMsgId()</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>probe.event.getCausationId()</code> \u7b49\u4e8e <code>"native-causation"</code>\u3002
-     * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+     * 构造 <code>MQEventSerialization</code> 作为当前测试的输入或结果。
+     *
+     * @param payload 传给被测操作的消息负载
+     * @return 提供给后续契约断言的 <code>MQEventSerialization</code> 结果
+     */
+    private static MQEventSerialization serialization(MQEvent payload) {
+        return new MQEventSerialization() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <S, T> T deserialize(S src, Class<T> dist) {
+                return (T) payload;
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T> T serialize(Object src) {
+                return (T) "{}";
+            }
+        };
+    }
+
+    /**
+     * 验证<code>probe.event.getMsgId()</code> 等于 <code>"stable-id"</code>，<code>probe.event.getCausationId()</code> 等于 <code>"native-causation"</code>。
+     *
+     * @throws Exception 准备或释放被测运行资源时失败
      */
     @Test
     void inMemoryRouteShouldRestoreNativeHeadersOverPayloadMirror() throws Exception {
@@ -62,7 +85,9 @@ class TdmqHeaderContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>client.initProducer(new MQProperties()).accept(source)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>sends.get()</code> \u7b49\u4e8e <code>0</code>\uff0c<code>sends.get()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>client.initProducer(new MQProperties()).accept(source)</code> 抛出 <code>IllegalStateException.class</code>，<code>sends.get()</code> 等于 <code>0</code>，<code>sends.get()</code> 等于 <code>1</code>。
+     */
     @Test
     void legacyPublisherShouldRejectCausalityItCannotCarry() {
         AtomicInteger sends = new AtomicInteger();
@@ -96,7 +121,9 @@ class TdmqHeaderContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>publishedHeaders.get().get("ddd4j-message-id")</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>publishedHeaders.get().get("X-Correlation-Id")</code> \u7b49\u4e8e <code>"correlation-id"</code>\uff0c<code>publishedHeaders.get().get("X-Causation-Id")</code> \u7b49\u4e8e <code>"causation-id"</code>\u3002 */
+    /**
+     * 验证<code>publishedHeaders.get().get("ddd4j-message-id")</code> 等于 <code>"stable-id"</code>，<code>publishedHeaders.get().get("X-Correlation-Id")</code> 等于 <code>"correlation-id"</code>，<code>publishedHeaders.get().get("X-Causation-Id")</code> 等于 <code>"causation-id"</code>。
+     */
     @Test
     void injectedMetadataPublisherShouldReceiveFrozenHeaders() {
         AtomicReference<Map<String, String>> publishedHeaders = new AtomicReference<>();
@@ -127,7 +154,8 @@ class TdmqHeaderContractTest {
             assertEquals("correlation-id", publishedHeaders.get().get("X-Correlation-Id"));
             assertEquals("causation-id", publishedHeaders.get().get("X-Causation-Id"));
             assertTrue(new TdmqMQClient.DeliveredMessage("id", "corr", new byte[0],
-                    null, ack -> { }).headers().isEmpty());
+                    null, ack -> {
+            }).headers().isEmpty());
         } finally {
             client.close();
             BaseContext.remove(MQClient.MQ_SERIALIZATION);
@@ -135,34 +163,18 @@ class TdmqHeaderContractTest {
     }
 
     /**
-     * \u6784\u9020 <code>MQEventSerialization</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @param payload \u4f20\u7ed9\u88ab\u6d4b\u64cd\u4f5c\u7684\u6d88\u606f\u8d1f\u8f7d
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>MQEventSerialization</code> \u7ed3\u679c
+     * 将 <code>event</code> 等状态一起传入当前测试，供调用或结果断言使用。
      */
-    private static MQEventSerialization serialization(MQEvent payload) {
-        return new MQEventSerialization() {
-            @Override
-            @SuppressWarnings("unchecked")
-            public <S, T> T deserialize(S src, Class<T> dist) {
-                return (T) payload;
-            }
-
-            @Override
-            @SuppressWarnings("unchecked")
-            public <T> T serialize(Object src) {
-                return (T) "{}";
-            }
-        };
-    }
-
-    /** \u5c06 <code>event</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
     public static class Probe {
-        /** \u7528\u4f5c\u8f93\u5165\u6216\u7528\u4e8e\u6bd4\u8f83\u5b9e\u9645\u53d1\u5e03\u884c\u4e3a\u7684\u6d4b\u8bd5\u4e8b\u4ef6\u3002 */
+        /**
+         * 用作输入或用于比较实际发布行为的测试事件。
+         */
         private MQEvent event;
 
         /**
-         * \u8bbe\u7f6e<code>event</code> \u5b57\u6bb5\u3002
-         * @param event \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>event</code> 字段。
+         *
+         * @param event 要写入的值
          */
         public void onEvent(MQEvent event) {
             this.event = event;

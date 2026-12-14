@@ -14,6 +14,7 @@
  */
 package io.ddd4j.mq.nats;
 
+import java.util.Objects;
 import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.delivery.MQDeliveryHeaders;
 import io.ddd4j.mq.listener.MQListener;
@@ -384,7 +385,7 @@ class NatsJetStreamIntegrationTest {
          * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
          */
         public void handle(MQEvent event) {
-            tags.add(event.getTag() == null ? "<none>" : event.getTag());
+            tags.add(Objects.isNull(event.getTag()) ? "<none>" : event.getTag());
             received.countDown();
         }
     }

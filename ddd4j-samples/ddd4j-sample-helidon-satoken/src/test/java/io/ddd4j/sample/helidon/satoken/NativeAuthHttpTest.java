@@ -1,5 +1,7 @@
 package io.ddd4j.sample.helidon.satoken;
 
+import lombok.extern.slf4j.Slf4j;
+import java.util.Objects;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import cn.dev33.satoken.stp.StpUtil;
@@ -42,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 服务端只读观测：HTTP 认证授权、业务失败、原生线程边界及断连后结束。
  */
 @Testcontainers
+@Slf4j
 class NativeAuthHttpTest {
     /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
     @Container
@@ -169,7 +172,7 @@ class NativeAuthHttpTest {
             }
             assertTrue(HELD_FINISHED.get(10, TimeUnit.SECONDS), "held request FINISHED must observe native and DDD cleanup");
             assertFalse(CLEAN.contains(false), THREADS.toString());
-            System.out.println("S05 satoken server cleanup observations=" + CLEAN.size() + " enter/exit=" + THREADS);
+            log.info("S05 satoken server cleanup observations=" + CLEAN.size() + " enter/exit=" + THREADS);
         } finally {
             server.stop();
         }
@@ -177,7 +180,7 @@ class NativeAuthHttpTest {
         assertSame(previousNative, nativeOwner());
         assertFalse(FINISHED.isEmpty());
         assertFalse(FINISHED.contains(false));
-        System.out.println("S05 FINISHED observations=" + FINISHED.size());
+        log.info("S05 FINISHED observations=" + FINISHED.size());
     }
 
     /**

@@ -279,10 +279,14 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
          * @return 按条件返回 <code>true</code>、<code>false</code>、<code>Objects.equals(this.webTestClient, other.webTestClient)</code>
          */
         @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof WebFluxContractClient)) return false;
-            WebFluxContractClient other = (WebFluxContractClient) o;
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (Objects.isNull(obj) || getClass() != obj.getClass()) {
+                return false;
+            }
+            WebFluxContractClient other = (WebFluxContractClient) obj;
             return Objects.equals(this.webTestClient, other.webTestClient);
         }
 
@@ -293,7 +297,9 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
          */
         @Override
         public int hashCode() {
-            return java.util.Objects.hash(webTestClient);
+            int result = 0;
+            result = 31 * result + Objects.hashCode(webTestClient);
+            return result;
         }
 
         /**

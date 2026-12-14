@@ -20,21 +20,30 @@ import org.junit.jupiter.api.Test;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** \u9a8c\u8bc1 <code>SpiRegistrationScope</code> \u5728<code>shouldRestoreUntypedPredecessor</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>SpiRegistrationScope</code> 在<code>shouldRestoreUntypedPredecessor</code>等操作中的行为契约。
+ */
 class SpiRegistrationScopeTest {
 
-    /** \u6784\u9020\u672c\u7ec4\u6d4b\u8bd5\u8f93\u5165\u65f6\u590d\u7528\u7684\u56fa\u5b9a\u952e\u3002 */
+    /**
+     * 构造本组测试输入时复用的固定键。
+     */
     private static final String KEY = "test.spi.lifecycle";
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>ThreadContext.clear()</code>\u3001<code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>ThreadContext.clear()</code>、<code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContexts() {
         ThreadContext.clear();
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>BaseContext.get(KEY, Service.class)</code> \u5305\u542b <code>installed</code>\uff0c<code>BaseContext.get(KEY, Service.class)</code> \u5305\u542b <code>previous</code>\u3002 */
+    /**
+     * 验证<code>BaseContext.get(KEY, Service.class)</code> 包含 <code>installed</code>，<code>BaseContext.get(KEY, Service.class)</code> 包含 <code>previous</code>。
+     */
     @Test
     void shouldRestorePreviousServiceOnClose() {
         Service previous = new Service("previous");
@@ -50,7 +59,9 @@ class SpiRegistrationScopeTest {
         assertThat(BaseContext.get(KEY, Service.class)).contains(previous);
     }
 
-    /** \u9a8c\u8bc1<code>BaseContext.get(KEY, Service.class)</code> \u5305\u542b <code>replacement</code>\u3002 */
+    /**
+     * 验证<code>BaseContext.get(KEY, Service.class)</code> 包含 <code>replacement</code>。
+     */
     @Test
     void shouldNotRemoveServiceReplacedByApplicationAfterStart() {
         Service installed = new Service("installed");
@@ -64,22 +75,72 @@ class SpiRegistrationScopeTest {
         assertThat(BaseContext.get(KEY, Service.class)).contains(replacement);
     }
 
-    /** \u5c06 <code>name</code> \u7b49\u72b6\u6001\u4e00\u8d77\u4f20\u5165\u5f53\u524d\u6d4b\u8bd5\uff0c\u4f9b\u8c03\u7528\u6216\u7ed3\u679c\u65ad\u8a00\u4f7f\u7528\u3002 */
+
+    /**
+     * 验证<code>restored</code> 指向同一实例 <code>previous</code>。
+     */
+    @Test
+    void shouldRestoreUntypedPredecessorAcrossNestedScopes() {
+        Object previous = new Object();
+        Service outerService = new Service("outer");
+        Service innerService = new Service("inner");
+        BaseContext.inject(KEY, previous);
+
+        try (SpiRegistrationScope outer = new SpiRegistrationScope().register(KEY, Service.class, outerService)) {
+            outer.start();
+            try (SpiRegistrationScope inner = new SpiRegistrationScope().register(KEY, Service.class, innerService)) {
+                inner.start();
+                assertThat(BaseContext.get(KEY, Service.class)).containsSame(innerService);
+            }
+            assertThat(BaseContext.get(KEY, Service.class)).containsSame(outerService);
+        }
+
+        Object restored = BaseContext.get(KEY);
+        assertThat(restored).isSameAs(previous);
+    }
+
+    /**
+     * 验证被测调用 抛出 <code>IllegalArgumentException.class</code>，<code>restored</code> 指向同一实例 <code>previous</code>，<code>BaseContext.contains(invalidKey)</code>为假。
+     */
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void shouldRestoreUntypedPredecessorWhenLaterRegistrationFails() {
+        Object previous = new Object();
+        String invalidKey = KEY + ".invalid";
+        BaseContext.inject(KEY, previous);
+
+        try (SpiRegistrationScope scope = new SpiRegistrationScope()
+                .register(KEY, Service.class, new Service("installed"))
+                .register(invalidKey, (Class) Service.class, "wrong type")) {
+            assertThatThrownBy(scope::start).isInstanceOf(IllegalArgumentException.class);
+            Object restored = BaseContext.get(KEY);
+            assertThat(restored).isSameAs(previous);
+            assertThat(BaseContext.contains(invalidKey)).isFalse();
+        }
+    }
+
+    /**
+     * 将 <code>name</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     */
     private static final class Service {
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         private final String name;
 
         /**
-         * \u8bbe\u7f6e <code>name</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>Service</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
+         * 设置 <code>name</code>，用于构造 <code>Service</code> 测试实例。
+         *
+         * @param name 当前测试指定的对象或属性名称
          */
         public Service(String name) {
             this.name = name;
         }
 
         /**
-         * \u8bfb\u53d6<code>name</code> \u5b57\u6bb5\u3002
-         * @return <code>name</code> \u5b57\u6bb5
+         * 读取<code>name</code> 字段。
+         *
+         * @return <code>name</code> 字段
          */
         public String name() {
             return name;
@@ -93,8 +154,12 @@ class SpiRegistrationScopeTest {
          */
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof Service)) return false;
+            if (this == o) {
+                return true;
+            }
+            if (!(o instanceof Service)) {
+                return false;
+            }
             Service other = (Service) o;
             return Objects.equals(this.name, other.name);
         }
@@ -106,7 +171,7 @@ class SpiRegistrationScopeTest {
          */
         @Override
         public int hashCode() {
-            return java.util.Objects.hash(name);
+            return Objects.hash(name);
         }
 
         /**

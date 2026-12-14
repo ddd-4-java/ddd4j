@@ -36,7 +36,7 @@ public final class BasicSpringProcess {
      * @throws Exception 反射访问被测成员时失败
      */
     public static void verifyStartup(String expectedPackage) throws Exception {
-        for (String absent : new String[]{"javax.persistence.EntityManager", "javax.persistence.EntityManager",
+        for (String absent : new String[]{"javax.persistence.EntityManager", "jakarta.persistence.EntityManager",
                 "org.springframework.data.jpa.repository.JpaRepository",
                 "io.ddd4j.data.event.store.jpa.JpaEventStore"}) {
             try {

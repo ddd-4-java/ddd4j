@@ -20,9 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link TagMatcher} tag 表达式单测。
@@ -31,7 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TagMatcherTest {
 
-    /** \u9a8c\u8bc1<code>TagMatcher.match("A", "*")</code>\u4e3a\u771f\uff0c<code>TagMatcher.match(null, "*")</code>\u4e3a\u771f\uff0c<code>TagMatcher.match("A", null)</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>TagMatcher.match("A", "*")</code>为真，<code>TagMatcher.match(null, "*")</code>为真，<code>TagMatcher.match("A", null)</code>为真。
+     */
     @Test
     void wildcardShouldMatchAnyInput() {
         assertTrue(TagMatcher.match("A", "*"));
@@ -39,7 +39,9 @@ class TagMatcherTest {
         assertTrue(TagMatcher.match("A", null));
     }
 
-    /** \u9a8c\u8bc1<code>TagMatcher.match("A", "A || B")</code>\u4e3a\u771f\uff0c<code>TagMatcher.match("B", "A||B")</code>\u4e3a\u771f\uff0c<code>TagMatcher.match("C", "A || B")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>TagMatcher.match("A", "A || B")</code>为真，<code>TagMatcher.match("B", "A||B")</code>为真，<code>TagMatcher.match("C", "A || B")</code>为假。
+     */
     @Test
     void includeShouldMatchOnlyDeclaredTags() {
         assertTrue(TagMatcher.match("A", "A || B"));
@@ -47,14 +49,18 @@ class TagMatcherTest {
         assertFalse(TagMatcher.match("C", "A || B"));
     }
 
-    /** \u9a8c\u8bc1<code>TagMatcher.match("C", "-C")</code>\u4e3a\u5047\uff0c<code>TagMatcher.match("A", "-C")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>TagMatcher.match("C", "-C")</code>为假，<code>TagMatcher.match("A", "-C")</code>为真。
+     */
     @Test
     void excludeShouldRejectDeclaredTag() {
         assertFalse(TagMatcher.match("C", "-C"));
         assertTrue(TagMatcher.match("A", "-C"));
     }
 
-    /** \u9a8c\u8bc1<code>TagMatcher.match("A", "* -C")</code>\u4e3a\u771f\uff0c<code>TagMatcher.match("C", "* -C")</code>\u4e3a\u5047\uff0c<code>TagMatcher.match("C", "A || B -C")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>TagMatcher.match("A", "* -C")</code>为真，<code>TagMatcher.match("C", "* -C")</code>为假，<code>TagMatcher.match("C", "A || B -C")</code>为假。
+     */
     @Test
     void compoundExpressionShouldApplyExcludeBeforeInclude() {
         assertTrue(TagMatcher.match("A", "* -C"));
@@ -62,7 +68,9 @@ class TagMatcherTest {
         assertFalse(TagMatcher.match("C", "A || B -C"));
     }
 
-    /** \u9a8c\u8bc1<code>TagMatcher.match(null, "A")</code>\u4e3a\u5047\uff0c<code>TagMatcher.match("", "A")</code>\u4e3a\u5047\uff0c<code>TagMatcher.match("", "-C")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>TagMatcher.match(null, "A")</code>为假，<code>TagMatcher.match("", "A")</code>为假，<code>TagMatcher.match("", "-C")</code>为真。
+     */
     @Test
     void emptyInputShouldNotMatchSpecificIncludes() {
         assertFalse(TagMatcher.match(null, "A"));
@@ -70,7 +78,9 @@ class TagMatcherTest {
         assertTrue(TagMatcher.match("", "-C"));
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>TagMatcher.findIncludes()</code>\u3001<code>Collections.emptyList()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>Arrays.asList()</code>、<code>TagMatcher.findIncludes()</code>、<code>Collections.emptyList()</code>，验证该场景。
+     */
     @Test
     void findIncludesShouldKeepDeclarationOrder() {
         assertEquals(Arrays.asList("A", "B"), new ArrayList<>(TagMatcher.findIncludes("A || B -C")));

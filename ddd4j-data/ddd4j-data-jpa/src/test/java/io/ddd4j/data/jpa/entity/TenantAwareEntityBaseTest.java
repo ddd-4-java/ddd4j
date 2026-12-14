@@ -1,6 +1,6 @@
 package io.ddd4j.data.jpa.entity;
 
-import lombok.val;
+import java.lang.reflect.Field;
 import javax.persistence.Column;
 import javax.persistence.PrePersist;
 import javax.persistence.PreUpdate;
@@ -62,7 +62,7 @@ class TenantAwareEntityBaseTest {
 
     private static void assertColumn(String fieldName, String columnName, Class<?> type, boolean nullable,
                                      boolean updatable) throws NoSuchFieldException {
-        val field = AuditEntityBase.class.getDeclaredField(fieldName);
+        Field field = AuditEntityBase.class.getDeclaredField(fieldName);
         Column column = field.getAnnotation(Column.class);
         assertNotNull(column);
         assertEquals(type, field.getType());

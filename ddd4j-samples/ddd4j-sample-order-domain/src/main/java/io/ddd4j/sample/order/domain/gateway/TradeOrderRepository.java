@@ -4,11 +4,12 @@ import io.ddd4j.core.cqrs.query.Query;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.sample.order.domain.model.TradeOrder;
 
-/** 交易订单聚合的租户内持久化端口。 */
+/**
+ * 交易订单聚合的租户内持久化端口。
+ */
 public interface TradeOrderRepository extends Repository<TradeOrder, Long> {
     /**
      * 读取当前租户内匹配编号和条件的聚合，并按查询指定的顺序返回。
@@ -32,6 +33,7 @@ public interface TradeOrderRepository extends Repository<TradeOrder, Long> {
      * @return 订单聚合；不存在时返回 {@code null}
      */
     TradeOrder findByOrderNo(String orderNo);
+
     /**
      * 在事务中锁定指定订单以串行化状态修改。
      *

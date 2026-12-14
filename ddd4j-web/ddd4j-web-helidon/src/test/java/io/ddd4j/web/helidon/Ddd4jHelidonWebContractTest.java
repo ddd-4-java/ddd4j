@@ -102,10 +102,10 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
     /** 释放测试资源，调用 <code>httpClient.close</code>、<code>server.stop</code>、<code>System.clearProperty</code>。 */
     @AfterAll
     static void stopServer() {
-        if (httpClient != null) {
+        if (Objects.nonNull(httpClient)) {
             httpClient.close();
         }
-        if (server != null) {
+        if (Objects.nonNull(server)) {
             server.stop();
         }
         System.clearProperty("ddd4j.web.public-paths");

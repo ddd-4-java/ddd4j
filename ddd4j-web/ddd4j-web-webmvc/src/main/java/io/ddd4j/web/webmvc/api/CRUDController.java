@@ -14,7 +14,6 @@
  */
 package io.ddd4j.web.webmvc.api;
 
-import lombok.val;
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -62,9 +61,10 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u5206\u9875\u67e5\u8be2\u805a\u5408\u6839\u3002
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u805a\u5408\u6839\u5206\u9875\u7ed3\u679c
+     * 分页查询聚合根。
+     *
+     * @param query 查询条件
+     * @return 聚合根分页结果
      */
     @PostMapping("/page")
     public Page<M> page(@RequestBody Q query) {
@@ -72,9 +72,10 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u6309\u67e5\u8be2\u53c2\u6570\u5206\u9875\u67e5\u8be2\u805a\u5408\u6839\u3002
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u805a\u5408\u6839\u5206\u9875\u7ed3\u679c
+     * 按查询参数分页查询聚合根。
+     *
+     * @param query 查询条件
+     * @return 聚合根分页结果
      */
     @GetMapping("/page")
     public Page<M> getPage(Q query) {
@@ -82,9 +83,10 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u67e5\u8be2\u805a\u5408\u6839\u5217\u8868\u3002
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u805a\u5408\u6839\u5217\u8868
+     * 查询聚合根列表。
+     *
+     * @param query 查询条件
+     * @return 聚合根列表
      */
     @PostMapping("/list")
     public List<M> list(@RequestBody Q query) {
@@ -92,9 +94,10 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u6309\u67e5\u8be2\u53c2\u6570\u67e5\u8be2\u805a\u5408\u6839\u5217\u8868\u3002
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u805a\u5408\u6839\u5217\u8868
+     * 按查询参数查询聚合根列表。
+     *
+     * @param query 查询条件
+     * @return 聚合根列表
      */
     @GetMapping("/list")
     public List<M> getList(Q query) {
@@ -102,9 +105,10 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u67e5\u8be2\u805a\u5408\u6839\u8be6\u60c5\u3002
-     * @param query \u67e5\u8be2\u6761\u4ef6
-     * @return \u805a\u5408\u6839\u8be6\u60c5
+     * 查询聚合根详情。
+     *
+     * @param query 查询条件
+     * @return 聚合根详情
      */
     @GetMapping("/detail")
     public M detail(Q query) {
@@ -112,9 +116,10 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u67e5\u8be2\u805a\u5408\u6839\u8be6\u60c5\u3002
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
-     * @return \u805a\u5408\u6839\u8be6\u60c5
+     * 查询聚合根详情。
+     *
+     * @param id 聚合根标识
+     * @return 聚合根详情
      */
     @GetMapping("/detail/{id}")
     public M detail(@PathVariable("id") String id) {
@@ -122,9 +127,10 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u4fdd\u5b58\u805a\u5408\u6839\u3002
-     * @param model \u805a\u5408\u6839\u540d\u79f0\u6216\u6a21\u578b
-     * @return \u4fdd\u5b58\u540e\u7684\u805a\u5408\u6839
+     * 保存聚合根。
+     *
+     * @param model 聚合根名称或模型
+     * @return 保存后的聚合根
      */
     @PostMapping({"/save", "/create"})
     public M save(@RequestBody M model) {
@@ -132,15 +138,16 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u6279\u91cf\u4fdd\u5b58\u805a\u5408\u6839\u3002
-     * @param models \u805a\u5408\u6839\u5217\u8868
+     * 批量保存聚合根。
+     *
+     * @param models 聚合根列表
      */
     @PostMapping("/saveBatch")
     public void saveBatch(@RequestBody List<M> models) {
         if (Objects.isNull(models) || models.isEmpty()) {
             return;
         }
-        val current = getRepository();
+        Repository<M, Serializable> current = getRepository();
         if (current instanceof AggregateCrudRepository<?, ?>) {
             current.saveBatch(models);
         } else {
@@ -149,8 +156,9 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u66f4\u65b0\u805a\u5408\u6839\u3002
-     * @param model \u805a\u5408\u6839\u540d\u79f0\u6216\u6a21\u578b
+     * 更新聚合根。
+     *
+     * @param model 聚合根名称或模型
      */
     @PostMapping({"/update", "/modify"})
     public void update(@RequestBody M model) {
@@ -158,8 +166,9 @@ public class CRUDController<M extends AggregateRoot<?>, Q extends Query<M>> {
     }
 
     /**
-     * \u5220\u9664\u805a\u5408\u6839\u3002
-     * @param id \u805a\u5408\u6839\u6807\u8bc6
+     * 删除聚合根。
+     *
+     * @param id 聚合根标识
      */
     @PostMapping({"/delete/{id}", "/remove/{id}"})
     public void delete(@PathVariable("id") String id) {

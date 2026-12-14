@@ -12,35 +12,31 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.web.webmvc.error;
 
-import io.ddd4j.core.exception.AuthorizationException;
-import io.ddd4j.core.exception.AuthenticationException;
 import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import hitool.core.format.ByteUnitFormat;
 import io.ddd4j.core.api.ApiCode;
 import io.ddd4j.core.api.R;
-import io.ddd4j.core.exception.BizCheckedException;
-import io.ddd4j.core.exception.BizIOException;
-import io.ddd4j.core.exception.BizRuntimeException;
-import io.ddd4j.core.exception.IdempotentException;
+import io.ddd4j.core.exception.*;
 import io.ddd4j.kit.web.IpKit;
 import io.ddd4j.web.webmvc.config.ServerI18nProperties;
 import io.ddd4j.web.webmvc.util.WebUtils;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.*;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.ConversionNotSupportedException;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.extension.context.NestedMessageSource;
-import org.springframework.extension.web.multipart.MaxUploadSizePerFileExceededException;
-import org.springframework.extension.web.servlet.support.RequestContextUtils;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.extension.context.NestedMessageSource;
+import org.springframework.extension.web.multipart.MaxUploadSizePerFileExceededException;
+import org.springframework.extension.web.servlet.support.RequestContextUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConversionException;
@@ -67,8 +63,6 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.*;
 import java.io.IOException;
 import java.sql.*;
 import java.util.*;
@@ -77,27 +71,52 @@ import java.util.*;
  * 异常增强，以JSON的形式返回给客服端
  * 异常增强类型：NullPointerException,RunTimeException,ClassCastException,
  * NoSuchMethodException,IOException,IndexOutOfBoundsException
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
 @ControllerAdvice
 @ResponseBody
 @Slf4j
 public class GlobalExceptionHandler {
 
-    /** \u89e3\u6790 Spring MVC \u9519\u8bef\u6d88\u606f\u4f7f\u7528\u7684\u56fd\u9645\u5316\u8d44\u6e90\u3002 */
+    /**
+     * 解析 Spring MVC 错误消息使用的国际化资源。
+     */
     @Getter
     @Autowired
     private NestedMessageSource messageSource;
 
-    /** \u4e3a\u670d\u52a1\u7aef\u5f02\u5e38\u54cd\u5e94\u9009\u62e9\u8bed\u8a00\u7684\u914d\u7f6e\u3002 */
+    /**
+     * 为服务端异常响应选择语言的配置。
+     */
     @Autowired
     private ServerI18nProperties serverI18NProperties;
+
+    /**
+     * 供独立使用场景创建异常处理器，默认关闭服务端国际化。
+     */
+    public GlobalExceptionHandler() {
+        this(new NestedMessageSource(), new ServerI18nProperties());
+    }
+
+    /**
+     * 使用指定的消息源和服务端国际化配置创建异常处理器。
+     *
+     * @param messageSource        用于解析本地化异常消息的消息源
+     * @param serverI18NProperties 控制国际化和异常详情返回的服务端配置
+     */
+    public GlobalExceptionHandler(NestedMessageSource messageSource, ServerI18nProperties serverI18NProperties) {
+        this.messageSource = messageSource;
+        this.serverI18NProperties = serverI18NProperties;
+    }
 
     // --- 4xx Client Error ---
 
     /**
      * 404 (Not Found)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({NoHandlerFoundException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -113,8 +132,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 405 (Method Not Allowed)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({HttpRequestMethodNotSupportedException.class})
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
@@ -130,8 +150,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 406 (Not Acceptable)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({HttpMediaTypeNotAcceptableException.class})
     @ResponseStatus(HttpStatus.NOT_ACCEPTABLE)
@@ -152,8 +173,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 415 (Unsupported Media Type)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({HttpMediaTypeNotSupportedException.class})
     @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
@@ -170,8 +192,9 @@ public class GlobalExceptionHandler {
     /**
      * 400 (Bad Request)
      * <a href="https://www.jianshu.com/p/4df0cac308dc">...</a>
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MissingMatrixVariableException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -187,8 +210,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MissingPathVariableException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -204,8 +228,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MissingRequestCookieException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -221,8 +246,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MissingRequestHeaderException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -238,8 +264,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MissingServletRequestParameterException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -255,8 +282,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MissingServletRequestPartException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -272,8 +300,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({UnsatisfiedServletRequestParameterException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -288,8 +317,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({ServletRequestBindingException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -304,8 +334,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(JacksonException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -320,8 +351,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({HttpMessageNotReadableException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -336,8 +368,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({ConstraintViolationException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -360,8 +393,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MethodArgumentNotValidException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -373,8 +407,8 @@ public class GlobalExceptionHandler {
     /**
      * 400 (Bad Request)
      *
-     * @param ex 异常对象
-     * @return 绑定的ApiRestResponse
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      * @see javax.validation.Valid
      * @see org.springframework.validation.Validator
      * @see org.springframework.validation.DataBinder
@@ -388,9 +422,10 @@ public class GlobalExceptionHandler {
 
 
     /**
-     * \u5904\u7406 WebFlux \u7ed1\u5b9a\u6821\u9a8c\u5f02\u5e38\u3002
-     * @param ex \u7ed1\u5b9a\u6821\u9a8c\u5f02\u5e38
-     * @return \u6807\u51c6\u9519\u8bef\u54cd\u5e94
+     * 处理 WebFlux 绑定校验异常。
+     *
+     * @param ex 绑定校验异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(WebExchangeBindException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -400,16 +435,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 400 (Bad Request)
+     * 将绑定错误转换为标准错误响应。
      *
-     * @param ex 异常对象
-     * @param result 结果
-     * @return 绑定的ApiRestResponse
-     * @see javax.validation.Valid
-     * @see org.springframework.validation.Validator
-     * @see org.springframework.validation.DataBinder
+     * @param ex     捕获的异常
+     * @param result 绑定错误详情
+     * @return 标准错误响应
      */
-
     protected R<?> bindException(Exception ex, BindingResult result) {
         if (result.getErrorCount() > 0) {
             List<Map<String, String>> errorList = new ArrayList<>();
@@ -432,8 +463,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({InvalidFormatException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -450,8 +482,9 @@ public class GlobalExceptionHandler {
     /**
      * /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({TypeMismatchException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -467,8 +500,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MethodArgumentTypeMismatchException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -484,8 +518,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({MethodArgumentConversionNotSupportedException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -501,8 +536,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({ValidationException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -518,8 +554,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 413 (Payload Too Large)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
@@ -535,8 +572,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 413 (Payload Too Large)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(MaxUploadSizePerFileExceededException.class)
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
@@ -554,8 +592,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({ConstraintDeclarationException.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -571,8 +610,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 400 (Bad Request)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({ConstraintDefinitionException.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -588,8 +628,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 分组后的ApiRestResponse
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({GroupDefinitionException.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -605,8 +646,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({UnexpectedTypeException.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -622,8 +664,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({ConversionNotSupportedException.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -638,8 +681,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler({HttpMessageConversionException.class, HttpMessageNotWritableException.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -654,8 +698,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(NullPointerException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -670,8 +715,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(ClassCastException.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -686,8 +732,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(IOException.class)
     @ResponseStatus(HttpStatus.OK)
@@ -702,8 +749,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(NoSuchMethodException.class)
     @ResponseStatus(HttpStatus.OK)
@@ -718,8 +766,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(IndexOutOfBoundsException.class)
     @ResponseStatus(HttpStatus.OK)
@@ -734,8 +783,9 @@ public class GlobalExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
      */
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.OK)
@@ -749,369 +799,6 @@ public class GlobalExceptionHandler {
     }
 
     /*---------------------业务异常----------------------------*/
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(BizRuntimeException.class)
-    @ResponseStatus(HttpStatus.OK)
-    public R<String> bizRuntimeException(BizRuntimeException ex) {
-        this.logException(ex);
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.runtime.error", ex.getMessage());
-            return R.of(ex.getCode(), message);
-        }
-        return R.of(ex.getCode(), ex.getMessage());
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(BizCheckedException.class)
-    @ResponseStatus(HttpStatus.OK)
-    public R<String> bizCheckedException(BizCheckedException ex) {
-        this.logException(ex);
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.checked.error", ex.getMessage());
-            return R.of(ex.getCode(), message);
-        }
-        return R.of(ex.getCode(), ex.getMessage());
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(BizIOException.class)
-    @ResponseStatus(HttpStatus.OK)
-    public R<String> bizIOException(BizIOException ex) {
-        this.logException(ex);
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.io.error", ex.getMessage());
-            return R.of(ex.getCode(), message);
-        }
-        return R.of(ex.getCode(), ex.getMessage());
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(IdempotentException.class)
-    @ResponseStatus(HttpStatus.OK)
-    public R<String> idempotentException(IdempotentException ex) {
-        this.logException(ex);
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.idempotent.error", ex.getMessage());
-            return R.of(ex.getCode(), message);
-        }
-        return R.of(ex.getCode(), ex.getMessage());
-    }
-
-    /*---------------------JDBC异常----------------------------*/
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(DataAccessException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> dataAccessException(DataAccessException ex) {
-        this.logException(ex);
-        Throwable cause = ex.getCause();
-        if (cause instanceof SQLSyntaxErrorException) {
-            return sqlSyntaxErrorException((SQLSyntaxErrorException) ex.getCause());
-        } else if (cause instanceof SQLIntegrityConstraintViolationException) {
-            return sqlIntegrityConstraintViolationException((SQLIntegrityConstraintViolationException) ex.getCause());
-        }
-        String defaultMessage = "数据库访问异常，请稍后再试";
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(BatchUpdateException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlBatchUpdateException(BatchUpdateException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据批量更新失败，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLIntegrityConstraintViolationException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlIntegrityConstraintViolationException(SQLIntegrityConstraintViolationException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据保存失败，有重复的数据.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLClientInfoException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlClientInfoException(SQLClientInfoException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据库访问异常，客户端配置错误.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLRecoverableException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlRecoverableException(SQLRecoverableException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据库访问异常，请稍后再试", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLSyntaxErrorException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlSyntaxErrorException(SQLSyntaxErrorException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：SQL 语法错误，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLTimeoutException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlTimeoutException(SQLTimeoutException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据库连接超时，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLTransactionRollbackException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlTransactionRollbackException(SQLTransactionRollbackException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据库错误，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLTransientConnectionException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlTransientConnectionException(SQLTransientConnectionException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据库连接异常，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
-        log.warn(defaultMessage);
-        log.warn("可尝试：1. 增加连接池的大小，2. 检查数据库连接状态，3. 优化SQL查询，4. 调整超时设置");
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLTransientException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlTransientException(SQLTransientException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据服务器繁忙，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(DuplicateKeyException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlDuplicateKeyException(DataIntegrityViolationException ex) {
-        this.logException(ex);
-        String defaultMessage = "数据保存失败，有重复的数据.";
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.duplicate.key", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 500 (Internal Server Error)
-     * @param ex 异常对象
-     * @return 返回的 ApiRestResponse 结果
-     */
-    @ExceptionHandler(SQLException.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public R<String> sqlException(SQLException ex) {
-        this.logException(ex);
-        String defaultMessage = String.format("SQL-%s[%s]：数据库操作失败，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /*---------------------默认全局异常----------------------------*/
-
-    /**
-     * \u5168\u5c40\u5f02\u5e38\u6355\u6349\u5904\u7406
-     *  500 (Internal Server Error)
-     * @param ex \u5f02\u5e38\u5bf9\u8c61
-     * @return \u9ed8\u8ba4\u7684ApiRestResponse
-     * @throws java.lang.Exception \u6267\u884c\u5bf9\u5e94\u64cd\u4f5c\u5931\u8d25\u65f6\u629b\u51fa
-     *
-     * @throws Exception \u5f02\u5e38\u5904\u7406\u5931\u8d25\u65f6\u629b\u51fa
-     */
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.OK)
-    public R<String> defaultExceptionHandler(Exception ex) throws Exception {
-        this.logException(ex);
-        String defaultMessage = ApiCode.SERVER_ERROR.getReason();
-        if (serverI18NProperties.isEnabled()) {
-            String message = this.getLocaleMessage(ex, "sys.error", defaultMessage);
-            return ApiCode.SERVER_ERROR.toResponse(message);
-        }
-        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
-    }
-
-    /**
-     * 异常信息国际化
-     * @param ex 异常对象
-     * @param i18nCode 字符串参数
-     * @param message 消息内容
-     * @return 获取的字符串内容
-     */
-    protected String getLocaleMessage(Exception ex, String i18nCode, String message) {
-        Object[] args = null;
-        if (ex instanceof BizCheckedException) {
-            BizCheckedException bizEx = (BizCheckedException) ex;
-            i18nCode = bizEx.getI18nCode();
-            args = bizEx.getArgs();
-        } else if (ex instanceof BizIOException) {
-            BizIOException bizEx = (BizIOException) ex;
-            i18nCode = bizEx.getI18nCode();
-            args = bizEx.getArgs();
-        } else if (ex instanceof BizRuntimeException) {
-            BizRuntimeException bizEx = (BizRuntimeException) ex;
-            i18nCode = bizEx.getI18nCode();
-            args = bizEx.getArgs();
-        }
-        if (serverI18NProperties.isEnabled() && StringUtils.isNotBlank(i18nCode)) {
-            HttpServletRequest request = WebUtils.getHttpServletRequest();
-            Assert.notNull(request, "request cannot be null");
-            Locale locale = RequestContextUtils.getLocale(request);
-            return getMessageSource().getMessage(i18nCode, args, message, locale);
-        }
-        return message;
-    }
-
-
-    /**
-     * \u8bb0\u5f55\u8bf7\u6c42\u4e0a\u4e0b\u6587\u548c\u5f02\u5e38\u8be6\u60c5\u3002
-     * @param ex \u6355\u83b7\u7684\u5f02\u5e38
-     */
-    protected void logException(Exception ex) {
-        HttpServletRequest request = WebUtils.getHttpServletRequest();
-        if (Objects.nonNull(request)) {
-            log.error("URI : {} Request Fail. IP >> {} ", request.getRequestURI(), IpKit.getRemoteAddr(request));
-        }
-        log.error(ex.getMessage(), ex);
-    }
-
-    /**
-     * 供独立使用场景创建异常处理器，默认关闭服务端国际化。
-     */
-    public GlobalExceptionHandler() {
-        this(new NestedMessageSource(), new ServerI18nProperties());
-    }
-
-    /**
-     * 使用指定的消息源和服务端国际化配置创建异常处理器。
-     *
-     * @param messageSource        用于解析本地化异常消息的消息源
-     * @param serverI18NProperties 控制国际化和异常详情返回的服务端配置
-     */
-    public GlobalExceptionHandler(NestedMessageSource messageSource, ServerI18nProperties serverI18NProperties) {
-        this.messageSource = messageSource;
-        this.serverI18NProperties = serverI18NProperties;
-    }
 
     /**
      * 将认证失败映射为未认证响应。
@@ -1138,4 +825,366 @@ public class GlobalExceptionHandler {
         String message = exception.getMessage();
         return ApiCode.FORBIDDEN.toResponse(StringUtils.isNotBlank(message) ? message : ApiCode.FORBIDDEN.getReason());
     }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(BizRuntimeException.class)
+    @ResponseStatus(HttpStatus.OK)
+    public R<String> bizRuntimeException(BizRuntimeException ex) {
+        this.logException(ex);
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.runtime.error", ex.getMessage());
+            return R.of(ex.getCode(), message);
+        }
+        return R.of(ex.getCode(), ex.getMessage());
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(BizCheckedException.class)
+    @ResponseStatus(HttpStatus.OK)
+    public R<String> bizCheckedException(BizCheckedException ex) {
+        this.logException(ex);
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.checked.error", ex.getMessage());
+            return R.of(ex.getCode(), message);
+        }
+        return R.of(ex.getCode(), ex.getMessage());
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(BizIOException.class)
+    @ResponseStatus(HttpStatus.OK)
+    public R<String> bizIOException(BizIOException ex) {
+        this.logException(ex);
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.io.error", ex.getMessage());
+            return R.of(ex.getCode(), message);
+        }
+        return R.of(ex.getCode(), ex.getMessage());
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(IdempotentException.class)
+    @ResponseStatus(HttpStatus.OK)
+    public R<String> idempotentException(IdempotentException ex) {
+        this.logException(ex);
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.idempotent.error", ex.getMessage());
+            return R.of(ex.getCode(), message);
+        }
+        return R.of(ex.getCode(), ex.getMessage());
+    }
+
+    /*---------------------JDBC异常----------------------------*/
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(DataAccessException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> dataAccessException(DataAccessException ex) {
+        this.logException(ex);
+        Throwable cause = ex.getCause();
+        if (cause instanceof SQLSyntaxErrorException) {
+            return sqlSyntaxErrorException((SQLSyntaxErrorException) ex.getCause());
+        } else if (cause instanceof SQLIntegrityConstraintViolationException) {
+            return sqlIntegrityConstraintViolationException((SQLIntegrityConstraintViolationException) ex.getCause());
+        }
+        String defaultMessage = "数据库访问异常，请稍后再试";
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(BatchUpdateException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlBatchUpdateException(BatchUpdateException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据批量更新失败，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLIntegrityConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlIntegrityConstraintViolationException(SQLIntegrityConstraintViolationException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据保存失败，有重复的数据.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLClientInfoException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlClientInfoException(SQLClientInfoException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据库访问异常，客户端配置错误.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLRecoverableException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlRecoverableException(SQLRecoverableException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据库访问异常，请稍后再试", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLSyntaxErrorException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlSyntaxErrorException(SQLSyntaxErrorException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：SQL 语法错误，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLTimeoutException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlTimeoutException(SQLTimeoutException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据库连接超时，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLTransactionRollbackException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlTransactionRollbackException(SQLTransactionRollbackException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据库错误，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLTransientConnectionException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlTransientConnectionException(SQLTransientConnectionException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据库连接异常，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
+        log.warn(defaultMessage);
+        log.warn("可尝试：1. 增加连接池的大小，2. 检查数据库连接状态，3. 优化SQL查询，4. 调整超时设置");
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLTransientException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlTransientException(SQLTransientException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据服务器繁忙，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(DuplicateKeyException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlDuplicateKeyException(DataIntegrityViolationException ex) {
+        this.logException(ex);
+        String defaultMessage = "数据保存失败，有重复的数据.";
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.duplicate.key", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     */
+    @ExceptionHandler(SQLException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public R<String> sqlException(SQLException ex) {
+        this.logException(ex);
+        String defaultMessage = String.format("SQL-%s[%s]：数据库操作失败，请稍后再试.", ex.getSQLState(), ex.getErrorCode());
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.sql.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /*---------------------默认全局异常----------------------------*/
+
+    /**
+     * 全局异常捕捉处理
+     * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的异常
+     * @return 标准错误响应
+     * @throws Exception 异常处理失败时抛出
+     */
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.OK)
+    public R<String> defaultExceptionHandler(Exception ex) throws Exception {
+        this.logException(ex);
+        String defaultMessage = ApiCode.SERVER_ERROR.getReason();
+        if (serverI18NProperties.isEnabled()) {
+            String message = this.getLocaleMessage(ex, "sys.error", defaultMessage);
+            return ApiCode.SERVER_ERROR.toResponse(message);
+        }
+        return ApiCode.SERVER_ERROR.toResponse(defaultMessage);
+    }
+
+    /**
+     * 异常信息国际化
+     *
+     * @param message  默认错误消息
+     * @param i18nCode 国际化消息键
+     * @param ex       捕获的异常
+     * @return 标准错误响应
+     */
+    protected String getLocaleMessage(Exception ex, String i18nCode, String message) {
+        Object[] args = null;
+        if (ex instanceof BizCheckedException) {
+            BizCheckedException bizEx = (BizCheckedException) ex;
+            i18nCode = bizEx.getI18nCode();
+            args = bizEx.getArgs();
+        } else if (ex instanceof BizIOException) {
+            BizIOException bizEx = (BizIOException) ex;
+            i18nCode = bizEx.getI18nCode();
+            args = bizEx.getArgs();
+        } else if (ex instanceof BizRuntimeException) {
+            BizRuntimeException bizEx = (BizRuntimeException) ex;
+            i18nCode = bizEx.getI18nCode();
+            args = bizEx.getArgs();
+        }
+        if (serverI18NProperties.isEnabled() && StringUtils.isNotBlank(i18nCode)) {
+            HttpServletRequest request = WebUtils.getHttpServletRequest();
+            Assert.notNull(request, "request cannot be null");
+            Locale locale = RequestContextUtils.getLocale(request);
+            return getMessageSource().getMessage(i18nCode, args, message, locale);
+        }
+        return message;
+    }
+
+    /**
+     * 记录请求上下文和异常详情。
+     *
+     * @param ex 捕获的异常
+     */
+    protected void logException(Exception ex) {
+        HttpServletRequest request = WebUtils.getHttpServletRequest();
+        if (Objects.nonNull(request)) {
+            log.error("URI : {} Request Fail. IP >> {} ", request.getRequestURI(), IpKit.getRemoteAddr(request));
+        }
+        log.error(ex.getMessage(), ex);
+    }
+
 }

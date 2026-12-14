@@ -14,6 +14,8 @@
  */
 package io.ddd4j.mq.rocketmq;
 
+import com.google.common.collect.ImmutableMap;
+import java.util.Objects;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.mq.event.MQEvent;
 import io.ddd4j.mq.listener.MQListener;
@@ -91,6 +93,8 @@ class RocketMQNativeIntegrationTest {
         broker = new FixedHostPortGenericContainer<>(IMAGE);
         broker.withNetwork(network)
                 .withEnv("NAMESRV_ADDR", "namesrv:9876")
+                .withTmpFs(ImmutableMap.of("/home/rocketmq/store", "rw,size=2048m,uid=3000,gid=3000,mode=0700",
+                        "/home/rocketmq/logs", "rw,size=128m,uid=3000,gid=3000,mode=0700"))
                 .withCopyToContainer(Transferable.of(config), "/tmp/ddd4j-broker.conf")
                 .withFixedExposedPort(brokerPort, brokerPort)
                 .withCommand("sh", "mqbroker", "-c", "/tmp/ddd4j-broker.conf")
@@ -116,13 +120,13 @@ class RocketMQNativeIntegrationTest {
     /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>broker.stop()</code>\u3001<code>nameServer.stop()</code>\u3001<code>network.close()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
     @AfterAll
     static void stopBroker() {
-        if (broker != null) {
+        if (Objects.nonNull(broker)) {
             broker.stop();
         }
-        if (nameServer != null) {
+        if (Objects.nonNull(nameServer)) {
             nameServer.stop();
         }
-        if (network != null) {
+        if (Objects.nonNull(network)) {
             network.close();
         }
     }

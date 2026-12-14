@@ -12,6 +12,84 @@ spec.loader.exec_module(scanner)
 
 
 class ScannerTests(unittest.TestCase):
+    def test_boot_consumer_resolves_installed_parent_before_scanning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'pom.xml').write_text('<project><packaging>pom</packaging></project>')
+            sample = root / 'spring'
+            sample.mkdir()
+            (sample / 'pom.xml').write_text('<project><dependencies><dependency>'
+                                            '<groupId>io.ddd4j.boot</groupId><artifactId>adapter</artifactId>'
+                                            '</dependency></dependencies></project>')
+            output = root / 'reports'
+            output.mkdir()
+            purl = 'pkg:maven/io.ddd4j.boot/adapter@2.7'
+            def execute(command, **kwargs):
+                target = sample / 'target/weekly-deps.json'
+                target.parent.mkdir(exist_ok=True)
+                components = []
+                if '-f' in command:
+                    self.assertEqual(Path(command[command.index('-f') + 1]), (sample / 'pom.xml').resolve())
+                    self.assertIn('dependency:tree', command)
+                    components.append({'group': 'io.ddd4j.boot', 'name': 'adapter', 'version': '2.7', 'purl': purl})
+                target.write_text(json.dumps({'bomFormat': 'CycloneDX', 'components': components}))
+
+            with patch.object(scanner.subprocess, 'run', side_effect=execute):
+                scanner.reactor_sbom(root, output)
+            origins = json.loads((output / 'reactor-component-origins.json').read_text())
+            self.assertEqual(origins[purl], ['spring'])
+
+    def test_scans_standalone_runtime_consumer_and_keeps_its_dependency_origin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'pom.xml').write_text('<project><packaging>pom</packaging></project>')
+            consumer = root / 'ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/vertx/new'
+            consumer.mkdir(parents=True)
+            (consumer / 'pom.xml').write_text('<project/>')
+            output = root / 'reports'
+            output.mkdir()
+            purl = 'pkg:maven/example/fixture-only@1'
+
+            def execute(command, **kwargs):
+                if '-f' in command:
+                    self.assertEqual(Path(command[command.index('-f') + 1]), (consumer / 'pom.xml').resolve())
+                    target = consumer / 'target/weekly-deps.json'
+                    target.parent.mkdir()
+                    target.write_text(json.dumps({'bomFormat': 'CycloneDX', 'components': [
+                        {'group': 'example', 'name': 'fixture-only', 'version': '1', 'purl': purl}]}))
+
+            with patch.object(scanner.subprocess, 'run', side_effect=execute):
+                scanner.reactor_sbom(root, output)
+            origins = json.loads((output / 'reactor-component-origins.json').read_text())
+            self.assertEqual(origins[purl], [consumer.relative_to(root).as_posix()])
+
+    def test_jdk17_scan_uses_complete_effective_catalog(self):
+        self.assertTrue(hasattr(scanner, 'prepare_jdk17_inventories'))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / 'reports'
+            output.mkdir()
+            manifests = []
+            for scope in ('managed', 'reactor'):
+                path = output / (scope + '-bom.cdx.json')
+                component = {'group': 'imported', 'name': scope, 'version': '1',
+                             'purl': 'pkg:maven/imported/' + scope + '@1'}
+                path.write_text(json.dumps({'components': [component]}))
+                manifests.append(path)
+
+            def execute(command, **kwargs):
+                report = Path(command[command.index('--output') + 1])
+                component = json.loads(Path(command[-1]).read_text())['components'][0]
+                report.write_text(json.dumps({'Results': [{'Target': command[-1],
+                    'Packages': [{'Identifier': {'PURL': component['purl']}}]}]}))
+
+            with patch.object(scanner, 'prepare_jdk17_inventories', return_value=tuple(manifests)) as prepare, \
+                    patch.object(scanner, 'create_sbom') as legacy, \
+                    patch.object(scanner.subprocess, 'run', side_effect=execute):
+                self.assertEqual(0, scanner.scan(root, output, 'feature/2.0.x', 7))
+                prepare.assert_called_once_with(root, output)
+                legacy.assert_not_called()
+
     def test_reactor_sbom_records_exact_component_module_origins(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / 'project'
@@ -40,57 +118,6 @@ class ScannerTests(unittest.TestCase):
             self.assertEqual(origins['pkg:maven/example/shared@1'], ['alpha', 'beta'])
             self.assertEqual(origins['pkg:maven/example/alpha@1'], ['alpha'])
             self.assertEqual(origins['pkg:maven/example/beta@1'], ['beta'])
-
-    def test_scans_standalone_runtime_consumer_and_keeps_its_dependency_origin(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / 'pom.xml').write_text('<project><packaging>pom</packaging></project>')
-            consumer = root / 'ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers/vertx/new'
-            consumer.mkdir(parents=True)
-            (consumer / 'pom.xml').write_text('<project/>')
-            output = root / 'reports'
-            output.mkdir()
-            purl = 'pkg:maven/example/fixture-only@1'
-
-            def execute(command, **kwargs):
-                if '-f' in command:
-                    self.assertEqual(Path(command[command.index('-f') + 1]), (consumer / 'pom.xml').resolve())
-                    target = consumer / 'target/weekly-deps.json'
-                    target.parent.mkdir()
-                    target.write_text(json.dumps({'bomFormat': 'CycloneDX', 'components': [
-                        {'group': 'example', 'name': 'fixture-only', 'version': '1', 'purl': purl}]}))
-
-            with patch.object(scanner.subprocess, 'run', side_effect=execute):
-                scanner.reactor_sbom(root, output)
-            origins = json.loads((output / 'reactor-component-origins.json').read_text())
-            self.assertEqual(origins[purl], [consumer.relative_to(root).as_posix()])
-
-    def test_boot_consumer_resolves_installed_parent_before_scanning(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / 'pom.xml').write_text('<project><packaging>pom</packaging></project>')
-            sample = root / 'spring'
-            sample.mkdir()
-            (sample / 'pom.xml').write_text('<project><dependencies><dependency>'
-                                            '<groupId>io.ddd4j.boot</groupId><artifactId>adapter</artifactId>'
-                                            '</dependency></dependencies></project>')
-            output = root / 'reports'
-            output.mkdir()
-            purl = 'pkg:maven/io.ddd4j.boot/adapter@2.7'
-            def execute(command, **kwargs):
-                target = sample / 'target/weekly-deps.json'
-                target.parent.mkdir(exist_ok=True)
-                components = []
-                if '-f' in command:
-                    self.assertEqual(Path(command[command.index('-f') + 1]), (sample / 'pom.xml').resolve())
-                    self.assertIn('dependency:tree', command)
-                    components.append({'group': 'io.ddd4j.boot', 'name': 'adapter', 'version': '2.7', 'purl': purl})
-                target.write_text(json.dumps({'bomFormat': 'CycloneDX', 'components': components}))
-
-            with patch.object(scanner.subprocess, 'run', side_effect=execute):
-                scanner.reactor_sbom(root, output)
-            origins = json.loads((output / 'reactor-component-origins.json').read_text())
-            self.assertEqual(origins[purl], ['spring'])
 
     def test_maven4_pom_modules_are_not_treated_as_deployable_jars(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -161,7 +188,7 @@ class ScannerTests(unittest.TestCase):
 
             with patch.object(scanner, 'create_sbom', return_value={'components': components}), \
                     patch.object(scanner.subprocess, 'run', side_effect=execute) as run:
-                self.assertEqual(scanner.scan(root, output, 'feature/2.0.x', 7), 0)
+                self.assertEqual(scanner.scan(root, output, 'feature/1.0.x', 7), 0)
             self.assertEqual(run.call_count, 3)
             self.assertEqual(len(json.loads((output / 'managed-bom.cdx.json').read_text())['components']), 2)
             self.assertTrue((output / 'reactor-bom.cdx.json').is_file())
@@ -189,7 +216,7 @@ class ScannerTests(unittest.TestCase):
             with patch.object(scanner, 'create_sbom', return_value={'components': [{'name': 'a'}]}), \
                     patch.object(scanner.subprocess, 'run', side_effect=execute) as run:
                 with self.assertRaises(ValueError):
-                    scanner.scan(root, output, 'feature/2.0.x', 7)
+                    scanner.scan(root, output, 'feature/1.0.x', 7)
             self.assertFalse(stale.exists())
             self.assertEqual(run.call_count, 1)
 

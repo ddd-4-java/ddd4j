@@ -34,7 +34,7 @@ public class MessageSourceConfigurationProperties {
     /**
      * 资源 bundle 基名列表，默认 {@code messages}
      */
-    private List<String> basename = new ArrayList<String>(Collections.singletonList("messages"));
+    private List<String> basename = new ArrayList<>(Collections.singletonList("messages"));
 
     /**
      * 默认编码

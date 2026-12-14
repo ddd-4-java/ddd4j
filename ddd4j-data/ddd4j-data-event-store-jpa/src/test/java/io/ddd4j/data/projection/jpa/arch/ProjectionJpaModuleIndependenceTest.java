@@ -23,7 +23,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
- * ddd4j-data-projection-jpa 模块独立性自检：Spring Data JPA 实现的依赖面锁定。
+ * ddd4j-data-projection-jpa 模块独立性自检：中立 JPA 实现及旧 Spring 兼容桥的依赖面锁定。
  *
  * <p>与 {@code ddd4j-data-cqrs-spring} 不同——投影持久化基于 Spring Data JPA
  * <b>必然依赖 Spring</b>（JpaRepository/事务/刻板注解），故 no_spring 规则不适用本模块；
@@ -37,6 +37,17 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 class ProjectionJpaModuleIndependenceTest {
 
     /**
+     * 中立入口和公共存储只使用 JDK、核心契约和 JPA API；兼容桥单独保留。
+     */
+    @ArchTest
+    static final ArchRule neutral_jpa_has_no_platform_dependency =
+            noClasses().that().haveSimpleName("EntityManagerProjectionPositionRepository")
+                    .or().haveSimpleName("JpaProjectionPositionStore")
+                    .should().dependOnClassesThat().resideInAnyPackage(
+                            "org.springframework..", "io.quarkus..", "org.hibernate..", "io.ddd4j.spring..",
+                            "io.ddd4j.quarkus..");
+
+    /**
      * JPA 实现模块依赖允许清单：仅 JDK（java..）、Jakarta API（jakarta..）、
      * io.ddd4j 家族模块、Spring 家族（Spring Data／刻板／事务等，
      * JPA 实现本质依赖）、Hibernate（JPA 供应商 API 面预留）与 Lombok 编译期标记。
@@ -47,8 +58,8 @@ class ProjectionJpaModuleIndependenceTest {
                     .should().onlyDependOnClassesThat().resideInAnyPackage(
                             "io.ddd4j..",
                             "java..",
-                            "javax..",
                             "jakarta..",
+                    "javax..",
                             "org.springframework..",
                             "org.hibernate..",
                             "lombok.."

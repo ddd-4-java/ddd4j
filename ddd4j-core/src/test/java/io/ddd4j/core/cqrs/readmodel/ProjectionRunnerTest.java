@@ -23,12 +23,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.List;
-import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -50,18 +46,26 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class ProjectionRunnerTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>ProjectionService</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>ProjectionService</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private ProjectionService projectionService;
 
-    /** \u7528\u4e8e\u9694\u79bb <code>EventChunkReader&lt;String&gt;</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>EventChunkReader&lt;String&gt;</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private EventChunkReader<String> chunkReader;
 
-    /** \u7528\u4e8e\u6267\u884c\u6295\u5f71\u6216\u6d4b\u8bd5\u63a2\u9488\u8def\u5f84\u7684\u8fd0\u884c\u5668\u3002 */
+    /**
+     * 用于执行投影或测试探针路径的运行器。
+     */
     private ProjectionRunner<String> runner;
 
-    /** \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>runner = new ProjectionRunner&lt;&gt;(projectionService, chunkReader)</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002 */
+    /**
+     * 根据本次调用更新 <code>runner = new ProjectionRunner&lt;&gt;(projectionService, chunkReader)</code>，用于后续测试步骤。
+     */
     @BeforeEach
     void setUp() {
         runner = new ProjectionRunner<>(projectionService, chunkReader);
@@ -158,27 +162,69 @@ class ProjectionRunnerTest {
     }
 
     /**
+     * 验证<code>view.handled.get()</code> 等于 <code>1</code>，<code>service.readProjectionPosition("orders")</code> 等于 <code>1L</code>。
+     */
+    @Test
+    void shouldRunChunkAndAdvancePosition() {
+        ProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
+        ProjectionRunner<String> runner = new ProjectionRunner<String>(service, new FixedReader());
+        RecordingView view = new RecordingView("orders", false);
+        runner.runOnce(view);
+        assertEquals(1, view.handled.get());
+        assertEquals(1L, service.readProjectionPosition("orders"));
+    }
+
+    /**
+     * 验证<code>runner.runAll(Arrays.asList(failing, succeeding))</code> 抛出 <code>IllegalStateException.class</code>，<code>metrics.circuitOpened.get()</code> 等于 <code>ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD</code>，<code>succeeding.handled.get()</code> 等于 <code>ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD</code>。
+     */
+    @Test
+    void shouldPropagateRunAllFailureButIsolateRunAllIsolatedFailures() {
+        ProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
+        RecordingMetrics metrics = new RecordingMetrics();
+        ProjectionRunner<String> runner = new ProjectionRunner<String>(service, new FixedReader(), metrics);
+        RecordingView failing = new RecordingView("failing", true);
+        RecordingView succeeding = new RecordingView("succeeding", false);
+        assertThrows(IllegalStateException.class, () -> runner.runAll(Arrays.asList(failing, succeeding)));
+        for (int i = 0; i < ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD; i++) {
+            runner.runAllIsolated(Arrays.asList(failing, succeeding));
+        }
+        assertEquals(ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD, metrics.circuitOpened.get());
+        assertEquals(ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD, succeeding.handled.get());
+    }
+
+    /**
      * 真实可记录的 view 实现：记录被 handle 的事件，便于断言交互契约。
      */
     static class TestView implements ProjectionView<String> {
 
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         final String name;
-        /** \u6295\u5f71\u4efb\u52a1\u4f7f\u7528\u7684\u4e8b\u4ef6\u6d41\u6807\u8bc6\u3002 */
+        /**
+         * 投影任务使用的事件流标识。
+         */
         final String streamId;
-        /** \u5206\u6279\u8bfb\u53d6\u4e8b\u4ef6\u65f6\u914d\u7f6e\u7684\u5355\u6279\u5927\u5c0f\u3002 */
+        /**
+         * 分批读取事件时配置的单批大小。
+         */
         final int chunkSize;
-        /** \u5939\u5177\u5411\u6295\u5f71\u8fd0\u884c\u5668\u58f0\u660e\u8ba2\u9605\u7684\u4e8b\u4ef6\u7c7b\u578b\u3002 */
+        /**
+         * 夹具向投影运行器声明订阅的事件类型。
+         */
         final List<String> eventTypes;
-        /** \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55\u3002 */
+        /**
+         * 当前测试中已经交给处理器的记录。
+         */
         final List<String> handled = new java.util.ArrayList<>();
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>TestView</code> \u5b9e\u4f8b\u3002
-         * @param name <code>name</code> \u5b57\u6bb5
-         * @param streamId \u6295\u5f71\u4efb\u52a1\u4f7f\u7528\u7684\u4e8b\u4ef6\u6d41\u6807\u8bc6
-         * @param chunkSize <code>chunkSize</code> \u5b57\u6bb5
-         * @param eventTypes <code>eventTypes</code> \u5b57\u6bb5
+         * 用给定值初始化 <code>TestView</code> 实例。
+         *
+         * @param name       <code>name</code> 字段
+         * @param streamId   投影任务使用的事件流标识
+         * @param chunkSize  <code>chunkSize</code> 字段
+         * @param eventTypes <code>eventTypes</code> 字段
          */
         TestView(String name, String streamId, int chunkSize, List<String> eventTypes) {
             this.name = name;
@@ -250,388 +296,9 @@ class ProjectionRunnerTest {
         }
     }
 
-    /** \u8986\u76d6 <code>\u6784\u9020\u5668</code> \u573a\u666f\u53ca\u5176\u9884\u671f\u884c\u4e3a\u3002 */
-    @Nested
-    @DisplayName("构造器")
-    class Constructor {
-
-        /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
-        @Test
-        void 构造器_projectionService为null_应抛NullPointerException() {
-            assertThatThrownBy(() -> new ProjectionRunner<String>(null, chunkReader))
-                    .isInstanceOf(NullPointerException.class)
-                    .hasMessageContaining("projectionService must not be null");
-        }
-
-        /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
-        @Test
-        void 构造器_chunkReader为null_应抛NullPointerException() {
-            assertThatThrownBy(() -> new ProjectionRunner<String>(projectionService, null))
-                    .isInstanceOf(NullPointerException.class)
-                    .hasMessageContaining("chunkReader must not be null");
-        }
-    }
-
-    /** \u9a8c\u8bc1\u6295\u5f71\u8fd0\u884c\u4e00\u8f6e\u65f6\u5904\u7406\u4e8b\u4ef6\u5e76\u63d0\u4ea4\u4f4d\u7f6e\u7684\u6b63\u5e38\u8def\u5f84\u3002 */
-    @Nested
-    @DisplayName("runOnce 正常流程")
-    class RunOnceHappyPath {
-
-        /** \u9a8c\u8bc1<code>result</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>chunk</code>\uff0c<code>view.handled</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"e1"</code>\u3001<code>"e2"</code>\u3002 */
-        @Test
-        void runOnce_chunk有事件_应处理事件并推进位置() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created", "deleted"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
-            EventChunk<String> chunk = new EventChunk<>(Arrays.asList("e1", "e2"), 2);
-            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created", "deleted"))))
-                    .thenReturn(chunk);
-
-            EventChunk<String> result = runner.runOnce(view);
-
-            assertThat(result).isSameAs(chunk);
-            assertThat(view.handled).containsExactly("e1", "e2");
-            verify(projectionService).updateProjectionPosition("person-list", 2L);
-        }
-
-        /** \u9a8c\u8bc1<code>view.handled</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"e1"</code>\u3001<code>"e2"</code>\u3002 */
-        @Test
-        void runOnce_chunk有事件_应调用handleEvents传入事件列表() {
-            // 使用真实 view 而非 mock，以便校验 handleEvents 被调用
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
-            EventChunk<String> chunk = new EventChunk<>(Arrays.asList("e1", "e2"), 2);
-            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(chunk);
-
-            runner.runOnce(view);
-
-            assertThat(view.handled).containsExactly("e1", "e2");
-        }
-
-        /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>projectionService.readProjectionPosition()</code>\u3001<code>chunkReader.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
-        @Test
-        void runOnce_chunk有事件_应调用updateProjectionPosition推进到nextEventNumber() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(5L);
-            EventChunk<String> chunk = new EventChunk<>(Arrays.asList("e1"), 9);
-            when(chunkReader.read(eq("person-list"), eq(5L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(chunk);
-
-            runner.runOnce(view);
-
-            verify(projectionService, times(1)).updateProjectionPosition("person-list", 9L);
-        }
-
-        /** \u9a8c\u8bc1<code>fromCaptor.getValue()</code> \u7b49\u4e8e <code>7L</code>\u3002 */
-        @Test
-        void runOnce_应按读取到的位置作为fromEventNumber调用chunkReader() {
-            TestView view = new TestView("person-list", "person-list", 50, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(7L);
-            when(chunkReader.read(eq("person-list"), eq(7L), eq(50), eq(Arrays.asList("created"))))
-                    .thenReturn(new EventChunk<>(Collections.emptyList(), 7L));
-
-            runner.runOnce(view);
-
-            ArgumentCaptor<Long> fromCaptor = ArgumentCaptor.forClass(Long.class);
-            verify(chunkReader).read(eq("person-list"), fromCaptor.capture(), eq(50), eq(Arrays.asList("created")));
-            assertThat(fromCaptor.getValue()).isEqualTo(7L);
-        }
-    }
-
-    /** \u9a8c\u8bc1\u6295\u5f71\u8bfb\u53d6\u7a7a\u6279\u6b21\u65f6\u7684\u5904\u7406\u7ed3\u679c\u3002 */
-    @Nested
-    @DisplayName("runOnce 空 chunk")
-    class RunOnceEmptyChunk {
-
-        /** \u9a8c\u8bc1<code>view.handled</code>\u4e3a\u7a7a\u3002 */
-        @Test
-        void runOnce_chunk为空_不应调用handleEvents() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
-            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(EventChunk.empty(0));
-
-            runner.runOnce(view);
-
-            assertThat(view.handled).isEmpty();
-        }
-
-        /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>projectionService.readProjectionPosition()</code>\u3001<code>chunkReader.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
-        @Test
-        void runOnce_chunk为空且nextEventNumber未前进_不应推进位置() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(3L);
-            when(chunkReader.read(eq("person-list"), eq(3L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(EventChunk.empty(3));
-
-            runner.runOnce(view);
-
-            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
-        }
-
-        /** \u9a8c\u8bc1<code>view.handled</code>\u4e3a\u7a7a\u3002 */
-        @Test
-        void runOnce_chunk为空但nextEventNumber前进_仍应推进位置() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(3L);
-            // chunk 无事件但 nextEventNumber 前进了（例如已被其他消费者处理）
-            when(chunkReader.read(eq("person-list"), eq(3L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(EventChunk.empty(8));
-
-            runner.runOnce(view);
-
-            verify(projectionService, times(1)).updateProjectionPosition("person-list", 8L);
-            assertThat(view.handled).isEmpty();
-        }
-    }
-
-    /** \u9a8c\u8bc1\u4e8b\u4ef6\u6279\u6b21\u4f4d\u70b9\u672a\u63a8\u8fdb\u65f6\u7684\u6295\u5f71\u884c\u4e3a\u3002 */
-    @Nested
-    @DisplayName("runOnce nextEventNumber 未前进")
-    class RunOnceNoAdvance {
-
-        /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>projectionService.readProjectionPosition()</code>\u3001<code>chunkReader.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
-        @Test
-        void runOnce_nextEventNumber等于当前位置_不应推进位置() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(5L);
-            // 即使有事件，但 nextEventNumber 未前进（理论上不应发生，但需保护）
-            when(chunkReader.read(eq("person-list"), eq(5L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 5));
-
-            runner.runOnce(view);
-
-            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
-        }
-
-        /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>projectionService.readProjectionPosition()</code>\u3001<code>chunkReader.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
-        @Test
-        void runOnce_nextEventNumber小于当前位置_不应推进位置() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(5L);
-            when(chunkReader.read(eq("person-list"), eq(5L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 3));
-
-            runner.runOnce(view);
-
-            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
-        }
-    }
-
-    /** \u9a8c\u8bc1\u5355\u8f6e\u6295\u5f71\u5904\u7406\u5bf9\u8f93\u5165\u503c\u548c\u8bfb\u53d6\u7ed3\u679c\u7684\u7ea6\u675f\u3002 */
-    @Nested
-    @DisplayName("runOnce 参数校验")
-    class RunOnceValidation {
-
-        /** \u9a8c\u8bc1<code>runner.runOnce(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
-        @Test
-        void runOnce_view为null_应抛NullPointerException() {
-            assertThatThrownBy(() -> runner.runOnce(null))
-                    .isInstanceOf(NullPointerException.class)
-                    .hasMessageContaining("view must not be null");
-
-            verifyNoInteractions(projectionService, chunkReader);
-        }
-
-        /** \u9a8c\u8bc1<code>runner.runOnce(view)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
-        @Test
-        void runOnce_viewName为null_应抛IllegalArgumentException() {
-            ProjectionView<String> view = new TestView(null, "person-list", 100, Arrays.asList("created"));
-
-            assertThatThrownBy(() -> runner.runOnce(view))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("view name must not be blank");
-        }
-
-        /** \u9a8c\u8bc1<code>runner.runOnce(view)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
-        @Test
-        void runOnce_viewName为空白_应抛IllegalArgumentException() {
-            ProjectionView<String> view = new TestView("   ", "person-list", 100, Arrays.asList("created"));
-
-            assertThatThrownBy(() -> runner.runOnce(view))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("view name must not be blank");
-        }
-
-        /** \u9a8c\u8bc1<code>runner.runOnce(view)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
-        @Test
-        void runOnce_streamId为空_应抛IllegalArgumentException() {
-            ProjectionView<String> view = new TestView("person-list", "", 100, Arrays.asList("created"));
-
-            assertThatThrownBy(() -> runner.runOnce(view))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("view streamId must not be blank");
-        }
-
-        /** \u9a8c\u8bc1<code>runner.runOnce(view)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
-        @Test
-        void runOnce_chunkSize为零_应抛IllegalArgumentException() {
-            ProjectionView<String> view = new TestView("person-list", "person-list", 0, Arrays.asList("created"));
-
-            assertThatThrownBy(() -> runner.runOnce(view))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("view chunkSize must be positive");
-        }
-
-        /** \u9a8c\u8bc1<code>runner.runOnce(view)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
-        @Test
-        void runOnce_chunkSize为负数_应抛IllegalArgumentException() {
-            ProjectionView<String> view = new TestView("person-list", "person-list", -5, Arrays.asList("created"));
-
-            assertThatThrownBy(() -> runner.runOnce(view))
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("view chunkSize must be positive");
-        }
-
-        /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>projectionService.readProjectionPosition()</code>\u3001<code>chunkReader.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
-        @Test
-        void runOnce_streamId默认回退到name_应合法执行() {
-            // streamId 为 null 时 getStreamId 默认返回 name，应当合法
-            TestView view = new TestView("orders", null, 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("orders")).thenReturn(0L);
-            when(chunkReader.read(eq("orders"), eq(0L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(EventChunk.empty(0));
-
-            runner.runOnce(view);
-
-            verify(projectionService).readProjectionPosition("orders");
-        }
-    }
-
-    /** \u9a8c\u8bc1\u4e8b\u4ef6\u8bfb\u53d6\u5668\u8fd4\u56de\u7a7a\u5f15\u7528\u65f6\u7684\u517c\u5bb9\u884c\u4e3a\u3002 */
-    @Nested
-    @DisplayName("runOnce chunkReader 返回 null")
-    class RunOnceNullChunk {
-
-        /** \u9a8c\u8bc1<code>runner.runOnce(view)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
-        @Test
-        void runOnce_chunkReader返回null_应抛NullPointerException() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
-            when(chunkReader.read(any(), anyLong(), anyInt(), any()))
-                    .thenReturn(null);
-
-            assertThatThrownBy(() -> runner.runOnce(view))
-                    .isInstanceOf(NullPointerException.class)
-                    .hasMessageContaining("chunkReader must not return null");
-
-            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
-        }
-    }
-
-    /** \u9a8c\u8bc1\u6279\u91cf\u8fd0\u884c\u591a\u6761\u6295\u5f71\u6d41\u65f6\u7684\u884c\u4e3a\u3002 */
-    @Nested
-    @DisplayName("runAll 多视图")
-    class RunAll {
-
-        /** \u9a8c\u8bc1<code>first.handled</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"e1"</code>\uff0c<code>second.handled</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"e2"</code>\u3002 */
-        @Test
-        void runAll_多个视图_应依次执行每个视图() {
-            TestView first = new TestView("first", "first", 100, Arrays.asList("created"));
-            TestView second = new TestView("second", "second", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("first")).thenReturn(0L);
-            when(projectionService.readProjectionPosition("second")).thenReturn(0L);
-            when(chunkReader.read(eq("first"), eq(0L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 1));
-            when(chunkReader.read(eq("second"), eq(0L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(new EventChunk<>(Arrays.asList("e2"), 1));
-
-            runner.runAll(Arrays.asList(first, second));
-
-            assertThat(first.handled).containsExactly("e1");
-            assertThat(second.handled).containsExactly("e2");
-            verify(projectionService).updateProjectionPosition("first", 1L);
-            verify(projectionService).updateProjectionPosition("second", 1L);
-        }
-
-        /** \u9a8c\u8bc1\u672a\u8c03\u7528 <code>projectionService, chunkReader</code>\u3002 */
-        @Test
-        void runAll_null集合_不应抛异常() {
-            // runAll 内部使用 CollKit.isEmpty，null 视为空直接返回
-            runner.runAll(null);
-
-            verifyNoInteractions(projectionService, chunkReader);
-        }
-
-        /** \u9a8c\u8bc1\u672a\u8c03\u7528 <code>projectionService, chunkReader</code>\u3002 */
-        @Test
-        void runAll_空集合_不应抛异常() {
-            runner.runAll(Collections.emptyList());
-
-            verifyNoInteractions(projectionService, chunkReader);
-        }
-
-        /** \u9a8c\u8bc1<code>runner.runAll(Arrays.asList(first, second))</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
-        @Test
-        void runAll_其中一个视图抛异常_应向上传播中断后续视图() {
-            TestView first = new TestView("first", "first", 0, Arrays.asList("created")); // chunkSize 非法
-            TestView second = new TestView("second", "second", 100, Arrays.asList("created"));
-
-            assertThatThrownBy(() -> runner.runAll(Arrays.asList(first, second)))
-                    .isInstanceOf(IllegalArgumentException.class);
-
-            // second 不应被执行（无任何 read 调用）
-            verify(projectionService, never()).readProjectionPosition(any());
-        }
-
-        /** \u9a8c\u8bc1<code>second.handled</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"e2"</code>\u3002 */
-        @Test
-        void runAllIsolated_其中一个视图抛异常_应继续执行后续视图() {
-            TestView first = new TestView("first", "first", 0, Arrays.asList("created"));
-            TestView second = new TestView("second", "second", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("second")).thenReturn(0L);
-            when(chunkReader.read(eq("second"), eq(0L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(new EventChunk<>(Arrays.asList("e2"), 1));
-
-            runner.runAllIsolated(Arrays.asList(first, second));
-
-            assertThat(second.handled).containsExactly("e2");
-            verify(projectionService).readProjectionPosition("second");
-            verify(projectionService).updateProjectionPosition("second", 1L);
-        }
-
-        /** \u9a8c\u8bc1<code>view.handled</code> \u6309\u987a\u5e8f\u4ec5\u5305\u542b <code>"e1"</code>\u3002 */
-        @Test
-        void runAll_单视图集合_应等价于runOnce() {
-            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
-            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
-            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created"))))
-                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 1));
-
-            runner.runAll(Arrays.asList(view));
-
-            assertThat(view.handled).containsExactly("e1");
-            verify(projectionService).updateProjectionPosition("person-list", 1L);
-        }
-    }
-    /** \u9a8c\u8bc1<code>view.handled.get()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>service.readProjectionPosition("orders")</code> \u7b49\u4e8e <code>1L</code>\u3002 */
-    @Test
-    void shouldRunChunkAndAdvancePosition() {
-        ProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
-        ProjectionRunner<String> runner = new ProjectionRunner<String>(service, new FixedReader());
-        RecordingView view = new RecordingView("orders", false);
-        runner.runOnce(view);
-        assertEquals(1, view.handled.get());
-        assertEquals(1L, service.readProjectionPosition("orders"));
-    }
-
-    /** \u9a8c\u8bc1<code>runner.runAll(Arrays.asList(failing, succeeding))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>metrics.circuitOpened.get()</code> \u7b49\u4e8e <code>ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD</code>\uff0c<code>succeeding.handled.get()</code> \u7b49\u4e8e <code>ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD</code>\u3002 */
-    @Test
-    void shouldPropagateRunAllFailureButIsolateRunAllIsolatedFailures() {
-        ProjectionService service = new DefaultProjectionService(new InMemoryProjectionPositionRepository());
-        RecordingMetrics metrics = new RecordingMetrics();
-        ProjectionRunner<String> runner = new ProjectionRunner<String>(service, new FixedReader(), metrics);
-        RecordingView failing = new RecordingView("failing", true);
-        RecordingView succeeding = new RecordingView("succeeding", false);
-        assertThrows(IllegalStateException.class, () -> runner.runAll(Arrays.asList(failing, succeeding)));
-        for (int i = 0; i < ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD; i++) {
-            runner.runAllIsolated(Arrays.asList(failing, succeeding));
-        }
-        assertEquals(ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD, metrics.circuitOpened.get());
-        assertEquals(ProjectionRunner.CONSECUTIVE_FAILURE_THRESHOLD, succeeding.handled.get());
-    }
-
-    /** \u5b9e\u73b0 <code>EventChunkReader</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>read()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>EventChunkReader</code>，供测试调用 <code>read()</code> 并观察结果。
+     */
     private static final class FixedReader implements EventChunkReader<String> {
         /**
          * 读取调用指定的数据或事件流。
@@ -639,9 +306,9 @@ class ProjectionRunnerTest {
          * <p>测试夹具会调用 <code>Collections.singletonList(streamId)</code>。</p>
          *
          * @param streamId 投影流 ID
-         * @param from 用于此操作的 <code>from</code>（<code>long</code>）
-         * @param size 用于此操作的 <code>size</code>（<code>int</code>）
-         * @param types 用于此操作的 <code>types</code>（<code>Collection&lt;String&gt;</code>）
+         * @param from     用于此操作的 <code>from</code>（<code>long</code>）
+         * @param size     用于此操作的 <code>size</code>（<code>int</code>）
+         * @param types    用于此操作的 <code>types</code>（<code>Collection&lt;String&gt;</code>）
          * @return 事件块
          */
         @Override
@@ -650,19 +317,28 @@ class ProjectionRunnerTest {
         }
     }
 
-    /** \u4f9b\u8fd0\u884c\u65f6\u6d4b\u8bd5\u9a8c\u8bc1\u4e8b\u4ef6\u5e94\u7528\u548c\u4f4d\u70b9\u63a8\u8fdb\u7684\u6295\u5f71\u89c6\u56fe\u3002 */
+    /**
+     * 供运行时测试验证事件应用和位点推进的投影视图。
+     */
     private static final class RecordingView implements ProjectionView<String> {
-        /** \u5f53\u524d\u6d4b\u8bd5\u6a21\u578b\u7528\u4e8e\u5c55\u793a\u548c\u65ad\u8a00\u7684\u540d\u79f0\u3002 */
+        /**
+         * 当前测试模型用于展示和断言的名称。
+         */
         private final String name;
-        /** \u4ee4\u5f53\u524d\u66ff\u8eab\u5728\u6307\u5b9a\u6d4b\u8bd5\u8def\u5f84\u4e2d\u8fd4\u56de\u5931\u8d25\u3002 */
+        /**
+         * 令当前替身在指定测试路径中返回失败。
+         */
         private final boolean fail;
-        /** \u5f53\u524d\u6d4b\u8bd5\u4e2d\u5df2\u7ecf\u4ea4\u7ed9\u5904\u7406\u5668\u7684\u8bb0\u5f55\u3002 */
+        /**
+         * 当前测试中已经交给处理器的记录。
+         */
         private final AtomicInteger handled = new AtomicInteger();
 
         /**
-         * \u8bbe\u7f6e <code>name</code>\u3001<code>fail</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>RecordingView</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param name \u5f53\u524d\u6d4b\u8bd5\u6307\u5b9a\u7684\u5bf9\u8c61\u6216\u5c5e\u6027\u540d\u79f0
-         * @param fail \u7528\u4e8e\u521d\u59cb\u5316 <code>RecordingView</code> \u7684 <code>boolean</code> \u503c
+         * 设置 <code>name</code>、<code>fail</code>，用于构造 <code>RecordingView</code> 测试实例。
+         *
+         * @param name 当前测试指定的对象或属性名称
+         * @param fail 用于初始化 <code>RecordingView</code> 的 <code>boolean</code> 值
          */
         private RecordingView(String name, boolean fail) {
             this.name = name;
@@ -717,9 +393,13 @@ class ProjectionRunnerTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>ProjectionMetrics</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>onCircuitOpened()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>ProjectionMetrics</code>，供测试调用 <code>onCircuitOpened()</code> 并观察结果。
+     */
     private static final class RecordingMetrics implements ProjectionMetrics {
-        /** \u5728\u6d4b\u8bd5\u7ebf\u7a0b\u4e4b\u95f4\u5171\u4eab\u5f53\u524d\u64cd\u4f5c\u6b21\u6570\u6216\u66f4\u65b0\u6570\u91cf\u7684\u8ba1\u6570\u5668\u3002 */
+        /**
+         * 在测试线程之间共享当前操作次数或更新数量的计数器。
+         */
         private final AtomicInteger circuitOpened = new AtomicInteger();
 
         /**
@@ -727,12 +407,431 @@ class ProjectionRunnerTest {
          *
          * <p>测试夹具会调用 <code>circuitOpened.set(consecutiveFailures)</code>。</p>
          *
-         * @param viewName 投影视图名
+         * @param viewName            投影视图名
          * @param consecutiveFailures 传给 <code>circuitOpened.set(consecutiveFailures)</code>
          */
         @Override
         public void onCircuitOpened(String viewName, int consecutiveFailures) {
             circuitOpened.set(consecutiveFailures);
+        }
+    }
+
+    /**
+     * 覆盖 <code>构造器</code> 场景及其预期行为。
+     */
+    @Nested
+    @DisplayName("构造器")
+    class Constructor {
+
+        /**
+         * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+         */
+        @Test
+        void 构造器_projectionService为null_应抛NullPointerException() {
+            assertThatThrownBy(() -> new ProjectionRunner<String>(null, chunkReader))
+                    .isInstanceOf(NullPointerException.class)
+                    .hasMessageContaining("projectionService must not be null");
+        }
+
+        /**
+         * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+         */
+        @Test
+        void 构造器_chunkReader为null_应抛NullPointerException() {
+            assertThatThrownBy(() -> new ProjectionRunner<String>(projectionService, null))
+                    .isInstanceOf(NullPointerException.class)
+                    .hasMessageContaining("chunkReader must not be null");
+        }
+    }
+
+    /**
+     * 验证投影运行一轮时处理事件并提交位置的正常路径。
+     */
+    @Nested
+    @DisplayName("runOnce 正常流程")
+    class RunOnceHappyPath {
+
+        /**
+         * 验证<code>result</code> 指向同一实例 <code>chunk</code>，<code>view.handled</code> 按顺序仅包含 <code>"e1"</code>、<code>"e2"</code>。
+         */
+        @Test
+        void runOnce_chunk有事件_应处理事件并推进位置() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created", "deleted"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
+            EventChunk<String> chunk = new EventChunk<>(Arrays.asList("e1", "e2"), 2);
+            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created", "deleted"))))
+                    .thenReturn(chunk);
+
+            EventChunk<String> result = runner.runOnce(view);
+
+            assertThat(result).isSameAs(chunk);
+            assertThat(view.handled).containsExactly("e1", "e2");
+            verify(projectionService).updateProjectionPosition("person-list", 2L);
+        }
+
+        /**
+         * 验证<code>view.handled</code> 按顺序仅包含 <code>"e1"</code>、<code>"e2"</code>。
+         */
+        @Test
+        void runOnce_chunk有事件_应调用handleEvents传入事件列表() {
+            // 使用真实 view 而非 mock，以便校验 handleEvents 被调用
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
+            EventChunk<String> chunk = new EventChunk<>(Arrays.asList("e1", "e2"), 2);
+            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(chunk);
+
+            runner.runOnce(view);
+
+            assertThat(view.handled).containsExactly("e1", "e2");
+        }
+
+        /**
+         * 在测试框架中执行 <code>Arrays.asList()</code>、<code>projectionService.readProjectionPosition()</code>、<code>chunkReader.read()</code>，验证该场景。
+         */
+        @Test
+        void runOnce_chunk有事件_应调用updateProjectionPosition推进到nextEventNumber() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(5L);
+            EventChunk<String> chunk = new EventChunk<>(Arrays.asList("e1"), 9);
+            when(chunkReader.read(eq("person-list"), eq(5L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(chunk);
+
+            runner.runOnce(view);
+
+            verify(projectionService, times(1)).updateProjectionPosition("person-list", 9L);
+        }
+
+        /**
+         * 验证<code>fromCaptor.getValue()</code> 等于 <code>7L</code>。
+         */
+        @Test
+        void runOnce_应按读取到的位置作为fromEventNumber调用chunkReader() {
+            TestView view = new TestView("person-list", "person-list", 50, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(7L);
+            when(chunkReader.read(eq("person-list"), eq(7L), eq(50), eq(Arrays.asList("created"))))
+                    .thenReturn(new EventChunk<>(Collections.emptyList(), 7L));
+
+            runner.runOnce(view);
+
+            ArgumentCaptor<Long> fromCaptor = ArgumentCaptor.forClass(Long.class);
+            verify(chunkReader).read(eq("person-list"), fromCaptor.capture(), eq(50), eq(Arrays.asList("created")));
+            assertThat(fromCaptor.getValue()).isEqualTo(7L);
+        }
+    }
+
+    /**
+     * 验证投影读取空批次时的处理结果。
+     */
+    @Nested
+    @DisplayName("runOnce 空 chunk")
+    class RunOnceEmptyChunk {
+
+        /**
+         * 验证<code>view.handled</code>为空。
+         */
+        @Test
+        void runOnce_chunk为空_不应调用handleEvents() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
+            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(EventChunk.empty(0));
+
+            runner.runOnce(view);
+
+            assertThat(view.handled).isEmpty();
+        }
+
+        /**
+         * 在测试框架中执行 <code>Arrays.asList()</code>、<code>projectionService.readProjectionPosition()</code>、<code>chunkReader.read()</code>，验证该场景。
+         */
+        @Test
+        void runOnce_chunk为空且nextEventNumber未前进_不应推进位置() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(3L);
+            when(chunkReader.read(eq("person-list"), eq(3L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(EventChunk.empty(3));
+
+            runner.runOnce(view);
+
+            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
+        }
+
+        /**
+         * 验证<code>view.handled</code>为空。
+         */
+        @Test
+        void runOnce_chunk为空但nextEventNumber前进_仍应推进位置() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(3L);
+            // chunk 无事件但 nextEventNumber 前进了（例如已被其他消费者处理）
+            when(chunkReader.read(eq("person-list"), eq(3L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(EventChunk.empty(8));
+
+            runner.runOnce(view);
+
+            verify(projectionService, times(1)).updateProjectionPosition("person-list", 8L);
+            assertThat(view.handled).isEmpty();
+        }
+    }
+
+    /**
+     * 验证事件批次位点未推进时的投影行为。
+     */
+    @Nested
+    @DisplayName("runOnce nextEventNumber 未前进")
+    class RunOnceNoAdvance {
+
+        /**
+         * 在测试框架中执行 <code>Arrays.asList()</code>、<code>projectionService.readProjectionPosition()</code>、<code>chunkReader.read()</code>，验证该场景。
+         */
+        @Test
+        void runOnce_nextEventNumber等于当前位置_不应推进位置() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(5L);
+            // 即使有事件，但 nextEventNumber 未前进（理论上不应发生，但需保护）
+            when(chunkReader.read(eq("person-list"), eq(5L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 5));
+
+            runner.runOnce(view);
+
+            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
+        }
+
+        /**
+         * 在测试框架中执行 <code>Arrays.asList()</code>、<code>projectionService.readProjectionPosition()</code>、<code>chunkReader.read()</code>，验证该场景。
+         */
+        @Test
+        void runOnce_nextEventNumber小于当前位置_不应推进位置() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(5L);
+            when(chunkReader.read(eq("person-list"), eq(5L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 3));
+
+            runner.runOnce(view);
+
+            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
+        }
+    }
+
+    /**
+     * 验证单轮投影处理对输入值和读取结果的约束。
+     */
+    @Nested
+    @DisplayName("runOnce 参数校验")
+    class RunOnceValidation {
+
+        /**
+         * 验证<code>runner.runOnce(null)</code> 抛出 <code>NullPointerException.class</code>。
+         */
+        @Test
+        void runOnce_view为null_应抛NullPointerException() {
+            assertThatThrownBy(() -> runner.runOnce(null))
+                    .isInstanceOf(NullPointerException.class)
+                    .hasMessageContaining("view must not be null");
+
+            verifyNoInteractions(projectionService, chunkReader);
+        }
+
+        /**
+         * 验证<code>runner.runOnce(view)</code> 抛出 <code>IllegalArgumentException.class</code>。
+         */
+        @Test
+        void runOnce_viewName为null_应抛IllegalArgumentException() {
+            ProjectionView<String> view = new TestView(null, "person-list", 100, Arrays.asList("created"));
+
+            assertThatThrownBy(() -> runner.runOnce(view))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("view name must not be blank");
+        }
+
+        /**
+         * 验证<code>runner.runOnce(view)</code> 抛出 <code>IllegalArgumentException.class</code>。
+         */
+        @Test
+        void runOnce_viewName为空白_应抛IllegalArgumentException() {
+            ProjectionView<String> view = new TestView("   ", "person-list", 100, Arrays.asList("created"));
+
+            assertThatThrownBy(() -> runner.runOnce(view))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("view name must not be blank");
+        }
+
+        /**
+         * 验证<code>runner.runOnce(view)</code> 抛出 <code>IllegalArgumentException.class</code>。
+         */
+        @Test
+        void runOnce_streamId为空_应抛IllegalArgumentException() {
+            ProjectionView<String> view = new TestView("person-list", "", 100, Arrays.asList("created"));
+
+            assertThatThrownBy(() -> runner.runOnce(view))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("view streamId must not be blank");
+        }
+
+        /**
+         * 验证<code>runner.runOnce(view)</code> 抛出 <code>IllegalArgumentException.class</code>。
+         */
+        @Test
+        void runOnce_chunkSize为零_应抛IllegalArgumentException() {
+            ProjectionView<String> view = new TestView("person-list", "person-list", 0, Arrays.asList("created"));
+
+            assertThatThrownBy(() -> runner.runOnce(view))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("view chunkSize must be positive");
+        }
+
+        /**
+         * 验证<code>runner.runOnce(view)</code> 抛出 <code>IllegalArgumentException.class</code>。
+         */
+        @Test
+        void runOnce_chunkSize为负数_应抛IllegalArgumentException() {
+            ProjectionView<String> view = new TestView("person-list", "person-list", -5, Arrays.asList("created"));
+
+            assertThatThrownBy(() -> runner.runOnce(view))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("view chunkSize must be positive");
+        }
+
+        /**
+         * 在测试框架中执行 <code>Arrays.asList()</code>、<code>projectionService.readProjectionPosition()</code>、<code>chunkReader.read()</code>，验证该场景。
+         */
+        @Test
+        void runOnce_streamId默认回退到name_应合法执行() {
+            // streamId 为 null 时 getStreamId 默认返回 name，应当合法
+            TestView view = new TestView("orders", null, 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("orders")).thenReturn(0L);
+            when(chunkReader.read(eq("orders"), eq(0L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(EventChunk.empty(0));
+
+            runner.runOnce(view);
+
+            verify(projectionService).readProjectionPosition("orders");
+        }
+    }
+
+    /**
+     * 验证事件读取器返回空引用时的兼容行为。
+     */
+    @Nested
+    @DisplayName("runOnce chunkReader 返回 null")
+    class RunOnceNullChunk {
+
+        /**
+         * 验证<code>runner.runOnce(view)</code> 抛出 <code>NullPointerException.class</code>。
+         */
+        @Test
+        void runOnce_chunkReader返回null_应抛NullPointerException() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
+            when(chunkReader.read(any(), anyLong(), anyInt(), any()))
+                    .thenReturn(null);
+
+            assertThatThrownBy(() -> runner.runOnce(view))
+                    .isInstanceOf(NullPointerException.class)
+                    .hasMessageContaining("chunkReader must not return null");
+
+            verify(projectionService, never()).updateProjectionPosition(any(), anyLong());
+        }
+    }
+
+    /**
+     * 验证批量运行多条投影流时的行为。
+     */
+    @Nested
+    @DisplayName("runAll 多视图")
+    class RunAll {
+
+        /**
+         * 验证<code>first.handled</code> 按顺序仅包含 <code>"e1"</code>，<code>second.handled</code> 按顺序仅包含 <code>"e2"</code>。
+         */
+        @Test
+        void runAll_多个视图_应依次执行每个视图() {
+            TestView first = new TestView("first", "first", 100, Arrays.asList("created"));
+            TestView second = new TestView("second", "second", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("first")).thenReturn(0L);
+            when(projectionService.readProjectionPosition("second")).thenReturn(0L);
+            when(chunkReader.read(eq("first"), eq(0L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 1));
+            when(chunkReader.read(eq("second"), eq(0L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(new EventChunk<>(Arrays.asList("e2"), 1));
+
+            runner.runAll(Arrays.asList(first, second));
+
+            assertThat(first.handled).containsExactly("e1");
+            assertThat(second.handled).containsExactly("e2");
+            verify(projectionService).updateProjectionPosition("first", 1L);
+            verify(projectionService).updateProjectionPosition("second", 1L);
+        }
+
+        /**
+         * 验证未调用 <code>projectionService, chunkReader</code>。
+         */
+        @Test
+        void runAll_null集合_不应抛异常() {
+            // runAll 内部使用 CollKit.isEmpty，null 视为空直接返回
+            runner.runAll(null);
+
+            verifyNoInteractions(projectionService, chunkReader);
+        }
+
+        /**
+         * 验证未调用 <code>projectionService, chunkReader</code>。
+         */
+        @Test
+        void runAll_空集合_不应抛异常() {
+            runner.runAll(Collections.emptyList());
+
+            verifyNoInteractions(projectionService, chunkReader);
+        }
+
+        /**
+         * 验证<code>runner.runAll(Arrays.asList(first, second))</code> 抛出 <code>IllegalArgumentException.class</code>。
+         */
+        @Test
+        void runAll_其中一个视图抛异常_应向上传播中断后续视图() {
+            TestView first = new TestView("first", "first", 0, Arrays.asList("created")); // chunkSize 非法
+            TestView second = new TestView("second", "second", 100, Arrays.asList("created"));
+
+            assertThatThrownBy(() -> runner.runAll(Arrays.asList(first, second)))
+                    .isInstanceOf(IllegalArgumentException.class);
+
+            // second 不应被执行（无任何 read 调用）
+            verify(projectionService, never()).readProjectionPosition(any());
+        }
+
+        /**
+         * 验证<code>second.handled</code> 按顺序仅包含 <code>"e2"</code>。
+         */
+        @Test
+        void runAllIsolated_其中一个视图抛异常_应继续执行后续视图() {
+            TestView first = new TestView("first", "first", 0, Arrays.asList("created"));
+            TestView second = new TestView("second", "second", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("second")).thenReturn(0L);
+            when(chunkReader.read(eq("second"), eq(0L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(new EventChunk<>(Arrays.asList("e2"), 1));
+
+            runner.runAllIsolated(Arrays.asList(first, second));
+
+            assertThat(second.handled).containsExactly("e2");
+            verify(projectionService).readProjectionPosition("second");
+            verify(projectionService).updateProjectionPosition("second", 1L);
+        }
+
+        /**
+         * 验证<code>view.handled</code> 按顺序仅包含 <code>"e1"</code>。
+         */
+        @Test
+        void runAll_单视图集合_应等价于runOnce() {
+            TestView view = new TestView("person-list", "person-list", 100, Arrays.asList("created"));
+            when(projectionService.readProjectionPosition("person-list")).thenReturn(0L);
+            when(chunkReader.read(eq("person-list"), eq(0L), eq(100), eq(Arrays.asList("created"))))
+                    .thenReturn(new EventChunk<>(Arrays.asList("e1"), 1));
+
+            runner.runAll(Arrays.asList(view));
+
+            assertThat(view.handled).containsExactly("e1");
+            verify(projectionService).updateProjectionPosition("person-list", 1L);
         }
     }
 }

@@ -27,15 +27,18 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 @TestProfile(RbacProviderOwnershipTest.OwnershipProfile.class)
 class RbacProviderOwnershipTest {
 
-    /** \u5f53\u524d\u793a\u4f8b\u7528\u6765\u89e3\u6790\u89d2\u8272\u7f16\u8f91\u548c\u6743\u9650\u5206\u914d\u7684\u914d\u7f6e\u3002 */
+    /**
+     * 当前示例用来解析角色编辑和权限分配的配置。
+     */
     @Inject
     RbacConfig rbac;
 
     /**
-     * \u8c03\u7528 <code>CDI.current()</code>\u3001<code>observer.getBeanClass()</code>\u3001<code>event.getClass()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param <T> \u5f53\u524d\u5951\u7ea6\u6d4b\u8bd5\u6240\u4f7f\u7528\u7684 Java \u7c7b\u578b
-     * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>ObserverMethod&lt;? super T&gt;</code> \u7ed3\u679c
+     * 调用 <code>CDI.current()</code>、<code>observer.getBeanClass()</code>、<code>event.getClass()</code> 执行当前夹具操作。
+     *
+     * @param <T>   当前契约测试所使用的 Java 类型
+     * @param event 交给被测入口处理的测试领域事件
+     * @return 提供给后续契约断言的 <code>ObserverMethod&lt;? super T&gt;</code> 结果
      */
     private static <T> ObserverMethod<? super T> observer(T event) {
         return CDI.current().getBeanManager().resolveObserverMethods(event).stream()
@@ -46,10 +49,11 @@ class RbacProviderOwnershipTest {
     }
 
     /**
-     * \u8c03\u7528 <code>observer.notify()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param <T> \u5f53\u524d\u5951\u7ea6\u6d4b\u8bd5\u6240\u4f7f\u7528\u7684 Java \u7c7b\u578b
-     * @param observer \u63a5\u6536\u6d4b\u8bd5\u72b6\u6001\u6216\u6e05\u7406\u7ed3\u679c\u7684\u89c2\u5bdf\u56de\u8c03
-     * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+     * 调用 <code>observer.notify()</code> 执行当前夹具操作。
+     *
+     * @param <T>      当前契约测试所使用的 Java 类型
+     * @param observer 接收测试状态或清理结果的观察回调
+     * @param event    交给被测入口处理的测试领域事件
      */
     private static <T> void notifyObserver(ObserverMethod<T> observer, T event) {
         observer.notify(new EventContext<T>() {
@@ -65,7 +69,9 @@ class RbacProviderOwnershipTest {
         });
     }
 
-    /** \u9a8c\u8bc1<code>SubjectKit.dataProvider</code> \u4e0e\u2026\u4e3a\u4e0d\u540c\u7684\u5b9e\u4f8b <code>caller</code>\uff0c<code>SubjectKit.dataProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>caller</code>\uff0c<code>SubjectKit.dataProvider</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>replacement</code>\u3002 */
+    /**
+     * 验证<code>SubjectKit.dataProvider</code> 与…为不同的实例 <code>caller</code>，<code>SubjectKit.dataProvider</code> 与…为同一实例 <code>caller</code>，<code>SubjectKit.dataProvider</code> 与…为同一实例 <code>replacement</code>。
+     */
     @Test
     void shutdownRestoresPreviousProviderAndPreservesAReplacement() {
         StartupEvent startup = new StartupEvent();
@@ -100,7 +106,9 @@ class RbacProviderOwnershipTest {
         }
     }
 
-    /** \u542f\u7528\u8d44\u6e90\u6240\u6709\u6743\u4e0e\u4e0a\u4e0b\u6587\u6e05\u7406\u5408\u540c\u6240\u9700\u7684 Quarkus \u6d4b\u8bd5\u914d\u7f6e\u3002 */
+    /**
+     * 启用资源所有权与上下文清理合同所需的 Quarkus 测试配置。
+     */
     public static final class OwnershipProfile implements QuarkusTestProfile {
     }
 }

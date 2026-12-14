@@ -14,6 +14,7 @@
  */
 package io.ddd4j.dropwizard.command;
 
+import java.util.Objects;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.api.R;
@@ -89,7 +90,7 @@ class DropwizardCommandBusIT {
     /** 释放测试资源，调用 <code>support.after</code>。 */
     @AfterAll
     static void stopDropwizard() {
-        if (support != null) {
+        if (Objects.nonNull(support)) {
             support.after();
         }
     }

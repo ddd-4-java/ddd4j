@@ -17,26 +17,31 @@ package io.ddd4j.core.context;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * 具备失败回滚和关闭清理能力的全局 SPI 注册作用域。
  */
 public final class SpiRegistrationScope implements AutoCloseable {
 
-    /** \u7b49\u5f85\u6309\u987a\u5e8f\u5b89\u88c5\u7684\u670d\u52a1\u6ce8\u518c\u3002 */
+    /**
+     * 等待按顺序安装的服务注册。
+     */
     private final List<Registration<?>> registrations = new ArrayList<>();
-    /** \u5df2\u5b89\u88c5\u3001\u5173\u95ed\u65f6\u6309\u53cd\u5e8f\u6062\u590d\u7684\u670d\u52a1\u6ce8\u518c\u3002 */
+    /**
+     * 已安装、关闭时按反序恢复的服务注册。
+     */
     private final List<Registration<?>> installed = new ArrayList<>();
-    /** \u5f53\u524d\u6ce8\u518c\u4f5c\u7528\u57df\u662f\u5426\u5df2\u6267\u884c\u5b89\u88c5\u3002 */
+    /**
+     * 当前注册作用域是否已执行安装。
+     */
     private boolean started;
 
     /**
      * 登记作用域启动时要安装的服务。
      *
-     * @param <T> 服务类型
-     * @param key 服务标识
-     * @param type 服务接口类型
+     * @param <T>     服务类型
+     * @param key     服务标识
+     * @param type    服务接口类型
      * @param service 服务实例
      * @return 当前登记作用域
      */
@@ -79,7 +84,9 @@ public final class SpiRegistrationScope implements AutoCloseable {
         ThreadContext.clear();
     }
 
-    /** \u6309\u5b89\u88c5\u7684\u9006\u5e8f\u6ce8\u9500\u5df2\u88c5\u914d\u670d\u52a1\uff0c\u6062\u590d\u4ecd\u7531\u672c\u4f5c\u7528\u57df\u6301\u6709\u7684\u539f\u6ce8\u518c\u3002 */
+    /**
+     * 按安装的逆序注销已装配服务，恢复仍由本作用域持有的原注册。
+     */
     private void rollback() {
         for (int index = installed.size() - 1; index >= 0; index--) {
             installed.get(index).uninstall();
@@ -88,25 +95,35 @@ public final class SpiRegistrationScope implements AutoCloseable {
     }
 
     /**
-     * \u4fdd\u5b58 SPI \u6ce8\u518c\u7684\u952e\u3001\u670d\u52a1\u7c7b\u578b\u3001\u5b9e\u4f8b\u53ca\u9000\u51fa\u65f6\u9700\u8981\u6062\u590d\u7684\u539f\u670d\u52a1\u3002
-     * @param <T> \u6ce8\u518c\u7684 SPI \u670d\u52a1\u7c7b\u578b
+     * 保存 SPI 注册的键、服务类型、实例及退出时需要恢复的原服务。
+     *
+     * @param <T> 注册的 SPI 服务类型
      */
     private static final class Registration<T> {
 
-        /** \u53c2\u4e0e SPI \u6ce8\u518c\u53ca\u67e5\u627e\u7684\u952e\u3002 */
+        /**
+         * 参与 SPI 注册及查找的键。
+         */
         private final String key;
-        /** \u5f53\u524d\u767b\u8bb0\u7684 SPI \u670d\u52a1\u7c7b\u578b\u3002 */
+        /**
+         * 当前登记的 SPI 服务类型。
+         */
         private final Class<T> type;
-        /** \u5f53\u524d\u6ce8\u518c\u4f5c\u7528\u57df\u63d0\u4f9b\u7684\u670d\u52a1\u5b9e\u4f8b\u3002 */
+        /**
+         * 当前注册作用域提供的服务实例。
+         */
         private final T service;
-        /** \u672c\u4f5c\u7528\u57df\u767b\u8bb0\u524d\u540c\u4e00\u4e2a\u952e\u4e0a\u7684\u670d\u52a1\u5b9e\u4f8b\u3002 */
-        private Optional<T> previous = Optional.empty();
+        /**
+         * 本作用域登记前同一个键上的服务实例。
+         */
+        private Object previous;
 
         /**
-         * \u4fdd\u5b58\u5f85\u5b89\u88c5\u7684 SPI \u670d\u52a1\u53ca\u5176\u7c7b\u578b\u4fe1\u606f\u3002
-         * @param key \u670d\u52a1\u6ce8\u518c\u952e
-         * @param type \u53ef\u7528\u4e8e\u7c7b\u578b\u68c0\u67e5\u7684 SPI \u670d\u52a1\u7c7b\u578b
-         * @param service \u672c\u4f5c\u7528\u57df\u8981\u6ce8\u518c\u7684\u670d\u52a1\u5b9e\u4f8b
+         * 保存待安装的 SPI 服务及其类型信息。
+         *
+         * @param key     服务注册键
+         * @param type    可用于类型检查的 SPI 服务类型
+         * @param service 本作用域要注册的服务实例
          */
         private Registration(String key, Class<T> type, T service) {
             this.key = Objects.requireNonNull(key, "key must not be null");
@@ -114,24 +131,27 @@ public final class SpiRegistrationScope implements AutoCloseable {
             this.service = Objects.requireNonNull(service, "service must not be null");
         }
 
-        /** \u4fdd\u5b58\u5171\u4eab\u952e\u4e0a\u7684\u65e7\u503c\u5e76\u767b\u8bb0\u5f53\u524d\u4f5c\u7528\u57df\u63d0\u4f9b\u7684\u670d\u52a1\u5b9e\u4f8b\u3002 */
+        /**
+         * 保存共享键上的旧值并登记当前作用域提供的服务实例。
+         */
         private void install() {
-            previous = BaseContext.get(key, type);
+            // The shared key can be occupied by a legacy, untyped value.
+            previous = BaseContext.get(key);
             BaseContext.inject(key, type, service);
         }
 
-        /** \u5f53\u524d\u670d\u52a1\u4ecd\u62e5\u6709\u5171\u4eab\u952e\u65f6\u6062\u590d\u65e7\u503c\uff0c\u539f\u6765\u65e0\u503c\u65f6\u79fb\u9664\u952e\u3002 */
+        /**
+         * 当前服务仍拥有共享键时恢复旧值，原来无值时移除键。
+         */
         private void uninstall() {
-            BaseContext.get(key, type)
-                    .filter(current -> current == service)
-                    .ifPresent(ignored -> {
-                        if (previous.isPresent()) {
-                            BaseContext.inject(key, type, previous.get());
-                        } else {
-                            BaseContext.remove(key);
-                        }
-                    });
-            previous = Optional.empty();
+            if (BaseContext.get(key) == service) {
+                if (Objects.nonNull(previous)) {
+                    BaseContext.inject(key, previous);
+                } else {
+                    BaseContext.remove(key);
+                }
+            }
+            previous = null;
         }
     }
 }

@@ -58,12 +58,13 @@ public final class ImportError {
     private final String errorType;
 
     /**
-     * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>ImportError</code> \u5b9e\u4f8b\u3002
-     * @param rowIndex \u51fa\u9519\u884c\u53f7\uff08\u4ece 0 \u5f00\u59cb\uff0c\u542b\u8868\u5934\u884c\uff09
-     * @param columnIndex \u51fa\u9519\u5217\u53f7\uff08-1 \u8868\u793a\u975e\u5355\u5143\u683c\u7ea7\u9519\u8bef\uff09
-     * @param cellData \u539f\u59cb\u5355\u5143\u683c\u5185\u5bb9\uff08\u53ef\u80fd\u4e3a null\uff09
-     * @param message <code>message</code> \u5b57\u6bb5
-     * @param errorType \u9519\u8bef\u7c7b\u578b\u540d\u79f0\uff08\u77ed\u7c7b\u540d\uff09
+     * 用给定值初始化 <code>ImportError</code> 实例。
+     *
+     * @param rowIndex    出错行号（从 0 开始，含表头行）
+     * @param columnIndex 出错列号（-1 表示非单元格级错误）
+     * @param cellData    原始单元格内容（可能为 null）
+     * @param message     <code>message</code> 字段
+     * @param errorType   错误类型名称（短类名）
      */
     private ImportError(long rowIndex, int columnIndex, String cellData, String message, String errorType) {
         this.rowIndex = rowIndex;
@@ -109,6 +110,7 @@ public final class ImportError {
 
     /**
      * 返回对象的字符串表示。
+     *
      * @return 对象的字符串表示。
      */
     @Override

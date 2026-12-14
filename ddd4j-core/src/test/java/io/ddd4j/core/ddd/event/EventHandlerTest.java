@@ -15,12 +15,8 @@
 
 package io.ddd4j.core.ddd.event;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.util.Objects;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.junit.jupiter.api.Test;
 
 import java.lang.annotation.ElementType;
@@ -28,23 +24,22 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Method;
+import java.util.Objects;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 类型说明。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 class EventHandlerTest {
 
     /**
-     * \u9a8c\u8bc1<code>annotation</code>\u975e\u7a7a\uff0c<code>annotation.ignoreOnReplay()</code>\u4e3a\u5047\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation</code>非空，<code>annotation.ignoreOnReplay()</code>为假。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void annotationIsRuntimeVisible() throws NoSuchMethodException {
@@ -56,8 +51,9 @@ class EventHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>annotation</code>\u975e\u7a7a\uff0c<code>annotation.ignoreOnReplay()</code>\u4e3a\u771f\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation</code>非空，<code>annotation.ignoreOnReplay()</code>为真。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void ignoreOnReplayAttributeIsReadableAtRuntime() throws NoSuchMethodException {
@@ -68,7 +64,9 @@ class EventHandlerTest {
         assertTrue(annotation.ignoreOnReplay(), "ignoreOnReplay should be readable when set to true");
     }
 
-    /** \u9a8c\u8bc1<code>target</code>\u975e\u7a7a\uff0c<code>retention</code>\u975e\u7a7a\uff0c<code>retention.value()</code> \u7b49\u4e8e <code>RetentionPolicy.RUNTIME</code>\u3002 */
+    /**
+     * 验证<code>target</code>非空，<code>retention</code>非空，<code>retention.value()</code> 等于 <code>RetentionPolicy.RUNTIME</code>。
+     */
     @Test
     void annotationDeclarationIsMethodTargetedAndRuntimeRetained() {
         Target target = EventHandler.class.getAnnotation(Target.class);
@@ -89,6 +87,7 @@ class EventHandlerTest {
 
         /**
          * onOrderCreated() 方法。
+         *
          * @param event 事件消息。
          */
         @EventHandler
@@ -97,6 +96,7 @@ class EventHandlerTest {
 
         /**
          * onOrderDiscarded() 方法。
+         *
          * @param event 事件消息。
          */
         @EventHandler(ignoreOnReplay = true)
@@ -109,25 +109,44 @@ class EventHandlerTest {
      */
     static class OrderCreatedEvent extends DomainEvent<OrderCreatedEvent.OrderId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
         OrderCreatedEvent() {
             super(new EntityIdPath(new OrderId("order-1")));
         }
 
-        /** \u8ba2\u5355\u6d4b\u8bd5\u805a\u5408\u7684\u6807\u8bc6\u7c7b\u578b\u3002 */
+        /**
+         * 订单测试聚合的标识类型。
+         */
         final static class OrderId implements EntityId {
 
-            /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+            /**
+             * Java 序列化使用的版本标识。
+             */
             private static final long serialVersionUID = 0L;
-
-            /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+            /**
+             * 测试聚合注册和反序列化所用的实体类型标识。
+             */
+            private static final EntityType TYPE = new StringEntityType("Order");
+            /**
+             * 组成测试标识的原始值。
+             */
             private final String value;
 
-            /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
-            private static final EntityType TYPE = new StringEntityType("Order");
+            /**
+             * 设置 <code>value</code>，用于构造 <code>OrderId</code> 测试实例。
+             *
+             * @param value 组成测试标识的原始值
+             */
+            @JsonCreator()
+            OrderId(@JsonProperty("value") String value) {
+                this.value = value;
+            }
 
             /**
              * 获取值。
+             *
              * @return 方法执行结果。
              */
             @Override
@@ -137,6 +156,7 @@ class EventHandlerTest {
 
             /**
              * asString() 方法。
+             *
              * @return 结果字符串。
              */
             @Override
@@ -146,6 +166,7 @@ class EventHandlerTest {
 
             /**
              * asTypedString() 方法。
+             *
              * @return 结果字符串。
              */
             @Override
@@ -154,17 +175,9 @@ class EventHandlerTest {
             }
 
             /**
-             * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>OrderId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-             * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
-             */
-            @JsonCreator()
-            OrderId(@JsonProperty("value") String value) {
-                this.value = value;
-            }
-
-            /**
-             * \u8bfb\u53d6<code>value</code> \u5b57\u6bb5\u3002
-             * @return <code>value</code> \u5b57\u6bb5
+             * 读取<code>value</code> 字段。
+             *
+             * @return <code>value</code> 字段
              */
             @JsonProperty("value")
             public String value() {

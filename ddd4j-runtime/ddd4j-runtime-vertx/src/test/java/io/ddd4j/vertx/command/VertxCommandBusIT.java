@@ -14,6 +14,7 @@
  */
 package io.ddd4j.vertx.command;
 
+import java.util.Objects;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.api.R;
@@ -77,7 +78,7 @@ class VertxCommandBusIT {
      */
     @AfterEach
     void closeVertx() throws Exception {
-        if (vertx != null) {
+        if (Objects.nonNull(vertx)) {
             // Vert.x 5：close() 返回 Future<Void>，同步等待真实关闭完成
             // （不泄漏事件循环线程到下一用例）。
             vertx.close().toCompletionStage().toCompletableFuture().get(10, TimeUnit.SECONDS);

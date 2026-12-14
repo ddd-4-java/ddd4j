@@ -18,34 +18,42 @@ import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.context.WebRequestContext;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * 基于精确路径和 {@code /**} 前缀模式的访问策略。
  */
 public final class PathWebAccessPolicy implements WebAccessPolicy {
 
-    /** \u7528\u4e8e\u8bc6\u522b\u524d\u7f00\u5f0f\u8def\u5f84\u89c4\u5219\u7684\u6a21\u5f0f\u3002 */
+    /**
+     * 用于识别前缀式路径规则的模式。
+     */
     private static final String PREFIX_PATTERN = "/**";
-    /** \u8131\u79bb\u9ed8\u8ba4\u8ba4\u8bc1\u8981\u6c42\u7684\u8bf7\u6c42\u8def\u5f84\u6a21\u5f0f\u3002 */
+    /**
+     * 脱离默认认证要求的请求路径模式。
+     */
     private final List<String> disabledPatterns;
-    /** \u5f53\u8bf7\u6c42\u6ca1\u6709\u5339\u914d\u663e\u5f0f\u8bbf\u95ee\u7b56\u7565\u65f6\u4f7f\u7528\u7684\u8ba4\u8bc1\u6a21\u5f0f\u3002 */
+    /**
+     * 当请求没有匹配显式访问策略时使用的认证模式。
+     */
     private final AuthenticationMode defaultMode;
 
     /**
      * 创建基于路径模式的访问策略。
      *
      * @param disabledPatterns 免认证路径模式
-     * @param defaultMode 其他路径的默认认证模式
+     * @param defaultMode      其他路径的默认认证模式
      */
     public PathWebAccessPolicy(Collection<String> disabledPatterns, AuthenticationMode defaultMode) {
         Objects.requireNonNull(disabledPatterns, "disabledPatterns must not be null");
-        this.disabledPatterns = disabledPatterns.stream()
+        this.disabledPatterns = Collections.unmodifiableList(disabledPatterns.stream()
                 .filter(StrKit::isNotBlank)
                 .map(String::trim)
                 .distinct()
-                .collect(java.util.stream.Collectors.toList());
+                .collect(Collectors.toList()));
         this.defaultMode = Objects.requireNonNull(defaultMode, "defaultMode must not be null");
     }
 
@@ -63,10 +71,11 @@ public final class PathWebAccessPolicy implements WebAccessPolicy {
     }
 
     /**
-     * \u4f9d\u636e\u663e\u5f0f\u8def\u5f84\u548c\u901a\u914d\u89c4\u5219\u68c0\u67e5\u8bf7\u6c42\u662f\u5426\u547d\u4e2d\u914d\u7f6e\u3002
-     * @param path \u5f53\u524d\u88ab\u5904\u7406\u7684 HTTP \u8bf7\u6c42\u8def\u5f84
-     * @param pattern \u5f53\u524d\u8981\u5339\u914d\u7684\u8bbf\u95ee\u7b56\u7565\u8def\u5f84\u89c4\u5219
-     * @return \u8bf7\u6c42\u8def\u5f84\u7b26\u5408\u5f53\u524d\u8bbf\u95ee\u8def\u5f84\u89c4\u5219\u65f6\u8fd4\u56de true
+     * 依据显式路径和通配规则检查请求是否命中配置。
+     *
+     * @param path    当前被处理的 HTTP 请求路径
+     * @param pattern 当前要匹配的访问策略路径规则
+     * @return 请求路径符合当前访问路径规则时返回 true
      */
     private boolean matches(String path, String pattern) {
         if (pattern.endsWith(PREFIX_PATTERN)) {

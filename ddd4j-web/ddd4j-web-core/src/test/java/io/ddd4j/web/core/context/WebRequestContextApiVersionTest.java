@@ -20,10 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * {@link WebRequestContext} 的 API 版本纯增量扩展测试。
@@ -34,15 +31,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WebRequestContextApiVersionTest {
 
     /**
-     * \u521b\u5efa <code>new WebRequestContext</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new WebRequestContext("request-1", "trace-1", "tenant-1", "Bearer token", Locale.CHINA, "203.0.113.1", "get", "/orders")</code>
+     * 创建 <code>new WebRequestContext</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new WebRequestContext("request-1", "trace-1", "tenant-1", "Bearer token", Locale.CHINA, "203.0.113.1", "get", "/orders")</code>
      */
     private WebRequestContext legacyContext() {
         return new WebRequestContext("request-1", "trace-1", "tenant-1", "Bearer token",
                 Locale.CHINA, "203.0.113.1", "get", "/orders");
     }
 
-    /** \u9a8c\u8bc1<code>context.apiVersion()</code>\u4e3a\u7a7a\uff0c<code>context.getApiVersion()</code>\u4e3a\u7a7a\uff0c<code>context.getPath()</code> \u7b49\u4e8e <code>"/orders"</code>\u3002 */
+    /**
+     * 验证<code>context.apiVersion()</code>为空，<code>context.getApiVersion()</code>为空，<code>context.getPath()</code> 等于 <code>"/orders"</code>。
+     */
     @Test
     void eightArgumentConstructorKeepsApiVersionNull() {
         WebRequestContext context = legacyContext();
@@ -56,7 +56,9 @@ class WebRequestContextApiVersionTest {
         assertEquals("/orders", context.getPath());
     }
 
-    /** \u9a8c\u8bc1<code>context.apiVersion()</code> \u7b49\u4e8e <code>ApiVersion.parse("2.1.0")</code>\uff0c<code>context.getApiVersion()</code> \u7b49\u4e8e <code>ApiVersion.parse("2.1.0")</code>\uff0c<code>context.apiVersion()</code> \u7b49\u4e8e <code>version</code>\u3002 */
+    /**
+     * 验证<code>context.apiVersion()</code> 等于 <code>ApiVersion.parse("2.1.0")</code>，<code>context.getApiVersion()</code> 等于 <code>ApiVersion.parse("2.1.0")</code>，<code>context.apiVersion()</code> 等于 <code>version</code>。
+     */
     @Test
     void nineArgumentConstructorCarriesApiVersion() {
         ApiVersion version = ApiVersion.parse("2.1.0");
@@ -68,7 +70,9 @@ class WebRequestContextApiVersionTest {
         assertEquals(version, context.apiVersion());
     }
 
-    /** \u9a8c\u8bc1<code>explicitNull</code> \u7b49\u4e8e <code>legacy</code>\uff0c<code>explicitNull.hashCode()</code> \u7b49\u4e8e <code>legacy.hashCode()</code>\u3002 */
+    /**
+     * 验证<code>explicitNull</code> 等于 <code>legacy</code>，<code>explicitNull.hashCode()</code> 等于 <code>legacy.hashCode()</code>。
+     */
     @Test
     void eightAndNineArgumentConstructorsAgreeWhenVersionIsNull() {
         WebRequestContext legacy = legacyContext();
@@ -79,7 +83,9 @@ class WebRequestContextApiVersionTest {
         assertEquals(legacy.hashCode(), explicitNull.hashCode());
     }
 
-    /** \u9a8c\u8bc1<code>sameVersion</code> \u7b49\u4e8e <code>withOldVersion</code>\uff0c<code>sameVersion.hashCode()</code> \u7b49\u4e8e <code>withOldVersion.hashCode()</code>\uff0c<code>noVersion.hashCode()</code> \u4e0d\u7b49\u4e8e <code>withOldVersion.hashCode()</code>\u3002 */
+    /**
+     * 验证<code>sameVersion</code> 等于 <code>withOldVersion</code>，<code>sameVersion.hashCode()</code> 等于 <code>withOldVersion.hashCode()</code>，<code>noVersion.hashCode()</code> 不等于 <code>withOldVersion.hashCode()</code>。
+     */
     @Test
     void equalsAndHashCodeIncludeApiVersion() {
         WebRequestContext withOldVersion = new WebRequestContext("request-1", "trace-1", "tenant-1", "Bearer token",
@@ -97,7 +103,9 @@ class WebRequestContextApiVersionTest {
         assertNotEquals(withOldVersion.hashCode(), noVersion.hashCode());
     }
 
-    /** \u9a8c\u8bc1<code>context.toString().contains("apiVersion=2.1.0")</code>\u4e3a\u771f\uff0c<code>legacyContext().toString().contains("apiVersion=null")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>context.toString().contains("apiVersion=2.1.0")</code>为真，<code>legacyContext().toString().contains("apiVersion=null")</code>为真。
+     */
     @Test
     void toStringIncludesApiVersion() {
         WebRequestContext context = new WebRequestContext("request-1", null, null, null,
@@ -107,7 +115,9 @@ class WebRequestContextApiVersionTest {
         assertTrue(legacyContext().toString().contains("apiVersion=null"));
     }
 
-    /** \u9a8c\u8bc1<code>restored</code> \u7b49\u4e8e <code>context</code>\uff0c<code>restored.apiVersion()</code> \u7b49\u4e8e <code>ApiVersion.parse("2.1.0")</code>\u3002 */
+    /**
+     * 验证<code>restored</code> 等于 <code>context</code>，<code>restored.apiVersion()</code> 等于 <code>ApiVersion.parse("2.1.0")</code>。
+     */
     @Test
     void jsonRoundTripPreservesApiVersion() {
         WebRequestContext context = new WebRequestContext("request-1", "trace-1", "tenant-1", null,
@@ -121,7 +131,9 @@ class WebRequestContextApiVersionTest {
         assertEquals(ApiVersion.parse("2.1.0"), restored.apiVersion());
     }
 
-    /** \u9a8c\u8bc1<code>withoutVersion.getApiVersion()</code>\u4e3a\u7a7a\uff0c<code>withNullVersion</code> \u7b49\u4e8e <code>withoutVersion</code>\uff0c<code>withVersion.getMethod()</code> \u7b49\u4e8e <code>"POST"</code>\u3002 */
+    /**
+     * 验证<code>withoutVersion.getApiVersion()</code>为空，<code>withNullVersion</code> 等于 <code>withoutVersion</code>，<code>withVersion.getMethod()</code> 等于 <code>"POST"</code>。
+     */
     @Test
     void factoryCreateOverloadsPropagateApiVersion() {
         WebRequestContextFactory factory = new WebRequestContextFactory();

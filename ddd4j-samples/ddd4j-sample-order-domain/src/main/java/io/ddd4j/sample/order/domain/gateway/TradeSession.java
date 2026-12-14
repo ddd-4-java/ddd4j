@@ -1,7 +1,5 @@
 package io.ddd4j.sample.order.domain.gateway;
 
-import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
-import io.ddd4j.sample.order.domain.gateway.TradeSession;
 import java.util.function.Function;
 
 /**
@@ -22,14 +20,16 @@ public interface TradeSession {
      */
     TradeOrderRepository orders();
 
-    /** 以租户为边界组织商品及交易操作的事务端口。 */
+    /**
+     * 以租户为边界组织商品及交易操作的事务端口。
+     */
     interface Transactions {
         /**
          * 在指定租户的事务中执行操作。
          *
-         * @param <T> 业务操作的返回类型
+         * @param <T>    业务操作的返回类型
          * @param tenant 租户编号
-         * @param work 在事务中执行的业务操作
+         * @param work   在事务中执行的业务操作
          * @return 业务操作的结果
          */
         <T> T execute(String tenant, Function<TradeSession, T> work);

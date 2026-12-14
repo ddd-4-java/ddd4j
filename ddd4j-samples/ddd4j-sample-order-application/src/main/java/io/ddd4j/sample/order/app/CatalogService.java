@@ -1,36 +1,28 @@
 package io.ddd4j.sample.order.app;
 
+import lombok.val;
+import com.google.common.collect.ImmutableList;
 import java.util.NoSuchElementException;
-import io.ddd4j.sample.order.domain.gateway.TradeOrderRepository;
-import java.util.Collections;
-import io.ddd4j.sample.order.client.command.ConfirmTradePaymentCmd;
-import io.ddd4j.sample.order.client.command.CreateGoodsSpuCmd;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
+import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.mq.integration.IntegrationEventEnvelope;
 import io.ddd4j.mq.integration.IntegrationEventMapper;
 import io.ddd4j.mq.integration.ReliableEventWriter;
+import io.ddd4j.sample.order.client.command.*;
+import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
+import io.ddd4j.sample.order.client.query.TradeOrderQuery;
+import io.ddd4j.sample.order.domain.event.TradeOrderPlaced;
+import io.ddd4j.sample.order.domain.gateway.TradeSession;
+import io.ddd4j.sample.order.domain.model.*;
 import java.time.Instant;
+
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import io.ddd4j.sample.order.client.command.TradeOrderItemCmd;
-import io.ddd4j.sample.order.client.query.GoodsSpuQuery;
-import io.ddd4j.sample.order.client.query.TradeOrderQuery;
-import io.ddd4j.sample.order.domain.gateway.TradeSession;
-import io.ddd4j.sample.order.domain.event.TradeOrderPlaced;
-import io.ddd4j.sample.order.domain.model.GoodsSpu;
-import io.ddd4j.sample.order.domain.model.GoodsSkuOffer;
-import io.ddd4j.sample.order.domain.model.TradeOrderItem;
-import io.ddd4j.sample.order.domain.model.GoodsSku;
-import io.ddd4j.sample.order.domain.model.TradeOrder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
-import io.ddd4j.sample.order.client.command.ChangeTradeOrderCmd;
-import lombok.RequiredArgsConstructor;
-import io.ddd4j.kit.lang.StrKit;
 
 /**
  * 编排商品目录和交易用例，使用租户事务和领域事件完成状态变更。
@@ -98,6 +90,31 @@ public class CatalogService {
         this.eventWriter = eventWriter;
         this.integrationEventMapper = integrationEventMapper;
         this.integrationDestination = integrationDestination;
+    }
+
+    /**
+     * 校验租户标识和业务编号的长度及首尾空白。
+     *
+     * @param tenant 请求所属租户标识
+     * @param code   租户内的商品编码或订单号
+     * @throws IllegalArgumentException 标识为空白、过长或含首尾空白
+     */
+    private static void checkKey(String tenant, String code) {
+        text(tenant, 32);
+        text(code, 64);
+    }
+
+    /**
+     * 要求文本非空白、长度不超过限制且无首尾空白。
+     *
+     * @param value 待校验文本
+     * @param max   字符串长度上限
+     * @throws IllegalArgumentException 文本为空白、过长或含首尾空白
+     */
+    private static void text(String value, int max) {
+        if (StrKit.isBlank(value) || value.length() > max || !value.equals(StrKit.trimWhitespace(value))) {
+            throw new IllegalArgumentException("名称或编码为空、超长或含首尾空白");
+        }
     }
 
     /**
@@ -190,39 +207,24 @@ public class CatalogService {
     /**
      * 按指令取消订单或完成履约。
      *
-     * @param tenant 租户编号
-     * @param orderNo 租户内订单编号
+     * @param tenant     租户编号
+     * @param orderNo    租户内订单编号
      * @param transition 要执行的领域状态变更
      * @return 更新后的订单
      */
     private TradeOrder change(String tenant, String orderNo, UnaryOperator<TradeOrder> transition) {
         checkKey(tenant, orderNo);
         Changed result = transactions.execute(tenant, session -> {
-            TradeOrderRepository orders = session.orders();
+            val orders = session.orders();
             TradeOrder previous = orders.lockByOrderNo(orderNo);
             TradeOrder changed = transition.apply(previous);
             if (changed == previous) {
-                return new Changed(previous, Collections.emptyList());
+                return new Changed(previous, ImmutableList.of());
             }
             return new Changed(orders.updateById(changed), changed.pullDomainEvents());
         });
         result.getEvents().forEach(event -> publisher.publish(event));
         return result.getOrder();
-    }
-
-    /**
-     * 保存状态变更后的订单和待发布事件，供事务成功后返回和发布。
-     */
-    @lombok.Value
-    private static class Changed {
-        /**
-         * 成功持久化后返回的订单聚合。
-         */
-        TradeOrder order;
-        /**
-         * 事务提交后应发布的领域事件。
-         */
-        List<io.ddd4j.core.ddd.event.DomainEvent<?>> events;
     }
 
     /**
@@ -282,27 +284,17 @@ public class CatalogService {
     }
 
     /**
-     * 校验租户标识和业务编号的长度及首尾空白。
-     *
-     * @param tenant 请求所属租户标识
-     * @param code   租户内的商品编码或订单号
-     * @throws IllegalArgumentException 标识为空白、过长或含首尾空白
+     * 保存状态变更后的订单和待发布事件，供事务成功后返回和发布。
      */
-    private static void checkKey(String tenant, String code) {
-        text(tenant, 32);
-        text(code, 64);
-    }
-
-    /**
-     * 要求文本非空白、长度不超过限制且无首尾空白。
-     *
-     * @param value 待校验文本
-     * @param max   字符串长度上限
-     * @throws IllegalArgumentException 文本为空白、过长或含首尾空白
-     */
-    private static void text(String value, int max) {
-        if (StrKit.isBlank(value) || value.length() > max || !value.equals(StrKit.trimWhitespace(value))) {
-            throw new IllegalArgumentException("名称或编码为空、超长或含首尾空白");
-        }
+    @lombok.Value
+    private static class Changed {
+        /**
+         * 成功持久化后返回的订单聚合。
+         */
+        TradeOrder order;
+        /**
+         * 事务提交后应发布的领域事件。
+         */
+        List<io.ddd4j.core.ddd.event.DomainEvent<?>> events;
     }
 }

@@ -14,7 +14,7 @@
  */
 package io.ddd4j.data.mybatisplus.repository.impl;
 
-import lombok.val;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
@@ -89,7 +89,7 @@ public abstract class BaseRepositoryImpl<MP extends BaseMapper<P>, M extends Agg
         if (Objects.isNull(id)) {
             return Optional.empty();
         }
-        val table = tableInfo();
+        TableInfo table = tableInfo();
         String key = table.getKeyProperty();
         Object originalId = table.getPropertyValue(row, key);
         int updated;

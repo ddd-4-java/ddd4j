@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 package io.ddd4j.web.webflux;
+import java.util.Objects;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -111,7 +112,7 @@ class Ddd4jWebFluxContractTest {
      */
     @AfterEach
     void tearDownOpenTelemetry() throws Exception {
-        if (tracerProvider != null) {
+        if (Objects.nonNull(tracerProvider)) {
             tracerProvider.close();
         }
         resetOpenTelemetry();

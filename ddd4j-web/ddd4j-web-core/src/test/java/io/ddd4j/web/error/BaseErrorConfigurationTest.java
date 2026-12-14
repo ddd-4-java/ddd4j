@@ -13,12 +13,6 @@
  * limitations under the License.
  */
 package io.ddd4j.web.error;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import io.ddd4j.core.api.R;
 import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
@@ -30,10 +24,14 @@ import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>BaseErrorConfiguration</code> \u5728<code>toResponse</code>\u3001<code>httpStatusErrorFallsBack</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>BaseErrorConfiguration</code> 在<code>toResponse</code>、<code>httpStatusErrorFallsBack</code>等操作中的行为契约。
+ */
 class BaseErrorConfigurationTest {
 
-    /** \u9a8c\u8bc1<code>error.status()</code> \u7b49\u4e8e <code>400</code>\uff0c<code>error.message()</code> \u7b49\u4e8e <code>"bad"</code>\u3002 */
+    /**
+     * 验证<code>error.status()</code> 等于 <code>400</code>，<code>error.message()</code> 等于 <code>"bad"</code>。
+     */
     @Test
     void defaultConstructorUsesDefaultTranslator() {
         BaseErrorConfiguration configuration = new PassThroughConfiguration();
@@ -44,7 +42,9 @@ class BaseErrorConfigurationTest {
         assertEquals("bad", error.message());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void rejectsNullTranslatorAndBuilder() {
         assertThrows(NullPointerException.class,
@@ -53,7 +53,9 @@ class BaseErrorConfigurationTest {
                 () -> new StubErrorConfiguration(null, new DefaultWebExceptionTranslator(), null));
     }
 
-    /** \u9a8c\u8bc1<code>configuration.translate(new RuntimeException("ignored"))</code> \u7b49\u4e8e <code>stubbed</code>\u3002 */
+    /**
+     * 验证<code>configuration.translate(new RuntimeException("ignored"))</code> 等于 <code>stubbed</code>。
+     */
     @Test
     void doTranslateOverrideShortCircuitsTranslator() {
         WebError stubbed = new WebError(418, "TEAPOT", "short circuited", null);
@@ -62,7 +64,9 @@ class BaseErrorConfigurationTest {
         assertEquals(stubbed, configuration.translate(new RuntimeException("ignored")));
     }
 
-    /** \u9a8c\u8bc1<code>response.getCode()</code> \u7b49\u4e8e <code>"VALIDATION"</code>\uff0c<code>response.getMsg()</code> \u7b49\u4e8e <code>"bad input"</code>\uff0c<code>response.getData()</code> \u7b49\u4e8e <code>"detail"</code>\u3002 */
+    /**
+     * 验证<code>response.getCode()</code> 等于 <code>"VALIDATION"</code>，<code>response.getMsg()</code> 等于 <code>"bad input"</code>，<code>response.getData()</code> 等于 <code>"detail"</code>。
+     */
     @Test
     void toResponseDelegatesToWebError() {
         WebError error = new WebError(422, "VALIDATION", "bad input", "detail");
@@ -75,7 +79,9 @@ class BaseErrorConfigurationTest {
         assertEquals("detail", response.getData());
     }
 
-    /** \u9a8c\u8bc1<code>configuration.toResponse(null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>configuration.toResponse(null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void toResponseRejectsNullError() {
         BaseErrorConfiguration configuration = new StubErrorConfiguration(null);
@@ -83,7 +89,9 @@ class BaseErrorConfigurationTest {
         assertThrows(NullPointerException.class, () -> configuration.toResponse(null));
     }
 
-    /** \u9a8c\u8bc1<code>configuration.isServerError(new WebError(499, 499, "client", null))</code>\u4e3a\u5047\uff0c<code>configuration.isServerError(new WebError(500, 500, "server", null))</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>configuration.isServerError(new WebError(499, 499, "client", null))</code>为假，<code>configuration.isServerError(new WebError(500, 500, "server", null))</code>为真。
+     */
     @Test
     void isServerErrorUsesThreshold500() {
         BaseErrorConfiguration configuration = new StubErrorConfiguration(null);
@@ -92,7 +100,9 @@ class BaseErrorConfigurationTest {
         assertTrue(configuration.isServerError(new WebError(500, 500, "server", null)));
     }
 
-    /** \u9a8c\u8bc1<code>configuration</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>configuration</code>非空。
+     */
     @Test
     void logUnhandledToleratesClientAndServerErrors() {
         BaseErrorConfiguration configuration = new StubErrorConfiguration(null);
@@ -103,7 +113,9 @@ class BaseErrorConfigurationTest {
         assertNotNull(configuration);
     }
 
-    /** \u9a8c\u8bc1<code>error.status()</code> \u7b49\u4e8e <code>404</code>\uff0c<code>error.code()</code> \u7b49\u4e8e <code>404</code>\uff0c<code>error.message()</code> \u7b49\u4e8e <code>"Not Found"</code>\u3002 */
+    /**
+     * 验证<code>error.status()</code> 等于 <code>404</code>，<code>error.code()</code> 等于 <code>404</code>，<code>error.message()</code> 等于 <code>"Not Found"</code>。
+     */
     @Test
     void httpStatusErrorFallsBackWhenMessageBlank() {
         WebError error = BaseErrorConfiguration.httpStatusError(404, "Not Found", "  ");
@@ -113,7 +125,9 @@ class BaseErrorConfigurationTest {
         assertEquals("Not Found", error.message());
     }
 
-    /** \u9a8c\u8bc1<code>error.message()</code> \u7b49\u4e8e <code>"duplicate order"</code>\u3002 */
+    /**
+     * 验证<code>error.message()</code> 等于 <code>"duplicate order"</code>。
+     */
     @Test
     void httpStatusErrorKeepsGivenMessage() {
         WebError error = BaseErrorConfiguration.httpStatusError(409, "Conflict", "duplicate order");
@@ -121,7 +135,9 @@ class BaseErrorConfigurationTest {
         assertEquals("duplicate order", error.message());
     }
 
-    /** \u9a8c\u8bc1<code>builder.fallbackBody()</code> \u4e0e\u2026\u7684\u5143\u7d20\u9010\u9879\u76f8\u540c <code>WebErrorResponseBuilder.INTERNAL_ERROR_FALLBACK_JSON.getBytes(StandardCharsets.UTF_8)</code>\uff0c<code>builder.toResponse(new WebError(500, 500, "boom", null)).getCode()</code> \u7b49\u4e8e <code>500</code>\uff0c<code>builder.isServerError(new WebError(404, 404, "missing", null))</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>builder.fallbackBody()</code> 与…的元素逐项相同 <code>WebErrorResponseBuilder.INTERNAL_ERROR_FALLBACK_JSON.getBytes(StandardCharsets.UTF_8)</code>，<code>builder.toResponse(new WebError(500, 500, "boom", null)).getCode()</code> 等于 <code>500</code>，<code>builder.isServerError(new WebError(404, 404, "missing", null))</code>为假。
+     */
     @Test
     void builderBuildsFallbackBodyAndResponses() {
         WebErrorResponseBuilder builder = WebErrorResponseBuilder.defaults();
@@ -138,14 +154,17 @@ class BaseErrorConfigurationTest {
      */
     private static final class StubErrorConfiguration extends BaseErrorConfiguration {
 
-        /** \u8bb0\u5f55\u6d4b\u8bd5\u66ff\u8eab\u5df2\u51c6\u5907\u7684\u54cd\u5e94\u6216\u5176\u72b6\u6001\u3002 */
+        /**
+         * 记录测试替身已准备的响应或其状态。
+         */
         private final WebError stubbed;
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>StubErrorConfiguration</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param stubbed \u7528\u4e8e\u521d\u59cb\u5316 <code>StubErrorConfiguration</code> \u7684 <code>WebError</code> \u503c
-         * @param translator \u7528\u4e8e\u521d\u59cb\u5316 <code>StubErrorConfiguration</code> \u7684 <code>WebExceptionTranslator</code> \u503c
-         * @param responseBuilder \u7528\u4e8e\u521d\u59cb\u5316 <code>StubErrorConfiguration</code> \u7684 <code>WebErrorResponseBuilder</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>StubErrorConfiguration</code> 测试夹具。
+         *
+         * @param stubbed         用于初始化 <code>StubErrorConfiguration</code> 的 <code>WebError</code> 值
+         * @param translator      用于初始化 <code>StubErrorConfiguration</code> 的 <code>WebExceptionTranslator</code> 值
+         * @param responseBuilder 用于初始化 <code>StubErrorConfiguration</code> 的 <code>WebErrorResponseBuilder</code> 值
          */
         StubErrorConfiguration(WebError stubbed, WebExceptionTranslator translator,
                                WebErrorResponseBuilder responseBuilder) {
@@ -154,8 +173,9 @@ class BaseErrorConfigurationTest {
         }
 
         /**
-         * \u4f7f\u7528 <code>this()</code> \u521d\u59cb\u5316 <code>StubErrorConfiguration</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param stubbed \u7528\u4e8e\u521d\u59cb\u5316 <code>StubErrorConfiguration</code> \u7684 <code>WebError</code> \u503c
+         * 使用 <code>this()</code> 初始化 <code>StubErrorConfiguration</code> 测试夹具。
+         *
+         * @param stubbed 用于初始化 <code>StubErrorConfiguration</code> 的 <code>WebError</code> 值
          */
         StubErrorConfiguration(WebError stubbed) {
             this(stubbed, new DefaultWebExceptionTranslator(), WebErrorResponseBuilder.defaults());
@@ -188,7 +208,9 @@ class BaseErrorConfigurationTest {
      */
     private static final class PassThroughConfiguration extends BaseErrorConfiguration {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>PassThroughConfiguration</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>PassThroughConfiguration</code> 测试夹具。
+         */
         PassThroughConfiguration() {
             super();
         }

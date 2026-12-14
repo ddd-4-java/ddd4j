@@ -14,6 +14,8 @@
  */
 package io.ddd4j.web.vertx;
 
+import lombok.extern.slf4j.Slf4j;
+import java.util.Objects;
 import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
@@ -30,8 +32,6 @@ import io.vertx.core.Handler;
 import io.vertx.core.json.Json;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.RoutingContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.function.Function;
@@ -41,10 +41,9 @@ import java.util.function.Function;
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
  */
+@Slf4j
 public final class Ddd4jVertxWeb {
 
-    /** 保存 <code>LoggerFactory.getLogger(Ddd4jVertxWeb.class)</code>，供 <code>Ddd4jVertxWeb</code> 的处理流程复用。 */
-    private static final Logger log = LoggerFactory.getLogger(Ddd4jVertxWeb.class);
 
     /** \u4fdd\u5b58 Vert.x \u8bf7\u6c42\u5904\u7406\u72b6\u6001\u548c\u6e05\u7406\u53e5\u67c4\u7684\u952e\u3002 */
     private static final String STATE_KEY = Ddd4jVertxWeb.class.getName() + ".state";

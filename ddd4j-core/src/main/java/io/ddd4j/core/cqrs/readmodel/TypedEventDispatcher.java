@@ -17,11 +17,7 @@ package io.ddd4j.core.cqrs.readmodel;
 import io.ddd4j.kit.lang.CollKit;
 import io.ddd4j.kit.lang.StrKit;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * 轻量类型事件分发器。
@@ -33,7 +29,9 @@ import java.util.Objects;
  */
 public class TypedEventDispatcher {
 
-    /** \u6309\u4e8b\u4ef6\u7c7b\u578b\u6807\u8bc6\u67e5\u627e\u7684\u5f3a\u7c7b\u578b\u5904\u7406\u5668\u3002 */
+    /**
+     * 按事件类型标识查找的强类型处理器。
+     */
     private final Map<String, TypedEventHandler<?>> handlers;
 
     /**
@@ -79,7 +77,7 @@ public class TypedEventDispatcher {
      * 将事件交给匹配类型的处理器。
      *
      * @param eventType 事件类型
-     * @param event 事件载荷
+     * @param event     事件载荷
      * @return 找到并调用处理器时为 true
      */
     public boolean dispatch(String eventType, Object event) {
@@ -104,15 +102,16 @@ public class TypedEventDispatcher {
     }
 
     /**
-     * \u6309\u5904\u7406\u5668\u58f0\u660e\u7684\u4e8b\u4ef6\u7c7b\u578b\u5efa\u7acb\u5206\u53d1\u67e5\u627e\u8868\u3002
-     * @param eventHandlers \u5019\u9009\u4e8b\u4ef6\u5904\u7406\u5668\u96c6\u5408
-     * @return \u6309\u4e8b\u4ef6\u7c7b\u578b\u7d22\u5f15\u7684\u5904\u7406\u5668\u6620\u5c04
+     * 按处理器声明的事件类型建立分发查找表。
+     *
+     * @param eventHandlers 候选事件处理器集合
+     * @return 按事件类型索引的处理器映射
      */
     private Map<String, TypedEventHandler<?>> indexHandlers(Collection<? extends TypedEventHandler<?>> eventHandlers) {
-        Map<String, TypedEventHandler<?>> indexedHandlers = new LinkedHashMap<>();
         if (CollKit.isEmpty(eventHandlers)) {
-            return Collections.unmodifiableMap(new LinkedHashMap<>(indexedHandlers));
+            return Collections.emptyMap();
         }
+        Map<String, TypedEventHandler<?>> indexedHandlers = new LinkedHashMap<>();
         for (TypedEventHandler<?> handler : eventHandlers) {
             TypedEventHandler<?> safeHandler = Objects.requireNonNull(handler, "handler must not be null");
             if (StrKit.isBlank(safeHandler.getEventType())) {
@@ -120,15 +119,16 @@ public class TypedEventDispatcher {
             }
             indexedHandlers.put(safeHandler.getEventType(), safeHandler);
         }
-        return Collections.unmodifiableMap(new LinkedHashMap<>(indexedHandlers));
+        return Collections.unmodifiableMap(indexedHandlers);
     }
 
     /**
-     * \u6821\u9a8c\u8fd0\u884c\u65f6\u4e8b\u4ef6\u7c7b\u578b\u5e76\u8c03\u7528\u5339\u914d\u7684\u5904\u7406\u5668\u3002
-     * @param <E> \u5904\u7406\u5668\u63a5\u53d7\u7684\u4e8b\u4ef6\u7c7b\u578b
-     * @param handler \u8d1f\u8d23\u8be5\u4e8b\u4ef6\u7684\u5f3a\u7c7b\u578b\u5904\u7406\u5668
-     * @param event \u4ece\u5206\u53d1\u5165\u53e3\u6536\u5230\u7684\u4e8b\u4ef6\u5bf9\u8c61
-     * @throws IllegalArgumentException \u4e8b\u4ef6\u4e0d\u662f\u5904\u7406\u5668\u58f0\u660e\u7684\u7c7b\u578b
+     * 校验运行时事件类型并调用匹配的处理器。
+     *
+     * @param <E>     处理器接受的事件类型
+     * @param handler 负责该事件的强类型处理器
+     * @param event   从分发入口收到的事件对象
+     * @throws IllegalArgumentException 事件不是处理器声明的类型
      */
     private <E> void invoke(TypedEventHandler<E> handler, Object event) {
         if (!handler.getEventClass().isInstance(event)) {

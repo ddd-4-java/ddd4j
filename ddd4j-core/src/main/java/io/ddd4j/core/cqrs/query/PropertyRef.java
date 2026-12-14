@@ -14,20 +14,15 @@
  */
 package io.ddd4j.core.cqrs.query;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.ddd4j.kit.lang.SFunction;
-import io.ddd4j.kit.lang.LambdaKit;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
-
-import java.io.InvalidObjectException;
-
-import java.io.ObjectStreamException;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import io.ddd4j.kit.lang.LambdaKit;
+import io.ddd4j.kit.lang.SFunction;
 import io.ddd4j.kit.lang.StrKit;
 
+import java.io.InvalidObjectException;
+import java.io.ObjectStreamException;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -37,10 +32,11 @@ import java.util.Objects;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 4.0.0
  */
-
 public final class PropertyRef implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = -3906849612189306727L;
 
     /**
@@ -59,13 +55,14 @@ public final class PropertyRef implements Serializable {
     private final String property;
 
     /**
- * @param space 属性空间
- * @param ownerType 声明属性方法的类型
- * @param property Java 属性名
- */
-
-    @JsonCreator()
-    public PropertyRef(@JsonProperty("space") PropertySpace space, @JsonProperty("ownerType") Class<?> ownerType, @JsonProperty("property") String property) {
+     * @param space     属性空间
+     * @param ownerType 声明属性方法的类型
+     * @param property  Java 属性名
+     */
+    @JsonCreator
+    public PropertyRef(@JsonProperty("space") PropertySpace space,
+                       @JsonProperty("ownerType") Class<?> ownerType,
+                       @JsonProperty("property") String property) {
         Objects.requireNonNull(space, "space must not be null");
         Objects.requireNonNull(ownerType, "ownerType must not be null");
         if (StrKit.isEmpty(property)) {
@@ -79,7 +76,7 @@ public final class PropertyRef implements Serializable {
     /**
      * 从领域模型属性方法引用创建属性标识。
      *
-     * @param <M> 领域模型类型
+     * @param <M>      领域模型类型
      * @param function 领域模型属性方法引用
      * @return 领域属性标识
      */
@@ -91,9 +88,9 @@ public final class PropertyRef implements Serializable {
     /**
      * 从持久化对象属性方法引用创建属性标识，并验证声明类型。
      *
-     * @param <P> 持久化对象类型
+     * @param <P>             持久化对象类型
      * @param persistenceType 持久化对象类型
-     * @param function 持久化对象属性方法引用
+     * @param function        持久化对象属性方法引用
      * @return 持久化属性标识
      */
     public static <P> PropertyRef persistence(Class<P> persistenceType, SFunction<P, ?> function) {
@@ -107,9 +104,23 @@ public final class PropertyRef implements Serializable {
     }
 
     /**
+     * 构造属性声明类型与当前查询作用域不兼容的错误。
+     *
+     * @param space        领域或持久化属性空间
+     * @param ownerType    属性声明所在的 Java 类型
+     * @param expectedType 当前作用域接受的类型
+     * @return 描述属性类型不兼容的参数异常
+     */
+    private static IllegalArgumentException incompatible(PropertySpace space, Class<?> ownerType,
+                                                         Class<?> expectedType) {
+        return new IllegalArgumentException("Query " + space + " property owner " + ownerType.getName()
+                + " is incompatible with repository type " + expectedType.getName());
+    }
+
+    /**
      * 验证属性引用与当前 Repository 的 Domain/PO 类型一致。
      *
-     * @param domainType 仓储的领域模型类型
+     * @param domainType      仓储的领域模型类型
      * @param persistenceType 仓储的持久化对象类型
      */
     public void requireCompatible(Class<?> domainType, Class<?> persistenceType) {
@@ -139,17 +150,6 @@ public final class PropertyRef implements Serializable {
     @JsonIgnore
     public boolean isPersistence() {
         return Objects.equals(PropertySpace.PERSISTENCE, space);
-    }
-
-    /**
-     * \u6784\u9020\u5c5e\u6027\u58f0\u660e\u7c7b\u578b\u4e0e\u5f53\u524d\u67e5\u8be2\u4f5c\u7528\u57df\u4e0d\u517c\u5bb9\u7684\u9519\u8bef\u3002
-     * @param space \u9886\u57df\u6216\u6301\u4e45\u5316\u5c5e\u6027\u7a7a\u95f4
-     * @param ownerType \u5c5e\u6027\u58f0\u660e\u6240\u5728\u7684 Java \u7c7b\u578b
-     * @param expectedType \u5f53\u524d\u4f5c\u7528\u57df\u63a5\u53d7\u7684\u7c7b\u578b
-     * @return \u63cf\u8ff0\u5c5e\u6027\u7c7b\u578b\u4e0d\u517c\u5bb9\u7684\u53c2\u6570\u5f02\u5e38
-     */
-    private static IllegalArgumentException incompatible(PropertySpace space, Class<?> ownerType, Class<?> expectedType) {
-        return new IllegalArgumentException("Query " + space + " property owner " + ownerType.getName() + " is incompatible with repository type " + expectedType.getName());
     }
 
     /**
@@ -242,7 +242,9 @@ public final class PropertyRef implements Serializable {
             return false;
         }
         PropertyRef other = (PropertyRef) obj;
-        return Objects.equals(this.space, other.space) && Objects.equals(this.ownerType, other.ownerType) && Objects.equals(this.property, other.property);
+        return Objects.equals(space, other.space)
+                && Objects.equals(ownerType, other.ownerType)
+                && Objects.equals(property, other.property);
     }
 
     /**

@@ -20,6 +20,7 @@ import io.ddd4j.core.ddd.event.DomainEvent;
 import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -29,7 +30,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 并发安全：{@code append} 使用 {@code synchronized} 保证乐观版本校验的原子性，
  * {@code read} / {@code readAll} 无锁读取。
  *
- * <h3>性能优化（M19）</h3>
+ * <p><b>性能优化（M19）</b></p>
  * <p>{@code readAll} 通过 {@link NavigableMap} 按全局 position 索引，
  * 实现 O(limit) 复杂度，避免全量扫描 + 排序。
  *
@@ -38,15 +39,19 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class InMemoryEventStore implements EventStore {
 
-    /** \u6309\u805a\u5408\u6d41\u952e\u4fdd\u5b58\u5df2\u5199\u5165\u4e8b\u4ef6\u7684\u5185\u5b58\u6620\u5c04\u3002 */
+    /**
+     * 按聚合流键保存已写入事件的内存映射。
+     */
     private final Map<String, List<StoredEvent>> store = new ConcurrentHashMap<>();
 
     /**
      * 全局 position → StoredEvent 索引（用于 readAll 高效分页）。
      */
-    private final NavigableMap<Long, StoredEvent> positionIndex = new java.util.concurrent.ConcurrentSkipListMap<>();
+    private final NavigableMap<Long, StoredEvent> positionIndex = new ConcurrentSkipListMap<>();
 
-    /** 下一个持久化领域事件所使用的全局位置计数器。 */
+    /**
+     * 跟踪分配给新事件的全局位置。
+     */
     private long globalPosition;
 
     /**
@@ -54,9 +59,9 @@ public class InMemoryEventStore implements EventStore {
      *
      * <p>此实现调用 <code>streamKey(aggregateType, aggregateId)</code>。</p>
      *
-     * @param aggregateType 聚合类型
-     * @param aggregateId 聚合 ID
-     * @param events 要追加的事件（非空列表）
+     * @param aggregateType   聚合类型
+     * @param aggregateId     聚合 ID
+     * @param events          要追加的事件（非空列表）
      * @param expectedVersion 期望的当前版本号（乐观锁，空流为 0）
      */
     @Override
@@ -106,7 +111,7 @@ public class InMemoryEventStore implements EventStore {
      * <p>此实现调用 <code>store.getOrDefault(streamKey(aggregateType, aggregateId), Collections.emptyList())</code>。</p>
      *
      * @param aggregateType 聚合类型
-     * @param aggregateId 聚合 ID
+     * @param aggregateId   聚合 ID
      * @return 实际返回<code>store.getOrDefault(streamKey(aggregateType, aggregateId), Collections.emptyList())</code>
      */
     @Override
@@ -120,9 +125,9 @@ public class InMemoryEventStore implements EventStore {
      * <p>此实现调用 <code>read(aggregateType, aggregateId)</code>。</p>
      *
      * @param aggregateType 聚合类型
-     * @param aggregateId 聚合 ID
-     * @param fromVersion 起始版本号（含）
-     * @param toVersion 结束版本号（含）
+     * @param aggregateId   聚合 ID
+     * @param fromVersion   起始版本号（含）
+     * @param toVersion     结束版本号（含）
      * @return 实际返回<code>result</code>
      */
     @Override
@@ -143,7 +148,7 @@ public class InMemoryEventStore implements EventStore {
      * <p>此实现调用 <code>positionIndex.tailMap(fromPosition, true)</code>。</p>
      *
      * @param fromPosition 起始 position（含）
-     * @param limit 最大读取数量
+     * @param limit        最大读取数量
      * @return 实际返回<code>result</code>
      */
     @Override
@@ -178,10 +183,11 @@ public class InMemoryEventStore implements EventStore {
     }
 
     /**
-     * \u62fc\u63a5\u805a\u5408\u7c7b\u578b\u548c\u5e26\u7c7b\u578b\u7684\u805a\u5408\u6807\u8bc6\u7ec4\u6210\u5185\u90e8\u6d41\u952e\u3002
-     * @param aggregateType \u805a\u5408\u7c7b\u578b\u540d\u79f0
-     * @param aggregateId \u805a\u5408\u6839\u6807\u8bc6
-     * @return \u5185\u5b58\u4e8b\u4ef6\u6d41\u952e
+     * 拼接聚合类型和带类型的聚合标识组成内部流键。
+     *
+     * @param aggregateType 聚合类型名称
+     * @param aggregateId   聚合根标识
+     * @return 内存事件流键
      */
     private String streamKey(String aggregateType, AggregateRootId aggregateId) {
         return aggregateType + "#" + aggregateId.asTypedString();

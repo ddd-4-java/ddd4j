@@ -14,18 +14,18 @@
  */
 package io.ddd4j.web.webmvc;
 
-import org.springframework.util.StringUtils;
-import org.springframework.http.HttpStatus;
-import io.ddd4j.core.exception.AuthorizationException;
-import io.ddd4j.core.exception.AuthenticationException;
 import io.ddd4j.core.api.ApiCode;
 import io.ddd4j.core.api.R;
+import io.ddd4j.core.exception.AuthenticationException;
+import io.ddd4j.core.exception.AuthorizationException;
 import io.ddd4j.web.core.error.WebError;
 import io.ddd4j.web.core.error.WebExceptionTranslator;
 import io.ddd4j.web.error.BaseErrorConfiguration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -34,16 +34,17 @@ import java.util.Objects;
 /**
  * 将 WebMVC 异常统一翻译为真实 HTTP 状态和 {@link R} 响应体。
  *
- * <p>翻译、5xx 日志与响应体构造复用 {@link BaseErrorConfiguration}，此处只保留
- * Spring MVC 的 {@code @ExceptionHandler} 响应写出。
+ * <p>Spring MVC 请求通过注入的翻译器构造响应。认证响应方法也可由调用方直接使用，
+ * 此时按框架默认状态与消息构造响应。
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class Ddd4jWebMvcExceptionHandler extends BaseErrorConfiguration {
 
     /**
-     * \u521b\u5efa Ddd4jWebMvcExceptionHandler \u5b9e\u4f8b\u3002
-     * @param exceptionTranslator \u5f02\u5e38\u8f6c\u6362\u5668
+     * 创建 Ddd4jWebMvcExceptionHandler 实例。
+     *
+     * @param exceptionTranslator 异常转换器
      */
     public Ddd4jWebMvcExceptionHandler(WebExceptionTranslator exceptionTranslator) {
         super(Objects.requireNonNull(exceptionTranslator, "exceptionTranslator must not be null"));
@@ -57,18 +58,6 @@ public class Ddd4jWebMvcExceptionHandler extends BaseErrorConfiguration {
     @Override
     protected String frameworkName() {
         return "WebMVC";
-    }
-
-    /**
-     * \u5c06\u5f02\u5e38\u8f6c\u6362\u4e3a HTTP \u54cd\u5e94\u3002
-     * @param throwable \u6355\u83b7\u7684\u5f02\u5e38
-     * @return HTTP \u9519\u8bef\u54cd\u5e94
-     */
-    @ExceptionHandler(Throwable.class)
-    public ResponseEntity<R<Object>> handle(Throwable throwable) {
-        WebError error = translate(throwable);
-        logUnhandled(throwable, error);
-        return ResponseEntity.status(error.status()).body(toResponse(error));
     }
 
     /**
@@ -93,5 +82,18 @@ public class Ddd4jWebMvcExceptionHandler extends BaseErrorConfiguration {
         String message = exception.getMessage();
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
                 ApiCode.FORBIDDEN.toResponse(StringUtils.hasText(message) ? message : ApiCode.FORBIDDEN.getReason()));
+    }
+
+    /**
+     * 将异常转换为 HTTP 响应。
+     *
+     * @param throwable 捕获的异常
+     * @return HTTP 错误响应
+     */
+    @ExceptionHandler(Throwable.class)
+    public ResponseEntity<R<Object>> handle(Throwable throwable) {
+        WebError error = translate(throwable);
+        logUnhandled(throwable, error);
+        return ResponseEntity.status(error.status()).body(toResponse(error));
     }
 }
