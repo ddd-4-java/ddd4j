@@ -1243,6 +1243,26 @@ class ThreeLineInventoryTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn(f"invalid platform build config mapping: {neighbor}", result.stderr)
 
+    def test_basic_quarkus_sample_only_excludes_legacy_projection_beans(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        path = checker.BASIC_QUARKUS_CONFIG
+        current = "ddd4j.quarkus.web.bearer-required=false\n"
+        for root in self.roots:
+            self.write(root, path, current)
+        self.write(self.roots[0], path, current + checker.LEGACY_QUARTZ_SUFFIX)
+        self.assertTrue(checker.basic_quarkus_config_matches(self.roots))
+        for change in ("quarkus.arc.exclude-types=example.Other\n",
+                       "ddd4j.quarkus.cqrs.projection.mode=durable\n"):
+            self.write(self.roots[0], path, current + checker.LEGACY_QUARTZ_SUFFIX + change)
+            self.assertFalse(checker.basic_quarkus_config_matches(self.roots))
+        self.write(self.roots[0], path, current + checker.LEGACY_QUARTZ_SUFFIX)
+        self.write(self.roots[2], path, current + "other.setting=true\n")
+        self.assertFalse(checker.basic_quarkus_config_matches(self.roots))
+        (self.roots[1] / path).unlink()
+        self.assertFalse(checker.basic_quarkus_config_matches(self.roots))
+
     def test_quarkus_cqrs_packaged_config_requires_exact_path_and_hashes(self):
         path = "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/main/resources/application.properties"
         neighbor = path.replace("sample-quarkus-cqrs", "sample-quarkus")

@@ -168,15 +168,6 @@
       }
     },
     {
-      "path": "ddd4j-samples/ddd4j-sample-quarkus/src/main/resources/application.properties",
-      "evidence": "Quarkus 1 的基础订单样例排除 Quartz 投影 Bean，CQRS 样例单独装配；高线由条件 Bean 控制。",
-      "sha256ByJdk": {
-        "8": "6520f655e47ae69acda66f5847b3bcc426e610cb0b79e554999b929412e4537c",
-        "17": "009477bb2a7a752b6ea6748cdaf872b1a24cad50b4d5d9e74c34d99d408fb8f1",
-        "21": "009477bb2a7a752b6ea6748cdaf872b1a24cad50b4d5d9e74c34d99d408fb8f1"
-      }
-    },
-    {
       "path": "ddd4j-samples/ddd4j-sample-spring/src/main/resources/application-catalog-reactive.properties",
       "evidence": "仅 Spring Boot 2 为响应式样例设置同名 Bean 覆盖，高线保持默认禁止覆盖；三线验证解析器选取和 Servlet 隔离。",
       "sha256ByJdk": {
