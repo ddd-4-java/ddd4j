@@ -50,9 +50,15 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 验证订单业务与 Outbox 写入处于同一事务，并保持旧本地事件发布行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ReliableCatalogServiceTest {
 
+    /**
+     * 订单与集成事件登记在同一事务中。
+     */
     @Test
     void shouldWriteOrderAndIntegrationEventInsideSameTransaction() {
         AtomicBoolean active = new AtomicBoolean();
@@ -85,6 +91,9 @@ class ReliableCatalogServiceTest {
         verify(publisher).publish(any(TradeOrderPlaced.class));
     }
 
+    /**
+     * 发件箱失败时撤销业务事务并阻止成功通知。
+     */
     @Test
     void outboxFailureMustAbortBusinessTransactionWithoutPublishingSuccess() {
         AtomicBoolean active = new AtomicBoolean();
@@ -105,6 +114,11 @@ class ReliableCatalogServiceTest {
         verify(publisher, never()).publish(any(TradeOrderPlaced.class));
     }
 
+    /**
+     * 创建可触发订单和集成事件写入的下单命令。
+     *
+     * @return 本轮交易的下单参数
+     */
     private static PlaceTradeOrderCmd command() {
         PlaceTradeOrderCmd command = new PlaceTradeOrderCmd();
         command.setTenantId("tenant-a");
@@ -117,6 +131,14 @@ class ReliableCatalogServiceTest {
         return command;
     }
 
+    /**
+     * 通过可观察的状态模拟交易的提交与回滚。
+     *
+     * @param active     标记模拟事务是否处于活动状态
+     * @param committed  记录交易是否已经提交
+     * @param rolledBack 记录交易是否已经回滚
+     * @return 记录事务生命周期的交易接口
+     */
     private static TradeSession.Transactions transactions(AtomicBoolean active, AtomicBoolean committed,
                                                            AtomicBoolean rolledBack) {
         TradeSession session = session();
@@ -138,6 +160,11 @@ class ReliableCatalogServiceTest {
         };
     }
 
+    /**
+     * 绑定订单处理所需的仓储和事务资源。
+     *
+     * @return 当前订单业务会话
+     */
     private static TradeSession session() {
         GoodsSpuRepository goods = new GoodsSpuRepository() {
             @Override

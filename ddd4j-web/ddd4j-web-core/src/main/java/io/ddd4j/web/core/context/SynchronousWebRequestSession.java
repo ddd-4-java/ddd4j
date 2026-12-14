@@ -25,23 +25,35 @@ import java.util.Optional;
  * 同步 Web 请求的上下文、认证与幂等事务边界。
  *
  * <p>该会话必须在创建它的线程关闭；响应式适配器应使用各自的上下文传播机制。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SynchronousWebRequestSession implements AutoCloseable {
 
-    /** \u5f53\u524d HTTP \u8bf7\u6c42\u89e3\u6790\u540e\u7528\u4e8e\u8de8\u5c42\u4f20\u9012\u7684\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 当前 HTTP 请求解析后用于跨层传递的上下文。
+     */
     private final WebRequestContext requestContext;
-    /** \u5f53\u524d\u8bf7\u6c42\u83b7\u5f97\u7684 DDD4J \u7ebf\u7a0b\u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u3002 */
+    /**
+     * 当前请求获得的 DDD4J 线程上下文作用域。
+     */
     private final WebContextScope contextScope;
-    /** \u5f53\u524d\u8bf7\u6c42\u53d6\u5f97\u7684\u5e42\u7b49\u5904\u7406\u4f5c\u7528\u57df\u3002 */
+    /**
+     * 当前请求取得的幂等处理作用域。
+     */
     private final Optional<WebIdempotencyLifecycle.Scope> idempotencyScope;
-    /** \u5f53\u524d\u5b9e\u4f8b\u662f\u5426\u5df2\u5173\u95ed\u3002 */
+    /**
+     * 当前实例是否已关闭。
+     */
     private boolean closed;
 
     /**
-     * \u4fdd\u5b58\u540c\u6b65\u8bf7\u6c42\u7684\u4e0a\u4e0b\u6587\u4ee5\u53ca\u7ed3\u675f\u65f6\u8981\u6e05\u7406\u7684\u76f8\u5173\u4f5c\u7528\u57df\u3002
-     * @param requestContext \u5f53\u524d HTTP \u8bf7\u6c42\u5df2\u7ecf\u89e3\u6790\u7684 DDD4J \u4e0a\u4e0b\u6587
-     * @param contextScope \u7ba1\u7406\u5f53\u524d\u7ebf\u7a0b\u8bf7\u6c42\u8d44\u6e90\u7684\u4f5c\u7528\u57df
-     * @param idempotencyScope \u5f53\u524d\u8bf7\u6c42\u83b7\u53d6\u7684\u53ef\u9009\u5e42\u7b49\u4f5c\u7528\u57df
+     * 保存同步请求的上下文以及结束时要清理的相关作用域。
+     *
+     * @param requestContext   当前 HTTP 请求已经解析的 DDD4J 上下文
+     * @param contextScope     管理当前线程请求资源的作用域
+     * @param idempotencyScope 当前请求获取的可选幂等作用域
      */
     private SynchronousWebRequestSession(WebRequestContext requestContext, WebContextScope contextScope,
                                          Optional<WebIdempotencyLifecycle.Scope> idempotencyScope) {
@@ -51,12 +63,13 @@ public final class SynchronousWebRequestSession implements AutoCloseable {
     }
 
     /**
-     * \u6253\u5f00\u540c\u6b65\u8bf7\u6c42\u4f1a\u8bdd\uff0c\u5b8c\u6210\u4e0a\u4e0b\u6587\u7ed1\u5b9a\u3001\u8ba4\u8bc1\u548c\u5e42\u7b49\u79df\u7ea6\u83b7\u53d6\u3002
-     * @param requestContext \u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @param requestLifecycle \u8bf7\u6c42\u8ba4\u8bc1\u751f\u547d\u5468\u671f
-     * @param idempotencyLifecycle \u5e42\u7b49\u751f\u547d\u5468\u671f\uff1b\u53ef\u4e3a\u7a7a
-     * @param idempotencyKey \u5e42\u7b49\u952e
-     * @return \u5df2\u6253\u5f00\u7684\u8bf7\u6c42\u4f1a\u8bdd
+     * 打开同步请求会话，完成上下文绑定、认证和幂等租约获取。
+     *
+     * @param requestContext       请求上下文
+     * @param requestLifecycle     请求认证生命周期
+     * @param idempotencyLifecycle 幂等生命周期；可为空
+     * @param idempotencyKey       幂等键
+     * @return 已打开的请求会话
      */
     public static SynchronousWebRequestSession open(WebRequestContext requestContext,
                                                     WebRequestLifecycle requestLifecycle,
@@ -79,16 +92,19 @@ public final class SynchronousWebRequestSession implements AutoCloseable {
     }
 
     /**
-     * \u8fd4\u56de\u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002
-     * @return \u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 返回请求上下文。
+     *
+     * @return 请求上下文
      */
+
     public WebRequestContext requestContext() {
         return requestContext;
     }
 
     /**
-     * \u5b8c\u6210\u8bf7\u6c42\u5904\u7406\u5e76\u5173\u95ed\u4f1a\u8bdd\u3002
-     * @param successful \u4e1a\u52a1\u5904\u7406\u662f\u5426\u6210\u529f
+     * 完成请求处理并关闭会话。
+     *
+     * @param successful 业务处理是否成功
      */
     public void complete(boolean successful) {
         try {

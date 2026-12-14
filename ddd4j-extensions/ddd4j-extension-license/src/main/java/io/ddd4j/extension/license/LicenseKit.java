@@ -28,14 +28,14 @@ import java.util.Objects;
  * <p>聚合签发（{@link LicenseCreator}）、校验（{@link LicenseVerify}）、缓存（{@link LicenseCache}）三段，
  * 对外提供完整的 License 生命周期 API。是业务代码与底层签名校验 / CacheKit 之间的唯一入口。
  *
- * <h3>两种使用模式</h3>
+ * <h2>两种使用模式</h2>
  * <ol>
  *   <li><b>发证方</b>（厂商）：{@link #generate(LicenseCreatorParam)} 生成 {@code .lic} 文件；</li>
  *   <li><b>校验方</b>（部署方）：{@link #install()} → {@link #verify()} → {@link #uninstall()}，
  *       验证结果自动缓存到 {@link LicenseCache}（CacheKit）。</li>
  * </ol>
  *
- * <h3>基于 {@link LicenseProperties} 的快速装配</h3>
+ * <h2>基于 {@link LicenseProperties} 的快速装配</h2>
  * <pre>{@code
  *   LicenseProperties props = ...; // 来自配置
  *   LicenseKit manager = LicenseKit.from(props);
@@ -44,13 +44,18 @@ import java.util.Objects;
  * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseKit {
 
-    /** \u8bfb\u53d6\u8bb8\u53ef\u8bc1\u7b7e\u53d1\u548c\u9a8c\u8bc1\u884c\u4e3a\u7684\u6269\u5c55\u914d\u7f6e\u3002 */
+    /**
+     * 读取许可证签发和验证行为的扩展配置。
+     */
     private final LicenseProperties properties;
-    /** \u5f53\u524d\u8bb8\u53ef\u8bc1\u7684\u5b89\u88c5\u72b6\u6001\u53ca\u9a8c\u8bc1\u5165\u53e3\u3002 */
+    /**
+     * 当前许可证的安装状态及验证入口。
+     */
     private final LicenseVerify verify;
 
     /**
@@ -91,7 +96,7 @@ public class LicenseKit {
      * @return LicenseKit 实例
      */
     public static LicenseKit of(String subject, String publicAlias, String storePass,
-                                    String licensePath, String publicKeysStorePath) {
+                                String licensePath, String publicKeysStorePath) {
         LicenseProperties props = new LicenseProperties();
         props.setSubject(subject);
         props.setPublicAlias(publicAlias);
@@ -118,14 +123,14 @@ public class LicenseKit {
     /**
      * 便捷重载：用默认参数生成证书。
      *
-     * @param subject             证书 subject
-     * @param privateAlias        私钥别称
-     * @param keyPass             私钥密码
-     * @param storePass           私钥库密码
-     * @param licensePath         {@code .lic} 输出路径
+     * @param subject              证书 subject
+     * @param privateAlias         私钥别称
+     * @param keyPass              私钥密码
+     * @param storePass            私钥库密码
+     * @param licensePath          {@code .lic} 输出路径
      * @param privateKeysStorePath 私钥库路径
-     * @param expiryTime          失效时间
-     * @param extra               附加校验信息（可 null）
+     * @param expiryTime           失效时间
+     * @param extra                附加校验信息（可 null）
      * @return true 表示生成成功
      */
     public boolean generate(String subject, String privateAlias, String keyPass, String storePass,
@@ -171,7 +176,7 @@ public class LicenseKit {
     /**
      * 运行期校验证书是否有效。
      *
-     * <p>当 {@code LicenseProperties#isEnabled()} 为 false 时恒返回 true（旁路）。
+     * <p>当 {@code LicenseProperties.isEnabled()} 为 false 时恒返回 true（旁路）。
      * 否则先查 {@link LicenseCache}，命中且未过期直接通过；未命中重新验签并回填缓存。
      *
      * @return true 表示校验通过
@@ -209,6 +214,8 @@ public class LicenseKit {
     }
 
     /**
+     * 检查当前是否已安装许可证。
+     *
      * @return 证书是否安装成功
      */
     public boolean isInstalled() {
@@ -216,14 +223,17 @@ public class LicenseKit {
     }
 
     /**
-     * \u5224\u65ad\u8bb8\u53ef\u8bc1\u662f\u5426\u5df2\u7f13\u5b58\u3002
-     * @return \u5df2\u7f13\u5b58\u65f6\u4e3a true
+     * 判断许可证是否已缓存。
+     *
+     * @return 已缓存时为 true
      */
     public boolean isCached() {
         return verify.isCached();
     }
 
     /**
+     * 获取 License 配置。
+     *
      * @return License 配置（只读视图）
      */
     public LicenseProperties getProperties() {
@@ -231,9 +241,9 @@ public class LicenseKit {
     }
 
     /**
-     * \u9ed8\u8ba4\u5931\u6548\u65f6\u95f4\uff1a\u5f53\u524d\u65f6\u95f4 + 1 \u5e74\u3002
+     * 默认失效时间：当前时间 + 1 年。
      *
-     * @return \u9ed8\u8ba4\u8bb8\u53ef\u8bc1\u5230\u671f\u65f6\u95f4
+     * @return 默认许可证到期时间
      */
     private Date defaultExpiry() {
         Calendar c = Calendar.getInstance();

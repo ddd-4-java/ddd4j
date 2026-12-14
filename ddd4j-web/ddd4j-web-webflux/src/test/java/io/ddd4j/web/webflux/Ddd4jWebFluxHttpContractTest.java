@@ -67,10 +67,17 @@ import static org.mockito.Mockito.when;
 
 /**
  * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
-    /** 验证请求的首选应答语言进入领域消息解析。 */
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
     @Test
     void resolvesPreferredRequestLanguage() throws Exception {
         assertRequestLanguage();
@@ -126,7 +133,7 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
      * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
      *
      * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
-     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
     private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {
@@ -139,6 +146,9 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
     /**
      * 向测试容器注册 <code>contractController()</code>、<code>ddd4jWebFluxFilter()</code>、<code>globalErrorWebExceptionHandler()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableWebFlux
@@ -182,6 +192,9 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
     /**
      * 为 HTTP 合同提供实际请求路由的 Spring 测试控制器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     static class ContractController {
@@ -274,6 +287,9 @@ class Ddd4jWebFluxHttpContractTest extends AbstractWebContractTest {
 
     /**
      * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class WebFluxContractClient implements WebContractClient {
         /**

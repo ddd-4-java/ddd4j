@@ -39,22 +39,34 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** 在当前事务内锁定可见行，借助 JPA 脏检查保留版本和审计回调。 */
+/**
+ * 在当前事务内锁定可见行，借助 JPA 脏检查保留版本和审计回调。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class JpaConditionalUpdate {
-    /** 作用域、审计和逻辑删除字段由宿主或实体回调管理。 */
+    /**
+     * 作用域、审计和逻辑删除字段由宿主或实体回调管理。
+     */
     private static final Set<String> MANAGED_COLUMNS = ImmutableSet.of(
             "tenant_id", "system_id", "created_by", "created_time", "updated_by", "updated_time", "deleted");
 
+    /**
+     * 条件更新直接使用调用方的持久化上下文。
+     */
     private JpaConditionalUpdate() {
     }
 
     /**
-     * @param <P> 持久化实体类型
+     * 将满足筛选条件的业务行按提供的字段更新。
+     *
+     * @param <P>     持久化实体类型
      * @param manager 宿主事务的实体管理器
-     * @param entity 持久化类型
+     * @param entity  持久化类型
      * @param changes 提供新值的部分聚合
-     * @param query 只使用条件，不使用分页和关联回填选项
-     * @param where 仓储读取时使用的业务条件与可见范围
+     * @param query   只使用条件，不使用分页和关联回填选项
+     * @param where   仓储读取时使用的业务条件与可见范围
      * @return 至少命中一个可见实体时为 true
      */
     public static <P> boolean apply(EntityManager manager, Class<P> entity, AggregateRoot<?> changes,
@@ -110,6 +122,12 @@ public final class JpaConditionalUpdate {
         return !rows.isEmpty();
     }
 
+    /**
+     * 检查属性是否可以出现在条件更新的赋值列表中。
+     *
+     * @param attribute 持久化元模型属性
+     * @return 允许更新该属性时为 {@code true}
+     */
     private static boolean writable(SingularAttribute<?, ?> attribute) {
         if (attribute.isId() || attribute.isVersion()
                 || attribute.getPersistentAttributeType() != Attribute.PersistentAttributeType.BASIC) {

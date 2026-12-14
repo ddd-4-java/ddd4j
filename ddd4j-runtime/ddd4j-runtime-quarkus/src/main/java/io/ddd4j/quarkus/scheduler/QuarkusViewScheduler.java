@@ -66,6 +66,9 @@ public class QuarkusViewScheduler implements ViewScheduler {
     // 将选装 Quartz 的链接边界放在真实 schedule 调用内，ArC 发现外层 Bean 时不加载 Quartz 类型。
     /**
      * 将可选的 Quarkus Quartz 调度器接入投影任务，延迟加载原生 Quartz 类型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class NativeQuartz {
         /**

@@ -37,9 +37,13 @@ import java.util.Objects;
 @Getter
 public class Ddd4jStpLogicJwtForSimple extends StpLogicJwtForSimple {
 
-    /** 签发方声明的 JWT 标准键，供调用方读取已验证的令牌。 */
+    /**
+     * 签发方声明的 JWT 标准键，供调用方读取已验证的令牌。
+     */
     public static final String ISSUER_CLAIM = AuthConstants.JWT_ISSUER;
-    /** 受众声明的 JWT 标准键，供调用方读取已验证的令牌。 */
+    /**
+     * 受众声明的 JWT 标准键，供调用方读取已验证的令牌。
+     */
     public static final String AUDIENCE_CLAIM = AuthConstants.JWT_AUDIENCE;
 
     /**

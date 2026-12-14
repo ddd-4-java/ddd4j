@@ -26,34 +26,54 @@ import java.util.prefs.Preferences;
 
 /**
  * License校验类。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class LicenseVerify {
 
-    /** \u5f53\u524d\u670d\u52a1\u63a5\u53d7\u7684\u8bb8\u53ef\u8bc1\u4e3b\u9898\u3002 */
+    /**
+     * 当前服务接受的许可证主题。
+     */
     private final String subject;
-    /** \u7528\u4e8e\u9a8c\u8bc1\u7b7e\u540d\u7684\u516c\u94a5\u8bc1\u4e66\u522b\u540d\u3002 */
+    /**
+     * 用于验证签名的公钥证书别名。
+     */
     private final String publicAlias;
-    /** \u6253\u5f00\u5bc6\u94a5\u5e93\u6240\u9700\u7684\u5b58\u50a8\u53e3\u4ee4\u3002 */
+    /**
+     * 打开密钥库所需的存储口令。
+     */
     private final String storePass;
-    /** \u5b89\u88c5\u6216\u9a8c\u8bc1\u7684\u8bb8\u53ef\u8bc1\u6587\u4ef6\u8def\u5f84\u3002 */
+    /**
+     * 安装或验证的许可证文件路径。
+     */
     private final String licensePath;
-    /** \u5305\u542b\u9a8c\u8bc1\u516c\u94a5\u7684\u5bc6\u94a5\u5e93\u8def\u5f84\u3002 */
+    /**
+     * 包含验证公钥的密钥库路径。
+     */
     private final String publicKeysStorePath;
-    /** \u7528\u4e8e\u7b7e\u53d1\u6216\u9a8c\u8bc1\u8bb8\u53ef\u8bc1\u7684\u7b7e\u540d\u7b97\u6cd5\u3002 */
+    /**
+     * 用于签发或验证许可证的签名算法。
+     */
     private final String signatureAlgorithm;
-    /** \u8d1f\u8d23\u8bb8\u53ef\u8bc1\u5b89\u88c5\u3001\u9a8c\u8bc1\u548c\u5378\u8f7d\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 负责许可证安装、验证和卸载的组件。
+     */
     private CustomLicenseManager licenseManager;
-    /** \u5f53\u524d\u8bb8\u53ef\u8bc1\u662f\u5426\u6210\u529f\u5b89\u88c5\u3002 */
+    /**
+     * 当前许可证是否成功安装。
+     */
     private boolean installSuccess;
 
     /**
-     * \u4f7f\u7528\u517c\u5bb9\u7b7e\u540d\u7b97\u6cd5\u521b\u5efa\u8bb8\u53ef\u8bc1\u6821\u9a8c\u5668\u3002
-     * @param subject \u8bb8\u53ef\u8bc1\u4e3b\u9898
-     * @param publicAlias \u516c\u94a5\u522b\u540d
-     * @param storePass \u5bc6\u94a5\u5e93\u5bc6\u7801
-     * @param licensePath \u8bb8\u53ef\u8bc1\u8def\u5f84
-     * @param publicKeysStorePath \u516c\u94a5\u5e93\u8def\u5f84
+     * 使用兼容签名算法创建许可证校验器。
+     *
+     * @param subject             许可证主题
+     * @param publicAlias         公钥别名
+     * @param storePass           密钥库密码
+     * @param licensePath         许可证路径
+     * @param publicKeysStorePath 公钥库路径
      */
     public LicenseVerify(String subject, String publicAlias, String storePass, String licensePath,
                          String publicKeysStorePath) {
@@ -62,13 +82,14 @@ public class LicenseVerify {
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u7b7e\u540d\u7b97\u6cd5\u521b\u5efa\u8bb8\u53ef\u8bc1\u6821\u9a8c\u5668\u3002
-     * @param subject \u8bb8\u53ef\u8bc1\u4e3b\u9898
-     * @param publicAlias \u516c\u94a5\u522b\u540d
-     * @param storePass \u5bc6\u94a5\u5e93\u5bc6\u7801
-     * @param licensePath \u8bb8\u53ef\u8bc1\u8def\u5f84
-     * @param publicKeysStorePath \u516c\u94a5\u5e93\u8def\u5f84
-     * @param signatureAlgorithm \u7b7e\u540d\u7b97\u6cd5
+     * 使用指定签名算法创建许可证校验器。
+     *
+     * @param subject             许可证主题
+     * @param publicAlias         公钥别名
+     * @param storePass           密钥库密码
+     * @param licensePath         许可证路径
+     * @param publicKeysStorePath 公钥库路径
+     * @param signatureAlgorithm  签名算法
      */
     public LicenseVerify(String subject, String publicAlias, String storePass, String licensePath,
                          String publicKeysStorePath, String signatureAlgorithm) {
@@ -112,7 +133,8 @@ public class LicenseVerify {
 
     /**
      * 校验License证书。
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @return 证书已安装且校验通过时为 true
      */
     public boolean verify() {
         if (!installSuccess || Objects.isNull(licenseManager)) {
@@ -126,7 +148,9 @@ public class LicenseVerify {
         }
     }
 
-    /** \u5c1d\u8bd5\u5378\u8f7d\u5f53\u524d\u8bb8\u53ef\u8bc1\uff0c\u6e05\u7406\u5931\u8d25\u65f6\u8bb0\u5f55\u5931\u8d25\u9636\u6bb5\u548c\u5f02\u5e38\u7c7b\u578b\u3002 */
+    /**
+     * 尝试卸载当前许可证，清理失败时记录失败阶段和异常类型。
+     */
     private void uninstallQuietly() {
         try {
             licenseManager.uninstall();
@@ -136,8 +160,9 @@ public class LicenseVerify {
     }
 
     /**
-     * \u5f53\u8d77\u6b62\u65e5\u671f\u90fd\u6709\u503c\u65f6\u8bb0\u5f55\u8bb8\u53ef\u8bc1\u6709\u6548\u671f\u3002
-     * @param content \u5df2\u8bfb\u53d6\u7684\u8bb8\u53ef\u8bc1\u5185\u5bb9
+     * 当起止日期都有值时记录许可证有效期。
+     *
+     * @param content 已读取的许可证内容
      */
     private void logValidity(License content) {
         if (Objects.nonNull(content.getNotBefore()) && Objects.nonNull(content.getNotAfter())) {

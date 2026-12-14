@@ -48,25 +48,33 @@ import static org.assertj.core.api.Assertions.assertThat;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class FeishuClientTest {
 
-    /** \u7b7e\u53d1\u548c\u6821\u9a8c\u6d4b\u8bd5\u4ee4\u724c\u56fa\u5b9a\u4f7f\u7528\u7684\u5bc6\u94a5\u6837\u672c\u3002 */
+    /**
+     * 签发和校验测试令牌固定使用的密钥样本。
+     */
     private static final String SECRET = "SEC1234567890abcdef";
-    /** \u5728\u6d4b\u8bd5\u7ebf\u7a0b\u4e4b\u95f4\u5171\u4eab\u5f53\u524d\u64cd\u4f5c\u6b21\u6570\u6216\u66f4\u65b0\u6570\u91cf\u7684\u8ba1\u6570\u5668\u3002 */
+    /**
+     * 在测试线程之间共享当前操作次数或更新数量的计数器。
+     */
     private static final AtomicLong FROZEN_NOW = new AtomicLong();
 
-    /** \u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u5e76\u8d1f\u8d23\u91ca\u653e\u7684\u672c\u5730\u670d\u52a1\u3002 */
+    /**
+     * 当前测试启动并负责释放的本地服务。
+     */
     private HttpServer server;
-    /** \u5f53\u524d\u6d4b\u8bd5\u670d\u52a1\u7ed1\u5b9a\u7684\u672c\u5730\u7aef\u53e3\u3002 */
+    /**
+     * 当前测试服务绑定的本地端口。
+     */
     private int port;
 
     /**
-     * 执行 <code>parse Query</code>，调用 <code>query.split</code>、<code>pair.indexOf</code>、<code>out.put</code>。
+     * 读取 <code>out</code> 供当前测试使用。
      *
-     * @param query \u7528\u6765\u8bfb\u53d6\u6d4b\u8bd5\u6570\u636e\u7684\u67e5\u8be2\u5bf9\u8c61
-     * @return 按条件返回 <code>out</code>、<code>out</code>
-     * @throws java.io.UnsupportedEncodingException 完成 <code>parse Query</code> 操作失败
+     * @param query 用来读取测试数据的查询对象
+     * @return 当前测试使用的结果，取自 <code>out</code>
      */
     private static Map<String, String> parseQuery(String query) throws java.io.UnsupportedEncodingException {
         Map<String, String> out = new HashMap<>();
@@ -84,8 +92,9 @@ class FeishuClientTest {
     }
 
     /**
-     * \u6d4b\u8bd5\u524d\u4f9d\u6b21\u542f\u52a8<code>server</code>\u3002
-     * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 测试前依次启动<code>server</code>。
+     *
+     * @throws IOException 读取或写入测试数据时发生 I/O 错误
      */
     @BeforeEach
     void startServer() throws IOException {
@@ -97,7 +106,9 @@ class FeishuClientTest {
         FROZEN_NOW.set(System.currentTimeMillis() / 1000L);
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u505c\u6b62<code>server</code>\u3002 */
+    /**
+     * 测试后依次停止<code>server</code>。
+     */
     @AfterEach
     void stopServer() {
         if (Objects.nonNull(server)) {
@@ -106,8 +117,9 @@ class FeishuClientTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>Recorder.lastMethod</code> \u7b49\u4e8e <code>"POST"</code>\uff0c<code>Recorder.lastQuery</code> \u5305\u542b <code>"timestamp="</code>\uff0c<code>q.get("sign")</code> \u7b49\u4e8e <code>expectedDecoded</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u3001\u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>Recorder.lastMethod</code> 等于 <code>"POST"</code>，<code>Recorder.lastQuery</code> 包含 <code>"timestamp="</code>，<code>q.get("sign")</code> 等于 <code>expectedDecoded</code>。
+     *
+     * @throws Exception 等待并发操作、发起测试请求时失败
      */
     @Test
     void sendWithSecretShouldPostValidSignedRequest() throws Exception {
@@ -146,8 +158,9 @@ class FeishuClientTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>Recorder.lastMethod</code> \u7b49\u4e8e <code>"POST"</code>\uff0c<code>Recorder.lastQuery</code>\u4e3a\u7a7a\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u3001\u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>Recorder.lastMethod</code> 等于 <code>"POST"</code>，<code>Recorder.lastQuery</code>为空。
+     *
+     * @throws Exception 等待并发操作、发起测试请求时失败
      */
     @Test
     void sendWithoutSecretShouldPostPlainRequest() throws Exception {
@@ -166,19 +179,31 @@ class FeishuClientTest {
         assertThat(Recorder.lastBody).contains("\"msg_type\":\"text\"");
     }
 
-    /** \u5b9e\u73b0 <code>HttpHandler</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>handle()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>HttpHandler</code>，供测试调用 <code>handle()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class Recorder implements HttpHandler {
-        /** \u6d4b\u8bd5\u670d\u52a1\u5668\u6700\u8fd1\u6536\u5230\u7684 HTTP \u65b9\u6cd5\u3002 */
+        /**
+         * 测试服务器最近收到的 HTTP 方法。
+         */
         static volatile String lastMethod;
-        /** \u6d4b\u8bd5\u670d\u52a1\u5668\u6700\u8fd1\u6536\u5230\u7684\u8bf7\u6c42\u67e5\u8be2\u5b57\u7b26\u4e32\u3002 */
+        /**
+         * 测试服务器最近收到的请求查询字符串。
+         */
         static volatile String lastQuery;
-        /** \u6d4b\u8bd5\u670d\u52a1\u5668\u6700\u8fd1\u6536\u5230\u7684 HTTP \u8bf7\u6c42\u6b63\u6587\u3002 */
+        /**
+         * 测试服务器最近收到的 HTTP 请求正文。
+         */
         static volatile String lastBody;
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>lastMethod = exchange.getRequestMethod()</code>\u3001<code>lastQuery = uri.getRawQuery()</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param exchange \u5f53\u524d HTTP \u8bf7\u6c42\u53ca\u54cd\u5e94\u4ea4\u6362\u5bf9\u8c61
-         * @throws IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+         * 根据本次调用更新 <code>lastMethod = exchange.getRequestMethod()</code>、<code>lastQuery = uri.getRawQuery()</code>，用于后续测试步骤。
+         *
+         * @param exchange 当前 HTTP 请求及响应交换对象
+         * @throws IOException 读取或写入测试数据时发生 I/O 错误
          */
         @Override
         public void handle(HttpExchange exchange) throws IOException {

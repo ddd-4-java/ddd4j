@@ -19,14 +19,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** 三线 Micronaut 请求地址缺失及未解析时的共同上下文契约。 */
+/**
+ * 三线 Micronaut 请求地址缺失及未解析时的共同上下文契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jMicronautRemoteAddressContractTest {
 
     /**
-     * \u901a\u8fc7 <code>(WebRequestContext)createContext.invoke(filter, request)</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param remoteAddress \u4f20\u7ed9 <code>when()</code> \u7684 <code>InetSocketAddress</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>(WebRequestContext)createContext.invoke(filter, request)</code>
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 通过 <code>(WebRequestContext)createContext.invoke(filter, request)</code> 取得当前测试需要的结果。
+     *
+     * @param remoteAddress 传给 <code>when()</code> 的 <code>InetSocketAddress</code> 输入
+     * @return 当前测试使用的结果，取自 <code>(WebRequestContext)createContext.invoke(filter, request)</code>
+     * @throws Exception 反射访问被测成员时失败
      */
     private WebRequestContext contextFor(InetSocketAddress remoteAddress) throws Exception {
         Ddd4jMicronautWebFilter filter = new Ddd4jMicronautWebFilter(
@@ -45,8 +51,9 @@ class Ddd4jMicronautRemoteAddressContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>contextFor(null).clientIp()</code> \u7b49\u4e8e <code>"unknown"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>contextFor(null).clientIp()</code> 等于 <code>"unknown"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void absentRemoteAddressUsesUnknown() throws Exception {
@@ -54,8 +61,9 @@ class Ddd4jMicronautRemoteAddressContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>contextFor(InetSocketAddress.createUnresolved("example.test", 8080)).clientIp()</code> \u7b49\u4e8e <code>"unknown"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>contextFor(InetSocketAddress.createUnresolved("example.test", 8080)).clientIp()</code> 等于 <code>"unknown"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void unresolvedRemoteAddressUsesUnknown() throws Exception {

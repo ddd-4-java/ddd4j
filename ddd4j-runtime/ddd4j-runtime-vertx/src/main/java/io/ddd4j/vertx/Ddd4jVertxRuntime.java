@@ -47,6 +47,9 @@ import java.util.concurrent.Callable;
 
 /**
  * Vert.x 显式运行时。调用方拥有 Vertx 实例，本类不会代为关闭它。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jVertxRuntime implements AutoCloseable {
 
@@ -184,6 +187,8 @@ public final class Ddd4jVertxRuntime implements AutoCloseable {
     }
 
     /**
+     * 获取按需装配的投影管理器。
+     *
      * @return 显式启用时的唯一管理器；基础模式为空
      */
     public Optional<VertxProjectionViewManager> projectionManager() {

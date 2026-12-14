@@ -26,10 +26,13 @@ import java.time.format.DateTimeFormatter;
  * JVM相关信息
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class Jvm {
-    /** \u683c\u5f0f\u5316 JVM \u542f\u52a8\u65f6\u95f4\u7684\u65e5\u671f\u65f6\u95f4\u683c\u5f0f\u5668\u3002 */
+    /**
+     * 格式化 JVM 启动时间的日期时间格式器。
+     */
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
@@ -58,40 +61,45 @@ public class Jvm {
     private String home;
 
     /**
-     * \u8fd4\u56deJVM \u603b\u5185\u5b58\uff08MB\uff09\u3002
-     * @return JVM \u603b\u5185\u5b58\uff08MB\uff09
+     * 返回JVM 总内存（MB）。
+     *
+     * @return JVM 总内存（MB）
      */
     public double getTotal() {
         return ArithKit.div(total, (1024 * 1024), 2);
     }
 
     /**
-     * \u8fd4\u56deJVM \u6700\u5927\u5185\u5b58\uff08MB\uff09\u3002
-     * @return JVM \u6700\u5927\u5185\u5b58\uff08MB\uff09
+     * 返回JVM 最大内存（MB）。
+     *
+     * @return JVM 最大内存（MB）
      */
     public double getMax() {
         return ArithKit.div(max, (1024 * 1024), 2);
     }
 
     /**
-     * \u8fd4\u56deJVM \u7a7a\u95f2\u5185\u5b58\uff08MB\uff09\u3002
-     * @return JVM \u7a7a\u95f2\u5185\u5b58\uff08MB\uff09
+     * 返回JVM 空闲内存（MB）。
+     *
+     * @return JVM 空闲内存（MB）
      */
     public double getFree() {
         return ArithKit.div(free, (1024 * 1024), 2);
     }
 
     /**
-     * \u8fd4\u56deJVM \u5df2\u7528\u5185\u5b58\uff08MB\uff09\u3002
-     * @return JVM \u5df2\u7528\u5185\u5b58\uff08MB\uff09
+     * 返回JVM 已用内存（MB）。
+     *
+     * @return JVM 已用内存（MB）
      */
     public double getUsed() {
         return ArithKit.div(total - free, (1024 * 1024), 2);
     }
 
     /**
-     * \u8fd4\u56deJVM \u5185\u5b58\u4f7f\u7528\u7387\uff08\u767e\u5206\u6bd4\uff09\u3002
-     * @return JVM \u5185\u5b58\u4f7f\u7528\u7387\uff08\u767e\u5206\u6bd4\uff09
+     * 返回JVM 内存使用率（百分比）。
+     *
+     * @return JVM 内存使用率（百分比）
      */
     public double getUsage() {
         return ArithKit.mul(ArithKit.div(total - free, total, 4), 100);
@@ -99,7 +107,8 @@ public class Jvm {
 
     /**
      * 获取JDK名称
-     * @return 获取的字符串内容
+     *
+     * @return JVM 名称
      */
     public String getName() {
         return ManagementFactory.getRuntimeMXBean().getVmName();
@@ -107,7 +116,8 @@ public class Jvm {
 
     /**
      * JDK启动时间
-     * @return 获取的字符串内容
+     *
+     * @return JVM 启动时间
      */
     public String getStartTime() {
         long time = ManagementFactory.getRuntimeMXBean().getStartTime();
@@ -117,7 +127,8 @@ public class Jvm {
 
     /**
      * JDK运行时间
-     * @return 获取的字符串内容
+     *
+     * @return JVM 运行时间
      */
     public String getRunTime() {
         long time = ManagementFactory.getRuntimeMXBean().getStartTime();
@@ -127,7 +138,8 @@ public class Jvm {
 
     /**
      * 运行参数
-     * @return 获取的字符串内容
+     *
+     * @return JVM 启动参数
      */
     public String getInputArgs() {
         return ManagementFactory.getRuntimeMXBean().getInputArguments().toString();

@@ -19,14 +19,18 @@ import java.util.Optional;
 
 /**
  * HTTP 幂等状态机。acquire 成功后必须调用 complete 或 release。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface IdempotencyGuard {
 
     /**
-     * \u5c1d\u8bd5\u83b7\u53d6\u5e42\u7b49\u952e\u3002
-     * @param key \u5e42\u7b49\u952e
-     * @param ttl \u6709\u6548\u671f
-     * @return \u83b7\u53d6\u6210\u529f\u65f6\u4e3a true
+     * 尝试获取幂等键。
+     *
+     * @param key 幂等键
+     * @param ttl 有效期
+     * @return 获取成功时为 true
      */
     boolean acquire(String key, Duration ttl);
 
@@ -34,37 +38,42 @@ public interface IdempotencyGuard {
      * 获取带所有者标识的幂等租约。
      *
      * <p>默认实现保留旧 Guard 的兼容语义；生产 Guard 应覆盖此方法并提供唯一 owner token。
-     * @param key 键
-     * @param ttl 存活时间
-     * @return 对应的可选结果容器
+     *
+     * @param key 幂等键
+     * @param ttl 有效期
+     * @return 可用的幂等租约
      */
     default Optional<IdempotencyLease> acquireLease(String key, Duration ttl) {
         return acquire(key, ttl) ? Optional.of(new IdempotencyLease(key, null, ttl)) : Optional.empty();
     }
 
     /**
-     * \u6807\u8bb0\u6307\u5b9a\u5e42\u7b49\u952e\u7684\u4e1a\u52a1\u5904\u7406\u5df2\u5b8c\u6210\u3002
-     * @param key \u5e42\u7b49\u952e
+     * 标记指定幂等键的业务处理已完成。
+     *
+     * @param key 幂等键
      */
     void complete(String key);
 
     /**
      * 完成指定租约。默认实现兼容旧的按 key 完成语义。
-     * @param lease 租约时长
+     *
+     * @param lease 幂等租约
      */
     default void complete(IdempotencyLease lease) {
         complete(lease.key());
     }
 
     /**
-     * \u91ca\u653e\u6307\u5b9a\u5e42\u7b49\u952e\uff0c\u5141\u8bb8\u91cd\u8bd5\u3002
-     * @param key \u5e42\u7b49\u952e
+     * 释放指定幂等键，允许重试。
+     *
+     * @param key 幂等键
      */
     void release(String key);
 
     /**
      * 释放指定租约。默认实现兼容旧的按 key 释放语义。
-     * @param lease 租约时长
+     *
+     * @param lease 幂等租约
      */
     default void release(IdempotencyLease lease) {
         release(lease.key());

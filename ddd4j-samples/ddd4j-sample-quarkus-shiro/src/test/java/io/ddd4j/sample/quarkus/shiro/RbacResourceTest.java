@@ -40,19 +40,23 @@ import static org.hamcrest.Matchers.hasKey;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 class RbacResourceTest {
 
-    /** \u7528\u4e8e\u63a7\u5236\u793a\u4f8b\u8d26\u53f7\u4e0e\u89d2\u8272\u6570\u636e\u7684\u914d\u7f6e\u5bf9\u8c61\u3002 */
+    /**
+     * 用于控制示例账号与角色数据的配置对象。
+     */
     @Inject
     RbacConfig rbacConfig;
 
     /**
-     * \u901a\u8fc7 <code>given()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param username \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u7528\u6237\u540d
-     * @param password \u6d4b\u8bd5\u8d26\u53f7\u7684\u53e3\u4ee4
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>given().contentType("application/json").body(body).when().post("/auth/login").then().statusCode(200).extract().path("token")</code>
+     * 通过 <code>given()</code> 取得当前测试需要的结果。
+     *
+     * @param username 测试会话使用的用户名
+     * @param password 测试账号的口令
+     * @return 当前测试使用的结果，取自 <code>given().contentType("application/json").body(body).when().post("/auth/login").then().statusCode(200).extract().path("token")</code>
      */
     private static String loginAs(String username, String password) {
         Map<String, String> body = new HashMap<>();
@@ -67,12 +71,13 @@ class RbacResourceTest {
     // ========== 登录 / 认证 ==========
 
     /**
-     * \u8bfb\u53d6 <code>newUser</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param id \u5f53\u524d\u8981\u67e5\u627e\u7684\u6d4b\u8bd5\u8bb0\u5f55\u6807\u8bc6
-     * @param username \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u7528\u6237\u540d
-     * @param displayName \u4f20\u7ed9 <code>newUser.put()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param role \u672c\u6b21\u9274\u6743\u65ad\u8a00\u6240\u4f7f\u7528\u7684\u89d2\u8272\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>newUser</code>
+     * 读取 <code>newUser</code> 供当前测试使用。
+     *
+     * @param id          当前要查找的测试记录标识
+     * @param username    测试会话使用的用户名
+     * @param displayName 传给 <code>newUser.put()</code> 的 <code>String</code> 输入
+     * @param role        本次鉴权断言所使用的角色标识
+     * @return 当前测试使用的结果，取自 <code>newUser</code>
      */
     private static Map<String, Object> createUserBody(String id, String username, String displayName, Object role) {
         Map<String, Object> newUser = new HashMap<>();
@@ -84,13 +89,17 @@ class RbacResourceTest {
         return newUser;
     }
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>rbacConfig.reset()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>rbacConfig.reset()</code> 完成资源准备。
+     */
     @BeforeEach
     void resetRbacData() {
         rbacConfig.reset();
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>POST /auth/login</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.principal.userCode</code> \u7b49\u4e8e <code>"admin"</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>POST /auth/login</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.principal.userCode</code> 等于 <code>"admin"</code>。
+     */
     @Test
     void shouldLoginSuccessfullyAsAdmin() {
         Map<String, String> body = new HashMap<>();
@@ -105,7 +114,9 @@ class RbacResourceTest {
                 .body("data.principal.userCode", equalTo("admin"));
     }
 
-    /** \u4f7f\u7528\u666e\u901a\u7528\u6237\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>POST /auth/login</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.principal.userCode</code> \u7b49\u4e8e <code>"user"</code>\u3002 */
+    /**
+     * 使用普通用户会话时请求 <code>POST /auth/login</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.principal.userCode</code> 等于 <code>"user"</code>。
+     */
     @Test
     void shouldLoginSuccessfullyAsUser() {
         Map<String, String> body = new HashMap<>();
@@ -120,7 +131,9 @@ class RbacResourceTest {
                 .body("data.principal.userCode", equalTo("user"));
     }
 
-    /** \u8bf7\u6c42 <code>POST /auth/login</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 500\u3002 */
+    /**
+     * 请求 <code>POST /auth/login</code>，确认 HTTP 响应状态为 500。
+     */
     @Test
     void shouldRejectInvalidPassword() {
         Map<String, String> body = new HashMap<>();
@@ -132,7 +145,9 @@ class RbacResourceTest {
                 .then().statusCode(500);
     }
 
-    /** \u8bf7\u6c42 <code>POST /auth/login</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 500\u3002 */
+    /**
+     * 请求 <code>POST /auth/login</code>，确认 HTTP 响应状态为 500。
+     */
     @Test
     void shouldRejectLoginForDisabledUser() {
         Map<String, String> body = new HashMap<>();
@@ -144,7 +159,9 @@ class RbacResourceTest {
                 .then().statusCode(500);
     }
 
-    /** \u8bf7\u6c42 <code>POST /auth/login</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 500\u3002 */
+    /**
+     * 请求 <code>POST /auth/login</code>，确认 HTTP 响应状态为 500。
+     */
     @Test
     void shouldRejectLoginWithUnknownUser() {
         Map<String, String> body = new HashMap<>();
@@ -156,7 +173,9 @@ class RbacResourceTest {
                 .then().statusCode(500);
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/status</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.login</code> \u7b49\u4e8e <code>false</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/status</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.login</code> 等于 <code>false</code>。
+     */
     @Test
     void shouldReturnLoginStatus() {
         given().when().get("/auth/status")
@@ -167,21 +186,27 @@ class RbacResourceTest {
 
     // ========== 鉴权（3 种鉴权方式） ==========
 
-    /** \u5df2\u767b\u5f55\u65f6\u8bf7\u6c42 <code>GET /auth/me</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 401\u3002 */
+    /**
+     * 已登录时请求 <code>GET /auth/me</code>，确认 HTTP 响应状态为 401。
+     */
     @Test
     void shouldReturnNotAuthenticatedWhenNotLogin() {
         given().when().get("/auth/me")
                 .then().statusCode(401);
     }
 
-    /** \u8bf7\u6c42 <code>GET /admin/users</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 401\u3002 */
+    /**
+     * 请求 <code>GET /admin/users</code>，确认 HTTP 响应状态为 401。
+     */
     @Test
     void shouldReturn401WhenAccessAdminUsersWithoutLogin() {
         given().when().get("/admin/users")
                 .then().statusCode(401);
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/me</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.userCode</code> \u7b49\u4e8e <code>"user"</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/me</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.userCode</code> 等于 <code>"user"</code>。
+     */
     @Test
     void shouldAccessMeWhenLoggedIn() {
         String token = loginAs("user", "123456");
@@ -193,7 +218,9 @@ class RbacResourceTest {
                 .body("data.userCode", equalTo("user"));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>GET /auth/me</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.roleCode</code> \u7b49\u4e8e <code>"admin"</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>GET /auth/me</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.roleCode</code> 等于 <code>"admin"</code>。
+     */
     @Test
     void shouldAccessMeAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -205,7 +232,9 @@ class RbacResourceTest {
                 .body("data.roleCode", equalTo("admin"));
     }
 
-    /** \u8bf7\u6c42 <code>POST /admin/users</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 403\u3002 */
+    /**
+     * 请求 <code>POST /admin/users</code>，确认 HTTP 响应状态为 403。
+     */
     @Test
     void shouldDenyAccessToAdminEndpointWithoutAdminRole() {
         String token = loginAs("user", "123456");
@@ -216,7 +245,9 @@ class RbacResourceTest {
                 .then().statusCode(403);
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/permission</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.has</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/permission</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.has</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldCheckPermissionAtRuntime() {
         String token = loginAs("admin", "123456");
@@ -229,7 +260,9 @@ class RbacResourceTest {
                 .body("data.has", is(true));
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/permission</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.has</code> \u7b49\u4e8e <code>false</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/permission</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.has</code> 等于 <code>false</code>。
+     */
     @Test
     void shouldTreatMissingRuntimePermissionAsNotGranted() {
         String token = loginAs("admin", "123456");
@@ -243,7 +276,9 @@ class RbacResourceTest {
                 .body("data.has", is(false));
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/permission</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.has</code> \u7b49\u4e8e <code>false</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/permission</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.has</code> 等于 <code>false</code>。
+     */
     @Test
     void shouldTreatBlankRuntimePermissionAsNotGranted() {
         String token = loginAs("user", "123456");
@@ -257,7 +292,9 @@ class RbacResourceTest {
                 .body("data.has", is(false));
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/role</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.has</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/role</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.has</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldCheckRoleAtRuntime() {
         String token = loginAs("admin", "123456");
@@ -270,7 +307,9 @@ class RbacResourceTest {
                 .body("data.has", is(true));
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/permission</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.has</code> \u7b49\u4e8e <code>false</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/permission</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.has</code> 等于 <code>false</code>。
+     */
     @Test
     void shouldCheckRuntimePermissionForNonExistingPermission() {
         String token = loginAs("admin", "123456");
@@ -282,7 +321,9 @@ class RbacResourceTest {
                 .body("data.has", is(false));
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/role</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.has</code> \u7b49\u4e8e <code>false</code>\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/role</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.has</code> 等于 <code>false</code>。
+     */
     @Test
     void shouldCheckRuntimeRoleForNonExistingRole() {
         String token = loginAs("admin", "123456");
@@ -296,7 +337,9 @@ class RbacResourceTest {
 
     // ========== 业务侧鉴权：3 种鉴权组合 ==========
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/permission?permission=anything</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 401\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/permission?permission=anything</code>，确认 HTTP 响应状态为 401。
+     */
     @Test
     void shouldDenyAccessToCheckPermissionWithoutLogin() {
         given().when().get("/auth/check/permission")
@@ -307,14 +350,18 @@ class RbacResourceTest {
                 .then().statusCode(401);
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/check/role?role=anything</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 401\u3002 */
+    /**
+     * 请求 <code>GET /auth/check/role?role=anything</code>，确认 HTTP 响应状态为 401。
+     */
     @Test
     void shouldDenyAccessToCheckRoleWithoutLogin() {
         given().when().get("/auth/check/role?role=anything")
                 .then().statusCode(401);
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>GET /auth/users</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>GET /auth/users</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldListUsersAsAdminViaAuthEndpoint() {
         String token = loginAs("admin", "123456");
@@ -325,7 +372,9 @@ class RbacResourceTest {
                 .body("data.items.size()", is(3));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>GET /admin/users</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>GET /admin/users</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldListUsersAsAdminViaAdminEndpoint() {
         String token = loginAs("admin", "123456");
@@ -336,7 +385,9 @@ class RbacResourceTest {
                 .body("data.size()", is(3));
     }
 
-    /** \u8bf7\u6c42 <code>POST /auth/orders/o-1001/pay</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 403\u3002 */
+    /**
+     * 请求 <code>POST /auth/orders/o-1001/pay</code>，确认 HTTP 响应状态为 403。
+     */
     @Test
     void shouldPayOrderWithOrderPayPermissionDenied() {
         String token = loginAs("user", "123456");
@@ -345,7 +396,9 @@ class RbacResourceTest {
                 .then().statusCode(403);
     }
 
-    /** \u8bf7\u6c42 <code>POST /auth/orders/o-1001/pay</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.paid</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 请求 <code>POST /auth/orders/o-1001/pay</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.paid</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldPayOrderWithOrderPayPermissionAllowed() {
         String token = loginAs("admin", "123456");
@@ -355,7 +408,9 @@ class RbacResourceTest {
                 .body("data.paid", is(true));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>DELETE /auth/users/u-temp</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>DELETE /auth/users/u-temp</code>，确认 HTTP 响应状态为 200，响应中的 <code>data</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldDeleteUserAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -368,7 +423,9 @@ class RbacResourceTest {
 
     // ========== 用户 CRUD ==========
 
-    /** \u8bf7\u6c42 <code>DELETE /auth/users/u-temp</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 403\u3002 */
+    /**
+     * 请求 <code>DELETE /auth/users/u-temp</code>，确认 HTTP 响应状态为 403。
+     */
     @Test
     void shouldDenyDeleteUserAsRegularUser() {
         String token = loginAs("user", "123456");
@@ -377,14 +434,18 @@ class RbacResourceTest {
                 .then().statusCode(403);
     }
 
-    /** \u8bf7\u6c42 <code>GET /auth/users</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 401\u3002 */
+    /**
+     * 请求 <code>GET /auth/users</code>，确认 HTTP 响应状态为 401。
+     */
     @Test
     void shouldDenyAccessToBusinessEndpointWithoutLogin() {
         given().when().get("/auth/users")
                 .then().statusCode(401);
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>POST /admin/users</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.username</code> \u7b49\u4e8e <code>"shiroNew"</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>POST /admin/users</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.username</code> 等于 <code>"shiroNew"</code>。
+     */
     @Test
     void shouldCreateUserAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -399,7 +460,9 @@ class RbacResourceTest {
                 .body("data.username", equalTo("shiroNew"));
     }
 
-    /** \u8bf7\u6c42 <code>GET /admin/users/{id}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.username</code> \u7b49\u4e8e <code>"admin"</code>\u3002 */
+    /**
+     * 请求 <code>GET /admin/users/{id}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.username</code> 等于 <code>"admin"</code>。
+     */
     @Test
     void shouldFindUserById() {
         String token = loginAs("admin", "123456");
@@ -411,7 +474,9 @@ class RbacResourceTest {
                 .body("data.username", equalTo("admin"));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>PUT /admin/users/{id}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.displayName</code> \u7b49\u4e8e <code>"\u66f4\u65b0\u540e"</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>PUT /admin/users/{id}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.displayName</code> 等于 <code>"更新后"</code>。
+     */
     @Test
     void shouldUpdateUserAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -433,7 +498,9 @@ class RbacResourceTest {
                 .body("data.displayName", equalTo("更新后"));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>DELETE /admin/users/{id}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>DELETE /admin/users/{id}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldDeleteUserAsAdminViaAdminEndpoint() {
         String token = loginAs("admin", "123456");
@@ -453,7 +520,9 @@ class RbacResourceTest {
 
     // ========== 角色 / 权限 CRUD ==========
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>POST /admin/users/{id}/roles/{code}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>POST /admin/users/{id}/roles/{code}</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldAssignRoleToUserAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -471,7 +540,9 @@ class RbacResourceTest {
                 .body("data.roleCodes", notNullValue());
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>DELETE /admin/users/{id}/roles/{code}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>DELETE /admin/users/{id}/roles/{code}</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldRevokeRoleFromUserAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -488,7 +559,9 @@ class RbacResourceTest {
                 .statusCode(200);
     }
 
-    /** \u5df2\u767b\u5f55\u65f6\u8bf7\u6c42 <code>GET /admin/roles</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 已登录时请求 <code>GET /admin/roles</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldListRolesAsAuthenticatedUser() {
         String token = loginAs("user", "123456");
@@ -499,7 +572,9 @@ class RbacResourceTest {
                 .body("data.size()", greaterThanOrEqualTo(2));
     }
 
-    /** \u8bf7\u6c42 <code>GET /admin/roles/{code}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.code</code> \u7b49\u4e8e <code>"admin"</code>\u3002 */
+    /**
+     * 请求 <code>GET /admin/roles/{code}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.code</code> 等于 <code>"admin"</code>。
+     */
     @Test
     void shouldFindRoleByCode() {
         String token = loginAs("admin", "123456");
@@ -510,7 +585,9 @@ class RbacResourceTest {
                 .body("data.code", equalTo("admin"));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>POST /admin/roles</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.code</code> \u7b49\u4e8e <code>roleCode</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>POST /admin/roles</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.code</code> 等于 <code>roleCode</code>。
+     */
     @Test
     void shouldCreateRoleAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -528,7 +605,9 @@ class RbacResourceTest {
                 .body("data.code", equalTo(roleCode));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>PUT /admin/roles/{code}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>PUT /admin/roles/{code}</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldUpdateRoleAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -552,7 +631,9 @@ class RbacResourceTest {
                 .then().statusCode(200);
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>DELETE /admin/roles/{code}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>DELETE /admin/roles/{code}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldDeleteRoleAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -574,7 +655,9 @@ class RbacResourceTest {
                 .body("data", is(true));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>POST /admin/roles/{code}/permissions/{pcode}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>POST /admin/roles/{code}/permissions/{pcode}</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldGrantPermissionToRoleAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -584,7 +667,9 @@ class RbacResourceTest {
                 .statusCode(200);
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>DELETE /admin/roles/{code}/permissions/{pcode}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>DELETE /admin/roles/{code}/permissions/{pcode}</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldRevokePermissionFromRoleAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -596,7 +681,9 @@ class RbacResourceTest {
                 .then().statusCode(200);
     }
 
-    /** \u5df2\u767b\u5f55\u65f6\u8bf7\u6c42 <code>GET /admin/permissions</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\u3002 */
+    /**
+     * 已登录时请求 <code>GET /admin/permissions</code>，确认 HTTP 响应状态为 200。
+     */
     @Test
     void shouldListPermissionsAsAuthenticatedUser() {
         String token = loginAs("user", "123456");
@@ -607,7 +694,9 @@ class RbacResourceTest {
                 .body("data.size()", greaterThanOrEqualTo(5));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>POST /admin/permissions</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.code</code> \u7b49\u4e8e <code>permCode</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>POST /admin/permissions</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.code</code> 等于 <code>permCode</code>。
+     */
     @Test
     void shouldCreatePermissionAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -624,7 +713,9 @@ class RbacResourceTest {
                 .body("data.code", equalTo(permCode));
     }
 
-    /** \u4f7f\u7528\u7ba1\u7406\u5458\u4f1a\u8bdd\u65f6\u8bf7\u6c42 <code>DELETE /admin/permissions/{code}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 使用管理员会话时请求 <code>DELETE /admin/permissions/{code}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldDeletePermissionAsAdmin() {
         String token = loginAs("admin", "123456");
@@ -645,7 +736,9 @@ class RbacResourceTest {
                 .body("data", is(true));
     }
 
-    /** \u8bf7\u6c42 <code>POST /admin/users</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 403\u3002 */
+    /**
+     * 请求 <code>POST /admin/users</code>，确认 HTTP 响应状态为 403。
+     */
     @Test
     void shouldDenyCreateUserForRegularUser() {
         String token = loginAs("user", "123456");
@@ -656,7 +749,9 @@ class RbacResourceTest {
                 .then().statusCode(403);
     }
 
-    /** \u8bf7\u6c42 <code>POST /admin/roles</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 403\u3002 */
+    /**
+     * 请求 <code>POST /admin/roles</code>，确认 HTTP 响应状态为 403。
+     */
     @Test
     void shouldDenyCreateRoleForRegularUser() {
         String token = loginAs("user", "123456");
@@ -671,7 +766,9 @@ class RbacResourceTest {
                 .then().statusCode(403);
     }
 
-    /** \u8bf7\u6c42 <code>POST /admin/permissions</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 403\u3002 */
+    /**
+     * 请求 <code>POST /admin/permissions</code>，确认 HTTP 响应状态为 403。
+     */
     @Test
     void shouldDenyCreatePermissionForRegularUser() {
         String token = loginAs("user", "123456");
@@ -687,7 +784,9 @@ class RbacResourceTest {
 
     // ============ 工具方法 ============
 
-    /** \u8bf7\u6c42 <code>POST /admin/users/{id}/roles/{code}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 403\u3002 */
+    /**
+     * 请求 <code>POST /admin/users/{id}/roles/{code}</code>，确认 HTTP 响应状态为 403。
+     */
     @Test
     void shouldDenyAssignRoleForRegularUser() {
         String token = loginAs("user", "123456");
@@ -696,7 +795,9 @@ class RbacResourceTest {
                 .then().statusCode(403);
     }
 
-    /** \u5df2\u767b\u5f55\u65f6\u8bf7\u6c42 <code>POST /auth/logout</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.success</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 已登录时请求 <code>POST /auth/logout</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.success</code> 等于 <code>true</code>。
+     */
     @Test
     void shouldLogoutAsAuthenticatedUser() {
         String token = loginAs("user", "123456");

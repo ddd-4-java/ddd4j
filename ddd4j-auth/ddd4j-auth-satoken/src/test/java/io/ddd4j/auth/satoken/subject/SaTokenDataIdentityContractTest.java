@@ -44,6 +44,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>SaTokenDataIdentity</code> 在<code>clearsBinding</code>、<code>identityFields</code>、<code>jwtAudienceRotation</code>、<code>optionalProvider</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaTokenDataIdentityContractTest {
 
@@ -490,6 +493,9 @@ class SaTokenDataIdentityContractTest {
 
     /**
      * 提供可替换的原生登录逻辑，便于验证认证行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestStpLogic extends StpLogic {
 

@@ -14,6 +14,9 @@ import javax.ws.rs.core.Context;
 
 /**
  * Quarkus 商品交易 HTTP 入口，接入示例的命令总线及订单投影。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.runtime.Startup
 @Singleton
@@ -30,7 +33,6 @@ public class CatalogTradeResource extends CatalogCqrsResource {
 
     /**
      * 使用给定命令执行器和命令总线装配商品交易入口。
-     * RESTEasy 4 通过参数上的 {@code @Context} 识别资源构造器，依赖由 Quarkus CDI 提供。
      *
      * @param executor 注册到命令总线的商品交易命令执行器
      * @param commands 示例框架装配的命令总线

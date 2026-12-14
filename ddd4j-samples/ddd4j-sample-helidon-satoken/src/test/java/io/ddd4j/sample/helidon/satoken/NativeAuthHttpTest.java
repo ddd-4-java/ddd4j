@@ -42,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 服务端只读观测：HTTP 认证授权、业务失败、原生线程边界及断连后结束。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 @Slf4j
@@ -121,11 +124,11 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>SampleHttpTransport.request()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param url \u72ec\u7acb\u6d4b\u8bd5\u670d\u52a1\u63a5\u6536\u8bf7\u6c42\u7684 URL
-     * @param headers \u5f53\u524d\u6d4b\u8bd5\u8bf7\u6c42\u643a\u5e26\u7684\u5934\u5b57\u6bb5
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>SampleHttpTransport.request(url, "GET", headers, ImmutableMap.of("X-Tenant-Id", TENANT), null)</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>SampleHttpTransport.request()</code> 取得当前测试需要的结果。
+     * @param url 独立测试服务接收请求的 URL
+     * @param headers 当前测试请求携带的头字段
+     * @return 当前测试使用的结果，取自 <code>SampleHttpTransport.request(url, "GET", headers, ImmutableMap.of("X-Tenant-Id", TENANT), null)</code>
+     * @throws Exception 发起测试请求时失败
      */
     private static SampleHttpTransport.Response readOrder(String url, Map<String, String> headers)
             throws Exception {
@@ -246,8 +249,8 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>driver.authenticatedPrincipal(writerToken)</code> \u7b49\u4e8e <code>"alice"</code>\uff0c<code>driver.authenticatedPrincipal(token)</code> \u7b49\u4e8e <code>"reader"</code>\uff0c<code>readOrder(url, ImmutableMap.of("Authorization", "BearerX " + token, tokenName, token)).statusCode()</code> \u7b49\u4e8e <code>401</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>driver.authenticatedPrincipal(writerToken)</code> 等于 <code>"alice"</code>，<code>driver.authenticatedPrincipal(token)</code> 等于 <code>"reader"</code>，<code>readOrder(url, ImmutableMap.of("Authorization", "BearerX " + token, tokenName, token)).statusCode()</code> 等于 <code>401</code>。
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void bearerSchemeCaseDoesNotChangeOrderAuthorization() throws Exception {
@@ -300,6 +303,9 @@ class NativeAuthHttpTest {
 
     /**
      * 把共享鉴权断言转发到示例应用的调用驱动。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Driver implements AuthSampleDriver {
         /**
@@ -474,6 +480,9 @@ class NativeAuthHttpTest {
 
     /**
      * 实现 <code>ContainerRequestFilter</code>、<code>ContainerResponseFilter</code>、<code>ApplicationEventListener</code>，供测试调用 <code>onEvent()</code>、<code>onRequest()</code>、<code>filter()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(800)
@@ -532,6 +541,9 @@ class NativeAuthHttpTest {
 
     /**
      * 实现 <code>ContainerRequestFilter</code>，供测试调用 <code>filter()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(1100)

@@ -30,7 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @UtilityClass
 public class SM3Kit {
 
-    /** \u6309\u76d0\u503c\u67e5\u627e\u548c\u590d\u7528 SM3 \u6458\u8981\u5bf9\u8c61\u3002 */
+    /**
+     * 按盐值查找和复用 SM3 摘要对象。
+     */
     private final Map<String, SM3> sm3Map = new ConcurrentHashMap<>();
 
     /**
@@ -46,9 +48,9 @@ public class SM3Kit {
     /**
      * SM3-摘要
      *
-     * @param salt 盐值
-     * @param plainTxt 待摘要明文
-     * @return 十六进制摘要串
+     * @param salt     盐值
+     * @param plainTxt 待摘要的明文
+     * @return 十六进制摘要
      */
     public static String digest(String salt, String plainTxt) {
         SM3 sm3 = getSm3(salt);

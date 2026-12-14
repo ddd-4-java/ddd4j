@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@link ApiVersion} 解析形态、比较语义与值对象契约测试。
  *
  * <p>对应规格 Scenario：次版本数值比较、缺失段补零等价。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ApiVersionTest {
 

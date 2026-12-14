@@ -25,6 +25,9 @@ import java.util.Objects;
 
 /**
  * 为 Mapper 直接返回的 DDD4J 聚合根填充关联数据。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class AggregateQueryResultFiller {
 

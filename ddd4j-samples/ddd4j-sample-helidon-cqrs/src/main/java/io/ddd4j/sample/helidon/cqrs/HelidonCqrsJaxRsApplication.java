@@ -24,6 +24,9 @@ import java.util.Set;
 
 /**
  * Helidon JAX-RS 应用声明。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationPath("/")
 public class HelidonCqrsJaxRsApplication extends Application {

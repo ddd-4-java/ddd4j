@@ -37,6 +37,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 验证 <code>Ddd4jMybatisConfigurerEncryption</code> 在 <code>configuredHandlerEncryptsOnWriteAnd</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jMybatisConfigurerEncryptionTest {
     /**
@@ -78,6 +81,9 @@ class Ddd4jMybatisConfigurerEncryptionTest {
 
     /**
      * 提供 <code>insert()</code>、<code>read()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface EntryMapper {
         /**
@@ -100,6 +106,9 @@ class Ddd4jMybatisConfigurerEncryptionTest {
 
     /**
      * 将 <code>secret</code>、<code>signature</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @EncryptedTable

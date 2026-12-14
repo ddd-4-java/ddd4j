@@ -28,14 +28,13 @@ import java.util.Objects;
  * 构造此事件并发布到 {@link DomainEventPublisher}，供业务侧监听做告警、
  * 审计、错误统计等横切处理。
  *
- * <h3>使用示例</h3>
- * <!-- 样例行首 @ 会被解析为 doc 块标签，必须转义为 &#64; -->
- * <pre>
- * &#64;EventListener
+ * <h2>使用示例</h2>
+ * <pre>{@code
+ * @EventListener
  * public void onException(ExceptionEvent event) {
  *     alertService.notify(event.getSource(), event.getPayload());
  * }
- * </pre>
+ * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x

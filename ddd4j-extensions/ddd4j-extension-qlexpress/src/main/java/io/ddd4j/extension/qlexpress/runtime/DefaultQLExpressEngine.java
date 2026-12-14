@@ -33,6 +33,9 @@ import java.util.*;
  * 基于 Runner 快照的默认表达式引擎。
  *
  * <p>函数替换或删除时重建 Runner，使正在执行的线程继续使用旧快照，后续执行使用新快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DefaultQLExpressEngine implements QLExpressEngine {
 
@@ -236,7 +239,7 @@ public final class DefaultQLExpressEngine implements QLExpressEngine {
      * <p>此实现调用 <code>StrKit.hasText(expression)</code>。</p>
      *
      * @param expression 表达式
-     * @return 根据执行路径返回<code>QLExpressValidationResult.invalid("\u8868\u8fbe\u5f0f\u4e0d\u80fd\u4e3a\u7a7a")</code>、<code>QLExpressValidationResult.success()</code>、<code>QLExpressValidationResult.invalid(exception.getMessage())</code>
+     * @return 根据执行路径返回<code>QLExpressValidationResult.invalid("表达式不能为空")</code>、<code>QLExpressValidationResult.success()</code>、<code>QLExpressValidationResult.invalid(exception.getMessage())</code>
      */
     @Override
     public QLExpressValidationResult validate(String expression) {

@@ -22,24 +22,23 @@ import java.util.Optional;
  * <p>所有方法均提供 {@code default} 空实现（no-op），实现方可按需覆盖。
  * 运行时适配层（如 Micrometer / OpenTelemetry）通过实现本接口注入指标采集逻辑。
  *
- * <h3>对接示例（Micrometer）</h3>
- * <!-- 样例行首 @ 会被解析为 doc 块标签，必须转义为 &#64; -->
- * <pre>
+ * <p><b>对接示例（Micrometer）</b></p>
+ * <pre>{@code
  * public class MicrometerProjectionMetrics implements ProjectionMetrics {
  *     private final MeterRegistry registry;
  *
- *     &#64;Override
+ *     @Override
  *     public void onRunCompleted(String streamId, int eventCount, long durationNanos, long positionAdvance) {
  *         registry.counter("projection.events", "stream", streamId).increment(eventCount);
  *         registry.timer("projection.duration", "stream", streamId).record(durationNanos, TimeUnit.NANOSECONDS);
  *     }
  *
- *     &#64;Override
+ *     @Override
  *     public void onRunFailed(String streamId, Throwable error) {
  *         registry.counter("projection.errors", "stream", streamId).increment();
  *     }
  * }
- * </pre>
+ * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 3.0.x

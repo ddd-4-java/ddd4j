@@ -30,11 +30,14 @@ import java.util.Set;
  * 权限集合由 {@code RbacService} 通过用户的角色聚合得到（角色继承）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class User extends AggregateRoot<String> {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -160,8 +163,9 @@ public class User extends AggregateRoot<String> {
     }
 
     /**
-     * \u8bfb\u53d6\u7528\u6237 ID\u3002
-     * @return \u7528\u6237 ID
+     * 读取用户 ID。
+     *
+     * @return 用户 ID
      */
     @Override
     public String id() {
@@ -170,6 +174,9 @@ public class User extends AggregateRoot<String> {
 
     /**
      * 用户状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Status {
         /**

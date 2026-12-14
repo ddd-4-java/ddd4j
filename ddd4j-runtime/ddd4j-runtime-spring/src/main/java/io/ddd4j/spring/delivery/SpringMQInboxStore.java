@@ -25,9 +25,15 @@ import java.util.Objects;
 
 /**
  * 将 Inbox 去重加入调用方现有 Spring 消费事务，不创建或提交独立事务。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpringMQInboxStore implements MQInboxStore {
 
+    /**
+     * 为消息或投影事务提供实体管理器的工厂。
+     */
     private final EntityManagerFactory entityManagerFactory;
 
     /**
@@ -41,6 +47,11 @@ public final class SpringMQInboxStore implements MQInboxStore {
 
     /**
      * 在当前消费事务中记录消息；无活动事务时拒绝执行，避免标记先于业务提交。
+     *
+     * @param consumerId  独立去重的消费者标识
+     * @param messageId   全局消息标识
+     * @param processedAt 消费端登记处理完成的时间
+     * @return 首次登记成功时为 {@code true}，重复消息返回 {@code false}
      */
     @Override
     public boolean recordIfAbsent(String consumerId, String messageId, Instant processedAt) {

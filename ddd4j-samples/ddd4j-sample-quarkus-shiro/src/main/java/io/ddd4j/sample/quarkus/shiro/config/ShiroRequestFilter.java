@@ -35,6 +35,9 @@ import java.util.Objects;
 
 /**
  * 将 RFC 6750 Bearer Token 作为 Shiro Session ID 恢复为当前请求 Subject。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(Priorities.AUTHENTICATION)

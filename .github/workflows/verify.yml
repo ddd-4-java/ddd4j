@@ -116,6 +116,8 @@ jobs:
           scripts/test_mq_event_header_map.py
           scripts/test_mq_publisher_causality.py
           scripts/test_web_api_version_context.py
+      - name: Verify five event stores, JPA repository, transaction and checkpoint reports
+        run: python3 scripts/verify-jpa-repository-reports.py
       - name: Verify JPA MySQL container test execution
         run: python3 scripts/verify-jpa-mysql-test-report.py
       - name: Verify build did not write generated files to source control

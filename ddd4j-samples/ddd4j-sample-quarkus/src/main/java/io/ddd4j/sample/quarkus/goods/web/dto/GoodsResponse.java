@@ -25,37 +25,60 @@ import java.util.Objects;
 
 /**
  * Stable HTTP representation that keeps the domain model independent of JSON concerns.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class GoodsResponse {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u793a\u4f8b\u5546\u54c1\u7684\u4e3b\u952e\u3002 */
+    /**
+     * 示例商品的主键。
+     */
     private final Long id;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u4e1a\u52a1\u7f16\u7801\u3002 */
+    /**
+     * 当前请求或结果使用的业务编码。
+     */
     private final String code;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+    /**
+     * 当前请求或结果使用的显示名称。
+     */
     private final String name;
 
-    /** \u5546\u54c1\u793a\u4f8b\u4f7f\u7528\u7684\u9500\u552e\u4ef7\u683c\u3002 */
+    /**
+     * 商品示例使用的销售价格。
+     */
     private final BigDecimal price;
 
-    /** \u793a\u4f8b\u5546\u54c1\u53ef\u7528\u7684\u5e93\u5b58\u6570\u91cf\u3002 */
+    /**
+     * 示例商品可用的库存数量。
+     */
     private final Integer stock;
 
-    /** \u5f53\u524d\u5546\u54c1\u3001\u8d26\u53f7\u6216\u6743\u9650\u8bb0\u5f55\u7684\u4e1a\u52a1\u72b6\u6001\u3002 */
+    /**
+     * 当前商品、账号或权限记录的业务状态。
+     */
     private final GoodsStatus status;
 
-    /** \u5546\u54c1\u521b\u5efa\u65f6\u95f4\u3002 */
+    /**
+     * 商品创建时间。
+     */
     private final LocalDateTime createTime;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u66f4\u65b0\u793a\u4f8b\u5546\u54c1\u7684\u65f6\u95f4\u3002 */
+    /**
+     * 最近一次更新示例商品的时间。
+     */
     private final LocalDateTime updateTime;
 
     /**
+     * 从商品的对外可见属性构造 HTTP 响应。
+     *
      * @param id         商品标识
      * @param code       商品编码
      * @param name       商品名称
@@ -78,6 +101,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 将商品领域对象转换为 HTTP 响应。
+     *
      * @param goods 商品领域对象
      * @return 商品 HTTP 响应
      */
@@ -87,6 +112,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品标识。
+     *
      * @return 商品标识
      */
     @JsonProperty("id")
@@ -95,6 +122,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品编码。
+     *
      * @return 商品编码
      */
     @JsonProperty("code")
@@ -103,6 +132,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品名称。
+     *
      * @return 商品名称
      */
     @JsonProperty("name")
@@ -111,6 +142,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品价格。
+     *
      * @return 商品价格
      */
     @JsonProperty("price")
@@ -119,6 +152,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取库存数量。
+     *
      * @return 库存数量
      */
     @JsonProperty("stock")
@@ -127,6 +162,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取商品状态。
+     *
      * @return 商品状态
      */
     @JsonProperty("status")
@@ -135,6 +172,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取创建时间。
+     *
      * @return 创建时间
      */
     @JsonProperty("createTime")
@@ -143,6 +182,8 @@ public final class GoodsResponse {
     }
 
     /**
+     * 获取更新时间。
+     *
      * @return 更新时间
      */
     @JsonProperty("updateTime")

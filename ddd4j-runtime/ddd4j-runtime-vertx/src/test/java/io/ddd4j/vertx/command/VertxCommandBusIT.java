@@ -14,10 +14,9 @@
  */
 package io.ddd4j.vertx.command;
 
-import java.util.Objects;
+import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import io.ddd4j.core.api.R;
 import io.vertx.core.Vertx;
 import io.vertx.junit5.VertxTestContext;
 import org.junit.jupiter.api.AfterEach;
@@ -65,7 +64,9 @@ class VertxCommandBusIT {
      */
     private Vertx vertx;
 
-    /** 初始化测试资源，调用 <code>Vertx.vertx</code>。 */
+    /**
+     * 初始化测试资源，调用 <code>Vertx.vertx</code>。
+     */
     @BeforeEach
     void startVertx() {
         vertx = Vertx.vertx();
@@ -137,7 +138,9 @@ class VertxCommandBusIT {
         assertThat(testContext.failed()).isFalse();
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>SampleCommand.class.getName()</code>。
+     */
     @Test
     void 装配期冲突_整批拒绝应自工厂传播() {
         // 供入「多类型占位执行器（SampleCommand + CompanionCommand）+ 真实
@@ -155,7 +158,9 @@ class VertxCommandBusIT {
         assertThat(exception.getMessage()).contains(SampleCommand.class.getName());
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。
+     */
     @Test
     void execute_未注册命令_应抛ISE与ddd4j_core一致() {
         VertxCommandBus bus = assemble();
@@ -199,6 +204,9 @@ class VertxCommandBusIT {
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class EqualExecutor implements CommandExecutor<Command> {
         /**
@@ -268,11 +276,21 @@ class VertxCommandBusIT {
         }
     }
 
-    /** 用于验证多类型处理器撞型拒绝的伴随命令。 */
+    /**
+     * 用于验证多类型处理器撞型拒绝的伴随命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class CompanionCommand implements Command {
     }
 
-    /** 用于验证未注册命令错误路径的测试命令。 */
+    /**
+     * 用于验证未注册命令错误路径的测试命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class UnknownCommand implements Command {
     }
 
@@ -281,6 +299,9 @@ class VertxCommandBusIT {
      * {@link SampleCommandHandler} 在 SampleCommand 撞型，验证后供入方被整批拒绝
      * （CompanionCommand 一并不落库）且 ISE 自工厂传播。刻意不注册进
      * services 文件（占位方经 {@code create} 的 Collection 直入，撞型由发现轨触发）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 

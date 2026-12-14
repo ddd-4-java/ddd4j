@@ -16,6 +16,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 验证缓存适配器的默认 JSON 映射器省略空属性。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CacheDefaultMapperContractTest {
 
@@ -61,6 +64,9 @@ class CacheDefaultMapperContractTest {
 
     /**
      * 同时提供有值属性和缺失属性的序列化测试样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class NullableValue {
 

@@ -44,6 +44,7 @@ import java.util.Objects;
  * <p>配置 Feign 拦截器、ObjectMapper、日期格式化、全局异常处理、WebSocket 客户端等。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration
 @Slf4j(topic = "### BASE-WEB : BaseWebConfig ###")
@@ -64,9 +65,9 @@ public class BaseWebConfig implements WebMvcConfigurer {
     final List<BaseWebSocketServer> baseWebSocketServers;
 
     /**
-     * \u6ce8\u518c\u683c\u5f0f\u5316\u5668\uff08\u65e5\u671f\u3001\u65e5\u671f\u65f6\u95f4\u3001\u65f6\u95f4\uff09\u3002
+     * 注册格式化器（日期、日期时间、时间）。
      *
-     * @param registry MVC \u683c\u5f0f\u5316\u5668\u6ce8\u518c\u5668
+     * @param registry MVC 格式化器注册器
      */
     public void addFormatters(FormatterRegistry registry) {
         registry.addFormatter(new DateFormatter("yyyy-MM-dd HH:mm:ss"));
@@ -76,7 +77,8 @@ public class BaseWebConfig implements WebMvcConfigurer {
 
     /**
      * MVC ObjectMapper（自定义日期时间格式）。
-     * @return 返回的 ObjectMapper 结果
+     *
+     * @return 配置或处理后的组件
      */
     @Bean
     public ObjectMapper mvcObjectMapper() {
@@ -88,7 +90,8 @@ public class BaseWebConfig implements WebMvcConfigurer {
      * 自定义 Jackson 2 JSON 消息转换器。
      * <p>2.0.x 使用 Jackson 2 ObjectMapper；本 Bean 避免将 MVC 转换器实现
      * 与 Spring 默认转换器的内部配置耦合。</p>
-     * @return 返回的 CustomHttpMessageConverter 结果
+     *
+     * @return 配置或处理后的组件
      */
     @Bean
     public CustomHttpMessageConverter customHttpMessageConverter() {
@@ -100,7 +103,8 @@ public class BaseWebConfig implements WebMvcConfigurer {
 
     /**
      * 全局 REST 异常通知处理器。
-     * @return 返回的 GlobalRestExceptionAdvice 结果
+     *
+     * @return 配置或处理后的组件
      */
     @Bean
     public GlobalRestExceptionAdvice globalRestExceptionAdvice() {
@@ -110,7 +114,8 @@ public class BaseWebConfig implements WebMvcConfigurer {
 
     /**
      * 全局请求体通知处理器。
-     * @return 返回的 GlobalRequestAdvice 结果
+     *
+     * @return 配置或处理后的组件
      */
     @Bean
     public GlobalRequestAdvice globalRequestAdvice() {
@@ -120,7 +125,8 @@ public class BaseWebConfig implements WebMvcConfigurer {
 
     /**
      * 全局响应包装通知处理器。
-     * @return 返回的 GlobalResponseRAdvice 结果
+     *
+     * @return 配置或处理后的组件
      */
     @Bean
     public GlobalResponseRAdvice globalResponseRAdvice() {
@@ -129,9 +135,9 @@ public class BaseWebConfig implements WebMvcConfigurer {
     }
 
     /**
-     * \u6ce8\u518c\u62e6\u622a\u5668\u3002
+     * 注册拦截器。
      *
-     * @param registry MVC \u8bf7\u6c42\u62e6\u622a\u5668\u6ce8\u518c\u5668
+     * @param registry MVC 请求拦截器注册器
      */
     public void addInterceptors(InterceptorRegistry registry) {
         if (Objects.nonNull(baseWebInterceptors) && !baseWebInterceptors.isEmpty()) {
@@ -144,7 +150,10 @@ public class BaseWebConfig implements WebMvcConfigurer {
         }
     }
 
-    /** \u521d\u59cb\u5316 Web MVC \u914d\u7f6e\u3002 */
+    /**
+     * 初始化 Web MVC 配置。
+     *
+     */
     @PostConstruct
     public void init() {
         // 启动WebSocket服务端

@@ -29,56 +29,86 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 在真实 ArC 容器中验证应用显式组装的数值调度器及其生命周期。 */
+/**
+ * 在真实 ArC 容器中验证应用显式组装的数值调度器及其生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @DisplayName("显式数值投影调度")
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(QuarkusNumericProjectionSchedulerIT.Profile.class)
 class QuarkusNumericProjectionSchedulerIT {
 
-    /** 只在当前测试应用注册视图及其事件读取器。 */
+    /**
+     * 只在当前测试应用注册视图及其事件读取器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static class Profile implements io.quarkus.test.junit.QuarkusTestProfile {
-        /** @return 激活当前投影夹具的构建配置 */
+        /**
+         * 提供当前投影用例生效所需的 Quarkus 配置。
+         *
+         * @return 激活当前投影夹具的构建配置
+         */
         @Override
         public java.util.Map<String, String> getConfigOverrides() {
             return java.util.Collections.singletonMap("ddd4j.test.numeric-projection", "true");
         }
     }
 
-    /** 容器选定的投影执行器。 */
+    /**
+     * 容器选定的投影执行器。
+     */
     @Inject
     ProjectionRunner<Object> runner;
 
-    /** 应用注册的视图。 */
+    /**
+     * 应用注册的视图。
+     */
     @Inject
     javax.enterprise.inject.Instance<ProjectionView<?>> views;
 
-    /** 当前测试拥有的调度器。 */
+    /**
+     * 当前测试拥有的调度器。
+     */
     private final QuarkusNumericProjectionScheduler scheduler = new QuarkusNumericProjectionScheduler();
 
-    /** 应用手动管理其生命周期的视图管理器。 */
+    /**
+     * 应用手动管理其生命周期的视图管理器。
+     */
     private QuarkusProjectionViewManager viewManager;
 
-    /** 用真实容器提供的视图和执行器组装调度。 */
+    /**
+     * 用真实容器提供的视图和执行器组装调度。
+     */
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
         viewManager = new QuarkusProjectionViewManager(scheduler, runner, views);
     }
 
-    /** 停止视图并释放测试拥有的调度线程。 */
+    /**
+     * 停止视图并释放测试拥有的调度线程。
+     */
     @org.junit.jupiter.api.AfterEach
     void tearDown() {
         viewManager.stop();
         scheduler.shutdown();
     }
 
-    /** 即使容器已启动，手动管理的视图仍等待应用显式启动。 */
+    /**
+     * 即使容器已启动，手动管理的视图仍等待应用显式启动。
+     */
     @Test
     void explicitManagerWaitsForStart() {
         assertThat(views.isUnsatisfied()).isFalse();
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。 */
+    /**
+     * 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。
+     */
     @Test
     void scheduler_schedule_应返回activeHandle_cancel后应inactive() {
         ViewScheduler.ViewScheduleHandle handle = scheduler.schedule(
@@ -91,7 +121,9 @@ class QuarkusNumericProjectionSchedulerIT {
         assertThat(handle.isActive()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void viewManager_start_stop_应管理生命周期() {
         viewManager.stop();
@@ -108,7 +140,9 @@ class QuarkusNumericProjectionSchedulerIT {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         viewManager.start();
@@ -119,7 +153,12 @@ class QuarkusNumericProjectionSchedulerIT {
 
     // ======== CDI 测试替身（@Produces 注册为 ArC Bean） ========
 
-    /** 集中保存 <code>TestProducer</code> 的声明，供当前模块使用。 */
+    /**
+     * 集中保存 <code>TestProducer</code> 的声明，供当前模块使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @io.quarkus.arc.properties.IfBuildProperty(name = "ddd4j.test.numeric-projection", stringValue = "true")
     @ApplicationScoped
     static class TestProducer {
@@ -152,12 +191,21 @@ class QuarkusNumericProjectionSchedulerIT {
         }
     }
 
-    /** 为测试场景提供 <code>ProjectionView</code> 的实现。 */
+    /**
+     * 为测试场景提供 <code>ProjectionView</code> 的实现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class ProjectionViewStub implements ProjectionView<Object> {
 
-        /** 保存 <code>name</code> 对应的 <code>String</code> 数据。 */
+        /**
+         * 保存 <code>name</code> 对应的 <code>String</code> 数据。
+         */
         private final String name;
-        /** 控制投影任务执行时点的 Cron 表达式。 */
+        /**
+         * 控制投影任务执行时点的 Cron 表达式。
+         */
         private final String cron;
 
         /**

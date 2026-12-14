@@ -47,6 +47,9 @@ import java.util.Objects;
 
 /**
  * Javalin runtime wiring for the shared production-style Order sample.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class JavalinSample {
@@ -58,6 +61,8 @@ public final class JavalinSample {
     }
 
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args 启动参数
      */
     public static void main(String[] args) {
@@ -66,6 +71,8 @@ public final class JavalinSample {
     }
 
     /**
+     * 在指定端口启动示例 HTTP 服务。
+     *
      * @param port HTTP 监听端口
      * @return 已启动的 Javalin 应用
      */
@@ -147,6 +154,9 @@ public final class JavalinSample {
 
     /**
      * 可关闭的 Javalin 示例运行实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class JavalinApplication implements AutoCloseable {
 
@@ -166,6 +176,8 @@ public final class JavalinSample {
         private final SpiRegistrationScope spiScope;
 
         /**
+         * 记录已启动的服务及示例登录凭据。
+         *
          * @param app      Javalin 服务实例
          * @param token    演示登录令牌
          * @param spiScope SPI 注册作用域
@@ -190,6 +202,8 @@ public final class JavalinSample {
         }
 
         /**
+         * 获取 Javalin 服务实例。
+         *
          * @return Javalin 服务实例
          */
         public Javalin app() {
@@ -197,6 +211,8 @@ public final class JavalinSample {
         }
 
         /**
+         * 获取演示登录令牌。
+         *
          * @return 演示登录令牌
          */
         public String token() {
@@ -204,6 +220,8 @@ public final class JavalinSample {
         }
 
         /**
+         * 获取 SPI 注册作用域。
+         *
          * @return SPI 注册作用域
          */
         public SpiRegistrationScope spiScope() {

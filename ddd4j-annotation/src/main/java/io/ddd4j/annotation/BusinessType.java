@@ -23,6 +23,7 @@ import java.util.Map;
  * 日志操作类型-枚举
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum BusinessType {
 
@@ -92,12 +93,6 @@ public enum BusinessType {
      *
      * @return 包含所有业务类型键值对的列表
      */
-    /**
-     * 将所有业务类型转换为 Map 列表
-     *
-     * @return 包含所有业务类型键值对的列表
-     */
-
     public static List<Map<String, String>> toList() {
         List<Map<String, String>> typeList = new LinkedList<Map<String, String>>();
         for (BusinessType typeEnum : BusinessType.values()) {
@@ -111,12 +106,6 @@ public enum BusinessType {
      *
      * @return 业务类型键
      */
-    /**
-     * 获取业务类型标识键
-     *
-     * @return 业务类型键
-     */
-
     public String getKey() {
         return key;
     }
@@ -126,12 +115,6 @@ public enum BusinessType {
      *
      * @param key 业务类型键
      */
-    /**
-     * 设置业务类型标识键
-     *
-     * @param key 业务类型键
-     */
-
     public void setKey(String key) {
         this.key = key;
     }
@@ -141,12 +124,6 @@ public enum BusinessType {
      *
      * @return 业务类型描述
      */
-    /**
-     * 获取业务类型描述
-     *
-     * @return 业务类型描述
-     */
-
     public String getDesc() {
         return desc;
     }
@@ -156,12 +133,6 @@ public enum BusinessType {
      *
      * @param desc 业务类型描述
      */
-    /**
-     * 设置业务类型描述
-     *
-     * @param desc 业务类型描述
-     */
-
     public void setDesc(String desc) {
         this.desc = desc;
     }
@@ -172,13 +143,6 @@ public enum BusinessType {
      * @param relation 待比较的业务类型
      * @return 若相同返回 true，否则返回 false
      */
-    /**
-     * 比较当前业务类型是否与指定类型相同
-     *
-     * @param relation 待比较的业务类型
-     * @return 若相同返回 true，否则返回 false
-     */
-
     public boolean equals(BusinessType relation) {
         return this.compareTo(relation) == 0;
     }
@@ -188,12 +152,6 @@ public enum BusinessType {
      *
      * @return 包含 "key" 和 "desc" 的 Map
      */
-    /**
-     * 将当前业务类型转换为包含键值对的 Map
-     *
-     * @return 包含 "key" 和 "desc" 的 Map
-     */
-
     public Map<String, String> toMap() {
         Map<String, String> typeMap = new HashMap<String, String>();
         typeMap.put("key", this.getKey());

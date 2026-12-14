@@ -14,6 +14,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 验证 直接使用 Easy4j 上传对象、注解和内容 SPI。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Easy4jValidationIntegrationTest {
 
@@ -55,6 +58,9 @@ class Easy4jValidationIntegrationTest {
 
     /**
      * 将 <code>file</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Request {
         /**

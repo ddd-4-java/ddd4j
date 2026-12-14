@@ -30,14 +30,23 @@ import java.util.Objects;
  * <p>字段语义：{@code name} 为稳定的依赖标识，例如 {@code postgresql} 或 {@code redis}；
  * {@code ready} 表示是否可接受流量；{@code details} 为可安全暴露的诊断信息，
  * 禁止放入密码、令牌或连接串。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class ReadinessResult {
 
-    /** \u5f53\u524d\u5c31\u7eea\u68c0\u67e5\u7684\u540d\u79f0\u3002 */
+    /**
+     * 当前就绪检查的名称。
+     */
     private final String name;
-    /** \u5f53\u524d\u88ab\u68c0\u67e5\u7ec4\u4ef6\u662f\u5426\u5c31\u7eea\u3002 */
+    /**
+     * 当前被检查组件是否就绪。
+     */
     private final boolean ready;
-    /** \u89e3\u91ca\u68c0\u67e5\u7ed3\u679c\u7684\u9644\u52a0\u8bca\u65ad\u4fe1\u606f\u3002 */
+    /**
+     * 解释检查结果的附加诊断信息。
+     */
     private final Map<String, String> details;
 
     /**
@@ -93,6 +102,7 @@ public final class ReadinessResult {
 
     /**
      * 获取值。
+     *
      * @return 结果字符串。
      */
     public String getName() {
@@ -101,6 +111,7 @@ public final class ReadinessResult {
 
     /**
      * 判断布尔状态。
+     *
      * @return 判断结果。
      */
     public boolean isReady() {

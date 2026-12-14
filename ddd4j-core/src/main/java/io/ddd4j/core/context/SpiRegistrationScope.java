@@ -20,6 +20,9 @@ import java.util.Objects;
 
 /**
  * 具备失败回滚和关闭清理能力的全局 SPI 注册作用域。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpiRegistrationScope implements AutoCloseable {
 
@@ -98,6 +101,8 @@ public final class SpiRegistrationScope implements AutoCloseable {
      * 保存 SPI 注册的键、服务类型、实例及退出时需要恢复的原服务。
      *
      * @param <T> 注册的 SPI 服务类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Registration<T> {
 

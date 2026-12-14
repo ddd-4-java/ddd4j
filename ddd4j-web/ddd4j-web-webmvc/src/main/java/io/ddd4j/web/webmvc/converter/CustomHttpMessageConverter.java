@@ -36,15 +36,21 @@ import java.util.Objects;
  *
  * <p>2.0.x 使用 Jackson 2 {@link ObjectMapper}；本类避免将 MVC 转换器实现
  * 与 Spring 默认转换器的内部配置耦合。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CustomHttpMessageConverter extends AbstractGenericHttpMessageConverter<Object> {
 
-    /** \u7528\u4e8e\u8bfb\u5199 JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 用于读写 JSON 数据的 Jackson 映射器。
+     */
     private final ObjectMapper objectMapper;
 
     /**
-     * \u521b\u5efa\u4f7f\u7528\u6307\u5b9a Jackson \u6620\u5c04\u5668\u7684 HTTP \u6d88\u606f\u8f6c\u6362\u5668\u3002
-     * @param objectMapper Jackson \u6620\u5c04\u5668
+     * 创建使用指定 Jackson 映射器的 HTTP 消息转换器。
+     *
+     * @param objectMapper Jackson 映射器
      */
     public CustomHttpMessageConverter(ObjectMapper objectMapper) {
         super(MediaType.APPLICATION_JSON, new MediaType("application", "*+json"));
@@ -52,12 +58,13 @@ public class CustomHttpMessageConverter extends AbstractGenericHttpMessageConver
     }
 
     /**
-     * \u5c06 Java \u5bf9\u8c61\u5e8f\u5217\u5316\u5e76\u5199\u5165 HTTP \u8f93\u51fa\u6d88\u606f\u3002
-     * @param object \u5f85\u5199\u5165\u6216\u683c\u5f0f\u5316\u7684 Java \u5bf9\u8c61
-     * @param type \u76ee\u6807 Java \u7c7b\u578b\u6216\u58f0\u660e\u7684\u6cdb\u578b\u7c7b\u578b
-     * @param outputMessage \u5373\u5c06\u5199\u51fa\u54cd\u5e94\u4f53\u7684 Spring HTTP \u8f93\u51fa\u5bf9\u8c61
-     * @throws IOException \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
-     * @throws HttpMessageNotWritableException \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 将 Java 对象序列化并写入 HTTP 输出消息。
+     *
+     * @param object        待写入或格式化的 Java 对象
+     * @param type          目标 Java 类型或声明的泛型类型
+     * @param outputMessage 即将写出响应体的 Spring HTTP 输出对象
+     * @throws IOException                     当前框架请求处理、消息读写或参数转换失败
+     * @throws HttpMessageNotWritableException 当前框架请求处理、消息读写或参数转换失败
      */
     @Override
     protected void writeInternal(Object object, @Nullable Type type, HttpOutputMessage outputMessage)
@@ -68,12 +75,13 @@ public class CustomHttpMessageConverter extends AbstractGenericHttpMessageConver
     }
 
     /**
-     * \u628a Spring HTTP \u6b63\u6587\u8bfb\u53d6\u6210\u6307\u5b9a\u7684 Java \u7c7b\u3002
-     * @param clazz \u76ee\u6807\u5bf9\u8c61\u7684\u8fd0\u884c\u65f6 Java \u7c7b\u578b
-     * @param inputMessage \u4ece\u4e2d\u8bfb\u53d6\u6b63\u6587\u7684 Spring HTTP \u8f93\u5165\u5bf9\u8c61
-     * @return \u8f6c\u6362\u540e\u7684 Java \u5bf9\u8c61
-     * @throws IOException \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
-     * @throws HttpMessageNotReadableException \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 把 Spring HTTP 正文读取成指定的 Java 类。
+     *
+     * @param clazz        目标对象的运行时 Java 类型
+     * @param inputMessage 从中读取正文的 Spring HTTP 输入对象
+     * @return 转换后的 Java 对象
+     * @throws IOException                     当前框架请求处理、消息读写或参数转换失败
+     * @throws HttpMessageNotReadableException 当前框架请求处理、消息读写或参数转换失败
      */
     @Override
     protected Object readInternal(Class<?> clazz, HttpInputMessage inputMessage)
@@ -84,13 +92,14 @@ public class CustomHttpMessageConverter extends AbstractGenericHttpMessageConver
     }
 
     /**
-     * \u7ed3\u5408\u4e0a\u4e0b\u6587\u548c\u76ee\u6807\u6cdb\u578b\u7c7b\u578b\u53cd\u5e8f\u5217\u5316 HTTP \u6b63\u6587\u3002
-     * @param type \u76ee\u6807 Java \u7c7b\u578b\u6216\u58f0\u660e\u7684\u6cdb\u578b\u7c7b\u578b
-     * @param contextClass \u4e3a\u6cdb\u578b\u8f6c\u6362\u63d0\u4f9b\u4e0a\u4e0b\u6587\u7684 Java \u7c7b\u578b
-     * @param inputMessage \u4ece\u4e2d\u8bfb\u53d6\u6b63\u6587\u7684 Spring HTTP \u8f93\u5165\u5bf9\u8c61
-     * @return \u8f6c\u6362\u540e\u7684\u76ee\u6807 Java \u5bf9\u8c61
-     * @throws IOException \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
-     * @throws HttpMessageNotReadableException \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 结合上下文和目标泛型类型反序列化 HTTP 正文。
+     *
+     * @param type         目标 Java 类型或声明的泛型类型
+     * @param contextClass 为泛型转换提供上下文的 Java 类型
+     * @param inputMessage 从中读取正文的 Spring HTTP 输入对象
+     * @return 转换后的目标 Java 对象
+     * @throws IOException                     当前框架请求处理、消息读写或参数转换失败
+     * @throws HttpMessageNotReadableException 当前框架请求处理、消息读写或参数转换失败
      */
     @Override
     public Object read(Type type, @Nullable Class<?> contextClass, HttpInputMessage inputMessage)
@@ -102,9 +111,10 @@ public class CustomHttpMessageConverter extends AbstractGenericHttpMessageConver
     }
 
     /**
-     * \u8bfb\u53d6\u5a92\u4f53\u7c7b\u578b\u58f0\u660e\u7684\u5b57\u7b26\u96c6\uff0c\u672a\u58f0\u660e\u65f6\u7528 UTF-8\u3002
-     * @param contentType \u9700\u8981\u68c0\u67e5\u5b57\u7b26\u7f16\u7801\u7684 HTTP \u5a92\u4f53\u7c7b\u578b
-     * @return HTTP \u6b63\u6587\u7f16\u7801\u4f7f\u7528\u7684\u5b57\u7b26\u96c6
+     * 读取媒体类型声明的字符集，未声明时用 UTF-8。
+     *
+     * @param contentType 需要检查字符编码的 HTTP 媒体类型
+     * @return HTTP 正文编码使用的字符集
      */
     private Charset getContentTypeCharset(@Nullable MediaType contentType) {
         if (Objects.nonNull(contentType) && Objects.nonNull(contentType.getCharset())) {

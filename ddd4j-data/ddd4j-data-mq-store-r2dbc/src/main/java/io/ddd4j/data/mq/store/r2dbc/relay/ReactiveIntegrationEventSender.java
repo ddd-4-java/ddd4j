@@ -19,6 +19,9 @@ import reactor.core.publisher.Mono;
 
 /**
  * 响应式发送集成事件并以完成信号表示 Broker 已确认的端口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface ReactiveIntegrationEventSender {

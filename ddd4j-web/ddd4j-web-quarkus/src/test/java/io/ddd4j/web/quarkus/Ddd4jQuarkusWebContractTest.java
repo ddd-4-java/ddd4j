@@ -45,11 +45,20 @@ import java.util.Objects;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** \u5b9e\u73b0 <code>AbstractWebContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>setUp()</code>\u3001<code>tearDown()</code>\u3001<code>client()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+/**
+ * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @QuarkusTest
 class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
 
-    /** 验证请求的首选应答语言进入领域消息解析。 */
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
     @Test
     void resolvesPreferredRequestLanguage() throws Exception {
         assertRequestLanguage();
@@ -60,11 +69,15 @@ class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
      * 执行真实请求供公共 HTTP 合同断言使用的客户端。
      */
     private final WebContractClient contractClient = new QuarkusContractClient();
-    /** \u8fde\u63a5\u9694\u79bb\u6d4b\u8bd5\u5e94\u7528\u7684\u57fa\u7840 URI\u3002 */
+    /**
+     * 连接隔离测试应用的基础 URI。
+     */
     @TestHTTPResource("/")
     URI baseUri;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>CacheKit.build()</code>\u3001<code>mock()</code>\u3001<code>BaseContext.inject()</code>\u3001<code>provider()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         CacheKit.build("quarkus-contract", 300L);
@@ -73,7 +86,9 @@ class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, provider(subject));
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>ThreadContext.clear()</code>\u3001<code>BaseContext.clear()</code>\u3001<code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>ThreadContext.clear()</code>、<code>BaseContext.clear()</code>、<code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         ThreadContext.clear();
@@ -92,9 +107,10 @@ class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new SubjectProvider</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param subject \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>Subject</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
+     *
+     * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
     private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {
@@ -105,18 +121,21 @@ class Ddd4jQuarkusWebContractTest extends AbstractWebContractTest {
         };
     }
 
-    /** \u5728\u5f53\u524d HTTP \u6846\u67b6\u4e2d\u6267\u884c\u5171\u7528\u5408\u540c\u7684\u5ba2\u6237\u7aef\u9002\u914d\u5668\u3002 */
+    /**
+     * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private final class QuarkusContractClient implements WebContractClient {
 
         /**
          * 通过当前客户端发起 HTTP 请求。
          *
-         * <p>此实现更新<code>connection = (HttpURLConnection)baseUri.resolve(path).toURL().openConnection()</code>。</p>
-         *
-         * @param method HTTP 方法
-         * @param path 请求路径
+         * @param method  HTTP 方法
+         * @param path    请求路径
          * @param headers 请求头
-         * @param body 请求体
+         * @param body    请求体
          * @return 响应快照
          */
         @Override

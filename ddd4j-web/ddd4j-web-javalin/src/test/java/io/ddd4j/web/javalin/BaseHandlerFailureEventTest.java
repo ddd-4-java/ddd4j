@@ -32,7 +32,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** 验证不同 Javalin 版本均将 HTTP 方法写为相同的失败事件字符串。 */
+/**
+ * 验证不同 Javalin 版本均将 HTTP 方法写为相同的失败事件字符串。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class BaseHandlerFailureEventTest {
 
     /**
@@ -66,14 +71,18 @@ class BaseHandlerFailureEventTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.remove()</code>\u3001<code>ThreadContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.remove()</code>、<code>ThreadContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         BaseContext.remove(SpiKeys.DOMAIN_EVENT_PUBLISHER);
         ThreadContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>captured.getValue() instanceof WebRequestFailure</code>\u4e3a\u771f\uff0c<code>event.getMethod()</code> \u7b49\u4e8e <code>"POST"</code>\uff0c<code>event.getCause()</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>cause</code>\u3002 */
+    /**
+     * 验证<code>captured.getValue() instanceof WebRequestFailure</code>为真，<code>event.getMethod()</code> 等于 <code>"POST"</code>，<code>event.getCause()</code> 与…为同一实例 <code>cause</code>。
+     */
     @Test
     void publishesRequestFailureWithStableHttpMethod() {
         DomainEventPublisher publisher = mock(DomainEventPublisher.class);
@@ -139,7 +148,12 @@ class BaseHandlerFailureEventTest {
         }
     }
 
-    /** \u5b9e\u73b0 <code>BaseHandler</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>helpers()</code>\u3001<code>emit()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>BaseHandler</code>，供测试调用 <code>helpers()</code>、<code>emit()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class TestHandler extends BaseHandler {
         /**
          * 通过 <code>getMessage()</code> 取得当前测试需要的结果。
@@ -152,9 +166,10 @@ class BaseHandlerFailureEventTest {
         }
 
         /**
-         * \u8c03\u7528 <code>logException()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-         * @param context \u5f53\u524d\u6846\u67b6\u4fdd\u5b58\u8bf7\u6c42\u6216\u8fd0\u884c\u65f6\u72b6\u6001\u7684\u4e0a\u4e0b\u6587
-         * @param cause \u4f20\u7ed9 <code>logException()</code> \u7684 <code>Exception</code> \u8f93\u5165
+         * 调用 <code>logException()</code> 执行当前夹具操作。
+         *
+         * @param context 当前框架保存请求或运行时状态的上下文
+         * @param cause   传给 <code>logException()</code> 的 <code>Exception</code> 输入
          */
         void emit(Context context, Exception cause) {
             logException(context, cause);

@@ -2,9 +2,9 @@ name: Spring version alignment
 
 on:
   push:
-    branches: [feature/1.0.x, feature/2.0.x, feature/3.0.x]
+    branches: [ feature/1.0.x, feature/2.0.x, feature/3.0.x ]
   pull_request:
-    branches: [feature/1.0.x, feature/2.0.x, feature/3.0.x]
+    branches: [ feature/1.0.x, feature/2.0.x, feature/3.0.x ]
   workflow_dispatch:
 
 permissions:

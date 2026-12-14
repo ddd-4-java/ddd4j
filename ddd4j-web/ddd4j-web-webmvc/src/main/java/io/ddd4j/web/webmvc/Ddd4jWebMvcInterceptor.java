@@ -44,6 +44,9 @@ import java.util.function.Predicate;
  *
  * <p>同时集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用
  * WebOtelIntegration（OTel 集成可选，无依赖时不生效）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
 
@@ -245,6 +248,9 @@ public final class Ddd4jWebMvcInterceptor implements HandlerInterceptor {
 
     /**
      * 跟踪 MVC 请求上下文及其幂等作用域，以便请求完成时释放。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RequestState {
 

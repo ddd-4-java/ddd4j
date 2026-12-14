@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 精确恢复可空前任权限源，且保留应用后来安装或清空的权限源。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NativeAuthOwnershipTest {
     /**
@@ -183,6 +186,9 @@ class NativeAuthOwnershipTest {
 
     /**
      * 记录 DAO 操作，供测试验证调用次数或参数。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TrackingDao extends SaTokenDaoDefaultImpl {
         /**

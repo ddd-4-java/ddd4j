@@ -52,6 +52,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 Quarkus RESTEasy Reactive 在共享订单写入前执行原生 Shiro 鉴权。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @QuarkusTestResource(CatalogDatabaseResource.class)
@@ -211,12 +214,18 @@ class NativeSharedOrderAuthTest {
 
     /**
      * 启用订单 HTTP 鉴权测试所需的 Quarkus 配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class OrderAuthProfile implements QuarkusTestProfile {
     }
 
     /**
      * 将 <code>id</code>、<code>precedingToken</code>、<code>entered</code>、<code>release</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class CompletionProbe {
         /**
@@ -284,6 +293,9 @@ class NativeSharedOrderAuthTest {
 
     /**
      * Uses a separate, real Shiro session to represent an existing request-scope owner.
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(Priorities.AUTHENTICATION - 1)
@@ -311,6 +323,9 @@ class NativeSharedOrderAuthTest {
 
     /**
      * Holds only the designated request and observes the native completion after product cleanup.
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(Priorities.AUTHENTICATION + 1)

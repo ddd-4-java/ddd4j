@@ -8,12 +8,18 @@ import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** \u901a\u8fc7 <code>Arrays.asList()</code>\u3001<code>Instant.parse()</code>\u3001<code>mapper.writeValueAsString()</code> \u9a8c\u8bc1 <code>ProjectionRunInfoValueContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>Arrays.asList()</code>、<code>Instant.parse()</code>、<code>mapper.writeValueAsString()</code> 验证 <code>ProjectionRunInfoValueContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class ProjectionRunInfoValueContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>mapper.readTree(json).size()</code> \u7b49\u4e8e <code>3</code>\uff0c<code>mapper.readValue(json, ProjectionRunInfo.class)</code> \u7b49\u4e8e <code>value</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>mapper.readTree(json).size()</code> 等于 <code>3</code>，<code>mapper.readValue(json, ProjectionRunInfo.class)</code> 等于 <code>value</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void jsonRoundTripPreservesThreeComponents() throws Exception {

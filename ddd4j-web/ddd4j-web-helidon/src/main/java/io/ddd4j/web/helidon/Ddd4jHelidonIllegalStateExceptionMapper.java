@@ -22,18 +22,24 @@ import javax.ws.rs.ext.Provider;
 
 /**
  * 覆盖 Jersey 的默认 IllegalStateException 映射，保持 ddd4j 的 409 语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(Priorities.USER)
 public final class Ddd4jHelidonIllegalStateExceptionMapper implements ExceptionMapper<IllegalStateException> {
 
-    /** \u6267\u884c\u5b9e\u9645\u5f02\u5e38\u8f6c\u6362\u7684\u6846\u67b6\u6620\u5c04\u5668\u3002 */
+    /**
+     * 执行实际异常转换的框架映射器。
+     */
     private final Ddd4jHelidonExceptionMapper delegate = new Ddd4jHelidonExceptionMapper();
 
     /**
-     * \u628a\u5f02\u5e38\u4ea4\u7ed9\u5171\u7528\u6846\u67b6\u6620\u5c04\u5668\u751f\u6210 HTTP \u9519\u8bef\u54cd\u5e94\u3002
-     * @param exception \u5f85\u6620\u5c04\u7684\u8bf7\u6c42\u5f02\u5e38
-     * @return \u7531\u5171\u7528\u6620\u5c04\u5668\u8fd4\u56de\u7684 HTTP \u54cd\u5e94
+     * 把异常交给共用框架映射器生成 HTTP 错误响应。
+     *
+     * @param exception 待映射的请求异常
+     * @return 由共用映射器返回的 HTTP 响应
      */
     @Override
     public Response toResponse(IllegalStateException exception) {

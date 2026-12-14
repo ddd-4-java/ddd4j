@@ -20,20 +20,31 @@ import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.memory.InMemorySubject;
 import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
+
 import java.util.Objects;
 import java.util.function.Supplier;
 
-/** 按请求选择 Helidon 的认证主体。 */
+/**
+ * 按请求选择 Helidon 的认证主体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public class HelidonSubjectProvider implements SubjectProvider {
 
-    /** 默认启动入口创建的内存认证后端，为匿名请求分配独立主体。 */
+    /**
+     * 默认启动入口创建的内存认证后端，为匿名请求分配独立主体。
+     */
     private final InMemorySubjectProvider memory;
-    /** 在每次调用时解析应用绑定的主体，支持请求作用域。 */
+    /**
+     * 在每次调用时解析应用绑定的主体，支持请求作用域。
+     */
     private final Supplier<Subject> subjects;
 
     /**
      * 创建Helidon 的请求主体提供者。
-     * @param subjects 应用容器的主体查找入口
+     *
+     * @param subjects  应用容器的主体查找入口
      * @param publisher 默认内存主体的认证事件发布器
      */
     public HelidonSubjectProvider(Supplier<Subject> subjects, DomainEventPublisher publisher) {
@@ -43,6 +54,7 @@ public class HelidonSubjectProvider implements SubjectProvider {
 
     /**
      * 优先返回当前请求已认证的主体，其次解析运行时配置的后端。
+     *
      * @return 用于本次调用的主体
      */
     @Override

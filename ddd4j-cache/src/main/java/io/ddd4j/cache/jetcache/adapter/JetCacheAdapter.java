@@ -49,7 +49,9 @@ import java.util.function.Function;
 @Slf4j
 public class JetCacheAdapter<K, V> implements Cache<K, V> {
 
-    /** \u88ab\u9002\u914d\u4e3a DDD4J \u7f13\u5b58\u63a5\u53e3\u7684 JetCache \u5b9e\u4f8b\u3002 */
+    /**
+     * 被适配为 DDD4J 缓存接口的 JetCache 实例。
+     */
     private final com.alicp.jetcache.Cache<K, V> jetCache;
 
     /**
@@ -93,7 +95,7 @@ public class JetCacheAdapter<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>jetCache.computeIfAbsent(key, mappingFunction)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key             缓存键
      * @param mappingFunction 值加载函数
      * @return 实际返回<code>jetCache.computeIfAbsent(key, mappingFunction)</code>
      */
@@ -127,7 +129,7 @@ public class JetCacheAdapter<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>jetCache.PUT(key, value)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param value 缓存值
      */
     @Override
@@ -197,7 +199,9 @@ public class JetCacheAdapter<K, V> implements Cache<K, V> {
         }
     }
 
-    /** \u5c1d\u8bd5\u5173\u95ed JetCache \u5b9e\u4f8b\u3002\u9700\u8981\u79fb\u9664\u540e\u7aef\u6570\u636e\u65f6\uff0c\u5e94\u63d0\u4f9b\u660e\u786e\u7684\u7f13\u5b58\u952e\u3002 */
+    /**
+     * 尝试关闭 JetCache 实例。需要移除后端数据时，应提供明确的缓存键。
+     */
     @Override
     public void invalidateAll() {
         // JetCache 的 Cache 接口没有全局 clear 方法（因为远程缓存如 Redis 不适合遍历清除）
@@ -211,8 +215,9 @@ public class JetCacheAdapter<K, V> implements Cache<K, V> {
     }
 
     /**
-     * \u62a5\u544a\u5f53\u524d\u540e\u7aef\u7684\u7f13\u5b58\u6761\u76ee\u6570\u91cf\u662f\u5426\u53ef\u7528\u3002
-     * @return \u56fa\u5b9a\u8fd4\u56de -1\uff0c\u8868\u793a\u6b64\u9002\u914d\u5668\u4e0d\u4f30\u7b97\u6761\u76ee\u6570
+     * 报告当前后端的缓存条目数量是否可用。
+     *
+     * @return 固定返回 -1，表示此适配器不估算条目数
      */
     @Override
     public long estimatedSize() {

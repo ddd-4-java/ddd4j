@@ -37,25 +37,30 @@ import static org.mockito.Mockito.when;
  * <p>由于 Quarkus CDI 容器不在单元测试中启动，通过反射注入 mock Instance 模拟 CDI 行为。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("QuarkusJpaViewManager")
 @ExtendWith(MockitoExtension.class)
 class QuarkusJpaViewManagerTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>Instance&lt;ProjectionPositionRepository&gt;</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>Instance&lt;ProjectionPositionRepository&gt;</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private Instance<ProjectionPositionRepository> positionRepositories;
 
-    /** \u7528\u4e8e\u9694\u79bb <code>ProjectionPositionRepository</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>ProjectionPositionRepository</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private ProjectionPositionRepository positionRepository;
 
     /**
-     * \u901a\u8fc7\u53cd\u5c04\u8bbe\u7f6e CDI Instance \u5b57\u6bb5\u3002
+     * 通过反射设置 CDI Instance 字段。
      *
-     * @param repos \u6d4b\u8bd5\u4f7f\u7528\u7684\u6295\u5f71\u4f4d\u70b9\u4ed3\u50a8\u96c6\u5408
-     * @return \u4f7f\u7528\u6d4b\u8bd5\u4ed3\u50a8\u521b\u5efa\u7684 Quarkus \u89c6\u56fe\u7ba1\u7406\u5668
-     * @throws Exception \u65e0\u6cd5\u53cd\u5c04\u6ce8\u5165\u4ed3\u50a8
+     * @param repos 测试使用的投影位点仓储集合
+     * @return 使用测试仓储创建的 Quarkus 视图管理器
+     * @throws Exception 无法反射注入仓储
      */
     private QuarkusJpaViewManager createManager(Instance<ProjectionPositionRepository> repos) throws Exception {
         QuarkusJpaViewManager manager = new QuarkusJpaViewManager();
@@ -65,14 +70,20 @@ class QuarkusJpaViewManagerTest {
         return manager;
     }
 
-    /** getProjectionStatus \u5404\u5206\u652f\u884c\u4e3a\u7684\u6821\u9a8c\u7528\u4f8b\u7ec4\u3002 */
+    /**
+     * getProjectionStatus 各分支行为的校验用例组。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
+     */
     @Nested
     @DisplayName("getProjectionStatus")
     class GetProjectionStatusTests {
 
         /**
-         * \u9a8c\u8bc1<code>status.streamId()</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>status.lastError()</code>\u4e3a\u7a7a\u3002
-         * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+         * 验证<code>status.streamId()</code> 等于 <code>"orders"</code>，<code>status.lastError()</code>为空。
+         *
+         * @throws Exception 准备或释放被测运行资源时失败
          */
         @Test
         @DisplayName("CDI 仓储不可用时应返回基线状态")
@@ -92,8 +103,9 @@ class QuarkusJpaViewManagerTest {
         }
 
         /**
-         * \u9a8c\u8bc1<code>status.streamId()</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>status.running()</code>\u4e3a\u771f\u3002
-         * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+         * 验证<code>status.streamId()</code> 等于 <code>"orders"</code>，<code>status.running()</code>为真。
+         *
+         * @throws Exception 准备或释放被测运行资源时失败
          */
         @Test
         @DisplayName("CDI 仓储可用且位置存在时应返回真实位置")
@@ -114,8 +126,9 @@ class QuarkusJpaViewManagerTest {
         }
 
         /**
-         * \u9a8c\u8bc1<code>status.streamId()</code> \u7b49\u4e8e <code>"unknown"</code>\uff0c<code>status.nextEventNumber()</code> \u7b49\u4e8e <code>0L</code>\u3002
-         * @throws Exception \u51c6\u5907\u6216\u91ca\u653e\u88ab\u6d4b\u8fd0\u884c\u8d44\u6e90\u65f6\u5931\u8d25
+         * 验证<code>status.streamId()</code> 等于 <code>"unknown"</code>，<code>status.nextEventNumber()</code> 等于 <code>0L</code>。
+         *
+         * @throws Exception 准备或释放被测运行资源时失败
          */
         @Test
         @DisplayName("CDI 仓储可用但位置不存在时应返回 nextEventNumber=0")
@@ -135,8 +148,9 @@ class QuarkusJpaViewManagerTest {
         }
 
         /**
-         * \u9a8c\u8bc1<code>status.running()</code>\u4e3a\u5047\u3002
-         * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+         * 验证<code>status.running()</code>为假。
+         *
+         * @throws Exception 当前用例准备资源或调用测试入口失败
          */
         @Test
         @DisplayName("管理器停止时 running 应为 false")

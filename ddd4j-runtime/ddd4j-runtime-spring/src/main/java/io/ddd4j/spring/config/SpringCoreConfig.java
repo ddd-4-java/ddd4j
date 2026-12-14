@@ -31,7 +31,10 @@ import java.util.stream.Collectors;
  * <p>
  * 注册 {@link SpringContext} 为 Spring Bean，使其不依赖 web 模块也能激活。
  *
- * @author ddd4j
+ * <p>迁移说明：原 ddd4j-core 模块中的 {@code io.ddd4j.core.config.BaseCoreConfig}
+ * 已废弃，请使用本类。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 @Configuration(proxyBeanMethods = false)
@@ -39,9 +42,10 @@ import java.util.stream.Collectors;
 public class SpringCoreConfig {
 
     /**
-     * \u6c47\u96c6 Spring \u5bb9\u5668\u4e2d\u7684\u5c31\u7eea\u68c0\u67e5\u9879\u3002
-     * @param readinessContributors \u5c31\u7eea\u68c0\u67e5\u9879\u63d0\u4f9b\u8005
-     * @return \u8fd0\u884c\u65f6\u5c31\u7eea\u6ce8\u518c\u8868
+     * 汇集 Spring 容器中的就绪检查项。
+     *
+     * @param readinessContributors 就绪检查项提供者
+     * @return 运行时就绪注册表
      */
     @Bean
     /**
@@ -62,8 +66,9 @@ public class SpringCoreConfig {
     }
 
     /**
-     * \u521b\u5efa Spring \u4e0a\u4e0b\u6587\u6865\u63a5\u5668\u3002
-     * @return Spring \u4e0a\u4e0b\u6587\u6865\u63a5\u5668
+     * 创建 Spring 上下文桥接器。
+     *
+     * @return Spring 上下文桥接器
      */
     @Bean
     public SpringContext springContext() {
@@ -71,8 +76,9 @@ public class SpringCoreConfig {
     }
 
     /**
-     * \u521b\u5efa\u53ef\u611f\u77e5 Spring \u4e0a\u4e0b\u6587\u7684\u6846\u67b6\u4e0a\u4e0b\u6587\u3002
-     * @return Spring \u4e0a\u4e0b\u6587\u9002\u914d\u5668
+     * 创建可感知 Spring 上下文的框架上下文。
+     *
+     * @return Spring 上下文适配器
      */
     @Bean
     public SpringContextAwareContext springContextAwareContext() {

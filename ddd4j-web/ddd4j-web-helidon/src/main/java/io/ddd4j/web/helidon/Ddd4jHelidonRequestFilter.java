@@ -43,6 +43,9 @@ import java.util.Optional;
  * Helidon MP 请求上下文与 Bearer Subject 过滤器。
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Priority(Priorities.AUTHENTICATION)

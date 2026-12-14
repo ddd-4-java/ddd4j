@@ -18,10 +18,15 @@ import java.time.Duration;
 
 /**
  * Cache abstraction used by region templates.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface RegionCache {
 
-    /** \u4e0d\u6267\u884c\u7f13\u5b58\u64cd\u4f5c\u7684\u5b9e\u73b0\u3002 */
+    /**
+     * 不执行缓存操作的实现。
+     */
     RegionCache NONE = new RegionCache() {
 
         @Override
@@ -35,25 +40,28 @@ public interface RegionCache {
     };
 
     /**
-     * \u8fd4\u56de\u4e0d\u6267\u884c\u7f13\u5b58\u64cd\u4f5c\u7684\u5b9e\u73b0\u3002
-     * @return \u7a7a\u7f13\u5b58\u5b9e\u73b0
+     * 返回不执行缓存操作的实现。
+     *
+     * @return 空缓存实现
      */
     static RegionCache none() {
         return NONE;
     }
 
     /**
-     * \u8bfb\u53d6\u7f13\u5b58\u5b57\u7b26\u4e32\u3002
-     * @param key \u7f13\u5b58\u952e
-     * @return \u7f13\u5b58\u503c\uff1b\u672a\u547d\u4e2d\u65f6\u4e3a null
+     * 读取缓存字符串。
+     *
+     * @param key 缓存键
+     * @return 缓存值；未命中时为 null
      */
     String getString(String key);
 
     /**
-     * \u5199\u5165\u5e26\u6709\u6548\u671f\u7684\u7f13\u5b58\u5b57\u7b26\u4e32\u3002
-     * @param key \u7f13\u5b58\u952e
-     * @param value \u7f13\u5b58\u503c
-     * @param ttl \u6709\u6548\u671f
+     * 写入带有效期的缓存字符串。
+     *
+     * @param key   缓存键
+     * @param value 缓存值
+     * @param ttl   有效期
      */
     void set(String key, String value, Duration ttl);
 }

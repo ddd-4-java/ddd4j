@@ -14,12 +14,12 @@
  */
 package io.ddd4j.web.error;
 
-import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.core.api.R;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
 import io.ddd4j.web.core.error.WebError;
 import io.ddd4j.web.core.error.WebExceptionTranslator;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
 
@@ -37,6 +37,9 @@ import java.util.Objects;
  * <p>子类只保留框架特定逻辑：响应写出方式（Spring {@code ResponseEntity}、JAX-RS
  * {@code Response}、Micronaut {@code HttpResponse} 等）与框架特定异常的预处理
  * （覆盖 {@link #doTranslate(Throwable)}）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public abstract class BaseErrorConfiguration {

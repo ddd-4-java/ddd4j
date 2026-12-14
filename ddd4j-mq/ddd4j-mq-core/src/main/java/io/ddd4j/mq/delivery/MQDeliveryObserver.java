@@ -19,6 +19,9 @@ package io.ddd4j.mq.delivery;
  *
  * <p>实现仅用于日志、指标和审计等旁路观测，不得改变 Outbox 或 Inbox 的业务结果。
  * 回调不携带负载、消息头和异常文本，避免观察实现意外记录敏感数据。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface MQDeliveryObserver {
 

@@ -38,8 +38,16 @@ import java.util.Objects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** 在 H2 事件流上验证 ACK 后推进与失败恢复。 */
+/**
+ * 在 H2 事件流上验证 ACK 后推进与失败恢复。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class IntegrationEventRelayIT {
+    /**
+     * 事件流中用于筛选订单聚合的类型标识。
+     */
     private static final String ORDER_TYPE = "Order";
     /**
      * Relay 发布的目标 Broker 地址。
@@ -58,6 +66,9 @@ class IntegrationEventRelayIT {
      */
     private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER =
             JsonMapper.builder().findAndAddModules().build();
+    /**
+     * 消息代理恢复后中继从 SQL 事件存储继续追赶。
+     */
     @Test
     void relayRecoversAfterBrokerFailureAndCatchesUpOnSqlEventStore() {
         MybatisEventStore store = newStore();
@@ -169,6 +180,9 @@ class IntegrationEventRelayIT {
 
     /**
      * 记录投递尝试并可按 messageId 模拟失败或未知 ACK 的 fake Broker。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingBroker implements MQOutboxSender {
 
@@ -185,6 +199,11 @@ class IntegrationEventRelayIT {
          */
         private String failOnMessageId;
 
+        /**
+         * 记录代理收到的投递尝试并按消息标识模拟发送失败。
+         *
+         * @param record 待写入或投递的消息
+         */
         @Override
         public void send(MQOutboxRecord record) {
             attempts.add(record);
@@ -197,6 +216,9 @@ class IntegrationEventRelayIT {
 
     /**
      * 内存 checkpoint 存储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class InMemoryCheckpointStore implements RelayCheckpointStore {
 
@@ -205,11 +227,21 @@ class IntegrationEventRelayIT {
          */
         private long position;
 
+        /**
+         * 读取中继恢复时应从何处继续。
+         *
+         * @return 下一个待处理的事件位置
+         */
         @Override
         public long load() {
             return position;
         }
 
+        /**
+         * 记录中继完成确认后的下一个读取位置。
+         *
+         * @param nextPosition 下次从事件存储读取的起点
+         */
         @Override
         public void save(long nextPosition) {
             this.position = nextPosition;

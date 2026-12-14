@@ -17,7 +17,6 @@ package io.ddd4j.auth.security.subject;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
 
-
 /**
  * Spring Security Subject 工厂。
  *

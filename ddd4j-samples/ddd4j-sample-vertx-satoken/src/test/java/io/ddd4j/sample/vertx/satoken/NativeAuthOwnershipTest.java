@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 全局前任可为 null；关闭不能偷偷创建默认提供器，也不能覆盖后任。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeAuthOwnershipTest {
@@ -282,6 +285,9 @@ class NativeAuthOwnershipTest {
 
     /**
      * 记录 DAO 操作，供测试验证调用次数或参数。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TrackingDao extends SaTokenDaoDefaultImpl {
         /**

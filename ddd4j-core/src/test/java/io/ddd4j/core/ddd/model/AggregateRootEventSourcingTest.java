@@ -42,7 +42,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @DisplayName("AggregateRoot 事件溯源")
 class AggregateRootEventSourcingTest {
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>BaseContext.clear()</code>\u3001<code>ThreadContext.clear()</code>\u3001<code>RepositoryRegistry.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>BaseContext.clear()</code>、<code>ThreadContext.clear()</code>、<code>RepositoryRegistry.unregister()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         BaseContext.clear();
@@ -50,7 +52,9 @@ class AggregateRootEventSourcingTest {
         RepositoryRegistry.unregister(Order.class);
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code>\u3001<code>ThreadContext.clear()</code>\u3001<code>RepositoryRegistry.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code>、<code>ThreadContext.clear()</code>、<code>RepositoryRegistry.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         BaseContext.clear();
@@ -58,7 +62,9 @@ class AggregateRootEventSourcingTest {
         RepositoryRegistry.unregister(Order.class);
     }
 
-    /** \u9a8c\u8bc1 {@code apply} \u5c06 {@code OrderCreated} \u4ea4\u7ed9\u5bf9\u5e94\u5904\u7406\u5668\u5e76\u66f4\u65b0\u8ba2\u5355\u53f7\u3002 */
+    /**
+     * 验证 {@code apply} 将 {@code OrderCreated} 交给对应处理器并更新订单号。
+     */
     @Test
     @DisplayName("apply 应路由到 on<OrderCreated> 方法，更新聚合状态")
     void apply_shouldRouteToOnEventTypeMethod() {
@@ -69,7 +75,9 @@ class AggregateRootEventSourcingTest {
         assertThat(order.getOrderNo()).isEqualTo("ORD-001");
     }
 
-    /** \u9a8c\u8bc1 {@code apply} \u5c06 {@code OrderPaid} \u4ea4\u7ed9\u5bf9\u5e94\u5904\u7406\u5668\u3002 */
+    /**
+     * 验证 {@code apply} 将 {@code OrderPaid} 交给对应处理器。
+     */
     @Test
     @DisplayName("apply 应路由到 on<OrderPaid> 方法")
     void apply_shouldRouteToOnOrderPaidMethod() {
@@ -81,7 +89,9 @@ class AggregateRootEventSourcingTest {
         assertThat(order.getStatus()).isEqualTo("PAID");
     }
 
-    /** apply \u65e0\u5bf9\u5e94 handler \u65f6\u5e94\u629b IllegalStateException\uff082.0.x \u4e25\u683c\u8bed\u4e49\uff09\u3002 */
+    /**
+     * apply 无对应 handler 时应抛 IllegalStateException（2.0.x 严格语义）。
+     */
     @Test
     @DisplayName("apply 无对应 handler 时应抛 IllegalStateException（2.0.x 严格语义）")
     void apply_noHandler_shouldThrow() {
@@ -93,7 +103,9 @@ class AggregateRootEventSourcingTest {
                 .hasMessageContaining("No @EventHandler method found");
     }
 
-    /** loadFromHistory \u5e94\u6309\u987a\u5e8f\u91cd\u5efa\u805a\u5408\u72b6\u6001\u3002 */
+    /**
+     * loadFromHistory 应按顺序重建聚合状态。
+     */
     @Test
     @DisplayName("loadFromHistory 应按顺序重建聚合状态")
     void loadFromHistory_shouldRebuildStateInOrder() {
@@ -109,7 +121,9 @@ class AggregateRootEventSourcingTest {
         assertThat(order.getStatus()).isEqualTo("PAID");
     }
 
-    /** loadFromHistory \u7a7a\u5217\u8868\u5e94\u4e0d\u6539\u53d8\u72b6\u6001\u3002 */
+    /**
+     * loadFromHistory 空列表应不改变状态。
+     */
     @Test
     @DisplayName("loadFromHistory 空列表应不改变状态")
     void loadFromHistory_emptyList_shouldNotChangeState() {
@@ -120,7 +134,9 @@ class AggregateRootEventSourcingTest {
         assertThat(order.getOrderNo()).isNull();
     }
 
-    /** loadFromHistory null \u5e94\u4e0d\u6539\u53d8\u72b6\u6001\u3002 */
+    /**
+     * loadFromHistory null 应不改变状态。
+     */
     @Test
     @DisplayName("loadFromHistory null 应不改变状态")
     void loadFromHistory_null_shouldNotChangeState() {
@@ -131,7 +147,9 @@ class AggregateRootEventSourcingTest {
         assertThat(order.getOrderNo()).isNull();
     }
 
-    /** apply \u5e94\u5c06\u4e8b\u4ef6\u6ce8\u518c\u5230\u672a\u63d0\u4ea4\u4e8b\u4ef6\u7f13\u51b2\u533a\uff082.0.x \u8bed\u4e49\uff09\u3002 */
+    /**
+     * apply 应将事件注册到未提交事件缓冲区（2.0.x 语义）。
+     */
     @Test
     @DisplayName("apply 应将事件注册到未提交事件缓冲区（2.0.x 语义）")
     void apply_shouldRegisterEventToBuffer() {
@@ -145,26 +163,39 @@ class AggregateRootEventSourcingTest {
 
     // ========================= Fixtures =========================
 
-    /** \u4f9b\u6d4b\u8bd5\u9a8c\u8bc1\u4e8b\u4ef6\u5e94\u7528\u548c\u6301\u4e45\u5316\u7684\u805a\u5408\u6837\u672c\u3002 */
+    /**
+     * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
+     */
     static final class Order extends AggregateRoot<String> {
-        /** \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6\u3002 */
+        /**
+         * 标识当前测试对象的主键或事件标识。
+         */
         private final String id;
-        /** \u79df\u6237\u5185\u4f7f\u7528\u7684\u4e1a\u52a1\u8ba2\u5355\u53f7\u3002 */
+        /**
+         * 租户内使用的业务订单号。
+         */
         private String orderNo;
-        /** \u6d4b\u8bd5\u66ff\u8eab\u8fd4\u56de\u3001\u6a21\u62df\u6216\u6355\u83b7\u7684\u72b6\u6001\u3002 */
+        /**
+         * 测试替身返回、模拟或捕获的状态。
+         */
         private String status;
 
         /**
-         * \u8bbe\u7f6e <code>id</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>Order</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param id \u6807\u8bc6\u5f53\u524d\u6d4b\u8bd5\u5bf9\u8c61\u7684\u4e3b\u952e\u6216\u4e8b\u4ef6\u6807\u8bc6
+         * 设置 <code>id</code>，用于构造 <code>Order</code> 测试实例。
+         *
+         * @param id 标识当前测试对象的主键或事件标识
          */
         Order(String id) {
             this.id = id;
         }
 
         /**
-         * \u8bfb\u53d6<code>id</code> \u5b57\u6bb5\u3002
-         * @return <code>id</code> \u5b57\u6bb5
+         * 读取<code>id</code> 字段。
+         *
+         * @return <code>id</code> 字段
          */
         @Override
         public String id() {
@@ -172,43 +203,46 @@ class AggregateRootEventSourcingTest {
         }
 
         /**
-         * \u8bfb\u53d6\u79df\u6237\u5185\u4f7f\u7528\u7684\u4e1a\u52a1\u8ba2\u5355\u53f7\u3002
-         * @return \u79df\u6237\u5185\u4f7f\u7528\u7684\u4e1a\u52a1\u8ba2\u5355\u53f7
+         * 读取租户内使用的业务订单号。
+         *
+         * @return 租户内使用的业务订单号
          */
         String getOrderNo() {
             return orderNo;
         }
 
         /**
-         * \u8bfb\u53d6<code>status</code> \u5b57\u6bb5\u3002
-         * @return <code>status</code> \u5b57\u6bb5
+         * 读取<code>status</code> 字段。
+         *
+         * @return <code>status</code> 字段
          */
         String getStatus() {
             return status;
         }
 
         /**
-         * \u6d4b\u8bd5\u5165\u53e3\uff1a\u66b4\u9732 apply \u4e3a package-private \u4fbf\u4e8e\u6d4b\u8bd5\u3002
+         * 测试入口：暴露 apply 为 package-private 便于测试。
          *
-         * @param <E> \u88ab\u5e94\u7528\u7684\u9886\u57df\u4e8b\u4ef6\u7c7b\u578b
-         * @param event \u8981\u5e94\u7528\u5230\u8ba2\u5355\u805a\u5408\u7684\u9886\u57df\u4e8b\u4ef6
+         * @param <E>   被应用的领域事件类型
+         * @param event 要应用到订单聚合的领域事件
          */
         <E extends DomainEvent<?>> void applyEvent(E event) {
             apply(event);
         }
 
         /**
-         * \u6d4b\u8bd5\u5165\u53e3\uff1a\u66b4\u9732 loadFromHistory\u3002
+         * 测试入口：暴露 loadFromHistory。
          *
-         * @param events \u6309\u987a\u5e8f\u8ffd\u52a0\u6216\u56de\u653e\u7684\u9886\u57df\u4e8b\u4ef6
+         * @param events 按顺序追加或回放的领域事件
          */
         void loadFromHistoryFromList(List<? extends DomainEvent<?>> events) {
             loadFromHistory(events);
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>this.orderNo = event.orderNo</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>this.orderNo = event.orderNo</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @SuppressWarnings("unused")
         private void onOrderCreated(OrderCreated event) {
@@ -216,8 +250,9 @@ class AggregateRootEventSourcingTest {
         }
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>this.status = event.status</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>this.status = event.status</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @SuppressWarnings("unused")
         private void onOrderPaid(OrderPaid event) {
@@ -227,15 +262,23 @@ class AggregateRootEventSourcingTest {
         // 注意：没有定义 onOrderShipped，用于测试无 handler 的情况
     }
 
-    /** \u8868\u793a\u8ba2\u5355\u521b\u5efa\u7684\u6d4b\u8bd5\u4e8b\u4ef6\u3002 */
+    /**
+     * 表示订单创建的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
+     */
     static final class OrderCreated extends DomainEvent<OrderId> {
-        /** \u79df\u6237\u5185\u4f7f\u7528\u7684\u4e1a\u52a1\u8ba2\u5355\u53f7\u3002 */
+        /**
+         * 租户内使用的业务订单号。
+         */
         final String orderNo;
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreated</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param entityId \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderCreated</code> \u7684 <code>String</code> \u503c
-         * @param orderNo \u79df\u6237\u5185\u4f7f\u7528\u7684\u4e1a\u52a1\u8ba2\u5355\u53f7
+         * 使用 <code>super()</code> 初始化 <code>OrderCreated</code> 测试夹具。
+         *
+         * @param entityId 用于初始化 <code>OrderCreated</code> 的 <code>String</code> 值
+         * @param orderNo  租户内使用的业务订单号
          */
         OrderCreated(String entityId, String orderNo) {
             super(new EntityIdPath(new OrderId(entityId)));
@@ -243,15 +286,23 @@ class AggregateRootEventSourcingTest {
         }
     }
 
-    /** \u8868\u793a\u8ba2\u5355\u5b8c\u6210\u4ed8\u6b3e\u7684\u6d4b\u8bd5\u4e8b\u4ef6\u3002 */
+    /**
+     * 表示订单完成付款的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
+     */
     static final class OrderPaid extends DomainEvent<OrderId> {
-        /** \u6d4b\u8bd5\u66ff\u8eab\u8fd4\u56de\u3001\u6a21\u62df\u6216\u6355\u83b7\u7684\u72b6\u6001\u3002 */
+        /**
+         * 测试替身返回、模拟或捕获的状态。
+         */
         final String status;
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderPaid</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param entityId \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderPaid</code> \u7684 <code>String</code> \u503c
-         * @param status \u6d4b\u8bd5\u66ff\u8eab\u8fd4\u56de\u3001\u6a21\u62df\u6216\u6355\u83b7\u7684\u72b6\u6001
+         * 使用 <code>super()</code> 初始化 <code>OrderPaid</code> 测试夹具。
+         *
+         * @param entityId 用于初始化 <code>OrderPaid</code> 的 <code>String</code> 值
+         * @param status   测试替身返回、模拟或捕获的状态
          */
         OrderPaid(String entityId, String status) {
             super(new EntityIdPath(new OrderId(entityId)));
@@ -259,29 +310,45 @@ class AggregateRootEventSourcingTest {
         }
     }
 
-    /** \u8868\u793a\u8ba2\u5355\u5df2\u7ecf\u53d1\u8fd0\u7684\u6d4b\u8bd5\u4e8b\u4ef6\u3002 */
+    /**
+     * 表示订单已经发运的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
+     */
     static final class OrderShipped extends DomainEvent<OrderId> {
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderShipped</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param entityId \u7528\u4e8e\u521d\u59cb\u5316 <code>OrderShipped</code> \u7684 <code>String</code> \u503c
+         * 使用 <code>super()</code> 初始化 <code>OrderShipped</code> 测试夹具。
+         *
+         * @param entityId 用于初始化 <code>OrderShipped</code> 的 <code>String</code> 值
          */
         OrderShipped(String entityId) {
             super(new EntityIdPath(new OrderId(entityId)));
         }
     }
 
-    /** \u8ba2\u5355\u6d4b\u8bd5\u805a\u5408\u7684\u6807\u8bc6\u7c7b\u578b\u3002 */
+    /**
+     * 订单测试聚合的标识类型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
+     */
     static final class OrderId implements AggregateRootId {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new OrderEntityType();
 
-        /** \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u8bbe\u7f6e <code>value</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>OrderId</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param value \u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 设置 <code>value</code>，用于构造 <code>OrderId</code> 测试实例。
+         *
+         * @param value 组成测试标识的原始值
          */
         OrderId(String value) {
             this.value = value;
@@ -353,7 +420,12 @@ class AggregateRootEventSourcingTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u8ba2\u5355\u805a\u5408\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+    /**
+     * 测试订单聚合的实体类型标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 3.0.0
+     */
     static final class OrderEntityType implements EntityType {
         /**
          * 返回聚合或实体标识的业务字符串。

@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 请求不重投的否定确认无法映射到 Pulsar 原生 nack，会显式失败并保留未确认状态。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class PulsarAcknowledgment implements Acknowledgment {
 
@@ -68,15 +69,18 @@ public class PulsarAcknowledgment implements Acknowledgment {
      * 投递 ID
      */
     private final long deliveryId;
-    /** \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002 */
+    /**
+     * 记录已确认消息的状态或结果。
+     */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
-     * \u521b\u5efa Pulsar \u6d88\u606f\u786e\u8ba4\u53e5\u67c4\u3002
-     * @param consumer Pulsar \u6d88\u8d39\u8005
-     * @param message \u5f85\u786e\u8ba4\u7684\u6d88\u606f
-     * @param messageId \u6d88\u606f\u6807\u8bc6
-     * @param correlationId \u5173\u8054\u6807\u8bc6
+     * 创建 Pulsar 消息确认句柄。
+     *
+     * @param consumer      Pulsar 消费者
+     * @param message       待确认的消息
+     * @param messageId     消息标识
+     * @param correlationId 关联标识
      */
     public PulsarAcknowledgment(Consumer<?> consumer, Message<?> message,
                                 String messageId, String correlationId) {
@@ -195,7 +199,7 @@ public class PulsarAcknowledgment implements Acknowledgment {
      * 向底层客户端报告本次投递处理失败，并按调用选项决定是否请求重新投递。
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
@@ -235,7 +239,7 @@ public class PulsarAcknowledgment implements Acknowledgment {
      *
      * <p>此实现调用 <code>Optional.empty()</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>  类型参数
      * @param type 当前操作用于选择实现或转换结果的类型
      * @return 根据执行路径返回<code>Optional.empty()</code>、<code>Optional.of(type.cast(consumer))</code>、<code>Optional.of(type.cast(message))</code>
      */
@@ -260,10 +264,11 @@ public class PulsarAcknowledgment implements Acknowledgment {
     }
 
     /**
-     * \u6267\u884c\u4e00\u6b21\u539f\u751f\u6d88\u606f\u786e\u8ba4\u52a8\u4f5c\uff0c\u4ee3\u7406\u8c03\u7528\u5931\u8d25\u65f6\u91ca\u653e\u786e\u8ba4\u6807\u8bb0\u3002
-     * @param op \u5f85\u6267\u884c\u7684\u4ee3\u7406\u786e\u8ba4\u6216\u62d2\u7edd\u52a8\u4f5c
-     * @throws UnsupportedOperationException \u5f53\u524d\u6d88\u606f\u7684\u786e\u8ba4\u673a\u4f1a\u5df2\u88ab\u5360\u7528
-     * @throws IllegalStateException \u539f\u751f\u4ee3\u7406\u8c03\u7528\u5931\u8d25
+     * 执行一次原生消息确认动作，代理调用失败时释放确认标记。
+     *
+     * @param op 待执行的代理确认或拒绝动作
+     * @throws UnsupportedOperationException 当前消息的确认机会已被占用
+     * @throws IllegalStateException         原生代理调用失败
      */
     private void runOnce(IoOperation op) {
         if (!acknowledged.compareAndSet(false, true)) {
@@ -278,12 +283,18 @@ public class PulsarAcknowledgment implements Acknowledgment {
         }
     }
 
-    /** \u8868\u793a\u6d88\u606f\u786e\u8ba4\u9002\u914d\u5668\u6267\u884c\u7684\u5e95\u5c42\u4ee3\u7406\u64cd\u4f5c\u3002 */
+    /**
+     * 表示消息确认适配器执行的底层代理操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @FunctionalInterface
     private interface IoOperation {
         /**
-         * \u6267\u884c\u4e00\u6b21\u539f\u751f\u4ee3\u7406\u7684\u6d88\u606f\u786e\u8ba4\u64cd\u4f5c\u3002
-         * @throws Exception \u539f\u751f\u786e\u8ba4\u64cd\u4f5c\u6267\u884c\u5931\u8d25
+         * 执行一次原生代理的消息确认操作。
+         *
+         * @throws Exception 原生确认操作执行失败
          */
         void run() throws Exception;
     }

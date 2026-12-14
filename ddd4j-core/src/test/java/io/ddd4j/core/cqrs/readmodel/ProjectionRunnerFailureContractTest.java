@@ -23,23 +23,36 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** \u9a8c\u8bc1 <code>ProjectionRunnerFailureContract</code> \u5728 <code>positionReadFailureReportsMetric</code>\u3001<code>handlerFailureReportsMetric</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>ProjectionRunnerFailureContract</code> 在 <code>positionReadFailureReportsMetric</code>、<code>handlerFailureReportsMetric</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @ExtendWith(MockitoExtension.class)
 class ProjectionRunnerFailureContractTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>ProjectionService</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>ProjectionService</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private ProjectionService positions;
 
-    /** \u7528\u4e8e\u9694\u79bb <code>EventChunkReader&lt;String&gt;</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>EventChunkReader&lt;String&gt;</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private EventChunkReader<String> reader;
 
-    /** \u7528\u4e8e\u9694\u79bb <code>ProjectionMetrics</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>ProjectionMetrics</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private ProjectionMetrics metrics;
 
-    /** \u9a8c\u8bc1\u672a\u8c03\u7528 <code>reader</code>\u3002 */
+    /**
+     * 验证未调用 <code>reader</code>。
+     */
     @Test
     void positionReadFailureReportsMetricWithoutAdvancing() {
         IllegalStateException failure = new IllegalStateException("position unavailable");
@@ -54,7 +67,9 @@ class ProjectionRunnerFailureContractTest {
         verifyNoInteractions(reader);
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>positions.readProjectionPosition()</code>\u3001<code>reader.read()</code>\u3001<code>eq()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>positions.readProjectionPosition()</code>、<code>reader.read()</code>、<code>eq()</code>，验证该场景。
+     */
     @Test
     void handlerFailureReportsMetricWithoutAdvancing() {
         IllegalStateException failure = new IllegalStateException("handler failed");
@@ -70,9 +85,10 @@ class ProjectionRunnerFailureContractTest {
     }
 
     /**
-     * \u6784\u9020 <code>ProjectionView&lt;String&gt;</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @param failure \u89e6\u53d1\u5f53\u524d\u6d4b\u8bd5\u9519\u8bef\u5904\u7406\u8def\u5f84\u7684\u5931\u8d25
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>ProjectionView&lt;String&gt;</code> \u7ed3\u679c
+     * 构造 <code>ProjectionView&lt;String&gt;</code> 作为当前测试的输入或结果。
+     *
+     * @param failure 触发当前测试错误处理路径的失败
+     * @return 提供给后续契约断言的 <code>ProjectionView&lt;String&gt;</code> 结果
      */
     private static ProjectionView<String> view(RuntimeException failure) {
         return new ProjectionView<String>() {

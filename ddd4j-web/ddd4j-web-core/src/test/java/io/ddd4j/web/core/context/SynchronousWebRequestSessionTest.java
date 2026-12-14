@@ -37,17 +37,25 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
-/** \u9a8c\u8bc1 <code>SynchronousWebRequestSession</code> \u5728<code>open</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>SynchronousWebRequestSession</code> 在<code>open</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @ExtendWith(MockitoExtension.class)
 class SynchronousWebRequestSessionTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>IdempotencyGuard</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>IdempotencyGuard</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private IdempotencyGuard guard;
 
     /**
-     * \u521b\u5efa <code>new WebRequestContext</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new WebRequestContext("r-1", "t-1", "tenant-a", "Bearer token", Locale.CHINA, "127.0.0.1", "POST", "/api/orders")</code>
+     * 创建 <code>new WebRequestContext</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new WebRequestContext("r-1", "t-1", "tenant-a", "Bearer token", Locale.CHINA, "127.0.0.1", "POST", "/api/orders")</code>
      */
     private static WebRequestContext request() {
         return new WebRequestContext("r-1", "t-1", "tenant-a", "Bearer token",
@@ -55,20 +63,25 @@ class SynchronousWebRequestSessionTest {
     }
 
     /**
-     * \u521b\u5efa <code>new WebRequestLifecycle</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new WebRequestLifecycle(new BearerSubjectAuthenticator(), WebAccessPolicy.disabled())</code>
+     * 创建 <code>new WebRequestLifecycle</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new WebRequestLifecycle(new BearerSubjectAuthenticator(), WebAccessPolicy.disabled())</code>
      */
     private static WebRequestLifecycle lifecycle() {
         return new WebRequestLifecycle(new BearerSubjectAuthenticator(), WebAccessPolicy.disabled());
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>ThreadContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>ThreadContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         ThreadContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>session.requestContext()</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>session.requestContext()</code>非空。
+     */
     @Test
     void openAndCompleteSuccessfully() {
         when(guard.acquireLease(any(String.class), any(Duration.class)))
@@ -83,7 +96,9 @@ class SynchronousWebRequestSessionTest {
         session.close();
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>guard.acquireLease()</code>\u3001<code>any()</code>\u3001<code>Duration.ofMinutes()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>guard.acquireLease()</code>、<code>any()</code>、<code>Duration.ofMinutes()</code>，验证该场景。
+     */
     @Test
     void openAndCompleteAsFailure() {
         when(guard.acquireLease(any(String.class), any(Duration.class)))
@@ -96,7 +111,9 @@ class SynchronousWebRequestSessionTest {
         session.complete(false);
     }
 
-    /** \u9a8c\u8bc1<code>session.requestContext()</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>session.requestContext()</code>非空。
+     */
     @Test
     void openWithoutIdempotencyLifecycle() {
         SynchronousWebRequestSession session = SynchronousWebRequestSession.open(
@@ -106,7 +123,9 @@ class SynchronousWebRequestSessionTest {
         session.complete(true);
     }
 
-    /** \u9a8c\u8bc1<code>SynchronousWebRequestSession.open( null, lifecycle(), null, null)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>SynchronousWebRequestSession.open( request(), null, null, null)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>SynchronousWebRequestSession.open( null, lifecycle(), null, null)</code> 抛出 <code>NullPointerException.class</code>，<code>SynchronousWebRequestSession.open( request(), null, null, null)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void openRejectsNullArguments() {
         assertThrows(NullPointerException.class, () -> SynchronousWebRequestSession.open(
@@ -115,7 +134,9 @@ class SynchronousWebRequestSessionTest {
                 request(), null, null, null));
     }
 
-    /** \u9a8c\u8bc1<code>SynchronousWebRequestSession.open( unauthenticated, requiredLifecycle, null, null)</code> \u629b\u51fa <code>WebStatusException.class</code>\u3002 */
+    /**
+     * 验证<code>SynchronousWebRequestSession.open( unauthenticated, requiredLifecycle, null, null)</code> 抛出 <code>WebStatusException.class</code>。
+     */
     @Test
     void openPropagatesAuthenticationFailure() {
         WebRequestLifecycle requiredLifecycle = new WebRequestLifecycle(
@@ -127,7 +148,9 @@ class SynchronousWebRequestSessionTest {
                 unauthenticated, requiredLifecycle, null, null));
     }
 
-    /** \u9a8c\u8bc1<code>ThreadContext.get(ContextConstants.TENANT_ID)</code> \u7b49\u4e8e <code>"tenant-a"</code>\uff0c<code>session.complete(true)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>ThreadContext.get(ContextConstants.TENANT_ID)</code> \u7b49\u4e8e <code>"outer-tenant"</code>\u3002 */
+    /**
+     * 验证<code>ThreadContext.get(ContextConstants.TENANT_ID)</code> 等于 <code>"tenant-a"</code>，<code>session.complete(true)</code> 抛出 <code>IllegalStateException.class</code>，<code>ThreadContext.get(ContextConstants.TENANT_ID)</code> 等于 <code>"outer-tenant"</code>。
+     */
     @Test
     void completeFailureRestoresOuterThreadContext() {
         ThreadContext.set(ContextConstants.TENANT_ID, "outer-tenant");

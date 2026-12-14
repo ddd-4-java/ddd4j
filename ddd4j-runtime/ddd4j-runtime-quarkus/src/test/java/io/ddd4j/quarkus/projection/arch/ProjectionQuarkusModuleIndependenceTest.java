@@ -58,7 +58,9 @@ class ProjectionQuarkusModuleIndependenceTest {
                             "lombok.."
                     );
 
-    /** 同包的运行时实现使用 Quartz 调度、Micrometer 指标和 SLF4J 日志。 */
+    /**
+     * 同包的运行时实现使用 Quartz 调度、Micrometer 指标和 SLF4J 日志。
+     */
     @ArchTest
     static final ArchRule runtime_cqrs_deps_allowlist =
             classes().that().resideInAnyPackage("io.ddd4j.quarkus.projection..", "io.ddd4j.quarkus.scheduler..", "io.ddd4j.quarkus.repository..", "io.ddd4j.quarkus.event..")

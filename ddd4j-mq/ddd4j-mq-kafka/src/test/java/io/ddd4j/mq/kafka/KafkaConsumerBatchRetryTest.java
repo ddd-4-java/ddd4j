@@ -33,14 +33,25 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 多分区批次重试必须保留未处理消息，且同一分区不能越过失败记录。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class KafkaConsumerBatchRetryTest {
 
+    /**
+     * 在下一次消费前清除线程绑定的上下文。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
+    /**
+     * 单条消费失败后各分区仍按自身顺序处理。
+     *
+     * @throws Exception 初始化模拟消费或执行分区重试失败时
+     */
     @Test
     void shouldProcessEveryPartitionInOrderAfterOneRecordFails() throws Exception {
         MockConsumer<String, String> consumer = new MockConsumer<>(OffsetResetStrategy.EARLIEST);
@@ -106,6 +117,9 @@ class KafkaConsumerBatchRetryTest {
 
     /**
      * 向两个分区提供相同长度的事件日志。
+     *
+     * @param consumer 本轮重试场景使用的模拟消费者
+     * @param count    每个分区预置的消息数量
      */
     private static void addRecords(MockConsumer<String, String> consumer, int count) {
         for (int partition = 0; partition < 2; partition++) {
@@ -116,6 +130,11 @@ class KafkaConsumerBatchRetryTest {
         }
     }
 
+    /**
+     * 创建供 Kafka 重试场景读取消息的序列化组件。
+     *
+     * @return 本次消费使用的消息编解码器
+     */
     private static MQEventSerialization serialization() {
         return new MQEventSerialization() {
             @Override
@@ -136,11 +155,25 @@ class KafkaConsumerBatchRetryTest {
 
     /**
      * 首次消费失败，后续记录业务实际完成的顺序。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class RetryHandler {
+        /**
+         * 是否已经触发预设的首次消费失败。
+         */
         private boolean failed;
+        /**
+         * 消息实际进入处理器的顺序。
+         */
         private final List<String> handled = new ArrayList<>();
 
+        /**
+         * 记录消费顺序并按测试安排模拟单条消息失败。
+         *
+         * @param event 当前用例交给处理器的事件
+         */
         @MQEventListener(topic = "orders", tags = "*")
         public void handle(MQEvent event) {
             if (!failed) {

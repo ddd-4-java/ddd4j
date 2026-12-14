@@ -23,6 +23,9 @@ import java.util.function.Supplier;
 
 /**
  * 按请求选择 Vertx 的认证主体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class VertxSubjectProvider implements SubjectProvider {
 

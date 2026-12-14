@@ -23,6 +23,7 @@ import java.io.Serializable;
  * <p>封装当前会话中的用户身份信息，包括租户、用户ID、微信关联信息及企业身份等。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class SessionContext implements Serializable {

@@ -15,6 +15,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 编译期拒绝聚合 ID 和仓储 ID 不匹配，保留合法组合。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisRepositoryIdTypeTest {
     /**
@@ -30,7 +33,7 @@ class MybatisRepositoryIdTypeTest {
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @ParameterizedTest
-    @ValueSource(strings = {"MybatisAggregateRepository", "BaseRepositoryImpl"})
+    @ValueSource(strings = {"MybatisAggregateRepository", "AbstractMybatisAggregateRepository", "BaseRepositoryImpl"})
     void rejectsMismatchedIdentityType(String baseClass) throws Exception {
         assertThat(compiles(baseClass, "Long")).isFalse();
     }
@@ -42,7 +45,7 @@ class MybatisRepositoryIdTypeTest {
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @ParameterizedTest
-    @ValueSource(strings = {"MybatisAggregateRepository", "BaseRepositoryImpl"})
+    @ValueSource(strings = {"MybatisAggregateRepository", "AbstractMybatisAggregateRepository", "BaseRepositoryImpl"})
     void acceptsMatchingIdentityType(String baseClass) throws Exception {
         assertThat(compiles(baseClass, "String")).isTrue();
     }
@@ -57,7 +60,7 @@ class MybatisRepositoryIdTypeTest {
      */
     private boolean compiles(String baseClass, String idType) throws Exception {
         Path source = directory.resolve("IdentityProbe.java");
-        Files.write(source, String.format("import com.baomidou.mybatisplus.core.mapper.BaseMapper;\nimport io.ddd4j.core.cqrs.query.Query;\nimport io.ddd4j.core.ddd.model.AggregateRoot;\nimport io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;\nimport io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;\nclass IdentityProbe {\n    static class Model extends AggregateRoot<String> {\n        public String id() { return \"id\"; }\n    }\n    static class Po { }\n    interface Mapper extends BaseMapper<Po> { }\n    static class ModelQuery extends Query<Model> { }\n    static class Repo extends %s<Mapper, Model, Po, ModelQuery, %s> { }\n}\n", baseClass, idType).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        Files.write(source, String.format("import com.baomidou.mybatisplus.core.mapper.BaseMapper;\nimport io.ddd4j.core.cqrs.query.Query;\nimport io.ddd4j.core.ddd.model.AggregateRoot;\nimport io.ddd4j.data.mybatisplus.repository.MybatisAggregateRepository;\nimport io.ddd4j.data.mybatisplus.repository.impl.AbstractMybatisAggregateRepository;\nimport io.ddd4j.data.mybatisplus.repository.impl.BaseRepositoryImpl;\nclass IdentityProbe {\n    static class Model extends AggregateRoot<String> {\n        public String id() { return \"id\"; }\n    }\n    static class Po { }\n    interface Mapper extends BaseMapper<Po> { }\n    static class ModelQuery extends Query<Model> { }\n    static %s Repo extends %s<Mapper, Model, Po, ModelQuery, %s> { }\n}\n", "MybatisAggregateRepository".equals(baseClass) ? "interface" : "class", baseClass, idType).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         val compiler = ToolProvider.getSystemJavaCompiler();
         try (val files = compiler.getStandardFileManager(null, null, null)) {
             return compiler.getTask(null, files, diagnostic -> {

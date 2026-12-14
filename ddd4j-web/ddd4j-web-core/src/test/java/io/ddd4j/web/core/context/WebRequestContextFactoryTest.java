@@ -23,25 +23,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 请求上下文构建与请求 ID 解析的兼容契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebRequestContextFactoryTest {
-
-    /** 跳过通配符和被拒绝的语言，按权重选择首个具体语言。 */
-    @Test
-    void selectsPreferredConcreteLanguage() {
-        assertEquals(Locale.GERMANY, WebRequestContextFactory.preferredLocale(
-                "en-US;q=0.2, *;q=1, de-DE;q=0.9, fr;q=0"));
-    }
-
-    /** 缺失、无效或没有可接受具体语言的请求均沿用应用默认语言。 */
-    @Test
-    void fallsBackWhenNoConcreteLanguageIsAcceptable() {
-        Locale fallback = Locale.getDefault();
-        assertEquals(fallback, WebRequestContextFactory.preferredLocale(null));
-        assertEquals(fallback, WebRequestContextFactory.preferredLocale("  "));
-        assertEquals(fallback, WebRequestContextFactory.preferredLocale("de;q=bad"));
-        assertEquals(fallback, WebRequestContextFactory.preferredLocale("*, fr;q=0"));
-    }
 
     /**
      * 可重复查找同一测试记录的固定标识。
@@ -57,6 +43,27 @@ class WebRequestContextFactoryTest {
     private static WebRequestData requestData(String requestId) {
         return new WebRequestData(requestId, "t-1", "tenant-a", "Bearer x", Locale.CHINA,
                 "1.2.3.4", null, "10.0.0.1", "GET", "/api");
+    }
+
+    /**
+     * 跳过通配符和被拒绝的语言，按权重选择首个具体语言。
+     */
+    @Test
+    void selectsPreferredConcreteLanguage() {
+        assertEquals(Locale.GERMANY, WebRequestContextFactory.preferredLocale(
+                "en-US;q=0.2, *;q=1, de-DE;q=0.9, fr;q=0"));
+    }
+
+    /**
+     * 缺失、无效或没有可接受具体语言的请求均沿用应用默认语言。
+     */
+    @Test
+    void fallsBackWhenNoConcreteLanguageIsAcceptable() {
+        Locale fallback = Locale.getDefault();
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale(null));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("  "));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("de;q=bad"));
+        assertEquals(fallback, WebRequestContextFactory.preferredLocale("*, fr;q=0"));
     }
 
     /**

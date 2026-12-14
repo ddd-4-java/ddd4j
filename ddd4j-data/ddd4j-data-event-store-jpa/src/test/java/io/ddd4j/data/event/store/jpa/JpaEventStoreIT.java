@@ -39,20 +39,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 强类型 {@link JpaEventStore} 的 H2 集成测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaEventStoreIT {
 
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String ORDER_TYPE = "Order";
-    /** \u7528\u4e8e\u521b\u5efa JPA \u5b9e\u4f53\u7ba1\u7406\u5668\u7684\u5de5\u5382\u3002 */
+    /**
+     * 用于创建 JPA 实体管理器的工厂。
+     */
     private static EntityManagerFactory entityManagerFactory;
 
-    /** \u6267\u884c JPA \u67e5\u8be2\u548c\u6301\u4e45\u5316\u64cd\u4f5c\u7684\u5b9e\u4f53\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 执行 JPA 查询和持久化操作的实体管理器。
+     */
     private EntityManager entityManager;
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private EventStore eventStore;
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>entityManagerFactory</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>entityManagerFactory</code>。
+     */
     @BeforeAll
     static void createEntityManagerFactory() {
         Configuration configuration = new Configuration();
@@ -66,7 +79,9 @@ class JpaEventStoreIT {
         entityManagerFactory = configuration.buildSessionFactory();
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManagerFactory</code>\u3002 */
+    /**
+     * 测试后依次关闭<code>entityManagerFactory</code>。
+     */
     @AfterAll
     static void closeEntityManagerFactory() {
         if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
@@ -74,14 +89,18 @@ class JpaEventStoreIT {
         }
     }
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>entityManager</code>\u3001\u521d\u59cb\u5316<code>eventStore</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>entityManager</code>、初始化<code>eventStore</code>。
+     */
     @BeforeEach
     void setUp() {
         entityManager = entityManagerFactory.createEntityManager();
         eventStore = new JpaEventStore(entityManager);
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManager</code>\u3002 */
+    /**
+     * 测试后依次关闭<code>entityManager</code>。
+     */
     @AfterEach
     void tearDown() {
         EntityTransaction transaction = entityManager.getTransaction();
@@ -91,7 +110,9 @@ class JpaEventStoreIT {
         entityManager.close();
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\uff0c<code>events.get(0).aggregateType()</code> \u7b49\u4e8e <code>ORDER_TYPE</code>\uff0c<code>events.get(0).eventId()</code> \u7b49\u4e8e <code>event.getEventId()</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>1</code>，<code>events.get(0).aggregateType()</code> 等于 <code>ORDER_TYPE</code>，<code>events.get(0).eventId()</code> 等于 <code>event.getEventId()</code>。
+     */
     @Test
     void appendAndReadShouldPreserveTypedAggregateAndPayload() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-1");
@@ -107,7 +128,7 @@ class JpaEventStoreIT {
         assertEquals(event.getEventId(), events.get(0).eventId());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.append(ORDER_TYPE, orderId, ImmutableList.of(new OrderCreatedEvent(orderId)), 0)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>eventStore.read(ORDER_TYPE, orderId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /** 验证<code>eventStore.append(ORDER_TYPE, orderId, ImmutableList.of(new OrderCreatedEvent(orderId)), 0)</code> 抛出 <code>AggregateVersionConflictException.class</code>，<code>eventStore.read(ORDER_TYPE, orderId)</code> 的大小为 <code>1</code>。 */
     @Test
     void appendWithStaleVersionShouldRollbackAndExposeTypedConflict() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-2");
@@ -119,7 +140,9 @@ class JpaEventStoreIT {
         assertEquals(1, eventStore.read(ORDER_TYPE, orderId).size());
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>eventStore.append()</code>\u3001<code>eventStore.read()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>eventStore.append()</code>、<code>eventStore.read()</code>，验证该场景。
+     */
     @Test
     void readWithVersionRangeShouldReturnInclusiveEvents() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-3");
@@ -132,16 +155,27 @@ class JpaEventStoreIT {
         assertEquals(2L, events.get(1).version());
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\u6839\u6807\u8bc6\uff0c\u4f9b\u4ed3\u50a8\u3001\u4e8b\u4ef6\u5e8f\u5217\u5316\u6216\u547d\u4ee4\u8def\u7531\u6784\u9020\u72ec\u7acb\u7684\u805a\u5408\u5b9e\u4f8b\u3002 */
+    /**
+     * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     final static class TestAggregateRootId implements AggregateRootId {
 
-        /** Java \u5e8f\u5217\u5316\u4f7f\u7528\u7684\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 用于组成测试标识的原始值。
+         */
         private final String value;
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
 
         /**
@@ -177,8 +211,9 @@ class JpaEventStoreIT {
         }
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param value \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 以给定状态构造 <code>TestAggregateRootId</code> 测试对象。
+         *
+         * @param value 用于组成测试标识的原始值
          */
         @JsonCreator()
         TestAggregateRootId(@JsonProperty("value") String value) {
@@ -186,8 +221,9 @@ class JpaEventStoreIT {
         }
 
         /**
-         * \u8bfb\u53d6<code>value</code> \u5b57\u6bb5\u3002
-         * @return <code>value</code> \u5b57\u6bb5
+         * 读取<code>value</code> 字段。
+         *
+         * @return <code>value</code> 字段
          */
         @JsonProperty("value")
         public String value() {
@@ -237,17 +273,25 @@ class JpaEventStoreIT {
         }
     }
 
-    /** \u8868\u793a\u8ba2\u5355\u521b\u5efa\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6\uff0c\u4f9b\u65ad\u8a00\u9a8c\u8bc1\u4e8b\u4ef6\u5904\u7406\u94fe\u3002 */
+    /**
+     * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
         OrderCreatedEvent() {
             super();
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param orderId \u6d4b\u8bd5\u4e2d\u8981\u5b9a\u4f4d\u7684\u8ba2\u5355\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         *
+         * @param orderId 测试中要定位的订单标识
          */
         OrderCreatedEvent(TestAggregateRootId orderId) {
             super(new EntityIdPath(orderId));

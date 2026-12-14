@@ -23,6 +23,9 @@ import java.util.Objects;
 
 /**
  * HTTP 状态与 ddd4j 响应体之间的统一错误表示。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebError {
 

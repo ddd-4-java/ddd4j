@@ -27,6 +27,9 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 /**
  * 验证 Sa-Token 生产安全配置在修改全局状态前完成校验。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaTokenSecurityConfigurerTest {
 

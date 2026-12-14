@@ -26,13 +26,14 @@ import java.util.Objects;
  * 通过 {@link RunnableHolder} 从 JobDataMap 中获取对应任务实例。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 2.0.x
  */
 public class RunnableJob implements Job {
 
     /**
-     * \u4ece Quartz \u4efb\u52a1\u4e0a\u4e0b\u6587\u627e\u51fa\u767b\u8bb0\u7684\u6295\u5f71\u56de\u8c03\u5e76\u6267\u884c\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u4f20\u5165\u7684\u6267\u884c\u6216\u5bb9\u5668\u4e0a\u4e0b\u6587
+     * 从 Quartz 任务上下文找出登记的投影回调并执行。
+     *
+     * @param context 当前框架传入的执行或容器上下文
      */
     @Override
     public void execute(JobExecutionContext context) {

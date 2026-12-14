@@ -6,6 +6,9 @@ import javax.ws.rs.core.Response;
 
 /**
  * Jakarta REST 框架共用的商品建档、下单与查询入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -83,9 +86,9 @@ public abstract class CatalogResource {
      * 确认订单支付。
      *
      * @param idempotencyKey 支付请求幂等键
-     * @param tenant  租户编号
-     * @param orderNo 租户内订单编号
-     * @param body    请求 JSON 正文
+     * @param tenant         租户编号
+     * @param orderNo        租户内订单编号
+     * @param body           请求 JSON 正文
      * @return 业务操作响应
      */
     @POST

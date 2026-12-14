@@ -15,8 +15,17 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证持久投影启动时能识别接口代理背后的占位实现。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class QuarkusDurableInputProxyTest {
 
+    /**
+     * 能够识别并拒绝接口代理背后的占位实现。
+     */
     @Test
     void rejectsPlaceholderImplementationsBehindInterfaceProxies() {
         QuarkusJpaViewManager manager = new QuarkusJpaViewManager();
@@ -40,6 +49,13 @@ class QuarkusDurableInputProxyTest {
                 .getMessage().contains("in-memory positions"));
     }
 
+    /**
+     * 模拟 CDI 已解析出唯一实现的查找结果。
+     *
+     * @param <T>    容器查找的 Bean 类型
+     * @param object 由容器查找返回的实例
+     * @return 返回给定对象的 CDI 实例句柄
+     */
     @SuppressWarnings("unchecked")
     private static <T> Instance<T> resolved(T object) {
         Instance<T> instance = mock(Instance.class);

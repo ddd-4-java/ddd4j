@@ -30,13 +30,18 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 基于 NATS JetStream {@link Message} 的消息确认实现。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class NatsAcknowledgment implements Acknowledgment {
 
-    /** \u5f53\u524d\u6d88\u8d39\u786e\u8ba4\u6240\u5173\u8054\u7684\u539f\u751f\u4ee3\u7406\u6d88\u606f\u3002 */
+    /**
+     * 当前消费确认所关联的原生代理消息。
+     */
     private final Message message;
-    /** \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002 */
+    /**
+     * 记录已确认消息的状态或结果。
+     */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
@@ -167,7 +172,7 @@ public final class NatsAcknowledgment implements Acknowledgment {
      * 通过底层消息会话更新当前投递的确认状态。
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
@@ -211,7 +216,7 @@ public final class NatsAcknowledgment implements Acknowledgment {
      *
      * <p>此实现调用 <code>Message.class.isAssignableFrom(nativeType)</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>        类型参数
      * @param nativeType 原生类型
      * @return 根据执行路径返回<code>Optional.of(nativeType.cast(message))</code>、<code>Optional.of(nativeType.cast(this))</code>、<code>Optional.empty()</code>
      */
@@ -229,7 +234,8 @@ public final class NatsAcknowledgment implements Acknowledgment {
 
     /**
      * 返回底层 NATS 消息。
-     * @return 返回的 Message 结果
+     *
+     * @return 底层 NATS {@link Message} 实例
      */
     public Message message() {
         return message;

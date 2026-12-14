@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>request()</code>、<code>paid.snapshot()</code>、<code>json.readTree()</code> 验证 <code>QuarkusCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @QuarkusTestResource(value = CatalogDatabaseResource.class)
@@ -104,6 +107,9 @@ class QuarkusCatalogCqrsHttpTest {
 
     /**
      * 向测试容器注册 <code>snapshot()</code>、<code>onPaid()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationScoped
     public static class PaidEvents {

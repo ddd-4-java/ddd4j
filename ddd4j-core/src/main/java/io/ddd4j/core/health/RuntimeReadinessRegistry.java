@@ -22,6 +22,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * <p>此类不注册 HTTP 端点，也不感知数据库、缓存或消息客户端。具体 Runtime 可以从其容器收集
  * Contributor，或由应用在构建 Runtime 时显式传入。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RuntimeReadinessRegistry {
 

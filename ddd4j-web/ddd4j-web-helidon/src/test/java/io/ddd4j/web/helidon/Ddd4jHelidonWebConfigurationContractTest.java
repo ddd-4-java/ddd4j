@@ -24,10 +24,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 三线共享的 Helidon Web 配置读取契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jHelidonWebConfigurationContractTest {
 
-    /** \u9a8c\u8bc1<code>configuration.getPublicPaths()</code> \u7b49\u4e8e <code>Arrays.asList("/public", "/health")</code>\u3002 */
+    /**
+     * 验证<code>configuration.getPublicPaths()</code> 等于 <code>Arrays.asList("/public", "/health")</code>。
+     */
     @Test
     void publicPathsTrimWhitespaceAroundEntries() {
         String key = "ddd4j.web.public-paths";

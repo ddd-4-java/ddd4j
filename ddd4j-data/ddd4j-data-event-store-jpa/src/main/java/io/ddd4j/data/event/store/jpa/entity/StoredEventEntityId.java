@@ -14,110 +14,29 @@
  */
 package io.ddd4j.data.event.store.jpa.entity;
 
-import java.io.Serializable;
-import java.util.Objects;
+import io.ddd4j.data.jpa.entity.TenantAwareId;
 
 /**
- * {@link StoredEventEntity} 的复合主键类。
- *
- * <p>主键由 {@code aggregate_id} + {@code version} 组成，保证同一聚合内的版本号唯一。
+ * 事件行的物理标识。聚合类型、聚合标识和流版本由租户内唯一键保护。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.0
+ * @since 2.0.x
  */
-public class StoredEventEntityId implements Serializable {
+public class StoredEventEntityId extends TenantAwareId {
 
     /**
-     * Java 序列化版本标识。
-     */
-    private static final long serialVersionUID = 1L;
-
-    /**
-     * 聚合标识。
-     */
-    private String aggregateId;
-    /**
-     * 聚合类型。
-     */
-    private String aggregateType;
-    /**
-     * 事件版本。
-     */
-    private long version;
-
-    /**
-     * 创建空的StoredEventEntityId实例，供 JPA 或序列化框架使用。
+     * 供 JPA 实例化。
      */
     public StoredEventEntityId() {
     }
 
     /**
-     * 创建事件复合主键。
+     * 用事件行标识和租户标识构造复合主键。
      *
-     * @param aggregateType 聚合类型
-     * @param aggregateId   聚合标识
-     * @param version       事件版本
+     * @param id       事件行雪花标识
+     * @param tenantId 租户标识
      */
-    public StoredEventEntityId(String aggregateType, String aggregateId, long version) {
-        this.aggregateType = aggregateType;
-        this.aggregateId = aggregateId;
-        this.version = version;
-    }
-
-    /**
-     * 返回聚合标识。
-     *
-     * @return 聚合标识
-     */
-    public String getAggregateId() {
-        return aggregateId;
-    }
-
-    /**
-     * 返回聚合类型。
-     *
-     * @return 聚合类型
-     */
-    public String getAggregateType() {
-        return aggregateType;
-    }
-
-    /**
-     * 返回事件版本。
-     *
-     * @return 事件版本
-     */
-    public long getVersion() {
-        return version;
-    }
-
-    /**
-     * 根据<code>aggregateType</code>、<code>aggregateId</code>、<code>version</code>比较对象的值是否相等。
-     *
-     * <p>只比较运行时类型相同的对象。</p>
-     *
-     * @param o 用来比较的另一个对象，允许为空
-     * @return 对象满足此实现的相等条件时为真
-     */
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (Objects.isNull(o) || getClass() != o.getClass()) {
-            return false;
-        }
-        StoredEventEntityId that = (StoredEventEntityId) o;
-        return version == that.version
-                && Objects.equals(aggregateType, that.aggregateType)
-                && Objects.equals(aggregateId, that.aggregateId);
-    }
-
-    /**
-     * 用<code>aggregateType</code>、<code>aggregateId</code>、<code>version</code>计算哈希值。
-     *
-     * @return 由参与相等比较的状态计算出的哈希值
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(aggregateType, aggregateId, version);
+    public StoredEventEntityId(Long id, String tenantId) {
+        super(id, tenantId);
     }
 }

@@ -28,7 +28,7 @@ import java.util.Objects;
  * <p>为 {@code Ddd4jSqlObservationSink} 提供 span 包装，
  * 无 OTel 时为 noop。
  *
- * <h3>使用示例</h3>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
  * SqlSpan.execute("mybatis", "SELECT * FROM orders WHERE id = ?", () -> {
  *     return mapper.selectById(id);
@@ -40,16 +40,18 @@ import java.util.Objects;
  */
 public final class SqlSpan {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>SqlSpan</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>SqlSpan</code> 实例。
+     */
     private SqlSpan() {
     }
 
     /**
      * 包装 SQL 执行。
      *
-     * @param dbSystem 数据库系统（mybatis、jpa、jdbc 等）
+     * @param dbSystem  数据库系统（mybatis、jpa、jdbc 等）
      * @param statement SQL 语句或描述
-     * @param runnable SQL 操作
+     * @param runnable  SQL 操作
      */
     public static void execute(String dbSystem, String statement, Runnable runnable) {
         if (!Ddd4jOtel.isAvailable()) {
@@ -80,11 +82,12 @@ public final class SqlSpan {
 
     /**
      * 包装带返回值的 SQL 执行。
-     * @param <T> 数据元素类型
-     * @param dbSystem 字符串参数
-     * @param statement 语句
-     * @param supplier 供应逻辑
-     * @return 执行的T
+     *
+     * @param <T>       返回值类型
+     * @param dbSystem  数据库系统
+     * @param statement SQL 语句
+     * @param supplier  待追踪操作
+     * @return 操作结果
      */
     public static <T> T execute(String dbSystem, String statement, java.util.function.Supplier<T> supplier) {
         if (!Ddd4jOtel.isAvailable()) {

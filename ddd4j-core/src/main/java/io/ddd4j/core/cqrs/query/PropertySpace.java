@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.core.cqrs.query;
 
 /**
@@ -22,7 +21,14 @@ package io.ddd4j.core.cqrs.query;
  * @since 4.0.0
  */
 public enum PropertySpace {
-    /** \u9886\u57df\u6a21\u578b\u5c5e\u6027\uff0c\u7531 Repository \u6620\u5c04\u4e3a\u6301\u4e45\u5316\u5c5e\u6027\u3002 */
+
+    /**
+     * 领域模型属性，由 Repository 映射为持久化属性。
+     */
     DOMAIN,
-    /** \u6301\u4e45\u5316\u5bf9\u8c61\u5c5e\u6027\uff0c\u4ec5\u5141\u8bb8\u5728\u663e\u5f0f PO \u4f5c\u7528\u57df\u4e2d\u4f7f\u7528\u3002 */
-    PERSISTENCE}
+
+    /**
+     * 持久化对象属性，仅允许在显式 PO 作用域中使用。
+     */
+    PERSISTENCE
+}

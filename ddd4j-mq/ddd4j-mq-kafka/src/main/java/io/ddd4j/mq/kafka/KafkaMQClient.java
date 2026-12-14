@@ -63,23 +63,33 @@ import java.util.function.Consumer;
 @Slf4j(topic = "### DDD4J-MQ : KafkaMQClient ###")
 public class KafkaMQClient implements MQClient {
 
-    /** \u7b49\u5f85 Kafka \u539f\u751f\u53d1\u5e03\u786e\u8ba4\u7684\u9ed8\u8ba4\u8d85\u65f6\u6beb\u79d2\u6570\u3002 */
+    /**
+     * 等待 Kafka 原生发布确认的默认超时毫秒数。
+     */
     private static final long DEFAULT_PUBLISH_ACK_TIMEOUT_MILLIS = 30_000L;
     /**
      * KafkaMQProperties 用于懒构造
      */
     private final KafkaMQProperties properties;
-    /** \u534f\u8c03\u6d88\u606f\u5ba2\u6237\u7aef\u542f\u52a8\u3001\u521d\u59cb\u5316\u548c\u5173\u95ed\u7684\u751f\u547d\u5468\u671f\u3002 */
+    /**
+     * 协调消息客户端启动、初始化和关闭的生命周期。
+     */
     private final MQClientLifecycle lifecycle = new MQClientLifecycle();
-    /** \u7ec4\u4ef6\u7684\u542f\u52a8\u72b6\u6001\u548c\u542f\u52a8\u5931\u8d25\u8bca\u65ad\u4fe1\u606f\u3002 */
+    /**
+     * 组件的启动状态和启动失败诊断信息。
+     */
     private final MQStartupStatus startupStatus = new MQStartupStatus("kafka");
-    /** \u5f53\u524d\u5b9e\u4f8b\u662f\u5426\u5df2\u5173\u95ed\u3002 */
+    /**
+     * 当前实例是否已关闭。
+     */
     private final AtomicBoolean closed = new AtomicBoolean();
     /**
      * 已注入或懒构造的 Kafka producer
      */
     private Producer<String, String> producer;
-    /** \u7528\u4e8e\u63a5\u6536 Kafka \u53d1\u5e03\u5b8c\u6210\u901a\u77e5\u7684\u56de\u8c03\u3002 */
+    /**
+     * 用于接收 Kafka 发布完成通知的回调。
+     */
     private Callback callback;
     /**
      * 构造方法 1：注入原生 producer（runtime 自动装配用）。
@@ -97,7 +107,7 @@ public class KafkaMQClient implements MQClient {
      * 构造方法 2：自行根据 properties 构造 producer（lazy）。
      *
      * @param properties Kafka 客户端配置
-     * @param callback 发布回调，可为 null
+     * @param callback   发布回调，可为 null
      */
     public KafkaMQClient(KafkaMQProperties properties, Callback callback) {
         this.properties = Objects.requireNonNull(properties, "KafkaMQ Properties is required");
@@ -106,10 +116,10 @@ public class KafkaMQClient implements MQClient {
     }
 
     /**
-     * \u53d1\u5e03\u786e\u8ba4\u8d85\u65f6\uff08ms\uff09\uff0c\u4f18\u5148\u53d6 {@code KafkaMQProperties#getPublishAckTimeoutMillis()}\uff0c
-     *  \u65e0 properties \u65f6\u56de\u843d\u5230\u9ed8\u8ba4 30s\u3002
+     * 发布确认超时（ms），优先取 {@code KafkaMQProperties#getPublishAckTimeoutMillis()}，
+     * 无 properties 时回落到默认 30s。
      *
-     * @return \u7b49\u5f85 Kafka \u53d1\u5e03\u786e\u8ba4\u7684\u8d85\u65f6\u6beb\u79d2\u6570
+     * @return 等待 Kafka 发布确认的超时毫秒数
      */
     private long publishAckTimeoutMillis() {
         return Objects.nonNull(properties) ? properties.getPublishAckTimeoutMillis() : DEFAULT_PUBLISH_ACK_TIMEOUT_MILLIS;
@@ -146,9 +156,9 @@ public class KafkaMQClient implements MQClient {
     }
 
     /**
-     * Kafka topic \u7528 {@code "_"} \u62fc\u63a5 namespace\uff08\u4e0e ActiveMQ \u7684 {@code "."} \u533a\u5206\uff09\u3002
+     * Kafka topic 用 {@code "_"} 拼接 namespace（与 ActiveMQ 的 {@code "."} 区分）。
      *
-     * @return \u9ed8\u8ba4\u7684\u4e3b\u9898\u540d\u8fde\u63a5\u5b57\u7b26\u4e32
+     * @return 默认的主题名连接字符串
      */
     @Override
     public String defaultConcat() {
@@ -207,23 +217,23 @@ public class KafkaMQClient implements MQClient {
     }
 
     /**
-     * \u521b\u5efa\u751f\u4ea7\u8005\u7684\u5355\u4e00\u5165\u53e3\uff0c\u4fbf\u4e8e\u9a8c\u8bc1\u5ba2\u6237\u7aef\u81ea\u6709\u8d44\u6e90\u7684\u5173\u95ed\u7ade\u6001\u3002
+     * 创建生产者的单一入口，便于验证客户端自有资源的关闭竞态。
      *
-     * @param props Kafka \u5ba2\u6237\u7aef\u914d\u7f6e
-     * @return \u4f7f\u7528\u7ed9\u5b9a\u914d\u7f6e\u521b\u5efa\u7684 Kafka \u751f\u4ea7\u8005
+     * @param props Kafka 客户端配置
+     * @return 使用给定配置创建的 Kafka 生产者
      */
     Producer<String, String> createProducer(Properties props) {
         return new KafkaProducer<>(props);
     }
 
     /**
-     * \u6839\u636e {@link PartitionKeyStrategy} \u679a\u4e3e\u8ba1\u7b97 partition key\u3002
-     *  <p>Kafka \u4fdd\u8bc1\u540c key \u8fdb\u540c partition \u2192 \u540c tag / \u540c tenantId \u6d88\u606f\u4e25\u683c\u987a\u5e8f\u3002
-     *  <p>TAG_TENANT/TAG/TENANT \u4e09\u79cd\u590d\u7528\u7236\u7c7b {@link #partitionKey(MQEvent)} \u9ed8\u8ba4\u884c\u4e3a\uff1bNONE \u8fd4\u56de null\uff1b
-     *  CUSTOM \u65f6\u5e94\u7531\u5b50\u7c7b\u8986\u5199 {@link #partitionKey(MQEvent)} \u81ea\u5b9a\u4e49\u3002
+     * 根据 {@link PartitionKeyStrategy} 枚举计算 partition key。
+     * <p>Kafka 保证同 key 进同 partition → 同 tag / 同 tenantId 消息严格顺序。
+     * <p>TAG_TENANT/TAG/TENANT 三种复用父类 {@link #partitionKey(MQEvent)} 默认行为；NONE 返回 null；
+     * CUSTOM 时应由子类覆写 {@link #partitionKey(MQEvent)} 自定义。
      *
-     * @param event \u51b3\u5b9a\u6d88\u606f\u5206\u533a\u7684\u53d1\u5e03\u4e8b\u4ef6
-     * @return \u7528\u4e8e\u9009\u62e9 Kafka \u5206\u533a\u7684\u6d88\u606f\u952e
+     * @param event 决定消息分区的发布事件
+     * @return 用于选择 Kafka 分区的消息键
      */
     @Override
     public String partitionKey(MQEvent event) {
@@ -245,10 +255,10 @@ public class KafkaMQClient implements MQClient {
     }
 
     /**
-     * \u501f\u9274 4\uff1a\u901a\u8fc7 AdminClient \u81ea\u52a8\u521b\u5efa topic\uff08\u5982\u4e0d\u5b58\u5728\uff09\u3002
+     * 借鉴 4：通过 AdminClient 自动创建 topic（如不存在）。
      *
-     * @param namespace \u6d88\u606f\u4e3b\u9898\u4f7f\u7528\u7684\u547d\u540d\u7a7a\u95f4
-     * @param defaultTopic \u9ed8\u8ba4\u4e3b\u9898\u540d
+     * @param namespace    消息主题使用的命名空间
+     * @param defaultTopic 默认主题名
      */
     private void ensureTopic(String namespace, String defaultTopic) {
         if (Objects.isNull(this.properties)) {
@@ -276,7 +286,7 @@ public class KafkaMQClient implements MQClient {
      *
      * <p>Kafka 实现调用 <code>ensureOpen()</code>。</p>
      *
-     * @param mqListener 传给 <code>properties.consumerProperties(buildGroupId(mqListener))</code>
+     * @param mqListener   传给 <code>properties.consumerProperties(buildGroupId(mqListener))</code>
      * @param mqProperties 本次生产或订阅使用的消息客户端公共配置
      * @return 消费者完成注册时为真
      * @throws Exception 当前框架、存储或底层客户端无法完成此操作时
@@ -310,20 +320,20 @@ public class KafkaMQClient implements MQClient {
     }
 
     /**
-     * \u521b\u5efa\u6d88\u8d39\u8005\u7684\u5355\u4e00\u5165\u53e3\uff0c\u4fbf\u4e8e\u9a8c\u8bc1\u521d\u59cb\u5316\u5931\u8d25\u65f6\u7684\u8d44\u6e90\u56de\u6536\u5951\u7ea6\u3002
+     * 创建消费者的单一入口，便于验证初始化失败时的资源回收契约。
      *
-     * @param props Kafka \u5ba2\u6237\u7aef\u914d\u7f6e
-     * @return \u4f7f\u7528\u7ed9\u5b9a\u914d\u7f6e\u521b\u5efa\u7684 Kafka \u6d88\u8d39\u8005
+     * @param props Kafka 客户端配置
+     * @return 使用给定配置创建的 Kafka 消费者
      */
     org.apache.kafka.clients.consumer.Consumer<String, String> createConsumer(Properties props) {
         return new KafkaConsumer<>(props);
     }
 
     /**
-     * \u521b\u5efa\u6d88\u8d39\u8005\u4e13\u5c5e\u6267\u884c\u5668\u7684\u5355\u4e00\u5165\u53e3\uff0c\u5931\u8d25\u521d\u59cb\u5316\u65f6\u7531\u5ba2\u6237\u7aef\u8d1f\u8d23\u56de\u6536\u3002
+     * 创建消费者专属执行器的单一入口，失败初始化时由客户端负责回收。
      *
-     * @param listener \u63a5\u6536\u6d88\u606f\u7684\u76d1\u542c\u5668\u5b9a\u4e49
-     * @return \u8fd0\u884c\u76d1\u542c\u5faa\u73af\u7684\u6d88\u8d39\u7ebf\u7a0b\u6267\u884c\u5668
+     * @param listener 接收消息的监听器定义
+     * @return 运行监听循环的消费线程执行器
      */
     ExecutorService createConsumerExecutor(MQListener listener) {
         return Executors.newSingleThreadExecutor(r -> {
@@ -333,7 +343,9 @@ public class KafkaMQClient implements MQClient {
         });
     }
 
-    /** \u91ca\u653e\u6d88\u606f\u5ba2\u6237\u7aef\u62e5\u6709\u7684\u8fd0\u884c\u8d44\u6e90\uff0c\u5e76\u5728\u9000\u51fa\u65f6\u767b\u8bb0\u7ec4\u4ef6\u5df2\u505c\u6b62\u3002 */
+    /**
+     * 释放消息客户端拥有的运行资源，并在退出时登记组件已停止。
+     */
     @Override
     public void close() {
         synchronized (this) {
@@ -349,12 +361,12 @@ public class KafkaMQClient implements MQClient {
     }
 
     /**
-     * \u5904\u7406\u5355\u6761 Kafka \u8bb0\u5f55\u3002\u6210\u529f\u6216\u660e\u786e\u8fc7\u6ee4\u540e\u63d0\u4ea4\u5f53\u524d\u504f\u79fb\uff1b\u5931\u8d25\u65f6\u56de\u9000 position\uff0c\u7981\u6b62\u63d0\u4ea4\u4e22\u5931\u6d88\u606f\u3002
+     * 处理单条 Kafka 记录。成功或明确过滤后提交当前偏移；失败时回退 position，禁止提交丢失消息。
      *
-     * @param listener \u63a5\u6536\u6d88\u606f\u7684\u76d1\u542c\u5668\u5b9a\u4e49
-     * @param mqProperties \u5f53\u524d\u9002\u914d\u5668\u4f7f\u7528\u7684\u6d88\u606f\u961f\u5217\u914d\u7f6e
-     * @param consumer \u5f53\u524d\u63a5\u6536\u8bb0\u5f55\u7684 Kafka \u6d88\u8d39\u8005
-     * @param record \u5f85\u4ea4\u7ed9\u76d1\u542c\u5668\u7684 Kafka \u6d88\u8d39\u8bb0\u5f55
+     * @param listener     接收消息的监听器定义
+     * @param mqProperties 当前适配器使用的消息队列配置
+     * @param consumer     当前接收记录的 Kafka 消费者
+     * @param record       待交给监听器的 Kafka 消费记录
      */
     void handleRecord(MQListener listener, MQProperties mqProperties,
                       org.apache.kafka.clients.consumer.Consumer<String, String> consumer,
@@ -391,10 +403,10 @@ public class KafkaMQClient implements MQClient {
     // ========================= 消费者 =========================
 
     /**
-     * \u6784\u9020 consumer group.id\uff08\u515c\u5e95\uff09\u3002
+     * 构造 consumer group.id（兜底）。
      *
-     * @param listener \u63a5\u6536\u6d88\u606f\u7684\u76d1\u542c\u5668\u5b9a\u4e49
-     * @return Kafka \u6d88\u8d39\u7ec4\u6807\u8bc6
+     * @param listener 接收消息的监听器定义
+     * @return Kafka 消费组标识
      */
     private String buildGroupId(MQListener listener) {
         if (StrKit.isNotBlank(listener.getGroup())) {
@@ -415,24 +427,38 @@ public class KafkaMQClient implements MQClient {
 
     /**
      * 单个消费者及其执行器的生命周期，异常退出时立即释放原生资源。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class ConsumerWorker implements Runnable {
-        /** \u5f53\u524d\u5de5\u4f5c\u7ebf\u7a0b\u8f6e\u8be2\u3001\u6d88\u8d39\u6216\u63d0\u4ea4\u4f4d\u70b9\u65f6\u4f7f\u7528\u7684\u539f\u751f\u6d88\u8d39\u8005\u3002 */
+        /**
+         * 当前工作线程轮询、消费或提交位点时使用的原生消费者。
+         */
         private final org.apache.kafka.clients.consumer.Consumer<String, String> consumer;
-        /** \u5f53\u524d\u767b\u8bb0\u5e76\u63a5\u6536\u6d88\u606f\u7684\u4e1a\u52a1\u76d1\u542c\u5668\u3002 */
+        /**
+         * 当前登记并接收消息的业务监听器。
+         */
         private final MQListener listener;
-        /** \u5f53\u524d\u76d1\u542c\u64cd\u4f5c\u4f7f\u7528\u7684 DDD4J \u6d88\u606f\u914d\u7f6e\u3002 */
+        /**
+         * 当前监听操作使用的 DDD4J 消息配置。
+         */
         private final MQProperties mqProperties;
-        /** \u8fd0\u884c\u5f53\u524d\u76d1\u542c\u5668\u6d88\u606f\u8f6e\u8be2\u5faa\u73af\u7684\u6267\u884c\u5668\u3002 */
+        /**
+         * 运行当前监听器消息轮询循环的执行器。
+         */
         private final ExecutorService executor;
-        /** \u5b9e\u9645\u6267\u884c\u5f53\u524d Kafka \u6d88\u8d39\u5faa\u73af\u7684\u7ebf\u7a0b\u3002 */
+        /**
+         * 实际执行当前 Kafka 消费循环的线程。
+         */
         private volatile Thread thread;
 
         /**
-         * \u4e3a\u76d1\u542c\u5668\u7ed1\u5b9a\u6d88\u8d39\u8005\u53ca\u72ec\u7acb\u6d88\u8d39\u6267\u884c\u5668\u3002
-         * @param consumer \u672c\u6b21\u64cd\u4f5c\u6d89\u53ca\u7684\u539f\u751f\u6d88\u8d39\u8005
-         * @param listener \u5f53\u524d\u4ee3\u7406\u8ba2\u9605\u5bf9\u5e94\u7684 DDD4J \u6d88\u606f\u76d1\u542c\u5668
-         * @param mqProperties \u5f53\u524d\u6d88\u8d39\u5faa\u73af\u4f7f\u7528\u7684\u914d\u7f6e
+         * 为监听器绑定消费者及独立消费执行器。
+         *
+         * @param consumer     本次操作涉及的原生消费者
+         * @param listener     当前代理订阅对应的 DDD4J 消息监听器
+         * @param mqProperties 当前消费循环使用的配置
          */
         private ConsumerWorker(org.apache.kafka.clients.consumer.Consumer<String, String> consumer,
                                MQListener listener, MQProperties mqProperties) {
@@ -442,7 +468,9 @@ public class KafkaMQClient implements MQClient {
             this.executor = createConsumerExecutor(listener);
         }
 
-        /** \u5524\u9192\u5e76\u505c\u6b62\u6d88\u8d39\u5faa\u73af\uff0c\u4ece\u5916\u90e8\u8c03\u7528\u65f6\u7b49\u5f85\u7ebf\u7a0b\u9000\u51fa\uff0c\u8d85\u65f6\u540e\u5f3a\u5236\u6e05\u7406\u3002 */
+        /**
+         * 唤醒并停止消费循环，从外部调用时等待线程退出，超时后强制清理。
+         */
         private void close() {
             executor.shutdown();
             if (!executor.isTerminated()) {
@@ -507,12 +535,16 @@ public class KafkaMQClient implements MQClient {
     /**
      * 标记当前 poll 批次需要重试（handleRecord seek 回退后抛出）。
      * 仅在消费者循环内部使用，不逃逸到外部调用方。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class BatchRetryException extends RuntimeException {
         /**
-         * \u4fdd\u5b58 Kafka \u6279\u6b21\u91cd\u8bd5\u8bca\u65ad\u53ca\u5176\u539f\u56e0\u3002
-         * @param message \u8bf4\u660e\u6279\u6b21\u9700\u8981\u91cd\u8bd5\u7684\u8bca\u65ad\u6d88\u606f
-         * @param cause \u89e6\u53d1\u91cd\u8bd5\u7684\u539f\u59cb\u5f02\u5e38
+         * 保存 Kafka 批次重试诊断及其原因。
+         *
+         * @param message 说明批次需要重试的诊断消息
+         * @param cause   触发重试的原始异常
          */
         BatchRetryException(String message, Throwable cause) {
             super(message, cause);
@@ -521,18 +553,26 @@ public class KafkaMQClient implements MQClient {
 
     /**
      * 异步发送回调（统一收口，不阻塞 producer.send()）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class SendCallback implements Callback {
 
-        /** \u6d88\u606f\u6295\u9012\u6216\u8ba2\u9605\u7684\u4e3b\u9898\u3002 */
+        /**
+         * 消息投递或订阅的主题。
+         */
         private final String topic;
-        /** \u6d88\u606f\u8f6c\u79fb\u6216\u53d1\u9001\u65f6\u4f7f\u7528\u7684\u5e8f\u5217\u5316\u8d1f\u8f7d\u3002 */
+        /**
+         * 消息转移或发送时使用的序列化负载。
+         */
         private final String payload;
 
         /**
-         * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>SendCallback</code> \u5b9e\u4f8b\u3002
-         * @param topic \u6d88\u606f\u6295\u9012\u6216\u8ba2\u9605\u7684\u4e3b\u9898
-         * @param payload <code>payload</code> \u5b57\u6bb5
+         * 用给定值初始化 <code>SendCallback</code> 实例。
+         *
+         * @param topic   消息投递或订阅的主题
+         * @param payload <code>payload</code> 字段
          */
         SendCallback(String topic, String payload) {
             this.topic = topic;
@@ -540,9 +580,10 @@ public class KafkaMQClient implements MQClient {
         }
 
         /**
-         * \u8bb0\u5f55 Kafka \u53d1\u5e03\u5931\u8d25\u539f\u56e0\uff0c\u6210\u529f\u65f6\u8bb0\u5f55\u4e3b\u9898\u3001\u5206\u533a\u53ca\u504f\u79fb\u3002
-         * @param metadata \u4ee3\u7406\u8fd4\u56de\u7684\u53d1\u5e03\u5143\u6570\u636e
-         * @param exception \u53d1\u5e03\u5931\u8d25\u65f6\u8fd4\u56de\u7684\u5f02\u5e38
+         * 记录 Kafka 发布失败原因，成功时记录主题、分区及偏移。
+         *
+         * @param metadata  代理返回的发布元数据
+         * @param exception 发布失败时返回的异常
          */
         @Override
         public void onCompletion(RecordMetadata metadata, Exception exception) {

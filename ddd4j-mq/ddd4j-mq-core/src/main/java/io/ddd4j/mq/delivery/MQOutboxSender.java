@@ -16,6 +16,9 @@ package io.ddd4j.mq.delivery;
 
 /**
  * 将已领取 Outbox 记录发送到底层 broker 的端口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @FunctionalInterface
 public interface MQOutboxSender {

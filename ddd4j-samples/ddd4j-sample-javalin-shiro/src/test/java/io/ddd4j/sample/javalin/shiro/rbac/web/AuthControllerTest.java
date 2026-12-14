@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 鉴权 / RBAC 集成测试（Javalin + Guice + Apache Shiro，random port）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class AuthControllerTest {

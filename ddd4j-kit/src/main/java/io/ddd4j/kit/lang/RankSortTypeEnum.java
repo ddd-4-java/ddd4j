@@ -48,19 +48,26 @@ public enum RankSortTypeEnum {
      */
     NATURAL("同分非并列", 3);
 
-    /** \u5e76\u5217\u9879\u4e4b\u540e\u4e0d\u7559\u7a7a\u4f4d\u7684\u9ed8\u8ba4\u6392\u540d\u65b9\u5f0f\u3002 */
+    /**
+     * 并列项之后不留空位的默认排名方式。
+     */
     private static final RankSortTypeEnum DEFAULT_SORT_TYPE = RankSortTypeEnum.SAME_CONTINUOUS;
 
-    /** \u6392\u540d\u89c4\u5219\u7684\u663e\u793a\u540d\u79f0\u3002 */
+    /**
+     * 排名规则的显示名称。
+     */
     private final String name;
 
-    /** \u6392\u540d\u89c4\u5219\u7684\u6570\u503c\u7f16\u7801\u3002 */
+    /**
+     * 排名规则的数值编码。
+     */
     private final Integer value;
 
     /**
-     * \u6ce8\u518c\u4e00\u79cd\u6392\u540d\u89c4\u5219\u7684\u540d\u79f0\u548c\u7f16\u7801\u3002
-     * @param name \u6392\u540d\u89c4\u5219\u7684\u663e\u793a\u540d\u79f0
-     * @param value \u6392\u540d\u89c4\u5219\u7684\u6570\u503c\u7f16\u7801
+     * 注册一种排名规则的名称和编码。
+     *
+     * @param name  排名规则的显示名称
+     * @param value 排名规则的数值编码
      */
     RankSortTypeEnum(String name, Integer value) {
         this.name = name;
@@ -68,9 +75,10 @@ public enum RankSortTypeEnum {
     }
 
     /**
-     * \u6839\u636e\u6392\u5e8f\u7c7b\u578b\u540d\u79f0\u67e5\u8be2\u6570\u503c\u3002
-     * @param name \u6392\u5e8f\u7c7b\u578b\u540d\u79f0
-     * @return \u5bf9\u5e94\u6570\u503c
+     * 根据排序类型名称查询数值。
+     *
+     * @param name 排序类型名称
+     * @return 对应数值
      */
     public static Integer getValueByName(String name) {
         Map<String, Integer> map = Arrays.stream(RankSortTypeEnum.values()).collect(Collectors.toMap(RankSortTypeEnum::getName, RankSortTypeEnum::getValue));
@@ -78,9 +86,10 @@ public enum RankSortTypeEnum {
     }
 
     /**
-     * \u6839\u636e\u6392\u5e8f\u503c\u67e5\u8be2\u7c7b\u578b\u540d\u79f0\u3002
-     * @param value \u6392\u5e8f\u503c
-     * @return \u5bf9\u5e94\u540d\u79f0
+     * 根据排序值查询类型名称。
+     *
+     * @param value 排序值
+     * @return 对应名称
      */
     public static String getNameByValue(Integer value) {
         Map<Integer, String> map = Arrays.stream(RankSortTypeEnum.values()).collect(Collectors.toMap(RankSortTypeEnum::getValue, RankSortTypeEnum::getName));
@@ -88,9 +97,10 @@ public enum RankSortTypeEnum {
     }
 
     /**
-     * \u6839\u636e\u6392\u5e8f\u503c\u67e5\u8be2\u679a\u4e3e\u9879\u3002
-     * @param value \u6392\u5e8f\u503c
-     * @return \u5bf9\u5e94\u679a\u4e3e\u9879
+     * 根据排序值查询枚举项。
+     *
+     * @param value 排序值
+     * @return 对应枚举项
      */
     public static RankSortTypeEnum getEnumByValue(Integer value) {
         for (RankSortTypeEnum loop : RankSortTypeEnum.values()) {
@@ -102,25 +112,28 @@ public enum RankSortTypeEnum {
     }
 
     /**
-     * \u83b7\u53d6\u6392\u5e8f\u7c7b\u578b\u540d\u79f0\u3002
-     * @return \u6392\u5e8f\u7c7b\u578b\u540d\u79f0
+     * 获取排序类型名称。
+     *
+     * @return 排序类型名称
      */
     public String getName() {
         return name;
     }
 
     /**
-     * \u83b7\u53d6\u6392\u5e8f\u7c7b\u578b\u6570\u503c\u3002
-     * @return \u6392\u5e8f\u7c7b\u578b\u6570\u503c
+     * 获取排序类型数值。
+     *
+     * @return 排序类型数值
      */
     public Integer getValue() {
         return value;
     }
 
     /**
-     * \u6bd4\u8f83\u4e24\u4e2a\u6392\u5e8f\u7c7b\u578b\u3002
-     * @param sortType \u5f85\u6bd4\u8f83\u7684\u6392\u5e8f\u7c7b\u578b
-     * @return \u6392\u5e8f\u7c7b\u578b\u76f8\u540c\u65f6\u8fd4\u56de true
+     * 比较两个排序类型。
+     *
+     * @param sortType 待比较的排序类型
+     * @return 排序类型相同时返回 true
      */
     public boolean equals(RankSortTypeEnum sortType) {
         if (Objects.isNull(sortType)) {

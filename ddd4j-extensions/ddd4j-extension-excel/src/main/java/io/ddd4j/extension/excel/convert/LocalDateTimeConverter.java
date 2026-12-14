@@ -31,38 +31,47 @@ import java.util.Objects;
  *
  * <p>默认格式 {@code yyyy-MM-dd HH:mm:ss}。
  *
- * <!-- 样例行首 @ 会被解析为 doc 块标签，必须转义为 &#64; -->
- * <pre>
- * &#64;ExcelProperty(value = "创建时间", converter = LocalDateTimeConverter.class)
+ * <pre>{@code
+ *
+ * @ExcelProperty(value = "创建时间", converter = LocalDateTimeConverter.class)
  * private LocalDateTime createTime;
- * </pre>
+ * }</pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class LocalDateTimeConverter implements Converter<LocalDateTime> {
 
-    /** \u9ed8\u8ba4\u65e5\u671f\u65f6\u95f4\u683c\u5f0f\u3002 */
+    /**
+     * 默认日期时间格式。
+     */
     public static final String DEFAULT_PATTERN = "yyyy-MM-dd HH:mm:ss";
 
-    /** \u5355\u5143\u683c\u6587\u672c\u4e0e Java \u65f6\u95f4\u7c7b\u578b\u4e4b\u95f4\u8f6c\u6362\u4f7f\u7528\u7684\u683c\u5f0f\u5668\u3002 */
+    /**
+     * 单元格文本与 Java 时间类型之间转换使用的格式器。
+     */
     private final DateTimeFormatter formatter;
 
-    /** \u4f7f\u7528\u9ed8\u8ba4\u65e5\u671f\u65f6\u95f4\u683c\u5f0f\u521b\u5efa\u8f6c\u6362\u5668\u3002 */
+    /**
+     * 使用默认日期时间格式创建转换器。
+     */
     public LocalDateTimeConverter() {
         this(DEFAULT_PATTERN);
     }
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u65e5\u671f\u65f6\u95f4\u683c\u5f0f\u521b\u5efa\u8f6c\u6362\u5668\u3002
-     * @param pattern \u65e5\u671f\u65f6\u95f4\u683c\u5f0f
+     * 使用指定日期时间格式创建转换器。
+     *
+     * @param pattern 日期时间格式
      */
     public LocalDateTimeConverter(String pattern) {
         this.formatter = DateTimeFormatter.ofPattern(pattern);
     }
 
     /**
-     * \u58f0\u660e\u8f6c\u6362\u5668\u5904\u7406\u7684 Java \u7c7b\u578b\u3002
-     * @return LocalDateTime \u7684\u7c7b\u578b\u6807\u8bb0
+     * 声明转换器处理的 Java 类型。
+     *
+     * @return LocalDateTime 的类型标记
      */
     @Override
     public Class<?> supportJavaTypeKey() {
@@ -70,8 +79,9 @@ public class LocalDateTimeConverter implements Converter<LocalDateTime> {
     }
 
     /**
-     * \u58f0\u660e\u8f6c\u6362\u5668\u5904\u7406\u7684 Excel \u5355\u5143\u683c\u7c7b\u578b\u3002
-     * @return \u5b57\u7b26\u4e32\u578b\u5355\u5143\u683c\u7c7b\u578b
+     * 声明转换器处理的 Excel 单元格类型。
+     *
+     * @return 字符串型单元格类型
      */
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
@@ -79,11 +89,12 @@ public class LocalDateTimeConverter implements Converter<LocalDateTime> {
     }
 
     /**
-     * \u4f7f\u7528\u914d\u7f6e\u7684\u683c\u5f0f\u89e3\u6790\u65e5\u671f\u65f6\u95f4\u6587\u672c\u3002
-     * @param cellData \u5f53\u524d\u8bfb\u53d6\u7684\u6587\u672c\u5355\u5143\u683c
-     * @param contentProperty \u5f53\u524d\u5b57\u6bb5\u7684 Excel \u5217\u5143\u6570\u636e
-     * @param globalConfiguration \u5de5\u4f5c\u7c3f\u7ea7\u8f6c\u6362\u914d\u7f6e
-     * @return \u89e3\u6790\u540e\u7684\u65e5\u671f\u65f6\u95f4\uff0c\u7a7a\u5355\u5143\u683c\u8fd4\u56de\u7a7a
+     * 使用配置的格式解析日期时间文本。
+     *
+     * @param cellData            当前读取的文本单元格
+     * @param contentProperty     当前字段的 Excel 列元数据
+     * @param globalConfiguration 工作簿级转换配置
+     * @return 解析后的日期时间，空单元格返回空
      */
     @Override
     public LocalDateTime convertToJavaData(ReadCellData<?> cellData,
@@ -96,11 +107,12 @@ public class LocalDateTimeConverter implements Converter<LocalDateTime> {
     }
 
     /**
-     * \u4f7f\u7528\u914d\u7f6e\u7684\u683c\u5f0f\u5199\u51fa\u65e5\u671f\u65f6\u95f4\u6587\u672c\u3002
-     * @param value \u5f85\u5bfc\u51fa\u7684\u503c
-     * @param contentProperty \u5f53\u524d\u5b57\u6bb5\u7684 Excel \u5217\u5143\u6570\u636e
-     * @param globalConfiguration \u5de5\u4f5c\u7c3f\u7ea7\u8f6c\u6362\u914d\u7f6e
-     * @return \u5b57\u7b26\u4e32\u578b\u5199\u5165\u5355\u5143\u683c\uff0c\u7a7a\u5f15\u7528\u5199\u4e3a\u7a7a\u6587\u672c
+     * 使用配置的格式写出日期时间文本。
+     *
+     * @param value               待导出的值
+     * @param contentProperty     当前字段的 Excel 列元数据
+     * @param globalConfiguration 工作簿级转换配置
+     * @return 字符串型写入单元格，空引用写为空文本
      */
     @Override
     public WriteCellData<?> convertToExcelData(LocalDateTime value,

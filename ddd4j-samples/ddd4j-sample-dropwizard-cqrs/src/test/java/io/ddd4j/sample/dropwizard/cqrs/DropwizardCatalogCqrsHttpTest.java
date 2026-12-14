@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>application()</code>、<code>app.before()</code>、<code>expect()</code> 验证 <code>DropwizardCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class DropwizardCatalogCqrsHttpTest {
@@ -106,12 +109,23 @@ class DropwizardCatalogCqrsHttpTest {
 
     /**
      * 用同一原生服务器和独立订单号验证下单请求边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Nested
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
     class NativeOrderRequests {
+        /**
+         * 在独立端口接收原生订单请求的测试应用。
+         */
         private DropwizardTestSupport<DropwizardCqrsConfiguration> app;
 
+        /**
+         * 启动处理原生订单请求的测试服务。
+         *
+         * @throws Exception 原生订单服务启动或请求收发失败时
+         */
         @BeforeAll
         void startServer() throws Exception {
             app = application();
@@ -120,11 +134,19 @@ class DropwizardCatalogCqrsHttpTest {
                     "{\"spuName\":\"Lunch\",\"skuCode\":\"REQUEST-SKU\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}");
         }
 
+        /**
+         * 停止本次请求测试使用的服务。
+         */
         @AfterAll
         void stopServer() {
             app.after();
         }
 
+        /**
+         * 原生订单入口从当前请求获取路径和租户。
+         *
+         * @throws Exception 原生订单服务启动或请求收发失败时
+         */
         @Test
         void nativeOrderUsesRequestPathAndTenant() throws Exception {
             JsonNode order = json.readTree(expect(app, "POST", "/orders/PATH-ORDER", 201,
@@ -135,6 +157,11 @@ class DropwizardCatalogCqrsHttpTest {
             assertEquals(7, order.path("shopId").asLong());
         }
 
+        /**
+         * 原生订单入口持久化请求明细中的数量。
+         *
+         * @throws Exception 原生订单服务启动或请求收发失败时
+         */
         @Test
         void nativeOrderPersistsInlineItemQuantity() throws Exception {
             expect(app, "POST", "/orders/LINE-ORDER", 201,
@@ -145,6 +172,11 @@ class DropwizardCatalogCqrsHttpTest {
             assertEquals(3, order.at("/items/0/quantity").asLong());
         }
 
+        /**
+         * 写入前拒绝订单顶层的未声明字段。
+         *
+         * @throws Exception 原生订单服务启动或请求收发失败时
+         */
         @Test
         void nativeOrderRejectsUnknownTopLevelFieldBeforeWriting() throws Exception {
             expect(app, "POST", "/orders/BAD-ORDER", 400,
@@ -152,6 +184,11 @@ class DropwizardCatalogCqrsHttpTest {
             expect(app, "POST", "/projections/orders/BAD-ORDER", 404, "");
         }
 
+        /**
+         * 写入前拒绝订单明细中的未声明字段。
+         *
+         * @throws Exception 原生订单服务启动或请求收发失败时
+         */
         @Test
         void nativeOrderRejectsUnknownItemFieldBeforeWriting() throws Exception {
             expect(app, "POST", "/orders/BAD-ITEM", 400,

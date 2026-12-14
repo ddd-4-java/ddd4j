@@ -25,6 +25,9 @@ import java.util.stream.Collectors;
 
 /**
  * 基于精确路径和 {@code /**} 前缀模式的访问策略。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class PathWebAccessPolicy implements WebAccessPolicy {
 

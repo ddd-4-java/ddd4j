@@ -27,6 +27,7 @@ import io.ddd4j.ddd.clean.test.CleanArchitectureTest;
  * <p>运行 {@code mvn test} 时，如果 ddd4j-ddd-rules-clean 自身的代码违反规则，构建会失败。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @AnalyzeClasses(
         packages = "io.ddd4j.ddd.clean",

@@ -23,45 +23,62 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Objects;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** 启动独立 JVM 验证真实商品交易入口校验数据库配置并释放资源。 */
+/**
+ * 启动独立 JVM 验证真实商品交易入口校验数据库配置并释放资源。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class VertxCqrsApplicationMainTest {
 
-    /** 保存子进程诊断输出。 */
+    /**
+     * 保存子进程诊断输出。
+     */
     @TempDir
     Path temporaryDirectory;
 
-    /** 未提供数据库 URL 时在提供 HTTP 服务前退出。 */
+    /**
+     * 未提供数据库 URL 时在提供 HTTP 服务前退出。
+     *
+     * @throws Exception 运行示例入口或读取进程结果失败时
+     */
     @Test
     void refusesMissingJdbcUrl() throws Exception {
         assertStartupFailure(null, "缺少环境变量 CATALOG_JDBC_URL");
     }
 
-    /** 仅包含空白的 URL 与缺失配置同样失败。 */
+    /**
+     * 仅包含空白的 URL 与缺失配置同样失败。
+     *
+     * @throws Exception 运行示例入口或读取进程结果失败时
+     */
     @Test
     void refusesBlankJdbcUrl() throws Exception {
         assertStartupFailure(" ", "缺少环境变量 CATALOG_JDBC_URL");
     }
 
-    /** 非空的其他数据库 URL 必须在访问数据库前被拒绝。 */
+    /**
+     * 非空的其他数据库 URL 必须在访问数据库前被拒绝。
+     *
+     * @throws Exception 运行示例入口或读取进程结果失败时
+     */
     @Test
     void rejectsNonMysqlUrl() throws Exception {
         assertStartupFailure("jdbc:invalid:catalog", "CATALOG_JDBC_URL 必须指定专用 MySQL 数据库");
     }
 
-    /** 保留无需处理受检异常的公开 main 签名。 */
+    /**
+     * 保留无需处理受检异常的公开 main 签名。
+     *
+     * @throws NoSuchMethodException 找不到具有约定参数的主入口时
+     */
     @Test
     void keepsMainCallableWithoutHandlingCheckedExceptions() throws NoSuchMethodException {
         assertEquals(0, VertxCqrsApplication.class.getMethod("main", String[].class).getExceptionTypes().length);
@@ -69,9 +86,10 @@ class VertxCqrsApplicationMainTest {
 
     /**
      * 使用独立进程环境启动示例并验证退出原因。
-     * @param jdbcUrl 传给入口的 URL，空引用表示删除环境变量
+     *
+     * @param jdbcUrl  传给入口的 URL，空引用表示删除环境变量
      * @param expected 业务配置校验应报告的消息
-     * @throws IOException 无法启动进程或读取输出
+     * @throws IOException          无法启动进程或读取输出
      * @throws InterruptedException 等待子进程时被中断
      */
     private void assertStartupFailure(String jdbcUrl, String expected)

@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 通过 <code>commandBuses.isResolvable()</code>、<code>commandBuses.get()</code>、<code>result.getMsg()</code> 验证 <code>QuarkusCommandBusOverride</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusCommandBusOverrideTest.BusinessProfile.class)
@@ -57,6 +60,9 @@ class QuarkusCommandBusOverrideTest {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class BusinessProfile implements QuarkusTestProfile {
         /**
@@ -72,6 +78,9 @@ class QuarkusCommandBusOverrideTest {
 
     /**
      * 向测试容器注册 <code>execute()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @ApplicationScoped
     @IfBuildProperty(name = "ddd4j.test.business-command-bus", stringValue = "true")

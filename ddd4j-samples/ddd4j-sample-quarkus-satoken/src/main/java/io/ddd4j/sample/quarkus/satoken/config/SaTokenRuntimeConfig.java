@@ -18,24 +18,38 @@ import java.util.Objects;
 
 /**
  * 装配原生会话和权限，并在退出时恢复本样例仍占有的组件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class SaTokenRuntimeConfig {
 
-    /** \u88c5\u914d\u793a\u4f8b\u4e4b\u524d\u5b58\u5728\u7684\u539f\u751f\u6743\u9650\u63a5\u53e3\u3002 */
+    /**
+     * 装配示例之前存在的原生权限接口。
+     */
     private StpInterface previousPermissions;
-    /** \u7531\u5f53\u524d\u793a\u4f8b\u767b\u8bb0\u7684\u6743\u9650\u63a5\u53e3\u5b9e\u73b0\u3002 */
+    /**
+     * 由当前示例登记的权限接口实现。
+     */
     private StpInterface ownedPermissions;
-    /** \u7ec4\u4ef6\u88c5\u914d\u524d\u4fdd\u5b58\u7684\u914d\u7f6e\uff0c\u4f9b\u9000\u51fa\u65f6\u6062\u590d\u3002 */
+    /**
+     * 组件装配前保存的配置，供退出时恢复。
+     */
     private SaTokenConfig previousConfig;
-    /** \u7531\u5f53\u524d\u793a\u4f8b\u5b89\u88c5\u5e76\u5728\u9000\u51fa\u65f6\u6062\u590d\u7684 Sa-Token \u914d\u7f6e\u3002 */
+    /**
+     * 由当前示例安装并在退出时恢复的 Sa-Token 配置。
+     */
     private SaTokenConfig ownedConfig;
-    /** \u7531\u5f53\u524d\u793a\u4f8b\u767b\u8bb0\u5e76\u5173\u95ed\u7684\u4f1a\u8bdd\u6570\u636e\u8bbf\u95ee\u7ec4\u4ef6\u3002 */
+    /**
+     * 由当前示例登记并关闭的会话数据访问组件。
+     */
     private SaTokenDao ownedDao;
 
     /**
-     * \u4f9d\u6b21\u6267\u884c\u539f\u751f\u914d\u7f6e\u6062\u590d\u64cd\u4f5c\uff0c\u5e76\u4fdd\u7559\u6700\u521d\u7684\u6062\u590d\u5f02\u5e38\u3002
-     * @param restorations \u8981\u4f9d\u6b21\u6267\u884c\u7684\u8ba4\u8bc1\u7ec4\u4ef6\u6062\u590d\u52a8\u4f5c
+     * 依次执行原生配置恢复操作，并保留最初的恢复异常。
+     *
+     * @param restorations 要依次执行的认证组件恢复动作
      */
     private static void restoreComponents(Runnable... restorations) {
         Throwable failure = null;
@@ -60,8 +74,9 @@ public class SaTokenRuntimeConfig {
 
     // 1.45.0 的公开 getter 会初始化组件，按原值保存或比较可空槽位。
     /**
-     * \u8bfb\u53d6\u5df2\u5b89\u88c5\u7684\u539f\u751f\u6743\u9650\u7ec4\u4ef6\uff0c\u4fdd\u7559\u5c1a\u672a\u5b89\u88c5\u7684\u72b6\u6001\u3002
-     * @return \u5f53\u524d Sa-Token \u6743\u9650\u7ec4\u4ef6
+     * 读取已安装的原生权限组件，保留尚未安装的状态。
+     *
+     * @return 当前 Sa-Token 权限组件
      */
     private static StpInterface currentPermissions() {
         return (StpInterface) ReflectUtil.getStaticFieldValue(Objects.requireNonNull(
@@ -69,8 +84,9 @@ public class SaTokenRuntimeConfig {
     }
 
     /**
-     * \u8bfb\u53d6\u5df2\u5b89\u88c5\u7684\u539f\u751f\u4f1a\u8bdd\u5b58\u50a8\uff0c\u907f\u514d\u4e3a\u67e5\u8be2\u521b\u5efa\u9ed8\u8ba4\u5b58\u50a8\u3002
-     * @return \u5f53\u524d Sa-Token \u4f1a\u8bdd\u5b58\u50a8
+     * 读取已安装的原生会话存储，避免为查询创建默认存储。
+     *
+     * @return 当前 Sa-Token 会话存储
      */
     private static SaTokenDao currentDao() {
         return (SaTokenDao) ReflectUtil.getStaticFieldValue(Objects.requireNonNull(
@@ -78,8 +94,9 @@ public class SaTokenRuntimeConfig {
     }
 
     /**
-     * \u5728 Quarkus \u542f\u52a8\u671f\u95f4\u5b89\u88c5\u793a\u4f8b\u7684 Sa-Token \u7ec4\u4ef6\u3002
-     * @param event \u542f\u52a8\u3001\u505c\u6b62\u6216\u8bf7\u6c42\u5904\u7406\u671f\u95f4\u7684\u6846\u67b6\u4e8b\u4ef6
+     * 在 Quarkus 启动期间安装示例的 Sa-Token 组件。
+     *
+     * @param event 启动、停止或请求处理期间的框架事件
      */
     void start(@Observes @Priority(1) StartupEvent event) {
         previousPermissions = currentPermissions();
@@ -107,14 +124,17 @@ public class SaTokenRuntimeConfig {
     }
 
     /**
-     * \u5728 Quarkus \u5e94\u7528\u5173\u95ed\u65f6\u6062\u590d\u542f\u52a8\u4e4b\u524d\u7684\u539f\u751f\u7ec4\u4ef6\u3002
-     * @param event \u542f\u52a8\u3001\u505c\u6b62\u6216\u8bf7\u6c42\u5904\u7406\u671f\u95f4\u7684\u6846\u67b6\u4e8b\u4ef6
+     * 在 Quarkus 应用关闭时恢复启动之前的原生组件。
+     *
+     * @param event 启动、停止或请求处理期间的框架事件
      */
     void stop(@Observes ShutdownEvent event) {
         destroy();
     }
 
-    /** \u64a4\u9500\u793a\u4f8b\u6301\u6709\u7684 Sa-Token \u7ec4\u4ef6\u6ce8\u518c\u5e76\u6062\u590d\u539f\u72b6\u6001\u3002 */
+    /**
+     * 撤销示例持有的 Sa-Token 组件注册并恢复原状态。
+     */
     @PreDestroy
     void destroy() {
         StpInterface permissions = ownedPermissions;

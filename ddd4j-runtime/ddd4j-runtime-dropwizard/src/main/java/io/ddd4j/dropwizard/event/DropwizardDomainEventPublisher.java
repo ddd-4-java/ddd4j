@@ -28,18 +28,23 @@ import java.util.function.Consumer;
 
 /**
  * Dropwizard 显式监听器领域事件发布器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class DropwizardDomainEventPublisher implements DomainEventPublisher {
 
-    /** \u63a5\u6536\u8fd0\u884c\u65f6\u53d1\u5e03\u9886\u57df\u4e8b\u4ef6\u7684\u76d1\u542c\u56de\u8c03\u3002 */
+    /**
+     * 接收运行时发布领域事件的监听回调。
+     */
     private final List<Consumer<Object>> listeners;
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u4e8b\u4ef6\u76d1\u542c\u5668\u521b\u5efa\u53d1\u5e03\u5668\u3002
-     * @param listeners \u4e8b\u4ef6\u76d1\u542c\u5668
+     * 使用指定事件监听器创建发布器。
      *
-     * @throws NullPointerException \u76d1\u542c\u5668\u96c6\u5408\u6216\u5176\u4e2d\u4efb\u4e00\u5143\u7d20\u4e3a null
+     * @param listeners 事件监听器
+     * @throws NullPointerException 监听器集合或其中任一元素为 null
      */
     public DropwizardDomainEventPublisher(Collection<Consumer<Object>> listeners) {
         List<Consumer<Object>> copy = new ArrayList<>(Objects.requireNonNull(listeners, "listeners must not be null"));
@@ -52,7 +57,7 @@ public final class DropwizardDomainEventPublisher implements DomainEventPublishe
      *
      * <p>Dropwizard 实现调用 <code>publish((Object)event)</code>。</p>
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>  实体标识类型
      * @param event 领域事件
      */
     @Override

@@ -32,6 +32,9 @@ import java.util.function.Function;
 
 /**
  * 四表初始化和 MyBatis 事务工厂。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class CatalogDatabase {
     /**

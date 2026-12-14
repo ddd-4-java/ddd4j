@@ -27,6 +27,9 @@ import java.lang.annotation.*;
  *   <li>DDD 语义（被 ArchUnit 规则识别）</li>
  *   <li>Guice 自动注册为 Singleton（@Singleton 元注解）</li>
  * </ul>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @DDDAnnotation
 @Documented

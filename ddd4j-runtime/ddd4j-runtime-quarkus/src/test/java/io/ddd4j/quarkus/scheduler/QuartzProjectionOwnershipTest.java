@@ -16,6 +16,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 验证 <code>QuartzProjectionOwnership</code> 在 <code>removesCallback</code>、<code>stopsCallbackAndRetainsHandleForRetry</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class QuartzProjectionOwnershipTest {
 

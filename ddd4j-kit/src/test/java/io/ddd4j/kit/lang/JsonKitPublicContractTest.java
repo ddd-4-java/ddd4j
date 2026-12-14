@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 验证 Jackson 2/3 下相同的公开 JSON 转换契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JsonKitPublicContractTest {
 
@@ -86,6 +89,9 @@ class JsonKitPublicContractTest {
 
     /**
      * 用于验证 Jackson 读写普通可变 Java Bean 的样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class MutableValue {
         /**

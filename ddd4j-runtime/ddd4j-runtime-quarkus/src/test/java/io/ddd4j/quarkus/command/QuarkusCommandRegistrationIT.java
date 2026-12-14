@@ -58,11 +58,15 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 @QuarkusTest
 class QuarkusCommandRegistrationIT {
 
-    /** 保存 <code>bus</code> 对应的 <code>QuarkusCommandBus</code> 数据。 */
+    /**
+     * 保存 <code>bus</code> 对应的 <code>QuarkusCommandBus</code> 数据。
+     */
     @Inject
     QuarkusCommandBus bus;
 
-    /** 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。 */
+    /**
+     * 验证<code>result.isOk()</code>为真，<code>result.getData()</code> 包含 <code>SampleCommandHandler.HANDLED</code>。
+     */
     @Test
     void execute_已注册命令_应路由到真实Handler并返回成功() {
         R<String> result = bus.execute(new SampleCommand());
@@ -71,7 +75,9 @@ class QuarkusCommandRegistrationIT {
         assertThat(result.getData()).isEqualTo(SampleCommandHandler.HANDLED);
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>ConflictCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>ConflictCommand.class.getName()</code>。
+     */
     @Test
     void 装配期冲突_整批拒绝应传播为Bean创建失败() {
         Instance<CommandExecutor<?>> conflicting = new FixedInstance<>(java.util.Arrays.asList(
@@ -90,7 +96,9 @@ class QuarkusCommandRegistrationIT {
         assertThat(exception.getMessage()).contains(ConflictCommand.class.getName());
     }
 
-    /** 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。 */
+    /**
+     * 验证<code>exception</code>非空，<code>exception.getMessage()</code> 包含 <code>UnknownCommand.class.getName()</code>。
+     */
     @Test
     void execute_未注册命令_应抛ISE与ddd4j_core一致() {
         IllegalStateException exception = catchThrowableOfType(
@@ -100,19 +108,39 @@ class QuarkusCommandRegistrationIT {
         assertThat(exception.getMessage()).contains(UnknownCommand.class.getName());
     }
 
-    /** 为测试场景提供 <code>Command</code> 的实现。 */
+    /**
+     * 为测试场景提供 <code>Command</code> 的实现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class ConflictCommand implements Command {
     }
 
-    /** 与被测主命令一同注册以触发装配冲突的测试命令。 */
+    /**
+     * 与被测主命令一同注册以触发装配冲突的测试命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class CompanionCommand implements Command {
     }
 
-    /** \u6ca1\u6709\u6ce8\u518c\u6267\u884c\u5668\u7684\u547d\u4ee4\u6837\u672c\uff0c\u7528\u6765\u9a8c\u8bc1\u547d\u4ee4\u5206\u53d1\u8fb9\u754c\u3002 */
+    /**
+     * 没有注册执行器的命令样本，用来验证命令分发边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class UnknownCommand implements Command {
     }
 
-    /** 为测试场景提供 <code>CommandExecutor</code> 的实现。 */
+    /**
+     * 为测试场景提供 <code>CommandExecutor</code> 的实现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class ExclusiveConflictHandler implements CommandExecutor<ConflictCommand> {
 
         /**
@@ -141,6 +169,9 @@ class QuarkusCommandRegistrationIT {
      * 多类型执行器（ConflictCommand + CompanionCommand）：与
      * {@link ExclusiveConflictHandler} 在 ConflictCommand 撞型，验证后注册方
      * 被整批拒绝（CompanionCommand 一并不落库）且 ISE 自构造器传播。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 
@@ -171,10 +202,14 @@ class QuarkusCommandRegistrationIT {
      * 其余容器查询操作不支持——本 IT 只经构造器的流式收集消费它）。
      *
      * @param <T> 枚举元素类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class FixedInstance<T> implements Instance<T> {
 
-        /** 保存 <code>elements</code> 对应的 <code>List&lt;T&gt;</code> 数据。 */
+        /**
+         * 保存 <code>elements</code> 对应的 <code>List&lt;T&gt;</code> 数据。
+         */
         private final List<T> elements;
 
         /**
@@ -220,8 +255,8 @@ class QuarkusCommandRegistrationIT {
         /**
          * 执行 <code>select</code> 对应的处理。
          *
-         * @param <U> 当前操作使用的泛型类型
-         * @param subtype 传入此操作的 <code>Class&lt;U&gt;</code> 类型 <code>subtype</code>
+         * @param <U>        当前操作使用的泛型类型
+         * @param subtype    传入此操作的 <code>Class&lt;U&gt;</code> 类型 <code>subtype</code>
          * @param qualifiers 传入此操作的 <code>Annotation[]</code> 类型 <code>qualifiers</code>
          * @return 当前操作得到的 <code>Instance&lt;U&gt;</code> 结果
          */
@@ -233,8 +268,8 @@ class QuarkusCommandRegistrationIT {
         /**
          * 执行 <code>select</code> 对应的处理。
          *
-         * @param <U> 当前操作使用的泛型类型
-         * @param subtype 传入此操作的 <code>javax.enterprise.util.TypeLiteral&lt;U&gt;</code> 类型 <code>subtype</code>
+         * @param <U>        当前操作使用的泛型类型
+         * @param subtype    传入此操作的 <code>javax.enterprise.util.TypeLiteral&lt;U&gt;</code> 类型 <code>subtype</code>
          * @param qualifiers 传入此操作的 <code>Annotation[]</code> 类型 <code>qualifiers</code>
          * @return 当前操作得到的 <code>Instance&lt;U&gt;</code> 结果
          */

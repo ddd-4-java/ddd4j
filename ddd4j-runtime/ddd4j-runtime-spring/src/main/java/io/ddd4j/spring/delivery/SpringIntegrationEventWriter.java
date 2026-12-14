@@ -31,11 +31,23 @@ import java.util.Objects;
 
 /**
  * 使用 Spring 事务上下文写入 Outbox，确保业务与消息记录原子提交或回滚。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpringIntegrationEventWriter implements ReliableEventWriter {
 
+    /**
+     * 为消息或投影事务提供实体管理器的工厂。
+     */
     private final EntityManagerFactory entityManagerFactory;
+    /**
+     * 由 Spring 管理事务边界的执行模板。
+     */
     private final TransactionTemplate transactionTemplate;
+    /**
+     * 处理事件或消息头 JSON 的映射器。
+     */
     private final ObjectMapper objectMapper;
 
     /**
@@ -55,6 +67,11 @@ public final class SpringIntegrationEventWriter implements ReliableEventWriter {
 
     /**
      * 在 REQUIRED 事务中写入待投递事件；加入现有业务事务时由最外层决定提交或回滚。
+     *
+     * @param event       待登记的集成事件
+     * @param destination 消息代理的目标地址
+     * @param availableAt 消息下一次可领取的时间
+     * @return 描述待发事件写入结果的发布凭据
      */
     @Override
     public PublishResult append(IntegrationEventEnvelope event, String destination, Instant availableAt) {

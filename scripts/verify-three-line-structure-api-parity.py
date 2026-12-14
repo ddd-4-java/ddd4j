@@ -1058,7 +1058,12 @@ def validate_platform_tests_only_on_jdk8(items: list[dict],
 
 def validate_platform_test_namespace_mappings(
         mappings: list[dict], roots: list[pathlib.Path]) -> dict[str, dict]:
-    """仅接受已列明架构规则中精确的 Java EE/Jakarta EE 命名空间替换。"""
+    """仅在具名架构测试中按发行线替换依赖命名空间，规则正文必须相同。"""
+    stores = {
+        f"ddd4j-data/ddd4j-data-event-store-{name}/src/test/java/io/ddd4j/data/event/store/"
+        f"{name}/arch/Projection{prefix}ModuleIndependenceTest.java"
+        for name, prefix in (("jpa", "Jpa"), ("mybatis", "Mybatis"), ("panache", "Panache"), ("r2dbc", "R2dbc"))
+    }
     allowed = {
         "ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/"
         "io/ddd4j/helidon/projection/arch/ProjectionHelidonModuleIndependenceTest.java",
@@ -1069,7 +1074,7 @@ def validate_platform_test_namespace_mappings(
     for item in mappings:
         path = item.get("path")
         hashes = item.get("sha256ByJdk")
-        if (path not in allowed or path in validated
+        if (path not in (allowed | stores) or path in validated
                 or not isinstance(hashes, dict)
                 or set(hashes) != {"8", "17", "21"}
                 or not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value)
@@ -1083,6 +1088,19 @@ def validate_platform_test_namespace_mappings(
                     or hashlib.sha256(source.read_bytes()).hexdigest() != hashes[jdk]):
                 raise ValueError(f"stale platform test namespace mapping: {path}")
             contents.append(source.read_text(encoding="utf-8"))
+        if path in stores:
+            reference = contents[1]
+            legacy = reference
+            if path.endswith("/ProjectionPanacheModuleIndependenceTest.java"):
+                legacy = reference.replace('"jakarta.."', '"javax.."')
+                if legacy == reference:
+                    raise ValueError(f"missing Panache persistence namespace: {path}")
+            modern = reference.replace('"com.fasterxml.jackson.databind.."', '"tools.jackson.databind.."')
+            if ("@ArchTest" not in reference or modern == reference
+                    or contents[0] != legacy or contents[2] != modern):
+                raise ValueError(f"event store architecture contract differs: {path}")
+            validated[path] = item
+            continue
         quarkus = path.endswith("/CqrsQuarkusModuleIndependenceTest.java")
         if quarkus and any(
                 '"jakarta.persistence.."' not in content
@@ -1746,7 +1764,7 @@ def validate_platform_content_mappings(mappings, roots: list[pathlib.Path]) -> d
             ("ddd4j-core/src/test/java/io/ddd4j/core/cqrs/readmodel/ProjectionRunInfoValueContractTest.java",
              "ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();",
              "JsonMapper mapper = JsonMapper.builder().findAndAddModules().build();", ("3.0.x",)),
-            ("ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/projection/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
+            ("ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/arch/ProjectionJpaModuleIndependenceTest.java",
              '                            "javax..",\n', "", ("2.0.x", "3.0.x")),
             ("ddd4j-runtime/ddd4j-runtime-helidon/src/test/java/io/ddd4j/helidon/HelidonServerBootTest.java",
              "server.cdiContainer().select(RuntimeReadinessRegistry.class).get()",
@@ -1756,7 +1774,7 @@ def validate_platform_content_mappings(mappings, roots: list[pathlib.Path]) -> d
              "import org.springframework.boot.autoconfigure.domain.EntityScan;",
              "import org.springframework.boot.persistence.autoconfigure.EntityScan;",
              ("3.0.x",)),
-            ("ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/projection/panache/arch/ProjectionPanacheModuleIndependenceTest.java",
+            ("ddd4j-data/ddd4j-data-event-store-panache/src/test/java/io/ddd4j/data/event/store/panache/arch/ProjectionPanacheModuleIndependenceTest.java",
              '                            "javax..",',
              '                            "jakarta..",',
              ("2.0.x", "3.0.x")),
@@ -1874,7 +1892,9 @@ def historical_document_section_matches(path: str, roots: list[pathlib.Path], ma
 
 
 def validate_platform_test_helper_mappings(mappings, roots: list[pathlib.Path]) -> dict[str, dict]:
-    """只接受哈希固定、同模块三线 HTTP 契约方法一致的测试装配器。"""
+    """锁定测试装配器、同模块行为契约以及三条线的测试方法。"""
+    jpa_app = ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/"
+               "spring/repository/jpa/TestApp.java")
     validated = {}
     for mapping in mappings:
         path = pathlib.PurePosixPath(mapping.get("path", ""))
@@ -1885,7 +1905,7 @@ def validate_platform_test_helper_mappings(mappings, roots: list[pathlib.Path]) 
         contract_hashes = mapping.get("contractSha256")
         methods = mapping.get("testMethods")
         if (path.is_absolute() or ".." in path.parts
-                or path.name != "TestSupport.java" or "/src/test/java/" not in source
+                or (path.name != "TestSupport.java" and source != jpa_app) or "/src/test/java/" not in source
                 or source in validated or contract.is_absolute() or ".." in contract.parts
                 or contract.suffix != ".java" or "/src/test/java/" not in contract_path
                 or contract_path == source
@@ -1912,6 +1932,9 @@ def validate_platform_test_helper_mappings(mappings, roots: list[pathlib.Path]) 
                     != contract_hashes[index]):
                 raise ValueError(f"stale platform test helper mapping: {source}")
             contract_text = contract_file.read_text(encoding="utf-8")
+            if source == jpa_app and (contract != path.with_name("ProjectionPositionJpaIT.java")
+                                      or "@SpringBootTest(classes = TestApp.class)" not in contract_text):
+                raise ValueError(f"missing Spring projection test application: {source}")
             actual_methods = re.findall(r"(?m)^\s*void\s+((?:[^\W\d]|\$)[\w$]*)\s*\(",
                                         contract_text)
             if "@Test" not in contract_text or actual_methods != methods:

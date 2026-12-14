@@ -60,10 +60,13 @@ import java.math.BigDecimal;
  * <p>本查询类刻意不依赖 Lombok，更贴近 Quarkus / Jakarta 生态的"显式优于隐式"风格。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class GoodsQuery extends Query<Goods> {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -104,8 +107,9 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
-     * \u5c06\u6392\u5e8f\u8868\u8fbe\u5f0f\u89e3\u6790\u4e3a\u5546\u54c1\u67e5\u8be2\u652f\u6301\u7684\u5b57\u6bb5\u53ca\u65b9\u5411\u3002
-     * @param orderBy \u8bf7\u6c42\u4e2d\u4f20\u5165\u7684\u6392\u5e8f\u8868\u8fbe\u5f0f
+     * 将排序表达式解析为商品查询支持的字段及方向。
+     *
+     * @param orderBy 请求中传入的排序表达式
      */
     private void applyOrderBy(String orderBy) {
         String[] tokens = orderBy.trim().split("_");
@@ -132,9 +136,10 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
-     * \u6309\u65b9\u5411\u4e3a\u5546\u54c1\u67e5\u8be2\u8ffd\u52a0\u9886\u57df\u5c5e\u6027\u6392\u5e8f\u6761\u4ef6\u3002
-     * @param descending \u662f\u5426\u6309\u964d\u5e8f\u6392\u5217
-     * @param property \u5546\u54c1\u6392\u5e8f\u6240\u4f7f\u7528\u7684\u9886\u57df\u5c5e\u6027\u5f15\u7528
+     * 按方向为商品查询追加领域属性排序条件。
+     *
+     * @param descending 是否按降序排列
+     * @param property   商品排序所使用的领域属性引用
      */
     private void applyOrder(boolean descending, SFunction<Goods, ?> property) {
         if (descending) {
@@ -158,6 +163,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取商品编码。
+     *
      * @return 商品编码
      */
     public String getCode() {
@@ -165,6 +172,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置商品编码。
+     *
      * @param code 商品编码
      * @return 当前查询对象
      */
@@ -174,6 +183,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取模糊匹配的商品名称。
+     *
      * @return 模糊匹配的商品名称
      */
     public String getNameLike() {
@@ -181,6 +192,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置模糊匹配的商品名称。
+     *
      * @param nameLike 模糊匹配的商品名称
      * @return 当前查询对象
      */
@@ -190,6 +203,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取商品状态。
+     *
      * @return 商品状态
      */
     public GoodsStatus getStatus() {
@@ -197,6 +212,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置商品状态。
+     *
      * @param status 商品状态
      * @return 当前查询对象
      */
@@ -206,6 +223,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取最低价格。
+     *
      * @return 最低价格
      */
     public BigDecimal getPriceMin() {
@@ -213,6 +232,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置最低价格。
+     *
      * @param priceMin 最低价格
      * @return 当前查询对象
      */
@@ -222,6 +243,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 获取最高价格。
+     *
      * @return 最高价格
      */
     public BigDecimal getPriceMax() {
@@ -229,6 +252,8 @@ public class GoodsQuery extends Query<Goods> {
     }
 
     /**
+     * 设置最高价格。
+     *
      * @param priceMax 最高价格
      * @return 当前查询对象
      */

@@ -24,30 +24,50 @@ import java.util.Objects;
 
 /**
  * 请求上下文作用域，关闭时恢复 ThreadContext 与 MDC 的进入前状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebContextScope implements AutoCloseable {
 
-    /** \u5e38\u91cf\u503c {@code "request-id"}\u3002 */
+    /**
+     * 常量值 {@code "request-id"}。
+     */
     public static final String REQUEST_ID = "request-id";
-    /** \u5e38\u91cf\u503c {@code "trace-id"}\u3002 */
+    /**
+     * 常量值 {@code "trace-id"}。
+     */
     public static final String TRACE_ID = "trace-id";
-    /** \u5e38\u91cf\u503c {@code "client-ip"}\u3002 */
+    /**
+     * 常量值 {@code "client-ip"}。
+     */
     public static final String CLIENT_IP = "client-ip";
-    /** \u5e38\u91cf\u503c {@code "http-method"}\u3002 */
+    /**
+     * 常量值 {@code "http-method"}。
+     */
     public static final String HTTP_METHOD = "http-method";
-    /** \u5e38\u91cf\u503c {@code "http-path"}\u3002 */
+    /**
+     * 常量值 {@code "http-path"}。
+     */
     public static final String HTTP_PATH = "http-path";
 
-    /** \u7ba1\u7406\u5f53\u524d\u8bf7\u6c42\u7ed1\u5b9a\u7684\u7ebf\u7a0b\u4e0a\u4e0b\u6587\u53ca\u5176\u6062\u590d\u52a8\u4f5c\u3002 */
+    /**
+     * 管理当前请求绑定的线程上下文及其恢复动作。
+     */
     private final ThreadContext.Scope threadScope;
-    /** \u8fdb\u5165\u8bf7\u6c42\u4f5c\u7528\u57df\u524d\u4fdd\u5b58\u7684 SLF4J MDC \u503c\u3002 */
+    /**
+     * 进入请求作用域前保存的 SLF4J MDC 值。
+     */
     private final Map<String, String> previousMdc;
-    /** \u5f53\u524d\u5b9e\u4f8b\u662f\u5426\u5df2\u5173\u95ed\u3002 */
+    /**
+     * 当前实例是否已关闭。
+     */
     private boolean closed;
 
     /**
-     * \u4fdd\u5b58\u539f\u7ebf\u7a0b\u72b6\u6001\u5e76\u4e3a\u5f53\u524d\u8bf7\u6c42\u5f00\u542f\u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 保存原线程状态并为当前请求开启上下文作用域。
+     *
+     * @param context 当前框架调用所携带的请求上下文
      */
     private WebContextScope(WebRequestContext context) {
         WebRequestContext requestContext = Objects.requireNonNull(context, "context must not be null");
@@ -59,9 +79,10 @@ public final class WebContextScope implements AutoCloseable {
     }
 
     /**
-     * \u5c06\u8bf7\u6c42\u4e0a\u4e0b\u6587\u7ed1\u5b9a\u5230\u5f53\u524d\u7ebf\u7a0b\uff0c\u5e76\u8fd4\u56de\u53ef\u5173\u95ed\u4f5c\u7528\u57df\u3002
-     * @param context \u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @return \u53ef\u5173\u95ed\u7684\u8bf7\u6c42\u4f5c\u7528\u57df
+     * 将请求上下文绑定到当前线程，并返回可关闭作用域。
+     *
+     * @param context 请求上下文
+     * @return 可关闭的请求作用域
      */
     public static WebContextScope open(WebRequestContext context) {
         return new WebContextScope(context);
@@ -87,8 +108,9 @@ public final class WebContextScope implements AutoCloseable {
     }
 
     /**
-     * \u5c06\u8bf7\u6c42\u8eab\u4efd\u3001\u8ddf\u8e2a\u4fe1\u606f\u53ca\u7f51\u7edc\u5143\u6570\u636e\u7ed1\u5b9a\u5230\u5f53\u524d\u7ebf\u7a0b\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 将请求身份、跟踪信息及网络元数据绑定到当前线程。
+     *
+     * @param context 当前框架调用所携带的请求上下文
      */
     private void bind(WebRequestContext context) {
         ThreadContext.put(REQUEST_ID, context.requestId());

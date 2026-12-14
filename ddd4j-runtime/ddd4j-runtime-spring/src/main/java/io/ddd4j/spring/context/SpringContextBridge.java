@@ -1,10 +1,11 @@
 /*
- * Copyright (c) 2024-2026 ddd4j project. All rights reserved.
+ * Copyright 2017-2026 the original author redacted-legacy-family.
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -20,10 +21,10 @@ import io.ddd4j.core.context.SpiRegistrationScope;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
-import io.ddd4j.spring.i18n.SpringI18nProvider;
-import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.Subject;
+import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.spring.i18n.SpringI18nProvider;
 import io.ddd4j.spring.subject.SpringSubjectProvider;
 import io.ddd4j.spring.subject.SpringSubjectRegistration;
 import lombok.extern.slf4j.Slf4j;
@@ -74,17 +75,23 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
      * 命令总线提供者
      */
     private final ObjectProvider<CommandBus> commandBusProvider;
-    /** \u7ba1\u7406\u5f53\u524d\u793a\u4f8b\u6216\u6d4b\u8bd5\u6240\u62e5\u6709\u7684 SPI \u6ce8\u518c\u8d44\u6e90\u3002 */
-    private SpiRegistrationScope registrationScope;
+    /**
+     * 当前 Spring 上下文持有的主体注册句柄。
+     */
     private final SpringSubjectRegistration subjectRegistration = new SpringSubjectRegistration();
+    /**
+     * 管理当前示例或测试所拥有的 SPI 注册资源。
+     */
+    private SpiRegistrationScope registrationScope;
 
     /**
-     * \u521b\u5efa Spring \u670d\u52a1\u5230\u6846\u67b6\u4e0a\u4e0b\u6587\u7684\u6865\u63a5\u5668\u3002
-     * @param domainEventPublisherProvider \u9886\u57df\u4e8b\u4ef6\u53d1\u5e03\u5668\u63d0\u4f9b\u8005
-     * @param subjectProviderProvider \u4e3b\u4f53\u63d0\u4f9b\u8005
-     * @param subjectDataProviderProvider \u4e3b\u4f53\u6570\u636e\u63d0\u4f9b\u8005
-     * @param i18nProviderProvider \u56fd\u9645\u5316\u63d0\u4f9b\u8005
-     * @param commandBusProvider \u547d\u4ee4\u603b\u7ebf\u63d0\u4f9b\u8005
+     * 创建 Spring 服务到框架上下文的桥接器。
+     *
+     * @param domainEventPublisherProvider 领域事件发布器提供者
+     * @param subjectProviderProvider      主体提供者
+     * @param subjectDataProviderProvider  主体数据提供者
+     * @param i18nProviderProvider         国际化提供者
+     * @param commandBusProvider           命令总线提供者
      */
     public SpringContextBridge(
             ObjectProvider<DomainEventPublisher> domainEventPublisherProvider,
@@ -100,8 +107,9 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
     }
 
     /**
-     * \u5728 Spring \u5237\u65b0\u5b8c\u6210\u65f6\u628a\u5f53\u524d\u5e94\u7528\u670d\u52a1\u63a5\u5165 DDD4J \u5171\u4eab\u4e0a\u4e0b\u6587\u3002
-     * @param event \u5f53\u524d\u6846\u67b6\u751f\u547d\u5468\u671f\u6216\u5bb9\u5668\u542f\u52a8\u4e8b\u4ef6
+     * 在 Spring 刷新完成时把当前应用服务接入 DDD4J 共享上下文。
+     *
+     * @param event 当前框架生命周期或容器启动事件
      */
     @Override
     public synchronized void onApplicationEvent(ContextRefreshedEvent event) {
@@ -140,7 +148,9 @@ public class SpringContextBridge implements ApplicationListener<ContextRefreshed
         log.info("Spring ddd4j SPI services initialized");
     }
 
-    /** \u5728 Bean \u9500\u6bc1\u65f6\u64a4\u9500\u5f53\u524d\u6865\u63a5\u62e5\u6709\u7684\u8fd0\u884c\u65f6\u6ce8\u518c\u3002 */
+    /**
+     * 在 Bean 销毁时撤销当前桥接拥有的运行时注册。
+     */
     @Override
     public synchronized void destroy() {
         if (Objects.nonNull(registrationScope)) {

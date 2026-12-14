@@ -9,10 +9,17 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>create.setCode()</code>\u3001<code>create.setName()</code>\u3001<code>create.setPrice()</code> \u9a8c\u8bc1 <code>PlainJavalinDtoContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>create.setCode()</code>、<code>create.setName()</code>、<code>create.setPrice()</code> 验证 <code>PlainJavalinDtoContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class PlainJavalinDtoContractTest {
 
-    /** \u9a8c\u8bc1<code>create.code()</code> \u7b49\u4e8e <code>create.getCode()</code>\uff0c<code>create.name()</code> \u7b49\u4e8e <code>create.getName()</code>\uff0c<code>update.toString().contains("UpdateGoodsRequest(")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>create.code()</code> 等于 <code>create.getCode()</code>，<code>create.name()</code> 等于 <code>create.getName()</code>，<code>update.toString().contains("UpdateGoodsRequest(")</code>为真。
+     */
     @Test
     void goodsRequestsSupportBeanAndComponentAccess() {
         CreateGoodsRequest create = new CreateGoodsRequest();

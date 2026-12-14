@@ -23,26 +23,29 @@ import java.util.Map;
 /**
  * Spring HTTP Servlet 请求扩展点。
  *
- * <p>从 io.github.redacted-legacy-family:pf4j-extension 迁入至 ddd4j-web-webmvc 模块，
+ * <p>本扩展点位于 ddd4j-web-webmvc 模块，
  * 因为它强依赖 Spring {@link RequestEntity}，属于 Spring Web 适配层职责。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface SpringServletRequestExtensionPoint extends ExtensionPoint {
 
     /**
-     * \u5305\u88c5\u5916\u90e8\u8bf7\u6c42\u3002
-     * @param request HTTP \u8bf7\u6c42
-     * @param realParams \u539f\u59cb\u8bf7\u6c42\u53c2\u6570
-     * @return \u5305\u88c5\u540e\u7684\u8bf7\u6c42
+     * 包装外部请求。
+     *
+     * @param request    HTTP 请求
+     * @param realParams 原始请求参数
+     * @return 包装后的请求
      */
     String wrap(HttpServletRequest request, Map<String, Object> realParams);
 
     /**
-     * \u5305\u88c5\u5916\u90e8\u8bf7\u6c42\u3002
-     * @param requestEntity \u8bf7\u6c42\u5b9e\u4f53
-     * @param <T> \u8bf7\u6c42\u4f53\u7c7b\u578b
-     * @return \u5305\u88c5\u540e\u7684\u8bf7\u6c42
+     * 包装外部请求。
+     *
+     * @param requestEntity 请求实体
+     * @param <T>           请求体类型
+     * @return 包装后的请求
      */
     <T> RequestEntity<T> wrap(RequestEntity<T> requestEntity);
 

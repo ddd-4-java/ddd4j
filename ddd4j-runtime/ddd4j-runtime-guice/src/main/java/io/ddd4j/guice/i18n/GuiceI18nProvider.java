@@ -35,7 +35,7 @@ public class GuiceI18nProvider implements I18nProvider {
     /**
      * 使用请求语言读取资源并按同一语言格式化 printf 参数；后台调用使用 JVM 默认语言。
      *
-     * @param key 消息 key
+     * @param key  消息 key
      * @param args 格式化参数
      * @return 本地化消息，资源缺失时原样返回消息键
      */

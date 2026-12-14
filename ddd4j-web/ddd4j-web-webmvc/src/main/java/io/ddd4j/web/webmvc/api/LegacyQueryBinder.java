@@ -36,12 +36,24 @@ import java.util.Set;
  *
  * <p>绑定器只接受接口允许的属性。分组 OR 由业务代码根据请求构造，HTTP 参数不能直接传入
  * 任意条件组、原生 SQL 或 JSON 表达式。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class LegacyQueryBinder {
 
+    /**
+     * 由查询绑定器单独处理的控制参数。
+     */
     private static final Set<String> QUERY_CONTROL_FIELDS = ImmutableSet.of("current", "size", "fills");
+    /**
+     * 旧请求中明确禁止直接绑定的查询选项。
+     */
     private static final Set<String> UNSUPPORTED_FIELDS = ImmutableSet.of(
             "select", "groupBy", "having", "ors", "keyword", "fields");
+    /**
+     * 旧版查询参数通过静态入口绑定。
+     */
     private LegacyQueryBinder() {
     }
 
@@ -96,6 +108,12 @@ public final class LegacyQueryBinder {
 
     /**
      * 将单个旧属性后缀转换为一个 ORM 无关条件。
+     *
+     * @param query             业务查询对象
+     * @param modelType         允许请求引用的领域模型类型
+     * @param key               带条件后缀的请求字段名
+     * @param value             待处理的字段值
+     * @param allowedProperties 可用于条件和排序的属性白名单
      */
     private static void bindCondition(Query<?> query, Class<? extends AggregateRoot<?>> modelType,
                                       String key, Object value, Set<String> allowedProperties) {
@@ -108,6 +126,11 @@ public final class LegacyQueryBinder {
 
     /**
      * 解析旧排序字符串，字段仍须通过同一个白名单。
+     *
+     * @param query             业务查询对象
+     * @param modelType         允许请求引用的领域模型类型
+     * @param value             待处理的字段值
+     * @param allowedProperties 可用于条件和排序的属性白名单
      */
     private static void bindOrderBys(Query<?> query, Class<? extends AggregateRoot<?>> modelType,
                                      Object value, Set<String> allowedProperties) {
@@ -123,6 +146,9 @@ public final class LegacyQueryBinder {
 
     /**
      * 校验领域属性，未知字段直接失败。
+     *
+     * @param property          待校验的领域属性名
+     * @param allowedProperties 可用于条件和排序的属性白名单
      */
     private static void requireAllowed(String property, Set<String> allowedProperties) {
         if (!allowedProperties.contains(property)) {
@@ -132,6 +158,9 @@ public final class LegacyQueryBinder {
 
     /**
      * 只暴露 JavaBean 属性作为默认白名单，不暴露聚合内部事件集合等字段。
+     *
+     * @param modelType 待提取属性名的领域模型
+     * @return 可作为请求筛选和排序字段的属性名集合
      */
     private static Set<String> beanProperties(Class<?> modelType) {
         try {

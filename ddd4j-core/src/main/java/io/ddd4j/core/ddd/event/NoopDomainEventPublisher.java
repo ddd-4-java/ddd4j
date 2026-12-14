@@ -30,6 +30,7 @@ import java.util.Collection;
  * Noop 系列默认实现。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class NoopDomainEventPublisher implements DomainEventPublisher {
 
@@ -41,7 +42,7 @@ public class NoopDomainEventPublisher implements DomainEventPublisher {
     /**
      * 接收<code>publish</code>回调，当前实现无需在此步骤更新状态。
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>  实体标识类型
      * @param event 领域事件
      */
     @Override
@@ -52,7 +53,7 @@ public class NoopDomainEventPublisher implements DomainEventPublisher {
     /**
      * 接收<code>publishAll</code>回调，当前实现无需在此步骤更新状态。
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>   实体标识类型
      * @param events 领域事件集合
      */
     @Override

@@ -11,6 +11,9 @@ import java.util.List;
 
 /**
  * Helidon 商品交易 HTTP 入口，接入示例的命令总线及订单投影。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/orders/catalog")
 public class CatalogTradeResource extends CatalogCqrsResource {

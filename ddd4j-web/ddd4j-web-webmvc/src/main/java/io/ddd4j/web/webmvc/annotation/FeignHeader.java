@@ -23,6 +23,7 @@ import java.lang.annotation.*;
  * 优先于读取请web请求头 租户、系统id;如果请求头没有；根据配置开启自动从 TenantContextHolder 填充租户ID
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Target(ElementType.METHOD)
 @Documented
@@ -33,14 +34,16 @@ public @interface FeignHeader {
     /**
      * 是否自动从上下文 TenantContextHolder 读取系统id sysem-id；
      * 如果方法入参已经传递了；该方法也会覆盖入参请求头
-     * @return 条件成立（或操作成功）返回 true，否则返回 false
+     *
+     * @return 是否自动填充系统标识
      */
     boolean autoFillSystemId() default true;
 
     /**
      * 是否自动从上下文 TenantContextHolder 读取系统tenant-id;
      * 如果方法入参已经传递了；该方法也会覆盖入参请求头
-     * @return 条件成立（或操作成功）返回 true，否则返回 false
+     *
+     * @return 是否自动填充租户标识
      */
     boolean autoFillTenantId() default true;
 
@@ -51,7 +54,8 @@ public @interface FeignHeader {
      * "client-type", "own-language"};
      * <p>
      * 当同一个认证体系的时候 可以开启；比如： mall-admin 调用 upms 的时候
-     * @return 条件成立（或操作成功）返回 true，否则返回 false
+     *
+     * @return 是否读取 Web 请求头
      */
     boolean useWebRequestHeader() default false;
 }

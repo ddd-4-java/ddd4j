@@ -17,8 +17,9 @@ package io.ddd4j.data.jpa;
 import io.ddd4j.core.cqrs.query.LambdaCondition;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import io.ddd4j.data.jpa.repository.JpaAggregateRepository;
+import io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl;
 import io.ddd4j.kit.lang.MappingKit;
 import javax.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -31,9 +32,13 @@ import static org.mockito.Mockito.mock;
  * {@link JpaAggregateRepository} 属性空间翻译契约测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaAggregateRepositoryTest {
 
+    /**
+     * 注册模型、查询和行对象后可从查询对象直接定位仓储。
+     */
     @Test
     void registersModelQueryAndRowForRichQueries() {
         TestRepository repository = new TestRepository(mock(EntityManager.class));
@@ -94,8 +99,11 @@ class JpaAggregateRepositoryTest {
 
     /**
      * 实现 <code>JpaAggregateRepository</code>，供测试调用 <code>property()</code>、<code>persistenceProperty()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    static final class TestRepository extends JpaAggregateRepository<Order, OrderPO, OrderQuery, String> {
+    static final class TestRepository extends BaseRepositoryImpl<Order, OrderPO, OrderQuery, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
@@ -135,12 +143,18 @@ class JpaAggregateRepositoryTest {
 
     /**
      * 订单测试查询对象，供构造仓储检索条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderQuery extends Query<Order> {
     }
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
 
@@ -175,6 +189,9 @@ class JpaAggregateRepositoryTest {
 
     /**
      * 持久化层使用的订单测试数据模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderPO {
 
@@ -195,6 +212,9 @@ class JpaAggregateRepositoryTest {
 
     /**
      * 将 <code>orderStatus</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OtherOrderPO {
 

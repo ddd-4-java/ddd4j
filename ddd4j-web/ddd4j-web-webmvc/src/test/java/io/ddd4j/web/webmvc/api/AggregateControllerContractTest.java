@@ -39,16 +39,34 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 固定旧通用 CRUD 端点的写入语义，避免以统一 save 模糊 update、upsert 与批量边界。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AggregateControllerContractTest implements AggregateController {
 
+    /**
+     * 旧版控制器定位测试聚合的注册名称。
+     */
     private static final String MODEL = "legacy-contract";
 
+    /**
+     * 用于核对控制器委托路径和调用次数的测试仓储。
+     */
     private Repository<LegacyAggregate, Serializable> repository;
 
+    /**
+     * 使用显式泛型解析当前请求仓储的聚合控制器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class TypedController extends CRUDController<LegacyAggregate, LegacyQuery> {
     }
 
+    /**
+     * 类型化控制器在每次请求的作用域内重新定位仓储。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void typedControllerMustResolveRepositoryInEachRequestScope() {
@@ -64,6 +82,9 @@ class AggregateControllerContractTest implements AggregateController {
         verify(repository, never()).findById("second");
     }
 
+    /**
+     * 类型化控制器更新时禁止新增不存在的记录。
+     */
     @Test
     void typedControllerMustUseUpdateOnly() {
         val aggregate = new LegacyAggregate();
@@ -72,6 +93,9 @@ class AggregateControllerContractTest implements AggregateController {
         verify(repository, never()).save(any());
     }
 
+    /**
+     * 类型化控制器一次委托批量操作并保留基础仓储支持。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void typedControllerUsesOneBatchAndKeepsBasicRepositorySupport() {
@@ -88,6 +112,9 @@ class AggregateControllerContractTest implements AggregateController {
         models.forEach(model -> verify(repository).save(model));
     }
 
+    /**
+     * 将测试聚合及其仓储绑定到当前查询作用域。
+     */
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
@@ -97,12 +124,18 @@ class AggregateControllerContractTest implements AggregateController {
         RepositoryRegistry.register(LegacyAggregate.class, LegacyQuery.class, repository);
     }
 
+    /**
+     * 清除控制器测试登记的仓储和类型映射。
+     */
     @AfterEach
     void tearDown() {
         RepositoryRegistry.unregister(LegacyAggregate.class);
         RepositoryRegistry.unregisterQuery(LegacyQuery.class);
     }
 
+    /**
+     * 更新入口只修改已有记录，缺失时不执行新增。
+     */
     @Test
     void updateMustUseUpdateOnlyInsteadOfUpsert() {
         update(MODEL, ImmutableMap.of("id", "order-1"));
@@ -111,6 +144,9 @@ class AggregateControllerContractTest implements AggregateController {
         verify(repository, never()).save(any(LegacyAggregate.class));
     }
 
+    /**
+     * 保存入口显式委托新增或更新操作。
+     */
     @Test
     void saveMustUseExplicitUpsert() {
         save(MODEL, ImmutableMap.of("id", "order-1"));
@@ -119,6 +155,9 @@ class AggregateControllerContractTest implements AggregateController {
         verify(repository, never()).save(any(LegacyAggregate.class));
     }
 
+    /**
+     * 批量保存只调用批量接口，避免逐条保存。
+     */
     @Test
     void saveBatchMustUseBatchPortInsteadOfIndividualSaves() {
         saveBatch(MODEL, ImmutableList.of(ImmutableMap.of("id", "order-1"), ImmutableMap.of("id", "order-2")));
@@ -127,6 +166,9 @@ class AggregateControllerContractTest implements AggregateController {
         verify(repository, never()).save(any(LegacyAggregate.class));
     }
 
+    /**
+     * 批量更新委托批量更新接口，避免逐条保存。
+     */
     @Test
     void updateBatchMustUseBatchUpdatePortInsteadOfIndividualSaves() {
         updateBatch(MODEL, ImmutableList.of(ImmutableMap.of("id", "order-1"), ImmutableMap.of("id", "order-2")));
@@ -137,19 +179,40 @@ class AggregateControllerContractTest implements AggregateController {
 
     /**
      * 测试用聚合，包含 Map 绑定所需的 JavaBean 属性。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class LegacyAggregate extends AggregateRoot<String> {
+        /**
+         * 当前测试记录的标识。
+         */
         private String id;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public String id() {
             return id;
         }
 
+        /**
+         * 读取记录的主键。
+         *
+         * @return 当前记录标识
+         */
         public String getId() {
             return id;
         }
 
+        /**
+         * 为测试聚合指定标识。
+         *
+         * @param id 当前用例使用的记录标识
+         */
         public void setId(String id) {
             this.id = id;
         }
@@ -157,6 +220,9 @@ class AggregateControllerContractTest implements AggregateController {
 
     /**
      * 测试用查询类型，验证模型到查询的注册关系。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class LegacyQuery extends Query<LegacyAggregate> {
     }

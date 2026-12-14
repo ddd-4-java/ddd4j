@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 与 core Producer 写入的 header key 对齐。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class KafkaMessageAcknowledgment implements Acknowledgment {
 

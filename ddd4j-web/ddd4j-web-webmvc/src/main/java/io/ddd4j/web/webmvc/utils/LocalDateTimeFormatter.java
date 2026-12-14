@@ -25,6 +25,7 @@ import java.util.Locale;
  * <p>用于 Spring MVC 参数绑定中 {@link LocalDateTime} 类型的字符串解析与打印。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class LocalDateTimeFormatter implements Formatter<LocalDateTime> {
     /**
@@ -42,10 +43,11 @@ public class LocalDateTimeFormatter implements Formatter<LocalDateTime> {
     }
 
     /**
-     * \u6309\u5f53\u524d Spring \u914d\u7f6e\u89e3\u6790\u65e5\u671f\u65f6\u95f4\u6587\u672c\u3002
-     * @param text \u5f85\u89e3\u6790\u7684\u65e5\u671f\u6216\u65f6\u95f4\u6587\u672c
-     * @param locale \u5f53\u524d\u683c\u5f0f\u5316\u8bf7\u6c42\u7684 Locale
-     * @return \u89e3\u6790\u540e\u7684\u672c\u5730\u65e5\u671f\u65f6\u95f4
+     * 按当前 Spring 配置解析日期时间文本。
+     *
+     * @param text   待解析的日期或时间文本
+     * @param locale 当前格式化请求的 Locale
+     * @return 解析后的本地日期时间
      */
     @Override
     public LocalDateTime parse(String text, Locale locale) {
@@ -53,10 +55,11 @@ public class LocalDateTimeFormatter implements Formatter<LocalDateTime> {
     }
 
     /**
-     * \u6309\u5f53\u524d Spring \u914d\u7f6e\u683c\u5f0f\u5316\u65e5\u671f\u65f6\u95f4\u3002
-     * @param object \u5f85\u5199\u5165\u6216\u683c\u5f0f\u5316\u7684 Java \u5bf9\u8c61
-     * @param locale \u5f53\u524d\u683c\u5f0f\u5316\u8bf7\u6c42\u7684 Locale
-     * @return \u683c\u5f0f\u5316\u540e\u7684\u65e5\u671f\u65f6\u95f4\u5b57\u7b26\u4e32
+     * 按当前 Spring 配置格式化日期时间。
+     *
+     * @param object 待写入或格式化的 Java 对象
+     * @param locale 当前格式化请求的 Locale
+     * @return 格式化后的日期时间字符串
      */
     @Override
     public String print(LocalDateTime object, Locale locale) {

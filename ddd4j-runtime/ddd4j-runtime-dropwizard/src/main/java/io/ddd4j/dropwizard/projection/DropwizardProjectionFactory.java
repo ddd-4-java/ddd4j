@@ -34,20 +34,34 @@ import java.util.Objects;
  * 在 Bundle 配置期校验持久投影并冻结视图集合，延迟到取得 Environment 后再创建运行器。
  *
  * @param <E> 事件类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DropwizardProjectionFactory<E> {
+    /**
+     * 保存投影消费位置的仓储。
+     */
     private final ProjectionPositionRepository repository;
+    /**
+     * 从检查点开始读取事件批次的组件。
+     */
     private final EventChunkReader<E> reader;
+    /**
+     * 接收投影事件的视图集合。
+     */
     private final List<ProjectionView<?>> views;
+    /**
+     * 触发投影任务的调度器。
+     */
     private final ViewScheduler scheduler;
 
     /**
      * 保存当前应用的投影装配参数，此时不创建线程或注册全局服务。
      *
      * @param repository 持久位置仓储
-     * @param reader 真实事件来源
-     * @param views 应用视图
-     * @param scheduler 应用借出的调度器，缺省时由管理器创建并负责关闭
+     * @param reader     真实事件来源
+     * @param views      应用视图
+     * @param scheduler  应用借出的调度器，缺省时由管理器创建并负责关闭
      */
     public DropwizardProjectionFactory(ProjectionPositionRepository repository, EventChunkReader<E> reader,
                                        Collection<? extends ProjectionView<E>> views, ViewScheduler scheduler) {

@@ -37,6 +37,7 @@ import java.util.Objects;
  * 这里用最简化的方式演示 SPI 接口的契约与 CDI 注入流程。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.arc.properties.IfBuildProperty(name = "sample.goods.standalone", stringValue = "true")
 @ApplicationScoped
@@ -48,7 +49,7 @@ public class NoOpDomainEventPublisher implements DomainEventPublisher {
      *
      * <p>此实现调用 <code>event.getClass().getSimpleName()</code>。</p>
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>  实体标识类型
      * @param event 领域事件
      */
     @Override
@@ -62,7 +63,7 @@ public class NoOpDomainEventPublisher implements DomainEventPublisher {
     /**
      * 发布传入的领域事件序列。
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>   实体标识类型
      * @param events 领域事件集合
      */
     @Override

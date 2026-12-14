@@ -28,12 +28,21 @@ import java.util.Objects;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** \u9a8c\u8bc1\u5185\u5b58\u4e3b\u4f53\u767b\u5f55\u6210\u529f\u4e0e\u5931\u8d25\u65f6\u53d1\u5e03\u7684\u8ba4\u8bc1\u4e8b\u4ef6\u53ca\u5f53\u524d\u4e3b\u4f53\u3002 */
+/**
+ * 验证内存主体登录成功与失败时发布的认证事件及当前主体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class InMemorySubjectAuthEventContractTest {
 
-    /** \u5f53\u524d\u6d4b\u8bd5\u671f\u95f4\u6536\u96c6\u7684\u9886\u57df\u4e8b\u4ef6\uff0c\u4f9b\u65ad\u8a00\u6bd4\u8f83\u53d1\u5e03\u5185\u5bb9\u6216\u987a\u5e8f\u3002 */
+    /**
+     * 当前测试期间收集的领域事件，供断言比较发布内容或顺序。
+     */
     private final List<Object> events = new ArrayList<>();
-    /** \u5f53\u524d\u7528\u4f8b\u4e2d\u8d1f\u8d23\u5185\u5b58\u767b\u5f55\u548c\u53d1\u5e03\u8ba4\u8bc1\u4e8b\u4ef6\u7684\u4e3b\u4f53\u3002 */
+    /**
+     * 当前用例中负责内存登录和发布认证事件的主体。
+     */
     private InMemorySubject subject;
 
     /**
@@ -47,7 +56,9 @@ class InMemorySubjectAuthEventContractTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\uff0c<code>events.get(0)</code> \u7684\u7c7b\u578b\u4e3a <code>AuthSucceededEvent.class</code>\uff0c<code>current</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>event.principal()</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>1</code>，<code>events.get(0)</code> 的类型为 <code>AuthSucceededEvent.class</code>，<code>current</code> 指向同一实例 <code>event.principal()</code>。
+     */
     @Test
     void loginSuccessPublishesCurrentPrincipalAndToken() {
         subject = new InMemorySubject(events::add);
@@ -67,7 +78,9 @@ class InMemorySubjectAuthEventContractTest {
         assertThat(current).isSameAs(event.principal());
     }
 
-    /** \u9a8c\u8bc1<code>subject.login(request)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\uff0c<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\uff0c<code>subject.isAuthenticated()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>subject.login(request)</code> 抛出 <code>IllegalArgumentException.class</code>，<code>events</code> 的大小为 <code>1</code>，<code>subject.isAuthenticated()</code>为假。
+     */
     @Test
     void invalidLoginPublishesFailureAndKeepsSubjectAnonymous() {
         subject = new InMemorySubject(events::add);

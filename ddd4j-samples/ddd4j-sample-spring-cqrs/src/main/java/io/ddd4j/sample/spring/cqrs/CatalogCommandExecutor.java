@@ -15,6 +15,9 @@ import java.util.Set;
 
 /**
  * 将共用商品交易命令处理器注册到示例运行框架的命令总线。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Component
 public class CatalogCommandExecutor implements CommandExecutor<Command> {

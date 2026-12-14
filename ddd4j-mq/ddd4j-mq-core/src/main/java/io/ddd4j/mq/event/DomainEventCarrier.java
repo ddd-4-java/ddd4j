@@ -25,12 +25,12 @@ import lombok.Getter;
  * 作为 {@code payload} 字段附在本 MQ 事件上发送到 MQ Broker。
  * 消费端收到后通过 {@link #payload} 反序列化还原为具体的领域事件子类。
  *
- * <h3>消息结构</h3>
+ * <p><b>消息结构</b></p>
  * <ul>
- *   <li>{@link #topic}：事件类型名称（如 {@code "OrderCreatedEvent"}）</li>
- *   <li>{@link #tag}：固定 {@code "domain-event"}</li>
- *   <li>{@link #domainEventType}：领域事件完全限定类名，消费端据此反序列化</li>
- *   <li>{@link #payload}：领域事件 JSON 序列化结果</li>
+ *   <li>{@code getTopic()}：事件类型名称（如 {@code "OrderCreatedEvent"}）</li>
+ *   <li>{@code getTag()}：固定 {@code "domain-event"}</li>
+ *   <li>{@code getDomainEventType()}：领域事件完全限定类名，消费端据此反序列化</li>
+ *   <li>{@code getPayload()}：领域事件 JSON 序列化结果</li>
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
@@ -39,7 +39,9 @@ import lombok.Getter;
 @Getter
 public class DomainEventCarrier extends MQEvent {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**

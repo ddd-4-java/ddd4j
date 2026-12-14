@@ -41,6 +41,7 @@ import java.util.*;
  * <p>{@link SubjectDataProvider} 从 RBAC 仓储实时聚合用户角色/权限，用于 Shiro 注解校验。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class RbacConfig {

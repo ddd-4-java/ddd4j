@@ -36,6 +36,9 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * 基于 MySQL 的商品交易示例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class VertxOrderApplication {
@@ -137,6 +140,8 @@ public final class VertxOrderApplication {
     }
 
     /**
+     * 获取实际监听端口。
+     *
      * @return 实际监听端口
      */
     public int port() {

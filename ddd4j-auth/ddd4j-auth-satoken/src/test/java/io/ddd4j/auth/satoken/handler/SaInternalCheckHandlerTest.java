@@ -27,32 +27,36 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@link SaInternalCheckHandler} tests.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaInternalCheckHandlerTest {
 
     /**
-     * \u901a\u8fc7 <code>method()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param methodName \u4f20\u7ed9 <code>method()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>method(methodName).getAnnotation(SaInternalCheck.class)</code>
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 通过 <code>method()</code> 取得当前测试需要的结果。
+     *
+     * @param methodName 传给 <code>method()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>method(methodName).getAnnotation(SaInternalCheck.class)</code>
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     private static SaInternalCheck annotation(String methodName) throws NoSuchMethodException {
         return method(methodName).getAnnotation(SaInternalCheck.class);
     }
 
     /**
-     * \u901a\u8fc7 <code>Fixture.class.getDeclaredMethod()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param methodName \u4f20\u7ed9 <code>Fixture.class.getDeclaredMethod()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Fixture.class.getDeclaredMethod(methodName)</code>
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 通过 <code>Fixture.class.getDeclaredMethod()</code> 取得当前测试需要的结果。
+     *
+     * @param methodName 传给 <code>Fixture.class.getDeclaredMethod()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>Fixture.class.getDeclaredMethod(methodName)</code>
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     private static AnnotatedElement method(String methodName) throws NoSuchMethodException {
         return Fixture.class.getDeclaredMethod(methodName);
     }
 
     /**
-     * \u9a8c\u8bc1<code>handler.checkMethod(annotation, method("internalEndpoint"))</code> \u629b\u51fa <code>SaTokenException.class</code>\uff0c<code>ex.getMessage()</code> \u7b49\u4e8e <code>"Missing internal API key"</code>\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>handler.checkMethod(annotation, method("internalEndpoint"))</code> 抛出 <code>SaTokenException.class</code>，<code>ex.getMessage()</code> 等于 <code>"Missing internal API key"</code>。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void shouldRejectMissingApiKey() throws NoSuchMethodException {
@@ -66,8 +70,9 @@ class SaInternalCheckHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>handler.checkedApiKey</code> \u7b49\u4e8e <code>"key-1"</code>\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>handler.checkedApiKey</code> 等于 <code>"key-1"</code>。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void shouldCheckDefaultInternalScope() throws NoSuchMethodException {
@@ -81,8 +86,9 @@ class SaInternalCheckHandlerTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>handler.checkedApiKey</code> \u7b49\u4e8e <code>"key-2"</code>\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>handler.checkedApiKey</code> 等于 <code>"key-2"</code>。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void shouldCheckCustomScopes() throws NoSuchMethodException {
@@ -95,7 +101,9 @@ class SaInternalCheckHandlerTest {
         assertArrayEquals(new String[]{"internal", "mq"}, handler.checkedScopes);
     }
 
-    /** \u9a8c\u8bc1<code>handler.getHandlerAnnotationClass()</code> \u7b49\u4e8e <code>SaInternalCheck.class</code>\u3002 */
+    /**
+     * 验证<code>handler.getHandlerAnnotationClass()</code> 等于 <code>SaInternalCheck.class</code>。
+     */
     @Test
     void shouldExposeHandledAnnotationClass() {
         SaInternalCheckHandler handler = new SaInternalCheckHandler();
@@ -103,19 +111,31 @@ class SaInternalCheckHandlerTest {
         assertEquals(SaInternalCheck.class, handler.getHandlerAnnotationClass());
     }
 
-    /** \u5b9e\u73b0 <code>SaInternalCheckHandler</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>readApiKey()</code>\u3001<code>checkApiKey()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>SaInternalCheckHandler</code>，供测试调用 <code>readApiKey()</code>、<code>checkApiKey()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class TestSaInternalCheckHandler extends SaInternalCheckHandler {
 
-        /** \u5185\u90e8 API \u8ba4\u8bc1\u6d4b\u8bd5\u4f7f\u7528\u7684\u51ed\u636e\u3002 */
+        /**
+         * 内部 API 认证测试使用的凭据。
+         */
         private final String apiKey;
-        /** \u7528\u4e8e\u65ad\u8a00\u4f20\u7ed9\u68c0\u67e5\u5668\u7684 API \u51ed\u636e\u3002 */
+        /**
+         * 用于断言传给检查器的 API 凭据。
+         */
         private String checkedApiKey;
-        /** \u7528\u4e8e\u65ad\u8a00\u68c0\u67e5\u5668\u6536\u5230\u7684\u8bbf\u95ee\u8303\u56f4\u3002 */
+        /**
+         * 用于断言检查器收到的访问范围。
+         */
         private String[] checkedScopes;
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestSaInternalCheckHandler</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param apiKey \u5185\u90e8 API \u8ba4\u8bc1\u6d4b\u8bd5\u4f7f\u7528\u7684\u51ed\u636e
+         * 以给定状态构造 <code>TestSaInternalCheckHandler</code> 测试对象。
+         *
+         * @param apiKey 内部 API 认证测试使用的凭据
          */
         private TestSaInternalCheckHandler(String apiKey) {
             this.apiKey = apiKey;
@@ -146,15 +166,24 @@ class SaInternalCheckHandlerTest {
         }
     }
 
-    /** \u63d0\u4f9b <code>internalEndpoint()</code>\u3001<code>customInternalEndpoint()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>internalEndpoint()</code>、<code>customInternalEndpoint()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class Fixture {
 
-        /** \u4f5c\u4e3a\u7a7a\u5b9e\u73b0\u7684\u6d4b\u8bd5\u66ff\u8eab\uff0c\u8c03\u7528\u65f6\u4fdd\u6301\u5f53\u524d\u5939\u5177\u72b6\u6001\u3002 */
+        /**
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
+         */
         @SaInternalCheck
         void internalEndpoint() {
         }
 
-        /** \u4f5c\u4e3a\u7a7a\u5b9e\u73b0\u7684\u6d4b\u8bd5\u66ff\u8eab\uff0c\u8c03\u7528\u65f6\u4fdd\u6301\u5f53\u524d\u5939\u5177\u72b6\u6001\u3002 */
+        /**
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
+         */
         @SaInternalCheck(scope = {"internal", "mq"})
         void customInternalEndpoint() {
         }

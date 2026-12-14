@@ -41,6 +41,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * 真实 Tomcat 端口与 Spring HTTP 管线验证基础模式及显式投影模式。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SpringRuntimeHttpIntegrationTest {
     /**
@@ -95,6 +98,9 @@ class SpringRuntimeHttpIntegrationTest {
 
     /**
      * 向测试容器注册 <code>executor()</code>、<code>endpoint()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @EnableWebFlux
@@ -134,6 +140,9 @@ class SpringRuntimeHttpIntegrationTest {
 
     /**
      * 向测试容器注册 <code>taskScheduler()</code>、<code>deliveries()</code>、<code>runner()</code>、<code>view()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Configuration(proxyBeanMethods = false)
     @Import(SpringProjectionConfig.class)
@@ -201,12 +210,18 @@ class SpringRuntimeHttpIntegrationTest {
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Ping implements Command {
     }
 
     /**
      * 为 HTTP 合同提供实际请求路由的 Spring 测试控制器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @RestController
     static final class Endpoint {

@@ -24,18 +24,26 @@ import java.util.function.Supplier;
 import io.ddd4j.sample.order.client.command.CreateGoodsSpuCmd;
 import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
 
-/** Spring MVC \u5546\u54c1\u4ea4\u6613 HTTP \u5165\u53e3\uff0c\u8f6c\u53d1\u5546\u54c1\u548c\u8ba2\u5355\u8bf7\u6c42\u5230\u5171\u7528\u7684\u4ea4\u6613\u7528\u4f8b\u3002 */
+/**
+ * Spring MVC 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Profile("catalog-trade")
 @RestController
 @RequestMapping(path = "/api", produces = MediaType.APPLICATION_JSON_VALUE)
 public class CatalogTradeController {
-    /** \u5171\u7528\u7684\u5546\u54c1\u4ea4\u6613 HTTP \u64cd\u4f5c\u3002 */
+    /**
+     * 共用的商品交易 HTTP 操作。
+     */
     private final CatalogApi api;
 
     /**
-     * \u6309\u8fd0\u884c\u6846\u67b6\u63d0\u4f9b\u7684\u8fde\u63a5\u914d\u7f6e\u521d\u59cb\u5316\u5546\u54c1\u4ea4\u6613 HTTP \u5165\u53e3\u3002
-     * @param environment \u63d0\u4f9b\u6570\u636e\u5e93\u8fde\u63a5\u914d\u7f6e\u7684 Spring \u73af\u5883
-     * @param publisher \u5546\u54c1\u4ea4\u6613\u9886\u57df\u4e8b\u4ef6\u53d1\u5e03\u5668
+     * 按运行框架提供的连接配置初始化商品交易 HTTP 入口。
+     *
+     * @param environment 提供数据库连接配置的 Spring 环境
+     * @param publisher   商品交易领域事件发布器
      */
     public CatalogTradeController(org.springframework.core.env.Environment environment, ApplicationEventPublisher publisher) {
         api = CatalogRuntime.start(environment.getRequiredProperty("CATALOG_JDBC_URL"),
@@ -44,12 +52,12 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>create Goods</code>，调用 <code>api.createGoods</code>。
+     * 处理商品创建请求，将商品命令交给共用的商品交易用例。
      *
-     * @param tenant 传入此操作的 <code>String</code> 类型 <code>tenant</code>
-     * @param code 随响应返回的业务状态编码
-     * @param body 此 HTTP 消息携带的正文
-     * @return 当前操作得到的 <code>Mono&lt;ResponseEntity&lt;JsonNode&gt;&gt;</code> 结果
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内商品编码
+     * @param body   商品创建数据
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @RawResponse
     @PostMapping("/goods/{code}")
@@ -58,11 +66,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>goods</code>，调用 <code>api.goods</code>。
+     * 按租户及商品编码读取商品和规格。
      *
-     * @param tenant 传入此操作的 <code>String</code> 类型 <code>tenant</code>
-     * @param code 随响应返回的业务状态编码
-     * @return 当前操作得到的 <code>Mono&lt;ResponseEntity&lt;JsonNode&gt;&gt;</code> 结果
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内商品编码
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @RawResponse
     @GetMapping("/goods/{code}")
@@ -71,12 +79,12 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>place Order</code>，调用 <code>api.placeOrder</code>。
+     * 执行下单命令，使用路径中的订单号标识新订单。
      *
-     * @param tenant 传入此操作的 <code>String</code> 类型 <code>tenant</code>
-     * @param code 随响应返回的业务状态编码
-     * @param body 此 HTTP 消息携带的正文
-     * @return 当前操作得到的 <code>Mono&lt;ResponseEntity&lt;JsonNode&gt;&gt;</code> 结果
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内业务订单号
+     * @param body   下单数据
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @RawResponse
     @PostMapping("/orders/{code}")
@@ -85,13 +93,13 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>confirm Payment</code>，调用 <code>api.confirmPayment</code>、<code>body.toString</code>。
+     * 向订单用例提交实付金额并返回确认结果。
      *
      * @param idempotencyKey 支付请求幂等键
-     * @param tenant 传入此操作的 <code>String</code> 类型 <code>tenant</code>
-     * @param orderNo 传入此操作的 <code>String</code> 类型 <code>orderNo</code>
-     * @param body 此 HTTP 消息携带的正文
-     * @return 当前操作得到的 <code>Mono&lt;ResponseEntity&lt;JsonNode&gt;&gt;</code> 结果
+     * @param tenant         请求头提供的租户标识
+     * @param orderNo        租户内业务订单号
+     * @param body           带人民币分值的支付确认数据
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @RawResponse
     @PostMapping("/orders/{orderNo}/payment")
@@ -102,11 +110,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>cancel Order</code>，调用 <code>api.cancelOrder</code>。
+     * 提交取消订单命令。
      *
-     * @param tenant 传入此操作的 <code>String</code> 类型 <code>tenant</code>
-     * @param orderNo 传入此操作的 <code>String</code> 类型 <code>orderNo</code>
-     * @return 当前操作得到的 <code>Mono&lt;ResponseEntity&lt;JsonNode&gt;&gt;</code> 结果
+     * @param tenant  请求头提供的租户标识
+     * @param orderNo 租户内业务订单号
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @RawResponse
     @PostMapping("/orders/{orderNo}/cancel")
@@ -116,11 +124,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>fulfill Order</code>，调用 <code>api.fulfillOrder</code>。
+     * 提交完成履约命令。
      *
-     * @param tenant 传入此操作的 <code>String</code> 类型 <code>tenant</code>
-     * @param orderNo 传入此操作的 <code>String</code> 类型 <code>orderNo</code>
-     * @return 当前操作得到的 <code>Mono&lt;ResponseEntity&lt;JsonNode&gt;&gt;</code> 结果
+     * @param tenant  请求头提供的租户标识
+     * @param orderNo 租户内业务订单号
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @RawResponse
     @PostMapping("/orders/{orderNo}/fulfill")
@@ -130,11 +138,11 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>order</code>，调用 <code>api.order</code>。
+     * 按租户和订单号查询订单。
      *
-     * @param tenant 传入此操作的 <code>String</code> 类型 <code>tenant</code>
-     * @param code 随响应返回的业务状态编码
-     * @return 当前操作得到的 <code>Mono&lt;ResponseEntity&lt;JsonNode&gt;&gt;</code> 结果
+     * @param tenant 请求头提供的租户标识
+     * @param code   租户内业务订单号
+     * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @RawResponse
     @GetMapping("/orders/{code}")
@@ -143,10 +151,10 @@ public class CatalogTradeController {
     }
 
     /**
-     * 执行 <code>respond</code>，调用 <code>Mono.fromSupplier</code>、<code>operation.get</code>、<code>ResponseEntity.status</code>。
+     * 订阅时在有界弹性线程池执行同步数据库操作，并保留业务状态码及 JSON 正文。
      *
-     * @param operation 传入此操作的 <code>Supplier&lt;Reply&gt;</code> 类型 <code>operation</code>
-     * @return 返回表达式 <code>ResponseEntity.status(reply.getStatus()).body(reply.getPayload())</code>
+     * @param operation 待订阅后执行的交易操作
+     * @return 一次订阅对应一次业务调用的响应
      */
     private static Mono<ResponseEntity<JsonNode>> respond(Supplier<Reply> operation) {
         return Mono.fromSupplier(() -> {

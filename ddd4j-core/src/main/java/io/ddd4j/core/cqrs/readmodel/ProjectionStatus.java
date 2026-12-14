@@ -36,37 +36,51 @@ import java.util.Objects;
 
 public final class ProjectionStatus {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u6295\u5f71\u4efb\u52a1\u4f7f\u7528\u7684\u4e8b\u4ef6\u6d41\u6807\u8bc6\u3002 */
+    /**
+     * 投影任务使用的事件流标识。
+     */
     private final String streamId;
 
-    /** \u6295\u5f71\u6062\u590d\u65f6\u5e94\u8bfb\u53d6\u7684\u4e0b\u4e00\u6761\u6e90\u4e8b\u4ef6\u5e8f\u53f7\u3002 */
+    /**
+     * 投影恢复时应读取的下一条源事件序号。
+     */
     private final long nextEventNumber;
 
-    /** \u5f53\u524d\u89c6\u56fe\u7684\u6295\u5f71\u8c03\u5ea6\u662f\u5426\u6b63\u5728\u8fd0\u884c\u3002 */
+    /**
+     * 当前视图的投影调度是否正在运行。
+     */
     private final boolean running;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u6267\u884c\u7684\u65f6\u95f4\u3002 */
+    /**
+     * 最近一次执行的时间。
+     */
     private final Instant lastRunAt;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u5904\u7406\u7684\u4e8b\u4ef6\u6570\u3002 */
+    /**
+     * 最近一次处理的事件数。
+     */
     private final int lastEventCount;
 
-    /** \u6700\u8fd1\u4e00\u6b21\u5931\u8d25\u7684\u8bca\u65ad\u4fe1\u606f\u3002 */
+    /**
+     * 最近一次失败的诊断信息。
+     */
     private final String lastError;
 
     /**
- * 紧凑构造器，校验参数合法性。
- *
- * @param streamId 投影流 ID
- * @param nextEventNumber 下一个待处理事件号（0-based）
- * @param running 视图管理器是否处于运行状态
- * @param lastRunAt 上次运行完成时间（nullable，首次未运行时为 null）
- * @param lastEventCount 上次运行处理的事件数量（0 表示空或未运行）
- * @param lastError 上次运行失败的错误信息（nullable，成功时为 null）
- */
+     * 紧凑构造器，校验参数合法性。
+     *
+     * @param streamId        投影流 ID
+     * @param nextEventNumber 下一个待处理事件号（0-based）
+     * @param running         视图管理器是否处于运行状态
+     * @param lastRunAt       上次运行完成时间（nullable，首次未运行时为 null）
+     * @param lastEventCount  上次运行处理的事件数量（0 表示空或未运行）
+     * @param lastError       上次运行失败的错误信息（nullable，成功时为 null）
+     */
 
     @JsonCreator()
     public ProjectionStatus(@JsonProperty("streamId") String streamId, @JsonProperty("nextEventNumber") long nextEventNumber, @JsonProperty("running") boolean running, @JsonProperty("lastRunAt") Instant lastRunAt, @JsonProperty("lastEventCount") int lastEventCount, @JsonProperty("lastError") String lastError) {

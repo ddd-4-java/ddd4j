@@ -14,22 +14,30 @@
  */
 package io.ddd4j.data.mq.store.r2dbc;
 
-import io.ddd4j.data.r2dbc.repository.R2dbcStore;
-import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
+import io.ddd4j.data.mq.store.r2dbc.repository.R2dbcInboxRecordRepository;
+import io.ddd4j.data.mq.store.r2dbc.repository.impl.R2dbcInboxRecordRepositoryImpl;
+import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
+import io.ddd4j.kit.lang.StrKit;
 import io.r2dbc.spi.Connection;
-import io.r2dbc.spi.Statement;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.Objects;
 
 /**
  * 使用调用方同一 R2DBC 事务连接实现 Inbox 去重，复合唯一键由数据库最终裁决。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
-public final class R2dbcMQInboxStore extends R2dbcStore {
+public final class R2dbcMQInboxStore {
+
+    /**
+     * 无状态仓储，不保存业务连接。
+     */
+    private final R2dbcInboxRecordRepository repository = new R2dbcInboxRecordRepositoryImpl();
 
     /**
      * 在消费事务内记录首次消息，重复消息返回 false。
@@ -52,29 +60,8 @@ public final class R2dbcMQInboxStore extends R2dbcStore {
         Objects.requireNonNull(processedAt, "processedAt must not be null");
         String tenantId = ThreadContext.get(ContextConstants.TENANT_ID);
         return Mono.defer(() -> {
-            requireTransaction(connection, "recordIfAbsent requires an active consumer transaction");
-            return Mono.from(connection.createStatement("select msg_id from ddd4j_mq_inbox "
-                            + "where consumer_id=$1 and msg_id=$2")
-                .bind(0, consumerId)
-                .bind(1, messageId)
-                .execute())
-                .flatMap(result -> Mono.from(result.map((row, metadata) -> row.get(0, String.class))))
-                .map(found -> false)
-                .defaultIfEmpty(true)
-                .flatMap(first -> {
-                    if (!first) {
-                        return Mono.just(false);
-                    }
-                    Statement insert = connection.createStatement("insert into ddd4j_mq_inbox "
-                                    + "(consumer_id, msg_id, processed_time, tenant_id) values ($1,$2,$3,$4)")
-                            .bind(0, consumerId)
-                            .bind(1, messageId)
-                            .bind(2, processedAt.atOffset(ZoneOffset.UTC));
-                    bindNullable(insert, 3, tenantId, String.class);
-                    return Mono.from(insert.execute())
-                            .flatMap(result -> Mono.from(result.getRowsUpdated()))
-                            .map(updated -> updated == 1L);
-                });
+            R2dbcTransactions.requireTransaction(connection, "recordIfAbsent requires an active consumer transaction");
+            return repository.insertIfAbsent(connection, consumerId, messageId, processedAt, tenantId);
         });
     }
 }

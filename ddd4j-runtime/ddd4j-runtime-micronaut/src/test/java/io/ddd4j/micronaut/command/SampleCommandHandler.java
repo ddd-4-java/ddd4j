@@ -14,10 +14,10 @@
  */
 package io.ddd4j.micronaut.command;
 
+import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.CommandHandler;
-import io.ddd4j.core.api.R;
 import jakarta.inject.Singleton;
 
 import java.util.Collections;

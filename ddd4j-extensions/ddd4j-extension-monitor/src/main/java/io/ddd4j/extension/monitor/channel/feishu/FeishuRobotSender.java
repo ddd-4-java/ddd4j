@@ -25,16 +25,21 @@ import java.util.*;
  * 飞书群机器人 {@link Sender} 适配器。
  *
  * <p>{@link #send(String)} 默认走 {@code msg_type=post}（富文本，能近似渲染 markdown）；
- * 如需文本/消息卡片等更丰富的协议层，请自行组装完整 JSON payload 后调用 {@link #send(String)}。
+ * 如需文本/消息卡片等更丰富的协议层，请调用 {@code send(Map)} 直接传完整 JSON payload。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class FeishuRobotSender implements Sender {
 
-    /** \u5c06\u6d88\u606f\u8bf7\u6c42\u53d1\u9001\u5230\u98de\u4e66\u81ea\u5b9a\u4e49\u673a\u5668\u4eba\u7684 HTTP \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 将消息请求发送到飞书自定义机器人的 HTTP 客户端。
+     */
     private final FeishuClient client;
 
     /**
+     * 配置飞书机器人消息接收地址。
+     *
      * @param webhookUrl 飞书机器人 webhook 完整地址（含 hook token）
      * @param secret     加签密钥（无则置 null 或空字符串）
      */
@@ -44,7 +49,8 @@ public class FeishuRobotSender implements Sender {
 
     /**
      * 暴露底层 HTTP 客户端，便于高级场景直接复用。
-     * @return 获取的FeishuClient
+     *
+     * @return 飞书 HTTP 客户端
      */
     public FeishuClient getClient() {
         return client;
@@ -80,11 +86,16 @@ public class FeishuRobotSender implements Sender {
 
     /**
      * 飞书 post 富文本消息 JSON 字符串构造辅助结构，仅本类使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
     static class PostPayload {
-        /** \u98de\u4e66\u5bcc\u6587\u672c\u6d88\u606f\u7684\u6b63\u6587\u7ed3\u6784\u3002 */
+        /**
+         * 飞书富文本消息的正文结构。
+         */
         private Map<String, Object> post;
     }
 }

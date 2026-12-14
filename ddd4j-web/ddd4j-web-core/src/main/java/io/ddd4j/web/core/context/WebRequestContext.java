@@ -17,7 +17,6 @@ package io.ddd4j.web.core.context;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.version.ApiVersion;
 
@@ -26,23 +25,43 @@ import java.util.Objects;
 
 /**
  * HTTP 请求在 ddd4j 内部的框架无关表示。
- */public final class WebRequestContext {
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
+public final class WebRequestContext {
 
-    /** \u5f53\u524d\u8bf7\u6c42\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 当前请求的标识。
+     */
     private final String requestId;
-    /** \u7528\u4e8e\u5173\u8054\u4e00\u6761\u8c03\u7528\u94fe\u7684\u8ddf\u8e2a\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联一条调用链的跟踪标识。
+     */
     private final String traceId;
-    /** \u5f53\u524d\u4e1a\u52a1\u6570\u636e\u6240\u5c5e\u7684\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 当前业务数据所属的租户标识。
+     */
     private final String tenantId;
-    /** \u5f53\u524d\u8bf7\u6c42\u4e2d\u7528\u4e8e\u8ba4\u8bc1\u7684 Authorization \u5934\u539f\u503c\u3002 */
+    /**
+     * 当前请求中用于认证的 Authorization 头原值。
+     */
     private final String authorization;
-    /** \u5f53\u524d\u8bf7\u6c42\u4f7f\u7528\u7684\u8bed\u8a00\u53ca\u533a\u57df\u914d\u7f6e\u3002 */
+    /**
+     * 当前请求使用的语言及区域配置。
+     */
     private final Locale locale;
-    /** \u6839\u636e\u539f\u751f\u8fde\u63a5\u548c\u53ef\u4fe1\u8f6c\u53d1\u5934\u89e3\u6790\u7684\u5ba2\u6237\u7aef\u5730\u5740\u3002 */
+    /**
+     * 根据原生连接和可信转发头解析的客户端地址。
+     */
     private final String clientIp;
-    /** \u5f53\u524d HTTP \u8bf7\u6c42\u7684\u65b9\u6cd5\u3002 */
+    /**
+     * 当前 HTTP 请求的方法。
+     */
     private final String method;
-    /** \u5f53\u524d\u6846\u67b6\u89e3\u6790\u51fa\u7684\u8bf7\u6c42\u8def\u5f84\u3002 */
+    /**
+     * 当前框架解析出的请求路径。
+     */
     private final String path;
 
     /**
@@ -66,14 +85,14 @@ import java.util.Objects;
      * 未携带 API 版本的兼容构造器：委托九参构造器并传入 null 版本，
      * 旧调用方行为与接线前完全一致。
      *
-     * @param requestId 请求标识
-     * @param traceId 链路追踪标识
-     * @param tenantId 租户标识
+     * @param requestId     请求标识
+     * @param traceId       链路追踪标识
+     * @param tenantId      租户标识
      * @param authorization 授权信息
-     * @param locale 区域与语言设置
-     * @param clientIp 客户端 IP
-     * @param method HTTP 方法
-     * @param path 路径
+     * @param locale        区域与语言设置
+     * @param clientIp      客户端 IP
+     * @param method        HTTP 方法
+     * @param path          路径
      */
     public WebRequestContext(String requestId, String traceId, String tenantId, String authorization,
                              Locale locale, String clientIp, String method, String path) {
@@ -83,25 +102,21 @@ import java.util.Objects;
     /**
      * 携带 API 版本的完整构造器。
      *
-     * @param requestId 请求标识
-     * @param traceId 链路追踪标识
-     * @param tenantId 租户标识
+     * @param requestId     请求标识
+     * @param traceId       链路追踪标识
+     * @param tenantId      租户标识
      * @param authorization 授权信息
-     * @param locale 区域与语言设置
-     * @param clientIp 客户端 IP
-     * @param method HTTP 方法
-     * @param path 路径
-     * @param apiVersion 请求解析出的 API 版本，可为 null（未接线时）
+     * @param locale        区域与语言设置
+     * @param clientIp      客户端 IP
+     * @param method        HTTP 方法
+     * @param path          路径
+     * @param apiVersion    请求解析出的 API 版本，可为 null（未接线时）
      */
     @JsonCreator
-    public WebRequestContext(@JsonProperty("requestId") String requestId,
-                             @JsonProperty("traceId") String traceId,
-                             @JsonProperty("tenantId") String tenantId,
-                             @JsonProperty("authorization") String authorization,
-                             @JsonProperty("locale") Locale locale,
-                             @JsonProperty("clientIp") String clientIp,
-                             @JsonProperty("method") String method,
-                             @JsonProperty("path") String path,
+    public WebRequestContext(@JsonProperty("requestId") String requestId, @JsonProperty("traceId") String traceId,
+                             @JsonProperty("tenantId") String tenantId, @JsonProperty("authorization") String authorization,
+                             @JsonProperty("locale") Locale locale, @JsonProperty("clientIp") String clientIp,
+                             @JsonProperty("method") String method, @JsonProperty("path") String path,
                              @JsonProperty("apiVersion") ApiVersion apiVersion) {
         this.requestId = StrKit.isBlank(requestId) ? null : requestId;
         this.traceId = StrKit.isBlank(traceId) ? this.requestId : traceId;
@@ -114,22 +129,77 @@ import java.util.Objects;
         this.apiVersion = apiVersion;
     }
 
-    /** @return 请求标识 */
-    public String requestId() { return requestId; }
-    /** @return 追踪标识 */
-    public String traceId() { return traceId; }
-    /** @return 租户标识 */
-    public String tenantId() { return tenantId; }
-    /** @return 授权头 */
-    public String authorization() { return authorization; }
-    /** @return 语言区域 */
-    public Locale locale() { return locale; }
-    /** @return 客户端 IP */
-    public String clientIp() { return clientIp; }
-    /** @return HTTP 方法 */
-    public String method() { return method; }
-    /** @return 请求路径 */
-    public String path() { return path; }
+    /**
+     * 获取请求标识。
+     *
+     * @return 请求标识
+     */
+    public String requestId() {
+        return requestId;
+    }
+
+    /**
+     * 获取追踪标识。
+     *
+     * @return 追踪标识
+     */
+    public String traceId() {
+        return traceId;
+    }
+
+    /**
+     * 获取租户标识。
+     *
+     * @return 租户标识
+     */
+    public String tenantId() {
+        return tenantId;
+    }
+
+    /**
+     * 将宿主授权异常映射为禁止访问响应。
+     *
+     * @return 授权头
+     */
+    public String authorization() {
+        return authorization;
+    }
+
+    /**
+     * 获取语言区域。
+     *
+     * @return 语言区域
+     */
+    public Locale locale() {
+        return locale;
+    }
+
+    /**
+     * 获取客户端 IP。
+     *
+     * @return 客户端 IP
+     */
+    public String clientIp() {
+        return clientIp;
+    }
+
+    /**
+     * 获取 HTTP 方法。
+     *
+     * @return HTTP 方法
+     */
+    public String method() {
+        return method;
+    }
+
+    /**
+     * 获取请求路径。
+     *
+     * @return 请求路径
+     */
+    public String path() {
+        return path;
+    }
 
     /**
      * 请求解析出的 API 版本（函数式风格访问器）。
@@ -150,42 +220,74 @@ import java.util.Objects;
         return apiVersion;
     }
 
-    /** @return 请求标识 */
+    /**
+     * 获取请求标识。
+     *
+     * @return 请求标识
+     */
     public String getRequestId() {
         return requestId;
     }
 
-    /** @return 追踪标识 */
+    /**
+     * 获取追踪标识。
+     *
+     * @return 追踪标识
+     */
     public String getTraceId() {
         return traceId;
     }
 
-    /** @return 租户标识 */
+    /**
+     * 获取租户标识。
+     *
+     * @return 租户标识
+     */
     public String getTenantId() {
         return tenantId;
     }
 
-    /** @return 授权头 */
+    /**
+     * 获取授权头。
+     *
+     * @return 授权头
+     */
     public String getAuthorization() {
         return authorization;
     }
 
-    /** @return 语言区域 */
+    /**
+     * 获取语言区域。
+     *
+     * @return 语言区域
+     */
     public Locale getLocale() {
         return locale;
     }
 
-    /** @return 客户端 IP */
+    /**
+     * 获取客户端 IP。
+     *
+     * @return 客户端 IP
+     */
     public String getClientIp() {
         return clientIp;
     }
 
-    /** @return HTTP 方法 */
+    /**
+     * 获取 HTTP 方法。
+     *
+     * @return HTTP 方法
+     */
     public String getMethod() {
         return method;
     }
 
-    /** @return 请求路径 */
+    /**
+     * 获取请求路径。
+     *
+     * @return 请求路径
+     */
     public String getPath() {
         return path;
     }

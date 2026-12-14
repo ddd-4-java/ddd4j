@@ -24,22 +24,25 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 
 /**
- * \u63d2\u4ef6\u6269\u5c55\u70b9\u67e5\u8be2\u5de5\u5177\u3002
+ * 插件扩展点查询工具。
  *
- *  <p>\u6309\u63d2\u4ef6 ID \u4e0e\u6269\u5c55\u70b9 ID \u4ece {@link PluginManager} \u4e2d\u5b9a\u4f4d\u6269\u5c55\u5b9e\u4f8b\u3002
+ * <p>按插件 ID 与扩展点 ID 从 {@link PluginManager} 中定位扩展实例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public class PluginUtils {
 
     /**
-     * \u6309\u63d2\u4ef6 ID \u4e0e\u6269\u5c55\u70b9 ID \u67e5\u8be2\u6307\u5b9a\u7c7b\u578b\u7684\u6269\u5c55\u5b9e\u4f8b\u3002
-     * @param <T> \u6269\u5c55\u70b9\u7c7b\u578b
-     * @param pluginManager \u63d2\u4ef6\u7ba1\u7406\u5668
-     * @param type \u6269\u5c55\u70b9\u7c7b\u578b
-     * @param pluginId \u63d2\u4ef6 ID
-     * @param extensionId \u6269\u5c55\u70b9 ID\uff08{@link ExtensionMapping#id()}\uff09
-     * @return \u5339\u914d\u7684\u6269\u5c55\u5b9e\u4f8b\uff0c\u672a\u5339\u914d\u65f6\u8fd4\u56de {@code null}
-     * @throws PluginInvokeException \u67e5\u8be2\u8fc7\u7a0b\u53d1\u751f\u63d2\u4ef6\u8c03\u7528\u5f02\u5e38\u65f6\u629b\u51fa
+     * 按插件 ID 与扩展点 ID 查询指定类型的扩展实例。
+     *
+     * @param <T>           扩展点类型
+     * @param pluginManager 插件管理器
+     * @param type          扩展点类型
+     * @param pluginId      插件 ID
+     * @param extensionId   扩展点 ID（{@link ExtensionMapping#id()}）
+     * @return 匹配的扩展实例，未匹配时返回 {@code null}
+     * @throws PluginInvokeException 查询过程发生插件调用异常时抛出
      */
     public static <T> T getExtensionPoint(PluginManager pluginManager, Class<T> type, String pluginId,
                                           String extensionId) throws PluginInvokeException {
@@ -56,12 +59,13 @@ public class PluginUtils {
     }
 
     /**
-     * \u67e5\u8be2 Servlet \u8bf7\u6c42\u5305\u88c5\u6269\u5c55\u70b9\u5b9e\u4f8b\u3002
-     * @param pluginManager \u63d2\u4ef6\u7ba1\u7406\u5668
-     * @param pluginId \u63d2\u4ef6 ID
-     * @param extensionId \u6269\u5c55\u70b9 ID
-     * @return \u5339\u914d\u7684\u6269\u5c55\u5b9e\u4f8b\uff0c\u672a\u5339\u914d\u65f6\u8fd4\u56de {@code null}
-     * @throws PluginInvokeException \u67e5\u8be2\u8fc7\u7a0b\u53d1\u751f\u63d2\u4ef6\u8c03\u7528\u5f02\u5e38\u65f6\u629b\u51fa
+     * 查询 Servlet 请求包装扩展点实例。
+     *
+     * @param pluginManager 插件管理器
+     * @param pluginId      插件 ID
+     * @param extensionId   扩展点 ID
+     * @return 匹配的扩展实例，未匹配时返回 {@code null}
+     * @throws PluginInvokeException 查询过程发生插件调用异常时抛出
      */
     public static ServletRequestExtensionPoint getRequestExtensionPoint(PluginManager pluginManager, String pluginId,
                                                                         String extensionId) throws PluginInvokeException {
@@ -69,12 +73,13 @@ public class PluginUtils {
     }
 
     /**
-     * \u67e5\u8be2 Servlet \u54cd\u5e94\u62c6\u5305\u6269\u5c55\u70b9\u5b9e\u4f8b\u3002
-     * @param pluginManager \u63d2\u4ef6\u7ba1\u7406\u5668
-     * @param pluginId \u63d2\u4ef6 ID
-     * @param extensionId \u6269\u5c55\u70b9 ID
-     * @return \u5339\u914d\u7684\u6269\u5c55\u5b9e\u4f8b\uff0c\u672a\u5339\u914d\u65f6\u8fd4\u56de {@code null}
-     * @throws PluginInvokeException \u67e5\u8be2\u8fc7\u7a0b\u53d1\u751f\u63d2\u4ef6\u8c03\u7528\u5f02\u5e38\u65f6\u629b\u51fa
+     * 查询 Servlet 响应拆包扩展点实例。
+     *
+     * @param pluginManager 插件管理器
+     * @param pluginId      插件 ID
+     * @param extensionId   扩展点 ID
+     * @return 匹配的扩展实例，未匹配时返回 {@code null}
+     * @throws PluginInvokeException 查询过程发生插件调用异常时抛出
      */
     public static ServletResponseExtensionPoint getResponseExtensionPoint(PluginManager pluginManager, String pluginId,
                                                                           String extensionId) throws PluginInvokeException {

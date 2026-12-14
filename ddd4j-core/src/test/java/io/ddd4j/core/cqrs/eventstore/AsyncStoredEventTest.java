@@ -154,6 +154,9 @@ class AsyncStoredEventTest {
 
     /**
      * 测试聚合根标识：满足 {@link AggregateRootId} 契约。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     final static class TestAggregateRootId implements AggregateRootId {
 
@@ -267,6 +270,9 @@ class AsyncStoredEventTest {
 
     /**
      * 测试事件载荷。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class TestEvent extends DomainEvent<TestAggregateRootId> {
 

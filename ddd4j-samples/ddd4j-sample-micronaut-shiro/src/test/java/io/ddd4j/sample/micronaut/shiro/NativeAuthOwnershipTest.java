@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 验证 Shiro 请求引擎和调用方引擎的所有权边界。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NativeAuthOwnershipTest {
     /**

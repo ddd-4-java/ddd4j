@@ -13,12 +13,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 商品请求 DTO 的三线公开方法与 JSON 契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GoodsRequestContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>request.code()</code> \u7b49\u4e8e <code>"goods-1"</code>\uff0c<code>request.name()</code> \u7b49\u4e8e <code>"Notebook"</code>\uff0c<code>restored.stock()</code> \u7b49\u4e8e <code>request.stock()</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>request.code()</code> 等于 <code>"goods-1"</code>，<code>request.name()</code> 等于 <code>"Notebook"</code>，<code>restored.stock()</code> 等于 <code>request.stock()</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void createRequestKeepsFluentAccessorsAndJsonFields() throws Exception {
@@ -39,8 +43,9 @@ class GoodsRequestContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>request.name()</code> \u7b49\u4e8e <code>"Updated"</code>\uff0c<code>restored.name()</code> \u7b49\u4e8e <code>request.name()</code>\uff0c<code>restored.price()</code> \u7b49\u4e8e <code>request.price()</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>request.name()</code> 等于 <code>"Updated"</code>，<code>restored.name()</code> 等于 <code>request.name()</code>，<code>restored.price()</code> 等于 <code>request.price()</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void updateRequestKeepsFluentAccessorsAndJsonFields() throws Exception {

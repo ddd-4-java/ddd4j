@@ -26,22 +26,31 @@ import java.util.Objects;
  *
  * <p>ownerToken 保证过期请求不能完成或释放后续请求重新获取的同一个幂等键。
  * 调用方只应将实例交回创建它的 {@link IdempotencyGuard}。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class IdempotencyLease {
 
-    /** \u6807\u8bc6\u5f53\u524d\u5e42\u7b49\u8bb0\u5f55\u7684\u4e3b\u952e\u3002 */
+    /**
+     * 标识当前幂等记录的主键。
+     */
     private final String key;
-    /** \u533a\u5206\u5f53\u524d\u5e42\u7b49\u79df\u7ea6\u4e0e\u5176\u4ed6\u8bf7\u6c42\u6301\u6709\u6743\u7684\u4ee4\u724c\u3002 */
+    /**
+     * 区分当前幂等租约与其他请求持有权的令牌。
+     */
     private final String ownerToken;
-    /** \u5e42\u7b49\u8bb0\u5f55\u4fdd\u7559\u7684\u65f6\u957f\u3002 */
+    /**
+     * 幂等记录保留的时长。
+     */
     private final Duration ttl;
 
     /**
      * 创建幂等租约。
      *
-     * @param key 存储键
+     * @param key        存储键
      * @param ownerToken 此次获取的唯一所有者标识
-     * @param ttl 租约有效期
+     * @param ttl        租约有效期
      */
     @JsonCreator
     public IdempotencyLease(@JsonProperty("key") String key,

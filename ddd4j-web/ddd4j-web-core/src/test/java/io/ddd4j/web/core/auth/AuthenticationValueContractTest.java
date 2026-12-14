@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 认证结果的值语义与双访问器契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AuthenticationValueContractTest {
 

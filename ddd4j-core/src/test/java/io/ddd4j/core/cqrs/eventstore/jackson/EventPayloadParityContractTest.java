@@ -27,12 +27,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 三线共享的事件载荷 JSON 契约；构造器参数由各线 Jackson 版本决定。 */
+/**
+ * 三线共享的事件载荷 JSON 契约；构造器参数由各线 Jackson 版本决定。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class EventPayloadParityContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>json.contains("\"&#64;class\"")</code>\u4e3a\u5047\uff0c<code>restored instanceof SampleEvent</code>\u4e3a\u771f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>json.contains("\"@class\"")</code>为假，<code>restored instanceof SampleEvent</code>为真。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void explicitEventTypeIgnoresUnknownAndUntrustedClassMarkers() throws Exception {
@@ -51,8 +57,9 @@ class EventPayloadParityContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>serializer.deserialize("{\"fact\":", SampleEvent.class)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getMessage()</code> \u7b49\u4e8e <code>"Failed to deserialize event"</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>serializer.deserialize("{\"fact\":", SampleEvent.class)</code> 抛出 <code>IllegalStateException.class</code>，<code>failure.getMessage()</code> 等于 <code>"Failed to deserialize event"</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void malformedPayloadKeepsTheOriginalCause() throws Exception {
@@ -64,9 +71,10 @@ class EventPayloadParityContractTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>(EventPayloadSerializer)constructor.newInstance(mapper)</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>(EventPayloadSerializer)constructor.newInstance(mapper)</code>
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 通过 <code>(EventPayloadSerializer)constructor.newInstance(mapper)</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>(EventPayloadSerializer)constructor.newInstance(mapper)</code>
+     * @throws Exception 反射访问被测成员时失败
      */
     private static EventPayloadSerializer serializerForCurrentJacksonLine() throws Exception {
         Object mapper = JsonKit.defaultObjectMapper();
@@ -79,19 +87,29 @@ class EventPayloadParityContractTest {
         return (EventPayloadSerializer) constructor.newInstance(mapper);
     }
 
-    /** 可通过 Jackson 无参构造器恢复的领域事件。 */
+    /**
+     * 可通过 Jackson 无参构造器恢复的领域事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class SampleEvent extends DomainEvent<StringEntityId> {
-        /** \u5f53\u524d\u6d4b\u8bd5\u6301\u4e45\u5316\u6216\u8bfb\u53d6\u7684\u4e1a\u52a1\u4e8b\u5b9e\u6837\u672c\u3002 */
+        /**
+         * 当前测试持久化或读取的业务事实样本。
+         */
         private String fact;
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>SampleEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>SampleEvent</code> 测试夹具。
+         */
         public SampleEvent() {
             super();
         }
 
         /**
-         * \u8bbe\u7f6e <code>fact</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>SampleEvent</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param fact \u7528\u4e8e\u521d\u59cb\u5316 <code>SampleEvent</code> \u7684 <code>String</code> \u503c
+         * 设置 <code>fact</code>，用于构造 <code>SampleEvent</code> 测试实例。
+         *
+         * @param fact 用于初始化 <code>SampleEvent</code> 的 <code>String</code> 值
          */
         private SampleEvent(String fact) {
             super("order-1");
@@ -99,16 +117,18 @@ class EventPayloadParityContractTest {
         }
 
         /**
-         * \u8bfb\u53d6<code>fact</code> \u5b57\u6bb5\u3002
-         * @return <code>fact</code> \u5b57\u6bb5
+         * 读取<code>fact</code> 字段。
+         *
+         * @return <code>fact</code> 字段
          */
         public String getFact() {
             return fact;
         }
 
         /**
-         * \u8bbe\u7f6e<code>fact</code> \u5b57\u6bb5\u3002
-         * @param fact \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>fact</code> 字段。
+         *
+         * @param fact 要写入的值
          */
         public void setFact(String fact) {
             this.fact = fact;

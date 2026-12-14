@@ -26,7 +26,7 @@ import java.util.Objects;
  * <p>8 个 web 框架的拦截器/过滤器通过此类集成 WebOtelIntegration。
  * 若 ddd4j-extension-otel 不在 classpath 上，所有方法为 noop（反射失败 → 安全降级）。
  *
- * <h3>GraalVM native-image 注意事项</h3>
+ * <p><b>GraalVM native-image 注意事项</b></p>
  * <p>本类在运行时通过 {@code Class.forName} + {@code getMethod} 反射调用
  * {@code io.ddd4j.extension.otel.WebOtelIntegration} 的 6 个静态方法
  * （{@code startServerSpan} / {@code activate} / {@code recordError} /
@@ -42,22 +42,37 @@ import java.util.Objects;
  * <p>JVM 模式无需任何配置。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebOtelSupport {
 
-    /** Web \u8bf7\u6c42\u53ef\u9009 OpenTelemetry \u6865\u63a5\u7ec4\u4ef6\u7684\u7c7b\u540d\u3002 */
+    /**
+     * Web 请求可选 OpenTelemetry 桥接组件的类名。
+     */
     private static final Class<?> OTEL_INTEGRATION_CLASS;
-    /** \u542f\u52a8\u670d\u52a1\u7aef Span \u7684\u53cd\u5c04\u65b9\u6cd5\u3002 */
+    /**
+     * 启动服务端 Span 的反射方法。
+     */
     private static final Method START_SERVER_SPAN;
-    /** \u5728\u5f53\u524d\u6267\u884c\u7ebf\u7a0b\u6fc0\u6d3b Span \u7684\u53cd\u5c04\u65b9\u6cd5\u3002 */
+    /**
+     * 在当前执行线程激活 Span 的反射方法。
+     */
     private static final Method ACTIVATE;
-    /** \u5411\u670d\u52a1\u7aef Span \u8bb0\u5f55\u9519\u8bef\u7684\u53cd\u5c04\u65b9\u6cd5\u3002 */
+    /**
+     * 向服务端 Span 记录错误的反射方法。
+     */
     private static final Method RECORD_ERROR;
-    /** \u4ee5\u6700\u7ec8 HTTP \u72b6\u6001\u7ed3\u675f\u670d\u52a1\u7aef Span \u7684\u53cd\u5c04\u65b9\u6cd5\u3002 */
+    /**
+     * 以最终 HTTP 状态结束服务端 Span 的反射方法。
+     */
     private static final Method END_SERVER_SPAN;
-    /** \u5c06\u8ddf\u8e2a\u4fe1\u606f\u5199\u5165 HTTP \u54cd\u5e94\u7684\u53cd\u5c04\u65b9\u6cd5\u3002 */
+    /**
+     * 将跟踪信息写入 HTTP 响应的反射方法。
+     */
     private static final Method INJECT_RESPONSE_CONTEXT;
-    /** \u68c0\u67e5\u53ef\u9009 OpenTelemetry \u7ec4\u4ef6\u662f\u5426\u53ef\u7528\u7684\u53cd\u5c04\u65b9\u6cd5\u3002 */
+    /**
+     * 检查可选 OpenTelemetry 组件是否可用的反射方法。
+     */
     private static final Method IS_AVAILABLE;
 
     static {
@@ -89,16 +104,19 @@ public final class WebOtelSupport {
         IS_AVAILABLE = isAvail;
     }
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>WebOtelSupport</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>WebOtelSupport</code> 实例。
+     */
     private WebOtelSupport() {
     }
 
     /**
      * 启动 SERVER span，返回 span 对象（OTel 未就绪时返回 null）。
-     * @param method 方法
-     * @param path 路径
-     * @param headers 消息头集合
-     * @return 启动后的Object
+     *
+     * @param method  HTTP 方法
+     * @param path    请求路径
+     * @param headers 请求头
+     * @return 服务端追踪片段
      */
     public static Object startServerSpan(String method, String path, Map<String, String> headers) {
         if (Objects.isNull(START_SERVER_SPAN)) {
@@ -113,8 +131,9 @@ public final class WebOtelSupport {
 
     /**
      * 激活 span 为当前 Context，返回 Scope（try-with-resources 可关闭）。
-     * @param span 链路 Span 对象
-     * @return 返回的 AutoCloseable 结果
+     *
+     * @param span 追踪片段
+     * @return 追踪作用域
      */
     public static AutoCloseable activate(Object span) {
         if (Objects.isNull(ACTIVATE) || Objects.isNull(span)) {
@@ -136,8 +155,9 @@ public final class WebOtelSupport {
 
     /**
      * 记录异常到 span。
-     * @param span 链路 Span 对象
-     * @param error 错误对象
+     *
+     * @param span  追踪片段
+     * @param error Web 错误
      */
     public static void recordError(Object span, Throwable error) {
         if (Objects.isNull(RECORD_ERROR) || Objects.isNull(span) || Objects.isNull(error)) {
@@ -152,8 +172,9 @@ public final class WebOtelSupport {
 
     /**
      * 结束 span 并记录 HTTP 状态码。
-     * @param span 链路 Span 对象
-     * @param status 状态
+     *
+     * @param span   追踪片段
+     * @param status HTTP 状态码
      */
     public static void endServerSpan(Object span, int status) {
         if (Objects.isNull(END_SERVER_SPAN) || Objects.isNull(span)) {
@@ -168,7 +189,8 @@ public final class WebOtelSupport {
 
     /**
      * 注入 traceparent 到响应头。
-     * @param responseHeaders 响应消息头
+     *
+     * @param responseHeaders 响应头
      */
     public static void injectResponseContext(Map<String, String> responseHeaders) {
         if (Objects.isNull(INJECT_RESPONSE_CONTEXT) || Objects.isNull(responseHeaders)) {
@@ -183,7 +205,8 @@ public final class WebOtelSupport {
 
     /**
      * 检查 OTel 集成是否可用。
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @return OTel 可用时为 true
      */
     public static boolean isAvailable() {
         if (Objects.isNull(IS_AVAILABLE)) {

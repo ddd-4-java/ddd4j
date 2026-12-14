@@ -43,10 +43,13 @@ import java.util.*;
  * （由调用方控制）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class ExcelExporter {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>ExcelExporter</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>ExcelExporter</code> 实例。
+     */
     private ExcelExporter() {
     }
 
@@ -159,9 +162,10 @@ public final class ExcelExporter {
     // ───────────────────── 内部装配 ─────────────────────
 
     /**
-     * \u6ce8\u518c\u6837\u5f0f\u3001\u8868\u5934\u884c\u9ad8\u4e0e\u9009\u914d\u7684\u81ea\u52a8\u5217\u5bbd\u7b49\u5199\u5165\u5904\u7406\u5668\u3002
-     * @param builder \u5f85\u88c5\u914d\u7684 Excel \u5199\u5165\u5668\u6784\u5efa\u5668
-     * @param options \u5f53\u524d\u5de5\u4f5c\u7c3f\u7684\u5199\u5165\u9009\u9879
+     * 注册样式、表头行高与选配的自动列宽等写入处理器。
+     *
+     * @param builder 待装配的 Excel 写入器构建器
+     * @param options 当前工作簿的写入选项
      */
     private static void applyStyleHandlers(ExcelWriterBuilder builder, WriteOptions options) {
         // 样式（基于模板）
@@ -187,10 +191,11 @@ public final class ExcelExporter {
     }
 
     /**
-     * \u5e94\u7528\u5bfc\u51fa\u914d\u7f6e\u5e76\u521b\u5efa\u5199\u5165\u5185\u5b58\u6d41\u7684 Excel \u5199\u5165\u5668\u3002
-     * @param out \u4fdd\u5b58\u5bfc\u51fa\u5de5\u4f5c\u7c3f\u7684\u8f93\u51fa\u6d41
-     * @param options \u5e94\u7528\u4e8e\u5de5\u4f5c\u7c3f\u7684\u5bfc\u51fa\u9009\u9879
-     * @return \u88c5\u914d\u5b8c\u6210\u7684 Excel \u5199\u5165\u5668
+     * 应用导出配置并创建写入内存流的 Excel 写入器。
+     *
+     * @param out     保存导出工作簿的输出流
+     * @param options 应用于工作簿的导出选项
+     * @return 装配完成的 Excel 写入器
      */
     private static ExcelWriter buildWriter(ByteArrayOutputStream out, WriteOptions options) {
         ExcelWriterBuilder builder = EasyExcel.write(out);
@@ -199,8 +204,9 @@ public final class ExcelExporter {
     }
 
     /**
-     * \u4e3a\u5bfc\u5165\u9519\u8bef\u9875\u6784\u9020\u4ee5\u767d\u5e95\u5de6\u5bf9\u9f50\u4e3a\u4e3b\u7684\u5355\u5143\u683c\u6837\u5f0f\u3002
-     * @return \u4f9b\u9519\u8bef\u9875\u5199\u5165\u5668\u6ce8\u518c\u7684\u5355\u5143\u683c\u6837\u5f0f\u7b56\u7565
+     * 为导入错误页构造以白底左对齐为主的单元格样式。
+     *
+     * @return 供错误页写入器注册的单元格样式策略
      */
     private static DefaultCellStyleStrategy buildErrorStyle() {
         // 错误页特殊样式：白底左对齐

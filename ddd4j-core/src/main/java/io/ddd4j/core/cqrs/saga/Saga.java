@@ -25,7 +25,7 @@ import java.util.Objects;
  *
  * <p>对应规格：{@code complete-cqrs-es-base-capabilities/saga-orchestration}。
  *
- * <h3>编排语义</h3>
+ * <h2>编排语义</h2>
  * <ul>
  *   <li><b>前向执行</b>：步骤按注册顺序依次执行，全部成功收敛 {@link SagaState#COMPLETED}</li>
  *   <li><b>逆序补偿</b>：任一步骤失败即停止前向执行，已执行步骤的补偿按注册逆序执行，
@@ -41,17 +41,29 @@ import java.util.Objects;
  */
 public class Saga {
 
-    /** \u6309\u6267\u884c\u987a\u5e8f\u767b\u8bb0\u7684\u4e1a\u52a1\u64cd\u4f5c\u53ca\u5176\u8865\u507f\u6b65\u9aa4\u3002 */
+    /**
+     * 按执行顺序登记的业务操作及其补偿步骤。
+     */
     private final List<SagaStep> steps = new ArrayList<>();
-    /** \u5df2\u6210\u529f\u6267\u884c\u7684\u6b65\u9aa4\u5bf9\u5e94\u7684\u8865\u507f\u6808\u3002 */
+    /**
+     * 已成功执行的步骤对应的补偿栈。
+     */
     private final List<String> executedCompensations = new ArrayList<>();
-    /** \u5f53\u524d Saga \u7684\u6267\u884c\u72b6\u6001\u3002 */
+    /**
+     * 当前 Saga 的执行状态。
+     */
     private SagaState state = SagaState.RUNNING;
-    /** \u89e6\u53d1\u672c\u6b21 Saga \u5931\u8d25\u7684\u5f02\u5e38\u3002 */
+    /**
+     * 触发本次 Saga 失败的异常。
+     */
     private RuntimeException failure;
-    /** \u5f53\u524d Saga \u662f\u5426\u5df2\u7ecf\u5f00\u59cb\u8fd9\u4e00\u6b21\u6267\u884c\u3002 */
+    /**
+     * 当前 Saga 是否已经开始这一次执行。
+     */
     private boolean started;
-    /** \u5931\u8d25\u56de\u6eda\u671f\u95f4\u662f\u5426\u51fa\u73b0\u8865\u507f\u64cd\u4f5c\u5931\u8d25\u3002 */
+    /**
+     * 失败回滚期间是否出现补偿操作失败。
+     */
     private boolean compensationFailed;
 
     /**
@@ -141,8 +153,9 @@ public class Saga {
     }
 
     /**
-     * \u68c0\u67e5\u5f53\u524d Saga \u662f\u5426\u8fd8\u5141\u8bb8\u4fee\u6539\u6b65\u9aa4\u6216\u5f00\u59cb\u6267\u884c\u3002
-     * @throws IllegalStateException \u5f53\u524d Saga \u5df2\u7ecf\u5f00\u59cb\u6267\u884c
+     * 检查当前 Saga 是否还允许修改步骤或开始执行。
+     *
+     * @throws IllegalStateException 当前 Saga 已经开始执行
      */
     private void requireNotStarted() {
         if (started) {

@@ -28,6 +28,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>HelidonDomainEventPublisher</code> 在<code>constructor</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class HelidonDomainEventPublisherTest {

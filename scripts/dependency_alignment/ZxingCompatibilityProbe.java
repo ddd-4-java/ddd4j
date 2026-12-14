@@ -8,7 +8,6 @@ public class ZxingCompatibilityProbe {
     /**
      * 使用固定中英文输入验证编码解码及尺寸、格式输出；仅在 JDK 17/21 运行。
      *
-     *
      * @param args 命令行参数，探针使用内置输入
      */
     public static void main(String[] args) {

@@ -25,10 +25,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** 三线共同的 Spring 就绪检查项装配契约。 */
+/**
+ * 三线共同的 Spring 就绪检查项装配契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class SpringCoreConfigReadinessContractTest {
 
-    /** \u9a8c\u8bc1<code>registry.contributors().size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>registry.contributors().get(0)</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>context.getBean(EarlyContributor.class)</code>\uff0c<code>registry.readiness().ready()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>registry.contributors().size()</code> 等于 <code>2</code>，<code>registry.contributors().get(0)</code> 与…为同一实例 <code>context.getBean(EarlyContributor.class)</code>，<code>registry.readiness().ready()</code>为真。
+     */
     @Test
     void registersContributorsInSpringOrder() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
@@ -43,7 +50,12 @@ class SpringCoreConfigReadinessContractTest {
         }
     }
 
-    /** \u5411\u8fd0\u884c\u65f6\u6d4b\u8bd5\u63d0\u4f9b\u53ef\u63a7\u7684\u5c31\u7eea\u72b6\u6001\u3002 */
+    /**
+     * 向运行时测试提供可控的就绪状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Order(2)
     static final class LateContributor implements ReadinessContributor {
         /**
@@ -59,7 +71,12 @@ class SpringCoreConfigReadinessContractTest {
         }
     }
 
-    /** \u5411\u8fd0\u884c\u65f6\u6d4b\u8bd5\u63d0\u4f9b\u53ef\u63a7\u7684\u5c31\u7eea\u72b6\u6001\u3002 */
+    /**
+     * 向运行时测试提供可控的就绪状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Order(1)
     static final class EarlyContributor implements ReadinessContributor {
         /**

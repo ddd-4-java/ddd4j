@@ -390,6 +390,9 @@ public class OnsMQClient implements MQClient {
 
     /**
      * 跟踪 ONS 生产者在途发送，并在关闭时协调发送完成。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class ProducerSession {
         /**

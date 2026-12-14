@@ -30,20 +30,28 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/** 在发布 SPI 或创建定时任务之前校验真实的事件来源和持久位置，区分调度器所有权。 */
+/**
+ * 在发布 SPI 或创建定时任务之前校验真实的事件来源和持久位置，区分调度器所有权。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class VertxProjectionFactory {
 
+    /**
+     * 投影服务通过静态工厂方法装配。
+     */
     private VertxProjectionFactory() {
     }
 
     /**
      * 使用管理器持有的调度器，Vert.x 实例仍由应用管理。
      *
-     * @param <E> 事件类型
-     * @param vertx 应用提供的 Vert.x
+     * @param <E>        事件类型
+     * @param vertx      应用提供的 Vert.x
      * @param repository 持久位置仓储
-     * @param reader 事件来源
-     * @param views 投影视图
+     * @param reader     事件来源
+     * @param views      投影视图
      * @return 尚未启动的视图管理器
      */
     public static <E> VertxProjectionViewManager owned(Vertx vertx, ProjectionPositionRepository repository,
@@ -55,11 +63,11 @@ public final class VertxProjectionFactory {
     /**
      * 使用应用借出的调度器，停止时仅撤销当前视图的任务。
      *
-     * @param <E> 事件类型
-     * @param scheduler 调用方持有的调度器
+     * @param <E>        事件类型
+     * @param scheduler  调用方持有的调度器
      * @param repository 持久位置仓储
-     * @param reader 事件来源
-     * @param views 投影视图
+     * @param reader     事件来源
+     * @param views      投影视图
      * @return 尚未启动的视图管理器
      */
     public static <E> VertxProjectionViewManager borrowed(ViewScheduler scheduler, ProjectionPositionRepository repository,

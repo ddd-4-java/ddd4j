@@ -66,10 +66,19 @@ import java.util.Set;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** \u5b9e\u73b0 <code>AbstractWebContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>setUp()</code>\u3001<code>tearDown()</code>\u3001<code>client()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+/**
+ * 实现 <code>AbstractWebContractTest</code>，供测试调用 <code>setUp()</code>、<code>tearDown()</code>、<code>client()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
 
-    /** 验证请求的首选应答语言进入领域消息解析。 */
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
     @Test
     void resolvesPreferredRequestLanguage() throws Exception {
         assertRequestLanguage();
@@ -84,7 +93,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
     private static Server server;
     /** 保存 <code>http Client</code> 对应的 <code>Client</code> 数据。 */
     private static Client httpClient;
-    /** \u5f53\u524d\u6620\u5c04\u3001\u4ee3\u7406\u6216\u53cd\u5c04\u8c03\u7528\u9700\u8981\u66f4\u65b0\u7684\u76ee\u6807\u5bf9\u8c61\u3002 */
+    /**
+     * 当前映射、代理或反射调用需要更新的目标对象。
+     */
     private static WebTarget target;
 
     /** 初始化测试资源，调用 <code>System.setProperty</code>、<code>Server.builder</code>、<code>ClientBuilder.newClient</code>。 */
@@ -112,7 +123,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         System.clearProperty("ddd4j.web.idempotency.cache-name");
     }
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>CacheKit.build()</code>\u3001<code>mock()</code>\u3001<code>BaseContext.inject()</code>\u3001<code>provider()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>BaseContext.inject()</code>、<code>provider()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         CacheKit.build("helidon-contract", 300L);
@@ -121,7 +134,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, provider(subject));
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>ThreadContext.clear()</code>\u3001<code>BaseContext.clear()</code>\u3001<code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>ThreadContext.clear()</code>、<code>BaseContext.clear()</code>、<code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         ThreadContext.clear();
@@ -140,9 +155,10 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new SubjectProvider</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param subject \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>Subject</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
+     *
+     * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
     private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {
@@ -153,13 +169,19 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         };
     }
 
-    /** \u5c06\u6d4b\u8bd5\u8d44\u6e90\u6ce8\u518c\u5230\u5b9e\u9645\u8fd0\u884c\u5bb9\u5668\u7684\u5e94\u7528\u5165\u53e3\u3002 */
+    /**
+     * 将测试资源注册到实际运行容器的应用入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @ApplicationPath("/")
     public static class ContractApplication extends Application {
 
         /**
-         * \u63d0\u4f9b Helidon HTTP \u5408\u540c\u6240\u9700\u7684\u793a\u4f8b\u8d44\u6e90\u53ca\u6807\u51c6\u8bf7\u6c42\u8fc7\u6ee4\u5668\u3002
-         * @return \u7531 Helidon \u521b\u5efa\u5e76\u6ce8\u518c\u7684\u5408\u540c\u7ec4\u4ef6\u7c7b\u578b\u96c6\u5408
+         * 提供 Helidon HTTP 合同所需的示例资源及标准请求过滤器。
+         *
+         * @return 由 Helidon 创建并注册的合同组件类型集合
          */
         @Override
         public Set<Class<?>> getClasses() {
@@ -171,14 +193,20 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
     }
 
-    /** \u5411\u6d4b\u8bd5\u5bb9\u5668\u6ce8\u518c <code>success()</code>\u3001<code>publicEndpoint()</code>\u3001<code>protectedEndpoint()</code>\u3001<code>created()</code> \u7b49\u6d4b\u8bd5\u5165\u53e3\u6216\u7ec4\u4ef6\u3002 */
+    /**
+     * 向测试容器注册 <code>success()</code>、<code>publicEndpoint()</code>、<code>protectedEndpoint()</code>、<code>created()</code> 等测试入口或组件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Path("/contract")
     @Produces(MediaType.APPLICATION_JSON)
     public static final class ContractResource {
 
         /**
-         * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "ok"))</code>
+         * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "ok"))</code>
          */
         @GET
         @Path("/success")
@@ -187,8 +215,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "ok"))</code>
+         * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "ok"))</code>
          */
         @GET
         @Path("/public")
@@ -197,8 +226,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "ok"))</code>
+         * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "ok"))</code>
          */
         @GET
         @Path("/protected")
@@ -207,9 +237,10 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>Response.status()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param ignoredBody \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>String</code> \u53c2\u6570 <code>ignoredBody</code>
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>Response.status(Response.Status.CREATED).entity(R.ok(Map.of("result", "created"))).build()</code>
+         * 通过 <code>Response.status()</code> 取得当前测试需要的结果。
+         *
+         * @param ignoredBody 本次调用使用的 <code>String</code> 参数 <code>ignoredBody</code>
+         * @return 当前测试使用的结果，取自 <code>Response.status(Response.Status.CREATED).entity(R.ok(Map.of("result", "created"))).build()</code>
          */
         @POST
         @Path("/created")
@@ -220,8 +251,9 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(data)</code>
+         * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+         *
+         * @return 当前测试使用的结果，取自 <code>R.ok(data)</code>
          */
         @GET
         @Path("/context")
@@ -235,9 +267,10 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-         * @param ignoredBody \u672c\u6b21\u8c03\u7528\u4f7f\u7528\u7684 <code>String</code> \u53c2\u6570 <code>ignoredBody</code>
-         * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "accepted"))</code>
+         * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+         *
+         * @param ignoredBody 本次调用使用的 <code>String</code> 参数 <code>ignoredBody</code>
+         * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "accepted"))</code>
          */
         @POST
         @Path("/idempotent")
@@ -247,9 +280,10 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
 
         /**
-         * \u6784\u9020 <code>IllegalArgumentException</code>\u3001<code>SecurityException</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-         * @param type \u7528\u6765\u89e3\u6790\u3001\u68c0\u67e5\u6216\u6784\u9020\u6d4b\u8bd5\u5bf9\u8c61\u7684 Java \u7c7b\u578b
-         * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>R&lt;Void&gt;</code> \u7ed3\u679c
+         * 构造 <code>IllegalArgumentException</code>、<code>SecurityException</code> 作为当前测试的输入或结果。
+         *
+         * @param type 用来解析、检查或构造测试对象的 Java 类型
+         * @return 提供给后续契约断言的 <code>R&lt;Void&gt;</code> 结果
          */
         @GET
         @Path("/errors/{type}")
@@ -267,16 +301,21 @@ class Ddd4jHelidonWebContractTest extends AbstractWebContractTest {
         }
     }
 
-    /** \u5728\u5f53\u524d HTTP \u6846\u67b6\u4e2d\u6267\u884c\u5171\u7528\u5408\u540c\u7684\u5ba2\u6237\u7aef\u9002\u914d\u5668\u3002 */
+    /**
+     * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private final class HelidonContractClient implements WebContractClient {
 
         /**
          * 通过当前客户端发起 HTTP 请求。
          *
-         * @param method HTTP 方法
-         * @param path 请求路径
+         * @param method  HTTP 方法
+         * @param path    请求路径
          * @param headers 请求头
-         * @param body 请求体
+         * @param body    请求体
          * @return 响应快照
          */
         @Override

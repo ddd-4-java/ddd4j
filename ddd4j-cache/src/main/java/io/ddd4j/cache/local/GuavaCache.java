@@ -41,12 +41,15 @@ import java.util.function.Function;
  */
 public class GuavaCache<K, V> implements Cache<K, V> {
 
-    /** \u4fdd\u5b58\u672c\u5730\u7f13\u5b58\u6761\u76ee\u7684 Guava \u7f13\u5b58\u3002 */
+    /**
+     * 保存本地缓存条目的 Guava 缓存。
+     */
     private final com.google.common.cache.Cache<K, V> cache;
 
     /**
-     * \u5c01\u88c5\u5df2\u6784\u9020\u7684 Guava \u672c\u5730\u7f13\u5b58\u3002
-     * @param cache \u7528\u4e8e\u5b58\u653e\u952e\u503c\u7684\u5e95\u5c42\u7f13\u5b58
+     * 封装已构造的 Guava 本地缓存。
+     *
+     * @param cache 用于存放键值的底层缓存
      */
     private GuavaCache(com.google.common.cache.Cache<K, V> cache) {
         this.cache = Objects.requireNonNull(cache);
@@ -90,7 +93,7 @@ public class GuavaCache<K, V> implements Cache<K, V> {
     /**
      * 读取调用指定的当前值。
      *
-     * @param key 缓存键
+     * @param key             缓存键
      * @param mappingFunction 值加载函数
      * @return 缓存值
      */
@@ -108,7 +111,7 @@ public class GuavaCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>cache.put(key, value)</code>。</p>
      *
-     * @param key 缓存键
+     * @param key   缓存键
      * @param value 缓存值
      */
     @Override
@@ -192,9 +195,9 @@ public class GuavaCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key           缓存键
      * @param expireSeconds 过期时间（秒），0 表示不修改 TTL
-     * @param operation CAS 操作回调（基于当前值计算新值）
+     * @param operation     CAS 操作回调（基于当前值计算新值）
      * @return 根据执行路径返回<code>null</code>、<code>newValue</code>
      */
     @Override
@@ -240,9 +243,9 @@ public class GuavaCache<K, V> implements Cache<K, V> {
      *
      * <p>此实现调用 <code>cache.asMap()</code>。</p>
      *
-     * @param key 缓存键
+     * @param key              缓存键
      * @param expectedOldValue 期望的旧值（null 表示仅当 key 不存在时写入 = putIfAbsent）
-     * @param newValue 新值
+     * @param newValue         新值
      * @return 根据执行路径返回<code>Objects.isNull(map.putIfAbsent(key, newValue))</code>、<code>map.replace(key, expectedOldValue, newValue)</code>
      */
     @Override

@@ -43,6 +43,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>Ddd4jHelidonExtension</code> 在<code>startInitializesRuntime</code>、<code>stopClosesRuntime</code>、<code>stopIsSafe</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ExtendWith(MockitoExtension.class)
 class Ddd4jHelidonExtensionTest {
@@ -216,6 +219,9 @@ class Ddd4jHelidonExtensionTest {
 
 /**
  * 覆盖 Helidon 扩展发现 Bean、获取引用和清理资源的分支。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jHelidonExtensionBeanBranchTest {
 

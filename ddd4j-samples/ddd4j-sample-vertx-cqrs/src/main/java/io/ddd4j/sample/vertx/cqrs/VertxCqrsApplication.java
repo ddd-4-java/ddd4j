@@ -21,16 +21,22 @@ import java.util.function.Function;
 
 /**
  * Vert.x 四表交易示例，使用原生命令总线、事件总线和可重建订单视图。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class VertxCqrsApplication {
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>VertxCqrsApplication</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>VertxCqrsApplication</code> 实例。
+     */
     private VertxCqrsApplication() {
     }
 
     /**
-     * \u4ece\u7cfb\u7edf\u5c5e\u6027\u8bfb\u53d6\u7aef\u53e3\uff0c\u542f\u52a8 Vert.x CQRS \u793a\u4f8b\u5e76\u6ce8\u518c\u5173\u95ed\u94a9\u5b50\u3002
-     * @param args \u5e94\u7528\u542f\u52a8\u53c2\u6570
+     * 从系统属性读取端口，启动 Vert.x CQRS 示例并注册关闭钩子。
+     *
+     * @param args 应用启动参数
      */
     public static void main(String[] args) {
         CatalogServer server = startCatalog(Integer.getInteger("sample.port", 8085), CatalogRuntime::start);
@@ -39,10 +45,11 @@ public final class VertxCqrsApplication {
     }
 
     /**
-     * \u542f\u52a8\u542f\u7528\u4e86\u547d\u4ee4\u8def\u7531\u548c\u4e8b\u4ef6\u53d1\u5e03\u7684\u5546\u54c1\u4ea4\u6613 CQRS \u5e94\u7528\u3002
-     * @param port \u5f53\u524d HTTP \u793a\u4f8b\u8981\u76d1\u542c\u7684\u7aef\u53e3
-     * @param initialize \u6309\u6846\u67b6\u53d1\u5e03\u5668\u521b\u5efa\u5546\u54c1\u4ea4\u6613\u64cd\u4f5c\u7684\u5de5\u5382
-     * @return \u5df2\u542f\u52a8\u7684 HTTP \u793a\u4f8b\u670d\u52a1
+     * 启动启用了命令路由和事件发布的商品交易 CQRS 应用。
+     *
+     * @param port       当前 HTTP 示例要监听的端口
+     * @param initialize 按框架发布器创建商品交易操作的工厂
+     * @return 已启动的 HTTP 示例服务
      */
     static CatalogServer startCatalog(int port, Function<DomainEventPublisher, CatalogApi> initialize) {
         Vertx vertx = Vertx.vertx();
@@ -77,9 +84,10 @@ public final class VertxCqrsApplication {
     }
 
     /**
-     * \u628a\u5546\u54c1\u4ea4\u6613\u4efb\u52a1\u4ea4\u7ed9\u5f53\u524d Vert.x \u8bf7\u6c42\u7684\u5de5\u4f5c\u6267\u884c\u8def\u5f84\u3002
-     * @param context \u5f53\u524d Vert.x \u8def\u7531\u4e0a\u4e0b\u6587
-     * @param work \u8981\u5728\u5de5\u4f5c\u7ebf\u7a0b\u6267\u884c\u7684\u5546\u54c1\u4ea4\u6613\u64cd\u4f5c
+     * 把商品交易任务交给当前 Vert.x 请求的工作执行路径。
+     *
+     * @param context 当前 Vert.x 路由上下文
+     * @param work    要在工作线程执行的商品交易操作
      */
     private static void catalogRequest(RoutingContext context, Callable<Reply> work) {
         context.vertx().executeBlocking(work).onSuccess(reply -> context.response()
@@ -87,17 +95,27 @@ public final class VertxCqrsApplication {
                 .onFailure(context::fail);
     }
 
-    /** \u6301\u6709\u542f\u52a8\u540e\u7684 Vert.x \u5546\u54c1\u4ea4\u6613 HTTP \u670d\u52a1\u53ca\u5176\u5173\u95ed\u5165\u53e3\u3002 */
+    /**
+     * 持有启动后的 Vert.x 商品交易 HTTP 服务及其关闭入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class CatalogServer implements AutoCloseable {
-        /** \u4e3a\u5f53\u524d\u793a\u4f8b\u63d0\u4f9b HTTP \u670d\u52a1\u53ca\u5de5\u4f5c\u7ebf\u7a0b\u7684 Vert.x \u5b9e\u4f8b\u3002 */
+        /**
+         * 为当前示例提供 HTTP 服务及工作线程的 Vert.x 实例。
+         */
         private final Vertx vertx;
-        /** \u7531\u5f53\u524d\u5e94\u7528\u6301\u6709\u5e76\u5728\u505c\u6b62\u65f6\u5173\u95ed\u7684 Vert.x HTTP \u670d\u52a1\u5668\u3002 */
+        /**
+         * 由当前应用持有并在停止时关闭的 Vert.x HTTP 服务器。
+         */
         private final HttpServer server;
 
         /**
-         * \u4fdd\u5b58\u5df2\u542f\u52a8\u7684 Vert.x \u670d\u52a1\u548c\u7528\u4e8e\u5173\u95ed\u5176\u8fd0\u884c\u73af\u5883\u7684\u5b9e\u4f8b\u3002
-         * @param vertx \u62e5\u6709\u5f53\u524d HTTP \u670d\u52a1\u5668\u7684 Vert.x \u5b9e\u4f8b
-         * @param server \u5f53\u524d\u793a\u4f8b\u542f\u52a8\u7684 Vert.x HTTP \u670d\u52a1
+         * 保存已启动的 Vert.x 服务和用于关闭其运行环境的实例。
+         *
+         * @param vertx  拥有当前 HTTP 服务器的 Vert.x 实例
+         * @param server 当前示例启动的 Vert.x HTTP 服务
          */
         private CatalogServer(Vertx vertx, HttpServer server) {
             this.vertx = vertx;
@@ -105,16 +123,18 @@ public final class VertxCqrsApplication {
         }
 
         /**
-         * \u8bfb\u53d6 Vert.x \u670d\u52a1\u5668\u5b9e\u9645\u7ed1\u5b9a\u7684\u7aef\u53e3\u3002
-         * @return \u5f53\u524d\u53ef\u8bbf\u95ee\u7684 HTTP \u7aef\u53e3
+         * 读取 Vert.x 服务器实际绑定的端口。
+         *
+         * @return 当前可访问的 HTTP 端口
          */
         int port() {
             return server.actualPort();
         }
 
         /**
-         * \u8bfb\u53d6<code>vertx</code> \u5b57\u6bb5\u3002
-         * @return <code>vertx</code> \u5b57\u6bb5
+         * 读取<code>vertx</code> 字段。
+         *
+         * @return <code>vertx</code> 字段
          */
         Vertx vertx() {
             return vertx;

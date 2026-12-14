@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  *
  * <p>典型用途：业务侧希望拿到"全部行 + 错误明细"，而不是单点失败就中止。
  *
- * <h3>注意：监听器不能被 Spring 单例管理</h3>
+ * <h2>注意：监听器不能被 Spring 单例管理</h2>
  * <p>由于内部持有 {@code successData} / {@code errors} 状态，多线程或多次复用会污染数据。
  * 正确做法是<b>每次读取 new 一个</b>。如需注入 Spring Bean，通过构造参数传入。
  *
@@ -48,14 +48,19 @@ import java.util.function.Consumer;
  *
  * @param <T> 数据类型
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class ErrorCollectingReadListener<T> extends AnalysisEventListener<T> {
 
-    /** \u5df2\u6210\u529f\u89e3\u6790\u5e76\u901a\u8fc7\u884c\u6821\u9a8c\u7684\u6570\u636e\u3002 */
+    /**
+     * 已成功解析并通过行校验的数据。
+     */
     @Getter
     private final List<T> successData = new ArrayList<>();
 
-    /** \u5bfc\u5165\u65f6\u53d1\u751f\u7684\u9010\u884c\u8bfb\u53d6\u6216\u6821\u9a8c\u9519\u8bef\u3002 */
+    /**
+     * 导入时发生的逐行读取或校验错误。
+     */
     @Getter
     private final List<ImportError> errors = new ArrayList<>();
 
@@ -81,9 +86,10 @@ public class ErrorCollectingReadListener<T> extends AnalysisEventListener<T> {
     }
 
     /**
-     * \u6821\u9a8c\u5f53\u524d\u884c\uff0c\u628a\u6570\u636e\u6216\u6821\u9a8c\u9519\u8bef\u4fdd\u5b58\u5230\u5bf9\u5e94\u7684\u5bfc\u5165\u7ed3\u679c\u5217\u8868\u3002
-     * @param data \u5f53\u524d\u89e3\u6790\u7684\u884c
-     * @param context \u63d0\u4f9b\u5de5\u4f5c\u8868\u53ca\u884c\u53f7\u7684\u8bfb\u53d6\u4e0a\u4e0b\u6587
+     * 校验当前行，把数据或校验错误保存到对应的导入结果列表。
+     *
+     * @param data    当前解析的行
+     * @param context 提供工作表及行号的读取上下文
      */
     @Override
     public void invoke(T data, AnalysisContext context) {
@@ -99,8 +105,9 @@ public class ErrorCollectingReadListener<T> extends AnalysisEventListener<T> {
     }
 
     /**
-     * \u5b8c\u6210\u8bfb\u53d6\uff0c\u5df2\u6536\u96c6\u7684\u6570\u636e\u548c\u9519\u8bef\u53ef\u901a\u8fc7\u7ed3\u679c\u65b9\u6cd5\u83b7\u53d6\u3002
-     * @param context \u63d0\u4f9b\u5de5\u4f5c\u8868\u53ca\u884c\u53f7\u7684\u8bfb\u53d6\u4e0a\u4e0b\u6587
+     * 完成读取，已收集的数据和错误可通过结果方法获取。
+     *
+     * @param context 提供工作表及行号的读取上下文
      */
     @Override
     public void doAfterAllAnalysed(AnalysisContext context) {
@@ -108,9 +115,10 @@ public class ErrorCollectingReadListener<T> extends AnalysisEventListener<T> {
     }
 
     /**
-     * \u6309\u5f53\u524d\u884c\u53f7\u6536\u96c6\u8f6c\u6362\u5f02\u5e38\uff0c\u4fdd\u7559\u5176\u4ed6\u884c\u7684\u8bfb\u53d6\u673a\u4f1a\u3002
-     * @param exception \u5f53\u524d\u5355\u5143\u683c\u6216\u6574\u884c\u7684\u8f6c\u6362\u5f02\u5e38
-     * @param context \u63d0\u4f9b\u5de5\u4f5c\u8868\u53ca\u884c\u53f7\u7684\u8bfb\u53d6\u4e0a\u4e0b\u6587
+     * 按当前行号收集转换异常，保留其他行的读取机会。
+     *
+     * @param exception 当前单元格或整行的转换异常
+     * @param context   提供工作表及行号的读取上下文
      */
     @Override
     public void onException(Exception exception, AnalysisContext context) {

@@ -24,6 +24,9 @@ import java.util.Objects;
  * <p>运行时适配器既会向 Context SPI 注册 SubjectProvider，也需要为仍在使用
  * {@link SubjectKit} 的业务代码维护同一个 Provider。本作用域在关闭时只恢复自己
  * 持有的注册，避免覆盖应用后续替换的 Provider。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SubjectKitRegistrationScope implements AutoCloseable {
 

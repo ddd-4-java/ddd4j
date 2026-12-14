@@ -25,24 +25,34 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** \u9a8c\u8bc1 <code>MQOutboxDispatcher</code> \u5728<code>dispatch</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>MQOutboxDispatcher</code> 在<code>dispatch</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class MQOutboxDispatcherTest {
 
-    /** \u7528\u6765\u56fa\u5b9a\u4e8b\u4ef6\u6216\u4f4d\u70b9\u65f6\u95f4\u7684\u6d4b\u8bd5\u65f6\u95f4\u70b9\u3002 */
+    /**
+     * 用来固定事件或位点时间的测试时间点。
+     */
     private static final Instant NOW = Instant.parse("2026-08-03T00:00:00Z");
 
     /**
-     * \u8c03\u7528 <code>Collections.emptyMap()</code>\u3001<code>NOW.plusSeconds()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param messageId \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>String</code> \u8f93\u5165
-     * @param attempts \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>int</code> \u8f93\u5165
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>MQOutboxRecord</code> \u7ed3\u679c
+     * 调用 <code>Collections.emptyMap()</code>、<code>NOW.plusSeconds()</code> 执行当前夹具操作。
+     *
+     * @param messageId 用于构造本次返回结果的 <code>String</code> 输入
+     * @param attempts  用于构造本次返回结果的 <code>int</code> 输入
+     * @return 提供给后续契约断言的 <code>MQOutboxRecord</code> 结果
      */
     private static MQOutboxRecord record(String messageId, int attempts) {
         return new MQOutboxRecord(messageId, "orders.created", "{}", Collections.emptyMap(), MQOutboxStatus.LEASED,
                 NOW, "instance-a", NOW.plusSeconds(60), attempts, null, null);
     }
 
-    /** \u9a8c\u8bc1<code>sent</code> \u7b49\u4e8e <code>Collections.singletonList("message-1")</code>\uff0c<code>store.leaseOwner</code> \u7b49\u4e8e <code>"instance-a"</code>\uff0c<code>observer.outboxOutcomes</code> \u7b49\u4e8e <code>Collections.singletonList("published")</code>\u3002 */
+    /**
+     * 验证<code>sent</code> 等于 <code>Collections.singletonList("message-1")</code>，<code>store.leaseOwner</code> 等于 <code>"instance-a"</code>，<code>observer.outboxOutcomes</code> 等于 <code>Collections.singletonList("published")</code>。
+     */
     @Test
     void dispatch_shouldPublishOutsideStoreAndConfirmWithLeaseOwner() {
         RecordingStore store = new RecordingStore(Arrays.asList(record("message-1", 1)));
@@ -60,7 +70,9 @@ class MQOutboxDispatcherTest {
         assertEquals(Collections.singletonList("published"), observer.outboxOutcomes);
     }
 
-    /** \u9a8c\u8bc1<code>store.rescheduled</code> \u7b49\u4e8e <code>Collections.singletonList("message-1")</code>\uff0c<code>observer.outboxOutcomes</code> \u7b49\u4e8e <code>Collections.singletonList("retry")</code>\u3002 */
+    /**
+     * 验证<code>store.rescheduled</code> 等于 <code>Collections.singletonList("message-1")</code>，<code>observer.outboxOutcomes</code> 等于 <code>Collections.singletonList("retry")</code>。
+     */
     @Test
     void dispatch_shouldRescheduleFailedMessageBeforeMaximumAttempts() {
         RecordingStore store = new RecordingStore(Arrays.asList(record("message-1", 1)));
@@ -77,7 +89,9 @@ class MQOutboxDispatcherTest {
         assertEquals(Collections.singletonList("retry"), observer.outboxOutcomes);
     }
 
-    /** \u9a8c\u8bc1<code>observer.outboxOutcomes</code> \u7b49\u4e8e <code>Collections.singletonList("dead")</code>\u3002 */
+    /**
+     * 验证<code>observer.outboxOutcomes</code> 等于 <code>Collections.singletonList("dead")</code>。
+     */
     @Test
     void dispatch_shouldReportDeadMessageAfterMaximumAttempts() {
         RecordingStore store = new RecordingStore(Arrays.asList(record("message-1", 12)));
@@ -93,7 +107,9 @@ class MQOutboxDispatcherTest {
         assertEquals(Collections.singletonList("dead"), observer.outboxOutcomes);
     }
 
-    /** \u9a8c\u8bc1<code>observer.outboxOutcomes</code> \u7b49\u4e8e <code>Collections.singletonList("failed")</code>\u3002 */
+    /**
+     * 验证<code>observer.outboxOutcomes</code> 等于 <code>Collections.singletonList("failed")</code>。
+     */
     @Test
     void dispatch_shouldNotifyFailureWhenLeaseConfirmationIsLost() {
         RecordingStore store = new RecordingStore(Arrays.asList(record("message-1", 1)));
@@ -108,7 +124,9 @@ class MQOutboxDispatcherTest {
         assertEquals(Collections.singletonList("failed"), observer.outboxOutcomes);
     }
 
-    /** \u9a8c\u8bc1<code>sent</code> \u7b49\u4e8e <code>Collections.singletonList("message-1")</code>\uff0c<code>store.rescheduled</code> \u7b49\u4e8e <code>Collections.emptyList()</code>\uff0c<code>observer.outboxOutcomes</code> \u7b49\u4e8e <code>Collections.singletonList("failed")</code>\u3002 */
+    /**
+     * 验证<code>sent</code> 等于 <code>Collections.singletonList("message-1")</code>，<code>store.rescheduled</code> 等于 <code>Collections.emptyList()</code>，<code>observer.outboxOutcomes</code> 等于 <code>Collections.singletonList("failed")</code>。
+     */
     @Test
     void dispatch_shouldKeepLeaseWhenConfirmationThrowsAfterSend() {
         RecordingStore store = new RecordingStore(Arrays.asList(record("message-1", 1)));
@@ -126,7 +144,9 @@ class MQOutboxDispatcherTest {
         assertEquals(Collections.singletonList("failed"), observer.outboxOutcomes);
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>Arrays.asList()</code>\u3001<code>record()</code>\u3001<code>MQDeliveryPolicy.productionDefault()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>Arrays.asList()</code>、<code>record()</code>、<code>MQDeliveryPolicy.productionDefault()</code>，验证该场景。
+     */
     @Test
     void dispatch_shouldIgnoreObserverFailure() {
         RecordingStore store = new RecordingStore(Arrays.asList(record("message-1", 1)));
@@ -144,7 +164,9 @@ class MQOutboxDispatcherTest {
         assertEquals(new MQOutboxDispatchResult(1, 1, 0, 0, 0), result);
     }
 
-    /** \u9a8c\u8bc1<code>dispatcher.dispatch("instance-a", 10, NOW)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>observer.outboxOutcomes</code> \u7b49\u4e8e <code>Collections.singletonList("failed")</code>\u3002 */
+    /**
+     * 验证<code>dispatcher.dispatch("instance-a", 10, NOW)</code> 抛出 <code>IllegalStateException.class</code>，<code>observer.outboxOutcomes</code> 等于 <code>Collections.singletonList("failed")</code>。
+     */
     @Test
     void dispatch_shouldNotifyFailureWhenRescheduleCannotPersist() {
         RecordingStore store = new RecordingStore(Arrays.asList(record("message-1", 1)));
@@ -160,7 +182,9 @@ class MQOutboxDispatcherTest {
         assertEquals(Collections.singletonList("failed"), observer.outboxOutcomes);
     }
 
-    /** \u9a8c\u8bc1<code>dispatcher.dispatch("", 1, NOW)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\uff0c<code>dispatcher.dispatch("instance-a", 0, NOW)</code> \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>dispatcher.dispatch("", 1, NOW)</code> 抛出 <code>IllegalArgumentException.class</code>，<code>dispatcher.dispatch("instance-a", 0, NOW)</code> 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void dispatch_shouldRejectInvalidOwnerAndLimit() {
         RecordingStore store = new RecordingStore(Arrays.asList());
@@ -171,27 +195,47 @@ class MQOutboxDispatcherTest {
         assertThrows(IllegalArgumentException.class, () -> dispatcher.dispatch("instance-a", 0, NOW));
     }
 
-    /** \u5b9e\u73b0 <code>MQOutboxStore</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>append()</code>\u3001<code>claim()</code>\u3001<code>markPublished()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>MQOutboxStore</code>，供测试调用 <code>append()</code>、<code>claim()</code>、<code>markPublished()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class RecordingStore implements MQOutboxStore {
 
-        /** \u7528\u4e8e\u89c2\u5bdf\u5df2\u88ab\u6d3e\u53d1\u5668\u8ba4\u9886\u7684\u5f85\u53d1\u8bb0\u5f55\u3002 */
+        /**
+         * 用于观察已被派发器认领的待发记录。
+         */
         private final List<MQOutboxRecord> claimed;
-        /** \u6d4b\u8bd5\u53d1\u5e03\u5668\u5b9e\u9645\u63a5\u6536\u5230\u7684\u4e8b\u4ef6\u6216\u6d88\u606f\u3002 */
+        /**
+         * 测试发布器实际接收到的事件或消息。
+         */
         private final List<String> published = new ArrayList<>();
-        /** \u6d4b\u8bd5\u89c2\u5bdf\u5230\u5df2\u7ecf\u91cd\u65b0\u5b89\u6392\u7684\u53d1\u9001\u8bb0\u5f55\u3002 */
+        /**
+         * 测试观察到已经重新安排的发送记录。
+         */
         private final List<String> rescheduled = new ArrayList<>();
-        /** \u8ba4\u9886\u5f85\u6295\u9012\u8bb0\u5f55\u65f6\u4f7f\u7528\u7684\u6d4b\u8bd5\u4efb\u52a1\u6807\u8bc6\u3002 */
+        /**
+         * 认领待投递记录时使用的测试任务标识。
+         */
         private String leaseOwner;
-        /** \u8bb0\u5f55\u6d4b\u8bd5\u4e2d\u7684\u53d1\u5e03\u7ed3\u679c\u662f\u5426\u5df2\u7ecf\u786e\u8ba4\u3002 */
+        /**
+         * 记录测试中的发布结果是否已经确认。
+         */
         private boolean publishConfirmed = true;
-        /** \u6a21\u62df\u4e3b\u9898\u53d1\u9001\u6210\u529f\u540e\u5199\u5165\u786e\u8ba4\u72b6\u6001\u65f6\u7684\u5931\u8d25\u3002 */
+        /**
+         * 模拟主题发送成功后写入确认状态时的失败。
+         */
         private boolean confirmationFailure;
-        /** \u6a21\u62df\u5c06\u4e8b\u4ef6\u91cd\u65b0\u5b89\u6392\u6295\u9012\u5931\u8d25\u7684\u5f02\u5e38\u3002 */
+        /**
+         * 模拟将事件重新安排投递失败的异常。
+         */
         private boolean rescheduleFailure;
 
         /**
-         * \u8bbe\u7f6e <code>claimed</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>RecordingStore</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param claimed \u7528\u4e8e\u521d\u59cb\u5316 <code>RecordingStore</code> \u7684 <code>List&lt;MQOutboxRecord&gt;</code> \u503c
+         * 设置 <code>claimed</code>，用于构造 <code>RecordingStore</code> 测试实例。
+         *
+         * @param claimed 用于初始化 <code>RecordingStore</code> 的 <code>List&lt;MQOutboxRecord&gt;</code> 值
          */
         private RecordingStore(List<MQOutboxRecord> claimed) {
             this.claimed = claimed;
@@ -212,9 +256,9 @@ class MQOutboxDispatcherTest {
          * <p>此实现更新<code>this.leaseOwner = leaseOwner</code>。</p>
          *
          * @param leaseOwner 当前发布实例标识
-         * @param now 当前时间
-         * @param limit 最多领取数量
-         * @param policy 投递策略
+         * @param now        当前时间
+         * @param limit      最多领取数量
+         * @param policy     投递策略
          * @return 实际返回<code>claimed</code>，供调用方取得当前值
          */
         @Override
@@ -228,8 +272,8 @@ class MQOutboxDispatcherTest {
          *
          * <p>测试夹具会调用 <code>published.add(messageId)</code>。</p>
          *
-         * @param messageId 消息标识
-         * @param leaseOwner 租约持有者
+         * @param messageId   消息标识
+         * @param leaseOwner  租约持有者
          * @param publishedAt 发布确认时间
          * @return 实际返回<code>publishConfirmed</code>
          */
@@ -247,11 +291,11 @@ class MQOutboxDispatcherTest {
          *
          * <p>满足 <code>rescheduleFailure</code> 时抛出 <code>IllegalStateException</code>。 测试夹具会调用 <code>rescheduled.add(messageId)</code>。</p>
          *
-         * @param messageId 消息标识
+         * @param messageId  消息标识
          * @param leaseOwner 租约持有者
-         * @param failedAt 失败时间
-         * @param lastError 可诊断失败原因
-         * @param policy 投递策略
+         * @param failedAt   失败时间
+         * @param lastError  可诊断失败原因
+         * @param policy     投递策略
          * @return 此实现返回<code>true</code>
          */
         @Override
@@ -267,7 +311,7 @@ class MQOutboxDispatcherTest {
         /**
          * 将死信显式重放为待投递状态。
          *
-         * @param messageId 消息标识
+         * @param messageId   消息标识
          * @param availableAt 重放可投递时间
          * @return 此实现返回<code>false</code>
          */
@@ -277,10 +321,17 @@ class MQOutboxDispatcherTest {
         }
     }
 
-    /** \u8bb0\u5f55\u6295\u9012\u72b6\u6001\u901a\u77e5\u4ee5\u9a8c\u8bc1\u53ef\u89c2\u6d4b\u6027\u548c\u5931\u8d25\u8def\u5f84\u3002 */
+    /**
+     * 记录投递状态通知以验证可观测性和失败路径。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class RecordingObserver implements MQDeliveryObserver {
 
-        /** \u8bb0\u5f55\u53d1\u4ef6\u7bb1\u89c2\u5bdf\u5668\u62a5\u544a\u7684\u5404\u6b21\u6295\u9012\u7ed3\u679c\u3002 */
+        /**
+         * 记录发件箱观察器报告的各次投递结果。
+         */
         private final List<String> outboxOutcomes = new ArrayList<>();
 
         /**

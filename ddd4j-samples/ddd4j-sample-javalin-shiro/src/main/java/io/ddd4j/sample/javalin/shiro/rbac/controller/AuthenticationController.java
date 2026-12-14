@@ -43,6 +43,7 @@ import java.util.*;
  * 仅 HTTP 适配层（Javalin lambda）适配不同框架。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthenticationController {
 
@@ -192,6 +193,9 @@ public class AuthenticationController {
 
     /**
      * 登录请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor

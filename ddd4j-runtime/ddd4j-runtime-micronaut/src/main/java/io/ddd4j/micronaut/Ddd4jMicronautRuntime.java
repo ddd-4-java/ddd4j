@@ -33,6 +33,9 @@ import java.util.Objects;
 
 /**
  * Micronaut 容器与 ddd4j 全局 SPI 的生命周期桥梁。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jMicronautRuntime implements AutoCloseable {
 

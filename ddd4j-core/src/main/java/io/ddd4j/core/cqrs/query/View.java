@@ -26,7 +26,7 @@ import java.util.Collection;
  *   <li>{@code io.ddd4j.core.cqrs.readmodel.ProjectionView}（ddd4j 框架无关投影）</li>
  * </ul>
  *
- * <h3>统一抽象</h3>
+ * <p><b>统一抽象</b></p>
  * <p>
  * 本接口同时承担：
  * <ul>
@@ -34,7 +34,7 @@ import java.util.Collection;
  *   <li><b>JPA 实体</b>（与 {@code @Entity} 共存，由业务方决定持久化方式）</li>
  * </ul>
  *
- * <h3>与 {@code ProjectionView} 的关系</h3>
+ * <p><b>与 {@code ProjectionView} 的关系</b></p>
  * <p>
  * 本接口只提供轻量读侧视图的名称与订阅事件类型，不声明事件批处理、调度表达式或检查点语义，
  * 因此不是 {@link io.ddd4j.core.cqrs.readmodel.ProjectionView} 的别名或继承接口。
@@ -42,19 +42,19 @@ import java.util.Collection;
  * {@link io.ddd4j.core.cqrs.readmodel.ProjectionView}；仅需标识一个读侧视图及其关注事件时，才使用本接口。
  * </p>
  *
- * <h3>使用示例</h3>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
- * &#64;Entity
- * &#64;Table(name = "order_list_view")
+ * @Entity
+ * @Table(name = "order_list_view")
  * public class OrderListView implements View {
- *     &#64;Id private String orderId;
+ *     @Id private String orderId;
  *     private String status;
  *     private Money total;
  *
  *     // getters / setters
  *
  *     // 事件处理器（Spring/Quarkus 自动注册）
- *     &#64;EventHandler
+ *     @EventHandler
  *     public void on(OrderCreatedEvent event) {
  *         this.orderId = event.getOrderId().asString();
  *         this.status = "PENDING";
@@ -70,7 +70,8 @@ public interface View {
 
     /**
      * 视图名称。
-     * @return 获取的字符串内容
+     *
+     * @return 视图名称
      */
     String getName();
 

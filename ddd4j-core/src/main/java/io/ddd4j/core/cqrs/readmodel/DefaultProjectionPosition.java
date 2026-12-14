@@ -35,19 +35,26 @@ import java.util.Objects;
 @EqualsAndHashCode
 public final class DefaultProjectionPosition implements ProjectionPosition {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
-    /** \u6295\u5f71\u6d41\u6807\u8bc6\u3002 */
+    /**
+     * 投影流标识。
+     */
     private final String streamId;
 
-    /** \u4e0b\u4e00\u4e2a\u5f85\u5904\u7406\u4e8b\u4ef6\u53f7\u3002 */
+    /**
+     * 下一个待处理事件号。
+     */
     private final long nextEventNumber;
 
     /**
-     * \u521b\u5efa\u6295\u5f71\u4f4d\u7f6e\uff0c\u5e76\u6821\u9a8c\u6d41\u6807\u8bc6\u4e0e\u4e8b\u4ef6\u53f7\u3002
-     * @param streamId \u6295\u5f71\u6d41\u6807\u8bc6
-     * @param nextEventNumber \u4e0b\u4e00\u4e2a\u5f85\u5904\u7406\u4e8b\u4ef6\u53f7\uff0c\u4e0d\u53ef\u4e3a\u8d1f\u6570
+     * 创建投影位置，并校验流标识与事件号。
+     *
+     * @param streamId        投影流标识
+     * @param nextEventNumber 下一个待处理事件号，不可为负数
      */
     public DefaultProjectionPosition(String streamId, long nextEventNumber) {
         if (StrKit.isBlank(streamId)) {
@@ -61,9 +68,10 @@ public final class DefaultProjectionPosition implements ProjectionPosition {
     }
 
     /**
-     * \u521b\u5efa\u4ece\u4e8b\u4ef6\u53f7 0 \u5f00\u59cb\u7684\u6295\u5f71\u4f4d\u7f6e\u3002
-     * @param streamId \u6295\u5f71\u6d41\u6807\u8bc6
-     * @return \u521d\u59cb\u6295\u5f71\u4f4d\u7f6e
+     * 创建从事件号 0 开始的投影位置。
+     *
+     * @param streamId 投影流标识
+     * @return 初始投影位置
      */
     public static DefaultProjectionPosition zero(String streamId) {
         return new DefaultProjectionPosition(streamId, 0);
@@ -84,9 +92,10 @@ public final class DefaultProjectionPosition implements ProjectionPosition {
     }
 
     /**
-     * \u5224\u65ad\u53e6\u4e00\u4e2a\u6295\u5f71\u4f4d\u7f6e\u662f\u5426\u5c5e\u4e8e\u540c\u4e00\u6d41\u3002
-     * @param position \u5f85\u6bd4\u8f83\u4f4d\u7f6e
-     * @return \u6d41\u6807\u8bc6\u76f8\u540c\u65f6\u4e3a true
+     * 判断另一个投影位置是否属于同一流。
+     *
+     * @param position 待比较位置
+     * @return 流标识相同时为 true
      */
     public boolean isSameStream(ProjectionPosition position) {
         return Objects.nonNull(position) && Objects.equals(streamId, position.getStreamId());

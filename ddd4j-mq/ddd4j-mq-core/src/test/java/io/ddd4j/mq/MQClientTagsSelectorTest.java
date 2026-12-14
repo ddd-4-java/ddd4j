@@ -30,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * 这是 broker 端精确 tag 过滤的核心。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MQClientTagsSelectorTest {
 

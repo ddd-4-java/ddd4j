@@ -30,10 +30,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@link Query} ORM 无关条件模型测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class QueryConditionTest {
 
-    /** IN 查询固定建条件时的有序快照，避免后续修改影响多次复用。 */
+    /**
+     * IN 查询固定建条件时的有序快照，避免后续修改影响多次复用。
+     */
     @Test
     void inConditionKeepsAnImmutableSnapshot() {
         String[] codes = {"A", "B", "A"};
@@ -44,6 +47,11 @@ class QueryConditionTest {
         assertThatThrownBy(values::clear).isInstanceOf(UnsupportedOperationException.class);
     }
 
+    /**
+     * 查询值对象保留访问方法、输入校验和 JSON 结构。
+     *
+     * @throws Exception 查询值对象的 JSON 读写失败时
+     */
     @Test
     void queryValuesRetainAccessorsValidationAndJsonShape() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
@@ -69,6 +77,9 @@ class QueryConditionTest {
     }
 
 
+    /**
+     * 声明式字段与显式条件共同生效，复用查询时不重复追加。
+     */
     @Test
     void declaredFieldsComposeWithExplicitConditionsWithoutAccumulatingOnReuse() {
         val query = new BusinessQuery();
@@ -92,6 +103,9 @@ class QueryConditionTest {
         assertThat(onlyFields.hasConditions()).isTrue();
     }
 
+    /**
+     * 业务排序键可按映射解析，遇到未知列时拒绝整组排序变更。
+     */
     @Test
     void resolvesBusinessSortKeysWithoutAcceptingUnmappedColumnsOrPartialChanges() {
         val query = new OrderQuery();
@@ -107,6 +121,9 @@ class QueryConditionTest {
         assertThat(query.getOrderByConditions()).extracting(LambdaCondition::property).containsExactly("createdAt");
     }
 
+    /**
+     * 备选条件作为一组匹配，组内每个属性都经过校验。
+     */
     @Test
     void matchesAlternativesAsOneGroupAndChecksEveryProperty() {
         val query = new OrderQuery();
@@ -126,6 +143,9 @@ class QueryConditionTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * 分组结果拒绝未知名称和有歧义的别名。
+     */
     @Test
     void groupedResultsRequireKnownNamesAndUnambiguousAliases() {
         val query = new OrderQuery();
@@ -143,6 +163,9 @@ class QueryConditionTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * 忽略空搜索词并去除逗号分隔值和集合中的重复条件。
+     */
     @Test
     void ignoresEmptySearchTermsAndDeduplicatesCsvAndCollectionFilters() {
         val query = new SearchQuery();
@@ -157,18 +180,55 @@ class QueryConditionTest {
                 .orderByAsc(Order::getCreatedAt).getProjections()).isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * 用于检验声明式筛选、排序和组合条件的订单查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class SearchQuery extends Query<Order> {
+        /**
+         * 查询中允许命中的标识集合。
+         */
         String idIn;
+        /**
+         * 查询需要排除的状态集合。
+         */
         List<String> statusNotIn;
+        /**
+         * 状态模糊匹配的搜索词。
+         */
         String statusLike;
     }
 
+    /**
+     * 提供可被具体业务查询继承的公共筛选字段。
+     *
+     * @param <T> 查询结果对应的聚合类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class CommonQuery<T extends AggregateRoot<?>> extends Query<T> {
+        /**
+         * 从通用查询基类继承的状态筛选条件。
+         */
         String status;
     }
 
+    /**
+     * 订单查询子类，用于核对继承字段、集合条件和临时字段的处理。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class BusinessQuery extends CommonQuery<Order> {
+        /**
+         * 查询中允许命中的标识集合。
+         */
         List<String> idIn;
+        /**
+         * 不应生成持久化条件的客户端备注。
+         */
         transient String clientNote = "not a filter";
     }
 
@@ -242,6 +302,9 @@ class QueryConditionTest {
 
     /**
      * 订单测试查询对象，供构造仓储检索条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderQuery extends Query<Order> {
 
@@ -267,6 +330,9 @@ class QueryConditionTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
 
@@ -342,6 +408,9 @@ class QueryConditionTest {
 
     /**
      * 持久化层使用的订单测试数据模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderPO {
 

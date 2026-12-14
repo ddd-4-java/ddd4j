@@ -31,32 +31,60 @@ import java.util.Objects;
  *
  * <p>公开事件类型与 schemaVersion 独立于 Java 类名，载荷使用 JSON，避免把领域模型
  * 的序列化结构直接当成长期稳定的集成协议。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class IntegrationEventEnvelope implements Serializable {
 
+    /**
+     * Java 序列化兼容标识。
+     */
     private static final long serialVersionUID = 1L;
 
-    /** 稳定且全局唯一的事件标识。 */
+    /**
+     * 稳定且全局唯一的事件标识。
+     */
     private final String eventId;
-    /** 独立于 Java 类名的公开事件类型。 */
+    /**
+     * 独立于 Java 类名的公开事件类型。
+     */
     private final String eventType;
-    /** 公开载荷协议版本。 */
+    /**
+     * 公开载荷协议版本。
+     */
     private final int schemaVersion;
-    /** 来源聚合类型。 */
+    /**
+     * 来源聚合类型。
+     */
     private final String aggregateType;
-    /** 来源聚合业务标识。 */
+    /**
+     * 来源聚合业务标识。
+     */
     private final String aggregateId;
-    /** 来源聚合版本，未知时为空。 */
+    /**
+     * 来源聚合版本，未知时为空。
+     */
     private final Long aggregateVersion;
-    /** 可选租户标识。 */
+    /**
+     * 可选租户标识。
+     */
     private final String tenantId;
-    /** 领域事实发生时间。 */
+    /**
+     * 领域事实发生时间。
+     */
     private final Instant occurredAt;
-    /** 可选关联标识。 */
+    /**
+     * 可选关联标识。
+     */
     private final String correlationId;
-    /** 可选直接因果标识。 */
+    /**
+     * 可选直接因果标识。
+     */
     private final String causationId;
-    /** 不可变 JSON 业务载荷。 */
+    /**
+     * 不可变 JSON 业务载荷。
+     */
     private final JsonNode payload;
 
     /**
@@ -115,6 +143,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取稳定事件标识。
+     *
      * @return 稳定事件标识
      */
     public String getEventId() {
@@ -122,6 +152,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取稳定事件标识。
+     *
      * @return 稳定事件标识
      */
     public String eventId() {
@@ -129,6 +161,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取公开事件类型。
+     *
      * @return 公开事件类型
      */
     public String getEventType() {
@@ -136,6 +170,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取公开事件类型。
+     *
      * @return 公开事件类型
      */
     public String eventType() {
@@ -143,6 +179,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取公开协议版本。
+     *
      * @return 公开协议版本
      */
     public int getSchemaVersion() {
@@ -150,6 +188,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取公开协议版本。
+     *
      * @return 公开协议版本
      */
     public int schemaVersion() {
@@ -157,6 +197,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取来源聚合类型。
+     *
      * @return 来源聚合类型
      */
     public String getAggregateType() {
@@ -164,6 +206,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取来源聚合类型。
+     *
      * @return 来源聚合类型
      */
     public String aggregateType() {
@@ -171,6 +215,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取来源聚合标识。
+     *
      * @return 来源聚合标识
      */
     public String getAggregateId() {
@@ -178,6 +224,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取来源聚合标识。
+     *
      * @return 来源聚合标识
      */
     public String aggregateId() {
@@ -185,6 +233,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取来源聚合版本。
+     *
      * @return 来源聚合版本，未知时为空
      */
     public Long getAggregateVersion() {
@@ -192,6 +242,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取来源聚合版本。
+     *
      * @return 来源聚合版本，未知时为空
      */
     public Long aggregateVersion() {
@@ -199,6 +251,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取可选租户标识。
+     *
      * @return 可选租户标识
      */
     public String getTenantId() {
@@ -206,6 +260,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取可选租户标识。
+     *
      * @return 可选租户标识
      */
     public String tenantId() {
@@ -213,6 +269,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取领域事实发生时间。
+     *
      * @return 领域事实发生时间
      */
     public Instant getOccurredAt() {
@@ -220,6 +278,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取领域事实发生时间。
+     *
      * @return 领域事实发生时间
      */
     public Instant occurredAt() {
@@ -227,6 +287,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取可选关联标识。
+     *
      * @return 可选关联标识
      */
     public String getCorrelationId() {
@@ -234,6 +296,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取可选关联标识。
+     *
      * @return 可选关联标识
      */
     public String correlationId() {
@@ -241,6 +305,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取可选直接因果标识。
+     *
      * @return 可选直接因果标识
      */
     public String getCausationId() {
@@ -248,6 +314,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 获取可选直接因果标识。
+     *
      * @return 可选直接因果标识
      */
     public String causationId() {
@@ -301,6 +369,8 @@ public final class IntegrationEventEnvelope implements Serializable {
     }
 
     /**
+     * 按集成事件的完整值计算哈希码。
+     *
      * @return 与完整事件值一致的哈希码
      */
     @Override
@@ -311,6 +381,8 @@ public final class IntegrationEventEnvelope implements Serializable {
 
     /**
      * 日志描述只包含路由元数据，不输出业务载荷。
+     *
+     * @return 不含业务载荷的事件描述
      */
     @Override
     public String toString() {
@@ -320,6 +392,13 @@ public final class IntegrationEventEnvelope implements Serializable {
                 + ", occurredAt=" + occurredAt + "]";
     }
 
+    /**
+     * 校验集成事件的必填文本。
+     *
+     * @param value 待处理的字段值
+     * @param name  待解析的名称
+     * @return 通过非空白校验的原值
+     */
     private static String requireText(String value, String name) {
         if (StrKit.isBlank(value)) {
             throw new IllegalArgumentException(name + " must not be blank");
@@ -327,30 +406,82 @@ public final class IntegrationEventEnvelope implements Serializable {
         return value;
     }
 
+    /**
+     * 允许省略可选文本，提供时拒绝空白值。
+     *
+     * @param value 待处理的字段值
+     * @param name  待解析的名称
+     * @return 原值或 {@code null}
+     */
     private static String optionalText(String value, String name) {
         return Objects.isNull(value) ? null : requireText(value, name);
     }
 
+    /**
+     * 将可选的事件标识转换为传输文本。
+     *
+     * @param eventId 可为空的领域事件标识
+     * @return 标识字符串，未指定时为空
+     */
     private static String id(EventId eventId) {
         return Objects.isNull(eventId) ? null : eventId.asString();
     }
 
     /**
      * 集成事件构建器，应用服务显式提供公开类型、schema 和业务载荷。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Builder {
+        /**
+         * 公开事件的稳定标识。
+         */
         private String eventId;
+        /**
+         * 订阅方识别消息使用的事件类型。
+         */
         private String eventType;
+        /**
+         * 集成事件对外协议的版本。
+         */
         private int schemaVersion;
+        /**
+         * 产生事件的聚合类型。
+         */
         private String aggregateType;
+        /**
+         * 产生事件的聚合标识。
+         */
         private String aggregateId;
+        /**
+         * 产生事件时的聚合版本。
+         */
         private Long aggregateVersion;
+        /**
+         * 记录所属的租户标识。
+         */
         private String tenantId;
+        /**
+         * 领域事实发生的时间。
+         */
         private Instant occurredAt;
+        /**
+         * 串联同一业务过程的关联标识。
+         */
         private String correlationId;
+        /**
+         * 直接触发本次事件的上游事件标识。
+         */
         private String causationId;
+        /**
+         * 集成事件对外提供的业务载荷。
+         */
         private JsonNode payload;
 
+        /**
+         * 从空的集成事件定义开始逐项收集字段。
+         */
         private Builder() {
         }
 

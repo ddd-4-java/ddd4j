@@ -25,110 +25,126 @@ import java.util.Set;
 
 /**
  * QLExpress 执行、校验和函数管理的公共抽象。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface QLExpressEngine {
 
     /**
-     * \u6267\u884c\u8868\u8fbe\u5f0f\u3002
-     * @param expression \u8868\u8fbe\u5f0f
-     * @param context \u8f93\u5165\u4e0a\u4e0b\u6587
-     * @return \u8868\u8fbe\u5f0f\u7ed3\u679c
+     * 执行表达式。
+     *
+     * @param expression 表达式
+     * @param context    输入上下文
+     * @return 表达式结果
      */
     Object execute(String expression, Map<String, Object> context);
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u9009\u9879\u6267\u884c\u8868\u8fbe\u5f0f\u3002
-     * @param expression \u8868\u8fbe\u5f0f
-     * @param context \u8f93\u5165\u4e0a\u4e0b\u6587
-     * @param options \u6267\u884c\u9009\u9879
-     * @return \u8868\u8fbe\u5f0f\u7ed3\u679c
+     * 使用指定选项执行表达式。
+     *
+     * @param expression 表达式
+     * @param context    输入上下文
+     * @param options    执行选项
+     * @return 表达式结果
      */
     Object execute(String expression, Map<String, Object> context, QLExpressExecutionOptions options);
 
     /**
-     * \u6267\u884c\u8868\u8fbe\u5f0f\u5e76\u8f6c\u6362\u7ed3\u679c\u7c7b\u578b\u3002
-     * @param <T> \u7ed3\u679c\u7c7b\u578b
-     * @param expression \u8868\u8fbe\u5f0f
-     * @param context \u8f93\u5165\u4e0a\u4e0b\u6587
-     * @param resultType \u76ee\u6807\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u7ed3\u679c
+     * 执行表达式并转换结果类型。
+     *
+     * @param <T>        结果类型
+     * @param expression 表达式
+     * @param context    输入上下文
+     * @param resultType 目标类型
+     * @return 转换后的结果
      */
     <T> T execute(String expression, Map<String, Object> context, Class<T> resultType);
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u9009\u9879\u6267\u884c\u8868\u8fbe\u5f0f\u5e76\u8f6c\u6362\u7ed3\u679c\u7c7b\u578b\u3002
-     * @param <T> \u7ed3\u679c\u7c7b\u578b
-     * @param expression \u8868\u8fbe\u5f0f
-     * @param context \u8f93\u5165\u4e0a\u4e0b\u6587
-     * @param options \u6267\u884c\u9009\u9879
-     * @param resultType \u76ee\u6807\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u7ed3\u679c
+     * 使用指定选项执行表达式并转换结果类型。
+     *
+     * @param <T>        结果类型
+     * @param expression 表达式
+     * @param context    输入上下文
+     * @param options    执行选项
+     * @param resultType 目标类型
+     * @return 转换后的结果
      */
     <T> T execute(String expression, Map<String, Object> context,
                   QLExpressExecutionOptions options, Class<T> resultType);
 
     /**
-     * \u6267\u884c\u8868\u8fbe\u5f0f\u5e76\u5c06\u5f02\u5e38\u5c01\u88c5\u4e3a\u7ed3\u679c\u3002
-     * @param expression \u8868\u8fbe\u5f0f
-     * @param context \u8f93\u5165\u4e0a\u4e0b\u6587
-     * @return \u5305\u542b\u6210\u529f\u6216\u5931\u8d25\u4fe1\u606f\u7684\u6267\u884c\u7ed3\u679c
+     * 执行表达式并将异常封装为结果。
+     *
+     * @param expression 表达式
+     * @param context    输入上下文
+     * @return 包含成功或失败信息的执行结果
      */
     QLExpressExecutionResult<Object> executeSafely(String expression, Map<String, Object> context);
 
     /**
-     * \u4f7f\u7528\u6307\u5b9a\u9009\u9879\u6267\u884c\u8868\u8fbe\u5f0f\u5e76\u5c01\u88c5\u5f02\u5e38\u3002
-     * @param expression \u8868\u8fbe\u5f0f
-     * @param context \u8f93\u5165\u4e0a\u4e0b\u6587
-     * @param options \u6267\u884c\u9009\u9879
-     * @return \u5305\u542b\u6210\u529f\u6216\u5931\u8d25\u4fe1\u606f\u7684\u6267\u884c\u7ed3\u679c
+     * 使用指定选项执行表达式并封装异常。
+     *
+     * @param expression 表达式
+     * @param context    输入上下文
+     * @param options    执行选项
+     * @return 包含成功或失败信息的执行结果
      */
     QLExpressExecutionResult<Object> executeSafely(String expression, Map<String, Object> context,
                                                    QLExpressExecutionOptions options);
 
     /**
-     * \u6821\u9a8c\u8868\u8fbe\u5f0f\u8bed\u6cd5\u3002
-     * @param expression \u8868\u8fbe\u5f0f
-     * @return \u8bed\u6cd5\u6821\u9a8c\u7ed3\u679c
+     * 校验表达式语法。
+     *
+     * @param expression 表达式
+     * @return 语法校验结果
      */
     QLExpressValidationResult validate(String expression);
 
     /**
-     * \u83b7\u53d6\u8868\u8fbe\u5f0f\u5f15\u7528\u7684\u5916\u90e8\u53d8\u91cf\u3002
-     * @param expression \u8868\u8fbe\u5f0f
-     * @return \u5916\u90e8\u53d8\u91cf\u540d\u79f0
+     * 获取表达式引用的外部变量。
+     *
+     * @param expression 表达式
+     * @return 外部变量名称
      */
     Set<String> getExternalVariables(String expression);
 
     /**
-     * \u83b7\u53d6\u8868\u8fbe\u5f0f\u5f15\u7528\u7684\u5916\u90e8\u51fd\u6570\u3002
-     * @param expression \u8868\u8fbe\u5f0f
-     * @return \u5916\u90e8\u51fd\u6570\u540d\u79f0
+     * 获取表达式引用的外部函数。
+     *
+     * @param expression 表达式
+     * @return 外部函数名称
      */
     Set<String> getExternalFunctions(String expression);
 
     /**
-     * \u6ce8\u518c\u81ea\u5b9a\u4e49\u51fd\u6570\u3002
-     * @param function \u81ea\u5b9a\u4e49\u51fd\u6570
-     * @return \u6ce8\u518c\u6210\u529f\u65f6\u4e3a true
+     * 注册自定义函数。
+     *
+     * @param function 自定义函数
+     * @return 注册成功时为 true
      */
     boolean registerFunction(NamedQLFunction function);
 
     /**
-     * \u6ce8\u518c\u6216\u66ff\u6362\u81ea\u5b9a\u4e49\u51fd\u6570\u3002
-     * @param function \u81ea\u5b9a\u4e49\u51fd\u6570
+     * 注册或替换自定义函数。
+     *
+     * @param function 自定义函数
      */
     void registerOrReplaceFunction(NamedQLFunction function);
 
     /**
-     * \u79fb\u9664\u81ea\u5b9a\u4e49\u51fd\u6570\u3002
-     * @param functionName \u51fd\u6570\u540d\u79f0
-     * @return \u79fb\u9664\u6210\u529f\u65f6\u4e3a true
+     * 移除自定义函数。
+     *
+     * @param functionName 函数名称
+     * @return 移除成功时为 true
      */
     boolean removeFunction(String functionName);
 
     /**
-     * \u83b7\u53d6\u5e95\u5c42 QLExpress Runner\u3002
-     * @return \u5e95\u5c42 Runner
+     * 获取底层 QLExpress Runner。
+     *
+     * @return 底层 Runner
      */
     Express4Runner unwrap();
 }

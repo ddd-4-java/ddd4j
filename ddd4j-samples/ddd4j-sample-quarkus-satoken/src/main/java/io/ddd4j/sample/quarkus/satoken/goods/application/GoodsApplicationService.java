@@ -31,13 +31,18 @@ import java.util.concurrent.atomic.AtomicLong;
  * 商品应用服务（第三轨：Model/Query 快速 CRUD 模式）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class GoodsApplicationService {
 
-    /** \u751f\u6210\u793a\u4f8b\u5546\u54c1\u4e3b\u952e\u4f7f\u7528\u7684\u8fdb\u7a0b\u5185\u5e8f\u5217\u3002 */
+    /**
+     * 生成示例商品主键使用的进程内序列。
+     */
     private static final AtomicLong ID_GENERATOR = new AtomicLong(1000L);
-    /** \u7528\u4e8e\u6301\u4e45\u5316\u53ca\u8bfb\u53d6\u793a\u4f8b\u5546\u54c1\u6a21\u578b\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 用于持久化及读取示例商品模型的仓储。
+     */
     private final GoodsRepository repository;
 
     /**
@@ -196,8 +201,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u68c0\u67e5\u5546\u54c1\u7f16\u7801\u662f\u5426\u6ee1\u8db3\u521b\u5efa\u6216\u67e5\u8be2\u89c4\u5219\u3002
-     * @param code \u5f85\u68c0\u67e5\u7684\u5546\u54c1\u5c5e\u6027
+     * 检查商品编码是否满足创建或查询规则。
+     *
+     * @param code 待检查的商品属性
      */
     private void validateCode(String code) {
         if (StrKit.isBlank(code)) {
@@ -206,8 +212,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u68c0\u67e5\u5546\u54c1\u540d\u79f0\u662f\u5426\u6ee1\u8db3\u5199\u5165\u89c4\u5219\u3002
-     * @param name \u5f85\u68c0\u67e5\u7684\u5546\u54c1\u5c5e\u6027
+     * 检查商品名称是否满足写入规则。
+     *
+     * @param name 待检查的商品属性
      */
     private void validateName(String name) {
         if (StrKit.isBlank(name)) {
@@ -216,8 +223,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u68c0\u67e5\u5546\u54c1\u4ef7\u683c\u662f\u5426\u6ee1\u8db3\u5199\u5165\u89c4\u5219\u3002
-     * @param price \u5f85\u68c0\u67e5\u7684\u5546\u54c1\u5c5e\u6027
+     * 检查商品价格是否满足写入规则。
+     *
+     * @param price 待检查的商品属性
      */
     private void validatePrice(BigDecimal price) {
         if (Objects.isNull(price) || price.signum() < 0) {
@@ -226,8 +234,9 @@ public class GoodsApplicationService {
     }
 
     /**
-     * \u9012\u589e\u5f53\u524d\u793a\u4f8b\u8fdb\u7a0b\u7684\u5546\u54c1\u4e3b\u952e\u5e8f\u5217\u3002
-     * @return \u65b0\u751f\u6210\u7684\u5546\u54c1\u4e3b\u952e
+     * 递增当前示例进程的商品主键序列。
+     *
+     * @return 新生成的商品主键
      */
     private Long nextId() {
         return ID_GENERATOR.incrementAndGet();

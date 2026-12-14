@@ -134,6 +134,9 @@ public class SpringProjectionScheduler implements ViewScheduler, SmartLifecycle 
 
     /**
      * Spring {@link ScheduledFuture} 适配为 ddd4j {@link ViewScheduleHandle}。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class SpringViewScheduleHandle implements ViewScheduleHandle {
 

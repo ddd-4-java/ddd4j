@@ -26,7 +26,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * 通过 Micronaut 3 请求上下文与 Reactor 调用插桩传播 ddd4j 请求状态。
+ * 通过 Micronaut PropagatedContext 传播 ddd4j 请求上下文。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jMicronautContext {
 
@@ -36,16 +39,20 @@ public final class Ddd4jMicronautContext {
     /** 保存 <code>CURRENT</code> 对应的 <code>ThreadLocal&lt;Ddd4jMicronautContext&gt;</code> 数据。 */
     private static final ThreadLocal<Ddd4jMicronautContext> CURRENT = new ThreadLocal<>();
 
-    /** \u5f53\u524d HTTP \u8bf7\u6c42\u89e3\u6790\u540e\u7528\u4e8e\u8de8\u5c42\u4f20\u9012\u7684\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 当前 HTTP 请求解析后用于跨层传递的上下文。
+     */
     private final WebRequestContext requestContext;
-    /** \u5f53\u524d\u8bf7\u6c42\u6240\u7ed1\u5b9a\u7684\u4e3b\u4f53\u64cd\u4f5c\u5165\u53e3\u3002 */
+    /**
+     * 当前请求所绑定的主体操作入口。
+     */
     private final Optional<Subject> subject;
 
     /**
-     * 创建请求状态。
+     * 构造可传播的请求上下文。
      *
      * @param requestContext Web 请求上下文
-     * @param subject 当前主体，可为空
+     * @param subject        当前主体，可为空
      */
     @JsonCreator
     public Ddd4jMicronautContext(@JsonProperty("requestContext") WebRequestContext requestContext,
@@ -55,8 +62,9 @@ public final class Ddd4jMicronautContext {
     }
 
     /**
-     * \u83b7\u53d6\u5f53\u524d Micronaut \u4f20\u64ad\u4e0a\u4e0b\u6587\u4e2d\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002
-     * @return \u5f53\u524d\u8bf7\u6c42\u4e0a\u4e0b\u6587\uff0c\u53ef\u4e3a\u7a7a
+     * 获取当前 Micronaut 传播上下文中的请求上下文。
+     *
+     * @return 当前请求上下文，可为空
      */
     public static Optional<Ddd4jMicronautContext> current() {
         Ddd4jMicronautContext current = CURRENT.get();
@@ -104,8 +112,9 @@ public final class Ddd4jMicronautContext {
     }
 
     /**
-     * \u83b7\u53d6 Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002
-     * @return Web \u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 获取 Web 请求上下文。
+     *
+     * @return Web 请求上下文
      */
     @JsonProperty("requestContext")
     public WebRequestContext requestContext() {
@@ -113,8 +122,9 @@ public final class Ddd4jMicronautContext {
     }
 
     /**
-     * \u83b7\u53d6\u5f53\u524d\u4e3b\u4f53\u3002
-     * @return \u53ef\u9009\u4e3b\u4f53
+     * 获取当前主体。
+     *
+     * @return 可选主体
      */
     @JsonProperty("subject")
     public Optional<Subject> subject() {
@@ -133,16 +143,18 @@ public final class Ddd4jMicronautContext {
     }
 
     /**
-     * \u83b7\u53d6 Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u7684 JavaBean \u8bbf\u95ee\u65b9\u6cd5\u3002
-     * @return Web \u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 获取 Web 请求上下文的 JavaBean 访问方法。
+     *
+     * @return Web 请求上下文
      */
     public WebRequestContext getRequestContext() {
         return requestContext;
     }
 
     /**
-     * \u83b7\u53d6\u5f53\u524d\u4e3b\u4f53\u7684 JavaBean \u8bbf\u95ee\u65b9\u6cd5\u3002
-     * @return \u53ef\u9009\u4e3b\u4f53
+     * 获取当前主体的 JavaBean 访问方法。
+     *
+     * @return 可选主体
      */
     public Optional<Subject> getSubject() {
         return subject;

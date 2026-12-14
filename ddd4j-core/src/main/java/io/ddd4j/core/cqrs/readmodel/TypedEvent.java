@@ -24,7 +24,8 @@ public interface TypedEvent {
 
     /**
      * 事件类型名称。
-     * @return 获取的字符串内容
+     *
+     * @return 事件类型名称
      */
     String getEventType();
 }

@@ -21,6 +21,7 @@ import cn.hutool.crypto.symmetric.SymmetricAlgorithm;
  * <p>定义系统支持的对称加密算法类型，包括 AES、DES、SM4 等</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum SymmetricAlgorithmType {
 

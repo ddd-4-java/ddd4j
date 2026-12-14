@@ -20,6 +20,9 @@ import javax.enterprise.context.ApplicationScoped;
 
 /**
  * Quarkus CQRS 示例使用的匿名主体提供器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class AnonymousSubjectProvider implements SubjectProvider {

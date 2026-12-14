@@ -418,6 +418,9 @@ public class RocketMQClient implements MQClient {
 
     /**
      * 异步发送回调（统一收口，不阻塞 producer.send()）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class SendLogCallback implements SendCallback {
 

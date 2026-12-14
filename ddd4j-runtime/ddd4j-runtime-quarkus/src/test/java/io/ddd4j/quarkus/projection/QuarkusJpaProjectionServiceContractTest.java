@@ -35,11 +35,16 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** 三线共同的 Quarkus 投影拉取契约。 */
+/**
+ * 三线共同的 Quarkus 投影拉取契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class QuarkusJpaProjectionServiceContractTest {
 
     /**
-     * 验证<code>QuarkusProjectionConfig.DEFAULT_CRON</code> 等于 <code>"*&#47;30 * * * * ?"</code>，<code>QuarkusProjectionConfig.CRON_KEY</code> 等于 <code>"ddd4j.quarkus.cqrs.projection.cron"</code>。
+     * 验证投影默认每 30 秒触发一次，调度表达式使用配置键 {@code ddd4j.quarkus.cqrs.projection.cron}。
      *
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
@@ -55,7 +60,9 @@ class QuarkusJpaProjectionServiceContractTest {
         assertEquals("ddd4j.quarkus.cqrs.projection.cron", QuarkusProjectionConfig.CRON_KEY);
     }
 
-    /** \u9a8c\u8bc1<code>service.streams</code> \u7b49\u4e8e <code>Collections.emptyList()</code>\u3002 */
+    /**
+     * 验证<code>service.streams</code> 等于 <code>Collections.emptyList()</code>。
+     */
     @Test
     void skipsMissingOrEmptyRepository() {
         RecordingProjectionService service = new RecordingProjectionService();
@@ -78,7 +85,9 @@ class QuarkusJpaProjectionServiceContractTest {
         assertEquals(Collections.emptyList(), service.streams);
     }
 
-    /** \u9a8c\u8bc1<code>service.streams</code> \u7b49\u4e8e <code>Arrays.asList("failed", "next")</code>\u3002 */
+    /**
+     * 验证<code>service.streams</code> 等于 <code>Arrays.asList("failed", "next")</code>。
+     */
     @Test
     void failureInOneStreamDoesNotSkipTheNext() {
         RecordingProjectionService service = new RecordingProjectionService();
@@ -99,20 +108,30 @@ class QuarkusJpaProjectionServiceContractTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>mock()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>mock(Instance.class)</code>
+     * 通过 <code>mock()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>mock(Instance.class)</code>
      */
     @SuppressWarnings("unchecked")
     private Instance<ProjectionPositionRepository> repositoryInstance() {
         return mock(Instance.class);
     }
 
-    /** \u5b9e\u73b0 <code>QuarkusJpaProjectionService</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>pullAndApply()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+    /**
+     * 实现 <code>QuarkusJpaProjectionService</code>，供测试调用 <code>pullAndApply()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class RecordingProjectionService extends QuarkusJpaProjectionService {
 
-        /** \u5f53\u524d\u6d4b\u8bd5\u8bfb\u53d6\u3001\u8ba4\u9886\u6216\u53d1\u5e03\u6d88\u606f\u4f7f\u7528\u7684\u6d41\u96c6\u5408\u3002 */
+        /**
+         * 当前测试读取、认领或发布消息使用的流集合。
+         */
         private final List<String> streams = new ArrayList<>();
-        /** \u63a7\u5236\u6d4b\u8bd5\u66ff\u8eab\u5728\u54ea\u4e2a\u8c03\u7528\u6761\u4ef6\u4e0b\u629b\u51fa\u5f02\u5e38\u3002 */
+        /**
+         * 控制测试替身在哪个调用条件下抛出异常。
+         */
         private String failOn;
 
         /**

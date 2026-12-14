@@ -33,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 真实 native 引擎、共享订单 HTTP 和服务器执行线程清理验收。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 class NativeOrderAuthTest {
@@ -161,6 +164,9 @@ class NativeOrderAuthTest {
 
     /**
      * 测试在真实业务请求已建立原生上下文后暂停，客户端断开后放行；不参与清理。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(1002)
@@ -186,6 +192,9 @@ class NativeOrderAuthTest {
 
     /**
      * 被认证过滤器提前拒绝的请求也执行此只读响应观察器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(999)
@@ -206,6 +215,9 @@ class NativeOrderAuthTest {
 
     /**
      * 只读 native 完成钩子，按注册顺序位于产品清理之后。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Provider
     @Priority(999)
@@ -235,6 +247,9 @@ class NativeOrderAuthTest {
 
     /**
      * 把共享鉴权断言转发到示例应用的调用驱动。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private final class Driver implements AuthSampleDriver {
         /**

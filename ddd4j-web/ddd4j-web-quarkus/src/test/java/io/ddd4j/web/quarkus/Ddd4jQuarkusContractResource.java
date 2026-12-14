@@ -30,6 +30,9 @@ import java.util.NoSuchElementException;
 
 /**
  * 为 Quarkus 通用 Web 合同暴露可请求的 JAX-RS 资源。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Path("/contract")
 @Produces(MediaType.APPLICATION_JSON)

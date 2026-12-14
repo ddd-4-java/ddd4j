@@ -21,26 +21,44 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 真实 loopback 传输守护空体、JSON null、字符集、请求头及错误响应。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleHttpTransportTest {
-    /** \u6d4b\u8bd5\u670d\u52a1\u6536\u5230\u7684\u8bf7\u6c42\u6b63\u6587\u3002 */
+    /**
+     * 测试服务收到的请求正文。
+     */
     private final AtomicReference<String> receivedBody = new AtomicReference<>();
-    /** \u6d4b\u8bd5\u670d\u52a1\u6536\u5230\u7684\u540c\u540d\u8ddf\u8e2a\u5934\u503c\u5217\u8868\u3002 */
+    /**
+     * 测试服务收到的同名跟踪头值列表。
+     */
     private final AtomicReference<List<String>> receivedTrace = new AtomicReference<>();
-    /** \u6d4b\u8bd5\u670d\u52a1\u4e0b\u4e00\u6b21\u53d1\u9001\u7684\u54cd\u5e94\u6b63\u6587\u3002 */
+    /**
+     * 测试服务下一次发送的响应正文。
+     */
     private final AtomicReference<String> responseBody = new AtomicReference<>("ok");
-    /** \u6d4b\u8bd5\u670d\u52a1\u7f16\u7801\u54cd\u5e94\u5e76\u58f0\u660e\u7ed9\u5ba2\u6237\u7aef\u7684\u5b57\u7b26\u96c6\u3002 */
+    /**
+     * 测试服务编码响应并声明给客户端的字符集。
+     */
     private final AtomicReference<Charset> responseCharset = new AtomicReference<>(StandardCharsets.UTF_8);
-    /** \u6d4b\u8bd5\u670d\u52a1\u4e0b\u4e00\u6b21\u53d1\u9001\u7684 HTTP \u72b6\u6001\u7801\u3002 */
+    /**
+     * 测试服务下一次发送的 HTTP 状态码。
+     */
     private final AtomicInteger status = new AtomicInteger(200);
-    /** \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u672c\u5730 HTTP \u670d\u52a1\u3002 */
+    /**
+     * 当前测试使用的本地 HTTP 服务。
+     */
     private HttpServer server;
-    /** \u5f53\u524d\u6d4b\u8bd5\u670d\u52a1\u7684 HTTP \u8bf7\u6c42\u5730\u5740\u3002 */
+    /**
+     * 当前测试服务的 HTTP 请求地址。
+     */
     private String url;
 
     /**
-     * \u542f\u52a8\u4f7f\u7528\u52a8\u6001\u672c\u5730\u7aef\u53e3\u7684 HTTP \u6d4b\u8bd5\u670d\u52a1\u3002
-     * @throws IOException \u65e0\u6cd5\u7ed1\u5b9a\u6216\u542f\u52a8\u672c\u5730 HTTP \u670d\u52a1
+     * 启动使用动态本地端口的 HTTP 测试服务。
+     *
+     * @throws IOException 无法绑定或启动本地 HTTP 服务
      */
     @BeforeEach
     void startServer() throws IOException {
@@ -68,7 +86,9 @@ class SampleHttpTransportTest {
         url = "http://127.0.0.1:" + server.getAddress().getPort();
     }
 
-    /** \u5173\u95ed\u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u7684 HTTP \u670d\u52a1\u3002 */
+    /**
+     * 关闭当前测试启动的 HTTP 服务。
+     */
     @AfterEach
     void stopServer() {
         if (Objects.nonNull(server)) {
@@ -77,8 +97,9 @@ class SampleHttpTransportTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u4f20\u8f93\u5c42\u533a\u5206\u7f3a\u7701\u6b63\u6587\u548c\u663e\u5f0f JSON null\u3002
-     * @throws Exception \u8bf7\u6c42\u4f20\u8f93\u6216\u54cd\u5e94\u8bfb\u53d6\u5931\u8d25
+     * 验证传输层区分缺省正文和显式 JSON null。
+     *
+     * @throws Exception 请求传输或响应读取失败
      */
     @Test
     void transportDistinguishesAbsentBodyFromJsonNull() throws Exception {
@@ -89,8 +110,9 @@ class SampleHttpTransportTest {
     }
 
     /**
-     * \u9a8c\u8bc1 UTF-8 \u6b63\u6587\u53ca\u91cd\u590d\u8ffd\u52a0\u7684\u540c\u540d\u5934\u5728\u4f20\u8f93\u540e\u4fdd\u6301\u539f\u503c\u3002
-     * @throws Exception \u8bf7\u6c42\u4f20\u8f93\u6216\u54cd\u5e94\u8bfb\u53d6\u5931\u8d25
+     * 验证 UTF-8 正文及重复追加的同名头在传输后保持原值。
+     *
+     * @throws Exception 请求传输或响应读取失败
      */
     @Test
     void transportPreservesUtf8AndAdditiveHeaders() throws Exception {
@@ -106,8 +128,9 @@ class SampleHttpTransportTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u4f20\u8f93\u5c42\u539f\u6837\u8fd4\u56de\u7a7a\u54cd\u5e94\u548c\u9519\u8bef\u72b6\u6001\u53ca\u6b63\u6587\u3002
-     * @throws Exception \u8bf7\u6c42\u4f20\u8f93\u6216\u54cd\u5e94\u8bfb\u53d6\u5931\u8d25
+     * 验证传输层原样返回空响应和错误状态及正文。
+     *
+     * @throws Exception 请求传输或响应读取失败
      */
     @Test
     void transportReturnsEmptyAndErrorResponsesWithoutDriverPolicy() throws Exception {
@@ -125,8 +148,9 @@ class SampleHttpTransportTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u6309 HTTP \u58f0\u660e\u7684\u54cd\u5e94\u5b57\u7b26\u96c6\u89e3\u7801\u6b63\u6587\u3002
-     * @throws Exception \u8bf7\u6c42\u4f20\u8f93\u6216\u54cd\u5e94\u8bfb\u53d6\u5931\u8d25
+     * 验证按 HTTP 声明的响应字符集解码正文。
+     *
+     * @throws Exception 请求传输或响应读取失败
      */
     @Test
     void transportHonorsTheDeclaredResponseCharset() throws Exception {
@@ -137,7 +161,11 @@ class SampleHttpTransportTest {
         assertEquals("café", response.body());
     }
 
-    /** 保留 HTTP 成功响应中的不完整 JSON 信封，由调用方处理正文。 */
+    /**
+     * 保留 HTTP 成功响应中的不完整 JSON 信封，由调用方处理正文。
+     *
+     * @throws IOException 读取本地服务返回的响应失败时
+     */
     @Test
     void transportKeepsMalformedEnvelopeResponse() throws IOException {
         String malformed = "{\"data\":";
@@ -148,7 +176,11 @@ class SampleHttpTransportTest {
         assertEquals(malformed, response.body());
     }
 
-    /** 保留 HTTP 错误状态和不完整 JSON 正文。 */
+    /**
+     * 保留 HTTP 错误状态和不完整 JSON 正文。
+     *
+     * @throws IOException 读取本地服务返回的响应失败时
+     */
     @Test
     void transportKeepsMalformedBareErrorResponse() throws IOException {
         String malformed = "{\"error\":";

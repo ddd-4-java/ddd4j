@@ -14,8 +14,6 @@
  */
 package io.ddd4j.spring.projection;
 
-import io.ddd4j.spring.event.SpringEventHandlerRegistry;
-
 import io.ddd4j.core.cqrs.readmodel.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.ContextClosedEvent;
@@ -158,7 +156,7 @@ public class SpringJpaViewManager implements ViewManager {
     /**
      * 请求立即执行指定投影视图的一轮更新。
      *
-     * <p>JPA 实现调用 <code>log.info("triggerOnce() - \u4e1a\u52a1\u65b9\u5e94\u5728\u5b50\u7c7b override")</code>。</p>
+     * <p>JPA 实现调用 <code>log.info("triggerOnce() - 业务方应在子类 override")</code>。</p>
      */
     @Override
     public void triggerOnce() {

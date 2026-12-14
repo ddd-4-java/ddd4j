@@ -39,16 +39,17 @@ import java.util.function.Supplier;
  * <p>提供 WebSocket 客户端连接管理、消息收发、心跳检测及自动重连功能。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### BASE-WEB : WebSocketService ###")
 public class WebSocketService {
 
     /**
-     * 会话缓存（客户端标识映射到 WebSocket 会话）
+     * 会话缓存（clientId -> WebSocketSession）
      */
     private static final Map<String, WebSocketSession> SESSIONS = new ConcurrentHashMap<>();
     /**
-     * 连接管理器缓存（客户端标识映射到 WebSocket 连接管理器）
+     * 连接管理器缓存（clientId -> WebSocketConnectionManager）
      */
     private static final Map<String, WebSocketConnectionManager> MANAGERS = new ConcurrentHashMap<>();
 

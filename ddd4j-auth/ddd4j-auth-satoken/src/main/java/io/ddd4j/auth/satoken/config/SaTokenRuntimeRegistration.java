@@ -21,6 +21,9 @@ import java.util.function.Supplier;
 
 /**
  * 注册非 Spring 运行时的 Sa-Token 组件，关闭时恢复仍由本次装配持有的设置。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SaTokenRuntimeRegistration implements AutoCloseable {
 
@@ -479,6 +482,9 @@ public final class SaTokenRuntimeRegistration implements AutoCloseable {
 
     /**
      * 标识认证运行时中可安装和回滚的共享组件槽位。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private enum Slot {
         /**
@@ -517,6 +523,9 @@ public final class SaTokenRuntimeRegistration implements AutoCloseable {
 
     /**
      * 记录一次 Sa-Token 共享注册的原组件、新组件及恢复动作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Change {
 

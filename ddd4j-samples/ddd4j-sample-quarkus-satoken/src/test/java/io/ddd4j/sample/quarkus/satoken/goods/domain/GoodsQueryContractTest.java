@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 商品排序解析在三线上的共同契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GoodsQueryContractTest {
 

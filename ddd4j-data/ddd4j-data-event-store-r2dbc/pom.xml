@@ -128,6 +128,15 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>../schema/event-store</directory>
+                <targetPath>io/ddd4j/schema/event-store</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <!-- 覆盖 parent 的 surefire skip=true，本模块运行契约测试 -->
             <plugin>

@@ -1,15 +1,18 @@
 package io.ddd4j.spring.projection;
 
-import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
 import io.ddd4j.spring.config.SpringCoreConfig;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 /**
  * 隔离 JVM 的基础 Spring 启动探针；类路径明确移除 JPA 与事件存储构件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class BasicSpringProcess {

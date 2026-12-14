@@ -32,10 +32,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** \u9a8c\u8bc1 <code>Ddd4jMicronautWebFilterUnit</code> \u5728 <code>secondConstructor</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>Ddd4jMicronautWebFilterUnit</code> 在 <code>secondConstructor</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jMicronautWebFilterUnitTest {
 
-    /** \u6784\u9020\u672c\u7ec4\u6d4b\u8bd5\u8f93\u5165\u65f6\u590d\u7528\u7684\u56fa\u5b9a\u6807\u8bc6\u6216\u540d\u79f0\u3002 */
+    /**
+     * 构造本组测试输入时复用的固定标识或名称。
+     */
     private static final String REQUEST_ID = "reqId-001";
 
     /**
@@ -58,8 +65,8 @@ class Ddd4jMicronautWebFilterUnitTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>new Ddd4jMicronautWebFilter(
-     *                         null, newLifecycle(), null)</code> \u629b\u51fa <code>NullPointerException</code>\u3002
+     * 验证<code>new Ddd4jMicronautWebFilter(
+     * null, newLifecycle(), null)</code> 抛出 <code>NullPointerException</code>。
      */
     @Test
     void secondConstructorRejectsNullContextFactory() {
@@ -68,8 +75,8 @@ class Ddd4jMicronautWebFilterUnitTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>new Ddd4jMicronautWebFilter(
-     *                         newContextFactory(), null, null)</code> \u629b\u51fa <code>NullPointerException</code>\u3002
+     * 验证<code>new Ddd4jMicronautWebFilter(
+     * newContextFactory(), null, null)</code> 抛出 <code>NullPointerException</code>。
      */
     @Test
     void secondConstructorRejectsNullRequestLifecycle() {
@@ -77,13 +84,17 @@ class Ddd4jMicronautWebFilterUnitTest {
                 new Ddd4jMicronautWebFilter(contextFactory(), null, null));
     }
 
-    /** \u9a8c\u8bc1<code>filter</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>filter</code>非空。
+     */
     @Test
     void secondConstructorAcceptsNullIdempotency() {
         assertThat(new Ddd4jMicronautWebFilter(contextFactory(), requestLifecycle(), null)).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>Flux.from(result).blockFirst()</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>response</code>\u3002 */
+    /**
+     * 验证<code>Flux.from(result).blockFirst()</code> 指向同一实例 <code>response</code>。
+     */
     @Test
     void publicPathProceedsThroughMicronautFilterChain() {
         Ddd4jMicronautWebFilter filter = new Ddd4jMicronautWebFilter(

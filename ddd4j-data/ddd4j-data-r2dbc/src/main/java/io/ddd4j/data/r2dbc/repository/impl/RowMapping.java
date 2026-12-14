@@ -53,34 +53,79 @@ import java.util.stream.IntStream;
 
 /**
  * 从仓储泛型和 PO 字段声明生成单表读写语句。由当前 R2DBC 连接绑定参数。
- * @param <M> 聚合
- * @param <P> 持久化行
+ *
+ * @param <M>  聚合
+ * @param <P>  持久化行
  * @param <ID> 主键
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> {
-    /** 单个 IN 查询的最大主键数。 */
+    /**
+     * 单个 IN 查询的最大主键数。
+     */
     public static final int QUERY_BATCH_SIZE = 256;
 
+    /**
+     * 领域聚合类型。
+     */
     private final Class<M> modelType;
+    /**
+     * 业务表对应的数据对象类型。
+     */
     private final Class<P> rowType;
+    /**
+     * 主键的 Java 类型。
+     */
     private final Class<ID> idType;
+    /**
+     * 根据参数序号生成驱动占位符的函数。
+     */
     private final IntFunction<String> marker;
+    /**
+     * 已校验的业务表名。
+     */
     private final String table;
+    /**
+     * 用于按标识读写的主键列。
+     */
     private final Property key;
+    /**
+     * 限定业务租户的列。
+     */
     private final Property tenant;
+    /**
+     * 标识行是否已逻辑删除的列。
+     */
     private final Property deleted;
+    /**
+     * 记录最后一次更新的审计列。
+     */
     private final Property updatedTime;
+    /**
+     * 行映射包含的全部列。
+     */
     private final List<Property> columns;
+    /**
+     * 按新增语句参数顺序排列的列。
+     */
     private final List<Property> insert;
+    /**
+     * 按更新语句参数顺序排列的列。
+     */
     private final List<Property> update;
+    /**
+     * 尚未追加查询条件的选列和表名子句。
+     */
     private final String selectFrom;
 
     /**
      * 复用仓储已解析的类型，按行属性构造参数化 SQL。
+     *
      * @param modelType 聚合类型
-     * @param rowType 持久化行类型
-     * @param idType 主键类型
-     * @param marker 驱动的参数占位符
+     * @param rowType   持久化行类型
+     * @param idType    主键类型
+     * @param marker    驱动的参数占位符
      */
     public RowMapping(Class<M> modelType, Class<P> rowType, Class<ID> idType, IntFunction<String> marker) {
         this.modelType = modelType;
@@ -134,6 +179,14 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         selectFrom = "select " + names(columns) + " from " + table + " where ";
     }
 
+    /**
+     * 查找指定职责的列，缺少显式字段时补充约定映射。
+     *
+     * @param fields 按映射顺序排列的列定义
+     * @param role   目标列在读写过程中的职责
+     * @param type   待解析的 Java 类型
+     * @return 承担该职责的列定义
+     */
     private static Property complete(List<Property> fields, Role role, Class<?> type) {
         return fields.stream().filter(c -> c.role == role).findFirst().orElseGet(() -> {
             Property column = new Property(role.name().toLowerCase(Locale.ROOT), type, null, role, null);
@@ -142,6 +195,12 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         });
     }
 
+    /**
+     * 限制可直接写入 SQL 的表名和列名。
+     *
+     * @param name 待解析的名称
+     * @return 通过标识符校验的名称
+     */
     private static String identifier(String name) {
         if (!name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
             throw new IllegalArgumentException("Invalid SQL identifier: " + name);
@@ -149,25 +208,51 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         return name;
     }
 
+    /**
+     * 生成租户和逻辑删除限定条件。
+     *
+     * @param tenantIndex 租户参数的绑定位置
+     * @return 仅允许访问当前租户未删除记录的 SQL 片段
+     */
     private String visible(int tenantIndex) {
         return tenant.name + " = " + marker.apply(tenantIndex) + " and " + deleted.name + " = 0";
     }
 
+    /**
+     * 将主键条件与行可见性条件组合。
+     *
+     * @param index 从零开始的位置
+     * @return 按主键读写时使用的谓词
+     */
     private String byKey(int index) {
         return key.name + " = " + marker.apply(index) + " and " + visible(index + 1);
     }
 
+    /**
+     * 为连续参数生成方言对应的占位符。
+     *
+     * @param start 首个参数的位置
+     * @param count 所需占位符数量
+     * @return 按参数序号排列的占位符列表
+     */
     private String markers(int start, int count) {
         return IntStream.range(start, start + count).mapToObj(marker).collect(Collectors.joining(", "));
     }
 
+    /**
+     * 按映射顺序拼接列名。
+     *
+     * @param values 按 SQL 列表顺序排列的列映射
+     * @return 用于 SQL 列表的列名序列
+     */
     private static String names(List<Property> values) {
         return values.stream().map(Property::name).collect(Collectors.joining(", "));
     }
 
     /**
      * 对同一租户、同一组条件生成查询和计数，供同步及响应式驱动执行。
-     * @param query 业务条件
+     *
+     * @param query    业务条件
      * @param tenantId 仓储绑定的租户
      * @return 用参数绑定的、仅包含可见行的查询
      */
@@ -178,7 +263,8 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
 
     /**
      * 只使用行映射中的真实列生成投影。别名留在结果映射中，默认实体排序和分页不参与汇总。
-     * @param query 业务筛选、投影与分组
+     *
+     * @param query    业务筛选、投影与分组
      * @param tenantId 仓储绑定的租户
      * @return 两个驱动共用的投影语句与绑定参数
      */
@@ -227,10 +313,22 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         return new RowSelection.Projection(sql, ImmutableList.copyOf(values), ImmutableList.copyOf(aliases));
     }
 
+    /**
+     * 将领域属性解析为持久化列。
+     *
+     * @param name 待解析的名称
+     * @return 经映射校验的数据库列名
+     */
     private String domainColumn(String name) {
         return queryColumn(new PropertyRef(PropertySpace.DOMAIN, modelType, name));
     }
 
+    /**
+     * 校验属性引用所属的类型并解析行映射。
+     *
+     * @param ref 领域或持久化属性引用
+     * @return 引用属性映射的实际列名
+     */
     private String queryColumn(PropertyRef ref) {
         ref.requireCompatible(modelType, rowType);
         String property = ref.property();
@@ -249,13 +347,23 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         throw new IllegalArgumentException("Unknown mapped property on " + rowType.getName() + ": " + property);
     }
 
-    /** @return 按主键和租户查询活动行的语句 */
+    /**
+     * 构造带可见性约束的行查询语句。
+     *
+     * @return 按主键和租户查询活动行的语句
+     */
     public String selectSql() { return selectFrom + byKey(0); }
 
-    /** @return 按租户读取活动行的语句 */
+    /**
+     * 构造当前租户可见的行列表查询。
+     *
+     * @return 按租户读取活动行的语句
+     */
     public String listSql() { return selectFrom + visible(0) + " order by " + key.name; }
 
     /**
+     * 按主键数量生成批量查询占位符。
+     *
      * @param size 去重后的主键数量
      * @return 批量查询当前租户活动行的语句
      */
@@ -263,12 +371,20 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         return selectFrom + visible(0) + " and " + key.name + " in (" + markers(1, size) + ")";
     }
 
-    /** @return 插入一行的语句 */
+    /**
+     * 按可插入列的顺序生成新增语句。
+     *
+     * @return 插入一行的语句
+     */
     public String insertSql() {
         return "insert into " + table + " (" + names(insert) + ") values (" + markers(0, insert.size()) + ")";
     }
 
-    /** @return 更新显式主键对应活动行的语句 */
+    /**
+     * 按可更新列的顺序生成更新语句。
+     *
+     * @return 更新显式主键对应活动行的语句
+     */
     public String updateSql() {
         if (update.isEmpty()) {
             throw new IllegalStateException("No updatable column on " + table);
@@ -280,10 +396,11 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
 
     /**
      * 从部分聚合中读取已提供的业务字段，与读操作共用租户、活动行和条件映射。
-     * @param changes 只携带本次修改值的聚合
-     * @param query 业务条件
-     * @param tenantId 当前租户
-     * @param now 更新审计时间
+     *
+     * @param changes    只携带本次修改值的聚合
+     * @param query      业务条件
+     * @param tenantId   当前租户
+     * @param now        更新审计时间
      * @param parameters 按占位符顺序接收全部绑定值
      * @return 当前事务中执行的更新语句
      */
@@ -327,7 +444,11 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         return "update " + table + " set " + assignments + " where " + where;
     }
 
-    /** @return 逻辑删除当前租户活动行的语句 */
+    /**
+     * 生成带租户约束的逻辑删除语句。
+     *
+     * @return 逻辑删除当前租户活动行的语句
+     */
     public String deleteSql() {
         if (!deleted.updatable()) {
             throw new IllegalStateException("Logical deletion requires an updatable column: " + deleted.name);
@@ -340,10 +461,12 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
-     * @param row 待插入行
+     * 依照新增语句的列顺序绑定数据和审计值。
+     *
+     * @param row      待插入行
      * @param tenantId 当前租户
-     * @param now 本次写入时间
-     * @param binder 驱动绑定函数
+     * @param now      本次写入时间
+     * @param binder   驱动绑定函数
      */
     public void bindInsert(P row, String tenantId, LocalDateTime now, Binder binder) {
         if (assignedIds()) {
@@ -353,11 +476,13 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
-     * @param id 显式主键
-     * @param row 提供更新值的行
+     * 绑定更新列以及主键和租户条件。
+     *
+     * @param id       显式主键
+     * @param row      提供更新值的行
      * @param tenantId 当前租户
-     * @param now 本次写入时间
-     * @param binder 驱动绑定函数
+     * @param now      本次写入时间
+     * @param binder   驱动绑定函数
      */
     public void bindUpdate(ID id, P row, String tenantId, LocalDateTime now, Binder binder) {
         bind(update, row, tenantId, now, true, binder);
@@ -366,10 +491,12 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
-     * @param id 显式主键
+     * 绑定逻辑删除所需的审计值与行定位条件。
+     *
+     * @param id       显式主键
      * @param tenantId 当前租户
-     * @param now 本次写入时间
-     * @param binder 驱动绑定函数
+     * @param now      本次写入时间
+     * @param binder   驱动绑定函数
      */
     public void bindDelete(ID id, String tenantId, LocalDateTime now, Binder binder) {
         int index = 0;
@@ -380,6 +507,16 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
         binder.bind(index, tenantId, String.class);
     }
 
+    /**
+     * 按列顺序绑定业务值、租户及审计字段。
+     *
+     * @param fields   按映射顺序排列的列定义
+     * @param row      待映射的数据行
+     * @param tenantId 当前业务租户标识
+     * @param now      当前操作的时间基准
+     * @param updating 是否按更新规则选择审计值
+     * @param binder   负责绑定语句参数的回调
+     */
     private void bind(List<Property> fields, P row, String tenantId, LocalDateTime now, boolean updating, Binder binder) {
         for (int i = 0; i < fields.size(); i++) {
             Property col = fields.get(i);
@@ -412,6 +549,8 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
+     * 将驱动返回的行映射为持久化对象。
+     *
      * @param reader 驱动提供的按列名和类型读取函数
      * @return 还原后的持久化行
      */
@@ -426,7 +565,9 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
-     * @param ids 调用方指定的主键顺序
+     * 按请求的主键顺序整理查询命中的记录。
+     *
+     * @param ids  调用方指定的主键顺序
      * @param rows 已查询到的活动行
      * @return 保持输入顺序的可见行
      */
@@ -437,6 +578,8 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
+     * 将领域聚合转换为待写入的数据行。
+     *
      * @param aggregate 新增或修改的聚合
      * @return 对应的持久化行
      */
@@ -445,6 +588,8 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
+     * 从持久化对象恢复领域聚合。
+     *
      * @param row 持久化行
      * @return 对应的聚合
      */
@@ -453,9 +598,11 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
+     * 将写入后的行数据映射回聚合。
+     *
      * @param aggregate 原聚合
-     * @param row 本次写入后重新读取的行
-     * @param mapper 独立 PO 的领域转换
+     * @param row       本次写入后重新读取的行
+     * @param mapper    独立 PO 的领域转换
      * @return 携带持久化结果的聚合
      */
     public M afterWrite(M aggregate, P row, Function<P, M> mapper) {
@@ -471,41 +618,94 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
     }
 
     /**
+     * 从行对象读取仓储使用的主键。
+     *
      * @param row 持久化行
      * @return 业务主键
      */
     public ID rowId(P row) { return idType.cast(key.get(row)); }
 
-    /** @return 适配器是否应使用聚合已分配的主键 */
+    /**
+     * 判断新增前是否需要显式提供主键。
+     *
+     * @return 适配器是否应使用聚合已分配的主键
+     */
     public boolean assignedIds() {
         return key.field.isAnnotationPresent(Id.class) && !key.field.isAnnotationPresent(GeneratedValue.class);
     }
 
-    /** @return 主键列名 */
+    /**
+     * 获取主键列名。
+     *
+     * @return 主键列名
+     */
     public String idColumn() { return key.name; }
 
-    /** 驱动提供的位置参数绑定。 */
+    /**
+     * 驱动提供的位置参数绑定。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @FunctionalInterface
     public interface Binder {
         /**
+         * 将当前列值按驱动要求绑定到语句。
+         *
          * @param index 零起始参数位置
          * @param value 参数值，允许为空
-         * @param type 驱动绑定的值类型
+         * @param type  驱动绑定的值类型
          */
         void bind(int index, Object value, Class<?> type);
     }
 
+    /**
+     * 标识持久化字段在主键、租户、审计和业务列中的用途。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private enum Role { BUSINESS, ID, TENANT_ID, CREATED_TIME, UPDATED_TIME, CREATED_BY, UPDATED_BY, DELETED }
 
+    /**
+     * 记录单个持久化属性的反射字段、数据库列和读写规则。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Value
     @Accessors(fluent = true)
     private static class Property {
+        /**
+         * 查询和写入使用的列名。
+         */
         String name;
+        /**
+         * 列值对应的 Java 类型。
+         */
         Class<?> type;
+        /**
+         * 持久化字段，按约定补充的列可以没有对应字段。
+         */
         Field field;
+        /**
+         * 控制该列读写策略的职责。
+         */
         Role role;
+        /**
+         * 字段上显式声明的列映射。
+         */
         Column mapping;
 
+        /**
+         * 根据字段声明判断列名和写入职责。
+         *
+         * @param info           待映射的字段元数据
+         * @param namedKey       是否显式指定了主键字段
+         * @param explicitTenant 是否存在显式租户映射
+         * @param direct         是否直接映射领域模型
+         * @return 从字段元数据解析出的列定义
+         */
         private static Property declared(DomainFieldInfo info, boolean namedKey, boolean explicitTenant, boolean direct) {
             Field field = info.getField();
             Column mapping = field.getAnnotation(Column.class);
@@ -527,6 +727,15 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
             return new Property(identifier(name), type, field, role, mapping);
         }
 
+        /**
+         * 根据主键、租户和审计约定识别字段职责。
+         *
+         * @param field          定义列映射的持久化字段
+         * @param column         持久化列名
+         * @param namedKey       是否显式指定了主键字段
+         * @param explicitTenant 是否存在显式租户映射
+         * @return 决定列读写方式的角色
+         */
         private static Role role(Field field, String column, boolean namedKey, boolean explicitTenant) {
             if (field.isAnnotationPresent(Id.class)) {
                 return Role.ID;
@@ -550,14 +759,41 @@ final class RowMapping<M extends AggregateRoot<ID>, P, ID extends Serializable> 
             return role;
         }
 
+        /**
+         * 判断构造新增语句时是否包含本列。
+         *
+         * @return 该列参与新增时为 {@code true}
+         */
         boolean insertable() { return Objects.isNull(mapping) || mapping.insertable(); }
 
+        /**
+         * 判断构造更新语句时是否允许写入本列。
+         *
+         * @return 该列参与更新时为 {@code true}
+         */
         boolean updatable() { return Objects.isNull(mapping) || mapping.updatable(); }
 
+        /**
+         * 确定驱动处理参数时使用的 Java 类型。
+         *
+         * @return 用于绑定列值的类型
+         */
         Class<?> bindType() { return type.isEnum() ? String.class : type; }
 
+        /**
+         * 从持久化对象中读取当前字段。
+         *
+         * @param row 待映射的数据行
+         * @return 字段值，未映射到实际字段时为空
+         */
         Object get(Object row) { return Objects.isNull(field) ? null : ReflectKit.getFieldValue(row, field); }
 
+        /**
+         * 按审计字段的 Java 类型转换时间值。
+         *
+         * @param now 当前操作的时间基准
+         * @return 与字段类型匹配的日期或时间
+         */
         Object timestamp(LocalDateTime now) { return type == LocalDate.class ? now.toLocalDate() : now; }
     }
 }

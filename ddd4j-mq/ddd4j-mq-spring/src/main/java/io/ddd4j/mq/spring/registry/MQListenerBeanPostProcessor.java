@@ -41,6 +41,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * 供 {@link MQListenerRegistrar} 在应用就绪时统一订阅。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @RequiredArgsConstructor

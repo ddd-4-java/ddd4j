@@ -44,6 +44,9 @@ import java.util.function.Supplier;
 
 /**
  * Helidon MP 启动和关闭阶段的 ddd4j SPI CDI Extension。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class Ddd4jHelidonExtension implements Extension {
@@ -142,11 +145,27 @@ public final class Ddd4jHelidonExtension implements Extension {
                 .createWith(context -> readinessRegistry);
     }
 
-    /** Dependent 主体随当前 CDI 请求销毁。扩展只持有请求作用域代理。 */
+    /**
+     * Dependent 主体随当前 CDI 请求销毁。扩展只持有请求作用域代理。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     interface RequestSubject {
+        /**
+         * 在当前请求作用域内取得认证主体。
+         *
+         * @return 本次请求关联的主体
+         */
         Subject get();
     }
 
+    /**
+     * 在 CDI 完成 Bean 发现后注册请求作用域的主体访问入口。
+     *
+     * @param event   用于添加请求作用域 Bean 的容器发现事件
+     * @param manager 负责解析主体 Bean 的 CDI 管理器
+     */
     void registerRequestSubject(@Observes AfterBeanDiscovery event, BeanManager manager) {
         event.addBean().beanClass(RequestSubject.class).addType(RequestSubject.class)
                 .scope(RequestScoped.class)
@@ -158,6 +177,12 @@ public final class Ddd4jHelidonExtension implements Extension {
                 .destroyWith((instance, context) -> context.release());
     }
 
+    /**
+     * 解析容器中的主体 Bean 并推迟到请求期间取值。
+     *
+     * @param manager 负责解析主体 Bean 的 CDI 管理器
+     * @return 当前主体的读取函数，未装配主体时返回空值
+     */
     private Supplier<Subject> subjectLookup(BeanManager manager) {
         Set<Bean<?>> beans = manager.getBeans(Subject.class);
         if (beans.isEmpty()) {

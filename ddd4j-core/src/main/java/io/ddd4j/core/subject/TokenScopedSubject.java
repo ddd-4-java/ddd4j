@@ -14,7 +14,12 @@
  */
 package io.ddd4j.core.subject;
 
-/** 支持将当前会话操作绑定到单个请求凭证的认证后端。 */
+/**
+ * 支持将当前会话操作绑定到单个请求凭证的认证后端。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public interface TokenScopedSubject extends Subject {
 
     /**

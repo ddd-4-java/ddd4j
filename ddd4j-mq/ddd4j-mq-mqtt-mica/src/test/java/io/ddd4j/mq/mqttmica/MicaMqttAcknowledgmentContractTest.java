@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>MicaMqttAcknowledgment</code> 在<code>requeueRequestsFail</code>、<code>nack</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MicaMqttAcknowledgmentContractTest {
 

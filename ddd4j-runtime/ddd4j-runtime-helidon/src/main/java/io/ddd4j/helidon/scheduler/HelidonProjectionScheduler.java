@@ -29,6 +29,9 @@ import java.util.concurrent.*;
  * Helidon 的 JDK 调度适配器：CRON 解析复用 core，调度线程由本实例拥有。
  * SE 调用方显式 shutdown；MP Extension 仅关闭自行创建的实例。
  * 保留旧六段数字方言、本地墙上时间和一百万秒搜索窗口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class HelidonProjectionScheduler implements ViewScheduler {
 
@@ -85,6 +88,9 @@ public class HelidonProjectionScheduler implements ViewScheduler {
 
     /**
      * 旧 SE 六段数字语法的薄桥；墙上时间算法交给共享解析器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class CronExpression {
         /**
@@ -133,6 +139,9 @@ public class HelidonProjectionScheduler implements ViewScheduler {
 
     /**
      * 自动重调度的 ViewScheduleHandle：每次任务执行完毕后计算下次延迟并重新提交。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private class ReschedulingHandle implements ViewScheduleHandle, Runnable {
 

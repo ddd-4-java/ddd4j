@@ -19,6 +19,7 @@ package io.ddd4j.data.crypto;
  * <p>定义加解密过程中使用的常量键名</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CryptoConstant {
 

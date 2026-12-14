@@ -27,6 +27,7 @@ import lombok.Data;
  * <p>用于配置加密解密方式、对称加密算法、密钥等参数</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class CryptoProperties {
@@ -84,7 +85,9 @@ public class CryptoProperties {
      * 弗兰科信息加密服务地址
      */
     private String flksecAddress;
-    /** FLKSEC \u5bc6\u7801\u670d\u52a1\u7684\u8fde\u63a5\u7aef\u53e3\u3002 */
+    /**
+     * FLKSEC 密码服务的连接端口。
+     */
     private String flksecPort;
 
 }

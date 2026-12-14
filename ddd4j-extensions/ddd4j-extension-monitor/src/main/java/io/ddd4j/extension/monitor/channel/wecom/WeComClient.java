@@ -19,11 +19,12 @@ import io.ddd4j.kit.lang.JsonKit;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 企业微信群机器人 Webhook 客户端。
+ * 企业微信群机器人 Webhook 客户端。was {@code QiWeiService}。
  *
- * <p>纯 Java，使用 JDK {@code HttpClient} 推送 markdown 格式消息。
+ * <p>纯 Java，使用 JDK {@link HttpClient} 推送 markdown 格式消息。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### DDD4j-MONITOR : WeComClient ###")
 public class WeComClient {
@@ -44,7 +45,8 @@ public class WeComClient {
 
     /**
      * 默认构造函数，使用 {@link #BASE_URL}。
-     * @param key 键
+     *
+     * @param key 企业微信机器人 Webhook key
      */
     public WeComClient(String key) {
         this(key, BASE_URL);
@@ -52,8 +54,9 @@ public class WeComClient {
 
     /**
      * 可注入 baseUrl 的构造函数（用于测试或企业内代理场景）。
-     * @param key 键
-     * @param baseUrl 基础URL
+     *
+     * @param key     企业微信机器人 Webhook key
+     * @param baseUrl webhook 基础地址
      */
     public WeComClient(String key, String baseUrl) {
         this.key = key;
@@ -61,6 +64,8 @@ public class WeComClient {
     }
 
     /**
+     * 获取配置的企业微信 webhook key。
+     *
      * @return 配置的企业微信 webhook key
      */
     public String key() {
@@ -68,6 +73,8 @@ public class WeComClient {
     }
 
     /**
+     * 获取当前生效的 webhook 基础地址。
+     *
      * @return 当前生效的 webhook 基础地址（含 {@code ?key=}）
      */
     public String baseUrl() {

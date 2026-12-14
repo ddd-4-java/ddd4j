@@ -24,13 +24,22 @@ import java.util.Objects;
  *
  * <p>用于轻量业务和兼容迁移场景。具有独立领域语义的聚合应定义专用
  * {@link EntityId} 类型，避免不同聚合的字符串标识被误用。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class StringEntityId implements EntityId {
-    /** \u5b57\u7b26\u4e32\u5b9e\u4f53\u6807\u8bc6\u7684\u5b9e\u4f53\u7c7b\u578b\u5b9a\u4e49\u3002 */
+    /**
+     * 字符串实体标识的实体类型定义。
+     */
     static final EntityType TYPE = new StringEntityType("String");
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
-    /** \u5b57\u7b26\u4e32\u5b9e\u4f53\u6807\u8bc6\u503c\u3002 */
+    /**
+     * 字符串实体标识值。
+     */
     private final String value;
 
     /**

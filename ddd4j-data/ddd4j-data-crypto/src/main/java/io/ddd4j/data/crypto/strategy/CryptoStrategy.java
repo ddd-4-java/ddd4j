@@ -22,6 +22,7 @@ import io.ddd4j.data.crypto.enums.SymmetricAlgorithmType;
  * 请求内容的传输机密性和完整性所需的加解密策略
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface CryptoStrategy {
 
@@ -66,8 +67,8 @@ public interface CryptoStrategy {
     /**
      * hmac 签名
      *
-     * @param hmacAlgorithm 参数 hmacAlgorithm
      * @param value         待签名的值
+     * @param hmacAlgorithm HMAC 算法
      * @param key           Base64 格式的密钥字符串【必须】
      * @param iv            Base64 格式的初始向量，加密模式为 cbc,cfb,ofb 时该参数不能为空，解码后长度 为 16 位，可自定义【非必须】
      * @param plainIsEncode 明文是否进行了 base64 编码 true/false 【非必须】

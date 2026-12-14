@@ -19,6 +19,6 @@
  * SubjectProvider（CDI Instance）、I18nProvider（ResourceBundle）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 2.0.x
  */
 package io.ddd4j.quarkus;

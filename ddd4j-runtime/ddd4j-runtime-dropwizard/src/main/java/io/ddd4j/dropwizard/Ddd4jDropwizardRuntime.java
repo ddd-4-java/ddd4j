@@ -34,6 +34,9 @@ import java.util.Optional;
 
 /**
  * Dropwizard Managed 生命周期中的 ddd4j SPI 注册器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
 
@@ -130,6 +133,8 @@ public final class Ddd4jDropwizardRuntime implements Managed, AutoCloseable {
     }
 
     /**
+     * 获取按需装配的投影管理器。
+     *
      * @return 显式投影管理器；基础模式为空且不创建任何投影资源
      */
     public Optional<DropwizardProjectionViewManager> projectionManager() {

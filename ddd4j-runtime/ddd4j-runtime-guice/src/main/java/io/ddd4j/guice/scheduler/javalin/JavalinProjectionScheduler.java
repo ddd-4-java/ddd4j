@@ -143,6 +143,9 @@ public class JavalinProjectionScheduler implements ViewScheduler {
 
     /**
      * 自动重调度的 ViewScheduleHandle：每次任务执行完毕后计算下次延迟并重新提交。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class ReschedulingHandle implements ViewScheduleHandle, Runnable {
 
@@ -249,6 +252,9 @@ public class JavalinProjectionScheduler implements ViewScheduler {
 
     /**
      * 旧包内测试入口保留，解析和下次时间计算委托共享规则。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class CronExpression {
         /**

@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * 共享命令内核的可观察兼容契约；事务边界由平台集成测试负责。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DefaultCommandBusCompatibilityTest {
     /**
@@ -286,30 +289,45 @@ class DefaultCommandBusCompatibilityTest {
 
     /**
      * 测试命令及其子类用于验证精确类型分发。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class CreateOrderCommand implements Command {
     }
 
     /**
      * 用于断言命令类型路由的特殊下单命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class SpecialCreateOrderCommand extends CreateOrderCommand {
     }
 
     /**
      * 用于验证取消订单命令路由的样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class CancelOrderCommand implements Command {
     }
 
     /**
      * 用于验证订单发运命令路由的样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class ShipOrderCommand implements Command {
     }
 
     /**
      * 可观测执行器记录输入，便于发现误路由、重复执行或错误结果转换。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class FixtureExecutor implements CommandExecutor<Command> {
         /**

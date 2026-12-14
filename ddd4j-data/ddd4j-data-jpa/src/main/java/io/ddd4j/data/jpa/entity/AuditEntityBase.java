@@ -68,6 +68,8 @@ public abstract class AuditEntityBase {
     protected byte deleted;
 
     /**
+     * 将审计时间对齐到数据库列的精度。
+     *
      * @return 表所使用的毫秒精度审计时间，业务表默认采用宿主本地时间
      */
     protected LocalDateTime auditTime() {

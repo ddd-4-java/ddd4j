@@ -21,6 +21,9 @@ import java.util.List;
  * Outbox 持久化端口。
  *
  * <p>实现必须原子领取 {@code PENDING} 或已过期 {@code LEASED} 记录，并且只能由持有租约的实例确认发布或重试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface MQOutboxStore {
 

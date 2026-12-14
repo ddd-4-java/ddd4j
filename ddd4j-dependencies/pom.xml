@@ -264,10 +264,8 @@
         <influxdb-java.version>2.25</influxdb-java.version>
         <istack.version>3.0.12</istack.version>
         <istio-client.version>1.7.7.1</istio-client.version>
-        <jackson-annotations.version>2.18.11</jackson-annotations.version>
-        <jackson-bom.version>${jackson.version}</jackson-bom.version>
+        <jackson-annotations.version>${jackson.version}</jackson-annotations.version>
         <jackson-extension.version>1.0.x.20260630-SNAPSHOT</jackson-extension.version>
-        <jackson.version>2.18.11</jackson.version>
         <jai-imageio.version>1.4.0</jai-imageio.version>
         <jakarta-inject.version>2.0.1</jakarta-inject.version>
         <!-- 2026-09-04 补：ddd4j-data-jpa 使用 jakarta.persistence 命名空间（与 spring-boot 3.x 兼容） -->
@@ -384,7 +382,6 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <mariadb.version>3.5.9</mariadb.version>
         <markdown.version>1.11.1</markdown.version>
-        <maven.version>3.6.3</maven.version>
         <mchange-commons-java.version>0.6.0</mchange-commons-java.version>
         <mercadopago-sdk-java.version>2.9.2</mercadopago-sdk-java.version>
         <metadata-extractor.version>2.20.0</metadata-extractor.version>
@@ -504,7 +501,6 @@
         <rabbit-amqp-client.version>5.37.0</rabbit-amqp-client.version>
         <rabbit-stream-client.version>0.24.0</rabbit-stream-client.version>
         <reactive-streams.version>1.0.4</reactive-streams.version>
-        <reactor-bom.version>2025.0.6</reactor-bom.version>
         <redisson.version>3.52.0</redisson.version>
         <reflections.version>0.10.2</reflections.version>
         <resilience4j.version>1.7.1</resilience4j.version>
@@ -582,15 +578,12 @@
         <spring-boot-starter-security-jwt.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-security-jwt.version>
         <spring-bytebuddy.version>6.1.x.20241003.RELEASE</spring-bytebuddy.version>
         <!-- 版本约束：Spring Framework 锁定 5.3.x（JDK 8 兼容），不得升级至 6.x -->
-        <spring-framework.version>5.3.39</spring-framework.version>
         <!-- Spring Security 锁定 5.8.x（与 Spring Framework 5.3.x 配套，JDK 8 兼容） -->
         <spring-initializr.version>0.24.0</spring-initializr.version>
         <spring-javassist.version>1.0.x.20260630-SNAPSHOT</spring-javassist.version>
         <!-- 版本约束：spring-kafka 锁定 2.9.x，兼容 JDK 8 与 Spring Framework 5.3.x -->
-        <spring-kafka.version>2.9.11</spring-kafka.version>
         <spring-plugin.version>2.0.0.RELEASE</spring-plugin.version>
         <spring-pulsar.version>1.2.5</spring-pulsar.version>
-        <spring-security.version>5.8.16</spring-security.version>
         <springdoc.version>1.8.0</springdoc.version>
         <!-- springfox 2.x（Swagger 1.6 生态）：Boot 2.x 线专用；springfox.version(3.0.0) 为 Boot 3 线 springdoc 配套 -->
         <springfox-swagger2.version>2.10.5</springfox-swagger2.version>
@@ -692,9 +685,7 @@
         <maven-docker-plugin.version>0.48.0</maven-docker-plugin.version>
         <maven-exec-plugin.version>3.6.2</maven-exec-plugin.version>
         <maven-findbugs-plugin.version>3.0.5</maven-findbugs-plugin.version>
-        <maven-flatten-plugin.version>1.7.3</maven-flatten-plugin.version>
         <maven-git-commit-id-plugin.version>4.9.10</maven-git-commit-id-plugin.version>
-        <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-gwt-plugin.version>2.8.2</maven-gwt-plugin.version>
         <maven-jacoco-plugin.version>0.8.12</maven-jacoco-plugin.version>
         <maven-jarsigner-plugin.version>3.0.0</maven-jarsigner-plugin.version>

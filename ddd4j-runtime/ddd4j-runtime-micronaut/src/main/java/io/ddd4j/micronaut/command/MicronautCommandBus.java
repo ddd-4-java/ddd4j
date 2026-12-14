@@ -33,7 +33,7 @@ import java.util.Objects;
  * 的 {@code SpringCommandBus}，Quarkus 用 {@code ddd4j-data-cqrs-quarkus} 的
  * {@code QuarkusCommandBus}。
  *
- * <h3>装配语义（构造即快照，顺序不可变）</h3>
+ * <p><b>装配语义（构造即快照，顺序不可变）</b></p>
  * <p>
  * 构造器内先经 {@link BeanContext#getBeansOfType(Class)} 收集容器中全部
  * {@link CommandExecutor} Bean 并逐个 {@link CommandRegistry#register}（整批拒绝
@@ -49,7 +49,7 @@ import java.util.Objects;
  * 的整批拒绝（all-or-nothing）{@link IllegalStateException} 在装配期立即暴露
  * ——Bean 创建失败＝容器启动失败，不会留下半注册总线。
  *
- * <h3>{@link CommandHandler @CommandHandler} 发现</h3>
+ * <p><b>{@link CommandHandler @CommandHandler} 发现</b></p>
  * <p>
  * 发现完全依赖 Micronaut 编译期 Bean 定义：执行器类带 {@code @Singleton} 等
  * 刻板（由 {@code micronaut-inject-java} 注解处理器在编译期生成 {@code $Definition}
@@ -59,10 +59,10 @@ import java.util.Objects;
  * 由 SPI 侧约定，不参与发现（真要让注解成为发现键需自定义注解处理器，违反
  * 本阶段「零新框架抽象」约束）。
  *
- * <h3>事务边界刻意不在本层（纯分发路由）</h3>
+ * <p><b>事务边界刻意不在本层（纯分发路由）</b></p>
  * <p>
  * Micronaut 的事务注解是 <b>{@code io.micronaut.transaction.annotation.Transactional}</b>
- * （micronaut-data 提供，并非 jakarta.transaction 同名注解——后者对 Micronaut
+ * （micronaut-data 提供，并非 javax.transaction 同名注解——后者对 Micronaut
  * 运行时不生效）。本模块<b>刻意不引入 micronaut-data / micronaut-data-tx</b>：
  * 事务由集成方标注在<b>自己的 service／执行器 Bean 方法</b>上（AOP 拦截在
  * Bean 层生效），总线不做 {@code execute} override、不参与事务边界——
@@ -93,10 +93,11 @@ public class MicronautCommandBus extends DefaultCommandBus {
     }
 
     /**
-     * \u4ece\u8fd0\u884c\u5bb9\u5668\u4e2d\u6536\u96c6\u547d\u4ee4\u6267\u884c\u5668\u5e76\u767b\u8bb0\u5171\u4eab\u547d\u4ee4\u8def\u7531\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u4f20\u5165\u7684\u6267\u884c\u6216\u5bb9\u5668\u4e0a\u4e0b\u6587
-     * @param registry \u63a5\u6536\u547d\u4ee4\u6267\u884c\u5668\u7684\u5171\u4eab\u6ce8\u518c\u8868
-     * @return \u6784\u9020\u5b8c\u6210\u7684\u5171\u4eab\u547d\u4ee4\u6267\u884c\u7ec4\u4ef6
+     * 从运行容器中收集命令执行器并登记共享命令路由。
+     *
+     * @param context  当前框架传入的执行或容器上下文
+     * @param registry 接收命令执行器的共享注册表
+     * @return 构造完成的共享命令执行组件
      */
     private static Collection<CommandExecutor<?>> collect(BeanContext context, CommandRegistry registry) {
         Objects.requireNonNull(context, "context must not be null");

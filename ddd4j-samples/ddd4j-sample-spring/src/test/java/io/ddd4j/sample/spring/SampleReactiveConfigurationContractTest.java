@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 原生回退API与实际Boot两种Web上下文中的解析器命名契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleReactiveConfigurationContractTest {
     /**

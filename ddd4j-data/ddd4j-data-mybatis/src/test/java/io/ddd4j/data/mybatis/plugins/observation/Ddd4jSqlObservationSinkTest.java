@@ -28,6 +28,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * SQL 观测写入线程上下文的契约测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jSqlObservationSinkTest {
 

@@ -19,36 +19,44 @@ import io.helidon.microprofile.server.Server;
 
 /**
  * Helidon MP 四表商品交易和快照投影。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class HelidonCqrsApplication {
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>HelidonCqrsApplication</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>HelidonCqrsApplication</code> 实例。
+     */
     private HelidonCqrsApplication() {
     }
 
     /**
-     * \u4f7f\u7528\u7ed9\u5b9a\u8d44\u6e90\u548c\u7aef\u53e3\u542f\u52a8 Helidon \u5546\u54c1\u4ea4\u6613\u793a\u4f8b\u7684 HTTP \u670d\u52a1\u3002
-     * @param port \u5f53\u524d HTTP \u793a\u4f8b\u8981\u76d1\u542c\u7684\u7aef\u53e3
-     * @param api \u5171\u7528\u7684\u5546\u54c1\u4ea4\u6613 HTTP \u64cd\u4f5c
-     * @return \u5df2\u542f\u52a8\u7684 Helidon \u670d\u52a1
+     * 使用给定资源和端口启动 Helidon 商品交易示例的 HTTP 服务。
+     *
+     * @param port 当前 HTTP 示例要监听的端口
+     * @param api  共用的商品交易 HTTP 操作
+     * @return 已启动的 Helidon 服务
      */
     static Server start(int port, CatalogApi api) {
         return start(port, new HelidonCqrsJaxRsApplication(new CatalogTradeResource(api)));
     }
 
     /**
-     * \u4f7f\u7528\u9ed8\u8ba4 JAX-RS \u5e94\u7528\u542f\u52a8 Helidon CQRS \u793a\u4f8b\u3002
-     * @param port HTTP \u76d1\u542c\u7aef\u53e3
-     * @return \u5df2\u542f\u52a8\u7684 Helidon \u670d\u52a1
+     * 使用默认 JAX-RS 应用启动 Helidon CQRS 示例。
+     *
+     * @param port HTTP 监听端口
+     * @return 已启动的 Helidon 服务
      */
     public static Server start(int port) {
         return start(port, new HelidonCqrsJaxRsApplication());
     }
 
     /**
-     * \u4f7f\u7528\u7ed9\u5b9a\u8d44\u6e90\u548c\u7aef\u53e3\u542f\u52a8 Helidon \u5546\u54c1\u4ea4\u6613\u793a\u4f8b\u7684 HTTP \u670d\u52a1\u3002
-     * @param port \u5f53\u524d HTTP \u793a\u4f8b\u8981\u76d1\u542c\u7684\u7aef\u53e3
-     * @param application \u5df2\u88c5\u914d\u5546\u54c1\u4ea4\u6613\u8d44\u6e90\u7684 JAX-RS \u5e94\u7528
-     * @return \u5df2\u542f\u52a8\u7684 Helidon \u670d\u52a1
+     * 使用给定资源和端口启动 Helidon 商品交易示例的 HTTP 服务。
+     *
+     * @param port        当前 HTTP 示例要监听的端口
+     * @param application 已装配商品交易资源的 JAX-RS 应用
+     * @return 已启动的 Helidon 服务
      */
     private static Server start(int port, HelidonCqrsJaxRsApplication application) {
         Server server = Server.builder().port(port).addApplication(application).build();
@@ -67,8 +75,9 @@ public final class HelidonCqrsApplication {
     }
 
     /**
-     * \u4ece\u7cfb\u7edf\u5c5e\u6027\u8bfb\u53d6\u7aef\u53e3\uff0c\u542f\u52a8 Helidon CQRS \u793a\u4f8b\u5e76\u6ce8\u518c\u5173\u95ed\u94a9\u5b50\u3002
-     * @param args \u5e94\u7528\u542f\u52a8\u53c2\u6570
+     * 从系统属性读取端口，启动 Helidon CQRS 示例并注册关闭钩子。
+     *
+     * @param args 应用启动参数
      */
     public static void main(String[] args) {
         Server server = start(Integer.getInteger("server.port", 8080));

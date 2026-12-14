@@ -18,23 +18,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+/**
+ * 验证 Helidon 在每个请求结束时释放依赖作用域的主体实例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class HelidonRequestSubjectTest {
-    @Dependent
-    static class TestArchive { }
-
-    static class Subjects implements Extension {
-        final AtomicInteger destroyed = new AtomicInteger();
-
-        void register(@Observes AfterBeanDiscovery event) {
-            event.addBean().addType(Subject.class).scope(Dependent.class)
-                    .createWith(context -> mock(Subject.class))
-                    .destroyWith((subject, context) -> {
-                        destroyed.incrementAndGet();
-                        context.release();
-                    });
-        }
-    }
-
+    /**
+     * 每次请求结束时释放该请求取得的依赖作用域主体。
+     */
     @Test
     void releasesEachDependentSubjectAtRequestEnd() {
         Subjects subjects = new Subjects();
@@ -56,6 +49,42 @@ class HelidonRequestSubjectTest {
                 }
                 assertEquals(i, subjects.destroyed.get());
             }
+        }
+    }
+
+    /**
+     * 用于启动 CDI 测试归档的依赖作用域 Bean。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Dependent
+    static class TestArchive { }
+
+    /**
+     * 在测试容器中注册主体并统计实例的创建与销毁。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    static class Subjects implements Extension {
+        /**
+         * 请求结束时已销毁的主体实例数。
+         */
+        final AtomicInteger destroyed = new AtomicInteger();
+
+        /**
+         * 在 CDI 发现阶段注册可追踪销毁次数的主体 Bean。
+         *
+         * @param event 用于注册测试主体的 CDI 容器发现事件
+         */
+        void register(@Observes AfterBeanDiscovery event) {
+            event.addBean().addType(Subject.class).scope(Dependent.class)
+                    .createWith(context -> mock(Subject.class))
+                    .destroyWith((subject, context) -> {
+                        destroyed.incrementAndGet();
+                        context.release();
+                    });
         }
     }
 }

@@ -25,6 +25,9 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Javalin Handler 可选基类，只依赖 ddd4j SPI，不依赖 Guice 或 Spring。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public abstract class BaseHandler {
@@ -45,7 +48,7 @@ public abstract class BaseHandler {
     /**
      * 记录请求异常并发布失败事件。
      *
-     * @param context Javalin 请求上下文
+     * @param context   Javalin 请求上下文
      * @param exception 捕获的异常
      */
     protected void logException(Context context, Exception exception) {

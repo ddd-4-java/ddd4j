@@ -28,11 +28,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 从而不会推进任何投影位置。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("NoopEventChunkReader")
 class NoopEventChunkReaderTest {
 
-    /** \u9a8c\u8bc1<code>chunk</code>\u975e\u7a7a\uff0c<code>chunk.hasEvents()</code>\u4e3a\u5047\uff0c<code>chunk.getEvents()</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>chunk</code>非空，<code>chunk.hasEvents()</code>为假，<code>chunk.getEvents()</code>为空。
+     */
     @Test
     void read_应返回空chunk() {
         NoopEventChunkReader<String> reader = new NoopEventChunkReader<>();
@@ -44,7 +47,9 @@ class NoopEventChunkReaderTest {
         assertThat(chunk.getEvents()).isEmpty();
     }
 
-    /** \u9a8c\u8bc1<code>chunk.getNextEventNumber()</code> \u7b49\u4e8e <code>42L</code>\u3002 */
+    /**
+     * 验证<code>chunk.getNextEventNumber()</code> 等于 <code>42L</code>。
+     */
     @Test
     void read_nextEventNumber应等于传入的fromEventNumber() {
         NoopEventChunkReader<String> reader = new NoopEventChunkReader<>();
@@ -54,7 +59,9 @@ class NoopEventChunkReaderTest {
         assertThat(chunk.getNextEventNumber()).isEqualTo(42L);
     }
 
-    /** \u9a8c\u8bc1<code>chunk.getNextEventNumber()</code>\u4e3a\u96f6\uff0c<code>chunk.hasEvents()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>chunk.getNextEventNumber()</code>为零，<code>chunk.hasEvents()</code>为假。
+     */
     @Test
     void read_fromEventNumber为零时_应返回nextEventNumber为零的空chunk() {
         NoopEventChunkReader<String> reader = new NoopEventChunkReader<>();

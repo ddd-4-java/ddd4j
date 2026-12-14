@@ -54,17 +54,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("JavalinProjectionScheduler + ViewManager 真实 Javalin 启动 IT")
 class JavalinProjectionSchedulerIT {
 
-    /** 保存 <code>app</code> 对应的 <code>Javalin</code> 数据。 */
+    /**
+     * 保存 <code>app</code> 对应的 <code>Javalin</code> 数据。
+     */
     private Javalin app;
 
-    /** 初始化测试资源，调用 <code>Javalin.create</code>。 */
+    /**
+     * 初始化测试资源，调用 <code>Javalin.create</code>。
+     */
     @BeforeEach
     void startJavalin() {
         app = Javalin.create(cfg -> {
         }).start(0);
     }
 
-    /** 释放测试资源，调用 <code>app.stop</code>。 */
+    /**
+     * 释放测试资源，调用 <code>app.stop</code>。
+     */
     @AfterEach
     void stopJavalin() {
         if (Objects.nonNull(app)) {
@@ -128,7 +134,9 @@ class JavalinProjectionSchedulerIT {
         };
     }
 
-    /** 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。 */
+    /**
+     * 验证<code>handle.isActive()</code>为真，<code>handle.isActive()</code>为假。
+     */
     @Test
     void scheduler_schedule_应返回activeHandle_cancel后应inactive() {
         JavalinProjectionScheduler scheduler =
@@ -144,7 +152,9 @@ class JavalinProjectionSchedulerIT {
         assertThat(handle.isActive()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为假，<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void viewManager_start_stop_应管理生命周期() {
         ProjectionRunner<Object> runner = createRunner();
@@ -167,7 +177,9 @@ class JavalinProjectionSchedulerIT {
         assertThat(viewManager.isRunning()).isFalse();
     }
 
-    /** 验证<code>viewManager.isRunning()</code>为真。 */
+    /**
+     * 验证<code>viewManager.isRunning()</code>为真。
+     */
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         ProjectionRunner<Object> runner = createRunner();

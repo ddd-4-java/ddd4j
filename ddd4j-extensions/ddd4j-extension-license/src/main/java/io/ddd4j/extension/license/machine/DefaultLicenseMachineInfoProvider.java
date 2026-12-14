@@ -28,18 +28,27 @@ import java.util.Set;
  * 基于 JVM 与网卡信息的默认机器信息采集策略。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class DefaultLicenseMachineInfoProvider implements LicenseMachineInfoProvider {
 
-    /** \u9ed8\u8ba4\u673a\u5668\u4fe1\u606f\u63d0\u4f9b\u5668\u5b9e\u4f8b\u3002 */
+    /**
+     * 默认机器信息提供器实例。
+     */
     public static final DefaultLicenseMachineInfoProvider INSTANCE = new DefaultLicenseMachineInfoProvider();
-    /** \u673a\u5668\u5e8f\u5217\u53f7\u7cfb\u7edf\u5c5e\u6027\u540d\u79f0\u3002 */
+    /**
+     * 机器序列号系统属性名称。
+     */
     public static final String MACHINE_SN_PROPERTY = "ddd4j.license.machine-sn";
-    /** \u673a\u5668\u5e8f\u5217\u53f7\u73af\u5883\u53d8\u91cf\u540d\u79f0\u3002 */
+    /**
+     * 机器序列号环境变量名称。
+     */
     public static final String MACHINE_SN_ENV = "DDD4J_LICENSE_MACHINE_SN";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>DefaultLicenseMachineInfoProvider</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>DefaultLicenseMachineInfoProvider</code> 实例。
+     */
     private DefaultLicenseMachineInfoProvider() {
     }
 
@@ -108,8 +117,9 @@ public final class DefaultLicenseMachineInfoProvider implements LicenseMachineIn
     }
 
     /**
-     * \u679a\u4e3e\u53ef\u7528\u7f51\u7edc\u63a5\u53e3\u5e76\u5c06\u5176\u4ea4\u7ed9\u673a\u5668\u4fe1\u606f\u6536\u96c6\u56de\u8c03\u3002
-     * @param consumer \u63a5\u6536\u6bcf\u4e2a\u53ef\u7528\u63a5\u53e3\u7684\u56de\u8c03
+     * 枚举可用网络接口并将其交给机器信息收集回调。
+     *
+     * @param consumer 接收每个可用接口的回调
      */
     private void forEachAvailableNetworkInterface(NetworkInterfaceConsumer consumer) {
         try {
@@ -126,13 +136,19 @@ public final class DefaultLicenseMachineInfoProvider implements LicenseMachineIn
         }
     }
 
-    /** \u8868\u793a\u8bfb\u53d6\u8bb8\u53ef\u7ed1\u5b9a\u6240\u9700\u7f51\u7edc\u63a5\u53e3\u4fe1\u606f\u7684\u56de\u8c03\u3002 */
+    /**
+     * 表示读取许可绑定所需网络接口信息的回调。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @FunctionalInterface
     private interface NetworkInterfaceConsumer {
         /**
-         * \u6d88\u8d39\u4e00\u4e2a\u5df2\u679a\u4e3e\u7684\u7f51\u7edc\u63a5\u53e3\u3002
-         * @param networkInterface \u5f53\u524d\u53ef\u7528\u7f51\u7edc\u63a5\u53e3
-         * @throws Exception \u65e0\u6cd5\u4ece\u5f53\u524d\u63a5\u53e3\u8bfb\u53d6\u6240\u9700\u4fe1\u606f
+         * 消费一个已枚举的网络接口。
+         *
+         * @param networkInterface 当前可用网络接口
+         * @throws Exception 无法从当前接口读取所需信息
          */
         void accept(NetworkInterface networkInterface) throws Exception;
     }

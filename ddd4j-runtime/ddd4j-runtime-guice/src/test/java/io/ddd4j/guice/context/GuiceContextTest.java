@@ -26,10 +26,17 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>GuiceContext.setInjector()</code>\u3001<code>injector()</code>\u3001<code>GuiceContext.isInitialized()</code> \u9a8c\u8bc1 <code>GuiceContext</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>GuiceContext.setInjector()</code>、<code>injector()</code>、<code>GuiceContext.isInitialized()</code> 验证 <code>GuiceContext</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class GuiceContextTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>GuiceContext.clear()</code>\u3001<code>System.clearProperty()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>GuiceContext.clear()</code>、<code>System.clearProperty()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         GuiceContext.clear();
@@ -37,8 +44,9 @@ class GuiceContextTest {
     }
 
     /**
-     * \u8c03\u7528 <code>Guice.createInjector()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>Injector</code> \u7ed3\u679c
+     * 调用 <code>Guice.createInjector()</code> 执行当前夹具操作。
+     *
+     * @return 提供给后续契约断言的 <code>Injector</code> 结果
      */
     private Injector injector() {
         return Guice.createInjector(new AbstractModule() {
@@ -50,7 +58,9 @@ class GuiceContextTest {
         });
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.isInitialized()</code>\u4e3a\u771f\uff0c<code>GuiceContext.getInjector()</code>\u975e\u7a7a\uff0c<code>GuiceContext.getInstance("greeting", String.class)</code> \u7b49\u4e8e <code>"hello"</code>\u3002 */
+    /**
+     * 验证<code>GuiceContext.isInitialized()</code>为真，<code>GuiceContext.getInjector()</code>非空，<code>GuiceContext.getInstance("greeting", String.class)</code> 等于 <code>"hello"</code>。
+     */
     @Test
     void setAndGetInjectorAndInstances() {
         GuiceContext.setInjector(injector());
@@ -60,7 +70,9 @@ class GuiceContextTest {
         assertEquals("hello", GuiceContext.getInstance("greeting", String.class));
     }
 
-    /** \u9a8c\u8bc1<code>runnables.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>runnables.iterator().next() instanceof CountingRunnable</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>runnables.size()</code> 等于 <code>1</code>，<code>runnables.iterator().next() instanceof CountingRunnable</code>为真。
+     */
     @Test
     void getInstancesCollectsSubtypeBindings() {
         GuiceContext.setInjector(injector());
@@ -71,7 +83,9 @@ class GuiceContextTest {
         assertTrue(runnables.iterator().next() instanceof CountingRunnable);
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.getProperty("guice.context.test.prop")</code> \u7b49\u4e8e <code>"sys-value"</code>\u3002 */
+    /**
+     * 验证<code>GuiceContext.getProperty("guice.context.test.prop")</code> 等于 <code>"sys-value"</code>。
+     */
     @Test
     void getPropertyResolvesSystemPropertyFirst() {
         System.setProperty("guice.context.test.prop", "sys-value");
@@ -80,7 +94,9 @@ class GuiceContextTest {
         assertEquals("sys-value", GuiceContext.getProperty("guice.context.test.prop"));
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.getProperty("guice.context.attr")</code> \u7b49\u4e8e <code>"attr-value"</code>\uff0c<code>GuiceContext.getProperty("guice.context.missing", "fallback")</code> \u7b49\u4e8e <code>"fallback"</code>\uff0c<code>GuiceContext.getProperty("guice.context.missing")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>GuiceContext.getProperty("guice.context.attr")</code> 等于 <code>"attr-value"</code>，<code>GuiceContext.getProperty("guice.context.missing", "fallback")</code> 等于 <code>"fallback"</code>，<code>GuiceContext.getProperty("guice.context.missing")</code>为空。
+     */
     @Test
     void getPropertyFallsBackToAttributesAndDefault() {
         GuiceContext.setAttribute("guice.context.attr", "attr-value");
@@ -90,7 +106,9 @@ class GuiceContextTest {
         assertNull(GuiceContext.getProperty("guice.context.missing"));
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.getAttribute("k")</code> \u7b49\u4e8e <code>"v"</code>\uff0c<code>GuiceContext.getAttribute("missing")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>GuiceContext.getAttribute("k")</code> 等于 <code>"v"</code>，<code>GuiceContext.getAttribute("missing")</code>为空。
+     */
     @Test
     void attributesRoundTrip() {
         GuiceContext.setAttribute("k", "v");
@@ -99,7 +117,9 @@ class GuiceContextTest {
         assertNull(GuiceContext.getAttribute("missing"));
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.getBoundTypes().contains(String.class)</code>\u4e3a\u771f\uff0c<code>GuiceContext.getBoundTypes().contains(Runnable.class)</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>GuiceContext.getBoundTypes().contains(String.class)</code>为真，<code>GuiceContext.getBoundTypes().contains(Runnable.class)</code>为真。
+     */
     @Test
     void getBoundTypesListsAllBindingTypes() {
         GuiceContext.setInjector(injector());
@@ -108,7 +128,9 @@ class GuiceContextTest {
         assertTrue(GuiceContext.getBoundTypes().contains(Runnable.class));
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.isInitialized()</code>\u4e3a\u5047\uff0c<code>GuiceContext.getAttribute("k")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>GuiceContext.isInitialized()</code>为假，<code>GuiceContext.getAttribute("k")</code>为空。
+     */
     @Test
     void clearResetsState() {
         GuiceContext.setInjector(injector());
@@ -120,8 +142,9 @@ class GuiceContextTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>captured.get()</code>\u975e\u7a7a\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>captured.get()</code>非空。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void getInjectorInterruptedWhileWaitingThrows() throws Exception {
@@ -142,7 +165,9 @@ class GuiceContextTest {
         assertNotNull(captured.get());
     }
 
-    /** \u9a8c\u8bc1<code>runnables.isEmpty()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>runnables.isEmpty()</code>为真。
+     */
     @Test
     void getInstancesSkipsBindingsThatFailInstantiation() {
         GuiceContext.setInjector(Guice.createInjector(new AbstractModule() {
@@ -157,7 +182,9 @@ class GuiceContextTest {
         assertTrue(runnables.isEmpty());
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.getProperty("HOME")</code> \u7b49\u4e8e <code>home</code>\u3002 */
+    /**
+     * 验证<code>GuiceContext.getProperty("HOME")</code> 等于 <code>home</code>。
+     */
     @Test
     void getPropertyReadsEnvironmentVariables() {
         String home = System.getenv("HOME");
@@ -166,7 +193,9 @@ class GuiceContextTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>GuiceContext.getInstance("greeting", String.class)</code> \u7b49\u4e8e <code>"hello"</code>\u3002 */
+    /**
+     * 验证<code>GuiceContext.getInstance("greeting", String.class)</code> 等于 <code>"hello"</code>。
+     */
     @Test
     void setInjectorTwiceWarnsButOverwrites() {
         GuiceContext.setInjector(injector());
@@ -175,24 +204,40 @@ class GuiceContextTest {
         assertEquals("hello", GuiceContext.getInstance("greeting", String.class));
     }
 
-    /** \u5728\u5f53\u524d\u7528\u4f8b\u6240\u9009\u7ebf\u7a0b\u4e0a\u6267\u884c\u53ef\u89c2\u5bdf\u7684\u4efb\u52a1\u3002 */
+    /**
+     * 在当前用例所选线程上执行可观察的任务。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class CountingRunnable implements Runnable {
 
-        /** 提供测试替身回调，调用时保持夹具状态。 */
+        /**
+         * 提供测试替身回调，调用时保持夹具状态。
+         */
         @Override
         public void run() {
         }
     }
 
-    /** \u5728\u5f53\u524d\u7528\u4f8b\u6240\u9009\u7ebf\u7a0b\u4e0a\u6267\u884c\u53ef\u89c2\u5bdf\u7684\u4efb\u52a1\u3002 */
+    /**
+     * 在当前用例所选线程上执行可观察的任务。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class BrokenRunnable implements Runnable {
 
-        /** \u6784\u9020\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684 <code>BrokenRunnable</code> \u5b9e\u4f8b\u3002 */
+        /**
+         * 构造供当前测试使用的 <code>BrokenRunnable</code> 实例。
+         */
         public BrokenRunnable() {
             throw new IllegalStateException("cannot create");
         }
 
-        /** 提供测试替身回调，调用时保持夹具状态。 */
+        /**
+         * 提供测试替身回调，调用时保持夹具状态。
+         */
         @Override
         public void run() {
         }

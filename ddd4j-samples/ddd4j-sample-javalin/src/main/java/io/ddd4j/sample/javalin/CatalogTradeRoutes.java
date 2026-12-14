@@ -3,18 +3,27 @@ package io.ddd4j.sample.javalin;
 import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
 import io.ddd4j.sample.order.adapter.http.Reply;
 import io.javalin.http.Context;
+
 import static io.javalin.apibuilder.ApiBuilder.get;
 import static io.javalin.apibuilder.ApiBuilder.post;
 
-/** \u5c06\u5546\u54c1\u521b\u5efa\u3001\u4e0b\u5355\u548c\u5c65\u7ea6\u7b49\u64cd\u4f5c\u6ce8\u518c\u4e3a Javalin HTTP \u8def\u7531\u3002 */
+/**
+ * 将商品创建、下单和履约等操作注册为 Javalin HTTP 路由。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 final class CatalogTradeRoutes {
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>CatalogTradeRoutes</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>CatalogTradeRoutes</code> 实例。
+     */
     private CatalogTradeRoutes() {
     }
 
     /**
-     * \u5c06\u5171\u7528\u5546\u54c1\u4ea4\u6613\u7528\u4f8b\u63a5\u5165\u5f53\u524d Javalin \u8def\u7531\u3002
-     * @param api \u5171\u7528\u7684\u5546\u54c1\u4ea4\u6613 HTTP \u64cd\u4f5c
+     * 将共用商品交易用例接入当前 Javalin 路由。
+     *
+     * @param api 共用的商品交易 HTTP 操作
      */
     static void register(CatalogEndpoints api) {
         post("/api/goods/{code}", ctx -> respond(ctx, api.createGoods(
@@ -34,9 +43,10 @@ final class CatalogTradeRoutes {
     }
 
     /**
-     * \u5c06\u5e94\u7528\u5c42\u8fd4\u56de\u7684\u72b6\u6001\u548c\u6b63\u6587\u5199\u5165 Javalin \u54cd\u5e94\u3002
-     * @param ctx \u5f53\u524d Web \u6846\u67b6\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @param result \u5546\u54c1\u4ea4\u6613\u7528\u4f8b\u8fd4\u56de\u7684 HTTP \u72b6\u6001\u548c\u6b63\u6587
+     * 将应用层返回的状态和正文写入 Javalin 响应。
+     *
+     * @param ctx    当前 Web 框架的请求上下文
+     * @param result 商品交易用例返回的 HTTP 状态和正文
      */
     private static void respond(Context ctx, Reply result) {
         ctx.status(result.getStatus()).contentType("application/json").result(result.getBody());

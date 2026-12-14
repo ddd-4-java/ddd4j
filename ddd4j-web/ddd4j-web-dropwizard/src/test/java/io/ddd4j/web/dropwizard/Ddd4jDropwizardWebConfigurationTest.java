@@ -23,10 +23,17 @@ import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 校验 Dropwizard Web 配置的默认值和可配置项。 */
+/**
+ * 校验 Dropwizard Web 配置的默认值和可配置项。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jDropwizardWebConfigurationTest {
 
-    /** \u9a8c\u8bc1<code>cfg.getDefaultAuthenticationMode()</code> \u7b49\u4e8e <code>AuthenticationMode.REQUIRED</code>\uff0c<code>cfg.isIdempotencyEnabled()</code>\u4e3a\u771f\uff0c<code>cfg.isTrustForwardedHeaders()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>cfg.getDefaultAuthenticationMode()</code> 等于 <code>AuthenticationMode.REQUIRED</code>，<code>cfg.isIdempotencyEnabled()</code>为真，<code>cfg.isTrustForwardedHeaders()</code>为假。
+     */
     @Test
     void defaults() {
         Ddd4jDropwizardWebConfiguration cfg = new Ddd4jDropwizardWebConfiguration();
@@ -38,7 +45,9 @@ class Ddd4jDropwizardWebConfigurationTest {
         assertFalse(cfg.isTrustForwardedHeaders());
     }
 
-    /** \u9a8c\u8bc1<code>cfg.getPublicPaths()</code> \u7b49\u4e8e <code>Collections.singletonList("/api")</code>\uff0c<code>cfg.getDefaultAuthenticationMode()</code> \u7b49\u4e8e <code>AuthenticationMode.OPTIONAL</code>\uff0c<code>cfg.isIdempotencyEnabled()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>cfg.getPublicPaths()</code> 等于 <code>Collections.singletonList("/api")</code>，<code>cfg.getDefaultAuthenticationMode()</code> 等于 <code>AuthenticationMode.OPTIONAL</code>，<code>cfg.isIdempotencyEnabled()</code>为假。
+     */
     @Test
     void setters() {
         Ddd4jDropwizardWebConfiguration cfg = new Ddd4jDropwizardWebConfiguration();

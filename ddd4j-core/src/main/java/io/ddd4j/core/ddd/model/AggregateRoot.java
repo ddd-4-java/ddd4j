@@ -321,7 +321,13 @@ public abstract class AggregateRoot<ID extends Serializable> implements Entity<I
         return (M) saveAggregate(repository(), this);
     }
 
-    /** 领域对象的 save 保留既有的保存或更新语义；关系仓储的服务层 save 专用于新增。 */
+    /**
+     * 领域对象的 save 保留既有的保存或更新语义；关系仓储的服务层 save 专用于新增。
+     *
+     * @param repository 负责保存该聚合的仓储
+     * @param aggregate  本次操作的领域聚合
+     * @return 仓储保存或更新后的聚合
+     */
     private static AggregateRoot<?> saveAggregate(Repository repository, AggregateRoot<?> aggregate) {
         if (repository instanceof AggregateCrudRepository) {
             AggregateCrudRepository crud = (AggregateCrudRepository) repository;

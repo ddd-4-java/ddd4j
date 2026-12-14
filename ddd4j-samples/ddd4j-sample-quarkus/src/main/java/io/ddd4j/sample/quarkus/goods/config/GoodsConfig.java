@@ -39,15 +39,20 @@ import lombok.extern.slf4j.Slf4j;
  * Quarkus 自动配置完成注册，无需手动注册。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @ApplicationScoped
 public class GoodsConfig {
 
-    /** \u8bfb\u5199\u5f53\u524d\u793a\u4f8b\u5546\u54c1\u7684\u5185\u5b58\u4ed3\u50a8\u3002 */
+    /**
+     * 读写当前示例商品的内存仓储。
+     */
     private final InMemoryGoodsRepository productRepository;
 
     /**
+     * 为商品示例提供启动时注册的仓储。
+     *
      * @param productRepository 启动时注册的商品仓储
      */
     @Inject

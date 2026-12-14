@@ -40,10 +40,13 @@ import java.util.Objects;
  * 以保持 PO 风格（不依赖 Lombok），更贴近 Quarkus 生态习惯。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class Goods extends AggregateRoot<Long> implements Serializable {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -110,8 +113,9 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
-     * \u8bfb\u53d6\u5546\u54c1\u4e3b\u952e ID\u3002
-     * @return \u5546\u54c1\u4e3b\u952e ID
+     * 读取商品主键 ID。
+     *
+     * @return 商品主键 ID
      */
     @Override
     public Long id() {
@@ -119,6 +123,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置商品标识。
+     *
      * @param id 商品标识
      */
     public void setId(Long id) {
@@ -126,6 +132,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 获取商品编码。
+     *
      * @return 商品编码
      */
     public String getCode() {
@@ -133,6 +141,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置商品编码。
+     *
      * @param code 商品编码
      */
     public void setCode(String code) {
@@ -140,6 +150,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 获取商品名称。
+     *
      * @return 商品名称
      */
     public String getName() {
@@ -147,6 +159,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置商品名称。
+     *
      * @param name 商品名称
      */
     public void setName(String name) {
@@ -154,6 +168,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 获取商品价格。
+     *
      * @return 商品价格
      */
     public BigDecimal getPrice() {
@@ -161,6 +177,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置商品价格。
+     *
      * @param price 商品价格
      */
     public void setPrice(BigDecimal price) {
@@ -168,6 +186,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 获取库存数量。
+     *
      * @return 库存数量
      */
     public Integer getStock() {
@@ -175,6 +195,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置库存数量。
+     *
      * @param stock 库存数量
      */
     public void setStock(Integer stock) {
@@ -182,6 +204,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 获取商品状态。
+     *
      * @return 商品状态
      */
     public GoodsStatus getStatus() {
@@ -189,6 +213,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置商品状态。
+     *
      * @param status 商品状态
      */
     public void setStatus(GoodsStatus status) {
@@ -196,6 +222,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 获取创建时间。
+     *
      * @return 创建时间
      */
     public LocalDateTime getCreateTime() {
@@ -203,6 +231,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置创建时间。
+     *
      * @param createTime 创建时间
      */
     public void setCreateTime(LocalDateTime createTime) {
@@ -210,6 +240,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 获取更新时间。
+     *
      * @return 更新时间
      */
     public LocalDateTime getUpdateTime() {
@@ -217,6 +249,8 @@ public class Goods extends AggregateRoot<Long> implements Serializable {
     }
 
     /**
+     * 设置更新时间。
+     *
      * @param updateTime 更新时间
      */
     public void setUpdateTime(LocalDateTime updateTime) {

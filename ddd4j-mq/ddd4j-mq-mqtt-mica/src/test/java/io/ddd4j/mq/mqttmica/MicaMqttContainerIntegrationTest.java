@@ -38,6 +38,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 真实 Mosquitto 上的 mica MQTT 适配器发布、消费与连接归属测试。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class MicaMqttContainerIntegrationTest {
@@ -153,6 +156,9 @@ class MicaMqttContainerIntegrationTest {
 
     /**
      * 保存监听回调结果，供断言检查事件传递行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class RecordingListener {
         /**

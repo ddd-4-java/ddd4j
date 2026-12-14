@@ -31,10 +31,17 @@ import io.ddd4j.runtime.testkit.RuntimeContract;
 import io.ddd4j.runtime.testkit.RuntimeContractAdapter;
 import io.ddd4j.runtime.testkit.RuntimeFixtures;
 
-/** Guice 适配器的运行时启动、关闭及就绪契约。 */
+/**
+ * Guice 适配器的运行时启动、关闭及就绪契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class GuiceRuntimeContractTest extends AbstractRuntimeContractTest {
 
-    /** 旧运行时先关闭时，活动运行时仍能使用其 Injector 和属性。 */
+    /**
+     * 旧运行时先关闭时，活动运行时仍能使用其 Injector 和属性。
+     */
     @Test
     void closingOlderRuntimeKeepsCurrentInjectorAndAttributes() {
         Injector older = Guice.createInjector(GuiceDddModule.basic());

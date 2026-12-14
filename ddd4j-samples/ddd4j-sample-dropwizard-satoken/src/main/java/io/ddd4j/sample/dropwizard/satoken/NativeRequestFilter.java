@@ -12,6 +12,9 @@ import java.util.function.BiConsumer;
 
 /**
  * 同步 Jersey 调用外围的原生主体作用域；客户端断开仍等待业务 finally。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class NativeRequestFilter implements Filter {
     /**

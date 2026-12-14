@@ -26,6 +26,7 @@ import lombok.EqualsAndHashCode;
  * autoAck / persist / retries / username / password / exchange 等），仅声明 RabbitMQ 专属字段。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -70,7 +71,8 @@ public class RabbitMQProperties extends MQProperties {
 
     /**
      * 基于本配置（含父类 username/password）创建原生 {@link ConnectionFactory}。
-     * @return 返回的 ConnectionFactory 结果
+     *
+     * @return 配置完成的 RabbitMQ 连接工厂
      */
     public ConnectionFactory connectionFactory() {
         ConnectionFactory factory = new ConnectionFactory();

@@ -85,6 +85,9 @@ public class QuarkusNumericProjectionScheduler implements ViewScheduler {
 
     /**
      * 自动重调度的 ViewScheduleHandle：每次任务执行完毕后计算下次延迟并重新提交。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class ReschedulingHandle implements ViewScheduleHandle, Runnable {
 

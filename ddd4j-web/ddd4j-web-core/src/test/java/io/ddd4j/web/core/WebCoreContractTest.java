@@ -53,12 +53,15 @@ import static org.mockito.Mockito.when;
 
 /**
  * 类型说明。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 class WebCoreContractTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>ThreadContext.clear()</code>\u3001<code>BaseContext.clear()</code>\u3001<code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>ThreadContext.clear()</code>、<code>BaseContext.clear()</code>、<code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         ThreadContext.clear();
@@ -68,7 +71,9 @@ class WebCoreContractTest {
         CacheKit.unregister("web-session-test");
     }
 
-    /** \u9a8c\u8bc1<code>resolver.resolve("Bearer token-1")</code> \u5305\u542b <code>"token-1"</code>\uff0c<code>resolver.resolve("bearer token-2")</code> \u5305\u542b <code>"token-2"</code>\uff0c<code>resolver.resolve("Bearer ")</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>resolver.resolve("Bearer token-1")</code> 包含 <code>"token-1"</code>，<code>resolver.resolve("bearer token-2")</code> 包含 <code>"token-2"</code>，<code>resolver.resolve("Bearer ")</code>为空。
+     */
     @Test
     void shouldResolveOnlyBearerAuthorization() {
         BearerTokenResolver resolver = new BearerTokenResolver();
@@ -79,7 +84,9 @@ class WebCoreContractTest {
         assertThat(resolver.resolve("Bearer ")).isEmpty();
     }
 
-    /** \u9a8c\u8bc1<code>translator.translate(new IllegalArgumentException("bad")).status()</code> \u7b49\u4e8e <code>400</code>\uff0c<code>translator.translate(new IdempotentException("duplicate")).status()</code> \u7b49\u4e8e <code>409</code>\uff0c<code>translator.translate(new WebStatusException(401, "missing")).status()</code> \u7b49\u4e8e <code>401</code>\u3002 */
+    /**
+     * 验证<code>translator.translate(new IllegalArgumentException("bad")).status()</code> 等于 <code>400</code>，<code>translator.translate(new IdempotentException("duplicate")).status()</code> 等于 <code>409</code>，<code>translator.translate(new WebStatusException(401, "missing")).status()</code> 等于 <code>401</code>。
+     */
     @Test
     void shouldTranslateKnownExceptions() {
         DefaultWebExceptionTranslator translator = new DefaultWebExceptionTranslator();
@@ -90,7 +97,9 @@ class WebCoreContractTest {
         assertThat(translator.translate(new WebStatusException(401, "missing")).status()).isEqualTo(401);
     }
 
-    /** \u9a8c\u8bc1<code>tenantId</code> \u7b49\u4e8e <code>"tenant-a"</code>\uff0c<code>traceId</code> \u7b49\u4e8e <code>"t-1"</code>\uff0c<code>clearedTraceId</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>tenantId</code> 等于 <code>"tenant-a"</code>，<code>traceId</code> 等于 <code>"t-1"</code>，<code>clearedTraceId</code>为空。
+     */
     @Test
     void shouldRestoreThreadContextAfterRequest() {
         ThreadContext.put(ContextConstants.TENANT_ID, "outer");
@@ -110,7 +119,9 @@ class WebCoreContractTest {
         assertThat(clearedTraceId).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("payment-1", Duration.ofMinutes(1))</code>\u4e3a\u771f\uff0c<code>guard.acquire("payment-1", Duration.ofMinutes(1))</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>guard.acquire("payment-1", Duration.ofMinutes(1))</code>为真，<code>guard.acquire("payment-1", Duration.ofMinutes(1))</code>为假。
+     */
     @Test
     void shouldGuardIdempotentExecution() {
         CacheIdempotencyGuard guard = newGuard("web-core-test");
@@ -123,7 +134,9 @@ class WebCoreContractTest {
         assertThat(guard.acquire("payment-1", Duration.ofMinutes(1))).isFalse();
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquire("payment-1", Duration.ofMinutes(1))</code> \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证<code>guard.acquire("payment-1", Duration.ofMinutes(1))</code> 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     void shouldRejectUnregisteredIdempotencyCache() {
         CacheIdempotencyGuard guard = new CacheIdempotencyGuard("missing-idempotency-cache");
@@ -133,7 +146,9 @@ class WebCoreContractTest {
                 .hasMessageContaining("must be explicitly registered");
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquireLease("payment-lease", Duration.ofMinutes(1))</code>\u4e3a\u7a7a\uff0c<code>guard.acquireLease("payment-lease", Duration.ofMinutes(1))</code>\u5b58\u5728\u503c\u3002 */
+    /**
+     * 验证<code>guard.acquireLease("payment-lease", Duration.ofMinutes(1))</code>为空，<code>guard.acquireLease("payment-lease", Duration.ofMinutes(1))</code>存在值。
+     */
     @Test
     void shouldNotReleaseLeaseOwnedByLaterRequest() {
         CacheIdempotencyGuard guard = newGuard("web-core-test");
@@ -148,7 +163,9 @@ class WebCoreContractTest {
         assertThat(guard.acquireLease("payment-lease", Duration.ofMinutes(1))).isPresent();
     }
 
-    /** \u9a8c\u8bc1<code>authentication.principal()</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>principal</code>\uff0c<code>authentication.subject()</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>subject</code>\uff0c<code>authentication.token()</code> \u7b49\u4e8e <code>"valid-token"</code>\u3002 */
+    /**
+     * 验证<code>authentication.principal()</code> 指向同一实例 <code>principal</code>，<code>authentication.subject()</code> 指向同一实例 <code>subject</code>，<code>authentication.token()</code> 等于 <code>"valid-token"</code>。
+     */
     @Test
     void shouldAuthenticateBearerWithRegisteredSubject() {
         Subject subject = mock(Subject.class);
@@ -165,7 +182,9 @@ class WebCoreContractTest {
         assertThat(authentication.token()).isEqualTo("valid-token");
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>WebStatusException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>WebStatusException.class</code>。
+     */
     @Test
     void shouldRejectMissingAndInvalidBearer() {
         Subject subject = mock(Subject.class);
@@ -182,7 +201,9 @@ class WebCoreContractTest {
                 .isEqualTo(401);
     }
 
-    /** \u9a8c\u8bc1<code>disabled</code>\u4e3a\u7a7a\uff0c<code>optional</code>\u4e3a\u7a7a\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>WebStatusException.class</code>\u3002 */
+    /**
+     * 验证<code>disabled</code>为空，<code>optional</code>为空，被测调用 抛出 <code>WebStatusException.class</code>。
+     */
     @Test
     void shouldApplyRequiredOptionalAndDisabledAuthenticationModes() {
         Subject subject = mock(Subject.class);
@@ -209,7 +230,9 @@ class WebCoreContractTest {
                 .isSameAs(principal);
     }
 
-    /** \u9a8c\u8bc1<code>context.requestId()</code> \u7b49\u4e8e <code>"generated-request"</code>\uff0c<code>context.traceId()</code> \u7b49\u4e8e <code>"generated-request"</code>\uff0c<code>context.method()</code> \u7b49\u4e8e <code>"POST"</code>\u3002 */
+    /**
+     * 验证<code>context.requestId()</code> 等于 <code>"generated-request"</code>，<code>context.traceId()</code> 等于 <code>"generated-request"</code>，<code>context.method()</code> 等于 <code>"POST"</code>。
+     */
     @Test
     void shouldCreateNormalizedRequestContextWithTrustedProxyPolicy() {
         WebRequestContextFactory factory = new WebRequestContextFactory(() -> "generated-request",
@@ -224,7 +247,9 @@ class WebCoreContractTest {
         assertThat(context.method()).isEqualTo("POST");
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>ClientIpResolver.remoteAddressOnly()</code>\u3001<code>resolver.resolve()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>ClientIpResolver.remoteAddressOnly()</code>、<code>resolver.resolve()</code>，验证该场景。
+     */
     @Test
     void shouldIgnoreForwardedHeadersUnlessProxyIsTrusted() {
         ClientIpResolver resolver = ClientIpResolver.remoteAddressOnly();
@@ -233,7 +258,9 @@ class WebCoreContractTest {
                 .isEqualTo("127.0.0.1");
     }
 
-    /** \u9a8c\u8bc1<code>lifecycle.open(context, "release-key")</code>\u5b58\u5728\u503c\uff0c<code>lifecycle.open(context, "complete-key")</code> \u629b\u51fa <code>WebStatusException.class</code>\u3002 */
+    /**
+     * 验证<code>lifecycle.open(context, "release-key")</code>存在值，<code>lifecycle.open(context, "complete-key")</code> 抛出 <code>WebStatusException.class</code>。
+     */
     @Test
     void shouldCompleteOrReleaseWebIdempotencyScope() {
         CacheIdempotencyGuard guard = newGuard("web-lifecycle-test");
@@ -252,7 +279,9 @@ class WebCoreContractTest {
                 .extracting("status").isEqualTo(409);
     }
 
-    /** \u9a8c\u8bc1<code>session.requestContext()</code> \u7b49\u4e8e <code>context</code>\uff0c<code>requestId</code>\u4e3a\u7a7a\uff0c<code>idempotencyLifecycle.open(context, "request-key")</code> \u629b\u51fa <code>WebStatusException.class</code>\u3002 */
+    /**
+     * 验证<code>session.requestContext()</code> 等于 <code>context</code>，<code>requestId</code>为空，<code>idempotencyLifecycle.open(context, "request-key")</code> 抛出 <code>WebStatusException.class</code>。
+     */
     @Test
     void shouldCompleteSynchronousRequestSessionAndRestoreContext() {
         Subject subject = mock(Subject.class);
@@ -279,9 +308,10 @@ class WebCoreContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new WebRequestContext</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param authorization \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new WebRequestContext("request-1", "trace-1", "tenant-a", authorization, Locale.CHINA, "127.0.0.1", "GET", "/orders")</code>
+     * 创建 <code>new WebRequestContext</code> 供当前测试路径调用。
+     *
+     * @param authorization 用于构造本次返回结果的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new WebRequestContext("request-1", "trace-1", "tenant-a", authorization, Locale.CHINA, "127.0.0.1", "GET", "/orders")</code>
      */
     private WebRequestContext requestContext(String authorization) {
         return new WebRequestContext("request-1", "trace-1", "tenant-a", authorization,
@@ -289,9 +319,10 @@ class WebCoreContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new SubjectProvider</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param subject \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>Subject</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
+     *
+     * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
     private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {
@@ -307,9 +338,10 @@ class WebCoreContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new CacheIdempotencyGuard</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param cacheName \u4f20\u7ed9 <code>CacheKit.build()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new CacheIdempotencyGuard(cacheName)</code>
+     * 创建 <code>new CacheIdempotencyGuard</code> 供当前测试路径调用。
+     *
+     * @param cacheName 传给 <code>CacheKit.build()</code> 的 <code>String</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new CacheIdempotencyGuard(cacheName)</code>
      */
     private CacheIdempotencyGuard newGuard(String cacheName) {
         CacheKit.build(cacheName, 300L);

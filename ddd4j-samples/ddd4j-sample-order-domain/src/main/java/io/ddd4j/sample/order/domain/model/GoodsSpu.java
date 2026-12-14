@@ -14,6 +14,9 @@ import java.util.Objects;
 
 /**
  * 商品聚合，包含当前销售规格。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 @EqualsAndHashCode(callSuper = false)

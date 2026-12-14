@@ -6,33 +6,44 @@ import org.apache.hc.core5.http.io.entity.EntityUtils;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.TreeMap;
+import java.util.*;
 
-/** 保存响应状态、响应头和已解码正文，供回归测试读取。 */
+/**
+ * 保存响应状态、响应头和已解码正文，供回归测试读取。
+ *
+ * @param <T> 响应正文解码后的类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class HttpResponse<T> {
-    /** 发起请求所使用的目标 URI。 */
+    /**
+     * 发起请求所使用的目标 URI。
+     */
     private final URI uri;
-    /** 调用方收到的业务状态编码。 */
+    /**
+     * 调用方收到的业务状态编码。
+     */
     private final int code;
-    /** HTTP 消息的头部字段。 */
+    /**
+     * HTTP 消息的头部字段。
+     */
     private final Headers headers;
-    /** HTTP 请求或响应携带的正文。 */
+    /**
+     * HTTP 请求或响应携带的正文。
+     */
     private final T body;
-    /** 保存 <code>version</code> 对应的 <code>String</code> 数据。 */
+    /**
+     * 保存 <code>version</code> 对应的 <code>String</code> 数据。
+     */
     private final String version;
 
     /**
      * 将服务器返回的状态、头部和正文封装为示例 HTTP 响应。
      *
-     * @param uri 请求目标 URI
-     * @param code 随响应返回的业务状态编码
+     * @param uri     请求目标 URI
+     * @param code    随响应返回的业务状态编码
      * @param headers 此 HTTP 消息的头部字段
-     * @param body 此 HTTP 消息携带的正文
+     * @param body    此 HTTP 消息携带的正文
      * @param version 传入此操作的 <code>String</code> 类型 <code>version</code>
      */
     HttpResponse(URI uri, int code, Header[] headers, T body, String version) {
@@ -48,39 +59,74 @@ public final class HttpResponse<T> {
      *
      * @return 返回表达式 <code>uri</code>
      */
-    public URI uri() { return uri; }
+    public URI uri() {
+        return uri;
+    }
 
     /**
      * 读取调用方收到的业务状态编码。
      *
      * @return 返回表达式 <code>code</code>
      */
-    public int statusCode() { return code; }
+    public int statusCode() {
+        return code;
+    }
 
     /**
      * 读取HTTP 请求或响应携带的正文。
      *
      * @return 返回表达式 <code>body</code>
      */
-    public T body() { return body; }
+    public T body() {
+        return body;
+    }
 
     /**
      * 读取<code>version</code> 的当前值。
      *
      * @return 返回表达式 <code>version</code>
      */
-    public String version() { return version; }
+    public String version() {
+        return version;
+    }
 
     /**
      * 读取HTTP 消息的头部字段。
      *
      * @return 返回表达式 <code>headers</code>
      */
-    public Headers headers() { return headers; }
+    public Headers headers() {
+        return headers;
+    }
 
-    /** 集中保存 <code>values</code>，供当前模块使用。 */
+    /**
+     * 约定示例 HTTP 客户端如何将响应正文转换为目标类型。
+     *
+     * @param <T> 处理响应正文得到的结果类型
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    public interface BodyHandler<T> {
+        /**
+         * 执行 <code>read</code> 对应的处理。
+         *
+         * @param entity 传入此操作的 <code>org.apache.hc.core5.http.HttpEntity</code> 类型 <code>entity</code>
+         * @return 当前操作得到的 <code>T</code> 结果
+         * @throws IOException 读取或写入测试数据时发生 I/O 错误
+         */
+        T read(org.apache.hc.core5.http.HttpEntity entity) throws IOException;
+    }
+
+    /**
+     * 集中保存 <code>values</code>，供当前模块使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class Headers {
-        /** 保存 <code>values</code> 对应的 <code>Map&lt;String, List&lt;String&gt;&gt;</code> 数据。 */
+        /**
+         * 保存 <code>values</code> 对应的 <code>Map&lt;String, List&lt;String&gt;&gt;</code> 数据。
+         */
         private final Map<String, List<String>> values = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
         /**
@@ -115,21 +161,16 @@ public final class HttpResponse<T> {
         }
     }
 
-    /** 集中保存 <code>BodyHandler</code> 的声明，供当前模块使用。 */
-    public interface BodyHandler<T> {
-        /**
-         * 执行 <code>read</code> 对应的处理。
-         *
-         * @param entity 传入此操作的 <code>org.apache.hc.core5.http.HttpEntity</code> 类型 <code>entity</code>
-         * @return 当前操作得到的 <code>T</code> 结果
-         * @throws IOException 读取或写入测试数据时发生 I/O 错误
-         */
-        T read(org.apache.hc.core5.http.HttpEntity entity) throws IOException;
-    }
-
-    /** 集中保存 <code>BodyHandlers</code> 的声明，供当前模块使用。 */
+    /**
+     * 集中保存 <code>BodyHandlers</code> 的声明，供当前模块使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class BodyHandlers {
-        /** 初始化 <code>BodyHandlers</code> 并委托其默认构造路径。 */
+        /**
+         * 初始化 <code>BodyHandlers</code> 并委托其默认构造路径。
+         */
         private BodyHandlers() {
         }
 

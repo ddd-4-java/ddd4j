@@ -32,7 +32,9 @@ import java.util.Objects;
 @SuppressWarnings("unchecked")
 public class Ddd4jFieldCryptoHandler {
 
-    /** \u8d1f\u8d23\u5b57\u6bb5\u52a0\u89e3\u5bc6\u8fd0\u7b97\u7684\u7b56\u7565\u3002 */
+    /**
+     * 负责字段加解密运算的策略。
+     */
     private final CryptoStrategy cryptoStrategy;
 
     /**
@@ -48,7 +50,7 @@ public class Ddd4jFieldCryptoHandler {
      * 加密字段值；空值原样返回。
      *
      * @param value 原始字段值
-     * @param <T> 字段类型
+     * @param <T>   字段类型
      * @return 加密后的字段值
      */
     public <T> T encrypt(T value) {
@@ -64,7 +66,7 @@ public class Ddd4jFieldCryptoHandler {
      * 解密字段值；解密失败时返回原值。
      *
      * @param value 加密后的字段值
-     * @param <T> 字段类型
+     * @param <T>   字段类型
      * @return 解密后的字段值或原值
      */
     public <T> T decrypt(T value) {

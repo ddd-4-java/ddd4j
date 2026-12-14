@@ -37,6 +37,7 @@ import java.util.Objects;
  * 请求加解密服务实现
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class FlksecCryptoStrategy implements CryptoStrategy {
@@ -266,6 +267,9 @@ public class FlksecCryptoStrategy implements CryptoStrategy {
 
     /**
      * 弗兰科信息加密响应
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -298,6 +302,9 @@ public class FlksecCryptoStrategy implements CryptoStrategy {
 
     /**
      * 弗兰科信息解密响应
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -330,6 +337,9 @@ public class FlksecCryptoStrategy implements CryptoStrategy {
 
     /**
      * 弗兰科信息签名响应
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @JsonInclude(JsonInclude.Include.NON_NULL)

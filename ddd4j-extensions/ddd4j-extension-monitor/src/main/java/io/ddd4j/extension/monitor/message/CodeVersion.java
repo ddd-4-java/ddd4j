@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
  * 代码版本信息（从 {@code git.properties} 读取）。was {@code CodeVersionVO}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @NoArgsConstructor

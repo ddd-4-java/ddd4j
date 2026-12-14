@@ -34,6 +34,7 @@ import java.util.Properties;
  * defaultTopic / autoAck / persist / retries / username / password 等），仅声明 Kafka 专属字段。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -52,13 +53,21 @@ public class KafkaMQProperties extends MQProperties {
      * Kafka broker bootstrap servers（独立于父类 server 以遵循 Kafka 命名约定）。
      */
     private String bootstrapServers = "localhost:9092";
-    /** \u8fde\u63a5 Kafka \u5ba2\u6237\u7aef\u65f6\u4f7f\u7528\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 连接 Kafka 客户端时使用的标识。
+     */
     private String clientId = "ddd4j-mq-kafka";
-    /** \u62fc\u63a5\u903b\u8f91\u6d88\u8d39\u8005\u7ec4 ID \u65f6\u4f7f\u7528\u7684\u540d\u79f0\u524d\u7f00\u3002 */
+    /**
+     * 拼接逻辑消费者组 ID 时使用的名称前缀。
+     */
     private String groupIdPrefix = "ddd4j";
-    /** \u6bcf\u6b21 Kafka \u8f6e\u8be2\u6d88\u606f\u6240\u7528\u7684\u8d85\u65f6\u3002 */
+    /**
+     * 每次 Kafka 轮询消息所用的超时。
+     */
     private Duration pollTimeout = Duration.ofSeconds(1);
-    /** \u662f\u5426\u5728\u521d\u59cb\u5316\u540e\u81ea\u52a8\u542f\u52a8 Kafka \u6d88\u8d39\u5faa\u73af\u3002 */
+    /**
+     * 是否在初始化后自动启动 Kafka 消费循环。
+     */
     private boolean autoStartConsumers = true;
 
     /**
@@ -84,7 +93,8 @@ public class KafkaMQProperties extends MQProperties {
 
     /**
      * Producer 配置（对齐 ProducerConfig 常量名）
-     * @return 返回的 Properties 结果
+     *
+     * @return Kafka producer 配置
      */
     public Properties producerProperties() {
         Properties properties = new Properties();
@@ -101,7 +111,8 @@ public class KafkaMQProperties extends MQProperties {
 
     /**
      * AdminClient 配置
-     * @return 返回的 Properties 结果
+     *
+     * @return Kafka 管理客户端配置
      */
     public Properties adminProperties() {
         Properties properties = new Properties();
@@ -112,8 +123,9 @@ public class KafkaMQProperties extends MQProperties {
 
     /**
      * Consumer 配置
-     * @param groupId 分组标识
-     * @return 返回的 Properties 结果
+     *
+     * @param groupId 消费者组标识
+     * @return Kafka consumer 配置
      */
     public Properties consumerProperties(String groupId) {
         Properties properties = new Properties();

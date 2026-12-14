@@ -7,10 +7,17 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>UpdateGoodsRequest</code> \u5728<code>supportsBeanAndComponentAccessors</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>UpdateGoodsRequest</code> 在<code>supportsBeanAndComponentAccessors</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class UpdateGoodsRequestContractTest {
 
-    /** \u9a8c\u8bc1<code>Modifier.isFinal(UpdateGoodsRequest.class.getModifiers())</code>\u4e3a\u5047\uff0c<code>request.name()</code> \u7b49\u4e8e <code>"Coffee"</code>\uff0c<code>request.toString()</code> \u7b49\u4e8e <code>"UpdateGoodsRequest[name=Coffee, price=12.50]"</code>\u3002 */
+    /**
+     * 验证<code>Modifier.isFinal(UpdateGoodsRequest.class.getModifiers())</code>为假，<code>request.name()</code> 等于 <code>"Coffee"</code>，<code>request.toString()</code> 等于 <code>"UpdateGoodsRequest[name=Coffee, price=12.50]"</code>。
+     */
     @Test
     void supportsBeanAndComponentAccessorsWithStableValueBehavior() {
         assertFalse(Modifier.isFinal(UpdateGoodsRequest.class.getModifiers()));
@@ -33,7 +40,9 @@ class UpdateGoodsRequestContractTest {
         assertEquals("UpdateGoodsRequest[name=Coffee, price=12.50]", request.toString());
     }
 
-    /** \u9a8c\u8bc1<code>changed</code> \u4e0d\u7b49\u4e8e <code>base</code>\uff0c<code>base</code> \u4e0d\u7b49\u4e8e <code>changed</code>\uff0c<code>changed.hashCode()</code> \u4e0d\u7b49\u4e8e <code>base.hashCode()</code>\u3002 */
+    /**
+     * 验证<code>changed</code> 不等于 <code>base</code>，<code>base</code> 不等于 <code>changed</code>，<code>changed.hashCode()</code> 不等于 <code>base.hashCode()</code>。
+     */
     @Test
     void usesOverriddenBeanAccessorForValueComparison() {
         UpdateGoodsRequest base = new UpdateGoodsRequest("Coffee", new BigDecimal("12.50"));

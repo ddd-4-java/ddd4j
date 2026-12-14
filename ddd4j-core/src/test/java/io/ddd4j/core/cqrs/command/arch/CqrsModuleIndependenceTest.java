@@ -23,30 +23,46 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 /**
- * ddd4j-core 中 CQRS 命令侧包的独立性自检。
+ * ddd4j-core 中 CQRS 命令侧包的独立性自检：确保框架无关的 CQRS 命令侧 SPI
+ * （{@code @CommandHandler} 发现注解 + {@code CommandRegistry} 注册中心）
+ * 不被任何运行时框架污染（ADR-0004：命令契约与路由复用 ddd4j-core）。
+ *
+ * <p>本测试在 CI 阶段自动执行，防止以下耦合再次引入：
+ * <ul>
+ *   <li>Spring Framework（适配器归阶段 6 Task 6.3+ 的 ddd4j-data-cqrs-spring）</li>
+ *   <li>Quarkus（同上，ddd4j-data-cqrs-quarkus 等下游适配模块）</li>
+ * </ul>
+ *
+ * <p>并以允许清单式规则 {@link #cqrs_deps_allowlist} 锁定总依赖面：
+ * 仅 JDK 与 io.ddd4j 家族模块（当前未用 jakarta／lombok，故不入清单）。
+ * 新增依赖必须显式加白并经 ADR 修订。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 2.0.x
  */
 @AnalyzeClasses(packages = "io.ddd4j.core.cqrs.command", importOptions = {ImportOption.DoNotIncludeTests.class})
 class CqrsModuleIndependenceTest {
 
-    /** SPI \u6a21\u5757\u4e0d\u5f97\u76f4\u63a5\u4f9d\u8d56 Spring Framework\u3002 */
+    /**
+     * SPI 模块不得直接依赖 Spring Framework。
+     */
     @ArchTest
     static final ArchRule no_spring_in_cqrs_module =
             noClasses().that().resideInAPackage("io.ddd4j.core.cqrs.command..")
                     .should().dependOnClassesThat().resideInAPackage("org.springframework..");
 
-    /** SPI \u6a21\u5757\u4e0d\u5f97\u76f4\u63a5\u4f9d\u8d56 Quarkus\u3002 */
+    /**
+     * SPI 模块不得直接依赖 Quarkus。
+     */
     @ArchTest
     static final ArchRule no_quarkus_in_cqrs_module =
             noClasses().that().resideInAPackage("io.ddd4j.core.cqrs.command..")
                     .should().dependOnClassesThat().resideInAPackage("io.quarkus..");
 
     /**
-     * SPI \u6a21\u5757\u4f9d\u8d56\u5141\u8bb8\u6e05\u5355\uff1a\u4ec5 JDK\uff08java..\uff09\u4e0e io.ddd4j \u5bb6\u65cf\u6a21\u5757
-     *  \uff08Command\uff0fCommandExecutor \u5951\u7ea6\u6765\u81ea ddd4j-core\uff09\u3002
-     *  \u65b0\u589e\u4f9d\u8d56\u5fc5\u987b\u663e\u5f0f\u52a0\u767d\u5e76\u7ecf ADR \u4fee\u8ba2\u3002
+     * SPI 模块依赖允许清单：仅 JDK（java..）与 io.ddd4j 家族模块
+     * （Command／CommandExecutor 契约来自 ddd4j-core）。
+     * 新增依赖必须显式加白并经 ADR 修订。
      */
     @ArchTest
     static final ArchRule cqrs_deps_allowlist =

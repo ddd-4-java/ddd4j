@@ -29,6 +29,7 @@ import java.util.Objects;
  * 使用 Spring ApplicationEventPublisher 发布领域事件。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 @Component
@@ -55,7 +56,7 @@ public class SpringDomainEventPublisher implements DomainEventPublisher {
      *
      * <p>Spring 实现调用 <code>log.warn("Attempted to publish null domain event")</code>。</p>
      *
-     * @param <ID> 实体标识类型
+     * @param <ID>  实体标识类型
      * @param event 领域事件
      */
     @Override

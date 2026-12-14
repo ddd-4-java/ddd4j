@@ -16,6 +16,9 @@ import java.util.Objects;
 
 /**
  * Micronaut 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Context
 @Controller("/orders/catalog")
@@ -91,9 +94,9 @@ public class CatalogTradeController {
      * 向订单用例提交实付金额并返回确认结果。
      *
      * @param idempotencyKey 支付请求幂等键
-     * @param tenant  请求头提供的租户标识
-     * @param orderNo 租户内业务订单号
-     * @param body    带人民币分值的支付确认数据
+     * @param tenant         请求头提供的租户标识
+     * @param orderNo        租户内业务订单号
+     * @param body           带人民币分值的支付确认数据
      * @return 包含业务状态码和 JSON 正文的 HTTP 响应
      */
     @Post("/orders/{orderNo}/payment")

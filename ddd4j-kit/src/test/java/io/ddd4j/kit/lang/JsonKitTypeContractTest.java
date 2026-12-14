@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 验证 Jackson 2/3 类型适配后的 JsonKit 公开类型与读取行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JsonKitTypeContractTest {
 

@@ -10,18 +10,29 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 演示账号登录入口；认证会话、令牌校验与注销由原生 Sa-Token 管理。 */
+/**
+ * 演示账号登录入口；认证会话、令牌校验与注销由原生 Sa-Token 管理。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @RestController
 public class AuthenticationController {
-    /** \u89e3\u6790\u8bf7\u6c42\u8ba4\u8bc1\u4e3b\u4f53\u7684\u63d0\u4f9b\u5668\u6216\u7ba1\u7406\u5176\u6ce8\u518c\u751f\u547d\u5468\u671f\u7684\u4f5c\u7528\u57df\u3002 */
+    /**
+     * 解析请求认证主体的提供器或管理其注册生命周期的作用域。
+     */
     private final SubjectProvider subjects;
     /**
+     * 绑定当前示例使用的认证组件。
+     *
      * @param subjects 外部 Boot 装配的实际 Sa-Token 主体适配器
      */
     public AuthenticationController(SubjectProvider subjects) {
         this.subjects = subjects;
     }
     /**
+     * 校验演示凭证并建立原生会话。
+     *
      * @param username 演示账号
      * @param password 演示密码
      * @return 原生 Sa-Token 令牌
@@ -36,6 +47,8 @@ public class AuthenticationController {
         return StpUtil.getTokenValue();
     }
     /**
+     * 查询本次请求已认证的主体。
+     *
      * @return 当前已认证主体标识
      */
     @RawResponse
@@ -44,6 +57,8 @@ public class AuthenticationController {
         return subjects.getSubject().getLoginIdAsString();
     }
     /**
+     * 注销当前登录会话。
+     *
      * @return 注销结果
      */
     @RawResponse

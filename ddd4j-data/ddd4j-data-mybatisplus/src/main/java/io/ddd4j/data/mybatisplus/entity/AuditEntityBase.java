@@ -9,7 +9,12 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/** 使用 MyBatis-Plus 字段填充和逻辑删除的业务表审计基类。 */
+/**
+ * 使用 MyBatis-Plus 字段填充和逻辑删除的业务表审计基类。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Getter
 @Setter
 public abstract class AuditEntityBase {

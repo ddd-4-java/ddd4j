@@ -7,43 +7,77 @@ import lombok.AccessLevel;
 
 import java.time.LocalDateTime;
 
-/** 对外查询的不可变成交快照。 */
+/**
+ * 对外查询的不可变成交快照。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Value
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class TradeOrderItemSnapshot {
-    /** \u6301\u4e45\u5316\u8bb0\u5f55\u4e3b\u952e\u3002 */
+    /**
+     * 持久化记录主键。
+     */
     Long id;
-    /** \u4e1a\u52a1\u6240\u5c5e\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 业务所属租户标识。
+     */
     String tenantId;
-    /** \u6240\u5c5e\u8ba2\u5355\u7684\u6301\u4e45\u5316\u4e3b\u952e\u3002 */
+    /**
+     * 所属订单的持久化主键。
+     */
     Long orderId;
-    /** \u8ba2\u5355\u5185\u7684\u660e\u7ec6\u884c\u53f7\u3002 */
+    /**
+     * 订单内的明细行号。
+     */
     Integer lineNo;
-    /** \u6210\u4ea4\u89c4\u683c\u7684\u6301\u4e45\u5316\u4e3b\u952e\u3002 */
+    /**
+     * 成交规格的持久化主键。
+     */
     Long skuId;
-    /** \u4e0b\u5355\u65f6\u8bb0\u5f55\u7684\u5546\u54c1\u540d\u79f0\u3002 */
+    /**
+     * 下单时记录的商品名称。
+     */
     String productNameSnapshot;
-    /** \u4e0b\u5355\u65f6\u8bb0\u5f55\u7684\u5546\u54c1\u89c4\u683c\u540d\u79f0\u3002 */
+    /**
+     * 下单时记录的商品规格名称。
+     */
     String skuNameSnapshot;
-    /** \u8d2d\u4e70\u4ef6\u6570\u3002 */
+    /**
+     * 购买件数。
+     */
     Long quantity;
-    /** \u4e0b\u5355\u65f6\u7684\u6210\u4ea4\u5355\u4ef7\uff0c\u5355\u4f4d\u4e3a\u4eba\u6c11\u5e01\u5206\u3002 */
+    /**
+     * 下单时的成交单价，单位为人民币分。
+     */
     Long unitPriceCent;
-    /** \u521b\u5efa\u64cd\u4f5c\u8005\u6807\u8bc6\u3002 */
+    /**
+     * 创建操作者标识。
+     */
     Long createdBy;
-    /** \u8bb0\u5f55\u521b\u5efa\u65f6\u95f4\uff0c\u6309 UTC \u4fdd\u5b58\u3002 */
+    /**
+     * 记录创建时间，按 UTC 保存。
+     */
     LocalDateTime createdTime;
-    /** \u6700\u8fd1\u4e00\u6b21\u66f4\u65b0\u7684\u64cd\u4f5c\u8005\u6807\u8bc6\u3002 */
+    /**
+     * 最近一次更新的操作者标识。
+     */
     Long updatedBy;
-    /** \u6700\u8fd1\u4e00\u6b21\u66f4\u65b0\u65f6\u95f4\uff0c\u6309 UTC \u4fdd\u5b58\u3002 */
+    /**
+     * 最近一次更新时间，按 UTC 保存。
+     */
     LocalDateTime updatedTime;
-    /** \u903b\u8f91\u5220\u9664\u6807\u8bb0\uff0c0 \u8868\u793a\u6709\u6548\uff0c1 \u8868\u793a\u5df2\u5220\u9664\u3002 */
+    /**
+     * 逻辑删除标记，0 表示有效，1 表示已删除。
+     */
     Integer deleted;
 
     /**
-     * \u590d\u5236\u6210\u4ea4\u660e\u7ec6\u53ca\u5176\u5ba1\u8ba1\u5b57\u6bb5\uff0c\u4f9b\u8ba2\u5355\u6295\u5f71\u8bfb\u53d6\u3002
-     * @param value \u8ba2\u5355\u4e2d\u7684\u6210\u4ea4\u660e\u7ec6
-     * @return \u72ec\u7acb\u7684\u6210\u4ea4\u660e\u7ec6\u5feb\u7167
+     * 复制成交明细及其审计字段，供订单投影读取。
+     *
+     * @param value 订单中的成交明细
+     * @return 独立的成交明细快照
      */
     static TradeOrderItemSnapshot from(TradeOrderItem value) {
         return new TradeOrderItemSnapshot(

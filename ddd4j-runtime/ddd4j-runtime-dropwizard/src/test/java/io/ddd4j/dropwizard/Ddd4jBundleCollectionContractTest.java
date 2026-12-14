@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 校验三线 Bundle 对无效服务集合的共同构造契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jBundleCollectionContractTest {
 
@@ -269,6 +272,9 @@ class Ddd4jBundleCollectionContractTest {
 
     /**
      * 原生启动夹具，无业务 API；H2 持久化证据另由当前 JAR 探针覆盖。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class NativeApplication extends Application<Configuration> {
         /**
@@ -299,6 +305,9 @@ class Ddd4jBundleCollectionContractTest {
 
     /**
      * 仅测试使用的确定性位置夹具，不作为产品持久仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Positions implements ProjectionPositionRepository {
         /**

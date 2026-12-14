@@ -113,12 +113,18 @@ class HelidonCommandBusTest {
 
     /**
      * 用于验证多类型处理器撞型拒绝的伴随命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class CompanionCommand implements Command {
     }
 
     /**
      * 用于验证未注册命令错误路径的测试命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class UnknownCommand implements Command {
     }
@@ -128,6 +134,9 @@ class HelidonCommandBusTest {
      * {@link SampleCommandHandler} 在 SampleCommand 撞型，验证后注册方被整批拒绝
      * （CompanionCommand 一并不落库）且 ISE 自构造器传播。刻意不注册进
      * services 文件（占位方经注册中心直入，撞型由发现轨触发）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 

@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>AuthenticationException.class.getSuperclass()</code>、<code>AuthorizationException.class.getSuperclass()</code> 验证 <code>AuthExceptionContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AuthExceptionContractTest {
 

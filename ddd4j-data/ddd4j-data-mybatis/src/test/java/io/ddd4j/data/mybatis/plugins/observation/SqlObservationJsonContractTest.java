@@ -13,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 验证 <code>SqlObservationJsonContract</code> 在 <code>jsonRoundTrip</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SqlObservationJsonContractTest {
 
@@ -56,6 +59,9 @@ class SqlObservationJsonContractTest {
 
     /**
      * 模拟显式声明的框架配置，以检验自动装配回退边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
     private abstract static class ExplicitProperties {

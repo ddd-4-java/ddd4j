@@ -6,12 +6,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** \u9a8c\u8bc1 <code>AuthenticationRequestContract</code> \u5728 <code>loginRequestKeepsMutableBeanContract</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>AuthenticationRequestContract</code> 在 <code>loginRequestKeepsMutableBeanContract</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class AuthenticationRequestContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>request.username()</code> \u7b49\u4e8e <code>"alice"</code>\uff0c<code>request.password()</code> \u7b49\u4e8e <code>"secret-123"</code>\uff0c<code>request.toString().contains("secret-123")</code>\u4e3a\u5047\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>request.username()</code> 等于 <code>"alice"</code>，<code>request.password()</code> 等于 <code>"secret-123"</code>，<code>request.toString().contains("secret-123")</code>为假。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void loginRequestRetainsJsonFieldContract() throws Exception {
@@ -26,7 +32,9 @@ class AuthenticationRequestContractTest {
         assertFalse(request.toString().contains("secret-123"));
     }
 
-    /** \u9a8c\u8bc1<code>request.getUsername()</code> \u7b49\u4e8e <code>"alice"</code>\uff0c<code>request.username()</code> \u7b49\u4e8e <code>request.getUsername()</code>\uff0c<code>request.toString().contains("secret-123")</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>request.getUsername()</code> 等于 <code>"alice"</code>，<code>request.username()</code> 等于 <code>request.getUsername()</code>，<code>request.toString().contains("secret-123")</code>为假。
+     */
     @Test
     void loginRequestKeepsMutableBeanContractWithoutPrintingPassword() {
         AuthenticationController.LoginRequest request = new AuthenticationController.LoginRequest();
@@ -43,7 +51,9 @@ class AuthenticationRequestContractTest {
         assertFalse(request.toString().contains("secret-123"));
     }
 
-    /** \u9a8c\u8bc1<code>kickout.userId()</code> \u7b49\u4e8e <code>kickout.getUserId()</code>\uff0c<code>role.role()</code> \u7b49\u4e8e <code>role.getRole()</code>\uff0c<code>permission.permission()</code> \u7b49\u4e8e <code>permission.getPermission()</code>\u3002 */
+    /**
+     * 验证<code>kickout.userId()</code> 等于 <code>kickout.getUserId()</code>，<code>role.role()</code> 等于 <code>role.getRole()</code>，<code>permission.permission()</code> 等于 <code>permission.getPermission()</code>。
+     */
     @Test
     void authorizationChecksKeepMutableBeanAndValueContract() {
         AuthenticationController.KickoutRequest kickout = new AuthenticationController.KickoutRequest();

@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>对应规格：{@code complete-cqrs-es-base-capabilities/query-bus}。
  *
- * <h3>构造即快照</h3>
+ * <h2>构造即快照</h2>
  * <p>构造时对处理器集合一次性快照（逐个 {@code putIfAbsent}，同类型冲突即抛
  * {@link IllegalStateException}）；构造后对传入集合的变更不回灌到已构造的总线。
  *
@@ -38,7 +38,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class DefaultQueryBus implements QueryBus {
 
-    /** \u6309\u67e5\u8be2\u8fd0\u884c\u65f6\u7c7b\u578b\u7d22\u5f15\u7684\u5904\u7406\u5668\u3002 */
+    /**
+     * 按查询运行时类型索引的处理器。
+     */
     private final Map<Class<?>, QueryHandler<?, ?>> handlers = new ConcurrentHashMap<>();
 
     /**
@@ -56,7 +58,7 @@ public class DefaultQueryBus implements QueryBus {
      *
      * <p>此实现调用 <code>handlers.get(actual.getClass())</code>。</p>
      *
-     * @param <R> 此操作处理的值或结果的 Java 类型
+     * @param <R>   此操作处理的值或结果的 Java 类型
      * @param query 交给查询处理器或仓储的查询条件
      * @return 实际返回<code>(R)handler.handle(actual)</code>
      */
@@ -71,8 +73,9 @@ public class DefaultQueryBus implements QueryBus {
     }
 
     /**
-     * \u6839\u636e\u58f0\u660e\u7684\u67e5\u8be2\u7c7b\u578b\u6ce8\u518c\u5904\u7406\u5668\uff0c\u91cd\u590d\u7c7b\u578b\u4f1a\u5728\u88c5\u914d\u65f6\u5931\u8d25\u3002
-     * @param handler \u5f85\u7ed1\u5b9a\u7684\u67e5\u8be2\u5904\u7406\u5668
+     * 根据声明的查询类型注册处理器，重复类型会在装配时失败。
+     *
+     * @param handler 待绑定的查询处理器
      */
     private void register(QueryHandler<?, ?> handler) {
         QueryHandler<?, ?> actual = Objects.requireNonNull(handler, "handler must not be null");

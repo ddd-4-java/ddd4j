@@ -43,19 +43,32 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Verifies that {@link SaTokenSubject} authenticates the supplied token rather than request state.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaTokenSubjectVerifyTest {
 
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u914d\u7f6e\u3002 */
+    /**
+     * 进入测试场景前注册的配置。
+     */
     private SaTokenConfig originalConfig;
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u4f1a\u8bdd\u5b58\u50a8\u3002 */
+    /**
+     * 进入测试场景前注册的会话存储。
+     */
     private SaTokenDao originalDao;
-    /** \u8fdb\u5165\u6d4b\u8bd5\u573a\u666f\u524d\u6ce8\u518c\u7684\u8ba4\u8bc1\u903b\u8f91\u3002 */
+    /**
+     * 进入测试场景前注册的认证逻辑。
+     */
     private StpLogic originalLogic;
-    /** \u8fdb\u5165\u5f53\u524d\u6267\u884c\u8303\u56f4\u524d\u4fdd\u5b58\u7684\u7ec4\u4ef6\uff0c\u9000\u51fa\u65f6\u7528\u4e8e\u6062\u590d <code>SubjectDataProvider</code>\u3002 */
+    /**
+     * 进入当前执行范围前保存的组件，退出时用于恢复 <code>SubjectDataProvider</code>。
+     */
     private SubjectDataProvider originalDataProvider;
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u6062\u590d\u6216\u5b89\u88c5\u914d\u7f6e<code>SaManager</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u539f\u751f\u5b58\u50a8<code>SaManager</code>\u3002 */
+    /**
+     * 测试前依次恢复或安装配置<code>SaManager</code>、恢复或安装原生存储<code>SaManager</code>。
+     */
     @BeforeEach
     void setUp() {
         originalConfig = SaManager.getConfig();
@@ -69,7 +82,9 @@ class SaTokenSubjectVerifyTest {
         SaManager.setSaTokenDao(new SaTokenDaoDefaultImpl());
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u6062\u590d\u6216\u5b89\u88c5\u767b\u5f55\u903b\u8f91<code>StpUtil</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u539f\u751f\u5b58\u50a8<code>SaManager</code>\u3001\u6062\u590d\u6216\u5b89\u88c5\u914d\u7f6e<code>SaManager</code>\u3002 */
+    /**
+     * 测试后依次恢复或安装登录逻辑<code>StpUtil</code>、恢复或安装原生存储<code>SaManager</code>、恢复或安装配置<code>SaManager</code>。
+     */
     @AfterEach
     void tearDown() {
         StpUtil.setStpLogic(originalLogic);
@@ -78,7 +93,9 @@ class SaTokenSubjectVerifyTest {
         SubjectKit.setDataProvider(originalDataProvider);
     }
 
-    /** \u9a8c\u8bc1<code>verified</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>principal</code>\u3002 */
+    /**
+     * 验证<code>verified</code> 指向同一实例 <code>principal</code>。
+     */
     @Test
     void verify_shouldResolveActiveSessionToken() {
         StpLogic logic = new StpLogic(StpUtil.TYPE);
@@ -91,7 +108,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isSameAs(principal);
     }
 
-    /** \u9a8c\u8bc1<code>verified</code> \u6307\u5411\u540c\u4e00\u5b9e\u4f8b <code>principal</code>\u3002 */
+    /**
+     * 验证<code>verified</code> 指向同一实例 <code>principal</code>。
+     */
     @Test
     void verify_shouldResolveSignedJwtSimpleToken() {
         Ddd4jStpLogicJwtForSimple logic = installJwtSecurity();
@@ -104,7 +123,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isSameAs(principal);
     }
 
-    /** \u9a8c\u8bc1<code>verified</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>verified</code>为空。
+     */
     @Test
     void verify_shouldRejectTamperedJwtSimpleToken() {
         Ddd4jStpLogicJwtForSimple logic = installJwtSecurity();
@@ -116,7 +137,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>verified</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>verified</code>为空。
+     */
     @Test
     void verify_shouldRejectJwtSimpleWithoutDdd4jSecurityContract() {
         StpLogicJwtForSimple logic = new StpLogicJwtForSimple();
@@ -128,7 +151,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>verified</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>verified</code>为空。
+     */
     @Test
     void verify_shouldRejectRevokedJwtSimpleToken() {
         Ddd4jStpLogicJwtForSimple logic = installJwtSecurity();
@@ -142,7 +167,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>verified</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>verified</code>为空。
+     */
     @Test
     void verify_shouldRejectExpiredSessionToken() {
         StpLogic logic = new StpLogic(StpUtil.TYPE);
@@ -155,7 +182,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>verified</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>verified</code>为空。
+     */
     @Test
     void verify_shouldRejectExpiredJwtSimpleToken() {
         Ddd4jStpLogicJwtForSimple logic = installJwtSecurity();
@@ -168,7 +197,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>verified</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>verified</code>为空。
+     */
     @Test
     void verify_shouldRejectKickedOutSessionToken() {
         StpLogic logic = new StpLogic(StpUtil.TYPE);
@@ -181,7 +212,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>verified</code>\u4e3a\u7a7a\u3002 */
+    /**
+     * 验证<code>verified</code>为空。
+     */
     @Test
     void verify_shouldRejectJwtWithUnexpectedAudienceEvenWhenMapped() {
         Ddd4jStpLogicJwtForSimple logic = installJwtSecurity();
@@ -201,7 +234,9 @@ class SaTokenSubjectVerifyTest {
         assertThat(verified).isNull();
     }
 
-    /** \u9a8c\u8bc1<code>subject.isPermitted(principal.getLoginId(), "order:read")</code>\u4e3a\u771f\uff0c<code>subject.isPermitted(principal.getLoginId(), "order:read")</code>\u4e3a\u5047\uff0c<code>subject.isPermitted(principal.getLoginId(), "order:write")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>subject.isPermitted(principal.getLoginId(), "order:read")</code>为真，<code>subject.isPermitted(principal.getLoginId(), "order:read")</code>为假，<code>subject.isPermitted(principal.getLoginId(), "order:write")</code>为真。
+     */
     @Test
     void permissions_shouldReflectCurrentDataProviderState() {
         StpLogic logic = new StpLogic(StpUtil.TYPE);
@@ -224,9 +259,10 @@ class SaTokenSubjectVerifyTest {
     }
 
     /**
-     * \u521b\u5efa <code>new SaTokenSubject</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param logic \u4f20\u7ed9 <code>StpUtil.setStpLogic()</code> \u7684 <code>StpLogic</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SaTokenSubject()</code>
+     * 创建 <code>new SaTokenSubject</code> 供当前测试路径调用。
+     *
+     * @param logic 传给 <code>StpUtil.setStpLogic()</code> 的 <code>StpLogic</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new SaTokenSubject()</code>
      */
     private SaTokenSubject install(StpLogic logic) {
         StpUtil.setStpLogic(logic);
@@ -234,8 +270,9 @@ class SaTokenSubjectVerifyTest {
     }
 
     /**
-     * \u8c03\u7528 <code>properties.setAuthenticationMode()</code>\u3001<code>properties.setJwtSecretKey()</code>\u3001<code>properties.setJwtIssuer()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>(Ddd4jStpLogicJwtForSimple)SaTokenSecurityConfigurer.configure(properties)</code>
+     * 调用 <code>properties.setAuthenticationMode()</code>、<code>properties.setJwtSecretKey()</code>、<code>properties.setJwtIssuer()</code> 执行当前夹具操作。
+     *
+     * @return 当前测试使用的结果，取自 <code>(Ddd4jStpLogicJwtForSimple)SaTokenSecurityConfigurer.configure(properties)</code>
      */
     private Ddd4jStpLogicJwtForSimple installJwtSecurity() {
         SaTokenSecurityProperties properties = new SaTokenSecurityProperties();
@@ -247,10 +284,11 @@ class SaTokenSubjectVerifyTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>token</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @param logic \u4f20\u7ed9 <code>logic.createLoginSession()</code> \u7684 <code>StpLogic</code> \u8f93\u5165
-     * @param principal \u4f20\u7ed9 <code>String.valueOf()</code> \u7684 <code>AuthPrincipal</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>token</code>
+     * 读取 <code>token</code> 供当前测试使用。
+     *
+     * @param logic     传给 <code>logic.createLoginSession()</code> 的 <code>StpLogic</code> 输入
+     * @param principal 传给 <code>String.valueOf()</code> 的 <code>AuthPrincipal</code> 输入
+     * @return 当前测试使用的结果，取自 <code>token</code>
      */
     private String login(StpLogic logic, AuthPrincipal principal) {
         String loginId = String.valueOf(principal.getLoginId());
@@ -260,9 +298,10 @@ class SaTokenSubjectVerifyTest {
     }
 
     /**
-     * \u521b\u5efa <code>new AuthPrincipal</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param loginId \u6d4b\u8bd5\u4f1a\u8bdd\u4f7f\u7528\u7684\u8d26\u53f7\u6807\u8bc6
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId)</code>
+     * 创建 <code>new AuthPrincipal</code> 供当前测试路径调用。
+     *
+     * @param loginId 测试会话使用的账号标识
+     * @return 当前测试使用的结果，取自 <code>new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId)</code>
      */
     private AuthPrincipal principal(String loginId) {
         return new AuthPrincipal().setLoginId(loginId).setUserId("user-" + loginId);

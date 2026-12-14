@@ -34,6 +34,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * ActiveMQ 因果头、消息读取与连接生命周期三线契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ActiveMQAdapterContractTest {
 
@@ -200,7 +203,9 @@ class ActiveMQAdapterContractTest {
     private void listenerMethod() {
     }
 
-    /** 空白主题回退到默认目的地，字面量 NULL 保留为调用方指定的主题名。 */
+    /**
+     * 空白主题回退到默认目的地，字面量 NULL 保留为调用方指定的主题名。
+     */
     @Test
     void resolvesBlankAndLiteralTopicNames() {
         assertEquals("ddd4j.default.topic", ActivemqKit.resolvePhysical(" ", "\t", " "));

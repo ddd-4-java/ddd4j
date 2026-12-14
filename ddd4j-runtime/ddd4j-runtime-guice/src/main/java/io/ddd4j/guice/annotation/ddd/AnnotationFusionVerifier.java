@@ -29,13 +29,16 @@ import java.util.Objects;
 @Slf4j
 public final class AnnotationFusionVerifier {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>AnnotationFusionVerifier</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>AnnotationFusionVerifier</code> 实例。
+     */
     private AnnotationFusionVerifier() {
     }
 
     /**
-     * \u9a8c\u8bc1 Guice DDD \u6ce8\u89e3\u7684\u5143\u6ce8\u89e3\u7ec4\u5408\u3002
-     * @param args \u547d\u4ee4\u884c\u53c2\u6570\uff0c\u5f53\u524d\u672a\u4f7f\u7528
+     * 验证 Guice DDD 注解的元注解组合。
+     *
+     * @param args 命令行参数，当前未使用
      */
     public static void main(String[] args) {
         int passed = 0;
@@ -97,10 +100,11 @@ public final class AnnotationFusionVerifier {
     }
 
     /**
-     * \u9a8c\u8bc1 DDD \u6ce8\u89e3\u53ca\u5f53\u524d\u6846\u67b6\u9700\u8981\u7684\u5143\u6ce8\u89e3\u3002
-     * @param name \u7528\u4e8e\u8bca\u65ad\u7684\u6ce8\u89e3\u540d\u79f0
-     * @param dddAnnotation \u5f85\u9a8c\u8bc1\u7684 DDD \u6ce8\u89e3\u7c7b\u578b
-     * @return \u6821\u9a8c\u901a\u8fc7\u8fd4\u56de 1\uff0c\u5931\u8d25\u8fd4\u56de 0
+     * 验证 DDD 注解及当前框架需要的元注解。
+     *
+     * @param name          用于诊断的注解名称
+     * @param dddAnnotation 待验证的 DDD 注解类型
+     * @return 校验通过返回 1，失败返回 0
      */
     private static int verify(
             String name,
@@ -122,12 +126,18 @@ public final class AnnotationFusionVerifier {
 
 }
 
-/** \u63d0\u4f9b\u5e26\u9886\u57df\u670d\u52a1\u6ce8\u89e3\u7684\u793a\u4f8b Bean\uff0c\u7528\u4e8e\u9a8c\u8bc1\u6ce8\u89e3\u6574\u5408\u3002 */
+/**
+ * 提供带领域服务注解的示例 Bean，用于验证注解整合。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @DomainService
 class BusinessDomainService {
     /**
-     * \u8fd4\u56de\u6ce8\u89e3\u878d\u5408\u6d4b\u8bd5\u4f7f\u7528\u7684\u670d\u52a1\u63a2\u9488\u7ed3\u679c\u3002
-     * @return \u56fa\u5b9a\u7684\u63a2\u9488\u6587\u672c
+     * 返回注解融合测试使用的服务探针结果。
+     *
+     * @return 固定的探针文本
      */
     public String hello() {
         return "hello";

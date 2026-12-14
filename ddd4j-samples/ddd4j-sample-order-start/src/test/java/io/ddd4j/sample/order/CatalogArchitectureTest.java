@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证商品交易示例的层间制品边界、聚合约束和投影并发顺序。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class CatalogArchitectureTest {
     /**

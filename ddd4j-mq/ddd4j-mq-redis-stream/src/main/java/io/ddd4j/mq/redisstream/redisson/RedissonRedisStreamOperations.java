@@ -33,34 +33,42 @@ import java.util.*;
  * 基于 Redisson 客户端的 Redis Stream 操作实现。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class RedissonRedisStreamOperations implements RedisStreamOperations {
 
-    /** \u6267\u884c Redis Stream \u64cd\u4f5c\u7684 Redisson \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 执行 Redis Stream 操作的 Redisson 客户端。
+     */
     private final RedissonClient redisson;
-    /** \u5173\u95ed\u9002\u914d\u5668\u65f6\u662f\u5426\u5e94\u5173\u95ed\u5f53\u524d Redisson \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 关闭适配器时是否应关闭当前 Redisson 客户端。
+     */
     private final boolean closeClient;
 
     /**
-     * \u4ece Redis \u5730\u5740\u521b\u5efa Redisson Stream \u64cd\u4f5c\u9002\u914d\u5668\u3002
-     * @param redisUrl Redis \u8fde\u63a5\u5730\u5740
+     * 从 Redis 地址创建 Redisson Stream 操作适配器。
+     *
+     * @param redisUrl Redis 连接地址
      */
     public RedissonRedisStreamOperations(String redisUrl) {
         this(createClient(redisUrl), true);
     }
 
     /**
-     * \u590d\u7528\u5df2\u6709 Redisson \u5ba2\u6237\u7aef\u3002
-     * @param redisson Redisson \u5ba2\u6237\u7aef
+     * 复用已有 Redisson 客户端。
+     *
+     * @param redisson Redisson 客户端
      */
     public RedissonRedisStreamOperations(RedissonClient redisson) {
         this(redisson, false);
     }
 
     /**
-     * \u6307\u5b9a\u5ba2\u6237\u7aef\u751f\u547d\u5468\u671f\u5f52\u5c5e\u540e\u521b\u5efa\u64cd\u4f5c\u9002\u914d\u5668\u3002
-     * @param redisson Redisson \u5ba2\u6237\u7aef
-     * @param closeClient \u5173\u95ed\u9002\u914d\u5668\u65f6\u662f\u5426\u5173\u95ed\u5ba2\u6237\u7aef
+     * 指定客户端生命周期归属后创建操作适配器。
+     *
+     * @param redisson    Redisson 客户端
+     * @param closeClient 关闭适配器时是否关闭客户端
      */
     public RedissonRedisStreamOperations(RedissonClient redisson, boolean closeClient) {
         this.redisson = Objects.requireNonNull(redisson, "redisson");
@@ -68,9 +76,10 @@ public class RedissonRedisStreamOperations implements RedisStreamOperations {
     }
 
     /**
-     * \u6309\u7ed9\u5b9a\u5730\u5740\u521b\u5efa\u5f53\u524d\u9002\u914d\u5668\u4f7f\u7528\u7684 Redis \u5ba2\u6237\u7aef\u3002
-     * @param redisUrl Redis \u8fde\u63a5\u5730\u5740
-     * @return \u65b0\u5efa\u7684\u539f\u751f Redis \u5ba2\u6237\u7aef
+     * 按给定地址创建当前适配器使用的 Redis 客户端。
+     *
+     * @param redisUrl Redis 连接地址
+     * @return 新建的原生 Redis 客户端
      */
     private static RedissonClient createClient(String redisUrl) {
         Config config = new Config();
@@ -79,9 +88,10 @@ public class RedissonRedisStreamOperations implements RedisStreamOperations {
     }
 
     /**
-     * \u5c06\u65f6\u95f4\u90e8\u5206\u548c\u5e8f\u53f7\u90e8\u5206\u7ec4\u6210\u7684\u6587\u672c\u8f6c\u6362\u4e3a Redisson Stream \u6807\u8bc6\u3002
-     * @param entryId Redis Stream \u6761\u76ee\u7684\u6587\u672c\u6807\u8bc6
-     * @return \u5bf9\u5e94\u7684 Redisson \u6d88\u606f\u6807\u8bc6
+     * 将时间部分和序号部分组成的文本转换为 Redisson Stream 标识。
+     *
+     * @param entryId Redis Stream 条目的文本标识
+     * @return 对应的 Redisson 消息标识
      */
     private static StreamMessageId messageId(String entryId) {
         String[] parts = entryId.split("-", 2);
@@ -110,7 +120,7 @@ public class RedissonRedisStreamOperations implements RedisStreamOperations {
      * <p>Redisson 实现调用 <code>stream(stream).createGroup(StreamCreateGroupArgs.name(group).id(StreamMessageId.NEWEST).makeStream())</code>。</p>
      *
      * @param stream Stream 名称
-     * @param group 消费者组名
+     * @param group  消费者组名
      */
     @Override
     public void createGroup(String stream, String group) {
@@ -130,11 +140,11 @@ public class RedissonRedisStreamOperations implements RedisStreamOperations {
      *
      * <p>Redisson 实现调用 <code>stream(stream)</code>。</p>
      *
-     * @param group 消费者组名
-     * @param consumer 消费者名称
-     * @param count 每次读取的最大条数
+     * @param group       消费者组名
+     * @param consumer    消费者名称
+     * @param count       每次读取的最大条数
      * @param blockMillis 阻塞等待毫秒数
-     * @param streams 要读取的 Stream 集合
+     * @param streams     要读取的 Stream 集合
      * @return 实际返回<code>result</code>
      */
     @Override
@@ -167,8 +177,8 @@ public class RedissonRedisStreamOperations implements RedisStreamOperations {
      *
      * <p>Redisson 实现调用 <code>stream(stream).ack(group, messageId(entryId))</code>。</p>
      *
-     * @param stream Stream 名称
-     * @param group 消费者组名
+     * @param stream  Stream 名称
+     * @param group   消费者组名
      * @param entryId 消息条目 ID
      */
     @Override
@@ -186,7 +196,9 @@ public class RedissonRedisStreamOperations implements RedisStreamOperations {
         return redisson;
     }
 
-    /** \u4ec5\u5728\u62e5\u6709\u5ba2\u6237\u7aef\u65f6\u5173\u95ed Redisson\u3002 */
+    /**
+     * 仅在拥有客户端时关闭 Redisson。
+     */
     @Override
     public void close() {
         if (closeClient) {
@@ -195,9 +207,10 @@ public class RedissonRedisStreamOperations implements RedisStreamOperations {
     }
 
     /**
-     * \u53d6\u5f97\u5f53\u524d Redis Stream \u5bf9\u5e94\u7684 Redisson \u53e5\u67c4\u3002
-     * @param stream \u8981\u8bbf\u95ee\u7684 Redis Stream \u952e
-     * @return \u7ed9\u5b9a Redis Stream \u7684\u539f\u751f\u64cd\u4f5c\u5bf9\u8c61
+     * 取得当前 Redis Stream 对应的 Redisson 句柄。
+     *
+     * @param stream 要访问的 Redis Stream 键
+     * @return 给定 Redis Stream 的原生操作对象
      */
     private RStream<String, String> stream(String stream) {
         return redisson.getStream(stream);

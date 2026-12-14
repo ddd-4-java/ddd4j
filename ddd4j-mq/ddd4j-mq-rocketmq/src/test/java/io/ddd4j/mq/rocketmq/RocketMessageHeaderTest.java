@@ -39,18 +39,23 @@ import static org.mockito.Mockito.*;
 
 /**
  * 类型说明。
+ *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 class RocketMessageHeaderTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1<code>RocketMQClient.messageId(stableMessage)</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>RocketMQClient.messageId(legacyMessage)</code> \u7b49\u4e8e <code>"legacy-id"</code>\u3002 */
+    /**
+     * 验证<code>RocketMQClient.messageId(stableMessage)</code> 等于 <code>"stable-id"</code>，<code>RocketMQClient.messageId(legacyMessage)</code> 等于 <code>"legacy-id"</code>。
+     */
     @Test
     void shouldPreferStableHeaderAndReadLegacyHeader() {
         MessageExt stableMessage = new MessageExt();
@@ -63,7 +68,9 @@ class RocketMessageHeaderTest {
         assertEquals("legacy-id", RocketMQClient.messageId(legacyMessage));
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>client.close()</code>\u3001<code>never()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>mock()</code>、<code>client.close()</code>、<code>never()</code>，验证该场景。
+     */
     @Test
     void shouldNotShutdownExternallyInjectedProducer() {
         DefaultMQProducer producer = mock(DefaultMQProducer.class);
@@ -76,8 +83,9 @@ class RocketMessageHeaderTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>sent.getValue().getTopic()</code> \u7b49\u4e8e <code>"tenant_orders"</code>\uff0c<code>sent.getValue().getTags()</code> \u7b49\u4e8e <code>"paid"</code>\u3002
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>sent.getValue().getTopic()</code> 等于 <code>"tenant_orders"</code>，<code>sent.getValue().getTags()</code> 等于 <code>"paid"</code>。
+     *
+     * @throws Exception 发起测试请求时失败
      */
     @Test
     void shouldPublishToNamespacedTopicWithoutAppendingNativeTag() throws Exception {
@@ -114,8 +122,9 @@ class RocketMessageHeaderTest {
     }
 
     /**
-     * \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>spy()</code>\u3001<code>properties.setNamespace()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 在测试框架中执行 <code>mock()</code>、<code>spy()</code>、<code>properties.setNamespace()</code>，验证该场景。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldSubscribeToNamespacedTopicWithNativeTagFilter() throws Exception {
@@ -134,8 +143,9 @@ class RocketMessageHeaderTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>messages.getValue().getUserProperty(MQDeliveryHeaders.MESSAGE_ID)</code> \u7b49\u4e8e <code>"plain-id"</code>\uff0c<code>messages.getValue().getUserProperty(MQDeliveryHeaders.CORRELATION_ID)</code>\u4e3a\u7a7a\uff0c<code>sent.getUserProperty(MQDeliveryHeaders.CAUSATION_ID)</code> \u7b49\u4e8e <code>"causation-id"</code>\u3002
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 验证<code>messages.getValue().getUserProperty(MQDeliveryHeaders.MESSAGE_ID)</code> 等于 <code>"plain-id"</code>，<code>messages.getValue().getUserProperty(MQDeliveryHeaders.CORRELATION_ID)</code>为空，<code>sent.getUserProperty(MQDeliveryHeaders.CAUSATION_ID)</code> 等于 <code>"causation-id"</code>。
+     *
+     * @throws Exception 发起测试请求时失败
      */
     @Test
     void shouldPublishOnlyPresentCausalityInNativeProperties() throws Exception {
@@ -182,7 +192,9 @@ class RocketMessageHeaderTest {
         client.close();
     }
 
-    /** \u9a8c\u8bc1<code>event.getCorrelationId()</code> \u7b49\u4e8e <code>"native-correlation"</code>\uff0c<code>event.getCausationId()</code> \u7b49\u4e8e <code>"native-causation"</code>\u3002 */
+    /**
+     * 验证<code>event.getCorrelationId()</code> 等于 <code>"native-correlation"</code>，<code>event.getCausationId()</code> 等于 <code>"native-causation"</code>。
+     */
     @Test
     void shouldRestoreNativeCausalityOverPayloadMirror() {
         MessageExt message = new MessageExt();
@@ -198,7 +210,9 @@ class RocketMessageHeaderTest {
         assertEquals("native-causation", event.getCausationId());
     }
 
-    /** \u9a8c\u8bc1<code>event.getCorrelationId()</code> \u7b49\u4e8e <code>"native-correlation"</code>\uff0c<code>event.getCausationId()</code> \u7b49\u4e8e <code>"payload-causation"</code>\u3002 */
+    /**
+     * 验证<code>event.getCorrelationId()</code> 等于 <code>"native-correlation"</code>，<code>event.getCausationId()</code> 等于 <code>"payload-causation"</code>。
+     */
     @Test
     void shouldPreservePayloadWhenNativeCausalityIsAbsent() {
         MessageExt message = new MessageExt();
@@ -213,7 +227,9 @@ class RocketMessageHeaderTest {
         assertEquals("payload-causation", event.getCausationId());
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>nativeMessage.setKeys()</code>\u3001<code>nativeMessage.putUserProperty()</code>\u3001<code>legacyMessage.setKeys()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>nativeMessage.setKeys()</code>、<code>nativeMessage.putUserProperty()</code>、<code>legacyMessage.setKeys()</code>，验证该场景。
+     */
     @Test
     void shouldExposeNativeCorrelationInAcknowledgmentWithLegacyFallback() {
         MessageExt nativeMessage = new MessageExt();

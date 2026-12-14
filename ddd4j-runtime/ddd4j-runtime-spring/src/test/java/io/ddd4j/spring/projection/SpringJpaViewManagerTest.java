@@ -33,6 +33,7 @@ import static org.mockito.Mockito.*;
  * {@link SpringJpaViewManager#getProjectionStatus(String)} 测试。
  *
  * @author PartMe.AI
+ * @since 2.0.x
  */
 @DisplayName("SpringJpaViewManager")
 @ExtendWith(MockitoExtension.class)
@@ -143,6 +144,9 @@ class SpringJpaViewManagerTest {
 
     /**
      * 针对 {@code getProjectionStatus} 投影状态查询行为的嵌套测试组。
+     *
+     * @author PartMe.AI
+     * @since 2.0.x
      */
     @Nested
     @DisplayName("getProjectionStatus")

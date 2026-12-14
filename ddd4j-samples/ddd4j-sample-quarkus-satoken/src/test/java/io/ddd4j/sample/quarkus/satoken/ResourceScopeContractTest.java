@@ -12,6 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Quarkus REST 资源在三条兼容线保持相同的 CDI 生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ResourceScopeContractTest {
 

@@ -26,19 +26,30 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Disruptor 本地消息确认实现：ack 为消费完成；requeue 重新发布到 RingBuffer。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class DisruptorAcknowledgment implements Acknowledgment {
 
-    /** \u5f53\u524d\u786e\u8ba4\u52a8\u4f5c\u5173\u8054\u7684 Disruptor \u4e8b\u4ef6\u3002 */
+    /**
+     * 当前确认动作关联的 Disruptor 事件。
+     */
     private final DisruptorEvent event;
-    /** \u5411 Disruptor \u5de5\u4f5c\u7ebf\u7a0b\u8f6c\u4ea4\u6d88\u606f\u7684\u73af\u5f62\u7f13\u51b2\u533a\u3002 */
+    /**
+     * 向 Disruptor 工作线程转交消息的环形缓冲区。
+     */
     private final RingBuffer<DisruptorEvent> ringBuffer;
-    /** \u7528\u4e8e\u5e95\u5c42\u4ee3\u7406\u786e\u8ba4\u6d88\u606f\u7684\u6295\u9012\u6807\u8bb0\u3002 */
+    /**
+     * 用于底层代理确认消息的投递标记。
+     */
     private final long deliveryTag;
-    /** \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002 */
+    /**
+     * 记录已确认消息的状态或结果。
+     */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
+     * 将消费确认操作关联到当前环形缓冲区事件。
+     *
      * @param event       当前 ddd4j Disruptor 事件
      * @param ringBuffer  RingBuffer（requeue 用）
      * @param deliveryTag 投递序号
@@ -157,7 +168,7 @@ public class DisruptorAcknowledgment implements Acknowledgment {
      * <p>此实现调用 <code>nack(requeue)</code>。</p>
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
@@ -196,7 +207,7 @@ public class DisruptorAcknowledgment implements Acknowledgment {
      *
      * <p>此实现调用 <code>nativeType.isInstance(event)</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>        类型参数
      * @param nativeType 原生类型
      * @return 根据执行路径返回<code>Optional.of(nativeType.cast(event))</code>、<code>Optional.empty()</code>
      */

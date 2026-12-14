@@ -21,6 +21,9 @@ import java.util.Objects;
 
 /**
  * 判断字符串是否包含目标文本。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class ContainsFunction implements NamedQLFunction {
 
@@ -35,11 +38,12 @@ public final class ContainsFunction implements NamedQLFunction {
     }
 
     /**
-     * \u5c06\u4e24\u4e2a\u975e\u7a7a\u53c2\u6570\u8f6c\u6362\u4e3a\u5b57\u7b26\u4e32\u5e76\u68c0\u67e5\u6e90\u5b57\u7b26\u4e32\u662f\u5426\u5305\u542b\u76ee\u6807\u5b50\u4e32\u3002
-     * @param qContext \u8868\u8fbe\u5f0f\u5f53\u524d\u7684\u51fd\u6570\u8c03\u7528\u4e0a\u4e0b\u6587
-     * @param parameters \u4f9d\u6b21\u5305\u542b\u6e90\u503c\u548c\u5f85\u5339\u914d\u6587\u672c\u7684\u5b9e\u53c2
-     * @return \u4e24\u4e2a\u53c2\u6570\u5747\u975e\u7a7a\u4e14\u5339\u914d\u6210\u529f\u65f6\u8fd4\u56de true
-     * @throws IllegalArgumentException \u4f20\u5165\u7684\u5b9e\u53c2\u5c11\u4e8e\u4e24\u4e2a
+     * 将两个非空参数转换为字符串并检查源字符串是否包含目标子串。
+     *
+     * @param qContext   表达式当前的函数调用上下文
+     * @param parameters 依次包含源值和待匹配文本的实参
+     * @return 两个参数均非空且匹配成功时返回 true
+     * @throws IllegalArgumentException 传入的实参少于两个
      */
     @Override
     public Object call(QContext qContext, Parameters parameters) {

@@ -26,6 +26,9 @@ import java.util.Objects;
 
 /**
  * 按请求选择 Micronaut 的认证主体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class MicronautSubjectProvider implements SubjectProvider {
 

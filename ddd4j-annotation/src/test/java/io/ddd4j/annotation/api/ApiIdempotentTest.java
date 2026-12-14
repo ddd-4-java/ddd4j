@@ -24,12 +24,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link ApiIdempotent} annotation defaults and overrides.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ApiIdempotentTest {
 
     /**
-     * \u9a8c\u8bc1<code>annotation.value()</code>\u4e3a\u7a7a\uff0c<code>annotation.type()</code> \u7b49\u4e8e <code>ApiIdempotentType.ARGS</code>\uff0c<code>annotation.unlock()</code>\u4e3a\u5047\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation.value()</code>为空，<code>annotation.type()</code> 等于 <code>ApiIdempotentType.ARGS</code>，<code>annotation.unlock()</code>为假。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void defaults_shouldHaveExpectedValues() throws NoSuchMethodException {
@@ -46,8 +48,9 @@ class ApiIdempotentTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>annotation.value()</code> \u7b49\u4e8e <code>"my-idempotent-key"</code>\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation.value()</code> 等于 <code>"my-idempotent-key"</code>。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void value_shouldOverrideDefault() throws NoSuchMethodException {
@@ -57,8 +60,9 @@ class ApiIdempotentTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>annotation.type()</code> \u7b49\u4e8e <code>ApiIdempotentType.TOKEN</code>\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation.type()</code> 等于 <code>ApiIdempotentType.TOKEN</code>。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void type_shouldOverrideToToken() throws NoSuchMethodException {
@@ -68,8 +72,9 @@ class ApiIdempotentTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>annotation.expireMillis()</code> \u7b49\u4e8e <code>5000L</code>\uff0c<code>annotation.retryTimes()</code> \u7b49\u4e8e <code>3</code>\uff0c<code>annotation.retryInterval()</code> \u7b49\u4e8e <code>200L</code>\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation.expireMillis()</code> 等于 <code>5000L</code>，<code>annotation.retryTimes()</code> 等于 <code>3</code>，<code>annotation.retryInterval()</code> 等于 <code>200L</code>。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void expireAndRetry_shouldOverrideDefaults() throws NoSuchMethodException {
@@ -81,8 +86,9 @@ class ApiIdempotentTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>annotation.spel()</code>\u4e3a\u771f\uff0c<code>annotation.withArgs()</code>\u4e3a\u771f\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation.spel()</code>为真，<code>annotation.withArgs()</code>为真。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void spelAndWithArgs_shouldBeOverridable() throws NoSuchMethodException {
@@ -93,8 +99,9 @@ class ApiIdempotentTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>annotation.unlock()</code>\u4e3a\u771f\u3002
-     * @throws NoSuchMethodException \u53cd\u5c04\u5b9a\u4f4d\u88ab\u6d4b\u65b9\u6cd5\u5931\u8d25
+     * 验证<code>annotation.unlock()</code>为真。
+     *
+     * @throws NoSuchMethodException 反射定位被测方法失败
      */
     @Test
     void unlock_shouldOverrideDefault() throws NoSuchMethodException {
@@ -103,14 +110,18 @@ class ApiIdempotentTest {
         assertThat(annotation.unlock()).isTrue();
     }
 
-    /** \u9a8c\u8bc1<code>ApiIdempotent.class.getAnnotation(java.lang.annotation.Retention.class).value()</code> \u7b49\u4e8e <code>java.lang.annotation.RetentionPolicy.RUNTIME</code>\u3002 */
+    /**
+     * 验证<code>ApiIdempotent.class.getAnnotation(java.lang.annotation.Retention.class).value()</code> 等于 <code>java.lang.annotation.RetentionPolicy.RUNTIME</code>。
+     */
     @Test
     void retention_shouldBeRuntime() {
         assertThat(ApiIdempotent.class.getAnnotation(java.lang.annotation.Retention.class).value())
                 .isEqualTo(java.lang.annotation.RetentionPolicy.RUNTIME);
     }
 
-    /** \u9a8c\u8bc1<code>target.value()</code> \u5305\u542b <code>java.lang.annotation.ElementType.METHOD</code>\u3001<code>java.lang.annotation.ElementType.TYPE</code>\u3002 */
+    /**
+     * 验证<code>target.value()</code> 包含 <code>java.lang.annotation.ElementType.METHOD</code>、<code>java.lang.annotation.ElementType.TYPE</code>。
+     */
     @Test
     void target_shouldIncludeMethodAndType() {
         java.lang.annotation.Target target = ApiIdempotent.class.getAnnotation(java.lang.annotation.Target.class);
@@ -119,10 +130,11 @@ class ApiIdempotentTest {
     }
 
     /**
-     * \u4ece\u6307\u5b9a\u5939\u5177\u65b9\u6cd5\u8bfb\u53d6\u5e42\u7b49\u6ce8\u89e3\u3002
-     * @param methodName \u5939\u5177\u65b9\u6cd5\u540d
-     * @return \u65b9\u6cd5\u4e0a\u58f0\u660e\u7684\u5e42\u7b49\u6ce8\u89e3
-     * @throws NoSuchMethodException \u5939\u5177\u4e2d\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u65b9\u6cd5
+     * 从指定夹具方法读取幂等注解。
+     *
+     * @param methodName 夹具方法名
+     * @return 方法上声明的幂等注解
+     * @throws NoSuchMethodException 夹具中找不到指定的方法
      */
     private ApiIdempotent annotationOf(String methodName) throws NoSuchMethodException {
         Method method = Fixture.class.getDeclaredMethod(methodName);
@@ -131,35 +143,52 @@ class ApiIdempotentTest {
         return annotation;
     }
 
-    /** \u4e3a\u53cd\u5c04\u6d4b\u8bd5\u63d0\u4f9b\u4f7f\u7528\u9ed8\u8ba4\u914d\u7f6e\u53ca\u81ea\u5b9a\u4e49\u5c5e\u6027\u7684\u5e42\u7b49\u6ce8\u89e3\u6837\u672c\u3002 */
+    /**
+     * 为反射测试提供使用默认配置及自定义属性的幂等注解样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class Fixture {
 
-        /** \u4f7f\u7528\u5e42\u7b49\u6ce8\u89e3\u9ed8\u8ba4\u5c5e\u6027\u7684\u6d4b\u8bd5\u76ee\u6807\u3002 */
+        /**
+         * 使用幂等注解默认属性的测试目标。
+         */
         @ApiIdempotent
         void defaultsEndpoint() {
         }
 
-        /** \u63d0\u4f9b\u6307\u5b9a\u5e42\u7b49\u4e1a\u52a1\u952e\u7684\u6ce8\u89e3\u6837\u672c\u3002 */
+        /**
+         * 提供指定幂等业务键的注解样本。
+         */
         @ApiIdempotent("my-idempotent-key")
         void customValueEndpoint() {
         }
 
-        /** \u63d0\u4f9b\u6309\u4ee4\u724c\u5224\u5b9a\u5e42\u7b49\u7684\u6ce8\u89e3\u6837\u672c\u3002 */
+        /**
+         * 提供按令牌判定幂等的注解样本。
+         */
         @ApiIdempotent(type = ApiIdempotentType.TOKEN)
         void tokenEndpoint() {
         }
 
-        /** \u63d0\u4f9b\u81ea\u5b9a\u4e49\u9501\u6709\u6548\u671f\u3001\u91cd\u8bd5\u6b21\u6570\u548c\u7b49\u5f85\u95f4\u9694\u7684\u6ce8\u89e3\u6837\u672c\u3002 */
+        /**
+         * 提供自定义锁有效期、重试次数和等待间隔的注解样本。
+         */
         @ApiIdempotent(expireMillis = 5000, retryTimes = 3, retryInterval = 200)
         void configuredEndpoint() {
         }
 
-        /** \u63d0\u4f9b\u542f\u7528 SpEL \u548c\u65b9\u6cd5\u5b9e\u53c2\u53c2\u4e0e\u5224\u5b9a\u7684\u6ce8\u89e3\u6837\u672c\u3002 */
+        /**
+         * 提供启用 SpEL 和方法实参参与判定的注解样本。
+         */
         @ApiIdempotent(spel = true, withArgs = true)
         void spelEndpoint() {
         }
 
-        /** \u63d0\u4f9b\u542f\u7528\u5904\u7406\u7ed3\u675f\u540e\u81ea\u52a8\u89e3\u9501\u7684\u6ce8\u89e3\u6837\u672c\u3002 */
+        /**
+         * 提供启用处理结束后自动解锁的注解样本。
+         */
         @ApiIdempotent(unlock = true)
         void autoUnlockEndpoint() {
         }

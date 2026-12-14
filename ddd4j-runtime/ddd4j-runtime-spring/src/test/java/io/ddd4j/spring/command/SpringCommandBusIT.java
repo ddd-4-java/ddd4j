@@ -129,24 +129,36 @@ class SpringCommandBusIT {
 
     /**
      * 供命令总线验证类型匹配和分发的命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class ConflictCommand implements Command {
     }
 
     /**
      * 与主要测试命令并行注册的第二种命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class CompanionCommand implements Command {
     }
 
     /**
      * 没有注册执行器的命令样本，用来验证命令分发边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class UnknownCommand implements Command {
     }
 
     /**
      * 接收测试命令并返回可断言结果的执行器替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class ExclusiveConflictHandler implements CommandExecutor<ConflictCommand> {
 
@@ -180,6 +192,9 @@ class SpringCommandBusIT {
      * 多类型执行器（ConflictCommand + CompanionCommand）：与
      * {@link ExclusiveConflictHandler} 在 ConflictCommand 撞型，验证后注册方
      * 被整批拒绝（CompanionCommand 一并不落库）且传播为启动失败。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 

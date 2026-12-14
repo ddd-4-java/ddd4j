@@ -26,10 +26,19 @@ import java.util.Objects;
 
 /**
  * 将版本化集成事件在调用方同一 R2DBC 事务连接内写入 Outbox，不发送 Broker。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class R2dbcIntegrationEventWriter {
 
+    /**
+     * 在业务事务中登记待发消息的发件箱。
+     */
     private final R2dbcMQOutboxStore store;
+    /**
+     * 将集成事件转换为发件箱记录的映射器。
+     */
     private final IntegrationEventOutboxMapper mapper;
 
     /**

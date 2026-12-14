@@ -25,33 +25,31 @@ import java.util.Collection;
  * （{@code ProjectionService}／{@code EventChunkReader}／{@code ProjectionPositionRepository}／
  * {@code ViewScheduler} 等 16 个抽象）已由 ddd4j-core 的
  * {@code io.ddd4j.core.cqrs.readmodel} 包定义，本模块<b>不重定义任何投影抽象</b>——
- * 只把「业务想订哪些事件、怎么更新读模型」收敛成一个可被各运行时调度器
- * （阶段 7 Task 7.7+：{@code ddd4j-data-projection-spring} / {@code -quarkus} / ...）
- * 统一装配的合同。
+ * 只定义业务订阅哪些事件以及如何更新读模型。应用按需在所选 runtime 中装配投影调度。
  *
  * <p>运行时调度器按 {@link #getCron()} 周期触发，经
  * {@link ProjectionHandlerRegistry} 找到订阅了对应事件类型的 handler，
  * 再由 {@link ProjectionDispatcher} 拉块、逐事件回调 {@link #handle(DomainEvent)}
  * 并推进投影位置。
  *
- * <h3>与 core ProjectionView 的关系</h3>
+ * <h2>与 core ProjectionView 的关系</h2>
  * <p>core 的 {@code ProjectionView} 面向「框架适配层装配的视图对象」（事件类型用字符串声明）；
  * 本接口面向「业务 bean」（事件类型用 {@link Class} 声明，编译期即可校验）。
  * 调度器适配层负责把本接口适配为 core 的 {@code ProjectionView}／
  * {@code ProjectionRunner} 所需形态，业务代码不需要感知两者差异。
  *
- * <h3>使用示例（业务实现，阶段 8 sample 将给出完整版）</h3>
+ * <h2>使用示例（业务实现，阶段 8 sample 将给出完整版）</h2>
  * <pre>{@code
  * public class OrderSummaryHandler implements ProjectionHandler {
- *     &#64;Override
+ *     @Override
  *     public String getName() { return "order-summary"; }
  *
- *     &#64;Override
+ *     @Override
  *     public Collection<Class<? extends DomainEvent<?>>> eventTypes() {
  *         return Set.of(OrderCreated.class, OrderPaid.class);
  *     }
  *
- *     &#64;Override
+ *     @Override
  *     public void handle(DomainEvent<?> event) {
  *         // 单事件增量更新读模型（事务由业务 bean 自管，本 SPI 不包装）
  *     }
@@ -77,7 +75,7 @@ public interface ProjectionHandler {
      * 本 handler 订阅的事件类型集合。
      *
      * <p>注册到 {@link ProjectionHandlerRegistry} 时按类型去重——同一事件类型
-     * 只允许一个 handler 订阅（重复注册在装配期整批拒绝）。
+     * 允许多个独立命名的 handler 订阅；同名视图重复注册在装配期整批拒绝。
      *
      * @return 订阅的事件类型，非空且不含重复
      */

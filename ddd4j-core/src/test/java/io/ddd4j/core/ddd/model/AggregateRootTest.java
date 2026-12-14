@@ -36,8 +36,14 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>AggregateRoot</code> 在<code>shouldPublishBufferedLocalEvents</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AggregateRootTest {
+    /**
+     * 批量写入委托给批量接口并返回实际命中数。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void shouldDelegateBatchWritesAndReportActualMatches() {
@@ -54,6 +60,9 @@ class AggregateRootTest {
         verifyNoMoreInteractions(repository);
     }
 
+    /**
+     * 批量写入失败时向上传播异常，避免再次逐条写入。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void shouldPropagateBatchFailureWithoutRetryingSingleWrites() {
@@ -67,6 +76,9 @@ class AggregateRootTest {
         verifyNoMoreInteractions(repository);
     }
 
+    /**
+     * 基础仓储保留单条写入路径。
+     */
     @Test
     void shouldKeepSingleWritesForBasicRepositories() {
         val repository = new RecordingRepository();
@@ -79,6 +91,9 @@ class AggregateRootTest {
         assertFalse(AggregateRoot.update(ImmutableList.of()));
     }
 
+    /**
+     * 仅实现单条写入的自定义 CRUD 仓储仍可使用。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void shouldKeepCustomCrudRepositoriesThatOnlyImplementSingleWrites() {
@@ -221,6 +236,9 @@ class AggregateRootTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class AppliedAggregate extends AggregateRoot<StringEntityId> {
         /**
@@ -254,6 +272,9 @@ class AggregateRootTest {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestEvent extends DomainEvent<TestRootId> {
         /**
@@ -266,6 +287,9 @@ class AggregateRootTest {
 
     /**
      * 为测试聚合提供独立标识的值对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestRootId implements AggregateRootId {
         /**
@@ -321,6 +345,9 @@ class AggregateRootTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class HandlingAggregate extends AggregateRoot<StringEntityId> {
         /**
@@ -360,6 +387,9 @@ class AggregateRootTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class IdentityAggregate extends AggregateRoot<StringEntityId> {
         /**
@@ -389,6 +419,9 @@ class AggregateRootTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class PersistentAggregate extends AggregateRoot<StringEntityId> {
         /**
@@ -418,10 +451,22 @@ class AggregateRootTest {
 
     /**
      * 记录仓储操作，供测试核对命令或投影写入。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class RecordingRepository implements Repository<PersistentAggregate, StringEntityId> {
+        /**
+         * 已经执行过关联填充的聚合。
+         */
         private List<PersistentAggregate> filled;
 
+        /**
+         * 记录实际交给关联填充的聚合批次。
+         *
+         * @param query  当前操作的查询条件
+         * @param models 仓储交给填充回调的聚合集合
+         */
         @Override
         public void fill(Query<PersistentAggregate> query, List<PersistentAggregate> models) {
             filled = models;
@@ -472,6 +517,9 @@ class AggregateRootTest {
 
     /**
      * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestAggregate extends AggregateRoot<String> {
 
@@ -518,6 +566,9 @@ class AggregateRootTest {
 
     /**
      * 供传输、序列化或处理器分发验证的领域事件样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestDomainEvent extends DomainEvent<OrderId> {
 
@@ -549,6 +600,9 @@ class AggregateRootTest {
 
     /**
      * 订单测试聚合的标识类型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class OrderId implements AggregateRootId {
 
@@ -643,6 +697,9 @@ class AggregateRootTest {
 
     /**
      * 实现 <code>EntityType</code>，供测试调用 <code>asString()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestEntityType implements EntityType {
 

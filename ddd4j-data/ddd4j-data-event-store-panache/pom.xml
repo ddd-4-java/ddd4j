@@ -49,6 +49,24 @@
             <artifactId>ddd4j-data-panache</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 五种实现共用同一物理事件表的往返测试。 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-event-store-mybatisplus</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-event-store-r2dbc</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.r2dbc</groupId>
+            <artifactId>r2dbc-h2</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-quarkus</artifactId>
@@ -168,6 +186,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <!-- Quarkus 1 需要显式索引 JPA 基类及租户行契约。 -->
+                    <systemPropertyVariables>
+                        <quarkus.index-dependency.jpa-base.group-id>io.ddd4j</quarkus.index-dependency.jpa-base.group-id>
+                        <quarkus.index-dependency.jpa-base.artifact-id>ddd4j-data-jpa</quarkus.index-dependency.jpa-base.artifact-id>
+                    </systemPropertyVariables>
                     <includes>
                         <include>**/*Test.java</include>
                         <include>**/*IT.java</include>

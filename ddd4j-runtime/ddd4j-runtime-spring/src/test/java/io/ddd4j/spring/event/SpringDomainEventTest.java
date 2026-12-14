@@ -26,7 +26,16 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * 验证 Spring 事件的租户匹配、异步线程上下文恢复及提交后发布。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class SpringDomainEventTest {
+    /**
+     * 监听器按当前租户和任一受支持的策略匹配。
+     */
     @Test
     void listenersMatchTheCurrentTenantAndAnySupportedStrategy() {
         try (val context = new AnnotationConfigApplicationContext(Listener.class);
@@ -41,6 +50,11 @@ class SpringDomainEventTest {
         }
     }
 
+    /**
+     * 调度事件仅传递提交方租户，失败后恢复工作线程上下文。
+     *
+     * @throws Exception 等待调度线程执行事件失败时
+     */
     @Test
     void scheduledEventsCarryOnlyTheSubmittingTenantAndRestoreTheWorkerAfterFailure() throws Exception {
         Object previous = ReflectionTestUtils.getField(SpringContext.class, "APPLICATION_CONTEXT");
@@ -71,6 +85,9 @@ class SpringDomainEventTest {
         }
     }
 
+    /**
+     * 提交后在提交方租户内发布，回滚时跳过发布。
+     */
     @Test
     void publishAfterCommitUsesSubmittingTenantAndSkipsRollbacks() {
         Object previous = ReflectionTestUtils.getField(SpringContext.class, "APPLICATION_CONTEXT");
@@ -102,26 +119,66 @@ class SpringDomainEventTest {
         }
     }
 
+    /**
+     * 模拟付款事件的来源，供监听策略和租户路由用例使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class Payment extends SpringDomainEvent<String> {
+        /**
+         * 为监听器匹配测试指定事件来源和处理策略。
+         *
+         * @param source     触发支付事件的来源对象
+         * @param strategies 该支付事件支持的处理策略集合
+         */
         Payment(String source, Collection<?> strategies) {
             super(source, strategies);
         }
 
+        /**
+         * 为监听器匹配测试指定事件来源和处理策略。
+         *
+         * @param source   触发支付事件的来源对象
+         * @param strategy 待匹配的处理策略
+         */
         Payment(String source, Object strategy) {
             super(source, strategy);
         }
     }
 
+    /**
+     * 记录收到的支付事件，供测试校验监听策略和租户筛选。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static class Listener {
+        /**
+         * 通过租户和策略筛选后收到的事件记录。
+         */
         private final List<String> accepted = new ArrayList<>();
+        /**
+         * 事件监听器执行时捕获的上下文快照。
+         */
         private final List<Map<Object, Object>> observed = new ArrayList<>();
 
+        /**
+         * 记录监听器在当前事件分发中收到的事件。
+         *
+         * @param event 当前用例交给处理器的事件
+         */
         @Order(1)
         @EventListener
         public void observe(Payment event) {
             observed.add(ThreadContext.getResources());
         }
 
+        /**
+         * 记录符合监听条件的事件以核对租户和处理策略。
+         *
+         * @param event 当前用例交给处理器的事件
+         */
         @EventListener(condition = "#root.event.tenantIn('shop-a', 'shop-c') && #root.event.supports('paid', 'refund')")
         public void receive(Payment event) {
             accepted.add(event.source());

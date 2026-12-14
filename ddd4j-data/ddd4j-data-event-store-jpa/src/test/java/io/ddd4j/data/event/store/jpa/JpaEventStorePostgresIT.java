@@ -14,111 +14,100 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
-import lombok.extern.slf4j.Slf4j;
-import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import com.google.common.collect.ImmutableList;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.json.JsonMapper;
-import io.ddd4j.core.constant.EventStoreConstants;
-import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
 import io.ddd4j.data.event.store.jpa.fixture.TransactionBusinessEntity;
 import io.ddd4j.data.event.store.jpa.fixture.TransactionOutboxEntity;
+import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
+import io.ddd4j.data.event.store.jpa.repository.impl.JpaStoredEventRepositoryImpl;
+import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
+import io.ddd4j.data.mq.store.jpa.entity.OutboxRecordEntity;
+import io.ddd4j.mq.delivery.MQOutboxRecord;
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.EntityTransaction;
+import javax.persistence.RollbackException;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.*;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.EntityTransaction;
-import javax.persistence.RollbackException;
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
-import java.util.Arrays;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * PostgreSQL 容器轨：验证 JPA EventStore 的真实 DDL、持久化与读回。
+ * PostgreSQL 容器轨：验证 JPA EventStore 的真实 DDL 与 CLOB 读回。
  *
- * <p>Docker 不可用时自动跳过（{@code disabledWithoutDocker = true}）。
- *
- * @since 1.0.x
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 @Slf4j
 class JpaEventStorePostgresIT {
 
-    /** 保存 <code>PG</code> 对应的 <code>PostgreSQLContainer&lt;?&gt;</code> 数据。 */
+    /**
+     * 为当前集成测试提供独立 PostgreSQL 服务的容器。
+     */
     @Container
-    static final PostgreSQLContainer<?> PG = new PostgreSQLContainer<>("postgres:16-alpine");
-    /** 保存 <code>"Order"</code>，供 <code>JpaEventStorePostgresIT</code> 的处理流程复用。 */
-    private static final String ORDER_TYPE = "Order";
-    /** \u7528\u4e8e\u521b\u5efa JPA \u5b9e\u4f53\u7ba1\u7406\u5668\u7684\u5de5\u5382\u3002 */
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+            // 仅测试事务和连接重开；跨进程持久性由文件数据库用例单独验证。
+            .withTmpFs(Collections.singletonMap("/var/lib/postgresql/data", "rw"));
+
+    /**
+     * 用于创建 JPA 实体管理器的工厂。
+     */
     private static EntityManagerFactory entityManagerFactory;
-    /** \u6267\u884c JPA \u67e5\u8be2\u548c\u6301\u4e45\u5316\u64cd\u4f5c\u7684\u5b9e\u4f53\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 执行 JPA 查询和持久化操作的实体管理器。
+     */
     private EntityManager entityManager;
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private EventStore eventStore;
 
     /**
-     * 初始化测试资源，调用 <code>DriverManager.getConnection</code>、<code>PG.getJdbcUrl</code>、<code>PG.getUsername</code>。
-     *
-     * @throws Exception 执行数据库操作时失败
+     * 测试前依次初始化<code>entityManagerFactory</code>。
      */
     @BeforeAll
-    static void createEntityManagerFactory() throws Exception {
-        // 用原生 JDBC 创建 DDL（TEXT payload，与 2.0/3.0 统一 schema 对齐）
-        try (Connection conn = DriverManager.getConnection(PG.getJdbcUrl(), PG.getUsername(), PG.getPassword());
-             Statement stmt = conn.createStatement()) {
-            stmt.execute("CREATE TABLE " + EventStoreConstants.TABLE_NAME + " ("
-                    + EventStoreConstants.COLUMN_AGGREGATE_ID + " VARCHAR(255) NOT NULL, "
-                    + EventStoreConstants.COLUMN_AGGREGATE_TYPE + " VARCHAR(255) NOT NULL, "
-                    + EventStoreConstants.COLUMN_VERSION + " BIGINT NOT NULL, "
-                    + EventStoreConstants.COLUMN_POSITION + " BIGINT NOT NULL, "
-                    + EventStoreConstants.COLUMN_EVENT_TYPE + " VARCHAR(512) NOT NULL, "
-                    + EventStoreConstants.COLUMN_EVENT_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_CORRELATION_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_CAUSATION_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_PAYLOAD + " TEXT NOT NULL, "
-                    + EventStoreConstants.COLUMN_TIMESTAMP + " TIMESTAMP NOT NULL, "
-                    + "PRIMARY KEY (" + EventStoreConstants.COLUMN_AGGREGATE_TYPE + ", "
-                    + EventStoreConstants.COLUMN_AGGREGATE_ID + ", " + EventStoreConstants.COLUMN_VERSION + "), "
-                    + "CONSTRAINT uk_" + EventStoreConstants.TABLE_NAME + "_position UNIQUE ("
-                    + EventStoreConstants.COLUMN_POSITION + ")"
-                    + ")");
-            stmt.execute("CREATE TABLE tx_test_business (id VARCHAR(255) PRIMARY KEY, payload_value VARCHAR(255))");
-            stmt.execute("CREATE TABLE tx_test_outbox (id VARCHAR(255) PRIMARY KEY, payload_value VARCHAR(255))");
-        }
-        Configuration cfg = new Configuration();
-        cfg.setProperty("hibernate.connection.driver_class", "org.postgresql.Driver");
-        cfg.setProperty("hibernate.connection.url", PG.getJdbcUrl());
-        cfg.setProperty("hibernate.connection.username", PG.getUsername());
-        cfg.setProperty("hibernate.connection.password", PG.getPassword());
-        cfg.setProperty("hibernate.connection.isolation", String.valueOf(Connection.TRANSACTION_READ_COMMITTED));
-        cfg.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQL10Dialect");
-        cfg.setProperty("hibernate.show_sql", "false");
-        cfg.addAnnotatedClass(StoredEventEntity.class);
-        cfg.addAnnotatedClass(TransactionBusinessEntity.class);
-        cfg.addAnnotatedClass(TransactionOutboxEntity.class);
-        entityManagerFactory = cfg.buildSessionFactory();
+    static void createEntityManagerFactory() {
+        Configuration configuration = new Configuration();
+        configuration.setProperty("hibernate.connection.driver_class", "org.postgresql.Driver");
+        configuration.setProperty("hibernate.connection.url", POSTGRES.getJdbcUrl());
+        configuration.setProperty("hibernate.connection.username", POSTGRES.getUsername());
+        configuration.setProperty("hibernate.connection.password", POSTGRES.getPassword());
+        configuration.setProperty("hibernate.connection.isolation",
+                String.valueOf(Connection.TRANSACTION_READ_COMMITTED));
+        configuration.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
+        configuration.setProperty("hibernate.hbm2ddl.auto", "create-drop");
+        configuration.addAnnotatedClass(StoredEventEntity.class);
+        configuration.addAnnotatedClass(TransactionBusinessEntity.class);
+        configuration.addAnnotatedClass(TransactionOutboxEntity.class);
+        configuration.addAnnotatedClass(OutboxRecordEntity.class);
+        entityManagerFactory = configuration.buildSessionFactory();
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManagerFactory</code>\u3002 */
+    /**
+     * 测试后依次关闭<code>entityManagerFactory</code>。
+     */
     @AfterAll
     static void closeEntityManagerFactory() {
         if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
@@ -126,7 +115,9 @@ class JpaEventStorePostgresIT {
         }
     }
 
-    /** \u9a8c\u8bc1<code>first.getTransaction().isActive()</code>\u4e3a\u771f\uff0c<code>second.getTransaction().isActive()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>first.getTransaction().isActive()</code>为真，<code>second.getTransaction().isActive()</code>为真。
+     */
     @Test
     void positionLookupMustLeaveCallerTransactionsActive() {
         EntityManager first = entityManagerFactory.createEntityManager();
@@ -153,13 +144,14 @@ class JpaEventStorePostgresIT {
     }
 
     /**
-     * \u9a8c\u8bc1<code>versionRead.await(10, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>allocatedBeforeCommit</code>\u4e3a\u5047\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>versionRead.await(10, TimeUnit.SECONDS)</code>为真，<code>allocatedBeforeCommit</code>为假。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void concurrentAppendsMustSerializeGlobalPositionAllocation() throws Exception {
         TestAggregateRootId seed = new TestAggregateRootId("position-seed");
-        eventStore.append("Order", seed, Collections.singletonList(new OrderCreatedEvent("seed")), 0);
+        eventStore.append("Order", seed, ImmutableList.of(new OrderCreatedEvent(seed)), 0);
 
         EntityManager first = entityManagerFactory.createEntityManager();
         EntityManager second = entityManagerFactory.createEntityManager();
@@ -172,12 +164,12 @@ class JpaEventStorePostgresIT {
             TestAggregateRootId firstId = new TestAggregateRootId("position-first");
             firstTransaction.begin();
             JpaEventStore.participating(first).append("Order", firstId,
-                    Collections.singletonList(new OrderCreatedEvent("first")), 0);
+                    ImmutableList.of(new OrderCreatedEvent(firstId)), 0);
 
             JpaStoredEventRepository secondRepository = new JpaStoredEventRepositoryImpl(second) {
                 @Override
-                public long findCurrentVersion(String aggregateType, String aggregateId) {
-                    long version = super.findCurrentVersion(aggregateType, aggregateId);
+                public long count(Query<StoredEventRecord> query) {
+                    long version = super.count(query);
                     versionRead.countDown();
                     return version;
                 }
@@ -194,9 +186,8 @@ class JpaEventStorePostgresIT {
                 transaction.begin();
                 try {
                     JpaEventStore.participating(second, secondRepository,
-                            new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()))
-                            .append("Order", secondId,
-                                    Collections.singletonList(new OrderCreatedEvent("second")), 0);
+                                    new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build()))
+                            .append("Order", secondId, ImmutableList.of(new OrderCreatedEvent(secondId)), 0);
                     transaction.commit();
                 } finally {
                     if (transaction.isActive()) {
@@ -211,11 +202,8 @@ class JpaEventStorePostgresIT {
             assertFalse(allocatedBeforeCommit, "position lookup passed the uncommitted predecessor");
             competing.get(15, TimeUnit.SECONDS);
             entityManager.clear();
-            List<StoredEvent> stored = eventStore.readAll(0, 10);
-            assertEquals(3, stored.size());
-            assertEquals(1L, stored.get(0).position());
-            assertEquals(2L, stored.get(1).position());
-            assertEquals(3L, stored.get(2).position());
+            assertThat(eventStore.readAll(0, 10)).extracting(StoredEvent::position)
+                    .containsExactly(1L, 2L, 3L);
         } finally {
             if (firstTransaction.isActive()) {
                 firstTransaction.rollback();
@@ -229,7 +217,9 @@ class JpaEventStorePostgresIT {
         }
     }
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>entityManager</code>\u3001\u521d\u59cb\u5316<code>eventStore</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>entityManager</code>、初始化<code>eventStore</code>。
+     */
     @BeforeEach
     void setUp() {
         entityManager = entityManagerFactory.createEntityManager();
@@ -237,28 +227,92 @@ class JpaEventStorePostgresIT {
     }
 
     /**
-     * 释放测试资源，调用 <code>entityManager.getTransaction</code>、<code>tx.isActive</code>、<code>tx.rollback</code>。
-     *
-     * @throws Exception 执行数据库操作时失败
+     * 测试后依次关闭<code>entityManager</code>、关闭<code>cleanup</code>。
      */
     @AfterEach
-    void tearDown() throws Exception {
-        EntityTransaction tx = entityManager.getTransaction();
-        if (tx.isActive()) {
-            tx.rollback();
+    void tearDown() {
+        if (entityManager.isOpen()) {
+            EntityTransaction transaction = entityManager.getTransaction();
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            entityManager.close();
         }
-        entityManager.close();
-        try (Connection conn = DriverManager.getConnection(PG.getJdbcUrl(), PG.getUsername(), PG.getPassword());
-             Statement stmt = conn.createStatement()) {
-            stmt.execute("TRUNCATE TABLE tx_test_business, tx_test_outbox, " + EventStoreConstants.TABLE_NAME);
+        EntityManager cleanup = entityManagerFactory.createEntityManager();
+        EntityTransaction cleanupTx = cleanup.getTransaction();
+        try {
+            cleanupTx.begin();
+            cleanup.createQuery("DELETE FROM TransactionBusinessEntity").executeUpdate();
+            cleanup.createQuery("DELETE FROM TransactionOutboxEntity").executeUpdate();
+            cleanup.createQuery("DELETE FROM OutboxRecordEntity").executeUpdate();
+            cleanup.createQuery("DELETE FROM StoredEventEntity").executeUpdate();
+            cleanupTx.commit();
+        } finally {
+            if (cleanupTx.isActive()) {
+                cleanupTx.rollback();
+            }
+            cleanup.close();
         }
     }
 
-    /** \u9a8c\u8bc1<code>tx.isActive()</code>\u4e3a\u771f\uff0c<code>entityManager.contains(business)</code>\u4e3a\u771f\uff0c<code>tx.isActive()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 同一业务标识在回滚后可以重试，提交后新连接才能同时读到业务行、事件和待发消息。
+     */
+    @Test
+    void realOutboxAndEventAppendShareCallerRollbackAndRetry() {
+        String id = "order-shared-tx";
+        TestAggregateRootId aggregateId = new TestAggregateRootId(id);
+        JpaEventStore events = JpaEventStore.participating(entityManager);
+        JpaMQOutboxStore outbox = new JpaMQOutboxStore(entityManager);
+        MQOutboxRecord message = MQOutboxRecord.pending(id, "orders", "{}", Collections.emptyMap(), Instant.now());
+        EntityTransaction tx = entityManager.getTransaction();
+        for (int attempt = 0; attempt < 2; attempt++) {
+            tx.begin();
+            entityManager.persist(new TransactionBusinessEntity(id, "created"));
+            outbox.append(message);
+            events.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0L);
+            assertTrue(tx.isActive());
+            assertSharedRows(id, 0L);
+            if (attempt == 0) {
+                tx.rollback();
+                assertSharedRows(id, 0L);
+            } else {
+                tx.commit();
+                assertSharedRows(id, 1L);
+            }
+        }
+    }
+
+    /**
+     * 核对共享表中指定事件流的记录。
+     *
+     * @param id       用于定位事件流的聚合标识
+     * @param expected 预期的记录数量
+     */
+    private void assertSharedRows(String id, long expected) {
+        EntityManager reader = entityManagerFactory.createEntityManager();
+        try {
+            assertEquals(expected, reader.createQuery(
+                            "select count(b) from TransactionBusinessEntity b where b.id = :id", Long.class)
+                    .setParameter("id", id).getSingleResult());
+            assertEquals(expected, reader.createQuery(
+                            "select count(e) from StoredEventEntity e where e.aggregateId = :id", Long.class)
+                    .setParameter("id", new TestAggregateRootId(id).asTypedString()).getSingleResult());
+            assertEquals(expected, reader.createQuery(
+                            "select count(m) from OutboxRecordEntity m where m.messageId = :id", Long.class)
+                    .setParameter("id", id).getSingleResult());
+        } finally {
+            reader.close();
+        }
+    }
+
+    /**
+     * 验证<code>tx.isActive()</code>为真，<code>entityManager.contains(business)</code>为真，<code>tx.isActive()</code>为假。
+     */
     @Test
     void participatingAppendShouldCommitBusinessEventAndOutboxAtomically() {
         TestAggregateRootId aggregateId = new TestAggregateRootId("order-tx-commit");
-        List<DomainEvent<?>> events = Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("committed"));
+        List<DomainEvent<?>> events = ImmutableList.of(new OrderCreatedEvent(aggregateId));
         EntityTransaction tx = entityManager.getTransaction();
 
         tx.begin();
@@ -266,7 +320,7 @@ class JpaEventStorePostgresIT {
         entityManager.persist(business);
         entityManager.persist(new TransactionOutboxEntity("o-commit", "pending"));
         JpaEventStore participating = JpaEventStore.participating(entityManager);
-        participating.append(ORDER_TYPE, aggregateId, events, 0);
+        participating.append("Order", aggregateId, events, 0);
         assertTrue(tx.isActive());
         assertTrue(entityManager.contains(business));
         business.setValue("after");
@@ -281,7 +335,9 @@ class JpaEventStorePostgresIT {
         log.info("ATOMICITY_COMMIT_STATE=committed");
     }
 
-    /** \u9a8c\u8bc1<code>tx.isActive()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>tx.isActive()</code>为假。
+     */
     @Test
     void participatingAppendShouldRollBackBusinessEventAndOutboxTogether() {
         TestAggregateRootId controlAggregateId = new TestAggregateRootId("order-tx-rollback-control");
@@ -292,8 +348,8 @@ class JpaEventStorePostgresIT {
         tx.begin();
         entityManager.persist(new TransactionBusinessEntity("b-rollback", "target"));
         entityManager.persist(new TransactionOutboxEntity("o-rollback", "pending"));
-        JpaEventStore.participating(entityManager).append(ORDER_TYPE, aggregateId,
-                Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("rolled-back")), 0);
+        JpaEventStore.participating(entityManager).append("Order", aggregateId,
+                ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0);
         assertAtomicState("ATOMICITY_ROLLBACK_BEFORE", "b-rollback", "o-rollback", aggregateId,
                 0L, 0L, 0L, null);
         tx.rollback();
@@ -306,7 +362,9 @@ class JpaEventStorePostgresIT {
         log.info("ATOMICITY_ROLLBACK_STATE=rolled-back");
     }
 
-    /** \u9a8c\u8bc1<code>participating.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>failure.getMessage()</code> \u7b49\u4e8e <code>"forced failure after event flush"</code>\uff0c<code>tx.isActive()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>participating.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0)</code> 抛出 <code>IllegalStateException.class</code>，<code>failure.getMessage()</code> 等于 <code>"forced failure after event flush"</code>，<code>tx.isActive()</code>为假。
+     */
     @Test
     void participatingFailureShouldMakeCaughtTransactionUncommittableWithoutPartialWrites() {
         TestAggregateRootId controlAggregateId = new TestAggregateRootId("order-tx-failure-control");
@@ -315,8 +373,8 @@ class JpaEventStorePostgresIT {
         EntityTransaction tx = entityManager.getTransaction();
         JpaStoredEventRepositoryImpl failingRepository = new JpaStoredEventRepositoryImpl(entityManager) {
             @Override
-            public void save(StoredEventEntity storedEvent) {
-                super.save(storedEvent);
+            public StoredEventEntity insertData(StoredEventEntity storedEvent) {
+                super.insertData(storedEvent);
                 entityManager.flush();
                 throw new IllegalStateException("forced failure after event flush");
             }
@@ -328,8 +386,7 @@ class JpaEventStorePostgresIT {
         entityManager.persist(new TransactionBusinessEntity("b-failure", "target"));
         entityManager.persist(new TransactionOutboxEntity("o-failure", "pending"));
         IllegalStateException failure = assertThrows(IllegalStateException.class,
-                () -> participating.append(ORDER_TYPE, aggregateId,
-                        Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("failed")), 0));
+                () -> participating.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0));
         assertEquals("forced failure after event flush", failure.getMessage());
         assertTrue(tx.isActive());
         assertTrue(tx.getRollbackOnly());
@@ -352,31 +409,33 @@ class JpaEventStorePostgresIT {
     }
 
     /**
-     * \u8c03\u7528 <code>entityManager.getTransaction()</code>\u3001<code>tx.begin()</code>\u3001<code>entityManager.persist()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param businessId \u4f20\u7ed9 <code>entityManager.persist()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param outboxId \u4f20\u7ed9 <code>entityManager.persist()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param aggregateId \u7528\u4e8e\u5b9a\u4f4d\u88ab\u6d4b\u805a\u5408\u7684\u6807\u8bc6
+     * 调用 <code>entityManager.getTransaction()</code>、<code>tx.begin()</code>、<code>entityManager.persist()</code> 执行当前夹具操作。
+     *
+     * @param businessId  传给 <code>entityManager.persist()</code> 的 <code>String</code> 输入
+     * @param outboxId    传给 <code>entityManager.persist()</code> 的 <code>String</code> 输入
+     * @param aggregateId 用于定位被测聚合的标识
      */
     private void commitControlRows(String businessId, String outboxId, TestAggregateRootId aggregateId) {
         EntityTransaction tx = entityManager.getTransaction();
         tx.begin();
         entityManager.persist(new TransactionBusinessEntity(businessId, "control"));
         entityManager.persist(new TransactionOutboxEntity(outboxId, "control"));
-        JpaEventStore.participating(entityManager).append(ORDER_TYPE, aggregateId,
-                Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("control")), 0);
+        JpaEventStore.participating(entityManager).append("Order", aggregateId,
+                ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0);
         tx.commit();
     }
 
     /**
-     * \u6838\u5bf9<code>observer.createNativeQuery("show transaction_isolation").getSingleResult()</code> \u7b49\u4e8e <code>"read committed"</code>\uff0c<code>businessCount</code> \u7b49\u4e8e <code>expectedBusiness</code>\u3002
-     * @param label \u4f20\u7ed9 <code>log.info()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param businessId \u4f20\u7ed9 <code>observer.createQuery()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param outboxId \u4f20\u7ed9 <code>observer.createQuery()</code> \u7684 <code>String</code> \u8f93\u5165
-     * @param aggregateId \u7528\u4e8e\u5b9a\u4f4d\u88ab\u6d4b\u805a\u5408\u7684\u6807\u8bc6
-     * @param expectedBusiness \u4f20\u7ed9 <code>assertEquals()</code> \u7684 <code>long</code> \u8f93\u5165
-     * @param expectedOutbox \u4f20\u7ed9 <code>assertEquals()</code> \u7684 <code>long</code> \u8f93\u5165
-     * @param expectedEvents \u4f20\u7ed9 <code>assertEquals()</code> \u7684 <code>long</code> \u8f93\u5165
-     * @param expectedBusinessValue \u4f20\u7ed9 <code>assertEquals()</code> \u7684 <code>String</code> \u8f93\u5165
+     * 核对<code>observer.createNativeQuery("show transaction_isolation").getSingleResult()</code> 等于 <code>"read committed"</code>，<code>businessCount</code> 等于 <code>expectedBusiness</code>。
+     *
+     * @param label                 事务验收结果的输出标签
+     * @param businessId            传给 <code>observer.createQuery()</code> 的 <code>String</code> 输入
+     * @param outboxId              传给 <code>observer.createQuery()</code> 的 <code>String</code> 输入
+     * @param aggregateId           用于定位被测聚合的标识
+     * @param expectedBusiness      传给 <code>assertEquals()</code> 的 <code>long</code> 输入
+     * @param expectedOutbox        传给 <code>assertEquals()</code> 的 <code>long</code> 输入
+     * @param expectedEvents        传给 <code>assertEquals()</code> 的 <code>long</code> 输入
+     * @param expectedBusinessValue 传给 <code>assertEquals()</code> 的 <code>String</code> 输入
      */
     private void assertAtomicState(String label, String businessId, String outboxId,
                                    TestAggregateRootId aggregateId, long expectedBusiness,
@@ -397,8 +456,8 @@ class JpaEventStorePostgresIT {
             long eventCount = observer.createQuery(
                             "select count(e) from StoredEventEntity e where e.aggregateType = :aggregateType"
                                     + " and e.aggregateId = :aggregateId", Long.class)
-                    .setParameter("aggregateType", ORDER_TYPE)
-                    .setParameter("aggregateId", aggregateId.asString())
+                    .setParameter("aggregateType", "Order")
+                    .setParameter("aggregateId", aggregateId.asTypedString())
                     .getSingleResult();
             assertEquals(expectedBusiness, businessCount);
             assertEquals(expectedOutbox, outboxCount);
@@ -421,71 +480,88 @@ class JpaEventStorePostgresIT {
         }
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\uff0c<code>events.get(0).payload()</code> \u7684\u7c7b\u578b\u4e3a <code>OrderCreatedEvent.class</code>\uff0c<code>events.get(1).aggregateId().asString()</code> \u7b49\u4e8e <code>aggregateId.asString()</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>2</code>，<code>events.get(0).payload()</code> 的类型为 <code>OrderCreatedEvent.class</code>，<code>events.get(1).aggregateId().asString()</code> 等于 <code>aggregateId.asString()</code>。
+     */
     @Test
     void appendAndReadShouldRoundTripTypedEventOnPostgres() {
-        TestAggregateRootId orderId = new TestAggregateRootId("order-pg-1");
-        eventStore.append(ORDER_TYPE, orderId, Arrays.<DomainEvent<?>>asList(
-                new OrderCreatedEvent("created"), new OrderCreatedEvent("renamed")), 0);
+        TestAggregateRootId aggregateId = new TestAggregateRootId("order-pg-1");
+        OrderCreatedEvent first = new OrderCreatedEvent(aggregateId);
+        OrderCreatedEvent second = new OrderCreatedEvent(aggregateId);
 
-        List<StoredEvent> events = eventStore.read(ORDER_TYPE, orderId);
-        assertEquals(2, events.size());
-        assertEquals(1L, events.get(0).version());
-        assertEquals(2L, events.get(1).version());
-        assertInstanceOf(OrderCreatedEvent.class, events.get(0).payload());
-        assertEquals("created", ((OrderCreatedEvent) events.get(0).payload()).getFact());
-        assertEquals(orderId.asString(), events.get(0).aggregateId().asString());
+        eventStore.append("Order", aggregateId, ImmutableList.of(first, second), 0L);
+
+        List<StoredEvent> events = eventStore.read("Order", aggregateId);
+        assertThat(events).hasSize(2);
+        assertThat(events).extracting(StoredEvent::version).containsExactly(1L, 2L);
+        assertThat(events.get(0).payload()).isInstanceOf(OrderCreatedEvent.class);
+        assertThat(events.get(1).payload()).isInstanceOf(OrderCreatedEvent.class);
+        assertThat(events.get(0).eventId()).isEqualTo(first.getEventId());
+        assertThat(events.get(1).eventId()).isEqualTo(second.getEventId());
+        assertThat(events.get(0).aggregateId().asString()).isEqualTo(aggregateId.asString());
+        assertThat(events.get(1).aggregateId().asString()).isEqualTo(aggregateId.asString());
     }
 
     /**
-     * 验证<code>rs.next()</code>为真，<code>rs.getString("data_type")</code> 等于 <code>"text"</code>。
-     *
-     * @throws Exception 执行数据库操作时失败
+     * 验证<code>dataType</code> 等于 <code>"text"</code>。
      */
     @Test
-    void payloadColumnShouldUsePortableTextType() throws Exception {
-        // PG 将列名折叠为小写；information_schema 中 table_schema = current_schema()
-        try (Connection conn = DriverManager.getConnection(PG.getJdbcUrl(), PG.getUsername(), PG.getPassword());
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(
-                     "select data_type from information_schema.columns"
-                             + " where lower(table_name) = lower('" + EventStoreConstants.TABLE_NAME + "')"
-                             + " and lower(column_name) = lower('" + EventStoreConstants.COLUMN_PAYLOAD + "')")) {
-            assertTrue(rs.next(), "payload column must exist");
-            assertEquals("text", rs.getString("data_type"));
-        }
+    void payloadColumnShouldUsePortableTextType() {
+        Object dataType = entityManager.createNativeQuery("select data_type\n" +
+                    "from information_schema.columns\n" +
+                    "where table_schema = current_schema()\n" +
+                    "  and table_name = 'ddd4j_event_store'\n" +
+                    "  and column_name = 'payload'\n").getSingleResult();
+
+        assertThat(dataType).isEqualTo("text");
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0)</code> \u629b\u51fa <code>io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code>\u4e3a\u96f6\uff0c<code>eventStore.read("Order", aggregateId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /**
+     * 验证<code>eventStore.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0)</code> 抛出 <code>io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException.class</code>，<code>conflict.expectedVersion()</code>为零，<code>eventStore.read("Order", aggregateId)</code> 的大小为 <code>1</code>。
+     */
     @Test
     void appendWithStaleVersionShouldRejectOnPostgres() {
-        TestAggregateRootId orderId = new TestAggregateRootId("order-pg-2");
-        eventStore.append(ORDER_TYPE, orderId,
-                Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("first")), 0);
-
-        AggregateVersionConflictException conflict = assertThrows(AggregateVersionConflictException.class,
-                () -> eventStore.append(ORDER_TYPE, orderId,
-                        Collections.<DomainEvent<?>>singletonList(new OrderCreatedEvent("stale")), 0));
-        assertEquals(0L, conflict.expectedVersion());
-        assertEquals(1L, conflict.actualVersion());
+        TestAggregateRootId aggregateId = new TestAggregateRootId("order-pg-conflict");
+        eventStore.append("Order", aggregateId, ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0);
+        io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException conflict =
+                org.junit.jupiter.api.Assertions.assertThrows(
+                        io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException.class,
+                        () -> eventStore.append("Order", aggregateId,
+                                ImmutableList.of(new OrderCreatedEvent(aggregateId)), 0));
+        assertThat(conflict.expectedVersion()).isZero();
+        assertThat(conflict.actualVersion()).isEqualTo(1);
         entityManager.clear();
-        assertEquals(1, eventStore.read(ORDER_TYPE, orderId).size());
+        assertThat(eventStore.read("Order", aggregateId)).hasSize(1);
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\u6839\u6807\u8bc6\uff0c\u4f9b\u4ed3\u50a8\u3001\u4e8b\u4ef6\u5e8f\u5217\u5316\u6216\u547d\u4ee4\u8def\u7531\u6784\u9020\u72ec\u7acb\u7684\u805a\u5408\u5b9e\u4f8b\u3002 */
-    private static final class TestAggregateRootId implements AggregateRootId {
+    /**
+     * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    private final static class TestAggregateRootId implements AggregateRootId {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化使用的版本标识。
+         */
+        private static final long serialVersionUID = 0L;
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
-
-        /** \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 用于组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param value \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 以给定状态构造 <code>TestAggregateRootId</code> 测试对象。
+         *
+         * @param value 用于组成测试标识的原始值
          */
-        private TestAggregateRootId(String value) {
+        @JsonCreator()
+        private TestAggregateRootId(@JsonProperty("value") String value) {
             this.value = value;
         }
 
@@ -520,47 +596,82 @@ class JpaEventStorePostgresIT {
         public String asTypedString() {
             return TYPE.asString() + ":" + value;
         }
+
+        /**
+         * 读取<code>value</code> 字段。
+         *
+         * @return <code>value</code> 字段
+         */
+        @JsonProperty("value")
+        public String value() {
+            return value;
+        }
+
+        /**
+         * 根据<code>value</code>比较对象的值是否相等。
+         *
+         * <p>只比较运行时类型相同的对象。</p>
+         *
+         * @param obj 用来比较或转换的输入对象
+         * @return 对象满足此实现的相等条件时为真
+         */
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (Objects.isNull(obj) || getClass() != obj.getClass()) {
+                return false;
+            }
+            TestAggregateRootId other = (TestAggregateRootId) obj;
+            return Objects.equals(this.value, other.value);
+        }
+
+        /**
+         * 计算与对象相等条件一致的哈希值。
+         *
+         * @return 由参与相等比较的状态计算出的哈希值
+         */
+        @Override
+        public int hashCode() {
+            int result = 0;
+            result = 31 * result + Objects.hashCode(value);
+            return result;
+        }
+
+        /**
+         * 生成用于调试和日志的对象描述，包含<code>value</code>。
+         *
+         * @return 表示当前对象状态的字符串
+         */
+        @Override
+        public String toString() {
+            return "TestAggregateRootId[value=" + value + "]";
+        }
     }
 
     /**
-     * 业务事件样例：无参构造 + JavaBean 属性（Jackson payload 序列化约定）。
+     * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    public static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
+    static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 
-        /** 保存 <code>fact</code> 对应的 <code>String</code> 数据。 */
-        private String fact;
-
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
-        public OrderCreatedEvent() {
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
+        OrderCreatedEvent() {
             super();
         }
 
         /**
-         * 初始化 <code>OrderCreatedEvent</code> 使用的 <code>fact</code>。
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
          *
-         * @param fact 传入此操作的 <code>String</code> 类型 <code>fact</code>
+         * @param aggregateId 用于定位被测聚合的标识
          */
-        private OrderCreatedEvent(String fact) {
-            super(new EntityIdPath(new TestAggregateRootId("order-1")));
-            this.fact = fact;
-        }
-
-        /**
-         * 读取<code>fact</code> 的当前值。
-         *
-         * @return 返回表达式 <code>fact</code>
-         */
-        public String getFact() {
-            return fact;
-        }
-
-        /**
-         * 执行 <code>set Fact</code> 对应的处理。
-         *
-         * @param fact 传入此操作的 <code>String</code> 类型 <code>fact</code>
-         */
-        public void setFact(String fact) {
-            this.fact = fact;
+        OrderCreatedEvent(TestAggregateRootId aggregateId) {
+            super(new EntityIdPath(aggregateId));
         }
     }
 }

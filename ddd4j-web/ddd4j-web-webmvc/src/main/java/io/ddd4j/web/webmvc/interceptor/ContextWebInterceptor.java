@@ -51,6 +51,7 @@ import java.util.Objects;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ThreadContext
  * @see ContextConstants
+ * @since 2.0.x
  */
 @Slf4j
 public class ContextWebInterceptor implements WebInterceptor {
@@ -70,9 +71,9 @@ public class ContextWebInterceptor implements WebInterceptor {
      *
      * <p>此实现调用 <code>io.ddd4j.kit.lang.StrKit.isNotEmpty(tenantId)</code>。</p>
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 目标处理器
+     * @param handler  目标处理器
      * @return 此实现返回<code>true</code>
      * @throws Exception 当前框架、存储或底层客户端无法完成此操作时
      */
@@ -133,10 +134,10 @@ public class ContextWebInterceptor implements WebInterceptor {
      *
      * <p>此实现调用 <code>ThreadContext.clear()</code>。</p>
      *
-     * @param request HTTP 请求
+     * @param request  HTTP 请求
      * @param response HTTP 响应
-     * @param handler 目标处理器
-     * @param ex 捕获的异常
+     * @param handler  目标处理器
+     * @param ex       捕获的异常
      * @throws Exception 当前框架、存储或底层客户端无法完成此操作时
      */
     @Override
@@ -164,11 +165,11 @@ public class ContextWebInterceptor implements WebInterceptor {
     }
 
     /**
-     * \u4ece\u8bf7\u6c42\u5934\u4e2d\u63d0\u53d6\u503c\uff0c\u652f\u6301\u591a\u4e2a header \u540d\u79f0\uff08\u6309\u4f18\u5148\u7ea7\uff09\u3002
+     * 从请求头中提取值，支持多个 header 名称（按优先级）。
      *
-     * @param request \u5f53\u524d Web \u8bf7\u6c42
-     * @param names \u6309\u987a\u5e8f\u5c1d\u8bd5\u7684\u8bf7\u6c42\u5934\u540d\u79f0
-     * @return \u9996\u4e2a\u53ef\u7528\u7684\u8bf7\u6c42\u5934\u503c
+     * @param request 当前 Web 请求
+     * @param names   按顺序尝试的请求头名称
+     * @return 首个可用的请求头值
      */
     private String extractHeader(HttpServletRequest request, String... names) {
         for (String name : names) {

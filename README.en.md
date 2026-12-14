@@ -100,23 +100,23 @@ ddd4j evolves along **three active lines** in parallel; HEADs always push the sa
 
 ## 4. Maven modules
 
-| Module               | Role                               | Key artifacts                                                                                                                                           |
-|:---------------------|:-----------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ddd4j-bom`          | BOM version manager                | unified version for downstream projects                                                                                                                 |
-| `ddd4j-dependencies` | third-party dependency coordinator | Spring, Jackson, and Reactor for each release line                                                                                                                     |
-| `ddd4j-annotation`   | DDD annotations + API annotations  | `@DomainEntity` `@DomainService` `@ApplicationService` `@DomainRepository`                                                                              |
+| Module               | Role                               | Key artifacts                                                                                                                                                |
+|:---------------------|:-----------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ddd4j-bom`          | BOM version manager                | unified version for downstream projects                                                                                                                      |
+| `ddd4j-dependencies` | third-party dependency coordinator | Spring, Jackson, and Reactor for each release line                                                                                                           |
+| `ddd4j-annotation`   | DDD annotations + API annotations  | `@DomainEntity` `@DomainService` `@ApplicationService` `@DomainRepository`                                                                                   |
 | `ddd4j-core`         | **pure-Java contract layer**       | `AggregateRoot` · `Repository<M,ID>` · `Query<T>` (lambda-rich query) · `Page` · `R` · `DomainEvent` · `EventSourcingRepository` · `SFunction` · `LambdaKit` |
-| `ddd4j-kit`          | toolbox                            | Hutool-style utilities for cache / lang / web                                                                                                           |
-| `ddd4j-ddd-rules`    | DDD architecture rules             | `CleanDDDLayerRules` · `ColaDDDLayerRules` (ArchUnit)                                                                                                   |
-| `ddd4j-data`         | data abstractions                  | three ORM tracks + crypto / data-permission / external-service / logging                                                                                |
-| `ddd4j-mq`           | message-queue abstractions         | `MQBrokerAdapter` SPI + Spring bridge + 12 broker implementations                                                                                       |
-| `ddd4j-web`          | web abstractions                   | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard                                                                        |
-| `ddd4j-auth`         | auth abstractions                  | `Subject` SPI + Sa-Token / Security / Shiro                                                                                                             |
-| `ddd4j-cache`        | cache abstractions                 | cache SPI and implementations                                                                                                                           |
-| `ddd4j-runtime`      | multi-framework runtime binders    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard with shared test support in testkit                                                |
-| `ddd4j-extensions`   | cross-domain extensions            | akka / excel / jackson / license / monitor / pf4j / qlexpress / qrcode / validation / otel                                                              |
-| `ddd4j-parent`       | Maven parent POM                   | build / package / release rules                                                                                                                         |
-| `ddd4j-samples`      | sample applications                | shared Order domain with 28 samples across seven runtimes, covering default DDD, CQRS, Sa-Token, and Shiro                                              |
+| `ddd4j-kit`          | toolbox                            | Hutool-style utilities for cache / lang / web                                                                                                                |
+| `ddd4j-ddd-rules`    | DDD architecture rules             | `CleanDDDLayerRules` · `ColaDDDLayerRules` (ArchUnit)                                                                                                        |
+| `ddd4j-data`         | data abstractions                  | three ORM tracks + crypto / data-permission / external-service / logging                                                                                     |
+| `ddd4j-mq`           | message-queue abstractions         | `MQBrokerAdapter` SPI + Spring bridge + 12 broker implementations                                                                                            |
+| `ddd4j-web`          | web abstractions                   | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard                                                                             |
+| `ddd4j-auth`         | auth abstractions                  | `Subject` SPI + Sa-Token / Security / Shiro                                                                                                                  |
+| `ddd4j-cache`        | cache abstractions                 | cache SPI and implementations                                                                                                                                |
+| `ddd4j-runtime`      | multi-framework runtime binders    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard with shared test support in testkit                                                     |
+| `ddd4j-extensions`   | cross-domain extensions            | akka / excel / jackson / license / monitor / pf4j / qlexpress / qrcode / validation / otel                                                                   |
+| `ddd4j-parent`       | Maven parent POM                   | build / package / release rules                                                                                                                              |
+| `ddd4j-samples`      | sample applications                | shared Order domain with 28 samples across seven runtimes, covering default DDD, CQRS, Sa-Token, and Shiro                                                   |
 
 ## 5. Multi-runtime binding
 
@@ -136,7 +136,8 @@ directly. See the [sample guide](ddd4j-samples/README.md) for each framework.
 
 ## 6. ArchUnit boundary enforcement
 
-CI tests enforce the core boundaries below. The catalog sample also applies the COLA dependency rules to its compiled business classes and tests that a reversed dependency is rejected.
+CI tests enforce the core boundaries below. The catalog sample also applies the COLA dependency rules to its compiled
+business classes and tests that a reversed dependency is rejected.
 
 | Rule                             | Description                                                        |
 |:---------------------------------|:-------------------------------------------------------------------|
@@ -197,13 +198,20 @@ CI tests enforce the core boundaries below. The catalog sample also applies the 
 
 ### 7.2 Run the catalog and trade example
 
-Use the [sample run instructions](ddd4j-samples/README.md#启动默认订单示例) to select a runtime and configure a dedicated MySQL database. Startup initializes the four business tables. The documented HTTP check covers product registration, order placement, payment validation, fulfillment, and tenant isolation.
+Use the [sample run instructions](ddd4j-samples/README.md#启动默认订单示例) to select a runtime and configure a
+dedicated MySQL database. Startup initializes the four business tables. The documented HTTP check covers product
+registration, order placement, payment validation, fulfillment, and tenant isolation.
 
-Start with an application service and explicit domain repositories. Add command routing through the runtime's `CommandBus` and `CommandExecutor` when needed. Commands return `R<T>`. A plain input object is enough for `QueryHandler` and `QueryBus`.
+Start with an application service and explicit domain repositories. Add command routing through the runtime's
+`CommandBus` and `CommandExecutor` when needed. Commands return `R<T>`. A plain input object is enough for
+`QueryHandler` and `QueryBus`.
 
 ### 7.3 Select persistence capabilities
 
-`Repository<M, ID>` requires `findById` and `save`. Concrete adapters define support for paging, batch operations, and conditional writes. Use the persistence `Query<M>` DSL when the application needs dynamic conditions. Use `EventStore` and `EventSourcingRepository` for event replay. Declare Reactor explicitly when using `AsyncEventStore` or reactive projection APIs. The R2DBC adapter already declares it.
+`Repository<M, ID>` requires `findById` and `save`. Concrete adapters define support for paging, batch operations, and
+conditional writes. Use the persistence `Query<M>` DSL when the application needs dynamic conditions. Use `EventStore`
+and `EventSourcingRepository` for event replay. Declare Reactor explicitly when using `AsyncEventStore` or reactive
+projection APIs. The R2DBC adapter already declares it.
 
 ## 8. Recommended project layout (COLA V5)
 

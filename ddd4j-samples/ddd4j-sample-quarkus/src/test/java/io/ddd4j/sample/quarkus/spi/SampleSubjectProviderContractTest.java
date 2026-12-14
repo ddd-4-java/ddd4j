@@ -24,10 +24,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 三线共同的示例认证主体权限契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SampleSubjectProviderContractTest {
 
-    /** \u9a8c\u8bc1<code>principal</code>\u975e\u7a7a\uff0c<code>principal.getPerms().contains("order:refund")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>principal</code>非空，<code>principal.getPerms().contains("order:refund")</code>为真。
+     */
     @Test
     void createsMutablePrincipalPermissions() {
         SampleSubjectProvider provider = new SampleSubjectProvider();

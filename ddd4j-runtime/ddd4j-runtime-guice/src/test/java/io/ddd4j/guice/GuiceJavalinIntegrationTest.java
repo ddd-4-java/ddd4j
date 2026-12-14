@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 真实 Javalin HTTP 到 Guice 命令路由；事务由执行器拥有。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GuiceJavalinIntegrationTest {
     /**
@@ -74,6 +77,9 @@ class GuiceJavalinIntegrationTest {
 
     /**
      * 事务测试命令，不改变总线事务边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TxCommand implements Command {
         /**
@@ -93,6 +99,9 @@ class GuiceJavalinIntegrationTest {
 
     /**
      * 模拟应用既有事务拥有者，失败 R 和异常均由执行器回滚。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TxExecutor implements CommandExecutor<TxCommand> {
         /**

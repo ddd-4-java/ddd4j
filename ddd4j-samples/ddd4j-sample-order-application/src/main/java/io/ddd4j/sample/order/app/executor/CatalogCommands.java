@@ -16,6 +16,9 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 商品建档和下单的应用执行器，供各框架命令总线注册。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RequiredArgsConstructor
 public final class CatalogCommands implements CommandExecutor<Command> {

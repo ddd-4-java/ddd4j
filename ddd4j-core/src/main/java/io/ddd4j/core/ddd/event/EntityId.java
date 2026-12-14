@@ -12,30 +12,37 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.core.ddd.event;
 
 import java.io.Serializable;
 
 /**
  * 领域实体标识的最小契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface EntityId extends Serializable {
+
     /**
-     * \u8fd4\u56de\u5b9e\u4f53\u7c7b\u578b\u3002
-     * @return \u5b9e\u4f53\u7c7b\u578b
+     * 返回实体类型。
+     *
+     * @return 实体类型
      */
     EntityType getType();
 
     /**
-     * \u8fd4\u56de\u4e0d\u5305\u542b\u7c7b\u578b\u524d\u7f00\u7684\u6807\u8bc6\u503c\u3002
-     * @return \u6807\u8bc6\u503c
+     * 返回不包含类型前缀的标识值。
+     *
+     * @return 标识值
      */
     String asString();
 
     /**
-     * \u8fd4\u56de\u5305\u542b\u7c7b\u578b\u524d\u7f00\u7684\u7a33\u5b9a\u6807\u8bc6\u503c\u3002
-     * @return \u7c7b\u578b\u5316\u6807\u8bc6\u503c
+     * 返回包含类型前缀的稳定标识值。
+     *
+     * @return 类型化标识值
      */
     String asTypedString();
+
 }

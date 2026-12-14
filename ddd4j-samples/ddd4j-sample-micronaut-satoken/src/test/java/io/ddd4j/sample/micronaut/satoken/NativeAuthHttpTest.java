@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 原生 HTTP/会话/订单验证；观测器只读线程状态，绝不清理所测状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 @Slf4j
@@ -105,12 +108,12 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>SampleHttpTransport.request()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param url \u72ec\u7acb\u6d4b\u8bd5\u670d\u52a1\u63a5\u6536\u8bf7\u6c42\u7684 URL
-     * @param tenantId \u6d4b\u8bd5\u6570\u636e\u6240\u5c5e\u7684\u79df\u6237\u6807\u8bc6
-     * @param headers \u5f53\u524d\u6d4b\u8bd5\u8bf7\u6c42\u643a\u5e26\u7684\u5934\u5b57\u6bb5
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>SampleHttpTransport.request(url, "GET", requestHeaders, ImmutableMap.of(), null)</code>
-     * @throws java.io.IOException \u8bfb\u53d6\u6216\u5199\u5165\u6d4b\u8bd5\u6570\u636e\u65f6\u53d1\u751f I/O \u9519\u8bef
+     * 通过 <code>SampleHttpTransport.request()</code> 取得当前测试需要的结果。
+     * @param url 独立测试服务接收请求的 URL
+     * @param tenantId 测试数据所属的租户标识
+     * @param headers 当前测试请求携带的头字段
+     * @return 当前测试使用的结果，取自 <code>SampleHttpTransport.request(url, "GET", requestHeaders, ImmutableMap.of(), null)</code>
+     * @throws java.io.IOException 读取或写入测试数据时发生 I/O 错误
      */
     private static SampleHttpTransport.Response readOrder(String url, String tenantId, Map<String, String> headers)
             throws java.io.IOException {
@@ -226,8 +229,8 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>driver.authenticatedPrincipal(writerToken)</code> \u7b49\u4e8e <code>"alice"</code>\uff0c<code>driver.authenticatedPrincipal(token)</code> \u7b49\u4e8e <code>"reader"</code>\uff0c<code>readOrder(url, driver.tenantId, ImmutableMap.of("Cookie", tokenName + "=" + token)).statusCode()</code> \u7b49\u4e8e <code>401</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>driver.authenticatedPrincipal(writerToken)</code> 等于 <code>"alice"</code>，<code>driver.authenticatedPrincipal(token)</code> 等于 <code>"reader"</code>，<code>readOrder(url, driver.tenantId, ImmutableMap.of("Cookie", tokenName + "=" + token)).statusCode()</code> 等于 <code>401</code>。
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void bearerSchemeCaseDoesNotChangeOrderAuthorization() throws Exception {
@@ -328,6 +331,9 @@ class NativeAuthHttpTest {
 
     /**
      * 将 <code>base</code>、<code>client</code>、<code>tenantId</code>、<code>token</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class Driver {
         /**
@@ -487,6 +493,9 @@ class NativeAuthHttpTest {
 
     /**
      * 提供 <code>observe()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Singleton
     @InterceptorBean(NativeAuthenticated.class)
@@ -529,6 +538,9 @@ class NativeAuthHttpTest {
 
     /**
      * 提供 <code>observe()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Singleton
     @InterceptorBean(NativeAuthenticated.class)

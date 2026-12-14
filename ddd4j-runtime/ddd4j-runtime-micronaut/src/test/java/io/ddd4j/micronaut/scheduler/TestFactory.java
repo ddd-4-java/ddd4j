@@ -17,8 +17,8 @@ package io.ddd4j.micronaut.scheduler;
 import io.ddd4j.core.cqrs.readmodel.*;
 import io.micronaut.context.annotation.Factory;
 import io.micronaut.context.annotation.Requires;
-import org.mockito.Mockito;
 import jakarta.inject.Singleton;
+import org.mockito.Mockito;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -86,7 +86,7 @@ class TestFactory {
      * 按 <code>projection Runner</code> 的契约计算并返回结果。
      *
      * @param service 传入此操作的 <code>ProjectionService</code> 类型 <code>service</code>
-     * @param reader 传入此操作的 <code>EventChunkReader&lt;Object&gt;</code> 类型 <code>reader</code>
+     * @param reader  传入此操作的 <code>EventChunkReader&lt;Object&gt;</code> 类型 <code>reader</code>
      * @return 当前操作得到的 <code>ProjectionRunner&lt;Object&gt;</code> 结果
      */
     @Singleton
@@ -105,12 +105,21 @@ class TestFactory {
         return new ProjectionViewStub("test-view", "0/5 * * * * *");
     }
 
-    /** 为测试场景提供 <code>ProjectionView</code> 的实现。 */
+    /**
+     * 为测试场景提供 <code>ProjectionView</code> 的实现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static class ProjectionViewStub implements ProjectionView<Object> {
 
-        /** 保存 <code>name</code> 对应的 <code>String</code> 数据。 */
+        /**
+         * 保存 <code>name</code> 对应的 <code>String</code> 数据。
+         */
         private final String name;
-        /** 控制投影任务执行时点的 Cron 表达式。 */
+        /**
+         * 控制投影任务执行时点的 Cron 表达式。
+         */
         private final String cron;
 
         /**

@@ -4,10 +4,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
-/** \u901a\u8fc7 <code>client.sendMarkdown()</code> \u9a8c\u8bc1 <code>WeComFailureContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>client.sendMarkdown()</code> 验证 <code>WeComFailureContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class WeComFailureContractTest {
 
-    /** \u9a8c\u8bc1<code>client.sendMarkdown("alert")</code> \u6b63\u5e38\u8fd4\u56de\u3002 */
+    /**
+     * 验证<code>client.sendMarkdown("alert")</code> 正常返回。
+     */
     @Test
     void invalidWebhookAddressDoesNotEscapeAlertSender() {
         WeComClient client = new WeComClient("key", "%%%invalid-uri");

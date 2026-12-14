@@ -32,13 +32,14 @@ import java.nio.charset.StandardCharsets;
  * <p>本类只暴露 {@link #send(String)} —— 由 {@link FeishuRobotSender} 构造符合飞书协议的 message 后回调。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### DDD4j-MONITOR : FeishuClient ###")
 public class FeishuClient {
 
     /**
      * 飞书默认 webhook 基础地址（占位。实际每个机器人 webhook URL 不同，
-     * 由 {@code FeishuProperties#getWebhookUrl()} 注入）。
+     * 由 {@code FeishuProperties.getWebhookUrl()} 注入）。
      */
     public static final String DEFAULT_BASE_URL = "https://open.feishu.cn/open-apis/bot/v2/hook/";
 
@@ -63,6 +64,8 @@ public class FeishuClient {
     }
 
     /**
+     * 获取配置的 webhook 完整 URL。
+     *
      * @return 配置的 webhook 完整 URL
      */
     public String webhookUrl() {
@@ -70,6 +73,8 @@ public class FeishuClient {
     }
 
     /**
+     * 获取配置的加签密钥。
+     *
      * @return 配置的加签密钥（无则为空字符串）
      */
     public String secret() {
@@ -102,10 +107,10 @@ public class FeishuClient {
     }
 
     /**
-     * \u62fc\u63a5\u5b8c\u6574 URL\uff1a\u82e5\u8bbe\u7f6e\u4e86\u7b7e\u540d\u5bc6\u94a5\uff0c\u5219\u8ffd\u52a0 query\uff1b\u5426\u5219\u539f\u6837\u8fd4\u56de\u3002
+     * 拼接完整 URL：若设置了签名密钥，则追加 query；否则原样返回。
      *
-     * @return \u8865\u5145\u7b7e\u540d\u67e5\u8be2\u53c2\u6570\u540e\u7684\u8bf7\u6c42 URL
-     * @throws Exception Webhook \u7b7e\u540d\u8ba1\u7b97\u5931\u8d25
+     * @return 补充签名查询参数后的请求 URL
+     * @throws Exception Webhook 签名计算失败
      */
     private String buildUrl() throws Exception {
         if (StrKit.isEmpty(secret)) {

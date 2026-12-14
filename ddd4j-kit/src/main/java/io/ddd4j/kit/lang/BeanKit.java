@@ -35,6 +35,7 @@ import java.util.*;
  * 模块不再强依赖 Spring。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class BeanKit {

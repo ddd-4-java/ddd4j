@@ -34,28 +34,36 @@ import java.util.*;
  * Resource 层只做 HTTP 适配。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class RbacService {
 
-    /** \u8bfb\u53d6\u548c\u4fdd\u5b58\u7528\u6237\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取和保存用户的仓储。
+     */
     @Inject
     InMemoryUserRepository userRepository;
 
-    /** \u8bfb\u53d6\u548c\u4fdd\u5b58\u89d2\u8272\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 读取和保存角色的仓储。
+     */
     @Inject
     InMemoryRoleRepository roleRepository;
 
-    /** \u67e5\u8be2\u548c\u7ef4\u62a4\u6743\u9650\u5b9a\u4e49\u7684\u4ed3\u50a8\u3002 */
+    /**
+     * 查询和维护权限定义的仓储。
+     */
     @Inject
     InMemoryPermissionRepository permissionRepository;
 
     // ============ 认证 ============
 
     /**
-     * \u7528\u8bca\u65ad\u539f\u56e0\u6784\u9020\u5f53\u524d\u793a\u4f8b\u7684\u8bbf\u95ee\u62d2\u7edd\u7ed3\u679c\u3002
-     * @param reason \u7528\u4e8e\u54cd\u5e94\u62d2\u7edd\u539f\u56e0\u7684\u8bf4\u660e
-     * @return \u62d2\u7edd\u5f53\u524d\u8bf7\u6c42\u65f6\u8fd4\u56de\u7684\u4e1a\u52a1\u6216 HTTP \u9519\u8bef
+     * 用诊断原因构造当前示例的访问拒绝结果。
+     *
+     * @param reason 用于响应拒绝原因的说明
+     * @return 拒绝当前请求时返回的业务或 HTTP 错误
      */
     private static WebApplicationException forbidden(String reason) {
         return new WebApplicationException(Response.status(Response.Status.FORBIDDEN)
@@ -414,9 +422,10 @@ public class RbacService {
     }
 
     /**
-     * \u6839\u636e\u89d2\u8272\u7f16\u7801\u67e5\u627e\u89d2\u8272\u5e76\u6784\u9020\u8ba4\u8bc1\u4e3b\u4f53\u6240\u9700\u7684\u89d2\u8272\u4fe1\u606f\u3002
-     * @param roleCodes \u5f53\u524d\u8d26\u53f7\u62e5\u6709\u7684\u89d2\u8272\u7f16\u7801\u96c6\u5408
-     * @return \u7528\u4e8e\u6743\u9650\u8ba1\u7b97\u7684\u89d2\u8272\u4fe1\u606f\u5217\u8868
+     * 根据角色编码查找角色并构造认证主体所需的角色信息。
+     *
+     * @param roleCodes 当前账号拥有的角色编码集合
+     * @return 用于权限计算的角色信息列表
      */
     private List<AuthPrincipal.RolePair> buildRolePairs(Set<String> roleCodes) {
         if (CollKit.isEmpty(roleCodes)) {
@@ -437,9 +446,10 @@ public class RbacService {
     // ============ Shiro 鉴权封装（手工调用，等价于 Sa-Token 注解） ============
 
     /**
-     * \u67e5\u627e\u5df2\u6709\u89d2\u8272\u5e76\u5408\u5e76\u89d2\u8272\u5173\u8054\u7684\u6743\u9650\u7f16\u7801\u3002
-     * @param roleCodes \u5f53\u524d\u8d26\u53f7\u62e5\u6709\u7684\u89d2\u8272\u7f16\u7801\u96c6\u5408
-     * @return \u53bb\u91cd\u540e\u7684\u6743\u9650\u7f16\u7801\u96c6\u5408
+     * 查找已有角色并合并角色关联的权限编码。
+     *
+     * @param roleCodes 当前账号拥有的角色编码集合
+     * @return 去重后的权限编码集合
      */
     private Set<String> aggregatePermissions(Set<String> roleCodes) {
         if (CollKit.isEmpty(roleCodes)) {

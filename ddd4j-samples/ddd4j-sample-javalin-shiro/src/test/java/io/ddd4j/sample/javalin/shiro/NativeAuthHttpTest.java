@@ -43,6 +43,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 实际 main/start 装配、原生认证和共享订单 HTTP 验收。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeAuthHttpTest {
@@ -328,7 +331,7 @@ class NativeAuthHttpTest {
         }
     }
 
-    /** \u9a8c\u8bc1<code>paid.path("orderState").asText()</code> \u7b49\u4e8e <code>"CONFIRMED"</code>\uff0c<code>driver.request("GET", ORDERS + id, null, ImmutableMap.of()).path("paidAmountCent").asLong()</code> \u7b49\u4e8e <code>1000</code>\uff0c<code>anonymous.create("NOAUTH", ImmutableMap.of())</code> \u629b\u51fa <code>SecurityException.class</code>\u3002 */
+    /** 验证<code>paid.path("orderState").asText()</code> 等于 <code>"CONFIRMED"</code>，<code>driver.request("GET", ORDERS + id, null, ImmutableMap.of()).path("paidAmountCent").asLong()</code> 等于 <code>1000</code>，<code>anonymous.create("NOAUTH", ImmutableMap.of())</code> 抛出 <code>SecurityException.class</code>。 */
     @Test
     void originalOrderRoutesUseSharedOrderAndMutateBusiness() {
         try (io.ddd4j.sample.javalin.shiro.JavalinShiroApplication.Application application = start(0)) {
@@ -502,6 +505,9 @@ class NativeAuthHttpTest {
 
     /**
      * 将 <code>json</code>、<code>base</code>、<code>credentials</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Driver {
         /**

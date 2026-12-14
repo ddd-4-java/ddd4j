@@ -22,10 +22,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Dropwizard 生命周期和就绪状态的运行时契约。 */
+/**
+ * Dropwizard 生命周期和就绪状态的运行时契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jDropwizardRuntimeTest extends AbstractRuntimeContractTest {
 
-    /** \u9a8c\u8bc1<code>runtime.readiness().contributors().isEmpty()</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>runtime.readiness().contributors().isEmpty()</code>为真。
+     */
     @Test
     void defaultConstructorStartsWithNoReadinessContributors() {
         RuntimeFixtures fixtures = new RuntimeFixtures();

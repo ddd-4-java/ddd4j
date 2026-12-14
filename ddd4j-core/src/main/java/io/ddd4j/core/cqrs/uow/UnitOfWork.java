@@ -27,7 +27,7 @@ import java.util.function.Supplier;
  *
  * <p>对应规格：{@code complete-cqrs-es-base-capabilities/unit-of-work}。
  *
- * <h3>边界语义</h3>
+ * <h2>边界语义</h2>
  * <ul>
  *   <li><b>提交生效</b>：{@link #commit()} 执行已注册的提交回调，状态到达 {@code COMMITTED}</li>
  *   <li><b>失败回滚 + 异常传播</b>：{@link #execute(Supplier)} 模板内工作抛出异常时执行回滚
@@ -37,7 +37,8 @@ import java.util.function.Supplier;
  * </ul>
  *
  * <p>本类只承载边界与回调语义，不绑定具体事务资源（JPA/JDBC 资源登记交运行时容器适配）。
- * 实例一次性使用，实现 {@link AutoCloseable} 以支持 try-with-resources（未提交边界自动回滚）。
+ * 实例一次性使用；每次 {@link #begin()} 返回独立边界，嵌套调用不会自动共享或联动状态。
+ * 实现 {@link AutoCloseable} 以支持 try-with-resources（未提交边界自动回滚）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
@@ -45,14 +46,22 @@ import java.util.function.Supplier;
 @Slf4j
 public final class UnitOfWork implements AutoCloseable {
 
-    /** \u5de5\u4f5c\u5355\u5143\u63d0\u4ea4\u65f6\u6309\u6ce8\u518c\u987a\u5e8f\u6267\u884c\u7684\u56de\u8c03\u3002 */
+    /**
+     * 工作单元提交时按注册顺序执行的回调。
+     */
     private final List<Runnable> commitActions = new ArrayList<>();
-    /** \u5de5\u4f5c\u5355\u5143\u56de\u6eda\u65f6\u6267\u884c\u7684\u56de\u8c03\u3002 */
+    /**
+     * 工作单元回滚时执行的回调。
+     */
     private final List<Runnable> rollbackActions = new ArrayList<>();
-    /** \u5f53\u524d\u5de5\u4f5c\u5355\u5143\u6240\u5904\u7684\u4e8b\u52a1\u9636\u6bb5\u3002 */
+    /**
+     * 当前工作单元所处的事务阶段。
+     */
     private State state = State.ACTIVE;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>UnitOfWork</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>UnitOfWork</code> 实例。
+     */
     private UnitOfWork() {
     }
 
@@ -150,7 +159,7 @@ public final class UnitOfWork implements AutoCloseable {
     }
 
     /**
-     * 失败路径回滚：逐个执行回滚回调，失败被记录降级，确保原始失败原样传播。
+     * 失败路径回滚：回滚回调失败被记录降级，确保原始失败原样传播。
      *
      * @param failure 触发回滚的原始失败
      */
@@ -169,8 +178,9 @@ public final class UnitOfWork implements AutoCloseable {
     }
 
     /**
-     * \u6309\u5217\u8868\u987a\u5e8f\u8fd0\u884c\u56de\u8c03\u5e76\u8bb0\u5f55\u5931\u8d25\uff0c\u540e\u7eed\u56de\u8c03\u4ecd\u7ee7\u7eed\u6267\u884c\u3002
-     * @param actions \u5df2\u767b\u8bb0\u7684\u4e8b\u52a1\u5b8c\u6210\u56de\u8c03\u5217\u8868
+     * 按列表顺序运行回调并记录失败，后续回调仍继续执行。
+     *
+     * @param actions 已登记的事务完成回调列表
      */
     private void runActions(List<Runnable> actions) {
         for (Runnable action : actions) {
@@ -184,8 +194,9 @@ public final class UnitOfWork implements AutoCloseable {
     }
 
     /**
-     * \u53ea\u5141\u8bb8\u5c1a\u672a\u5b8c\u6210\u7684\u5de5\u4f5c\u5355\u5143\u767b\u8bb0\u6216\u7ec8\u7ed3\u64cd\u4f5c\u3002
-     * @throws IllegalStateException \u5de5\u4f5c\u5355\u5143\u5df2\u7ecf\u7ec8\u6b62
+     * 只允许尚未完成的工作单元登记或终结操作。
+     *
+     * @throws IllegalStateException 工作单元已经终止
      */
     private void requireActive() {
         if (state != State.ACTIVE) {
@@ -195,6 +206,9 @@ public final class UnitOfWork implements AutoCloseable {
 
     /**
      * 工作单元状态机：{@code ACTIVE} → {@code COMMITTED}／{@code ROLLED_BACK}（终态）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     public enum State {
         /**

@@ -26,7 +26,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * ddd4j-runtime-quarkus 模块独立性自检：Quarkus 适配器的依赖面锁定（ADR-0004）。
  *
  * <p>本模块是 CQRS 命令侧 SPI 在 Quarkus 运行时的装配适配器，允许依赖 Quarkus
- * ／ArC 与 Javax API（CDI），但不得：
+ * ／ArC 与 Jakarta API（CDI），但不得：
  * <ul>
  *   <li>引入 Spring（Spring 系运行时适配归 ddd4j-runtime-spring——注意两边
  *       {@code @Transactional}／{@code @ActivateRequestContext} 语义不同包，
@@ -45,8 +45,8 @@ class CqrsQuarkusModuleIndependenceTest {
 
     /**
      * Quarkus 适配器依赖允许清单：仅 JDK（java..）、io.ddd4j 家族模块
-     * （命令契约与路由来自 ddd4j-core）、Javax API
-     * （javax..，CDI 上下文／注入）与 Quarkus 全家桶（io.quarkus..，ArC）。
+     * （命令契约与路由来自 ddd4j-core）、Jakarta API
+     * （jakarta..，CDI 上下文／注入）与 Quarkus 全家桶（io.quarkus..，ArC）。
      */
     @ArchTest
     static final ArchRule cqrs_quarkus_deps_allowlist =
@@ -69,7 +69,7 @@ class CqrsQuarkusModuleIndependenceTest {
                     .should().dependOnClassesThat().resideInAPackage("org.springframework..");
 
     /**
-     * Quarkus 适配器不得依赖 Javax Persistence（JPA／Panache 持久化实现归
+     * Quarkus 适配器不得依赖 Jakarta Persistence（JPA／Panache 持久化实现归
      * ddd4j-data-jpa／-event-store-panache 模块；本模块只做命令分发装配，
      * 禁止反向引）。
      */

@@ -22,6 +22,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>SubjectKit.register()</code>、<code>scope.start()</code>、<code>scope.close()</code> 验证 <code>SubjectKitRegistrationScope</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SubjectKitRegistrationScopeTest {
 
@@ -96,6 +99,9 @@ class SubjectKitRegistrationScopeTest {
 
     /**
      * 提供受用例控制的认证主体，便于验证授权路径。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class EqualProvider implements SubjectProvider {
         /**

@@ -27,15 +27,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 类型说明。
+ *
  * @author ddd4j
  * @since 1.0.x
  */
 class IdempotencyGuardTest {
 
-    /** \u6d4b\u8bd5\u7f13\u5b58\u6216\u79df\u7ea6\u4f7f\u7528\u7684\u4fdd\u7559\u65f6\u957f\u3002 */
+    /**
+     * 测试缓存或租约使用的保留时长。
+     */
     private static final Duration TTL = Duration.ofMinutes(5);
 
-    /** \u9a8c\u8bc1<code>lease.isPresent()</code>\u4e3a\u771f\uff0c<code>lease.get().key()</code> \u7b49\u4e8e <code>"order-1"</code>\uff0c<code>lease.get().ttl()</code> \u7b49\u4e8e <code>TTL</code>\u3002 */
+    /**
+     * 验证<code>lease.isPresent()</code>为真，<code>lease.get().key()</code> 等于 <code>"order-1"</code>，<code>lease.get().ttl()</code> 等于 <code>TTL</code>。
+     */
     @Test
     void acquireLeaseReturnsLeaseWhenAcquired() {
         RecordingGuard guard = new RecordingGuard(true);
@@ -48,14 +53,18 @@ class IdempotencyGuardTest {
         assertEquals(TTL, lease.get().ttl());
     }
 
-    /** \u9a8c\u8bc1<code>guard.acquireLease("order-1", TTL).isPresent()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>guard.acquireLease("order-1", TTL).isPresent()</code>为假。
+     */
     @Test
     void acquireLeaseReturnsEmptyWhenNotAcquired() {
         RecordingGuard guard = new RecordingGuard(false);
         assertFalse(guard.acquireLease("order-1", TTL).isPresent());
     }
 
-    /** \u9a8c\u8bc1<code>guard.completedKey</code> \u7b49\u4e8e <code>"order-1"</code>\u3002 */
+    /**
+     * 验证<code>guard.completedKey</code> 等于 <code>"order-1"</code>。
+     */
     @Test
     void completeByLeaseDelegatesToKey() {
         RecordingGuard guard = new RecordingGuard(true);
@@ -66,7 +75,9 @@ class IdempotencyGuardTest {
         assertEquals("order-1", guard.completedKey);
     }
 
-    /** \u9a8c\u8bc1<code>guard.releasedKey</code> \u7b49\u4e8e <code>"order-1"</code>\u3002 */
+    /**
+     * 验证<code>guard.releasedKey</code> 等于 <code>"order-1"</code>。
+     */
     @Test
     void releaseByLeaseDelegatesToKey() {
         RecordingGuard guard = new RecordingGuard(true);
@@ -79,19 +90,29 @@ class IdempotencyGuardTest {
 
     /**
      * 记录完成与释放调用的桩实现，便于断言租约到按键操作的委托行为。
+     *
+     * @author ddd4j
+     * @since 1.0.x
      */
     private static final class RecordingGuard implements IdempotencyGuard {
 
-        /** \u8bb0\u5f55\u53d7\u6d4b\u64cd\u4f5c\u662f\u5426\u6210\u529f\u83b7\u53d6\u4e86\u5f53\u524d\u8d44\u6e90\u3002 */
+        /**
+         * 记录受测操作是否成功获取了当前资源。
+         */
         private final boolean acquired;
-        /** \u6700\u8fd1\u4e00\u4e2a\u5b8c\u6210\u5904\u7406\u7684\u4e1a\u52a1\u6216\u5e42\u7b49\u8bb0\u5f55\u952e\u3002 */
+        /**
+         * 最近一个完成处理的业务或幂等记录键。
+         */
         private String completedKey;
-        /** \u6d4b\u8bd5\u89c2\u5bdf\u5230\u9000\u51fa\u65f6\u5df2\u91ca\u653e\u7684\u5e42\u7b49\u952e\u3002 */
+        /**
+         * 测试观察到退出时已释放的幂等键。
+         */
         private String releasedKey;
 
         /**
-         * \u8bbe\u7f6e <code>acquired</code>\uff0c\u7528\u4e8e\u6784\u9020 <code>RecordingGuard</code> \u6d4b\u8bd5\u5b9e\u4f8b\u3002
-         * @param acquired \u7528\u4e8e\u521d\u59cb\u5316 <code>RecordingGuard</code> \u7684 <code>boolean</code> \u503c
+         * 设置 <code>acquired</code>，用于构造 <code>RecordingGuard</code> 测试实例。
+         *
+         * @param acquired 用于初始化 <code>RecordingGuard</code> 的 <code>boolean</code> 值
          */
         private RecordingGuard(boolean acquired) {
             this.acquired = acquired;
@@ -99,6 +120,7 @@ class IdempotencyGuardTest {
 
         /**
          * acquire() 方法。
+         *
          * @param key 幂等键。
          * @param ttl 锁的有效期。
          * @return 判断结果。
@@ -110,6 +132,7 @@ class IdempotencyGuardTest {
 
         /**
          * complete() 方法。
+         *
          * @param key 幂等键。
          */
         @Override
@@ -119,6 +142,7 @@ class IdempotencyGuardTest {
 
         /**
          * release() 方法。
+         *
          * @param key 幂等键。
          */
         @Override

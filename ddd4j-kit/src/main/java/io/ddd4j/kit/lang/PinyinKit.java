@@ -25,11 +25,14 @@ import net.sourceforge.pinyin4j.format.exception.BadHanyuPinyinOutputFormatCombi
  * 拼音工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### BASE-KIT : PinyinKit ###")
 @UtilityClass
 public class PinyinKit {
-    /** \u5f53\u524d\u8f6c\u6362\u64cd\u4f5c\u4f7f\u7528\u7684\u6c49\u8bed\u62fc\u97f3\u8f93\u51fa\u683c\u5f0f\u3002 */
+    /**
+     * 当前转换操作使用的汉语拼音输出格式。
+     */
     HanyuPinyinOutputFormat format = new HanyuPinyinOutputFormat();
 
     static {
@@ -37,9 +40,10 @@ public class PinyinKit {
     }
 
     /**
-     * \u5c06\u6c49\u5b57\u8f6c\u6362\u4e3a\u62fc\u97f3\u3002
-     * @param hanyu \u5f85\u8f6c\u6362\u7684\u6c49\u5b57
-     * @return \u62fc\u97f3\u5b57\u7b26\u4e32
+     * 将汉字转换为拼音。
+     *
+     * @param hanyu 待转换的汉字
+     * @return 拼音字符串
      */
     public String toPinyin(String hanyu) {
         try {
@@ -52,9 +56,10 @@ public class PinyinKit {
 
 
     /**
-     * \u5c06\u6c49\u5b57\u8f6c\u6362\u4e3a\u5927\u5199\u62fc\u97f3\u3002
-     * @param hanyu \u5f85\u8f6c\u6362\u7684\u6c49\u5b57
-     * @return \u5927\u5199\u62fc\u97f3\u5b57\u7b26\u4e32
+     * 将汉字转换为大写拼音。
+     *
+     * @param hanyu 待转换的汉字
+     * @return 大写拼音字符串
      */
     public String toPINYIN(String hanyu) {
         try {

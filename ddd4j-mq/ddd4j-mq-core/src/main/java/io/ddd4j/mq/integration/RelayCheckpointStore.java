@@ -22,6 +22,9 @@ package io.ddd4j.mq.integration;
  *
  * <p>实现必须把值持久化到进程外存储；多实例并发运行同一 Relay 的互斥或条件写不在本端口承诺内，
  * 需要由实现或部署方通过租约等方式保证同一时刻只有一个活跃实例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface RelayCheckpointStore {
 

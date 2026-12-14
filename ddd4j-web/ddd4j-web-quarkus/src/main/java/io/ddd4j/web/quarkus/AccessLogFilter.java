@@ -33,6 +33,7 @@ import java.io.IOException;
  * </p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @Slf4j(topic = "access")

@@ -84,9 +84,14 @@ import java.util.*;
 @SuppressWarnings({"unchecked", "rawtypes"})
 public abstract class Query<M extends AggregateRoot<?>> implements Serializable {
 
-    /** 保持 2.0.x 既有查询对象的 Java 序列化兼容性。 */
+    /**
+     * 保持 2.0.x 既有查询对象的 Java 序列化兼容性。
+     */
     private static final long serialVersionUID = -6769426760371971293L;
 
+    /**
+     * 从查询泛型解析并按查询类缓存的领域模型类型。
+     */
     private static final ClassValue<Class<?>> MODEL_TYPES = new ClassValue<Class<?>>() {
         @Override
         protected Class<?> computeValue(@NonNull Class<?> type) {
@@ -152,19 +157,25 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
     @JsonIgnore
     private boolean ignoreTenantId = false;
 
-    /** 仅用于 map 和 maps 的领域统计项。 */
+    /**
+     * 仅用于 map 和 maps 的领域统计项。
+     */
     @JsonIgnore
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
     private transient List<QueryProjection> projections;
 
-    /** 业务指定的备选条件，同名字段优先于关键词条件。 */
+    /**
+     * 业务指定的备选条件，同名字段优先于关键词条件。
+     */
     @JsonIgnore
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
     private transient Map<String, LambdaCondition> alternatives;
 
-    /** 当前一次关键词查询生成的备选条件。 */
+    /**
+     * 当前一次关键词查询生成的备选条件。
+     */
     @JsonIgnore
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
@@ -172,16 +183,17 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 按已有查询快照构造，保留原完整构造器的参数与顺序。
-     * @param current 页码
-     * @param size 每页大小
-     * @param having 分组过滤
-     * @param fills 关联请求
-     * @param conditions 过滤条件
+     *
+     * @param current           页码
+     * @param size              每页大小
+     * @param having            分组过滤
+     * @param fills             关联请求
+     * @param conditions        过滤条件
      * @param orderByConditions 排序条件
-     * @param setOperations 更新字段
-     * @param selectColumns 投影字段
-     * @param groupByColumns 分组字段
-     * @param ignoreTenantId 是否在已授权的范围忽略租户
+     * @param setOperations     更新字段
+     * @param selectColumns     投影字段
+     * @param groupByColumns    分组字段
+     * @param ignoreTenantId    是否在已授权的范围忽略租户
      */
     public Query(long current, long size, String having, String fills, List<LambdaCondition> conditions,
                  List<LambdaCondition> orderByConditions, List<LambdaCondition> setOperations,
@@ -200,8 +212,9 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 以同一个值匹配多个领域属性。字段可带 Like、In 等后缀，重复调用替换上一次关键词。
-     * @param <Q> 查询类型
-     * @param fields 逗号分隔的领域字段，例如 cityLike,serviceCityLike
+     *
+     * @param <Q>     查询类型
+     * @param fields  逗号分隔的领域字段，例如 cityLike,serviceCityLike
      * @param keyword 公共匹配值，null 表示清除关键词
      * @return 当前查询
      */
@@ -218,7 +231,8 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 将成对的领域字段和值设为一组备选项。例如 ors("cateId", id, "cateId2In", ids)。
-     * @param <Q> 查询类型
+     *
+     * @param <Q>   查询类型
      * @param pairs 字段名和值交替排列
      * @return 当前查询
      */
@@ -240,6 +254,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 替换当前备选条件。由业务代码构造，HTTP 入口仍需独立校验允许的字段。
+     *
      * @param values 领域属性及值，空映射清除备选条件
      */
     @JsonIgnore
@@ -249,6 +264,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 返回须整体加括号后与普通条件取交集的 OR 组。
+     *
      * @return 同一组备选条件，未指定时为空
      */
     @JsonIgnore
@@ -661,7 +677,8 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 用业务选择的排序键替换显式排序。先解析全部字段，任何字段无效时保留原顺序。
-     * @param <Q> 具体查询子类型
+     *
+     * @param <Q>      具体查询子类型
      * @param orderBys 领域属性或下划线名称，如 service_duration_desc、price_asc
      * @return 当前查询对象
      */
@@ -791,9 +808,10 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 为结果字段指定业务名称。
-     * @param <Q> 查询类型
+     *
+     * @param <Q>    查询类型
      * @param column 领域属性
-     * @param alias 结果键
+     * @param alias  结果键
      * @return 当前查询
      */
     public <Q extends Query<M>> Q selectAs(SFunction<M, ?> column, String alias) {
@@ -802,9 +820,10 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 汇总数值字段，空集合遵循数据库 SUM 的空值语义。
-     * @param <Q> 查询类型
+     *
+     * @param <Q>    查询类型
      * @param column 数值属性
-     * @param alias 结果键
+     * @param alias  结果键
      * @return 当前查询
      */
     public <Q extends Query<M>> Q selectSum(SFunction<M, ? extends Number> column, String alias) {
@@ -813,7 +832,8 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 统计匹配的行数。
-     * @param <Q> 查询类型
+     *
+     * @param <Q>   查询类型
      * @param alias 结果键
      * @return 当前查询
      */
@@ -823,15 +843,25 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 统计属性值非空的行数。
-     * @param <Q> 查询类型
+     *
+     * @param <Q>    查询类型
      * @param column 领域属性
-     * @param alias 结果键
+     * @param alias  结果键
      * @return 当前查询
      */
     public <Q extends Query<M>> Q selectCount(SFunction<M, ?> column, String alias) {
         return project(QueryProjection.Kind.COUNT, LambdaKit.resolve(column), alias);
     }
 
+    /**
+     * 向当前查询追加一个带别名的投影项。
+     *
+     * @param <Q>      支持链式调用的查询类型
+     * @param kind     选列或聚合方式
+     * @param property 领域属性名
+     * @param alias    查询结果中的别名
+     * @return 可继续追加条件的查询对象
+     */
     private <Q extends Query<M>> Q project(QueryProjection.Kind kind, String property, String alias) {
         val item = new QueryProjection(kind, property, alias);
         if (Objects.isNull(projections)) {
@@ -841,13 +871,19 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
         return (Q) this;
     }
 
-    /** @return 是否声明了带别名的选列或汇总项 */
+    /**
+     * 检查查询是否包含显式投影。
+     *
+     * @return 是否声明了带别名的选列或汇总项
+     */
     @JsonIgnore
     public boolean hasProjections() {
         return CollKit.isNotEmpty(projections);
     }
 
-    /** 防止把统计结果误当成完整的业务聚合。 */
+    /**
+     * 防止把统计结果误当成完整的业务聚合。
+     */
     public void requireEntityQuery() {
         if (hasProjections()) {
             throw new IllegalArgumentException("Use map() or maps() for projected results");
@@ -856,6 +892,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 只解析业务属性。汇总中出现的普通列必须分组，以免不同数据库返回不同的值。
+     *
      * @return 普通选择列和带别名的统计列
      */
     @JsonIgnore
@@ -1053,6 +1090,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 业务查询可覆盖本方法，支持默认填充或以业务标志选择关联。
+     *
      * @return 查询有结果时是否调用仓储的批量填充
      */
     @JsonIgnore
@@ -1460,6 +1498,7 @@ public abstract class Query<M extends AggregateRoot<?>> implements Serializable 
 
     /**
      * 解析具体查询声明的聚合类型，包括中间泛型基类。
+     *
      * @param queryType 查询类型
      * @return 领域类型；未声明具体泛型时返回 null
      */

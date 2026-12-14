@@ -30,6 +30,7 @@ import java.util.*;
  * {@code @Builder} 以及 {@code @Accessors(chain = true)} 生成的链式访问器。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class BeanKit {

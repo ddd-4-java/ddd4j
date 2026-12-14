@@ -485,8 +485,9 @@ public class JsonKit {
     }
 
     /**
-     * \u4e3a Jackson \u6a21\u5757\u6ce8\u518c ISO \u65f6\u95f4\u7c7b\u578b\u7684\u5e8f\u5217\u5316\u53ca\u53cd\u5e8f\u5217\u5316\u5668\u3002
-     * @param module \u63a5\u6536\u65f6\u95f4\u7c7b\u578b\u5904\u7406\u5668\u7684 Jackson \u6a21\u5757
+     * 为 Jackson 模块注册 ISO 时间类型的序列化及反序列化器。
+     *
+     * @param module 接收时间类型处理器的 Jackson 模块
      */
     private static void registerIsoTimeTypes(SimpleModule module) {
         module.addSerializer(Instant.class, new JsonSerializer<Instant>() {
@@ -512,9 +513,10 @@ public class JsonKit {
     }
 
     /**
-     * \u7528\u7ed9\u5b9a\u683c\u5f0f\u8f93\u51fa\u65e5\u671f\u7684 JSON \u5b57\u7b26\u4e32\u3002
-     * @param formatter \u5e8f\u5217\u5316\u4f7f\u7528\u7684 Java \u65f6\u95f4\u683c\u5f0f
-     * @return \u9002\u7528\u4e8e\u8be5\u65f6\u95f4\u7c7b\u578b\u7684 Jackson \u5e8f\u5217\u5316\u5668
+     * 用给定格式输出日期的 JSON 字符串。
+     *
+     * @param formatter 序列化使用的 Java 时间格式
+     * @return 适用于该时间类型的 Jackson 序列化器
      */
     private static JsonSerializer<LocalDate> localDateSerializer(DateTimeFormatter formatter) {
         return new JsonSerializer<LocalDate>() {
@@ -525,9 +527,10 @@ public class JsonKit {
     }
 
     /**
-     * \u6309\u7ed9\u5b9a\u683c\u5f0f\u89e3\u6790 JSON \u4e2d\u7684\u65e5\u671f\u3002
-     * @param formatter \u53cd\u5e8f\u5217\u5316\u4f7f\u7528\u7684 Java \u65f6\u95f4\u683c\u5f0f
-     * @return \u9002\u7528\u4e8e\u8be5\u65f6\u95f4\u7c7b\u578b\u7684 Jackson \u53cd\u5e8f\u5217\u5316\u5668
+     * 按给定格式解析 JSON 中的日期。
+     *
+     * @param formatter 反序列化使用的 Java 时间格式
+     * @return 适用于该时间类型的 Jackson 反序列化器
      */
     private static JsonDeserializer<LocalDate> localDateDeserializer(DateTimeFormatter formatter) {
         return new JsonDeserializer<LocalDate>() {
@@ -538,9 +541,10 @@ public class JsonKit {
     }
 
     /**
-     * \u7528\u7ed9\u5b9a\u683c\u5f0f\u8f93\u51fa\u672c\u5730\u65e5\u671f\u65f6\u95f4\u7684 JSON \u5b57\u7b26\u4e32\u3002
-     * @param formatter \u5e8f\u5217\u5316\u4f7f\u7528\u7684 Java \u65f6\u95f4\u683c\u5f0f
-     * @return \u9002\u7528\u4e8e\u8be5\u65f6\u95f4\u7c7b\u578b\u7684 Jackson \u5e8f\u5217\u5316\u5668
+     * 用给定格式输出本地日期时间的 JSON 字符串。
+     *
+     * @param formatter 序列化使用的 Java 时间格式
+     * @return 适用于该时间类型的 Jackson 序列化器
      */
     private static JsonSerializer<LocalDateTime> localDateTimeSerializer(DateTimeFormatter formatter) {
         return new JsonSerializer<LocalDateTime>() {
@@ -551,9 +555,10 @@ public class JsonKit {
     }
 
     /**
-     * \u6309\u7ed9\u5b9a\u683c\u5f0f\u89e3\u6790 JSON \u4e2d\u7684\u672c\u5730\u65e5\u671f\u65f6\u95f4\u3002
-     * @param formatter \u53cd\u5e8f\u5217\u5316\u4f7f\u7528\u7684 Java \u65f6\u95f4\u683c\u5f0f
-     * @return \u9002\u7528\u4e8e\u8be5\u65f6\u95f4\u7c7b\u578b\u7684 Jackson \u53cd\u5e8f\u5217\u5316\u5668
+     * 按给定格式解析 JSON 中的本地日期时间。
+     *
+     * @param formatter 反序列化使用的 Java 时间格式
+     * @return 适用于该时间类型的 Jackson 反序列化器
      */
     private static JsonDeserializer<LocalDateTime> localDateTimeDeserializer(DateTimeFormatter formatter) {
         return new JsonDeserializer<LocalDateTime>() {
@@ -564,9 +569,10 @@ public class JsonKit {
     }
 
     /**
-     * \u7528\u7ed9\u5b9a\u683c\u5f0f\u8f93\u51fa\u672c\u5730\u65f6\u95f4\u7684 JSON \u5b57\u7b26\u4e32\u3002
-     * @param formatter \u5e8f\u5217\u5316\u4f7f\u7528\u7684 Java \u65f6\u95f4\u683c\u5f0f
-     * @return \u9002\u7528\u4e8e\u8be5\u65f6\u95f4\u7c7b\u578b\u7684 Jackson \u5e8f\u5217\u5316\u5668
+     * 用给定格式输出本地时间的 JSON 字符串。
+     *
+     * @param formatter 序列化使用的 Java 时间格式
+     * @return 适用于该时间类型的 Jackson 序列化器
      */
     private static JsonSerializer<LocalTime> localTimeSerializer(DateTimeFormatter formatter) {
         return new JsonSerializer<LocalTime>() {
@@ -577,9 +583,10 @@ public class JsonKit {
     }
 
     /**
-     * \u6309\u7ed9\u5b9a\u683c\u5f0f\u89e3\u6790 JSON \u4e2d\u7684\u672c\u5730\u65f6\u95f4\u3002
-     * @param formatter \u53cd\u5e8f\u5217\u5316\u4f7f\u7528\u7684 Java \u65f6\u95f4\u683c\u5f0f
-     * @return \u9002\u7528\u4e8e\u8be5\u65f6\u95f4\u7c7b\u578b\u7684 Jackson \u53cd\u5e8f\u5217\u5316\u5668
+     * 按给定格式解析 JSON 中的本地时间。
+     *
+     * @param formatter 反序列化使用的 Java 时间格式
+     * @return 适用于该时间类型的 Jackson 反序列化器
      */
     private static JsonDeserializer<LocalTime> localTimeDeserializer(DateTimeFormatter formatter) {
         return new JsonDeserializer<LocalTime>() {
@@ -591,6 +598,9 @@ public class JsonKit {
 
     /**
      * 解析秒级和毫秒级时间文本，缺少小数部分时补齐毫秒。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class BaseSimpleDateFormat extends SimpleDateFormat {
         /**

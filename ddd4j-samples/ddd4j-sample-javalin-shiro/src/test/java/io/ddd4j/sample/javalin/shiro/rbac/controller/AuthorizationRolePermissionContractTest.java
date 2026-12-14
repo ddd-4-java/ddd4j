@@ -8,10 +8,17 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u901a\u8fc7 <code>create.setCode()</code>\u3001<code>create.setName()</code>\u3001<code>create.setPermissions()</code> \u9a8c\u8bc1 <code>AuthorizationRolePermissionContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>create.setCode()</code>、<code>create.setName()</code>、<code>create.setPermissions()</code> 验证 <code>AuthorizationRolePermissionContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class AuthorizationRolePermissionContractTest {
 
-    /** \u9a8c\u8bc1<code>create.code()</code> \u7b49\u4e8e <code>create.getCode()</code>\uff0c<code>create.name()</code> \u7b49\u4e8e <code>create.getName()</code>\uff0c<code>update.hashCode()</code> \u7b49\u4e8e <code>sameUpdate.hashCode()</code>\u3002 */
+    /**
+     * 验证<code>create.code()</code> 等于 <code>create.getCode()</code>，<code>create.name()</code> 等于 <code>create.getName()</code>，<code>update.hashCode()</code> 等于 <code>sameUpdate.hashCode()</code>。
+     */
     @Test
     void roleRequestsRetainMutableBeanAndArrayValueContract() {
         AuthorizationController.CreateRoleRequest create = new AuthorizationController.CreateRoleRequest();
@@ -39,7 +46,9 @@ class AuthorizationRolePermissionContractTest {
         assertEquals(sameUpdate.hashCode(), update.hashCode());
     }
 
-    /** \u9a8c\u8bc1<code>request.code()</code> \u7b49\u4e8e <code>request.getCode()</code>\uff0c<code>request.description()</code> \u7b49\u4e8e <code>request.getDescription()</code>\uff0c<code>request.hashCode()</code> \u7b49\u4e8e <code>same.hashCode()</code>\u3002 */
+    /**
+     * 验证<code>request.code()</code> 等于 <code>request.getCode()</code>，<code>request.description()</code> 等于 <code>request.getDescription()</code>，<code>request.hashCode()</code> 等于 <code>same.hashCode()</code>。
+     */
     @Test
     void permissionRequestRetainsMutableBeanContract() {
         AuthorizationController.CreatePermissionRequest request =
@@ -54,7 +63,9 @@ class AuthorizationRolePermissionContractTest {
         assertEquals(same.hashCode(), request.hashCode());
     }
 
-    /** \u9a8c\u8bc1<code>user.loginId()</code> \u7b49\u4e8e <code>user.getLoginId()</code>\uff0c<code>user.displayName()</code> \u7b49\u4e8e <code>user.getDisplayName()</code>\uff0c<code>permission.description()</code> \u7b49\u4e8e <code>permission.getDescription()</code>\u3002 */
+    /**
+     * 验证<code>user.loginId()</code> 等于 <code>user.getLoginId()</code>，<code>user.displayName()</code> 等于 <code>user.getDisplayName()</code>，<code>permission.description()</code> 等于 <code>permission.getDescription()</code>。
+     */
     @Test
     void viewsRetainReadOnlyBeanAndValueContract() {
         Set<String> roles = new HashSet<>(Arrays.asList("admin"));

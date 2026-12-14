@@ -7,12 +7,19 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u901a\u8fc7 <code>Arc.container()</code> \u9a8c\u8bc1 <code>GoodsQueryCdiContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>Arc.container()</code> 验证 <code>GoodsQueryCdiContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(io.ddd4j.sample.quarkus.satoken.GoodsStandaloneProfile.class)
 class GoodsQueryCdiContractTest {
 
-    /** \u9a8c\u8bc1<code>Arc.container().instance(GoodsQueryResource.class) .getBean().getScope().getSimpleName()</code> \u7b49\u4e8e <code>"ApplicationScoped"</code>\u3002 */
+    /**
+     * 验证<code>Arc.container().instance(GoodsQueryResource.class) .getBean().getScope().getSimpleName()</code> 等于 <code>"ApplicationScoped"</code>。
+     */
     @Test
     void goodsQueryResourceIsApplicationScoped() {
         assertEquals("ApplicationScoped", Arc.container().instance(GoodsQueryResource.class)

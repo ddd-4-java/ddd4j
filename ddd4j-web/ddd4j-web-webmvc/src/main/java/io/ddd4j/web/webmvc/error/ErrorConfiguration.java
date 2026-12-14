@@ -18,6 +18,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * WebMVC 错误页占位配置（Boot {@code ErrorPageRegistrar} 已迁出至 ddd4j-boot 轨）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Component
 public class ErrorConfiguration {

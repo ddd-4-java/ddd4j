@@ -18,6 +18,7 @@ package io.ddd4j.sample.javalin.satoken.goods.domain;
  * 商品状态枚举。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum GoodsStatus {
 

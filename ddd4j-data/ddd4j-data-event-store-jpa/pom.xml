@@ -24,6 +24,13 @@
             <artifactId>ddd4j-data-jpa</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- 只在 PostgreSQL 集成测试中验证与真实 JPA Outbox 共用业务事务。 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-mq-store-jpa</artifactId>
+            <version>${revision}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
@@ -122,6 +129,15 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>../schema/event-store</directory>
+                <targetPath>io/ddd4j/schema/event-store</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <!-- 覆盖 parent 的 surefire skip=true，本模块运行契约测试 -->
             <plugin>

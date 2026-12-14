@@ -39,7 +39,7 @@ import java.util.Objects;
  *   <li>{@code auth.operation} - 操作类型（login/logout/verify/hasRole/hasPermission）</li>
  * </ul>
  *
- * <h3>使用示例</h3>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
  * String token = AuthSpan.login(authRequest);
  * boolean allowed = AuthSpan.hasPermission("user:delete");
@@ -52,24 +52,38 @@ import java.util.Objects;
 public final class AuthSpan {
 
     /**
-     * 鉴权相关标准化属性键。
+     * Span 属性键 {@code auth.framework}。
      */
     public static final AttributeKey<String> ATTR_AUTH_FRAMEWORK = AttributeKey.stringKey("auth.framework");
-    /** Span \u5c5e\u6027\u952e {@code auth.login_id}\u3002 */
+    /**
+     * Span 属性键 {@code auth.login_id}。
+     */
     public static final AttributeKey<String> ATTR_AUTH_LOGIN_ID = AttributeKey.stringKey("auth.login_id");
-    /** Span \u5c5e\u6027\u952e {@code auth.success}\u3002 */
+    /**
+     * Span 属性键 {@code auth.success}。
+     */
     public static final AttributeKey<Boolean> ATTR_AUTH_SUCCESS = AttributeKey.booleanKey("auth.success");
-    /** Span \u5c5e\u6027\u952e {@code auth.operation}\u3002 */
+    /**
+     * Span 属性键 {@code auth.operation}。
+     */
     public static final AttributeKey<String> ATTR_AUTH_OPERATION = AttributeKey.stringKey("auth.operation");
-    /** Span \u5c5e\u6027\u952e {@code auth.role}\u3002 */
+    /**
+     * Span 属性键 {@code auth.role}。
+     */
     public static final AttributeKey<String> ATTR_AUTH_ROLE = AttributeKey.stringKey("auth.role");
-    /** Span \u5c5e\u6027\u952e {@code auth.permission}\u3002 */
+    /**
+     * Span 属性键 {@code auth.permission}。
+     */
     public static final AttributeKey<String> ATTR_AUTH_PERMISSION = AttributeKey.stringKey("auth.permission");
 
-    /** \u8ba4\u8bc1\u8ddf\u8e2a\u5b57\u6bb5\u7f3a\u5c11\u6846\u67b6\u6807\u8bc6\u65f6\u4f7f\u7528\u7684\u9ed8\u8ba4\u540d\u79f0\u3002 */
+    /**
+     * 认证跟踪字段缺少框架标识时使用的默认名称。
+     */
     private static final String DEFAULT_FRAMEWORK = "ddd4j";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>AuthSpan</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>AuthSpan</code> 实例。
+     */
     private AuthSpan() {
     }
 
@@ -142,7 +156,8 @@ public final class AuthSpan {
 
     /**
      * 包装 {@link SubjectKit#logout(Object)}（按 loginId 登出）。
-     * @param loginId 登录用户标识
+     *
+     * @param loginId 登录标识
      */
     public static void logout(Object loginId) {
         if (!Ddd4jOtel.isAvailable()) {
@@ -172,9 +187,10 @@ public final class AuthSpan {
 
     /**
      * 包装 {@link SubjectKit#verify(String)}。
-     * @param <T> 数据元素类型
-     * @param token 令牌
-     * @return 验签得到的T
+     *
+     * @param <T>   返回值类型
+     * @param token 身份令牌
+     * @return 已验证身份主体
      */
     public static <T extends AuthPrincipal> T verify(String token) {
         if (!Ddd4jOtel.isAvailable()) {
@@ -210,8 +226,9 @@ public final class AuthSpan {
 
     /**
      * 包装 {@link SubjectKit#hasRole(String)}。
-     * @param roleIdentifier 字符串参数
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @param roleIdentifier 角色标识
+     * @return 具有指定角色时为 true
      */
     public static boolean hasRole(String roleIdentifier) {
         if (!Ddd4jOtel.isAvailable()) {
@@ -236,8 +253,9 @@ public final class AuthSpan {
 
     /**
      * 包装 {@link SubjectKit#hasPermission(String)}。
-     * @param permission 权限
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @param permission 权限标识
+     * @return 具有指定权限时为 true
      */
     public static boolean hasPermission(String permission) {
         if (!Ddd4jOtel.isAvailable()) {
@@ -262,7 +280,8 @@ public final class AuthSpan {
 
     /**
      * 包装 {@link SubjectKit#isLogin()}。
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @return 已登录时为 true
      */
     public static boolean isLogin() {
         if (!Ddd4jOtel.isAvailable()) {
@@ -285,7 +304,8 @@ public final class AuthSpan {
 
     /**
      * 包装 {@link SubjectKit#kickout(Object)}。
-     * @param loginId 登录用户标识
+     *
+     * @param loginId 登录标识
      */
     public static void kickout(Object loginId) {
         if (!Ddd4jOtel.isAvailable()) {
@@ -314,8 +334,9 @@ public final class AuthSpan {
     }
 
     /**
-     * \u628a\u5f53\u524d\u4f1a\u8bdd\u7684\u767b\u5f55\u6807\u8bc6\u8865\u5230\u8ba4\u8bc1\u8ddf\u8e2a Span\u3002
-     * @param span \u63a5\u6536\u5f53\u524d\u8ddf\u8e2a\u5c5e\u6027\u7684 Span
+     * 把当前会话的登录标识补到认证跟踪 Span。
+     *
+     * @param span 接收当前跟踪属性的 Span
      */
     private static void attachCurrentLoginId(Span span) {
         try {

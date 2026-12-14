@@ -28,17 +28,22 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 验证 ddd4j-web-webmvc 模块可与 WebOtelIntegration 集成。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jWebMvcOtelIntegrationTest {
 
-    /** \u9a8c\u8bc1<code>span</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>span</code>非空。
+     */
     @Test
     void webMvcModuleCanUseWebOtelIntegration() {
         Object span = WebOtelIntegration.startServerSpan("GET", "/api/test", new HashMap<>());
         assertThat(span).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>span</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>span</code>非空。
+     */
     @Test
     void webMvcModuleCanUseWebOtelIntegration_withTraceparent() {
         Map<String, String> headers = new HashMap<>();
@@ -47,7 +52,9 @@ class Ddd4jWebMvcOtelIntegrationTest {
         assertThat(span).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>t</code>\u4e3a\u7a7a\uff0c<code>span</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>t</code>为空，<code>span</code>非空。
+     */
     @Test
     void webMvcModuleCanCompleteSpanLifecycleWithoutException() {
         Object span = WebOtelIntegration.startServerSpan("GET", "/api/test", new HashMap<>());
@@ -62,19 +69,25 @@ class Ddd4jWebMvcOtelIntegrationTest {
         assertThat(span).isNotNull();
     }
 
-    /** \u9a8c\u8bc1<code>HttpSpan.ATTR_HTTP_METHOD.getKey()</code> \u7b49\u4e8e <code>"http.request.method"</code>\u3002 */
+    /**
+     * 验证<code>HttpSpan.ATTR_HTTP_METHOD.getKey()</code> 等于 <code>"http.request.method"</code>。
+     */
     @Test
     void webMvcModuleCanUseHttpSpanDirectly() {
         assertThat(HttpSpan.ATTR_HTTP_METHOD.getKey()).isEqualTo("http.request.method");
     }
 
-    /** \u9a8c\u8bc1<code>Ddd4jOtel.TRACER_NAME</code> \u7b49\u4e8e <code>"io.ddd4j"</code>\u3002 */
+    /**
+     * 验证<code>Ddd4jOtel.TRACER_NAME</code> 等于 <code>"io.ddd4j"</code>。
+     */
     @Test
     void webMvcModuleCanUseDdd4jOtel() {
         assertThat(Ddd4jOtel.TRACER_NAME).isEqualTo("io.ddd4j");
     }
 
-    /** \u9a8c\u8bc1<code>span</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>span</code>非空。
+     */
     @Test
     void webMvcModuleCanHandleAllHttpMethods() {
         for (String method : new String[]{"GET", "POST", "PUT", "DELETE", "PATCH"}) {

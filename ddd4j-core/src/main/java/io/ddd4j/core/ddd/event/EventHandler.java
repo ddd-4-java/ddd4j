@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.core.ddd.event;
 
 import java.lang.annotation.ElementType;
@@ -27,12 +26,12 @@ import java.lang.annotation.Target;
  * 通过反射调用所有标有此注解的方法，完成事件应用到聚合状态。
  * 未标注此注解时回退到 {@code on<EventType>} 命名约定（3.0.x 兼容）。
  *
- * <h3>使用</h3>
+ * <p><b>使用</b></p>
  * <pre>{@code
  * public class Order extends AggregateRoot<OrderId> {
  *     private Money total;
  *
- *     &#64;EventHandler
+ *     @EventHandler
  *     public void on(OrderCreatedEvent event) {
  *         this.total = event.getTotal();
  *     }
@@ -49,6 +48,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
 public @interface EventHandler {
+
     /**
      * 标记此处理器不参与历史事件回放（{@code loadFromHistory} 时跳过）。
      *

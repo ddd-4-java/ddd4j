@@ -27,19 +27,28 @@ import java.util.Objects;
  * 同时被 JAX-RS / Quarkus REST 原生支持。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class UpdateGoodsRequest {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 0L;
 
-    /** \u5f53\u524d\u8bf7\u6c42\u6216\u7ed3\u679c\u4f7f\u7528\u7684\u663e\u793a\u540d\u79f0\u3002 */
+    /**
+     * 当前请求或结果使用的显示名称。
+     */
     private final String name;
 
-    /** \u7528\u4e8e\u66ff\u6362\u5546\u54c1\u5f53\u524d\u9500\u552e\u4ef7\u7684\u8bf7\u6c42\u5b57\u6bb5\u3002 */
+    /**
+     * 用于替换商品当前销售价的请求字段。
+     */
     private final BigDecimal price;
 
     /**
+     * 收集商品变更请求中的名称和价格。
+     *
      * @param name  新商品名称
      * @param price 新商品价格
      */
@@ -50,6 +59,8 @@ public final class UpdateGoodsRequest {
     }
 
     /**
+     * 获取新商品名称。
+     *
      * @return 新商品名称
      */
     @JsonProperty("name")
@@ -58,6 +69,8 @@ public final class UpdateGoodsRequest {
     }
 
     /**
+     * 获取新商品价格。
+     *
      * @return 新商品价格
      */
     @JsonProperty("price")

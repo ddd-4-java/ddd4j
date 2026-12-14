@@ -24,12 +24,15 @@ import lombok.Data;
  * {@code @ConfigurationProperties(prefix = LicenseProperties.PREFIX)} 完成自动绑定。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 // @ConfigurationProperties(prefix = LicenseProperties.PREFIX)
 @Data
 public class LicenseProperties {
 
-    /** \u914d\u7f6e\u9879\u524d\u7f00\uff08{@code @ConfigurationProperties} \u7ed1\u5b9a\u4f7f\u7528\uff09\u3002 */
+    /**
+     * 配置项前缀（{@code @ConfigurationProperties} 绑定使用）。
+     */
     public static final String PREFIX = "license";
 
     /**

@@ -44,7 +44,7 @@ import java.util.Objects;
  * <p>
  * 使用示例（业务项目）：
  * <pre>{@code
- * &#64;ApplicationScoped
+ * @ApplicationScoped
  * public class MyDomainEventPublisher implements DomainEventPublisher { ... }
  *
  * // 启动期自动注入，无需业务方手动注册

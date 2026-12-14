@@ -21,15 +21,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** \u9a8c\u8bc1 <code>SpringJpaProjectionPositionRepository</code> \u5728<code>findAll</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>SpringJpaProjectionPositionRepository</code> 在<code>findAll</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @ExtendWith(MockitoExtension.class)
 class SpringJpaProjectionPositionRepositoryTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>JpaRepository&lt;SpringJpaProjectionPosition, String&gt;</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>JpaRepository&lt;SpringJpaProjectionPosition, String&gt;</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private JpaRepository<SpringJpaProjectionPosition, String> jpaRepository;
 
-    /** \u9a8c\u8bc1<code>positions.add(positions.get(0))</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>positions.add(positions.get(0))</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void findAllReturnsImmutablePositionListInRepositoryOrder() {
         when(jpaRepository.findAll()).thenReturn(Arrays.asList(
@@ -45,7 +54,9 @@ class SpringJpaProjectionPositionRepositoryTest {
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
-    /** \u9a8c\u8bc1<code>saved.getValue().getStreamId()</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>saved.getValue().getNextEventNumber()</code>\u4e3a\u96f6\u3002 */
+    /**
+     * 验证<code>saved.getValue().getStreamId()</code> 等于 <code>"orders"</code>，<code>saved.getValue().getNextEventNumber()</code>为零。
+     */
     @Test
     void resetExistingPositionMustPersistZero() {
         when(jpaRepository.findById("orders"))
@@ -60,7 +71,9 @@ class SpringJpaProjectionPositionRepositoryTest {
         assertThat(saved.getValue().getNextEventNumber()).isZero();
     }
 
-    /** \u9a8c\u8bc1<code>saved.getValue().getStreamId()</code> \u7b49\u4e8e <code>"missing"</code>\uff0c<code>saved.getValue().getNextEventNumber()</code>\u4e3a\u96f6\u3002 */
+    /**
+     * 验证<code>saved.getValue().getStreamId()</code> 等于 <code>"missing"</code>，<code>saved.getValue().getNextEventNumber()</code>为零。
+     */
     @Test
     void resetMissingPositionMustCreateZero() {
         when(jpaRepository.findById("missing")).thenReturn(Optional.empty());

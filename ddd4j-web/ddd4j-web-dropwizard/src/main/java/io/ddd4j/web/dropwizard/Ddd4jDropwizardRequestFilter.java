@@ -34,6 +34,9 @@ import java.util.*;
  * Dropwizard Jersey 请求上下文、Bearer Subject 与幂等过滤器。
  *
  * <p>集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用 WebOtelIntegration。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Priority(Priorities.AUTHENTICATION)
 public final class Ddd4jDropwizardRequestFilter implements ContainerRequestFilter {

@@ -24,25 +24,41 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** \u901a\u8fc7 <code>start()</code>\u3001<code>request()</code>\u3001<code>payments.size()</code> \u9a8c\u8bc1 <code>JavalinCatalogCqrsHttp</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>start()</code>、<code>request()</code>、<code>payments.size()</code> 验证 <code>JavalinCatalogCqrsHttp</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers
 class JavalinCatalogCqrsHttpTest {
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb MySQL \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 MySQL 服务的容器。
+     */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
 
-    /** \u4fdd\u5b58\u5f53\u524d\u5939\u5177\u4e2d\u7684\u4ed8\u6b3e\u4e8b\u4ef6\u6216\u652f\u4ed8\u6570\u636e\u3002 */
+    /**
+     * 保存当前夹具中的付款事件或支付数据。
+     */
     private final CopyOnWriteArrayList<TradeOrderPaymentConfirmed> payments = new CopyOnWriteArrayList<>();
-    /** \u5f53\u524d\u4e1a\u52a1\u6570\u636e\u6240\u5c5e\u7684\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 当前业务数据所属的租户标识。
+     */
     private final String tenantId = UUID.randomUUID().toString().substring(0, 20);
-    /** \u53d1\u9001\u5408\u540c\u6d4b\u8bd5\u8bf7\u6c42\u7684 HTTP \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 发送合同测试请求的 HTTP 客户端。
+     */
     private final HttpClient http = HttpClient.newHttpClient();
-    /** \u8d1f\u8d23\u8f6c\u6362\u6d4b\u8bd5\u6216\u534f\u8bae\u6b63\u6587\u4e2d JSON \u6570\u636e\u7684 Jackson \u6620\u5c04\u5668\u3002 */
+    /**
+     * 负责转换测试或协议正文中 JSON 数据的 Jackson 映射器。
+     */
     private final ObjectMapper json = new ObjectMapper();
 
     /**
-     * \u9a8c\u8bc1<code>payments.size()</code> \u7b49\u4e8e <code>1</code>\uff0c<code>payments.get(0).getTenantId()</code> \u7b49\u4e8e <code>tenantId</code>\u3002
-     * @throws Exception \u6d4b\u8bd5\u670d\u52a1\u5668\u8bf7\u6c42\u3001\u4f1a\u8bdd\u64cd\u4f5c\u6216\u54cd\u5e94\u89e3\u6790\u5931\u8d25
+     * 验证<code>payments.size()</code> 等于 <code>1</code>，<code>payments.get(0).getTenantId()</code> 等于 <code>tenantId</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
     @Test
     void nativeServerRebuildsPaymentSnapshotAfterRestart() throws Exception {
@@ -117,8 +133,9 @@ class JavalinCatalogCqrsHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>JavalinCqrsApplication.startCatalog()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>JavalinCqrsApplication.startCatalog(0, (publisher)-&gt;CatalogRuntime.start(source, publisher), events)</code>
+     * 通过 <code>JavalinCqrsApplication.startCatalog()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>JavalinCqrsApplication.startCatalog(0, (publisher)-&gt;CatalogRuntime.start(source, publisher), events)</code>
      */
     private Javalin start() {
         UnpooledDataSource source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
@@ -129,8 +146,9 @@ class JavalinCatalogCqrsHttpTest {
     }
 
     /**
-     * \u8c03\u7528 <code>payments.add()</code> \u6267\u884c\u5f53\u524d\u5939\u5177\u64cd\u4f5c\u3002
-     * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+     * 调用 <code>payments.add()</code> 执行当前夹具操作。
+     *
+     * @param event 交给被测入口处理的测试领域事件
      */
     @Subscribe
     public void observedPayment(TradeOrderPaymentConfirmed event) {
@@ -138,14 +156,15 @@ class JavalinCatalogCqrsHttpTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>response.body()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param server \u4f20\u7ed9 <code>HttpRequest.newBuilder()</code> \u7684 <code>Javalin</code> \u8f93\u5165
-     * @param method \u53d1\u7ed9\u88ab\u6d4b\u670d\u52a1\u7684 HTTP \u65b9\u6cd5
-     * @param path \u6d4b\u8bd5\u8bf7\u6c42\u7684\u8d44\u6e90\u8def\u5f84\u6216\u5f85\u8bbf\u95ee\u6587\u4ef6\u8def\u5f84
-     * @param status \u5f53\u524d HTTP \u6216\u4e1a\u52a1\u6d41\u7a0b\u7684\u72b6\u6001
-     * @param body \u5f53\u524d\u8bf7\u6c42\u6216\u54cd\u5e94\u4e2d\u8981\u8bfb\u53d6\u7684\u6b63\u6587
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>response.body()</code>
-     * @throws Exception \u53d1\u8d77\u6d4b\u8bd5\u8bf7\u6c42\u65f6\u5931\u8d25
+     * 通过 <code>response.body()</code> 取得当前测试需要的结果。
+     *
+     * @param server 传给 <code>HttpRequest.newBuilder()</code> 的 <code>Javalin</code> 输入
+     * @param method 发给被测服务的 HTTP 方法
+     * @param path   测试请求的资源路径或待访问文件路径
+     * @param status 当前 HTTP 或业务流程的状态
+     * @param body   当前请求或响应中要读取的正文
+     * @return 当前测试使用的结果，取自 <code>response.body()</code>
+     * @throws Exception 发起测试请求时失败
      */
     private String request(Javalin server, String method, String path,
                            int status, String body) throws Exception {

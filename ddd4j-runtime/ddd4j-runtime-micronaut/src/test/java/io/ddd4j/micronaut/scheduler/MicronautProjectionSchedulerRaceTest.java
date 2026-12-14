@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 通过 <code>scheduler.schedule()</code>、<code>handle.isActive()</code>、<code>handle.cancel()</code> 验证 <code>MicronautProjectionSchedulerRace</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MicronautProjectionSchedulerRaceTest {
 
@@ -40,6 +43,9 @@ class MicronautProjectionSchedulerRaceTest {
 
     /**
      * 实现 <code>ScheduledThreadPoolExecutor</code>，供测试调用 <code>schedule()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class ImmediateFirstExecutor extends ScheduledThreadPoolExecutor {
         /**
@@ -80,6 +86,9 @@ class MicronautProjectionSchedulerRaceTest {
 
     /**
      * 实现 <code>ScheduledFuture</code>，供测试调用 <code>complete()</code>、<code>getDelay()</code>、<code>compareTo()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class StubFuture implements ScheduledFuture<Object> {
         /**

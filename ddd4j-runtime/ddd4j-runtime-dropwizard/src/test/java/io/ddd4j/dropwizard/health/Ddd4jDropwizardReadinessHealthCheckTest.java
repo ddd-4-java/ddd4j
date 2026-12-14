@@ -22,10 +22,17 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** \u9a8c\u8bc1 <code>Ddd4jDropwizardReadinessHealthCheck</code> \u5728<code>shouldMapReadyAndUnavailableReports</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>Ddd4jDropwizardReadinessHealthCheck</code> 在<code>shouldMapReadyAndUnavailableReports</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jDropwizardReadinessHealthCheckTest {
 
-    /** \u9a8c\u8bc1<code>ready.isHealthy()</code>\u4e3a\u771f\uff0c<code>unavailable.isHealthy()</code>\u4e3a\u5047\u3002 */
+    /**
+     * 验证<code>ready.isHealthy()</code>为真，<code>unavailable.isHealthy()</code>为假。
+     */
     @Test
     void shouldMapReadyAndUnavailableReportsWithoutExposingFailureDetails() {
         RuntimeReadinessRegistry registry = new RuntimeReadinessRegistry()

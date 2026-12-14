@@ -3,12 +3,21 @@ package io.ddd4j.sample.order.adapter.http;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Value;
 
-/** 框架适配层传输的 HTTP 状态码与 JSON。 */
+/**
+ * 框架适配层传输的 HTTP 状态码与 JSON。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Value
 public class Reply {
-    /** HTTP \u54cd\u5e94\u72b6\u6001\u7801\u3002 */
+    /**
+     * HTTP 响应状态码。
+     */
     private int status;
-    /** \u5f85\u8fd4\u56de\u7684 JSON \u54cd\u5e94\u6b63\u6587\u3002 */
+    /**
+     * 待返回的 JSON 响应正文。
+     */
     private JsonNode payload;
 
     /**

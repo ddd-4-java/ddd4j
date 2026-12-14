@@ -34,7 +34,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @UtilityClass
 public class SM4Kit {
 
-    /** \u590d\u7528\u7531\u6307\u5b9a\u5bc6\u94a5\u53ca\u521d\u59cb\u5316\u5411\u91cf\u521b\u5efa\u7684 SM4 \u8fd0\u7b97\u5bf9\u8c61\u3002 */
+    /**
+     * 复用由指定密钥及初始化向量创建的 SM4 运算对象。
+     */
     private final Map<String, SM4> sm4Map = new ConcurrentHashMap<>();
 
     /**
@@ -52,9 +54,9 @@ public class SM4Kit {
     /**
      * SM4-cbc加密
      *
-     * @param key 密钥
-     * @param iv 初始化向量
-     * @param plainTxt 待加密明文
+     * @param key      密钥
+     * @param iv       初始化向量
+     * @param plainTxt 明文
      * @return Base64 编码的密文
      */
     public static String encrypt(String key, String iv, String plainTxt) {
@@ -66,8 +68,8 @@ public class SM4Kit {
     /**
      * SM4-cbc解密
      *
-     * @param key 密钥
-     * @param iv 初始化向量
+     * @param key       密钥
+     * @param iv        初始化向量
      * @param cipherTxt Base64 编码的密文
      * @return 解密后的明文
      */

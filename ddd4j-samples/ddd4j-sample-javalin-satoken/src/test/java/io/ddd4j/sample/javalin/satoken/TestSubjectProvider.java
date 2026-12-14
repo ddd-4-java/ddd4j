@@ -19,6 +19,9 @@ import io.ddd4j.core.subject.SubjectProvider;
 
 /**
  * 测试用 SubjectProvider：返回 {@link TestSubject} 实例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class TestSubjectProvider implements SubjectProvider {
 

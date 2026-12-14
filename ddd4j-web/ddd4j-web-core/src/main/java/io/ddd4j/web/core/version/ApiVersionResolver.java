@@ -14,9 +14,9 @@
  */
 package io.ddd4j.web.core.version;
 
-import lombok.extern.slf4j.Slf4j;
 import io.ddd4j.kit.lang.StrKit;
 import io.ddd4j.web.core.context.WebRequestContext;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -37,8 +37,10 @@ import java.util.regex.Pattern;
  * <p>头与路径版本不一致时以请求头为准，并记 debug 日志。纯 Java 实现，不依赖 Spring，
  * 运行时由 WebMVC 拦截器 / WebFlux 过滤器接线调用。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @see ApiVersion
  * @see ApiVersionDispatchPolicy
+ * @since 2.0.x
  */
 @Slf4j
 public final class ApiVersionResolver {

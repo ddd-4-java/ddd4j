@@ -32,6 +32,9 @@ import java.util.Optional;
 
 /**
  * 商品交易应用服务的 HTTP 适配入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class CatalogApi implements CatalogEndpoints {
     /**
@@ -370,6 +373,9 @@ public class CatalogApi implements CatalogEndpoints {
 
     /**
      * 可能因 JSON 处理失败而抛出异常的 HTTP 业务操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private interface Operation {
         /**

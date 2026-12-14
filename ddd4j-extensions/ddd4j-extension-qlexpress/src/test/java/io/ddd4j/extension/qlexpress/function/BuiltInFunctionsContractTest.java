@@ -6,10 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** \u901a\u8fc7 <code>BuiltInFunctions.all()</code>\u3001<code>functions.size()</code>\u3001<code>functions.get()</code> \u9a8c\u8bc1 <code>BuiltInFunctionsContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>BuiltInFunctions.all()</code>、<code>functions.size()</code>、<code>functions.get()</code> 验证 <code>BuiltInFunctionsContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class BuiltInFunctionsContractTest {
 
-    /** \u9a8c\u8bc1<code>functions.size()</code> \u7b49\u4e8e <code>4</code>\uff0c<code>functions.get(0).getClass()</code> \u7b49\u4e8e <code>ContainsFunction.class</code>\uff0c<code>functions.set(0, new ContainsFunction())</code> \u629b\u51fa <code>UnsupportedOperationException.class</code>\u3002 */
+    /**
+     * 验证<code>functions.size()</code> 等于 <code>4</code>，<code>functions.get(0).getClass()</code> 等于 <code>ContainsFunction.class</code>，<code>functions.set(0, new ContainsFunction())</code> 抛出 <code>UnsupportedOperationException.class</code>。
+     */
     @Test
     void all_returnsFourFunctionsInStableOrderAndCannotBeModified() {
         List<NamedQLFunction> functions = BuiltInFunctions.all();

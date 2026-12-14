@@ -14,14 +14,20 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
-import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.cqrs.eventstore.jackson.EventPayloadSerializer;
+import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntityId;
+import io.ddd4j.data.event.store.jpa.model.StoredEventRecord;
+import io.ddd4j.data.event.store.jpa.query.StoredEventQuery;
+import io.ddd4j.data.event.store.jpa.repository.JpaStoredEventRepository;
+import io.ddd4j.data.jpa.repository.impl.BaseRepositoryImpl;
+import javax.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 
-import javax.persistence.EntityManager;
-import javax.persistence.TypedQuery;
 import java.lang.reflect.Proxy;
 import java.util.Collections;
 import java.util.List;
@@ -32,26 +38,33 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 容器管理事务参与入口的受控契约测试；这些测试替身不构成真实 JTA 证明。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class JpaManagedParticipationTest {
 
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String ORDER_TYPE = "Order";
 
     /**
-     * \u521b\u5efa <code>new EventPayloadSerializer</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build())</code>
+     * 创建 <code>new EventPayloadSerializer</code> 供当前测试路径调用。
+     *
+     * @return 当前测试使用的结果，取自 <code>new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build())</code>
      */
     private static EventPayloadSerializer serializer() {
         return new EventPayloadSerializer(JsonMapper.builder().findAndAddModules().build());
     }
 
     /**
-     * \u6309 <code>("isJoinedToTransaction".equals(name))</code> \u7b49\u5b9e\u9645\u6761\u4ef6\u9009\u62e9\u5f53\u524d\u7528\u4f8b\u8fd4\u56de\u7684\u7ed3\u679c\u3002
-     * @param joined \u4f20\u7ed9 <code>Proxy.newProxyInstance()</code> \u7684 <code>boolean</code> \u8f93\u5165
-     * @param accesses \u4f20\u7ed9 <code>Proxy.newProxyInstance()</code> \u7684 <code>AtomicInteger</code> \u8f93\u5165
-     * @param flushCalls \u4f20\u7ed9 <code>Proxy.newProxyInstance()</code> \u7684 <code>AtomicInteger</code> \u8f93\u5165
-     * @return \u6839\u636e\u6d4b\u8bd5\u6761\u4ef6\u8fd4\u56de\u7684\u53ef\u80fd\u503c\uff0c\u5305\u62ec <code>joined</code>\u3001<code>emptyQuery()</code>
+     * 按 <code>("isJoinedToTransaction".equals(name))</code> 等实际条件选择当前用例返回的结果。
+     *
+     * @param joined     传给 <code>Proxy.newProxyInstance()</code> 的 <code>boolean</code> 输入
+     * @param accesses   传给 <code>Proxy.newProxyInstance()</code> 的 <code>AtomicInteger</code> 输入
+     * @param flushCalls 传给 <code>Proxy.newProxyInstance()</code> 的 <code>AtomicInteger</code> 输入
+     * @return 根据测试条件返回的可能值，包括 <code>joined</code>
      */
     private static EntityManager entityManager(boolean joined, AtomicInteger accesses, AtomicInteger flushCalls) {
         return (EntityManager) Proxy.newProxyInstance(EntityManager.class.getClassLoader(),
@@ -60,10 +73,6 @@ class JpaManagedParticipationTest {
                     if ("isJoinedToTransaction".equals(name)) {
                         accesses.incrementAndGet();
                         return joined;
-                    }
-                    if ("createQuery".equals(name)) {
-                        accesses.incrementAndGet();
-                        return emptyQuery();
                     }
                     if ("flush".equals(name)) {
                         accesses.incrementAndGet();
@@ -87,24 +96,8 @@ class JpaManagedParticipationTest {
     }
 
     /**
-     * \u6309 <code>("setMaxResults".equals(name) || "setLockMode".equals(name))</code> \u7b49\u5b9e\u9645\u6761\u4ef6\u9009\u62e9\u5f53\u524d\u7528\u4f8b\u8fd4\u56de\u7684\u7ed3\u679c\u3002
-     * @return \u6839\u636e\u6d4b\u8bd5\u6761\u4ef6\u8fd4\u56de\u7684\u53ef\u80fd\u503c\uff0c\u5305\u62ec <code>proxy</code>\u3001<code>Collections.emptyList()</code>
+     * 验证<code>entityManagerAccesses.get()</code> 等于 <code>0</code>。
      */
-    private static TypedQuery<?> emptyQuery() {
-        return (TypedQuery<?>) Proxy.newProxyInstance(TypedQuery.class.getClassLoader(),
-                new Class<?>[]{TypedQuery.class}, (proxy, method, arguments) -> {
-                    String name = method.getName();
-                    if ("setMaxResults".equals(name) || "setLockMode".equals(name)) {
-                        return proxy;
-                    }
-                    if ("getResultList".equals(name)) {
-                        return Collections.emptyList();
-                    }
-                    throw new AssertionError("Unexpected query call: " + name);
-                });
-    }
-
-    /** \u9a8c\u8bc1<code>entityManagerAccesses.get()</code> \u7b49\u4e8e <code>0</code>\u3002 */
     @Test
     void managedFactoryConstructionMustNotRequireAnActiveTransaction() {
         AtomicInteger entityManagerAccesses = new AtomicInteger();
@@ -118,7 +111,9 @@ class JpaManagedParticipationTest {
         assertEquals(0, entityManagerAccesses.get());
     }
 
-    /** \u9a8c\u8bc1<code>JpaEventStore.participatingManaged(null, repository, serializer, marker)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>JpaEventStore.participatingManaged(entityManager, (Runnable) null)</code> \u629b\u51fa <code>NullPointerException.class</code>\uff0c<code>entityManagerAccesses.get()</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>JpaEventStore.participatingManaged(null, repository, serializer, marker)</code> 抛出 <code>NullPointerException.class</code>，<code>JpaEventStore.participatingManaged(entityManager, (Runnable) null)</code> 抛出 <code>NullPointerException.class</code>，<code>entityManagerAccesses.get()</code> 等于 <code>0</code>。
+     */
     @Test
     void managedFactoriesMustRejectNullArgumentsBeforeAccessingEntityManager() {
         AtomicInteger entityManagerAccesses = new AtomicInteger();
@@ -141,7 +136,9 @@ class JpaManagedParticipationTest {
         assertEquals(0, entityManagerAccesses.get());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("not-joined"))</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>markerCalls.get()</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("not-joined"))</code> 抛出 <code>IllegalStateException.class</code>，<code>markerCalls.get()</code> 等于 <code>0</code>。
+     */
     @Test
     void managedReadMustRejectWhenEntityManagerIsNotJoinedWithoutMarkingRollback() {
         AtomicInteger markerCalls = new AtomicInteger();
@@ -154,7 +151,9 @@ class JpaManagedParticipationTest {
         assertEquals(0, markerCalls.get());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.append(ORDER_TYPE, new TestAggregateRootId("empty"), Collections.emptyList(), 0)</code> \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>markerCalls.get()</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 验证<code>eventStore.append(ORDER_TYPE, new TestAggregateRootId("empty"), Collections.emptyList(), 0)</code> 抛出 <code>IllegalStateException.class</code>，<code>markerCalls.get()</code> 等于 <code>0</code>。
+     */
     @Test
     void managedEmptyAppendMustRejectWhenEntityManagerIsNotJoinedWithoutMarkingRollback() {
         AtomicInteger markerCalls = new AtomicInteger();
@@ -167,7 +166,9 @@ class JpaManagedParticipationTest {
         assertEquals(0, markerCalls.get());
     }
 
-    /** \u9a8c\u8bc1<code>repository.savedEvents</code> \u7b49\u4e8e <code>1</code>\uff0c<code>flushCalls.get()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>repository.savedEvents</code> 等于 <code>1</code>，<code>flushCalls.get()</code> 等于 <code>1</code>。
+     */
     @Test
     void managedOperationsMustNotUseResourceLocalOrEntityManagerLifecycleMethods() {
         AtomicInteger flushCalls = new AtomicInteger();
@@ -183,7 +184,26 @@ class JpaManagedParticipationTest {
         assertEquals(1, flushCalls.get());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("repository-failure"))</code> \u629b\u51fa <code>RuntimeException.class</code>\uff0c<code>failure</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>original</code>\uff0c<code>failure.getSuppressed()[0]</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>markerFailure</code>\u3002 */
+    /**
+     * 自定义仓储在为整批事件分配位置前只加锁一次。
+     */
+    @Test
+    void customRepositoryLocksOnceBeforeAllocatingPositionsForTheBatch() {
+        RecordingRepository repository = new RecordingRepository();
+        JpaEventStore store = JpaEventStore.participatingManaged(
+                entityManager(true, new AtomicInteger(), new AtomicInteger()), repository, serializer(),
+                () -> fail("Unexpected rollback"));
+        TestAggregateRootId id = new TestAggregateRootId("batch");
+        store.append(ORDER_TYPE, id, Collections.emptyList(), 0);
+        assertEquals(0, repository.lockCalls);
+        store.append(ORDER_TYPE, id, ImmutableList.of(new TestEvent(), new TestEvent()), 0);
+        assertEquals(1, repository.lockCalls);
+        assertEquals(2, repository.savedEvents);
+    }
+
+    /**
+     * 验证<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("repository-failure"))</code> 抛出 <code>RuntimeException.class</code>，<code>failure</code> 与…为同一实例 <code>original</code>，<code>failure.getSuppressed()[0]</code> 与…为同一实例 <code>markerFailure</code>。
+     */
     @Test
     void managedRepositoryFailureMustKeepOriginalAndSuppressMarkerFailure() {
         RuntimeException original = new IllegalStateException("repository failure");
@@ -202,13 +222,15 @@ class JpaManagedParticipationTest {
         assertSame(markerFailure, failure.getSuppressed()[0]);
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("serializer-failure"))</code> \u629b\u51fa <code>RuntimeException.class</code>\uff0c<code>failure</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>original</code>\uff0c<code>markerCalls.get()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证<code>eventStore.read(ORDER_TYPE, new TestAggregateRootId("serializer-failure"))</code> 抛出 <code>RuntimeException.class</code>，<code>failure</code> 与…为同一实例 <code>original</code>，<code>markerCalls.get()</code> 等于 <code>1</code>。
+     */
     @Test
     void managedSerializerFailureMustKeepOriginalAndMarkRollback() {
         RuntimeException original = new IllegalStateException("serializer failure");
         AtomicInteger markerCalls = new AtomicInteger();
         RecordingRepository repository = new RecordingRepository();
-        StoredEventEntity entity = new StoredEventEntity();
+        StoredEventRecord entity = new StoredEventRecord();
         entity.setEventType(TestEvent.class.getName());
         entity.setPayload("{}");
         repository.readResults = Collections.singletonList(entity);
@@ -229,38 +251,60 @@ class JpaManagedParticipationTest {
         assertEquals(1, markerCalls.get());
     }
 
-    /** \u8bb0\u5f55\u4ed3\u50a8\u64cd\u4f5c\uff0c\u4f9b\u6d4b\u8bd5\u6838\u5bf9\u547d\u4ee4\u6216\u6295\u5f71\u5199\u5165\u3002 */
-    private static final class RecordingRepository implements JpaStoredEventRepository {
-
-        /** \u6d4b\u8bd5\u4e8b\u4ef6\u8bfb\u64cd\u4f5c\u8981\u62a5\u544a\u6216\u8bb0\u5f55\u7684\u5931\u8d25\u3002 */
-        private RuntimeException readFailure;
-        /** \u4fdd\u5b58\u7528\u4f8b\u4ece\u4e8b\u4ef6\u6216\u4ed3\u50a8\u8bfb\u56de\u7684\u7ed3\u679c\u3002 */
-        private List<StoredEventEntity> readResults = Collections.emptyList();
-        /** \u5185\u5b58\u5b58\u50a8\u5b9e\u9645\u6536\u5230\u7684\u9886\u57df\u4e8b\u4ef6\u3002 */
-        private int savedEvents;
+    /**
+     * 独立实现事件仓储接口，记录追加前的锁定顺序和写入次数，并支持注入读取失败。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    private static final class RecordingRepository
+            extends BaseRepositoryImpl<StoredEventRecord, StoredEventEntity, StoredEventQuery, StoredEventEntityId>
+            implements JpaStoredEventRepository {
 
         /**
-         * 查询指定聚合事件流的当前版本。
-         *
-         * @param aggregateType 聚合类型
-         * @param aggregateId 聚合根标识
-         * @return 实际返回<code>0</code>，供调用方取得当前值
+         * 测试事件读操作要报告或记录的失败。
+         */
+        private RuntimeException readFailure;
+        /**
+         * 保存用例从事件或仓储读回的结果。
+         */
+        private List<StoredEventRecord> readResults = Collections.emptyList();
+        /**
+         * 内存存储实际收到的领域事件。
+         */
+        private int savedEvents;
+        /**
+         * 为事件批次分配位置前申请锁的次数。
+         */
+        private int lockCalls;
+
+        /**
+         * 记录本批次申请事件位置锁的次数。
          */
         @Override
-        public long findCurrentVersion(String aggregateType, String aggregateId) {
+        public void lockLatestPosition() {
+            lockCalls++;
+        }
+
+        /**
+         * 模拟尚无历史事件的空流。
+         *
+         * @param query 当前操作的查询条件
+         * @return 初始记录数零
+         */
+        @Override
+        public long count(Query<StoredEventRecord> query) {
             return 0;
         }
 
         /**
-         * 按版本升序查询指定聚合的事件记录。
+         * 模拟读取事件记录并按测试安排注入读取失败。
          *
-         * @param aggregateType 聚合类型
-         * @param aggregateId 聚合根标识
-         * @return 实际返回<code>readResults</code>，供调用方取得当前值
+         * @param query 当前操作的查询条件
+         * @return 当前租户可见且符合查询条件的聚合列表
          */
         @Override
-        public List<StoredEventEntity> findByAggregateTypeAndAggregateIdOrderByVersionAsc(
-                String aggregateType, String aggregateId) {
+        public List<StoredEventRecord> findList(Query<StoredEventRecord> query) {
             if (Objects.nonNull(readFailure)) {
                 throw readFailure;
             }
@@ -268,41 +312,15 @@ class JpaManagedParticipationTest {
         }
 
         /**
-         * 按版本升序查询指定聚合在给定版本范围内的事件记录。
+         * 记录成功进入追加入口的事件行数。
          *
-         * @param aggregateType 聚合类型
-         * @param aggregateId 聚合根标识
-         * @param fromVersion 起始版本（包含）
-         * @param toVersion 结束版本（包含）
-         * @return 实际返回<code>readResults</code>，供调用方取得当前值
+         * @param entity 本次模拟追加的事件实体
+         * @return 本次追加的事件实体
          */
         @Override
-        public List<StoredEventEntity> findByAggregateTypeAndAggregateIdAndVersionBetweenOrderByVersionAsc(
-                String aggregateType, String aggregateId, long fromVersion, long toVersion) {
-            return readResults;
-        }
-
-        /**
-         * 按全局位置升序读取起点及其后的事件记录。
-         *
-         * @param fromPosition 起始 position（包含）
-         * @param limit 最大返回条数
-         * @return 实际返回<code>readResults</code>，供调用方取得当前值
-         */
-        @Override
-        public List<StoredEventEntity> findByPositionGreaterThanEqualOrderByPositionAsc(
-                long fromPosition, int limit) {
-            return readResults;
-        }
-
-        /**
-         * 写入或更新给定的领域对象或存储记录。
-         *
-         * @param entity 事件实体
-         */
-        @Override
-        public void save(StoredEventEntity entity) {
+        public StoredEventEntity insertData(StoredEventEntity entity) {
             savedEvents++;
+            return entity;
         }
 
         /**
@@ -312,21 +330,32 @@ class JpaManagedParticipationTest {
          */
         @Override
         public long nextPosition() {
+            assertEquals(1, lockCalls, "Position must be locked before allocation");
             return savedEvents + 1L;
         }
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\u6839\u6807\u8bc6\uff0c\u4f9b\u4ed3\u50a8\u3001\u4e8b\u4ef6\u5e8f\u5217\u5316\u6216\u547d\u4ee4\u8def\u7531\u6784\u9020\u72ec\u7acb\u7684\u805a\u5408\u5b9e\u4f8b\u3002 */
+    /**
+     * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class TestAggregateRootId implements AggregateRootId {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
-        /** \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 用于组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param value \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 以给定状态构造 <code>TestAggregateRootId</code> 测试对象。
+         *
+         * @param value 用于组成测试标识的原始值
          */
         private TestAggregateRootId(String value) {
             this.value = value;
@@ -365,10 +394,17 @@ class JpaManagedParticipationTest {
         }
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u9886\u57df\u4e8b\u4ef6\uff0c\u7528\u4e8e\u63a7\u5236\u4e8b\u4ef6\u7c7b\u578b\u548c\u8d1f\u8f7d\u3002 */
+    /**
+     * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class TestEvent extends DomainEvent<TestAggregateRootId> {
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>TestEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>TestEvent</code> 测试夹具。
+         */
         private TestEvent() {
             super(new EntityIdPath(new TestAggregateRootId("event")));
         }

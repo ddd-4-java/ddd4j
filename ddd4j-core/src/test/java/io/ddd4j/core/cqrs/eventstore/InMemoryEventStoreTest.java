@@ -28,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@link InMemoryEventStore} 测试（继承契约测试并验证内存实现特有行为）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @DisplayName("InMemoryEventStore")
 class InMemoryEventStoreTest extends EventStoreContractTest {
@@ -159,6 +160,9 @@ class InMemoryEventStoreTest extends EventStoreContractTest {
 
     /**
      * 为测试聚合提供独立标识的值对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestId implements AggregateRootId {
         /**
@@ -208,6 +212,9 @@ class InMemoryEventStoreTest extends EventStoreContractTest {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class TestEvent extends DomainEvent<TestId> {
         /**

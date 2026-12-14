@@ -25,16 +25,25 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.*;
 
-/** \u9a8c\u8bc1 <code>KafkaMQClientDurabilityContract</code> \u5728 <code>shouldSeekFailedRecordForRedelivery</code>\u3001<code>shouldSeekRecord</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>KafkaMQClientDurabilityContract</code> 在 <code>shouldSeekFailedRecordForRedelivery</code>、<code>shouldSeekRecord</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class KafkaMQClientDurabilityContractTest {
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>BaseContext.clear()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>BaseContext.clear()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void clearContext() {
         BaseContext.clear();
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void shouldPropagateBrokerSendFailureToPublisher() {
@@ -52,8 +61,9 @@ class KafkaMQClientDurabilityContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.handleRecord(listener, properties, consumer, record)</code> \u629b\u51fa <code>KafkaMQClient.BatchRetryException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>client.handleRecord(listener, properties, consumer, record)</code> 抛出 <code>KafkaMQClient.BatchRetryException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -76,8 +86,9 @@ class KafkaMQClientDurabilityContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.handleRecord(listener, properties, consumer, record)</code> \u629b\u51fa <code>KafkaMQClient.BatchRetryException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>client.handleRecord(listener, properties, consumer, record)</code> 抛出 <code>KafkaMQClient.BatchRetryException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     void shouldSeekRecordWhenOffsetCommitFails() throws Exception {
@@ -97,8 +108,9 @@ class KafkaMQClientDurabilityContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>client.handleRecord(listener, properties, consumer, record)</code> \u629b\u51fa <code>KafkaMQClient.BatchRetryException.class</code>\u3002
-     * @throws Exception \u5f53\u524d\u7528\u4f8b\u51c6\u5907\u8d44\u6e90\u6216\u8c03\u7528\u6d4b\u8bd5\u5165\u53e3\u5931\u8d25
+     * 验证<code>client.handleRecord(listener, properties, consumer, record)</code> 抛出 <code>KafkaMQClient.BatchRetryException.class</code>。
+     *
+     * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     @Test
     @SuppressWarnings("unchecked")
@@ -129,7 +141,9 @@ class KafkaMQClientDurabilityContractTest {
         verify(consumer, never()).commitSync();
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>mock()</code>\u3001<code>client.close()</code>\u3001<code>never()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>mock()</code>、<code>client.close()</code>、<code>never()</code>，验证该场景。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void shouldNotCloseExternallyInjectedProducer() {
@@ -144,8 +158,9 @@ class KafkaMQClientDurabilityContractTest {
     }
 
     /**
-     * \u8bfb\u53d6 <code>properties</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>properties</code>
+     * 读取 <code>properties</code> 供当前测试使用。
+     *
+     * @return 当前测试使用的结果，取自 <code>properties</code>
      */
     private MQProperties properties() {
         MQProperties properties = new MQProperties();
@@ -156,8 +171,9 @@ class KafkaMQClientDurabilityContractTest {
     }
 
     /**
-     * \u6784\u9020 <code>MQEventSerialization</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @return \u63d0\u4f9b\u7ed9\u540e\u7eed\u5951\u7ea6\u65ad\u8a00\u7684 <code>MQEventSerialization</code> \u7ed3\u679c
+     * 构造 <code>MQEventSerialization</code> 作为当前测试的输入或结果。
+     *
+     * @return 提供给后续契约断言的 <code>MQEventSerialization</code> 结果
      */
     private MQEventSerialization serialization() {
         return new MQEventSerialization() {
@@ -176,22 +192,34 @@ class KafkaMQClientDurabilityContractTest {
         };
     }
 
-    /** \u63d0\u4f9b <code>handle()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class SuccessfulHandler {
         /**
-         * \u4f5c\u4e3a\u7a7a\u5b9e\u73b0\u7684\u6d4b\u8bd5\u66ff\u8eab\uff0c\u8c03\u7528\u65f6\u4fdd\u6301\u5f53\u524d\u5939\u5177\u72b6\u6001\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 作为空实现的测试替身，调用时保持当前夹具状态。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @MQEventListener(topic = "orders", tags = "*")
         public void handle(MQEvent event) {
         }
     }
 
-    /** \u63d0\u4f9b <code>handle()</code> \u7b49\u4f9b\u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u72ec\u7acb\u64cd\u4f5c\u3002 */
+    /**
+     * 提供 <code>handle()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     public static final class FailingHandler {
         /**
-         * \u6784\u9020 <code>IllegalStateException</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 构造 <code>IllegalStateException</code> 作为当前测试的输入或结果。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         @MQEventListener(topic = "orders", tags = "*")
         public void handle(MQEvent event) {

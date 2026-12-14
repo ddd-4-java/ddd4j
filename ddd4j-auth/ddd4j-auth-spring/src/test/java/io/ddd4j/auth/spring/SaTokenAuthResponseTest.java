@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * 通过 <code>handler.authenticationFailed()</code>、<code>ApiCode.UNAUTHORIZED.getReason()</code>、<code>handler.authorizationFailed()</code> 验证 <code>SaTokenAuthResponse</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SaTokenAuthResponseTest {
 

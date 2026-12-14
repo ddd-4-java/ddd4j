@@ -24,15 +24,17 @@ import java.util.*;
  * 集合工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class CollKit extends CollUtil {
 
     /**
-     * \u5c06\u96c6\u5408\u8f6c\u6362\u4e3a\u6570\u7ec4\u3002
-     * @param coll \u6e90\u96c6\u5408
-     * @param <T> \u5143\u7d20\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u6570\u7ec4\uff1b\u96c6\u5408\u4e3a\u7a7a\u65f6\u8fd4\u56de null
+     * 将集合转换为数组。
+     *
+     * @param coll 源集合
+     * @param <T>  元素类型
+     * @return 转换后的数组；集合为空时返回 null
      */
     public <T> T[] convert(Collection<T> coll) {
         if (Objects.isNull(coll) || coll.isEmpty()) {
@@ -47,10 +49,11 @@ public class CollKit extends CollUtil {
     }
 
     /**
-     * \u5c06\u6570\u7ec4\u8f6c\u6362\u4e3a\u5217\u8868\u3002
-     * @param array \u6e90\u6570\u7ec4
-     * @param <T> \u5143\u7d20\u7c7b\u578b
-     * @return \u8f6c\u6362\u540e\u7684\u5217\u8868\uff1b\u6570\u7ec4\u4e3a\u7a7a\u65f6\u8fd4\u56de\u7a7a\u5217\u8868
+     * 将数组转换为列表。
+     *
+     * @param array 源数组
+     * @param <T>   元素类型
+     * @return 转换后的列表；数组为空时返回空列表
      */
     public <T> List<T> convert(T[] array) {
         if (Objects.isNull(array) || array.length == 0) {
@@ -60,20 +63,22 @@ public class CollKit extends CollUtil {
     }
 
     /**
-     * \u5224\u65ad\u6570\u7ec4\u662f\u5426\u975e\u7a7a\u3002
-     * @param array \u5f85\u68c0\u67e5\u6570\u7ec4
-     * @param <T> \u5143\u7d20\u7c7b\u578b
-     * @return \u6570\u7ec4\u975e\u7a7a\u4e14\u5305\u542b\u5143\u7d20\u65f6\u8fd4\u56de true
+     * 判断数组是否非空。
+     *
+     * @param array 待检查数组
+     * @param <T>   元素类型
+     * @return 数组非空且包含元素时返回 true
      */
     public <T> boolean isNotEmpty(T[] array) {
         return Objects.nonNull(array) && array.length != 0;
     }
 
     /**
-     * \u5224\u65ad\u6570\u7ec4\u662f\u5426\u4e3a\u7a7a\u3002
-     * @param array \u5f85\u68c0\u67e5\u6570\u7ec4
-     * @param <T> \u5143\u7d20\u7c7b\u578b
-     * @return \u6570\u7ec4\u4e3a null \u6216\u957f\u5ea6\u4e3a\u96f6\u65f6\u8fd4\u56de true
+     * 判断数组是否为空。
+     *
+     * @param array 待检查数组
+     * @param <T>   元素类型
+     * @return 数组为 null 或长度为零时返回 true
      */
     public <T> boolean isEmpty(T[] array) {
         return Objects.isNull(array) || array.length == 0;

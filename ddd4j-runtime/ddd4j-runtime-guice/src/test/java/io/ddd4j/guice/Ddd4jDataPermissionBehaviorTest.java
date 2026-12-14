@@ -25,6 +25,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>DataScopeExpressions.eq()</code>、<code>table.getAlias()</code> 验证 <code>Ddd4jDataPermissionBehavior</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jDataPermissionBehaviorTest {
 
@@ -97,6 +100,9 @@ class Ddd4jDataPermissionBehaviorTest {
 
     /**
      * 提供 <code>visible()</code>、<code>rename()</code>、<code>remove()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @DataScopePlus
     public interface Rows {

@@ -40,6 +40,7 @@ import java.util.Objects;
  * 业务代码统一通过 {@code SubjectKit.xxx()} 调用。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SubjectKit {
 
@@ -56,7 +57,9 @@ public final class SubjectKit {
      */
     public static volatile SubjectStrategy strategy;
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>SubjectKit</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>SubjectKit</code> 实例。
+     */
     private SubjectKit() {
     }
 
@@ -108,7 +111,8 @@ public final class SubjectKit {
 
     /**
      * 获取权限数据源（默认空实现兜底）。
-     * @return 获取的SubjectDataProvider
+     *
+     * @return 当前数据提供者
      */
     public static SubjectDataProvider getDataProvider() {
         if (Objects.isNull(dataProvider)) {
@@ -132,7 +136,8 @@ public final class SubjectKit {
 
     /**
      * 获取策略集（默认单例兜底）。
-     * @return 获取的SubjectStrategy
+     *
+     * @return 当前策略集
      */
     public static SubjectStrategy getStrategy() {
         if (Objects.isNull(strategy)) {
@@ -157,19 +162,21 @@ public final class SubjectKit {
     // ==================== 身份与会话读取（便捷门面）====================
 
     /**
-     * \u8bfb\u53d6\u5f53\u524d\u4f1a\u8bdd\u7684\u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @param <T> \u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b
-     * @return \u8ba4\u8bc1\u4e3b\u4f53\uff0c\u672a\u83b7\u53d6\u5230\u6216\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u4e3a null
+     * 读取当前会话的认证主体。
+     *
+     * @param <T> 认证主体类型
+     * @return 认证主体，未获取到或类型不匹配时为 null
      */
     public static <T extends AuthPrincipal> T getPrincipal() {
         return getSubject().getPrincipal();
     }
 
     /**
-     * \u8bfb\u53d6\u5f53\u524d\u4f1a\u8bdd\u7684\u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @param <T> \u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b
-     * @param clazz \u8981\u6c42\u7684\u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b\uff1b\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u8fd4\u56de null
-     * @return \u8ba4\u8bc1\u4e3b\u4f53\uff0c\u672a\u83b7\u53d6\u5230\u6216\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u4e3a null
+     * 读取当前会话的认证主体。
+     *
+     * @param <T>   认证主体类型
+     * @param clazz 要求的认证主体类型；类型不匹配时返回 null
+     * @return 认证主体，未获取到或类型不匹配时为 null
      */
     public static <T extends AuthPrincipal> T getPrincipal(Class<T> clazz) {
         T principal = getSubject().getPrincipal();
@@ -180,21 +187,23 @@ public final class SubjectKit {
     }
 
     /**
-     * \u6309\u767b\u5f55\u6807\u8bc6\u8bfb\u53d6\u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @param <T> \u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b
-     * @param loginId \u767b\u5f55\u6807\u8bc6
-     * @return \u8ba4\u8bc1\u4e3b\u4f53\uff0c\u672a\u83b7\u53d6\u5230\u6216\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u4e3a null
+     * 按登录标识读取认证主体。
+     *
+     * @param <T>     认证主体类型
+     * @param loginId 登录标识
+     * @return 认证主体，未获取到或类型不匹配时为 null
      */
     public static <T extends AuthPrincipal> T getPrincipalByLoginId(Object loginId) {
         return getSubject().getPrincipalByLoginId(loginId);
     }
 
     /**
-     * \u6309\u767b\u5f55\u6807\u8bc6\u8bfb\u53d6\u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @param <T> \u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b
-     * @param loginId \u767b\u5f55\u6807\u8bc6
-     * @param clazz \u8981\u6c42\u7684\u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b\uff1b\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u8fd4\u56de null
-     * @return \u8ba4\u8bc1\u4e3b\u4f53\uff0c\u672a\u83b7\u53d6\u5230\u6216\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u4e3a null
+     * 按登录标识读取认证主体。
+     *
+     * @param <T>     认证主体类型
+     * @param loginId 登录标识
+     * @param clazz   要求的认证主体类型；类型不匹配时返回 null
+     * @return 认证主体，未获取到或类型不匹配时为 null
      */
     public static <T extends AuthPrincipal> T getPrincipalByLoginId(Object loginId, Class<T> clazz) {
         T principal = getSubject().getPrincipalByLoginId(loginId);
@@ -205,21 +214,23 @@ public final class SubjectKit {
     }
 
     /**
-     * \u6309\u51ed\u8bc1\u8bfb\u53d6\u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @param <T> \u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b
-     * @param tokenValue \u4f1a\u8bdd\u51ed\u8bc1
-     * @return \u8ba4\u8bc1\u4e3b\u4f53\uff0c\u672a\u83b7\u53d6\u5230\u6216\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u4e3a null
+     * 按凭证读取认证主体。
+     *
+     * @param <T>        认证主体类型
+     * @param tokenValue 会话凭证
+     * @return 认证主体，未获取到或类型不匹配时为 null
      */
     public static <T extends AuthPrincipal> T getPrincipalByToken(String tokenValue) {
         return getSubject().getPrincipalByToken(tokenValue);
     }
 
     /**
-     * \u6309\u51ed\u8bc1\u8bfb\u53d6\u8ba4\u8bc1\u4e3b\u4f53\u3002
-     * @param <T> \u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b
-     * @param tokenValue \u4f1a\u8bdd\u51ed\u8bc1
-     * @param clazz \u8981\u6c42\u7684\u8ba4\u8bc1\u4e3b\u4f53\u7c7b\u578b\uff1b\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u8fd4\u56de null
-     * @return \u8ba4\u8bc1\u4e3b\u4f53\uff0c\u672a\u83b7\u53d6\u5230\u6216\u7c7b\u578b\u4e0d\u5339\u914d\u65f6\u4e3a null
+     * 按凭证读取认证主体。
+     *
+     * @param <T>        认证主体类型
+     * @param tokenValue 会话凭证
+     * @param clazz      要求的认证主体类型；类型不匹配时返回 null
+     * @return 认证主体，未获取到或类型不匹配时为 null
      */
     public static <T extends AuthPrincipal> T getPrincipalByToken(String tokenValue, Class<T> clazz) {
         T principal = getSubject().getPrincipalByToken(tokenValue);
@@ -230,72 +241,81 @@ public final class SubjectKit {
     }
 
     /**
-     * \u8bfb\u53d6\u5f53\u524d\u4f1a\u8bdd\u7684\u767b\u5f55\u6807\u8bc6\u3002
-     * @return \u767b\u5f55\u6807\u8bc6
+     * 读取当前会话的登录标识。
+     *
+     * @return 登录标识
      */
     public static Object getLoginId() {
         return getSubject().getLoginId();
     }
 
     /**
-     * \u4ee5\u5b57\u7b26\u4e32\u8bfb\u53d6\u767b\u5f55\u6807\u8bc6\u3002
-     * @return \u5b57\u7b26\u4e32\u767b\u5f55\u6807\u8bc6
+     * 以字符串读取登录标识。
+     *
+     * @return 字符串登录标识
      */
     public static String getLoginIdAsString() {
         return getSubject().getLoginIdAsString();
     }
 
     /**
-     * \u4ee5 Long \u8bfb\u53d6\u767b\u5f55\u6807\u8bc6\u3002
-     * @return Long \u767b\u5f55\u6807\u8bc6
+     * 以 Long 读取登录标识。
+     *
+     * @return Long 登录标识
      */
     public static Long getLoginIdAsLong() {
         return getSubject().getLoginIdAsLong();
     }
 
     /**
-     * \u4ee5 Integer \u8bfb\u53d6\u767b\u5f55\u6807\u8bc6\u3002
-     * @return Integer \u767b\u5f55\u6807\u8bc6
+     * 以 Integer 读取登录标识。
+     *
+     * @return Integer 登录标识
      */
     public static Integer getLoginIdAsInteger() {
         return getSubject().getLoginIdAsInteger();
     }
 
     /**
-     * \u8bfb\u53d6\u5f53\u524d\u7528\u6237\u6807\u8bc6\u3002
-     * @return \u7528\u6237\u6807\u8bc6
+     * 读取当前用户标识。
+     *
+     * @return 用户标识
      */
     public static Object getUserId() {
         return getSubject().getUserId();
     }
 
     /**
-     * \u4ee5\u5b57\u7b26\u4e32\u8bfb\u53d6\u7528\u6237\u6807\u8bc6\u3002
-     * @return \u5b57\u7b26\u4e32\u7528\u6237\u6807\u8bc6
+     * 以字符串读取用户标识。
+     *
+     * @return 字符串用户标识
      */
     public static String getUserIdAsString() {
         return getSubject().getUserIdAsString();
     }
 
     /**
-     * \u4ee5 Long \u8bfb\u53d6\u7528\u6237\u6807\u8bc6\u3002
-     * @return Long \u7528\u6237\u6807\u8bc6
+     * 以 Long 读取用户标识。
+     *
+     * @return Long 用户标识
      */
     public static Long getUserIdAsLong() {
         return getSubject().getUserIdAsLong();
     }
 
     /**
-     * \u4ee5 Integer \u8bfb\u53d6\u7528\u6237\u6807\u8bc6\u3002
-     * @return Integer \u7528\u6237\u6807\u8bc6
+     * 以 Integer 读取用户标识。
+     *
+     * @return Integer 用户标识
      */
     public static Integer getUserIdAsInteger() {
         return getSubject().getUserIdAsInteger();
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u4f1a\u8bdd\u662f\u5426\u5df2\u8ba4\u8bc1\u3002
-     * @return \u5df2\u8ba4\u8bc1\u65f6\u4e3a true
+     * 判断当前会话是否已认证。
+     *
+     * @return 已认证时为 true
      */
     public static boolean isLogin() {
         return getSubject().isAuthenticated();
@@ -350,8 +370,8 @@ public final class SubjectKit {
     /**
      * 校验凭证（仅校验，不建会话）。
      *
-     * @param <T> 数据元素类型
      * @param token 凭证
+     * @param <T>   认证主体类型
      * @return 认证主体，校验失败返回 null
      */
     public static <T extends AuthPrincipal> T verify(String token) {
@@ -361,56 +381,62 @@ public final class SubjectKit {
     // ==================== 权限与角色（便捷门面）====================
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u4f1a\u8bdd\u662f\u5426\u62e5\u6709\u6743\u9650\u3002
-     * @param permission \u6743\u9650\u6807\u8bc6
-     * @return \u62e5\u6709\u6743\u9650\u65f6\u4e3a true
+     * 判断当前会话是否拥有权限。
+     *
+     * @param permission 权限标识
+     * @return 拥有权限时为 true
      */
     public static boolean hasPermission(String permission) {
         return getSubject().isPermitted(permission);
     }
 
     /**
-     * \u5224\u65ad\u6307\u5b9a\u4f1a\u8bdd\u662f\u5426\u62e5\u6709\u6743\u9650\u3002
-     * @param loginId \u767b\u5f55\u6807\u8bc6
-     * @param permission \u6743\u9650\u6807\u8bc6
-     * @return \u62e5\u6709\u6743\u9650\u65f6\u4e3a true
+     * 判断指定会话是否拥有权限。
+     *
+     * @param loginId    登录标识
+     * @param permission 权限标识
+     * @return 拥有权限时为 true
      */
     public static boolean hasPermission(Object loginId, String permission) {
         return getSubject().isPermitted(loginId, permission);
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u4f1a\u8bdd\u662f\u5426\u62e5\u6709\u89d2\u8272\u3002
-     * @param roleIdentifier \u89d2\u8272\u6807\u8bc6
-     * @return \u62e5\u6709\u89d2\u8272\u65f6\u4e3a true
+     * 判断当前会话是否拥有角色。
+     *
+     * @param roleIdentifier 角色标识
+     * @return 拥有角色时为 true
      */
     public static boolean hasRole(String roleIdentifier) {
         return getSubject().hasRole(roleIdentifier);
     }
 
     /**
-     * \u5224\u65ad\u6307\u5b9a\u4f1a\u8bdd\u662f\u5426\u62e5\u6709\u89d2\u8272\u3002
-     * @param loginId \u767b\u5f55\u6807\u8bc6
-     * @param roleIdentifier \u89d2\u8272\u6807\u8bc6
-     * @return \u62e5\u6709\u89d2\u8272\u65f6\u4e3a true
+     * 判断指定会话是否拥有角色。
+     *
+     * @param loginId        登录标识
+     * @param roleIdentifier 角色标识
+     * @return 拥有角色时为 true
      */
     public static boolean hasRole(Object loginId, String roleIdentifier) {
         return getSubject().hasRole(loginId, roleIdentifier);
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u4f1a\u8bdd\u662f\u5426\u62e5\u6709\u4efb\u4e00\u6307\u5b9a\u89d2\u8272\u3002
-     * @param roleIdentifiers \u89d2\u8272\u6807\u8bc6\u96c6\u5408
-     * @return \u62e5\u6709\u4efb\u4e00\u89d2\u8272\u65f6\u4e3a true
+     * 判断当前会话是否拥有任一指定角色。
+     *
+     * @param roleIdentifiers 角色标识集合
+     * @return 拥有任一角色时为 true
      */
     public static boolean hasAnyRole(String... roleIdentifiers) {
         return getSubject().hasAnyRole(roleIdentifiers);
     }
 
     /**
-     * \u5224\u65ad\u5f53\u524d\u4f1a\u8bdd\u662f\u5426\u62e5\u6709\u5168\u90e8\u6307\u5b9a\u89d2\u8272\u3002
-     * @param roleIdentifiers \u89d2\u8272\u6807\u8bc6\u96c6\u5408
-     * @return \u62e5\u6709\u5168\u90e8\u89d2\u8272\u65f6\u4e3a true
+     * 判断当前会话是否拥有全部指定角色。
+     *
+     * @param roleIdentifiers 角色标识集合
+     * @return 拥有全部角色时为 true
      */
     public static boolean hasAllRole(String... roleIdentifiers) {
         return getSubject().hasAllRole(roleIdentifiers);
@@ -419,19 +445,21 @@ public final class SubjectKit {
     // ==================== 会话数据（便捷门面）====================
 
     /**
-     * \u8bbe\u7f6e\u5f53\u524d\u4f1a\u8bdd\u5c5e\u6027\u3002
-     * @param key \u4f1a\u8bdd\u5c5e\u6027\u952e
-     * @param value \u4f1a\u8bdd\u5c5e\u6027\u503c
+     * 设置当前会话属性。
+     *
+     * @param key   会话属性键
+     * @param value 会话属性值
      */
     public static void setAttribute(String key, Object value) {
         getSubject().setAttribute(key, value);
     }
 
     /**
-     * \u8bfb\u53d6\u5f53\u524d\u4f1a\u8bdd\u5c5e\u6027\u3002
-     * @param <V> \u4f1a\u8bdd\u5c5e\u6027\u503c\u7c7b\u578b
-     * @param key \u4f1a\u8bdd\u5c5e\u6027\u952e
-     * @return \u4f1a\u8bdd\u5c5e\u6027\u503c
+     * 读取当前会话属性。
+     *
+     * @param <V> 会话属性值类型
+     * @param key 会话属性键
+     * @return 会话属性值
      */
     public static <V> V getAttribute(String key) {
         return getSubject().getAttribute(key);
@@ -440,26 +468,29 @@ public final class SubjectKit {
     // ==================== 封禁（便捷门面）====================
 
     /**
-     * \u6309\u767b\u5f55\u6807\u8bc6\u5c01\u7981\u8d26\u53f7\u3002
-     * @param loginId \u767b\u5f55\u6807\u8bc6
-     * @param timeout \u5c01\u7981\u65f6\u957f
+     * 按登录标识封禁账号。
+     *
+     * @param loginId 登录标识
+     * @param timeout 封禁时长
      */
     public static void disable(Object loginId, long timeout) {
         getSubject().disable(loginId, timeout);
     }
 
     /**
-     * \u5224\u65ad\u8d26\u53f7\u662f\u5426\u88ab\u5c01\u7981\u3002
-     * @param loginId \u767b\u5f55\u6807\u8bc6
-     * @return \u5df2\u5c01\u7981\u65f6\u4e3a true
+     * 判断账号是否被封禁。
+     *
+     * @param loginId 登录标识
+     * @return 已封禁时为 true
      */
     public static boolean isDisabled(Object loginId) {
         return getSubject().isDisabled(loginId);
     }
 
     /**
-     * \u89e3\u9664\u8d26\u53f7\u5c01\u7981\u3002
-     * @param loginId \u767b\u5f55\u6807\u8bc6
+     * 解除账号封禁。
+     *
+     * @param loginId 登录标识
      */
     public static void untieDisable(Object loginId) {
         getSubject().untieDisable(loginId);

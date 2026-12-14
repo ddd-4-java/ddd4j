@@ -18,31 +18,42 @@ import java.io.Serializable;
 
 /**
  * Web 适配层可移植的 HTTP 状态异常。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class WebStatusException extends RuntimeException {
 
-    /** HTTP \u72b6\u6001\u7801\u3002 */
+    /**
+     * HTTP 状态码。
+     */
     private final int status;
-    /** \u4e1a\u52a1\u9519\u8bef\u7801\u3002 */
+    /**
+     * 业务错误码。
+     */
     private final Serializable code;
-    /** \u9519\u8bef\u6570\u636e\u3002 */
+    /**
+     * 错误数据。
+     */
     private final Object data;
 
     /**
-     * \u521b\u5efa\u5e26 HTTP \u72b6\u6001\u7801\u7684 Web \u5f02\u5e38\u3002
-     * @param status HTTP \u72b6\u6001\u7801
-     * @param message \u9519\u8bef\u6d88\u606f
+     * 创建带 HTTP 状态码的 Web 异常。
+     *
+     * @param status  HTTP 状态码
+     * @param message 错误消息
      */
     public WebStatusException(int status, String message) {
         this(status, status, message, null);
     }
 
     /**
-     * \u521b\u5efa\u5e26\u4e1a\u52a1\u9519\u8bef\u4fe1\u606f\u7684 Web \u5f02\u5e38\u3002
-     * @param status HTTP \u72b6\u6001\u7801
-     * @param code \u4e1a\u52a1\u9519\u8bef\u7801
-     * @param message \u9519\u8bef\u6d88\u606f
-     * @param data \u9519\u8bef\u6570\u636e
+     * 创建带业务错误信息的 Web 异常。
+     *
+     * @param status  HTTP 状态码
+     * @param code    业务错误码
+     * @param message 错误消息
+     * @param data    错误数据
      */
     public WebStatusException(int status, Serializable code, String message, Object data) {
         super(message);
@@ -52,25 +63,31 @@ public class WebStatusException extends RuntimeException {
     }
 
     /**
-     * \u8fd4\u56deHTTP \u72b6\u6001\u7801\u3002
-     * @return HTTP \u72b6\u6001\u7801
+     * 返回HTTP 状态码。
+     *
+     * @return HTTP 状态码
      */
+
     public int getStatus() {
         return status;
     }
 
     /**
-     * \u8fd4\u56de\u9519\u8bef\u7801\u3002
-     * @return \u9519\u8bef\u7801
+     * 返回错误码。
+     *
+     * @return 错误码
      */
+
     public Serializable getCode() {
         return code;
     }
 
     /**
-     * \u8fd4\u56de\u9519\u8bef\u6570\u636e\u3002
-     * @return \u9519\u8bef\u6570\u636e
+     * 返回错误数据。
+     *
+     * @return 错误数据
      */
+
     public Object getData() {
         return data;
     }

@@ -33,14 +33,24 @@ import java.util.stream.IntStream;
 
 /**
  * 把声明式查询字段或经过白名单检查的 HTTP 条件映射到已有条件模型。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @EqualsAndHashCode
 public final class QueryField {
+    /**
+     * 条件或投影引用的领域属性。
+     */
     private final String property;
+    /**
+     * 应用于字段值的比较运算符。
+     */
     private final String operator;
 
     /**
      * 创建查询字段与运算符的映射。
+     *
      * @param property 领域属性名
      * @param operator 条件运算符
      */
@@ -51,23 +61,39 @@ public final class QueryField {
         this.operator = operator;
     }
 
-    /** @return 领域属性名 */
+    /**
+     * 获取领域属性名。
+     *
+     * @return 领域属性名
+     */
     @JsonProperty("property")
     public String property() {
         return property;
     }
 
-    /** @return 条件运算符 */
+    /**
+     * 获取条件运算符。
+     *
+     * @return 条件运算符
+     */
     @JsonProperty("operator")
     public String operator() {
         return operator;
     }
 
+    /**
+     * 展示查询属性和比较方式。
+     *
+     * @return 属性与运算符的文本表示
+     */
     @Override
     public String toString() {
         return "QueryField[property=" + property + ", operator=" + operator + "]";
     }
 
+    /**
+     * 查询字段后缀与条件运算符的对应关系。
+     */
     private static final Map<String, String> SUFFIXES = com.google.common.collect.ImmutableMap.<String, String>builder()
             .put("NotIn", "NOT_IN")
             .put("NotLike", "NOT_LIKE")
@@ -87,6 +113,7 @@ public final class QueryField {
 
     /**
      * 识别最长的已知后缀，普通字段使用等值条件。
+     *
      * @param name 查询字段名
      * @return 领域属性和条件运算符
      */
@@ -99,8 +126,9 @@ public final class QueryField {
 
     /**
      * 创建供适配器安全绑定的条件。调用方决定是否跳过空值。
+     *
      * @param modelType 领域类型
-     * @param value 声明字段值或请求字段值
+     * @param value     声明字段值或请求字段值
      * @return WHERE 条件
      */
     public LambdaCondition condition(Class<?> modelType, Object value) {
@@ -114,11 +142,22 @@ public final class QueryField {
         return new LambdaCondition(ref, operator, value);
     }
 
-    /** 空的模糊搜索词不限制结果，普通等值条件仍可以匹配空字符串。 */
+    /**
+     * 空的模糊搜索词不限制结果，普通等值条件仍可以匹配空字符串。
+     *
+     * @param value 待处理的字段值
+     * @return 仅当模糊查询值应当忽略时为 {@code true}
+     */
     boolean emptyPattern(Object value) {
         return StrKit.isEmpty(value) && operator.contains("LIKE");
     }
 
+    /**
+     * 将多值条件规范化为列表。
+     *
+     * @param value 待处理的字段值
+     * @return 供集合运算符逐项绑定的值
+     */
     private static List<?> values(Object value) {
         if (Objects.isNull(value)) {
             return ImmutableList.of();

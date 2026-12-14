@@ -26,7 +26,9 @@ import java.security.MessageDigest;
  */
 public class FastdfsKit {
 
-    /** FastDFS \u5730\u5740\u7f16\u7801\u4f7f\u7528\u7684\u5b57\u7b26\u96c6\u3002 */
+    /**
+     * FastDFS 地址编码使用的字符集。
+     */
     public static String g_charset = "ISO8859-1";
 
     /**
@@ -37,7 +39,7 @@ public class FastdfsKit {
      * @param secret_key the secret key
      * @return token string
      */
-        /**
+    /**
      * get token for file URL
      *
      * @param file_id    the file id return by FastDFS server
@@ -47,7 +49,7 @@ public class FastdfsKit {
      * @throws Exception 计算下载 token 失败
      */
 
-public static String getToken(String file_id, long ts, String secret_key) throws Exception {
+    public static String getToken(String file_id, long ts, String secret_key) throws Exception {
         byte[] bsFileId = file_id.getBytes(g_charset);
         byte[] bsKey = secret_key.getBytes(g_charset);
         byte[] bsTimestamp = Long.valueOf(ts).toString().getBytes(g_charset);

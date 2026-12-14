@@ -23,13 +23,20 @@ import io.ddd4j.mq.delivery.MQOutboxRecord;
  *
  * <p>Broker 名称由装配层提供，指标仅写入受控结果和 broker 标签；消息 ID、目的地、负载、
  * Header 与异常内容均不会进入指标属性。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class OtelMQDeliveryObserver implements MQDeliveryObserver {
 
-    /** \u7528\u4e8e\u533a\u5206\u6d88\u606f\u6295\u9012\u6307\u6807\u6765\u6e90\u7684\u4ee3\u7406\u540d\u79f0\u3002 */
+    /**
+     * 用于区分消息投递指标来源的代理名称。
+     */
     private final String broker;
 
     /**
+     * 按消息代理类型区分投递观测数据。
+     *
      * @param broker 低基数 broker 类型，例如 kafka 或 rabbitmq
      */
     public OtelMQDeliveryObserver(String broker) {
@@ -90,7 +97,7 @@ public final class OtelMQDeliveryObserver implements MQDeliveryObserver {
      * <p>此实现调用 <code>MqDeliveryMetrics.inboxProcessed(broker)</code>。</p>
      *
      * @param consumerId 消费者标识
-     * @param messageId 稳定消息标识
+     * @param messageId  稳定消息标识
      */
     @Override
     public void onInboxProcessed(String consumerId, String messageId) {
@@ -103,7 +110,7 @@ public final class OtelMQDeliveryObserver implements MQDeliveryObserver {
      * <p>此实现调用 <code>MqDeliveryMetrics.inboxDuplicate(broker)</code>。</p>
      *
      * @param consumerId 消费者标识
-     * @param messageId 稳定消息标识
+     * @param messageId  稳定消息标识
      */
     @Override
     public void onInboxDuplicate(String consumerId, String messageId) {
@@ -116,7 +123,7 @@ public final class OtelMQDeliveryObserver implements MQDeliveryObserver {
      * <p>此实现调用 <code>MqDeliveryMetrics.inboxFailed(broker)</code>。</p>
      *
      * @param consumerId 消费者标识
-     * @param messageId 稳定消息标识
+     * @param messageId  稳定消息标识
      */
     @Override
     public void onInboxFailed(String consumerId, String messageId) {

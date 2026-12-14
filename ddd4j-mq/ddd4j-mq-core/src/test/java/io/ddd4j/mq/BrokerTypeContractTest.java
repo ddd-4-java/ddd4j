@@ -4,10 +4,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u901a\u8fc7 <code>BrokerType.from()</code>\u3001<code>BrokerType.values()</code>\u3001<code>brokerType.toConfigValue()</code> \u9a8c\u8bc1 <code>BrokerTypeContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>BrokerType.from()</code>、<code>BrokerType.values()</code>、<code>brokerType.toConfigValue()</code> 验证 <code>BrokerTypeContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class BrokerTypeContractTest {
 
-    /** \u9a8c\u8bc1<code>BrokerType.from("local")</code> \u7b49\u4e8e <code>BrokerType.DISRUPTOR</code>\uff0c<code>BrokerType.from(" LOCAL_disruptor ")</code> \u7b49\u4e8e <code>BrokerType.DISRUPTOR</code>\uff0c<code>BrokerType.from("mica_mqtt")</code> \u7b49\u4e8e <code>BrokerType.MQTT_MICA</code>\u3002 */
+    /**
+     * 验证<code>BrokerType.from("local")</code> 等于 <code>BrokerType.DISRUPTOR</code>，<code>BrokerType.from(" LOCAL_disruptor ")</code> 等于 <code>BrokerType.DISRUPTOR</code>，<code>BrokerType.from("mica_mqtt")</code> 等于 <code>BrokerType.MQTT_MICA</code>。
+     */
     @Test
     void aliasesAndInputNormalizationShareTheSameBrokerContract() {
         assertEquals(BrokerType.DISRUPTOR, BrokerType.from("local"));
@@ -22,7 +29,9 @@ class BrokerTypeContractTest {
         assertEquals(BrokerType.MQTT_MICA, BrokerType.from("mica_mqtt"));
     }
 
-    /** \u9a8c\u8bc1<code>BrokerType.from(null)</code> \u7b49\u4e8e <code>BrokerType.NONE</code>\uff0c<code>BrokerType.from(" \t ")</code> \u7b49\u4e8e <code>BrokerType.NONE</code>\uff0c<code>BrokerType.from("not-a-broker")</code> \u7b49\u4e8e <code>BrokerType.NONE</code>\u3002 */
+    /**
+     * 验证<code>BrokerType.from(null)</code> 等于 <code>BrokerType.NONE</code>，<code>BrokerType.from(" \t ")</code> 等于 <code>BrokerType.NONE</code>，<code>BrokerType.from("not-a-broker")</code> 等于 <code>BrokerType.NONE</code>。
+     */
     @Test
     void absentAndUnknownBrokerConfigurationSelectsNone() {
         assertEquals(BrokerType.NONE, BrokerType.from(null));
@@ -31,7 +40,9 @@ class BrokerTypeContractTest {
         assertEquals(BrokerType.NONE, BrokerType.from("not-a-broker"));
     }
 
-    /** \u9a8c\u8bc1<code>BrokerType.from(brokerType.toConfigValue())</code> \u7b49\u4e8e <code>brokerType</code>\u3002 */
+    /**
+     * 验证<code>BrokerType.from(brokerType.toConfigValue())</code> 等于 <code>brokerType</code>。
+     */
     @Test
     void everySupportedBrokerCanRoundTripThroughItsConfigurationValue() {
         for (BrokerType brokerType : BrokerType.values()) {

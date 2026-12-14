@@ -25,7 +25,7 @@ import io.ddd4j.extension.monitor.runtime.ApplicationStartReporter;
  * <p>工具库对外的唯一入口，提供钉钉 / 企业微信两类机器人通道的快速装配，
  * 以及应用启动通告的便捷触发。
  *
- * <h3>典型用法</h3>
+ * <h2>典型用法</h2>
  * <pre>{@code
  *   // 钉钉机器人
  *   DingTalkRobotSender sender = Monitor.ofDingTalk("access_token", "secret");
@@ -49,10 +49,13 @@ import io.ddd4j.extension.monitor.runtime.ApplicationStartReporter;
  * 用于从 {@link io.ddd4j.extension.monitor.config.BaseMonitorProperties} 装配。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class Monitor {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>Monitor</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>Monitor</code> 实例。
+     */
     private Monitor() {
     }
 

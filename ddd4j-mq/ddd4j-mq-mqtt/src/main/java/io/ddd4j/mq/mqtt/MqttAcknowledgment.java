@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 调用这些操作会抛出异常并保留未确认状态，业务侧需自行实现 DLQ 策略。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class MqttAcknowledgment implements Acknowledgment {
 
@@ -61,9 +62,10 @@ public class MqttAcknowledgment implements Acknowledgment {
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
-     * \u521b\u5efa MQTT \u6d88\u606f\u786e\u8ba4\u53e5\u67c4\u3002
-     * @param message MQTT \u6d88\u606f
-     * @param topic \u6d88\u606f\u4e3b\u9898
+     * 创建 MQTT 消息确认句柄。
+     *
+     * @param message MQTT 消息
+     * @param topic   消息主题
      */
     public MqttAcknowledgment(MqttMessage message, String topic) {
         this.message = message;
@@ -171,7 +173,7 @@ public class MqttAcknowledgment implements Acknowledgment {
      * 明确拒绝当前实现不支持的消息投递操作。
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
@@ -208,7 +210,7 @@ public class MqttAcknowledgment implements Acknowledgment {
      *
      * <p>MQTT 实现调用 <code>Optional.empty()</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>  类型参数
      * @param type 当前操作用于选择实现或转换结果的类型
      * @return 根据执行路径返回<code>Optional.empty()</code>、<code>Optional.of(type.cast(message))</code>、<code>Optional.of(type.cast(this))</code>
      */
@@ -228,16 +230,18 @@ public class MqttAcknowledgment implements Acknowledgment {
 
     /**
      * 返回 Paho MQTT 主题。
-     * @return 返回的字符串内容
+     *
+     * @return 消息主题
      */
     public String topic() {
         return topic;
     }
 
     /**
-     * \u5360\u7528\u5f53\u524d\u6d88\u606f\u7684\u4e00\u6b21\u786e\u8ba4\u673a\u4f1a\uff0c\u968f\u540e\u6267\u884c\u539f\u751f\u52a8\u4f5c\u3002
-     * @param op \u672c\u6b21\u8981\u6267\u884c\u7684\u539f\u751f\u6d88\u606f\u786e\u8ba4\u6216\u62d2\u7edd\u64cd\u4f5c
-     * @throws UnsupportedOperationException \u5f53\u524d\u6d88\u606f\u7684\u786e\u8ba4\u673a\u4f1a\u5df2\u7ecf\u4f7f\u7528
+     * 占用当前消息的一次确认机会，随后执行原生动作。
+     *
+     * @param op 本次要执行的原生消息确认或拒绝操作
+     * @throws UnsupportedOperationException 当前消息的确认机会已经使用
      */
     private void runOnce(IoOperation op) {
         if (!acknowledged.compareAndSet(false, true)) {
@@ -246,10 +250,17 @@ public class MqttAcknowledgment implements Acknowledgment {
         op.run();
     }
 
-    /** \u8868\u793a\u6d88\u606f\u786e\u8ba4\u9002\u914d\u5668\u6267\u884c\u7684\u5e95\u5c42\u4ee3\u7406\u64cd\u4f5c\u3002 */
+    /**
+     * 表示消息确认适配器执行的底层代理操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @FunctionalInterface
     private interface IoOperation {
-        /** \u6267\u884c\u4e00\u6b21\u539f\u751f\u4ee3\u7406\u7684\u6d88\u606f\u786e\u8ba4\u64cd\u4f5c\u3002 */
+        /**
+         * 执行一次原生代理的消息确认操作。
+         */
         void run();
     }
 }

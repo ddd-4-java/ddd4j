@@ -12,10 +12,17 @@ import java.lang.reflect.ParameterizedType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** 锁定商品和订单七个路由对 Java 调用者公开的响应类型。 */
+/**
+ * 锁定商品和订单七个路由对 Java 调用者公开的响应类型。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class CatalogTradeReactiveContractTest {
 
-    /** 每个路由发布一个包含业务状态和 JSON 正文的响应。 */
+    /**
+     * 每个路由发布一个包含业务状态和 JSON 正文的响应。
+     */
     @Test
     void allTradeRoutesReturnMonoOfResponseEntity() {
         int routes = 0;

@@ -36,6 +36,7 @@ import java.util.Objects;
  * removed {@code Model/BaseRepository} active-record registry.</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public interface AggregateController {
@@ -241,6 +242,9 @@ public interface AggregateController {
 
 /**
  * 为聚合 HTTP 入口定位仓储和领域模型并处理通用数据转换。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 final class AggregateControllerSupport {

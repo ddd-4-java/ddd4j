@@ -9,6 +9,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>ZonedDateTime.parse()</code>、<code>ProjectionCron.parse()</code>、<code>sunday.plusSeconds()</code> 验证 <code>ProjectionCron</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class ProjectionCronTest {
     /**
@@ -49,7 +52,7 @@ class ProjectionCronTest {
     }
 
     /**
-     * 验证<code>ProjectionCron.parse("5/120 * * * * *").next(from)</code> 等于 <code>from.plusSeconds(5)</code>，<code>ProjectionCron.parse("0/120,5/120,59/2147483647 * * * * *").next(from)</code> 等于 <code>from.plusSeconds(5)</code>，<code>ProjectionCron.parse("0 0 0 *&#47;120 * *").next(from)</code> 等于 <code>ZonedDateTime.parse("2026-12-01T00:00:00Z")</code>。
+     * 验证正步长超过字段范围时仍保留起点，多个步长组合或接近整数上限的步长也不会导致溢出。
      */
     @Test
     void positiveStepsWiderThanFieldKeepTheStartAndCannotOverflow() {

@@ -33,6 +33,7 @@ import java.util.Objects;
  * {@code JavaTimeModule} 的 mapper 副本，保证事件 payload 完整序列化。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class JsonMQEventSerialization implements MQEventSerialization {
@@ -64,9 +65,9 @@ public class JsonMQEventSerialization implements MQEventSerialization {
      *
      * <p>此实现调用 <code>String.valueOf(src)</code>。</p>
      *
-     * @param <S> 源类型
-     * @param <T> 目标类型
-     * @param src 原始消息体
+     * @param <S>  源类型
+     * @param <T>  目标类型
+     * @param src  原始消息体
      * @param dist 目标类型
      * @return 根据执行路径返回<code>null</code>、<code>DOMAIN_EVENT_OBJECT_MAPPER.readValue(text, dist)</code>
      * @throws RuntimeException 当前操作无法正常完成时

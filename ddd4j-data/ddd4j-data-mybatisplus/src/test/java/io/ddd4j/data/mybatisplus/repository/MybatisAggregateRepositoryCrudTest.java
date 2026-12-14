@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.mybatisplus.repository;
 
+import io.ddd4j.data.mybatisplus.repository.impl.AbstractMybatisAggregateRepository;
 import com.google.common.collect.ImmutableList;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -53,6 +54,7 @@ import static org.mockito.Mockito.*;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisAggregateRepositoryCrudTest {
 
@@ -74,6 +76,9 @@ class MybatisAggregateRepositoryCrudTest {
         repository = new TestRepository(mapper);
     }
 
+    /**
+     * 显式聚合填充尊重子类覆写的单对象逻辑。
+     */
     @Test
     void explicitAggregateFillHonoursSingleModelOverride() {
         Order order = new Order("1", "DRAFT", null);
@@ -94,7 +99,9 @@ class MybatisAggregateRepositoryCrudTest {
 
     // =================== findById ===================
 
-    /** 单个聚合交给扩展点后可补充字段，同时禁止替换、添加和删除列表元素。 */
+    /**
+     * 单个聚合交给扩展点后可补充字段，同时禁止替换、添加和删除列表元素。
+     */
     @Test
     void singleModelFillAllowsFieldChangesButRejectsListChanges() {
         Order order = new Order("1", "DRAFT", null);
@@ -381,15 +388,21 @@ class MybatisAggregateRepositoryCrudTest {
 
     /**
      * 为订单持久化测试提供的映射入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface OrderMapper extends BaseMapper<OrderPO> {
     }
 
     /**
      * 供测试验证泛型解析和仓储操作的具体仓储实现。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class TestRepository
-            extends MybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
+            extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
@@ -403,12 +416,18 @@ class MybatisAggregateRepositoryCrudTest {
 
     /**
      * 订单测试查询对象，供构造仓储检索条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderQuery extends Query<Order> {
     }
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
 
@@ -511,6 +530,9 @@ class MybatisAggregateRepositoryCrudTest {
 
     /**
      * 持久化层使用的订单测试数据模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @TableName("orders")
     static final class OrderPO {

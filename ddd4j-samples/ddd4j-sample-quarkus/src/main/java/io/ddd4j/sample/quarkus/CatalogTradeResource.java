@@ -10,6 +10,9 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
  * Quarkus 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @io.quarkus.runtime.Startup
 @javax.inject.Singleton
@@ -18,7 +21,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 public class CatalogTradeResource extends CatalogResource {
     /**
      * 按运行框架提供的连接配置初始化商品交易 HTTP 入口。
-     * RESTEasy 4 通过参数上的 {@code @Context} 识别资源构造器，依赖由 Quarkus CDI 提供。
      *
      * @param url       商品交易数据库的 JDBC 地址
      * @param username  数据库账号

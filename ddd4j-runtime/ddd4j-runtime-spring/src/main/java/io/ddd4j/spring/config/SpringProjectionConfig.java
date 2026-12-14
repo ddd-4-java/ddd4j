@@ -4,9 +4,11 @@ import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
 import io.ddd4j.core.cqrs.readmodel.ProjectionView;
 import io.ddd4j.core.cqrs.readmodel.ViewManager;
 import io.ddd4j.core.cqrs.readmodel.ViewScheduler;
-import io.ddd4j.spring.scheduler.SpringProjectionScheduler;
 import io.ddd4j.spring.projection.SpringProjectionViewManager;
-import org.springframework.context.annotation.*;
+import io.ddd4j.spring.scheduler.SpringProjectionScheduler;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.context.annotation.DeferredImportSelector;
 import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.scheduling.TaskScheduler;
 
@@ -15,6 +17,9 @@ import java.util.Collection;
 /**
  * 显式投影启用入口。业务必须提供 TaskScheduler、ProjectionRunner 及真实位置/事件读取配置；
  * 不创建内存仓储、事件源或线程池。已有旧入口或用户管理器时复用它。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpringProjectionConfig implements DeferredImportSelector {
     /**
@@ -30,6 +35,9 @@ public final class SpringProjectionConfig implements DeferredImportSelector {
 
     /**
      * 用户 Bean 定义之后装配投影平台适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Conditional(MissingManager.class)
     public static class ProjectionConfiguration {
@@ -63,10 +71,15 @@ public final class SpringProjectionConfig implements DeferredImportSelector {
 
     /**
      * 在 Bean 注册阶段检查平台调度器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class MissingScheduler extends MissingBeanCondition {
 
-        /** 在 Bean 注册阶段检查应用是否已提供 {@link ViewScheduler}。 */
+        /**
+         * 在 Bean 注册阶段检查应用是否已提供 {@link ViewScheduler}。
+         */
         public MissingScheduler() {
             super(ViewScheduler.class);
         }
@@ -74,10 +87,15 @@ public final class SpringProjectionConfig implements DeferredImportSelector {
 
     /**
      * 在 Bean 注册阶段检查已有视图管理器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class MissingManager extends MissingBeanCondition {
 
-        /** 在 Bean 注册阶段检查应用是否已提供 {@link ViewManager}。 */
+        /**
+         * 在 Bean 注册阶段检查应用是否已提供 {@link ViewManager}。
+         */
         public MissingManager() {
             super(ViewManager.class);
         }

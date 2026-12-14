@@ -9,21 +9,34 @@ import org.apache.ibatis.enhance.plugins.inner.SqlObservationInnerInterceptor;
 import org.apache.ibatis.enhance.crypto.handler.EncryptedFieldHandler;
 import java.util.Objects;
 
-/** 原生 MyBatis 增强链装配，保留显式 Mapper/XML SQL 模型。 */
+/**
+ * 原生 MyBatis 增强链装配，保留显式 Mapper/XML SQL 模型。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 public final class Ddd4jMybatisConfigurer {
-    /** ORM \u9002\u914d\u5668\u4f7f\u7528\u7684\u5b57\u6bb5\u52a0\u89e3\u5bc6\u5904\u7406\u5668\u3002 */
+    /**
+     * ORM 适配器使用的字段加解密处理器。
+     */
     private EncryptedFieldHandler crypto;
-    /** \u5bf9\u6301\u4e45\u5316\u5b57\u6bb5\u6267\u884c\u7b7e\u540d\u76f8\u5173\u5904\u7406\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 对持久化字段执行签名相关处理的组件。
+     */
     private boolean signature;
-    /** SQL \u79df\u6237\u9694\u79bb\u4f7f\u7528\u7684\u5217\u540d\u79f0\u3002 */
+    /**
+     * SQL 租户隔离使用的列名称。
+     */
     private String tenantColumn;
-    /** \u4e0d\u5e94\u7528\u79df\u6237\u9694\u79bb\u89c4\u5219\u7684\u8868\u96c6\u5408\u3002 */
+    /**
+     * 不应用租户隔离规则的表集合。
+     */
     private java.util.function.Predicate<String> ignored = table -> false;
 
     /**
      * 设置租户过滤，启用后缺失租户即终止执行。
      *
-     * @param column 租户字段名
+     * @param column  租户字段名
      * @param ignored 判断表是否免于租户过滤的条件
      * @return 当前装配器
      */

@@ -23,14 +23,21 @@ import jakarta.inject.Singleton;
  * Micronaut 本地示例的 Web 幂等缓存生命周期。
  *
  * <p>示例使用 Caffeine 验证 Web 幂等租约协议；生产环境必须显式注册共享的 Redis 或 Redisson CAS 缓存。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Context
 @Singleton
 public class MicronautSampleIdempotencyCache {
 
-    /** \u5546\u54c1\u4ea4\u6613\u8bf7\u6c42\u5e42\u7b49\u68c0\u67e5\u4f7f\u7528\u7684\u672c\u5730\u7f13\u5b58\u540d\u5b57\u3002 */
+    /**
+     * 商品交易请求幂等检查使用的本地缓存名字。
+     */
     private static final String CACHE_NAME = "ddd4j-web-idempotency";
-    /** \u53bb\u91cd\u8bb0\u5f55\u5728\u793a\u4f8b\u7f13\u5b58\u4e2d\u4fdd\u7559\u7684\u79d2\u6570\u3002 */
+    /**
+     * 去重记录在示例缓存中保留的秒数。
+     */
     private static final long CACHE_TTL_SECONDS = 300L;
 
     /**
@@ -40,7 +47,9 @@ public class MicronautSampleIdempotencyCache {
         CacheKit.build(CACHE_NAME, CACHE_TTL_SECONDS);
     }
 
-    /** \u5728 Micronaut \u505c\u6b62\u65f6\u64a4\u9500\u5f53\u524d\u793a\u4f8b\u62e5\u6709\u7684\u5e42\u7b49\u7f13\u5b58\u6ce8\u518c\u3002 */
+    /**
+     * 在 Micronaut 停止时撤销当前示例拥有的幂等缓存注册。
+     */
     @PreDestroy
     void destroy() {
         CacheKit.unregister(CACHE_NAME);

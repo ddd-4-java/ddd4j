@@ -9,6 +9,9 @@ import java.util.Objects;
 
 /**
  * 商品的当前销售规格与价格。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 @Builder
@@ -74,9 +77,9 @@ public class GoodsSku implements Entity<Long> {
     /**
      * 创建不限库存的可售商品规格。
      *
-     * @param tenant 租户编号
-     * @param code 业务编号
-     * @param name 业务名称
+     * @param tenant    租户编号
+     * @param code      业务编号
+     * @param name      业务名称
      * @param priceCent 销售单价，单位为分
      * @return 新的规格实体
      */

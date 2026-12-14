@@ -43,6 +43,7 @@ import java.util.function.Consumer;
  * Spring上下文：显式获取SpringBean、注册Bean；SpringEvent事件发布
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### BASE-CORE : SpringContext ###")
 @Primary
@@ -66,7 +67,9 @@ public class SpringContext implements ApplicationContextAware {
      */
     private static ApplicationContext APPLICATION_CONTEXT;
 
-    /** \u521d\u59cb\u5316 Spring \u4e0a\u4e0b\u6587\u6865\u63a5\u5668\u3002 */
+    /**
+     * 初始化 Spring 上下文桥接器。
+     */
     public SpringContext() {
         log.debug("Loading SpringContext");
         StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
@@ -86,8 +89,9 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     /**
-     * \u5728\u5e94\u7528\u542f\u52a8\u540e\u5f02\u6b65\u6267\u884c\u56de\u8c03\u3002
-     * @param then \u63a5\u6536\u5e94\u7528\u4e0a\u4e0b\u6587\u7684\u56de\u8c03
+     * 在应用启动后异步执行回调。
+     *
+     * @param then 接收应用上下文的回调
      */
     public static void onAppStarted(Consumer<ApplicationContext> then) {
         EXECUTOR_SERVICE.submit(() -> {
@@ -104,9 +108,11 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     // 获取ApplicationContext，需等待ApplicationContext初始化完成
+
     /**
-     * \u7b49\u5f85\u5e76\u83b7\u53d6\u5df2\u521d\u59cb\u5316\u7684\u5e94\u7528\u4e0a\u4e0b\u6587\u3002
-     * @return Spring \u5e94\u7528\u4e0a\u4e0b\u6587
+     * 等待并获取已初始化的应用上下文。
+     *
+     * @return Spring 应用上下文
      */
     @SneakyThrows
     public static ApplicationContext getApplicationContext() {
@@ -118,8 +124,9 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     /**
-     * \u8bb0\u5f55\u5bb9\u5668\u63d0\u4f9b\u7684 Spring \u5e94\u7528\u4e0a\u4e0b\u6587\uff0c\u4f9b\u540e\u7eed\u67e5\u8be2 Bean\u3002
-     * @param applicationContext \u5f53\u524d Spring \u5e94\u7528\u5bb9\u5668
+     * 记录容器提供的 Spring 应用上下文，供后续查询 Bean。
+     *
+     * @param applicationContext 当前 Spring 应用容器
      */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) {
@@ -128,10 +135,11 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     /**
-     * \u6309\u540d\u79f0\u83b7\u53d6 Bean\u3002
-     * @param name Bean \u540d\u79f0
-     * @param <T> Bean \u7c7b\u578b
-     * @return \u5bf9\u5e94\u7684 Bean
+     * 按名称获取 Bean。
+     *
+     * @param name Bean 名称
+     * @param <T>  Bean 类型
+     * @return 对应的 Bean
      */
     @SuppressWarnings("unchecked")
     public static <T> T getBean(@NonNull String name) {
@@ -142,11 +150,12 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     /**
-     * \u6309\u540d\u79f0\u548c\u7c7b\u578b\u83b7\u53d6 Bean\u3002
-     * @param name Bean \u540d\u79f0
-     * @param clazz Bean \u7c7b\u578b
-     * @param <T> Bean \u7c7b\u578b
-     * @return \u5bf9\u5e94\u7684 Bean
+     * 按名称和类型获取 Bean。
+     *
+     * @param name  Bean 名称
+     * @param clazz Bean 类型
+     * @param <T>   Bean 类型
+     * @return 对应的 Bean
      */
     public static <T> T getBean(@NonNull String name, @NonNull Class<T> clazz) {
         if (!StringUtils.hasText(name)) {
@@ -156,21 +165,24 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     /**
-     * \u6309\u7c7b\u578b\u83b7\u53d6 Bean\u3002
-     * @param clazz Bean \u7c7b\u578b
-     * @param <T> Bean \u7c7b\u578b
-     * @return \u5bf9\u5e94\u7684 Bean
+     * 按类型获取 Bean。
+     *
+     * @param clazz Bean 类型
+     * @param <T>   Bean 类型
+     * @return 对应的 Bean
      */
     public static <T> T getBean(@NonNull Class<T> clazz) {
         return getApplicationContext().getBean(clazz);
     }
 
     // 获取Bean，需等待应用完全启动
+
     /**
-     * \u7b49\u5f85\u5e94\u7528\u542f\u52a8\u540e\u6309\u7c7b\u578b\u83b7\u53d6 Bean\u3002
-     * @param clazz Bean \u7c7b\u578b
-     * @param <T> Bean \u7c7b\u578b
-     * @return \u5bf9\u5e94\u7684 Bean
+     * 等待应用启动后按类型获取 Bean。
+     *
+     * @param clazz Bean 类型
+     * @param <T>   Bean 类型
+     * @return 对应的 Bean
      */
     @SneakyThrows
     public static <T> T getBeanAwait(@NonNull Class<T> clazz) {
@@ -179,21 +191,24 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     // 获取Bean，需等待应用完全启动
+
     /**
-     * \u7b49\u5f85\u5e94\u7528\u542f\u52a8\u540e\u5c06 Bean \u4f20\u7ed9\u56de\u8c03\u3002
-     * @param beanClazz Bean \u7c7b\u578b
-     * @param then \u63a5\u6536 Bean \u7684\u56de\u8c03
-     * @param <T> Bean \u7c7b\u578b
+     * 等待应用启动后将 Bean 传给回调。
+     *
+     * @param beanClazz Bean 类型
+     * @param then      接收 Bean 的回调
+     * @param <T>       Bean 类型
      */
     public static <T> void getBean(@NonNull Class<T> beanClazz, Consumer<T> then) {
         then.accept(getBeanAwait(beanClazz));
     }
 
     /**
-     * \u6309\u7c7b\u578b\u83b7\u53d6\u5168\u90e8 Bean\u3002
-     * @param clazz Bean \u7c7b\u578b
-     * @param <T> Bean \u7c7b\u578b
-     * @return \u5339\u914d\u7684 Bean \u96c6\u5408
+     * 按类型获取全部 Bean。
+     *
+     * @param clazz Bean 类型
+     * @param <T>   Bean 类型
+     * @return 匹配的 Bean 集合
      */
     public static <T> Collection<T> getBeans(@NonNull Class<T> clazz) {
         Map<String, T> beansOfType = getApplicationContext().getBeansOfType(clazz);
@@ -204,8 +219,9 @@ public class SpringContext implements ApplicationContextAware {
     }
 
     /**
-     * \u83b7\u53d6 Spring \u73af\u5883\u3002
-     * @return \u5f53\u524d\u5e94\u7528\u7684\u73af\u5883
+     * 获取 Spring 环境。
+     *
+     * @return 当前应用的环境
      */
     public static Environment getEnv() {
         return getApplicationContext().getEnvironment();
@@ -213,7 +229,8 @@ public class SpringContext implements ApplicationContextAware {
 
     /**
      * 应用上下文刷新完成后释放启动等待信号。
-     * @param event 事件
+     *
+     * @param event 上下文刷新事件
      */
     @EventListener
     public void onContextRefreshed(ContextRefreshedEvent event) {

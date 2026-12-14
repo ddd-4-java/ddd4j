@@ -44,22 +44,29 @@ import static org.hamcrest.Matchers.*;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(io.ddd4j.sample.quarkus.GoodsStandaloneProfile.class)
 class GoodsResourceTest {
 
-    /** \u7528\u4e8e\u5f53\u524d\u8bfb\u53d6\u6216\u5199\u5165\u65ad\u8a00\u7684\u6d4b\u8bd5\u4ed3\u50a8\u3002 */
+    /**
+     * 用于当前读取或写入断言的测试仓储。
+     */
     @Inject
     GoodsRepository repository;
 
-    /** \u5904\u7406\u5546\u54c1\u521b\u5efa\u3001\u7ef4\u62a4\u548c\u67e5\u8be2\u64cd\u4f5c\u7684\u5e94\u7528\u670d\u52a1\u3002 */
+    /**
+     * 处理商品创建、维护和查询操作的应用服务。
+     */
     @Inject
     GoodsApplicationService applicationService;
 
     // ========== 应用服务层 ==========
 
-    /** \u9a8c\u8bc1<code>created.id()</code>\u975e\u7a7a\uff0c<code>created.getCode()</code> \u7b49\u4e8e <code>"SKU-T-1"</code>\uff0c<code>afterDelete.getStatus()</code> \u7b49\u4e8e <code>GoodsStatus.DELETED</code>\u3002 */
+    /**
+     * 验证<code>created.id()</code>非空，<code>created.getCode()</code> 等于 <code>"SKU-T-1"</code>，<code>afterDelete.getStatus()</code> 等于 <code>GoodsStatus.DELETED</code>。
+     */
     @Test
     void shouldCreateUpdateChangeStatusAndDelete() {
         Goods created = applicationService.create("SKU-T-1", "Test Goods", new BigDecimal("99.00"), 50);
@@ -80,7 +87,9 @@ class GoodsResourceTest {
         assertThat(afterDelete.getStatus()).isEqualTo(GoodsStatus.DELETED);
     }
 
-    /** \u9a8c\u8bc1<code>page.getRecords()</code> \u7684\u5927\u5c0f\u4e3a <code>2</code>\uff0c<code>page.getTotal()</code> \u7b49\u4e8e <code>2L</code>\uff0c<code>count</code> \u7b49\u4e8e <code>2L</code>\u3002 */
+    /**
+     * 验证<code>page.getRecords()</code> 的大小为 <code>2</code>，<code>page.getTotal()</code> 等于 <code>2L</code>，<code>count</code> 等于 <code>2L</code>。
+     */
     @Test
     void shouldSupportRichQueryPageListCount() {
         applicationService.create("SKU-T-2", "Apple iPhone", new BigDecimal("5999.00"), 10);
@@ -102,7 +111,9 @@ class GoodsResourceTest {
         assertThat(count).isEqualTo(2L);
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectDuplicateCode() {
         applicationService.create("SKU-DUP-1", "First", new BigDecimal("10.00"), 1);
@@ -110,42 +121,54 @@ class GoodsResourceTest {
                 () -> applicationService.create("SKU-DUP-1", "Second", new BigDecimal("10.00"), 1));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectBlankCode() {
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.create("", "NoCode", new BigDecimal("10.00"), 1));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectBlankName() {
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.create("SKU-NM-1", "", new BigDecimal("10.00"), 1));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectNegativePrice() {
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.create("SKU-NEG", "Bad", new BigDecimal("-1.00"), 1));
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectNegativeStock() {
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.create("SKU-STK", "Bad", new BigDecimal("10.00"), -1));
     }
 
-    /** \u9a8c\u8bc1<code>applicationService.update(GoodsId.of(99999999999L), "X", new BigDecimal("1"))</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>applicationService.update(GoodsId.of(99999999999L), "X", new BigDecimal("1"))</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectUpdateForMissingProduct() {
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.update(GoodsId.of(99999999999L), "X", new BigDecimal("1")));
     }
 
-    /** \u9a8c\u8bc1<code>applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE)</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE)</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectChangeStatusForDeletedProduct() {
         Goods created = applicationService.create("SKU-DEL-1", "Del me", new BigDecimal("10.00"), 5);
@@ -154,7 +177,9 @@ class GoodsResourceTest {
                 () -> applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE));
     }
 
-    /** \u9a8c\u8bc1<code>applicationService.update(GoodsId.of(created.id()), "NewName", new BigDecimal("1"))</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>applicationService.update(GoodsId.of(created.id()), "NewName", new BigDecimal("1"))</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectUpdateForDeletedProduct() {
         Goods created = applicationService.create("SKU-DEL-2", "Del me 2", new BigDecimal("10.00"), 5);
@@ -163,7 +188,9 @@ class GoodsResourceTest {
                 () -> applicationService.update(GoodsId.of(created.id()), "NewName", new BigDecimal("1")));
     }
 
-    /** \u9a8c\u8bc1<code>draft.getStatus()</code> \u7b49\u4e8e <code>GoodsStatus.DRAFT</code>\uff0c<code>onSale.getStatus()</code> \u7b49\u4e8e <code>GoodsStatus.ON_SALE</code>\uff0c<code>offSale.getStatus()</code> \u7b49\u4e8e <code>GoodsStatus.OFF_SALE</code>\u3002 */
+    /**
+     * 验证<code>draft.getStatus()</code> 等于 <code>GoodsStatus.DRAFT</code>，<code>onSale.getStatus()</code> 等于 <code>GoodsStatus.ON_SALE</code>，<code>offSale.getStatus()</code> 等于 <code>GoodsStatus.OFF_SALE</code>。
+     */
     @Test
     void shouldChangeStatusBetweenAllStates() {
         Goods created = applicationService.create("SKU-CHG-1", "State Walker", new BigDecimal("10.00"), 1);
@@ -178,7 +205,9 @@ class GoodsResourceTest {
         assertThat(offSale.getStatus()).isEqualTo(GoodsStatus.OFF_SALE);
     }
 
-    /** \u9a8c\u8bc1<code>byId.getCode()</code> \u7b49\u4e8e <code>"SKU-GBC-1"</code>\uff0c<code>byCode.id()</code> \u7b49\u4e8e <code>created.id()</code>\u3002 */
+    /**
+     * 验证<code>byId.getCode()</code> 等于 <code>"SKU-GBC-1"</code>，<code>byCode.id()</code> 等于 <code>created.id()</code>。
+     */
     @Test
     void shouldGetByIdAndByCode() {
         Goods created = applicationService.create("SKU-GBC-1", "Lookup", new BigDecimal("10.00"), 1);
@@ -190,21 +219,27 @@ class GoodsResourceTest {
         assertThat(byCode.id()).isEqualTo(created.id());
     }
 
-    /** \u9a8c\u8bc1<code>applicationService.getById(GoodsId.of(88888888888L))</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>applicationService.getById(GoodsId.of(88888888888L))</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectGetByMissingId() {
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.getById(GoodsId.of(88888888888L)));
     }
 
-    /** \u9a8c\u8bc1<code>applicationService.getByCode("DOES-NOT-EXIST")</code> \u629b\u51fa <code>BizRuntimeException.class</code>\u3002 */
+    /**
+     * 验证<code>applicationService.getByCode("DOES-NOT-EXIST")</code> 抛出 <code>BizRuntimeException.class</code>。
+     */
     @Test
     void shouldRejectGetByMissingCode() {
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.getByCode("DOES-NOT-EXIST"));
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>applicationService.create()</code>\u3001<code>applicationService.listQuery()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>applicationService.create()</code>、<code>applicationService.listQuery()</code>，验证该场景。
+     */
     @Test
     void shouldPageQueryWithPriceRange() {
         applicationService.create("SKU-PR-1", "Cheap", new BigDecimal("10.00"), 1);
@@ -217,7 +252,9 @@ class GoodsResourceTest {
         assertThat(result).hasSizeGreaterThanOrEqualTo(1);
     }
 
-    /** \u9a8c\u8bc1<code>count</code> \u5927\u4e8e\u6216\u7b49\u4e8e <code>1L</code>\u3002 */
+    /**
+     * 验证<code>count</code> 大于或等于 <code>1L</code>。
+     */
     @Test
     void shouldCountQueryWithStatus() {
         applicationService.create("SKU-CS-1", "StA", new BigDecimal("1.00"), 1);
@@ -227,7 +264,9 @@ class GoodsResourceTest {
 
     // ========== REST 端点 ==========
 
-    /** \u8bf7\u6c42 <code>POST /goods</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.status</code> \u7b49\u4e8e <code>"DRAFT"</code>\u3002 */
+    /**
+     * 请求 <code>POST /goods</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.status</code> 等于 <code>"DRAFT"</code>。
+     */
     @Test
     void shouldCreateGoodsViaRest() {
         Map<String, Object> body = new HashMap<>();
@@ -246,7 +285,9 @@ class GoodsResourceTest {
                 .body("data.status", equalTo("DRAFT"));
     }
 
-    /** \u8bf7\u6c42 <code>PUT /goods/{id}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.price</code> \u7b49\u4e8e <code>20.00F</code>\u3002 */
+    /**
+     * 请求 <code>PUT /goods/{id}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.price</code> 等于 <code>20.00F</code>。
+     */
     @Test
     void shouldUpdateGoodsViaRest() {
         Goods created = applicationService.create("SKU-REST-2", "Original", new BigDecimal("10.00"), 5);
@@ -264,7 +305,9 @@ class GoodsResourceTest {
                 .body("data.price", equalTo(20.00F));
     }
 
-    /** \u8bf7\u6c42 <code>PUT /goods/{id}/status?status=ON_SALE</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.status</code> \u7b49\u4e8e <code>"ON_SALE"</code>\u3002 */
+    /**
+     * 请求 <code>PUT /goods/{id}/status?status=ON_SALE</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.status</code> 等于 <code>"ON_SALE"</code>。
+     */
     @Test
     void shouldChangeStatusViaRest() {
         Goods created = applicationService.create("SKU-REST-3", "For Status", new BigDecimal("10.00"), 5);
@@ -277,7 +320,9 @@ class GoodsResourceTest {
                 .body("data.status", equalTo("ON_SALE"));
     }
 
-    /** \u8bf7\u6c42 <code>PUT /goods/{id}/status?status=OFF_SALE</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.status</code> \u7b49\u4e8e <code>"OFF_SALE"</code>\u3002 */
+    /**
+     * 请求 <code>PUT /goods/{id}/status?status=OFF_SALE</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.status</code> 等于 <code>"OFF_SALE"</code>。
+     */
     @Test
     void shouldChangeStatusToOffSale() {
         Goods created = applicationService.create("SKU-REST-3-OFF", "Off me", new BigDecimal("10.00"), 5);
@@ -289,7 +334,9 @@ class GoodsResourceTest {
                 .body("data.status", equalTo("OFF_SALE"));
     }
 
-    /** \u8bf7\u6c42 <code>GET /goods/{id}</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.code</code> \u7b49\u4e8e <code>"SKU-REST-4"</code>\u3002 */
+    /**
+     * 请求 <code>GET /goods/{id}</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.code</code> 等于 <code>"SKU-REST-4"</code>。
+     */
     @Test
     void shouldGetByIdViaRest() {
         Goods created = applicationService.create("SKU-REST-4", "Get By Id", new BigDecimal("10.00"), 5);
@@ -303,7 +350,9 @@ class GoodsResourceTest {
                 .body("data.code", equalTo("SKU-REST-4"));
     }
 
-    /** \u8bf7\u6c42 <code>GET /goods/by-code?code=SKU-REST-5</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.code</code> \u7b49\u4e8e <code>"SKU-REST-5"</code>\u3002 */
+    /**
+     * 请求 <code>GET /goods/by-code?code=SKU-REST-5</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.code</code> 等于 <code>"SKU-REST-5"</code>。
+     */
     @Test
     void shouldGetByCodeViaRest() {
         applicationService.create("SKU-REST-5", "Get By Code", new BigDecimal("10.00"), 5);
@@ -316,7 +365,9 @@ class GoodsResourceTest {
                 .body("data.code", equalTo("SKU-REST-5"));
     }
 
-    /** \u9a8c\u8bc1<code>afterDelete.getStatus()</code> \u7b49\u4e8e <code>GoodsStatus.DELETED</code>\u3002 */
+    /**
+     * 验证<code>afterDelete.getStatus()</code> 等于 <code>GoodsStatus.DELETED</code>。
+     */
     @Test
     void shouldDeleteViaRest() {
         Goods created = applicationService.create("SKU-REST-DEL", "To Delete", new BigDecimal("10.00"), 1);
@@ -331,7 +382,9 @@ class GoodsResourceTest {
         assertThat(afterDelete.getStatus()).isEqualTo(GoodsStatus.DELETED);
     }
 
-    /** \u8bf7\u6c42 <code>GET /query/goods/list?code=SKU-REST-6</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>code</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 请求 <code>GET /query/goods/list?code=SKU-REST-6</code>，确认 HTTP 响应状态为 200，响应中的 <code>code</code> 等于 <code>0</code>。
+     */
     @Test
     void shouldListViaQueryEndpoint() {
         applicationService.create("SKU-REST-6", "List Query", new BigDecimal("10.00"), 5);
@@ -345,7 +398,9 @@ class GoodsResourceTest {
                 .body("data[0].code", equalTo("SKU-REST-6"));
     }
 
-    /** \u8bf7\u6c42 <code>GET /query/goods/page?code=SKU-REST-7&amp;current=1&amp;size=5</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data.current</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 请求 <code>GET /query/goods/page?code=SKU-REST-7&amp;current=1&amp;size=5</code>，确认 HTTP 响应状态为 200，响应中的 <code>data.current</code> 等于 <code>1</code>。
+     */
     @Test
     void shouldPageViaQueryEndpoint() {
         applicationService.create("SKU-REST-7", "Page Query", new BigDecimal("10.00"), 5);
@@ -360,7 +415,9 @@ class GoodsResourceTest {
                 .body("data.current", equalTo(1));
     }
 
-    /** \u8bf7\u6c42 <code>GET /query/goods/count?code=SKU-REST-8</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 请求 <code>GET /query/goods/count?code=SKU-REST-8</code>，确认 HTTP 响应状态为 200，响应中的 <code>data</code> 等于 <code>1</code>。
+     */
     @Test
     void shouldCountViaQueryEndpoint() {
         applicationService.create("SKU-REST-8", "Count Query", new BigDecimal("10.00"), 5);
@@ -373,7 +430,9 @@ class GoodsResourceTest {
                 .body("data", equalTo(1));
     }
 
-    /** \u8bf7\u6c42 <code>GET /query/goods/list?code=NOTHING-EXISTS</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>code</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 请求 <code>GET /query/goods/list?code=NOTHING-EXISTS</code>，确认 HTTP 响应状态为 200，响应中的 <code>code</code> 等于 <code>0</code>。
+     */
     @Test
     void shouldReturnEmptyListForUnmatchedQuery() {
         given()
@@ -384,7 +443,9 @@ class GoodsResourceTest {
                 .body("data.size()", equalTo(0));
     }
 
-    /** \u8bf7\u6c42 <code>GET /query/goods/count?code=NOTHING-EXISTS</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>data</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 请求 <code>GET /query/goods/count?code=NOTHING-EXISTS</code>，确认 HTTP 响应状态为 200，响应中的 <code>data</code> 等于 <code>0</code>。
+     */
     @Test
     void shouldReturnZeroCountForUnmatchedQuery() {
         given()
@@ -394,7 +455,9 @@ class GoodsResourceTest {
                 .body("data", equalTo(0));
     }
 
-    /** \u8bf7\u6c42 <code>PUT /goods/{id}/status?status=UNKNOWN_STATE</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 400\uff0c\u54cd\u5e94\u4e2d\u7684 <code>code</code> \u7b49\u4e8e <code>400</code>\u3002 */
+    /**
+     * 请求 <code>PUT /goods/{id}/status?status=UNKNOWN_STATE</code>，确认 HTTP 响应状态为 400，响应中的 <code>code</code> 等于 <code>400</code>。
+     */
     @Test
     void shouldReturnBadRequestOnUnknownStatus() {
         Goods created = applicationService.create("SKU-REST-BAD", "Bad", new BigDecimal("1"), 1);
@@ -405,7 +468,9 @@ class GoodsResourceTest {
                 .body("code", equalTo(400));
     }
 
-    /** \u8bf7\u6c42 <code>POST /goods</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 500\u3002 */
+    /**
+     * 请求 <code>POST /goods</code>，确认 HTTP 响应状态为 500。
+     */
     @Test
     void shouldRejectRestCreateWithDuplicateCode() {
         applicationService.create("SKU-REST-DUPLICATE", "First", new BigDecimal("1"), 1);
@@ -420,7 +485,9 @@ class GoodsResourceTest {
                 .statusCode(500);
     }
 
-    /** \u8bf7\u6c42 <code>GET /query/goods/page?code=SKU-REST-OB-1&amp;current=1&amp;size=10</code>\uff0c\u786e\u8ba4 HTTP \u54cd\u5e94\u72b6\u6001\u4e3a 200\uff0c\u54cd\u5e94\u4e2d\u7684 <code>code</code> \u7b49\u4e8e <code>0</code>\u3002 */
+    /**
+     * 请求 <code>GET /query/goods/page?code=SKU-REST-OB-1&amp;current=1&amp;size=10</code>，确认 HTTP 响应状态为 200，响应中的 <code>code</code> 等于 <code>0</code>。
+     */
     @Test
     void shouldPageQueryWithOrderBys() {
         applicationService.create("SKU-REST-OB-1", "Order1", new BigDecimal("10"), 1);

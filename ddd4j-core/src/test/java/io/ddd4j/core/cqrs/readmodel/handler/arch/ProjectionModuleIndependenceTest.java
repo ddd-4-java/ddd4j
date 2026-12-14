@@ -30,10 +30,10 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  *
  * <p>本测试在 CI 阶段自动执行，防止以下耦合再次引入：
  * <ul>
- *   <li>Spring Framework（调度器归阶段 7 Task 7.7+ 的 ddd4j-data-projection-spring）</li>
- *   <li>Quarkus（同上，ddd4j-data-projection-quarkus 等下游适配模块）</li>
- *   <li>Micronaut（ddd4j-data-projection-micronaut）</li>
- *   <li>Vert.x（ddd4j-data-projection-vertx——与阶段 6 各 SPI 模块一致的防误引约定）</li>
+ *   <li>Spring Framework（调度器归 ddd4j-runtime-spring）</li>
+ *   <li>Quarkus（ddd4j-runtime-quarkus）</li>
+ *   <li>Micronaut（ddd4j-runtime-micronaut）</li>
+ *   <li>Vert.x（ddd4j-runtime-vertx）</li>
  * </ul>
  *
  * <p>并以允许清单式规则 {@link #projection_impl_deps_allowlist} 锁定总依赖面：
@@ -73,7 +73,7 @@ class ProjectionModuleIndependenceTest {
 
     /**
      * SPI 模块不得直接依赖 Vert.x（防止误引 vertx 容器依赖；
-     * 调度器适配归 ddd4j-data-projection-vertx，与阶段 6 一致约定）。
+     * 调度器适配归 ddd4j-runtime-vertx）。
      */
     @ArchTest
     static final ArchRule no_vertx_in_projection_module =

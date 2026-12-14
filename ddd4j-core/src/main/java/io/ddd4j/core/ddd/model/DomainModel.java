@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.core.ddd.model;
 
 import java.io.Serializable;
@@ -29,11 +28,11 @@ import java.io.Serializable;
  * @since 2.0.x
  */
 public interface DomainModel<ID extends Serializable> extends Serializable {
+
     /**
      * Returns the domain identity.
      *
      * @return domain identity
      */
-
     ID id();
 }

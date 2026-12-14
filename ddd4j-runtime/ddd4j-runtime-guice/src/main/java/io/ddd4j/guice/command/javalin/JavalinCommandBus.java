@@ -28,13 +28,10 @@ import java.util.Objects;
  * ddd4j-core（ADR-0004），本类只做两件事——收集执行器＋组装总线，零新框架
  * 抽象（不 override {@code execute}，不提供 Javalin 插件／事件扩展点）。
  *
- * <p><b>仅服务 Javalin 运行时</b>（Javalin 不内置 DI 容器，无 Bean 装配面）；
- * Spring 系运行时用 {@code ddd4j-data-cqrs-spring}，Quarkus 用
- * {@code ddd4j-data-cqrs-quarkus}，Micronaut 用 {@code ddd4j-data-cqrs-micronaut}，
- * Helidon SE 用 {@code ddd4j-data-cqrs-helidon}，Vert.x 用
- * {@code ddd4j-data-cqrs-vertx}。
+ * <p>通过 {@code ddd4j-runtime-guice} 提供。Javalin 集成方须另行声明
+ * {@code io.javalin:javalin}，装配时由应用供给 {@link Javalin} 实例及执行器集合。
  *
- * <h3>装配语义（静态工厂，构造即快照，顺序不可变）</h3>
+ * <p><b>装配语义（静态工厂，构造即快照，顺序不可变）</b></p>
  * <p>
  * {@link #create} 工厂内先把集成方供入的 {@link CommandExecutor} 集合逐个
  * {@link CommandRegistry#register}（整批拒绝语义），再以
@@ -51,7 +48,7 @@ import java.util.Objects;
  * 的整批拒绝（all-or-nothing）{@link IllegalStateException} 在装配期立即暴露
  * ——工厂调用失败即整体丢弃，不会留下半注册总线。
  *
- * <h3>{@link CommandHandler @CommandHandler} 发现（ServiceLoader 风格）</h3>
+ * <p><b>{@link CommandHandler @CommandHandler} 发现（ServiceLoader 风格）</b></p>
  * <p>
  * 发现机制为 <b>ServiceLoader 风格</b>（Javalin 无容器扫描，JDK SPI 是其
  * 生态的标准装配原语）：执行器实现类以 {@code public} 无参构造注册进集成方
@@ -65,9 +62,9 @@ import java.util.Objects;
  * 的 {@code HelidonServiceLoader} 均为「执行器集合的容器原生枚举」等价物，
  * 差异只在发现键。
  *
- * <h3>事务边界刻意不在本层（纯分发路由）</h3>
+ * <p><b>事务边界刻意不在本层（纯分发路由）</b></p>
  * <p>
- * Javalin 没有事务管理栈——本模块<b>零事务依赖</b>：事务由集成方在<b>自己的
+ * Javalin 的总线装配入口不创建事务边界，事务由集成方在<b>自己的
  * handler／执行器实现</b>上自管（如经 {@code app.get(...)/app.post(...)} 的
  * handler 内取外部事务管理器包住 {@code execute}，或执行器实现内嵌事务边界），
  * 总线不做 {@code execute} override、不参与事务边界（适配器只做纯分发路由）。

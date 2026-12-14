@@ -42,19 +42,37 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 使用真实 PostgreSQL 验证 Outbox 条件认领与 Inbox 唯一键并发语义。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class JpaMQDeliveryStorePostgresIT {
 
+    /**
+     * 计算消息可用时间和租约边界的固定时刻。
+     */
     private static final Instant NOW = Instant.parse("2026-12-02T10:00:00Z");
+    /**
+     * 测试派发器使用的租约与重试策略。
+     */
     private static final MQDeliveryPolicy POLICY = new MQDeliveryPolicy(
             Duration.ofSeconds(60), 12, Duration.ofSeconds(1), Duration.ofSeconds(60), 0.0D);
 
+    /**
+     * 集成用例独享的 PostgreSQL 容器。
+     */
     @Container
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
 
+    /**
+     * 为相互独立的测试事务提供实体管理器的工厂。
+     */
     private EntityManagerFactory entityManagerFactory;
 
+    /**
+     * 为本轮用例建立隔离的数据库访问环境。
+     */
     @BeforeEach
     void setUp() {
         entityManagerFactory = Persistence.createEntityManagerFactory("ddd4j-data-mq-store-test", ImmutableMap.of(
@@ -66,11 +84,19 @@ class JpaMQDeliveryStorePostgresIT {
                 "hibernate.hbm2ddl.auto", "create-drop"));
     }
 
+    /**
+     * 关闭本轮测试创建的实体管理器工厂。
+     */
     @AfterEach
     void tearDown() {
         entityManagerFactory.close();
     }
 
+    /**
+     * 两个工作线程竞争同一条 PostgreSQL 记录时只有一个领取成功。
+     *
+     * @throws Exception 等待并发任务或读取事务执行结果失败时
+     */
     @Test
     void twoWorkersCanOnlyClaimOnePostgresRecord() throws Exception {
         append(outbox("race-claim"));
@@ -93,6 +119,9 @@ class JpaMQDeliveryStorePostgresIT {
         }
     }
 
+    /**
+     * PostgreSQL 租约过期后拒绝原持有者的操作。
+     */
     @Test
     void expiredLeaseRejectsPreviousOwnerOnPostgres() {
         append(outbox("lease-1"));
@@ -110,6 +139,11 @@ class JpaMQDeliveryStorePostgresIT {
         assertThat(currentOwner).isTrue();
     }
 
+    /**
+     * PostgreSQL 收件箱的并发首次登记只有一个成功。
+     *
+     * @throws Exception 等待并发任务或读取事务执行结果失败时
+     */
     @Test
     void postgresInboxAllowsOnlyOneConcurrentFirstRecord() throws Exception {
         ExecutorService executor = Executors.newFixedThreadPool(2);
@@ -147,6 +181,15 @@ class JpaMQDeliveryStorePostgresIT {
         retry.close();
     }
 
+    /**
+     * 等待并发任务就绪后同时发起租约竞争。
+     *
+     * @param ready 记录参与竞争的任务是否已就绪的闭锁
+     * @param start 允许所有竞争任务同时开始的信号
+     * @param owner 本轮领取使用的派发者标识
+     * @return 当前任务实际领取的消息
+     * @throws Exception 等待并发任务或读取事务执行结果失败时
+     */
     private List<MQOutboxRecord> claimAfterSignal(CountDownLatch ready, CountDownLatch start, String owner)
             throws Exception {
         ready.countDown();
@@ -154,6 +197,14 @@ class JpaMQDeliveryStorePostgresIT {
         return claim(owner, NOW);
     }
 
+    /**
+     * 等待并发任务就绪后登记同一条收件箱消息。
+     *
+     * @param ready 记录参与竞争的任务是否已就绪的闭锁
+     * @param start 允许所有竞争任务同时开始的信号
+     * @return 仅首次登记成功时为 {@code true}
+     * @throws Exception 等待并发任务或读取事务执行结果失败时
+     */
     private boolean insertInbox(CountDownLatch ready, CountDownLatch start) throws Exception {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         entityManager.getTransaction().begin();
@@ -173,10 +224,24 @@ class JpaMQDeliveryStorePostgresIT {
         }
     }
 
+    /**
+     * 以指定的租约持有者领取到期消息。
+     *
+     * @param owner 本轮领取使用的派发者标识
+     * @param now   当前操作的时间基准
+     * @return 持有当前租约的消息列表
+     */
     private List<MQOutboxRecord> claim(String owner, Instant now) {
         return independent(store -> store.claim(owner, now, 10, POLICY));
     }
 
+    /**
+     * 在独立于调用方的事务中执行读写。
+     *
+     * @param <T>  操作结果类型
+     * @param work 需在测试事务中完成的读写
+     * @return 独立事务的操作结果
+     */
     private <T> T independent(Function<JpaMQOutboxStore, T> work) {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         try {
@@ -186,6 +251,11 @@ class JpaMQDeliveryStorePostgresIT {
         }
     }
 
+    /**
+     * 在测试业务事务中登记一条待发消息。
+     *
+     * @param record 包含投递状态的发件箱记录
+     */
     private void append(MQOutboxRecord record) {
         EntityManager entityManager = entityManagerFactory.createEntityManager();
         entityManager.getTransaction().begin();
@@ -200,6 +270,12 @@ class JpaMQDeliveryStorePostgresIT {
         }
     }
 
+    /**
+     * 创建等待派发的测试消息。
+     *
+     * @param messageId 全局消息标识
+     * @return 带固定目标和给定消息标识的待发记录
+     */
     private MQOutboxRecord outbox(String messageId) {
         return MQOutboxRecord.pending(messageId, "catalog.orders", "{\"eventType\":\"catalog.order\"}",
                 ImmutableMap.of("ddd4j-message-id", messageId), NOW);

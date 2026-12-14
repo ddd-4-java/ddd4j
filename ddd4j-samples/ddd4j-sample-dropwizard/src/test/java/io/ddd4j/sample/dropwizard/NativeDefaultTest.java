@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用 Dropwizard 2 原生服务器验证默认订单入口和本实例缓存生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeDefaultTest {

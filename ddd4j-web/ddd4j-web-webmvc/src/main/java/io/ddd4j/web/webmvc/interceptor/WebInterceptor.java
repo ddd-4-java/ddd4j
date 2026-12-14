@@ -33,31 +33,30 @@ public interface WebInterceptor {
 
     /**
      * 拦截器顺序（数字越小越先执行）。
-     * @return 获取的整型数值
+     *
+     * @return 拦截器顺序
      */
     int getOrder();
 
     /**
-     * \u8bf7\u6c42\u9884\u5904\u7406\u3002
-     * @param request \u8bf7\u6c42\u5bf9\u8c61
-     * @param response \u54cd\u5e94\u5bf9\u8c61
-     * @param handler \u5904\u7406\u5668
-     * @return \u6761\u4ef6\u6210\u7acb\uff08\u6216\u64cd\u4f5c\u6210\u529f\uff09\u8fd4\u56de true\uff0c\u5426\u5219\u8fd4\u56de false
-     * @throws java.lang.Exception \u6267\u884c\u5bf9\u5e94\u64cd\u4f5c\u5931\u8d25\u65f6\u629b\u51fa
+     * 请求预处理。
      *
-     * @throws Exception \u8bf7\u6c42\u5904\u7406\u5931\u8d25\u65f6\u629b\u51fa
+     * @param response HTTP 响应
+     * @param request  HTTP 请求
+     * @param handler  目标处理器
+     * @return 是否继续处理请求
+     * @throws Exception 请求处理失败时抛出
      */
     boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception;
 
     /**
-     * \u8bf7\u6c42\u5b8c\u6210\u540e\u6e05\u7406\uff08\u9ed8\u8ba4\u7a7a\u5b9e\u73b0\uff09\u3002
-     * @param request \u8bf7\u6c42\u5bf9\u8c61
-     * @param response \u54cd\u5e94\u5bf9\u8c61
-     * @param handler \u5904\u7406\u5668
-     * @param ex \u5f02\u5e38\u5bf9\u8c61
-     * @throws java.lang.Exception \u6267\u884c\u5bf9\u5e94\u64cd\u4f5c\u5931\u8d25\u65f6\u629b\u51fa
+     * 请求完成后清理（默认空实现）。
      *
-     * @throws Exception \u8bf7\u6c42\u5904\u7406\u5931\u8d25\u65f6\u629b\u51fa
+     * @param response HTTP 响应
+     * @param request  HTTP 请求
+     * @param handler  目标处理器
+     * @param ex       捕获的异常
+     * @throws Exception 请求处理失败时抛出
      */
     default void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
     }

@@ -24,9 +24,16 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** \u901a\u8fc7 <code>details.put()</code>\u3001<code>result.details()</code>\u3001<code>ReadinessResult.class.getSuperclass()</code> \u9a8c\u8bc1 <code>PlainValueContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>details.put()</code>、<code>result.details()</code>、<code>ReadinessResult.class.getSuperclass()</code> 验证 <code>PlainValueContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class PlainValueContractTest {
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>details.put()</code>\u3001<code>result.details()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>details.put()</code>、<code>result.details()</code>，验证该场景。
+     */
     @Test
     void diagnosticDetailsKeepInputOrder() {
         Map<String, String> details = new LinkedHashMap<>();
@@ -40,7 +47,9 @@ class PlainValueContractTest {
                 .containsExactly("alpha", "beta", "gamma", "delta", "epsilon");
     }
 
-    /** \u9a8c\u8bc1<code>ReadinessResult.class.getSuperclass()</code> \u7b49\u4e8e <code>Object.class</code>\uff0c<code>Modifier.isFinal(ReadinessResult.class.getModifiers())</code>\u4e3a\u771f\uff0c<code>ObjectStreamClass.lookup(LambdaCondition.class).getSerialVersionUID()</code> \u7b49\u4e8e <code>-4292780888118581043L</code>\u3002 */
+    /**
+     * 验证<code>ReadinessResult.class.getSuperclass()</code> 等于 <code>Object.class</code>，<code>Modifier.isFinal(ReadinessResult.class.getModifiers())</code>为真，<code>ObjectStreamClass.lookup(LambdaCondition.class).getSerialVersionUID()</code> 等于 <code>-4292780888118581043L</code>。
+     */
     @Test
     void frameworkValuesAreFinalOrdinaryClasses() {
         assertThat(ReadinessResult.class.getSuperclass()).isEqualTo(Object.class);
@@ -53,7 +62,9 @@ class PlainValueContractTest {
                 .isEqualTo(-4292780888118581043L);
     }
 
-    /** \u9a8c\u8bc1<code>result</code> \u7b49\u4e8e <code>equal</code>\uff0c<code>result.hashCode()</code> \u7b49\u4e8e <code>equal.hashCode()</code>\uff0c\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalArgumentException.class</code>\u3002 */
+    /**
+     * 验证<code>result</code> 等于 <code>equal</code>，<code>result.hashCode()</code> 等于 <code>equal.hashCode()</code>，被测调用 抛出 <code>IllegalArgumentException.class</code>。
+     */
     @Test
     void componentsPreserveValuesAndDefensiveCopies() {
         Map<String, String> details = new HashMap<>();
@@ -70,7 +81,9 @@ class PlainValueContractTest {
         assertThatThrownBy(() -> new PropertyRef(PropertySpace.DOMAIN, String.class, "")).isInstanceOf(IllegalArgumentException.class);
     }
 
-    /** \u9a8c\u8bc1<code>ready.hashCode()</code> \u7b49\u4e8e <code>31 * (31 * "db".hashCode() + Boolean.hashCode(true)) + ready.details().hashCode()</code>\uff0c<code>unavailable.hashCode()</code> \u7b49\u4e8e <code>31 * (31 * "db".hashCode() + Boolean.hashCode(false)) + unavailable.details().hashCode()</code>\u3002 */
+    /**
+     * 验证<code>ready.hashCode()</code> 等于 <code>31 * (31 * "db".hashCode() + Boolean.hashCode(true)) + ready.details().hashCode()</code>，<code>unavailable.hashCode()</code> 等于 <code>31 * (31 * "db".hashCode() + Boolean.hashCode(false)) + unavailable.details().hashCode()</code>。
+     */
     @Test
     void readinessResultHashUsesTheSameBooleanValueAcrossLines() {
         ReadinessResult ready = ReadinessResult.ready("db");
@@ -82,7 +95,9 @@ class PlainValueContractTest {
                 31 * (31 * "db".hashCode() + Boolean.hashCode(false)) + unavailable.details().hashCode());
     }
 
-    /** \u9a8c\u8bc1<code>ready.hashCode()</code> \u7b49\u4e8e <code>31 * Boolean.hashCode(true) + ready.results().hashCode()</code>\uff0c<code>unavailable.hashCode()</code> \u7b49\u4e8e <code>31 * Boolean.hashCode(false) + unavailable.results().hashCode()</code>\u3002 */
+    /**
+     * 验证<code>ready.hashCode()</code> 等于 <code>31 * Boolean.hashCode(true) + ready.results().hashCode()</code>，<code>unavailable.hashCode()</code> 等于 <code>31 * Boolean.hashCode(false) + unavailable.results().hashCode()</code>。
+     */
     @Test
     void readinessReportHashUsesTheSameBooleanValueAcrossLines() {
         ReadinessReport ready = new ReadinessReport(true, Collections.emptyList());
@@ -95,8 +110,9 @@ class PlainValueContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>roundTrip(valid)</code> \u7b49\u4e8e <code>valid</code>\uff0c<code>roundTrip(valid)</code> \u629b\u51fa <code>InvalidObjectException.class</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证<code>roundTrip(valid)</code> 等于 <code>valid</code>，<code>roundTrip(valid)</code> 抛出 <code>InvalidObjectException.class</code>。
+     *
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void javaSerializationPreservesCanonicalValidation() throws Exception {
@@ -109,10 +125,11 @@ class PlainValueContractTest {
     }
 
     /**
-     * \u901a\u8fc7 <code>input.readObject()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @param value \u5f53\u524d\u7528\u4f8b\u4f20\u5165\u7684\u503c
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>input.readObject()</code>
-     * @throws Exception \u51c6\u5907\u6216\u8bfb\u53d6\u5939\u5177\u6587\u4ef6\u65f6\u5931\u8d25
+     * 通过 <code>input.readObject()</code> 取得当前测试需要的结果。
+     *
+     * @param value 当前用例传入的值
+     * @return 当前测试使用的结果，取自 <code>input.readObject()</code>
+     * @throws Exception 准备或读取夹具文件时失败
      */
     private Object roundTrip(Object value) throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -125,8 +142,9 @@ class PlainValueContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>mapper.readTree(json).properties()</code> \u7684\u5927\u5c0f\u4e3a <code>3</code>\uff0c<code>mapper.readValue(json, ReadinessResult.class)</code> \u7b49\u4e8e <code>value</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>mapper.readTree(json).properties()</code> 的大小为 <code>3</code>，<code>mapper.readValue(json, ReadinessResult.class)</code> 等于 <code>value</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void jacksonPreservesComponentNamesAndCanonicalValidation() throws Exception {
@@ -138,7 +156,9 @@ class PlainValueContractTest {
         assertThat(mapper.readValue("{\"name\":\"db\",\"ready\":true,\"details\":null}", ReadinessResult.class).details()).isEmpty();
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void immutableValueCollectionsRejectNullEntries() {
         assertThatThrownBy(() -> new ReadinessResult("db", true,
@@ -150,8 +170,9 @@ class PlainValueContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>mapper.readTree(json).get("ready").asBoolean()</code>\u4e3a\u771f\uff0c<code>mapper.readValue(json, ReadinessReport.class)</code> \u7b49\u4e8e <code>report</code>\uff0c<code>report.toString()</code> \u7b49\u4e8e <code>"ReadinessReport[ready=true, results=[ReadinessResult[name=db, ready=true, details={}]]]"</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>mapper.readTree(json).get("ready").asBoolean()</code>为真，<code>mapper.readValue(json, ReadinessReport.class)</code> 等于 <code>report</code>，<code>report.toString()</code> 等于 <code>"ReadinessReport[ready=true, results=[ReadinessResult[name=db, ready=true, details={}]]]"</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void readinessReportRetainsValueAndJsonContract() throws Exception {

@@ -21,31 +21,36 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.Map;
 
 /**
- * \u8bf7\u6c42\u53c2\u6570\u7b7e\u540d\u6269\u5c55\u70b9\u3002
+ * 请求参数签名扩展点。
  *
- *  <p>\u63d2\u4ef6\u5b9e\u73b0\u8be5\u63a5\u53e3\uff0c\u4e3a\u4e3b\u63a7\u63d0\u4f9b\u53c2\u6570\u7b7e\u540d\u4e0e\u5bc6\u94a5\uff08appkey/appSecret\uff09\u67e5\u8be2\u80fd\u529b\u3002
+ * <p>插件实现该接口，为主控提供参数签名与密钥（appkey/appSecret）查询能力。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public interface ParamSignatureExtensionPoint extends ExtensionPoint {
 
     /**
-     * \u5bf9\u8bf7\u6c42\u53c2\u6570\u8fdb\u884c\u7b7e\u540d\u3002
-     * @param request HTTP \u8bf7\u6c42
-     * @param params \u5f85\u7b7e\u540d\u7684\u8bf7\u6c42\u53c2\u6570\u96c6\u5408
-     * @throws PluginRuntimeException \u7b7e\u540d\u5931\u8d25\u65f6\u629b\u51fa
+     * 对请求参数进行签名。
+     *
+     * @param request HTTP 请求
+     * @param params  待签名的请求参数集合
+     * @throws PluginRuntimeException 签名失败时抛出
      */
     void sign(HttpServletRequest request, Map<String, Object> params) throws PluginRuntimeException;
 
     /**
-     * \u6309\u5e94\u7528 ID \u67e5\u8be2\u7b7e\u540d\u4f7f\u7528\u7684 appkey\u3002
-     * @param appid \u5e94\u7528 ID
+     * 按应用 ID 查询签名使用的 appkey。
+     *
+     * @param appid 应用 ID
      * @return appkey
      */
     String getAppkey(String appid);
 
     /**
-     * \u6309\u5e94\u7528 ID \u67e5\u8be2\u7b7e\u540d\u4f7f\u7528\u7684 appSecret\u3002
-     * @param appid \u5e94\u7528 ID
+     * 按应用 ID 查询签名使用的 appSecret。
+     *
+     * @param appid 应用 ID
      * @return appSecret
      */
     String getAppSecret(String appid);

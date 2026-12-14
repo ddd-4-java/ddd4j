@@ -33,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证原生 Helidon MP 配置、共享订单和监听器清理。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class NativeBasicOrderTest {

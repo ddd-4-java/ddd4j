@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 通过 <code>Collections.singleton()</code>、<code>user.loginId()</code>、<code>user.getLoginId()</code> 验证 <code>AuthorizationViewContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AuthorizationViewContractTest {
 

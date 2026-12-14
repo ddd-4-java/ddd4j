@@ -46,6 +46,7 @@ import static io.javalin.apibuilder.ApiBuilder.*;
  * 外部 {@code ddd4j-boot-sample-auth-satoken} 保持同一 Subject 鉴权语义，仅 Controller 层使用 Javalin 风格。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class AuthorizationController {
 
@@ -196,6 +197,9 @@ public class AuthorizationController {
 
     /**
      * 创建用户请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -287,6 +291,9 @@ public class AuthorizationController {
 
     /**
      * 更新用户请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -361,6 +368,9 @@ public class AuthorizationController {
 
     /**
      * 分配角色请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -400,6 +410,9 @@ public class AuthorizationController {
 
     /**
      * 创建角色请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -490,6 +503,9 @@ public class AuthorizationController {
 
     /**
      * 更新角色请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -563,6 +579,9 @@ public class AuthorizationController {
 
     /**
      * 分配权限请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -602,6 +621,9 @@ public class AuthorizationController {
 
     /**
      * 创建权限请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor
@@ -692,6 +714,9 @@ public class AuthorizationController {
 
     /**
      * 更新权限请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Data
     @NoArgsConstructor

@@ -28,11 +28,14 @@ import java.util.Objects;
  * 例如：{@code user:add} / {@code user:delete} / {@code goods:view} / {@code order:pay}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Getter
 public class Permission extends AggregateRoot<String> {
 
-    /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+    /**
+     * Java 序列化版本标识。
+     */
     private static final long serialVersionUID = 1L;
 
     /**
@@ -114,8 +117,9 @@ public class Permission extends AggregateRoot<String> {
     }
 
     /**
-     * \u8bfb\u53d6\u6743\u9650 ID\uff08\u4e0e permissionCode \u4e00\u81f4\uff0c\u7b80\u5316\u793a\u4f8b\uff09\u3002
-     * @return \u6743\u9650 ID\uff08\u4e0e permissionCode \u4e00\u81f4\uff0c\u7b80\u5316\u793a\u4f8b\uff09
+     * 读取权限 ID（与 permissionCode 一致，简化示例）。
+     *
+     * @return 权限 ID（与 permissionCode 一致，简化示例）
      */
     @Override
     public String id() {
@@ -124,6 +128,9 @@ public class Permission extends AggregateRoot<String> {
 
     /**
      * 权限状态。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public enum Status {
         /**

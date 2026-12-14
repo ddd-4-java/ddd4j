@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.data.mybatisplus.repository.impl.AbstractMybatisAggregateRepository;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -33,6 +34,7 @@ import static org.mockito.Mockito.mock;
  * {@link MybatisAggregateRepository} 查询翻译契约测试。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MybatisAggregateRepositoryTest {
 
@@ -86,15 +88,21 @@ class MybatisAggregateRepositoryTest {
 
     /**
      * 为订单持久化测试提供的映射入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface OrderMapper extends BaseMapper<OrderPO> {
     }
 
     /**
      * 实现 <code>MybatisAggregateRepository</code>，供测试调用 <code>wrapper()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestRepository
-            extends MybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
+            extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
@@ -118,12 +126,18 @@ class MybatisAggregateRepositoryTest {
 
     /**
      * 订单测试查询对象，供构造仓储检索条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderQuery extends Query<Order> {
     }
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
 
@@ -171,6 +185,9 @@ class MybatisAggregateRepositoryTest {
 
     /**
      * 持久化层使用的订单测试数据模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @TableName("orders")
     static final class OrderPO {
@@ -214,6 +231,9 @@ class MybatisAggregateRepositoryTest {
 
     /**
      * 将 <code>status</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OtherOrderPO {
 

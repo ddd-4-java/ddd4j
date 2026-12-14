@@ -30,9 +30,10 @@ import java.util.*;
 public class ExceptionKit {
 
     /**
-     * \u63d0\u53d6\u5f02\u5e38\u4e2d\u5c5e\u4e8e\u5f53\u524d\u9879\u76ee\u7684\u5806\u6808\uff1b\u672a\u5339\u914d\u65f6\u8fd4\u56de\u5f02\u5e38\u6d88\u606f\u3002
-     * @param e \u5f85\u5206\u6790\u5f02\u5e38
-     * @return \u9879\u76ee\u5806\u6808\u6216\u5f02\u5e38\u6d88\u606f
+     * 提取异常中属于当前项目的堆栈；未匹配时返回异常消息。
+     *
+     * @param e 待分析异常
+     * @return 项目堆栈或异常消息
      */
     public String getProjectStackTraces(Throwable e) {
         List<StackTraceElement> stackTraceElements = new ArrayList<>(e.getStackTrace().length);
@@ -45,9 +46,10 @@ public class ExceptionKit {
     }
 
     /**
-     * \u63d0\u53d6\u5806\u6808\u5217\u8868\u4e2d\u5c5e\u4e8e\u5f53\u524d\u9879\u76ee\u7684\u8c03\u7528\u5e27\u3002
-     * @param stackTraceElements \u5f85\u7b5b\u9009\u8c03\u7528\u5e27
-     * @return \u9879\u76ee\u8c03\u7528\u5e27\u63cf\u8ff0\uff0c\u672a\u5339\u914d\u65f6\u4e3a null
+     * 提取堆栈列表中属于当前项目的调用帧。
+     *
+     * @param stackTraceElements 待筛选调用帧
+     * @return 项目调用帧描述，未匹配时为 null
      */
     public String getProjectStackTraces(List<StackTraceElement> stackTraceElements) {
         if (Objects.isNull(stackTraceElements)) {

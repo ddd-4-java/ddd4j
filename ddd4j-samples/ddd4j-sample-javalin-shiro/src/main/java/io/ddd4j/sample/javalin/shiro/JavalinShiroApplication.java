@@ -74,6 +74,7 @@ import java.util.function.Consumer;
  * </ol>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class JavalinShiroApplication {
@@ -93,6 +94,8 @@ public class JavalinShiroApplication {
     }
 
     /**
+     * 在指定端口启动示例 HTTP 服务。
+     *
      * @param port HTTP 端口
      * @return 可关闭的真实应用
      */
@@ -267,6 +270,9 @@ public class JavalinShiroApplication {
 
     /**
      * 可关闭的实际 Javalin/Guice 应用句柄。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Application implements AutoCloseable {
         /**
@@ -284,6 +290,8 @@ public class JavalinShiroApplication {
         }
 
         /**
+         * 获取实际 HTTP 应用。
+         *
          * @return 实际 HTTP 应用
          */
         public Javalin app() {
@@ -307,6 +315,7 @@ public class JavalinShiroApplication {
      * 空操作的领域事件发布器：仅记录事件日志，不做真实投递（示例用）。
      *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class NoOpDomainEventPublisher implements DomainEventPublisher {
         /**

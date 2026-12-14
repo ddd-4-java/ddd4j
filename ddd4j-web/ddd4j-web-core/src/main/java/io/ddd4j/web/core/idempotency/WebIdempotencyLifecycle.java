@@ -20,14 +20,13 @@ import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
 import io.ddd4j.web.core.error.WebStatusException;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ServiceLoader;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * 将 HTTP 幂等键映射到框架无关的幂等状态机。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebIdempotencyLifecycle {
 
@@ -36,12 +35,18 @@ public final class WebIdempotencyLifecycle {
      */
     public static final Duration DEFAULT_TTL = Duration.ofMinutes(5);
 
-    /** \u83b7\u53d6\u3001\u5b8c\u6210\u53ca\u91ca\u653e\u5e42\u7b49\u79df\u7ea6\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 获取、完成及释放幂等租约的组件。
+     */
     private final IdempotencyGuard guard;
-    /** \u5e42\u7b49\u8bb0\u5f55\u4fdd\u7559\u7684\u65f6\u957f\u3002 */
+    /**
+     * 幂等记录保留的时长。
+     */
     private final Duration ttl;
 
-    /** 当前应用声明的业务幂等入口，在创建生命周期时装载一次。 */
+    /**
+     * 当前应用声明的业务幂等入口，在创建生命周期时装载一次。
+     */
     private final List<ApplicationIdempotencyPolicy> applicationPolicies = new ArrayList<>();
 
     /**
@@ -102,10 +107,11 @@ public final class WebIdempotencyLifecycle {
     }
 
     /**
-     * \u4ece\u8bf7\u6c42\u8303\u56f4\u4e0e\u5ba2\u6237\u7aef\u5e42\u7b49\u952e\u6784\u9020\u5b58\u50a8\u952e\u3002
-     * @param context \u5f53\u524d\u6846\u67b6\u8c03\u7528\u6240\u643a\u5e26\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
-     * @param idempotencyKey \u7531\u5ba2\u6237\u7aef\u4f20\u5165\u7684\u5e42\u7b49\u952e\u5934\u503c
-     * @return \u7528\u4e8e\u9694\u79bb\u4e0d\u540c\u8bf7\u6c42\u8303\u56f4\u7684\u5e42\u7b49\u8bb0\u5f55\u952e
+     * 从请求范围与客户端幂等键构造存储键。
+     *
+     * @param context        当前框架调用所携带的请求上下文
+     * @param idempotencyKey 由客户端传入的幂等键头值
+     * @return 用于隔离不同请求范围的幂等记录键
      */
     private String storageKey(WebRequestContext context, String idempotencyKey) {
         return value(context.tenantId()) + ':' + value(context.method()) + ':' + value(context.path()) + ':'
@@ -113,9 +119,10 @@ public final class WebIdempotencyLifecycle {
     }
 
     /**
-     * \u5c06\u53ef\u9009\u8bf7\u6c42\u5b57\u6bb5\u5f52\u4e00\u4e3a\u5b58\u50a8\u952e\u4f7f\u7528\u7684\u503c\u3002
-     * @param value \u5f53\u524d\u5f85\u5199\u5165\u6216\u89e3\u6790\u7684\u503c
-     * @return \u5f52\u4e00\u5316\u7684\u5b57\u7b26\u4e32
+     * 将可选请求字段归一为存储键使用的值。
+     *
+     * @param value 当前待写入或解析的值
+     * @return 归一化的字符串
      */
     private String value(String value) {
         return StrKit.isBlank(value) ? "_" : value;
@@ -126,22 +133,34 @@ public final class WebIdempotencyLifecycle {
      *
      * <p>请求成功时调用 {@link #complete()} 落库完成；失败时由 {@link #close()}
      * 释放租约，让后续重试可以重新执行。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class Scope implements AutoCloseable {
 
-        /** \u83b7\u53d6\u3001\u5b8c\u6210\u53ca\u91ca\u653e\u5e42\u7b49\u79df\u7ea6\u7684\u7ec4\u4ef6\u3002 */
+        /**
+         * 获取、完成及释放幂等租约的组件。
+         */
         private final IdempotencyGuard guard;
-        /** \u5f53\u524d\u8bf7\u6c42\u6301\u6709\u7684\u5e42\u7b49\u79df\u7ea6\u3002 */
+        /**
+         * 当前请求持有的幂等租约。
+         */
         private final IdempotencyLease lease;
-        /** \u5f53\u524d\u5e42\u7b49\u4f5c\u7528\u57df\u662f\u5426\u5df2\u7ecf\u63d0\u4ea4\u6210\u529f\u72b6\u6001\u3002 */
+        /**
+         * 当前幂等作用域是否已经提交成功状态。
+         */
         private boolean completed;
-        /** \u5f53\u524d\u5b9e\u4f8b\u662f\u5426\u5df2\u5173\u95ed\u3002 */
+        /**
+         * 当前实例是否已关闭。
+         */
         private boolean closed;
 
         /**
-         * \u8bb0\u4f4f\u6240\u83b7\u5f97\u7684\u5e42\u7b49\u79df\u7ea6\u53ca\u5176\u91ca\u653e\u5165\u53e3\u3002
-         * @param guard \u8d1f\u8d23\u7ba1\u7406\u5f53\u524d\u8bf7\u6c42\u5e42\u7b49\u72b6\u6001\u7684\u7ec4\u4ef6
-         * @param lease \u5f53\u524d\u8bf7\u6c42\u5df2\u7ecf\u83b7\u5f97\u7684\u4fdd\u62a4\u79df\u7ea6
+         * 记住所获得的幂等租约及其释放入口。
+         *
+         * @param guard 负责管理当前请求幂等状态的组件
+         * @param lease 当前请求已经获得的保护租约
          */
         private Scope(IdempotencyGuard guard, IdempotencyLease lease) {
             this.guard = guard;

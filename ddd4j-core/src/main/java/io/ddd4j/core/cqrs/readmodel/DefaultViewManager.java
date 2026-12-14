@@ -5,6 +5,10 @@ import java.util.*;
 /**
  * 共享视图生命周期：提取轻量平台重复的注册、取消句柄和手动触发流程。
  * 平台仍拥有线程池、容器钩子和事务；停止只取消后续调度，不中断已运行的业务。
+ *
+ * @param <E> 投影运行器向视图分发的事件类型
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DefaultViewManager<E> implements ViewManager {
     /**

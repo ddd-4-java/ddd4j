@@ -31,12 +31,18 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** \u9a8c\u8bc1 <code>DisruptorAdapterContract</code> \u5728 <code>shouldDeliverRawTopicExactlyOnce</code>\u3001<code>shouldDeliverUsingConfiguredNamespace</code>\u3001<code>shouldRetainStableMessageId</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>DisruptorAdapterContract</code> 在 <code>shouldDeliverRawTopicExactlyOnce</code>、<code>shouldDeliverUsingConfiguredNamespace</code>、<code>shouldRetainStableMessageId</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class DisruptorAdapterContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>target.delivered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>queued.getTopic()</code> \u7b49\u4e8e <code>"orders"</code>\uff0c<code>target.received.getMsgId()</code> \u7b49\u4e8e <code>"stable-route-id"</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>target.delivered.await(5, TimeUnit.SECONDS)</code>为真，<code>queued.getTopic()</code> 等于 <code>"orders"</code>，<code>target.received.getMsgId()</code> 等于 <code>"stable-route-id"</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void shouldDeliverRawTopicExactlyOnceWithoutComposingRouteTwice() throws Exception {
@@ -79,8 +85,9 @@ class DisruptorAdapterContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>target.delivered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>queued.getNamespace()</code> \u7b49\u4e8e <code>"production"</code>\uff0c<code>target.received.getMsgId()</code> \u7b49\u4e8e <code>"configured-namespace-id"</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>target.delivered.await(5, TimeUnit.SECONDS)</code>为真，<code>queued.getNamespace()</code> 等于 <code>"production"</code>，<code>target.received.getMsgId()</code> 等于 <code>"configured-namespace-id"</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void shouldDeliverUsingConfiguredNamespaceWhenEventNamespaceIsAbsent() throws Exception {
@@ -120,8 +127,9 @@ class DisruptorAdapterContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>target.delivered.await(5, TimeUnit.SECONDS)</code>\u4e3a\u771f\uff0c<code>queued.getRouteExpression()</code> \u7b49\u4e8e <code>"production.orders"</code>\uff0c<code>target.received.getMsgId()</code> \u7b49\u4e8e <code>"global-namespace-id"</code>\u3002
-     * @throws Exception \u7b49\u5f85\u5e76\u53d1\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>target.delivered.await(5, TimeUnit.SECONDS)</code>为真，<code>queued.getRouteExpression()</code> 等于 <code>"production.orders"</code>，<code>target.received.getMsgId()</code> 等于 <code>"global-namespace-id"</code>。
+     *
+     * @throws Exception 等待并发操作时失败
      */
     @Test
     void shouldDeliverUsingConfiguredNamespaceWhenListenerAndEventNamespacesAreEmpty() throws Exception {
@@ -160,7 +168,9 @@ class DisruptorAdapterContractTest {
         assertEquals("global-namespace-id", target.received.getMsgId());
     }
 
-    /** \u9a8c\u8bc1<code>acknowledgment.isAcknowledged()</code>\u4e3a\u771f\uff0c<code>ringBuffer.get(ringBuffer.getCursor()).getMessageId()</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>ringBuffer.getCursor()</code> \u7b49\u4e8e <code>republishedSequence</code>\u3002 */
+    /**
+     * 验证<code>acknowledgment.isAcknowledged()</code>为真，<code>ringBuffer.get(ringBuffer.getCursor()).getMessageId()</code> 等于 <code>"stable-id"</code>，<code>ringBuffer.getCursor()</code> 等于 <code>republishedSequence</code>。
+     */
     @Test
     void shouldRetainStableMessageIdWhenNackRequeuesLocally() {
         DisruptorEvent event = new DisruptorEvent();
@@ -181,7 +191,9 @@ class DisruptorAdapterContractTest {
         assertEquals(republishedSequence, ringBuffer.getCursor());
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>client.close()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>client.close()</code>，验证该场景。
+     */
     @Test
     void shouldCloseOwnedDisruptorOnlyOnce() {
         DisruptorMQClient client = new DisruptorMQClient(new DisruptorMQProperties());
@@ -191,18 +203,28 @@ class DisruptorAdapterContractTest {
 
     /**
      * 记录真实消费者反序列化后的事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class RecordingListener {
-        /** \u534f\u8c03\u6d4b\u8bd5\u7ebf\u7a0b\u5728\u6307\u5b9a\u6267\u884c\u9636\u6bb5\u7b49\u5f85\u6216\u7ee7\u7eed\u7684\u95e8\u95e9\u3002 */
+        /**
+         * 协调测试线程在指定执行阶段等待或继续的门闩。
+         */
         private final CountDownLatch delivered = new CountDownLatch(1);
-        /** \u8bb0\u5f55\u88ab\u6d4b\u5165\u53e3\u5b9e\u9645\u89e6\u53d1\u7684\u8c03\u7528\u3002 */
+        /**
+         * 记录被测入口实际触发的调用。
+         */
         private final AtomicInteger calls = new AtomicInteger();
-        /** \u5f53\u524d\u6d4b\u8bd5\u63a5\u6536\u7684\u6570\u636e\uff0c\u4f9b\u65ad\u8a00\u6838\u5bf9\u6295\u9012\u5185\u5bb9\u6216\u6b21\u6570\u3002 */
+        /**
+         * 当前测试接收的数据，供断言核对投递内容或次数。
+         */
         private MQEvent received;
 
         /**
-         * \u6839\u636e\u672c\u6b21\u8c03\u7528\u66f4\u65b0 <code>received = event</code>\uff0c\u7528\u4e8e\u540e\u7eed\u6d4b\u8bd5\u6b65\u9aa4\u3002
-         * @param event \u4ea4\u7ed9\u88ab\u6d4b\u5165\u53e3\u5904\u7406\u7684\u6d4b\u8bd5\u9886\u57df\u4e8b\u4ef6
+         * 根据本次调用更新 <code>received = event</code>，用于后续测试步骤。
+         *
+         * @param event 交给被测入口处理的测试领域事件
          */
         public void onEvent(MQEvent event) {
             received = event;

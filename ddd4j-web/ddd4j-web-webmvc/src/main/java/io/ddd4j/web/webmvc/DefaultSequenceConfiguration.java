@@ -26,6 +26,9 @@ import java.util.Objects;
 /**
  * 雪花算法 ID 生成器默认配置。
  * <p>基于 Hutool {@link Snowflake} 实现分布式全局唯一 ID 生成。</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class DefaultSequenceConfiguration {

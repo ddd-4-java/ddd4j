@@ -26,6 +26,9 @@ import java.util.Objects;
  * <p>收敛各 Web 框架适配器（WebMVC/WebFlux/Quarkus/Helidon/Dropwizard/Micronaut）
  * 重复的响应语义：{@link WebError} 到 {@link R} 响应体的转换、服务端错误的判定，
  * 以及 JSON 序列化失败时的兜底响应体。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebErrorResponseBuilder {
 
@@ -35,14 +38,20 @@ public final class WebErrorResponseBuilder {
     public static final String INTERNAL_ERROR_FALLBACK_JSON =
             "{\"code\":500,\"msg\":\"Internal Server Error\",\"data\":null}";
 
-    /** \u4f9b\u5404\u6846\u67b6\u5171\u7528\u7684\u9519\u8bef\u54cd\u5e94\u6784\u9020\u5668\u5b9e\u4f8b\u3002 */
+    /**
+     * 供各框架共用的错误响应构造器实例。
+     */
     private static final WebErrorResponseBuilder INSTANCE = new WebErrorResponseBuilder();
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>WebErrorResponseBuilder</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>WebErrorResponseBuilder</code> 实例。
+     */
     private WebErrorResponseBuilder() {
     }
 
     /**
+     * 获取可在多个请求间复用的默认响应构造器。
+     *
      * @return 共享的默认构造器实例（无状态，可安全复用）。
      */
     public static WebErrorResponseBuilder defaults() {
@@ -51,8 +60,9 @@ public final class WebErrorResponseBuilder {
 
     /**
      * 将统一错误表示转换为 {@link R} 响应体。
-     * @param error 错误对象
-     * @return 转换得到的R
+     *
+     * @param error Web 错误
+     * @return 统一错误响应
      */
     public R<Object> toResponse(WebError error) {
         return Objects.requireNonNull(error, "error must not be null").toResponse();
@@ -60,14 +70,17 @@ public final class WebErrorResponseBuilder {
 
     /**
      * status &gt;= 500 视为未处理的服务端错误，应按 error 级别记录日志。
-     * @param error 错误对象
-     * @return 满足条件时返回 true，否则返回 false
+     *
+     * @param error Web 错误
+     * @return 服务器错误时为 true
      */
     public boolean isServerError(WebError error) {
         return Objects.requireNonNull(error, "error must not be null").status() >= 500;
     }
 
     /**
+     * 获取可直接写入响应流的兜底内容。
+     *
      * @return 兜底响应体的 UTF-8 字节，供流式响应直接写出。
      */
     public byte[] fallbackBody() {

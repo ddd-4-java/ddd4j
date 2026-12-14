@@ -1,5 +1,6 @@
 package io.ddd4j.data.mybatis.repository;
 
+import io.ddd4j.data.mybatis.repository.impl.AbstractMybatisAggregateRepository;
 import java.util.NoSuchElementException;
 import lombok.val;
 import com.google.common.collect.ImmutableList;
@@ -38,14 +39,30 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** 对真实订单表验证仓储审计和删除行为。 */
+/**
+ * 对真实订单表验证仓储审计和删除行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Testcontainers(disabledWithoutDocker = true)
 class NativeOrderAuditMySQLTest {
+    /**
+     * 验证更新不会改变原有创建时间的基准值。
+     */
     private static final LocalDateTime ORIGINAL = LocalDateTime.of(2020, 1, 2, 3, 4, 5, 123_000_000);
+    /**
+     * 运行数据库契约用例的 MySQL 容器。
+     */
     @Container
     private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
             .withInitScript("db/catalog-trade/V1_0_0__catalog_trade.sql");
 
+    /**
+     * 单条和批量写入对订单应用相同的审计规则。
+     *
+     * @throws SQLException 无法访问当前测试数据库时
+     */
     @Test
     void orderAuditUsesTheSameRulesForSingleAndBatchWrites() throws SQLException {
         Configuration configuration = new Configuration();
@@ -182,6 +199,13 @@ class NativeOrderAuditMySQLTest {
         }
     }
 
+    /**
+     * 核对订单状态和审计列与本次操作者是否一致。
+     *
+     * @param row        待核对的订单记录
+     * @param orderState 预期的订单状态
+     * @param actor      本次写入的操作者标识
+     */
     private static void assertAudit(Order row, String orderState, long actor) {
         assertThat(row.getOrderState()).isEqualTo(orderState);
         assertThat(row.getCreatedBy()).isEqualTo(11L);
@@ -191,6 +215,14 @@ class NativeOrderAuditMySQLTest {
         assertThat(row.getUpdatedTime().getNano() % 1_000_000).isZero();
     }
 
+    /**
+     * 构造待写入或更新的测试订单。
+     *
+     * @param id         当前用例使用的记录标识
+     * @param orderState 预期的订单状态
+     * @param actor      本次写入的操作者标识
+     * @return 指定标识和业务状态的订单
+     */
     private static Order order(Long id, String orderState, long actor) {
         Order model = new Order();
         model.setId(id);
@@ -205,92 +237,245 @@ class NativeOrderAuditMySQLTest {
         return model;
     }
 
+    /**
+     * 用于检验仓储读写、主键和租户边界的订单聚合。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
     public static class Order extends AggregateRoot<Long> {
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
+        /**
+         * 当前测试记录的租户标识。
+         */
         private String tenantId;
+        /**
+         * 关联业务订单与投影行的订单号。
+         */
         private String orderNo;
+        /**
+         * 用于核对单条和批量写入的订单状态。
+         */
         private String orderState;
+        /**
+         * 初次写入记录的操作者。
+         */
         private long createdBy;
+        /**
+         * 记录首次写入时间。
+         */
         private LocalDateTime createdTime;
+        /**
+         * 最近一次更新记录的操作者。
+         */
         private long updatedBy;
+        /**
+         * 记录最近一次更新时间。
+         */
         private LocalDateTime updatedTime;
+        /**
+         * 控制业务查询可见性的逻辑删除标记。
+         */
         private byte deleted;
 
+        /**
+         * 读取该聚合的业务标识。
+         *
+         * @return 用于仓储定位的聚合键
+         */
         @Override
         public Long id() {
             return id;
         }
     }
 
+    /**
+     * 映射测试订单表，承载仓储读写和审计断言所需的列。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Getter
     @Setter
 
     public static class OrderRow extends TenantAwareEntity {
 
+        /**
+         * 当前测试记录的标识。
+         */
         private Long id;
+        /**
+         * 关联业务订单与投影行的订单号。
+         */
         private String orderNo;
+        /**
+         * 用于核对单条和批量写入的订单状态。
+         */
         private String orderState;
 
     }
 
+    /**
+     * 使用订单表执行仓储契约所需的映射操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     interface OrderMapper extends MybatisCrudMapper<OrderRow> {
+        /**
+         * 通过 Mapper 写入订单行及其初始审计信息。
+         *
+         * @param row 本次读写使用的数据对象
+         * @return 实际插入的行数
+         */
         @Override
         @Insert("INSERT INTO trade_order (tenant_id, order_no, order_state, created_by, created_time, updated_by,\n                         updated_time, deleted)\nVALUES (#{tenantId}, #{orderNo}, #{orderState}, #{createdBy}, #{createdTime}, #{updatedBy},\n        #{updatedTime}, #{deleted})\n")
         @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
         int insert(OrderRow row);
 
+        /**
+         * 按主键执行 Mapper 的单行查询。
+         *
+         * @param id 要定位的主键
+         * @return 符合映射限定条件的行
+         */
         @Override
         @Select("SELECT * FROM trade_order WHERE id = #{id} AND deleted = 0")
         OrderRow selectById(java.io.Serializable id);
 
+        /**
+         * 由当前 Mapper 按主键更新已存在的业务行。
+         *
+         * @param row 本次读写使用的数据对象
+         * @return 数据库实际更新的行数
+         */
         @Override
         @Update("UPDATE trade_order SET order_state = #{orderState}, updated_by = #{updatedBy},\n                       updated_time = #{updatedTime}\nWHERE id = #{id} AND deleted = 0\n")
         int updateById(OrderRow row);
 
+        /**
+         * 按主键删除一条测试订单。
+         *
+         * @param id 当前用例使用的记录标识
+         * @return 语句实际影响的行数
+         */
         @Update("UPDATE trade_order SET deleted = 1, updated_time = CURRENT_TIMESTAMP(3)\nWHERE id = #{id} AND deleted = 0\n")
         int deleteById(java.io.Serializable id);
 
+        /**
+         * 批量标记指定订单为逻辑删除。
+         *
+         * @param ids 待操作的主键集合
+         * @return 实际标记的行数
+         */
         @Update("<script>\nUPDATE trade_order SET deleted = 1, updated_time = CURRENT_TIMESTAMP(3)\nWHERE deleted = 0 AND id IN\n<foreach collection=\"ids\" item=\"id\" open=\"(\" separator=\",\" close=\")\">#{id}</foreach>\n</script>\n")
         int softDeleteBatch(@Param("ids") Collection<Long> ids);
 
+        /**
+         * 按主键顺序查询未删除的订单。
+         *
+         * @return 未被逻辑删除的订单行
+         */
         @Select("SELECT * FROM trade_order WHERE deleted = 0 ORDER BY id")
         List<OrderRow> visibleOrders();
 
+        /**
+         * 统计未删除的订单。
+         *
+         * @return 可见记录数
+         */
         @Select("SELECT COUNT(*) FROM trade_order WHERE deleted = 0")
         long countVisible();
     }
 
+    /**
+     * 为订单列表、批量写入和租户隔离场景提供查询条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class OrderQuery extends Query<Order> {
     }
 
+    /**
+     * 使用通用行级读写方法访问订单的测试仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class CrudOrders extends BaseRepositoryImpl<OrderMapper, Order, OrderRow, OrderQuery, Long> {
+        /**
+         * 绑定用于验证通用订单读写的 Mapper。
+         *
+         * @param mapper 测试所用的订单 Mapper
+         */
         CrudOrders(OrderMapper mapper) {
             super(mapper);
         }
     }
 
+    /**
+     * 将订单聚合读写委托给当前框架的订单 Mapper。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class OrderRepository
-            extends MybatisAggregateRepository<OrderMapper, Order, OrderRow, OrderQuery, Long> {
+            extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderRow, OrderQuery, Long> {
+        /**
+         * 将订单操作委托给测试会话中的 Mapper。
+         *
+         * @param mapper 测试所用的订单 Mapper
+         */
         OrderRepository(OrderMapper mapper) {
             super(mapper, Order.class, OrderRow.class);
         }
+        /**
+         * 通过订单 Mapper 读取可见记录以验证仓储复用。
+         *
+         * @param query  当前操作的查询条件
+         * @param offset 通用查询接口传入的偏移量，当前测试 Mapper 读取全部可见行
+         * @param limit  通用查询接口传入的条数限制，当前测试 Mapper 不分页
+         * @return 已排除逻辑删除记录的订单行
+         */
         @Override
         protected List<OrderRow> selectRows(Query<Order> query, long offset, long limit) {
             return baseMapper.visibleOrders();
         }
 
+        /**
+         * 复用订单 Mapper 的可见性计数。
+         *
+         * @param query 当前操作的查询条件
+         * @return 未删除的订单总数
+         */
         @Override
         protected long countRows(Query<Order> query) {
             return baseMapper.countVisible();
         }
 
+        /**
+         * 按主键删除可见记录。
+         *
+         * @param id 要定位的主键
+         * @return 实际影响的行数
+         */
         @Override
         protected int deleteRow(Long id) {
             return baseMapper.deleteById(id);
         }
 
+        /**
+         * 通过订单 Mapper 批量执行逻辑删除。
+         *
+         * @param ids 待处理的主键集合
+         * @return 实际标记删除的订单数
+         */
         @Override
         protected int deleteRows(Collection<Long> ids) {
             return baseMapper.softDeleteBatch(ids);

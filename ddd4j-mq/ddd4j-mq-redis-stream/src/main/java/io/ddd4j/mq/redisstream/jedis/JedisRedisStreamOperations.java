@@ -29,15 +29,19 @@ import java.util.*;
  * 基于 Jedis 客户端的 Redis Stream 操作实现。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class JedisRedisStreamOperations implements RedisStreamOperations {
 
-    /** \u6267\u884c Redis Stream \u64cd\u4f5c\u7684 Jedis \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 执行 Redis Stream 操作的 Jedis 客户端。
+     */
     private final UnifiedJedis jedis;
 
     /**
-     * \u521b\u5efa Jedis Stream \u64cd\u4f5c\u9002\u914d\u5668\u3002
-     * @param jedis Jedis \u5ba2\u6237\u7aef
+     * 创建 Jedis Stream 操作适配器。
+     *
+     * @param jedis Jedis 客户端
      */
     public JedisRedisStreamOperations(UnifiedJedis jedis) {
         this.jedis = Objects.requireNonNull(jedis, "jedis");
@@ -63,7 +67,7 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
      * <p>Jedis 实现调用 <code>jedis.xgroupCreate(stream, group, StreamEntryID.XGROUP_LAST_ENTRY, true)</code>。</p>
      *
      * @param stream Stream 名称
-     * @param group 消费者组名
+     * @param group  消费者组名
      */
     @Override
     public void createGroup(String stream, String group) {
@@ -81,11 +85,11 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
      *
      * <p>Jedis 实现调用 <code>XReadGroupParams.xReadGroupParams().count(count).block(blockMillis)</code>。</p>
      *
-     * @param group 消费者组名
-     * @param consumer 消费者名称
-     * @param count 每次读取的最大条数
+     * @param group       消费者组名
+     * @param consumer    消费者名称
+     * @param count       每次读取的最大条数
      * @param blockMillis 阻塞等待毫秒数
-     * @param streams 要读取的 Stream 集合
+     * @param streams     要读取的 Stream 集合
      * @return 实际返回<code>result</code>
      */
     @Override
@@ -120,8 +124,8 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
      *
      * <p>Jedis 实现调用 <code>jedis.xack(stream, group, new StreamEntryID(entryId))</code>。</p>
      *
-     * @param stream Stream 名称
-     * @param group 消费者组名
+     * @param stream  Stream 名称
+     * @param group   消费者组名
      * @param entryId 消息条目 ID
      */
     @Override
@@ -139,7 +143,9 @@ public class JedisRedisStreamOperations implements RedisStreamOperations {
         return jedis;
     }
 
-    /** \u5173\u95ed\u5f53\u524d\u64cd\u4f5c\u5bf9\u8c61\u4f7f\u7528\u7684 Jedis \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 关闭当前操作对象使用的 Jedis 客户端。
+     */
     @Override
     public void close() {
         jedis.close();

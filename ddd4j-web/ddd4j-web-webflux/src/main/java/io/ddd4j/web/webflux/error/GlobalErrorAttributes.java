@@ -26,11 +26,13 @@ import java.util.Objects;
 
 /**
  * WebFlux 全局错误属性提取（纯 Spring Framework，不依赖 Boot {@code DefaultErrorAttributes}）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Component
 public class GlobalErrorAttributes {
 
-    /** 与 Boot {@code DefaultErrorAttributes.ERROR_ATTRIBUTE} 语义一致，便于 Router 与 {@link ServerWebExchange} 共用 */
     /**
      * 与 Boot {@code DefaultErrorAttributes.ERROR_ATTRIBUTE} 语义一致，便于 Router 与 {@link ServerWebExchange} 共用
      */
@@ -38,17 +40,10 @@ public class GlobalErrorAttributes {
 
     /**
      * 从 {@link ServerRequest} 读取已存储的异常。
+     *
+     * @param request Router 请求
+     * @return 已存储异常，未存储时为空
      */
-        /**
-     * 从 {@link ServerRequest} 读取已存储的异常。
-     */
-
-/**
-     * 与 Boot {@code DefaultErrorAttributes.ERROR_ATTRIBUTE} 语义一致，便于 Router 与 {@link ServerWebExchange} 共用
-     * @param request 请求对象
-     * @return 获取的Throwable
-     */
-
     public Throwable getError(ServerRequest request) {
         return request.attribute(ERROR_ATTRIBUTE)
                 .map(Throwable.class::cast)
@@ -57,54 +52,42 @@ public class GlobalErrorAttributes {
 
     /**
      * 从 {@link ServerWebExchange} 读取已存储的异常。
+     *
+     * @param exchange Web 交换上下文
+     * @return 已存储异常，未存储时为空
      */
-        /**
-     * 从 {@link ServerWebExchange} 读取已存储的异常。
-     * @param exchange 交换对象
-     * @return 获取的Throwable
-     */
-
-public Throwable getError(ServerWebExchange exchange) {
+    public Throwable getError(ServerWebExchange exchange) {
         return exchange.getAttribute(ERROR_ATTRIBUTE);
     }
 
     /**
      * 将异常写入 exchange，供后续错误处理链读取。
+     *
+     * @param exchange Web 交换上下文
+     * @param error    待存储异常
      */
-        /**
-     * 将异常写入 exchange，供后续错误处理链读取。
-     * @param exchange 交换对象
-     * @param error 错误对象
-     */
-
-public void storeError(ServerWebExchange exchange, Throwable error) {
+    public void storeError(ServerWebExchange exchange, Throwable error) {
         exchange.getAttributes().put(ERROR_ATTRIBUTE, error);
     }
 
     /**
      * 按 Router 风格请求组装错误 JSON 字段（兼容历史 API）。
+     *
+     * @param request           Router 请求
+     * @param includeStackTrace 是否包含堆栈信息；兼容参数，当前错误字段不包含堆栈
+     * @return 错误 JSON 字段
      */
-        /**
-     * 按 Router 风格请求组装错误 JSON 字段（兼容历史 API）。
-     * @param request 请求对象
-     * @param includeStackTrace 布尔值
-     * @return 获取的Map
-     */
-
-public Map<String, Object> getErrorAttributes(ServerRequest request, boolean includeStackTrace) {
+    public Map<String, Object> getErrorAttributes(ServerRequest request, boolean includeStackTrace) {
         return assembleError(getError(request));
     }
 
     /**
      * 按异常实例组装错误 JSON 字段。
+     *
+     * @param error 异常实例，可为空
+     * @return 错误 JSON 字段
      */
-        /**
-     * 按异常实例组装错误 JSON 字段。
-     * @param error 错误对象
-     * @return 对应的映射数据
-     */
-
-public Map<String, Object> assembleError(Throwable error) {
+    public Map<String, Object> assembleError(Throwable error) {
         Map<String, Object> errorAttributes = new LinkedHashMap<>();
         if (error instanceof ServerException) {
             errorAttributes.put("data", error.getMessage());

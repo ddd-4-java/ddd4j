@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.core.cqrs.readmodel;
 
 import java.util.Collection;
@@ -28,6 +27,7 @@ import java.util.Collection;
  * @since 2.0.x
  */
 public interface EventChunkReader<E> {
+
     /**
      * 从指定位置读取事件。
      *
@@ -37,6 +37,5 @@ public interface EventChunkReader<E> {
      * @param eventTypes      需要读取的事件类型；为空表示由实现自行决定
      * @return 事件块
      */
-
     EventChunk<E> read(String streamId, long fromEventNumber, int chunkSize, Collection<String> eventTypes);
 }

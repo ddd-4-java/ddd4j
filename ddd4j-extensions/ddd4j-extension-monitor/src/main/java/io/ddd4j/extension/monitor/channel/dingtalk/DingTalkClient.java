@@ -25,10 +25,11 @@ import java.util.Base64;
 /**
  * 钉钉群机器人 Webhook 客户端。
  *
- * <p>使用 Hutool HTTP 推送 JSON 消息，兼容 JDK 8。
+ * <p>纯 Java，使用 JDK {@link HttpClient} 推送 JSON 消息。
  * 鉴权采用钉钉机器人加签（{@code timestamp \n secret} 经 HMAC-SHA256 处理后 Base64 + URL 编码）。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### DDD4j-MONITOR : DingTalkClient ###")
 public class DingTalkClient {
@@ -55,7 +56,7 @@ public class DingTalkClient {
      * 默认构造函数，使用 {@link #BASE_URL}。
      *
      * @param accessToken 钉钉机器人 access_token
-     * @param secret 钉钉机器人加签密钥
+     * @param secret      钉钉机器人加签密钥
      */
     public DingTalkClient(String accessToken, String secret) {
         this(accessToken, secret, BASE_URL);
@@ -75,12 +76,12 @@ public class DingTalkClient {
     }
 
     /**
-     * \u8ba1\u7b97\u9489\u9489\u673a\u5668\u4eba\u52a0\u7b7e\u3002
+     * 计算钉钉机器人加签。
      *
-     * @param timestamp \u7b7e\u540d\u4f7f\u7528\u7684\u65f6\u95f4\u6233
-     * @param secret \u7528\u4e8e\u8ba1\u7b97\u7b7e\u540d\u7684\u5bc6\u94a5
-     * @return \u7f16\u7801\u540e\u5199\u5165\u8bf7\u6c42 URL \u7684\u7b7e\u540d
-     * @throws Exception \u7b7e\u540d\u7b97\u6cd5\u521d\u59cb\u5316\u6216\u7f16\u7801\u5931\u8d25
+     * @param timestamp 签名使用的时间戳
+     * @param secret    用于计算签名的密钥
+     * @return 编码后写入请求 URL 的签名
+     * @throws Exception 签名算法初始化或编码失败
      */
     private static String getSign(long timestamp, String secret) throws Exception {
         String stringToSign = timestamp + "\n" + secret;
@@ -91,6 +92,8 @@ public class DingTalkClient {
     }
 
     /**
+     * 获取配置的 access_token。
+     *
      * @return 配置的 access_token
      */
     public String accessToken() {
@@ -98,6 +101,8 @@ public class DingTalkClient {
     }
 
     /**
+     * 获取配置的加签密钥。
+     *
      * @return 配置的加签密钥
      */
     public String secret() {
@@ -105,6 +110,8 @@ public class DingTalkClient {
     }
 
     /**
+     * 获取当前生效的 webhook 基础地址。
+     *
      * @return 当前生效的 webhook 基础地址（含 {@code ?access_token=}）
      */
     public String baseUrl() {

@@ -12,6 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * 通过 <code>detector.detect()</code>、<code>FileValidationPolicy.builder()</code> 验证 <code>TikaFileTypeDetectorIntegration</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class TikaFileTypeDetectorIntegrationTest {
 

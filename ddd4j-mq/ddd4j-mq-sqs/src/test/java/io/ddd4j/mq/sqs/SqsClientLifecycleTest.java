@@ -31,6 +31,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 验证 <code>SqsClientLifecycle</code> 在 <code>consumer</code>、<code>requiredListenerRollbackAllowsSameAdapterToRestart</code>、<code>closedAdapter</code>、<code>invalidPollInterval</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SqsClientLifecycleTest {
 

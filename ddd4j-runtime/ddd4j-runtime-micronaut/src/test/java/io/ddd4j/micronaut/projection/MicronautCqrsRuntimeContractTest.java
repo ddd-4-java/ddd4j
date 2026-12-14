@@ -48,6 +48,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Micronaut 真实原生容器与共享命令、视图契约；持久恢复另以当前 JAR 探针验证。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**
@@ -88,17 +91,26 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**
      * 验证<code>context.containsBean(CommandRegistry.class)</code>为真，<code>context.getBean(CommandBus.class).getClass()</code> 等于 <code>MicronautCommandBus.class</code>，<code>context.containsBean(ViewScheduler.class)</code>为假。
      */
-    /** 只在原生国际化回归中注册德语资源。 */
+    /**
+     * 只在原生国际化回归中注册德语资源。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @Singleton
     @Requires(property = "test.native-messages", value = "true")
     static class OrderMessages extends StaticMessageSource {
-        /** 提供包含位置参数的德语订单文案。 */
+        /**
+         * 提供包含位置参数的德语订单文案。
+         */
         OrderMessages() {
             addMessage(Locale.GERMANY, "orders", "Bestellung {0}");
         }
     }
 
-    /** 验证原生消息源按请求语言插入参数，资源缺失时保留原键。 */
+    /**
+     * 验证原生消息源按请求语言插入参数，资源缺失时保留原键。
+     */
     @Test
     void containerMessageSourceUsesRequestLocale() {
         try (ApplicationContext context = ApplicationContext.run(java.util.Collections.singletonMap("test.native-messages", true));
@@ -109,6 +121,9 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
     }
 
+    /**
+     * 原生基础上下文采用快照总线且不创建投影。
+     */
     @Test
     void nativeBasicContextUsesSnapshotBusAndNoProjection() {
         try (ApplicationContext context = ApplicationContext.run()) {
@@ -126,6 +141,9 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
         }
     }
 
+    /**
+     * 原生上下文优先采用应用提供器并在关闭后恢复原注册。
+     */
     @Test
     void nativeContextPrefersApplicationProvidersAndRestoresRegistrationsOnClose() {
         SubjectProvider subject = new RuntimeFixtures().subjectProvider();
@@ -408,6 +426,9 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 实现 <code>EventChunkReader</code>，供测试调用 <code>read()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Singleton
     @Requires(property = PARTIAL_START, value = "true")
@@ -429,6 +450,9 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 模拟投影位点存储并控制写入行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class UnusedRepository implements ProjectionPositionRepository {
         /**
@@ -505,18 +529,27 @@ class MicronautCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
     /**
      * 原生编译期发现使用的命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class NativeCommand implements Command {
     }
 
     /**
      * 构造总线后才注册的命令。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class LateCommand implements Command {
     }
 
     /**
      * 原生 BeanDefinition 发现的执行器；保留异常对象身份。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Singleton
     @Requires(property = "r09.command", value = "true")

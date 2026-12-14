@@ -14,21 +14,21 @@
  */
 package io.ddd4j.data.event.store.jpa;
 
-import lombok.extern.slf4j.Slf4j;
-import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import cn.hutool.core.io.resource.ResourceUtil;
 import io.ddd4j.core.constant.EventStoreConstants;
 import io.ddd4j.core.cqrs.eventstore.AggregateVersionConflictException;
 import io.ddd4j.core.cqrs.eventstore.EventStore;
 import io.ddd4j.core.cqrs.eventstore.StoredEvent;
 import io.ddd4j.core.ddd.event.*;
+import io.ddd4j.data.event.store.jpa.entity.StoredEventEntity;
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
+import javax.persistence.EntityTransaction;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.*;
 import org.testcontainers.DockerClientFactory;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
-import javax.persistence.EntityTransaction;
-import java.util.Objects;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -36,6 +36,7 @@ import java.sql.Statement;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -46,50 +47,46 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  * <p>Docker 不可用时自动跳过（{@code assumeTrue} + {@code disabledWithoutDocker}）。
  *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 @Slf4j
 class JpaEventStoreMysqlIT {
 
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String ORDER_TYPE = "Order";
 
-    /** \u7528\u4e8e\u521b\u5efa JPA \u5b9e\u4f53\u7ba1\u7406\u5668\u7684\u5de5\u5382\u3002 */
+    /**
+     * 用于创建 JPA 实体管理器的工厂。
+     */
     private static EntityManagerFactory entityManagerFactory;
-    /** \u6267\u884c JPA \u67e5\u8be2\u548c\u6301\u4e45\u5316\u64cd\u4f5c\u7684\u5b9e\u4f53\u7ba1\u7406\u5668\u3002 */
+    /**
+     * 执行 JPA 查询和持久化操作的实体管理器。
+     */
     private EntityManager entityManager;
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private EventStore eventStore;
 
     /**
-     * \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>entityManagerFactory</code>\u3002
-     * @throws Exception \u6267\u884c\u6570\u636e\u5e93\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 测试前依次初始化<code>entityManagerFactory</code>。
+     *
+     * @throws Exception 执行数据库操作时失败
      */
     @BeforeAll
     static void startContainerAndCreateEntityManagerFactory() throws Exception {
         // 进程级单例夹具：Docker 不可用则整组跳过
         assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "Docker is not available");
         MysqlEventStoreContainerSupport.MYSQL.isRunning();
-        // 用原生 JDBC 创建 DDL（TEXT payload，与 2.0/3.0 统一 schema 对齐）
+        // 与部署使用同一份 MySQL 表定义，避免内联 DDL 与实际部署漂移。
         try (Connection conn = DriverManager.getConnection(MysqlEventStoreContainerSupport.MYSQL.getJdbcUrl(),
                 MysqlEventStoreContainerSupport.MYSQL.getUsername(), MysqlEventStoreContainerSupport.MYSQL.getPassword());
              Statement stmt = conn.createStatement()) {
-            stmt.execute("CREATE TABLE IF NOT EXISTS " + EventStoreConstants.TABLE_NAME + " ("
-                    + EventStoreConstants.COLUMN_AGGREGATE_ID + " VARCHAR(255) NOT NULL, "
-                    + EventStoreConstants.COLUMN_AGGREGATE_TYPE + " VARCHAR(255) NOT NULL, "
-                    + EventStoreConstants.COLUMN_VERSION + " BIGINT NOT NULL, "
-                    + EventStoreConstants.COLUMN_POSITION + " BIGINT NOT NULL, "
-                    + EventStoreConstants.COLUMN_EVENT_TYPE + " VARCHAR(512) NOT NULL, "
-                    + EventStoreConstants.COLUMN_EVENT_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_CORRELATION_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_CAUSATION_ID + " VARCHAR(64), "
-                    + EventStoreConstants.COLUMN_PAYLOAD + " TEXT NOT NULL, "
-                    + EventStoreConstants.COLUMN_TIMESTAMP + " TIMESTAMP NOT NULL, "
-                    + "PRIMARY KEY (" + EventStoreConstants.COLUMN_AGGREGATE_TYPE + ", "
-                    + EventStoreConstants.COLUMN_AGGREGATE_ID + ", " + EventStoreConstants.COLUMN_VERSION + "), "
-                    + "CONSTRAINT uk_" + EventStoreConstants.TABLE_NAME + "_position UNIQUE ("
-                    + EventStoreConstants.COLUMN_POSITION + ")"
-                    + ")");
+            stmt.execute(ResourceUtil.readUtf8Str(
+                    "io/ddd4j/schema/event-store/mysql/V2026_12_14_1__create_event_store.sql"));
         }
         Configuration cfg = new Configuration();
         cfg.setProperty("hibernate.connection.driver_class", "com.mysql.cj.jdbc.Driver");
@@ -104,7 +101,9 @@ class JpaEventStoreMysqlIT {
         log.info("MYSQL_IT_CONTAINER=started image=" + MysqlEventStoreContainerSupport.MYSQL.getDockerImageName());
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManagerFactory</code>\u3002 */
+    /**
+     * 测试后依次关闭<code>entityManagerFactory</code>。
+     */
     @AfterAll
     static void closeEntityManagerFactory() {
         if (Objects.nonNull(entityManagerFactory) && entityManagerFactory.isOpen()) {
@@ -113,7 +112,9 @@ class JpaEventStoreMysqlIT {
         // 进程级单例容器不在此关闭：同一 JVM 内可能还有其它 IT 复用（JVM 退出时由 Ryuk 回收）
     }
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u521d\u59cb\u5316<code>entityManager</code>\u3001\u521d\u59cb\u5316<code>eventStore</code>\u3002 */
+    /**
+     * 测试前依次初始化<code>entityManager</code>、初始化<code>eventStore</code>。
+     */
     @BeforeEach
     void setUp() {
         entityManager = entityManagerFactory.createEntityManager();
@@ -121,8 +122,9 @@ class JpaEventStoreMysqlIT {
     }
 
     /**
-     * \u6d4b\u8bd5\u540e\u4f9d\u6b21\u5173\u95ed<code>entityManager</code>\u3002
-     * @throws Exception \u6267\u884c\u6570\u636e\u5e93\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 测试后依次关闭<code>entityManager</code>。
+     *
+     * @throws Exception 执行数据库操作时失败
      */
     @AfterEach
     void tearDown() throws Exception {
@@ -138,7 +140,9 @@ class JpaEventStoreMysqlIT {
         }
     }
 
-    /** \u9a8c\u8bc1<code>events.size()</code> \u7b49\u4e8e <code>2</code>\uff0c<code>events.get(0).version()</code> \u7b49\u4e8e <code>1L</code>\uff0c<code>events.get(0).aggregateId().asString()</code> \u7b49\u4e8e <code>orderId.asString()</code>\u3002 */
+    /**
+     * 验证<code>events.size()</code> 等于 <code>2</code>，<code>events.get(0).version()</code> 等于 <code>1L</code>，<code>events.get(0).aggregateId().asString()</code> 等于 <code>orderId.asString()</code>。
+     */
     @Test
     void appendAndReadShouldRoundTripTypedEventOnMysql() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-mysql-1");
@@ -155,7 +159,9 @@ class JpaEventStoreMysqlIT {
         log.info("MYSQL_IT_ROUNDTRIP=events:" + events.size());
     }
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code> \u7b49\u4e8e <code>0L</code>\uff0c<code>eventStore.read(ORDER_TYPE, orderId).size()</code> \u7b49\u4e8e <code>1</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>AggregateVersionConflictException.class</code>，<code>conflict.expectedVersion()</code> 等于 <code>0L</code>，<code>eventStore.read(ORDER_TYPE, orderId).size()</code> 等于 <code>1</code>。
+     */
     @Test
     void appendWithStaleVersionShouldRejectOnMysql() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-mysql-2");
@@ -173,8 +179,9 @@ class JpaEventStoreMysqlIT {
     }
 
     /**
-     * \u9a8c\u8bc1<code>rs.next()</code>\u4e3a\u771f\uff0c<code>rs.getString("data_type")</code> \u7b49\u4e8e <code>"text"</code>\u3002
-     * @throws Exception \u6267\u884c\u6570\u636e\u5e93\u64cd\u4f5c\u65f6\u5931\u8d25
+     * 验证<code>rs.next()</code>为真，<code>rs.getString("data_type")</code> 等于 <code>"text"</code>。
+     *
+     * @throws Exception 执行数据库操作时失败
      */
     @Test
     void payloadColumnShouldUsePortableTextTypeOnMysql() throws Exception {
@@ -196,18 +203,28 @@ class JpaEventStoreMysqlIT {
         log.info("MYSQL_IT_SCHEMA=payload:text");
     }
 
-    /** \u6d4b\u8bd5\u4e13\u7528\u805a\u5408\u6839\u6807\u8bc6\uff0c\u4f9b\u4ed3\u50a8\u3001\u4e8b\u4ef6\u5e8f\u5217\u5316\u6216\u547d\u4ee4\u8def\u7531\u6784\u9020\u72ec\u7acb\u7684\u805a\u5408\u5b9e\u4f8b\u3002 */
+    /**
+     * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
+     */
     private static final class TestAggregateRootId implements AggregateRootId {
 
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType("Order");
 
-        /** \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 用于组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param value \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 以给定状态构造 <code>TestAggregateRootId</code> 测试对象。
+         *
+         * @param value 用于组成测试标识的原始值
          */
         private TestAggregateRootId(String value) {
             this.value = value;
@@ -248,20 +265,28 @@ class JpaEventStoreMysqlIT {
 
     /**
      * 业务事件样例：无参构造 + JavaBean 属性（Jackson payload 序列化约定）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     public static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
 
-        /** \u672c\u7528\u4f8b\u5199\u5165\u6216\u8bfb\u53d6\u7684\u4e8b\u4ef6\u4e8b\u5b9e\u3002 */
+        /**
+         * 本用例写入或读取的事件事实。
+         */
         private String fact;
 
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
         public OrderCreatedEvent() {
             super();
         }
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param fact \u672c\u7528\u4f8b\u5199\u5165\u6216\u8bfb\u53d6\u7684\u4e8b\u4ef6\u4e8b\u5b9e
+         * 以给定状态构造 <code>OrderCreatedEvent</code> 测试对象。
+         *
+         * @param fact 本用例写入或读取的事件事实
          */
         private OrderCreatedEvent(String fact) {
             super(new EntityIdPath(new TestAggregateRootId("order-1")));
@@ -269,16 +294,18 @@ class JpaEventStoreMysqlIT {
         }
 
         /**
-         * \u8bfb\u53d6<code>fact</code> \u5b57\u6bb5\u3002
-         * @return <code>fact</code> \u5b57\u6bb5
+         * 读取<code>fact</code> 字段。
+         *
+         * @return <code>fact</code> 字段
          */
         public String getFact() {
             return fact;
         }
 
         /**
-         * \u8bbe\u7f6e<code>fact</code> \u5b57\u6bb5\u3002
-         * @param fact \u8981\u5199\u5165\u7684\u503c
+         * 设置<code>fact</code> 字段。
+         *
+         * @param fact 要写入的值
          */
         public void setFact(String fact) {
             this.fact = fact;

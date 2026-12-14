@@ -37,9 +37,15 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jVertxRuntimeTest extends AbstractRuntimeContractTest {
 
+    /**
+     * 便捷工厂注册默认实现，关闭时恢复先前状态。
+     */
     @Test
     void convenienceFactoryRegistersDefaultsAndRestoresThemOnClose() {
         Vertx vertx = Vertx.vertx();

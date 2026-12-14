@@ -27,9 +27,15 @@ import java.util.Objects;
 
 /**
  * 将版本化集成事件映射为通用 Outbox 快照，供同步与响应式存储共同复用。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class IntegrationEventOutboxMapper {
 
+    /**
+     * 处理事件或消息头 JSON 的映射器。
+     */
     private final ObjectMapper objectMapper;
 
     /**
@@ -74,6 +80,12 @@ public final class IntegrationEventOutboxMapper {
         return MQOutboxRecord.pending(actual.eventId(), destination, serialize(actual), headers, availableAt);
     }
 
+    /**
+     * 将集成事件转换为发件箱保存的消息体。
+     *
+     * @param event 待序列化的集成事件
+     * @return 序列化后的事件文本
+     */
     private String serialize(IntegrationEventEnvelope event) {
         try {
             return objectMapper.writeValueAsString(event);

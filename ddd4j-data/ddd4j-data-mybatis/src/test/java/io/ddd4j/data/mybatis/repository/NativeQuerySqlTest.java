@@ -1,5 +1,6 @@
 package io.ddd4j.data.mybatis.repository;
 
+import io.ddd4j.data.mybatis.repository.impl.AbstractMybatisAggregateRepository;
 import lombok.val;
 import com.google.common.collect.ImmutableList;
 import io.ddd4j.core.cqrs.query.Query;
@@ -27,8 +28,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 通过 <code>source.setURL()</code>、<code>source.getConnection()</code>、<code>connection.createStatement()</code> 验证 <code>NativeQuerySql</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NativeQuerySqlTest {
+    /**
+     * H2 声明式查询保留结果映射、可见性约束、参数绑定和分页。
+     *
+     * @throws Exception 建立 H2 映射或读取查询结果失败时
+     */
     @Test
     void declaredQueryRetainsResultMapVisibilityParametersAndPagesInH2() throws Exception {
         JdbcDataSource source = new JdbcDataSource();
@@ -56,19 +65,45 @@ class NativeQuerySqlTest {
         }
     }
 
+    /**
+     * 为原生 MyBatis 的条件和投影查询提供筛选字段。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     @lombok.Getter
     @lombok.Setter
     static final class EntryQuery extends Query<Entry> {
+        /**
+         * 查询中允许命中的标识集合。
+         */
         private List<Integer> idIn;
     }
 
+    /**
+     * 为可见性查询提供行级操作及映射元数据。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     interface VisibleMapper extends MybatisCrudMapper<Entry> {
+        /**
+         * 执行用例声明的行筛选语句。
+         *
+         * @return 由当前 Mapper 映射的可见记录
+         */
         @Override
         @Select("<script><bind name='visible' value='1'/>SELECT entry_key FROM work_entry WHERE active = #{visible}</script>")
         @Results(@Result(id = true, property = "id", column = "entry_key"))
         List<Entry> selectList();
     }
 
+    /**
+     * 校验原生查询不会绕过行可见性约束的仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     static final class VisibleRows extends BaseRepositoryImpl<VisibleMapper, Entry, Entry, EntryQuery, Integer> {
     }
 
@@ -167,6 +202,9 @@ class NativeQuerySqlTest {
 
     /**
      * 提供 <code>find()</code>、<code>remove()</code>、<code>insert()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface TenantMapper {
         /**
@@ -200,6 +238,9 @@ class NativeQuerySqlTest {
 
     /**
      * 提供 MyBatis 增强 Mapper 的测试接口，供仓储或映射契约用例实例化。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface EntryMapper extends EnhanceMapper<Entry> {
         /**
@@ -258,6 +299,9 @@ class NativeQuerySqlTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Entry extends AggregateRoot<Integer> {
         /**
@@ -296,8 +340,11 @@ class NativeQuerySqlTest {
 
     /**
      * 实现 <code>MybatisAggregateRepository</code>，供测试调用 <code>selectRows()</code>、<code>countRows()</code>、<code>deleteRow()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    static class TestRepository extends MybatisAggregateRepository<EntryMapper, Entry, Entry, Query<Entry>, Integer> {
+    static class TestRepository extends AbstractMybatisAggregateRepository<EntryMapper, Entry, Entry, Query<Entry>, Integer> {
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
          *

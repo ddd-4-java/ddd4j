@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.ddd4j.data.mq.store.mybatis.mapper.InboxRecordMapper">
+    <insert id="receive">
+        INSERT INTO ddd4j_mq_inbox (consumer_id, msg_id, processed_time, tenant_id)
+        VALUES (#{consumer}, #{id}, #{processed}, #{tenant})
+    </insert>
+</mapper>

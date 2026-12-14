@@ -16,6 +16,9 @@ package io.ddd4j.web.core.auth;
 
 /**
  * HTTP 请求的认证模式。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum AuthenticationMode {
 

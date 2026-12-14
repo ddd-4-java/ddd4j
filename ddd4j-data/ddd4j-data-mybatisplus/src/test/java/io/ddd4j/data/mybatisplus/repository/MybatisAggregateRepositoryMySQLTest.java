@@ -14,6 +14,7 @@
  */
 package io.ddd4j.data.mybatisplus.repository;
 
+import io.ddd4j.data.mybatisplus.repository.impl.AbstractMybatisAggregateRepository;
 import java.util.NoSuchElementException;
 import lombok.val;
 import com.google.common.collect.ImmutableMap;
@@ -69,6 +70,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * <p>重点回归：{@code AggregateRoot.update()} 必须是"仅更新不插入"（P0 语义修复）。
  *
  * <p>需要本地 Docker 可用；无 Docker 环境时 Testcontainers 会自动跳过。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class MybatisAggregateRepositoryMySQLTest {
@@ -347,6 +351,9 @@ class MybatisAggregateRepositoryMySQLTest {
         assertThat(new OrderQuery().eq(Order::getStatus, "DRAFT").exist()).isTrue();
     }
 
+    /**
+     * 手动事务回滚时撤销仓储和聚合入口提交的批量操作。
+     */
     @Test
     void manualTransactionRollsBackRepositoryAndAggregateBatches() {
         BatchRepository committed = new BatchRepository(session.getMapper(BatchMapper.class));
@@ -536,27 +543,39 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 替代数据库 Mapper，供仓储测试检查 CRUD 调用和映射结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface BatchMapper extends BaseMapper<BatchPo> {
     }
 
     /**
      * 为订单持久化测试提供的映射入口。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     interface OrderMapper extends BaseMapper<OrderPO> {
     }
 
     /**
      * 替代数据库 Mapper，供仓储测试检查 CRUD 调用和映射结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface IdentityMapper extends BaseMapper<IdentityPO> {
     }
 
     /**
      * 绑定测试聚合和持久化类型的批量仓储。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class BatchRepository
-            extends MybatisAggregateRepository<BatchMapper, BatchModel, BatchPo, BatchQuery, Long> {
+            extends AbstractMybatisAggregateRepository<BatchMapper, BatchModel, BatchPo, BatchQuery, Long> {
         /**
          * 使用 <code>super()</code> 初始化 <code>BatchRepository</code> 测试夹具。
          *
@@ -569,12 +588,18 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 用于控制查询条件或路由类型的测试查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class BatchQuery extends Query<BatchModel> {
     }
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -621,6 +646,9 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 使用 <code>id</code> 验证当前测试的输入和数据映射。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -634,6 +662,9 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 映射到测试表，以验证 ORM 字段或主键规则的持久化对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -657,9 +688,12 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 实现 <code>MybatisAggregateRepository</code>，供测试调用 <code>fill()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestRepository
-            extends MybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
+            extends AbstractMybatisAggregateRepository<OrderMapper, Order, OrderPO, OrderQuery, String> {
 
         /**
          * 使用 <code>super()</code> 初始化 <code>TestRepository</code> 测试夹具。
@@ -690,12 +724,18 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 订单测试查询对象，供构造仓储检索条件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderQuery extends Query<Order> {
     }
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
 
@@ -811,6 +851,9 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 持久化层使用的订单测试数据模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @TableName("orders")
     static final class OrderPO {
@@ -920,6 +963,9 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -943,6 +989,9 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 使用 <code>id</code>、<code>name</code> 验证当前测试的输入和数据映射。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -959,6 +1008,9 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 将 <code>orderKey</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -972,6 +1024,9 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 映射到测试表，以验证 ORM 字段或主键规则的持久化对象。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Getter
     @Setter
@@ -989,14 +1044,20 @@ class MybatisAggregateRepositoryMySQLTest {
 
     /**
      * 用于控制查询条件或路由类型的测试查询。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class IdentityQuery extends Query<IdentityOrder> {
     }
 
     /**
      * 实现 <code>MybatisAggregateRepository</code>，供测试调用 <code>toModel()</code>、<code>toPersistenceObject()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
-    static class IdentityRepository extends MybatisAggregateRepository<IdentityMapper, IdentityOrder, IdentityPO, IdentityQuery, Long> {
+    static class IdentityRepository extends AbstractMybatisAggregateRepository<IdentityMapper, IdentityOrder, IdentityPO, IdentityQuery, Long> {
         /**
          * 使用 <code>super()</code> 初始化 <code>IdentityRepository</code> 测试夹具。
          *

@@ -61,10 +61,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** \u901a\u8fc7 <code>contractClient.request()</code>\u3001<code>response.status()</code>\u3001<code>response.body()</code> \u9a8c\u8bc1 <code>Ddd4jMicronautWebContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>contractClient.request()</code>、<code>response.status()</code>、<code>response.body()</code> 验证 <code>Ddd4jMicronautWebContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
 
-    /** 验证请求的首选应答语言进入领域消息解析。 */
+    /**
+     * 验证请求的首选应答语言进入领域消息解析。
+     *
+     * @throws Exception 发送语言协商请求或读取响应失败时
+     */
     @Test
     void resolvesPreferredRequestLanguage() throws Exception {
         assertRequestLanguage();
@@ -75,10 +84,14 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
      * 当前测试启动并负责释放的本地服务。
      */
     private EmbeddedServer server;
-    /** \u6267\u884c\u771f\u5b9e\u8bf7\u6c42\u4f9b\u516c\u5171 HTTP \u5408\u540c\u65ad\u8a00\u4f7f\u7528\u7684\u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 执行真实请求供公共 HTTP 合同断言使用的客户端。
+     */
     private WebContractClient contractClient;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>CacheKit.build()</code>\u3001<code>mock()</code>\u3001<code>ApplicationContext.run()</code>\u3001<code>BaseContext.inject()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
+    /**
+     * 测试执行前执行 <code>CacheKit.build()</code>、<code>mock()</code>、<code>ApplicationContext.run()</code>、<code>BaseContext.inject()</code> 完成资源准备。
+     */
     @BeforeEach
     void setUp() {
         CacheKit.build("micronaut-contract", 300L);
@@ -101,7 +114,9 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
         contractClient = new MicronautContractClient(server.getPort());
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>server.close()</code>\u3001<code>ThreadContext.clear()</code>\u3001<code>BaseContext.clear()</code>\u3001<code>CacheKit.unregister()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
+    /**
+     * 测试结束后执行 <code>server.close()</code>、<code>ThreadContext.clear()</code>、<code>BaseContext.clear()</code>、<code>CacheKit.unregister()</code> 完成资源回收或状态恢复。
+     */
     @AfterEach
     void tearDown() {
         if (Objects.nonNull(server)) {
@@ -122,7 +137,9 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
         return contractClient;
     }
 
-    /** \u9a8c\u8bc1<code>response.status()</code> \u7b49\u4e8e <code>200</code>\uff0c<code>response.body().contains("tenant-async")</code>\u4e3a\u771f\u3002 */
+    /**
+     * 验证<code>response.status()</code> 等于 <code>200</code>，<code>response.body().contains("tenant-async")</code>为真。
+     */
     @Test
     void shouldPropagateTenantAcrossReactorScheduler() {
         WebContractResponse response = contractClient.request("GET", "/contract/async-context",
@@ -133,9 +150,10 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
     }
 
     /**
-     * \u521b\u5efa <code>new SubjectProvider</code> \u4f9b\u5f53\u524d\u6d4b\u8bd5\u8def\u5f84\u8c03\u7528\u3002
-     * @param subject \u7528\u4e8e\u6784\u9020\u672c\u6b21\u8fd4\u56de\u7ed3\u679c\u7684 <code>Subject</code> \u8f93\u5165
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>new SubjectProvider(){ &#64;Override public Subject getSubject() { return subject; } }</code>
+     * 创建 <code>new SubjectProvider</code> 供当前测试路径调用。
+     *
+     * @param subject 用于构造本次返回结果的 <code>Subject</code> 输入
+     * @return 当前测试使用的结果，取自 <code>new SubjectProvider(){ @Override public Subject getSubject() { return subject; } }</code>
      */
     private SubjectProvider provider(Subject subject) {
         return new SubjectProvider() {
@@ -146,15 +164,22 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
         };
     }
 
-    /** \u5728\u5f53\u524d HTTP \u6846\u67b6\u4e2d\u6267\u884c\u5171\u7528\u5408\u540c\u7684\u5ba2\u6237\u7aef\u9002\u914d\u5668\u3002 */
+    /**
+     * 在当前 HTTP 框架中执行共用合同的客户端适配器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class MicronautContractClient implements WebContractClient {
-        /** \u5f53\u524d\u5939\u5177\u670d\u52a1\u7ed1\u5b9a\u7684\u672c\u5730\u7aef\u53e3\u3002 */
+        /**
+         * 当前夹具服务绑定的本地端口。
+         */
         private final int port;
 
         /**
          * 初始化 <code>MicronautContractClient</code> 使用的 <code>port</code>。
          *
-         * @param port <code>port</code> \u5b57\u6bb5
+         * @param port <code>port</code> 字段
          */
         MicronautContractClient(int port) {
             this.port = port;
@@ -163,12 +188,10 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
         /**
          * 通过当前客户端发起 HTTP 请求。
          *
-         * <p>此实现更新<code>responseBody = ""</code>。</p>
-         *
-         * @param method HTTP 方法
-         * @param path 请求路径
+         * @param method  HTTP 方法
+         * @param path    请求路径
          * @param headers 请求头
-         * @param body 请求体
+         * @param body    请求体
          * @return 响应快照
          */
         @Override
@@ -213,13 +236,19 @@ class Ddd4jMicronautWebContractTest extends AbstractWebContractTest {
     }
 }
 
-/** \u7531\u5e94\u7528\u6846\u67b6\u6ce8\u518c\u3001\u4f9b\u6d4b\u8bd5\u53d1\u8d77\u771f\u5b9e\u8bf7\u6c42\u7684\u63a7\u5236\u5668\u3002 */
+/**
+ * 由应用框架注册、供测试发起真实请求的控制器。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Controller("/contract")
 final class MicronautContractController {
 
     /**
-     * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "ok"))</code>
+     * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "ok"))</code>
      */
     @Get("/success")
     R<Map<String, String>> success() {
@@ -227,8 +256,9 @@ final class MicronautContractController {
     }
 
     /**
-     * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "ok"))</code>
+     * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "ok"))</code>
      */
     @Get("/public")
     R<Map<String, String>> publicEndpoint() {
@@ -236,8 +266,9 @@ final class MicronautContractController {
     }
 
     /**
-     * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "ok"))</code>
+     * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "ok"))</code>
      */
     @Get("/protected")
     R<Map<String, String>> protectedEndpoint() {
@@ -245,8 +276,9 @@ final class MicronautContractController {
     }
 
     /**
-     * \u901a\u8fc7 <code>HttpResponse.created()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>HttpResponse.created(R.ok(Map.of("result", "created")))</code>
+     * 通过 <code>HttpResponse.created()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>HttpResponse.created(R.ok(Map.of("result", "created")))</code>
      */
     @Post("/created")
     HttpResponse<R<Map<String, String>>> created() {
@@ -254,8 +286,9 @@ final class MicronautContractController {
     }
 
     /**
-     * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(data)</code>
+     * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>R.ok(data)</code>
      */
     @Get("/context")
     R<Map<String, Object>> context() {
@@ -271,8 +304,9 @@ final class MicronautContractController {
     }
 
     /**
-     * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("result", "accepted"))</code>
+     * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("result", "accepted"))</code>
      */
     @Post("/idempotent")
     R<Map<String, String>> idempotent() {
@@ -280,8 +314,9 @@ final class MicronautContractController {
     }
 
     /**
-     * \u901a\u8fc7 <code>R.ok()</code> \u53d6\u5f97\u5f53\u524d\u6d4b\u8bd5\u9700\u8981\u7684\u7ed3\u679c\u3002
-     * @return \u5f53\u524d\u6d4b\u8bd5\u4f7f\u7528\u7684\u7ed3\u679c\uff0c\u53d6\u81ea <code>R.ok(Map.of("tenantId", tenantId))</code>
+     * 通过 <code>R.ok()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>R.ok(Map.of("tenantId", tenantId))</code>
      */
     @Get("/async-context")
     Mono<R<Map<String, Object>>> asyncContext() {
@@ -297,9 +332,10 @@ final class MicronautContractController {
     }
 
     /**
-     * \u6784\u9020 <code>IllegalStateException</code>\u3001<code>IllegalArgumentException</code> \u4f5c\u4e3a\u5f53\u524d\u6d4b\u8bd5\u7684\u8f93\u5165\u6216\u7ed3\u679c\u3002
-     * @param type \u7528\u6765\u89e3\u6790\u3001\u68c0\u67e5\u6216\u6784\u9020\u6d4b\u8bd5\u5bf9\u8c61\u7684 Java \u7c7b\u578b
-     * @return \u8be5\u5f02\u5e38\u8def\u5f84\u6ca1\u6709\u6b63\u5e38\u8fd4\u56de\u7ed3\u679c
+     * 构造 <code>IllegalStateException</code>、<code>IllegalArgumentException</code> 作为当前测试的输入或结果。
+     *
+     * @param type 用来解析、检查或构造测试对象的 Java 类型
+     * @return 该异常路径没有正常返回结果
      */
     @Get("/errors/{type}")
     R<Void> error(String type) {

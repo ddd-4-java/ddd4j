@@ -5,10 +5,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** \u901a\u8fc7 <code>QLExpressValidationResult.invalid()</code>\u3001<code>JsonKit.toJson()</code>\u3001<code>JsonKit.toObject()</code> \u9a8c\u8bc1 <code>QLExpressValidationResultJsonContract</code> \u7684\u8fd0\u884c\u884c\u4e3a\u3002 */
+/**
+ * 通过 <code>QLExpressValidationResult.invalid()</code>、<code>JsonKit.toJson()</code>、<code>JsonKit.toObject()</code> 验证 <code>QLExpressValidationResultJsonContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class QLExpressValidationResultJsonContractTest {
 
-    /** \u9a8c\u8bc1<code>decoded</code> \u7b49\u4e8e <code>result</code>\uff0c<code>decoded.valid()</code>\u4e3a\u5047\uff0c<code>decoded.message()</code> \u7b49\u4e8e <code>"\u8bed\u6cd5\u9519\u8bef"</code>\u3002 */
+    /**
+     * 验证<code>decoded</code> 等于 <code>result</code>，<code>decoded.valid()</code>为假，<code>decoded.message()</code> 等于 <code>"语法错误"</code>。
+     */
     @Test
     void validationResultRoundTripsThroughJson() {
         QLExpressValidationResult result = QLExpressValidationResult.invalid("语法错误");

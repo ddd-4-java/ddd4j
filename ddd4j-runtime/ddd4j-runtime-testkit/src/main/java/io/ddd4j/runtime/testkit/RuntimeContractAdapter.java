@@ -24,24 +24,35 @@ import java.util.function.Supplier;
 
 /**
  * 将框架运行时的启动和关闭动作适配为共享契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RuntimeContractAdapter implements RuntimeContract {
 
-    /** \u542f\u52a8\u53d7\u6d4b\u8fd0\u884c\u65f6\u7684\u56de\u8c03\u3002 */
+    /**
+     * 启动受测运行时的回调。
+     */
     private final Runnable starter;
-    /** \u505c\u6b62\u5e76\u6e05\u7406\u53d7\u6d4b\u8fd0\u884c\u65f6\u7684\u56de\u8c03\u3002 */
+    /**
+     * 停止并清理受测运行时的回调。
+     */
     private final Runnable closer;
-    /** \u53d7\u6d4b\u8fd0\u884c\u65f6\u5e94\u6ce8\u518c\u7684\u670d\u52a1\u952e\u4e0e\u63a5\u53e3\u7c7b\u578b\u3002 */
+    /**
+     * 受测运行时应注册的服务键与接口类型。
+     */
     private final Map<String, Class<?>> services;
-    /** \u83b7\u53d6\u53d7\u6d4b\u8fd0\u884c\u65f6\u5f53\u524d\u5c31\u7eea\u62a5\u544a\u7684\u56de\u8c03\u3002 */
+    /**
+     * 获取受测运行时当前就绪报告的回调。
+     */
     private final Supplier<ReadinessReport> readinessSupplier;
 
     /**
      * 创建运行时契约适配器。
      *
-     * @param starter 启动动作
-     * @param closer 关闭动作
-     * @param services 注册的服务键与接口类型
+     * @param starter           启动动作
+     * @param closer            关闭动作
+     * @param services          注册的服务键与接口类型
      * @param readinessSupplier 就绪状态提供者
      */
     public RuntimeContractAdapter(Runnable starter, Runnable closer, Map<String, Class<?>> services,
@@ -87,7 +98,9 @@ public final class RuntimeContractAdapter implements RuntimeContract {
         return readinessSupplier.get();
     }
 
-    /** \u6267\u884c\u5f53\u524d\u88ab\u6d4b\u8fd0\u884c\u65f6\u7684\u6e05\u7406\u56de\u8c03\u3002 */
+    /**
+     * 执行当前被测运行时的清理回调。
+     */
     @Override
     public void close() {
         closer.run();

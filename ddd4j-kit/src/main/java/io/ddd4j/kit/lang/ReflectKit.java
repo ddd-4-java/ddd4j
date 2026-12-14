@@ -29,17 +29,19 @@ import java.util.Objects;
  * 反射工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "### BASE-KIT : ReflectKit ###")
 @UtilityClass
 public class ReflectKit extends ReflectUtil {
 
     /**
-     * \u83b7\u53d6\u7236\u7c7b\u6307\u5b9a\u4f4d\u7f6e\u7684\u6cdb\u578b\u7c7b\u578b\u3002
-     * @param clazz \u5f85\u68c0\u67e5\u7684\u7c7b
-     * @param index \u6cdb\u578b\u53c2\u6570\u4f4d\u7f6e
-     * @param <T> \u6cdb\u578b\u7c7b\u578b
-     * @return \u5bf9\u5e94\u6cdb\u578b\u7c7b\u578b
+     * 获取父类指定位置的泛型类型。
+     *
+     * @param clazz 待检查的类
+     * @param index 泛型参数位置
+     * @param <T>   泛型类型
+     * @return 对应泛型类型
      */
     public <T> Class<T> getSuperClassGenericType(final Class<?> clazz, final int index) {
         Type genType = clazz.getGenericSuperclass();
@@ -63,10 +65,12 @@ public class ReflectKit extends ReflectUtil {
     }
 
     // 判断一个对象的所有字段是否为null
+
     /**
-     * \u5224\u65ad\u5bf9\u8c61\u7684\u6240\u6709\u5b57\u6bb5\u662f\u5426\u5747\u4e3a\u7a7a\u3002
-     * @param obj \u5f85\u68c0\u67e5\u5bf9\u8c61
-     * @return \u6240\u6709\u5b57\u6bb5\u5747\u4e3a\u7a7a\u65f6\u8fd4\u56de true
+     * 判断对象的所有字段是否均为空。
+     *
+     * @param obj 待检查对象
+     * @return 所有字段均为空时返回 true
      */
     public static boolean allFieldsNull(@NonNull Object obj) {
         Class<?> clazz = obj.getClass();

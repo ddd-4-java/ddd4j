@@ -30,6 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 通过 {@link Sender#renderMessage(Message)} 委托到 {@code send(String)}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SenderTest {
 

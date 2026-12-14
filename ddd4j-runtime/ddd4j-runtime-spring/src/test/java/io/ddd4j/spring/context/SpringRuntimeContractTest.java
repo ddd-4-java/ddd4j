@@ -42,10 +42,17 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** \u5b9e\u73b0 <code>AbstractRuntimeContractTest</code>\uff0c\u4f9b\u6d4b\u8bd5\u8c03\u7528 <code>createRuntime()</code> \u5e76\u89c2\u5bdf\u7ed3\u679c\u3002 */
+/**
+ * 实现 <code>AbstractRuntimeContractTest</code>，供测试调用 <code>createRuntime()</code> 并观察结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
 
-    /** 原生 Spring 消息源可直接供静态门面使用，缺少资源时仍保留业务文案。 */
+    /**
+     * 原生 Spring 消息源可直接供静态门面使用，缺少资源时仍保留业务文案。
+     */
     @Test
     void usesTheApplicationMessageSourceWithoutAProviderBean() {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
@@ -59,7 +66,9 @@ class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
         }
     }
 
-    /** 仅声明 Subject Bean 的应用仍能通过静态门面和认证 SPI 获取同一后端。 */
+    /**
+     * 仅声明 Subject Bean 的应用仍能通过静态门面和认证 SPI 获取同一后端。
+     */
     @Test
     void resolvesApplicationSubjectWithoutExplicitProvider() {
         Subject subject = new RuntimeFixtures().subjectProvider().getSubject();
@@ -75,6 +84,9 @@ class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
         }
     }
 
+    /**
+     * 应用未提供主体 Bean 时允许主体缺省。
+     */
     @Test
     void bridgeKeepsSubjectOptionalWhenApplicationProvidesNoBean() {
         Optional<SubjectProvider> previousSpi = BaseContext.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class);
@@ -87,6 +99,9 @@ class SpringRuntimeContractTest extends AbstractRuntimeContractTest {
         }
     }
 
+    /**
+     * 桥接组件关闭后恢复原有主体及主体数据提供器。
+     */
     @Test
     void bridgeRestoresLegacySubjectAndDataProvidersOnClose() {
         SubjectProvider previousSubject = SubjectKit.subjectProvider;

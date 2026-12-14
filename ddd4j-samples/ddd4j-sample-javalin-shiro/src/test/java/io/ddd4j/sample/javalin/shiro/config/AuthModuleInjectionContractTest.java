@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>Guice.createInjector()</code>、<code>injector.getInstance()</code>、<code>users.count()</code> 验证 <code>AuthModuleInjectionContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AuthModuleInjectionContractTest {
 

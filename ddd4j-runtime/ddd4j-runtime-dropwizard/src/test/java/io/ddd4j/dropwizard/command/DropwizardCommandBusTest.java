@@ -204,12 +204,18 @@ class DropwizardCommandBusTest {
 
     /**
      * 与主要测试命令并行注册的第二种命令样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class CompanionCommand implements Command {
     }
 
     /**
      * 没有注册执行器的命令样本，用来验证命令分发边界。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class UnknownCommand implements Command {
     }
@@ -219,6 +225,9 @@ class DropwizardCommandBusTest {
      * {@link SampleCommandHandler} 在 SampleCommand 撞型，验证后供入方被整批拒绝
      * （CompanionCommand 一并不落库）且 ISE 自工厂传播。刻意不注册进
      * services 文件（占位方经 {@code create} 的 Collection 直入，撞型由发现轨触发）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class OverlappingMultiTypeHandler implements CommandExecutor<Command> {
 
@@ -254,6 +263,9 @@ class DropwizardCommandBusTest {
      * {@link DropwizardCommandBus#create(Application, Collection)}——ServiceLoader
      * 发现候选 → 整批注册 → 快照组装，总线随真实启动完成装配（装配锚点即
      * {@code this} 应用实例）。不注册任何 Jersey 资源／health check／metrics。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class TestApplication extends Application<Configuration> {
 
@@ -265,7 +277,7 @@ class DropwizardCommandBusTest {
         /**
          * 根据本次调用更新 <code>this.busFromRun = DropwizardCommandBus.create(this, discover())</code>，用于后续测试步骤。
          *
-         * @param configuration 测试应用的原生 Dropwizard 配置
+         * @param configuration 传给 <code>Ddd4jLogbackAccessRequestLogFactory.configure()</code> 的 <code>Configuration</code> 输入
          * @param environment   本次调用使用的 <code>Environment</code> 参数 <code>environment</code>
          */
         @Override

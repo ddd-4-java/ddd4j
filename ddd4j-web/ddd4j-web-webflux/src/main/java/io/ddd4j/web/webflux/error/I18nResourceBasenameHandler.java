@@ -22,16 +22,19 @@ import java.io.IOException;
 import java.net.URL;
 
 /**
- * \u56fd\u9645\u5316\u8d44\u6e90\u57fa\u540d\u5904\u7406\u5668\uff1a\u4ece\u8d44\u6e90\u8def\u5f84\u4e2d\u622a\u53d6 {@code i18n} \u7247\u6bb5\u5e76\u62fc\u63a5\u57fa\u540d\u3002
+ * 国际化资源基名处理器：从资源路径中截取 {@code i18n} 片段并拼接基名。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 public class I18nResourceBasenameHandler implements ResourceBasenameHandler {
 
     /**
-     * \u89e3\u6790\u56fd\u9645\u5316\u8d44\u6e90\u7684\u57fa\u540d\u3002
-     * @param resource \u5f85\u89e3\u6790\u7684\u8d44\u6e90
-     * @return \u5f62\u5982 {@code i18n/<\u76ee\u5f55>/<\u6587\u4ef6\u540d>} \u7684\u57fa\u540d
-     * @throws IOException \u8bfb\u53d6\u8d44\u6e90 URL \u5931\u8d25\u65f6\u629b\u51fa
+     * 解析国际化资源的基名。
+     *
+     * @param resource 待解析的资源
+     * @return 形如 {@code i18n/<目录>/<文件名>} 的基名
+     * @throws IOException 读取资源 URL 失败时抛出
      */
     @Override
     public String handle(Resource resource) throws IOException {

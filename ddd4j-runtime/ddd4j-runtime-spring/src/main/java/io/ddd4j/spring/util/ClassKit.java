@@ -32,11 +32,14 @@ import java.util.Objects;
  * 类工具类
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @UtilityClass
 public class ClassKit extends org.springframework.util.ClassUtils {
 
-    /** \u4ece Spring \u652f\u6301\u7684\u53cd\u5c04\u5143\u6570\u636e\u8bfb\u53d6\u53c2\u6570\u540d\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 从 Spring 支持的反射元数据读取参数名的组件。
+     */
     private final ParameterNameDiscoverer PARAMETERNAMEDISCOVERER = new DefaultParameterNameDiscoverer();
 
     /**

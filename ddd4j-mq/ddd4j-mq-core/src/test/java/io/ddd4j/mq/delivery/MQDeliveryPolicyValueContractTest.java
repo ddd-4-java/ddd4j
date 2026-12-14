@@ -9,10 +9,17 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-/** \u9a8c\u8bc1 <code>MQDeliveryPolicyValueContract</code> \u5728 <code>explicitJsonPropertiesRemainAvailable</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>MQDeliveryPolicyValueContract</code> 在 <code>explicitJsonPropertiesRemainAvailable</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class MQDeliveryPolicyValueContractTest {
 
-    /** \u9a8c\u8bc1<code>same</code> \u7b49\u4e8e <code>policy</code>\uff0c<code>same.hashCode()</code> \u7b49\u4e8e <code>policy.hashCode()</code>\uff0c<code>different</code> \u4e0d\u7b49\u4e8e <code>policy</code>\u3002 */
+    /**
+     * 验证<code>same</code> 等于 <code>policy</code>，<code>same.hashCode()</code> 等于 <code>policy.hashCode()</code>，<code>different</code> 不等于 <code>policy</code>。
+     */
     @Test
     void valueContractPreservesDeliverySettings() {
         MQDeliveryPolicy policy = MQDeliveryPolicy.productionDefault();
@@ -29,8 +36,9 @@ class MQDeliveryPolicyValueContractTest {
     }
 
     /**
-     * \u9a8c\u8bc1<code>mapper.readTree(json).size()</code> \u7b49\u4e8e <code>5</code>\uff0c<code>mapper.readValue(json, MQDeliveryPolicy.class)</code> \u7b49\u4e8e <code>policy</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>mapper.readTree(json).size()</code> 等于 <code>5</code>，<code>mapper.readValue(json, MQDeliveryPolicy.class)</code> 等于 <code>policy</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void jacksonRoundTripPreservesReliableDeliveryPolicy() throws Exception {
@@ -64,6 +72,9 @@ class MQDeliveryPolicyValueContractTest {
 
     /**
      * 只提供显式访问器的样本，用于验证实际 Bean 访问规则。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
     private abstract static class ExplicitGettersOnly {

@@ -38,22 +38,25 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * PostgreSQL 容器轨（进程级单例夹具）：验证 R2DBC EventStore 在真实 PostgreSQL
- * 方言下的懒建表 DDL、持久化、读回、全局 position 顺序与乐观锁拒绝。
+ * PostgreSQL 容器轨：验证 R2DBC EventStore 自身 DDL 与事件往返。
  *
- * <p>H2 内存轨（{@link R2dbcEventStoreTest}）验证契约逻辑，本容器轨验证 PostgreSQL 方言差异。
- * Docker 不可用时自动跳过（{@code assumeTrue}）。
- *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 1.0.x
  */
 @Slf4j
 class R2dbcEventStorePostgresIT {
 
-    /** \u6d4b\u8bd5\u4e8b\u4ef6\u6d41\u4e2d\u4f7f\u7528\u7684\u805a\u5408\u7c7b\u578b\u540d\u79f0\u3002 */
+    /**
+     * 测试事件流中使用的聚合类型名称。
+     */
     private static final String ORDER_TYPE = "Order";
-    /** \u4e3a\u53d7\u6d4b R2DBC \u7ec4\u4ef6\u63d0\u4f9b\u6570\u636e\u5e93\u8fde\u63a5\u7684\u5de5\u5382\u3002 */
+    /**
+     * 为受测 R2DBC 组件提供数据库连接的工厂。
+     */
     private ConnectionFactory connectionFactory;
-    /** \u8bfb\u53d6\u53ca\u8ffd\u52a0\u9886\u57df\u4e8b\u4ef6\u7684\u4e8b\u4ef6\u5b58\u50a8\u3002 */
+    /**
+     * 读取及追加领域事件的事件存储。
+     */
     private EventStore eventStore;
 
     /** 验证<code>PostgresEventStoreContainerSupport.POSTGRES.isRunning()</code>为真。 */
@@ -72,7 +75,9 @@ class R2dbcEventStorePostgresIT {
         // 进程级单例容器不在此关闭：同一 JVM 内可能还有其它 IT 复用（JVM 退出时由 Ryuk 回收）
     }
 
-    /** \u6d4b\u8bd5\u524d\u4f9d\u6b21\u6ce8\u518c<code>EntityIdRegistry</code>\u3002 */
+    /**
+     * 测试前依次注册<code>EntityIdRegistry</code>。
+     */
     @BeforeEach
     void setUp() {
         PostgreSQLContainer<?> postgres = PostgresEventStoreContainerSupport.POSTGRES;
@@ -89,7 +94,9 @@ class R2dbcEventStorePostgresIT {
         eventStore = new R2dbcEventStore(connectionFactory);
     }
 
-    /** \u6d4b\u8bd5\u540e\u4f9d\u6b21\u6ce8\u9500<code>EntityIdRegistry</code>\u3001\u5173\u95ed<code>connection</code>\u3002 */
+    /**
+     * 测试后依次注销<code>EntityIdRegistry</code>、关闭<code>connection</code>。
+     */
     @AfterEach
     void tearDown() {
         EntityIdRegistry.unregister(TestAggregateRootId.TYPE_NAME);
@@ -100,7 +107,9 @@ class R2dbcEventStorePostgresIT {
         }
     }
 
-    /** \u9a8c\u8bc1<code>events</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\uff0c<code>events.get(0).aggregateType()</code> \u7b49\u4e8e <code>ORDER_TYPE</code>\uff0c<code>events.get(0).eventId()</code> \u7b49\u4e8e <code>event.getEventId()</code>\u3002 */
+    /**
+     * 验证<code>events</code> 的大小为 <code>1</code>，<code>events.get(0).aggregateType()</code> 等于 <code>ORDER_TYPE</code>，<code>events.get(0).eventId()</code> 等于 <code>event.getEventId()</code>。
+     */
     @Test
     void appendAndReadShouldRoundTripTypedMetadataOnPostgres() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-pg-1");
@@ -117,7 +126,9 @@ class R2dbcEventStorePostgresIT {
         log.info("R2DBC_PG_IT_ROUNDTRIP=events:" + events.size());
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.read("Invoice", orderId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /**
+     * 验证<code>eventStore.read("Invoice", orderId)</code> 的大小为 <code>1</code>。
+     */
     @Test
     void versionRangeAndAggregateTypeIsolationShouldFollowCoreContractOnPostgres() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-pg-shared");
@@ -133,7 +144,9 @@ class R2dbcEventStorePostgresIT {
         log.info("R2DBC_PG_IT_RANGE_AND_ISOLATION=ok");
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>eventStore.append()</code>\u3001<code>eventStore.readAll()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>eventStore.append()</code>、<code>eventStore.readAll()</code>，验证该场景。
+     */
     @Test
     void readAllShouldPreserveGlobalPositionOrderOnPostgres() {
         eventStore.append(ORDER_TYPE, new TestAggregateRootId("order-pg-a"),
@@ -146,7 +159,7 @@ class R2dbcEventStorePostgresIT {
         log.info("R2DBC_PG_IT_GLOBAL_ORDER=positions:1,2");
     }
 
-    /** \u9a8c\u8bc1<code>eventStore.append(ORDER_TYPE, orderId, ImmutableList.of(new OrderCreatedEvent(orderId)), 0L)</code> \u629b\u51fa <code>AggregateVersionConflictException.class</code>\uff0c<code>conflict.expectedVersion()</code> \u7b49\u4e8e <code>0L</code>\uff0c<code>eventStore.read(ORDER_TYPE, orderId)</code> \u7684\u5927\u5c0f\u4e3a <code>1</code>\u3002 */
+    /** 验证<code>eventStore.append(ORDER_TYPE, orderId, ImmutableList.of(new OrderCreatedEvent(orderId)), 0L)</code> 抛出 <code>AggregateVersionConflictException.class</code>，<code>conflict.expectedVersion()</code> 等于 <code>0L</code>，<code>eventStore.read(ORDER_TYPE, orderId)</code> 的大小为 <code>1</code>。 */
     @Test
     void appendWithStaleVersionShouldRejectOnPostgres() {
         TestAggregateRootId orderId = new TestAggregateRootId("order-pg-conflict");
@@ -165,19 +178,27 @@ class R2dbcEventStorePostgresIT {
     }
 
     /**
-     * 测试聚合根标识（进程内注册 EntityIdRegistry 供 payload 反序列化）。
+     * 测试专用聚合根标识，供仓储、事件序列化或命令路由构造独立的聚合实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestAggregateRootId implements AggregateRootId {
         /** 保存 <code>"R2dbcPgOrder"</code>，供 <code>TestAggregateRootId</code> 的处理流程复用。 */
         private static final String TYPE_NAME = "R2dbcPgOrder";
-        /** \u6d4b\u8bd5\u805a\u5408\u6ce8\u518c\u548c\u53cd\u5e8f\u5217\u5316\u6240\u7528\u7684\u5b9e\u4f53\u7c7b\u578b\u6807\u8bc6\u3002 */
+        /**
+         * 测试聚合注册和反序列化所用的实体类型标识。
+         */
         private static final EntityType TYPE = new StringEntityType(TYPE_NAME);
-        /** \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c\u3002 */
+        /**
+         * 用于组成测试标识的原始值。
+         */
         private final String value;
 
         /**
-         * \u4ee5\u7ed9\u5b9a\u72b6\u6001\u6784\u9020 <code>TestAggregateRootId</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002
-         * @param value \u7528\u4e8e\u7ec4\u6210\u6d4b\u8bd5\u6807\u8bc6\u7684\u539f\u59cb\u503c
+         * 以给定状态构造 <code>TestAggregateRootId</code> 测试对象。
+         *
+         * @param value 用于组成测试标识的原始值
          */
         TestAggregateRootId(String value) {
             this.value = value;
@@ -206,7 +227,9 @@ class R2dbcEventStorePostgresIT {
         /**
          * 返回带类型前缀的标识字符串。
          *
-         * @return 实际返回<code>TYPE_NAME + ":" + value</code>，供调用方取得当前值
+         * <p>测试夹具会调用 <code>TYPE.asString()</code>。</p>
+         *
+         * @return 实际返回<code>TYPE.asString() + ":" + value</code>
          */
         @Override
         public String asTypedString() {
@@ -214,18 +237,23 @@ class R2dbcEventStorePostgresIT {
         }
 
         /**
-         * 执行 <code>equals</code>，调用 <code>value.equals</code>。
+         * 根据<code>value</code>比较对象的值是否相等。
          *
-         * @param object 传入此操作的 <code>Object</code> 类型 <code>object</code>
-         * @return 按条件返回 <code>false</code>、<code>value.equals(other.value)</code>
+         * <p>只比较运行时类型相同的对象。</p>
+         *
+         * @param obj 用来比较或转换的输入对象
+         * @return 对象满足此实现的相等条件时为真
          */
         @Override
-        public boolean equals(Object object) {
-            if (!(object instanceof TestAggregateRootId)) {
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (Objects.isNull(obj) || getClass() != obj.getClass()) {
                 return false;
             }
-            TestAggregateRootId other = (TestAggregateRootId) object;
-            return value.equals(other.value);
+            TestAggregateRootId other = (TestAggregateRootId) obj;
+            return Objects.equals(this.value, other.value);
         }
 
         /**
@@ -240,17 +268,23 @@ class R2dbcEventStorePostgresIT {
     }
 
     /**
-     * 业务事件样例：无参构造 + Jackson payload 序列化约定。
+     * 表示订单创建的测试领域事件，供断言验证事件处理链。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreatedEvent extends DomainEvent<TestAggregateRootId> {
-        /** \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002 */
+        /**
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         */
         OrderCreatedEvent() {
             super();
         }
 
         /**
-         * \u4f7f\u7528 <code>super()</code> \u521d\u59cb\u5316 <code>OrderCreatedEvent</code> \u6d4b\u8bd5\u5939\u5177\u3002
-         * @param orderId \u6d4b\u8bd5\u4e2d\u8981\u5b9a\u4f4d\u7684\u8ba2\u5355\u6807\u8bc6
+         * 使用 <code>super()</code> 初始化 <code>OrderCreatedEvent</code> 测试夹具。
+         *
+         * @param orderId 测试中要定位的订单标识
          */
         OrderCreatedEvent(TestAggregateRootId orderId) {
             super(new EntityIdPath(orderId));

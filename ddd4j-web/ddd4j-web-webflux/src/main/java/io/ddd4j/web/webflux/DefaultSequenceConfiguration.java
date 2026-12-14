@@ -24,16 +24,21 @@ import org.springframework.context.annotation.Configuration;
 import java.util.Objects;
 
 /**
- * 雪花算法 ID 生成器默认配置（WebFlux）。
+ * 雪花序列生成器的默认装配配置。
+ *
+ * <p>按 {@link SequenceProperties} 提供的参数构建 Hutool {@link Snowflake} Bean。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Configuration(proxyBeanMethods = false)
 public class DefaultSequenceConfiguration {
 
     /**
-     * 创建雪花算法 ID 生成器 Bean。
+     * 构建雪花 ID 生成器 Bean。
      *
-     * @param properties 序列号配置属性
-     * @return Snowflake 实例
+     * @param properties 序列生成配置（时间回拨、随机上限、系统时钟开关）
+     * @return 雪花序列生成器
      */
     @Bean
     public Snowflake sequence(SequenceProperties properties) {

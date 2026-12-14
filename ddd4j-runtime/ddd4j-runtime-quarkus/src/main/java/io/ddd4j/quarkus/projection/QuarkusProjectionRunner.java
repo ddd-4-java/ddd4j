@@ -11,6 +11,9 @@ import javax.transaction.Transactional;
 
 /**
  * durable 管线的 CDI/JTA 边界；事件执行及进度规则完全复用 core。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Singleton
 @ActivateRequestContext

@@ -17,6 +17,9 @@ import java.util.Objects;
 
 /**
  * 订单聚合，保留成交时的金额和明细。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Value
 @EqualsAndHashCode(callSuper = false)

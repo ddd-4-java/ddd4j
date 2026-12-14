@@ -19,9 +19,8 @@ package io.ddd4j.mq.delivery;
  *
  * <p>所有生产端都必须写入 {@link #MESSAGE_ID}；消费端据此实现 Inbox 去重。
  *
- * <p>因果元数据 header（{@link #CORRELATION_ID}/{@link #CAUSATION_ID}）是对外冻结契约：
- * header 为权威来源，payload 内嵌字段为迁移期镜像（对应 OpenSpec change
- * {@code promote-causality-to-broker-headers}，Requirement: Causality in broker headers）。
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class MQDeliveryHeaders {
 
@@ -31,20 +30,18 @@ public final class MQDeliveryHeaders {
     public static final String MESSAGE_ID = "ddd4j-message-id";
 
     /**
-     * 因果链关联 ID broker header（冻结命名，header 权威值）。
-     *
-     * <p>任意语言的消费方可直接从 broker headers 提取，无需解析 payload。
+     * 跨语言消费方可直接读取的关联 ID header。
      */
     public static final String CORRELATION_ID = "X-Correlation-Id";
 
     /**
-     * 因果链因果 ID broker header（冻结命名，header 权威值）。
-     *
-     * <p>任意语言的消费方可直接从 broker headers 提取，无需解析 payload。
+     * 跨语言消费方可直接读取的因果 ID header。
      */
     public static final String CAUSATION_ID = "X-Causation-Id";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>MQDeliveryHeaders</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>MQDeliveryHeaders</code> 实例。
+     */
     private MQDeliveryHeaders() {
     }
 }

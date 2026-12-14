@@ -28,41 +28,65 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Redis Stream manual acknowledgment mapping.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class RedisStreamAcknowledgment implements Acknowledgment {
 
-    /** Redis Stream \u540d\u79f0\u8bf7\u6c42\u5934\u3002 */
+    /**
+     * Redis Stream 名称请求头。
+     */
     public static final String HEADER_REDIS_STREAM = "ddd4j.redis.stream";
-    /** Redis \u6d88\u8d39\u8005\u7ec4\u8bf7\u6c42\u5934\u3002 */
+    /**
+     * Redis 消费者组请求头。
+     */
     public static final String HEADER_REDIS_GROUP = "ddd4j.redis.group";
-    /** Redis Stream \u6761\u76ee\u6807\u8bc6\u8bf7\u6c42\u5934\u3002 */
+    /**
+     * Redis Stream 条目标识请求头。
+     */
     public static final String HEADER_REDIS_ENTRY_ID = "ddd4j.redis.entryId";
 
-    /** \u5b8c\u6210 Redis Stream \u6d88\u8d39\u786e\u8ba4\u7684\u5ba2\u6237\u7aef\u64cd\u4f5c\u5165\u53e3\u3002 */
+    /**
+     * 完成 Redis Stream 消费确认的客户端操作入口。
+     */
     private final RedisStreamOperations operations;
-    /** \u5f53\u524d\u6d88\u606f\u6240\u5c5e\u7684 Redis Stream \u952e\u3002 */
+    /**
+     * 当前消息所属的 Redis Stream 键。
+     */
     private final String stream;
-    /** \u5f53\u524d\u6d88\u606f\u6240\u5904\u7684 Redis Stream \u6d88\u8d39\u8005\u7ec4\u3002 */
+    /**
+     * 当前消息所处的 Redis Stream 消费者组。
+     */
     private final String group;
-    /** \u4f5c\u4e3a\u6587\u672c\u4f20\u9012\u7684 Redis Stream \u8bb0\u5f55\u6807\u8bc6\u3002 */
+    /**
+     * 作为文本传递的 Redis Stream 记录标识。
+     */
     private final String entryId;
-    /** \u539f\u751f Redis \u5ba2\u6237\u7aef\u8fd4\u56de\u7684 Stream \u8bb0\u5f55\u6807\u8bc6\u3002 */
+    /**
+     * 原生 Redis 客户端返回的 Stream 记录标识。
+     */
     private final Object nativeEntryId;
-    /** \u6d88\u606f\u6807\u8bc6\u3002 */
+    /**
+     * 消息标识。
+     */
     private final String messageId;
-    /** \u7528\u4e8e\u5173\u8054\u540c\u4e00\u6b21\u64cd\u4f5c\u4ea7\u751f\u7684\u4e8b\u4ef6\u6216\u6d88\u606f\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联同一次操作产生的事件或消息的标识。
+     */
     private final String correlationId;
-    /** \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002 */
+    /**
+     * 记录已确认消息的状态或结果。
+     */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
-     * \u4f7f\u7528 Jedis \u521b\u5efa Redis Stream \u6d88\u606f\u786e\u8ba4\u53e5\u67c4\u3002
-     * @param jedis Jedis \u5ba2\u6237\u7aef
-     * @param stream Stream \u540d\u79f0
-     * @param group \u6d88\u8d39\u8005\u7ec4
-     * @param entryId \u6761\u76ee\u6807\u8bc6
-     * @param messageId \u6d88\u606f\u6807\u8bc6
-     * @param correlationId \u5173\u8054\u6807\u8bc6
+     * 使用 Jedis 创建 Redis Stream 消息确认句柄。
+     *
+     * @param jedis         Jedis 客户端
+     * @param stream        Stream 名称
+     * @param group         消费者组
+     * @param entryId       条目标识
+     * @param messageId     消息标识
+     * @param correlationId 关联标识
      */
     public RedisStreamAcknowledgment(
             UnifiedJedis jedis,
@@ -75,14 +99,15 @@ public class RedisStreamAcknowledgment implements Acknowledgment {
     }
 
     /**
-     * \u4f7f\u7528 Stream \u64cd\u4f5c\u9002\u914d\u5668\u521b\u5efa\u6d88\u606f\u786e\u8ba4\u53e5\u67c4\u3002
-     * @param operations Stream \u64cd\u4f5c\u9002\u914d\u5668
-     * @param stream Stream \u540d\u79f0
-     * @param group \u6d88\u8d39\u8005\u7ec4
-     * @param entryId \u6761\u76ee\u6807\u8bc6
-     * @param nativeEntryId \u5e95\u5c42\u5ba2\u6237\u7aef\u6761\u76ee\u6807\u8bc6
-     * @param messageId \u6d88\u606f\u6807\u8bc6
-     * @param correlationId \u5173\u8054\u6807\u8bc6
+     * 使用 Stream 操作适配器创建消息确认句柄。
+     *
+     * @param operations    Stream 操作适配器
+     * @param stream        Stream 名称
+     * @param group         消费者组
+     * @param entryId       条目标识
+     * @param nativeEntryId 底层客户端条目标识
+     * @param messageId     消息标识
+     * @param correlationId 关联标识
      */
     public RedisStreamAcknowledgment(
             RedisStreamOperations operations,
@@ -204,7 +229,7 @@ public class RedisStreamAcknowledgment implements Acknowledgment {
      * 通过底层消息会话更新当前投递的确认状态。
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public synchronized void nack(boolean multiple, boolean requeue) {
@@ -247,7 +272,7 @@ public class RedisStreamAcknowledgment implements Acknowledgment {
      *
      * <p>此实现调用 <code>Optional.empty()</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>        类型参数
      * @param nativeType 原生类型
      * @return 根据执行路径返回<code>Optional.empty()</code>、<code>Optional.of(nativeType.cast(entryId))</code>、<code>Optional.of(nativeType.cast(nativeEntryId))</code>
      */

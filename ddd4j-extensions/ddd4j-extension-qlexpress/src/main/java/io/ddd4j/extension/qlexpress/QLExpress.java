@@ -21,10 +21,13 @@ package io.ddd4j.extension.qlexpress;
  * 容器集成和规则管理由上层适配模块负责。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class QLExpress {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>QLExpress</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>QLExpress</code> 实例。
+     */
     private QLExpress() {
     }
 

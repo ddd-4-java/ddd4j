@@ -1,17 +1,19 @@
 package io.ddd4j.sample.quarkus.shiro;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import io.ddd4j.sample.order.adapter.http.CatalogApi;
 import io.restassured.specification.RequestSpecification;
 
-import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 为 HTTP 合同测试创建商品和订单数据并持有隔离数据库资源。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class CatalogTradeFixture {
     /**

@@ -26,6 +26,7 @@ import java.util.Objects;
  * <p>组合多个 IP 地区解析服务，按优先级依次尝试，支持缓存</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class NestedRegionTemplate {

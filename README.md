@@ -124,23 +124,23 @@ ddd4j 维护 **三条 JDK 发布线**。跨线一致性以各分支当前提交�
 
 ## 5. Maven 模块矩阵
 
-| 模块                 | 角色                | 关键产物                                                                                                                              |
-|:---------------------|:--------------------|:--------------------------------------------------------------------------------------------------------------------------------------|
-| `ddd4j-bom`          | BOM 版本管理        | 外部项目引用统一版本                                                                                                                  |
-| `ddd4j-dependencies` | 第三方依赖集中管理  | Spring 6.x / Jackson 2.22 / Reactor 等                                                                                                |
-| `ddd4j-annotation`   | DDD 注解 + API 注解 | `@DomainEntity` `@DomainService` `@ApplicationService` `@DomainRepository`                                                            |
+| 模块                 | 角色                | 关键产物                                                                                                                                   |
+|:---------------------|:--------------------|:-------------------------------------------------------------------------------------------------------------------------------------------|
+| `ddd4j-bom`          | BOM 版本管理        | 外部项目引用统一版本                                                                                                                       |
+| `ddd4j-dependencies` | 第三方依赖集中管理  | Spring 6.x / Jackson 2.22 / Reactor 等                                                                                                     |
+| `ddd4j-annotation`   | DDD 注解 + API 注解 | `@DomainEntity` `@DomainService` `@ApplicationService` `@DomainRepository`                                                                 |
 | `ddd4j-core`         | **纯 Java 契约层**  | `AggregateRoot` `Repository<M,ID>` `Query<T>`（Lambda 充血查询）`Page` `R` `DomainEvent` `EventSourcingRepository` `SFunction` `LambdaKit` |
-| `ddd4j-kit`          | 工具箱              | 继承式增强 Hutool，Cache / Lang / Web 工具                                                                                            |
-| `ddd4j-ddd-rules`    | DDD 架构规范检查    | `CleanDDDLayerRules` `ColaDDDLayerRules`（ArchUnit）                                                                                  |
-| `ddd4j-data`         | 数据层抽象          | 五套聚合仓储、事件及消息存储 + 加密 / 数据权限 / 外部服务 / 日志                                                                                       |
-| `ddd4j-mq`           | 消息队列抽象        | `MQBrokerAdapter` SPI + Spring 桥接 + 12 个 Broker 实现                                                                               |
-| `ddd4j-web`          | Web 层抽象          | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard 适配                                                 |
-| `ddd4j-auth`         | 认证授权抽象        | `Subject` SPI + Sa-Token / Security / Shiro 实现                                                                                      |
-| `ddd4j-cache`        | 缓存抽象            | 缓存 SPI 及实现                                                                                                                       |
-| `ddd4j-runtime`      | 多框架运行时绑定    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard，加共享测试支持 testkit                                          |
-| `ddd4j-extensions`   | 跨领域扩展          | akka / excel / jackson / license / monitor / pf4j / qlexpress                                                                         |
-| `ddd4j-parent`       | Maven 父 POM        | 编译 / 打包 / 发布规则                                                                                                                |
-| `ddd4j-samples`      | 示例工程            | 共享 Order 业务内核，七个平台各有默认 DDD、CQRS、Sa-Token、Shiro 示例，共 28 项                                                       |
+| `ddd4j-kit`          | 工具箱              | 继承式增强 Hutool，Cache / Lang / Web 工具                                                                                                 |
+| `ddd4j-ddd-rules`    | DDD 架构规范检查    | `CleanDDDLayerRules` `ColaDDDLayerRules`（ArchUnit）                                                                                       |
+| `ddd4j-data`         | 数据层抽象          | 五套聚合仓储、事件及消息存储 + 加密 / 数据权限 / 外部服务 / 日志                                                                           |
+| `ddd4j-mq`           | 消息队列抽象        | `MQBrokerAdapter` SPI + Spring 桥接 + 12 个 Broker 实现                                                                                    |
+| `ddd4j-web`          | Web 层抽象          | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard 适配                                                      |
+| `ddd4j-auth`         | 认证授权抽象        | `Subject` SPI + Sa-Token / Security / Shiro 实现                                                                                           |
+| `ddd4j-cache`        | 缓存抽象            | 缓存 SPI 及实现                                                                                                                            |
+| `ddd4j-runtime`      | 多框架运行时绑定    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard，加共享测试支持 testkit                                               |
+| `ddd4j-extensions`   | 跨领域扩展          | akka / excel / jackson / license / monitor / pf4j / qlexpress                                                                              |
+| `ddd4j-parent`       | Maven 父 POM        | 编译 / 打包 / 发布规则                                                                                                                     |
+| `ddd4j-samples`      | 示例工程            | 共享 Order 业务内核，七个平台各有默认 DDD、CQRS、Sa-Token、Shiro 示例，共 28 项                                                            |
 
 ## 6. 模块结构树
 
@@ -264,17 +264,24 @@ ddd4j 在 CI 测试阶段验证核心边界。商品交易示例还对编译后�
 
 ### 9.2 运行四表商品交易
 
-从 [示例启动说明](ddd4j-samples/README.md#启动默认订单示例) 选择框架，准备专用 MySQL 库和三个 `CATALOG_*` 环境变量。示例自动初始化商品与订单四表。按启动说明执行 HTTP 验证，可检查建档、下单、金额校验、履约和租户隔离。
+从 [示例启动说明](ddd4j-samples/README.md#启动默认订单示例) 选择框架，准备专用 MySQL 库和三个 `CATALOG_*`
+环境变量。示例自动初始化商品与订单四表。按启动说明执行 HTTP 验证，可检查建档、下单、金额校验、履约和租户隔离。
 
-新业务从商品交易主链开始。应用服务显式使用领域仓储，在一个事务内写入聚合与明细。需要命令路由时，使用 `CommandExecutor` 和各框架提供的 `CommandBus`，返回值统一为 `R<T>`。读用例以普通查询对象交给 `QueryHandler` 或 `QueryBus`。参见 [商品交易应用代码](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java)。
+新业务从商品交易主链开始。应用服务显式使用领域仓储，在一个事务内写入聚合与明细。需要命令路由时，使用 `CommandExecutor`
+和各框架提供的 `CommandBus`，返回值统一为 `R<T>`。读用例以普通查询对象交给 `QueryHandler` 或 `QueryBus`
+。参见 [商品交易应用代码](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java)。
 
 ### 9.3 选择持久化能力
 
-`feature/2.0.x` 为三类存储提供相同的五个后缀。以 MyBatis-Plus 为例，业务表用 `ddd4j-data-mybatisplus`，需要按事件重建聚合时再选 `ddd4j-data-event-store-mybatisplus`，需要与业务同事务投递消息时选 `ddd4j-data-mq-store-mybatisplus`。事件流与消息存储可独立使用。详见[事务边界](ddd4j-data/AGENTS.md)和[旧坐标与数据迁移](REFACTOR_MIGRATION.md#mq-store-2x)。
+`feature/2.0.x` 为三类存储提供相同的五个后缀。以 MyBatis-Plus 为例，业务表用 `ddd4j-data-mybatisplus`，需要按事件重建聚合时再选
+`ddd4j-data-event-store-mybatisplus`，需要与业务同事务投递消息时选 `ddd4j-data-mq-store-mybatisplus`
+。事件流与消息存储可独立使用。详见[事务边界](ddd4j-data/AGENTS.md)和[旧坐标与数据迁移](REFACTOR_MIGRATION.md#mq-store-2x)。
 
-`Repository<M, ID>` 要求实现 `findById` 和 `save`。批量、分页和条件写入由具体实现决定。业务端口只声明用例需要的方法。需要动态 Lambda 条件时再使用持久化 `Query<M>`，需要访问 PO 字段时限定在 `withPO(...)` 作用域。Active Record 入口与仓储注册表适用于明确选择该用法的项目。
+`Repository<M, ID>` 要求实现 `findById` 和 `save`。批量、分页和条件写入由具体实现决定。业务端口只声明用例需要的方法。需要动态
+Lambda 条件时再使用持久化 `Query<M>`，需要访问 PO 字段时限定在 `withPO(...)` 作用域。Active Record 入口与仓储注册表适用于明确选择该用法的项目。
 
-事件重放使用 `EventStore` 和 `EventSourcingRepository`。使用 `AsyncEventStore` 或响应式投影方法时，请显式引入 Reactor，R2DBC 适配器已经声明该依赖。商品交易的示例投影从订单快照重建，事件流重放和 MQ 投递分别由组件测试验收。
+事件重放使用 `EventStore` 和 `EventSourcingRepository`。使用 `AsyncEventStore` 或响应式投影方法时，请显式引入
+Reactor，R2DBC 适配器已经声明该依赖。商品交易的示例投影从订单快照重建，事件流重放和 MQ 投递分别由组件测试验收。
 
 ### 9.4 业务项目继承父 POM
 
@@ -336,6 +343,8 @@ order-service/
 
 ## CQRS 命令调用迁移
 
-`CommandBus.execute(command)` 返回 `io.ddd4j.core.api.R<T>`。成功时从 `getData()` 取得数据，业务失败时通过 `getCode()` 和 `getMsg()` 读取原因。升级调用方需重新编译。
+`CommandBus.execute(command)` 返回 `io.ddd4j.core.api.R<T>`。成功时从 `getData()` 取得数据，业务失败时通过 `getCode()` 和
+`getMsg()` 读取原因。升级调用方需重新编译。
 
-原 `ddd4j-data-cqrs-*` 和框架投影适配器由相应的 `ddd4j-runtime-*` 工件提供。Javalin 使用 `ddd4j-runtime-guice`。持久化投影检查点由对应的 `ddd4j-data-event-store-*` 工件提供，Spring Data JPA 仓储由 `ddd4j-runtime-spring` 提供。
+原 `ddd4j-data-cqrs-*` 和框架投影适配器由相应的 `ddd4j-runtime-*` 工件提供。Javalin 使用 `ddd4j-runtime-guice`
+。持久化投影检查点由对应的 `ddd4j-data-event-store-*` 工件提供，Spring Data JPA 仓储由 `ddd4j-runtime-spring` 提供。

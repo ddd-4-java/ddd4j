@@ -13,6 +13,9 @@ import java.util.Objects;
 
 /**
  * 兼容仅绑定 RequestContextHolder 的旧调用方，HTTP 采集由 WebMVC 接入层承担。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebMvcApiOperationLogRequestContext implements ApiOperationLogRequestContext {
     /**

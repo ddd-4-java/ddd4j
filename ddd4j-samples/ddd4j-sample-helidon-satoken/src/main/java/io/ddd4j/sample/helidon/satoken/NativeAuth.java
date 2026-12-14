@@ -21,6 +21,9 @@ import java.util.Objects;
 
 /**
  * 单应用拥有的原生 Sa-Token 会话及权限提供器；关闭恢复前任状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApplicationScoped
 public class NativeAuth {
@@ -140,6 +143,8 @@ public class NativeAuth {
     }
 
     /**
+     * 校验演示凭证并建立原生会话。
+     *
      * @param username 演示账号
      * @param password 演示密码
      * @return 原生会话令牌

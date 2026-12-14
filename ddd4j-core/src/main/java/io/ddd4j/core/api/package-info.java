@@ -18,5 +18,8 @@
  * <p>These types describe data crossing application/API boundaries. They are
  * not DDD tactical contracts and are intentionally kept outside ddd and cqrs
  * packages.</p>
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 package io.ddd4j.core.api;

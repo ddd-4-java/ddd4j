@@ -25,6 +25,7 @@ import java.util.List;
  * <p>序列化后的 JSON 与钉钉 / 企微 webhook 协议兼容。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class Message {
@@ -54,10 +55,10 @@ public class Message {
      *
      * <p>同时填充 {@code text}（钉钉）与 {@code content}（企微）字段，两端兼容。
      *
-     * @return 返回的 Message 结果
      * @param title     标题
      * @param text      正文
      * @param atMobiles 被 @ 的手机号列表（null 表示不 @ 任何人）
+     * @return Markdown 消息
      */
     public static Message markdown(String title, String text, List<String> atMobiles) {
         Message m = new Message();
@@ -69,8 +70,9 @@ public class Message {
 
     /**
      * 构造一条纯文本消息。
-     * @param content 内容
-     * @return 返回的 Message 结果
+     *
+     * @param content 文本内容
+     * @return 纯文本消息
      */
     public static Message text(String content) {
         Message m = new Message();

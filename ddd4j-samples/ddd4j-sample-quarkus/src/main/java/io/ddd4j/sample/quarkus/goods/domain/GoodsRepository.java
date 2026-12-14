@@ -34,6 +34,7 @@ import java.util.Optional;
  * <p>业务侧可扩展查询方法，例如 {@link #findByCode(String)} / {@link #findByStatus(GoodsStatus)}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface GoodsRepository extends Repository<Goods, Long> {
 

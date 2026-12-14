@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package io.ddd4j.core.cqrs.readmodel;
 
 import java.io.Serializable;
@@ -39,18 +38,19 @@ import java.io.Serializable;
  * @since 2.0.x
  */
 public interface ProjectionPosition extends Serializable {
+
     /**
      * 投影流 ID（EventStore 中标识该视图对应的流）。
-     * @return 获取的字符串内容
+     *
+     * @return 投影流标识
      */
-
     String getStreamId();
 
     /**
      * 下一个待处理事件号（0-based）。
-     * @return 获取的长整型数值
+     *
+     * @return 下一待处理事件号
      */
-
     long getNextEventNumber();
 
     /**
@@ -59,6 +59,5 @@ public interface ProjectionPosition extends Serializable {
      * @param nextEventNumber 新的下一个事件号
      * @return 推进后的新位置（不可变实例）
      */
-
     ProjectionPosition withNextEventNumber(long nextEventNumber);
 }

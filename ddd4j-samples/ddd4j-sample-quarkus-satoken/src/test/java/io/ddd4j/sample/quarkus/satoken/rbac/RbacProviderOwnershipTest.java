@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * 通过 Arc 注册的原生观察器复验权限数据源的生命周期。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(RbacProviderOwnershipTest.OwnershipProfile.class)
@@ -108,6 +111,9 @@ class RbacProviderOwnershipTest {
 
     /**
      * 启用资源所有权与上下文清理合同所需的 Quarkus 测试配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class OwnershipProfile implements QuarkusTestProfile {
     }

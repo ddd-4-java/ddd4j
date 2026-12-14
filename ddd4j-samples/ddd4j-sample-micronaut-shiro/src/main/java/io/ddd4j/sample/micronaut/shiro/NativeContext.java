@@ -6,6 +6,9 @@ import org.apache.shiro.util.ThreadState;
 
 /**
  * 原生请求作用域同时绑定 Shiro 主体和引擎，并恢复参与线程的前任状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class NativeContext {
     /**

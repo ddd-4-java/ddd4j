@@ -14,13 +14,8 @@
  */
 package io.ddd4j.spring.delivery;
 
-import io.ddd4j.mq.delivery.MQDeliveryObserver;
-import io.ddd4j.mq.delivery.MQDeliveryPolicy;
-import io.ddd4j.mq.delivery.MQOutboxDispatchResult;
-import io.ddd4j.mq.delivery.MQOutboxDispatcher;
-import io.ddd4j.mq.delivery.MQOutboxSender;
-import io.ddd4j.mq.delivery.NoopMQDeliveryObserver;
 import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
+import io.ddd4j.mq.delivery.*;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
 
@@ -29,12 +24,27 @@ import java.util.Objects;
 
 /**
  * 每轮创建并关闭独立 JPA 资源的 Outbox 派发器，Broker 调用位于存储事务之外。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class SpringOutboxDispatcher {
 
+    /**
+     * 为消息或投影事务提供实体管理器的工厂。
+     */
     private final EntityManagerFactory entityManagerFactory;
+    /**
+     * 将消息交给代理并接收发布确认的发送器。
+     */
     private final MQOutboxSender sender;
+    /**
+     * 派发租约、重试次数和退避规则。
+     */
     private final MQDeliveryPolicy policy;
+    /**
+     * 接收派发过程及确认结果的观察器。
+     */
     private final MQDeliveryObserver observer;
 
     /**

@@ -23,6 +23,9 @@ import java.util.Objects;
 
 /**
  * Bridges Sa-Token annotation authorization to ddd4j's SubjectDataProvider.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class SaTokenSubjectDataBridge implements StpInterface {
 

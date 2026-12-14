@@ -14,11 +14,11 @@
  */
 package io.ddd4j.guice;
 
-import io.ddd4j.guice.module.GuiceMybatisModule;
 import com.baomidou.mybatisplus.enhance.plugins.inner.QueryResultCallbackInterceptor;
 import io.ddd4j.core.cqrs.query.Query;
 import io.ddd4j.core.ddd.model.AggregateRoot;
 import io.ddd4j.data.mybatisplus.repository.AggregateQueryResultFiller;
+import io.ddd4j.guice.module.GuiceMybatisModule;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.mapping.Environment;
@@ -38,6 +38,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 通过 <code>dataSource()</code>、<code>properties.setProperty()</code>、<code>interceptor.setProperties()</code> 验证 <code>Ddd4jMybatisAggregateFillBehavior</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class Ddd4jMybatisAggregateFillBehaviorTest {
 
@@ -103,6 +106,9 @@ class Ddd4jMybatisAggregateFillBehaviorTest {
 
     /**
      * 提供 <code>find()</code> 等供当前测试使用的独立操作。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public interface AggregateMapper {
 
@@ -118,6 +124,9 @@ class Ddd4jMybatisAggregateFillBehaviorTest {
 
     /**
      * 测试专用聚合，供验证聚合标识和仓储或事件处理行为。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TestAggregate extends AggregateRoot<String> {
 
@@ -148,6 +157,9 @@ class Ddd4jMybatisAggregateFillBehaviorTest {
 
     /**
      * 记录或暴露筛选条件的查询替身。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static final class TrackingQuery extends Query<TestAggregate> {
 

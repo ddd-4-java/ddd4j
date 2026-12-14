@@ -22,6 +22,9 @@ import jakarta.inject.Singleton;
 
 /**
  * 仅在应用没有提供领域事件发布器时接入 Micronaut 事件系统。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Factory
 public class MicronautEventFactory {

@@ -14,9 +14,9 @@
  */
 package io.ddd4j.core.cqrs.command;
 
+import io.ddd4j.core.api.R;
 import org.junit.jupiter.api.Test;
 
-import io.ddd4j.core.api.R;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -68,6 +68,9 @@ class CommandHandlerTest {
 
     /**
      * 测试用创建订单命令，用于校验 {@code @CommandHandler} 的 value 属性。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     static class CreateOrderCommand implements Command {
     }
@@ -75,6 +78,9 @@ class CommandHandlerTest {
     /**
      * 处理 {@link CreateOrderCommand} 的测试命令执行器，
      * 标注 {@code @CommandHandler} 供注解契约测试反射读取。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 1.0.x
      */
     @CommandHandler(CreateOrderCommand.class)
     static class CreateOrderCmdExe implements CommandExecutor<CreateOrderCommand> {

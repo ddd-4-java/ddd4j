@@ -47,6 +47,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>NativeAuthLifecycle</code> 在<code>restoresCallerBindings</code>、<code>closeRestoresCallerState</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class NativeAuthLifecycleTest {
     /**
@@ -79,8 +82,8 @@ class NativeAuthLifecycleTest {
     }
 
     /**
-     * \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>IllegalStateException.class</code>\uff0c<code>actual</code> \u4e0e\u2026\u4e3a\u540c\u4e00\u5b9e\u4f8b <code>failure</code>\uff0c<code>observations</code> \u7b49\u4e8e <code>ImmutableList.of(Optional.of("framework-context-present"))</code>\u3002
-     * @throws Exception \u53cd\u5c04\u8bbf\u95ee\u88ab\u6d4b\u6210\u5458\u65f6\u5931\u8d25
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>actual</code> 与…为同一实例 <code>failure</code>，<code>observations</code> 等于 <code>ImmutableList.of(Optional.of("framework-context-present"))</code>。
+     * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void restoresCallerBindingsWhenSubjectProviderThrows() throws Exception {

@@ -18,6 +18,7 @@ package io.ddd4j.data.crypto.provider;
  * 加解密提供者
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface CryptoProvider {
 
@@ -33,9 +34,9 @@ public interface CryptoProvider {
     /**
      * 字段解密
      *
-     * @param rtType 类型对象
-     * @param value 待解密字段的值
-     * @param <T>   字段类型
+     * @param value  待解密字段的值
+     * @param rtType 解密结果类型
+     * @param <T>    字段类型
      * @return T 解密后的字段值
      */
     <T> T decrypt(String value, Class<T> rtType);

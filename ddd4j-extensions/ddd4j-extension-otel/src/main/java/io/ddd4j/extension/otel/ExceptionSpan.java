@@ -25,7 +25,7 @@ import java.util.Objects;
  * <p>为 {@code GlobalExceptionHandler.logException()} 提供标准化错误事件。
  * 无 OTel 时为 noop。
  *
- * <h3>使用示例</h3>
+ * <p><b>使用示例</b></p>
  * <pre>{@code
  * // 在 GlobalExceptionHandler.logException() 中
  * ExceptionSpan.record(ex);
@@ -36,7 +36,9 @@ import java.util.Objects;
  */
 public final class ExceptionSpan {
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>ExceptionSpan</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>ExceptionSpan</code> 实例。
+     */
     private ExceptionSpan() {
     }
 
@@ -63,8 +65,9 @@ public final class ExceptionSpan {
 
     /**
      * 在指定 Span 上记录异常。
-     * @param span 链路 Span 对象
-     * @param throwable 异常对象
+     *
+     * @param span      追踪片段
+     * @param throwable 异常
      */
     public static void record(Span span, Throwable throwable) {
         if (Objects.isNull(throwable) || Objects.isNull(span)) {

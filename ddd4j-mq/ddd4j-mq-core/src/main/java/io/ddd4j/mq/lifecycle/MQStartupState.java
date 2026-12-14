@@ -6,18 +6,33 @@ package io.ddd4j.mq.lifecycle;
 
 /**
  * MQ客户端启动状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum MQStartupState {
-    /** \u5c1a\u672a\u542f\u52a8\u3002 */
+    /**
+     * 尚未启动。
+     */
     NEW,
-    /** \u6b63\u5728\u542f\u52a8\u3002 */
+    /**
+     * 正在启动。
+     */
     STARTING,
-    /** \u5df2\u5c31\u7eea\u3002 */
+    /**
+     * 已就绪。
+     */
     READY,
-    /** \u90e8\u5206\u76d1\u542c\u5668\u542f\u52a8\u5931\u8d25\u3002 */
+    /**
+     * 部分监听器启动失败。
+     */
     DEGRADED,
-    /** \u542f\u52a8\u5931\u8d25\u3002 */
+    /**
+     * 启动失败。
+     */
     FAILED,
-    /** \u5df2\u505c\u6b62\u3002 */
+    /**
+     * 已停止。
+     */
     STOPPED
 }

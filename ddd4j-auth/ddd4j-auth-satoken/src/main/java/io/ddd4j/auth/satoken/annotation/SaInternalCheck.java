@@ -23,6 +23,7 @@ import java.lang.annotation.Target;
  * Internal service access check based on Sa-Token API Key scopes.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.TYPE})
@@ -30,7 +31,8 @@ public @interface SaInternalCheck {
 
     /**
      * Required API Key scopes.
-     * @return 返回的字符串内容
+     *
+     * @return required scopes
      */
     String[] scope() default "internal";
 }

@@ -16,16 +16,22 @@ package io.ddd4j.extension.qlexpress.exception;
 
 /**
  * QLExpress 表达式执行异常。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class QLExpressExecutionException extends RuntimeException {
 
-    /** \u6267\u884c\u5931\u8d25\u7684\u8868\u8fbe\u5f0f\u3002 */
+    /**
+     * 执行失败的表达式。
+     */
     private final String expression;
 
     /**
-     * \u521b\u5efa\u5305\u542b\u5931\u8d25\u8868\u8fbe\u5f0f\u7684\u6267\u884c\u5f02\u5e38\u3002
-     * @param expression \u5931\u8d25\u8868\u8fbe\u5f0f
-     * @param cause \u539f\u59cb\u5f02\u5e38
+     * 创建包含失败表达式的执行异常。
+     *
+     * @param expression 失败表达式
+     * @param cause      原始异常
      */
     public QLExpressExecutionException(String expression, Throwable cause) {
         super("QLExpress 表达式执行失败: " + expression, cause);
@@ -33,8 +39,9 @@ public class QLExpressExecutionException extends RuntimeException {
     }
 
     /**
-     * \u83b7\u53d6\u5931\u8d25\u8868\u8fbe\u5f0f\u3002
-     * @return \u5931\u8d25\u8868\u8fbe\u5f0f
+     * 获取失败表达式。
+     *
+     * @return 失败表达式
      */
     public String getExpression() {
         return expression;

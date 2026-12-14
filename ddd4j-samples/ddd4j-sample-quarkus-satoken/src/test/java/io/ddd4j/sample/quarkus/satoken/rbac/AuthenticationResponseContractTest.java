@@ -25,10 +25,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * 认证业务端点响应的三线行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AuthenticationResponseContractTest {
 
-    /** \u9a8c\u8bc1<code>data.get("orderId")</code>\u4e3a\u7a7a\uff0c<code>data.get("paid")</code> \u7b49\u4e8e <code>true</code>\u3002 */
+    /**
+     * 验证<code>data.get("orderId")</code>为空，<code>data.get("paid")</code> 等于 <code>true</code>。
+     */
     @Test
     void paymentResponseKeepsOrderAndNullableId() {
         Map<String, Object> data = new AuthenticationResource().businessPayOrder(null).getData();

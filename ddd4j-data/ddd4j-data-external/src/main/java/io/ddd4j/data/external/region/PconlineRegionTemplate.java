@@ -33,6 +33,7 @@ import java.util.stream.Stream;
  * <p>参考文档：<a href="http://whois.pconline.com.cn/">http://whois.pconline.com.cn/</a></p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public class PconlineRegionTemplate {
@@ -146,7 +147,7 @@ public class PconlineRegionTemplate {
      *
      * @param ip 待查询的 IPv4 地址
      * @return 地区数据；无结果时为空
-     * @throws NullPointerException 当 ip 为 null 时抛出
+     * @throws NullPointerException     当 ip 为 null 时抛出
      * @throws IllegalArgumentException 当 ip 不是合法的 IPv4 地址时抛出
      */
     public Optional<JSONObject> getLocationByIp(String ip) {

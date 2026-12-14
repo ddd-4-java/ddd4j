@@ -33,6 +33,7 @@ import java.util.Objects;
  * <p>接收查询参数并构造 {@link GoodsQuery}，调用充血查询方法。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 
 @ApplicationScoped

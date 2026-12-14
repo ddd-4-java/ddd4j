@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 真实 runtime 命令/调度适配器的契约；内存仓储仅是隔离测试夹具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DropwizardCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**
@@ -182,7 +185,10 @@ class DropwizardCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest 
     }
 
     /**
-     * 验证<code>DropwizardProjectionScheduler.CronExpression.parse("*&#47;120 * * * * *").next(from)</code> 等于 <code>from.withMinute(1).withSecond(0)</code>，<code>DropwizardProjectionScheduler.CronExpression.parse("5-7,9 * * * * *").next(from)</code> 等于 <code>from.withSecond(5)</code>，<code>DropwizardProjectionScheduler.CronExpression.parse(cron)</code> 抛出 <code>IllegalArgumentException.class</code>。
+     * 验证数值范围和步长的解析。秒步长为 120 时在下一分钟的第 0 秒触发，超出搜索窗口时返回空，非法表达式会被拒绝。
+     */
+    /**
+     * 验证数值范围和步长的解析。秒步长为 120 时在下一分钟的第 0 秒触发，超出搜索窗口时返回空，非法表达式会被拒绝。
      */
     @Test
     void numericDialectAndMillionSecondWindowRemainCompatible() {

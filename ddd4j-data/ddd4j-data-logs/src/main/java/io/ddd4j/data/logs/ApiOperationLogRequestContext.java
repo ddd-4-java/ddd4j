@@ -8,6 +8,9 @@ import java.util.ServiceLoader;
 /**
  * 操作日志专用的请求采集边界；默认复用 WebContextScope 已绑定的中立 ThreadContext 键。
  * HTTP 适配器可通过 ServiceLoader 提供实现，日志本身不加载 Servlet 或 WebMVC 类型。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public interface ApiOperationLogRequestContext {
     /**
@@ -24,6 +27,8 @@ public interface ApiOperationLogRequestContext {
     }
 
     /**
+     * 获取当前请求 ID。
+     *
      * @return 当前请求 ID；没有请求上下文时返回 null
      */
     default String requestId() {
@@ -31,6 +36,8 @@ public interface ApiOperationLogRequestContext {
     }
 
     /**
+     * 获取当前请求路径。
+     *
      * @return 当前请求路径；没有请求上下文时返回 null
      */
     default String requestUri() {
@@ -38,6 +45,8 @@ public interface ApiOperationLogRequestContext {
     }
 
     /**
+     * 获取当前客户端 IP。
+     *
      * @return 当前客户端 IP；没有请求上下文时返回 null
      */
     default String clientIp() {

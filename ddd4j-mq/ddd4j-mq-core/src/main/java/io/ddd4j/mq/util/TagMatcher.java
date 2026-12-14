@@ -27,15 +27,22 @@ import java.util.stream.Stream;
  * 表达式中的 {@code ||} 可以带空格，也可以写成 {@code A||B}。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class TagMatcher {
 
-    /** \u6807\u7b7e\u8868\u8fbe\u5f0f\u4e2d\u7684\u6216\u5206\u9694\u7b26\u3002 */
+    /**
+     * 标签表达式中的或分隔符。
+     */
     private static final String OR = "||";
-    /** \u53ef\u5339\u914d\u4efb\u610f\u6807\u7b7e\u7684\u8ba2\u9605\u6807\u8bb0\u3002 */
+    /**
+     * 可匹配任意标签的订阅标记。
+     */
     private static final String WILDCARD = "*";
 
-    /** \u9650\u5236\u8c03\u7528\u65b9\u76f4\u63a5\u521b\u5efa <code>TagMatcher</code> \u5b9e\u4f8b\u3002 */
+    /**
+     * 限制调用方直接创建 <code>TagMatcher</code> 实例。
+     */
     private TagMatcher() {
     }
 
@@ -97,9 +104,10 @@ public final class TagMatcher {
     }
 
     /**
-     * \u5c06\u6807\u7b7e\u8868\u8fbe\u5f0f\u62c6\u6210\u53ef\u7528\u4e8e\u5339\u914d\u7684\u6807\u7b7e\u96c6\u5408\u3002
-     * @param expression \u4ee3\u7406\u8ba2\u9605\u4f7f\u7528\u7684\u6807\u7b7e\u8868\u8fbe\u5f0f
-     * @return \u89e3\u6790\u51fa\u7684\u6807\u7b7e\uff0c\u7a7a\u767d\u6216\u5168\u5339\u914d\u8868\u8fbe\u5f0f\u8fd4\u56de\u7a7a\u5217\u8868
+     * 将标签表达式拆成可用于匹配的标签集合。
+     *
+     * @param expression 代理订阅使用的标签表达式
+     * @return 解析出的标签，空白或全匹配表达式返回空列表
      */
     private static List<String> tokens(String expression) {
         if (Objects.isNull(expression) || io.ddd4j.kit.lang.StrKit.isBlank(expression) || Objects.equals(WILDCARD, expression.trim())) {
@@ -113,9 +121,10 @@ public final class TagMatcher {
     }
 
     /**
-     * \u6e05\u9664\u6807\u7b7e\u7684\u9996\u5c3e\u7a7a\u767d\uff0c\u628a\u7a7a\u767d\u503c\u5f52\u4e00\u4e3a\u7a7a\u5f15\u7528\u3002
-     * @param s \u5f85\u5f52\u4e00\u5316\u7684\u6807\u7b7e\u6587\u672c
-     * @return \u53bb\u6389\u9996\u5c3e\u7a7a\u767d\u7684\u6807\u7b7e\uff0c\u7a7a\u767d\u503c\u8fd4\u56de\u7a7a
+     * 清除标签的首尾空白，把空白值归一为空引用。
+     *
+     * @param s 待归一化的标签文本
+     * @return 去掉首尾空白的标签，空白值返回空
      */
     private static String trimToNull(String s) {
         if (Objects.isNull(s) || io.ddd4j.kit.lang.StrKit.isBlank(s)) {

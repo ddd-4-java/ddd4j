@@ -30,18 +30,18 @@ import javax.enterprise.inject.Instance;
 /**
  * Quarkus 运行时 CQRS 契约测试。
  * <p>
- * 使用纯单测方式装配，不依赖 CDI 容器，与模块现有 {@code QuarkusCommandBusTest} 风格一致。
+ * 使用纯单测方式装配，不依赖 CDI 容器。
  * <p>
  * 装配方式：
  * <ul>
- *   <li>CommandBus：{@link QuarkusCommandBus}，通过反射注入 CDI 执行器集合 绕过 CDI 依赖</li>
+ *   <li>CommandBus：{@link QuarkusCommandBus}，通过反射注入 CDI Instance 绕过 CDI 依赖</li>
  *   <li>ViewManager：{@link QuarkusJpaViewManager}，直接实例化（无 CDI 依赖）</li>
  *   <li>ViewScheduler：{@link NoopViewScheduler}（Quarkus 的 Quartz 调度器在纯单测中不可用）</li>
  *   <li>PositionRepository：{@link InMemoryProjectionPositionRepository}（避免 JPA 重量级装配）</li>
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 3.0.0
+ * @since 2.0.x
  */
 class QuarkusCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
 
@@ -95,11 +95,10 @@ class QuarkusCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     }
 
     /**
-     * \u901a\u8fc7\u53cd\u5c04\u6ce8\u5165 CDI 执行器集合\uff0c\u7ed5\u8fc7 CDI Instance \u4f9d\u8d56\u3002
-     *  \u4e0e {@code QuarkusCommandBusTest} \u4f7f\u7528\u76f8\u540c\u7684\u53cd\u5c04\u6a21\u5f0f\u3002
+     * 通过反射注入 CDI Instance，绕过 CDI Instance 依赖。
      *
-     * @param commandBus \u5f85\u6ce8\u5165\u6a21\u62df CDI \u6267\u884c\u5668\u7684\u547d\u4ee4\u603b\u7ebf
-     * @param executors \u5f85\u6ce8\u5165\u547d\u4ee4\u603b\u7ebf\u7684\u547d\u4ee4\u6267\u884c\u5668
+     * @param commandBus 待注入模拟 CDI 执行器的命令总线
+     * @param executors  待注入命令总线的命令执行器
      */
     @SuppressWarnings("unchecked")
     private void injectExecutors(QuarkusCommandBus commandBus, CommandExecutor<?>... executors) {
@@ -117,6 +116,9 @@ class QuarkusCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
     /**
      * Quarkus 的 Quartz 调度器在纯单测中不可用，提供空实现。
      * 契约测试仅验证 ViewManager 生命周期（start/stop/isRunning），不依赖调度。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static class NoopViewScheduler implements ViewScheduler {
 
@@ -124,8 +126,8 @@ class QuarkusCqrsRuntimeContractTest extends AbstractCqrsRuntimeContractTest {
          * 按给定时间规则安排任务。
          *
          * @param viewName 视图名称（用于日志 / 调试）
-         * @param cron CRON 表达式
-         * @param task 要执行的任务
+         * @param cron     CRON 表达式
+         * @param task     要执行的任务
          * @return 任务句柄，可用于取消
          */
         @Override

@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 使用真实 MySQL 验证商品交易的表结构、事务、租户隔离和状态流转。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers
 class CatalogTradeTest {
@@ -225,7 +228,9 @@ class CatalogTradeTest {
         assertEquals(2500, event.getPaidAmountCent());
     }
 
-    /** 支付已提交后通知失败，同金额重试读取已支付快照且不会再次发布支付事件。 */
+    /**
+     * 支付已提交后通知失败，同金额重试读取已支付快照且不会再次发布支付事件。
+     */
     @Test
     void paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice() {
         String tenant = UUID.randomUUID().toString().substring(0, 24);

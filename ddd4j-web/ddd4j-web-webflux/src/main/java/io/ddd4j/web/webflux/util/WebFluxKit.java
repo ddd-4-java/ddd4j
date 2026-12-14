@@ -28,116 +28,146 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 /**
- * WebFlux \u8bf7\u6c42\u5904\u7406\u5de5\u5177\uff1aAJAX \u5224\u5b9a\u3001\u8bf7\u6c42\u4f53\u8bfb\u53d6\u3001\u5ba2\u6237\u7aef IP \u89e3\u6790\u4e0e\u8bbe\u5907\u6807\u8bc6\u63d0\u53d6\u3002
+ * WebFlux 请求处理工具：AJAX 判定、请求体读取、客户端 IP 解析与设备标识提取。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
 @Slf4j
 public class WebFluxKit {
 
-    /** XMLHttpRequest \u4f7f\u7528\u7684\u8bf7\u6c42\u5934\u503c\u3002 */
+    /**
+     * XMLHttpRequest 使用的请求头值。
+     */
     private static final String XML_HTTP_REQUEST = "XMLHttpRequest";
-    /** \u6807\u8bc6 AJAX \u8bf7\u6c42\u6765\u6e90\u7684 HTTP \u5934\u540d\u79f0\u3002 */
+    /**
+     * 标识 AJAX 请求来源的 HTTP 头名称。
+     */
     private static final String X_REQUESTED_WITH = "X-Requested-With";
-    /** \u6807\u8bc6 JSON \u5185\u5bb9\u7684\u5a92\u4f53\u7c7b\u578b\u3002 */
+    /**
+     * 标识 JSON 内容的媒体类型。
+     */
     private static final String CONTENT_TYPE_JSON = "application/json";
-    /** WebFlux \u5de5\u5177\u5904\u7406\u7684\u81ea\u5b9a\u4e49\u8bf7\u6c42\u5934\u96c6\u5408\u3002 */
+    /**
+     * WebFlux 工具处理的自定义请求头集合。
+     */
     private static final String[] xheaders = new String[]{"X-Forwarded-For", "x-forwarded-for"};
-    /** WebFlux \u5de5\u5177\u5904\u7406\u7684\u6807\u51c6 HTTP \u8bf7\u6c42\u5934\u96c6\u5408\u3002 */
+    /**
+     * WebFlux 工具处理的标准 HTTP 请求头集合。
+     */
     private static final String[] headers = new String[]{"Cdn-Src-Ip", "Proxy-Client-IP", "WL-Proxy-Client-IP", "X-Real-IP", "HTTP_CLIENT_IP", "HTTP_X_FORWARDED_FOR"};
-    /** IPv4 \u56de\u73af\u5730\u5740\u3002 */
+    /**
+     * IPv4 回环地址。
+     */
     private static final String LOCAL_HOST = "localhost";
-    /** IPv6 \u56de\u73af\u5730\u5740\u3002 */
+    /**
+     * IPv6 回环地址。
+     */
     private static final String LOCAL_IP6 = "0:0:0:0:0:0:0:1";
-    /** \u672c\u5730\u5ba2\u6237\u7aef\u8fde\u63a5\u7684\u56de\u73af\u5730\u5740\u3002 */
+    /**
+     * 本地客户端连接的回环地址。
+     */
     private static final String LOCAL_IP = "127.0.0.1";
-    /** \u4ee3\u7406\u5730\u5740\u672a\u77e5\u65f6\u8fd4\u56de\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 代理地址未知时返回的标识。
+     */
     private static final String UNKNOWN = "unknown";
 
     /**
-     * \u5224\u65ad\u662f\u5426\u4e3a AJAX \u98ce\u683c\u8bf7\u6c42\uff08AJAX \u5934\u3001JSON \u5185\u5bb9\u7c7b\u578b\u6216 POST \u4efb\u4e00\u547d\u4e2d\uff09\u3002
-     * @param request \u670d\u52a1\u7aef\u8bf7\u6c42
-     * @return {@code true} \u8868\u793a AJAX \u98ce\u683c\u8bf7\u6c42
+     * 判断是否为 AJAX 风格请求（AJAX 头、JSON 内容类型或 POST 任一命中）。
+     *
+     * @param request 服务端请求
+     * @return {@code true} 表示 AJAX 风格请求
      */
     public static boolean isAjaxResponse(ServerHttpRequest request) {
         return isAjaxRequest(request) || isContentTypeJson(request) || isPostRequest(request);
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u4e3a JSON \u5bf9\u8c61\u63d0\u4ea4\u8bf7\u6c42\uff08POST + JSON \u5185\u5bb9\u7c7b\u578b\uff09\u3002
-     * @param request \u670d\u52a1\u7aef\u8bf7\u6c42
-     * @return {@code true} \u8868\u793a\u5bf9\u8c61\u63d0\u4ea4\u8bf7\u6c42
+     * 判断是否为 JSON 对象提交请求（POST + JSON 内容类型）。
+     *
+     * @param request 服务端请求
+     * @return {@code true} 表示对象提交请求
      */
     public static boolean isObjectRequest(ServerHttpRequest request) {
         return isPostRequest(request) && isContentTypeJson(request);
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u4e3a JSON \u5bf9\u8c61\u63d0\u4ea4\u8bf7\u6c42\uff08POST + JSON \u5185\u5bb9\u7c7b\u578b\uff09\u3002
-     * @param request \u901a\u7528 HTTP \u8bf7\u6c42
-     * @return {@code true} \u8868\u793a\u5bf9\u8c61\u63d0\u4ea4\u8bf7\u6c42
+     * 判断是否为 JSON 对象提交请求（POST + JSON 内容类型）。
+     *
+     * @param request 通用 HTTP 请求
+     * @return {@code true} 表示对象提交请求
      */
     public static boolean isObjectRequest(HttpRequest request) {
         return isPostRequest(request) && isContentTypeJson(request);
     }
 
     /**
-     * \u4f9d\u636e {@code X-Requested-With} \u5934\u5224\u65ad\u662f\u5426\u4e3a AJAX \u8bf7\u6c42\u3002
-     * @param request \u670d\u52a1\u7aef\u8bf7\u6c42
-     * @return {@code true} \u8868\u793a AJAX \u8bf7\u6c42
+     * 依据 {@code X-Requested-With} 头判断是否为 AJAX 请求。
+     *
+     * @param request 服务端请求
+     * @return {@code true} 表示 AJAX 请求
      */
     public static boolean isAjaxRequest(ServerHttpRequest request) {
         return XML_HTTP_REQUEST.equals(request.getHeaders().getFirst(X_REQUESTED_WITH));
     }
 
     /**
-     * \u4f9d\u636e {@code X-Requested-With} \u5934\u5224\u65ad\u662f\u5426\u4e3a AJAX \u8bf7\u6c42\u3002
-     * @param request \u901a\u7528 HTTP \u8bf7\u6c42
-     * @return {@code true} \u8868\u793a AJAX \u8bf7\u6c42
+     * 依据 {@code X-Requested-With} 头判断是否为 AJAX 请求。
+     *
+     * @param request 通用 HTTP 请求
+     * @return {@code true} 表示 AJAX 请求
      */
     public static boolean isAjaxRequest(HttpRequest request) {
         return Objects.requireNonNull(request.getHeaders().get(X_REQUESTED_WITH)).contains(XML_HTTP_REQUEST);
     }
 
     /**
-     * \u5224\u65ad\u5185\u5bb9\u7c7b\u578b\u662f\u5426\u5305\u542b JSON\u3002
-     * @param request \u670d\u52a1\u7aef\u8bf7\u6c42
-     * @return {@code true} \u8868\u793a\u5185\u5bb9\u7c7b\u578b\u4e3a JSON
+     * 判断内容类型是否包含 JSON。
+     *
+     * @param request 服务端请求
+     * @return {@code true} 表示内容类型为 JSON
      */
     public static boolean isContentTypeJson(ServerHttpRequest request) {
         return Objects.requireNonNull(request.getHeaders().get(HttpHeaders.CONTENT_TYPE)).contains(CONTENT_TYPE_JSON);
     }
 
     /**
-     * \u5224\u65ad\u5185\u5bb9\u7c7b\u578b\u662f\u5426\u5305\u542b JSON\u3002
-     * @param request \u901a\u7528 HTTP \u8bf7\u6c42
-     * @return {@code true} \u8868\u793a\u5185\u5bb9\u7c7b\u578b\u4e3a JSON
+     * 判断内容类型是否包含 JSON。
+     *
+     * @param request 通用 HTTP 请求
+     * @return {@code true} 表示内容类型为 JSON
      */
     public static boolean isContentTypeJson(HttpRequest request) {
         return Objects.requireNonNull(request.getHeaders().get(HttpHeaders.CONTENT_TYPE)).contains(CONTENT_TYPE_JSON);
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u4e3a POST \u8bf7\u6c42\u3002
-     * @param request \u670d\u52a1\u7aef\u8bf7\u6c42
-     * @return {@code true} \u8868\u793a POST \u8bf7\u6c42
+     * 判断是否为 POST 请求。
+     *
+     * @param request 服务端请求
+     * @return {@code true} 表示 POST 请求
      */
     public static boolean isPostRequest(ServerHttpRequest request) {
         return HttpMethod.POST.compareTo(request.getMethod()) == 0;
     }
 
     /**
-     * \u5224\u65ad\u662f\u5426\u4e3a POST \u8bf7\u6c42\u3002
-     * @param request \u901a\u7528 HTTP \u8bf7\u6c42
-     * @return {@code true} \u8868\u793a POST \u8bf7\u6c42
+     * 判断是否为 POST 请求。
+     *
+     * @param request 通用 HTTP 请求
+     * @return {@code true} 表示 POST 请求
      */
     public static boolean isPostRequest(HttpRequest request) {
         return HttpMethod.POST.compareTo(request.getMethod()) == 0;
     }
 
     /**
-     * 从 {@code Flux<DataBuffer>} 中获取请求体字符串。
-     * @param serverHttpRequest 服务端HTTP请求
-     * @return 解析的Mono
+     * 从 Flux&lt;DataBuffer&gt; 中获取请求体字符串。
+     *
+     * @param serverHttpRequest 服务端请求
+     * @return 请求体 UTF-8 字符串，空请求体时为空串
      */
     public static Mono<String> resolveBodyFromRequest(ServerHttpRequest serverHttpRequest) {
         if (serverHttpRequest.getHeaders().getContentLength() == 0) {
@@ -158,8 +188,9 @@ public class WebFluxKit {
 
     /**
      * 获取请求客户端 IP 地址，支持代理服务器。
-     * @param request 请求对象
-     * @return 获取的字符串内容
+     *
+     * @param request 服务端请求
+     * @return 客户端 IP 地址（代理头优先，回环地址归一为 {@code 127.0.0.1}）
      */
     public static String getRemoteAddr(ServerHttpRequest request) {
         String remoteAddr = UNKNOWN;
@@ -194,9 +225,10 @@ public class WebFluxKit {
     }
 
     /**
-     * \u5224\u65ad\u8fdc\u7aef\u5ba2\u6237\u7aef\u4e0e\u672c\u673a\u662f\u5426\u5904\u4e8e\u540c\u4e00 /24 \u7f51\u6bb5\u3002
-     * @param request \u670d\u52a1\u7aef\u8bf7\u6c42
-     * @return {@code true} \u8868\u793a\u540c\u4e00\u7f51\u6bb5
+     * 判断远端客户端与本机是否处于同一 /24 网段。
+     *
+     * @param request 服务端请求
+     * @return {@code true} 表示同一网段
      */
     public static boolean isSameSegment(ServerHttpRequest request) {
         String localIp = Objects.requireNonNull(request.getLocalAddress()).getAddress().getHostAddress();
@@ -207,9 +239,10 @@ public class WebFluxKit {
     }
 
     /**
-     * \u5c06\u70b9\u5206\u5341\u8fdb\u5236 IPv4 \u5730\u5740/\u63a9\u7801\u8f6c\u6362\u4e3a 32 \u4f4d\u6574\u6570\u503c\u3002
-     * @param ipOrMask IPv4 \u5730\u5740\u6216\u63a9\u7801\u5b57\u7b26\u4e32
-     * @return 32 \u4f4d\u6574\u6570\u503c\uff0c\u89e3\u6790\u5931\u8d25\u65f6\u6309\u5404\u5b57\u8282\u96f6\u503c\u7ec4\u5408\u8fd4\u56de
+     * 将点分十进制 IPv4 地址/掩码转换为 32 位整数值。
+     *
+     * @param ipOrMask IPv4 地址或掩码字符串
+     * @return 32 位整数值，解析失败时按各字节零值组合返回
      */
     public static int getIpV4Value(String ipOrMask) {
         byte[] addr = getIpV4Bytes(ipOrMask);
@@ -221,9 +254,10 @@ public class WebFluxKit {
     }
 
     /**
-     * \u5c06\u70b9\u5206\u5341\u8fdb\u5236 IPv4 \u5730\u5740/\u63a9\u7801\u62c6\u5206\u4e3a 4 \u5b57\u8282\u6570\u7ec4\u3002
-     * @param ipOrMask IPv4 \u5730\u5740\u6216\u63a9\u7801\u5b57\u7b26\u4e32
-     * @return 4 \u5b57\u8282\u6570\u7ec4\uff0c\u89e3\u6790\u5931\u8d25\u65f6\u8fd4\u56de\u5168\u96f6\u6570\u7ec4
+     * 将点分十进制 IPv4 地址/掩码拆分为 4 字节数组。
+     *
+     * @param ipOrMask IPv4 地址或掩码字符串
+     * @return 4 字节数组，解析失败时返回全零数组
      */
     public static byte[] getIpV4Bytes(String ipOrMask) {
         try {
@@ -240,9 +274,10 @@ public class WebFluxKit {
     }
 
     /**
-     * \u6309\u8bbe\u5907\u6807\u8bc6\u5934\u4f18\u5148\u7ea7\uff08IDFA/OAID/OpenUDID/IMEI/AndroidId\uff09\u63d0\u53d6\u8bbe\u5907 ID\u3002
-     * @param request \u670d\u52a1\u7aef\u8bf7\u6c42
-     * @return \u8bbe\u5907 ID\uff0c\u672a\u643a\u5e26\u4efb\u4f55\u6807\u8bc6\u5934\u65f6\u4e3a {@code null}
+     * 按设备标识头优先级（IDFA/OAID/OpenUDID/IMEI/AndroidId）提取设备 ID。
+     *
+     * @param request 服务端请求
+     * @return 设备 ID，未携带任何标识头时为 {@code null}
      */
     public static String getDeviceId(ServerHttpRequest request) {
         HttpHeaders headers = request.getHeaders();

@@ -19,10 +19,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 无业务执行器、事件源及数据库的真实 ArC 基础运行时。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 class QuarkusBasicRuntimeTest {
-    /** 验证真实 CDI 容器解析后的消息和主体提供者。 */
+    /**
+     * 验证真实 CDI 容器解析后的消息和主体提供者。
+     */
     @Test
     void requestProvidersUseCurrentLocaleAndSubject() {
         RuntimeFixtures.assertRequestProviders(CDI.current().select(I18nProvider.class).get(),

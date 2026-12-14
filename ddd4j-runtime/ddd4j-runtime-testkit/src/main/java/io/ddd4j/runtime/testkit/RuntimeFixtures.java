@@ -40,11 +40,15 @@ import java.util.Map;
 
 /**
  * Runtime 契约测试使用的框架无关服务夹具。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class RuntimeFixtures {
 
     /**
      * 通过实际注册的提供者验证请求主体优先级以及资源键、语言和参数格式。
+     *
      * @param messages 运行时的消息提供者
      * @param subjects 运行时的主体提供者
      */
@@ -83,6 +87,8 @@ public final class RuntimeFixtures {
     private final CommandBus commandBus = new DefaultCommandBus(Collections.emptyList());
 
     /**
+     * 提供用于契约测试的领域事件发布器。
+     *
      * @return 用于契约测试的领域事件发布器
      */
     public DomainEventPublisher publisher() {
@@ -90,6 +96,8 @@ public final class RuntimeFixtures {
     }
 
     /**
+     * 提供用于契约测试的主体提供者。
+     *
      * @return 用于契约测试的主体提供者
      */
     public SubjectProvider subjectProvider() {
@@ -97,6 +105,8 @@ public final class RuntimeFixtures {
     }
 
     /**
+     * 提供用于契约测试的国际化提供者。
+     *
      * @return 用于契约测试的国际化提供者
      */
     public I18nProvider i18nProvider() {
@@ -104,6 +114,8 @@ public final class RuntimeFixtures {
     }
 
     /**
+     * 提供用于契约测试的命令总线。
+     *
      * @return 用于契约测试的命令总线
      */
     public CommandBus commandBus() {
@@ -111,6 +123,8 @@ public final class RuntimeFixtures {
     }
 
     /**
+     * 提供用于契约测试的就绪检查项。
+     *
      * @return 用于契约测试的就绪检查项
      */
     public List<ReadinessContributor> readinessContributors() {
@@ -118,6 +132,8 @@ public final class RuntimeFixtures {
     }
 
     /**
+     * 获取注册的服务键与接口类型。
+     *
      * @return 注册的服务键与接口类型
      */
     public Map<String, Class<?>> services() {

@@ -157,6 +157,9 @@ class QuarkusCommandBusTest {
 
     /**
      * 携带字符串负载的测试命令，由已注册的执行器处理，用于验证正常路由。
+     *
+     * @author ddd4j
+     * @since 1.0.x
      */
     final static class TestCommand implements Command {
 
@@ -235,6 +238,9 @@ class QuarkusCommandBusTest {
 
     /**
      * 未注册执行器的测试命令，用于验证未知命令抛出异常。
+     *
+     * @author ddd4j
+     * @since 1.0.x
      */
     final static class UnregisteredCommand implements Command {
 
@@ -294,6 +300,9 @@ class QuarkusCommandBusTest {
 
     /**
      * 会返回失败结果的测试命令，用于验证失败结果透传。
+     *
+     * @author ddd4j
+     * @since 1.0.x
      */
     final static class FailCommand implements Command {
 
@@ -353,6 +362,9 @@ class QuarkusCommandBusTest {
 
     /**
      * {@link TestCommand} 的执行器，返回携带负载的成功结果。
+     *
+     * @author ddd4j
+     * @since 1.0.x
      */
     static class TestCommandExecutor implements CommandExecutor<TestCommand> {
 
@@ -384,6 +396,9 @@ class QuarkusCommandBusTest {
 
     /**
      * {@link FailCommand} 的执行器，恒返回失败结果。
+     *
+     * @author ddd4j
+     * @since 1.0.x
      */
     static class FailCommandExecutor implements CommandExecutor<FailCommand> {
 

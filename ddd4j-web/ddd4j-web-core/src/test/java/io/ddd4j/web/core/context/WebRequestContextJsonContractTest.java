@@ -24,12 +24,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * 三线共同的请求上下文 JSON 往返契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class WebRequestContextJsonContractTest {
 
     /**
-     * \u9a8c\u8bc1<code>restored</code> \u7b49\u4e8e <code>context</code>\uff0c<code>restored.getTraceId()</code> \u7b49\u4e8e <code>"request-1"</code>\uff0c<code>restored.getApiVersion()</code> \u7b49\u4e8e <code>ApiVersion.parse("2.1.0")</code>\u3002
-     * @throws Exception \u5904\u7406\u6d4b\u8bd5\u6570\u636e\u7684\u5e8f\u5217\u5316\u65f6\u5931\u8d25
+     * 验证<code>restored</code> 等于 <code>context</code>，<code>restored.getTraceId()</code> 等于 <code>"request-1"</code>，<code>restored.getApiVersion()</code> 等于 <code>ApiVersion.parse("2.1.0")</code>。
+     *
+     * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
     void roundTripKeepsNormalizedFieldsAndApiVersion() throws Exception {

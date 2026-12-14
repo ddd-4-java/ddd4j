@@ -17,6 +17,9 @@ import java.util.Objects;
  * 显式投影能力，与 GuiceDddModule.basic() 配合。
  * 必须绑定位置仓储和真实 EventChunkReader；缺少配置在 Injector 创建时失败。
  * 持久化实现由调用方选择已有 JDBC/JPA 仓储，本模块不创建存储或回退到内存/Noop。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class GuiceProjectionModule extends AbstractModule {
     /**
@@ -107,6 +110,9 @@ public final class GuiceProjectionModule extends AbstractModule {
 
     /**
      * Injector 完成绑定后启动；关闭由 Ddd4jGuiceRuntime 统一释放。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Startup {
         /**

@@ -54,7 +54,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   // 2. Snowflake 分布式 ID（推荐使用，自动单例）
  *   long id1 = IdKit.nextSnowflakeId(1L, 1L);
  *
- *   // 3. 默认 Snowflake（基于 MAC + PID 自动生成 workerId 和 datacenterId）
+ *   // 3. 默认 Snowflake（复用有效的本机节点号，越界时由 Hutool 选择节点）
  *   long id2 = IdKit.nextSnowflakeId();
  * }</pre>
  *
@@ -65,9 +65,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @UtilityClass
 public class IdKit extends IdUtil {
 
-    /** \u6839\u636e\u8282\u70b9\u3001\u65f6\u949f\u548c\u5e8f\u5217\u914d\u7f6e\u590d\u7528\u7684 Snowflake \u5b9e\u4f8b\u3002 */
+    /**
+     * 根据节点、时钟和序列配置复用的 Snowflake 实例。
+     */
     private static final Map<SnowflakeOptions, Snowflake> CUSTOM_SNOWFLAKES = new ConcurrentHashMap<>();
-    /** \u7f13\u5b58\u83b7\u53d6\u5230\u7684\u672c\u673a\u7f51\u7edc\u5730\u5740\u672b\u5c3e\u5b57\u8282\u3002 */
+    /**
+     * 缓存获取到的本机网络地址末尾字节。
+     */
     private static byte LAST_IP = 0;
 
     /**
@@ -89,8 +93,8 @@ public class IdKit extends IdUtil {
      * 参考：<a href="http://www.cnblogs.com/relucent/p/4955340.html">...</a>
      *
      * @param workerId 工作机器节点id,数据范围为0~31
-     * @since 1.0.0
      * @return 雪花 ID 生成器实例
+     * @since 1.0.0
      */
     public static Snowflake getSnowflake(long workerId) {
         return Singleton.get(Snowflake.class, workerId);
@@ -116,8 +120,8 @@ public class IdKit extends IdUtil {
      *
      * @param workerId     工作机器节点id,数据范围为0~31
      * @param dataCenterId 数据中心id,数据范围为0~31
-     * @since 1.0.0
      * @return 雪花 ID 生成器实例
+     * @since 1.0.0
      */
     public static Snowflake getSnowflake(long workerId, long dataCenterId) {
         return Singleton.get(Snowflake.class, workerId, dataCenterId);
@@ -144,8 +148,8 @@ public class IdKit extends IdUtil {
      * @param workerId         工作机器节点id,数据范围为0~31
      * @param dataCenterId     数据中心id,数据范围为0~31
      * @param isUseSystemClock 是否使用{@link cn.hutool.core.date.SystemClock} 获取当前时间戳
-     * @since 1.0.0
      * @return 雪花 ID 生成器实例
+     * @since 1.0.0
      */
     public static Snowflake getSnowflake(long workerId, long dataCenterId, boolean isUseSystemClock) {
         return Singleton.get(Snowflake.class, workerId, dataCenterId, isUseSystemClock);
@@ -173,8 +177,8 @@ public class IdKit extends IdUtil {
      * @param dataCenterId     数据中心id,数据范围为0~31
      * @param isUseSystemClock 是否使用{@link cn.hutool.core.date.SystemClock} 获取当前时间戳
      * @param timeOffset       允许时间回拨的毫秒数
-     * @since 1.0.0
      * @return 雪花 ID 生成器实例
+     * @since 1.0.0
      */
     public static Snowflake getSnowflake(long workerId, long dataCenterId, boolean isUseSystemClock, long timeOffset) {
         SnowflakeOptions options = new SnowflakeOptions(workerId, dataCenterId, isUseSystemClock, timeOffset, 0L);
@@ -214,13 +218,25 @@ public class IdKit extends IdUtil {
     }
 
     /**
-     * \u7528\u5de5\u4f5c\u8282\u70b9\u3001\u6570\u636e\u4e2d\u5fc3\u548c\u65f6\u949f\u9009\u9879\u6784\u9020 Hutool Snowflake\u3002
-     * @param options Snowflake \u751f\u6210\u914d\u7f6e
-     * @return \u7b26\u5408\u9009\u9879\u7684 ID \u751f\u6210\u5668
+     * 用工作节点、数据中心和时钟选项构造 Hutool Snowflake。
+     *
+     * @param options Snowflake 生成配置
+     * @return 符合选项的 ID 生成器
      */
     private static Snowflake newSnowflake(SnowflakeOptions options) {
         return new Snowflake(null, options.workerId, options.dataCenterId, options.useSystemClock,
                 options.timeOffset, options.randomSequenceLimit);
+    }
+
+    /**
+     * 同一进程的持久化适配器共用雪花生成器。保留原有的有效节点号，
+     * IP 末字节超出 5 位 workerId 范围时使用 Hutool 的默认节点选择。
+     *
+     * @return 本机生成的雪花标识
+     */
+    public static long nextSnowflakeId() {
+        int workerId = Byte.toUnsignedInt(getLastIPAddress());
+        return workerId <= 31 ? nextSnowflakeId(workerId) : IdUtil.getSnowflakeNextId();
     }
 
     /**
@@ -371,26 +387,42 @@ public class IdKit extends IdUtil {
         return LAST_IP;
     }
 
-    /** \u4fdd\u5b58 Snowflake \u8282\u70b9\u7f16\u53f7\u3001\u65f6\u949f\u9009\u62e9\u548c\u5e8f\u5217\u751f\u6210\u914d\u7f6e\u3002 */
+    /**
+     * 保存 Snowflake 节点编号、时钟选择和序列生成配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class SnowflakeOptions {
-        /** Snowflake \u6807\u8bc6\u4e2d\u7684\u5de5\u4f5c\u8282\u70b9\u7f16\u53f7\u3002 */
+        /**
+         * Snowflake 标识中的工作节点编号。
+         */
         private final long workerId;
-        /** Snowflake \u6807\u8bc6\u4e2d\u7684\u6570\u636e\u4e2d\u5fc3\u7f16\u53f7\u3002 */
+        /**
+         * Snowflake 标识中的数据中心编号。
+         */
         private final long dataCenterId;
-        /** \u662f\u5426\u4f7f\u7528 Hutool \u7cfb\u7edf\u65f6\u949f\u8bfb\u53d6\u65f6\u95f4\u3002 */
+        /**
+         * 是否使用 Hutool 系统时钟读取时间。
+         */
         private final boolean useSystemClock;
-        /** \u5bb9\u8bb8\u65f6\u949f\u56de\u62e8\u7684\u65f6\u95f4\u5dee\uff0c\u5355\u4f4d\u4e3a\u6beb\u79d2\u3002 */
+        /**
+         * 容许时钟回拨的时间差，单位为毫秒。
+         */
         private final long timeOffset;
-        /** \u6beb\u79d2\u5185\u521d\u59cb\u968f\u673a\u5e8f\u5217\u7684\u4e0a\u9650\u3002 */
+        /**
+         * 毫秒内初始随机序列的上限。
+         */
         private final long randomSequenceLimit;
 
         /**
-         * \u4fdd\u5b58\u7528\u4e8e\u521b\u5efa\u548c\u7f13\u5b58 Snowflake \u7684\u5b8c\u6574\u914d\u7f6e\u3002
-         * @param workerId Snowflake \u6807\u8bc6\u4e2d\u7684\u5de5\u4f5c\u8282\u70b9\u7f16\u53f7
-         * @param dataCenterId Snowflake \u6807\u8bc6\u4e2d\u7684\u6570\u636e\u4e2d\u5fc3\u7f16\u53f7
-         * @param useSystemClock \u662f\u5426\u4f7f\u7528 Hutool \u7cfb\u7edf\u65f6\u949f\u8bfb\u53d6\u65f6\u95f4
-         * @param timeOffset \u5bb9\u8bb8\u65f6\u949f\u56de\u62e8\u7684\u65f6\u95f4\u5dee\uff0c\u5355\u4f4d\u4e3a\u6beb\u79d2
-         * @param randomSequenceLimit \u6beb\u79d2\u5185\u521d\u59cb\u968f\u673a\u5e8f\u5217\u7684\u4e0a\u9650
+         * 保存用于创建和缓存 Snowflake 的完整配置。
+         *
+         * @param workerId            Snowflake 标识中的工作节点编号
+         * @param dataCenterId        Snowflake 标识中的数据中心编号
+         * @param useSystemClock      是否使用 Hutool 系统时钟读取时间
+         * @param timeOffset          容许时钟回拨的时间差，单位为毫秒
+         * @param randomSequenceLimit 毫秒内初始随机序列的上限
          */
         private SnowflakeOptions(long workerId, long dataCenterId, boolean useSystemClock,
                                  long timeOffset, long randomSequenceLimit) {

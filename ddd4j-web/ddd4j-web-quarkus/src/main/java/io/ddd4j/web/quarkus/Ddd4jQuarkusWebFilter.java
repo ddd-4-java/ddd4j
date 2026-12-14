@@ -49,29 +49,48 @@ import java.util.Optional;
  *
  * <p>同时集成 OTel 分布式追踪：通过 {@link WebOtelSupport} 反射调用
  * WebOtelIntegration（OTel 集成可选，无依赖时不生效）。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Provider
 @ApplicationScoped
 @Priority(Priorities.AUTHENTICATION)
 public class Ddd4jQuarkusWebFilter implements ContainerRequestFilter {
 
-    /** \u8bf7\u6c42\u5c5e\u6027\u4e2d\u4fdd\u5b58\u4f1a\u8bdd\u6216\u8ba4\u8bc1\u4e0a\u4e0b\u6587\u7684\u952e\u3002 */
+    /**
+     * 请求属性中保存会话或认证上下文的键。
+     */
     static final String SESSION_PROPERTY = Ddd4jQuarkusWebFilter.class.getName() + ".session";
-    /** \u8bf7\u6c42\u5c5e\u6027\u4e2d\u4fdd\u5b58 DDD4J \u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u7684\u952e\u3002 */
+    /**
+     * 请求属性中保存 DDD4J 上下文作用域的键。
+     */
     static final String CONTEXT_PROPERTY = Ddd4jQuarkusWebFilter.class.getName() + ".context";
-    /** \u8bf7\u6c42\u5c5e\u6027\u4e2d\u4fdd\u5b58 OpenTelemetry \u8ddf\u8e2a Span \u7684\u952e\u3002 */
+    /**
+     * 请求属性中保存 OpenTelemetry 跟踪 Span 的键。
+     */
     static final String OTEL_SPAN_PROPERTY = Ddd4jQuarkusWebFilter.class.getName() + ".otelSpan";
-    /** \u8bf7\u6c42\u5c5e\u6027\u4e2d\u4fdd\u5b58 OpenTelemetry \u4e0a\u4e0b\u6587\u4f5c\u7528\u57df\u7684\u952e\u3002 */
+    /**
+     * 请求属性中保存 OpenTelemetry 上下文作用域的键。
+     */
     static final String OTEL_SCOPE_PROPERTY = Ddd4jQuarkusWebFilter.class.getName() + ".otelScope";
 
-    /** \u6839\u636e\u6846\u67b6\u8bf7\u6c42\u5143\u6570\u636e\u88c5\u914d\u5171\u7528 Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 根据框架请求元数据装配共用 Web 请求上下文。
+     */
     private final WebRequestContextFactory contextFactory;
-    /** \u5f00\u542f\u548c\u5173\u95ed\u5f53\u524d Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 开启和关闭当前 Web 请求上下文的组件。
+     */
     private final WebRequestLifecycle requestLifecycle;
-    /** \u5728\u8bf7\u6c42\u5904\u7406\u9636\u6bb5\u83b7\u53d6\u53ca\u91ca\u653e\u5e42\u7b49\u4fdd\u62a4\u7684\u7ec4\u4ef6\u3002 */
+    /**
+     * 在请求处理阶段获取及释放幂等保护的组件。
+     */
     private final WebIdempotencyLifecycle idempotencyLifecycle;
 
-    /** \u5f53\u524d Vert.x \u6216 Quarkus HTTP \u8def\u7531\u4e0a\u4e0b\u6587\u3002 */
+    /**
+     * 当前 Vert.x 或 Quarkus HTTP 路由上下文。
+     */
     @Inject
     RoutingContext routingContext;
 
@@ -100,10 +119,11 @@ public class Ddd4jQuarkusWebFilter implements ContainerRequestFilter {
     }
 
     /**
-     * \u7528\u7ed9\u5b9a\u503c\u521d\u59cb\u5316 <code>Ddd4jQuarkusWebFilter</code> \u5b9e\u4f8b\u3002
-     * @param contextFactory <code>contextFactory</code> \u5b57\u6bb5
-     * @param requestLifecycle \u5f00\u542f\u548c\u5173\u95ed\u5f53\u524d Web \u8bf7\u6c42\u4e0a\u4e0b\u6587\u7684\u7ec4\u4ef6
-     * @param idempotencyLifecycle \u5728\u8bf7\u6c42\u5904\u7406\u9636\u6bb5\u83b7\u53d6\u53ca\u91ca\u653e\u5e42\u7b49\u4fdd\u62a4\u7684\u7ec4\u4ef6
+     * 用给定值初始化 <code>Ddd4jQuarkusWebFilter</code> 实例。
+     *
+     * @param contextFactory       <code>contextFactory</code> 字段
+     * @param requestLifecycle     开启和关闭当前 Web 请求上下文的组件
+     * @param idempotencyLifecycle 在请求处理阶段获取及释放幂等保护的组件
      */
     Ddd4jQuarkusWebFilter(WebRequestContextFactory contextFactory,
                           WebRequestLifecycle requestLifecycle,
@@ -114,8 +134,9 @@ public class Ddd4jQuarkusWebFilter implements ContainerRequestFilter {
     }
 
     /**
-     * \u5c1d\u8bd5\u5173\u95ed\u8bf7\u6c42\u4f5c\u7528\u57df\uff0c\u6e05\u7406\u6545\u969c\u4e0d\u6253\u65ad\u54cd\u5e94\u5904\u7406\u3002
-     * @param scope \u9700\u8981\u5728\u5f53\u524d\u8bf7\u6c42\u7ed3\u675f\u540e\u5173\u95ed\u7684\u4f5c\u7528\u57df
+     * 尝试关闭请求作用域，清理故障不打断响应处理。
+     *
+     * @param scope 需要在当前请求结束后关闭的作用域
      */
     private static void closeScope(Object scope) {
         if (scope instanceof AutoCloseable) {
@@ -127,9 +148,10 @@ public class Ddd4jQuarkusWebFilter implements ContainerRequestFilter {
     }
 
     /**
-     * \u6536\u96c6 HTTP \u8bf7\u6c42\u4e2d\u53ef\u7528\u7684\u5934\u540d\u79f0\u53ca\u5176\u503c\u3002
-     * @param request \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42\u6216\u4ea4\u6362\u4e0a\u4e0b\u6587
-     * @return \u4f9b\u8bf7\u6c42\u4e0a\u4e0b\u6587\u8bfb\u53d6\u7684\u8bf7\u6c42\u5934\u6620\u5c04
+     * 收集 HTTP 请求中可用的头名称及其值。
+     *
+     * @param request 当前框架 HTTP 请求或交换上下文
+     * @return 供请求上下文读取的请求头映射
      */
     private static Map<String, String> extractRequestHeaders(ContainerRequestContext request) {
         Map<String, String> headers = new HashMap<>();
@@ -197,7 +219,7 @@ public class Ddd4jQuarkusWebFilter implements ContainerRequestFilter {
     /**
      * 完成请求会话与追踪，并写入关联标识响应头。
      *
-     * @param request JAX-RS 请求上下文
+     * @param request  JAX-RS 请求上下文
      * @param response JAX-RS 响应上下文
      */
     public void response(ContainerRequestContext request, ContainerResponseContext response) {
@@ -229,9 +251,10 @@ public class Ddd4jQuarkusWebFilter implements ContainerRequestFilter {
     }
 
     /**
-     * \u4ece\u6846\u67b6\u8bf7\u6c42\u63d0\u53d6\u79df\u6237\u3001\u8ddf\u8e2a\u6807\u8bc6\u3001\u8ba4\u8bc1\u548c\u8def\u7531\u4fe1\u606f\uff0c\u7ec4\u88c5\u5171\u7528\u4e0a\u4e0b\u6587\u3002
-     * @param request \u5f53\u524d\u6846\u67b6 HTTP \u8bf7\u6c42
-     * @return \u4f9b\u4e0a\u4e0b\u6587\u548c\u8ba4\u8bc1\u5904\u7406\u94fe\u4f7f\u7528\u7684\u8bf7\u6c42\u4e0a\u4e0b\u6587
+     * 从框架请求提取租户、跟踪标识、认证和路由信息，组装共用上下文。
+     *
+     * @param request 当前框架 HTTP 请求
+     * @return 供上下文和认证处理链使用的请求上下文
      */
     private WebRequestContext createContext(ContainerRequestContext request) {
         return contextFactory.create(new WebRequestData(
@@ -248,8 +271,9 @@ public class Ddd4jQuarkusWebFilter implements ContainerRequestFilter {
     }
 
     /**
-     * \u4ece\u5e95\u5c42 HTTP \u8fde\u63a5\u8bfb\u53d6\u5bf9\u7aef\u5730\u5740\uff0c\u672a\u53d6\u5f97\u8fde\u63a5\u4fe1\u606f\u65f6\u8fd4\u56de\u7a7a\u3002
-     * @return \u6846\u67b6\u62a5\u544a\u7684\u5bf9\u7aef\u5730\u5740
+     * 从底层 HTTP 连接读取对端地址，未取得连接信息时返回空。
+     *
+     * @return 框架报告的对端地址
      */
     private String remoteAddress() {
         if (Objects.isNull(routingContext) || Objects.isNull(routingContext.request().remoteAddress())) {

@@ -10,6 +10,9 @@ import java.util.Objects;
 
 /**
  * 原生线程传播：逐线程保存并恢复 Sa-Token 前任状态。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class NativeContext {
     /**

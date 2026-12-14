@@ -27,6 +27,7 @@ import java.util.Set;
  * <p>演示用最小字段集：用户标识、登录名、显示名、密码（明文演示用）、角色集合、禁用标志。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @NoArgsConstructor

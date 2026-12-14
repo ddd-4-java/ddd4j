@@ -35,6 +35,9 @@ import java.util.function.Consumer;
 
 /**
  * 原生认证请求作用域及本实例资源所有权；观察钩子只读，不参与清理。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 final class NativeAuthLifecycle implements Filter, AutoCloseable {
     /**

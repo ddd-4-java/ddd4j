@@ -20,6 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 显式选择 legacy 后，旧 cron 可使用 Quarkus 的原生 Quartz 调度。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusExplicitCronTest.Profile.class)
@@ -79,6 +82,9 @@ public class QuarkusExplicitCronTest {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Profile implements QuarkusTestProfile {
         /**

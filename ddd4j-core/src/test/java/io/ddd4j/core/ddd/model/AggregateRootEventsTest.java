@@ -37,6 +37,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Extended tests for {@link AggregateRoot} event management and rich methods.
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class AggregateRootEventsTest {
 
@@ -207,6 +208,9 @@ class AggregateRootEventsTest {
 
     /**
      * 供测试验证事件应用和持久化的聚合样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class Order extends AggregateRoot<String> {
         /**
@@ -259,6 +263,9 @@ class AggregateRootEventsTest {
 
     /**
      * 测试专用领域事件，用于控制事件类型和负载。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class TestEvent extends DomainEvent<OrderId> {
 
@@ -290,6 +297,9 @@ class AggregateRootEventsTest {
 
     /**
      * 订单测试聚合的标识类型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderId implements AggregateRootId {
 
@@ -384,6 +394,9 @@ class AggregateRootEventsTest {
 
     /**
      * 测试订单聚合的实体类型标识。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderEntityType implements EntityType {
 
@@ -400,6 +413,9 @@ class AggregateRootEventsTest {
 
     /**
      * 记录仓储操作，供测试核对命令或投影写入。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static class RecordingRepository implements Repository<Order, Serializable> {
         /**

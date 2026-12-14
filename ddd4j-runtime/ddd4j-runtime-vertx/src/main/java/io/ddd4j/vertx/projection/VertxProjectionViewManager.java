@@ -1,7 +1,7 @@
 package io.ddd4j.vertx.projection;
 
-import io.ddd4j.vertx.scheduler.VertxProjectionScheduler;
 import io.ddd4j.core.cqrs.readmodel.*;
+import io.ddd4j.vertx.scheduler.VertxProjectionScheduler;
 import io.vertx.core.Vertx;
 
 import java.util.Collection;
@@ -10,6 +10,9 @@ import java.util.Objects;
 /**
  * 手动生命周期适配器，注册/回滚/状态统一委派 core；stop 后可 restart。
  * triggerOnce 保留同步契约，阻塞存储调用方须使用 runtime.executeBlocking。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class VertxProjectionViewManager implements ViewManager, AutoCloseable {
     /**

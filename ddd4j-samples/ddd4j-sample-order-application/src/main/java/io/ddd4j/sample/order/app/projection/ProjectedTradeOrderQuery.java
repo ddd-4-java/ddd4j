@@ -2,11 +2,20 @@ package io.ddd4j.sample.order.app.projection;
 
 import lombok.Value;
 
-/** 查询已经构建的交易视图。 */
+/**
+ * 查询已经构建的交易视图。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Value
 public class ProjectedTradeOrderQuery {
-    /** \u4e1a\u52a1\u6240\u5c5e\u79df\u6237\u6807\u8bc6\u3002 */
+    /**
+     * 业务所属租户标识。
+     */
     String tenantId;
-    /** \u79df\u6237\u5185\u552f\u4e00\u7684\u4e1a\u52a1\u8ba2\u5355\u53f7\u3002 */
+    /**
+     * 租户内唯一的业务订单号。
+     */
     String orderNo;
 }

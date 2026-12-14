@@ -42,6 +42,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * 通过 <code>mock()</code>、<code>BaseContext.inject()</code>、<code>event.setTopic()</code> 验证 <code>SqsAdapterContract</code> 的运行行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class SqsAdapterContractTest {
 
@@ -249,6 +252,9 @@ class SqsAdapterContractTest {
 
     /**
      * 将 <code>event</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Probe {
         /**

@@ -23,6 +23,9 @@ import java.util.function.BiConsumer;
 
 /**
  * 原生 Dropwizard 认证样例；主入口与可调用入口共用全部 Bundle、资源及 Managed。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class DropwizardSaTokenApplication extends Application<AuthConfiguration> {
     /**
@@ -51,6 +54,8 @@ public final class DropwizardSaTokenApplication extends Application<AuthConfigur
     }
 
     /**
+     * 装配商品服务与 Sa-Token 示例的请求结束回调。
+     *
      * @param catalog   商品交易服务
      * @param completed 请求结束后的只读观测器
      */
@@ -60,6 +65,8 @@ public final class DropwizardSaTokenApplication extends Application<AuthConfigur
     }
 
     /**
+     * 通过宿主框架的启动入口运行示例。
+     *
      * @param args 原生 server/config 参数
      * @throws Exception 启动失败
      */

@@ -213,6 +213,9 @@ class ProjectionHandlerRegistryTest {
 
     /**
      * 可变业务配置替身，用于验证登记快照与执行入口的一致性。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class MutableHandler implements ProjectionHandler {
         /**
@@ -263,6 +266,9 @@ class ProjectionHandlerRegistryTest {
 
     /**
      * 记录型 handler 测试替身（可注入失败）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class RecordingHandler implements ProjectionHandler {
 
@@ -353,6 +359,9 @@ class ProjectionHandlerRegistryTest {
 
     /**
      * 表示订单创建的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCreated extends DomainEvent<StringEntityId> {
 
@@ -366,6 +375,9 @@ class ProjectionHandlerRegistryTest {
 
     /**
      * 表示订单完成付款的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderPaid extends DomainEvent<StringEntityId> {
 
@@ -379,6 +391,9 @@ class ProjectionHandlerRegistryTest {
 
     /**
      * 表示订单已经发运的测试事件。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderShipped extends DomainEvent<StringEntityId> {
 
@@ -392,6 +407,9 @@ class ProjectionHandlerRegistryTest {
 
     /**
      * 供传输、序列化或处理器分发验证的领域事件样本。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     static final class OrderCancelled extends DomainEvent<StringEntityId> {
 

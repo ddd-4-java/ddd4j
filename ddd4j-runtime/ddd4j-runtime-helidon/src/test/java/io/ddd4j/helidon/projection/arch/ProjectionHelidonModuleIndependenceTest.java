@@ -26,7 +26,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * ddd4j-data-projection-helidon 模块独立性自检：Helidon SE 投影调度适配器的依赖面锁定。
  *
  * <p>本模块是 ViewScheduler / ViewManager SPI 在 Helidon SE 运行时的装配适配器，
- * 允许依赖 Helidon SE 全家桶（helidon-common-service-loader）与 Javax API
+ * 允许依赖 Helidon SE 全家桶（helidon-common-service-loader）与 Jakarta API
  * （javax.inject / javax.annotation），但不得：
  * <ul>
  *   <li>引入 Spring（Spring 系运行时适配归 ddd4j-data-projection-spring）</li>
@@ -45,8 +45,8 @@ class ProjectionHelidonModuleIndependenceTest {
 
     /**
      * Helidon SE 投影调度适配器依赖允许清单：仅 JDK（java..）、io.ddd4j 家族模块
-     * （投影契约来自 ddd4j-core/ddd4j-data-projection）、Javax API
-     * （javax..，@Singleton/@Inject 注入刻板——Helidon SE 核心即用 javax.inject
+     * （投影契约来自 ddd4j-core/ddd4j-data-projection）、Jakarta API
+     * （jakarta..，@Singleton/@Inject 注入刻板——Helidon SE 核心即用 javax.inject
      * 而非 CDI）与 Helidon 全家桶（io.helidon..，HelidonServiceLoader 收集）。
      */
     @ArchTest

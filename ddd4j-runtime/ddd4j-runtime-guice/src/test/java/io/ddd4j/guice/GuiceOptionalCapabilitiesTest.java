@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证显式日志装配及没有 WebMVC/Servlet 的真实 JVM 日志调用。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j(topic = "io.ddd4j.acceptance")
 class GuiceOptionalCapabilitiesTest {
@@ -217,6 +220,9 @@ class GuiceOptionalCapabilitiesTest {
 
     /**
      * 独立进程入口，先证实缺少 HTTP 类型，再执行 Guice 默认日志和扩展回调。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Slf4j(topic = "io.ddd4j.acceptance")
     public static class LoggingProbe {
@@ -289,6 +295,9 @@ class GuiceOptionalCapabilitiesTest {
 
     /**
      * 日志目标方法。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Endpoint {
         /**

@@ -19,11 +19,10 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 通知（@）配置。
- *
- * <p>传入机器人消息体时使用，控制消息是否 @ 一些用户或 @ 全体。
+ * 配置机器人通知需要提醒的手机号或全体成员。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 public class At {
@@ -39,7 +38,8 @@ public class At {
 
     /**
      * 创建一个空 @（不 @ 任何用户）。
-     * @return 返回的 At 结果
+     *
+     * @return 空通知配置
      */
     public static At none() {
         return new At();
@@ -47,7 +47,8 @@ public class At {
 
     /**
      * 创建一个 @ 全体。
-     * @return 返回的 At 结果
+     *
+     * @return 全体通知配置
      */
     public static At all() {
         At at = new At();
@@ -58,8 +59,8 @@ public class At {
     /**
      * 创建一个针对指定手机号列表的 @。
      *
-     * @return 对应的At
      * @param mobiles 手机号列表
+     * @return 针对手机号列表的通知配置
      */
     public static At ofMobiles(List<String> mobiles) {
         At at = new At();

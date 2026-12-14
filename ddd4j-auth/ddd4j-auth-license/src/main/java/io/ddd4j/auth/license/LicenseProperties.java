@@ -17,17 +17,21 @@ package io.ddd4j.auth.license;
 
 import lombok.Data;
 
-// @ConfigurationProperties(prefix = LicenseProperties.PREFIX)
 /**
- * \u8bb8\u53ef\u8bc1\u914d\u7f6e\u5c5e\u6027\u3002
+ * 许可证配置属性。
  *
- *  <p>\u627f\u8f7d\u8bc1\u4e66 subject\u3001\u516c\u94a5\u522b\u79f0\u3001\u5bc6\u94a5\u5e93\u5bc6\u7801\u3001\u8bc1\u4e66\u751f\u6210\u8def\u5f84\u4e0e\u7b7e\u540d\u7b97\u6cd5\u7b49\u8bb8\u53ef\u8bc1\u6821\u9a8c\u6240\u9700\u914d\u7f6e\u9879\u3002
+ * <p>承载证书 subject、公钥别称、密钥库密码、证书生成路径与签名算法等许可证校验所需配置项。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
+// @ConfigurationProperties(prefix = LicenseProperties.PREFIX)
 @Data
 public class LicenseProperties {
 
-    /** \u8bb8\u53ef\u8bc1\u914d\u7f6e\u5c5e\u6027\u524d\u7f00\u3002 */
+    /**
+     * 许可证配置属性前缀。
+     */
     public static final String PREFIX = "license";
 
     /**

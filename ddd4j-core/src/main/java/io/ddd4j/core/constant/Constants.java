@@ -21,6 +21,7 @@ package io.ddd4j.core.constant;
  * 以及业务日志 Marker 名称等全局常量。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class Constants {
 

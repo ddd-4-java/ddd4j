@@ -39,23 +39,36 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 启动真实 Redis 容器，验证缓存 SPI 的 put/get/invalidate/expire 行为。
  *
  * <p>需要本地 Docker 可用；无 Docker 环境时 Testcontainers 会自动跳过。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Testcontainers(disabledWithoutDocker = true)
 class LettuceCacheRedisTest {
 
-    /** \u4e3a\u5f53\u524d\u96c6\u6210\u6d4b\u8bd5\u63d0\u4f9b\u72ec\u7acb Redis \u670d\u52a1\u7684\u5bb9\u5668\u3002 */
+    /**
+     * 为当前集成测试提供独立 Redis 服务的容器。
+     */
     @Container
     private static final RedisContainer REDIS = new RedisContainer(
             DockerImageName.parse("redis:7.2-alpine"));
 
-    /** \u6307\u5411\u6d4b\u8bd5 Redis \u5bb9\u5668\u7684 Lettuce \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 指向测试 Redis 容器的 Lettuce 客户端。
+     */
     private static RedisClient redisClient;
-    /** \u4f9b\u6d4b\u8bd5\u547d\u4ee4\u590d\u7528\u7684 Redis \u8fde\u63a5\u3002 */
+    /**
+     * 供测试命令复用的 Redis 连接。
+     */
     private static StatefulRedisConnection<String, String> connection;
-    /** \u6d4b\u8bd5\u9a71\u52a8\u53d1\u9001\u6216\u8bb0\u5f55\u7684\u5199\u5165\u547d\u4ee4\u3002 */
+    /**
+     * 测试驱动发送或记录的写入命令。
+     */
     private static RedisCommands<String, String> commands;
 
-    /** \u8fde\u63a5\u6d4b\u8bd5\u5bb9\u5668\u5e76\u83b7\u53d6\u7528\u4e8e\u9a8c\u8bc1\u7f13\u5b58\u503c\u548c\u8fc7\u671f\u65f6\u95f4\u7684\u540c\u6b65\u547d\u4ee4\u63a5\u53e3\u3002 */
+    /**
+     * 连接测试容器并获取用于验证缓存值和过期时间的同步命令接口。
+     */
     @BeforeAll
     static void setUp() {
         redisClient = RedisClient.create(REDIS.getRedisURI());
@@ -63,7 +76,9 @@ class LettuceCacheRedisTest {
         commands = connection.sync();
     }
 
-    /** \u5148\u5173\u95ed\u6d4b\u8bd5 Redis \u8fde\u63a5\uff0c\u518d\u5173\u95ed Lettuce \u5ba2\u6237\u7aef\u3002 */
+    /**
+     * 先关闭测试 Redis 连接，再关闭 Lettuce 客户端。
+     */
     @AfterAll
     static void tearDown() {
         if (Objects.nonNull(connection)) {
@@ -75,16 +90,19 @@ class LettuceCacheRedisTest {
     }
 
     /**
-     * \u8fde\u63a5\u5f53\u524d\u6d4b\u8bd5 Redis \u5e76\u5efa\u7acb\u6709\u6548\u671f\u4e3a 300 \u79d2\u7684\u7f13\u5b58\u3002
-     * @param name \u7f13\u5b58\u547d\u540d\u7a7a\u95f4
-     * @return \u53ef\u5e8f\u5217\u5316\u7528\u6237\u6d4b\u8bd5\u5bf9\u8c61\u7684 Lettuce \u7f13\u5b58
+     * 连接当前测试 Redis 并建立有效期为 300 秒的缓存。
+     *
+     * @param name 缓存命名空间
+     * @return 可序列化用户测试对象的 Lettuce 缓存
      */
     private LettuceCache<User> newCache(String name) {
         CacheConfig config = CacheConfig.builder(name).expireAfterWriteSeconds(300).build();
         return new LettuceCache<>(commands, config, User.class);
     }
 
-    /** put/getIfPresent \u5f80\u8fd4\uff1a\u503c\u7ecf JSON \u5e8f\u5217\u5316\u540e\u53ef\u5b8c\u6574\u8bfb\u56de\u3002 */
+    /**
+     * put/getIfPresent 往返：值经 JSON 序列化后可完整读回。
+     */
     @Test
     @DisplayName("put/getIfPresent 往返：值经 JSON 序列化后可完整读回")
     void putAndGetRoundTrip() {
@@ -99,7 +117,9 @@ class LettuceCacheRedisTest {
         assertThat(cached.name).isEqualTo("wander");
     }
 
-    /** \u5199\u5165\u540e\u5e26 TTL\uff1a\u952e\u5177\u5907\u8fc7\u671f\u65f6\u95f4\u3002 */
+    /**
+     * 写入后带 TTL：键具备过期时间。
+     */
     @Test
     @DisplayName("写入后带 TTL：键具备过期时间")
     void putAppliesTtl() {
@@ -110,7 +130,9 @@ class LettuceCacheRedisTest {
         assertThat(ttl).isNotNull().isGreaterThan(0L).isLessThanOrEqualTo(300L);
     }
 
-    /** invalidate\uff1a\u5220\u9664\u540e\u8bfb\u53d6\u8fd4\u56de null\u3002 */
+    /**
+     * invalidate：删除后读取返回 null。
+     */
     @Test
     @DisplayName("invalidate：删除后读取返回 null")
     void invalidateRemovesValue() {
@@ -123,7 +145,9 @@ class LettuceCacheRedisTest {
         assertThat(cache.getIfPresent("k2")).isNull();
     }
 
-    /** \u952e\u547d\u540d\u7a7a\u95f4\uff1a\u4e0d\u540c\u7f13\u5b58\u540d\u4e92\u4e0d\u5e72\u6270\u3002 */
+    /**
+     * 键命名空间：不同缓存名互不干扰。
+     */
     @Test
     @DisplayName("键命名空间：不同缓存名互不干扰")
     void keyPrefixIsolatesCaches() {
@@ -138,21 +162,31 @@ class LettuceCacheRedisTest {
 
     /**
      * 测试值对象（Jackson 需要公共字段或 getter/setter）。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class User {
-        /** \u7528\u4e8e\u6821\u9a8c JSON \u5f80\u8fd4\u7684\u7528\u6237\u6807\u8bc6\u3002 */
+        /**
+         * 用于校验 JSON 往返的用户标识。
+         */
         public Long id;
-        /** \u7528\u4e8e\u6821\u9a8c JSON \u5f80\u8fd4\u7684\u7528\u6237\u540d\u79f0\u3002 */
+        /**
+         * 用于校验 JSON 往返的用户名称。
+         */
         public String name;
 
-        /** \u521b\u5efa\u5b57\u6bb5\u4f7f\u7528\u9ed8\u8ba4\u521d\u59cb\u503c\u7684 <code>User</code> \u6d4b\u8bd5\u5bf9\u8c61\u3002 */
+        /**
+         * 创建字段使用默认初始值的 <code>User</code> 测试对象。
+         */
         public User() {
         }
 
         /**
-         * \u6784\u9020\u5e8f\u5217\u5316\u5f80\u8fd4\u6240\u7528\u7684\u7528\u6237\u6837\u672c\u3002
-         * @param id \u6837\u672c\u7528\u6237\u6807\u8bc6
-         * @param name \u6837\u672c\u7528\u6237\u540d\u79f0
+         * 构造序列化往返所用的用户样本。
+         *
+         * @param id   样本用户标识
+         * @param name 样本用户名称
          */
         public User(Long id, String name) {
             this.id = id;

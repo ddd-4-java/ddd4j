@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 package io.ddd4j.guice.repository;
+
 import io.ddd4j.core.cqrs.readmodel.ProjectionPosition;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证 <code>GuiceInMemoryProjectionPositionRepository</code> 在<code>findAll</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class GuiceInMemoryProjectionPositionRepositoryTest {
 

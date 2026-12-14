@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 使用原生 Shiro 凭据匹配和 Servlet 会话的登录/退出入口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @RestController
 public class AuthenticationController {
@@ -22,12 +25,16 @@ public class AuthenticationController {
      */
     private final SubjectProvider subjects;
     /**
+     * 绑定当前示例使用的认证组件。
+     *
      * @param subjects 外部 Boot 装配的 Shiro 主体适配器
      */
     public AuthenticationController(SubjectProvider subjects) {
         this.subjects = subjects;
     }
     /**
+     * 校验演示凭证并建立原生会话。
+     *
      * @param username 演示账号
      * @param password 演示密码
      * @return 原生 Servlet 会话 ID
@@ -43,6 +50,8 @@ public class AuthenticationController {
         return subject.getSession().getId().toString();
     }
     /**
+     * 查询本次请求已认证的主体。
+     *
      * @return 当前已认证主体标识
      */
     @RawResponse
@@ -51,6 +60,8 @@ public class AuthenticationController {
         return subjects.getSubject().getLoginIdAsString();
     }
     /**
+     * 注销当前登录会话。
+     *
      * @return 注销结果
      */
     @RawResponse

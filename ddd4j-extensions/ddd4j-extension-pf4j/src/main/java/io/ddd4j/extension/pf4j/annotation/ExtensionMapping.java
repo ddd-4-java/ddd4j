@@ -18,6 +18,9 @@ import java.lang.annotation.*;
 
 /**
  * 扩展点注解：用于标注某个功能扩展点的信息
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
@@ -25,16 +28,32 @@ import java.lang.annotation.*;
 @Inherited
 public @interface ExtensionMapping {
 
-    /** @return \u6269\u5c55\u70b9\u6807\u8bc6 */
+    /**
+     * 获取扩展点标识。
+     *
+     * @return 扩展点标识
+     */
     public String id() default "";
 
-    /** @return \u6269\u5c55\u70b9\u6807\u9898 */
+    /**
+     * 获取扩展点标题。
+     *
+     * @return 扩展点标题
+     */
     public String title() default "";
 
-    /** @return \u6269\u5c55\u70b9\u7248\u672c */
+    /**
+     * 获取扩展点版本。
+     *
+     * @return 扩展点版本
+     */
     public String ver() default "1.0.0";
 
-    /** @return \u6269\u5c55\u70b9\u63cf\u8ff0 */
+    /**
+     * 获取扩展点描述。
+     *
+     * @return 扩展点描述
+     */
     public String desc() default "";
 
 }

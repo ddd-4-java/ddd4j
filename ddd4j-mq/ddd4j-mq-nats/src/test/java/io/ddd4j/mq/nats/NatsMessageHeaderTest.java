@@ -22,10 +22,17 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** \u9a8c\u8bc1 <code>NatsMessageHeader</code> \u5728 <code>shouldWriteStableHeaderAndPreferIt</code> \u7b49\u573a\u666f\u4e2d\u7684\u884c\u4e3a\u3002 */
+/**
+ * 验证 <code>NatsMessageHeader</code> 在 <code>shouldWriteStableHeaderAndPreferIt</code> 等场景中的行为。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 class NatsMessageHeaderTest {
 
-    /** \u9a8c\u8bc1<code>headers.getFirst(MessageHeaders.HEADER_MESSAGE_ID)</code> \u7b49\u4e8e <code>"stable-id"</code>\uff0c<code>headers.getFirst(MQDeliveryHeaders.CORRELATION_ID)</code> \u7b49\u4e8e <code>"correlation-1"</code>\uff0c<code>NatsMQClient.messageId(legacyHeaders)</code> \u7b49\u4e8e <code>"legacy-id"</code>\u3002 */
+    /**
+     * 验证<code>headers.getFirst(MessageHeaders.HEADER_MESSAGE_ID)</code> 等于 <code>"stable-id"</code>，<code>headers.getFirst(MQDeliveryHeaders.CORRELATION_ID)</code> 等于 <code>"correlation-1"</code>，<code>NatsMQClient.messageId(legacyHeaders)</code> 等于 <code>"legacy-id"</code>。
+     */
     @Test
     void shouldWriteStableHeaderAndPreferItWhenReading() {
         MQEvent event = new MQEvent();

@@ -26,25 +26,38 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** \u9a8c\u8bc1 <code>Ddd4jDropwizardWebBundle</code> \u5728<code>constructor</code>\u3001<code>run</code>\u7b49\u64cd\u4f5c\u4e2d\u7684\u884c\u4e3a\u5951\u7ea6\u3002 */
+/**
+ * 验证 <code>Ddd4jDropwizardWebBundle</code> 在<code>constructor</code>、<code>run</code>等操作中的行为契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @ExtendWith(MockitoExtension.class)
 class Ddd4jDropwizardWebBundleTest {
 
-    /** \u7528\u4e8e\u9694\u79bb <code>Environment</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>Environment</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private Environment environment;
 
-    /** \u7528\u4e8e\u9694\u79bb <code>JerseyEnvironment</code> \u8c03\u7528\u5e76\u8bb0\u5f55\u4ea4\u4e92\u7684\u6d4b\u8bd5\u66ff\u8eab\u3002 */
+    /**
+     * 用于隔离 <code>JerseyEnvironment</code> 调用并记录交互的测试替身。
+     */
     @Mock
     private JerseyEnvironment jersey;
 
-    /** \u9a8c\u8bc1\u88ab\u6d4b\u8c03\u7528 \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证被测调用 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void constructorRejectsNullResolver() {
         assertThrows(NullPointerException.class, () -> new Ddd4jDropwizardWebBundle<>(null));
     }
 
-    /** \u9a8c\u8bc1<code>bundle</code>\u975e\u7a7a\u3002 */
+    /**
+     * 验证<code>bundle</code>非空。
+     */
     @Test
     void defaultConstructorBuildsDefaultConfiguration() {
         Ddd4jDropwizardWebBundle<TestConfiguration> bundle = new Ddd4jDropwizardWebBundle<>();
@@ -52,7 +65,9 @@ class Ddd4jDropwizardWebBundleTest {
         assertDoesNotThrow(() -> bundle.initialize(null));
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>environment.jersey()</code>\u3001<code>bundle.run()</code>\u3001<code>atLeastOnce()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>environment.jersey()</code>、<code>bundle.run()</code>、<code>atLeastOnce()</code>，验证该场景。
+     */
     @Test
     void runRegistersFiltersAndExceptionMappers() {
         when(environment.jersey()).thenReturn(jersey);
@@ -65,7 +80,9 @@ class Ddd4jDropwizardWebBundleTest {
         verify(jersey, atLeastOnce()).register(any(Ddd4jDropwizardExceptionMapper.class));
     }
 
-    /** \u9a8c\u8bc1<code>bundle.run(new TestConfiguration(), environment)</code> \u629b\u51fa <code>NullPointerException.class</code>\u3002 */
+    /**
+     * 验证<code>bundle.run(new TestConfiguration(), environment)</code> 抛出 <code>NullPointerException.class</code>。
+     */
     @Test
     void runRejectsNullWebConfiguration() {
         Ddd4jDropwizardWebBundle<TestConfiguration> bundle =
@@ -74,7 +91,9 @@ class Ddd4jDropwizardWebBundleTest {
         assertThrows(NullPointerException.class, () -> bundle.run(new TestConfiguration(), environment));
     }
 
-    /** \u5728\u6d4b\u8bd5\u6846\u67b6\u4e2d\u6267\u884c <code>environment.jersey()</code>\u3001<code>webConfiguration.setTrustForwardedHeaders()</code>\u3001<code>bundle.run()</code>\uff0c\u9a8c\u8bc1\u8be5\u573a\u666f\u3002 */
+    /**
+     * 在测试框架中执行 <code>environment.jersey()</code>、<code>webConfiguration.setTrustForwardedHeaders()</code>、<code>bundle.run()</code>，验证该场景。
+     */
     @Test
     void runUsesCustomResolver() {
         when(environment.jersey()).thenReturn(jersey);
@@ -90,7 +109,12 @@ class Ddd4jDropwizardWebBundleTest {
         verify(jersey, atLeastOnce()).register(any(Ddd4jDropwizardRequestFilter.class));
     }
 
-    /** \u63d0\u4f9b\u8fd0\u884c HTTP \u5408\u540c\u6d4b\u8bd5\u6240\u9700\u7684\u914d\u7f6e\u3002 */
+    /**
+     * 提供运行 HTTP 合同测试所需的配置。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
     private static final class TestConfiguration extends Configuration {
     }
 }

@@ -20,7 +20,7 @@ import com.lmax.disruptor.*;
  * LMAX Disruptor 等待策略枚举。
  *
  * <p>每个枚举值封装对应的 {@link WaitStrategy} 实例（按需 new，单例复用 OK），同时作为
- * {@code io.ddd4j.mq.disruptor.DisruptorMQProperties} 的 {@code waitStrategy} 字段类型，
+ * {@code DisruptorMQProperties.waitStrategy} 字段类型，
  * Spring Boot 配置反序列化时按枚举名（{@code blocking} / {@code yielding} / {@code busyspin} / {@code sleeping}）匹配。
  *
  * <p>各策略特性：
@@ -32,6 +32,7 @@ import com.lmax.disruptor.*;
  * </ul>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public enum WaitStrategys {
 
@@ -74,7 +75,8 @@ public enum WaitStrategys {
 
     /**
      * 获取对应的 {@link WaitStrategy} 实例。
-     * @return 返回的 WaitStrategy 结果
+     *
+     * @return 对应的等待策略实例
      */
     public abstract WaitStrategy instance();
 }

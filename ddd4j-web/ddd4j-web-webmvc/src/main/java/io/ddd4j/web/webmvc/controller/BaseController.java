@@ -36,6 +36,7 @@ import org.springframework.util.StringValueResolver;
  * 业务 Controller 应继承此类以获得统一的基础能力。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @ApiResponses({
         @ApiResponse(responseCode = "400", description = "参数类型不匹配或格式不正确", content = @Content(schema = @Schema(implementation = R.class))),
@@ -80,9 +81,10 @@ public class BaseController implements ApplicationEventPublisherAware, Applicati
     private ApplicationContext context;
 
     /**
-     * \u521b\u5efa BaseController \u5b9e\u4f8b\u3002
-     * @param messageSource \u6d88\u606f\u6e90
-     * @param beanMapper Bean \u6620\u5c04\u5668
+     * 创建 BaseController 实例。
+     *
+     * @param messageSource 消息源
+     * @param beanMapper    Bean 映射器
      */
     public BaseController(NestedMessageSource messageSource, Mapper beanMapper) {
         this.messageSource = messageSource;
@@ -94,8 +96,9 @@ public class BaseController implements ApplicationEventPublisherAware, Applicati
      */
     /**
      * 统一处理异常，并抛出异常事件方便进行统一的日志实现
-     * @param source 来源
-     * @param ex 异常对象
+     *
+     * @param source 源对象
+     * @param ex     捕获的异常
      */
 
     protected void logException(Object source, Exception ex) {
@@ -122,42 +125,46 @@ public class BaseController implements ApplicationEventPublisherAware, Applicati
     }
 
     /**
-     * \u521b\u5efa\u6210\u529f\u54cd\u5e94\u3002
-     * @param <T> \u8fd4\u56de\u6216\u8bf7\u6c42\u7684\u7c7b\u578b
-     * @param key \u6d88\u606f\u952e
-     * @param args \u6d88\u606f\u53c2\u6570
-     * @return \u6210\u529f\u54cd\u5e94
+     * 创建成功响应。
+     *
+     * @param <T>  返回或请求的类型
+     * @param key  消息键
+     * @param args 消息参数
+     * @return 成功响应
      */
     protected <T> R<T> success(String key, Object... args) {
         return R.ok(getMessage(key, args), null);
     }
 
     /**
-     * \u521b\u5efa\u5931\u8d25\u54cd\u5e94\u3002
-     * @param <T> \u8fd4\u56de\u6216\u8bf7\u6c42\u7684\u7c7b\u578b
-     * @param key \u6d88\u606f\u952e
-     * @param args \u6d88\u606f\u53c2\u6570
-     * @return \u5931\u8d25\u54cd\u5e94
+     * 创建失败响应。
+     *
+     * @param <T>  返回或请求的类型
+     * @param key  消息键
+     * @param args 消息参数
+     * @return 失败响应
      */
     protected <T> R<T> fail(String key, Object... args) {
         return R.fail(getMessage(key, args));
     }
 
     /**
-     * \u521b\u5efa\u9519\u8bef\u54cd\u5e94\u3002
-     * @param <T> \u8fd4\u56de\u6216\u8bf7\u6c42\u7684\u7c7b\u578b
-     * @param key \u6d88\u606f\u952e
-     * @param args \u6d88\u606f\u53c2\u6570
-     * @return \u9519\u8bef\u54cd\u5e94
+     * 创建错误响应。
+     *
+     * @param <T>  返回或请求的类型
+     * @param key  消息键
+     * @param args 消息参数
+     * @return 错误响应
      */
     protected <T> R<T> error(String key, Object... args) {
         return R.of(ApiCode.SERVER_ERROR.getCode(), getMessage(key, args));
     }
 
     /**
-     * \u4fdd\u5b58 Spring \u63d0\u4f9b\u7684\u5bb9\u5668\u4e0a\u4e0b\u6587\u4f9b\u63a7\u5236\u5668\u67e5\u8be2\u7ec4\u4ef6\u3002
-     * @param applicationContext Spring \u5bb9\u5668\u63d0\u4f9b\u7684\u5e94\u7528\u4e0a\u4e0b\u6587
-     * @throws BeansException \u5f53\u524d\u6846\u67b6\u8bf7\u6c42\u5904\u7406\u3001\u6d88\u606f\u8bfb\u5199\u6216\u53c2\u6570\u8f6c\u6362\u5931\u8d25
+     * 保存 Spring 提供的容器上下文供控制器查询组件。
+     *
+     * @param applicationContext Spring 容器提供的应用上下文
+     * @throws BeansException 当前框架请求处理、消息读写或参数转换失败
      */
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
@@ -165,8 +172,9 @@ public class BaseController implements ApplicationEventPublisherAware, Applicati
     }
 
     /**
-     * \u8bbe\u7f6e\u5e94\u7528\u4e8b\u4ef6\u53d1\u5e03\u5668\u3002
-     * @param applicationEventPublisher \u8981\u5199\u5165\u7684\u503c
+     * 设置应用事件发布器。
+     *
+     * @param applicationEventPublisher 要写入的值
      */
     @Override
     public void setApplicationEventPublisher(ApplicationEventPublisher applicationEventPublisher) {
@@ -174,8 +182,9 @@ public class BaseController implements ApplicationEventPublisherAware, Applicati
     }
 
     /**
-     * \u8bbe\u7f6e\u5d4c\u5165\u5f0f\u503c\u89e3\u6790\u5668\u3002
-     * @param resolver \u8981\u5199\u5165\u7684\u503c
+     * 设置嵌入式值解析器。
+     *
+     * @param resolver 要写入的值
      */
     @Override
     public void setEmbeddedValueResolver(StringValueResolver resolver) {

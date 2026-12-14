@@ -24,19 +24,26 @@ import java.util.Optional;
 
 /**
  * 在具体 Web 框架之外统一执行访问策略与 Subject 认证。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebRequestLifecycle {
 
-    /** \u89e3\u6790\u5e76\u9a8c\u8bc1\u5f53\u524d\u8bf7\u6c42\u4e3b\u4f53\u7684\u8ba4\u8bc1\u7ec4\u4ef6\u3002 */
+    /**
+     * 解析并验证当前请求主体的认证组件。
+     */
     private final BearerSubjectAuthenticator authenticator;
-    /** \u9009\u62e9\u4e0d\u540c\u8bf7\u6c42\u8def\u5f84\u9274\u6743\u6a21\u5f0f\u7684\u8bbf\u95ee\u7b56\u7565\u3002 */
+    /**
+     * 选择不同请求路径鉴权模式的访问策略。
+     */
     private final WebAccessPolicy accessPolicy;
 
     /**
      * 创建请求认证生命周期。
      *
      * @param authenticator Bearer 主体认证器
-     * @param accessPolicy 访问策略
+     * @param accessPolicy  访问策略
      */
     public WebRequestLifecycle(BearerSubjectAuthenticator authenticator, WebAccessPolicy accessPolicy) {
         this.authenticator = Objects.requireNonNull(authenticator, "authenticator must not be null");

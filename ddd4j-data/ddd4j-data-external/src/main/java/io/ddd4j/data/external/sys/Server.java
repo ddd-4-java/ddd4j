@@ -35,12 +35,15 @@ import java.util.Properties;
  * 服务器相关信息
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Data
 @Slf4j
 public class Server {
 
-    /** \u91c7\u96c6 CPU \u4f7f\u7528\u7387\u65f6\u4e24\u6b21\u6837\u672c\u4e4b\u95f4\u7684\u7b49\u5f85\u79d2\u6570\u3002 */
+    /**
+     * 采集 CPU 使用率时两次样本之间的等待秒数。
+     */
     private static final int OSHI_WAIT_SECOND = 1000;
 
     /**
@@ -69,8 +72,9 @@ public class Server {
     private List<SysFile> sysFiles = new LinkedList<>();
 
     /**
-     * \u6f14\u793a\u670d\u52a1\u5668\u8fd0\u884c\u72b6\u6001\u91c7\u96c6\u3002
-     * @param args \u547d\u4ee4\u884c\u53c2\u6570
+     * 演示服务器运行状态采集。
+     *
+     * @param args 命令行参数
      */
     public static void main(String[] args) {
         Server server = new Server();
@@ -78,7 +82,9 @@ public class Server {
         log.info("{}", server);
     }
 
-    /** \u91c7\u96c6 CPU\u3001\u5185\u5b58\u3001JVM\u3001\u7cfb\u7edf\u548c\u78c1\u76d8\u4fe1\u606f\u3002 */
+    /**
+     * 采集 CPU、内存、JVM、系统和磁盘信息。
+     */
     public void setValueTo() {
         SystemInfo systemInfo = new SystemInfo();
         HardwareAbstractionLayer hal = systemInfo.getHardware();
@@ -95,9 +101,9 @@ public class Server {
     }
 
     /**
-     * \u8bbe\u7f6eCPU\u4fe1\u606f
+     * 设置CPU信息
      *
-     * @param processor \u63d0\u4f9b\u5904\u7406\u5668\u4fe1\u606f\u7684\u7cfb\u7edf\u63a2\u9488
+     * @param processor 提供处理器信息的系统探针
      */
     private void setCpuInfo(CentralProcessor processor) {
         // CPU信息
@@ -122,9 +128,9 @@ public class Server {
     }
 
     /**
-     * \u8bbe\u7f6e\u5185\u5b58\u4fe1\u606f
+     * 设置内存信息
      *
-     * @param memory \u63d0\u4f9b\u5185\u5b58\u4fe1\u606f\u7684\u7cfb\u7edf\u63a2\u9488
+     * @param memory 提供内存信息的系统探针
      */
     private void setMemInfo(GlobalMemory memory) {
         mem.setTotal(memory.getTotal());
@@ -157,9 +163,9 @@ public class Server {
     }
 
     /**
-     * \u8bbe\u7f6e\u78c1\u76d8\u4fe1\u606f
+     * 设置磁盘信息
      *
-     * @param os \u63d0\u4f9b\u6587\u4ef6\u7cfb\u7edf\u4fe1\u606f\u7684\u64cd\u4f5c\u7cfb\u7edf\u63a2\u9488
+     * @param os 提供文件系统信息的操作系统探针
      */
     private void setSysFiles(OperatingSystem os) {
         FileSystem fileSystem = os.getFileSystem();

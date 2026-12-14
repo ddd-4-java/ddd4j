@@ -16,6 +16,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 使用原配置表达式真实触发旧业务钩子，并检查关闭后不再调度。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @QuarkusTest
 @TestProfile(QuarkusLegacyCronExecutionTest.Profile.class)
@@ -37,7 +40,7 @@ class QuarkusLegacyCronExecutionTest {
     QuarkusJpaViewManager manager;
 
     /**
-     * 验证<code>service.get().awaitCall()</code>为真，<code>service.get().calls()</code> 大于 <code>before</code>，<code>service.get().calls()</code> 等于 <code>stopped</code>。
+     * 验证<code>service.awaitCall()</code>为真，<code>service.calls()</code> 大于 <code>before</code>，<code>service.calls()</code> 等于 <code>stopped</code>。
      *
      * @throws Exception 等待并发操作时失败
      */
@@ -60,6 +63,9 @@ class QuarkusLegacyCronExecutionTest {
 
     /**
      * 实现 <code>QuarkusTestProfile</code>，供测试调用 <code>getConfigOverrides()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public static class Profile implements QuarkusTestProfile {
         /**

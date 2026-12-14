@@ -18,6 +18,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 单个 validation 模块中执行数据权限与 Easy4j 文件约束。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 class DataPermissionValidationIntegrationTest {
     /**
@@ -85,6 +88,9 @@ class DataPermissionValidationIntegrationTest {
 
     /**
      * 将 <code>orderId</code>、<code>file</code> 等状态一起传入当前测试，供调用或结果断言使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     private static final class Request {
         /**

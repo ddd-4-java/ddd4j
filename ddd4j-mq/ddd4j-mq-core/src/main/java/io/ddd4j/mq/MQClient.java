@@ -69,6 +69,8 @@ public interface MQClient extends AutoCloseable {
     String MQ_STORER = MQEvent.MQ_EVENT_PUBLISHER + ".storer";
 
     /**
+     * 获取 MQ 实现标识。
+     *
      * @return MQ 实现标识（如 {@code "kafka"} / {@code "rocket"} / {@code "rabbit"} / {@code "redis"} / {@code "redisStream"}）
      */
     String impl();
@@ -584,6 +586,9 @@ public interface MQClient extends AutoCloseable {
      * <p>TENANT：按 event.tenantId（同租户顺序）。
      * <p>TAG_TENANT：按 tag+tenant 复合 key（推荐，最常用）。
      * <p>CUSTOM：业务子类覆写 {@link #partitionKey(MQEvent)}，本枚举不适用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     enum PartitionKeyStrategy {
         /**
@@ -667,7 +672,7 @@ public interface MQClient extends AutoCloseable {
         }
 
         /**
-         * \u7b80\u5355\u8f6c\u4e49\u5355\u5f15\u53f7\uff08\u9632\u6b62 tags \u5185\u542b\u5355\u5f15\u53f7\u7834\u574f selector \u89e3\u6790\uff09\u3002
+         * 简单转义单引号（防止 tags 内含单引号破坏 selector 解析）。
          *
          * @param s 传入此操作的 <code>String</code> 类型 <code>s</code>
          * @return 返回表达式 <code>s.replace("'", "''")</code>
@@ -677,7 +682,7 @@ public interface MQClient extends AutoCloseable {
         }
 
         /**
-         * \u53cd\u5c04\u8c03\u7528\u5f02\u5e38\u89e3\u5305\uff08\u5bf9\u9f50 base-mq\uff09\u3002
+         * 反射调用异常解包（对齐 base-mq）。
          *
          * @param ex 传入此操作的 <code>Exception</code> 类型 <code>ex</code>
          * @return 按条件返回 <code>cause.getCause()</code>、<code>Objects.nonNull(cause) ? cause : ex</code>
@@ -693,6 +698,9 @@ public interface MQClient extends AutoCloseable {
 
     /**
      * 兼容 {@link #logger()} 的共享 SLF4J 日志持有器。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     @Slf4j(topic = "### DDD4J-MQ ###")
     final class LogHolder {

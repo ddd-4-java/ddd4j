@@ -29,27 +29,39 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 由 ddd4j-MQ 的 consume 流程根据执行结果决定 ack/nack/requeue。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Slf4j
 public final class TdmqAcknowledgment implements Acknowledgment {
 
-    /** \u6d88\u606f\u6807\u8bc6\u3002 */
+    /**
+     * 消息标识。
+     */
     private final String messageId;
-    /** \u7528\u4e8e\u5173\u8054\u540c\u4e00\u6b21\u64cd\u4f5c\u4ea7\u751f\u7684\u4e8b\u4ef6\u6216\u6d88\u606f\u7684\u6807\u8bc6\u3002 */
+    /**
+     * 用于关联同一次操作产生的事件或消息的标识。
+     */
     private final String correlationId;
-    /** \u7528\u4e8e\u5e95\u5c42\u4ee3\u7406\u786e\u8ba4\u6d88\u606f\u7684\u6295\u9012\u6807\u8bb0\u3002 */
+    /**
+     * 用于底层代理确认消息的投递标记。
+     */
     private final long deliveryTag;
-    /** \u539f\u751f\u4ee3\u7406\u66b4\u9732\u7684\u6295\u9012\u786e\u8ba4\u56de\u8c03\u3002 */
+    /**
+     * 原生代理暴露的投递确认回调。
+     */
     private final java.util.function.Consumer<Boolean> ackCallback;
-    /** \u8bb0\u5f55\u5df2\u786e\u8ba4\u6d88\u606f\u7684\u72b6\u6001\u6216\u7ed3\u679c\u3002 */
+    /**
+     * 记录已确认消息的状态或结果。
+     */
     private final AtomicBoolean acknowledged = new AtomicBoolean(false);
 
     /**
-     * \u521b\u5efa TDMQ \u6d88\u606f\u786e\u8ba4\u53e5\u67c4\u3002
-     * @param messageId \u6d88\u606f\u6807\u8bc6
-     * @param correlationId \u5173\u8054\u6807\u8bc6
-     * @param deliveryTag \u6295\u9012\u6807\u7b7e
-     * @param ackCallback \u786e\u8ba4\u7ed3\u679c\u56de\u8c03
+     * 创建 TDMQ 消息确认句柄。
+     *
+     * @param messageId     消息标识
+     * @param correlationId 关联标识
+     * @param deliveryTag   投递标签
+     * @param ackCallback   确认结果回调
      */
     public TdmqAcknowledgment(String messageId,
                               String correlationId,
@@ -164,7 +176,7 @@ public final class TdmqAcknowledgment implements Acknowledgment {
      * 通过底层消息会话更新当前投递的确认状态。
      *
      * @param multiple 是否批量否定
-     * @param requeue 是否重新入队
+     * @param requeue  是否重新入队
      */
     @Override
     public synchronized void nack(boolean multiple, boolean requeue) {
@@ -203,7 +215,7 @@ public final class TdmqAcknowledgment implements Acknowledgment {
      *
      * <p>此实现调用 <code>nativeType.isInstance(this)</code>。</p>
      *
-     * @param <T> 类型参数
+     * @param <T>        类型参数
      * @param nativeType 原生类型
      * @return 根据执行路径返回<code>Optional.of(nativeType.cast(this))</code>、<code>Optional.empty()</code>
      */
@@ -216,7 +228,9 @@ public final class TdmqAcknowledgment implements Acknowledgment {
         return Optional.empty();
     }
 
-    /** \u62d2\u7edd\u91cd\u590d\u786e\u8ba4\u540c\u4e00\u6761 TDMQ \u6295\u9012\u6d88\u606f\u3002 */
+    /**
+     * 拒绝重复确认同一条 TDMQ 投递消息。
+     */
     private void ensureNotAcknowledged() {
         if (acknowledged.get()) {
             throw new IllegalStateException("TDMQ message already acknowledged, messageId=" + messageId);

@@ -21,6 +21,9 @@ import java.util.Objects;
 
 /**
  * 可由运行时事件总线观测的框架无关 HTTP 请求失败事件。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public final class WebRequestFailure {
 

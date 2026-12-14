@@ -28,11 +28,18 @@ import javax.ws.rs.core.MediaType;
 
 import java.util.Objects;
 
-/** \u63d0\u4f9b Helidon \u793a\u4f8b\u7684\u4ee4\u724c\u7b7e\u53d1\u63a5\u53e3\u3002 */
+/**
+ * 提供 Helidon 示例的令牌签发接口。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
+ */
 @Path("/api")
 @Produces(MediaType.APPLICATION_JSON)
 public class HelidonTokenResource {
     /**
+     * 为指定演示账号签发登录令牌。
+     *
      * @param userId 演示用户标识
      * @return 登录令牌响应
      */
@@ -44,16 +51,25 @@ public class HelidonTokenResource {
 
     /**
      * 登录令牌响应。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
      */
     public final static class TokenResponse {
 
-        /** Java \u5e8f\u5217\u5316\u7248\u672c\u6807\u8bc6\u3002 */
+        /**
+         * Java 序列化版本标识。
+         */
         private static final long serialVersionUID = 0L;
 
-        /** \u5f53\u524d\u793a\u4f8b\u7b7e\u53d1\u6216\u8fd4\u56de\u5ba2\u6237\u7aef\u7684\u4f1a\u8bdd\u4ee4\u724c\u3002 */
+        /**
+         * 当前示例签发或返回客户端的会话令牌。
+         */
         private final String token;
 
         /**
+         * 将已签发的会话令牌包装为登录响应。
+         *
          * @param token 登录令牌
          */
         @JsonCreator()
@@ -62,6 +78,8 @@ public class HelidonTokenResource {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌
          */
         @JsonProperty("token")
@@ -70,6 +88,8 @@ public class HelidonTokenResource {
         }
 
         /**
+         * 获取登录令牌。
+         *
          * @return 登录令牌，供 JSON-B 按 Bean 属性序列化
          */
         @JsonbProperty("token")

@@ -10,6 +10,9 @@ import javax.ws.rs.core.Context;
 
 /**
  * Quarkus 商品交易 HTTP 入口，转发商品和订单请求到共用的交易用例。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 @Startup
 @Singleton
@@ -17,7 +20,6 @@ import javax.ws.rs.core.Context;
 public class CatalogTradeResource extends CatalogResource {
     /**
      * 将传入的商品交易操作绑定到 HTTP 入口。
-     * RESTEasy 4 通过参数上的 {@code @Context} 识别资源构造器，依赖由 Quarkus CDI 提供。
      *
      * @param catalog 已装配的商品交易 HTTP 操作
      */

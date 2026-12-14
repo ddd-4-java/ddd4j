@@ -23,10 +23,15 @@ import java.util.concurrent.ConcurrentMap;
 
 /**
  * Thread-safe in-memory QR template registry.
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class InMemoryQrCodeTemplateRegistry implements QrCodeTemplateRegistry {
 
-    /** \u6309\u6a21\u677f\u6807\u8bc6\u7d22\u5f15\u5df2\u6ce8\u518c\u7684\u4e8c\u7ef4\u7801\u6a21\u677f\u3002 */
+    /**
+     * 按模板标识索引已注册的二维码模板。
+     */
     private final ConcurrentMap<String, QrCodeTemplateDefinition> templates =
             new ConcurrentHashMap<String, QrCodeTemplateDefinition>();
 

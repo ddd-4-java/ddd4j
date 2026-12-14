@@ -22,7 +22,7 @@ import java.lang.annotation.*;
  * Quarkus 领域值对象。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
- * @since 1.0.x
+ * @since 2.0.x
  */
 @DDDAnnotation
 @Documented

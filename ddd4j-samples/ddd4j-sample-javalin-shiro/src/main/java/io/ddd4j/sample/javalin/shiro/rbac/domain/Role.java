@@ -29,6 +29,7 @@ import java.util.Set;
  * 证明切换底层鉴权框架时业务代码零改动。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2.0.x
  */
 public class Role {
 

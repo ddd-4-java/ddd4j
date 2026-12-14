@@ -64,7 +64,7 @@ public class SignKit {
      * @param body     方法体
      * @param salt     密钥
      * @return 签名原文
-     * @throws UnsupportedEncodingException 执行对应操作失败时抛出
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     protected static String signOrigin(String token, MultiValueMap<String, String> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -104,13 +104,14 @@ public class SignKit {
     }
 
     /**
-     * \u5bf9\u591a\u503c\u8868\u5355\u8bf7\u6c42\u8ba1\u7b97\u7b7e\u540d\u3002
-     * @param token \u8bf7\u6c42\u4ee4\u724c
-     * @param formData \u8868\u5355\u53c2\u6570
-     * @param body \u8bf7\u6c42\u4f53
-     * @param salt \u7b7e\u540d\u76d0\u503c
-     * @return \u8bf7\u6c42\u7b7e\u540d
-     * @throws UnsupportedEncodingException \u8bf7\u6c42\u53c2\u6570\u7f16\u7801\u5931\u8d25\u65f6\u629b\u51fa
+     * 对多值表单请求计算签名。
+     *
+     * @param token    请求令牌
+     * @param formData 表单参数
+     * @param body     请求体
+     * @param salt     签名盐值
+     * @return 请求签名
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static String sign(String token, MultiValueMap<String, String> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -131,17 +132,18 @@ public class SignKit {
     }
 
     /**
-     * \u6821\u9a8c\u591a\u503c\u8868\u5355\u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u7b7e\u540d\u3002
-     * @param token \u8bf7\u6c42\u4ee4\u724c
-     * @param appId \u5e94\u7528\u6807\u8bc6
-     * @param appVersion \u5e94\u7528\u7248\u672c
-     * @param appChannel \u5e94\u7528\u6e20\u9053
-     * @param fixedSecret \u56fa\u5b9a\u5bc6\u94a5
-     * @param clientSign \u5ba2\u6237\u7aef\u7b7e\u540d
-     * @param params \u8868\u5355\u53c2\u6570
-     * @param body \u8bf7\u6c42\u4f53
-     * @return \u7b7e\u540d\u662f\u5426\u5339\u914d
-     * @throws UnsupportedEncodingException \u8bf7\u6c42\u53c2\u6570\u7f16\u7801\u5931\u8d25\u65f6\u629b\u51fa
+     * 校验多值表单请求的客户端签名。
+     *
+     * @param token       请求令牌
+     * @param appId       应用标识
+     * @param appVersion  应用版本
+     * @param appChannel  应用渠道
+     * @param fixedSecret 固定密钥
+     * @param clientSign  客户端签名
+     * @param params      表单参数
+     * @param body        请求体
+     * @return 签名是否匹配
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static boolean verify(String token, String appId, String appVersion, String appChannel,
                                  String fixedSecret, String clientSign, MultiValueMap<String, String> params, String body)
@@ -162,7 +164,7 @@ public class SignKit {
      * @param body     方法体
      * @param salt     密钥
      * @return 签名原文
-     * @throws UnsupportedEncodingException 执行对应操作失败时抛出
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     protected static String signOrigin(String token, Map<String, String[]> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -202,13 +204,14 @@ public class SignKit {
     }
 
     /**
-     * \u5bf9\u6570\u7ec4\u503c\u8868\u5355\u8bf7\u6c42\u8ba1\u7b97\u7b7e\u540d\u3002
-     * @param token \u8bf7\u6c42\u4ee4\u724c
-     * @param formData \u8868\u5355\u53c2\u6570
-     * @param body \u8bf7\u6c42\u4f53
-     * @param salt \u7b7e\u540d\u76d0\u503c
-     * @return \u8bf7\u6c42\u7b7e\u540d
-     * @throws UnsupportedEncodingException \u8bf7\u6c42\u53c2\u6570\u7f16\u7801\u5931\u8d25\u65f6\u629b\u51fa
+     * 对数组值表单请求计算签名。
+     *
+     * @param token    请求令牌
+     * @param formData 表单参数
+     * @param body     请求体
+     * @param salt     签名盐值
+     * @return 请求签名
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static String sign(String token, Map<String, String[]> formData, String body, String salt) throws UnsupportedEncodingException {
 
@@ -229,17 +232,18 @@ public class SignKit {
     }
 
     /**
-     * \u6821\u9a8c\u6570\u7ec4\u503c\u8868\u5355\u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u7b7e\u540d\u3002
-     * @param token \u8bf7\u6c42\u4ee4\u724c
-     * @param appId \u5e94\u7528\u6807\u8bc6
-     * @param appVersion \u5e94\u7528\u7248\u672c
-     * @param appChannel \u5e94\u7528\u6e20\u9053
-     * @param fixedSecret \u56fa\u5b9a\u5bc6\u94a5
-     * @param clientSign \u5ba2\u6237\u7aef\u7b7e\u540d
-     * @param formData \u8868\u5355\u53c2\u6570
-     * @param body \u8bf7\u6c42\u4f53
-     * @return \u7b7e\u540d\u662f\u5426\u5339\u914d
-     * @throws UnsupportedEncodingException \u8bf7\u6c42\u53c2\u6570\u7f16\u7801\u5931\u8d25\u65f6\u629b\u51fa
+     * 校验数组值表单请求的客户端签名。
+     *
+     * @param token       请求令牌
+     * @param appId       应用标识
+     * @param appVersion  应用版本
+     * @param appChannel  应用渠道
+     * @param fixedSecret 固定密钥
+     * @param clientSign  客户端签名
+     * @param formData    表单参数
+     * @param body        请求体
+     * @return 签名是否匹配
+     * @throws UnsupportedEncodingException 请求参数编码失败时抛出
      */
     public static boolean verify(String token, String appId, String appVersion, String appChannel,
                                  String fixedSecret, String clientSign, Map<String, String[]> formData, String body)
@@ -253,9 +257,10 @@ public class SignKit {
     }
 
     /**
-     * \u8f93\u51fa\u7b7e\u540d\u4e0e\u6821\u9a8c\u793a\u4f8b\u3002
-     * @param args \u547d\u4ee4\u884c\u53c2\u6570
-     * @throws Exception \u793a\u4f8b\u6267\u884c\u5931\u8d25\u65f6\u629b\u51fa
+     * 输出签名与校验示例。
+     *
+     * @param args 命令行参数
+     * @throws Exception 示例执行失败时抛出
      */
     public static void main(String[] args) throws Exception {
 
