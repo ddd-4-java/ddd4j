@@ -1,26 +1,27 @@
 package io.ddd4j.sample.helidon.cqrs;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.helidon.microprofile.server.Server;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
-import javax.enterprise.event.Observes;
-import javax.enterprise.inject.spi.BeforeBeanDiscovery;
-import javax.enterprise.inject.spi.BeanManager;
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.inject.spi.Extension;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import javax.enterprise.context.ApplicationScoped;
+import javax.enterprise.event.Observes;
+import javax.enterprise.inject.spi.BeanManager;
+import javax.enterprise.inject.spi.BeforeBeanDiscovery;
+import javax.enterprise.inject.spi.Extension;
+
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -83,6 +84,50 @@ class HelidonCatalogCqrsHttpTest {
     }
 
     /**
+     * 调用 <code>request()</code>、<code>json.readTree()</code>、<code>order.path()</code> 执行当前夹具操作。
+     *
+     * @param server 传给 <code>request()</code> 的 <code>Server</code> 输入
+     * @throws Exception 处理测试数据的序列化时失败
+     */
+    private void verifyProjection(Server server) throws Exception {
+        request(server, "POST", "/projections/orders/T001", 200, "");
+        JsonNode order = json.readTree(request(server, "GET", "/orders/T001", 200, ""));
+        assertEquals("CONFIRMED", order.path("orderState").asText());
+        assertEquals(2500, order.path("paidAmountCent").asLong());
+        assertEquals(1250, order.at("/items/0/unitPriceCent").asLong());
+    }
+
+    /**
+     * 通过 <code>HelidonCqrsApplication.start()</code> 取得当前测试需要的结果。
+     *
+     * @return 当前测试使用的结果，取自 <code>HelidonCqrsApplication.start(0, CatalogRuntime.start(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()))</code>
+     */
+    private Server start() {
+        return HelidonCqrsApplication.start(0, CatalogRuntime.start(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
+    }
+
+    /**
+     * 通过 <code>response.body()</code> 取得当前测试需要的结果。
+     *
+     * @param server 传给 <code>HttpRequest.newBuilder()</code> 的 <code>Server</code> 输入
+     * @param method 发给被测服务的 HTTP 方法
+     * @param path   测试请求的资源路径或待访问文件路径
+     * @param status 当前 HTTP 或业务流程的状态
+     * @param body   当前请求或响应中要读取的正文
+     * @return 当前测试使用的结果，取自 <code>response.body()</code>
+     * @throws Exception 发起测试请求时失败
+     */
+    private String request(Server server, String method, String path,
+                           int status, String body) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/orders/catalog" + path))
+                .header("X-Tenant-Id", tenantId).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
+        HttpResponse<String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
+        assertEquals(status, response.statusCode(), response.body());
+        return response.body();
+    }
+
+    /**
      * 实现 <code>Extension</code>，供测试调用 <code>install()</code> 并观察结果。
      *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
@@ -121,51 +166,5 @@ class HelidonCatalogCqrsHttpTest {
         public void onPayment(@Observes TradeOrderPaymentConfirmed payment) {
             PAID.add(payment);
         }
-    }
-
-    /**
-     * 调用 <code>request()</code>、<code>json.readTree()</code>、<code>order.path()</code> 执行当前夹具操作。
-     *
-     * @param server 传给 <code>request()</code> 的 <code>Server</code> 输入
-     * @throws Exception 处理测试数据的序列化时失败
-     */
-    private void verifyProjection(Server server) throws Exception {
-        request(server, "POST", "/projections/orders/T001", 200, "");
-        com.fasterxml.jackson.databind.JsonNode order = json.readTree(request(server, "GET", "/orders/T001", 200, ""));
-        assertEquals("CONFIRMED", order.path("orderState").asText());
-        assertEquals(2500, order.path("paidAmountCent").asLong());
-        assertEquals(1250, order.at("/items/0/unitPriceCent").asLong());
-    }
-
-    /**
-     * 通过 <code>HelidonCqrsApplication.start()</code> 取得当前测试需要的结果。
-     *
-     * @return 当前测试使用的结果，取自 <code>HelidonCqrsApplication.start(0, CatalogRuntime.start(source))</code>
-     */
-    private Server start() {
-        UnpooledDataSource source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
-                MYSQL.getUsername(), MYSQL.getPassword());
-        return HelidonCqrsApplication.start(0, CatalogRuntime.start(source));
-    }
-
-    /**
-     * 通过 <code>response.body()</code> 取得当前测试需要的结果。
-     *
-     * @param server 传给 <code>HttpRequest.newBuilder()</code> 的 <code>Server</code> 输入
-     * @param method 发给被测服务的 HTTP 方法
-     * @param path   测试请求的资源路径或待访问文件路径
-     * @param status 当前 HTTP 或业务流程的状态
-     * @param body   当前请求或响应中要读取的正文
-     * @return 当前测试使用的结果，取自 <code>response.body()</code>
-     * @throws Exception 发起测试请求时失败
-     */
-    private String request(Server server, String method, String path,
-                           int status, String body) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/orders/catalog" + path))
-                .header("X-Tenant-Id", tenantId).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
-                .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
-        HttpResponse<java.lang.String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
-        assertEquals(status, response.statusCode(), response.body());
-        return response.body();
     }
 }

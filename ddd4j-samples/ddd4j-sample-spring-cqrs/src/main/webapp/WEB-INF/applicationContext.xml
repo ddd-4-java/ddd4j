@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns="http://www.springframework.org/schema/beans"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
+    <context:property-placeholder/>
+
+    <import resource="classpath:/ddd4j-sample/spring-trade.xml"/>
+    <bean id="eventPublisher" class="io.ddd4j.spring.event.SpringDomainEventPublisher" autowire="constructor"/>
+    <bean id="catalogService" class="io.ddd4j.sample.app.CatalogService" destroy-method="close">
+        <constructor-arg ref="tradeTransactions"/>
+        <constructor-arg ref="eventPublisher"/>
+        <constructor-arg ref="tradeClock"/>
+    </bean>
+    <bean id="catalogApi" class="io.ddd4j.sample.bootstrap.CatalogRuntime" factory-method="fromService">
+        <constructor-arg ref="catalogService"/>
+    </bean>
+
+    <!-- 写入使用 Spring 发现的命令执行器，读取和推进操作共享同一个订单视图。 -->
+    <bean id="catalogCommands" factory-bean="catalogApi" factory-method="executor"/>
+    <bean id="commandBus" class="io.ddd4j.spring.command.SpringCommandBus" autowire="constructor"/>
+    <bean id="orderView" class="io.ddd4j.sample.spring.cqrs.projection.SpringOrderProjection"
+          factory-method="orderView">
+        <constructor-arg ref="catalogApi"/>
+    </bean>
+    <bean id="projectedQueries" class="io.ddd4j.core.cqrs.query.DefaultQueryBus">
+        <constructor-arg>
+            <list>
+                <ref bean="orderView"/>
+            </list>
+        </constructor-arg>
+    </bean>
+    <bean id="catalogCqrs" class="io.ddd4j.sample.adapter.http.endpoint.CatalogCqrs">
+        <constructor-arg ref="catalogApi"/>
+        <constructor-arg ref="commandBus"/>
+        <constructor-arg ref="orderView"/>
+        <constructor-arg ref="projectedQueries"/>
+    </bean>
+
+    <!-- SDK 的日志导出器在应用停止时关闭。指标作用域固定，不带订单号。 -->
+    <bean id="orderMeters" class="io.ddd4j.sample.spring.cqrs.projection.SpringOrderProjection"
+          factory-method="meterProvider" destroy-method="close"/>
+    <bean id="projectionMetrics" class="io.ddd4j.metrics.OpenTelemetryProjectionMetrics">
+        <constructor-arg>
+            <bean factory-bean="orderMeters" factory-method="get">
+                <constructor-arg value="ddd4j.sample.orders"/>
+            </bean>
+        </constructor-arg>
+    </bean>
+    <bean id="orderProjection" class="io.ddd4j.sample.spring.cqrs.projection.SpringOrderProjection">
+        <constructor-arg ref="orderView"/>
+        <constructor-arg ref="projectionMetrics"/>
+    </bean>
+</beans>

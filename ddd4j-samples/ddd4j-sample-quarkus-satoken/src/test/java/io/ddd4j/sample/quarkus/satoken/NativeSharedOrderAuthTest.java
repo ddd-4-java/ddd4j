@@ -8,8 +8,8 @@ import com.google.common.collect.ImmutableMap;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.stp.StpUtil;
 import io.ddd4j.kit.lang.MapKit;
-import io.ddd4j.sample.order.adapter.http.CatalogApi;
-import io.ddd4j.sample.quarkus.satoken.rbac.RbacConfig;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
+import io.ddd4j.sample.quarkus.satoken.start.config.RbacLifecycle;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -71,7 +71,7 @@ class NativeSharedOrderAuthTest {
      * 当前示例用来解析角色编辑和权限分配的配置。
      */
     @Inject
-    RbacConfig rbac;
+    RbacLifecycle rbac;
 
     /**
      * 调用 <code>given()</code> 执行当前夹具操作。
@@ -118,6 +118,12 @@ class NativeSharedOrderAuthTest {
         String readOnly = login("user");
         given().header("Authorization", readOnly).contentType("application/json").body(ORDER)
                 .post(ORDERS + orderNo).then().statusCode(403);
+        given().header("Authorization", readOnly).header("X-Tenant-Id", TENANT).contentType("application/json")
+                .body("{\"prices\":{\"S1\":1600}}").put("/orders/catalog/goods/G/skus/prices").then().statusCode(403);
+        given().header("Authorization", readOnly).header("X-Tenant-Id", TENANT).contentType("application/json")
+                .delete("/orders/catalog/goods/G").then().statusCode(403);
+        given().header("Authorization", readOnly).header("X-Tenant-Id", TENANT).contentType("application/json")
+                .body("[\"G\"]").post("/orders/catalog/goods/query/batch").then().statusCode(200);
         given().header("Authorization", readOnly).get(ORDERS + orderNo).then().statusCode(404);
         assertEquals(404, catalog.order(TENANT, orderNo).getStatus());
     }

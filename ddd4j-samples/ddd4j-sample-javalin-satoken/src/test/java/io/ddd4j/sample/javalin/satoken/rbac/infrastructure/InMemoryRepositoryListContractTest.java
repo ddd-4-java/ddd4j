@@ -5,9 +5,12 @@
  */
 package io.ddd4j.sample.javalin.satoken.rbac.infrastructure;
 
-import io.ddd4j.sample.javalin.satoken.rbac.domain.model.Permission;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.model.Role;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.model.User;
+import io.ddd4j.sample.domain.rbac.model.Permission;
+import io.ddd4j.sample.domain.rbac.model.Role;
+import io.ddd4j.sample.domain.rbac.model.User;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

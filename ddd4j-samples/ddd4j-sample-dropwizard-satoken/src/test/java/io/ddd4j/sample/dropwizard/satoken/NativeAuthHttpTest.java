@@ -1,14 +1,17 @@
 package io.ddd4j.sample.dropwizard.satoken;
 
-import com.google.common.collect.ImmutableList;
+import io.ddd4j.core.subject.SubjectProvider;
+import io.dropwizard.server.DefaultServerFactory;
+import java.util.concurrent.CompletableFuture;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import cn.dev33.satoken.stp.StpUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
 import io.dropwizard.testing.DropwizardTestSupport;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
@@ -22,9 +25,9 @@ import java.net.HttpURLConnection;
 import java.net.Socket;
 import java.net.URI;
 import java.net.URL;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -133,7 +136,7 @@ class NativeAuthHttpTest {
      * @return 当前测试使用的结果，取自 <code>start(orders, 0)</code>
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
-    private DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders) throws Exception {
+    private io.dropwizard.testing.DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders) throws Exception {
         return start(orders, 0);
     }
 
@@ -145,7 +148,7 @@ class NativeAuthHttpTest {
      * @return 当前测试使用的结果，取自 <code>start(orders, port, new AuthConfiguration())</code>
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
-    private DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders, int port) throws Exception {
+    private io.dropwizard.testing.DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders, int port) throws Exception {
         return start(orders, port, new AuthConfiguration());
     }
 
@@ -159,15 +162,15 @@ class NativeAuthHttpTest {
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private DropwizardTestSupport<AuthConfiguration> start(CatalogEndpoints orders, int port, AuthConfiguration config) throws Exception {
-        io.dropwizard.server.DefaultServerFactory server = (io.dropwizard.server.DefaultServerFactory) config.getServerFactory();
+        DefaultServerFactory server = (io.dropwizard.server.DefaultServerFactory) config.getServerFactory();
         io.dropwizard.jetty.HttpConnectorFactory applicationConnector = (io.dropwizard.jetty.HttpConnectorFactory) server.getApplicationConnectors().get(0);
         applicationConnector.setBindHost("127.0.0.1");
         applicationConnector.setPort(port);
         io.dropwizard.jetty.HttpConnectorFactory adminConnector = (io.dropwizard.jetty.HttpConnectorFactory) server.getAdminConnectors().get(0);
         adminConnector.setBindHost("127.0.0.1");
         adminConnector.setPort(0);
-        io.ddd4j.sample.dropwizard.satoken.DropwizardSaTokenApplication app = new DropwizardSaTokenApplication(orders, completions::put);
-        DropwizardTestSupport<AuthConfiguration> support = new DropwizardTestSupport<AuthConfiguration>(DropwizardSaTokenApplication.class, config) {
+        DropwizardSaTokenApplication app = new DropwizardSaTokenApplication(orders, completions::put);
+        DropwizardTestSupport<AuthConfiguration> support = new io.dropwizard.testing.DropwizardTestSupport<AuthConfiguration>(DropwizardSaTokenApplication.class, config) {
             @Override
             public io.dropwizard.Application<AuthConfiguration> newApplication() {
                 return app;
@@ -257,7 +260,7 @@ class NativeAuthHttpTest {
      * @throws Exception 处理测试数据的序列化时失败
      */
     private String login(String user) throws Exception {
-        HttpResponse<java.lang.String> response = request("POST", "/auth/login", null, "{\"username\":\"" + user + "\",\"password\":\"sample-password\"}", "login-" + user);
+        HttpResponse<String> response = request("POST", "/auth/login", null, "{\"username\":\"" + user + "\",\"password\":\"sample-password\"}", "login-" + user);
         assertEquals(200, response.statusCode(), response.body());
         return mapper.readTree(response.body()).path("token").asText();
     }
@@ -270,7 +273,7 @@ class NativeAuthHttpTest {
     @Test
     void nativeCredentialsPermissionsLogoutAndBusinessFailure() throws Exception {
         CatalogEndpoints catalog = seedCatalog();
-        DropwizardTestSupport<io.ddd4j.sample.dropwizard.satoken.AuthConfiguration> app = start(catalog);
+        DropwizardTestSupport<AuthConfiguration> app = start(catalog);
         base = "http://127.0.0.1:" + app.getLocalPort();
         try {
             assertEquals(401, request("POST", "/auth/login", null, "{\"username\":\"alice\",\"password\":\"bad\"}", "bad-login").statusCode());
@@ -278,15 +281,15 @@ class NativeAuthHttpTest {
             assertEquals(401, request("POST", "/auth/login", null, "{\"username\":\"alice\"}", "missing-password").statusCode(), "login without password");
             assertEquals(401, request("POST", ORDERS + "anonymous", null, "{}", "anonymous").statusCode());
             String reader = login("reader");
-            HttpResponse<java.lang.String> denied = request("POST", ORDERS + "denied", reader, ORDER, "denied");
+            HttpResponse<String> denied = request("POST", ORDERS + "denied", reader, ORDER, "denied");
             assertEquals(403, denied.statusCode(), denied.body());
             assertEquals(404, catalog.order(TENANT, "denied").getStatus(), "deny before persistence");
             String token = login("alice");
-            HttpResponse<java.lang.String> created = request("POST", ORDERS + "AUTH-1", token, ORDER, "create");
+            HttpResponse<String> created = request("POST", ORDERS + "AUTH-1", token, ORDER, "create");
             assertEquals(201, created.statusCode(), created.body());
             String id = mapper.readTree(created.body()).path("orderNo").asText();
             assertEquals(200, request("GET", ORDERS + id, reader, null, "reader-get").statusCode());
-            HttpResponse<java.lang.String> error = request("POST", ORDERS + id + "/payment", token, "{\"paidAmountCent\":1}", "business-error");
+            HttpResponse<String> error = request("POST", ORDERS + id + "/payment", token, "{\"paidAmountCent\":1}", "business-error");
             assertEquals(409, error.statusCode(), error.body());
             assertEquals(200, request("POST", "/auth/logout", token, null, "logout").statusCode());
             assertEquals(401, request("GET", ORDERS + id, token, null, "expired").statusCode());
@@ -441,7 +444,7 @@ class NativeAuthHttpTest {
             }
             return method.invoke(catalog, arguments);
         });
-        DropwizardTestSupport<io.ddd4j.sample.dropwizard.satoken.AuthConfiguration> app = start(service);
+        DropwizardTestSupport<AuthConfiguration> app = start(service);
         base = "http://127.0.0.1:" + app.getLocalPort();
         try {
             String token = login("alice");
@@ -451,7 +454,7 @@ class NativeAuthHttpTest {
                 socket.getOutputStream().flush();
                 assertTrue(entered.await(5, TimeUnit.SECONDS));
             }
-            java.util.concurrent.CompletableFuture<java.lang.Void> closing = java.util.concurrent.CompletableFuture.runAsync(app::after);
+            CompletableFuture<Void> closing = java.util.concurrent.CompletableFuture.runAsync(app::after);
             org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.TimeoutException.class, () -> closing.get(300, TimeUnit.MILLISECONDS));
             assertFalse(completions.containsKey("disconnected"));
             release.countDown();
@@ -521,10 +524,10 @@ class NativeAuthHttpTest {
      */
     @Test
     void failedBindRestoresPriorSubjectOwner() throws Exception {
-        io.ddd4j.core.subject.SubjectProvider prior = SubjectKit.subjectProvider;
+        SubjectProvider prior = io.ddd4j.core.util.SubjectKit.subjectProvider;
         try (java.net.ServerSocket occupied = new java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))) {
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> start(catalog(), occupied.getLocalPort()));
-            org.junit.jupiter.api.Assertions.assertSame(prior, SubjectKit.subjectProvider);
+            org.junit.jupiter.api.Assertions.assertSame(prior, io.ddd4j.core.util.SubjectKit.subjectProvider);
         }
     }
 }

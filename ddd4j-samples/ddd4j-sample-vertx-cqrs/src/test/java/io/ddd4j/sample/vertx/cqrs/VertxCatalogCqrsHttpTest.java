@@ -1,26 +1,26 @@
 package io.ddd4j.sample.vertx.cqrs;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.ddd4j.vertx.event.VertxDomainEventPublisher;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
+import io.vertx.core.eventbus.MessageConsumer;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.util.UUID;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>start()</code>、<code>server.vertx()</code>、<code>msg.body()</code> 验证 <code>VertxCatalogCqrsHttp</code> 的运行行为。
@@ -58,10 +58,10 @@ class VertxCatalogCqrsHttpTest {
     void nativeBusPublishesCommittedPaymentAndProjectionRebuildsAfterRestart() throws Exception {
         try (io.ddd4j.sample.vertx.cqrs.VertxCqrsApplication.CatalogServer server = start()) {
             LinkedBlockingQueue<TradeOrderPaymentConfirmed> events = new LinkedBlockingQueue<TradeOrderPaymentConfirmed>();
-            io.vertx.core.eventbus.MessageConsumer<java.lang.Object> listener = server.vertx().eventBus().<Object>consumer(
+            MessageConsumer<Object> listener = server.vertx().eventBus().<Object>consumer(
                     VertxDomainEventPublisher.ADDRESS, msg -> {
                         if (msg.body() instanceof TradeOrderPaymentConfirmed) {
-                        TradeOrderPaymentConfirmed payment = (TradeOrderPaymentConfirmed) msg.body();
+                            TradeOrderPaymentConfirmed payment = (TradeOrderPaymentConfirmed) msg.body();
                             events.add(payment);
                         }
                     });
@@ -100,7 +100,7 @@ class VertxCatalogCqrsHttpTest {
      */
     private void verifyProjection(VertxCqrsApplication.CatalogServer server) throws Exception {
         request(server, "POST", "/projections/orders/T001", 200, "");
-        com.fasterxml.jackson.databind.JsonNode order = json.readTree(request(server, "GET", "/orders/T001", 200, ""));
+        JsonNode order = json.readTree(request(server, "GET", "/orders/T001", 200, ""));
         assertEquals("T001", order.path("orderNo").asText());
         assertEquals(tenantId, order.path("tenantId").asText());
         assertEquals("CONFIRMED", order.path("orderState").asText());
@@ -111,12 +111,10 @@ class VertxCatalogCqrsHttpTest {
     /**
      * 通过 <code>VertxCqrsApplication.startCatalog()</code> 取得当前测试需要的结果。
      *
-     * @return 当前测试使用的结果，取自 <code>VertxCqrsApplication.startCatalog(0, (publisher)-&gt;CatalogRuntime.start(source, publisher))</code>
+     * @return 当前测试使用的结果，取自 <code>VertxCqrsApplication.startCatalog(0, (publisher)-&gt;ReactiveCatalogRuntime.start(R2dbcTradeSession.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()), publisher))</code>
      */
     private VertxCqrsApplication.CatalogServer start() {
-        UnpooledDataSource source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
-                MYSQL.getUsername(), MYSQL.getPassword());
-        return VertxCqrsApplication.startCatalog(0, publisher -> CatalogRuntime.start(source, publisher));
+        return VertxCqrsApplication.startCatalog(0, publisher -> ReactiveCatalogRuntime.start(R2dbcTradeSession.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()), publisher));
     }
 
     /**
@@ -135,7 +133,7 @@ class VertxCatalogCqrsHttpTest {
         HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/orders/catalog" + path))
                 .header("X-Tenant-Id", tenantId).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
                 .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
-        HttpResponse<java.lang.String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
         assertEquals(status, response.statusCode(), response.body());
         return response.body();
     }

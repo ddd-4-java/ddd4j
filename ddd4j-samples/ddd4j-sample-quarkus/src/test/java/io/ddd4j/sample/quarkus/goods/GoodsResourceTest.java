@@ -16,12 +16,18 @@ package io.ddd4j.sample.quarkus.goods;
 
 import io.ddd4j.core.api.Page;
 import io.ddd4j.core.exception.BizRuntimeException;
-import io.ddd4j.sample.quarkus.goods.application.GoodsApplicationService;
-import io.ddd4j.sample.quarkus.goods.domain.*;
+import io.ddd4j.sample.app.goods.GoodsApplicationService;
+import io.ddd4j.sample.domain.goods.model.GoodsId;
+import io.ddd4j.sample.domain.goods.model.GoodsSpu;
+import io.ddd4j.sample.domain.goods.model.GoodsStatus;
+import io.ddd4j.sample.domain.goods.query.GoodsSpuQuery;
+import io.ddd4j.sample.domain.goods.repository.GoodsSpuRepository;
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
-import javax.inject.Inject;
 import org.junit.jupiter.api.Test;
+
+import javax.inject.Inject;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -47,6 +53,7 @@ import static org.hamcrest.Matchers.*;
  * @since 2.0.x
  */
 @QuarkusTest
+@IfBuildProperty(name = "sample.goods.standalone", stringValue = "true")
 @io.quarkus.test.junit.TestProfile(io.ddd4j.sample.quarkus.GoodsStandaloneProfile.class)
 class GoodsResourceTest {
 
@@ -54,7 +61,7 @@ class GoodsResourceTest {
      * 用于当前读取或写入断言的测试仓储。
      */
     @Inject
-    GoodsRepository repository;
+    GoodsSpuRepository repository;
 
     /**
      * 处理商品创建、维护和查询操作的应用服务。
@@ -65,26 +72,26 @@ class GoodsResourceTest {
     // ========== 应用服务层 ==========
 
     /**
-     * 验证<code>created.id()</code>非空，<code>created.getCode()</code> 等于 <code>"SKU-T-1"</code>，<code>afterDelete.getStatus()</code> 等于 <code>GoodsStatus.DELETED</code>。
+     * 验证<code>created.id()</code>非空，<code>created.getSpuCode()</code> 等于 <code>"SKU-T-1"</code>，<code>GoodsStatus.of(afterDelete)</code> 等于 <code>GoodsStatus.DELETED</code>。
      */
     @Test
     void shouldCreateUpdateChangeStatusAndDelete() {
-        Goods created = applicationService.create("SKU-T-1", "Test Goods", new BigDecimal("99.00"), 50);
+        GoodsSpu created = applicationService.create("SKU-T-1", "Test Goods", new BigDecimal("99.00"), 50);
         assertThat(created.id()).isNotNull();
-        assertThat(created.getCode()).isEqualTo("SKU-T-1");
-        assertThat(created.getStatus()).isEqualTo(GoodsStatus.DRAFT);
+        assertThat(created.getSpuCode()).isEqualTo("SKU-T-1");
+        assertThat(GoodsStatus.of(created)).isEqualTo(GoodsStatus.DRAFT);
 
-        Goods updated = applicationService.update(GoodsId.of(created.id()),
+        GoodsSpu updated = applicationService.update(GoodsId.of(created.id()),
                 "Test Goods v2", new BigDecimal("129.00"));
-        assertThat(updated.getName()).isEqualTo("Test Goods v2");
-        assertThat(updated.getPrice()).isEqualByComparingTo("129.00");
+        assertThat(updated.getSpuName()).isEqualTo("Test Goods v2");
+        assertThat(BigDecimal.valueOf(updated.getSkus().get(0).getSalePriceCent(), 2)).isEqualByComparingTo("129.00");
 
-        Goods onSale = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE);
-        assertThat(onSale.getStatus()).isEqualTo(GoodsStatus.ON_SALE);
+        GoodsSpu onSale = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE);
+        assertThat(GoodsStatus.of(onSale)).isEqualTo(GoodsStatus.ON_SALE);
 
         applicationService.delete(GoodsId.of(created.id()));
-        Goods afterDelete = repository.findById(created.id()).orElseThrow(IllegalStateException::new);
-        assertThat(afterDelete.getStatus()).isEqualTo(GoodsStatus.DELETED);
+        GoodsSpu afterDelete = repository.findById(created.id()).orElseThrow(IllegalStateException::new);
+        assertThat(GoodsStatus.of(afterDelete)).isEqualTo(GoodsStatus.DELETED);
     }
 
     /**
@@ -96,18 +103,18 @@ class GoodsResourceTest {
         applicationService.create("SKU-T-3", "Apple iPad", new BigDecimal("3999.00"), 20);
         applicationService.create("SKU-T-4", "Samsung Galaxy", new BigDecimal("4999.00"), 30);
 
-        GoodsQuery query = new GoodsQuery().setNameLike("Apple");
+        GoodsSpuQuery query = new GoodsSpuQuery().setNameLike("Apple");
         query.setCurrent(1L);
         query.setSize(10L);
-        Page<Goods> page = applicationService.pageQuery(query);
+        Page<GoodsSpu> page = applicationService.pageQuery(query);
         assertThat(page.getRecords()).hasSize(2);
         assertThat(page.getTotal()).isEqualTo(2L);
 
-        GoodsQuery onSaleQuery = new GoodsQuery().setStatus(GoodsStatus.DRAFT);
-        List<Goods> drafts = applicationService.listQuery(onSaleQuery);
+        GoodsSpuQuery onSaleQuery = new GoodsSpuQuery().setStatus(GoodsStatus.DRAFT);
+        List<GoodsSpu> drafts = applicationService.listQuery(onSaleQuery);
         assertThat(drafts).hasSizeGreaterThanOrEqualTo(3);
 
-        long count = applicationService.countQuery(new GoodsQuery().setNameLike("Apple"));
+        long count = applicationService.countQuery(new GoodsSpuQuery().setNameLike("Apple"));
         assertThat(count).isEqualTo(2L);
     }
 
@@ -171,7 +178,7 @@ class GoodsResourceTest {
      */
     @Test
     void shouldRejectChangeStatusForDeletedProduct() {
-        Goods created = applicationService.create("SKU-DEL-1", "Del me", new BigDecimal("10.00"), 5);
+        GoodsSpu created = applicationService.create("SKU-DEL-1", "Del me", new BigDecimal("10.00"), 5);
         applicationService.delete(GoodsId.of(created.id()));
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE));
@@ -182,40 +189,40 @@ class GoodsResourceTest {
      */
     @Test
     void shouldRejectUpdateForDeletedProduct() {
-        Goods created = applicationService.create("SKU-DEL-2", "Del me 2", new BigDecimal("10.00"), 5);
+        GoodsSpu created = applicationService.create("SKU-DEL-2", "Del me 2", new BigDecimal("10.00"), 5);
         applicationService.delete(GoodsId.of(created.id()));
         org.junit.jupiter.api.Assertions.assertThrows(BizRuntimeException.class,
                 () -> applicationService.update(GoodsId.of(created.id()), "NewName", new BigDecimal("1")));
     }
 
     /**
-     * 验证<code>draft.getStatus()</code> 等于 <code>GoodsStatus.DRAFT</code>，<code>onSale.getStatus()</code> 等于 <code>GoodsStatus.ON_SALE</code>，<code>offSale.getStatus()</code> 等于 <code>GoodsStatus.OFF_SALE</code>。
+     * 验证<code>GoodsStatus.of(draft)</code> 等于 <code>GoodsStatus.DRAFT</code>，<code>GoodsStatus.of(onSale)</code> 等于 <code>GoodsStatus.ON_SALE</code>，<code>GoodsStatus.of(offSale)</code> 等于 <code>GoodsStatus.OFF_SALE</code>。
      */
     @Test
     void shouldChangeStatusBetweenAllStates() {
-        Goods created = applicationService.create("SKU-CHG-1", "State Walker", new BigDecimal("10.00"), 1);
+        GoodsSpu created = applicationService.create("SKU-CHG-1", "State Walker", new BigDecimal("10.00"), 1);
 
-        Goods draft = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.DRAFT);
-        assertThat(draft.getStatus()).isEqualTo(GoodsStatus.DRAFT);
+        GoodsSpu draft = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.DRAFT);
+        assertThat(GoodsStatus.of(draft)).isEqualTo(GoodsStatus.DRAFT);
 
-        Goods onSale = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE);
-        assertThat(onSale.getStatus()).isEqualTo(GoodsStatus.ON_SALE);
+        GoodsSpu onSale = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.ON_SALE);
+        assertThat(GoodsStatus.of(onSale)).isEqualTo(GoodsStatus.ON_SALE);
 
-        Goods offSale = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.OFF_SALE);
-        assertThat(offSale.getStatus()).isEqualTo(GoodsStatus.OFF_SALE);
+        GoodsSpu offSale = applicationService.changeStatus(GoodsId.of(created.id()), GoodsStatus.OFF_SALE);
+        assertThat(GoodsStatus.of(offSale)).isEqualTo(GoodsStatus.OFF_SALE);
     }
 
     /**
-     * 验证<code>byId.getCode()</code> 等于 <code>"SKU-GBC-1"</code>，<code>byCode.id()</code> 等于 <code>created.id()</code>。
+     * 验证<code>byId.getSpuCode()</code> 等于 <code>"SKU-GBC-1"</code>，<code>byCode.id()</code> 等于 <code>created.id()</code>。
      */
     @Test
     void shouldGetByIdAndByCode() {
-        Goods created = applicationService.create("SKU-GBC-1", "Lookup", new BigDecimal("10.00"), 1);
+        GoodsSpu created = applicationService.create("SKU-GBC-1", "Lookup", new BigDecimal("10.00"), 1);
 
-        Goods byId = applicationService.getById(GoodsId.of(created.id()));
-        assertThat(byId.getCode()).isEqualTo("SKU-GBC-1");
+        GoodsSpu byId = applicationService.getById(GoodsId.of(created.id()));
+        assertThat(byId.getSpuCode()).isEqualTo("SKU-GBC-1");
 
-        Goods byCode = applicationService.getByCode("SKU-GBC-1");
+        GoodsSpu byCode = applicationService.getByCode("SKU-GBC-1");
         assertThat(byCode.id()).isEqualTo(created.id());
     }
 
@@ -246,9 +253,9 @@ class GoodsResourceTest {
         applicationService.create("SKU-PR-2", "Mid", new BigDecimal("100.00"), 1);
         applicationService.create("SKU-PR-3", "Pricey", new BigDecimal("1000.00"), 1);
 
-        GoodsQuery q = new GoodsQuery().setPriceMin(new BigDecimal("50.00"))
+        GoodsSpuQuery q = new GoodsSpuQuery().setPriceMin(new BigDecimal("50.00"))
                 .setPriceMax(new BigDecimal("500.00"));
-        List<Goods> result = applicationService.listQuery(q);
+        List<GoodsSpu> result = applicationService.listQuery(q);
         assertThat(result).hasSizeGreaterThanOrEqualTo(1);
     }
 
@@ -258,7 +265,7 @@ class GoodsResourceTest {
     @Test
     void shouldCountQueryWithStatus() {
         applicationService.create("SKU-CS-1", "StA", new BigDecimal("1.00"), 1);
-        long count = applicationService.countQuery(new GoodsQuery().setStatus(GoodsStatus.DRAFT));
+        long count = applicationService.countQuery(new GoodsSpuQuery().setStatus(GoodsStatus.DRAFT));
         assertThat(count).isGreaterThanOrEqualTo(1L);
     }
 
@@ -290,7 +297,7 @@ class GoodsResourceTest {
      */
     @Test
     void shouldUpdateGoodsViaRest() {
-        Goods created = applicationService.create("SKU-REST-2", "Original", new BigDecimal("10.00"), 5);
+        GoodsSpu created = applicationService.create("SKU-REST-2", "Original", new BigDecimal("10.00"), 5);
 
         Map<String, Object> body = new HashMap<>();
         body.put("name", "Updated");
@@ -310,7 +317,7 @@ class GoodsResourceTest {
      */
     @Test
     void shouldChangeStatusViaRest() {
-        Goods created = applicationService.create("SKU-REST-3", "For Status", new BigDecimal("10.00"), 5);
+        GoodsSpu created = applicationService.create("SKU-REST-3", "For Status", new BigDecimal("10.00"), 5);
 
         given()
                 .when().put("/goods/{id}/status?status=ON_SALE", created.id())
@@ -325,7 +332,7 @@ class GoodsResourceTest {
      */
     @Test
     void shouldChangeStatusToOffSale() {
-        Goods created = applicationService.create("SKU-REST-3-OFF", "Off me", new BigDecimal("10.00"), 5);
+        GoodsSpu created = applicationService.create("SKU-REST-3-OFF", "Off me", new BigDecimal("10.00"), 5);
 
         given()
                 .when().put("/goods/{id}/status?status=OFF_SALE", created.id())
@@ -339,7 +346,7 @@ class GoodsResourceTest {
      */
     @Test
     void shouldGetByIdViaRest() {
-        Goods created = applicationService.create("SKU-REST-4", "Get By Id", new BigDecimal("10.00"), 5);
+        GoodsSpu created = applicationService.create("SKU-REST-4", "Get By Id", new BigDecimal("10.00"), 5);
 
         given()
                 .when().get("/goods/{id}", created.id())
@@ -366,11 +373,11 @@ class GoodsResourceTest {
     }
 
     /**
-     * 验证<code>afterDelete.getStatus()</code> 等于 <code>GoodsStatus.DELETED</code>。
+     * 验证<code>GoodsStatus.of(afterDelete)</code> 等于 <code>GoodsStatus.DELETED</code>。
      */
     @Test
     void shouldDeleteViaRest() {
-        Goods created = applicationService.create("SKU-REST-DEL", "To Delete", new BigDecimal("10.00"), 1);
+        GoodsSpu created = applicationService.create("SKU-REST-DEL", "To Delete", new BigDecimal("10.00"), 1);
 
         given()
                 .when().delete("/goods/{id}", created.id())
@@ -378,8 +385,8 @@ class GoodsResourceTest {
                 .statusCode(200)
                 .body("code", equalTo(0));
 
-        Goods afterDelete = repository.findById(created.id()).orElseThrow(IllegalStateException::new);
-        assertThat(afterDelete.getStatus()).isEqualTo(GoodsStatus.DELETED);
+        GoodsSpu afterDelete = repository.findById(created.id()).orElseThrow(IllegalStateException::new);
+        assertThat(GoodsStatus.of(afterDelete)).isEqualTo(GoodsStatus.DELETED);
     }
 
     /**
@@ -460,7 +467,7 @@ class GoodsResourceTest {
      */
     @Test
     void shouldReturnBadRequestOnUnknownStatus() {
-        Goods created = applicationService.create("SKU-REST-BAD", "Bad", new BigDecimal("1"), 1);
+        GoodsSpu created = applicationService.create("SKU-REST-BAD", "Bad", new BigDecimal("1"), 1);
         given()
                 .when().put("/goods/{id}/status?status=UNKNOWN_STATE", created.id())
                 .then()

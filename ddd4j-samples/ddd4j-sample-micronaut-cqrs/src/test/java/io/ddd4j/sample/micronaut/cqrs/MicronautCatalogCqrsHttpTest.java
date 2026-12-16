@@ -1,28 +1,30 @@
 package io.ddd4j.sample.micronaut.cqrs;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.ImmutableMap;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.cqrs.command.CommandBus;
-import io.ddd4j.core.cqrs.command.DefaultCommandBus;
-import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
+import io.ddd4j.micronaut.command.MicronautCommandBus;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
 import io.micronaut.context.ApplicationContext;
-import io.micronaut.runtime.server.EmbeddedServer;
 import io.micronaut.context.event.ApplicationEventListener;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.micronaut.runtime.server.EmbeddedServer;
 import jakarta.inject.Singleton;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.Map;
+import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.net.URI;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
  * 通过 <code>start()</code>、<code>app.getApplicationContext()</code>、<code>expect()</code> 验证 <code>MicronautCatalogCqrsHttp</code> 的运行行为。
@@ -60,7 +62,7 @@ class MicronautCatalogCqrsHttpTest {
     void nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables() throws Exception {
         try (EmbeddedServer app = start()) {
             assertEquals(1, app.getApplicationContext().getBeansOfType(CommandBus.class).size());
-            assertTrue(app.getApplicationContext().getBean(CommandBus.class) instanceof DefaultCommandBus);
+            assertInstanceOf(MicronautCommandBus.class, app.getApplicationContext().getBean(CommandBus.class));
             expect(app, "POST", "/orders", "{}", 404);
             expect(app, "POST", "/orders/catalog/goods/LUNCH", "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}\n", 201);
             String orderRequest = "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n";
@@ -82,30 +84,6 @@ class MicronautCatalogCqrsHttpTest {
     }
 
     /**
-     * 实现 <code>ApplicationEventListener</code>，供测试调用 <code>onApplicationEvent()</code> 并观察结果。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2.0.x
-     */
-    @Singleton
-    public static class PaidEvents implements ApplicationEventListener<TradeOrderPaymentConfirmed> {
-        /**
-         * 当前测试期间收集的领域事件，供断言比较发布内容或顺序。
-         */
-        final ConcurrentLinkedQueue<TradeOrderPaymentConfirmed> events = new ConcurrentLinkedQueue<>();
-
-        /**
-         * 调用 <code>events.add()</code> 执行当前夹具操作。
-         *
-         * @param event 交给被测入口处理的测试领域事件
-         */
-        @Override
-        public void onApplicationEvent(TradeOrderPaymentConfirmed event) {
-            events.add(event);
-        }
-    }
-
-    /**
      * 调用 <code>expect()</code>、<code>json.readTree()</code>、<code>order.path()</code> 执行当前夹具操作。
      *
      * @param app 传给 <code>expect()</code> 的 <code>EmbeddedServer</code> 输入
@@ -113,7 +91,7 @@ class MicronautCatalogCqrsHttpTest {
      */
     private void verifyProjection(EmbeddedServer app) throws Exception {
         expect(app, "POST", "/orders/catalog/projections/orders/T001", null, 200);
-        com.fasterxml.jackson.databind.JsonNode order = json.readTree(expect(app, "GET", "/orders/catalog/orders/T001", null, 200));
+        JsonNode order = json.readTree(expect(app, "GET", "/orders/catalog/orders/T001", null, 200));
         assertEquals("CONFIRMED", order.path("orderState").asText());
         assertEquals(2500, order.path("paidAmountCent").asLong());
         assertEquals(1250, order.at("/items/0/unitPriceCent").asLong());
@@ -148,8 +126,32 @@ class MicronautCatalogCqrsHttpTest {
                 .header("Content-Type", "application/json")
                 .method(method, java.util.Objects.isNull(body) ? HttpRequest.BodyPublishers.noBody()
                         : HttpRequest.BodyPublishers.ofString(body)).build();
-        HttpResponse<java.lang.String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(status, response.statusCode(), response.body());
         return response.body();
+    }
+
+    /**
+     * 实现 <code>ApplicationEventListener</code>，供测试调用 <code>onApplicationEvent()</code> 并观察结果。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2.0.x
+     */
+    @Singleton
+    public static class PaidEvents implements ApplicationEventListener<TradeOrderPaymentConfirmed> {
+        /**
+         * 当前测试期间收集的领域事件，供断言比较发布内容或顺序。
+         */
+        final ConcurrentLinkedQueue<TradeOrderPaymentConfirmed> events = new ConcurrentLinkedQueue<>();
+
+        /**
+         * 调用 <code>events.add()</code> 执行当前夹具操作。
+         *
+         * @param event 交给被测入口处理的测试领域事件
+         */
+        @Override
+        public void onApplicationEvent(TradeOrderPaymentConfirmed event) {
+            events.add(event);
+        }
     }
 }

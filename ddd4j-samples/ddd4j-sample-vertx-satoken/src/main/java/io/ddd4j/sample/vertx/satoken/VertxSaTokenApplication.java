@@ -1,15 +1,24 @@
 package io.ddd4j.sample.vertx.satoken;
 
+import cn.dev33.satoken.context.SaTokenContext;
+import cn.dev33.satoken.context.model.SaTokenContextModelBox;
 import com.google.common.collect.ImmutableList;
+import io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.subject.Subject;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.adapter.http.Reply;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.core.util.SubjectKitRegistrationScope;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.adapter.http.response.Reply;
+import io.ddd4j.sample.adapter.http.vertx.VertxCatalogRoutes;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.bootstrap.auth.SaTokenSession;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.sample.vertx.satoken.adapter.web.route.CatalogTradeRoutes;
 import io.ddd4j.vertx.Ddd4jVertxRuntime;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.context.WebContextScope;
+import io.ddd4j.web.core.context.WebRequestContext;
 import io.ddd4j.web.core.context.WebRequestContextFactory;
 import io.ddd4j.web.core.context.WebRequestLifecycle;
 import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
@@ -17,6 +26,7 @@ import io.ddd4j.web.core.error.WebStatusException;
 import io.ddd4j.web.vertx.Ddd4jVertxContext;
 import io.ddd4j.web.vertx.Ddd4jVertxWeb;
 import io.vertx.core.Future;
+import io.vertx.core.Promise;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
 import io.vertx.core.json.Json;
@@ -25,12 +35,16 @@ import io.vertx.ext.web.Router;
 import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.handler.BodyHandler;
 import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 
 /**
@@ -41,6 +55,7 @@ import java.util.function.BiConsumer;
  */
 @Slf4j
 public final class VertxSaTokenApplication {
+
     /**
      * 为当前示例提供 HTTP 服务及工作线程的 Vert.x 实例。
      */
@@ -52,12 +67,11 @@ public final class VertxSaTokenApplication {
     /**
      * 解析请求认证主体的提供器或管理其注册生命周期的作用域。
      */
-    private final io.ddd4j.core.util.SubjectKitRegistrationScope subjects = new io.ddd4j.core.util.SubjectKitRegistrationScope(
-            new io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider());
+    private final SubjectKitRegistrationScope subjects = new SubjectKitRegistrationScope(new SaTokenSubjectProvider());
     /**
      * 当前 HTTP 示例使用的共用商品交易入口。
      */
-    private final CatalogEndpoints catalog;
+    private final ReactiveCatalogEndpoints catalog;
     /**
      * 在请求处理后通知测试或外部观察者的回调。
      */
@@ -69,7 +83,7 @@ public final class VertxSaTokenApplication {
     /**
      * 处理当前示例应用登录状态的原生认证组件。
      */
-    private NativeAuth auth;
+    private SaTokenSession auth;
     /**
      * 由当前应用持有并在停止时关闭的 Vert.x HTTP 服务器。
      */
@@ -89,7 +103,7 @@ public final class VertxSaTokenApplication {
      * @param catalog   当前商品交易入口
      * @param completed 请求处理完成时调用的观察回调或完成信号
      */
-    private VertxSaTokenApplication(CatalogEndpoints catalog, BiConsumer<String, Boolean> completed) {
+    private VertxSaTokenApplication(ReactiveCatalogEndpoints catalog, BiConsumer<String, Boolean> completed) {
         this.catalog = catalog;
         this.completed = completed;
     }
@@ -101,11 +115,12 @@ public final class VertxSaTokenApplication {
      * @return 已启动原生应用
      */
     public static Future<VertxSaTokenApplication> start(int port) {
-        return start(port, CatalogRuntime.start(), (id, clean) -> {
+        return start(port, ReactiveCatalogRuntime.start(R2dbcTradeSession.open()), (id, clean) -> {
         });
     }
 
     // 所有入口共用路由；包内观测器只观察工作线程恢复后的结果，不修改上下文。
+
     /**
      * 启动包含商品交易路由的 Vert.x HTTP 服务。
      *
@@ -114,12 +129,12 @@ public final class VertxSaTokenApplication {
      * @param completed 请求处理完成时调用的观察回调或完成信号
      * @return 应用启动后的运行实例或其异步结果
      */
-    static Future<VertxSaTokenApplication> start(int port, CatalogEndpoints catalog, BiConsumer<String, Boolean> completed) {
+    static Future<VertxSaTokenApplication> start(int port, ReactiveCatalogEndpoints catalog, BiConsumer<String, Boolean> completed) {
         VertxSaTokenApplication app = new VertxSaTokenApplication(catalog, completed);
-        io.vertx.core.Promise<VertxSaTokenApplication> promise = io.vertx.core.Promise.<VertxSaTokenApplication>promise();
+        Promise<VertxSaTokenApplication> promise = io.vertx.core.Promise.<VertxSaTokenApplication>promise();
         try {
             app.runtime.start();
-            app.auth = new NativeAuth();
+            app.auth = new SaTokenSession();
             app.subjects.start();
             app.vertx.createHttpServer().requestHandler(app.router()).listen(port, "127.0.0.1").onComplete(result -> {
                 if (result.succeeded()) {
@@ -188,13 +203,7 @@ public final class VertxSaTokenApplication {
                 new DefaultWebExceptionTranslator(), null, Json::encode).install(router);
         router.post("/auth/login").handler(ctx -> execute(ctx, "login"));
         router.post("/auth/logout").handler(ctx -> execute(ctx, "logout"));
-        router.post("/orders/catalog/goods/:code").handler(ctx -> execute(ctx, "catalog-createGoods"));
-        router.get("/orders/catalog/goods/:code").handler(ctx -> execute(ctx, "catalog-goods"));
-        router.post("/orders/catalog/orders/:code").handler(ctx -> execute(ctx, "catalog-placeOrder"));
-        router.post("/orders/catalog/orders/:code/payment").handler(ctx -> execute(ctx, "catalog-confirmPayment"));
-        router.post("/orders/catalog/orders/:code/cancel").handler(ctx -> execute(ctx, "catalog-cancelOrder"));
-        router.post("/orders/catalog/orders/:code/fulfill").handler(ctx -> execute(ctx, "catalog-fulfillOrder"));
-        router.get("/orders/catalog/orders/:code").handler(ctx -> execute(ctx, "catalog-order"));
+        CatalogTradeRoutes.register(router, this::execute);
         return router;
     }
 
@@ -210,17 +219,19 @@ public final class VertxSaTokenApplication {
             return;
         }
         String correlation = ctx.request().getHeader("X-Request-Id");
-        io.ddd4j.web.core.context.WebRequestContext request = Ddd4jVertxContext.request(ctx).orElseThrow(java.util.NoSuchElementException::new);
-        Future<Object> task = vertx.executeBlocking(() -> {
-            java.util.Map<Object, Object> before = ThreadContext.getResources();
-            cn.dev33.satoken.context.SaTokenContext nativeContext = cn.dev33.satoken.SaManager.getSaTokenContext();
-            cn.dev33.satoken.context.model.SaTokenContextModelBox nativeBefore = nativeContext.isValid() ? nativeContext.getModelBox() : null;
+        WebRequestContext request = Ddd4jVertxContext.request(ctx).orElseThrow(NoSuchElementException::new);
+        // 原生认证依赖工作线程上下文。提取租户和权限后，数据库读写由 R2DBC 接管。
+        AtomicBoolean clean = new AtomicBoolean();
+        Future<Object> authenticated = vertx.executeBlocking(() -> {
+            Map<Object, Object> before = ThreadContext.getResources();
+            SaTokenContext nativeContext = cn.dev33.satoken.SaManager.getSaTokenContext();
+            SaTokenContextModelBox nativeBefore = nativeContext.isValid() ? nativeContext.getModelBox() : null;
             try {
                 try (WebContextScope scope = WebContextScope.open(request); NativeScope nativeScope = new NativeScope(ctx)) {
                     Subject subject = new io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider().getSubject();
                     ThreadContext.bind(subject);
                     if ("login".equals(operation)) {
-                        io.vertx.core.json.JsonObject body = body(ctx);
+                        JsonObject body = body(ctx);
                         return new JsonObject().put("token", auth.login(body.getString("username"), body.getString("password")));
                     }
                     // 原生引擎认证与 ddd4j Subject 读取同一会话，不使用测试主体。
@@ -235,6 +246,9 @@ public final class VertxSaTokenApplication {
                     switch (operation) {
                         case "catalog-goods":
                         case "catalog-order":
+                        case "catalog-pageGoods":
+                        case "catalog-pageOrders":
+                        case "catalog-batchGoods":
                             permission = "order:read";
                             break;
                         case "catalog-cancelOrder":
@@ -250,34 +264,23 @@ public final class VertxSaTokenApplication {
                     if (subject.isPermitted(permission) != cn.dev33.satoken.stp.StpUtil.hasPermission(permission)) {
                         throw new IllegalStateException("native permission mismatch");
                     }
-                    String tenant = ctx.request().getHeader("X-Tenant-Id");
-                    String code = ctx.pathParam("code");
-                    switch (operation) {
-                        case "catalog-createGoods":
-                            return catalog.createGoods(tenant, code, ctx.body().asString());
-                        case "catalog-goods":
-                            return catalog.goods(tenant, code);
-                        case "catalog-confirmPayment":
-                            return catalog.confirmPayment(ctx.request().getHeader("Idempotency-Key"), tenant, code, ctx.body().asString());
-                        case "catalog-cancelOrder":
-                            return catalog.cancelOrder(tenant, code);
-                        case "catalog-fulfillOrder":
-                            return catalog.fulfillOrder(tenant, code);
-                        case "catalog-placeOrder":
-                            return catalog.placeOrder(tenant, code, ctx.body().asString());
-                        case "catalog-order":
-                            return catalog.order(tenant, code);
-                        default:
-                            throw new IllegalArgumentException(operation);
-                    }
+                    return VertxCatalogRoutes.dispatch(catalog, ctx, operation);
                 }
             } finally {
-                completed.accept(correlation, before.equals(ThreadContext.getResources()) && (nativeContext.isValid() ? nativeContext.getModelBox() : null) == nativeBefore);
+                clean.set(before.equals(ThreadContext.getResources()) && (nativeContext.isValid() ? nativeContext.getModelBox() : null) == nativeBefore);
             }
+        });
+        Future<Object> task = authenticated.compose(value -> {
+            if (value instanceof Mono<?>) {
+                Mono<?> response = (Mono<?>) value;
+                return Future.fromCompletionStage(response.cast(Object.class).toFuture(), Vertx.currentContext());
+            }
+            return Future.succeededFuture(value);
         });
         inFlight.add(task);
         task.onComplete(result -> {
             inFlight.remove(task);
+            completed.accept(correlation, clean.get());
             if (ctx.response().closed()) {
                 return;
             }
@@ -318,7 +321,7 @@ public final class VertxSaTokenApplication {
             closed = CompletableFuture.runAsync(() -> {
                 try (Ddd4jVertxRuntime runtimeScope = runtime;
                      io.ddd4j.core.util.SubjectKitRegistrationScope subjectScope = subjects;
-                     NativeAuth nativeScope = auth) {
+                     SaTokenSession nativeScope = auth) {
                     if (Objects.nonNull(server)) {
                         server.close().toCompletionStage().toCompletableFuture().join();
                     }

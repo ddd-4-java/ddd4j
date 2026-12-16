@@ -4,21 +4,25 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
+import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.sample.infrastructure.CatalogDatabase;
+import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
 import io.ddd4j.web.core.auth.AuthenticationMode;
-import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.jetty.HttpConnectorFactory;
+import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.testing.ConfigOverride;
 import io.dropwizard.testing.DropwizardTestSupport;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.ServerSocket;
 import java.util.Objects;
@@ -125,7 +129,7 @@ class NativeDefaultTest {
             request.header("Idempotency-Key", key);
         }
         try (Response response = "GET".equals(method) ? request.get()
-                : request.post(Entity.entity(Objects.isNull(body) ? "" : body, MediaType.APPLICATION_JSON_TYPE))) {
+                : request.method(method, Entity.entity(Objects.isNull(body) ? "" : body, MediaType.APPLICATION_JSON_TYPE))) {
             String actual = response.readEntity(String.class);
             assertEquals(status, response.getStatus(), actual);
             return JSON.readTree(actual);
@@ -185,6 +189,11 @@ class NativeDefaultTest {
                 JsonNode found = request(client, base, "GET", "/api/orders/T001", null, null, null, 200);
                 assertEquals(1250, found.at("/items/0/unitPriceCent").asLong());
                 assertEquals(2500, found.path("paidAmountCent").asLong());
+                JsonNode page = request(client, base, "GET", "/api/orders?state=CONFIRMED&page=1&size=1", null, null, null, 200);
+                assertEquals("T001", page.at("/records/0/orderNo").asText());
+                request(client, base, "PUT", "/api/goods/LUNCH/skus/prices", null, "price", "{\"prices\":{\"S1\":1600}}", 200);
+                JsonNode detail = request(client, base, "GET", "/api/goods/LUNCH", null, null, null, 200);
+                assertEquals(1600, detail.at("/skus/0/salePriceCent").asLong());
             } finally {
                 client.close();
             }
@@ -322,6 +331,17 @@ class NativeDefaultTest {
             }
         } finally {
             app.after();
+        }
+    }
+
+    /**
+     * 用本宿主实际依赖的 MyBatis 映射和数据库验收商品维护及历史订单。
+     */
+    @Test
+    void verifiesAggregatePersistenceContract() {
+        try (TradeSession.Transactions transactions = CatalogDatabase.open(
+                MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {
+            CatalogPersistenceAssertions.verify(transactions);
         }
     }
 }

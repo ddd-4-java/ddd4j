@@ -14,9 +14,9 @@
  */
 package io.ddd4j.sample.javalin;
 
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.eventbus.EventBus;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
@@ -30,8 +30,9 @@ import io.ddd4j.core.subject.memory.InMemorySubject;
 import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.ddd4j.guice.event.GuiceDomainEventPublisher;
 import io.ddd4j.guice.i18n.GuiceI18nProvider;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.javalin.adapter.web.route.CatalogTradeRoutes;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
 import io.ddd4j.web.core.auth.PathWebAccessPolicy;

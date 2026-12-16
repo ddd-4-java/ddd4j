@@ -14,37 +14,35 @@
  */
 package io.ddd4j.sample.javalin.shiro;
 
-import com.google.common.collect.ImmutableMap;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import io.ddd4j.core.api.R;
-import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
-import io.ddd4j.core.ddd.repository.Repository;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.module.GuiceDddModule;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.rbac.RbacConfig;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthenticationController;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthorizationController;
+import io.ddd4j.sample.javalin.shiro.adapter.web.route.CatalogTradeRoutes;
 import io.ddd4j.sample.javalin.shiro.config.AuthConfig;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
-import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
-import io.ddd4j.sample.javalin.shiro.rbac.RbacConfig;
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthenticationController;
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthorizationController;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryPermissionRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.service.RbacService;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.javalin.Javalin;
 import io.javalin.apibuilder.ApiBuilder;
 import io.javalin.plugin.json.JavalinJackson;
-import javax.servlet.DispatcherType;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.servlet.FilterHolder;
+
+import javax.servlet.DispatcherType;
 
 import java.util.EnumSet;
 import java.util.Objects;
@@ -54,24 +52,11 @@ import java.util.function.Consumer;
 /**
  * Javalin + Guice + Apache Shiro + RBAC 鉴权 + DDD 业务示例启动类。
  *
- * <h2>核心要点</h2>
- * <p>Javalin 本身<b>没有 DI 容器</b>，使用 Google Guice 注入业务服务。
- * 同时，ddd4j 的 4 个核心 SPI（DomainEventPublisher / MQEventPublisher /
- * SubjectProvider / I18nProvider）需要手动注册到 {@link BaseContext} 才能被
- * 业务代码通过 {@link io.ddd4j.core.context.Contexts#getOrThrow(String, Class)} 查找到。
+ * <p>Guice 注入共享的授权服务。宿主注册认证、授权管理与交易路由，
+ * 在请求结束时恢复主体和线程上下文，独立商品演示不在启动时注册仓储。</p>
  *
- * <h3>Shiro 适配的特殊性</h3>
- * <p>Shiro 不同于 Sa-Token，它依赖一个<b>JVM 级 SecurityManager</b>（通过
- * {@code SecurityUtils.setSecurityManager(...)} 设置）。所以启动流程比 Sa-Token
- * 多一步：先调用 {@link AuthConfig#initShiro} 完成 Shiro 自举。
- *
- * <h3>RBAC 启动顺序</h3>
- * <ol>
- *   <li>构造 RBAC 仓储（User/Role/Permission）</li>
- *   <li>初始化种子数据（admin/zhangsan/lisi）</li>
- *   <li>构造 RbacService 与 Shiro Realm，初始化 SecurityManager</li>
- *   <li>把 RBAC 仓储传入 AuthModule，让 Guice 与 Shiro 共享同一份数据</li>
- * </ol>
+ * <p>应用和 Shiro Realm 共用同一份授权服务。Realm 由本次运行的安全管理器持有，
+ * 原生会话绑定和恢复由 {@code NativeAuthLifecycle} 管理。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -106,13 +91,13 @@ public class JavalinShiroApplication {
     }
 
     /**
-     * 执行 <code>start</code>，调用 <code>RbacConfig.initSeedData</code>、<code>mgt.DefaultSecurityManager</code>、<code>AuthConfig.RbacRealm</code>。
+     * 组装原生认证过滤器和商品交易路由，然后启动 Javalin。
      *
-     * @param port 传入此操作的 <code>int</code> 类型 <code>port</code>
-     * @param observer 传入此操作的 <code>Consumer&lt;Optional&lt;String&gt;&gt;</code> 类型 <code>observer</code>
-     * @param configure 传入此操作的 <code>Consumer&lt;io.javalin.Javalin&gt;</code> 类型 <code>configure</code>
-     * @param catalog 传入此操作的 <code>CatalogEndpoints</code> 类型 <code>catalog</code>
-     * @return 当前操作得到的 <code>Application</code> 结果
+     * @param port      当前 HTTP 示例要监听的端口
+     * @param observer  观察请求结束后原生认证上下文的回调
+     * @param configure 调整 Javalin 启动配置的回调
+     * @param catalog   当前商品交易入口
+     * @return 已启动的 Javalin 认证示例
      */
     static Application start(int port, Consumer<Optional<String>> observer,
                              Consumer<io.javalin.Javalin> configure, CatalogEndpoints catalog) {
@@ -126,7 +111,7 @@ public class JavalinShiroApplication {
 
         // 初始化 Shiro SecurityManager（基于 RBAC Realm）
         NativeAuthLifecycle lifecycle = new NativeAuthLifecycle(new org.apache.shiro.mgt.DefaultSecurityManager(
-                new AuthConfig.RbacRealm(userRepository, roleRepository, rbacService)), observer);
+                new AuthConfig.RbacRealm(rbacService)), observer);
         try {
 
             // ==================== 2. 创建 Guice 注入器（共享 RBAC 仓储）====================
@@ -139,9 +124,6 @@ public class JavalinShiroApplication {
             });
             lifecycle.attach(injector);
 
-            lifecycle.repositories.register(RepositoryRegistry.key(Goods.class), Repository.class,
-                    injector.getInstance(io.ddd4j.sample.javalin.shiro.goods.domain.GoodsRepository.class));
-            lifecycle.repositories.start();
 
             // ==================== 4. 获取 RBAC 控制器与 Resource 实例 ====================
             AuthenticationController authController = injector.getInstance(AuthenticationController.class);
@@ -150,105 +132,69 @@ public class JavalinShiroApplication {
             // ==================== 5. 启动 Javalin 并注册路由 ====================
             Javalin app = Javalin.create(javalinConfig -> {
                 javalinConfig.showJavalinBanner = false;
+                javalinConfig.accessManager((handler, ctx, roles) -> {
+                    lifecycle.authenticateOrder(ctx);
+                    if (ctx.status() >= 400) {
+                        return;
+                    }
+                    lifecycle.authorizeMatchedOrder(ctx);
+                    if (ctx.status() < 400) {
+                        handler.handle(ctx);
+                    }
+                });
                 javalinConfig.jsonMapper(new JavalinJackson(JsonMapper.builder().findAndAddModules().build()));
                 javalinConfig.configureServletContextHandler(context -> context.addFilter(
                         new FilterHolder(lifecycle), "/*", EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC)));
             });
+            app.error(404, lifecycle::authenticateOrder);
+            app.error(405, lifecycle::authenticateOrder);
             configure.accept(app);
             app.exception(Exception.class, (failure, ctx) -> ctx.status(500).json(
                         io.ddd4j.core.api.R.of(500, failure.getMessage())));
             app.routes(() -> {
-                    ApiBuilder.post("/orders/catalog/goods/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.createGoods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.get("/orders/catalog/goods/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:read")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.goods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.placeOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/payment", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.confirmPayment(ctx.header("Idempotency-Key"), ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/cancel", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:cancel")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.cancelOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/fulfill", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.fulfillOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.get("/orders/catalog/orders/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:read")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.order(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    // ========== Authentication 路由 ==========
-                    ApiBuilder.post("/auth/login", authController::login);
-                    ApiBuilder.post("/auth/logout", authController::logout);
-                    ApiBuilder.get("/auth/me", authController::me);
-                    ApiBuilder.get("/auth/check/permission", authController::checkPermission);
-                    ApiBuilder.get("/auth/check/role", authController::checkRole);
-                    ApiBuilder.post("/auth/kickout", authController::kickout);
-                    ApiBuilder.get("/auth/status", authController::status);
+                CatalogTradeRoutes.register(catalog);
+                // ========== Authentication 路由 ==========
+                ApiBuilder.post("/auth/login", authController::login);
+                ApiBuilder.post("/auth/logout", authController::logout);
+                ApiBuilder.get("/auth/me", authController::me);
+                ApiBuilder.get("/auth/check/permission", authController::checkPermission);
+                ApiBuilder.get("/auth/check/role", authController::checkRole);
+                ApiBuilder.post("/auth/kickout", authController::kickout);
+                ApiBuilder.get("/auth/status", authController::status);
 
-                    // ========== Authorization 路由（RBAC 管理） ==========
-                    // User CRUD
-                    ApiBuilder.get("/auth/users", authzController::listUsers);
-                    ApiBuilder.get("/auth/users/{id}", authzController::getUser);
-                    ApiBuilder.post("/auth/users", authzController::createUser);
-                    ApiBuilder.put("/auth/users/{id}", authzController::updateUser);
-                    ApiBuilder.delete("/auth/users/{id}", authzController::deleteUser);
+                // ========== Authorization 路由（RBAC 管理） ==========
+                // User CRUD
+                ApiBuilder.get("/auth/users", authzController::listUsers);
+                ApiBuilder.get("/auth/users/{id}", authzController::getUser);
+                ApiBuilder.post("/auth/users", authzController::createUser);
+                ApiBuilder.put("/auth/users/{id}", authzController::updateUser);
+                ApiBuilder.delete("/auth/users/{id}", authzController::deleteUser);
 
-                    // Role CRUD
-                    ApiBuilder.get("/auth/roles", authzController::listRoles);
-                    ApiBuilder.post("/auth/roles", authzController::createRole);
-                    ApiBuilder.put("/auth/roles/{code}", authzController::updateRole);
-                    ApiBuilder.delete("/auth/roles/{code}", authzController::deleteRole);
+                // Role CRUD
+                ApiBuilder.get("/auth/roles", authzController::listRoles);
+                ApiBuilder.post("/auth/roles", authzController::createRole);
+                ApiBuilder.put("/auth/roles/{code}", authzController::updateRole);
+                ApiBuilder.delete("/auth/roles/{code}", authzController::deleteRole);
 
-                    // Permission CRUD
-                    ApiBuilder.get("/auth/permissions", authzController::listPermissions);
-                    ApiBuilder.post("/auth/permissions", authzController::createPermission);
-                    ApiBuilder.delete("/auth/permissions/{code}", authzController::deletePermission);
+                // Permission CRUD
+                ApiBuilder.get("/auth/permissions", authzController::listPermissions);
+                ApiBuilder.post("/auth/permissions", authzController::createPermission);
+                ApiBuilder.delete("/auth/permissions/{code}", authzController::deletePermission);
 
-                    // ========== 业务接口鉴权示范 ==========
-                    // POST /auth/orders/{id}/pay —— 业务接口 + 鉴权（order:pay 权限）
-                    ApiBuilder.post("/auth/orders/{id}/pay", ctx -> {
-                        if (!SubjectKit.hasPermission("order:pay")) {
-                            ctx.status(403).json(R.of(403, "forbidden: requires order:pay permission"));
-                            return;
-                        }
-                        String id = ctx.pathParam("id");
-                        ctx.json(R.ok("order pay authorized", ImmutableMap.of(
-                                "orderId", id,
-                                "byUser", String.valueOf(SubjectKit.getLoginId()))));
-                    });
+                // ========== 业务接口鉴权示范 ==========
+                // POST /auth/orders/{id}/pay —— 业务接口 + 鉴权（order:pay 权限）
+                ApiBuilder.post("/auth/orders/{id}/pay", ctx -> {
+                    if (!SubjectKit.hasPermission("order:pay")) {
+                        ctx.status(403).json(R.of(403, "forbidden: requires order:pay permission"));
+                        return;
+                    }
+                    String id = ctx.pathParam("id");
+                    ctx.json(R.ok("order pay authorized", ImmutableMap.of(
+                            "orderId", id,
+                            "byUser", String.valueOf(SubjectKit.getLoginId()))));
+                });
 
-                    // Order 路由（通过 EndpointGroup 暴露）
+                // Order 路由（通过 EndpointGroup 暴露）
 
             });
 

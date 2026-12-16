@@ -16,7 +16,7 @@ package io.ddd4j.sample.javalin.shiro;
 
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 
 /**
  * 测试专用 SubjectProvider：返回 {@link WorkingShiroSubject}，以绕开上游 ShiroSubject.login bug。

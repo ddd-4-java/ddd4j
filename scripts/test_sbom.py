@@ -13,7 +13,7 @@ COMPONENT = "pkg:maven/org.example/dependency@1"
 ROOT = "pkg:maven/io.ddd4j/ddd4j@1?type=pom"
 CORE = "pkg:maven/io.ddd4j/ddd4j-core@1"
 GUICE = "pkg:maven/io.ddd4j/ddd4j-runtime-guice@1"
-PUBLISHED_SAMPLE = "pkg:maven/io.ddd4j/ddd4j-sample-order-domain@1"
+PUBLISHED_SAMPLE = "pkg:maven/io.ddd4j/ddd4j-sample-domain@1"
 
 
 def component(purl):
@@ -76,7 +76,7 @@ class SbomTest(unittest.TestCase):
         root_model = pom(
             "ddd4j",
             "<packaging>pom</packaging><modules><module>ddd4j-core</module>"
-            "<module>runtime/guice</module><module>samples/order-domain</module>"
+            "<module>runtime/guice</module><module>samples/domain</module>"
             "<module>samples/private</module></modules>",
         )
         dependency = (
@@ -85,12 +85,12 @@ class SbomTest(unittest.TestCase):
         )
         projects = (
             root_model, pom("ddd4j-core"), pom("ddd4j-runtime-guice", dependency),
-            pom("ddd4j-sample-order-domain"),
+            pom("ddd4j-sample-domain"),
             pom("private-sample", "<properties><maven.deploy.skip>true</maven.deploy.skip></properties>"),
         )
         (self.root / "pom.xml").write_text(root_model, encoding="utf-8")
         for directory, model in zip(
-            ("ddd4j-core", "runtime/guice", "samples/order-domain", "samples/private"), projects[1:],
+            ("ddd4j-core", "runtime/guice", "samples/domain", "samples/private"), projects[1:],
         ):
             module = self.root / directory
             module.mkdir(parents=True)
@@ -146,7 +146,7 @@ path.with_suffix(".xml").write_text('<bom xmlns="http://cyclonedx.org/schema/bom
         del empty_module["components"]
         self.write_bom("ddd4j-core", empty_module)
         self.write_bom("ddd4j-runtime-guice", bom(GUICE, [COMPONENT]))
-        self.write_bom("ddd4j-sample-order-domain", bom(PUBLISHED_SAMPLE, []))
+        self.write_bom("ddd4j-sample-domain", bom(PUBLISHED_SAMPLE, []))
 
     def write_bom(self, name, document):
         (self.root / f"{name}.json").write_text(json.dumps(document), encoding="utf-8")

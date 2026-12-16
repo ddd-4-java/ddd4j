@@ -14,10 +14,16 @@
  */
 package io.ddd4j.sample.micronaut;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.sample.infrastructure.CatalogDatabase;
+import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.runtime.server.EmbeddedServer;
 import org.junit.jupiter.api.Test;
@@ -26,9 +32,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -82,28 +85,39 @@ class MicronautOrderControllerTest {
             String token = issueToken(http, base);
             assertThat(request(http, base, "POST", "/api/goods/LUNCH", null,
                     "{\"spuName\":\"Lunch\"}", tenant).statusCode()).isEqualTo(401);
-            HttpResponse<java.lang.String> goods = request(http, base, "POST", "/api/goods/LUNCH", token, "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}\n", tenant);
+            HttpResponse<String> goods = request(http, base, "POST", "/api/goods/LUNCH", token, "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}\n", tenant);
             assertThat(goods.statusCode()).withFailMessage(goods.body()).isEqualTo(201);
-            HttpResponse<java.lang.String> order = request(http, base, "POST", "/api/orders/T001", token, "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n", tenant);
+            HttpResponse<String> order = request(http, base, "POST", "/api/orders/T001", token, "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n", tenant);
             assertThat(order.statusCode()).withFailMessage(order.body()).isEqualTo(201);
             assertThat(objectMapper.readTree(order.body()).path("grossAmountCent").asLong()).isEqualTo(2500);
             assertThat(request(http, base, "POST", "/api/orders/T001/payment", token,
                     "{\"paidAmountCent\":2500}", tenant).statusCode()).isEqualTo(400);
-            HttpResponse<java.lang.String> paid = request(http, base, "POST", "/api/orders/T001/payment", token,
+            HttpResponse<String> paid = request(http, base, "POST", "/api/orders/T001/payment", token,
                     "{\"paidAmountCent\":2500}", tenant, "checkout-confirmation");
             assertThat(paid.statusCode()).withFailMessage(paid.body()).isEqualTo(200);
             assertThat(objectMapper.readTree(paid.body()).path("orderState").asText()).isEqualTo("CONFIRMED");
         }
         try (EmbeddedServer server = start("OPTIONAL")) {
             String base = "http://127.0.0.1:" + server.getPort();
-            HttpResponse<java.lang.String> found = request(http, base, "GET", "/api/orders/T001", null, null, tenant);
+            HttpResponse<String> found = request(http, base, "GET", "/api/orders/T001", null, null, tenant);
             HttpResponse<String> direct = request(http, base, "POST", "/api/orders/T002", null,
                     "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":1}]}", tenant);
             assertThat(direct.statusCode()).withFailMessage(direct.body()).isEqualTo(201);
             assertThat(objectMapper.readTree(direct.body()).path("grossAmountCent").asLong()).isEqualTo(1250);
             assertThat(found.statusCode()).withFailMessage(found.body()).isEqualTo(200);
             assertThat(objectMapper.readTree(found.body()).path("paidAmountCent").asLong()).isEqualTo(2500);
-            assertThat(request(http, base, "POST", "/api/orders", null, "{}", tenant).statusCode()).isEqualTo(404);
+            HttpResponse<String> page = request(http, base, "GET", "/api/orders?state=CONFIRMED&page=1&size=1", null, null, tenant);
+            assertThat(page.statusCode()).withFailMessage(page.body()).isEqualTo(200);
+            assertThat(objectMapper.readTree(page.body()).at("/records/0/orderNo").asText()).isEqualTo("T001");
+            HttpResponse<String> updated = request(http, base, "PUT", "/api/goods/LUNCH/skus/prices", null,
+                    "{\"prices\":{\"S1\":1600}}", tenant);
+            assertThat(updated.statusCode()).withFailMessage(updated.body()).isEqualTo(200);
+            HttpResponse<String> detail = request(http, base, "GET", "/api/goods/LUNCH", null, null, tenant);
+            assertThat(detail.statusCode()).withFailMessage(detail.body()).isEqualTo(200);
+            assertThat(objectMapper.readTree(detail.body()).at("/skus/0/salePriceCent").asLong()).isEqualTo(1600);
+            HttpResponse<String> withoutOrderNo = request(http, base, "POST", "/api/orders", null, "{}", tenant);
+            assertThat(withoutOrderNo.statusCode()).isEqualTo(405);
+            assertThat(String.join(",", withoutOrderNo.headers().map().getOrDefault("Allow", java.util.Collections.emptyList()))).contains("GET").doesNotContain("POST");
             assertThat(server.getApplicationContext().containsBean(io.ddd4j.core.cqrs.readmodel.ProjectionRunner.class)).isFalse();
             assertThat(server.getApplicationContext().containsBean(io.ddd4j.core.cqrs.eventstore.EventStore.class)).isFalse();
         }
@@ -174,5 +188,16 @@ class MicronautOrderControllerTest {
             builder.method(method, HttpRequest.BodyPublishers.noBody());
         }
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /**
+     * 用本宿主实际依赖的 MyBatis 映射和数据库验收商品维护及历史订单。
+     */
+    @Test
+    void verifiesAggregatePersistenceContract() {
+        try (TradeSession.Transactions transactions = CatalogDatabase.open(
+                MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {
+            CatalogPersistenceAssertions.verify(transactions);
+        }
     }
 }

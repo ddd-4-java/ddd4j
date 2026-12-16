@@ -64,7 +64,8 @@ final class NativeAuthInterceptor implements MethodInterceptor<Object, Object> {
                 String permission = "order:read";
                 if ("cancel".equals(invocation.getMethodName())) {
                     permission = "order:cancel";
-                } else if (path.startsWith("/orders") && request.getMethod() == HttpMethod.POST
+                } else if (path.startsWith("/orders") && request.getMethod() != HttpMethod.GET
+                        && !"batchGoods".equals(invocation.getMethodName())
                         && !"/orders/query".equals(path)) {
                     permission = "order:write";
                 }

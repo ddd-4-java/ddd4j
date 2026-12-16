@@ -1,6 +1,6 @@
 package io.ddd4j.sample.quarkus.satoken;
 
-import io.ddd4j.sample.quarkus.satoken.goods.web.GoodsQueryResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.GoodsQueryResource;
 import io.quarkus.arc.Arc;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;

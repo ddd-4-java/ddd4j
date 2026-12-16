@@ -19,7 +19,7 @@
         <helidon.version>${helidon-bom.version}</helidon.version>
         <helidon.cdi.version>2.0.2</helidon.cdi.version>
         <helidon.annotation.version>1.3.5</helidon.annotation.version>
-        <!-- Helidon 3.2.18 的 Jersey 兼容基线，不能继承通用 3.1.x 管理。 -->
+        <!-- Helidon 1.4 使用 javax.ws.rs，Jersey 保持在 2.x。 -->
         <helidon.jersey.version>2.48</helidon.jersey.version>
     </properties>
 
@@ -37,6 +37,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-sample-infrastructure-jpa</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
@@ -53,11 +58,11 @@
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-start</artifactId>
+            <artifactId>ddd4j-sample-bootstrap</artifactId>
             <version>${revision}</version>
         </dependency>
 <dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-auth-shiro</artifactId><version>${revision}</version></dependency>
-<dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-sample-order-testkit</artifactId><version>${revision}</version><scope>test</scope></dependency>
+<dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-sample-testkit</artifactId><version>${revision}</version><scope>test</scope></dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-helidon</artifactId>
@@ -94,16 +99,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!--
-            Jersey CDI 1.x 的 @New 类型在 CDI 4 中已移除。作为 Helidon 3 应用，
-            在最终应用层固定 CDI 3，避免被 ddd4j 的 Quarkus BOM 覆盖。
-        -->
+        <!-- 使用与 Helidon 1.4 兼容的 CDI 2.0，避免其他框架的 BOM 改写版本。 -->
         <dependency>
             <groupId>jakarta.enterprise</groupId>
             <artifactId>jakarta.enterprise.cdi-api</artifactId>
             <version>${helidon.cdi.version}</version>
         </dependency>
-        <!-- 显式选择 Helidon 3 的 Jakarta API，由当前运行时或应用的依赖树解析。 -->
+        <!-- 下列 Jakarta EE 8 坐标仍提供 javax 包，与 Helidon 1.4 的扩展保持一致。 -->
         <dependency>
             <groupId>jakarta.inject</groupId>
             <artifactId>jakarta.inject-api</artifactId>

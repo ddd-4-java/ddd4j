@@ -6,12 +6,12 @@
 `ddd4j-ddd-rules` 把这类依赖方向写成可复用的 ArchUnit 规则。规则库定义“哪一端可以依赖哪一端”，使用方决定导入哪些编译类、选用哪些规则，以及什么结果应让自己的构建失败。
 
 父模块以 `pom` 聚合 Clean 和 COLA 两个规则工件。消费项目按自己的分层选择工件。仓库内有一个直接接入的业务样例，
-`ddd4j-sample-order-start` 以 `test` 作用域引入 COLA。Clean 的直接用例在 Clean 规则模块内部。`ddd4j-bom`
-管理两个工件的版本，业务测试仍需声明依赖并执行规则。[聚合 POM](pom.xml) · [订单启动模块 POM](../ddd4j-samples/ddd4j-sample-order-start/pom.xml#L28) · [DDD4J BOM](../ddd4j-bom/pom.xml#L39)
+`ddd4j-sample-bootstrap` 以 `test` 作用域引入 COLA。Clean 的直接用例在 Clean 规则模块内部。`ddd4j-bom`
+管理两个工件的版本，业务测试仍需声明依赖并执行规则。[聚合 POM](pom.xml) · [订单启动模块 POM](../ddd4j-samples/ddd4j-sample-bootstrap/pom.xml#L28) · [DDD4J BOM](../ddd4j-bom/pom.xml#L39)
 
 ## Clean 和 COLA 分别约束哪些依赖
 
-下表中的包名按 Java 包段匹配。例如 `..app..` 能匹配 `io.ddd4j.sample.order.app`。规则检查类型间的静态依赖，字段、方法签名和方法体引用都可能产生依赖。Maven
+下表中的包名按 Java 包段匹配。例如 `..app..` 能匹配 `io.ddd4j.sample.app`。规则检查类型间的静态依赖，字段、方法签名和方法体引用都可能产生依赖。Maven
 制品名本身不参与这些包谓词的判断。
 
 | 检查对象                   | Clean                                                                                                                                                 | COLA                                                                                                                                                                          |
@@ -36,9 +36,9 @@
 
 ## 订单样例怎样识别一条真实的反向依赖
 
-反例在订单启动模块的 `src/test/java` 中。`InvalidDomainDependency` 位于 `io.ddd4j.sample.order.domain`，它声明
-`CatalogService service()`。返回类型是订单应用模块 `io.ddd4j.sample.order.app`
-下实际编排交易用例的类。这条依赖来自编译后的接口签名，无需实例化应用服务。[违规接口与方法](../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/domain/InvalidDomainDependency.java#L14) · [订单应用服务](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java#L28)
+反例在订单启动模块的 `src/test/java` 中。`InvalidDomainDependency` 位于 `io.ddd4j.sample.domain`，它声明
+`CatalogService service()`。返回类型是订单应用模块 `io.ddd4j.sample.app`
+下实际编排交易用例的类。这条依赖来自编译后的接口签名，无需实例化应用服务。[违规接口与方法](../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/domain/InvalidDomainDependency.java#L14) · [订单应用服务](../ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java#L28)
 
 ```mermaid
 flowchart TD
@@ -51,19 +51,19 @@ flowchart TD
 
 1. **选定输入。** `CatalogArchitectureTest.domainDependingOnAppIsRejected()` 显式导入 `InvalidDomainDependency.class`
    。只需提供依赖的起点，ArchUnit
-   即可从其方法签名读到目标类型。[导入反例](../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java#L56)
+   即可从其方法签名读到目标类型。[导入反例](../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogArchitectureTest.java#L56)
 2. **匹配依赖。** `DOMAIN_NOT_DEPEND_ON_APPLICATION` 用 `noClasses().that().resideInAPackage("..domain..")` 选定禁止发起该依赖的类。
    `dependOnClassesThat().resideInAnyPackage(...)` 的目标清单显式包含 `"..app.."`，因此 `service()` 的返回类型命中规则。仅保留
    `"..application.."`
    就会漏掉订单样例。[规则谓词](ddd4j-ddd-rules-cola/src/main/java/io/ddd4j/ddd/cola/rules/ColaDDDLayerRules.java#L65)
 3. **决定通过或失败。** 反例调用 `evaluate(classes)` 取得结果，第 60 行的 `assertTrue(result.hasViolation())` 要求它
    **出现违规**。若谓词漏掉 `app`
-   ，失败点就在这行。这个断言检查是否有违规，没有匹配报错文案。[反例断言](../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java#L60)
+   ，失败点就在这行。这个断言检查是否有违规，没有匹配报错文案。[反例断言](../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogArchitectureTest.java#L60)
 
 同一个测试类另有生产代码门禁。`catalogProductionClassesRespectColaBoundaries()` 使用 `DoNotIncludeTests` 导入
-`io.ddd4j.sample.order`，先断言 `TradeOrder`、`CatalogApi`、`CatalogDatabase`、`CatalogService` 均在输入中，再依次对适配层、应用层和框架三条领域禁令调用
+`io.ddd4j.sample`，先断言 `TradeOrder`、`CatalogApi`、`CatalogDatabase`、`CatalogService` 均在输入中，再依次对适配层、应用层和框架三条领域禁令调用
 `check(classes)`。生产依赖若越界，对应的 `check` 直接抛出 `AssertionError`
-。启动模块能在测试类路径上看到多个订单制品，适合验证跨制品的层间关系。故意违规的接口只进入上一段的反例。[生产类导入与三个检查点](../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java#L39)
+。启动模块能在测试类路径上看到多个订单制品，适合验证跨制品的层间关系。故意违规的接口只进入上一段的反例。[生产类导入与三个检查点](../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogArchitectureTest.java#L39)
 
 ## 规则维护者和使用方各负责什么
 

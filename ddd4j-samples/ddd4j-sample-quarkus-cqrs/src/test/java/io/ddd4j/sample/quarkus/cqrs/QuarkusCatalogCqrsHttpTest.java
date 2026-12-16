@@ -1,11 +1,11 @@
 package io.ddd4j.sample.quarkus.cqrs;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.quarkus.command.QuarkusCommandBus;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -15,13 +15,14 @@ import javax.inject.Inject;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 通过 <code>request()</code>、<code>paid.snapshot()</code>、<code>json.readTree()</code> 验证 <code>QuarkusCatalogCqrsHttp</code> 的运行行为。
@@ -77,7 +78,7 @@ class QuarkusCatalogCqrsHttpTest {
         assertEquals(1, paid.snapshot().size());
         assertEquals(tenant, paid.snapshot().get(0).getTenantId());
         request("POST", "/projections/orders/T001", 200, "");
-        com.fasterxml.jackson.databind.JsonNode order = json.readTree(request("GET", "/orders/T001", 200, ""));
+        JsonNode order = json.readTree(request("GET", "/orders/T001", 200, ""));
         assertEquals("CONFIRMED", order.path("orderState").asText());
         assertEquals(2500, order.path("paidAmountCent").asLong());
         request("POST", "/orders/T001/fulfill", 200, "");
@@ -100,7 +101,7 @@ class QuarkusCatalogCqrsHttpTest {
         HttpRequest request = HttpRequest.newBuilder(base.resolve("/orders/catalog" + path))
                 .header("X-Tenant-Id", tenant).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
                 .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
-        HttpResponse<java.lang.String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(status, response.statusCode(), response.body());
         return response.body();
     }

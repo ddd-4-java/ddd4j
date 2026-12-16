@@ -1,50 +1,77 @@
 # ddd4j-sample-helidon-shiro
 
-## Jersey 结束一次请求时应恢复哪一个原生对象
+**从一次请求退出后线程上还应该留下谁来看这套实现。** [HelidonShiroApplication](src/main/java/io/ddd4j/sample/helidon/shiro/HelidonShiroApplication.java)
+启动 Helidon MP，默认 `server.port` 为 8080。[NativeAuth](src/main/java/io/ddd4j/sample/helidon/shiro/NativeAuth.java) 提供
+Realm 和安全管理器，[OrderBeans](src/main/java/io/ddd4j/sample/helidon/shiro/OrderBeans.java) 向 CDI 暴露
+`ShiroSubjectProvider`，交易资源随应用复用。
 
-[NativeAuthFilter](src/main/java/io/ddd4j/sample/helidon/shiro/NativeAuthFilter.java) 保存先前的 Shiro Subject 和
-SecurityManager，绑定该请求拥有的原生对象。退出时比较当前绑定的是否仍是自己装入的对象，再恢复前一个。[HelidonShiroApplication](src/main/java/io/ddd4j/sample/helidon/shiro/HelidonShiroApplication.java)
-负责将这条过滤路径与交易资源一起装入应用。
+## 一次会话的使用方法
 
-[AuthenticationResource](src/main/java/io/ddd4j/sample/helidon/shiro/AuthenticationResource.java)
-决定会话何时创建、何时撤销。[CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/shiro/CatalogTradeResource.java)
-接收已授权的交易请求。资源抛错、权限提前拒绝、服务器工作线程随后复用，这些情况都需要按请求收尾。清除整个线程而忽略外层原有绑定会改变嵌套调用的身份。
+`POST /auth/login` 向 [AuthenticationResource](src/main/java/io/ddd4j/sample/helidon/shiro/AuthenticationResource.java)
+提交 `username`、`password` 组成的 JSON。响应中的 `data.token` 是会话标识，保存为 `LOGIN_TOKEN`。带
+`Authorization: Bearer <会话ID>` 请求 `GET /auth/me`，先确认 `data` 中的身份，再访问 `/orders/catalog`。`alice`
+可读写交易，其他租户仍不能通过同号订单读到本租户数据。
 
-交易接口前缀为 `/orders/catalog`，同时读取 `X-Tenant-Id`。本入口的认证请求头为 `Authorization: Bearer <登录凭证>`
-。改鉴权时连续发送匿名、只读、获准写入和注销后重用旧凭证四组请求，核对拒绝写入的订单没有落库。
+## 一个请求中的绑定与释放
 
-## 按改动定位源码
+```mermaid
+sequenceDiagram
+    participant J as Jersey
+    participant F as NativeAuthFilter
+    participant T as Shiro ThreadContext
+    participant R as CatalogTradeResource
+    J->>F: 读取 Authorization
+    F->>T: 保存原 Subject 和管理器
+    F->>T: 绑定本次会话及应用管理器
+    J->>R: 匹配资源并检查权限
+    R-->>J: 交易结果或权限拒绝
+    J->>F: 响应过滤或 FINISHED 事件
+    F->>T: 在所有者线程按对象身份恢复
+```
 
-| 源码入口                                                                                      | 维护时关注的行为                                                                 |
-|-----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| [NativeAuthFilter](src/main/java/io/ddd4j/sample/helidon/shiro/NativeAuthFilter.java)         | 跟踪 Jersey 对交易请求的识别、认证和权限判断，尤其是资源方法未被调用的拒绝路径。 |
-| [NativeAuth](src/main/java/io/ddd4j/sample/helidon/shiro/NativeAuth.java)                     | 从原生 Shiro 组件追到主体、会话与应用关闭时的恢复。                              |
-| [CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/shiro/CatalogTradeResource.java) | 资源继承共享交易端点。错误状态先检查发生在过滤器还是资源调用内。                 |
+[NativeAuthFilter](src/main/java/io/ddd4j/sample/helidon/shiro/NativeAuthFilter.java) 记录进入请求的线程，并利用一次性标记防止清理重复执行。清理时分别检查
+Subject 与 SecurityManager，不能把别的线程或调用方刚绑定的对象直接移除。正常响应、业务异常、未授权和客户端断开都要检查最终现场。
 
-## 排查顺序
+## 哪些判断属于资源
 
-对登出后重用凭据的请求，同时核对会话状态和目标交易数据有无变化。
+[CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/shiro/adapter/web/resource/CatalogTradeResource.java)
+继承 [CatalogResource](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/jaxrs/CatalogResource.java)
+。父资源把分页和 `POST /orders/catalog/goods/query/batch` 归入 GET 读取。它将 GET、CANCEL 和其余写操作交给 `authorize`，分别对应
+`order:read`、`order:cancel`、`order:write`。先检查登录，后检查权限。`X-Tenant-Id` 和支付用的 `Idempotency-Key`
+由交易入口继续读取。通过后 [JpaTradeSession](../ddd4j-sample-infrastructure-jpa/src/main/java/io/ddd4j/sample/infrastructure/jpa/JpaTradeSession.java)
+负责本次事务。
 
-## 已有行为用例
+- 返回 401 时核对会话 ID、管理器和注销状态。`POST /auth/logout` 后旧凭据再次访问必须失效。
+- 返回 403 时核对 Realm 授予的权限。正常匹配不到的请求方法应保持 Jersey 的 405 和 `Allow`。
+- 正常登录却看到其他请求的身份时，对照进入前与退出后的原生绑定。销毁交易 API 的 `releaseCatalog`、关闭认证后端与清理线程是三个不同的动作。
 
-| 要核对的行为               | 对应用例                                                                                                                                          |
+## 在本模块验证
+
+[NativeAuthOwnershipTest](src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthOwnershipTest.java) 的
+`applicationKeepsCallerVmManager` 对照进程级管理器，`requestFiltersRestoreCallerThreadBindings`
+对照嵌套请求。[NativeAuthHttpTest](src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java) 还覆盖断连和
+`unsupportedOrderMethodPreservesNativeAllowHeader`。
+
+| 观察结果                   | 代码中的断言                                                                                                                                      |
 |----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | 原生认证通过后访问共享订单 | [NativeAuthHttpTest](src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java) · `actualNativeAuthenticationAndSharedOrder`            |
 | 过滤器恢复调用线程原有绑定 | [NativeAuthOwnershipTest](src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthOwnershipTest.java) · `requestFiltersRestoreCallerThreadBindings` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Helidon MP 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。启动时只加载本模块生产类和运行时依赖。
 
-向 `POST /auth/login` 提交 JSON 字段 `username`、`password`，从响应的 `data.token` 取值。将所得凭证赋给 `LOGIN_TOKEN`。
+```sh
+module=ddd4j-samples/ddd4j-sample-helidon-shiro
+./mvnw -pl "$module" -am -DincludeScope=runtime \
+    -Dmdep.outputFile=target/runtime-classpath.txt verify dependency:build-classpath
+java -cp "$module/target/classes:$(cat "$module/target/runtime-classpath.txt")" \
+    io.ddd4j.sample.helidon.shiro.HelidonShiroApplication
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL` 使用实际监听地址，不附加交易路由。登录后将原始凭据保存在
+`LOGIN_TOKEN`，命令会补齐请求头格式。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 CATALOG_TEST_TOKEN="Bearer $LOGIN_TOKEN" python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode auth --auth-header Authorization --check-legacy-routes
-```
-
-探针会写入测试商品和订单。模块回归见 [NativeAuthHttpTest](src/test/java/io/ddd4j/sample/helidon/shiro/NativeAuthHttpTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-helidon-shiro -am verify
 ```

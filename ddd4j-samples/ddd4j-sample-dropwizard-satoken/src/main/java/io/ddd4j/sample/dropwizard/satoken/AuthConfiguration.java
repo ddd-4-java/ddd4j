@@ -28,7 +28,7 @@ public class AuthConfiguration extends Configuration {
      * @return 默认的认证和 Web 访问配置
      */
     private static Ddd4jDropwizardWebConfiguration defaults() {
-        io.ddd4j.web.dropwizard.Ddd4jDropwizardWebConfiguration web = new Ddd4jDropwizardWebConfiguration();
+        Ddd4jDropwizardWebConfiguration web = new Ddd4jDropwizardWebConfiguration();
         web.setPublicPaths(ImmutableList.of("/auth/login", "/health"));
         return web;
     }

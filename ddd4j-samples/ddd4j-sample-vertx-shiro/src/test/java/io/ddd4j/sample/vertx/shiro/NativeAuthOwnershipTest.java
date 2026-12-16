@@ -1,6 +1,8 @@
 package io.ddd4j.sample.vertx.shiro;
 
 import cn.hutool.core.util.ReflectUtil;
+import io.ddd4j.sample.bootstrap.auth.ShiroRequestScope;
+import io.ddd4j.sample.bootstrap.auth.ShiroSession;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.mgt.DefaultSecurityManager;
 import org.apache.shiro.mgt.SecurityManager;
@@ -34,10 +36,10 @@ class NativeAuthOwnershipTest {
     @Test
     void restoresPreviousAndPreservesReplacement() {
         SecurityManager previous = current();
-        io.ddd4j.sample.vertx.shiro.NativeAuth auth = new NativeAuth();
+        ShiroSession auth = new ShiroSession();
         auth.close();
         assertSame(previous, current());
-        auth = new NativeAuth();
+        auth = new ShiroSession();
         DefaultSecurityManager replacement = new DefaultSecurityManager();
         SecurityUtils.setSecurityManager(replacement);
         try {
@@ -58,7 +60,7 @@ class NativeAuthOwnershipTest {
         DefaultSecurityManager caller = new DefaultSecurityManager();
         SecurityUtils.setSecurityManager(caller);
         try {
-            NativeAuth app = new NativeAuth();
+            ShiroSession app = new ShiroSession();
             try {
                 assertSame(caller, current());
             } finally {
@@ -79,17 +81,17 @@ class NativeAuthOwnershipTest {
         Subject originalSubject = ThreadContext.getSubject();
         DefaultSecurityManager caller = new DefaultSecurityManager();
         Subject previous = new Subject.Builder(caller).buildSubject();
-        try (NativeAuth app = new NativeAuth()) {
+        try (ShiroSession app = new ShiroSession()) {
             ThreadContext.bind(caller);
             ThreadContext.bind(previous);
-            try (NativeScope request = new NativeScope(null, app)) {
+            try (ShiroRequestScope request = new ShiroRequestScope(null, app)) {
                 assertSame(app.manager(), ThreadContext.getSecurityManager());
                 org.junit.jupiter.api.Assertions.assertNotSame(previous, ThreadContext.getSubject());
             }
             assertSame(caller, ThreadContext.getSecurityManager());
             assertSame(previous, ThreadContext.getSubject());
             Subject replacement = new Subject.Builder(caller).buildSubject();
-            try (NativeScope request = new NativeScope(null, app)) {
+            try (ShiroRequestScope request = new ShiroRequestScope(null, app)) {
                 ThreadContext.bind(caller);
                 ThreadContext.bind(replacement);
             }

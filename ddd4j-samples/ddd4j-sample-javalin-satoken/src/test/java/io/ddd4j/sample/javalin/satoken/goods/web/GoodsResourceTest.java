@@ -14,14 +14,16 @@
  */
 package io.ddd4j.sample.javalin.satoken.goods.web;
 
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsQueryResource;
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsResource;
 import io.ddd4j.sample.javalin.satoken.TestSupport;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.javalin.Javalin;
 import org.junit.jupiter.api.*;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.Objects;
 

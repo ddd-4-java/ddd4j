@@ -1,12 +1,16 @@
 package io.ddd4j.sample.vertx.satoken;
 
-import com.google.common.collect.ImmutableList;
 import cn.dev33.satoken.stp.StpUtil;
+import com.google.common.collect.ImmutableList;
 import io.ddd4j.core.context.ThreadContext;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.vertx.core.json.JsonObject;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -16,14 +20,12 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.net.Socket;
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -74,14 +76,13 @@ class NativeAuthHttpTest {
     private String base;
 
     /**
-     * 通过 <code>CatalogRuntime.start()</code> 取得当前测试需要的结果。
+     * 为隔离的测试数据库装配响应式 HTTP 入口。
      *
-     * @param db 传给 <code>CatalogRuntime.start()</code> 的 <code>MySQLContainer&lt;?&gt;</code> 输入
-     * @return 当前测试使用的结果，取自 <code>CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(), db.getJdbcUrl(), db.getUsername(), db.getPassword()))</code>
+     * @param db 当前测试的 MySQL 容器
+     * @return 使用容器连接配置的交易适配器
      */
-    static CatalogEndpoints catalog(MySQLContainer<?> db) {
-        return CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(), db.getJdbcUrl(),
-                db.getUsername(), db.getPassword()));
+    static ReactiveCatalogEndpoints catalog(MySQLContainer<?> db) {
+        return ReactiveCatalogRuntime.start(R2dbcTradeSession.open(db.getJdbcUrl(), db.getUsername(), db.getPassword()));
     }
 
     /**
@@ -89,22 +90,22 @@ class NativeAuthHttpTest {
      *
      * @return 当前测试使用的结果，取自 <code>catalog</code>
      */
-    private static CatalogEndpoints seedCatalog() {
-        CatalogEndpoints catalog = catalog(MYSQL);
-        int status = catalog.createGoods(TENANT, "BOOK", GOODS).getStatus();
+    private static ReactiveCatalogEndpoints seedCatalog() {
+        ReactiveCatalogEndpoints catalog = catalog(MYSQL);
+        int status = catalog.createGoods(TENANT, "BOOK", GOODS).block(java.time.Duration.ofSeconds(10)).getStatus();
         assertTrue(status == 201 || status == 409);
         return catalog;
     }
 
     /**
-     * 调用 <code>Proxy.newProxyInstance()</code>、<code>CatalogEndpoints.class.getClassLoader()</code> 执行当前夹具操作。
+     * 调用 <code>Proxy.newProxyInstance()</code>、<code>ReactiveCatalogEndpoints.class.getClassLoader()</code> 执行当前夹具操作。
      *
      * @param observer 接收测试状态或清理结果的观察回调
-     * @return 提供给后续契约断言的 <code>CatalogEndpoints</code> 结果
+     * @return 提供给后续契约断言的 <code>ReactiveCatalogEndpoints</code> 结果
      */
-    private static CatalogEndpoints observing(InvocationHandler observer) {
-        return (CatalogEndpoints) Proxy.newProxyInstance(CatalogEndpoints.class.getClassLoader(),
-                new Class<?>[]{CatalogEndpoints.class}, observer);
+    private static ReactiveCatalogEndpoints observing(InvocationHandler observer) {
+        return (ReactiveCatalogEndpoints) Proxy.newProxyInstance(ReactiveCatalogEndpoints.class.getClassLoader(),
+                new Class<?>[]{ReactiveCatalogEndpoints.class}, observer);
     }
 
     /**
@@ -155,20 +156,20 @@ class NativeAuthHttpTest {
      * @throws Exception 当前用例准备资源或调用测试入口失败
      */
     private String login(String user) throws Exception {
-        HttpResponse<java.lang.String> response = request("POST", "/auth/login", null, "{\"username\":\"" + user + "\",\"password\":\"sample-password\"}", "login-" + user);
+        HttpResponse<String> response = request("POST", "/auth/login", null, "{\"username\":\"" + user + "\",\"password\":\"sample-password\"}", "login-" + user);
         assertEquals(200, response.statusCode(), response.body());
         return new JsonObject(response.body()).getString("token");
     }
 
     /**
-     * 验证<code>denied.statusCode()</code> 等于 <code>403</code>，<code>catalog.order(TENANT, "denied").getStatus()</code> 等于 <code>404</code>，<code>completions.get(key)</code> 等于 <code>Boolean.TRUE</code>。
+     * 验证<code>denied.statusCode()</code> 等于 <code>403</code>，<code>catalog.order(TENANT, "denied").block(java.time.Duration.ofSeconds(10)).getStatus()</code> 等于 <code>404</code>，<code>completions.get(key)</code> 等于 <code>Boolean.TRUE</code>。
      *
      * @throws Exception 等待并发操作时失败
      */
     @Test
     void nativeCredentialsPermissionsLogoutAndBusinessFailure() throws Exception {
-        CatalogEndpoints catalog = seedCatalog();
-        io.ddd4j.sample.vertx.satoken.VertxSaTokenApplication app = VertxSaTokenApplication.start(0, catalog, completions::put).toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
+        ReactiveCatalogEndpoints catalog = seedCatalog();
+        VertxSaTokenApplication app = VertxSaTokenApplication.start(0, catalog, completions::put).toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
         base = "http://127.0.0.1:" + app.port();
         try {
             assertEquals(401, request("POST", "/auth/login", null, "{\"username\":\"alice\",\"password\":\"bad\"}", "bad-login").statusCode());
@@ -176,15 +177,15 @@ class NativeAuthHttpTest {
             assertEquals(401, request("POST", "/auth/login", null, "{\"username\":\"alice\"}", "missing-password").statusCode(), "login without password");
             assertEquals(401, request("POST", ORDERS + "anonymous", null, "{}", "anonymous").statusCode());
             String reader = login("reader");
-            HttpResponse<java.lang.String> denied = request("POST", ORDERS + "denied", reader, ORDER, "denied");
+            HttpResponse<String> denied = request("POST", ORDERS + "denied", reader, ORDER, "denied");
             assertEquals(403, denied.statusCode(), denied.body());
-            assertEquals(404, catalog.order(TENANT, "denied").getStatus(), "deny before persistence");
+            assertEquals(404, catalog.order(TENANT, "denied").block(java.time.Duration.ofSeconds(10)).getStatus(), "deny before persistence");
             String token = login("alice");
-            HttpResponse<java.lang.String> created = request("POST", ORDERS + "AUTH-1", token, ORDER, "create");
+            HttpResponse<String> created = request("POST", ORDERS + "AUTH-1", token, ORDER, "create");
             assertEquals(201, created.statusCode(), created.body());
             String id = new JsonObject(created.body()).getString("orderNo");
             assertEquals(200, request("GET", ORDERS + id, reader, null, "reader-get").statusCode());
-            HttpResponse<java.lang.String> error = request("POST", ORDERS + id + "/payment", token, "{\"paidAmountCent\":1}", "business-error");
+            HttpResponse<String> error = request("POST", ORDERS + id + "/payment", token, "{\"paidAmountCent\":1}", "business-error");
             assertTrue(error.statusCode() >= 400, error.body());
             assertEquals(200, request("POST", "/auth/logout", token, null, "logout").statusCode());
             assertEquals(401, request("GET", ORDERS + id, token, null, "expired").statusCode());
@@ -203,9 +204,9 @@ class NativeAuthHttpTest {
      */
     @Test
     void bearerSchemeCaseDoesNotChangeOrderAuthorization() throws Exception {
-        CatalogEndpoints catalog = seedCatalog();
+        ReactiveCatalogEndpoints catalog = seedCatalog();
         AtomicReference<String> principal = new AtomicReference<>();
-        CatalogEndpoints orders = observing((proxy, method, arguments) -> {
+        ReactiveCatalogEndpoints orders = observing((proxy, method, arguments) -> {
             if ("order".equals(method.getName())) {
                 principal.set(ThreadContext.getSubject().getPrincipal().getLoginId().toString());
             }
@@ -279,17 +280,17 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * 验证<code>Thread.currentThread().getName().contains("worker")</code>为真，<code>io.ddd4j.core.util.SubjectKit.getSubject().isAuthenticated()</code>为真，<code>catalog.order(TENANT, "HELD").getStatus()</code> 等于 <code>200</code>。
+     * 验证<code>Thread.currentThread().getName().contains("worker")</code>为真，<code>io.ddd4j.core.util.SubjectKit.getSubject().isAuthenticated()</code>为真，<code>catalog.order(TENANT, "HELD").block(java.time.Duration.ofSeconds(10)).getStatus()</code> 等于 <code>200</code>。
      *
      * @throws Exception 准备或读取夹具文件、反射访问被测成员、等待并发操作时失败
      */
     @Test
     void disconnectWaitsForActualWorkerCompletionAndCloseDrainsIt() throws Exception {
-        CatalogEndpoints catalog = seedCatalog();
+        ReactiveCatalogEndpoints catalog = seedCatalog();
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         CountDownLatch finished = new CountDownLatch(1);
-        CatalogEndpoints service = observing((proxy, method, arguments) -> {
+        ReactiveCatalogEndpoints service = observing((proxy, method, arguments) -> {
             if ("placeOrder".equals(method.getName())) {
                 assertTrue(Thread.currentThread().getName().contains("worker"));
                 assertTrue(io.ddd4j.core.util.SubjectKit.getSubject().isAuthenticated());
@@ -298,7 +299,7 @@ class NativeAuthHttpTest {
             }
             return method.invoke(catalog, arguments);
         });
-        io.ddd4j.sample.vertx.satoken.VertxSaTokenApplication app = VertxSaTokenApplication.start(0, service, (id, clean) -> {
+        VertxSaTokenApplication app = VertxSaTokenApplication.start(0, service, (id, clean) -> {
             completions.put(id, clean);
             if ("disconnected".equals(id)) {
                 finished.countDown();
@@ -314,14 +315,14 @@ class NativeAuthHttpTest {
                 assertTrue(entered.await(5, TimeUnit.SECONDS));
                 assertEquals(200, request("GET", "/health", null, null, "heartbeat").statusCode(), "event loop remains responsive");
             }
-            java.util.concurrent.CompletableFuture<java.lang.Void> close = app.close().toCompletionStage().toCompletableFuture();
+            CompletableFuture<Void> close = app.close().toCompletionStage().toCompletableFuture();
             assertFalse(close.isDone());
             assertFalse(completions.containsKey("disconnected"));
             release.countDown();
             assertTrue(finished.await(5, TimeUnit.SECONDS));
             assertEquals(Boolean.TRUE, completions.get("disconnected"));
             close.get(15, TimeUnit.SECONDS);
-            assertEquals(200, catalog.order(TENANT, "HELD").getStatus(), "disconnect is not rollback");
+            assertEquals(200, catalog.order(TENANT, "HELD").block(java.time.Duration.ofSeconds(10)).getStatus(), "disconnect is not rollback");
         } finally {
             release.countDown();
             app.close().toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
@@ -335,9 +336,9 @@ class NativeAuthHttpTest {
      */
     @Test
     void failedListenRestoresRunningApplicationOwner() throws Exception {
-        io.ddd4j.sample.vertx.satoken.VertxSaTokenApplication app = VertxSaTokenApplication.start(0, catalog(MYSQL), (id, clean) -> {
+        VertxSaTokenApplication app = VertxSaTokenApplication.start(0, catalog(MYSQL), (id, clean) -> {
         }).toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
-        io.ddd4j.core.subject.SubjectProvider provider = io.ddd4j.core.util.SubjectKit.subjectProvider;
+        SubjectProvider provider = io.ddd4j.core.util.SubjectKit.subjectProvider;
         try {
             org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.ExecutionException.class,
                     () -> VertxSaTokenApplication.start(app.port(), catalog(MYSQL), (id, clean) -> {

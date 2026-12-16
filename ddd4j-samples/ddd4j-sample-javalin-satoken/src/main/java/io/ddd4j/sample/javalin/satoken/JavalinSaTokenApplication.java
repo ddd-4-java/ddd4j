@@ -18,26 +18,25 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
-import io.ddd4j.core.ddd.repository.Repository;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.guice.module.GuiceDddModule;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.rbac.RbacConfig;
+import io.ddd4j.sample.domain.rbac.repository.PermissionRepository;
+import io.ddd4j.sample.domain.rbac.repository.RoleRepository;
+import io.ddd4j.sample.domain.rbac.repository.UserRepository;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthenticationController;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthorizationController;
+import io.ddd4j.sample.javalin.satoken.adapter.web.route.CatalogTradeRoutes;
 import io.ddd4j.sample.javalin.satoken.config.AuthModule;
-import io.ddd4j.sample.javalin.satoken.goods.domain.Goods;
-import io.ddd4j.sample.javalin.satoken.rbac.RbacConfig;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.PermissionRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.RoleRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.UserRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.web.AuthenticationController;
-import io.ddd4j.sample.javalin.satoken.rbac.web.AuthorizationController;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.javalin.Javalin;
 import io.javalin.apibuilder.ApiBuilder;
 import io.javalin.plugin.json.JavalinJackson;
-import javax.servlet.DispatcherType;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.servlet.FilterHolder;
+
+import javax.servlet.DispatcherType;
 
 import java.util.EnumSet;
 import java.util.Optional;
@@ -46,17 +45,8 @@ import java.util.function.Consumer;
 /**
  * Javalin + Guice + Sa-Token + RBAC 鉴权 + DDD 业务示例启动类。
  *
- * <h2>核心要点</h2>
- * <p>Javalin 本身<b>没有 DI 容器</b>，使用 Google Guice 注入业务服务。
- * 业务代码（RBAC User/Role/Permission/Repository/Service）与 Spring 示例完全一致，
- * 仅 Controller 层使用 Javalin {@link ApiBuilder} 风格。
- *
- * <h3>RBAC 演示要点</h3>
- * <ul>
- *   <li>完整 User / Role / Permission 内存 CRUD（{@link AuthorizationController}）</li>
- *   <li>登录 / 登出 / 当前用户 / 权限角色校验（{@link AuthenticationController}）</li>
- *   <li>业务接口鉴权示范：{@code GET /auth/users} 需要 user:list 权限；{@code POST /auth/orders/{id}/pay} 需要 order:pay 权限；{@code DELETE /auth/users/{id}} 需要 admin 角色 + user:delete 权限（组合鉴权）</li>
- * </ul>
+ * <p>Guice 注入共享的授权服务。宿主注册认证、授权管理与交易路由，
+ * 在请求结束时恢复主体和线程上下文，独立商品演示不在启动时注册仓储。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -91,13 +81,13 @@ public class JavalinSaTokenApplication {
     }
 
     /**
-     * 执行 <code>start</code>，调用 <code>lifecycle.initializeSaToken</code>、<code>Guice.createInjector</code>、<code>GuiceDddModule.basic</code>。
+     * 组装原生认证过滤器和商品交易路由，然后启动 Javalin。
      *
-     * @param port 传入此操作的 <code>int</code> 类型 <code>port</code>
-     * @param observer 传入此操作的 <code>Consumer&lt;Optional&lt;String&gt;&gt;</code> 类型 <code>observer</code>
-     * @param configure 传入此操作的 <code>Consumer&lt;io.javalin.Javalin&gt;</code> 类型 <code>configure</code>
-     * @param catalog 传入此操作的 <code>CatalogEndpoints</code> 类型 <code>catalog</code>
-     * @return 当前操作得到的 <code>Application</code> 结果
+     * @param port      当前 HTTP 示例要监听的端口
+     * @param observer  观察请求结束后原生认证上下文的回调
+     * @param configure 调整 Javalin 启动配置的回调
+     * @param catalog   当前商品交易入口
+     * @return 已启动的 Javalin 认证示例
      */
     static Application start(int port, Consumer<Optional<String>> observer,
                              Consumer<io.javalin.Javalin> configure, CatalogEndpoints catalog) {
@@ -120,9 +110,6 @@ public class JavalinSaTokenApplication {
                     injector.getInstance(RoleRepository.class),
                     injector.getInstance(PermissionRepository.class));
 
-            lifecycle.repositories.register(RepositoryRegistry.key(Goods.class), Repository.class,
-                    injector.getInstance(io.ddd4j.sample.javalin.satoken.goods.domain.GoodsRepository.class));
-            lifecycle.repositories.start();
 
             // ==================== 5. 获取 RBAC 控制器与 Resource 实例 ====================
             AuthenticationController authController = injector.getInstance(AuthenticationController.class);
@@ -131,70 +118,34 @@ public class JavalinSaTokenApplication {
             // ==================== 6. 启动 Javalin 并注册路由 ====================
             Javalin app = Javalin.create(javalinConfig -> {
                 javalinConfig.showJavalinBanner = false;
+                javalinConfig.accessManager((handler, ctx, roles) -> {
+                    lifecycle.authenticateOrder(ctx);
+                    if (ctx.status() >= 400) {
+                        return;
+                    }
+                    lifecycle.authorizeMatchedOrder(ctx);
+                    if (ctx.status() < 400) {
+                        handler.handle(ctx);
+                    }
+                });
                 javalinConfig.jsonMapper(new JavalinJackson(JsonMapper.builder().findAndAddModules().build()));
                 javalinConfig.configureServletContextHandler(context -> context.addFilter(
                         new FilterHolder(lifecycle), "/*", EnumSet.of(DispatcherType.REQUEST, DispatcherType.ASYNC)));
             });
+            app.error(404, lifecycle::authenticateOrder);
+            app.error(405, lifecycle::authenticateOrder);
             configure.accept(app);
             app.exception(Exception.class, (failure, ctx) -> ctx.status(500).json(
                         io.ddd4j.core.api.R.of(500, failure.getMessage())));
             app.routes(() -> {
-                    ApiBuilder.post("/orders/catalog/goods/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.createGoods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.get("/orders/catalog/goods/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:read")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.goods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.placeOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/payment", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.confirmPayment(ctx.header("Idempotency-Key"), ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/cancel", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:cancel")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.cancelOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/fulfill", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:pay")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.fulfillOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.get("/orders/catalog/orders/{code}", ctx -> {
-                        if (!lifecycle.authorizeOrder(ctx, "order:read")) {
-                            return;
-                        }
-                        io.ddd4j.sample.order.adapter.http.Reply reply = catalog.order(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    // ========== Authentication 路由（/auth/*） ==========
-                    authController.routes().addEndpoints();
+                CatalogTradeRoutes.register(catalog);
+                // ========== Authentication 路由（/auth/*） ==========
+                authController.routes().addEndpoints();
 
-                    // ========== Authorization 路由（/rbac/admin/*，RBAC 管理） ==========
-                    ApiBuilder.path("rbac", authzController.routes());
+                // ========== Authorization 路由（/rbac/admin/*，RBAC 管理） ==========
+                ApiBuilder.path("rbac", authzController.routes());
 
-                    // ========== Order 路由（EndpointGroup） ==========
+                // ========== Order 路由（EndpointGroup） ==========
 
             });
 

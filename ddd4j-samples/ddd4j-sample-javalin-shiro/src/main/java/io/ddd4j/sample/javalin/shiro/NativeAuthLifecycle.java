@@ -1,6 +1,6 @@
 package io.ddd4j.sample.javalin.shiro;
 
-import io.ddd4j.kit.lang.StrKit;
+import java.util.Map;
 import com.google.inject.Injector;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.context.SpiRegistrationScope;
@@ -10,6 +10,8 @@ import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.Ddd4jGuiceRuntime;
 import io.ddd4j.guice.context.GuiceContext;
+import io.ddd4j.kit.lang.StrKit;
+import io.ddd4j.sample.adapter.http.javalin.JavalinCatalogRoutes;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import javax.servlet.*;
@@ -152,11 +154,11 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
             throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) rawRequest;
         HttpServletResponse response = (HttpServletResponse) rawResponse;
-        java.util.Map<Object, Object> previous = ThreadContext.getResources();
+        Map<Object, Object> previous = ThreadContext.getResources();
         try (io.ddd4j.core.context.ThreadContext.Scope frameworkScope = io.ddd4j.core.context.ThreadContext.open()) {
             String token = request.getHeader("ddd4j-token");
             Subject.Builder builder = new Subject.Builder(securityManager);
-            if (Objects.nonNull(token) && !StrKit.isBlank(token)) {
+            if (StrKit.hasText(token)) {
                 builder.sessionId(token);
             }
             ThreadContext.bind(builder.buildSubject());
@@ -178,25 +180,39 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * 执行 <code>authorize Order</code>，调用 <code>SecurityUtils.getSubject</code>、<code>ctx.status</code>、<code>R.of</code>。
+     * 在业务处理前检查订单登录状态，沿用未匹配 URL 的旧 Servlet 响应。
      *
-     * @param ctx 传入此操作的 <code>Context</code> 类型 <code>ctx</code>
-     * @param permission 传入此操作的 <code>String</code> 类型 <code>permission</code>
-     * @return 按条件返回 <code>false</code>、<code>true</code>、<code>false</code>
+     * @param ctx 当前 Javalin HTTP 请求上下文
+     * @throws IOException 写出认证失败的 Servlet 响应时出错
      */
-    boolean authorizeOrder(Context ctx, String permission) {
-        if (!org.apache.shiro.SecurityUtils.getSubject().isAuthenticated()) {
-            ctx.status(401).json(R.of(401, "unauthenticated"));
-            return false;
+    void authenticateOrder(Context ctx) throws IOException {
+        if (ctx.req.getRequestURI().startsWith("/orders") && !org.apache.shiro.SecurityUtils.getSubject().isAuthenticated()) {
+            if (ctx.status() == 404 || ctx.status() == 405) {
+                ctx.res.sendError(401);
+            } else {
+                ctx.status(401).json(R.of(401, "unauthenticated"));
+            }
         }
-        if ("order:read".equals(permission)) {
-            return true;
+    }
+
+    /**
+     * 在 Javalin 确定 HTTP 路由后选择权限，保留该路由支持的尾斜杠语义。
+     *
+     * @param ctx 包含匹配路由的 Javalin 请求上下文
+     * @throws IOException 访问或写出 Servlet 响应时出错
+     */
+    void authorizeMatchedOrder(Context ctx) throws IOException {
+        String path = ctx.matchedPath();
+        if (path.startsWith("/orders")) {
+            if (JavalinCatalogRoutes.isRead("/orders/catalog", path, ctx.method())) {
+                return;
+            }
+            String permission = "/orders/catalog/orders/{orderNo}/cancel".equals(path) ? "order:cancel" : "order:pay";
+            if (!org.apache.shiro.SecurityUtils.getSubject().isPermitted(permission)) {
+                ctx.status(403).json(R.of(403, "required permission is missing"));
+                return;
+            }
         }
-        if (!org.apache.shiro.SecurityUtils.getSubject().isPermitted(permission)) {
-            ctx.status(403).json(R.of(403, "required permission is missing"));
-            return false;
-        }
-        return true;
     }
 
     /**

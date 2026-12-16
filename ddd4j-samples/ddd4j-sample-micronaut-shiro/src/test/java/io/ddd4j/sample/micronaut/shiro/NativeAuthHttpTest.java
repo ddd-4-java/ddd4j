@@ -1,5 +1,6 @@
 package io.ddd4j.sample.micronaut.shiro;
 
+import java.util.HashMap;
 import lombok.extern.slf4j.Slf4j;
 import java.util.Objects;
 import io.micronaut.aop.InterceptorBean;
@@ -10,7 +11,7 @@ import jakarta.inject.Singleton;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.core.annotation.Order;
@@ -27,9 +28,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.Socket;
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -110,15 +111,16 @@ class NativeAuthHttpTest {
 
     /**
      * 通过 <code>SampleHttpTransport.request()</code> 取得当前测试需要的结果。
-     * @param url 独立测试服务接收请求的 URL
+     *
+     * @param url      独立测试服务接收请求的 URL
      * @param tenantId 测试数据所属的租户标识
-     * @param headers 当前测试请求携带的头字段
-     * @return 当前测试使用的结果，取自 <code>SampleHttpTransport.request(url, "GET", requestHeaders, ImmutableMap.of(), null)</code>
+     * @param headers  当前测试请求携带的头字段
+     * @return 当前测试使用的结果，取自 <code>SampleHttpTransport.request(url, "GET", requestHeaders, Map.of(), null)</code>
      * @throws java.io.IOException 读取或写入测试数据时发生 I/O 错误
      */
     private static SampleHttpTransport.Response readOrder(String url, String tenantId, Map<String, String> headers)
             throws java.io.IOException {
-        java.util.HashMap<java.lang.String, java.lang.String> requestHeaders = new java.util.HashMap<>(headers);
+        HashMap<String, String> requestHeaders = new java.util.HashMap<>(headers);
         requestHeaders.put("X-Tenant-Id", tenantId);
         return SampleHttpTransport.request(url, "GET", requestHeaders, ImmutableMap.of(), null);
     }
@@ -219,7 +221,8 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * 验证<code>driver.authenticatedPrincipal(writerToken)</code> 等于 <code>"alice"</code>，<code>driver.authenticatedPrincipal(token)</code> 等于 <code>"reader"</code>，<code>readOrder(url, driver.tenantId, ImmutableMap.of()).statusCode()</code> 等于 <code>401</code>。
+     * 验证<code>driver.authenticatedPrincipal(writerToken)</code> 等于 <code>"alice"</code>，<code>driver.authenticatedPrincipal(token)</code> 等于 <code>"reader"</code>，<code>readOrder(url, driver.tenantId, Map.of()).statusCode()</code> 等于 <code>401</code>。
+     *
      * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
@@ -231,6 +234,14 @@ class NativeAuthHttpTest {
             String id = driver.create("bearer-scheme");
             String token = driver.login("reader", "sample-password");
             assertEquals("reader", driver.authenticatedPrincipal(token));
+            String products = "http://127.0.0.1:" + server.getPort() + "/orders/catalog/goods";
+            Map<String, String> auth = ImmutableMap.of("Authorization", "Bearer " + token);
+            Map<String, String> tenant = ImmutableMap.of("X-Tenant-Id", driver.tenantId);
+            assertEquals(403, SampleHttpTransport.request(products + "/G/skus/prices", "PUT", auth, tenant,
+                    "{\"prices\":{\"S1\":1600}}").statusCode());
+            assertEquals(403, SampleHttpTransport.request(products + "/G", "DELETE", auth, tenant, null).statusCode());
+            assertEquals(200, SampleHttpTransport.request(products + "/query/batch", "POST", auth, tenant,
+                    "[\"G\"]").statusCode());
             String url = "http://127.0.0.1:" + server.getPort() + "/orders/catalog/orders/" + id;
             SampleHttpTransport.Response canonical = readOrder(url, driver.tenantId, ImmutableMap.of("Authorization", "Bearer " + token));
             assertEquals(200, canonical.statusCode());
@@ -397,7 +408,7 @@ class NativeAuthHttpTest {
          */
         public <T> T request(String method, String path, Object body, Class<T> type) {
             try {
-                HttpResponse<java.lang.String> response = send(method, path, body, token);
+                HttpResponse<String> response = send(method, path, body, token);
                 if (response.statusCode() == 401 || response.statusCode() == 403) {
                     throw new SecurityException(response.body());
                 }
@@ -453,10 +464,10 @@ class NativeAuthHttpTest {
          * @throws Exception 当前用例准备资源或调用测试入口失败
          */
         String create(String orderNo) throws Exception {
-            HttpResponse<java.lang.String> goods = send("POST", "/orders/catalog/goods/" + orderNo,
+            HttpResponse<String> goods = send("POST", "/orders/catalog/goods/" + orderNo,
                     ImmutableMap.of("spuName", "Demo", "skuCode", orderNo, "skuName", "Standard", "salePriceCent", 1250, "shopId", 7), token);
             assertEquals(201, goods.statusCode(), goods.body());
-            HttpResponse<java.lang.String> created = send("POST", "/orders/catalog/orders/" + orderNo,
+            HttpResponse<String> created = send("POST", "/orders/catalog/orders/" + orderNo,
                     ImmutableMap.of("shopId", 7, "items", ImmutableList.of(ImmutableMap.of("skuCode", orderNo, "quantity", 1))), token);
             assertEquals(201, created.statusCode(), created.body());
             return orderNo;

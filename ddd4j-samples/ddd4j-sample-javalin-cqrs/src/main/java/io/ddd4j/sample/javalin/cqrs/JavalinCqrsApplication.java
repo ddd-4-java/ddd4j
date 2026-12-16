@@ -1,14 +1,14 @@
 package io.ddd4j.sample.javalin.cqrs;
 
-import io.ddd4j.sample.order.adapter.http.Reply;
 import com.google.common.collect.ImmutableList;
 import com.google.common.eventbus.EventBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.guice.command.javalin.JavalinCommandBus;
 import io.ddd4j.guice.event.GuiceDomainEventPublisher;
-import io.ddd4j.sample.order.adapter.http.CatalogApi;
-import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogCqrs;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.javalin.cqrs.adapter.web.route.CatalogTradeRoutes;
 import io.javalin.Javalin;
 import lombok.extern.slf4j.Slf4j;
 
@@ -56,11 +56,11 @@ public final class JavalinCqrsApplication {
      */
     static Javalin startCatalog(int port, Function<DomainEventPublisher, CatalogApi> initialize, EventBus events) {
         CatalogApi api = initialize.apply(new GuiceDomainEventPublisher(events));
-        CatalogCqrs catalog = new CatalogCqrs(api, JavalinCommandBus.create(ImmutableList.of(CatalogCqrs.executor(api))));
+        CatalogCqrs catalog = CatalogRuntime.cqrs(api, JavalinCommandBus.create(ImmutableList.of(CatalogCqrs.executor(api))));
         Javalin app = Javalin.create(config -> {
             config.showJavalinBanner = false;
         });
-        app.routes(() -> catalogRoutes(catalog));
+        app.routes(() -> CatalogTradeRoutes.register(catalog));
         try {
             return app.start(port);
         } catch (RuntimeException | Error failure) {
@@ -90,45 +90,4 @@ public final class JavalinCqrsApplication {
             return DEFAULT_PORT;
         }
     }
-
-    /**
-     * 注册接入 CQRS 命令和投影的商品交易路由。
-     *
-     * @param catalog 当前商品交易入口
-     */
-    private static void catalogRoutes(CatalogCqrs catalog) {
-        io.javalin.apibuilder.ApiBuilder.post("/orders/catalog/goods/{code}", ctx -> {
-            Reply reply = catalog.createGoods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-        io.javalin.apibuilder.ApiBuilder.get("/orders/catalog/goods/{code}", ctx -> {
-            Reply reply = catalog.goods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-        io.javalin.apibuilder.ApiBuilder.post("/orders/catalog/orders/{code}", ctx -> {
-            Reply reply = catalog.placeOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-        io.javalin.apibuilder.ApiBuilder.post("/orders/catalog/orders/{orderNo}/payment", ctx -> {
-            Reply reply = catalog.confirmPayment(ctx.header("Idempotency-Key"), ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"), ctx.body());
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-        io.javalin.apibuilder.ApiBuilder.post("/orders/catalog/orders/{orderNo}/cancel", ctx -> {
-            Reply reply = catalog.cancelOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-        io.javalin.apibuilder.ApiBuilder.post("/orders/catalog/orders/{orderNo}/fulfill", ctx -> {
-            Reply reply = catalog.fulfillOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-        io.javalin.apibuilder.ApiBuilder.get("/orders/catalog/orders/{code}", ctx -> {
-            Reply reply = catalog.order(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-        io.javalin.apibuilder.ApiBuilder.post("/orders/catalog/projections/orders/{code}", ctx -> {
-            Reply reply = catalog.project(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-            ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-        });
-    }
-
 }

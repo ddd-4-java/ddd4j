@@ -31,7 +31,7 @@ JDK。按[运行时类路径构建说明](../README.md#启动默认订单示例)
 
 真实持久路径使用 `-Dddd4j.cqrs.projection.enabled=true`、`-Dsample.jdbc.url=jdbc:postgresql://.../owned_database`、
 `-Dsample.jdbc.user=...`、`-Dsample.jdbc.password=...`。持久模式使用已准备好的 PostgreSQL
-schema。先准备现有 [Order JDBC 迁移](https://github.com/ddd-4-java/ddd4j/tree/c07cd4a396274cd391cce741aa9b371c1583c3f0/ddd4j-samples/ddd4j-sample-order-jdbc/src/main/resources/db/migration)
+schema。先准备现有 [Order JDBC 迁移](https://github.com/ddd-4-java/ddd4j/tree/c07cd4a396274cd391cce741aa9b371c1583c3f0/ddd4j-samples/ddd4j-sample-infrastructure-common/src/main/resources/db/migration)
 、JPA EventStore 和
 ProjectionPosition 对应表。默认 `sample.jpa.schema=validate` 仅校验 JPA 实体对应的表。JDBC
 表由前述迁移在应用启动前准备。测试只在自身临时数据库执行现有共享 JDBC fixture 与既有 JPA 实体建表。

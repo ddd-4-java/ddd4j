@@ -17,8 +17,26 @@ java -cp "$module/target/ddd4j-sample-javalin-satoken-<version>.jar:$(cat "$modu
 本地演示登录使用 `POST /auth/login`，请求体为 `{"username":"admin","password":"admin"}`。将令牌放入 `ddd4j-token: <token>`
 请求头。
 
+## 登录与授权分别从哪里读
+
+[AuthenticationController](src/main/java/io/ddd4j/sample/javalin/satoken/adapter/web/controller/AuthenticationController.java)
+接收登录请求，[AuthorizationController](src/main/java/io/ddd4j/sample/javalin/satoken/adapter/web/controller/AuthorizationController.java)
+暴露授权管理接口。[AuthModule](src/main/java/io/ddd4j/sample/javalin/satoken/config/AuthModule.java)
+把本应用的仓储和 [RbacService](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/rbac/RbacService.java)
+接到当前后端。示例账户来自 [RbacConfig](../ddd4j-sample-bootstrap/src/main/java/io/ddd4j/sample/bootstrap/rbac/RbacConfig.java)
+的 `initRbacData`。修改授权时应沿这条链核对，不在宿主复制用户、角色和权限。
+
+本应用启动时注册交易、认证和 RBAC 接口。独立商品 CRUD 的内存仓储用于组件演示，不会向交易目录写入可售规格。
+
+Javalin
+组件测试单独注册商品路由。单规格商品仍用 [GoodsSpu](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/model/GoodsSpu.java)
+和 [GoodsSpuQuery](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/query/GoodsSpuQuery.java)。[GoodsApplicationService](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/goods/GoodsApplicationService.java)
+在调用范围内绑定内存仓储。HTTP 请求的库存映射到限量规格，售价按元与分精确转换。删除后可读取 `DELETED`。这些独立数据不会成为门店成交报价。
+
 <details>
-<summary>商品交易迁移前的说明</summary>
+<summary>历史记录，旧商品模型、仓储和装配方式均已退役</summary>
+
+> 本节仅记录迁移前的目录、接口和启动流程。原独立商品聚合及其查询、仓储已移除。新项目请按上方当前入口接入同一套商品模型。
 
 示例在 Guice 中装配 Sa-Token、`SubjectKit` 和共享订单服务。订单端点位于 `/orders`，支付和取消分别按 `order:pay`、
 `order:cancel` 检查权限。
@@ -53,7 +71,8 @@ curl -fsS -X POST "$base/auth/logout" -H "ddd4j-token: <token>"
 
 ## 请求和资源生命周期
 
-主入口 `main` 调用可关闭的 `start(int)` 装配 Javalin 和 Guice。同一个 JVM 中使用单个活动实例并配对启动和关闭。订单和认证演示数据存放在内存中。
+主入口 `main` 调用可关闭的 `start(int)` 装配 Javalin 和 Guice。同一个 JVM 中使用单个活动实例并配对启动和关闭。交易目录和订单使用
+MyBatis-Plus 访问 MySQL。账户和演示权限随当前应用保存在内存中。
 
 样例沿用调用方注册的 Sa-Token 存储。进程没有注册存储时，样例创建并管理自己的内存 DAO。Servlet 请求结束时恢复原认证上下文和
 ddd4j `ThreadContext`。
@@ -207,7 +226,7 @@ ddd4j-sample-javalin-satoken/
 - `POST /orders/{id}/cancel`    — 取消订单
 - `GET  /orders/{id}/discount`  — 预览折扣（领域服务）
 
-**Goods（Model/Query 轨）**
+**旧单规格商品接口（历史装配已退役）**
 
 - `POST /api/goods`                          — 创建商品
 - `PUT  /api/goods/{id}`                     — 更新商品

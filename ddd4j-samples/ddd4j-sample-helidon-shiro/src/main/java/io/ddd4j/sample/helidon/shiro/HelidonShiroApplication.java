@@ -1,13 +1,15 @@
 package io.ddd4j.sample.helidon.shiro;
 
 import com.google.common.collect.ImmutableSet;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.helidon.shiro.adapter.web.resource.CatalogTradeResource;
 import io.ddd4j.web.helidon.Ddd4jHelidonExceptionMapper;
 import io.ddd4j.web.helidon.Ddd4jHelidonIllegalStateExceptionMapper;
 import io.ddd4j.web.helidon.Ddd4jHelidonRequestFilter;
 import io.ddd4j.web.helidon.Ddd4jHelidonResponseFilter;
 import io.helidon.microprofile.server.Server;
+
 import javax.ws.rs.ApplicationPath;
 import javax.ws.rs.core.Application;
 

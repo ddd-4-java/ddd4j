@@ -327,11 +327,37 @@ def basic_quarkus_config_matches(roots: list[pathlib.Path]) -> bool:
             and legacy == current + LEGACY_QUARTZ_SUFFIX.encode("utf-8"))
 
 
+def sample_schema_config_matches(path: str, roots: list[pathlib.Path]) -> bool:
+    """四个 Quarkus 宿主仅允许替换两项关闭自动建库和建表的配置键。"""
+    if path not in {BASIC_QUARKUS_CONFIG.replace("quarkus/", f"quarkus{suffix}/")
+                    for suffix in ("", "-cqrs", "-satoken", "-shiro")}:
+        return False
+    try:
+        legacy, current, latest = [(root / path).read_bytes() for root in roots]
+    except OSError:
+        return False
+    old_key = b"quarkus.hibernate-orm.database.generation"
+    new_key = b"quarkus.hibernate-orm.schema-management.strategy"
+    services = b"quarkus.datasource.devservices"
+    return (current == latest and legacy.count(old_key) == 1 and new_key not in legacy
+            and old_key + b"=none" in legacy.splitlines()
+            and legacy.count(services) == 1 and services + b"=false" in legacy.splitlines()
+            and legacy.replace(old_key, new_key).replace(services, services + b".enabled") == current)
+
+
 def validate_platform_build_config_files(
         mappings: list[dict], snapshots: list[dict[str, str]]) -> dict[str, dict]:
     """只豁免精确锁定的逐线构建配置与框架资源。"""
     allowed = {MQ_PERSISTENCE,
-               "ddd4j-samples/ddd4j-sample-spring/src/main/resources/application-catalog-reactive.properties",
+               "ddd4j-samples/ddd4j-sample-infrastructure-mybatisplus/src/main/resources/io/ddd4j/sample/infrastructure/mybatisplus/mapper/GoodsSkuMapper.xml",
+               "ddd4j-samples/ddd4j-sample-infrastructure-panache/src/main/resources/META-INF/microprofile-config.properties",
+               "ddd4j-samples/ddd4j-sample-spring/src/main/webapp/WEB-INF/web.xml",
+               "ddd4j-samples/ddd4j-sample-spring-cqrs/src/main/webapp/WEB-INF/web.xml",
+               "ddd4j-samples/ddd4j-sample-spring-satoken/src/main/webapp/WEB-INF/web.xml",
+               "ddd4j-samples/ddd4j-sample-spring-shiro/src/main/webapp/WEB-INF/web.xml",
+               "ddd4j-samples/ddd4j-sample-infrastructure-panache/src/main/resources/META-INF/beans.xml",
+               "ddd4j-samples/ddd4j-sample-helidon-satoken/src/main/resources/META-INF/beans.xml",
+               "ddd4j-samples/ddd4j-sample-helidon-shiro/src/main/resources/META-INF/beans.xml",
                "ddd4j-data/ddd4j-data-mq-store-panache/src/test/resources/application.properties",
                "ddd4j-data/ddd4j-data-panache/src/main/resources/META-INF/microprofile-config.properties",
                "ddd4j-runtime/ddd4j-runtime-quarkus/src/main/resources/META-INF/microprofile-config.properties",
@@ -1137,7 +1163,7 @@ def normalize_api_entries(raw_sets, raw_bridges, mappings):
             module, owner, member, descriptor, generic, exceptions, metadata = entry.split("|", 6)
             member_key = f"{module}|{owner}|{member}"
             throws = exceptions.removeprefix("throws=")
-            normalized_throws = sorted(normalize_descriptor(value, mappings, version)
+            normalized_throws = sorted(normalize_descriptor(value, mappings, version, member_key)
                                        for value in throws.split(",") if value)
             mapped[entry] = "|".join((module, owner, member,
                                       normalize_descriptor(descriptor, mappings, version, member_key),
@@ -1464,6 +1490,9 @@ def inventory_gate(roots: list[pathlib.Path], output: pathlib.Path, policy_path:
         elif path in dependency_configs:
             status = "PLATFORM_CONFIG"
             evidence = dependency_configs[path]["evidence"]
+        elif sample_schema_config_matches(path, roots):
+            status = "PLATFORM_CONFIG"
+            evidence = "Quarkus Dev Services and ORM generation disabled, only the setting names differ"
         elif path == BASIC_QUARKUS_CONFIG and basic_quarkus_config_matches(roots):
             status = "PLATFORM_CONFIG"
             evidence = "Quarkus 1 excludes exactly the two legacy Quartz beans from the basic order sample"
@@ -1908,6 +1937,8 @@ def validate_platform_test_helper_mappings(mappings, roots: list[pathlib.Path]) 
     """锁定测试装配器、同模块行为契约以及三条线的测试方法。"""
     jpa_app = ("ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/"
                "spring/repository/jpa/TestApp.java")
+    webflux_fixture = ("ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/"
+                       "sample/spring/webflux/ReactiveCatalogTradeController.java")
     validated = {}
     for mapping in mappings:
         path = pathlib.PurePosixPath(mapping.get("path", ""))
@@ -1918,7 +1949,9 @@ def validate_platform_test_helper_mappings(mappings, roots: list[pathlib.Path]) 
         contract_hashes = mapping.get("contractSha256")
         methods = mapping.get("testMethods")
         if (path.is_absolute() or ".." in path.parts
-                or (path.name != "TestSupport.java" and source != jpa_app) or "/src/test/java/" not in source
+                or (path.name != "TestSupport.java" and source not in (jpa_app, webflux_fixture))
+                or (source == webflux_fixture and contract != path.with_name("SpringWebFluxHttpTest.java"))
+                or "/src/test/java/" not in source
                 or source in validated or contract.is_absolute() or ".." in contract.parts
                 or contract.suffix != ".java" or "/src/test/java/" not in contract_path
                 or contract_path == source
@@ -1945,6 +1978,9 @@ def validate_platform_test_helper_mappings(mappings, roots: list[pathlib.Path]) 
                     != contract_hashes[index]):
                 raise ValueError(f"stale platform test helper mapping: {source}")
             contract_text = contract_file.read_text(encoding="utf-8")
+            if source == webflux_fixture and ("webflux" not in methods or
+                    "getBeanNamesForType(ReactiveCatalogTradeController.class)" not in contract_text):
+                raise ValueError(f"missing reactive controller assertion: {source}")
             if source == jpa_app and (contract != path.with_name("ProjectionPositionJpaIT.java")
                                       or "@SpringBootTest(classes = TestApp.class)" not in contract_text):
                 raise ValueError(f"missing Spring projection test application: {source}")

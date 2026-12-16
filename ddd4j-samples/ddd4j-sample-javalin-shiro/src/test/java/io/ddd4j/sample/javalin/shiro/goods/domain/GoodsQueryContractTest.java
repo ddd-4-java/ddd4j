@@ -15,6 +15,7 @@
 package io.ddd4j.sample.javalin.shiro.goods.domain;
 
 import io.ddd4j.core.cqrs.query.LambdaCondition;
+import io.ddd4j.sample.domain.goods.query.GoodsSpuQuery;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -47,7 +48,7 @@ class GoodsQueryContractTest {
      */
     @Test
     void supportsAllWhitelistedSortPropertiesAndIgnoresInvalidClauses() {
-        GoodsQuery query = new GoodsQuery();
+        GoodsSpuQuery query = new GoodsSpuQuery();
 
         assertSame(query, query.setOrderBys(
                 "id_ASC,createTime_DESC,updateTime_ASC,price_DESC,unknown_ASC,invalid"));
@@ -65,7 +66,7 @@ class GoodsQueryContractTest {
      */
     @Test
     void blankSortExpressionDoesNotAddConditions() {
-        GoodsQuery query = new GoodsQuery();
+        GoodsSpuQuery query = new GoodsSpuQuery();
 
         assertSame(query, query.setOrderBys("  "));
         assertEquals(0, query.getOrderByConditions().size());

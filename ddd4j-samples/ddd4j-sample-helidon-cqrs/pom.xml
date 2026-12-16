@@ -34,6 +34,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-sample-infrastructure-jpa</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
@@ -45,18 +50,18 @@
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-start</artifactId>
+            <artifactId>ddd4j-sample-bootstrap</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-adapter</artifactId>
+            <artifactId>ddd4j-sample-adapter-http</artifactId>
             <version>${revision}</version>
         </dependency>
         <!-- ======== 领域 + 核心 ======== -->
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-domain</artifactId>
+            <artifactId>ddd4j-sample-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
@@ -108,7 +113,7 @@
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-testkit</artifactId>
+            <artifactId>ddd4j-sample-testkit</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

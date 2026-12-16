@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.ddd4j.sample.infrastructure.mybatis.mapper.TradeOrderMapper">
+    <select id="lockByOrderNo" flushCache="true" useCache="false"
+            resultType="io.ddd4j.sample.infrastructure.mybatis.entity.TradeOrderPO">
+        SELECT * FROM trade_order WHERE tenant_id = #{tenant} AND order_no = #{orderNo} AND deleted = 0 FOR UPDATE
+    </select>
+    <update id="updateTradeState">
+        UPDATE trade_order SET order_state = #{row.orderState}, fulfillment_state = #{row.fulfillmentState},
+        refund_state = #{row.refundState}, paid_amount_cent = #{row.paidAmountCent}, paid_time = #{row.paidTime},
+        updated_by = #{row.updatedBy},
+        <choose>
+            <when test="firstPayment">
+                updated_time = #{row.paidTime}, payment_key_hash = #{row.paymentKeyHash},
+                payment_confirmed_by = #{row.updatedBy}, payment_confirmed_time = #{row.paidTime}
+            </when>
+            <otherwise>updated_time = CURRENT_TIMESTAMP(3)</otherwise>
+        </choose>
+        WHERE tenant_id = #{row.tenantId} AND id = #{row.id} AND deleted = 0
+        <if test="firstPayment">AND payment_key_hash IS NULL</if>
+    </update>
+</mapper>

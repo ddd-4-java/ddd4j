@@ -1,5 +1,6 @@
 package io.ddd4j.sample.dropwizard.satoken;
 
+import java.util.Map;
 import cn.dev33.satoken.context.SaTokenContextForThreadLocalStaff;
 import cn.dev33.satoken.context.model.SaTokenContextModelBox;
 import javax.servlet.*;
@@ -43,7 +44,7 @@ final class NativeRequestFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
         HttpServletRequest http = (HttpServletRequest) request;
-        java.util.Map<Object, Object> before = new java.util.HashMap<>(io.ddd4j.core.context.ThreadContext.getResources());
+        Map<Object, Object> before = new java.util.HashMap<>(io.ddd4j.core.context.ThreadContext.getResources());
         SaTokenContextModelBox previousRequest = SaTokenContextForThreadLocalStaff.modelBoxThreadLocal.get();
         try (NativeScope scope = new NativeScope(http, (HttpServletResponse) response)) {
             chain.doFilter(request, response);

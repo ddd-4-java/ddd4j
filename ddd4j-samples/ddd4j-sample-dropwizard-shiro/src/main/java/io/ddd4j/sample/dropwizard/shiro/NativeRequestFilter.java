@@ -1,5 +1,8 @@
 package io.ddd4j.sample.dropwizard.shiro;
 
+import java.util.Map;
+import io.ddd4j.sample.bootstrap.auth.ShiroRequestScope;
+import io.ddd4j.sample.bootstrap.auth.ShiroSession;
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.shiro.mgt.SecurityManager;
@@ -21,7 +24,7 @@ final class NativeRequestFilter implements Filter {
     /**
      * 提供当前应用原生认证组件的延迟引用。
      */
-    private final Supplier<NativeAuth> auth;
+    private final Supplier<ShiroSession> auth;
     /**
      * 通知观察者请求标识及线程上下文是否清理的回调。
      */
@@ -33,7 +36,7 @@ final class NativeRequestFilter implements Filter {
      * @param auth      当前应用的原生认证组件
      * @param completed 观察请求及上下文清理结果的回调
      */
-    NativeRequestFilter(Supplier<NativeAuth> auth, BiConsumer<String, Boolean> completed) {
+    NativeRequestFilter(Supplier<ShiroSession> auth, BiConsumer<String, Boolean> completed) {
         this.auth = auth;
         this.completed = completed;
     }
@@ -50,10 +53,10 @@ final class NativeRequestFilter implements Filter {
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
         HttpServletRequest http = (HttpServletRequest) request;
-        java.util.Map<Object, Object> before = new java.util.HashMap<>(io.ddd4j.core.context.ThreadContext.getResources());
+        Map<Object, Object> before = new java.util.HashMap<>(io.ddd4j.core.context.ThreadContext.getResources());
         Subject previousSubject = ThreadContext.getSubject();
         SecurityManager previousManager = ThreadContext.getSecurityManager();
-        try (NativeScope scope = new NativeScope(http.getHeader("Authorization"), auth.get())) {
+        try (ShiroRequestScope scope = new ShiroRequestScope(http.getHeader("Authorization"), auth.get())) {
             chain.doFilter(request, response);
         } finally {
             String id = http.getHeader("X-Request-Id");

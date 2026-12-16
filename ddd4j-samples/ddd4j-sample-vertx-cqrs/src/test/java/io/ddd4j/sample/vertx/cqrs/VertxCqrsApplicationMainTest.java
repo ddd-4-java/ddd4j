@@ -108,6 +108,7 @@ class VertxCqrsApplicationMainTest {
         Path log = Files.createTempFile(temporaryDirectory, "vertx-cqrs-", ".log");
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile());
         Map<String, String> environment = builder.environment();
+        environment.remove("CATALOG_R2DBC_URL");
         environment.put("CATALOG_DB_USER", "sample");
         environment.put("CATALOG_DB_PASSWORD", "sample");
         if (Objects.isNull(jdbcUrl)) {

@@ -116,13 +116,13 @@ ddd4j evolves along **three active lines** in parallel; HEADs always push the sa
 | `ddd4j-runtime`      | multi-framework runtime binders    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard with shared test support in testkit                                                     |
 | `ddd4j-extensions`   | cross-domain extensions            | akka / excel / jackson / license / monitor / pf4j / qlexpress / qrcode / validation / otel                                                                   |
 | `ddd4j-parent`       | Maven parent POM                   | build / package / release rules                                                                                                                              |
-| `ddd4j-samples`      | sample applications                | shared Order domain with 28 samples across seven runtimes, covering default DDD, CQRS, Sa-Token, and Shiro                                                   |
+| `ddd4j-samples`      | sample applications                | 28 samples across seven runtimes, with four XML-configured Spring MVC WARs                                                   |
 
 ## 5. Multi-runtime binding
 
 | Framework   | Runtime binder             | DI container         | Event publishing        | Web framework        |
 |:------------|:---------------------------|:---------------------|:------------------------|:---------------------|
-| Spring Boot | `ddd4j-runtime-spring`     | `ApplicationContext` | `AppCtx.publishEvent()` | Spring MVC / WebFlux |
+| Spring      | `ddd4j-runtime-spring`     | `ApplicationContext` | `AppCtx.publishEvent()` | Spring MVC / WebFlux |
 | Quarkus     | `ddd4j-runtime-quarkus`    | Arc (CDI)            | `Event<T>.fire()`       | RESTEasy / JAX-RS    |
 | Javalin     | `ddd4j-runtime-guice`      | Guice Injector       | `EventBus.post()`       | Javalin              |
 | Micronaut   | `ddd4j-runtime-micronaut`  | Micronaut Context    | `publishEvent()`        | Micronaut HTTP       |
@@ -131,8 +131,7 @@ ddd4j evolves along **three active lines** in parallel; HEADs always push the sa
 | Dropwizard  | `ddd4j-runtime-dropwizard` | explicit Bundle      | Listener collection     | Jersey               |
 
 To use CQRS, select the runtime for your framework from the table above. The runtime provides command bus and projection
-wiring. Choose persistence adapters from `ddd4j-data` as needed. The default DDD samples use application repositories
-directly. See the [sample guide](ddd4j-samples/README.md) for each framework.
+wiring. Choose persistence adapters from `ddd4j-data` as needed. The order service uses repositories inside a transaction. [Plain Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) uses JPA and accepts anonymous requests. [Spring host selection](ddd4j-samples/AGENTS.md#spring-hosts) covers the four XML-configured WARs for plain MVC, Sa-Token, Shiro and CQRS. See the [sample guide](ddd4j-samples/README.md) for each framework.
 
 ## 6. ArchUnit boundary enforcement
 

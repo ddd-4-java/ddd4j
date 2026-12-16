@@ -4,9 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
-import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.javalin.Javalin;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
@@ -15,9 +18,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -171,7 +171,7 @@ class JavalinCatalogCqrsHttpTest {
         HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/orders/catalog" + path))
                 .header("X-Tenant-Id", tenantId).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
                 .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
-        HttpResponse<java.lang.String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
         assertEquals(status, response.statusCode(), response.body());
         return response.body();
     }

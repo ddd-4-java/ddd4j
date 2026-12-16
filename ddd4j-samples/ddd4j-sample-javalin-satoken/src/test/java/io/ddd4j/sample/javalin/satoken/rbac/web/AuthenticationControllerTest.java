@@ -15,13 +15,14 @@
 package io.ddd4j.sample.javalin.satoken.rbac.web;
 
 import io.ddd4j.sample.javalin.satoken.TestSupport;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthenticationController;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.javalin.Javalin;
 import org.junit.jupiter.api.*;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.Objects;
 

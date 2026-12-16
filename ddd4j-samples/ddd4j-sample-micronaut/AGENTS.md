@@ -1,53 +1,74 @@
 # ddd4j-sample-micronaut
 
-## 支付请求经过 HTTP 幂等与领域幂等两层
+**这个入口适合对照匿名请求与认证请求如何共用同一套 MyBatis
+交易。** [MicronautOrderApplication](src/main/java/io/ddd4j/sample/micronaut/MicronautOrderApplication.java)
+启动容器，[application.yml](src/main/resources/application.yml) 默认端口 8083，`ddd4j.web.default-authentication-mode` 为
+`OPTIONAL`。验证严格认证时要显式启用必需模式。
 
-[CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/CatalogTradeController.java) 接收 Micronaut
-注入的数据库配置和发布器，经 [CatalogRuntime.start](../ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java)
-取得共享
-API。调用付款还会把租户、单号、请求内容带给共享交易入口。[MicronautSampleIdempotencyCache](src/main/java/io/ddd4j/sample/micronaut/MicronautSampleIdempotencyCache.java)
-在容器中注册有时限的命名缓存，并在 Bean 销毁时注销。这决定 HTTP 层可识别重复请求的时间范围。
+## 从控制器追到提交
 
-超过缓存窗口后，订单能否再次确认仍由 [TradeOrder.confirmPayment](../ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/model/TradeOrder.java)
-根据已存状态与金额判断。改前者关注请求键和容器生命周期，改后者关注领域状态。两种机制不能替代对方。
+```mermaid
+flowchart TD
+    A["Micronaut HTTP 绑定头、路径和正文"] --> B["CatalogTradeController 的 BLOCKING 执行器"] --> C["CatalogRuntime 提供 CatalogApi"] --> D["MybatisTradeSession 打开 SqlSession"] --> E["Reply 转为 HttpResponse"]
+    A -->|凭据端点| F["AuthenticationController"]
+    D -->|回调失败| G["关闭未提交会话，交由共享层映射异常"]
+```
 
-交易接入位置见 [CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/CatalogTradeController.java) → [CatalogApi](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogApi.java)。
+[CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/adapter/web/controller/CatalogTradeController.java) 标在
+`/api`，注入 [CatalogConfiguration](src/main/java/io/ddd4j/sample/micronaut/start/config/CatalogConfiguration.java)
+通过 [CatalogRuntime](../ddd4j-sample-bootstrap/src/main/java/io/ddd4j/sample/bootstrap/CatalogRuntime.java)
+组装的 [CatalogApi](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogApi.java)
+。工厂读取 `catalog.jdbc.url`、`catalog.db.user`、`catalog.db.password` 和领域事件发布器。
+`@ExecuteOn(TaskExecutors.BLOCKING)`
+把同步数据库调用放到阻塞执行器。容器可以复用控制器，不能在它的字段中保存某次 [MybatisTradeSession](../ddd4j-sample-infrastructure-mybatis/src/main/java/io/ddd4j/sample/infrastructure/mybatis/MybatisTradeSession.java)
+创建的 Mapper。
 
-提交 `POST /api/orders/{orderNo}` 后，从 `GET /api/orders/{orderNo}` 读取已保存的明细。两件单价 1250 分的商品应得到 2500
-分总额。用另一租户查询同一订单号应得到 404。改成交价算法进入共享领域与应用模块，HTTP 层保留租户及入参映射。
+[MicronautCatalogController](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/micronaut/MicronautCatalogController.java)
+负责路径绑定和 JSON 响应。使用 `GET /api/orders?state=CONFIRMED&page=1&size=1` 检查已付款订单。未指定订单号的
+`POST /api/orders` 应由路由器返回 405，`Allow` 包含 GET 且不包含 POST。改价只影响新订单，`PUT /api/goods/LUNCH/skus/prices`
+传入 `{"prices":{"S1":1600}}` 后，再读旧订单应仍保留成交单价。
 
-本地 HTTP 回归先以 REQUIRED 启动：无令牌写入应返回 401。随后以 OPTIONAL 连接同一数据库，匿名读取应得到先前支付的 2500
-分。该用例还检查普通模式没有装配 ProjectionRunner 或 EventStore。下方无凭证探针适用于允许匿名的配置。
+1. `POST /api/goods/{code}` 与 `POST /api/orders/{code}` 分别创建商品和订单。`X-Tenant-Id` 与路径参数决定归属。用两件单价
+   1250 分的规格下单，总额应为 2500 分。
+2. `POST /api/orders/{orderNo}/payment`
+   接收可空的幂等头。缺失时仍交 [CatalogEndpoints](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogEndpoints.java)
+   的四参入口，得到约定的 400。成功后从 `Reply` 取原状态、JSON 类型与正文。
+3. `GET /api/orders/{code}` 使用相同租户查回成交明细。仅改变租户时应得到 404。若支付结果正确但查询不对，先确认请求头，再检查订单与明细的租户条件。
 
-## 按改动定位源码
+## 分开验证认证、缓存和订单重试
 
-| 源码入口                                                                                                        | 维护时关注的行为                                                                     |
-|-----------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| [CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/CatalogTradeController.java)                   | 跟随 Micronaut 的路由参数和请求头进入共享 API，再核对 Reply 的状态及响应体如何返回。 |
-| [MicronautSampleIdempotencyCache](src/main/java/io/ddd4j/sample/micronaut/MicronautSampleIdempotencyCache.java) | 追踪示例缓存的创建与释放。支付重试问题应同时保留幂等键和注册该缓存的应用实例。       |
-| [AuthenticationController](src/main/java/io/ddd4j/sample/micronaut/AuthenticationController.java)               | 凭据端点和交易端点分别定位。交易路由缺失时先确认加载的是哪个控制器。                 |
+| 改动               | 如何定位                                                                                                                                                                                                                            |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 默认策略或公开路径 | [AuthenticationController](src/main/java/io/ddd4j/sample/micronaut/AuthenticationController.java) 在 `POST /api/auth/tokens/{userId}` 签发凭据。必需模式匿名请求先被拒绝，再用 Bearer 访问交易                                      |
+| 请求结果复用       | [MicronautSampleIdempotencyCache](src/main/java/io/ddd4j/sample/micronaut/MicronautSampleIdempotencyCache.java) 在上下文创建时注册 `ddd4j-web-idempotency`，TTL 为 300 秒，`@PreDestroy` 注销。比较请求时要保留租户、单号、键和内容 |
+| 超时或重启后重试   | [TradeOrder](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java) 依据原键摘要、已保存金额和首次确认审计重放支付结果。缓存过期不会把已确认订单改回待支付                                        |
 
-## 排查顺序
+更换为自己的数据源时，保持同一事务的四个 Mapper 来自同一会话。不要在控制器里为明细查询另开连接。
 
-同一租户的支付重试与另一个租户的同号订单需独立观察，才能区分缓存键与仓储过滤的问题。
+## 在本模块验证
 
-## 已有行为用例
+[MicronautOrderControllerTest](src/test/java/io/ddd4j/sample/micronaut/MicronautOrderControllerTest.java)
+先验证认证要求、缺失幂等键与支付，再比较普通入口。HTTP 探针应连接允许匿名交易的实例。
 
-| 要核对的行为               | 对应用例                                                                                                                                                                |
+| 观察结果                   | 代码中的断言                                                                                                                                                            |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 登录和匿名交易使用相同四表 | [MicronautOrderControllerTest](src/test/java/io/ddd4j/sample/micronaut/MicronautOrderControllerTest.java) · `authenticatedAndAnonymousCatalogTradeUseTheSameFourTables` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Micronaut 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。启动时只加载本模块生产类和运行时依赖。
+
+```sh
+module=ddd4j-samples/ddd4j-sample-micronaut
+./mvnw -pl "$module" -am -DincludeScope=runtime \
+    -Dmdep.outputFile=target/runtime-classpath.txt verify dependency:build-classpath
+java -cp "$module/target/classes:$(cat "$module/target/runtime-classpath.txt")" \
+    io.ddd4j.sample.micronaut.MicronautOrderApplication
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL`
+使用实际监听地址，不附加交易路由。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode default
-```
-
-探针会写入测试商品和订单。模块回归见 [MicronautOrderControllerTest](src/test/java/io/ddd4j/sample/micronaut/MicronautOrderControllerTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-micronaut -am verify
 ```

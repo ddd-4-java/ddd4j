@@ -1,31 +1,38 @@
 package io.ddd4j.sample.quarkus;
 
-import java.util.NoSuchElementException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.Contexts;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.sample.infrastructure.CatalogDatabase;
 import io.ddd4j.sample.quarkus.spi.SampleSubjectProvider;
+import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
+import org.eclipse.microprofile.config.Config;
+import org.eclipse.microprofile.config.ConfigProvider;
+import org.junit.jupiter.api.Test;
+
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.event.Observes;
 import javax.inject.Inject;
-import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -79,7 +86,9 @@ class QuarkusCatalogHttpTest {
     @Inject
     I18nProvider i18n;
 
-    /** 验证<code>Contexts.get(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class).orElseThrow()</code> 等于 <code>publisher</code>，<code>Contexts.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow()</code> 等于 <code>subject</code>，<code>Contexts.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow()</code> 等于 <code>i18n</code>。 */
+    /**
+     * 验证<code>Contexts.get(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class).orElseThrow()</code> 等于 <code>publisher</code>，<code>Contexts.get(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class).orElseThrow()</code> 等于 <code>subject</code>，<code>Contexts.get(SpiKeys.I18N_PROVIDER, I18nProvider.class).orElseThrow()</code> 等于 <code>i18n</code>。
+     */
     @Test
     void runtimeRegistersCoreSpis() {
         assertEquals(publisher, Contexts.get(SpiKeys.DOMAIN_EVENT_PUBLISHER, DomainEventPublisher.class).orElseThrow(NoSuchElementException::new));
@@ -106,9 +115,16 @@ class QuarkusCatalogHttpTest {
         request("POST", "/orders/T001/payment", 200, "{\"paidAmountCent\":2500}");
         assertEquals(1, paid.snapshot().size());
         assertEquals(tenant, paid.snapshot().get(0).getTenantId());
-        com.fasterxml.jackson.databind.JsonNode order = json.readTree(request("GET", "/orders/T001", 200, ""));
+        JsonNode order = json.readTree(request("GET", "/orders/T001", 200, ""));
         assertEquals("CONFIRMED", order.path("orderState").asText());
         assertEquals(2500, order.path("paidAmountCent").asLong());
+        assertEquals("LUNCH", json.readTree(request("GET", "/goods?name=Lunch&page=1&size=1", 200, ""))
+                .at("/records/0/spuCode").asText());
+        assertEquals("T001", json.readTree(request("GET", "/orders?state=CONFIRMED&page=1&size=1", 200, ""))
+                .at("/records/0/orderNo").asText());
+        request("PUT", "/goods/LUNCH/skus/prices", 200, "{\"prices\":{\"S1\":1600}}");
+        assertEquals(1600, json.readTree(request("GET", "/goods/LUNCH", 200, "")).at("/skus/0/salePriceCent").asLong());
+        assertEquals(1250, json.readTree(request("GET", "/orders/T001", 200, "")).at("/items/0/unitPriceCent").asLong());
     }
 
     /**
@@ -126,9 +142,22 @@ class QuarkusCatalogHttpTest {
                 .header("X-Tenant-Id", tenant).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + subject.token())
                 .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
-        HttpResponse<java.lang.String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+        HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(status, response.statusCode(), response.body());
         return response.body();
+    }
+
+    /**
+     * 以当前宿主的真实适配器执行同一组聚合仓储契约。
+     */
+    @Test
+    void verifiesAggregatePersistenceContract() {
+        Config config = ConfigProvider.getConfig();
+        try (TradeSession.Transactions transactions = CatalogDatabase.open(
+                config.getValue("catalog.jdbc.url", String.class), config.getValue("catalog.db.user", String.class),
+                config.getValue("catalog.db.password", String.class))) {
+            CatalogPersistenceAssertions.verify(transactions);
+        }
     }
 
     /**

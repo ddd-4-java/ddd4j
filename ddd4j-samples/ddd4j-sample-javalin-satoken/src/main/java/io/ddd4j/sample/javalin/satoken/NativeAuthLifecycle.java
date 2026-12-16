@@ -1,5 +1,8 @@
 package io.ddd4j.sample.javalin.satoken;
 
+import cn.dev33.satoken.context.model.SaTokenContextModelBox;
+import io.ddd4j.core.context.ThreadContext;
+import java.lang.reflect.Field;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.config.SaTokenConfig;
 import cn.dev33.satoken.context.SaTokenContext;
@@ -22,6 +25,7 @@ import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.Ddd4jGuiceRuntime;
 import io.ddd4j.guice.context.GuiceContext;
+import io.ddd4j.sample.adapter.http.javalin.JavalinCatalogRoutes;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import javax.servlet.*;
@@ -128,7 +132,7 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
      * @return 当前登记的会话数据访问组件，未登记时为空
      */
     private static SaTokenDao currentDao() {
-        java.lang.reflect.Field field = Objects.requireNonNull(ReflectUtil.getField(SaManager.class, "saTokenDao"),
+        Field field = Objects.requireNonNull(ReflectUtil.getField(SaManager.class, "saTokenDao"),
                 "Sa-Token 1.45.0 nullable saTokenDao field is required for lifecycle ownership");
         return (SaTokenDao) ReflectUtil.getStaticFieldValue(field);
     }
@@ -194,11 +198,11 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
             throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) rawRequest;
         HttpServletResponse response = (HttpServletResponse) rawResponse;
-        cn.dev33.satoken.context.model.SaTokenContextModelBox previous = context.isValid() ? context.getModelBox() : null;
+        SaTokenContextModelBox previous = context.isValid() ? context.getModelBox() : null;
         // Javalin 直接使用 Servlet 适配器，进程级工厂可由其他 Sa-Token 集成持有。
         context.setContext(new SaRequestForServlet(request), new SaResponseForServlet(response),
                 new SaStorageForServlet(request));
-        io.ddd4j.core.context.ThreadContext.Scope frameworkScope = io.ddd4j.core.context.ThreadContext.open();
+        ThreadContext.Scope frameworkScope = io.ddd4j.core.context.ThreadContext.open();
         try {
             io.ddd4j.core.context.ThreadContext.bind(provider.getSubject());
             String path = request.getRequestURI();
@@ -221,25 +225,49 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * 执行 <code>authorize Order</code>，调用 <code>StpUtil.isLogin</code>、<code>ctx.status</code>、<code>R.of</code>。
+     * 在业务处理前检查订单登录状态，沿用未匹配 URL 的旧 Servlet 响应。
      *
-     * @param ctx 传入此操作的 <code>Context</code> 类型 <code>ctx</code>
-     * @param permission 传入此操作的 <code>String</code> 类型 <code>permission</code>
-     * @return 按条件返回 <code>false</code>、<code>true</code>、<code>false</code>
+     * @param ctx 当前 Javalin HTTP 请求上下文
+     * @throws IOException 写出认证失败的 Servlet 响应时出错
      */
-    boolean authorizeOrder(Context ctx, String permission) {
-        if (!StpUtil.isLogin()) {
-            ctx.status(401).json(R.of(401, "not login"));
-            return false;
+    void authenticateOrder(Context ctx) throws IOException {
+        if (ctx.req.getRequestURI().startsWith("/orders") && !StpUtil.isLogin()) {
+            if (ctx.status() == 404 || ctx.status() == 405) {
+                ctx.res.sendError(401);
+            } else {
+                ctx.status(401).json(R.of(401, "not login"));
+            }
         }
-        if ("order:read".equals(permission)) {
-            return true;
+    }
+
+    /**
+     * 按匹配的路由模板检查权限。管理接口要求当前会话仍持有管理员角色，订单接口按操作校验权限。
+     *
+     * @param ctx 包含匹配路由的 Javalin 请求上下文
+     * @throws IOException 访问或写出 Servlet 响应时出错
+     */
+    void authorizeMatchedOrder(Context ctx) throws IOException {
+        String path = ctx.matchedPath();
+        if (path.startsWith("/rbac/admin/")) {
+            if (!StpUtil.isLogin()) {
+                ctx.status(401).json(R.of(401, "not login"));
+                return;
+            } else if (!StpUtil.hasRole("admin")) {
+                ctx.status(403).json(R.of(403, "administrator role required"));
+                return;
+            }
+            return;
         }
-        if (!StpUtil.hasPermission(permission)) {
-            ctx.status(403).json(R.of(403, "required permission is missing"));
-            return false;
+        if (path.startsWith("/orders")) {
+            if (JavalinCatalogRoutes.isRead("/orders/catalog", path, ctx.method())) {
+                return;
+            }
+            String permission = "/orders/catalog/orders/{orderNo}/cancel".equals(path) ? "order:cancel" : "order:pay";
+            if (!StpUtil.hasPermission(permission)) {
+                ctx.status(403).json(R.of(403, "required permission is missing"));
+                return;
+            }
         }
-        return true;
     }
 
     /**

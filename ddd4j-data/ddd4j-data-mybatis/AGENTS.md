@@ -38,7 +38,7 @@ tenant ID，同一个工厂能服务不同请求。签名依赖已配置的加�
 [AbstractMybatisAggregateRepository.save](src/main/java/io/ddd4j/data/mybatis/repository/impl/AbstractMybatisAggregateRepository.java)
 把模型转为持久化对象，填充新增审计后调用 Mapper 的 insert。更新由 `updateById` 或 `saveOrUpdate` 走更新填充。写入通过当前会话的业务
 Mapper 执行。修改 Mapper
-或共享配置时，订单样例的 [CatalogDatabase.open](../../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java)
+或共享配置时，订单样例的 [CatalogDatabase.open](../../ddd4j-samples/ddd4j-sample-infrastructure-common/src/main/java/io/ddd4j/sample/infrastructure/CatalogDatabase.java)
 把这个配置器生成的拦截器加入 MyBatis Configuration 后才创建会话工厂。这里的仓储和 MyBatis-Plus 仓储是供不同持久化接入方式选择的实现。
 
 沿 Configurer 安装的处理器核对最终 SQL 与字段读写。嵌套租户作用域退出时要恢复外层值并保留已有请求数据。字段写入需加密，读到无效签名时需拒绝。涉及锁定读的改动另用交易

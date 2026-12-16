@@ -1,6 +1,5 @@
 package io.ddd4j.sample.javalin.shiro;
 
-import java.util.Collections;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.AbstractModule;
 import com.google.inject.Guice;
@@ -17,30 +16,32 @@ import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.context.GuiceContext;
+import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.projection.GuiceViewManager;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.domain.goods.model.GoodsSpu;
+import io.ddd4j.sample.domain.goods.repository.GoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.goods.InMemoryGoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
-import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
-import io.ddd4j.sample.javalin.shiro.goods.domain.GoodsRepository;
-import io.ddd4j.sample.javalin.shiro.goods.infrastructure.InMemoryGoodsRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryPermissionRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.service.RbacService;
 import io.javalin.Javalin;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import org.apache.shiro.mgt.DefaultSecurityManager;
 import org.apache.shiro.session.Session;
 import org.apache.shiro.session.mgt.DefaultSessionManager;
 import org.apache.shiro.session.mgt.eis.MemorySessionDAO;
 import org.junit.jupiter.api.Test;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
 import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.*;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -82,24 +83,25 @@ class NativeAuthLifecycleTest {
     }
 
     /**
-     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>actual</code> 与…为同一实例 <code>failure</code>，<code>observations</code> 等于 <code>ImmutableList.of(Optional.of("framework-context-present"))</code>。
+     * 验证被测调用 抛出 <code>IllegalStateException.class</code>，<code>actual</code> 与…为同一实例 <code>failure</code>，<code>observations</code> 等于 <code>List.of(Optional.of("framework-context-present"))</code>。
+     *
      * @throws Exception 反射访问被测成员时失败
      */
     @Test
     void restoresCallerBindingsWhenSubjectProviderThrows() throws Exception {
         List<Optional<String>> observations = new ArrayList<>();
         IllegalStateException failure = new IllegalStateException("subject provider failure");
-        java.util.Map<java.lang.Object, java.lang.Object> previousShiroResources = org.apache.shiro.util.ThreadContext.getResources();
+        Map<Object, Object> previousShiroResources = org.apache.shiro.util.ThreadContext.getResources();
         DefaultSecurityManager manager = new DefaultSecurityManager();
         try (ThreadContext.Scope callerScope = ThreadContext.open();
-             io.ddd4j.sample.javalin.shiro.NativeAuthLifecycle lifecycle = new NativeAuthLifecycle(manager, observations::add)) {
+             NativeAuthLifecycle lifecycle = new NativeAuthLifecycle(manager, observations::add)) {
             observations.clear();
             ThreadContext.put("caller", new Object());
-            java.util.Map<java.lang.Object, java.lang.Object> callerResources = ThreadContext.getResources();
+            Map<Object, Object> callerResources = ThreadContext.getResources();
 
             org.apache.shiro.subject.Subject callerSubject = new org.apache.shiro.subject.Subject.Builder(manager).buildSubject();
             org.apache.shiro.util.ThreadContext.bind(callerSubject);
-            java.util.Map<java.lang.Object, java.lang.Object> callerShiroResources = org.apache.shiro.util.ThreadContext.getResources();
+            Map<Object, Object> callerShiroResources = org.apache.shiro.util.ThreadContext.getResources();
 
             // 仅替换主体解析，避免为这个失败路径注册一套全局 Guice 运行时。
             Field field = NativeAuthLifecycle.class.getDeclaredField("provider");
@@ -156,8 +158,8 @@ class NativeAuthLifecycleTest {
         SubjectDataProvider callerData = new SubjectDataProvider() {
         };
         SubjectStrategy callerStrategy = new SubjectStrategy();
-        InMemoryGoodsRepository callerRepository = new InMemoryGoodsRepository();
-        String repositoryKey = RepositoryRegistry.key(Goods.class);
+        InMemoryGoodsSpuRepository callerRepository = new InMemoryGoodsSpuRepository();
+        String repositoryKey = RepositoryRegistry.key(GoodsSpu.class);
         try (ThreadContext.Scope original = ThreadContext.open();
              SpiRegistrationScope callerSpi = new SpiRegistrationScope()) {
             SubjectKit.register(callerProvider);
@@ -190,7 +192,7 @@ class NativeAuthLifecycleTest {
                             }
                         });
                 lifecycle.attach(injector);
-                GoodsRepository appRepository = injector.getInstance(GoodsRepository.class);
+                GoodsSpuRepository appRepository = injector.getInstance(GoodsSpuRepository.class);
                 lifecycle.repositories.register(repositoryKey, Repository.class, appRepository)
                         .start();
                 Javalin app = Javalin.create();

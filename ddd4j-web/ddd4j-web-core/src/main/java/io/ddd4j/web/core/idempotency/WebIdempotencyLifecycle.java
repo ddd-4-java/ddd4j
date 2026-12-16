@@ -20,7 +20,12 @@ import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
 import io.ddd4j.web.core.error.WebStatusException;
 
 import java.time.Duration;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.ServiceLoader;
 
 /**
  * 将 HTTP 幂等键映射到框架无关的幂等状态机。
@@ -66,10 +71,25 @@ public final class WebIdempotencyLifecycle {
      * @throws IllegalArgumentException TTL 为零或负数时抛出
      */
     public WebIdempotencyLifecycle(IdempotencyGuard guard, Duration ttl) {
+        this(guard, ttl, Collections.emptyList());
+    }
+
+    /**
+     * 在宿主容器提供的策略之后继续使用 SPI 策略，命中任一策略时由业务事务处理请求重放。
+     *
+     * @param guard 幂等守卫
+     * @param ttl 租约存活时长，必须为正数
+     * @param policies 按优先级排序的业务策略，构造时复制
+     */
+    public WebIdempotencyLifecycle(IdempotencyGuard guard, Duration ttl,
+                                   List<? extends ApplicationIdempotencyPolicy> policies) {
         this.guard = Objects.requireNonNull(guard, "guard must not be null");
         this.ttl = Objects.requireNonNull(ttl, "ttl must not be null");
         if (ttl.isZero() || ttl.isNegative()) {
             throw new IllegalArgumentException("ttl must be positive");
+        }
+        for (ApplicationIdempotencyPolicy policy : Objects.requireNonNull(policies, "policies must not be null")) {
+            applicationPolicies.add(Objects.requireNonNull(policy, "policy must not be null"));
         }
         ServiceLoader.load(ApplicationIdempotencyPolicy.class).forEach(applicationPolicies::add);
     }

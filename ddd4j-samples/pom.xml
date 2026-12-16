@@ -73,22 +73,35 @@
     </dependencyManagement>
 
     <modules>
-        <module>ddd4j-sample-order-domain</module>
-        <module>ddd4j-sample-order-application</module>
-        <module>ddd4j-sample-order-testkit</module>
-        <module>ddd4j-sample-order-jdbc</module>
-        <module>ddd4j-sample-order-adapter</module>
-        <module>ddd4j-sample-order-start</module>
+        <!-- 订单 COLA 分层。基础设施实现由宿主选择。 -->
+        <module>ddd4j-sample-client</module>
+        <module>ddd4j-sample-domain</module>
+        <module>ddd4j-sample-app</module>
+        <module>ddd4j-sample-adapter-http</module>
+        <module>ddd4j-sample-infrastructure-common</module>
+        <module>ddd4j-sample-infrastructure-jpa</module>
+        <module>ddd4j-sample-infrastructure-mybatis</module>
+        <module>ddd4j-sample-infrastructure-mybatisplus</module>
+        <module>ddd4j-sample-infrastructure-panache</module>
+        <module>ddd4j-sample-infrastructure-r2dbc</module>
+        <module>ddd4j-sample-bootstrap</module>
+        <module>ddd4j-sample-testkit</module>
+
+        <!-- 外部 Servlet 容器部署的四个独立 Spring MVC WAR。 -->
         <module>ddd4j-sample-spring</module>
         <module>ddd4j-sample-spring-cqrs</module>
         <module>ddd4j-sample-spring-satoken</module>
         <module>ddd4j-sample-spring-shiro</module>
+
+        <!-- 非 Boot 运行时示例：Order 充血模型、CQRS、缓存与消息边界。 -->
         <module>ddd4j-sample-quarkus</module>
         <module>ddd4j-sample-javalin</module>
         <module>ddd4j-sample-micronaut</module>
         <module>ddd4j-sample-vertx</module>
         <module>ddd4j-sample-helidon</module>
         <module>ddd4j-sample-dropwizard</module>
+
+        <!-- CQRS/ES 示例：演示 Order + Goods 读写分离 + 缓存。 -->
         <module>ddd4j-sample-quarkus-cqrs</module>
         <module>ddd4j-sample-javalin-cqrs</module>
         <module>ddd4j-sample-dropwizard-cqrs</module>
@@ -101,6 +114,8 @@
         <module>ddd4j-sample-vertx-cqrs</module>
         <module>ddd4j-sample-vertx-satoken</module>
         <module>ddd4j-sample-vertx-shiro</module>
+
+        <!-- Auth 鉴权矩阵：Boot 专属实现位于外部 ddd4j-boot。 -->
         <module>ddd4j-sample-quarkus-satoken</module>
         <module>ddd4j-sample-quarkus-shiro</module>
         <module>ddd4j-sample-javalin-satoken</module>

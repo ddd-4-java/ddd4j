@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns="http://www.springframework.org/schema/beans"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
+    <context:property-placeholder/>
+    <import resource="classpath:/ddd4j-sample/spring-trade.xml"/>
+
+    <bean id="eventPublisher" class="io.ddd4j.spring.event.SpringDomainEventPublisher" autowire="constructor"/>
+    <bean id="catalogService" class="io.ddd4j.sample.app.CatalogService" destroy-method="close">
+        <constructor-arg ref="tradeTransactions"/>
+        <constructor-arg ref="eventPublisher"/>
+        <constructor-arg ref="tradeClock"/>
+    </bean>
+
+    <!-- Shiro 写入者通过角色获取权限，Realm 同时提供角色和有效权限。 -->
+    <bean id="accounts" class="io.ddd4j.sample.bootstrap.rbac.RbacConfig" factory-method="springAccounts">
+        <constructor-arg type="boolean" value="true"/>
+    </bean>
+    <bean id="realm" class="io.ddd4j.sample.bootstrap.auth.TradeRealm">
+        <constructor-arg ref="accounts"/>
+        <constructor-arg type="boolean" value="true"/>
+    </bean>
+    <bean id="securityManager" class="org.apache.shiro.web.mgt.DefaultWebSecurityManager" destroy-method="destroy">
+        <constructor-arg ref="realm"/>
+    </bean>
+    <bean id="shiroFilter" class="org.apache.shiro.spring.web.ShiroFilterFactoryBean">
+        <property name="securityManager" ref="securityManager"/>
+        <!-- Shiro 绑定会话，订单鉴权交给 MVC 拦截器以保留统一的错误响应。 -->
+        <property name="filterChainDefinitions" value="/** = anon"/>
+    </bean>
+    <bean id="subjectProvider" class="io.ddd4j.auth.shiro.subject.ShiroSubjectProvider"/>
+    <bean id="membership" class="io.ddd4j.sample.bootstrap.rbac.RbacConfig" factory-method="springMembers">
+        <constructor-arg ref="accounts"/>
+        <constructor-arg value="${SAMPLE_TENANT_ID:shop-a}"/>
+    </bean>
+</beans>

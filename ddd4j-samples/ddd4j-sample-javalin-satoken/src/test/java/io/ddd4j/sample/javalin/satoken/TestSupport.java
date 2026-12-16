@@ -24,26 +24,24 @@ import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.ddd.event.EntityId;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.sample.javalin.satoken.goods.application.GoodsApplicationService;
-import io.ddd4j.sample.javalin.satoken.goods.domain.Goods;
-import io.ddd4j.sample.javalin.satoken.goods.domain.GoodsRepository;
-import io.ddd4j.sample.javalin.satoken.goods.infrastructure.InMemoryGoodsRepository;
-import io.ddd4j.sample.javalin.satoken.goods.web.GoodsQueryResource;
-import io.ddd4j.sample.javalin.satoken.goods.web.GoodsResource;
-import io.ddd4j.sample.javalin.satoken.rbac.RbacConfig;
-import io.ddd4j.sample.javalin.satoken.rbac.application.RbacService;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.PermissionRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.RoleRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.UserRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.infrastructure.InMemoryPermissionRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.infrastructure.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.infrastructure.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.web.AuthenticationController;
-import io.ddd4j.sample.javalin.satoken.rbac.web.AuthorizationController;
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsQueryResource;
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsResource;
+import io.ddd4j.sample.app.goods.GoodsApplicationService;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.bootstrap.rbac.RbacConfig;
+import io.ddd4j.sample.domain.goods.repository.GoodsSpuRepository;
+import io.ddd4j.sample.domain.rbac.repository.PermissionRepository;
+import io.ddd4j.sample.domain.rbac.repository.RoleRepository;
+import io.ddd4j.sample.domain.rbac.repository.UserRepository;
+import io.ddd4j.sample.infrastructure.goods.InMemoryGoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthenticationController;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthorizationController;
 import io.javalin.Javalin;
 import io.javalin.apibuilder.ApiBuilder;
 import io.javalin.plugin.json.JavalinJackson;
@@ -68,7 +66,7 @@ public final class TestSupport {
     // ============================ 测试用 SPI 实现 ============================
 
     /**
-     * 启动 Javalin 应用：注册 RBAC 种子数据 + Goods 仓储 + SubjectKit SPI + 路由。
+     * 启动 Javalin 应用：注册 RBAC 种子数据 + GoodsSpu 仓储 + SubjectKit SPI + 路由。
      *
      * @return 已启动的 Javalin 实例（绑定端口随机）
      */
@@ -90,9 +88,8 @@ public final class TestSupport {
         SubjectKit.setDataProvider(rbacService);
         SubjectKit.setStrategy(SubjectStrategy.instance);
 
-        // 3) Goods 仓储与业务服务
-        InMemoryGoodsRepository goodsRepository = new InMemoryGoodsRepository();
-        RepositoryRegistry.register(Goods.class, goodsRepository);
+        // 3) GoodsSpu 仓储与业务服务
+        InMemoryGoodsSpuRepository goodsRepository = new InMemoryGoodsSpuRepository();
         GoodsApplicationService goodsApplicationService = new GoodsApplicationService(goodsRepository);
         GoodsResource goodsResource = new GoodsResource(goodsApplicationService);
         GoodsQueryResource goodsQueryResource = new GoodsQueryResource(goodsApplicationService);
@@ -106,21 +103,21 @@ public final class TestSupport {
         Javalin app = Javalin.create(cfg -> {
             cfg.showJavalinBanner = false;
             cfg.jsonMapper(new JavalinJackson());
-        });
             // sa-token 需要在线程中维护 SaTokenContext 才能读写 token；
             // 测试侧在每个请求前后初始化/清理 mock 上下文，并把 Javalin 的 header/cookie 拷贝到 mock request 中。
+        });
         app.before(ctx -> {
-                SaTokenContextMockUtil.setMockContext();
-                SaRequestForMock req = (SaRequestForMock) SaHolder.getRequest();
-                ctx.headerMap().forEach(req.headerMap::put);
-                ctx.cookieMap().forEach((k, v) -> req.cookieMap.put(k, v));
-            });
+            SaTokenContextMockUtil.setMockContext();
+            SaRequestForMock req = (SaRequestForMock) SaHolder.getRequest();
+            ctx.headerMap().forEach(req.headerMap::put);
+            ctx.cookieMap().forEach((k, v) -> req.cookieMap.put(k, v));
+        });
         app.after(ctx -> SaTokenContextMockUtil.clearContext());
         app.routes(() -> {
-                authController.routes().addEndpoints();
-                ApiBuilder.path("rbac", authzController.routes());
-                goodsQueryResource.routes().addEndpoints();
-                goodsResource.routes().addEndpoints();
+            authController.routes().addEndpoints();
+            ApiBuilder.path("rbac", authzController.routes());
+            goodsQueryResource.routes().addEndpoints();
+            goodsResource.routes().addEndpoints();
         });
         app.start("127.0.0.1", 0);
         return app;
@@ -140,8 +137,8 @@ public final class TestSupport {
                 bind(UserRepository.class).toInstance(new InMemoryUserRepository());
                 bind(RoleRepository.class).toInstance(new InMemoryRoleRepository());
                 bind(PermissionRepository.class).toInstance(new InMemoryPermissionRepository());
-                InMemoryGoodsRepository goodsRepository = new InMemoryGoodsRepository();
-                bind(GoodsRepository.class).toInstance(goodsRepository);
+                InMemoryGoodsSpuRepository goodsRepository = new InMemoryGoodsSpuRepository();
+                bind(GoodsSpuRepository.class).toInstance(goodsRepository);
             }
         });
     }

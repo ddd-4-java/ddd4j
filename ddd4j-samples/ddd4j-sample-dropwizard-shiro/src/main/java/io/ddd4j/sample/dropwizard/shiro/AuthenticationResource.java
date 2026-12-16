@@ -2,14 +2,13 @@ package io.ddd4j.sample.dropwizard.shiro;
 
 import com.google.common.collect.ImmutableMap;
 import io.ddd4j.core.util.SubjectKit;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
+import io.ddd4j.sample.bootstrap.auth.ShiroSession;
+import lombok.RequiredArgsConstructor;
+
+import javax.ws.rs.*;
+
 import java.util.Map;
 import java.util.function.Supplier;
-import lombok.RequiredArgsConstructor;
 
 /**
  * 专项示例的原生会话入口。
@@ -25,7 +24,7 @@ public class AuthenticationResource {
     /**
      * 处理当前示例应用登录状态的原生认证组件。
      */
-    private final Supplier<NativeAuth> auth;
+    private final Supplier<ShiroSession> auth;
 
     /**
      * 报告鉴权示例的 HTTP 服务可访问。

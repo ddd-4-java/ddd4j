@@ -14,6 +14,9 @@
  */
 package io.ddd4j.sample.quarkus.satoken.config;
 
+import cn.dev33.satoken.context.SaTokenContext;
+import org.jboss.resteasy.plugins.server.Cleanables;
+import org.jboss.resteasy.core.ResteasyContext;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
@@ -26,9 +29,7 @@ import cn.dev33.satoken.context.model.SaTokenContextModelBox;
 import cn.dev33.satoken.stp.StpUtil;
 import io.ddd4j.core.api.R;
 import io.ddd4j.kit.lang.StrKit;
-import io.ddd4j.sample.quarkus.satoken.CatalogTradeResource;
-import org.jboss.resteasy.core.ResteasyContext;
-import org.jboss.resteasy.plugins.server.Cleanables;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.CatalogTradeResource;
 import javax.annotation.Priority;
 import javax.ws.rs.Priorities;
 import javax.ws.rs.container.*;
@@ -107,7 +108,7 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
      */
     @Override
     public void filter(ContainerRequestContext requestContext) throws IOException {
-        cn.dev33.satoken.context.SaTokenContext context = SaManager.getSaTokenContext();
+        SaTokenContext context = SaManager.getSaTokenContext();
         if (context.isValid()) {
             requestContext.setProperty(PREVIOUS, context.getModelBox());
         }
@@ -123,7 +124,6 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
             }
         };
         requestContext.setProperty(PREVIOUS + ".cleanup", cleanup);
-        // RESTEasy Classic runs these callbacks even when it skips response filters on an exception.
         Cleanables cleanables = ResteasyContext.getContextData(Cleanables.class);
         if (Objects.nonNull(cleanables)) {
             cleanables.addCleanable(cleanup::run);
@@ -185,7 +185,8 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
                 return failure(Response.Status.UNAUTHORIZED, "unauthenticated");
             }
             String operation = resourceInfo.getResourceMethod().getName();
-            if ("goods".equals(operation) || "order".equals(operation)) {
+            if ("goods".equals(operation) || "order".equals(operation) || "pageGoods".equals(operation)
+                    || "pageOrders".equals(operation) || "batchGoods".equals(operation)) {
                 return null;
             }
             String permission = "cancelOrder".equals(operation) ? "order:cancel" : "order:pay";

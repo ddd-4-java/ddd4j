@@ -1,5 +1,7 @@
 package io.ddd4j.sample.helidon.satoken;
 
+import cn.dev33.satoken.context.SaTokenContext;
+import cn.dev33.satoken.context.model.SaTokenContextModelBox;
 import javax.annotation.Priority;
 import javax.inject.Inject;
 import javax.ws.rs.container.ContainerRequestContext;
@@ -40,10 +42,10 @@ public class NativeAuthFilter implements ContainerRequestFilter, ContainerRespon
      */
     @Override
     public void filter(ContainerRequestContext request) {
-        cn.dev33.satoken.context.SaTokenContext context = cn.dev33.satoken.SaManager.getSaTokenContext();
-        cn.dev33.satoken.context.model.SaTokenContextModelBox previous = context.isValid() ? context.getModelBox() : null;
+        SaTokenContext context = cn.dev33.satoken.SaManager.getSaTokenContext();
+        SaTokenContextModelBox previous = context.isValid() ? context.getModelBox() : null;
         context.setContext(new SaHttpContext(request), SaHttpContext.response(javax.ws.rs.core.Response.ok()), SaHttpContext.storage(request));
-        cn.dev33.satoken.context.model.SaTokenContextModelBox owned = context.getModelBox();
+        SaTokenContextModelBox owned = context.getModelBox();
         request.setProperty(CLEANUP, (Runnable) () -> {
             if (context.isValid() && context.getModelBox() == owned) {
                 context.clearContext();

@@ -15,22 +15,13 @@
 package io.ddd4j.sample.quarkus.satoken.config;
 
 import io.ddd4j.auth.satoken.subject.SaTokenSubject;
-import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.subject.Subject;
-import io.ddd4j.core.subject.SubjectDataProvider;
 import javax.enterprise.context.ApplicationScoped;
 import javax.enterprise.inject.Produces;
 import javax.inject.Singleton;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
 /**
- * 鉴权配置：注册权限数据源（SubjectDataProvider）。
- *
- * <p>Quarkus 使用 CDI 注解（@Produces / @ApplicationScoped）代替 Spring 的 @Bean，
- * 但 SubjectDataProvider 的实现逻辑与 Spring / Javalin 示例完全一致。
+ * 暴露 Sa-Token 主体。角色与权限使用 RbacLifecycle 注册的同一份 RbacService。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -48,33 +39,4 @@ public class AuthConfig {
     public Subject subject() {
         return new SaTokenSubject();
     }
-
-    /**
-     * 注册权限数据源。
-     * <p>实际项目中从数据库/缓存查询，此处用 Mock 数据演示。
-     *
-     * @return 主体数据提供者
-     */
-    @Produces
-    @Singleton
-    public SubjectDataProvider subjectDataProvider() {
-        return new SubjectDataProvider() {
-            @Override
-            public List<String> getPermissionList(AuthPrincipal principal) {
-                if ("10001".equals(String.valueOf(principal.getLoginId()))) {
-                    return Collections.unmodifiableList(Arrays.asList("user:add", "user:delete", "user:list"));
-                }
-                return Collections.unmodifiableList(Arrays.asList("user:list"));
-            }
-
-            @Override
-            public List<String> getRoleList(AuthPrincipal principal) {
-                if ("10001".equals(String.valueOf(principal.getLoginId()))) {
-                    return Collections.unmodifiableList(Arrays.asList("admin", "user"));
-                }
-                return Collections.unmodifiableList(Arrays.asList("user"));
-            }
-        };
-    }
-
 }

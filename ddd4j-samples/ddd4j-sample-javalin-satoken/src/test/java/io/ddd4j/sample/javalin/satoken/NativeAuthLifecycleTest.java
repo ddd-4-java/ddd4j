@@ -1,5 +1,11 @@
 package io.ddd4j.sample.javalin.satoken;
 
+import cn.dev33.satoken.context.SaTokenContext;
+import cn.dev33.satoken.context.model.SaRequest;
+import cn.dev33.satoken.context.model.SaResponse;
+import cn.dev33.satoken.context.model.SaStorage;
+import java.lang.reflect.Field;
+import java.util.Map;
 import com.google.common.collect.ImmutableList;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.servlet.model.SaRequestForServlet;
@@ -48,24 +54,24 @@ class NativeAuthLifecycleTest {
         List<Optional<String>> observations = new ArrayList<>();
         IllegalStateException failure = new IllegalStateException("subject provider failure");
         try (ThreadContext.Scope callerScope = ThreadContext.open();
-             io.ddd4j.sample.javalin.satoken.NativeAuthLifecycle lifecycle = new NativeAuthLifecycle(observations::add)) {
+             NativeAuthLifecycle lifecycle = new NativeAuthLifecycle(observations::add)) {
             lifecycle.initializeSaToken();
             observations.clear();
             ThreadContext.put("caller", new Object());
-            java.util.Map<java.lang.Object, java.lang.Object> callerResources = ThreadContext.getResources();
+            Map<Object, Object> callerResources = ThreadContext.getResources();
 
-            cn.dev33.satoken.context.SaTokenContext context = SaManager.getSaTokenContext();
+            SaTokenContext context = SaManager.getSaTokenContext();
             try {
                 HttpServletRequest callerServletRequest = servletProxy(HttpServletRequest.class);
                 HttpServletResponse callerServletResponse = servletProxy(HttpServletResponse.class);
                 context.setContext(new SaRequestForServlet(callerServletRequest),
                         new SaResponseForServlet(callerServletResponse), new SaStorageForServlet(callerServletRequest));
-                cn.dev33.satoken.context.model.SaRequest callerRequest = context.getModelBox().getRequest();
-                cn.dev33.satoken.context.model.SaResponse callerResponse = context.getModelBox().getResponse();
-                cn.dev33.satoken.context.model.SaStorage callerStorage = context.getModelBox().getStorage();
+                SaRequest callerRequest = context.getModelBox().getRequest();
+                SaResponse callerResponse = context.getModelBox().getResponse();
+                SaStorage callerStorage = context.getModelBox().getStorage();
 
                 // 仅替换主体解析，避免为这个失败路径注册一套全局 Guice 运行时。
-                java.lang.reflect.Field field = NativeAuthLifecycle.class.getDeclaredField("provider");
+                Field field = NativeAuthLifecycle.class.getDeclaredField("provider");
                 field.setAccessible(true);
                 field.set(lifecycle, new SubjectProvider() {
                     @Override

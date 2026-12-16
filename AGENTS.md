@@ -7,6 +7,48 @@ DDD4J 让同一个 Java 领域模型在不同框架下执行。以订单支付�
 runtime，先看 [现行架构与收敛设计](docs/architecture/architecture.md#architecture-convergence-20261118)，再进入目标模块的
 `AGENTS.md`。当前任务的明确要求优先。
 
+<a id="design-principles"></a>
+
+## 八条核心设计原则
+
+**普通单表业务允许仓储实现为空。复杂业务只为必须一起成立的规则增加代码。** 先用业务调用者要写的代码判断设计，再看框架内部怎样实现。新建或审查 DDD4J 项目时使用 `ddd4j-development`，技能不可用时直接按本节和[十条审查标准](#design-review)执行。先看目标分支的 POM、实际类签名和消费方装配，下面的源码示例取自 `feature/2.0.x`。
+
+| 编号 | 业务开发标准 | 在本仓怎样判断 |
+|---|---|---|
+| DDD4J-01 | **聚合根表达业务行为。** 聚合继承 `AggregateRoot<ID>` 并实现 `id()`。把状态转换和不变量放回聚合，值对象、明细和 DTO 按各自职责建模。 | [TradeOrder](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java) 决定能否确认支付和重复确认的结果。切换 HTTP 入口不改变该判断。 |
+| DDD4J-02 | **声明业务查询。** 具体 Query 继承 `Query<M>`，用有值的同名属性表达普通条件。区分取首条、严格唯一、分页与投影查询。 | [业务 Query](ddd4j-samples/AGENTS.md#query) 中 `configCode` 可直接筛选。`first()` 允许多条，`findExactlyOne()` 零条返回空、超过一条报错。业务唯一性还要有数据库约束。 |
+| DDD4J-03 | **按表结构复用基础实体。** 先核对主键生成、租户、审计和逻辑删除，再选择技术基类。ORM 注解留在持久化行。 | [五套行映射](ddd4j-samples/AGENTS.md#rows) 中 JPA 为单列自增键继承 `AuditEntityBase` 并显式映射租户，其余四套复用各自的 `TenantAwareEntity`。更新保留主键、租户及创建信息。 |
+| DDD4J-04 | **复用对应的聚合仓储。** 领域端口只表达业务需求。技术接口按需继承该端口与本技术的 `*AggregateRepository`，实现类继承对应 `BaseRepositoryImpl` 并实现技术接口。 | [接口与实现](ddd4j-samples/AGENTS.md#repositories) 的模型、行、查询、主键依次为 `<M, P, Q, ID>`，两种 MyBatis 在最前加主表 Mapper。普通仓储可直接继承基类。四套同步订单仓储复用同一业务端口，[R2DBC 订单仓储](ddd4j-samples/ddd4j-sample-infrastructure-r2dbc/src/main/java/io/ddd4j/sample/infrastructure/r2dbc/repository/R2dbcTradeOrderRepository.java) 使用响应式契约，按订单号读取返回 `Mono<TradeOrder>`。 |
+| DDD4J-05 | **由框架接通充血模型和充血查询。** 资源就绪后由适配器注册。同步模型按类型、查询按具体 Query 反查实例。事务局部实例只在回调内可见，响应式实例跟随订阅。 | [注册与反查](ddd4j-samples/AGENTS.md#registry) 区分类型映射和可用实例。业务领域代码无需直接访问 `RepositoryRegistry`，注册也不会开启事务。 |
+| DDD4J-06 | **普通 CRUD 从空实现起步。** 先用默认映射和父类方法。只补当前数据访问技术需要的资源、SQL 或特殊转换。 | [配置更新](ddd4j-samples/AGENTS.md#minimal-crud) 只声明模型、查询、行、Mapper 和仓储类型。更新未命中要按失败或空结果处理，禁止转为新增。 |
+| DDD4J-07 | **按业务需要加载关联并界定事务。** 可选关联按页批量 `fill`，决定业务是否合法的明细在返回聚合前完整恢复。事务覆盖同一租户下的读、锁、主从写入和失败回滚。 | [技师预约与订单明细](ddd4j-samples/AGENTS.md#relations) 展示两种加载时机。[事务与租户](ddd4j-samples/AGENTS.md#transactions) 区分提交前失败和提交后发布失败。 |
+| DDD4J-08 | **同一领域模型接入不同技术。** 宿主负责资源、上下文、事务和生命周期，适配器负责映射及调用形式。保持规则、参数含义、错误和可观察结果一致。 | [七种 Runtime 接线](ddd4j-samples/AGENTS.md#runtime-entries) 展示实际组合。Vert.x 订单路径与 WebFlux 回归测试用 R2DBC 和 Reactor Context，共用支付规则，全程保留响应式返回值。 |
+
+<a id="design-review"></a>
+
+## 十条审查标准
+
+设计前先选最接近的真实用例，交付前对照变更逐项审查。回答适用项时给出调用点、断言或实测结果，注明缺失的证据。下游项目验证所选组合，框架公共变更按[受影响范围](#verification-guide)验证。
+
+| 编号 | 审查问题 | 判断依据 |
+|---|---|---|
+| R01 | 普通仓储能否留空？ | 去掉同名转调后仍能完成新增、按键读取、更新和删除。区分仓储空类与 Mapper 必需的 SQL。 |
+| R02 | 声明查询字段能否得到正确结果？ | 用命中、未命中和重复数据区分首条与严格唯一。分页条件、计数和排序一致。 |
+| R03 | 业务变化能否用聚合方法表达？ | 从支付命令追到聚合。金额不符应失败，合法重试不重复变更状态或发事件。 |
+| R04 | 是否选对了实体和仓储基类？ | 对照 DDL、泛型及资源绑定。核实五个审计字段的写入者、主键回填和逻辑删除过滤。 |
+| R05 | 泛型、映射与注册是否重复实现？ | 同步模型和具体 Query 应找到本次仓储。嵌套调用退出恢复原实例，异步订阅之间互不串用。 |
+| R06 | 关联读取是否按需且成批？ | 未请求预约时零次关联读取，请求时按本页去重后的键批查。订单明细完整，分页总数不受影响。 |
+| R07 | 事务、租户和失败行为是否一致？ | 跨租户、已删除及不存在的记录不可被更新。验证子项失败回滚、提交后异常、资源清理和响应式取消。 |
+| R08 | 换 ORM 或 Runtime 是否要重写业务？ | 比较同一命令的状态、错误和事件。允许连接、装配与返回类型随技术改变，R2DBC 不得阻塞或脱离订阅。 |
+| R09 | **新增抽象减少了下游哪些工作？** | 给出具体调用方使用前后的差异。若只增加同名转调、注册步骤、配置或映射层，保留现有实现。 |
+| R10 | 新开发者能否只照样例完成业务？ | 从依赖选择、业务声明到装配、失败结果和测试入口走通一条路径。缺关键步骤时补到对应模块指南。 |
+
+[工单契约用例](ddd4j-data/ddd4j-data-mybatisplus/src/test/java/io/ddd4j/data/mybatisplus/repository/WorkorderQueryContractTest.java) 可核对 R01、R02、R05、R06 的基础路径。
+[订单交易用例](ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java) 和 [R2DBC 取消用例](ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/R2dbcCatalogTest.java) 可追踪复杂写入。
+[样例门禁](scripts/verify-sample-persistence.py) 检查实际依赖、编译类型和指定测试报告。R09 和 R10 还需要审阅下游用法，不能从构建成功推断。
+
+### 按问题继续阅读
+
 | 你手上的问题                             | 直接入口                                                                    |
 |------------------------------------------|-----------------------------------------------------------------------------|
 | 要改某个能力，不确定谁拥有它             | [模块与七种宿主](#module-guide)                                             |
@@ -83,9 +125,13 @@ Outbox。四种需求可以组合。判断某条链路具备哪种保证，要�
 和聚合便捷入口见 [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java)、[Repository](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java)、[RepositoryRegistry](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/RepositoryRegistry.java)。
 
 - `Repository<M, ID>` 的最小实现承诺是 `findById`、`save`。分页、条件查询、批量操作等按实现提供，部分默认抛出不支持异常；业务端口只声明用例需要的能力。
-- 新业务由应用服务显式注入领域仓储端口、界定事务。Core 保留聚合 `save/update/delete` 便捷 API，使用它们需要先向
-  `RepositoryRegistry` 注册仓储。修改便捷入口须保住已有调用者。采用 Clean 规则的业务 `domain` 包还禁止直接依赖
-  `RepositoryRegistry`、`Contexts` 与 `mq.integration`。
+- 应用服务界定事务并取得业务端口。同步便捷入口由 [AbstractAggregateRepository](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/AbstractAggregateRepository.java)
+  解析泛型并按作用域登记。`GLOBAL` 只保存能解析当前事务资源的稳定实例。`SCOPED` 同步仓储用 `withRepository` 包住操作，R2DBC 用 `contextWrite`。
+  `STORAGE` 仅供专用存储协议。遇到多个具体 Query 映射同一模型，宿主在首次绑定前指定默认 Query。
+  [Clean 规则](ddd4j-ddd-rules/ddd4j-ddd-rules-clean/src/main/java/io/ddd4j/ddd/clean/rules/CleanDDDLayerRules.java) 禁止业务 `domain` 直接依赖 `RepositoryRegistry`、`Contexts` 与 `mq.integration`。
+- [同步聚合仓储](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/AggregateCrudRepository.java) 上，`aggregate.save()` 走 `saveOrUpdate`，
+  `aggregate.update()` 走 `updateById`。五套普通业务仓储的 `repository.save(model)` 用于新增。
+  [响应式仓储](ddd4j-data/ddd4j-data-r2dbc/src/main/java/io/ddd4j/data/r2dbc/repository/R2dbcAggregateRepository.java) 直接组合 `findFirst`、`page`、`updateById`，不调用同步充血方法。
 - `apply(event)` 执行事件处理并登记未提交事件；`loadFromHistory` 回放历史，不产生新的未提交事件。处理器优先匹配
   `@EventHandler`，兼容 `on<Type>`。回放尊重 `ignoreOnReplay`，缺失处理器会失败。
 - [Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 是持久化条件 DSL；`QueryBus`
@@ -166,7 +212,8 @@ JPA
 
 ### 3.6 ORM、Web 与上下文
 
-**ORM 适配。** 原生 MyBatis 与 MyBatis-Plus 适配在同一应用中二选一，两者有意使用相同根包及同职责类型名。分别复用
+**ORM 适配。** 同一业务仓储按实际 Mapper 选择原生 MyBatis 或 MyBatis-Plus。两者都有 `MybatisAggregateRepository`，本线分别位于
+`io.ddd4j.data.mybatis.repository` 和 `io.ddd4j.data.mybatisplus.repository`。分别复用
 `io.github.easy4j:mybatis-enhance-extension` 与 `io.github.easy4j:mybatis-plus-enhance-extension`
 ，不要在本仓库重造上游通用增强能力。依据见 [MyBatis 集成规格](docs/superpowers/specs/2026-11-24-mybatis-enhance-integration.md)。
 
@@ -201,52 +248,58 @@ MyBatis-Plus
 
 ## 4. 沿一笔支付确认找到真实提交点
 
-七种宿主共用六个订单模块。`order-domain` 持有聚合和业务端口，`order-application` 编排用例并维护读模型，`order-adapter` 转换
-HTTP 输入输出，`order-jdbc` 用 MyBatis 实现仓储与事务，`order-start` 把服务、数据库和发布器装配起来，`order-testkit`
-提供跨宿主验收支持。普通、CQRS、Sa-Token、Shiro 各组样例复用这套业务。`goods_spu`、`goods_sku` 保存目录报价，`trade_order`、
+七种 Runtime 的 28 个宿主共享七个按职责划分的模块，并按运行方式选择五种持久化实现之一。遵守[样例 COLA 目录规范](ddd4j-samples/AGENTS.md#order-modules)。
+`ddd4j-sample-client` 定义命令、分页输入及返回视图，`ddd4j-sample-domain` 持有聚合和业务端口，`ddd4j-sample-app` 编排用例并维护读模型，`ddd4j-sample-adapter-http` 转换
+HTTP 输入输出，`ddd4j-sample-infrastructure-common` 共享四表 DDL 和行映射，`ddd4j-sample-bootstrap` 装配同步与响应式交易服务、总线和发布器，`ddd4j-sample-testkit`
+提供跨宿主验收支持。普通、CQRS、Sa-Token、Shiro 各组样例复用这套业务。[Spring 入口](ddd4j-samples/AGENTS.md#spring-hosts) 使用传统 XML 配置，提供无鉴权 MVC、CQRS、Sa-Token、Shiro 四个同级 WAR。`goods_spu`、`goods_sku` 保存目录报价，`trade_order`、
 `trade_order_item`
 保存订单及其成交快照。[样例模块指南](ddd4j-samples/AGENTS.md) · [四表交易规格](docs/superpowers/specs/2026-11-25-catalog-trade-sample.md)
+
+要验证商品 CRUD，先看[普通 MVC 的新旧订单调价用例](ddd4j-samples/ddd4j-sample-spring/README.md#用同一规格验证新旧订单)。[四表实现说明](ddd4j-samples/AGENTS.md#沿真实的调价请求理解四表-crud)给出仓储继承、事务、授权、缓存和投影入口。MVC 以 `R.success` 明确返回客户端视图，保留创建的 HTTP 201 与各类失败状态。维护商品规格必须经过所属聚合，订单明细保存成交时的事实。
+
+独立商品和 RBAC 也按这套分层组织。在 `domain` 定义模型和仓储端口，在 `app` 编排用例，在 `infrastructure-common` 提供内存仓储，在 `bootstrap` 创建每个应用自己的实例。
+例如，修改授权关系应先查 [RbacService](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/rbac/RbacService.java)。更换登录后端只调整宿主装配，避免复制用户、角色或权限模型。[共享边界和用例](ddd4j-samples/AGENTS.md#order-modules)
 
 以 Javalin CQRS 样例的 `POST /orders/catalog/orders/{orderNo}/payment` 为例。宿主把 `Idempotency-Key`、`X-Tenant-Id`
 、订单号和正文交给 `CatalogEndpoints` 四参入口。入口要求非空幂等键，`CatalogCqrs` 使用宿主组装的 `JavalinCommandBus`，共享
 `CatalogApi` 将分值金额解析为 `ConfirmTradePaymentCmd`
-。同一命令也能从其他宿主进入同一个执行器。[实际路由与装配](ddd4j-samples/ddd4j-sample-javalin-cqrs/src/main/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsApplication.java) · [共享端点](ddd4j-samples/ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogEndpoints.java) · [命令构造](ddd4j-samples/ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogApi.java)
+。Vert.x 使用响应式执行器，复用相同的命令和聚合，详见[持久化选择表](ddd4j-samples/README.md#在-20x-选择持久化实现)。[实际路由与装配](ddd4j-samples/ddd4j-sample-javalin-cqrs/src/main/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsApplication.java) · [共享端点](ddd4j-samples/ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogEndpoints.java) · [命令构造](ddd4j-samples/ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogApi.java)
 
 ```mermaid
 sequenceDiagram
     participant H as Javalin / CatalogCqrs
     participant B as JavalinCommandBus / CatalogCommands
     participant A as CatalogService
-    participant T as 租户事务 / MyBatis
+    participant T as 租户事务 / MyBatis-Plus
     participant O as TradeOrder
     participant E as DomainEventPublisher
     H ->> B: 共享入口提交 ConfirmTradePaymentCmd
     B ->> A: confirmPayment(command)
     A ->> T: execute(tenant)，按订单号加行锁
     T -->> A: 返回锁定的订单和成交明细
-    A ->> O: confirmPayment(金额, 时间)
+    A ->> O: confirmPayment(金额, 时间, 请求键)
     alt 首次有效支付
         O -->> A: 新状态和支付确认事件
         A ->> T: updateById 并重读订单
         T -->> A: session.commit() 后返回
         A ->> E: publish(支付确认事件)
-    else 已确认且金额相同
-        O -->> A: 原订单和原支付时间
+    else 原键与实付金额相同
+        O -->> A: 保留当前状态，响应重建首次支付快照
         A ->> T: 正常结束事务，无新增写入或事件
-    else 金额或状态冲突
+    else 请求键、金额或状态冲突
         O -->> A: 抛出领域异常
         A ->> T: 异常退出并关闭未提交会话
     end
 ```
 
 **沿写路径找提交者。** `CatalogCommands` 把命令交给 `CatalogService.confirmPayment`。服务在租户事务内通过 `lockByOrderNo`
-锁定订单，用聚合中的成交金额判断是否可确认。`CatalogDatabase` 持有 `SqlSession` 并提交。事务返回后，`CatalogService.change`
-才发布领域事件，所以发布异常时订单可能已经确认。[命令执行器](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/executor/CatalogCommands.java) · [状态转换](ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/model/TradeOrder.java#L194) · [发布点](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java#L209) · [提交点](ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java#L77)
+锁定订单，核对成交金额和首次支付请求键摘要。Javalin 选用的 `MybatisPlusTradeSession` 持有 `SqlSession` 并提交。事务返回后，`CatalogService.change`
+才发布领域事件，所以发布异常时订单可能已经确认。[命令执行器](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/CatalogCommands.java) · [状态转换](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java#L346) · [发布点](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java) · [提交点](ddd4j-samples/ddd4j-sample-infrastructure-mybatisplus/src/main/java/io/ddd4j/sample/infrastructure/mybatisplus/MybatisPlusTradeSession.java)
 
 **沿装配判断是否会产生 Outbox 记录。** 默认 `CatalogRuntime.assemble` 使用三参 `CatalogService`。可靠下单另有一条可选路径，需同时提供
 `ReliableEventWriter`、事件映射器和非空目标。`place` 在事务回调里保存订单并调用 `writer.append`。支付确认走 `change`
 ，即使下单启用了可靠写入，也不能据此期待支付生成 Outbox
-记录。[默认装配](ddd4j-samples/ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java#L108) · [可选下单写入](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java#L158) · [写入失败的契约用例](ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/ReliableCatalogServiceTest.java#L88)
+记录。[默认装配](ddd4j-samples/ddd4j-sample-bootstrap/src/main/java/io/ddd4j/sample/bootstrap/CatalogRuntime.java#L108) · [可选下单写入](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java#L158) · [写入失败的契约用例](ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/ReliableCatalogServiceTest.java#L88)
 
 **按外部可见结果定位。** 以下是仓内 HTTP 探针对一张 2500 分订单规定的预期。前提是请求已获写权限，CQRS
 场景在支付前已显式生成待支付快照。[支付与重试规格](docs/superpowers/specs/2026-11-25-catalog-trade-sample.md) · [探针输入和断言](ddd4j-samples/scripts/check_catalog_trade.py#L39)
@@ -254,8 +307,8 @@ sequenceDiagram
 | 操作                                           | 预期结果                                                                 | 不符时先查                                                                                                                                                                                                                                                                                                                                                                        |
 |------------------------------------------------|--------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 先不带幂等键付 2500 分，再带非空键付 2499 分   | 分别返回 400 和 409，订单仍待支付                                        | 前者查四参 HTTP 入口，后者查锁内的成交金额。                                                                                                                                                                                                                                                                                                                                      |
-| 带键付 2500 分，再以同一键和金额重试           | 两次均为 200，重试返回原快照与原支付时间。已确认后再付 2499 分仍为 409。 | 查 `TradeOrder.confirmPayment` 对原订单的返回，以及应用服务跳过更新和新事件的分支。                                                                                                                                                                                                                                                                                               |
-| 支付后查询已生成的 CQRS 快照，然后显式重建再查 | 第一次仍可读到 `AWAITING_PAYMENT`，重建后读到实付 2500 分。              | `CatalogOrderView.handle` 只查进程内快照，`rebuild` 才按租户与订单号重读已提交的交易表。重启丢失的快照也从四表重建。[视图实现](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/projection/CatalogOrderView.java#L76) · [重启重建用例](ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java#L160) |
+| 带键付 2500 分，再以同一键和金额重试           | 两次均为 200，重试返回原快照与原支付时间。已确认后再付 2499 分仍为 409。 | 查 `TradeOrder.confirmPayment` 对原订单的返回，以及应用层跳过更新、通过 `paymentSnapshot()` 恢复首次审计的分支。                                                                                                                                                                                                                                                                                               |
+| 支付后查询已生成的 CQRS 快照，然后显式重建再查 | 第一次仍可读到 `AWAITING_PAYMENT`，重建后读到实付 2500 分。              | `CatalogOrderView.handle` 只查进程内快照，`rebuild` 才按租户与订单号重读已提交的交易表。重启丢失的快照也从四表重建。[视图实现](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/projection/CatalogOrderView.java#L76) · [重启重建用例](ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java#L160) |
 
 <a id="verification-guide"></a>
 
@@ -280,8 +333,8 @@ sequenceDiagram
 | Kafka 多分区失败重投              | [KafkaConsumerBatchRetryTest](ddd4j-mq/ddd4j-mq-kafka/src/test/java/io/ddd4j/mq/kafka/KafkaConsumerBatchRetryTest.java)，以及原生 broker 往返测试                                                                                                                                                                   |
 | RabbitMQ 订阅与启动清理           | [RabbitMQConsumerStartupTest](ddd4j-mq/ddd4j-mq-rabbitmq/src/test/java/io/ddd4j/mq/rabbitmq/RabbitMQConsumerStartupTest.java)，以及原生消费确认测试                                                                                                                                                                 |
 | 容器发现、请求结束及清理          | [runtime-testkit](ddd4j-runtime/ddd4j-runtime-testkit/AGENTS.md) 和 [web-testkit](ddd4j-web/ddd4j-web-testkit/AGENTS.md) 提供共用契约，再选择目标框架的代理、原生请求或取消回调用例。改包时对照 [运行时目录检查](scripts/test_runtime_package_layout.py)。                                                          |
-| 支付金额、同金额重试、事务后发布  | [CatalogTradeTest](ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java) 观察 MySQL 订单状态与事件。若只在单个宿主出错，再查该宿主的 HTTP 测试。                                                                                                                        |
-| Clean / COLA 包规则与订单样例分层 | [架构自检脚本](scripts/verify-architecture.sh) 选择两个规则叶模块及上游。订单启动模块是下游，其 [CatalogArchitectureTest](ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java) 在全仓单测中检查生产类，并显式导入违规接口检验 COLA 规则能否识别领域依赖应用层。 |
+| 支付金额、同金额重试、事务后发布  | [CatalogTradeTest](ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java) 观察 MySQL 订单状态与事件。若只在单个宿主出错，再查该宿主的 HTTP 测试。                                                                                                                        |
+| Clean / COLA 包规则与订单样例分层 | [架构自检脚本](scripts/verify-architecture.sh) 选择两个规则叶模块及上游。订单启动模块是下游，其 [CatalogArchitectureTest](ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogArchitectureTest.java) 在全仓单测中检查生产类，并显式导入违规接口检验 COLA 规则能否识别领域依赖应用层。 |
 | 视图更新、检查点条件提交、指标    | [JPA 提交器数据库用例](ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java) 观察视图与位置。指标口径另查 [OTel 指标用例](ddd4j-metrics/src/test/java/io/ddd4j/metrics/OpenTelemetryProjectionMetricsTest.java)。                                 |
 
 命令从仓库根目录执行，使用 `./mvnw`。`-am` 构建上游；测试在消费模块时选择消费模块。下面第一条是定向回归，第二条用于受影响模块完整验证，不要求无关任务执行。

@@ -2,25 +2,21 @@ package io.ddd4j.sample.dropwizard.cqrs;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
 import io.dropwizard.Application;
 import io.dropwizard.server.DefaultServerFactory;
 import io.dropwizard.jetty.HttpConnectorFactory;
 import io.dropwizard.testing.DropwizardTestSupport;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.*;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -65,7 +61,7 @@ class DropwizardCatalogCqrsHttpTest {
      */
     @Test
     void nativeServerRebuildsPaidOrderFromMySqlOnRestart() throws Exception {
-        DropwizardTestSupport<io.ddd4j.sample.dropwizard.cqrs.DropwizardCqrsConfiguration> app = application();
+        DropwizardTestSupport<DropwizardCqrsConfiguration> app = application();
         try {
             app.before();
             expect(app, "POST", "/goods/LUNCH", 201, "{\"spuName\":\"Lunch\",\"skuCode\":\"S1\",\"skuName\":\"Weekday\",\"salePriceCent\":1250,\"shopId\":7}\n");
@@ -79,7 +75,7 @@ class DropwizardCatalogCqrsHttpTest {
         } finally {
             app.after();
         }
-        DropwizardTestSupport<io.ddd4j.sample.dropwizard.cqrs.DropwizardCqrsConfiguration> reopened = application();
+        DropwizardTestSupport<DropwizardCqrsConfiguration> reopened = application();
         try {
             reopened.before();
             expect(reopened, "GET", "/orders/T001", 404, "");
@@ -105,6 +101,66 @@ class DropwizardCatalogCqrsHttpTest {
         order.setTenantId(tenant);
         order.setOrderNo("T001");
         assertEquals(json.readTree(body), json.readTree(json.writeValueAsString(order)));
+    }
+
+    /**
+     * 调用 <code>expect()</code>、<code>json.readTree()</code>、<code>order.path()</code> 执行当前夹具操作。
+     *
+     * @param app 传给 <code>expect()</code> 的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 输入
+     * @throws Exception 处理测试数据的序列化时失败
+     */
+    private void projectAndCheck(DropwizardTestSupport<DropwizardCqrsConfiguration> app) throws Exception {
+        expect(app, "POST", "/projections/orders/T001", 200, "");
+        JsonNode order = json.readTree(expect(app, "GET", "/orders/T001", 200, ""));
+        assertEquals("CONFIRMED", order.path("orderState").asText());
+        assertEquals(2500, order.path("paidAmountCent").asLong());
+    }
+
+    /**
+     * 调用 <code>config.setCatalogJdbcUrl()</code>、<code>MYSQL.getJdbcUrl()</code>、<code>config.setCatalogDbUser()</code> 执行当前夹具操作。
+     *
+     * @return 提供给后续契约断言的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 结果
+     */
+    private DropwizardTestSupport<DropwizardCqrsConfiguration> application() {
+        DropwizardCqrsConfiguration config = new DropwizardCqrsConfiguration();
+        config.setCatalogJdbcUrl(MYSQL.getJdbcUrl());
+        config.setCatalogDbUser(MYSQL.getUsername());
+        config.setCatalogDbPassword(MYSQL.getPassword());
+        DefaultServerFactory server = (DefaultServerFactory) config.getServerFactory();
+        ((HttpConnectorFactory) server.getApplicationConnectors().get(0)).setPort(0);
+        ((HttpConnectorFactory) server.getAdminConnectors().get(0)).setPort(0);
+        return new DropwizardTestSupport<DropwizardCqrsConfiguration>(DropwizardCqrsApplication.class, config) {
+            @Override
+            public Application<DropwizardCqrsConfiguration> newApplication() {
+                return new DropwizardCqrsApplication(event -> {
+                    if (event instanceof TradeOrderPaymentConfirmed) {
+                        TradeOrderPaymentConfirmed payment = (TradeOrderPaymentConfirmed) event;
+                        paid.add(payment);
+                    }
+                });
+            }
+        };
+    }
+
+    /**
+     * 通过 <code>response.body()</code> 取得当前测试需要的结果。
+     *
+     * @param app    传给 <code>HttpRequest.newBuilder()</code> 的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 输入
+     * @param method 发给被测服务的 HTTP 方法
+     * @param path   测试请求的资源路径或待访问文件路径
+     * @param status 当前 HTTP 或业务流程的状态
+     * @param body   当前请求或响应中要读取的正文
+     * @return 当前测试使用的结果，取自 <code>response.body()</code>
+     * @throws Exception 发起测试请求时失败
+     */
+    private String expect(DropwizardTestSupport<DropwizardCqrsConfiguration> app, String method,
+                          String path, int status, String body) throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + app.getLocalPort() + "/orders/catalog" + path))
+                .header("X-Tenant-Id", tenant).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
+        HttpResponse<String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
+        assertEquals(status, response.statusCode(), response.body());
+        return response.body();
     }
 
     /**
@@ -195,65 +251,5 @@ class DropwizardCatalogCqrsHttpTest {
                     "{\"shopId\":7,\"items\":[{\"skuCode\":\"REQUEST-SKU\",\"quantity\":2,\"unexpected\":true}]}");
             expect(app, "POST", "/projections/orders/BAD-ITEM", 404, "");
         }
-    }
-
-    /**
-     * 调用 <code>expect()</code>、<code>json.readTree()</code>、<code>order.path()</code> 执行当前夹具操作。
-     *
-     * @param app 传给 <code>expect()</code> 的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 输入
-     * @throws Exception 处理测试数据的序列化时失败
-     */
-    private void projectAndCheck(DropwizardTestSupport<DropwizardCqrsConfiguration> app) throws Exception {
-        expect(app, "POST", "/projections/orders/T001", 200, "");
-        com.fasterxml.jackson.databind.JsonNode order = json.readTree(expect(app, "GET", "/orders/T001", 200, ""));
-        assertEquals("CONFIRMED", order.path("orderState").asText());
-        assertEquals(2500, order.path("paidAmountCent").asLong());
-    }
-
-    /**
-     * 调用 <code>config.setCatalogJdbcUrl()</code>、<code>MYSQL.getJdbcUrl()</code>、<code>config.setCatalogDbUser()</code> 执行当前夹具操作。
-     *
-     * @return 提供给后续契约断言的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 结果
-     */
-    private DropwizardTestSupport<DropwizardCqrsConfiguration> application() {
-        io.ddd4j.sample.dropwizard.cqrs.DropwizardCqrsConfiguration config = new DropwizardCqrsConfiguration();
-        config.setCatalogJdbcUrl(MYSQL.getJdbcUrl());
-        config.setCatalogDbUser(MYSQL.getUsername());
-        config.setCatalogDbPassword(MYSQL.getPassword());
-        DefaultServerFactory server = (DefaultServerFactory) config.getServerFactory();
-        ((HttpConnectorFactory) server.getApplicationConnectors().get(0)).setPort(0);
-        ((HttpConnectorFactory) server.getAdminConnectors().get(0)).setPort(0);
-        return new DropwizardTestSupport<DropwizardCqrsConfiguration>(DropwizardCqrsApplication.class, config) {
-            @Override
-            public Application<DropwizardCqrsConfiguration> newApplication() {
-                return new DropwizardCqrsApplication(event -> {
-                    if (event instanceof TradeOrderPaymentConfirmed) {
-                        TradeOrderPaymentConfirmed payment = (TradeOrderPaymentConfirmed) event;
-                        paid.add(payment);
-                    }
-                });
-            }
-        };
-    }
-
-    /**
-     * 通过 <code>response.body()</code> 取得当前测试需要的结果。
-     *
-     * @param app    传给 <code>HttpRequest.newBuilder()</code> 的 <code>DropwizardTestSupport&lt;DropwizardCqrsConfiguration&gt;</code> 输入
-     * @param method 发给被测服务的 HTTP 方法
-     * @param path   测试请求的资源路径或待访问文件路径
-     * @param status 当前 HTTP 或业务流程的状态
-     * @param body   当前请求或响应中要读取的正文
-     * @return 当前测试使用的结果，取自 <code>response.body()</code>
-     * @throws Exception 发起测试请求时失败
-     */
-    private String expect(DropwizardTestSupport<DropwizardCqrsConfiguration> app, String method,
-                          String path, int status, String body) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + app.getLocalPort() + "/orders/catalog" + path))
-                .header("X-Tenant-Id", tenant).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "").header("Content-Type", "application/json")
-                .method(method, HttpRequest.BodyPublishers.ofString(body)).build();
-        HttpResponse<java.lang.String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
-        assertEquals(status, response.statusCode(), response.body());
-        return response.body();
     }
 }

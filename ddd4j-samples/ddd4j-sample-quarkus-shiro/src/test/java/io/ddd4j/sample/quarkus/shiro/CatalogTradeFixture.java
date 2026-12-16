@@ -2,7 +2,7 @@ package io.ddd4j.sample.quarkus.shiro;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import io.ddd4j.sample.order.adapter.http.CatalogApi;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
 import io.restassured.specification.RequestSpecification;
 
 import java.util.Map;
@@ -42,7 +42,7 @@ final class CatalogTradeFixture {
      * @param catalog 传给 <code>catalog.createGoods()</code> 的 <code>CatalogApi</code> 输入
      */
     static void seed(CatalogApi catalog) {
-        io.ddd4j.sample.order.adapter.http.Reply result = catalog.createGoods(TENANT, "BOOK", "{\"spuName\":\"Book\",\"skuCode\":\"SKU-1\",\"skuName\":\"Edition\",\"shopId\":7,\"salePriceCent\":1250}\n");
+        io.ddd4j.sample.adapter.http.response.Reply result = catalog.createGoods(TENANT, "BOOK", "{\"spuName\":\"Book\",\"skuCode\":\"SKU-1\",\"skuName\":\"Edition\",\"shopId\":7,\"salePriceCent\":1250}\n");
         assertTrue(result.getStatus() == 201 || result.getStatus() == 409, result.getBody());
     }
 

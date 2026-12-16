@@ -1,9 +1,10 @@
 package io.ddd4j.sample.javalin.satoken.rbac.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.model.Permission;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.model.Role;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.model.User;
+import io.ddd4j.sample.domain.rbac.model.Permission;
+import io.ddd4j.sample.domain.rbac.model.Role;
+import io.ddd4j.sample.domain.rbac.model.User;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthorizationController;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Modifier;

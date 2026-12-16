@@ -85,6 +85,27 @@ class ThreeLineTypeMappingTest(unittest.TestCase):
         self.assertNotEqual(MODULE.normalize_descriptor(old, [], "1.0.x"),
                             MODULE.normalize_descriptor(new, [], "2.0.x"))
 
+    def test_servlet_exception_mapping_is_limited_to_the_approved_filter(self):
+        owner = ("ddd4j-samples/ddd4j-sample-spring-satoken|"
+                 "io/ddd4j/sample/spring/satoken/adapter/web/auth/SaTokenContextFilter")
+        mapping = {
+            "id": "sample-servlet-exception", "member": owner + "|doFilter",
+            "types": {"1.0.x": "javax.servlet.ServletException", "2.0.x": "jakarta.servlet.ServletException",
+                      "3.0.x": "jakarta.servlet.ServletException"},
+            "reason": "Servlet API", "evidence": "SpringSatokenHttpTest.java",
+        }
+        def entries(method):
+            return [{owner + "|" + method + "|()V|generic=|throws=L" + namespace
+                     + "/servlet/ServletException;|constant=|params="}
+                    for namespace in ("javax", "jakarta", "jakarta")]
+
+        bridges = [set(), set(), set()]
+        allowed, _ = MODULE.normalize_api_entries(entries("doFilter"), bridges, [mapping])
+        self.assertEqual(allowed[0], allowed[1])
+        self.assertEqual(allowed[1], allowed[2])
+        others, _ = MODULE.normalize_api_entries(entries("otherMethod"), bridges, [mapping])
+        self.assertNotEqual(others[0], others[1])
+
     def test_approved_mapping_matches_only_the_exact_type(self):
         old = "(Ljavax/ws/rs/core/Response;Ljavax/ws/rs/core/HttpHeaders;)V"
         new = "(Ljakarta/ws/rs/core/Response;Ljakarta/ws/rs/core/HttpHeaders;)V"

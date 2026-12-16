@@ -1,5 +1,8 @@
 # ddd4j-sample-javalin
 
+Guice / Javalin 在三条维护线均使用 [ddd4j-sample-infrastructure-mybatisplus](../ddd4j-sample-infrastructure-mybatisplus/AGENTS.md)
+。普通、CQRS、Sa-Token、Shiro 四组入口采用相同的持久化实现。
+
 ## 当前商品交易入口
 
 此模块以 普通 DDD 方式运行共享商品交易。先按[示例总览](../README.md#启动默认订单示例)配置 MySQL。以下命令从仓库根目录运行，使用实际
@@ -14,13 +17,20 @@ java -cp "$module/target/ddd4j-sample-javalin-<version>.jar:$(cat "$module/targe
 业务请求携带 `X-Tenant-Id`。商品地址为 `/api/goods/{spuCode}`，订单地址为 `/api/orders/{orderNo}`。支付、取消和履约分别使用订单子路径
 `/payment`、`/cancel`、`/fulfill`。支付请求必须提供非空 `Idempotency-Key`，重试时复用原键和实付金额。
 
+Javalin
+组件测试单独注册商品路由。单规格商品仍用 [GoodsSpu](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/model/GoodsSpu.java)
+和 [GoodsSpuQuery](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/query/GoodsSpuQuery.java)。[GoodsApplicationService](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/goods/GoodsApplicationService.java)
+在调用范围内绑定内存仓储。HTTP 请求的库存映射到限量规格，售价按元与分精确转换。删除后可读取 `DELETED`。这些独立数据不会成为门店成交报价。
+
 <details>
-<summary>商品交易迁移前的说明</summary>
+<summary>历史记录，旧商品模型、仓储和装配方式均已退役</summary>
+
+> 本节仅记录迁移前的目录、接口和启动流程。原独立商品聚合及其查询、仓储已移除。新项目请按上方当前入口接入同一套商品模型。
 
 ## 默认商品交易入口
 
-默认启动原生应用时，Flyway 先迁移专用 MySQL
-库。应用随后提供商品、规格、订单及成交明细的读写示例。[商品交易的数据库配置、四个接口与验证命令](../README.md#启动默认订单示例)。
+样例通过共享 DDL 补建专用 MySQL
+库中缺少的四张表。应用随后提供商品、规格、订单及成交明细的读写示例。[商品交易的数据库配置、四个接口与验证命令](../README.md#启动默认订单示例)。
 
 ## 兼容订单入口与组件示例
 
@@ -56,7 +66,7 @@ python3 ddd4j-samples/scripts/check_catalog_trade.py http://localhost:7000
 
 ## 🔑 SPI 注入机制
 
-自行装配商品控制器时，可以参考下方的 SPI 注入和仓储注册片段。
+下方是已退役的启动片段。当前商品组件通过应用服务在调用期间绑定仓储，禁止全局注册。
 
 ```java
 public static void main(String[] args) {
@@ -72,9 +82,8 @@ public static void main(String[] args) {
     BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
     BaseContext.inject(SpiKeys.I18N_PROVIDER, I18nProvider.class, i18nProvider);
 
-    // 3. 仓储注册到全局注册表（让 GoodsQuery 充血查询能找到对应仓储）
+    // 3. 此处仅记录历史订单装配
     RepositoryRegistry.register(Order.class, new InMemoryOrderRepository());
-    RepositoryRegistry.register(Goods.class, new InMemoryGoodsRepository());
 
     // 4. 启动 Javalin
     Javalin app = Javalin.create(config -> {
@@ -123,7 +132,7 @@ Javalin 不存在容器抽象，所以也省掉了这一层。
 | `GET`  | `/api/orders/{id}`              | 按 ID 查询     |
 | `GET`  | `/api/orders/by-no?orderNo=xxx` | 按订单编号查询 |
 
-### 第三轨：Goods Model/Query（`/api/goods`）
+### 原第三轨（旧模型已退役）（`/api/goods`）
 
 以下路由由单独装配的 `GoodsController` 提供。在本模块执行 `mvn -Dtest=GoodsControllerTest test` 可运行其 HTTP 用例。
 
@@ -174,7 +183,7 @@ curl "http://localhost:7000/api/orders/by-no?orderNo=O-2026-0001"
 > 所有 Order 操作都通过 `Order.draft()` / `order.addLine()` / `order.pay()` 等 **充血方法**完成；
 > 状态机、不变量、领域事件全部在 `Order` 聚合内，控制器只做"HTTP → 应用服务"翻译。
 
-### 第三轨：Goods Model/Query
+### 原第三轨（旧模型已退役）
 
 ```bash
 # 1. 创建商品
@@ -209,8 +218,7 @@ curl "http://localhost:7000/api/goods/list?status=ON_SALE&priceMin=1000"
 curl "http://localhost:7000/api/goods/count?status=ON_SALE"
 ```
 
-> Goods 是"轻量 PO"：仅含数据字段（`@Data` + Lombok），无状态机、无领域事件；
-> 服务层直接 set/get 字段完成 CRUD。`GoodsQuery` 通过 `RichRepository` 享受充血查询能力。
+> 原第三轨的轻量 PO 已退役。当前应用服务通过商品聚合的行为创建新快照，然后调用充血更新。
 
 ## 🚄 双轨对比
 

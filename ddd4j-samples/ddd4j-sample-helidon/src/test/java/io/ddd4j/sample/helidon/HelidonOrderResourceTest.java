@@ -61,7 +61,7 @@ class HelidonOrderResourceTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     /**
-     * 根据本次调用更新 <code>server = HelidonOrderApplication.start(0, NativeBasicOrderTest.catalog(MYSQL))</code>、<code>client = javax.ws.rs.client.ClientBuilder.newClient()</code>，用于后续测试步骤。
+     * 根据本次调用更新 <code>server = HelidonOrderApplication.start(0, NativeBasicOrderTest.catalog(MYSQL))</code>、<code>client = jakarta.ws.rs.client.ClientBuilder.newClient()</code>，用于后续测试步骤。
      */
     @org.junit.jupiter.api.BeforeAll
     static void startRequiredProduct() {

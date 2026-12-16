@@ -1,15 +1,15 @@
 package io.ddd4j.sample.helidon.shiro;
 
-import lombok.extern.slf4j.Slf4j;
-import java.util.Objects;
-import com.google.common.collect.ImmutableList;
+import io.ddd4j.core.subject.SubjectProvider;
+import java.util.HashSet;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.AuthSampleDriver;
-import io.ddd4j.sample.order.testkit.SampleContractAssertions;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.testkit.AuthSampleDriver;
+import io.ddd4j.sample.testkit.SampleContractAssertions;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import io.helidon.microprofile.server.Server;
 import javax.annotation.Priority;
 import javax.ws.rs.container.ContainerRequestContext;
@@ -17,7 +17,7 @@ import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.container.ContainerResponseFilter;
 import javax.ws.rs.ext.Provider;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.util.ThreadContext;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
@@ -28,9 +28,9 @@ import java.net.HttpURLConnection;
 import java.net.Socket;
 import java.net.URI;
 import java.net.URL;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -101,8 +101,7 @@ class NativeAuthHttpTest {
      * @return 提供给后续契约断言的 <code>CatalogEndpoints</code> 结果
      */
     static CatalogEndpoints catalog() {
-        return CatalogRuntime.start(new UnpooledDataSource(MYSQL.getDriverClassName(),
-                MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
+        return CatalogRuntime.start(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
     }
 
     /**
@@ -125,9 +124,10 @@ class NativeAuthHttpTest {
 
     /**
      * 通过 <code>SampleHttpTransport.request()</code> 取得当前测试需要的结果。
-     * @param url 独立测试服务接收请求的 URL
+     *
+     * @param url     独立测试服务接收请求的 URL
      * @param headers 当前测试请求携带的头字段
-     * @return 当前测试使用的结果，取自 <code>SampleHttpTransport.request(url, "GET", headers, ImmutableMap.of("X-Tenant-Id", TENANT), null)</code>
+     * @return 当前测试使用的结果，取自 <code>SampleHttpTransport.request(url, "GET", headers, Map.of("X-Tenant-Id", TENANT), null)</code>
      * @throws Exception 发起测试请求时失败
      */
     private static SampleHttpTransport.Response readOrder(String url, Map<String, String> headers)
@@ -156,12 +156,12 @@ class NativeAuthHttpTest {
      */
     @Test
     void actualNativeAuthenticationAndSharedOrder() throws Exception {
-        io.ddd4j.core.subject.SubjectProvider previousProvider = io.ddd4j.core.util.SubjectKit.subjectProvider;
+        SubjectProvider previousProvider = io.ddd4j.core.util.SubjectKit.subjectProvider;
         Object previousNative = nativeOwner();
         Server server = Server.builder().port(0).addApplication(new HelidonShiroApplication(catalog()) {
             @Override
             public Set<Class<?>> getClasses() {
-                java.util.HashSet<java.lang.Class<?>> classes = new HashSet<>(super.getClasses());
+                HashSet<Class<?>> classes = new HashSet<>(super.getClasses());
                 classes.add(Observer.class);
                 classes.add(Inner.class);
                 return classes;
@@ -237,7 +237,8 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * 验证<code>driver.authenticatedPrincipal(writerToken)</code> 等于 <code>"alice"</code>，<code>driver.authenticatedPrincipal(token)</code> 等于 <code>"reader"</code>，<code>readOrder(url, ImmutableMap.of()).statusCode()</code> 等于 <code>401</code>。
+     * 验证<code>driver.authenticatedPrincipal(writerToken)</code> 等于 <code>"alice"</code>，<code>driver.authenticatedPrincipal(token)</code> 等于 <code>"reader"</code>，<code>readOrder(url, Map.of()).statusCode()</code> 等于 <code>401</code>。
+     *
      * @throws Exception 处理测试数据的序列化时失败
      */
     @Test
@@ -334,7 +335,7 @@ class NativeAuthHttpTest {
          */
         String request(String method, String path, Object body, String token) {
             try {
-                HttpResponse<java.lang.String> response = send(method, path, body, token);
+                HttpResponse<String> response = send(method, path, body, token);
                 if (response.statusCode() == 401 || response.statusCode() == 403) {
                     throw new SecurityException(response.body());
                 }
@@ -352,9 +353,9 @@ class NativeAuthHttpTest {
         /**
          * 以传入的凭据启动认证会话。
          *
-         * <p>测试夹具会调用 <code>ImmutableMap.of("username", user, "password", password)</code>。</p>
+         * <p>测试夹具会调用 <code>Map.of("username", user, "password", password)</code>。</p>
          *
-         * @param user 传给 <code>send("POST", "/auth/login", ImmutableMap.of("username", user, "password", password), null).body()</code>
+         * @param user     传给 <code>send("POST", "/auth/login", Map.of("username", user, "password", password), null).body()</code>
          * @param password 已配置密码
          * @return 实际登录响应中的令牌
          */
@@ -399,7 +400,7 @@ class NativeAuthHttpTest {
          * @throws Exception 当前用例准备资源或调用测试入口失败
          */
         void seedGoods(String token) throws Exception {
-            HttpResponse<java.lang.String> response = send("POST", "/orders/catalog/goods/BOOK", ImmutableMap.of(
+            HttpResponse<String> response = send("POST", "/orders/catalog/goods/BOOK", ImmutableMap.of(
                     "spuName", "Book", "skuCode", "S1", "skuName", "Paperback", "shopId", 7, "salePriceCent", 500), token);
             assertTrue(response.statusCode() == 201 || response.statusCode() == 409, response.body());
         }
@@ -412,14 +413,14 @@ class NativeAuthHttpTest {
          * @throws Exception 当前用例准备资源或调用测试入口失败
          */
         void createOrder(String id, String token) throws Exception {
-            HttpResponse<java.lang.String> response = send("POST", ORDERS + id, ORDER, token);
+            HttpResponse<String> response = send("POST", ORDERS + id, ORDER, token);
             assertEquals(201, response.statusCode(), response.body());
         }
 
         /**
          * 访问测试中指定会失败的请求路径。
          *
-         * <p>测试夹具会调用 <code>ImmutableMap.of("paidAmountCent", 1)</code>。</p>
+         * <p>测试夹具会调用 <code>Map.of("paidAmountCent", 1)</code>。</p>
          *
          * @param token 令牌；调用已注入业务异常的受保护入口并保留 IllegalStateException
          */

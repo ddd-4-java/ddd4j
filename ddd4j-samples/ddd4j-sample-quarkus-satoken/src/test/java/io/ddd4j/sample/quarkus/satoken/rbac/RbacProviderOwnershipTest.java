@@ -3,17 +3,19 @@ package io.ddd4j.sample.quarkus.satoken.rbac;
 import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.kit.lang.MapKit;
+import io.ddd4j.sample.quarkus.satoken.start.config.RbacLifecycle;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
+import org.junit.jupiter.api.Test;
+
 import javax.enterprise.inject.spi.CDI;
 import javax.enterprise.inject.spi.EventContext;
 import javax.enterprise.inject.spi.EventMetadata;
 import javax.enterprise.inject.spi.ObserverMethod;
 import javax.inject.Inject;
-import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
@@ -34,7 +36,7 @@ class RbacProviderOwnershipTest {
      * 当前示例用来解析角色编辑和权限分配的配置。
      */
     @Inject
-    RbacConfig rbac;
+    RbacLifecycle rbac;
 
     /**
      * 调用 <code>CDI.current()</code>、<code>observer.getBeanClass()</code>、<code>event.getClass()</code> 执行当前夹具操作。
@@ -45,7 +47,7 @@ class RbacProviderOwnershipTest {
      */
     private static <T> ObserverMethod<? super T> observer(T event) {
         return CDI.current().getBeanManager().resolveObserverMethods(event).stream()
-                .filter(observer -> observer.getBeanClass() == RbacConfig.class)
+                .filter(observer -> observer.getBeanClass() == RbacLifecycle.class)
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("Arc must register the RBAC "
                         + event.getClass().getSimpleName() + " lifecycle observer"));

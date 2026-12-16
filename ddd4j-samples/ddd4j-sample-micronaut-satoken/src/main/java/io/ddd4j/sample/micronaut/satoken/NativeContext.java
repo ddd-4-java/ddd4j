@@ -1,5 +1,6 @@
 package io.ddd4j.sample.micronaut.satoken;
 
+import cn.dev33.satoken.context.SaTokenContext;
 import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.context.model.SaRequest;
 import cn.dev33.satoken.context.model.SaResponse;
@@ -47,7 +48,7 @@ final class NativeContext {
      * @return 退出当前调用时用于恢复的状态
      */
     public SaTokenContextModelBox updateThreadContext() {
-        cn.dev33.satoken.context.SaTokenContext context = SaManager.getSaTokenContext();
+        SaTokenContext context = SaManager.getSaTokenContext();
         SaTokenContextModelBox previous = context.isValid() ? context.getModelBox() : null;
         context.setContext(request, response, storage);
         return previous;
@@ -59,7 +60,7 @@ final class NativeContext {
      * @param previous 要恢复的线程认证上下文
      */
     public void restoreThreadContext(SaTokenContextModelBox previous) {
-        cn.dev33.satoken.context.SaTokenContext context = SaManager.getSaTokenContext();
+        SaTokenContext context = SaManager.getSaTokenContext();
         context.clearContext();
         if (Objects.nonNull(previous)) {
             context.setContext(previous.getRequest(), previous.getResponse(), previous.getStorage());

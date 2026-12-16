@@ -4,18 +4,20 @@
  */
 package io.ddd4j.sample.helidon;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.sample.infrastructure.CatalogDatabase;
+import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import io.helidon.microprofile.server.Server;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -52,8 +54,7 @@ class NativeBasicOrderTest {
      * @return 提供给后续契约断言的 <code>CatalogEndpoints</code> 结果
      */
     static CatalogEndpoints catalog(MySQLContainer<?> database) {
-        return CatalogRuntime.start(new UnpooledDataSource(database.getDriverClassName(), database.getJdbcUrl(),
-                database.getUsername(), database.getPassword()));
+        return CatalogRuntime.start(database.getJdbcUrl(), database.getUsername(), database.getPassword());
     }
 
     /**
@@ -76,6 +77,17 @@ class NativeBasicOrderTest {
         SampleHttpTransport.Response read = exchange(server, "GET", "/api/orders/BASIC", null, "", tenant);
         assertEquals(200, read.statusCode(), read.body());
         assertEquals("CONFIRMED", new ObjectMapper().readTree(read.body()).path("orderState").asText());
+        ObjectMapper json = new ObjectMapper();
+        SampleHttpTransport.Response page = exchange(server, "GET", "/api/orders?state=CONFIRMED&page=1&size=1", null, "", tenant);
+        assertEquals(200, page.statusCode(), page.body());
+        assertEquals("BASIC", json.readTree(page.body()).at("/records/0/orderNo").asText());
+        SampleHttpTransport.Response updated = exchange(server, "PUT", "/api/goods/BOOK/skus/prices",
+                ImmutableMap.of("prices", ImmutableMap.of("S1", 1600)), "", tenant);
+        assertEquals(200, updated.statusCode(), updated.body());
+        SampleHttpTransport.Response products = exchange(server, "POST", "/api/goods/query/batch",
+                ImmutableList.of("BOOK"), "", tenant);
+        assertEquals(200, products.statusCode(), products.body());
+        assertEquals(1600, json.readTree(products.body()).at("/0/skus/0/salePriceCent").asLong());
     }
 
     /**
@@ -232,6 +244,16 @@ class NativeBasicOrderTest {
             assertEquals("caller-loaded", CacheKit.get(cacheName, "caller-entry"));
         } finally {
             CacheKit.unregister(cacheName);
+        }
+    }
+
+    /**
+     * 以当前宿主的真实适配器执行同一组聚合仓储契约。
+     */
+    @Test
+    void verifiesAggregatePersistenceContract() {
+        try (TradeSession.Transactions transactions = CatalogDatabase.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {
+            CatalogPersistenceAssertions.verify(transactions);
         }
     }
 }

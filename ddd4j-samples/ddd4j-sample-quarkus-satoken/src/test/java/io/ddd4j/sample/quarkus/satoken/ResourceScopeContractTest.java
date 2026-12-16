@@ -1,12 +1,14 @@
 package io.ddd4j.sample.quarkus.satoken;
 
-import io.ddd4j.sample.quarkus.satoken.goods.web.GoodsQueryResource;
-import io.ddd4j.sample.quarkus.satoken.goods.web.GoodsResource;
-import io.ddd4j.sample.quarkus.satoken.rbac.AuthenticationResource;
-import io.ddd4j.sample.quarkus.satoken.rbac.AuthorizationResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.AuthenticationResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.AuthorizationResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.CatalogTradeResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.GoodsQueryResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.GoodsResource;
+import org.junit.jupiter.api.Test;
+
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Singleton;
-import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

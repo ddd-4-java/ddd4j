@@ -14,26 +14,27 @@
  */
 package io.ddd4j.sample.vertx;
 
-import com.google.common.collect.ImmutableList;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.web.core.auth.AuthenticationMode;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+import com.google.common.collect.ImmutableList;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
+import io.ddd4j.sample.vertx.adapter.web.route.VertxOrderRoutes;
 import io.ddd4j.vertx.Ddd4jVertxRuntime;
+import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
@@ -56,14 +57,13 @@ class VertxOrderRoutesTest {
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
     /**
-     * 当前 HTTP 框架示例测试调用的交易用例入口。
-     */
-    private CatalogEndpoints api;
-
-    /**
      * 用于读写 JSON 数据的 Jackson 映射器。
      */
     private final ObjectMapper objectMapper = new ObjectMapper();
+    /**
+     * 当前 HTTP 框架示例测试调用的交易用例入口。
+     */
+    private ReactiveCatalogEndpoints api;
     /**
      * 由当前测试创建和释放的 Vert.x 运行环境。
      */
@@ -135,12 +135,12 @@ class VertxOrderRoutesTest {
         assertThat(request(client, baseUrl, "POST", "/api/goods/BOOK", token, VertxBasicMainTest.GOODS)
                 .statusCode()).isEqualTo(201);
         String orderPath = "/api/orders/VERTX-001";
-        HttpResponse<java.lang.String> create = request(client, baseUrl, "POST", orderPath, token, VertxBasicMainTest.ORDER);
+        HttpResponse<String> create = request(client, baseUrl, "POST", orderPath, token, VertxBasicMainTest.ORDER);
         assertThat(create.statusCode()).withFailMessage(create.body()).isEqualTo(201);
         assertThat(objectMapper.readTree(create.body()).path("grossAmountCent").asLong()).isEqualTo(1000);
         assertThat(request(client, baseUrl, "POST", orderPath + "/payment", token, "{}").statusCode())
                 .isEqualTo(400);
-        HttpResponse<java.lang.String> paid = request(client, baseUrl, "POST", orderPath + "/payment", token, "{\"paidAmountCent\":1000}");
+        HttpResponse<String> paid = request(client, baseUrl, "POST", orderPath + "/payment", token, "{\"paidAmountCent\":1000}");
         assertThat(paid.statusCode()).withFailMessage(paid.body()).isEqualTo(200);
         assertThat(objectMapper.readTree(paid.body()).path("orderState").asText()).isEqualTo("CONFIRMED");
     }

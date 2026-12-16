@@ -7,35 +7,28 @@ package io.ddd4j.sample.vertx;
 import com.google.common.collect.ImmutableMap;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import io.vertx.core.Future;
 import io.vertx.core.json.JsonObject;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
+import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import java.lang.reflect.Proxy;
-import java.util.Map;
-import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.lang.reflect.Proxy;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.Map;
+import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 验证默认 Vert.x 应用真实 HTTP 行为和资源关闭顺序。
@@ -50,18 +43,6 @@ class VertxBasicMainTest {
      */
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
-
-    /**
-     * 通过 <code>CatalogRuntime.start()</code> 取得当前测试需要的结果。
-     *
-     * @param db 传给 <code>CatalogRuntime.start()</code> 的 <code>MySQLContainer&lt;?&gt;</code> 输入
-     * @return 当前测试使用的结果，取自 <code>CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(), db.getJdbcUrl(), db.getUsername(), db.getPassword()))</code>
-     */
-    static CatalogEndpoints catalog(MySQLContainer<?> db) {
-        return CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(),
-                db.getJdbcUrl(), db.getUsername(), db.getPassword()));
-    }
-
     /**
      * 商品测试所使用的路由或业务编码。
      */
@@ -71,112 +52,23 @@ class VertxBasicMainTest {
      */
     static final String ORDER = "{\"shopId\":7,\"items\":[{\"skuCode\":\"S1\",\"quantity\":2}]}\n";
 
-
     /**
-     * 验证<code>request(app, "POST", "/api/goods/BOOK", GOODS).statusCode()</code> 等于 <code>201</code>，<code>data(read).getString("orderState")</code> 等于 <code>"CONFIRMED"</code>。
+     * 为隔离的测试数据库装配响应式 HTTP 入口。
      *
-     * @throws Exception 测试服务器请求、会话操作或响应解析失败
+     * @param db 当前测试的 MySQL 容器
+     * @return 使用容器连接配置的交易适配器
      */
-    @Test
-    void defaultApplicationAcceptsAnonymousOrders() throws Exception {
-        VertxOrderApplication app = await(VertxOrderApplication.start(0, catalog(MYSQL)));
-        try {
-            assertThat(request(app, "POST", "/api/goods/BOOK", GOODS).statusCode()).isEqualTo(201);
-            String orderPath = "/api/orders/BASIC-1";
-            assertThat(request(app, "POST", orderPath, ORDER).statusCode()).isEqualTo(201);
-            assertThat(request(app, "POST", orderPath + "/payment", "{}").statusCode()).isEqualTo(400);
-            assertThat(request(app, "POST", orderPath + "/payment", "{\"paidAmountCent\":1000}")
-                    .statusCode()).isEqualTo(200);
-            SampleHttpTransport.Response read = request(app, "GET", orderPath, null);
-            assertThat(read.statusCode()).withFailMessage(read.body()).isEqualTo(200);
-            assertThat(data(read).getLong("grossAmountCent")).isEqualTo(1000);
-            assertThat(data(read).getString("orderState")).isEqualTo("CONFIRMED");
-        } finally {
-            await(app.close());
-        }
-    }
-
-    /**
-     * 验证<code>await(VertxOrderApplication.start(app.port(), catalog(MYSQL)))</code> 抛出 <code>ExecutionException.class</code>，被测调用 抛出 <code>IOException.class</code>。
-     *
-     * @throws Exception 测试服务器请求、会话操作或响应解析失败
-     */
-    @Test
-    void failedListenReturnsTheErrorAndLeavesTheLiveAppAvailable() throws Exception {
-        VertxOrderApplication app = await(VertxOrderApplication.start(0, catalog(MYSQL)));
-        try {
-            assertThrows(ExecutionException.class, () -> await(VertxOrderApplication.start(app.port(), catalog(MYSQL))));
-            assertThat(request(app, "GET", "/health", null).statusCode()).isEqualTo(200);
-        } finally {
-            await(app.close());
-        }
-        assertThrows(IOException.class, () -> {
-            try (Socket client = new Socket()) {
-                client.connect(new InetSocketAddress("127.0.0.1", app.port()), 1000);
-            }
-        });
-    }
-
-    /**
-     * 验证<code>api.createGoods("drain", "BOOK", GOODS).getStatus()</code> 等于 <code>201</code>，<code>release.await(10, TimeUnit.SECONDS)</code>为真，<code>api.order("drain", "CLOSE-HELD").getStatus()</code> 等于 <code>200</code>。
-     *
-     * @throws Exception 准备或读取夹具文件、反射访问被测成员、等待并发操作时失败
-     */
-    @Test
-    void closeWaitsForAdmittedBusinessAfterTheClientResets() throws Exception {
-        CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        CatalogEndpoints api = catalog(MYSQL);
-        assertThat(api.createGoods("drain", "BOOK", GOODS).getStatus()).isEqualTo(201);
-        CatalogEndpoints held = (CatalogEndpoints) Proxy.newProxyInstance(CatalogEndpoints.class.getClassLoader(),
-                new Class<?>[]{CatalogEndpoints.class}, (proxy, method, arguments) -> {
-                    if ("placeOrder".equals(method.getName())) {
-                        entered.countDown();
-                        assertTrue(release.await(10, TimeUnit.SECONDS));
-                    }
-                    return method.invoke(api, arguments);
-                });
-        VertxOrderApplication app = await(VertxOrderApplication.start(0, held));
-        try {
-            try (Socket client = new Socket("127.0.0.1", app.port())) {
-                client.setSoLinger(true, 0);
-                String request = "POST /api/orders/CLOSE-HELD HTTP/1.1\r\nHost: localhost\r\n"
-                        + "X-Tenant-Id: drain\r\nContent-Type: application/json\r\n"
-                        + "Content-Length: " + ORDER.length() + "\r\n\r\n" + ORDER;
-                client.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
-                client.getOutputStream().flush();
-                assertTrue(entered.await(5, TimeUnit.SECONDS));
-            }
-            CompletableFuture<Void> closing = app.close().toCompletionStage().toCompletableFuture();
-            assertThrows(TimeoutException.class, () -> closing.get(300, TimeUnit.MILLISECONDS));
-            assertThat(api.order("drain", "CLOSE-HELD").getStatus()).isEqualTo(404);
-            release.countDown();
-            closing.get(10, TimeUnit.SECONDS);
-            assertThat(api.order("drain", "CLOSE-HELD").getStatus()).isEqualTo(200);
-        } finally {
-            release.countDown();
-            await(app.close());
-        }
-    }
-
-    /**
-     * 验证<code>await(result)</code> 抛出 <code>ExecutionException.class</code>，<code>failure.getCause()</code> 的类型为 <code>IllegalArgumentException.class</code>，<code>SubjectKit.subjectProvider</code> 与…为同一实例 <code>original</code>。
-     */
-    @Test
-    void invalidPortReturnsFailedFutureWithoutPublishingRuntime() {
-        SubjectProvider original = SubjectKit.subjectProvider;
-        Future<VertxOrderApplication> result = assertDoesNotThrow(() -> VertxOrderApplication.start(65536, catalog(MYSQL)));
-        ExecutionException failure = assertThrows(ExecutionException.class, () -> await(result));
-        assertThat(failure.getCause()).isInstanceOf(IllegalArgumentException.class);
-        assertSame(original, SubjectKit.subjectProvider);
+    static ReactiveCatalogEndpoints catalog(MySQLContainer<?> db) {
+        return ReactiveCatalogRuntime.start(R2dbcTradeSession.open(db.getJdbcUrl(), db.getUsername(), db.getPassword()));
     }
 
     /**
      * 通过 <code>SampleHttpTransport.request()</code> 取得当前测试需要的结果。
-     * @param app 传给 <code>SampleHttpTransport.request()</code> 的 <code>VertxOrderApplication</code> 输入
+     *
+     * @param app    传给 <code>SampleHttpTransport.request()</code> 的 <code>VertxOrderApplication</code> 输入
      * @param method 发给被测服务的 HTTP 方法
-     * @param path 测试请求的资源路径或待访问文件路径
-     * @param body 当前请求或响应中要读取的正文
+     * @param path   测试请求的资源路径或待访问文件路径
+     * @param body   当前请求或响应中要读取的正文
      * @return 当前测试使用的结果，取自 <code>SampleHttpTransport.request(base(app) + path, method, Collections.emptyMap(), Map.of("X-Tenant-Id", "basic", "Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : ""), body)</code>
      * @throws Exception 发起测试请求时失败
      */
@@ -215,5 +107,113 @@ class VertxBasicMainTest {
      */
     private static <T> T await(Future<T> result) throws Exception {
         return result.toCompletionStage().toCompletableFuture().get(10, TimeUnit.SECONDS);
+    }
+
+    /**
+     * 验证<code>request(app, "POST", "/api/goods/BOOK", GOODS).statusCode()</code> 等于 <code>201</code>，<code>data(read).getString("orderState")</code> 等于 <code>"CONFIRMED"</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
+     */
+    @Test
+    void defaultApplicationAcceptsAnonymousOrders() throws Exception {
+        VertxOrderApplication app = await(VertxOrderApplication.start(0, catalog(MYSQL)));
+        try {
+            assertThat(request(app, "POST", "/api/goods/BOOK", GOODS).statusCode()).isEqualTo(201);
+            String orderPath = "/api/orders/BASIC-1";
+            assertThat(request(app, "POST", orderPath, ORDER).statusCode()).isEqualTo(201);
+            assertThat(request(app, "POST", orderPath + "/payment", "{}").statusCode()).isEqualTo(400);
+            assertThat(request(app, "POST", orderPath + "/payment", "{\"paidAmountCent\":1000}")
+                    .statusCode()).isEqualTo(200);
+            SampleHttpTransport.Response read = request(app, "GET", orderPath, null);
+            assertThat(read.statusCode()).withFailMessage(read.body()).isEqualTo(200);
+            assertThat(data(read).getLong("grossAmountCent")).isEqualTo(1000);
+            assertThat(data(read).getString("orderState")).isEqualTo("CONFIRMED");
+            assertThat(request(app, "PUT", "/api/goods/BOOK/skus/prices", "{\"prices\":{\"S1\":600}}")
+                    .statusCode()).isEqualTo(200);
+            assertThat(data(request(app, "GET", "/api/goods?name=Book&page=1&size=5", null))
+                    .getLong("total")).isEqualTo(1);
+            assertThat(data(request(app, "GET", "/api/orders?state=CONFIRMED", null))
+                    .getJsonArray("records").getJsonObject(0).getLong("grossAmountCent")).isEqualTo(1000);
+            assertThat(data(request(app, "POST", "/api/orders/BASIC-2", ORDER))
+                    .getLong("grossAmountCent")).isEqualTo(1200);
+        } finally {
+            await(app.close());
+        }
+    }
+
+    /**
+     * 验证<code>await(VertxOrderApplication.start(app.port(), catalog(MYSQL)))</code> 抛出 <code>ExecutionException.class</code>，被测调用 抛出 <code>IOException.class</code>。
+     *
+     * @throws Exception 测试服务器请求、会话操作或响应解析失败
+     */
+    @Test
+    void failedListenReturnsTheErrorAndLeavesTheLiveAppAvailable() throws Exception {
+        VertxOrderApplication app = await(VertxOrderApplication.start(0, catalog(MYSQL)));
+        try {
+            assertThrows(ExecutionException.class, () -> await(VertxOrderApplication.start(app.port(), catalog(MYSQL))));
+            assertThat(request(app, "GET", "/health", null).statusCode()).isEqualTo(200);
+        } finally {
+            await(app.close());
+        }
+        assertThrows(IOException.class, () -> {
+            try (Socket client = new Socket()) {
+                client.connect(new InetSocketAddress("127.0.0.1", app.port()), 1000);
+            }
+        });
+    }
+
+    /**
+     * 断开连接后保留已接收的交易，直到响应式写入完成才关闭应用。
+     *
+     * @throws Exception 准备或读取夹具文件、反射访问被测成员、等待并发操作时失败
+     */
+    @Test
+    void closeWaitsForAdmittedBusinessAfterTheClientResets() throws Exception {
+        CountDownLatch entered = new CountDownLatch(1);
+        CompletableFuture<Void> release = new CompletableFuture<>();
+        ReactiveCatalogEndpoints api = catalog(MYSQL);
+        assertThat(api.createGoods("drain", "BOOK", GOODS).block(java.time.Duration.ofSeconds(10)).getStatus()).isEqualTo(201);
+        ReactiveCatalogEndpoints held = (ReactiveCatalogEndpoints) Proxy.newProxyInstance(ReactiveCatalogEndpoints.class.getClassLoader(),
+                new Class<?>[]{ReactiveCatalogEndpoints.class}, (proxy, method, arguments) -> {
+                    if ("placeOrder".equals(method.getName())) {
+                        entered.countDown();
+                        return reactor.core.publisher.Mono.fromFuture(release)
+                                .then(api.placeOrder((String) arguments[0], (String) arguments[1], (String) arguments[2]));
+                    }
+                    return method.invoke(api, arguments);
+                });
+        VertxOrderApplication app = await(VertxOrderApplication.start(0, held));
+        try {
+            try (Socket client = new Socket("127.0.0.1", app.port())) {
+                client.setSoLinger(true, 0);
+                String request = "POST /api/orders/CLOSE-HELD HTTP/1.1\r\nHost: localhost\r\n"
+                        + "X-Tenant-Id: drain\r\nContent-Type: application/json\r\n"
+                        + "Content-Length: " + ORDER.length() + "\r\n\r\n" + ORDER;
+                client.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+                client.getOutputStream().flush();
+                assertTrue(entered.await(5, TimeUnit.SECONDS));
+            }
+            CompletableFuture<Void> closing = app.close().toCompletionStage().toCompletableFuture();
+            assertThrows(TimeoutException.class, () -> closing.get(300, TimeUnit.MILLISECONDS));
+            assertThat(api.order("drain", "CLOSE-HELD").block(java.time.Duration.ofSeconds(10)).getStatus()).isEqualTo(404);
+            release.complete(null);
+            closing.get(10, TimeUnit.SECONDS);
+            assertThat(api.order("drain", "CLOSE-HELD").block(java.time.Duration.ofSeconds(10)).getStatus()).isEqualTo(200);
+        } finally {
+            release.complete(null);
+            await(app.close());
+        }
+    }
+
+    /**
+     * 验证<code>await(result)</code> 抛出 <code>ExecutionException.class</code>，<code>failure.getCause()</code> 的类型为 <code>IllegalArgumentException.class</code>，<code>SubjectKit.subjectProvider</code> 与…为同一实例 <code>original</code>。
+     */
+    @Test
+    void invalidPortReturnsFailedFutureWithoutPublishingRuntime() {
+        SubjectProvider original = SubjectKit.subjectProvider;
+        Future<VertxOrderApplication> result = assertDoesNotThrow(() -> VertxOrderApplication.start(65536, catalog(MYSQL)));
+        ExecutionException failure = assertThrows(ExecutionException.class, () -> await(result));
+        assertThat(failure.getCause()).isInstanceOf(IllegalArgumentException.class);
+        assertSame(original, SubjectKit.subjectProvider);
     }
 }

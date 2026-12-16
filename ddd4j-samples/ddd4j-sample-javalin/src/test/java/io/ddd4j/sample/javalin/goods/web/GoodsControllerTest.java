@@ -20,15 +20,17 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.sample.javalin.goods.application.GoodsApplicationService;
-import io.ddd4j.sample.javalin.goods.domain.Goods;
-import io.ddd4j.sample.javalin.goods.infrastructure.InMemoryGoodsRepository;
-import io.ddd4j.sample.javalin.spi.AnonymousSubjectProvider;
 import io.ddd4j.guice.i18n.GuiceI18nProvider;
+import io.ddd4j.sample.app.goods.GoodsApplicationService;
+import io.ddd4j.sample.infrastructure.goods.InMemoryGoodsSpuRepository;
+import io.ddd4j.sample.javalin.adapter.web.controller.GoodsController;
+import io.ddd4j.sample.javalin.spi.AnonymousSubjectProvider;
 import io.ddd4j.sample.javalin.spi.NoOpDomainEventPublisher;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import io.javalin.Javalin;
 import io.javalin.plugin.json.JavalinJackson;
 import org.junit.jupiter.api.AfterAll;
@@ -37,9 +39,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.stream.StreamSupport;
@@ -86,8 +85,7 @@ class GoodsControllerTest {
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, new AnonymousSubjectProvider());
         BaseContext.inject(SpiKeys.I18N_PROVIDER, I18nProvider.class, new GuiceI18nProvider());
 
-        InMemoryGoodsRepository goodsRepository = new InMemoryGoodsRepository();
-        RepositoryRegistry.register(Goods.class, goodsRepository);
+        InMemoryGoodsSpuRepository goodsRepository = new InMemoryGoodsSpuRepository();
 
         GoodsApplicationService goodsService = new GoodsApplicationService(goodsRepository);
         GoodsController goodsController = new GoodsController(goodsService);
@@ -329,9 +327,6 @@ class GoodsControllerTest {
     }
 
     // ---------- 3) changeStatus ----------
-    // 注：GoodsController 的 /api/goods/{id}/status 使用 queryParamAsClass(GoodsStatus.class)，
-    // Javalin 没有内置 enum 转换器，所有命中该路由的请求都会返回 500 (MissingConverterException)。
-    // 这是预存在的业务代码 bug（不允许修改业务代码），以下测试断言当前行为。
 
     /**
      * 验证<code>resp.statusCode() &gt;= 400</code>为真。
@@ -350,7 +345,7 @@ class GoodsControllerTest {
     }
 
     /**
-     * 验证<code>resp.statusCode() == 500</code>为真。
+     * 验证状态更新成功并返回 ON_SALE。
      *
      * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
@@ -360,8 +355,7 @@ class GoodsControllerTest {
                 "{\"code\":\"SKU-ST\",\"name\":\"x\",\"price\":1.00,\"stock\":1}");
         String id = extractId(create.body());
         HttpResponse<String> resp = put("/api/goods/" + id + "/status?status=ON_SALE");
-        assertTrue(resp.statusCode() == 500,
-                "expected MissingConverterException (500) for enum query param, actual=" + resp.statusCode());
+        assertEquals("ON_SALE", queryData(resp).path("status").asText());
     }
 
     /**
@@ -375,11 +369,11 @@ class GoodsControllerTest {
                 "{\"code\":\"SKU-INV\",\"name\":\"x\",\"price\":1.00,\"stock\":1}");
         String id = extractId(create.body());
         HttpResponse<String> resp = put("/api/goods/" + id + "/status?status=NOT_A_STATUS");
-        assertTrue(resp.statusCode() >= 400);
+        assertEquals(400, resp.statusCode());
     }
 
     /**
-     * 验证<code>resp.statusCode() == 500</code>为真。
+     * 验证状态更新成功并返回 OFF_SALE。
      *
      * @throws Exception 测试服务器请求、会话操作或响应解析失败
      */
@@ -390,8 +384,7 @@ class GoodsControllerTest {
         String id = extractId(create.body());
         put("/api/goods/" + id + "/status?status=ON_SALE");
         HttpResponse<String> resp = put("/api/goods/" + id + "/status?status=OFF_SALE");
-        assertTrue(resp.statusCode() == 500,
-                "expected MissingConverterException (500) for enum query param, actual=" + resp.statusCode());
+        assertEquals("OFF_SALE", queryData(resp).path("status").asText());
     }
 
     // ---------- 4) delete ----------
@@ -666,16 +659,14 @@ class GoodsControllerTest {
                 "{\"name\":\"LifeCycle\",\"price\":199.00}");
         assertEquals(200, upd.statusCode());
 
-        // change status — 当前业务代码 bug：queryParamAsClass(GoodsStatus.class) 缺 enum 转换器 → 500
+        // 状态变更和重新读取都必须反映已上架。
         HttpResponse<String> st = put("/api/goods/" + id + "/status?status=ON_SALE");
-        assertTrue(st.statusCode() == 500,
-                "expected 500 due to MissingConverterException, actual=" + st.statusCode());
+        assertEquals("ON_SALE", queryData(st).path("status").asText());
 
         // get by id
         HttpResponse<String> gid = get("/api/goods/" + id);
         assertEquals(200, gid.statusCode());
-        // 注意：changeStatus 因业务 bug 失败，状态仍为初始 DRAFT
-        assertTrue(gid.body().contains("\"status\":\"DRAFT\""));
+        assertEquals("ON_SALE", queryData(gid).path("status").asText());
 
         // delete
         HttpResponse<String> del = delete("/api/goods/" + id);

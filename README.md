@@ -140,7 +140,7 @@ ddd4j 维护 **三条 JDK 发布线**。跨线一致性以各分支当前提交�
 | `ddd4j-runtime`      | 多框架运行时绑定    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard，加共享测试支持 testkit                                               |
 | `ddd4j-extensions`   | 跨领域扩展          | akka / excel / jackson / license / monitor / pf4j / qlexpress                                                                              |
 | `ddd4j-parent`       | Maven 父 POM        | 编译 / 打包 / 发布规则                                                                                                                     |
-| `ddd4j-samples`      | 示例工程            | 共享 Order 业务内核，七个平台各有默认 DDD、CQRS、Sa-Token、Shiro 示例，共 28 项                                                            |
+| `ddd4j-samples`      | 示例工程            | 七种运行时各有普通、CQRS、Sa-Token、Shiro 示例，共 28 个独立应用                                                            |
 
 ## 6. 模块结构树
 
@@ -192,7 +192,7 @@ ddd4j 维护 **三条 JDK 发布线**。跨线一致性以各分支当前提交�
 
 | 框架        | 运行时绑定                 | DI 容器              | 事件发布                | Web 框架             |
 |:------------|:---------------------------|:---------------------|:------------------------|:---------------------|
-| Spring Boot | `ddd4j-runtime-spring`     | `ApplicationContext` | `AppCtx.publishEvent()` | Spring MVC / WebFlux |
+| Spring      | `ddd4j-runtime-spring`     | `ApplicationContext` | `AppCtx.publishEvent()` | Spring MVC / WebFlux |
 | Quarkus     | `ddd4j-runtime-quarkus`    | Arc (CDI)            | `Event<T>.fire()`       | RESTEasy / JAX-RS    |
 | Javalin     | `ddd4j-runtime-guice`      | Guice Injector       | `EventBus.post()`       | Javalin              |
 | Micronaut   | `ddd4j-runtime-micronaut`  | Micronaut Context    | `publishEvent()`        | Micronaut HTTP       |
@@ -200,8 +200,7 @@ ddd4j 维护 **三条 JDK 发布线**。跨线一致性以各分支当前提交�
 | Helidon     | `ddd4j-runtime-helidon`    | CDI / BeanManager    | CDI Event               | Helidon WebServer    |
 | Dropwizard  | `ddd4j-runtime-dropwizard` | 显式 Bundle          | Listener 集合           | Jersey               |
 
-需要 CQRS 时，使用上表对应的运行时。命令总线和投影装配由所选 runtime 提供，持久化实现按需从 `ddd4j-data` 引入。默认 DDD
-示例直接使用业务仓储。各平台用法见[示例总览](ddd4j-samples/README.md)。
+需要 CQRS 时，使用上表对应的运行时。命令总线和投影装配由所选 runtime 提供，持久化实现按需从 `ddd4j-data` 引入。普通订单示例的应用服务通过事务端口使用仓储。[Spring MVC 默认入口](ddd4j-samples/ddd4j-sample-spring/README.md) 无需登录，使用 Spring Framework 和 JPA。四个 XML 配置的 WAR 见 [Spring 宿主对照](ddd4j-samples/AGENTS.md#spring-hosts)。各平台用法见[示例总览](ddd4j-samples/README.md)。
 
 ## 8. ArchUnit 架构边界守护
 
@@ -269,7 +268,7 @@ ddd4j 在 CI 测试阶段验证核心边界。商品交易示例还对编译后�
 
 新业务从商品交易主链开始。应用服务显式使用领域仓储，在一个事务内写入聚合与明细。需要命令路由时，使用 `CommandExecutor`
 和各框架提供的 `CommandBus`，返回值统一为 `R<T>`。读用例以普通查询对象交给 `QueryHandler` 或 `QueryBus`
-。参见 [商品交易应用代码](ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java)。
+。参见 [商品交易应用代码](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java)。
 
 ### 9.3 选择持久化能力
 

@@ -28,9 +28,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -142,7 +142,7 @@ class OrderControllerTest {
     void createQueryAndPaymentUseSharedTradeAggregate() throws Exception {
         assertEquals(201, post("/api/goods/BOOK", JavalinEntryContractTest.GOODS, null).statusCode());
         String path = "/api/orders/J-001";
-        HttpResponse<java.lang.String> created = post(path, JavalinEntryContractTest.ORDER, null);
+        HttpResponse<String> created = post(path, JavalinEntryContractTest.ORDER, null);
         assertEquals(201, created.statusCode(), created.body());
         assertEquals(3980, JSON.readTree(created.body()).path("grossAmountCent").asLong());
         assertEquals(200, get(path).statusCode());
@@ -150,8 +150,8 @@ class OrderControllerTest {
         assertEquals(400, post(path + "/payment", "{\"paidAmountCent\":3980}", "   ").statusCode());
         assertEquals("AWAITING_PAYMENT", JSON.readTree(get(path).body()).path("orderState").asText());
         assertEquals(400, post(path + "/payment", "{}", "confirm-order").statusCode());
-        HttpResponse<java.lang.String> first = post(path + "/payment", "{\"paidAmountCent\":3980}", "confirm-order");
-        HttpResponse<java.lang.String> repeated = post(path + "/payment", "{\"paidAmountCent\":3980}", "confirm-order");
+        HttpResponse<String> first = post(path + "/payment", "{\"paidAmountCent\":3980}", "confirm-order");
+        HttpResponse<String> repeated = post(path + "/payment", "{\"paidAmountCent\":3980}", "confirm-order");
         assertEquals(200, first.statusCode(), first.body());
         assertEquals(200, repeated.statusCode(), repeated.body());
         assertEquals("CONFIRMED", JSON.readTree(first.body()).path("orderState").asText());

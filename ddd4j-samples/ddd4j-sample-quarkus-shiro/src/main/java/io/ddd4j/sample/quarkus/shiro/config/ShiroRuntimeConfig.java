@@ -15,20 +15,16 @@
 package io.ddd4j.sample.quarkus.shiro.config;
 
 import cn.hutool.core.util.ReflectUtil;
-import io.ddd4j.sample.quarkus.shiro.rbac.InMemoryRoleRepository;
-import io.ddd4j.sample.quarkus.shiro.rbac.InMemoryUserRepository;
-import io.ddd4j.sample.quarkus.shiro.rbac.User;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.domain.rbac.model.User;
 import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
-import javax.annotation.PreDestroy;
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.event.Observes;
-import javax.inject.Inject;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.AuthenticationException;
 import org.apache.shiro.authc.AuthenticationInfo;
 import org.apache.shiro.authc.AuthenticationToken;
 import org.apache.shiro.authc.SimpleAuthenticationInfo;
+import org.apache.shiro.authc.UnknownAccountException;
 import org.apache.shiro.authz.AuthorizationInfo;
 import org.apache.shiro.authz.SimpleAuthorizationInfo;
 import org.apache.shiro.mgt.DefaultSecurityManager;
@@ -36,9 +32,12 @@ import org.apache.shiro.mgt.SecurityManager;
 import org.apache.shiro.realm.AuthorizingRealm;
 import org.apache.shiro.subject.PrincipalCollection;
 
-import java.util.HashSet;
+import javax.annotation.PreDestroy;
+import javax.enterprise.context.ApplicationScoped;
+import javax.enterprise.event.Observes;
+import javax.inject.Inject;
+
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * Quarkus 进程内 Shiro SecurityManager 与 RBAC Realm 装配。
@@ -53,16 +52,10 @@ import java.util.Set;
 public class ShiroRuntimeConfig {
 
     /**
-     * 读取和保存用户的仓储。
+     * 当前应用持有的授权服务。
      */
     @Inject
-    InMemoryUserRepository userRepository;
-
-    /**
-     * 读取和保存角色的仓储。
-     */
-    @Inject
-    InMemoryRoleRepository roleRepository;
+    RbacService accounts;
 
     /**
      * 安装当前认证管理器前存在的原实例。
@@ -91,7 +84,7 @@ public class ShiroRuntimeConfig {
      */
     void onStart(@Observes StartupEvent event) {
         previous = processManager();
-        owned = new DefaultSecurityManager(new RbacRealm(userRepository, roleRepository));
+        owned = new DefaultSecurityManager(new RbacRealm(accounts));
         SecurityUtils.setSecurityManager(owned);
     }
 
@@ -131,24 +124,15 @@ public class ShiroRuntimeConfig {
      */
     private static final class RbacRealm extends AuthorizingRealm {
 
-        /**
-         * 读取和保存用户的仓储。
-         */
-        private final InMemoryUserRepository userRepository;
-        /**
-         * 读取和保存角色的仓储。
-         */
-        private final InMemoryRoleRepository roleRepository;
+        private final RbacService accounts;
 
         /**
-         * 用给定值初始化 <code>RbacRealm</code> 实例。
+         * 绑定供 Shiro 查询主体和权限的账户服务。
          *
-         * @param userRepository 读取和保存用户的仓储
-         * @param roleRepository 读取和保存角色的仓储
+         * @param accounts 共享角色与权限数据的账户服务
          */
-        private RbacRealm(InMemoryUserRepository userRepository, InMemoryRoleRepository roleRepository) {
-            this.userRepository = userRepository;
-            this.roleRepository = roleRepository;
+        private RbacRealm(RbacService accounts) {
+            this.accounts = accounts;
             setName("ddd4j-quarkus-rbac");
         }
 
@@ -162,14 +146,8 @@ public class ShiroRuntimeConfig {
         protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principals) {
             String userId = String.valueOf(principals.getPrimaryPrincipal());
             SimpleAuthorizationInfo authorization = new SimpleAuthorizationInfo();
-            userRepository.findById(userId).ifPresent(user -> {
-                Set<String> roles = new HashSet<>(user.getRoleCodes());
-                Set<String> permissions = new HashSet<>();
-                roles.forEach(roleCode -> roleRepository.findByCode(roleCode)
-                        .ifPresent(role -> permissions.addAll(role.getPermissionCodes())));
-                authorization.setRoles(roles);
-                authorization.setStringPermissions(permissions);
-            });
+            authorization.setRoles(accounts.listRoleCodesOfUser(userId));
+            authorization.setStringPermissions(accounts.listPermissionCodesOfUser(userId));
             return authorization;
         }
 
@@ -182,12 +160,14 @@ public class ShiroRuntimeConfig {
          */
         @Override
         protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken token) throws AuthenticationException {
-            User user = userRepository.findById(String.valueOf(token.getPrincipal()))
-                    .orElseThrow(() -> new org.apache.shiro.authc.UnknownAccountException("unknown user"));
+            User user = accounts.getUser(String.valueOf(token.getPrincipal()));
+            if (Objects.isNull(user)) {
+                throw new UnknownAccountException("unknown user");
+            }
             if (user.isDisabled()) {
                 throw new org.apache.shiro.authc.DisabledAccountException("disabled user");
             }
-            return new SimpleAuthenticationInfo(user.getId(), user.getPassword(), getName());
+            return new SimpleAuthenticationInfo(user.getId(), user.credential(), getName());
         }
     }
 }

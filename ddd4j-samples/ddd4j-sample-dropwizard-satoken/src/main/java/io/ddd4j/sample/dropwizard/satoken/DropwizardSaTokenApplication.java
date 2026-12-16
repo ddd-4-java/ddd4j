@@ -4,16 +4,19 @@ import com.google.common.collect.ImmutableList;
 import io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider;
 import io.ddd4j.cache.CacheKit;
 import io.ddd4j.core.cache.Cache;
-import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.Ddd4jBundle;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.auth.SaTokenSession;
+import io.ddd4j.sample.dropwizard.satoken.adapter.web.resource.CatalogTradeResource;
 import io.ddd4j.web.dropwizard.Ddd4jDropwizardWebBundle;
 import io.dropwizard.Application;
 import io.dropwizard.ConfiguredBundle;
+import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
-import io.dropwizard.lifecycle.Managed;
+
 import javax.servlet.DispatcherType;
 
 import java.util.EnumSet;
@@ -43,7 +46,7 @@ public final class DropwizardSaTokenApplication extends Application<AuthConfigur
     /**
      * 处理当前示例应用登录状态的原生认证组件。
      */
-    private NativeAuth auth;
+    private SaTokenSession auth;
 
     /**
      * 使用共享 MySQL 商品交易服务。
@@ -89,14 +92,14 @@ public final class DropwizardSaTokenApplication extends Application<AuthConfigur
 
                     @Override
                     public void start() {
-                        auth = new NativeAuth();
+                        auth = new SaTokenSession();
                         try {
                             if (configuration.getDdd4jWeb().isIdempotencyEnabled()) {
                                 ownedCache = CacheKit.buildLocalIfAbsent(cacheName, 300);
                             }
                         } catch (RuntimeException | Error failure) {
                             // 原生认证已启动，缓存启动失败时应释放认证资源并保留最初的异常。
-                            try (NativeAuth owner = auth) {
+                            try (SaTokenSession owner = auth) {
                                 auth = null;
                                 throw failure;
                             }
@@ -106,7 +109,7 @@ public final class DropwizardSaTokenApplication extends Application<AuthConfigur
                     @Override
                     public void stop() {
                         // 即使释放缓存失败，也要关闭本次启动注册的认证组件。
-                        try (NativeAuth owner = auth) {
+                        try (SaTokenSession owner = auth) {
                             auth = null;
                             CacheKit.unregisterLocalIfOwned(cacheName, ownedCache);
                             ownedCache = null;

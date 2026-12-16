@@ -1,21 +1,28 @@
 package io.ddd4j.sample.javalin.shiro;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import io.ddd4j.core.subject.SubjectDataProvider;
+import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.context.GuiceContext;
 import io.ddd4j.kit.lang.StrKit;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import io.ddd4j.sample.order.client.command.TradeOrderItemCmd;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.AuthSampleDriver;
-import io.ddd4j.sample.order.testkit.SampleContractAssertions;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.sample.client.command.TradeOrderItemCmd;
+import io.ddd4j.sample.testkit.AuthSampleDriver;
+import io.ddd4j.sample.testkit.SampleContractAssertions;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
+import io.ddd4j.sample.testkit.http.HttpClient;
+import io.ddd4j.sample.testkit.http.HttpRequest;
+import io.ddd4j.sample.testkit.http.HttpResponse;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
@@ -29,11 +36,12 @@ import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URI;
-import io.ddd4j.sample.order.testkit.http.HttpClient;
-import io.ddd4j.sample.order.testkit.http.HttpRequest;
-import io.ddd4j.sample.order.testkit.http.HttpResponse;
 import java.time.Duration;
 import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -79,7 +87,7 @@ class NativeAuthHttpTest {
      * @return 当前测试使用的结果，取自 <code>api</code>
      */
     static CatalogEndpoints catalog(MySQLContainer<?> database) {
-        io.ddd4j.sample.order.adapter.http.CatalogApi api = CatalogRuntime.start(new UnpooledDataSource(database.getDriverClassName(),
+        CatalogApi api = CatalogRuntime.start(new UnpooledDataSource(database.getDriverClassName(),
                 database.getJdbcUrl(), database.getUsername(), database.getPassword()));
         int status = api.createGoods(TENANT, "BOOK", "{\"spuName\":\"Book\",\"skuCode\":\"SKU-1\",\"skuName\":\"Edition\",\"shopId\":7,\"salePriceCent\":500}\n").getStatus();
         assertTrue(status == 201 || status == 409);
@@ -111,12 +119,12 @@ class NativeAuthHttpTest {
     }
 
     /**
-     * 执行 <code>start</code>，调用 <code>JavalinShiroApplication.start</code>。
+     * 通过 <code>JavalinShiroApplication.start()</code> 取得当前测试需要的结果。
      *
-     * @param port 传入此操作的 <code>int</code> 类型 <code>port</code>
-     * @param observer 传入此操作的 <code>java.util.function.Consumer&lt;Optional&lt;String&gt;&gt;</code> 类型 <code>observer</code>
-     * @param configure 传入此操作的 <code>java.util.function.Consumer&lt;io.javalin.Javalin&gt;</code> 类型 <code>configure</code>
-     * @return 返回表达式 <code>JavalinShiroApplication.start(port, observer, configure, catalog(MYSQL))</code>
+     * @param port      测试服务监听的本地端口
+     * @param observer  接收测试状态或清理结果的观察回调
+     * @param configure 传给 <code>JavalinShiroApplication.start()</code> 的 <code>java.util.function.Consumer&lt;io.javalin.config.JavalinConfig&gt;</code> 输入
+     * @return 当前测试使用的结果，取自 <code>JavalinShiroApplication.start(port, observer, configure, catalog(MYSQL))</code>
      */
     private static JavalinShiroApplication.Application start(int port,
                                                              java.util.function.Consumer<Optional<String>> observer,
@@ -182,7 +190,7 @@ class NativeAuthHttpTest {
         try (JavalinShiroApplication.Application application = start(0)) {
             String base = "http://127.0.0.1:" + application.app().port();
             Driver http = new Driver(base, ImmutableMap.of());
-            java.util.Map<java.lang.String, java.lang.String> credentials = ImmutableMap.of("loginId", "zhangsan", "password", "pass123");
+            Map<String, String> credentials = ImmutableMap.of("loginId", "zhangsan", "password", "pass123");
             String writer = http.request("POST", "/auth/login", credentials, ImmutableMap.of()).path("token").asText();
             assertTrue(StrKit.hasText(writer), "native authentication returns a real token");
             Map<String, String> headers = ImmutableMap.of("ddd4j-token", writer);
@@ -230,7 +238,7 @@ class NativeAuthHttpTest {
         try (io.ddd4j.sample.javalin.shiro.JavalinShiroApplication.Application application = start(0, completed::add)) {
             Driver http = new Driver("http://127.0.0.1:" + application.app().port(), ImmutableMap.of());
             String token = http.request("POST", "/auth/login", ImmutableMap.of("loginId", "zhangsan", "password", "pass123"), ImmutableMap.of()).path("token").asText();
-            java.util.Map<java.lang.String, java.lang.String> headers = ImmutableMap.of("ddd4j-token", token);
+            Map<String, String> headers = ImmutableMap.of("ddd4j-token", token);
             assertEquals(Optional.empty(), completed.poll(10, TimeUnit.SECONDS)); // startup
             assertEquals(Optional.empty(), completed.poll(10, TimeUnit.SECONDS)); // login
             List<String> suffixes = ImmutableList.of("/cancel", "/cancel/");
@@ -247,7 +255,7 @@ class NativeAuthHttpTest {
                 }
             }
             String authorized = http.request("POST", "/auth/login", ImmutableMap.of("loginId", "admin", "password", "admin123"), ImmutableMap.of()).path("token").asText();
-            java.util.Map<java.lang.String, java.lang.String> allowedHeaders = ImmutableMap.of("ddd4j-token", authorized);
+            Map<String, String> allowedHeaders = ImmutableMap.of("ddd4j-token", authorized);
             assertEquals(Optional.empty(), completed.poll(10, TimeUnit.SECONDS));
             for (int index = 0; index < suffixes.size(); index++) {
                 String id = ids.get(index);
@@ -318,7 +326,7 @@ class NativeAuthHttpTest {
                         while (pendingCompletions > 0) {
                             value = completed.poll(10, TimeUnit.SECONDS);
                             assertNotNull(value, "every native request must produce its completion observation");
-                            assertTrue(!value.isPresent(), "native or framework context leaked on completed worker");
+                            assertFalse(value.isPresent(), "native or framework context leaked on completed worker");
                             pendingCompletions--;
                         }
                         return value;
@@ -331,7 +339,35 @@ class NativeAuthHttpTest {
         }
     }
 
-    /** 验证<code>paid.path("orderState").asText()</code> 等于 <code>"CONFIRMED"</code>，<code>driver.request("GET", ORDERS + id, null, ImmutableMap.of()).path("paidAmountCent").asLong()</code> 等于 <code>1000</code>，<code>anonymous.create("NOAUTH", ImmutableMap.of())</code> 抛出 <code>SecurityException.class</code>。 */
+    /**
+     * 普通登录账号能读取分页和批量商品，不能维护商品、改价或执行逻辑删除。
+     */
+    @Test
+    void readerCanQueryButCannotMutateCatalog() {
+        try (JavalinShiroApplication.Application application = start(0)) {
+            Driver http = new Driver("http://127.0.0.1:" + application.app().port(), ImmutableMap.of());
+            String token = http.request("POST", "/auth/login",
+                    ImmutableMap.of("loginId", "reader", "password", "sample-password"), ImmutableMap.of()).path("token").asText();
+            assertTrue(StrKit.hasText(token));
+            Map<String, String> headers = ImmutableMap.of("ddd4j-token", token);
+            JsonNode page = http.request("GET", "/orders/catalog/goods?name=Book", null, headers);
+            assertEquals(1, page.path("total").asInt());
+            assertEquals("BOOK", http.request("POST", GOODS + "query/batch", ImmutableList.of("BOOK"), headers)
+                    .at("/0/spuCode").asText());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("PUT", GOODS + "BOOK/skus/prices", ImmutableMap.of("prices", ImmutableMap.of("SKU-1", 10)), headers))
+                    .getMessage());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("POST", GOODS + "BOOK/skus", ImmutableMap.of(), headers)).getMessage());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("DELETE", GOODS + "BOOK", null, headers)).getMessage());
+            assertEquals("BOOK", http.request("GET", GOODS + "BOOK", null, headers).path("spuCode").asText());
+        }
+    }
+
+    /**
+     * 验证<code>paid.path("orderState").asText()</code> 等于 <code>"CONFIRMED"</code>，<code>driver.request("GET", ORDERS + id, null, Map.of()).path("paidAmountCent").asLong()</code> 等于 <code>1000</code>，<code>anonymous.create("NOAUTH", Map.of())</code> 抛出 <code>SecurityException.class</code>。
+     */
     @Test
     void originalOrderRoutesUseSharedOrderAndMutateBusiness() {
         try (io.ddd4j.sample.javalin.shiro.JavalinShiroApplication.Application application = start(0)) {
@@ -373,8 +409,8 @@ class NativeAuthHttpTest {
      */
     @Test
     void clientCancellationStillClosesNativeWorkerScope() throws Exception {
-        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
-        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
         LinkedBlockingQueue<Optional<String>> finished = new LinkedBlockingQueue<>();
         try (io.ddd4j.sample.javalin.shiro.JavalinShiroApplication.Application app = start(0, finished::add, config -> config.before(ctx -> {
             if (ctx.path().equals(ORDERS + "disconnect") && "GET".equals(ctx.method())) {
@@ -385,11 +421,11 @@ class NativeAuthHttpTest {
             String base = "http://127.0.0.1:" + app.app().port();
             Driver http = new Driver(base, ImmutableMap.of());
             String token = http.request("POST", "/auth/login", ImmutableMap.of("loginId", "zhangsan", "password", "pass123"), ImmutableMap.of()).path("token").asText();
-            assertTrue(!finished.poll(10, TimeUnit.SECONDS).isPresent()); // startup native thread
-            assertTrue(!finished.poll(10, TimeUnit.SECONDS).isPresent()); // login worker
-            HttpRequest request = HttpRequest.newBuilder(URI.create(base + ORDERS + "disconnect"))
+            assertFalse(finished.poll(10, TimeUnit.SECONDS).isPresent()); // startup native thread
+            assertFalse(finished.poll(10, TimeUnit.SECONDS).isPresent()); // login worker
+            HttpRequest request = io.ddd4j.sample.testkit.http.HttpRequest.newBuilder(java.net.URI.create(base + ORDERS + "disconnect"))
                     .header("ddd4j-token", token).GET().build();
-            java.util.concurrent.CompletableFuture<HttpResponse<java.lang.String>> future = HttpClient.newHttpClient().sendAsync(request, HttpResponse.BodyHandlers.ofString());
+            CompletableFuture<HttpResponse<String>> future = io.ddd4j.sample.testkit.http.HttpClient.newHttpClient().sendAsync(request, io.ddd4j.sample.testkit.http.HttpResponse.BodyHandlers.ofString());
             try {
                 assertTrue(entered.await(10, TimeUnit.SECONDS));
                 future.cancel(true);
@@ -398,9 +434,9 @@ class NativeAuthHttpTest {
             }
             Optional<String> observed = finished.poll(10, TimeUnit.SECONDS);
             assertNotNull(observed, "disconnect must finish the actual servlet scope");
-            assertTrue(!observed.isPresent());
+            assertFalse(observed.isPresent());
             assertEquals("zhangsan", http.request("GET", "/auth/me", null, ImmutableMap.of("ddd4j-token", token)).path("loginId").asText());
-            assertTrue(!finished.poll(10, TimeUnit.SECONDS).isPresent());
+            assertFalse(finished.poll(10, TimeUnit.SECONDS).isPresent());
         } finally {
             release.countDown();
         }
@@ -411,18 +447,18 @@ class NativeAuthHttpTest {
      */
     @Test
     void failedStartRestoresLiveApplicationAndClosingRestoresPriorSpi() {
-        io.ddd4j.core.subject.SubjectProvider previous = SubjectKit.subjectProvider;
+        SubjectProvider previous = io.ddd4j.core.util.SubjectKit.subjectProvider;
         try (io.ddd4j.sample.javalin.shiro.JavalinShiroApplication.Application live = start(0)) {
-            io.ddd4j.core.subject.SubjectProvider owner = SubjectKit.subjectProvider;
-            Injector injector = GuiceContext.getInjector();
+            SubjectProvider owner = io.ddd4j.core.util.SubjectKit.subjectProvider;
+            Injector injector = io.ddd4j.guice.context.GuiceContext.getInjector();
             assertThrows(RuntimeException.class, () -> start(live.app().port()));
-            assertSame(owner, SubjectKit.subjectProvider);
-            assertSame(injector, GuiceContext.getInjector());
+            assertSame(owner, io.ddd4j.core.util.SubjectKit.subjectProvider);
+            assertSame(injector, io.ddd4j.guice.context.GuiceContext.getInjector());
             String base = "http://127.0.0.1:" + live.app().port();
             Driver http = new Driver(base, ImmutableMap.of());
-            assertFalse(StrKit.isBlank(http.request("POST", "/auth/login", ImmutableMap.of("loginId", "zhangsan", "password", "pass123"), ImmutableMap.of()).path("token").asText()));
+            assertTrue(StrKit.hasText(http.request("POST", "/auth/login", ImmutableMap.of("loginId", "zhangsan", "password", "pass123"), ImmutableMap.of()).path("token").asText()));
         }
-        assertSame(previous, SubjectKit.subjectProvider);
+        assertSame(previous, io.ddd4j.core.util.SubjectKit.subjectProvider);
     }
 
     /**
@@ -434,9 +470,9 @@ class NativeAuthHttpTest {
     void startupFailureKeepsItsCauseWhenServerCleanupAlsoFails() throws Exception {
         Injector previousInjector = GuiceContext.isInitialized() ? GuiceContext.getInjector() : null;
         Injector caller = Guice.createInjector();
-        io.ddd4j.core.subject.SubjectProvider previousProvider = SubjectKit.subjectProvider;
-        io.ddd4j.core.subject.SubjectDataProvider previousDataProvider = SubjectKit.dataProvider;
-        io.ddd4j.core.subject.SubjectStrategy previousStrategy = SubjectKit.strategy;
+        SubjectProvider previousProvider = SubjectKit.subjectProvider;
+        SubjectDataProvider previousDataProvider = SubjectKit.dataProvider;
+        SubjectStrategy previousStrategy = SubjectKit.strategy;
         AtomicInteger startedPort = new AtomicInteger();
         AtomicInteger stops = new AtomicInteger();
         AssertionError startup = new AssertionError("serverStarted failure");
@@ -496,7 +532,7 @@ class NativeAuthHttpTest {
         try (io.ddd4j.core.context.ThreadContext.Scope original = io.ddd4j.core.context.ThreadContext.open()) {
             io.ddd4j.core.context.ThreadContext.put(new Object(), new Object());
             io.ddd4j.core.context.ThreadContext.set("caller-value", "preserved");
-            java.util.Map<java.lang.Object, java.lang.Object> expected = io.ddd4j.core.context.ThreadContext.getResources();
+            Map<Object, Object> expected = io.ddd4j.core.context.ThreadContext.getResources();
             start(0).close();
             assertEquals(expected, io.ddd4j.core.context.ThreadContext.getResources());
             assertEquals(expected, io.ddd4j.core.context.ThreadContext.getValues());
@@ -555,7 +591,7 @@ class NativeAuthHttpTest {
          * @return 当前测试使用的结果，取自 <code>result.has("data") ? result.path("data") : result</code>
          */
         JsonNode request(String method, String path, Object body, Map<String, String> headers) {
-            java.util.HashMap<java.lang.String, java.lang.String> actualHeaders = new java.util.HashMap<>(credentials);
+            HashMap<String, String> actualHeaders = new java.util.HashMap<>(credentials);
             actualHeaders.putAll(headers);
             try {
                 SampleHttpTransport.Response response = SampleHttpTransport.request(base + path, method, actualHeaders,

@@ -14,7 +14,7 @@
  */
 package io.ddd4j.sample.quarkus.satoken;
 
-import io.ddd4j.sample.quarkus.satoken.rbac.RbacConfig;
+import io.ddd4j.sample.quarkus.satoken.start.config.RbacLifecycle;
 import io.quarkus.test.junit.QuarkusTest;
 import javax.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,7 +48,7 @@ class RbacResourceTest {
      * 用于控制示例账号与角色数据的配置对象。
      */
     @Inject
-    RbacConfig rbacConfig;
+    RbacLifecycle rbacConfig;
 
     /**
      * 通过 <code>given()</code> 取得当前测试需要的结果。

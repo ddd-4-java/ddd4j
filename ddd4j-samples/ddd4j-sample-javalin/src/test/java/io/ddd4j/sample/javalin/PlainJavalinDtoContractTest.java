@@ -1,7 +1,7 @@
 package io.ddd4j.sample.javalin;
 
-import io.ddd4j.sample.javalin.goods.web.GoodsController.CreateGoodsRequest;
-import io.ddd4j.sample.javalin.goods.web.GoodsController.UpdateGoodsRequest;
+import io.ddd4j.sample.javalin.adapter.web.controller.GoodsController.CreateGoodsRequest;
+import io.ddd4j.sample.javalin.adapter.web.controller.GoodsController.UpdateGoodsRequest;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Modifier;

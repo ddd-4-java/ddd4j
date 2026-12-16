@@ -1,5 +1,6 @@
 package io.ddd4j.sample.quarkus.goods.web;
 
+import io.ddd4j.sample.quarkus.adapter.web.resource.GoodsResource;
 import javax.enterprise.context.ApplicationScoped;
 import org.junit.jupiter.api.Test;
 

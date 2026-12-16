@@ -35,13 +35,18 @@
 
     <dependencies>
         <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-sample-infrastructure-mybatis</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
         <dependency><groupId>org.testcontainers</groupId><artifactId>mysql</artifactId><scope>test</scope></dependency>
         <dependency><groupId>org.testcontainers</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
-<dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-sample-order-start</artifactId><version>${revision}</version></dependency>
+<dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-sample-bootstrap</artifactId><version>${revision}</version></dependency>
 <dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-web-dropwizard</artifactId><version>${revision}</version></dependency>
 
         <dependency>
@@ -52,7 +57,7 @@
         <!-- ======== 领域 + 核心 ======== -->
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-domain</artifactId>
+            <artifactId>ddd4j-sample-domain</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
@@ -83,7 +88,7 @@
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-testkit</artifactId>
+            <artifactId>ddd4j-sample-testkit</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>

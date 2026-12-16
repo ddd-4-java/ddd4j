@@ -3,7 +3,7 @@
 ## 从订单示例追到 COLA 规则
 
 COLA
-示例把应用命令执行、查询和基础设施适配分开。这个工件检查目录和字节码中的边界，给采用这种架构的工程一个可复用的判定方法。[CatalogArchitectureTest](../../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java)
+示例把应用命令执行、查询和基础设施适配分开。这个工件检查目录和字节码中的边界，给采用这种架构的工程一个可复用的判定方法。[CatalogArchitectureTest](../../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogArchitectureTest.java)
 是仓库内的消费入口，可以从实际导入的交易应用类理解规则应该命中谁。
 
 [ColaArchitectureChecker.check](src/main/java/io/ddd4j/ddd/cola/checker/ColaArchitectureChecker.java) 先检查基础包和必需目录，
@@ -29,7 +29,7 @@ COLA 应用采用自己的分层命名。先按当前样例的包路径验证命
 | 要核对的行为                       | 对应用例                                                                                                                                                                                                                                                                                             |
 |------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 目录诊断输出包含准确层级且无尾换行 | [ColaArchitectureStructureContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-ddd-rules/ddd4j-ddd-rules-cola/src/test/java/io/ddd4j/ddd/cola/ColaArchitectureStructureContractTest.java) · `expectedStructureHasExactTextWithoutTrailingLineBreak` |
-| 拒绝其他租户的聚合子项             | [CatalogArchitectureTest](../../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java) · `aggregatesRejectChildrenFromAnotherTenant`                                                                                                               |
+| 拒绝其他租户的聚合子项             | [CatalogArchitectureTest](../../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogArchitectureTest.java) · `aggregatesRejectChildrenFromAnotherTenant`                                                                                                               |
 
 ## 回归
 
@@ -42,9 +42,9 @@ COLA 应用采用自己的分层命名。先按当前样例的包路径验证命
 ./mvnw -pl ddd4j-ddd-rules/ddd4j-ddd-rules-cola -am verify
 ```
 
-共享示例的工件边界由 [CatalogArchitectureTest.java](../../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogArchitectureTest.java)
+共享示例的工件边界由 [CatalogArchitectureTest.java](../../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogArchitectureTest.java)
 执行。
 
 ```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-order-start -am verify
+./mvnw -pl ddd4j-samples/ddd4j-sample-bootstrap -am verify
 ```
