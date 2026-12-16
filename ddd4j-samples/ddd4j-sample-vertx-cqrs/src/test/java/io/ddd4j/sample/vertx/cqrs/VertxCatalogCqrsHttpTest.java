@@ -1,10 +1,10 @@
 package io.ddd4j.sample.vertx.cqrs;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
 import io.ddd4j.vertx.event.VertxDomainEventPublisher;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -104,12 +104,10 @@ class VertxCatalogCqrsHttpTest {
     /**
      * 通过 <code>VertxCqrsApplication.startCatalog()</code> 取得当前测试需要的结果。
      *
-     * @return 当前测试使用的结果，取自 <code>VertxCqrsApplication.startCatalog(0, (publisher)-&gt;CatalogRuntime.start(source, publisher))</code>
+     * @return 当前测试使用的结果，取自 <code>VertxCqrsApplication.startCatalog(0, (publisher)-&gt;ReactiveCatalogRuntime.start(R2dbcTradeSession.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()), publisher))</code>
      */
     private VertxCqrsApplication.CatalogServer start() {
-        var source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
-                MYSQL.getUsername(), MYSQL.getPassword());
-        return VertxCqrsApplication.startCatalog(0, publisher -> CatalogRuntime.start(source, publisher));
+        return VertxCqrsApplication.startCatalog(0, publisher -> ReactiveCatalogRuntime.start(R2dbcTradeSession.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()), publisher));
     }
 
     /**

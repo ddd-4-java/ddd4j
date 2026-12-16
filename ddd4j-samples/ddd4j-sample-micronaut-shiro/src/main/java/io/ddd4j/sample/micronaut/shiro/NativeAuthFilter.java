@@ -79,11 +79,12 @@ public final class NativeAuthFilter {
                 if (!subject.isAuthenticated()) {
                     return HttpResponse.unauthorized();
                 }
-                boolean cancellation = routeMatch
-                        .flatMap(route -> route.getAnnotationMetadata().stringValue(Post.class))
-                        .filter("/orders/{orderNo}/cancel"::equals).isPresent();
-                String permission = cancellation ? "order:cancel" : request.getPath().startsWith("/orders") && request.getMethodName().equals("POST")
-                        && !request.getPath().equals("/orders/query") ? "order:write" : "order:read";
+                String postRoute = routeMatch.flatMap(route -> route.getAnnotationMetadata().stringValue(Post.class))
+                        .orElse("");
+                boolean read = "GET".equals(request.getMethodName()) || "/goods/query/batch".equals(postRoute)
+                        || "/orders/query".equals(request.getPath()) || "/logout".equals(postRoute);
+                String permission = "/orders/{orderNo}/cancel".equals(postRoute) ? "order:cancel"
+                        : read ? "order:read" : "order:write";
                 if (!subject.isPermitted(permission)) {
                     return HttpResponse.status(io.micronaut.http.HttpStatus.FORBIDDEN);
                 }

@@ -1,48 +1,68 @@
 # ddd4j-sample-quarkus-cqrs
 
-## Arc 装配在哪里把命令和查询接到同一份交易数据
+**在 Quarkus 中追踪一笔支付，先找 Arc 注入的总线和同一份
+API。** [QuarkusCqrsApplication](src/main/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCqrsApplication.java)
+启动容器，[CatalogTradeResource](src/main/java/io/ddd4j/sample/quarkus/cqrs/adapter/web/resource/CatalogTradeResource.java)
+用 `@Startup` 和 `@Singleton`
+固定交易入口，继承 [CatalogCqrsResource](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/jaxrs/CatalogCqrsResource.java)
+，挂载于 `/orders/catalog`。
 
-[CatalogCommandExecutor](src/main/java/io/ddd4j/sample/quarkus/cqrs/CatalogCommandExecutor.java) 用注入的连接参数和发布器建立交易
-API，并向总线暴露它能执行的命令。[CatalogTradeResource](src/main/java/io/ddd4j/sample/quarkus/cqrs/CatalogTradeResource.java)
-取同一 `executor.api()`
-及注入的命令总线创建 [CatalogCqrs](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java)
-，继承共享 JAX-RS CQRS 路由。新增命令首先要能被容器中的执行器识别。
+## 建立调用关系
 
-写命令产生订单状态。快照查询和手动重建通过资源持有的 CQRS 实例工作。运行时的 CDI
-启动与这条样例的视图重建入口各有触发条件。定位写成读空时，应核实租户、重建端点和快照，不能直接据此判断启动失败。
+[CatalogCommandExecutor](src/main/java/io/ddd4j/sample/quarkus/cqrs/start/command/CatalogCommandExecutor.java) 取得
+`catalog.jdbc.url`、`catalog.db.user`、`catalog.db.password` 与 CDI 领域发布器。构造时创建同步 API，`supportedCommands` 与
+`execute`
+委托同一个共享执行器。[QuarkusCommandBus](../../ddd4j-runtime/ddd4j-runtime-quarkus/src/main/java/io/ddd4j/quarkus/command/QuarkusCommandBus.java)
+收集执行器并建立委派总线。[CatalogConfiguration](src/main/java/io/ddd4j/sample/quarkus/cqrs/start/config/CatalogConfiguration.java)
+的生产方法用 `executor.api()` 与注入的 `CommandBus`
+创建 [CatalogCqrs](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogCqrs.java)。
 
-命令经容器注入的 `CommandBus` 派发。新订单第一次 GET 返回 404。调用 `POST /orders/catalog/projections/orders/{orderNo}`
-后读取快照。支付提交后，旧投影仍显示上次状态，显式重建才反映已支付。用同一库重启，再重建一次，比较租户、金额与明细。
+```mermaid
+flowchart TD
+    A["JAX-RS 支付方法"] --> B["QuarkusCommandBus"] --> C["CDI CatalogCommandExecutor"] --> D["Panache 事务与订单锁"] --> E["CDI 观察支付事件"]
+    F["POST projections/orders/{code}"] --> G["读取已提交订单"] --> H["资源持有的快照"]
+    I["GET orders/{code}"] --> H
+```
 
-## 按改动定位源码
+## 部署到测试库前核对
 
-| 源码入口                                                                                         | 维护时关注的行为                                                               |
-|--------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
-| [CatalogTradeResource](src/main/java/io/ddd4j/sample/quarkus/cqrs/CatalogTradeResource.java)     | 从 JAX-RS 根路径和继承的共享 CQRS 资源进入，核对资源取得的命令总线与交易 API。 |
-| [CatalogCommandExecutor](src/main/java/io/ddd4j/sample/quarkus/cqrs/CatalogCommandExecutor.java) | CDI 执行器接收支持的命令并交给共享实现。排查未分派先记录命令的实际类型。       |
-| [QuarkusCqrsApplication](src/main/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCqrsApplication.java) | 启动问题先从 Quarkus 示例入口和容器装配定位。路由已可达再查写入与投影位置。    |
+| 条件             | 核实位置                                                                                                                                                                                                                                                                                                                |
+|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 同一个库         | [application.properties](src/main/resources/application.properties) 中 Agroal 与初始化参数都取相同连接。默认端口 8080，测试端口动态分配                                                                                                                                                                                 |
+| 实体与行仓储可见 | [PanacheTradeSession](../ddd4j-sample-infrastructure-panache/src/main/java/io/ddd4j/sample/infrastructure/panache/PanacheTradeSession.java) 从 Arc 取增强后的行仓储，JTA 用新事务绑定商品和订单。测试通过 [CatalogDatabaseResource](src/test/java/io/ddd4j/sample/quarkus/cqrs/CatalogDatabaseResource.java) 提供 MySQL |
+| 幂等缓存归属     | `CatalogConfiguration` 的 `@PostConstruct` 调用 `buildLocalIfAbsent`，有效期 300 秒。`@PreDestroy` 用 `unregisterLocalIfOwned` 释放自己持有的缓存                                                                                                                                                                       |
 
-## 排查顺序
+## 把事件和读侧分开观察
 
-新订单可写但不可读时，单独保留显式重建操作的响应和重建后的第一次读取。
+在同一 `X-Tenant-Id` 下建单，GET 尚未投影的订单会得到 404。支付带 `Idempotency-Key`，对 2500 分订单重复确认后，`PaidEvents`
+只应留下一条同租户事件。再显式 POST 投影并检查成交分值和明细。切换租户查同号应不可见。
 
-## 已有行为用例
+若总线实例的类型不对，先修正 CDI 发现。若提交失败，检查 JTA、门店报价和数据库。若观察器已有结果而读侧没有，检查重建的资源实例和键。不要让
+CDI 观察器自动改写本样例的快照。
 
-| 要核对的行为                             | 对应用例                                                                                                                                                                        |
+## 在本模块验证
+
+[QuarkusCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java)
+将总线类型、支付事件数和投影结果放在同一次真实容器验收中。支付缓存与订单快照使用不同对象，不能通过清缓存修复重建失败。
+
+| 观察结果                                 | 代码中的断言                                                                                                                                                                    |
 |------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 原生分派、CDI 事件与四表事务及快照的衔接 | [QuarkusCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java) · `nativeCommandBusAndCdiEventJoinFourTableTransactionAndSnapshotView` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Quarkus 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。运行打包生成的应用，保留整个
+`quarkus-app` 目录。
+
+```sh
+module=ddd4j-samples/ddd4j-sample-quarkus-cqrs
+./mvnw -pl "$module" -am verify
+java -jar "$module/target/quarkus-app/quarkus-run.jar"
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL`
+使用实际监听地址，不附加交易路由。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode cqrs --check-legacy-routes
-```
-
-探针会写入测试商品和订单。模块回归见 [QuarkusCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/quarkus/cqrs/QuarkusCatalogCqrsHttpTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-quarkus-cqrs -am verify
 ```

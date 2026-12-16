@@ -16,7 +16,8 @@ package io.ddd4j.sample.vertx;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.vertx.adapter.web.route.VertxOrderRoutes;
 import io.ddd4j.vertx.Ddd4jVertxRuntime;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.vertx.core.Future;
@@ -61,7 +62,7 @@ class VertxOrderRoutesTest {
     /**
      * 当前 HTTP 框架示例测试调用的交易用例入口。
      */
-    private CatalogEndpoints api;
+    private ReactiveCatalogEndpoints api;
     /**
      * 由当前测试创建和释放的 Vert.x 运行环境。
      */

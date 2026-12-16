@@ -16,8 +16,15 @@ java -jar "$module/target/quarkus-app/quarkus-run.jar"
 
 写操作经命令总线执行。调用 `POST /orders/catalog/projections/orders/{orderNo}` 构建订单投影。
 
+本宿主通过 [CatalogCqrs](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogCqrs.java)
+运行共享商品交易。[GoodsSpu](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/model/GoodsSpu.java)
+持有规格，[GoodsSpuQuery](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/query/GoodsSpuQuery.java)
+负责条件查询。写入目录和重建订单投影都走宿主装配的持久化会话，不装配独立单规格接口。
+
 <details>
-<summary>商品交易迁移前的说明</summary>
+<summary>历史记录，旧商品模型、仓储和装配方式均已退役</summary>
+
+> 本节仅记录迁移前的目录、接口和启动流程。原独立商品聚合及其查询、仓储已移除。新项目请按上方当前入口接入同一套商品模型。
 
 > Quarkus + ddd4j **Order + Goods 双业务 / CQRS** 示例：第二轨（Order 充血模型） +
 > 第三轨（Goods Model/Query CRUD） + 命令/查询分离 + CacheKit 缓存读侧 +
@@ -170,7 +177,7 @@ ddd4j-sample-quarkus-cqrs/
 | GET  | `/api/orders/query/buyer/{buyerId}/count` | 买家订单数         |
 | GET  | `/api/orders/query/detail/{id}`           | 缓存读侧详情       |
 
-### 4.3 商品写入
+### 4.3 原商品写入（已退役）
 
 | 方法   | 路径                                | 说明         |
 |--------|-------------------------------------|--------------|
@@ -179,7 +186,7 @@ ddd4j-sample-quarkus-cqrs/
 | PUT    | `/goods/{id}/status?status=ON_SALE` | 调整商品状态 |
 | DELETE | `/goods/{id}`                       | 软删除商品   |
 
-### 4.4 商品读取
+### 4.4 原商品读取（已退役）
 
 | 方法 | 路径                          | 说明             |
 |------|-------------------------------|------------------|

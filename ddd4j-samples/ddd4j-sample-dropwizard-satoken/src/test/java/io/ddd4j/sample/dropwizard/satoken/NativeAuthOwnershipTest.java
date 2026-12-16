@@ -10,6 +10,7 @@ import cn.dev33.satoken.stp.StpInterface;
 import cn.hutool.core.util.ReflectUtil;
 import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.sample.bootstrap.auth.SaTokenSession;
 import org.junit.jupiter.api.Test;
 
 import java.util.Objects;
@@ -46,7 +47,7 @@ class NativeAuthOwnershipTest {
      */
     @Test
     void nestedWorkerScopesRestoreTheExactEnclosingRequest() {
-        NativeAuth app = new NativeAuth();
+        SaTokenSession app = new SaTokenSession();
         try (NativeScope outer = new NativeScope(null, null)) {
             Object before = SaManager.getSaTokenContext().getModelBox();
             try (NativeScope inner = new NativeScope(null, null)) {
@@ -79,7 +80,7 @@ class NativeAuthOwnershipTest {
         var context = field("saTokenContext");
         var dao = field("saTokenDao");
         var data = SubjectKit.dataProvider;
-        var auth = new NativeAuth();
+        var auth = new SaTokenSession();
         auth.close();
         assertSame(config, SaManager.config);
         assertSame(permissions, field("stpInterface"));
@@ -95,7 +96,7 @@ class NativeAuthOwnershipTest {
     void preservesReplacementOwner() {
         var originalConfig = SaManager.config;
         var originalData = SubjectKit.dataProvider;
-        var auth = new NativeAuth();
+        var auth = new SaTokenSession();
         var replacement = new cn.dev33.satoken.config.SaTokenConfig().setIsPrint(false);
         SaManager.setConfig(replacement);
         SaManager.setStpInterface(null);
@@ -123,7 +124,7 @@ class NativeAuthOwnershipTest {
         ReflectUtil.setFieldValue(SaManager.class, ReflectUtil.getField(SaManager.class, "saTokenDao"), caller);
         caller.set("caller-session", "kept", SaTokenDao.NEVER_EXPIRE);
         try {
-            NativeAuth auth = new NativeAuth();
+            SaTokenSession auth = new SaTokenSession();
             try {
                 assertSame(caller, currentDao());
                 assertEquals("kept", caller.get("caller-session"));
@@ -161,7 +162,7 @@ class NativeAuthOwnershipTest {
         };
         SaTokenEventCenter.registerListener(listener);
         try {
-            assertSame(failure, assertThrows(IllegalStateException.class, NativeAuth::new));
+            assertSame(failure, assertThrows(IllegalStateException.class, SaTokenSession::new));
             assertNull(currentDao());
             assertSame(config, SaManager.config);
             assertSame(context, field("saTokenContext"));
@@ -186,7 +187,7 @@ class NativeAuthOwnershipTest {
         SaTokenConfig config = SaManager.config;
         StpInterface permissions = currentPermissions();
         SubjectDataProvider provider = SubjectKit.dataProvider;
-        NativeAuth auth = new NativeAuth();
+        SaTokenSession auth = new SaTokenSession();
         IllegalStateException failure = new IllegalStateException("native permission restoration failed");
         SaTokenListenerForSimple listener = new SaTokenListenerForSimple() {
             @Override

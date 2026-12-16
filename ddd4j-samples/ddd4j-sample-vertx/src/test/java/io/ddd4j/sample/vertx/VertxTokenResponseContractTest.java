@@ -5,7 +5,7 @@
  */
 package io.ddd4j.sample.vertx;
 
-import io.ddd4j.sample.vertx.VertxOrderRoutes.TokenResponse;
+import io.ddd4j.sample.vertx.adapter.web.route.VertxOrderRoutes.TokenResponse;
 import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonObject;
 import org.junit.jupiter.api.Test;

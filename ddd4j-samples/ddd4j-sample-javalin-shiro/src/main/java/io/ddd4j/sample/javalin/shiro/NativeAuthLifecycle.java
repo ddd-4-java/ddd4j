@@ -10,6 +10,7 @@ import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.Ddd4jGuiceRuntime;
 import io.ddd4j.guice.context.GuiceContext;
 import io.ddd4j.kit.lang.StrKit;
+import io.ddd4j.sample.adapter.http.javalin.JavalinCatalogRoutes;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import jakarta.servlet.*;
@@ -204,7 +205,7 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     void authorizeMatchedOrder(Context ctx) throws IOException {
         var endpoint = ctx.endpoints().matchedHttpEndpoint();
         if (Objects.nonNull(endpoint) && endpoint.path.startsWith("/orders")) {
-            if (endpoint.path.startsWith("/orders/catalog/") && "GET".equals(ctx.method().name())) {
+            if (JavalinCatalogRoutes.isRead("/orders/catalog", endpoint.path, ctx.method().name())) {
                 return;
             }
             String permission = "/orders/catalog/orders/{orderNo}/cancel".equals(endpoint.path) ? "order:cancel" : "order:pay";

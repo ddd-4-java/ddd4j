@@ -17,7 +17,7 @@ package io.ddd4j.sample.javalin.shiro;
 import io.ddd4j.auth.shiro.subject.ShiroSubject;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.UsernamePasswordToken;
 import org.apache.shiro.subject.Subject;
@@ -78,14 +78,14 @@ public class WorkingShiroSubject extends ShiroSubject {
     public String login(AuthRequest request) {
         Subject subject = SecurityUtils.getSubject();
         String loginId = String.valueOf(request.getLoginId());
-        String password = userRepository.findByLoginId(loginId)
-                .map(u -> u.password())
+        String password = userRepository.findById(loginId)
+                .map(u -> u.credential())
                 .orElse("");
         UsernamePasswordToken token = new UsernamePasswordToken(loginId, password);
         subject.login(token);
         // 把 RBAC User 和 AuthPrincipal 都存到 session
         if (Objects.nonNull(subject.getSession())) {
-            userRepository.findByLoginId(loginId)
+            userRepository.findById(loginId)
                     .ifPresent(u -> subject.getSession().setAttribute("user", u));
             if (Objects.nonNull(request.getPrincipal())) {
                 subject.getSession().setAttribute(SESSION_ATTR_PRINCIPAL, request.getPrincipal());

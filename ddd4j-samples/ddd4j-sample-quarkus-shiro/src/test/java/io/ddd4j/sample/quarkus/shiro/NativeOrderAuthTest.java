@@ -1,10 +1,10 @@
 package io.ddd4j.sample.quarkus.shiro;
 
-import io.ddd4j.sample.order.adapter.http.CatalogApi;
-import io.ddd4j.sample.order.testkit.AuthSampleDriver;
-import io.ddd4j.sample.order.testkit.SampleContractAssertions;
-import io.ddd4j.sample.quarkus.shiro.rbac.InMemoryRoleRepository;
-import io.ddd4j.sample.quarkus.shiro.rbac.RbacConfig;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.quarkus.shiro.start.config.RbacLifecycle;
+import io.ddd4j.sample.testkit.AuthSampleDriver;
+import io.ddd4j.sample.testkit.SampleContractAssertions;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.annotation.Priority;
@@ -56,7 +56,7 @@ class NativeOrderAuthTest {
      * 当前示例用来解析角色编辑和权限分配的配置。
      */
     @Inject
-    RbacConfig rbac;
+    RbacLifecycle rbac;
     /**
      * 保存示例角色定义的内存仓储。
      */
@@ -105,6 +105,31 @@ class NativeOrderAuthTest {
     void anonymousOrderWriteMustBeRejected() {
         given().contentType("application/json").body(ORDER).post(ORDERS + "anonymous").then().statusCode(401);
         assertEquals(Optional.empty(), completed());
+    }
+
+    /**
+     * 同一管理员令牌跨请求修改资料，验证消息反序列化和实时撤权。
+     */
+    @Test
+    void profileUpdatesPreserveDisabledStatusAndRoleRevocationTakesEffectOnNextRequest() {
+        rbac.reset();
+        String admin = new Driver().login("admin", "123456");
+        String authorization = "Bearer " + admin;
+        try {
+            given().header("Authorization", authorization).contentType("application/json")
+                    .body(Map.of("displayName", "修改姓名")).put("/admin/users/u-disabled")
+                    .then().statusCode(200).body("data.disabled", equalTo(true))
+                    .body("data.displayName", equalTo("修改姓名")).body("data.roleCodes[0]", equalTo("user"));
+            given().header("Authorization", authorization).contentType("application/json")
+                    .body(Map.of("description", "调整说明")).put("/admin/roles/user")
+                    .then().statusCode(200).body("data.permissionCodes[0]", equalTo("user:list"));
+            given().header("Authorization", authorization).delete("/admin/users/u-admin/roles/admin")
+                    .then().statusCode(200);
+            given().header("Authorization", authorization).contentType("application/json")
+                    .body(Map.of("disabled", false)).put("/admin/users/u-disabled").then().statusCode(403);
+        } finally {
+            rbac.reset();
+        }
     }
 
     /**

@@ -6,12 +6,12 @@ package io.ddd4j.sample.vertx;
 
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import io.vertx.core.Future;
 import io.vertx.core.json.JsonObject;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -56,14 +56,13 @@ class VertxBasicMainTest {
             """;
 
     /**
-     * 通过 <code>CatalogRuntime.start()</code> 取得当前测试需要的结果。
+     * 为隔离的测试数据库装配响应式 HTTP 入口。
      *
-     * @param db 传给 <code>CatalogRuntime.start()</code> 的 <code>MySQLContainer&lt;?&gt;</code> 输入
-     * @return 当前测试使用的结果，取自 <code>CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(), db.getJdbcUrl(), db.getUsername(), db.getPassword()))</code>
+     * @param db 当前测试的 MySQL 容器
+     * @return 使用容器连接配置的交易适配器
      */
-    static CatalogEndpoints catalog(MySQLContainer<?> db) {
-        return CatalogRuntime.start(new UnpooledDataSource(db.getDriverClassName(),
-                db.getJdbcUrl(), db.getUsername(), db.getPassword()));
+    static ReactiveCatalogEndpoints catalog(MySQLContainer<?> db) {
+        return ReactiveCatalogRuntime.start(R2dbcTradeSession.open(db.getJdbcUrl(), db.getUsername(), db.getPassword()));
     }
 
     /**
@@ -132,6 +131,14 @@ class VertxBasicMainTest {
             assertThat(read.statusCode()).withFailMessage(read.body()).isEqualTo(200);
             assertThat(data(read).getLong("grossAmountCent")).isEqualTo(1000);
             assertThat(data(read).getString("orderState")).isEqualTo("CONFIRMED");
+            assertThat(request(app, "PUT", "/api/goods/BOOK/skus/prices", "{\"prices\":{\"S1\":600}}")
+                    .statusCode()).isEqualTo(200);
+            assertThat(data(request(app, "GET", "/api/goods?name=Book&page=1&size=5", null))
+                    .getLong("total")).isEqualTo(1);
+            assertThat(data(request(app, "GET", "/api/orders?state=CONFIRMED", null))
+                    .getJsonArray("records").getJsonObject(0).getLong("grossAmountCent")).isEqualTo(1000);
+            assertThat(data(request(app, "POST", "/api/orders/BASIC-2", ORDER))
+                    .getLong("grossAmountCent")).isEqualTo(1200);
         } finally {
             await(app.close());
         }
@@ -159,21 +166,22 @@ class VertxBasicMainTest {
     }
 
     /**
-     * 验证<code>api.createGoods("drain", "BOOK", GOODS).getStatus()</code> 等于 <code>201</code>，<code>release.await(10, TimeUnit.SECONDS)</code>为真，<code>api.order("drain", "CLOSE-HELD").getStatus()</code> 等于 <code>200</code>。
+     * 断开连接后保留已接收的交易，直到响应式写入完成才关闭应用。
      *
      * @throws Exception 准备或读取夹具文件、反射访问被测成员、等待并发操作时失败
      */
     @Test
     void closeWaitsForAdmittedBusinessAfterTheClientResets() throws Exception {
         CountDownLatch entered = new CountDownLatch(1);
-        CountDownLatch release = new CountDownLatch(1);
-        CatalogEndpoints api = catalog(MYSQL);
-        assertThat(api.createGoods("drain", "BOOK", GOODS).getStatus()).isEqualTo(201);
-        CatalogEndpoints held = (CatalogEndpoints) Proxy.newProxyInstance(CatalogEndpoints.class.getClassLoader(),
-                new Class<?>[]{CatalogEndpoints.class}, (proxy, method, arguments) -> {
+        CompletableFuture<Void> release = new CompletableFuture<>();
+        ReactiveCatalogEndpoints api = catalog(MYSQL);
+        assertThat(api.createGoods("drain", "BOOK", GOODS).block(java.time.Duration.ofSeconds(10)).getStatus()).isEqualTo(201);
+        ReactiveCatalogEndpoints held = (ReactiveCatalogEndpoints) Proxy.newProxyInstance(ReactiveCatalogEndpoints.class.getClassLoader(),
+                new Class<?>[]{ReactiveCatalogEndpoints.class}, (proxy, method, arguments) -> {
                     if ("placeOrder".equals(method.getName())) {
                         entered.countDown();
-                        assertTrue(release.await(10, TimeUnit.SECONDS));
+                        return reactor.core.publisher.Mono.fromFuture(release)
+                                .then(api.placeOrder((String) arguments[0], (String) arguments[1], (String) arguments[2]));
                     }
                     return method.invoke(api, arguments);
                 });
@@ -190,12 +198,12 @@ class VertxBasicMainTest {
             }
             CompletableFuture<Void> closing = app.close().toCompletionStage().toCompletableFuture();
             assertThrows(TimeoutException.class, () -> closing.get(300, TimeUnit.MILLISECONDS));
-            assertThat(api.order("drain", "CLOSE-HELD").getStatus()).isEqualTo(404);
-            release.countDown();
+            assertThat(api.order("drain", "CLOSE-HELD").block(java.time.Duration.ofSeconds(10)).getStatus()).isEqualTo(404);
+            release.complete(null);
             closing.get(10, TimeUnit.SECONDS);
-            assertThat(api.order("drain", "CLOSE-HELD").getStatus()).isEqualTo(200);
+            assertThat(api.order("drain", "CLOSE-HELD").block(java.time.Duration.ofSeconds(10)).getStatus()).isEqualTo(200);
         } finally {
-            release.countDown();
+            release.complete(null);
             await(app.close());
         }
     }

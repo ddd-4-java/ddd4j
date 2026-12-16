@@ -1,6 +1,7 @@
 package io.ddd4j.sample.javalin.satoken.goods.web.dto;
 
 import io.ddd4j.kit.lang.JsonKit;
+import io.ddd4j.sample.adapter.http.goods.CreateGoodsRequest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

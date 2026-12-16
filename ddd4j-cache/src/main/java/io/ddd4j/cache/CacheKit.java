@@ -173,7 +173,20 @@ public final class CacheKit {
      * @return 本次新注册的实例；借用已有缓存时返回 null
      */
     public Cache<String, Object> buildLocalIfAbsent(String biz, long expiredSeconds) {
+        return buildLocalIfAbsent(biz, expiredSeconds, defaultType);
+    }
+
+    /**
+     * 指定缺省本地缓存的实现类型，保留已注册的同名缓存和全局默认类型。
+     *
+     * @param biz 业务标识
+     * @param expiredSeconds 写后过期时间（秒）
+     * @param type 本次创建所需的缓存实现
+     * @return 本次新注册的实例，借用已有缓存时返回 null
+     */
+    public Cache<String, Object> buildLocalIfAbsent(String biz, long expiredSeconds, LocalCacheType type) {
         Objects.requireNonNull(biz, "业务标识不能为空");
+        Objects.requireNonNull(type, "缓存类型不能为空");
         AtomicReference<Cache<String, Object>> owned = new AtomicReference<>();
         caches.computeIfAbsent(biz, key -> {
             if (loadingCaches.containsKey(key)) {
@@ -181,7 +194,7 @@ public final class CacheKit {
             }
             CacheConfig config = CacheConfig.builder(key).expireAfterWriteSeconds(expiredSeconds)
                     .cacheType(CacheType.LOCAL).build();
-            Cache<String, Object> cache = createLocalCache(defaultType, config);
+            Cache<String, Object> cache = createLocalCache(type, config);
             owned.set(cache);
             return cache;
         });

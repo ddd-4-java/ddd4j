@@ -1,10 +1,14 @@
 package io.ddd4j.sample.javalin;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.context.ThreadContext;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.sample.infrastructure.CatalogDatabase;
+import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
@@ -85,6 +89,23 @@ public class JavalinEntryContractTest {
     }
 
     /**
+     * 请求管理接口，校验成功状态后提取原始响应。
+     *
+     * @param app    当前启动的 Javalin 宿主
+     * @param method 请求方法
+     * @param path   相对于交易前缀的请求路径
+     * @param body   请求正文，查询时允许为空
+     * @return 供断言读取的 JSON 节点
+     * @throws Exception 发送 HTTP 请求或解析响应失败
+     */
+    private static JsonNode check(JavalinSample.JavalinApplication app, String method, String path, String body)
+            throws Exception {
+        SampleHttpTransport.Response response = request(app, method, path, body);
+        assertEquals(200, response.statusCode(), path + " " + response.body());
+        return new ObjectMapper().readTree(response.body());
+    }
+
+    /**
      * 验证<code>request(app, "POST", "/goods/BOOK", GOODS).statusCode()</code> 等于 <code>201</code>，<code>request(app, "POST", "/orders/BASIC", ORDER).statusCode()</code> 等于 <code>201</code>，<code>order.statusCode()</code> 等于 <code>200</code>。
      *
      * @throws Exception 处理测试数据的序列化时失败
@@ -125,4 +146,48 @@ public class JavalinEntryContractTest {
         }
     }
 
+    /**
+     * 验证商品分页、改价与订单快照均通过同一组 HTTP 路由读写真库。
+     *
+     * @throws Exception 启动宿主、请求或解析响应失败
+     */
+    @Test
+    void catalogManagementUsesNewPricesWithoutChangingOrderSnapshots() throws Exception {
+        try (JavalinSample.JavalinApplication app = JavalinSample.start(0, catalog(MYSQL), false)) {
+            String goods = "/goods/TEA";
+            String create = GOODS.replace("Book", "Tea").replace("S1", "TEA-1");
+            String order = ORDER.replace("S1", "TEA-1");
+            assertEquals(201, request(app, "POST", goods, create).statusCode());
+            assertEquals(201, request(app, "POST", "/orders/TEA-OLD", order).statusCode());
+            check(app, "PUT", goods, "{\"spuName\":\"Green Tea\"}");
+            check(app, "POST", goods + "/skus",
+                    "{\"skus\":[{\"skuCode\":\"TEA-2\",\"skuName\":\"Large\",\"salePriceCent\":2500}]}");
+            check(app, "PUT", goods + "/skus/prices", "{\"prices\":{\"TEA-1\":1800,\"TEA-2\":2400}}");
+            JsonNode page = check(app, "GET", "/goods?name=Green&page=1&size=1", null);
+            assertEquals(1, page.path("total").asInt());
+            assertEquals("TEA", page.at("/records/0/spuCode").asText());
+            assertEquals(400, request(app, "GET", "/goods?size=0", null).statusCode());
+            assertEquals(1, check(app, "POST", "/goods/query/batch", "[\"TEA\",\"UNKNOWN\"]").size());
+            assertEquals(201, request(app, "POST", "/orders/TEA-NEW", order).statusCode());
+            assertEquals(3980L, check(app, "GET", "/orders/TEA-OLD", null).path("grossAmountCent").asLong());
+            assertEquals(3600L, check(app, "GET", "/orders/TEA-NEW", null).path("grossAmountCent").asLong());
+            JsonNode orders = check(app, "GET", "/orders?state=AWAITING_PAYMENT&page=2&size=1", null);
+            assertEquals(2, orders.path("total").asInt());
+            assertEquals(1, orders.at("/records/0/items").size());
+            check(app, "DELETE", goods + "/skus/TEA-2", null);
+            check(app, "PUT", goods + "/sale", "{\"onSale\":false}");
+            check(app, "DELETE", goods, null);
+            assertEquals(404, request(app, "GET", goods, null).statusCode());
+        }
+    }
+
+    /**
+     * 以当前宿主的真实适配器执行同一组聚合仓储契约。
+     */
+    @Test
+    void verifiesAggregatePersistenceContract() {
+        try (TradeSession.Transactions transactions = CatalogDatabase.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {
+            CatalogPersistenceAssertions.verify(transactions);
+        }
+    }
 }

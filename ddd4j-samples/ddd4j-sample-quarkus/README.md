@@ -1,5 +1,8 @@
 # ddd4j-sample-quarkus
 
+Quarkus 在三条维护线均使用 [ddd4j-sample-infrastructure-panache](../ddd4j-sample-infrastructure-panache/AGENTS.md)
+。普通、CQRS、Sa-Token、Shiro 四组入口采用相同的持久化实现。
+
 ## 当前商品交易入口
 
 此模块以 普通 DDD 方式运行共享商品交易。先按[示例总览](../README.md#启动默认订单示例)配置 MySQL。以下命令从仓库根目录运行，使用实际
@@ -14,15 +17,22 @@ java -jar "$module/target/quarkus-app/quarkus-run.jar"
 业务请求携带 `X-Tenant-Id`。商品地址为 `/api/goods/{spuCode}`，订单地址为 `/api/orders/{orderNo}`。支付、取消和履约分别使用订单子路径
 `/payment`、`/cancel`、`/fulfill`。支付请求必须提供非空 `Idempotency-Key`，重试时复用原键和实付金额。
 
+通过构建属性 `sample.goods.standalone=true`
+启用独立入口。单规格商品仍用 [GoodsSpu](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/model/GoodsSpu.java)
+和 [GoodsSpuQuery](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/query/GoodsSpuQuery.java)。[GoodsApplicationService](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/goods/GoodsApplicationService.java)
+在调用范围内绑定内存仓储。HTTP 请求的库存映射到限量规格，售价按元与分精确转换。删除后可读取 `DELETED`。这些独立数据不会成为门店成交报价。
+
 <details>
-<summary>商品交易迁移前的说明</summary>
+<summary>历史记录，旧商品模型、仓储和装配方式均已退役</summary>
+
+> 本节仅记录迁移前的目录、接口和启动流程。原独立商品聚合及其查询、仓储已移除。新项目请按上方当前入口接入同一套商品模型。
 
 Quarkus 通过 JAX-RS 暴露已有共享模块的商品及订单用例。
 
 ## 默认商品交易入口
 
-默认启动原生应用时，Flyway 先迁移专用 MySQL
-库。应用随后提供商品、规格、订单及成交明细的读写示例。[商品交易的数据库配置、四个接口与验证命令](../README.md#启动默认订单示例)。
+样例通过共享 DDL 补建专用 MySQL
+库中缺少的四张表。应用随后提供商品、规格、订单及成交明细的读写示例。[商品交易的数据库配置、四个接口与验证命令](../README.md#启动默认订单示例)。
 
 ## 运行
 
@@ -94,7 +104,7 @@ curl -X POST "http://localhost:8080/api/orders/$ORDER_ID/ship"
 的演示令牌验证无凭证拒绝和授权访问。完整认证示例见 [Sa-Token](../ddd4j-sample-quarkus-satoken/README.md)
 与 [Shiro](../ddd4j-sample-quarkus-shiro/README.md)，持久化查询示例见 [CQRS](../ddd4j-sample-quarkus-cqrs/README.md)。
 
-## 原商品组件
+## 原商品组件（仅历史记录）
 
 | 方法   | 路径                                                                     | 说明                    |
 |--------|--------------------------------------------------------------------------|-------------------------|
@@ -129,7 +139,7 @@ curl "http://localhost:8080/query/goods/count?status=ON_SALE"
 curl -X DELETE "http://localhost:8080/goods/$GOODS_ID"
 ```
 
-`GoodsConfig` 在 CDI 启动阶段注册商品仓储。`GoodsQueryResource` 将 HTTP 查询参数转换为 `GoodsQuery`
+原全局注册方式已退役。独立模式下，`GoodsConfig` 提供仓储实例，`GoodsQueryResource` 将 HTTP 参数转换为 `GoodsSpuQuery`
 ，再调用应用服务分页、列表或计数。支持按编码、名称、状态和价格区间过滤。排序表达式用逗号分隔，仅支持 `id`、`createTime`、
 `updateTime`、`price`。
 
@@ -144,7 +154,7 @@ curl -X DELETE "http://localhost:8080/goods/$GOODS_ID"
 
 ## 源码入口
 
-- [共享订单应用服务](../ddd4j-sample-order-application)
+- [共享订单应用服务](../ddd4j-sample-app)
 - [Quarkus 运行时适配](../../ddd4j-runtime/ddd4j-runtime-quarkus)
 - [Quarkus Web 适配](../../ddd4j-web/ddd4j-web-quarkus)
 - [缓存组件](../../ddd4j-cache/README.md)

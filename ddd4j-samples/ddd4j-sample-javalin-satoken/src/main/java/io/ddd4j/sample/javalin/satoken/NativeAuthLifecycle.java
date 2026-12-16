@@ -22,6 +22,7 @@ import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.Ddd4jGuiceRuntime;
 import io.ddd4j.guice.context.GuiceContext;
+import io.ddd4j.sample.adapter.http.javalin.JavalinCatalogRoutes;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import jakarta.servlet.*;
@@ -239,15 +240,25 @@ final class NativeAuthLifecycle implements Filter, AutoCloseable {
     }
 
     /**
-     * 在 Javalin 确定 HTTP 路由后选择权限，保留该路由支持的尾斜杠语义。
+     * 按匹配的路由模板检查权限。管理接口要求当前会话仍持有管理员角色，订单接口按操作校验权限。
      *
      * @param ctx 包含匹配路由的 Javalin 请求上下文
      * @throws IOException 访问或写出 Servlet 响应时出错
      */
     void authorizeMatchedOrder(Context ctx) throws IOException {
         var endpoint = ctx.endpoints().matchedHttpEndpoint();
+        if (Objects.nonNull(endpoint) && endpoint.path.startsWith("/rbac/admin/")) {
+            if (!StpUtil.isLogin()) {
+                ctx.status(401).json(R.of(401, "not login"));
+                ctx.skipRemainingHandlers();
+            } else if (!StpUtil.hasRole("admin")) {
+                ctx.status(403).json(R.of(403, "administrator role required"));
+                ctx.skipRemainingHandlers();
+            }
+            return;
+        }
         if (Objects.nonNull(endpoint) && endpoint.path.startsWith("/orders")) {
-            if (endpoint.path.startsWith("/orders/catalog/") && "GET".equals(ctx.method().name())) {
+            if (JavalinCatalogRoutes.isRead("/orders/catalog", endpoint.path, ctx.method().name())) {
                 return;
             }
             String permission = "/orders/catalog/orders/{orderNo}/cancel".equals(endpoint.path) ? "order:cancel" : "order:pay";

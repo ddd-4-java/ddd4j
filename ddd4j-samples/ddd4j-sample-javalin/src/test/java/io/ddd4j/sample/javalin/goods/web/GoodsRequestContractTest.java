@@ -5,6 +5,8 @@
 package io.ddd4j.sample.javalin.goods.web;
 
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import io.ddd4j.sample.javalin.adapter.web.controller.GoodsController.CreateGoodsRequest;
+import io.ddd4j.sample.javalin.adapter.web.controller.GoodsController.UpdateGoodsRequest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -26,7 +28,7 @@ class GoodsRequestContractTest {
      */
     @Test
     void createRequestKeepsFluentAccessorsAndJsonFields() throws Exception {
-        GoodsController.CreateGoodsRequest request = new GoodsController.CreateGoodsRequest(
+        CreateGoodsRequest request = new CreateGoodsRequest(
                 "goods-1", "Notebook", new BigDecimal("12.50"), 8);
         assertEquals("goods-1", request.code());
         assertEquals("Notebook", request.name());
@@ -34,8 +36,8 @@ class GoodsRequestContractTest {
         assertEquals(Integer.valueOf(8), request.stock());
 
         JsonMapper mapper = JsonMapper.builder().build();
-        GoodsController.CreateGoodsRequest restored = mapper.readValue(
-                mapper.writeValueAsString(request), GoodsController.CreateGoodsRequest.class);
+        CreateGoodsRequest restored = mapper.readValue(
+                mapper.writeValueAsString(request), CreateGoodsRequest.class);
         assertEquals(request.code(), restored.code());
         assertEquals(request.name(), restored.name());
         assertEquals(request.price(), restored.price());
@@ -49,14 +51,14 @@ class GoodsRequestContractTest {
      */
     @Test
     void updateRequestKeepsFluentAccessorsAndJsonFields() throws Exception {
-        GoodsController.UpdateGoodsRequest request = new GoodsController.UpdateGoodsRequest(
+        UpdateGoodsRequest request = new UpdateGoodsRequest(
                 "Updated", new BigDecimal("13.75"));
         assertEquals("Updated", request.name());
         assertEquals(new BigDecimal("13.75"), request.price());
 
         JsonMapper mapper = JsonMapper.builder().build();
-        GoodsController.UpdateGoodsRequest restored = mapper.readValue(
-                mapper.writeValueAsString(request), GoodsController.UpdateGoodsRequest.class);
+        UpdateGoodsRequest restored = mapper.readValue(
+                mapper.writeValueAsString(request), UpdateGoodsRequest.class);
         assertEquals(request.name(), restored.name());
         assertEquals(request.price(), restored.price());
     }

@@ -14,11 +14,17 @@
  */
 package io.ddd4j.sample.helidon.cqrs;
 
+import io.ddd4j.core.cqrs.command.DefaultCommandBus;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogCqrs;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.helidon.cqrs.adapter.web.resource.CatalogTradeResource;
 import io.ddd4j.web.helidon.Ddd4jHelidonExceptionMapper;
 import io.ddd4j.web.helidon.Ddd4jHelidonIllegalStateExceptionMapper;
 import jakarta.ws.rs.ApplicationPath;
 import jakarta.ws.rs.core.Application;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -39,16 +45,17 @@ public class HelidonCqrsJaxRsApplication extends Application {
      * 注册默认的商品交易 CQRS 资源。
      */
     public HelidonCqrsJaxRsApplication() {
-        this(new CatalogTradeResource());
+        this(CatalogRuntime.start());
     }
 
     /**
      * 保存当前 JAX-RS 示例需注册的商品交易资源。
      *
-     * @param resource 待登记的商品交易资源
+     * @param api 待登记的商品交易资源
      */
-    HelidonCqrsJaxRsApplication(CatalogTradeResource resource) {
-        catalog = Set.of(resource);
+    HelidonCqrsJaxRsApplication(CatalogApi api) {
+        DefaultCommandBus commands = new DefaultCommandBus(List.of(CatalogCqrs.executor(api)));
+        catalog = Set.of(new CatalogTradeResource(CatalogRuntime.cqrs(api, commands)));
     }
 
     /**

@@ -1,6 +1,7 @@
 package io.ddd4j.sample.dropwizard.satoken;
 
 import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.sample.bootstrap.auth.SaTokenSession;
 import jakarta.ws.rs.*;
 import lombok.RequiredArgsConstructor;
 
@@ -21,7 +22,7 @@ public class AuthenticationResource {
     /**
      * 处理当前示例应用登录状态的原生认证组件。
      */
-    private final Supplier<NativeAuth> auth;
+    private final Supplier<SaTokenSession> auth;
 
     /**
      * 报告鉴权示例的 HTTP 服务可访问。

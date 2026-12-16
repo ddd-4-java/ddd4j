@@ -2,8 +2,8 @@ package io.ddd4j.sample.dropwizard.cqrs;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
 import io.dropwizard.core.Application;
 import io.dropwizard.core.server.DefaultServerFactory;
 import io.dropwizard.jetty.HttpConnectorFactory;

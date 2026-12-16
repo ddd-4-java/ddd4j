@@ -391,32 +391,62 @@
             <!-- 商品交易共享示例组件（可发布） -->
             <dependency>
                 <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-sample-order-adapter</artifactId>
+                <artifactId>ddd4j-sample-adapter-http</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-sample-order-application</artifactId>
+                <artifactId>ddd4j-sample-app</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-sample-order-domain</artifactId>
+                <artifactId>ddd4j-sample-client</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-sample-order-jdbc</artifactId>
+                <artifactId>ddd4j-sample-domain</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-sample-order-start</artifactId>
+                <artifactId>ddd4j-sample-infrastructure-common</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-sample-order-testkit</artifactId>
+                <artifactId>ddd4j-sample-infrastructure-mybatis</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j</groupId>
+                <artifactId>ddd4j-sample-infrastructure-mybatisplus</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j</groupId>
+                <artifactId>ddd4j-sample-infrastructure-jpa</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j</groupId>
+                <artifactId>ddd4j-sample-infrastructure-panache</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j</groupId>
+                <artifactId>ddd4j-sample-infrastructure-r2dbc</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j</groupId>
+                <artifactId>ddd4j-sample-bootstrap</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j</groupId>
+                <artifactId>ddd4j-sample-testkit</artifactId>
                 <version>${revision}</version>
             </dependency>
         </dependencies>

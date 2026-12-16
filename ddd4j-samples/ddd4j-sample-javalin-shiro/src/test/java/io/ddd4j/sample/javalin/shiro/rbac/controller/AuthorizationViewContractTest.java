@@ -1,5 +1,6 @@
 package io.ddd4j.sample.javalin.shiro.rbac.controller;
 
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthorizationController;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
@@ -8,7 +9,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 通过 <code>Collections.singleton()</code>、<code>user.loginId()</code>、<code>user.getLoginId()</code> 验证 <code>AuthorizationViewContract</code> 的运行行为。
+ * 通过 <code>Collections.singleton()</code>、<code>user.getId()</code>、<code>user.getLoginId()</code> 验证 <code>AuthorizationViewContract</code> 的运行行为。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x

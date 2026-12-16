@@ -16,10 +16,16 @@ package io.ddd4j.sample.quarkus.satoken.config;
 
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.subject.SubjectDataProvider;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -48,7 +54,15 @@ class AuthConfigContractTest {
      */
     @Test
     void permissionAndRoleSnapshotsCannotBeChangedByCallers() {
-        SubjectDataProvider provider = new AuthConfig().subjectDataProvider();
+        RbacService accounts = new RbacService(new InMemoryUserRepository(), new InMemoryRoleRepository(),
+                new InMemoryPermissionRepository());
+        Set<String> codes = new LinkedHashSet<>(Arrays.asList("user:add", "user:delete", "user:list"));
+        codes.forEach(code -> accounts.createPermission(code, code));
+        accounts.createRole("admin", "管理员", codes);
+        accounts.createRole("user", "用户", Set.of("user:list"));
+        accounts.createUser("10001", "sample", "管理员", new LinkedHashSet<>(Arrays.asList("admin", "user")), Set.of());
+        accounts.createUser("10002", "sample", "用户", Set.of("user"), Set.of());
+        SubjectDataProvider provider = accounts;
         AuthPrincipal admin = new AuthPrincipal().setLoginId("10001");
         AuthPrincipal user = new AuthPrincipal().setLoginId("10002");
 
@@ -57,5 +71,9 @@ class AuthConfigContractTest {
         assertReadOnly(Arrays.asList("admin", "user"), provider.getRoleList(admin));
         assertReadOnly(Arrays.asList("user:list"), provider.getPermissionList(user));
         assertReadOnly(Arrays.asList("user"), provider.getRoleList(user));
+        accounts.revokeRole("10001", "admin");
+        assertReadOnly(Arrays.asList("user"), provider.getRoleList(admin));
+        assertReadOnly(Arrays.asList("user:list"), provider.getPermissionList(admin));
+        assertEquals(List.of(), provider.getPermissionList(new AuthPrincipal().setLoginId("unknown")));
     }
 }

@@ -4,11 +4,11 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.subject.SubjectDataProvider;
-import io.ddd4j.sample.javalin.shiro.goods.application.GoodsApplicationService;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryPermissionRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.service.RbacService;
+import io.ddd4j.sample.app.goods.GoodsApplicationService;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
@@ -17,7 +17,7 @@ import java.util.HashSet;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 通过 <code>Guice.createInjector()</code>、<code>injector.getInstance()</code>、<code>users.count()</code> 验证 <code>AuthModuleInjectionContract</code> 的运行行为。
+ * 通过 <code>Guice.createInjector()</code>、<code>injector.getInstance()</code>、<code>users.size()</code> 验证 <code>AuthModuleInjectionContract</code> 的运行行为。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -37,16 +37,16 @@ class AuthModuleInjectionContractTest {
         SubjectDataProvider subjectData = injector.getInstance(SubjectDataProvider.class);
         AuthPrincipal principal = new AuthPrincipal().setLoginId("lisi");
 
-        assertEquals(4, users.count());
-        assertEquals(3, roles.count());
-        assertTrue(users.findByLoginId("reader").isPresent());
+        assertEquals(4, users.size());
+        assertEquals(3, roles.size());
+        assertTrue(users.findById("reader").isPresent());
         AuthPrincipal reader = new AuthPrincipal().setLoginId("reader");
         assertEquals(Collections.singletonList("reader"), subjectData.getRoleList(reader));
         assertEquals(Collections.singletonList("order:read"), subjectData.getPermissionList(reader));
-        assertSame(rbac.findUser("lisi"), users.findByLoginId("lisi").orElseThrow(AssertionError::new));
+        assertSame(rbac.findUser("lisi"), users.findById("lisi").orElseThrow(AssertionError::new));
         assertSame(rbac.findRole("user"), roles.findByCode("user").orElseThrow(AssertionError::new));
         assertEquals(Collections.singletonList("user"), subjectData.getRoleList(principal));
-        assertEquals(rbac.findRole("user").permissions(),
+        assertEquals(rbac.findRole("user").getPermissionCodes(),
                 new HashSet<>(subjectData.getPermissionList(principal)));
 
         String permissionCode = "order:review";
@@ -74,7 +74,7 @@ class AuthModuleInjectionContractTest {
         assertNotSame(first.getInstance(InMemoryPermissionRepository.class),
                 second.getInstance(InMemoryPermissionRepository.class));
         assertNotSame(firstRbac, second.getInstance(RbacService.class));
-        assertEquals("user", second.getInstance(RbacService.class).findRole("user").code());
+        assertEquals("user", second.getInstance(RbacService.class).findRole("user").getCode());
 
         Injector reinstalled = Guice.createInjector(firstModule);
         assertSame(firstRbac, reinstalled.getInstance(RbacService.class));
@@ -82,7 +82,7 @@ class AuthModuleInjectionContractTest {
     }
 
     /**
-     * 验证<code>injector.getInstance(GoodsApplicationService.class)</code>非空，<code>injector.getInstance(InMemoryUserRepository.class)</code> 与…为同一实例 <code>users</code>，<code>roles.count()</code> 等于 <code>0</code>。
+     * 验证<code>injector.getInstance(GoodsApplicationService.class)</code>非空，<code>injector.getInstance(InMemoryUserRepository.class)</code> 与…为同一实例 <code>users</code>，<code>roles.size()</code> 等于 <code>0</code>。
      */
     @Test
     void bindsGoodsAndRbacApplicationServices() {
@@ -96,8 +96,8 @@ class AuthModuleInjectionContractTest {
         assertSame(roles, injector.getInstance(InMemoryRoleRepository.class));
         assertSame(permissions, injector.getInstance(InMemoryPermissionRepository.class));
         assertSame(rbac, injector.getInstance(RbacService.class));
-        assertEquals(0, users.count());
-        assertEquals(0, roles.count());
+        assertEquals(0, users.size());
+        assertEquals(0, roles.size());
     }
 
     /**

@@ -1,7 +1,7 @@
 package io.ddd4j.sample.javalin.shiro.rbac.controller;
 
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthorizationController.CreateUserRequest;
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthorizationController.UpdateUserRequest;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthorizationController.CreateUserRequest;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthorizationController.UpdateUserRequest;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

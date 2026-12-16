@@ -62,7 +62,7 @@ POM 为准。
 flowchart RL
     Runtime["ddd4j-runtime-spring 等运行时"] --> Core["ddd4j-core"]
     Data["ddd4j-data-event-store-jpa"] --> Core
-    Order["ddd4j-sample-order-domain"] --> Core
+    Order["ddd4j-sample-domain"] --> Core
     Metrics["ddd4j-metrics"] --> Core
     Web["ddd4j-web-core"] --> Core
     Delivery["ddd4j-data-mq-store-jpa"] --> MQ["ddd4j-mq-core"]
@@ -114,20 +114,20 @@ flowchart LR
 1. **入口与分派。** `JavalinCqrsApplication.startCatalog` 创建事件发布器，把 `CatalogCqrs.executor(api)` 交给 Javalin
    命令总线。支付路由提取租户、订单号、幂等键和请求体。HTTP 适配构造 `ConfirmTradePaymentCmd`，应用执行器将它交给
    `CatalogService`。这些动作把 HTTP
-   输入翻译成领域用例。[JavalinCqrsApplication](../ddd4j-samples/ddd4j-sample-javalin-cqrs/src/main/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsApplication.java) · [CatalogCqrs](../ddd4j-samples/ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java) · [CatalogApi](../ddd4j-samples/ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogApi.java) · [CatalogCommands](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/executor/CatalogCommands.java)
+   输入翻译成领域用例。[JavalinCqrsApplication](../ddd4j-samples/ddd4j-sample-javalin-cqrs/src/main/java/io/ddd4j/sample/javalin/cqrs/JavalinCqrsApplication.java) · [CatalogCqrs](../ddd4j-samples/ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogCqrs.java) · [CatalogApi](../ddd4j-samples/ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogApi.java) · [CatalogCommands](../ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/CatalogCommands.java)
 2. **领域决定。** 应用服务在租户事务中通过 `TradeOrderRepository.lockByOrderNo` 读取订单。`TradeOrder.confirmPayment`
    校验状态及折扣后应付金额，首次成功返回已确认的新聚合，并登记 `TradeOrderPaymentConfirmed`
    。若已确认且金额相同，返回原对象。订单类型和支付规则都由示例领域模块定义，Core
-   提供聚合及事件列表。[TradeOrderRepository](../ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/gateway/TradeOrderRepository.java) · [TradeOrder](../ddd4j-samples/ddd4j-sample-order-domain/src/main/java/io/ddd4j/sample/order/domain/model/TradeOrder.java)
+   提供聚合及事件列表。[TradeOrderRepository](../ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/gateway/TradeOrderRepository.java) · [TradeOrder](../ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/model/TradeOrder.java)
 3. **事务与通知。** `CatalogService.change` 识别返回的对象是否仍是原实例，相同则跳过更新和事件。发生转换时，在事务内更新订单并取出事件。
    `CatalogDatabase.execute` 完成 MyBatis
    提交并返回后，应用服务才逐个调用发布器。因此提交失败不会走这段发布；发布失败时，已提交的订单不会随之回滚。如果产品要求“数据库写入成功的事件最终一定要尝试发送”，应设计同事务
    outbox
-   和后续派发。[CatalogService](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java) · [CatalogDatabase](../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java)
+   和后续派发。[CatalogService](../ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java) · [CatalogDatabase](../ddd4j-samples/ddd4j-sample-infrastructure-common/src/main/java/io/ddd4j/sample/infrastructure/CatalogDatabase.java)
 4. **读侧独立。** 写端完成后，`CatalogCqrs.order` 从查询视图取快照。显式调用 `project`，`CatalogOrderView.rebuild`
    才按租户和订单号读取已提交交易并重建内存快照。这个例子以交易表为恢复来源，重启后要再次重建视图。若改用事件溯源，才会沿
    `EventStore.read → loadFromHistory`
-   恢复聚合。[CatalogOrderView](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/projection/CatalogOrderView.java) · [CatalogTradeTest](../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java)
+   恢复聚合。[CatalogOrderView](../ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/projection/CatalogOrderView.java) · [CatalogTradeTest](../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java)
 
 由此可以判断一个需求应交给谁： **变更支付金额规则，改订单聚合；变更事务内怎样锁订单，改 JDBC 仓储；变更请求头，改入口；变更所有聚合的历史回放语义，才改
 Core。** 同一领域行为可进入不同框架，而数据库提交、事件送达和查询可见始终是三个可分别观察的结果。
@@ -202,7 +202,7 @@ Core。** 同一领域行为可进入不同框架，而数据库提交、事件�
 
 | 要证明的事                                         | 对照入口                                                                                                                                                                                                                                                                                                                                                                                            |
 |----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 领域规则、持久化、发布和投影在同一用例中各发生几次 | [CatalogTradeTest](../ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java) 覆盖四表订单路径；先确认观察的是写模型、已发布事件，还是显式重建后的快照                                                                                                                                                                                                    |
+| 领域规则、持久化、发布和投影在同一用例中各发生几次 | [CatalogTradeTest](../ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java) 覆盖四表订单路径；先确认观察的是写模型、已发布事件，还是显式重建后的快照                                                                                                                                                                                                    |
 | Core 算法在所有消费方应遵守什么                    | [DefaultCommandBusCompatibilityTest](src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java)、[EventStoreContractTest](src/test/java/io/ddd4j/core/cqrs/eventstore/EventStoreContractTest.java)、[ProjectionRunnerFailureContractTest](src/test/java/io/ddd4j/core/cqrs/readmodel/ProjectionRunnerFailureContractTest.java) 分别覆盖命令、存储、投影失败契约              |
 | 某个实现能兑现框架或数据库的保证                   | [SpringCommandTransactionTest](../ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/command/SpringCommandTransactionTest.java) 检查代理事务；[JpaProjectionCommitterPostgresIT](../ddd4j-data/ddd4j-data-event-store-jpa/src/test/java/io/ddd4j/data/event/store/jpa/JpaProjectionCommitterPostgresIT.java) 检查真实 PostgreSQL 的回滚与竞争。这一层提供 Core 内存实现无法给出的证据 |
 | 拟加的依赖是否改变了分层                           | [CoreIndependenceTest](src/test/java/io/ddd4j/core/arch/CoreIndependenceTest.java)、[CqrsModuleIndependenceTest](src/test/java/io/ddd4j/core/cqrs/command/arch/CqrsModuleIndependenceTest.java)，并检查 [本模块 POM](pom.xml) 的直接依赖、可选作用域和继承来源                                                                                                                                      |

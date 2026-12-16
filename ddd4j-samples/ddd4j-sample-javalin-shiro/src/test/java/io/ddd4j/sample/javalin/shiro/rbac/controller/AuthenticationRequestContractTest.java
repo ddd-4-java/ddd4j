@@ -1,5 +1,6 @@
 package io.ddd4j.sample.javalin.shiro.rbac.controller;
 
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthenticationController;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

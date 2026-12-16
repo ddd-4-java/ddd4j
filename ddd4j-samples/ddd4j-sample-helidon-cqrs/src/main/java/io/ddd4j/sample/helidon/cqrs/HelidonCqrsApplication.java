@@ -14,7 +14,7 @@
  */
 package io.ddd4j.sample.helidon.cqrs;
 
-import io.ddd4j.sample.order.adapter.http.CatalogApi;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
 import io.helidon.microprofile.server.Server;
 
 /**
@@ -38,7 +38,7 @@ public final class HelidonCqrsApplication {
      * @return 已启动的 Helidon 服务
      */
     static Server start(int port, CatalogApi api) {
-        return start(port, new HelidonCqrsJaxRsApplication(new CatalogTradeResource(api)));
+        return start(port, new HelidonCqrsJaxRsApplication(api));
     }
 
     /**

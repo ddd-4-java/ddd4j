@@ -37,7 +37,10 @@ jobs:
           scripts/test_workflow_line_baseline.py
           scripts/test_verify_native_broker_test_reports.py
           scripts/test_product_document_links.py
+          scripts/test_sample_persistence.py
           scripts/test_runtime_package_layout.py
+      - name: Validate sample HTTP probe contracts
+        run: python3 -B -m unittest discover -s ddd4j-samples/scripts -p 'test_*.py'
 
   unit-and-contract:
     name: Java 17 unit and contract
@@ -86,6 +89,8 @@ jobs:
         run: ./scripts/check-bom-alignment.sh
       - name: Verify five event and message store adapters
         run: python3 -m unittest discover -s scripts -p test_data_store_matrix.py
+      - name: Verify order persistence selection for every sample host
+        run: python3 scripts/verify-sample-persistence.py
       - name: Verify Java style guardrails
         run: ./scripts/verify-java-style.sh
       - name: Verify release worktree state
@@ -102,10 +107,14 @@ jobs:
           scripts/test_three_line_type_mappings.py
       - name: Install pinned Easy4J build dependencies
         run: bash scripts/install-mybatis-plus-enhance.sh 2.0.x .
-      - name: Install pinned DDD4J Boot Web and authentication adapters
-        run: bash scripts/install-ddd4j-boot-web.sh
       - name: Run unit and adapter contracts
         run: ./mvnw -U -Denforcer.skip=true -B clean test -DskipITs
+      - name: Verify sample repository inheritance and MySQL HTTP reports
+        run: python3 scripts/verify-sample-persistence.py --reports
+      - name: Check four Spring MVC WARs and Servlet deployment descriptors
+        run: |
+          ./mvnw -nsu -B -pl :ddd4j-sample-spring,:ddd4j-sample-spring-satoken,:ddd4j-sample-spring-shiro,:ddd4j-sample-spring-cqrs -am package -DskipTests
+          python3 scripts/verify-sample-persistence.py --archives
       - name: Verify compiled event and MQ store foundation references
         run: python3 scripts/verify-data-store-foundations.py
       - name: Verify shared MQ and Web version contracts
@@ -157,8 +166,6 @@ jobs:
           fi
       - name: Install pinned Easy4J build dependencies
         run: bash scripts/install-mybatis-plus-enhance.sh 2.0.x .
-      - name: Install pinned DDD4J Boot Web and authentication adapters
-        run: bash scripts/install-ddd4j-boot-web.sh
       - name: Install reactor dependencies without coverage enforcement
         run: ./mvnw -U -Denforcer.skip=true -B -DskipTests install
       - name: Enforce 90% line coverage on gated modules
@@ -201,8 +208,6 @@ jobs:
           fi
       - name: Install pinned Easy4J build dependencies
         run: bash scripts/install-mybatis-plus-enhance.sh 2.0.x .
-      - name: Install pinned DDD4J Boot Web and authentication adapters
-        run: bash scripts/install-ddd4j-boot-web.sh
       - name: Install reactor artifacts for plugin resolution
         run: ./mvnw -U -Denforcer.skip=true -B -Dmaven.test.skip=true -DskipITs -Dquarkus.build.skip=true install
       - name: Generate CycloneDX SBOM
@@ -268,7 +273,7 @@ jobs:
       - name: Run infrastructure and native Broker integration tests
         run: >-
           ./mvnw -U -Denforcer.skip=true -B
-          -pl ddd4j-cache,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-mq/ddd4j-mq-kafka,ddd4j-samples/ddd4j-sample-order-start,ddd4j-data/ddd4j-data-event-store-jpa,ddd4j-data/ddd4j-data-event-store-mybatis,ddd4j-data/ddd4j-data-event-store-mybatisplus,ddd4j-data/ddd4j-data-event-store-panache,ddd4j-data/ddd4j-data-event-store-r2dbc,ddd4j-data/ddd4j-data-mq-store-jpa,ddd4j-data/ddd4j-data-mq-store-mybatis,ddd4j-data/ddd4j-data-mq-store-mybatisplus,ddd4j-data/ddd4j-data-mq-store-panache,ddd4j-data/ddd4j-data-mq-store-r2dbc,ddd4j-mq/ddd4j-mq-rabbitmq,ddd4j-mq/ddd4j-mq-nats,ddd4j-mq/ddd4j-mq-mqtt,ddd4j-mq/ddd4j-mq-mqtt-mica,ddd4j-mq/ddd4j-mq-activemq,ddd4j-mq/ddd4j-mq-pulsar,ddd4j-mq/ddd4j-mq-tdmq,ddd4j-mq/ddd4j-mq-rocketmq,ddd4j-mq/ddd4j-mq-redis-stream,ddd4j-mq/ddd4j-mq-sqs
+          -pl ddd4j-cache,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-mq/ddd4j-mq-kafka,ddd4j-samples/ddd4j-sample-bootstrap,ddd4j-data/ddd4j-data-event-store-jpa,ddd4j-data/ddd4j-data-event-store-mybatis,ddd4j-data/ddd4j-data-event-store-mybatisplus,ddd4j-data/ddd4j-data-event-store-panache,ddd4j-data/ddd4j-data-event-store-r2dbc,ddd4j-data/ddd4j-data-mq-store-jpa,ddd4j-data/ddd4j-data-mq-store-mybatis,ddd4j-data/ddd4j-data-mq-store-mybatisplus,ddd4j-data/ddd4j-data-mq-store-panache,ddd4j-data/ddd4j-data-mq-store-r2dbc,ddd4j-mq/ddd4j-mq-rabbitmq,ddd4j-mq/ddd4j-mq-nats,ddd4j-mq/ddd4j-mq-mqtt,ddd4j-mq/ddd4j-mq-mqtt-mica,ddd4j-mq/ddd4j-mq-activemq,ddd4j-mq/ddd4j-mq-pulsar,ddd4j-mq/ddd4j-mq-tdmq,ddd4j-mq/ddd4j-mq-rocketmq,ddd4j-mq/ddd4j-mq-redis-stream,ddd4j-mq/ddd4j-mq-sqs
           -am clean test
       - name: Run Redis Stream native causality tests
         shell: bash

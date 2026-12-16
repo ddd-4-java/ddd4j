@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.ddd4j.sample.infrastructure.mybatisplus.mapper.GoodsSkuMapper">
+    <select id="children" resultType="io.ddd4j.sample.infrastructure.mybatisplus.entity.GoodsSkuPO">
+        SELECT * FROM goods_sku WHERE deleted = 0 AND spu_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY spu_id, id
+    </select>
+    <select id="lockChildren" resultType="io.ddd4j.sample.infrastructure.mybatisplus.entity.GoodsSkuPO"
+            flushCache="true" useCache="false">
+        SELECT * FROM goods_sku WHERE tenant_id = #{tenant} AND spu_id = #{spuId} AND deleted = 0
+        ORDER BY id FOR UPDATE
+    </select>
+    <update id="updateSku">
+        UPDATE goods_sku SET sku_name = #{skuName}, sale_price_cent = #{salePriceCent}, list_price_cent =
+        #{listPriceCent},
+        stock_mode = #{stockMode}, stock_limit = #{stockLimit}, updated_time = CURRENT_TIMESTAMP(3), updated_by =
+        #{updatedBy}
+        WHERE tenant_id = #{tenantId} AND spu_id = #{spuId} AND id = #{id} AND deleted = 0
+    </update>
+    <update id="removeSku">
+        UPDATE goods_sku SET deleted = 1, updated_time = CURRENT_TIMESTAMP(3), updated_by = #{operator}
+        WHERE tenant_id = #{tenant} AND spu_id = #{spuId} AND deleted = 0
+        <if test="id != null">AND id = #{id}</if>
+    </update>
+</mapper>

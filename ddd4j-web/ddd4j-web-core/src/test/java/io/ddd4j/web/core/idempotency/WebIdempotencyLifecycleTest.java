@@ -22,6 +22,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -55,6 +57,22 @@ class WebIdempotencyLifecycleTest {
     private static WebRequestContext request() {
         return new WebRequestContext("r-1", "t-1", "tenant-a", null,
                 Locale.CHINA, "127.0.0.1", "POST", "/api/orders");
+    }
+
+    /** 宿主策略在构造时按顺序复制，命中后跳过缓存，未命中继续申请租约。 */
+    @Test
+    void hostPoliciesOnlyBypassMatchingRequests() {
+        List<ApplicationIdempotencyPolicy> policies = new ArrayList<>();
+        policies.add(context -> "/api/payments".equals(context.path()));
+        policies.add(context -> "/api/orders".equals(context.path()));
+        WebIdempotencyLifecycle lifecycle = new WebIdempotencyLifecycle(guard, Duration.ofSeconds(10), policies);
+        policies.clear();
+        assertFalse(lifecycle.open(request(), "order-1").isPresent());
+        verifyNoInteractions(guard);
+        WebRequestContext other = new WebRequestContext("r-2", "t-2", "tenant-a", null,
+                Locale.CHINA, "127.0.0.1", "POST", "/api/other");
+        assertThrows(WebStatusException.class, () -> lifecycle.open(other, "order-1"));
+        verify(guard).acquireLease("tenant-a:POST:/api/other:order-1", Duration.ofSeconds(10));
     }
 
     /**

@@ -1,26 +1,18 @@
 package io.ddd4j.sample.spring.shiro;
 
+import io.ddd4j.sample.testkit.http.ServletTestServer;
+import io.ddd4j.sample.testkit.http.SpringAuthDriver;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.web.context.WebServerApplicationContext;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.core.Ordered;
+import org.springframework.web.context.ConfigurableWebApplicationContext;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -39,18 +31,18 @@ class SpringShiroHttpTest {
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
 
     /**
-     * 核对<code>driver.call(method, path, token, body)</code> 抛出 <code>SecurityException.class</code>，<code>driver.lastStatus</code> 等于 <code>403</code>。
+     * 核对<code>driver.call(method, path, token, body)</code> 抛出 <code>SecurityException.class</code>，<code>driver.lastStatus()</code> 等于 <code>403</code>。
      *
-     * @param driver 传给 <code>assertThrows()</code> 的 <code>AuthDriver</code> 输入
+     * @param driver 传给 <code>assertThrows()</code> 的 <code>SpringAuthDriver</code> 输入
      * @param method 发给被测服务的 HTTP 方法
      * @param path   测试请求的资源路径或待访问文件路径
      * @param token  从测试登录获得的会话凭据
      * @param body   当前请求或响应中要读取的正文
      */
-    private static void assertForbidden(AuthDriver driver, String method, String path, String token, String body) {
+    private static void assertForbidden(SpringAuthDriver driver, String method, String path, String token, String body) {
         try {
             assertThrows(SecurityException.class, () -> driver.call(method, path, token, body));
-            assertEquals(403, driver.lastStatus);
+            assertEquals(403, driver.lastStatus());
         } finally {
             assertEquals(Optional.empty(), driver.contextPrincipal(), "denied request server cleanup");
         }
@@ -73,35 +65,51 @@ class SpringShiroHttpTest {
     }
 
     /**
-     * 调用 <code>SpringApplication.run()</code>、<code>MYSQL.getJdbcUrl()</code>、<code>MYSQL.getUsername()</code> 执行当前夹具操作。
+     * 通过 ServletTestServer 启动实际 Servlet 容器，连接本次测试的 MySQL 实例。
      *
-     * @param contextPath 传给 <code>SpringApplication.run()</code> 的 <code>String</code> 输入
+     * @param contextPath 当前应用的 Servlet 上下文路径，空串表示根路径
      */
     private void verify(String contextPath) {
-        var context = SpringApplication.run(SpringShiroSampleApplication.class, "--server.port=0", "--server.tomcat.threads.max=1", "--server.tomcat.threads.min-spare=1",
-                "--server.servlet.context-path=" + contextPath, "--CATALOG_JDBC_URL=" + MYSQL.getJdbcUrl(),
-                "--CATALOG_DB_USER=" + MYSQL.getUsername(), "--CATALOG_DB_PASSWORD=" + MYSQL.getPassword());
-        try (context) {
-            int port = ((WebServerApplicationContext) context).getWebServer().getPort();
-            var observations = context.getBean(Observation.class);
-            AuthDriver driver = new AuthDriver("http://127.0.0.1:" + port + contextPath, observations);
+        Observation observations = new Observation();
+        ServletTestServer server = ServletTestServer.start(contextPath, MYSQL.getJdbcUrl(), MYSQL.getUsername(),
+                MYSQL.getPassword(), observations.requestObservation());
+        ConfigurableWebApplicationContext context = server.context();
+        try (server) {
+            int port = server.port();
+            SpringAuthDriver driver = new SpringAuthDriver("http://127.0.0.1:" + port + contextPath,
+                    observations.values, "Cookie", "JSESSIONID=");
+            String suffix = contextPath.isEmpty() ? "" : "-sample";
+            String product = "/orders/catalog/goods/LUNCH" + suffix;
+            String orderPath = "/orders/catalog/orders/T001" + suffix;
+            String price = "/api/goods/LUNCH" + suffix + "/skus/prices";
+            String priceBody = "{\"prices\":{\"S1" + suffix + "\":1800}}";
             assertThrows(SecurityException.class, () -> driver.authenticatedPrincipal("invalid"));
-            driver.contextPrincipal();
+            assertEquals(401, driver.lastStatus());
+            assertEquals(Optional.empty(), driver.contextPrincipal());
             assertThrows(SecurityException.class, () -> driver.login("alice", "wrong"));
-            driver.contextPrincipal();
+            assertEquals(401, driver.lastStatus());
+            assertEquals(Optional.empty(), driver.contextPrincipal());
             String writer = driver.login("writer", "demo-password");
             assertEquals(Optional.empty(), driver.contextPrincipal());
             assertEquals("writer", driver.authenticatedPrincipal(writer));
             assertEquals(Optional.empty(), driver.contextPrincipal());
-            driver.call("POST", "/orders/catalog/goods/LUNCH", writer, """
+            driver.call("POST", product, writer, """
                     {"spuName":"Lunch","skuCode":"S1","skuName":"Weekday","salePriceCent":1250,"shopId":7}
-                    """);
-            assertEquals(201, driver.lastStatus);
+                    """.replace("S1", "S1" + suffix));
+            assertEquals(201, driver.lastStatus());
             assertEquals(Optional.empty(), driver.contextPrincipal());
-            driver.call("POST", "/orders/catalog/orders/T001", writer, """
+            driver.call("POST", orderPath, writer, """
                     {"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}
-                    """);
-            assertEquals(201, driver.lastStatus);
+                    """.replace("S1", "S1" + suffix));
+            assertEquals(201, driver.lastStatus());
+            assertEquals(Optional.empty(), driver.contextPrincipal());
+            driver.call("PUT", price, writer, priceBody);
+            assertEquals(200, driver.lastStatus());
+            assertEquals(Optional.empty(), driver.contextPrincipal());
+            driver.assertOrderAudit(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword(), "T001" + suffix);
+            assertForbidden(driver, "POST", orderPath + "/cancel", writer, "{}");
+            assertThrows(SecurityException.class, () -> driver.call("GET", orderPath, writer, "", "outside"));
+            assertEquals(403, driver.lastStatus());
             assertEquals(Optional.empty(), driver.contextPrincipal());
             driver.logout(writer);
             assertEquals(Optional.empty(), driver.contextPrincipal());
@@ -110,12 +118,13 @@ class SpringShiroHttpTest {
 
             String reader = driver.login("alice", "demo-password");
             assertEquals(Optional.empty(), driver.contextPrincipal());
-            assertForbidden(driver, "POST", "/orders/catalog/orders/T001/payment", reader, "{\"paidAmountCent\":2500}");
-            String order = driver.call("GET", "/orders/catalog/orders/T001", reader, "");
+            assertForbidden(driver, "PUT", price, reader, priceBody);
+            assertForbidden(driver, "POST", orderPath + "/payment", reader, "{\"paidAmountCent\":2500}");
+            String order = driver.call("GET", orderPath, reader, "");
             org.junit.jupiter.api.Assertions.assertTrue(order.contains("\"grossAmountCent\":2500"), order);
             assertEquals(Optional.empty(), driver.contextPrincipal());
             assertThrows(IllegalStateException.class, () -> driver.call("GET", "/orders/catalog/orders/missing", reader, ""));
-            assertEquals(404, driver.lastStatus);
+            assertEquals(404, driver.lastStatus());
             assertEquals(Optional.empty(), driver.contextPrincipal());
             driver.logout(reader);
             assertEquals(Optional.empty(), driver.contextPrincipal());
@@ -125,12 +134,11 @@ class SpringShiroHttpTest {
     }
 
     /**
-     * 向测试容器注册 <code>requestObservation()</code> 等测试入口或组件。
+     * 在真实请求线程上记录所有过滤器返回后的上下文。
      *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2.0.x
      */
-    @Configuration(proxyBeanMethods = false)
     static class Observation {
         /**
          * 执行测试工作任务的线程或执行组件。
@@ -142,13 +150,12 @@ class SpringShiroHttpTest {
         final LinkedBlockingQueue<Optional<String>> values = new LinkedBlockingQueue<>();
 
         /**
-         * 读取 <code>registration</code> 供当前测试使用。
+         * 在外层过滤器检查线程复用时是否残留主体。
          *
-         * @return 当前测试使用的结果，取自 <code>registration</code>
+         * @return 观察请求清理结果的过滤器
          */
-        @Bean
-        FilterRegistrationBean<Filter> requestObservation() {
-            Filter filter = (request, response, chain) -> {
+        Filter requestObservation() {
+            return (request, response, chain) -> {
                 try {
                     chain.doFilter(request, response);
                 } finally {
@@ -162,136 +169,7 @@ class SpringShiroHttpTest {
                             ? Optional.of("leaked-native-or-request-context") : Optional.empty());
                 }
             };
-            FilterRegistrationBean<Filter> registration = new FilterRegistrationBean<>(filter);
-            registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
-            return registration;
         }
     }
 
-    /**
-     * 将 <code>base</code>、<code>observation</code>、<code>tenant</code>、<code>client</code> 等状态一起传入当前测试，供调用或结果断言使用。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2.0.x
-     */
-    private static class AuthDriver {
-        /**
-         * 本地测试服务的基础地址。
-         */
-        private final String base;
-        /**
-         * 收集到的框架事件、调用或 SQL 观测结果。
-         */
-        private final Observation observation;
-        /**
-         * 业务数据或认证请求所属的测试租户。
-         */
-        private final String tenant = java.util.UUID.randomUUID().toString().substring(0, 20);
-        /**
-         * 发送与接收测试请求的客户端。
-         */
-        private final HttpClient client = HttpClient.newHttpClient();
-        /**
-         * 保存当前尚未执行或尚未处理完成的测试操作。
-         */
-        private int pending;
-        /**
-         * 最近一次记录的响应或投递状态。
-         */
-        private int lastStatus;
-
-        /**
-         * 用给定值初始化 <code>AuthDriver</code> 实例。
-         *
-         * @param base        本地测试服务的基础地址
-         * @param observation <code>observation</code> 字段
-         */
-        AuthDriver(String base, Observation observation) {
-            this.base = base;
-            this.observation = observation;
-        }
-
-        /**
-         * 调用 <code>call()</code> 执行当前夹具操作。
-         *
-         * @param username 测试会话使用的用户名
-         * @param password 测试账号的口令
-         * @return 提供给后续契约断言的 <code>String</code> 结果
-         */
-        public String login(String username, String password) {
-            return call("POST", "/auth/login?username=" + username + "&password=" + password, "", "");
-        }
-
-        /**
-         * 通过 <code>call()</code> 取得当前测试需要的结果。
-         *
-         * @param token 从测试登录获得的会话凭据
-         * @return 当前测试使用的结果，取自 <code>call("GET", "/auth/me", token, "")</code>
-         */
-        public String authenticatedPrincipal(String token) {
-            return call("GET", "/auth/me", token, "");
-        }
-
-        /**
-         * 调用 <code>call()</code> 执行当前夹具操作。
-         *
-         * @param token 从测试登录获得的会话凭据
-         */
-        public void logout(String token) {
-            call("POST", "/auth/logout", token, "");
-        }
-
-        /**
-         * 按 <code>(pending == 0)</code> 等实际条件选择当前用例返回的结果。
-         *
-         * @return 根据测试条件返回的可能值，包括 <code>Optional.ofNullable(org.apache.shiro.util.ThreadContext.getSubject()).map(Object::toString)</code>、<code>Objects.requireNonNull(observation.values.poll(10, TimeUnit.SECONDS), "request observation missing")</code>
-         */
-        public Optional<String> contextPrincipal() {
-            if (pending == 0) {
-                return Optional.ofNullable(org.apache.shiro.util.ThreadContext.getSubject()).map(Object::toString);
-            }
-            pending--;
-            try {
-                return Objects.requireNonNull(observation.values.poll(10, TimeUnit.SECONDS), "request observation missing");
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException(exception);
-            }
-        }
-
-        /**
-         * 根据本次调用更新 <code>lastStatus = response.statusCode()</code>，用于后续测试步骤。
-         *
-         * @param method 发给被测服务的 HTTP 方法
-         * @param path   测试请求的资源路径或待访问文件路径
-         * @param token  从测试登录获得的会话凭据
-         * @param body   当前请求或响应中要读取的正文
-         * @return 该异常路径没有正常返回结果
-         */
-        private String call(String method, String path, String token, String body) {
-            try {
-                var builder = HttpRequest.newBuilder(URI.create(base + path)).header("Content-Type", "application/json").header("X-Tenant-Id", tenant).header("Idempotency-Key", path.endsWith("/payment") ? "checkout-confirmation" : "")
-                        .method(method, HttpRequest.BodyPublishers.ofString(body));
-                if (!token.isEmpty()) {
-                    builder.header("Cookie", "JSESSIONID=" + token);
-                }
-                pending++;
-                var response = client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
-                lastStatus = response.statusCode();
-                if (response.statusCode() == 401 || response.statusCode() == 403) {
-                    throw new SecurityException(response.body());
-                }
-                if (response.statusCode() >= 400) {
-                    throw new IllegalStateException("HTTP " + response.statusCode() + ": " + response.body());
-                }
-                return response.body().startsWith("\"")
-                        ? new com.fasterxml.jackson.databind.ObjectMapper().readValue(response.body(), String.class) : response.body();
-            } catch (java.io.IOException exception) {
-                throw new IllegalStateException(exception);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException(exception);
-            }
-        }
-    }
 }

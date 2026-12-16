@@ -1,5 +1,6 @@
 package io.ddd4j.sample.javalin.satoken.goods.web.dto;
 
+import io.ddd4j.sample.adapter.http.goods.UpdateGoodsRequest;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Modifier;

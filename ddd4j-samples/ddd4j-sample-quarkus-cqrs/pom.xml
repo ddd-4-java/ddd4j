@@ -22,12 +22,19 @@
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.package.type>fast-jar</quarkus.package.type>
+        <!-- Quarkus 测试增强会同时加载 Hibernate ORM、Panache 和宿主类。 -->
+        <surefire.maxMetaspace>512M</surefire.maxMetaspace>
         <surefire-plugin.version>${quarkus-surefire-plugin.version}</surefire-plugin.version>
         <failsafe-plugin.version>${quarkus-failsafe-plugin.version}</failsafe-plugin.version>
     </properties>
 
     <!-- 持久化入口沿用已接受 Panache 的中央 Quarkus ORM/Agroal 版本族。 -->
     <dependencies>
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-sample-infrastructure-panache</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
@@ -40,7 +47,7 @@
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-start</artifactId>
+            <artifactId>ddd4j-sample-bootstrap</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>

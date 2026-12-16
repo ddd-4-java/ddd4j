@@ -3,7 +3,7 @@ package io.ddd4j.sample.quarkus.cqrs;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.quarkus.command.QuarkusCommandBus;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;

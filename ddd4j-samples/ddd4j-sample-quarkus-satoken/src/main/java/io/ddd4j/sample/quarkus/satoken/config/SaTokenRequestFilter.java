@@ -26,7 +26,7 @@ import cn.dev33.satoken.context.model.SaTokenContextModelBox;
 import cn.dev33.satoken.stp.StpUtil;
 import io.ddd4j.core.api.R;
 import io.ddd4j.kit.lang.StrKit;
-import io.ddd4j.sample.quarkus.satoken.CatalogTradeResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.CatalogTradeResource;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.*;
@@ -180,7 +180,8 @@ public class SaTokenRequestFilter implements ContainerRequestFilter, ContainerRe
                 return failure(Response.Status.UNAUTHORIZED, "unauthenticated");
             }
             String operation = resourceInfo.getResourceMethod().getName();
-            if ("goods".equals(operation) || "order".equals(operation)) {
+            if ("goods".equals(operation) || "order".equals(operation) || "pageGoods".equals(operation)
+                    || "pageOrders".equals(operation) || "batchGoods".equals(operation)) {
                 return null;
             }
             String permission = "cancelOrder".equals(operation) ? "order:cancel" : "order:pay";

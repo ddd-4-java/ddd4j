@@ -18,25 +18,23 @@ import io.ddd4j.core.constant.SpiKeys;
 import io.ddd4j.core.context.BaseContext;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.ddd.event.EntityId;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.subject.SubjectStrategy;
 import io.ddd4j.core.util.SubjectKit;
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsQueryResource;
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsResource;
+import io.ddd4j.sample.app.goods.GoodsApplicationService;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.bootstrap.rbac.RbacConfig;
+import io.ddd4j.sample.infrastructure.goods.InMemoryGoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthenticationController;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthorizationController;
 import io.ddd4j.sample.javalin.shiro.config.AuthConfig;
-import io.ddd4j.sample.javalin.shiro.goods.application.GoodsApplicationService;
-import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
-import io.ddd4j.sample.javalin.shiro.goods.infrastructure.InMemoryGoodsRepository;
-import io.ddd4j.sample.javalin.shiro.goods.web.GoodsQueryResource;
-import io.ddd4j.sample.javalin.shiro.goods.web.GoodsResource;
-import io.ddd4j.sample.javalin.shiro.rbac.RbacConfig;
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthenticationController;
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthorizationController;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryPermissionRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.service.RbacService;
 import io.javalin.Javalin;
 import io.javalin.apibuilder.ApiBuilder;
 import io.javalin.json.JavalinJackson;
@@ -87,21 +85,20 @@ public final class TestSupport {
         RbacService rbacService = new RbacService(userRepository, roleRepository, permissionRepository);
         RbacConfig.initSeedData(rbacService);
 
-        AuthConfig.initShiro(userRepository, roleRepository, rbacService);
+        AuthConfig.initShiro(rbacService);
 
         // 2) SubjectKit SPI — 测试专用 WorkingSubjectProvider 绕开上游 login bug
         SubjectProvider subjectProvider = new WorkingSubjectProvider(userRepository);
         BaseContext.inject(SpiKeys.SUBJECT_PROVIDER, SubjectProvider.class, subjectProvider);
         SubjectKit.register(subjectProvider);
 
-        SubjectDataProvider subjectDataProvider = RbacConfig.createSubjectDataProvider(userRepository, roleRepository);
+        SubjectDataProvider subjectDataProvider = rbacService;
         SubjectKit.setDataProvider(subjectDataProvider);
 
         SubjectKit.setStrategy(SubjectStrategy.instance);
 
-        // 3) Goods
-        InMemoryGoodsRepository goodsRepository = new InMemoryGoodsRepository();
-        RepositoryRegistry.register(Goods.class, goodsRepository);
+        // 3) GoodsSpu
+        InMemoryGoodsSpuRepository goodsRepository = new InMemoryGoodsSpuRepository();
         GoodsApplicationService goodsApp = new GoodsApplicationService(goodsRepository);
         GoodsResource goodsResource = new GoodsResource(goodsApp);
         GoodsQueryResource goodsQueryResource = new GoodsQueryResource(goodsApp);

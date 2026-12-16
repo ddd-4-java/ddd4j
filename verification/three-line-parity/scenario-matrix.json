@@ -3459,8 +3459,8 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java",
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java",
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java"
           ]
@@ -3468,8 +3468,8 @@
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java",
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java",
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java"
           ]
@@ -3477,8 +3477,8 @@
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java",
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatchResultJsonContractTest.java",
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxRecordJsonContractTest.java"
           ]
@@ -3486,10 +3486,10 @@
       },
       "caseNames": {
         "1.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ],
-          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+          "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java": [
             "startupAndRestartPreserveTenantScopedOrderSnapshots",
             "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
           ],
@@ -3501,10 +3501,10 @@
           ]
         },
         "2.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ],
-          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+          "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java": [
             "startupAndRestartPreserveTenantScopedOrderSnapshots",
             "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
           ],
@@ -3516,10 +3516,10 @@
           ]
         },
         "3.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ],
-          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+          "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java": [
             "startupAndRestartPreserveTenantScopedOrderSnapshots",
             "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot"
           ],
@@ -3540,21 +3540,21 @@
           "status": "supported",
           "tests": [
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       },
@@ -3564,7 +3564,7 @@
             "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
             "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
@@ -3574,7 +3574,7 @@
             "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
             "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
@@ -3584,7 +3584,7 @@
             "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[1]",
             "springConfigurationMustDispatchAndCloseOwnedEntityManagers(boolean)[2]"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
@@ -3598,28 +3598,28 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java",
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java",
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java",
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java",
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java",
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java",
             "ddd4j-runtime/ddd4j-runtime-spring/src/test/java/io/ddd4j/spring/delivery/SpringMQDeliveryIntegrationTest.java"
           ]
         }
       },
       "caseNames": {
         "1.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
             "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry"
           ],
@@ -3628,7 +3628,7 @@
           ]
         },
         "2.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
             "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry"
           ],
@@ -3637,7 +3637,7 @@
           ]
         },
         "3.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
             "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry"
           ],
@@ -3654,19 +3654,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         }
       },
@@ -3692,19 +3692,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         }
       },
@@ -3731,21 +3731,21 @@
           "status": "supported",
           "tests": [
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-mq/ddd4j-mq-core/src/test/java/io/ddd4j/mq/delivery/MQOutboxDispatcherTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       },
@@ -3755,7 +3755,7 @@
             "dispatch_shouldNotifyFailureWhenLeaseConfirmationIsLost",
             "dispatch_shouldKeepLeaseWhenConfirmationThrowsAfterSend"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
         },
@@ -3764,7 +3764,7 @@
             "dispatch_shouldNotifyFailureWhenLeaseConfirmationIsLost",
             "dispatch_shouldKeepLeaseWhenConfirmationThrowsAfterSend"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
         },
@@ -3773,7 +3773,7 @@
             "dispatch_shouldNotifyFailureWhenLeaseConfirmationIsLost",
             "dispatch_shouldKeepLeaseWhenConfirmationThrowsAfterSend"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
         }
@@ -3797,19 +3797,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       }
@@ -3860,7 +3860,7 @@
           "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
             "expiredLeaseRejectsPreviousOwnerOnPostgres"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
@@ -3869,7 +3869,7 @@
           "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
             "expiredLeaseRejectsPreviousOwnerOnPostgres"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
@@ -3878,7 +3878,7 @@
           "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java": [
             "expiredLeaseRejectsPreviousOwnerOnPostgres"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java": [
             "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
             "shouldRedeliverToKafkaAfterConfirmationIsLost"
           ]
@@ -3889,21 +3889,21 @@
           "status": "supported",
           "tests": [
             "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-data/ddd4j-data-mq-store-jpa/src/test/java/io/ddd4j/data/mq/store/jpa/JpaMQDeliveryStorePostgresIT.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       }
@@ -4326,7 +4326,7 @@
           "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
             "nativeServerRebuildsPaymentSnapshotAfterRestart"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ]
         },
@@ -4337,7 +4337,7 @@
           "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
             "nativeServerRebuildsPaymentSnapshotAfterRestart"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ]
         },
@@ -4348,7 +4348,7 @@
           "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
             "nativeServerRebuildsPaymentSnapshotAfterRestart"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ]
         }
@@ -4359,7 +4359,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "2.0.x": {
@@ -4367,7 +4367,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "3.0.x": {
@@ -4375,7 +4375,7 @@
           "tests": [
             "ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/test/java/io/ddd4j/sample/dropwizard/cqrs/DropwizardCatalogCqrsHttpTest.java",
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         }
       }
@@ -4864,7 +4864,7 @@
           "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
             "nativeServerRebuildsPaymentSnapshotAfterRestart"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
             "orderItemRoundTripsSkuAndQuantity"
           ]
@@ -4873,7 +4873,7 @@
           "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
             "nativeServerRebuildsPaymentSnapshotAfterRestart"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
             "orderItemRoundTripsSkuAndQuantity"
           ]
@@ -4882,7 +4882,7 @@
           "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java": [
             "nativeServerRebuildsPaymentSnapshotAfterRestart"
           ],
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys",
             "orderItemRoundTripsSkuAndQuantity"
           ]
@@ -4893,21 +4893,21 @@
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-javalin-cqrs/src/test/java/io/ddd4j/sample/javalin/cqrs/JavalinCatalogCqrsHttpTest.java",
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         }
       }
@@ -6139,19 +6139,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleContractAssertionsTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleContractAssertionsTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleContractAssertionsTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleContractAssertionsTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleContractAssertionsTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleContractAssertionsTest.java"
           ]
         }
       }
@@ -6177,19 +6177,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleHttpTransportTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleHttpTransportTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleHttpTransportTest.java"
           ]
         }
       }
@@ -6218,19 +6218,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportInterruptionTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleHttpTransportInterruptionTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportInterruptionTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleHttpTransportInterruptionTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-testkit/src/test/java/io/ddd4j/sample/order/testkit/SampleHttpTransportInterruptionTest.java"
+            "ddd4j-samples/ddd4j-sample-testkit/src/test/java/io/ddd4j/sample/testkit/SampleHttpTransportInterruptionTest.java"
           ]
         }
       }
@@ -6393,36 +6393,51 @@
       "id": "SAMPLE-SPRING-DEFAULT-MVC-WEBFLUX",
       "description": "默认 Spring 样例的真实 MVC/WebFlux 订单与 WebFlux locale 契约",
       "caseNames": {
-        "1.0.x": [
-          "mvc",
-          "webflux"
-        ],
-        "2.0.x": [
-          "mvc",
-          "webflux"
-        ],
-        "3.0.x": [
-          "mvc",
-          "webflux"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java": [
+            "mvc"
+          ],
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java": [
+            "webflux"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java": [
+            "mvc"
+          ],
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java": [
+            "webflux"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java": [
+            "mvc"
+          ],
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java": [
+            "webflux"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java"
           ]
         }
       }
@@ -6431,36 +6446,51 @@
       "id": "SAMPLE-SPRING-DEFAULT-POSTGRES-REOPEN",
       "description": "默认 Spring MVC 和 WebFlux 使用真实 MySQL。原生 HTTP 创建及支付后，同数据库关闭和重开应用仍能读到已提交的支付金额。",
       "caseNames": {
-        "1.0.x": [
-          "mvc",
-          "webflux"
-        ],
-        "2.0.x": [
-          "mvc",
-          "webflux"
-        ],
-        "3.0.x": [
-          "mvc",
-          "webflux"
-        ]
+        "1.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java": [
+            "mvc"
+          ],
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java": [
+            "webflux"
+          ]
+        },
+        "2.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java": [
+            "mvc"
+          ],
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java": [
+            "webflux"
+          ]
+        },
+        "3.0.x": {
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java": [
+            "mvc"
+          ],
+          "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java": [
+            "webflux"
+          ]
+        }
       },
       "lines": {
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java"
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java",
+            "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java"
           ]
         }
       }
@@ -6470,38 +6500,38 @@
       "description": "已退役的订单 DTO 和 buyerName MixIn 无现行入口。新具名场景在实际生产路径验证所有现行商品及订单项字段、真实交易投影快照、请求体不能覆盖租户和订单号，以及 Outbox 值在关闭自动 getter 发现后由显式构造器读入并按正常生产 mapper 输出。原 MixIn 能力只记录为旧 DTO 特性。",
       "caseNames": {
         "1.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "goodsCommandRoundTripsPublicBodyProperties",
             "orderItemRoundTripsSkuAndQuantity",
             "dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery",
             "outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery",
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ],
-          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+          "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java": [
             "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables"
           ]
         },
         "2.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "goodsCommandRoundTripsPublicBodyProperties",
             "orderItemRoundTripsSkuAndQuantity",
             "dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery",
             "outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery",
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ],
-          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+          "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java": [
             "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables"
           ]
         },
         "3.0.x": {
-          "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java": [
+          "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java": [
             "goodsCommandRoundTripsPublicBodyProperties",
             "orderItemRoundTripsSkuAndQuantity",
             "dispatchResultReadsExplicitPropertiesWithoutGetterDiscovery",
             "outboxRecordReadsExplicitPropertiesWithoutGetterDiscovery",
             "placementCommandRoundTripsBodyWithoutOverridingRequestKeys"
           ],
-          "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java": [
+          "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java": [
             "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables"
           ]
         }
@@ -6510,22 +6540,22 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java",
-            "ddd4j-samples/ddd4j-sample-order-start/src/test/java/io/ddd4j/sample/order/CatalogTradeTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java",
+            "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java"
           ]
         }
       }
@@ -8274,19 +8304,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/TradeOrderJsonValueContractTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/TradeOrderJsonValueContractTest.java"
           ]
         }
       }
@@ -9494,19 +9524,19 @@
         "1.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "2.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         },
         "3.0.x": {
           "status": "supported",
           "tests": [
-            "ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java"
+            "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
           ]
         }
       }

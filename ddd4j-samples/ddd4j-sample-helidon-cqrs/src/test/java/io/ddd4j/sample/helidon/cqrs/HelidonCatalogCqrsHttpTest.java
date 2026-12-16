@@ -1,15 +1,14 @@
 package io.ddd4j.sample.helidon.cqrs;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
 import io.helidon.microprofile.server.Server;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.spi.BeanManager;
 import jakarta.enterprise.inject.spi.BeforeBeanDiscovery;
 import jakarta.enterprise.inject.spi.Extension;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -103,12 +102,10 @@ class HelidonCatalogCqrsHttpTest {
     /**
      * 通过 <code>HelidonCqrsApplication.start()</code> 取得当前测试需要的结果。
      *
-     * @return 当前测试使用的结果，取自 <code>HelidonCqrsApplication.start(0, CatalogRuntime.start(source))</code>
+     * @return 当前测试使用的结果，取自 <code>HelidonCqrsApplication.start(0, CatalogRuntime.start(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()))</code>
      */
     private Server start() {
-        var source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
-                MYSQL.getUsername(), MYSQL.getPassword());
-        return HelidonCqrsApplication.start(0, CatalogRuntime.start(source));
+        return HelidonCqrsApplication.start(0, CatalogRuntime.start(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
     }
 
     /**

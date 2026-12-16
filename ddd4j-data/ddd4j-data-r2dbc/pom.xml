@@ -62,7 +62,7 @@
                 <directory>src/test/resources</directory>
             </testResource>
             <testResource>
-                <directory>../../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/resources</directory>
+                <directory>../../ddd4j-samples/ddd4j-sample-infrastructure-common/src/main/resources</directory>
                 <includes>
                     <include>db/catalog-trade/V1_0_0__catalog_trade.sql</include>
                 </includes>

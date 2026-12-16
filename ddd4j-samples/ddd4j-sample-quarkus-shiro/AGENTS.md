@@ -1,49 +1,91 @@
 # ddd4j-sample-quarkus-shiro
 
-## 每次交付给资源的 Subject 来自哪里
+**这个宿主把 Bearer 中的会话 ID 还原成 Shiro Subject，再交给 JAX-RS 交易资源。**
+应用持有安全管理器，请求持有当前主体，数据库按租户持有订单。三者的生命周期互相独立。
 
-[ShiroRequestFilter](src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRequestFilter.java) 从请求凭据构造或取得当次
-Subject，绑定到 Shiro `ThreadContext`，检查身份和目标操作，必要时用 401 或 403
-中止请求。[ShiroRuntimeConfig](src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRuntimeConfig.java)
-装配原生安全组件，[CatalogTradeResource](src/main/java/io/ddd4j/sample/quarkus/shiro/CatalogTradeResource.java)
-只在授权通过后处理交易。核心与 Shiro 看见的当前主体必须对应同一次请求。
+## 先找到哪份 Realm 在判断权限
 
-过滤器退出时恢复原线程的主体。修改过滤顺序需兼顾授权拒绝与正常资源返回，特别是同一工作线程接着处理另一租户的场景。请求作用域的清理不能靠应用停机时重置安全管理器代替。
+[ShiroRuntimeConfig](src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRuntimeConfig.java) 构造
+`DefaultSecurityManager`，内部 `RbacRealm`
+通过用户和角色仓储汇集权限。[SubjectConfig](src/main/java/io/ddd4j/sample/quarkus/shiro/config/SubjectConfig.java) 提供
+DDD4J 的 Shiro
+主体门面。[AuthenticationResource](src/main/java/io/ddd4j/sample/quarkus/shiro/adapter/web/resource/AuthenticationResource.java)
+通过 [RbacService](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/rbac/RbacService.java)
+完成登录和注销。[application.properties](src/main/resources/application.properties) 默认监听 8084。
 
-交易接口前缀为 `/orders/catalog`，同时读取 `X-Tenant-Id`。本入口的认证请求头为 `Authorization: Bearer <登录凭证>`
-。改鉴权时连续发送匿名、只读、获准写入和注销后重用旧凭证四组请求，核对拒绝写入的订单没有落库。
+向 `POST /auth/login` 提交 JSON 的 `username` 和 `password`。从响应顶层取 `token` 作为 `LOGIN_TOKEN`。下一次请求把会话 ID
+放在 `Authorization: Bearer <会话ID>`，不要改用 Servlet Cookie。支付同时需要租户和幂等头。
 
-## 按改动定位源码
+## 从一个受保护请求看分支
 
-| 源码入口                                                                                             | 维护时关注的行为                                                                             |
-|------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| [ShiroRuntimeConfig](src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRuntimeConfig.java)     | 从启动事件建立的 SecurityManager 追到 Realm 的身份与权限读取。关闭时核对被销毁的是哪个实例。 |
-| [ShiroRequestFilter](src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRequestFilter.java)     | 检查请求凭据如何进入当前 Subject，以及业务资源前的拒绝处理。                                 |
-| [CatalogConfiguration](src/main/java/io/ddd4j/sample/quarkus/shiro/config/CatalogConfiguration.java) | 从 CDI 提供的交易 API 追到数据库装配，区分访问被拦截与业务事务失败。                         |
+```mermaid
+sequenceDiagram
+    participant F as ShiroRequestFilter
+    participant T as Shiro ThreadContext
+    participant R as CatalogTradeResource
+    participant P as Panache
+    F->>T: 保存前一 Subject 并绑定会话对应主体
+    alt 尚未认证
+        F-->>F: 401，终止请求
+    else 写权限不足
+        F-->>F: 403，终止请求
+    else 通过检查
+        F->>R: 执行继承的交易方法
+        R->>P: 当前租户的独立 JTA 事务
+    end
+    F->>T: 响应或请求完成时按对象身份恢复
+```
 
-## 排查顺序
+[ShiroRequestFilter](src/main/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRequestFilter.java) 用 `Subject.Builder`
+关联请求中的会话。对 [CatalogTradeResource](src/main/java/io/ddd4j/sample/quarkus/shiro/adapter/web/resource/CatalogTradeResource.java)
+先要求认证。GET 查询和 POST 的 `batchGoods` 只要求登录。`cancelOrder` 要求 `order:cancel`，其他写入要求 `order:pay`，包括
+PUT 改价、DELETE 删除。调整共享资源方法名时要同步核对这条判断。
 
-若只有同进程的第二个应用异常，保留两个 SecurityManager 的注册及关闭顺序。
+[CatalogConfiguration](src/main/java/io/ddd4j/sample/quarkus/shiro/start/config/CatalogConfiguration.java) 生产应用级
+`CatalogApi`，资源在 `/orders/catalog`
+暴露 [CatalogResource](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/jaxrs/CatalogResource.java)
+的方法。用只读 `user` 建单先应被拒绝，用 `admin`
+和相同单号再创建应成功。这样能同时验证前次没有发生副作用。[PanacheTradeSession](../ddd4j-sample-infrastructure-panache/src/main/java/io/ddd4j/sample/infrastructure/panache/PanacheTradeSession.java)
+只负责订单数据与事务。
 
-## 已有行为用例
+## 两次恢复不要混在一起
 
-| 要核对的行为                 | 对应用例                                                                                                                                                  |
+1. 正常返回和客户端断开都可能触发过滤器清理。仅当当前 Subject 仍是本次绑定的对象时解除，再按原对象恢复调用方绑定。只校验“最后为空”会漏掉嵌套请求。
+2. 应用销毁时检查进程级安全管理器是否仍属于当前样例。如果另一实例已经接管，不能用旧管理器覆盖它。`POST /auth/logout`
+   是会话操作，不应销毁整个安全管理器。
+
+## 在本模块验证
+
+[NativeSharedOrderAuthTest](src/test/java/io/ddd4j/sample/quarkus/shiro/NativeSharedOrderAuthTest.java) 用
+`authorizedOrderUsesSharedStoreAndSessionLogoutRevokesAccess` 及
+`disconnectedReadRestoresThePrecedingNativeSubjectByIdentity`
+覆盖两端。[ShiroRuntimeOwnershipTest](src/test/java/io/ddd4j/sample/quarkus/shiro/config/ShiroRuntimeOwnershipTest.java)
+专门检查进程级替换和无关线程绑定。
+
+| 观察结果                     | 代码中的断言                                                                                                                                              |
 |------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 匿名和只读请求均不能创建订单 | [NativeSharedOrderAuthTest](src/test/java/io/ddd4j/sample/quarkus/shiro/NativeSharedOrderAuthTest.java) · `anonymousAndReadOnlyRequestsDoNotCreateOrders` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Quarkus 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。运行打包生成的应用，保留整个
+`quarkus-app` 目录。
 
-向 `POST /auth/login` 提交 JSON 字段 `username`、`password`，从响应的 `token` 取值。将所得凭证赋给 `LOGIN_TOKEN`。
+```sh
+module=ddd4j-samples/ddd4j-sample-quarkus-shiro
+./mvnw -pl "$module" -am verify
+java -jar "$module/target/quarkus-app/quarkus-run.jar"
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL` 使用实际监听地址，不附加交易路由。登录后将原始凭据保存在
+`LOGIN_TOKEN`，命令会补齐请求头格式。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 CATALOG_TEST_TOKEN="Bearer $LOGIN_TOKEN" python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode auth --auth-header Authorization --check-legacy-routes
 ```
 
-探针会写入测试商品和订单。模块回归见 [NativeSharedOrderAuthTest](src/test/java/io/ddd4j/sample/quarkus/shiro/NativeSharedOrderAuthTest.java)。
+## 修改账户与授权
 
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-quarkus-shiro -am verify
-```
+`AuthorizationResource` 先校验管理员身份，再由 `UpdateUserCmd` 和 `UpdateRoleCmd` 传递变更。`PUT /admin/users/{id}` 只发送
+`displayName` 时，保留禁用状态与原有角色。显式发送 `roleCodes: []` 才清空按编码分配的角色。角色修改同样区分未提供
+`permissionCodes` 与显式清空。Shiro Realm 经 `RbacService` 重新解析有效授权，停用的角色和权限不再生效。
