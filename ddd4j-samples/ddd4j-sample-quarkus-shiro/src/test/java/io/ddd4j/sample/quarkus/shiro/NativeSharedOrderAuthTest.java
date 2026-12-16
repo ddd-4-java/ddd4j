@@ -15,7 +15,7 @@
 package io.ddd4j.sample.quarkus.shiro;
 
 import io.ddd4j.kit.lang.MapKit;
-import io.ddd4j.sample.order.adapter.http.CatalogApi;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -119,8 +119,15 @@ class NativeSharedOrderAuthTest {
     void anonymousAndReadOnlyRequestsDoNotCreateOrders() {
         String orderNo = "denied-" + UUID.randomUUID();
         given().contentType("application/json").body(ORDER).post(ORDERS + orderNo).then().statusCode(401);
-        given().header("Authorization", login("user")).contentType("application/json").body(ORDER)
+        String readOnly = login("user");
+        given().header("Authorization", readOnly).contentType("application/json").body(ORDER)
                 .post(ORDERS + orderNo).then().statusCode(403);
+        given().header("Authorization", readOnly).header("X-Tenant-Id", TENANT).contentType("application/json")
+                .body("{\"prices\":{\"S1\":1600}}").put("/orders/catalog/goods/G/skus/prices").then().statusCode(403);
+        given().header("Authorization", readOnly).header("X-Tenant-Id", TENANT).contentType("application/json")
+                .delete("/orders/catalog/goods/G").then().statusCode(403);
+        given().header("Authorization", readOnly).header("X-Tenant-Id", TENANT).contentType("application/json")
+                .body("[\"G\"]").post("/orders/catalog/goods/query/batch").then().statusCode(200);
         assertEquals(404, catalog.order(TENANT, orderNo).getStatus());
         given().get(ORDERS + orderNo).then().statusCode(401);
     }

@@ -14,6 +14,7 @@
  */
 package io.ddd4j.sample.quarkus.shiro.goods.web;
 
+import io.ddd4j.sample.quarkus.shiro.adapter.web.resource.GoodsResource;
 import io.quarkus.arc.Arc;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;

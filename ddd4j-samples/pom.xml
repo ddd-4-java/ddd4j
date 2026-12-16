@@ -12,31 +12,72 @@
     <artifactId>ddd4j-samples</artifactId>
     <packaging>pom</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>ddd4j 框架无关的业务内核与非 Spring Boot 运行时示例。</description>
+    <description>ddd4j 共享业务内核与七框架运行时示例。</description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <properties>
         <!-- 示例模块仅用于演示与测试，不发布到远程仓库 -->
         <maven.deploy.skip>true</maven.deploy.skip>
+        <!-- 与本线 Quarkus 使用的 Netty 4.1 补丁版本保持一致。 -->
+        <netty-4_1.version>4.1.141.Final</netty-4_1.version>
     </properties>
 
+    <!-- Maven 4 本线逐项管理依赖。Netty HTTP 和日志导出器分别匹配 reactor-netty-core 和 opentelemetry-sdk。 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.micronaut</groupId>
+                <artifactId>micronaut-http</artifactId>
+                <version>${micronaut.core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty-http</artifactId>
+                <version>1.3.6</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-logging</artifactId>
+                <version>1.54.1</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-jakarta-servlet</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <subprojects>
-        <subproject>ddd4j-sample-order-domain</subproject>
-        <subproject>ddd4j-sample-order-application</subproject>
-        <subproject>ddd4j-sample-order-testkit</subproject>
-        <subproject>ddd4j-sample-order-jdbc</subproject>
-        <subproject>ddd4j-sample-order-adapter</subproject>
-        <subproject>ddd4j-sample-order-start</subproject>
+        <!-- 订单 COLA 分层。基础设施实现由宿主选择。 -->
+        <subproject>ddd4j-sample-client</subproject>
+        <subproject>ddd4j-sample-domain</subproject>
+        <subproject>ddd4j-sample-app</subproject>
+        <subproject>ddd4j-sample-adapter-http</subproject>
+        <subproject>ddd4j-sample-infrastructure-common</subproject>
+        <subproject>ddd4j-sample-infrastructure-jpa</subproject>
+        <subproject>ddd4j-sample-infrastructure-mybatis</subproject>
+        <subproject>ddd4j-sample-infrastructure-mybatisplus</subproject>
+        <subproject>ddd4j-sample-infrastructure-panache</subproject>
+        <subproject>ddd4j-sample-infrastructure-r2dbc</subproject>
+        <subproject>ddd4j-sample-bootstrap</subproject>
+        <subproject>ddd4j-sample-testkit</subproject>
+
+        <!-- 外部 Servlet 容器部署的四个独立 Spring MVC WAR。 -->
         <subproject>ddd4j-sample-spring</subproject>
         <subproject>ddd4j-sample-spring-cqrs</subproject>
         <subproject>ddd4j-sample-spring-satoken</subproject>
         <subproject>ddd4j-sample-spring-shiro</subproject>
+
+        <!-- 非 Boot 运行时示例：Order 充血模型、CQRS、缓存与消息边界。 -->
         <subproject>ddd4j-sample-quarkus</subproject>
         <subproject>ddd4j-sample-javalin</subproject>
         <subproject>ddd4j-sample-micronaut</subproject>
         <subproject>ddd4j-sample-vertx</subproject>
         <subproject>ddd4j-sample-helidon</subproject>
         <subproject>ddd4j-sample-dropwizard</subproject>
+
+        <!-- CQRS/ES 示例：演示 Order + Goods 读写分离 + 缓存。 -->
         <subproject>ddd4j-sample-quarkus-cqrs</subproject>
         <subproject>ddd4j-sample-javalin-cqrs</subproject>
         <subproject>ddd4j-sample-dropwizard-cqrs</subproject>
@@ -49,6 +90,8 @@
         <subproject>ddd4j-sample-vertx-cqrs</subproject>
         <subproject>ddd4j-sample-vertx-satoken</subproject>
         <subproject>ddd4j-sample-vertx-shiro</subproject>
+
+        <!-- Auth 鉴权矩阵：Boot 专属实现位于外部 ddd4j-boot。 -->
         <subproject>ddd4j-sample-quarkus-satoken</subproject>
         <subproject>ddd4j-sample-quarkus-shiro</subproject>
         <subproject>ddd4j-sample-javalin-satoken</subproject>
@@ -57,4 +100,17 @@
         <subproject>ddd4j-sample-micronaut-shiro</subproject>
     </subprojects>
 
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-war-plugin</artifactId>
+                    <configuration>
+                        <failOnMissingWebXml>true</failOnMissingWebXml>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
 </project>

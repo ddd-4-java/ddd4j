@@ -3,6 +3,7 @@ package io.ddd4j.sample.quarkus;
 import io.quarkus.test.junit.QuarkusTestProfile;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -20,5 +21,15 @@ public final class GoodsStandaloneProfile implements QuarkusTestProfile {
     @Override
     public Map<String, String> getConfigOverrides() {
         return Collections.singletonMap("sample.goods.standalone", "true");
+    }
+
+    /**
+     * 独立商品路由与订单路由分开启用，宿主引导时仍须为 Panache 提供真实数据源。
+     *
+     * @return 仅在独立商品测试期间运行的 MySQL 测试资源
+     */
+    @Override
+    public List<TestResourceEntry> testResources() {
+        return Collections.singletonList(new TestResourceEntry(CatalogDatabaseResource.class));
     }
 }

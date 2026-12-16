@@ -1,53 +1,79 @@
 # ddd4j-sample-micronaut-satoken
 
-## 请求进入另一个线程时，Sa-Token 靠什么识别用户
+**登录时有身份，切换执行线程后却读不到令牌，先检查传播元素。** 这里用 Micronaut 的 `PropagatedContext` 传递 Sa-Token
+需要的请求模型。应用级 provider 和每次请求的临时模型各有归属。
 
-[NativeAuthFilter](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuthFilter.java)
-将 Micronaut 请求适配成 [SaHttpContext](src/main/java/io/ddd4j/sample/micronaut/satoken/SaHttpContext.java)
-，再用 [NativeContext](src/main/java/io/ddd4j/sample/micronaut/satoken/NativeContext.java) 接入 `PropagatedContext`。这样
-native token 读取和权限检查能随请求传播。下游交易控制器沿用本次身份。过滤器对未登录和缺权限分别响应，只有被允许的请求进入共享交易调用。
+[CatalogConfiguration](src/main/java/io/ddd4j/sample/micronaut/satoken/start/config/CatalogConfiguration.java)
+在容器内将连接配置与领域事件发布器组装成单例 `CatalogApi`，关闭时释放资源。交易控制器只注入该实例，鉴权过滤器负责请求身份。
 
-[NativeSubjectConfiguration](src/main/java/io/ddd4j/sample/micronaut/satoken/NativeSubjectConfiguration.java)
-把后端主体提供器暴露给容器。provider 可以是应用组件，包含头、响应和临时存储的 Sa-Token
-请求对象却应按请求创建和恢复。调整其中一个生命周期时，不应让另一个请求继承其凭据。
+## 接入顺序
 
-交易接入位置见 [CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/satoken/CatalogTradeController.java) → [CatalogApi](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogApi.java)。
+[MicronautSaTokenApplication](src/main/java/io/ddd4j/sample/micronaut/satoken/MicronautSaTokenApplication.java)
+读取 [application.yml](src/main/resources/application.yml)，默认监听
+8085。[NativeSubjectConfiguration](src/main/java/io/ddd4j/sample/micronaut/satoken/NativeSubjectConfiguration.java)
+暴露主体提供器。[NativeAuth](src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuth.java) 管理权限桥和原生存储。向
+`POST /auth/login` 提交 `username`、`password` 组成的
+JSON，从 [AuthenticationController](src/main/java/io/ddd4j/sample/micronaut/satoken/AuthenticationController.java) 返回的顶层
+`token` 取 `LOGIN_TOKEN`。后续用 `Authorization: Bearer <令牌>` 请求 `GET /auth/me`。
 
-交易接口前缀为 `/orders/catalog`，同时读取 `X-Tenant-Id`。本入口的认证请求头为 `Authorization: Bearer <登录凭证>`
-。改鉴权时连续发送匿名、只读、获准写入和注销后重用旧凭证四组请求，核对拒绝写入的订单没有落库。
+```mermaid
+flowchart TD
+    A["NativeAuthFilter 取得 RouteMatch"] --> B["SaHttpContext 适配头、响应和存储"] --> C["NativeContext 加入传播上下文"] --> D["当前线程绑定模型并校验权限"] --> E["CatalogTradeController 与 MyBatis"]
+    A -->|未匹配| F["交回 Micronaut 返回原生状态"]
+    D -->|失败| G["401 或 403"]
+    E --> H["恢复原先的 SaTokenContextModelBox"]
+```
 
-## 按改动定位源码
+在 1.0.x，查看[认证适配包](src/main/java/io/ddd4j/sample/micronaut/satoken/)中的 `NativeAuthInterceptor`。它在控制器执行线程取得当前请求，进入方法前安装原生上下文，退出时恢复先前的线程状态。
 
-| 源码入口                                                                                                                                                                                                                 | 维护时关注的行为                                                                     |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| [NativeAuthFilter](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-micronaut-satoken/src/main/java/io/ddd4j/sample/micronaut/satoken/NativeAuthFilter.java) | 从匹配的请求追到原生凭据读取和访问决定，确认未匹配的路由仍使用服务器自身的处理规则。 |
-| [SaHttpContext](src/main/java/io/ddd4j/sample/micronaut/satoken/SaHttpContext.java)                                                                                                                                      | Sa-Token 从此处读取 Micronaut 请求及存储。排查已登录仍为匿名时，核对绑定的请求对象。 |
-| [NativeSubjectConfiguration](src/main/java/io/ddd4j/sample/micronaut/satoken/NativeSubjectConfiguration.java)                                                                                                            | 检查后端提供器如何暴露给容器，区分取不到上下文与选择了错误提供器。                   |
+在 2.0.x 和 3.0.x，同包的 `NativeAuthFilter` 在阻塞执行器中调用
+`RouteAttributes.getRouteMatch`。未匹配直接继续，保留 HTTP
+原生错误。对已匹配请求，[SaHttpContext](src/main/java/io/ddd4j/sample/micronaut/satoken/SaHttpContext.java) 把 Bearer 映射到
+Sa-Token 请求头，[NativeContext](src/main/java/io/ddd4j/sample/micronaut/satoken/NativeContext.java) 同时进入传播集合与当前
+`propagate()` 作用域。`updateThreadContext` 保存前一份模型，`restoreThreadContext` 清除本次模型并恢复原请求、响应和存储。
 
-## 排查顺序
+## 验证授权先于交易
 
-使用相同凭据连续访问两个不同端点，保留认证、授权和请求结束后的清理结果。
+| 请求                                                   | 预期                                                                             |
+|--------------------------------------------------------|----------------------------------------------------------------------------------|
+| 未登录支付，并缺少幂等键                               | 先得到 401，不能提前变成交易字段错误                                             |
+| 只读账号支付                                           | 先得到 403，不应发出数据库更新                                                   |
+| `reader` 使用 `POST /orders/catalog/goods/query/batch` | 按已匹配的批量读取路由校验 `order:read`。对同一商品改价或删除都应返回 403        |
+| `alice` 在 `/orders/catalog` 建档、下单、付款          | 具备 `order:read` 与 `order:write`，再由共享入口检查 `X-Tenant-Id`、幂等键和金额 |
+| 匹配取消方法                                           | 根据 `@Post` 路由模板要求 `order:cancel`。不要把有尾斜杠的请求误判成普通写入     |
 
-## 已有行为用例
+[CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/satoken/adapter/web/controller/CatalogTradeController.java)
+只在过滤器放行后委托 [CatalogApi](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogApi.java)。[MybatisTradeSession](../ddd4j-sample-infrastructure-mybatis/src/main/java/io/ddd4j/sample/infrastructure/mybatis/MybatisTradeSession.java)
+使用一笔会话完成主从表更新。`POST /auth/logout` 后再次请求受保护资源应被拒绝。若同一用户能正常读取但跨线程异常，分别检查传播、
+`StpUtil.hasPermission` 与 DAO 存活期。
 
-| 要核对的行为                    | 对应用例                                                                                                                                            |
+## 在本模块验证
+
+[NativeAuthHttpTest](src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java) 同时包含
+`unmatchedRoutesKeepNativeHttpStatus`、`bearerSchemeCaseDoesNotChangeOrderAuthorization` 和
+`nativeLoginAndOrderAuthorization`。[NativeAuthOwnershipTest](src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthOwnershipTest.java)
+还要证明调用方的 DAO 与原有 provider 没有被接管。
+
+| 观察结果                        | 代码中的断言                                                                                                                                        |
 |---------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
 | 授权判断先于支付必填参数校验    | [NativeAuthHttpTest](src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java) · `authorizationPrecedesRequiredPaymentParameter`     |
 | 原生 DAO 注册失败后撤销部分装配 | [NativeAuthOwnershipTest](src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthOwnershipTest.java) · `rollsBackWhenNativeDaoRegistrationFails` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Micronaut 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。启动时只加载本模块生产类和运行时依赖。
 
-用写账号向 `POST /auth/login` 提交 JSON 字段 `username` 和 `password`。将所得凭证赋给 `LOGIN_TOKEN`。
+```sh
+module=ddd4j-samples/ddd4j-sample-micronaut-satoken
+./mvnw -pl "$module" -am -DincludeScope=runtime \
+    -Dmdep.outputFile=target/runtime-classpath.txt verify dependency:build-classpath
+java -cp "$module/target/classes:$(cat "$module/target/runtime-classpath.txt")" \
+    io.ddd4j.sample.micronaut.satoken.MicronautSaTokenApplication
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL` 使用实际监听地址，不附加交易路由。登录后将原始凭据保存在
+`LOGIN_TOKEN`，命令会补齐请求头格式。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 CATALOG_TEST_TOKEN="Bearer $LOGIN_TOKEN" python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode auth --auth-header Authorization --check-legacy-routes
-```
-
-探针会写入测试商品和订单。模块回归见 [NativeAuthHttpTest](src/test/java/io/ddd4j/sample/micronaut/satoken/NativeAuthHttpTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-micronaut-satoken -am verify
 ```

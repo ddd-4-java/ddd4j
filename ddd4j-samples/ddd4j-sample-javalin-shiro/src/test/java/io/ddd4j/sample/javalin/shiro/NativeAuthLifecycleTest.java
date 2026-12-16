@@ -18,14 +18,14 @@ import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.context.GuiceContext;
 import io.ddd4j.guice.module.GuiceDddModule;
 import io.ddd4j.guice.projection.GuiceViewManager;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.domain.goods.model.GoodsSpu;
+import io.ddd4j.sample.domain.goods.repository.GoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.goods.InMemoryGoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 import io.ddd4j.sample.javalin.shiro.config.AuthModule;
-import io.ddd4j.sample.javalin.shiro.goods.domain.Goods;
-import io.ddd4j.sample.javalin.shiro.goods.domain.GoodsRepository;
-import io.ddd4j.sample.javalin.shiro.goods.infrastructure.InMemoryGoodsRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryPermissionRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.service.RbacService;
 import io.javalin.Javalin;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -155,8 +155,8 @@ class NativeAuthLifecycleTest {
         SubjectDataProvider callerData = new SubjectDataProvider() {
         };
         SubjectStrategy callerStrategy = new SubjectStrategy();
-        InMemoryGoodsRepository callerRepository = new InMemoryGoodsRepository();
-        String repositoryKey = RepositoryRegistry.key(Goods.class);
+        InMemoryGoodsSpuRepository callerRepository = new InMemoryGoodsSpuRepository();
+        String repositoryKey = RepositoryRegistry.key(GoodsSpu.class);
         try (ThreadContext.Scope original = ThreadContext.open();
              SpiRegistrationScope callerSpi = new SpiRegistrationScope()) {
             SubjectKit.register(callerProvider);
@@ -189,7 +189,7 @@ class NativeAuthLifecycleTest {
                             }
                         });
                 lifecycle.attach(injector);
-                GoodsRepository appRepository = injector.getInstance(GoodsRepository.class);
+                GoodsSpuRepository appRepository = injector.getInstance(GoodsSpuRepository.class);
                 lifecycle.repositories.register(repositoryKey, Repository.class, appRepository)
                         .start();
                 Javalin app = Javalin.create();

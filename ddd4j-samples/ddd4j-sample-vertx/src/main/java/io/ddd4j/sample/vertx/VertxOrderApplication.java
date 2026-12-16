@@ -14,25 +14,25 @@
  */
 package io.ddd4j.sample.vertx;
 
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.sample.vertx.adapter.web.route.VertxOrderRoutes;
 import io.ddd4j.vertx.Ddd4jVertxRuntime;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.error.WebStatusException;
-import io.ddd4j.web.vertx.Ddd4jVertxContext;
 import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
-import io.vertx.ext.web.RoutingContext;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 /**
  * 基于 MySQL 的商品交易示例。
@@ -77,7 +77,7 @@ public final class VertxOrderApplication {
      * @return 已启动的原生应用
      */
     public static Future<VertxOrderApplication> start(int port) {
-        return start(port, CatalogRuntime.start());
+        return start(port, ReactiveCatalogRuntime.start(R2dbcTradeSession.open()));
     }
 
     /**
@@ -87,14 +87,14 @@ public final class VertxOrderApplication {
      * @param catalog 当前商品交易入口
      * @return 应用启动后的运行实例或其异步结果
      */
-    static Future<VertxOrderApplication> start(int port, CatalogEndpoints catalog) {
+    static Future<VertxOrderApplication> start(int port, ReactiveCatalogEndpoints catalog) {
         VertxOrderApplication app = new VertxOrderApplication();
         Promise<VertxOrderApplication> started = Promise.promise();
         try {
             app.runtime = Ddd4jVertxRuntime.create(app.vertx, Collections.emptyList());
             app.runtime.start();
             app.server = app.vertx.createHttpServer().requestHandler(
-                    VertxOrderRoutes.router(app.vertx, catalog, AuthenticationMode.DISABLED, app));
+                    VertxOrderRoutes.router(app.vertx, catalog, AuthenticationMode.DISABLED, app::track));
             app.server.listen(port, "127.0.0.1").onComplete(result -> {
                 if (result.succeeded()) {
                     started.complete(app);
@@ -149,21 +149,19 @@ public final class VertxOrderApplication {
     }
 
     /**
-     * 拒绝关闭后到达的请求，并追踪已接收的操作直至执行完成。
+     * 记录已经接收的完整异步操作，客户端断开不等于交易结束。
      *
-     * @param <T>       当前示例所使用的数据或框架类型
-     * @param context   当前 Vert.x 路由上下文
-     * @param operation 当前请求的商品交易操作或待执行的工作回调
-     * @return 表示请求操作执行结果的异步对象
+     * @param operation 请求获准执行后启动业务处理并返回完成信号的操作
+     * @param <T>       异步操作完成后返回的结果类型
      */
-    synchronized <T> Future<T> execute(RoutingContext context, Callable<T> operation) {
+    private synchronized <T> Future<T> track(Supplier<Future<T>> operation) {
         if (Objects.nonNull(closing)) {
             return Future.failedFuture(new WebStatusException(503, "application closing"));
         }
         CompletableFuture<Void> completed = new CompletableFuture<>();
         accepted.add(completed);
         try {
-            Future<T> result = Ddd4jVertxContext.executeBlocking(context, operation);
+            Future<T> result = operation.get();
             result.onComplete(ignored -> finish(completed));
             return result;
         } catch (RuntimeException | Error failure) {

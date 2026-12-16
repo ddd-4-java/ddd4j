@@ -14,9 +14,8 @@
  */
 package io.ddd4j.sample.javalin.shiro.config;
 
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.service.RbacService;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.domain.rbac.model.User;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.*;
@@ -30,19 +29,15 @@ import org.apache.shiro.realm.Realm;
 import org.apache.shiro.subject.PrincipalCollection;
 import org.apache.shiro.subject.Subject;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.Objects;
+
 
 /**
  * 鉴权配置：引导 Shiro SecurityManager + 基于 RBAC 的自定义 Realm。
  *
- * <p>Javalin 没有 DI 容器，Shiro 适配层不会自动注入 SecurityManager，
- * 业务方需在启动期手动通过 {@link SecurityUtils#setSecurityManager(SecurityManager)}
- * 设置全局 SecurityManager。
- *
- * <p>本类演示<b>基于 RBAC 的 Shiro 集成</b>：自定义 {@link RbacRealm} 从 RBAC 仓储
- * 读取账号/角色/权限信息并响应 Shiro 的认证/授权查询。角色与权限的派生计算通过
- * {@link RbacService#computeEffectivePermissions} 完成（用户直接权限 ∪ 角色持有权限）。
+ * <p>样例在启动时将 {@link RbacRealm} 交给宿主的鉴权生命周期管理。
+ * Realm 通过共享的 {@link RbacService} 查询账号、角色和权限，Shiro 负责凭据匹配。
+ * 有效权限由用户直接持有的权限和角色授予的权限合并而来。
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -60,17 +55,13 @@ public final class AuthConfig {
      * 初始化 Shiro SecurityManager 并注册到全局。
      *
      * <p>使用 {@link RbacRealm} 完成账号/角色/权限的鉴权与授权委托，
-     * 业务侧只关心 RBAC 仓储，Shiro 的 Realm 只是适配层。
+     * 调用方负责管理全局 SecurityManager 的生命周期。
      *
-     * @param userRepository RBAC 用户仓储
-     * @param roleRepository RBAC 角色仓储
-     * @param rbacService    RBAC 业务服务（用于派生有效权限）
+     * @param rbacService RBAC 业务服务（用于派生有效权限）
      */
-    public static void initShiro(InMemoryUserRepository userRepository,
-                                 InMemoryRoleRepository roleRepository,
-                                 RbacService rbacService) {
+    public static void initShiro(RbacService rbacService) {
         // 1. 构造基于 RBAC 的 Realm
-        Realm realm = new RbacRealm(userRepository, roleRepository, rbacService);
+        Realm realm = new RbacRealm(rbacService);
 
         // 2. 构造 SecurityManager（使用 Shiro 默认实现）
         SecurityManager securityManager = new org.apache.shiro.mgt.DefaultSecurityManager(realm);
@@ -106,8 +97,8 @@ public final class AuthConfig {
     /**
      * 基于 RBAC 仓储的 Shiro Realm。
      *
-     * <p>认证：从 {@link InMemoryUserRepository} 查询账号并比对密码。
-     * 授权：从 RBAC 仓储派生角色与权限集合（{@link RbacService#computeEffectivePermissions}）。
+     * <p>认证：通过 {@link RbacService#getUser(String)} 查询账号，由 Shiro 匹配凭据。
+     * 授权：由共享服务派生角色与权限集合（{@link RbacService#listPermissionCodesOfUser}）。
      *
      * <p>本类仅在 Shiro Realm 层做账号/权限映射，业务代码完全不感知 Shiro。
      *
@@ -117,14 +108,6 @@ public final class AuthConfig {
     public static class RbacRealm extends AuthorizingRealm {
 
         /**
-         * 读取和保存用户的仓储。
-         */
-        private final InMemoryUserRepository userRepository;
-        /**
-         * 读取和保存角色的仓储。
-         */
-        private final InMemoryRoleRepository roleRepository;
-        /**
          * 执行基于角色的授权与分配操作的应用服务。
          */
         private final RbacService rbacService;
@@ -132,15 +115,9 @@ public final class AuthConfig {
         /**
          * 创建 RBAC Realm。
          *
-         * @param userRepository 用户仓储
-         * @param roleRepository 角色仓储
-         * @param rbacService    RBAC 服务
+         * @param rbacService RBAC 服务
          */
-        public RbacRealm(InMemoryUserRepository userRepository,
-                         InMemoryRoleRepository roleRepository,
-                         RbacService rbacService) {
-            this.userRepository = userRepository;
-            this.roleRepository = roleRepository;
+        public RbacRealm(RbacService rbacService) {
             this.rbacService = rbacService;
             setName("rbacRealm");
             setCredentialsMatcher(new SimpleCredentialsMatcher());
@@ -157,15 +134,15 @@ public final class AuthConfig {
         protected AuthenticationInfo doGetAuthenticationInfo(AuthenticationToken token) throws AuthenticationException {
             UsernamePasswordToken upt = (UsernamePasswordToken) token;
             String loginId = upt.getUsername();
-            String password = new String(upt.getPassword());
-
-            io.ddd4j.sample.javalin.shiro.rbac.domain.User user = userRepository.findByLoginId(loginId)
-                    .orElseThrow(() -> new UnknownAccountException("user not found: " + loginId));
-            if (!user.password().equals(password)) {
-                throw new AuthenticationException("invalid credentials");
+            User user = rbacService.getUser(loginId);
+            if (Objects.isNull(user)) {
+                throw new UnknownAccountException("user not found: " + loginId);
             }
-            // Shiro Principal 使用 RBAC User 实例（业务侧通过 SubjectKit.getPrincipal() 取回）
-            return new SimpleAuthenticationInfo(user, user.password().toCharArray(), getName());
+            if (user.isDisabled()) {
+                throw new DisabledAccountException("disabled user");
+            }
+            // 只向 Shiro 提供校验信息，凭据比对由 Realm 配置的匹配器执行。
+            return new SimpleAuthenticationInfo(user, user.credential().toCharArray(), getName());
         }
 
         /**
@@ -177,18 +154,14 @@ public final class AuthConfig {
         @Override
         protected AuthorizationInfo doGetAuthorizationInfo(PrincipalCollection principals) {
             Object primary = principals.getPrimaryPrincipal();
-            if (!(primary instanceof io.ddd4j.sample.javalin.shiro.rbac.domain.User)) {
+            if (!(primary instanceof User)) {
                 return new SimpleAuthorizationInfo();
             }
-            io.ddd4j.sample.javalin.shiro.rbac.domain.User user =
-                    (io.ddd4j.sample.javalin.shiro.rbac.domain.User) primary;
+            User user = (User) primary;
 
             SimpleAuthorizationInfo info = new SimpleAuthorizationInfo();
-            // 角色：直接来自 RBAC User.roles()
-            info.addRoles(user.roles());
-            // 权限：派生计算（用户直接权限 ∪ 角色持有权限）
-            Set<String> perms = rbacService.computeEffectivePermissions(user);
-            info.addStringPermissions(new LinkedHashSet<>(perms));
+            info.addRoles(rbacService.listRoleCodesOfUser(user.id()));
+            info.addStringPermissions(rbacService.listPermissionCodesOfUser(user.id()));
             return info;
         }
     }

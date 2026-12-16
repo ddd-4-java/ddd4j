@@ -3,7 +3,7 @@ package io.ddd4j.sample.micronaut.cqrs;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.micronaut.command.MicronautCommandBus;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.event.ApplicationEventListener;
 import io.micronaut.runtime.server.EmbeddedServer;

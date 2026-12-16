@@ -1,57 +1,47 @@
 # ddd4j-sample-spring
 
-## 同一控制器如何服务 MVC 和 WebFlux
+本模块演示无鉴权 Spring MVC。从 [web.xml](src/main/webapp/WEB-INF/web.xml) 读起。[运行步骤与 HTTP 请求](README.md)
+使用实际打包产物。
 
-[CatalogTradeController](src/main/java/io/ddd4j/sample/spring/CatalogTradeController.java) 从 Spring
-环境取得数据库配置并装配 [CatalogRuntime.start](../ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java)
-，交易方法构造返回 `Mono<ResponseEntity<JsonNode>>` 的操作。同步 JDBC 工作在订阅后交给 `boundedElastic`
-，再将共享 [Reply](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/Reply.java) 转为 HTTP
-状态与正文。真正的业务写入发生在订阅并执行该段工作时。
+## 从请求定位问题
 
-[SampleReactiveConfiguration](src/main/java/io/ddd4j/sample/spring/SampleReactiveConfiguration.java) 承接响应式 Web
-配置。若两种 Web 模式行为不同，从订阅时是否仍有正确请求信息与调度位置找差异。若两边均出现相同的金额冲突，则从共享支付命令和聚合继续追踪。
+[CatalogTradeController](src/main/java/io/ddd4j/sample/spring/adapter/web/controller/CatalogTradeController.java) 只声明
+`/api`
+和依赖。七个交易动作继承自 [SpringCatalogController](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/spring/SpringCatalogController.java)
+，直接调用 `CatalogService`。创建时用 `ResponseEntity.status(201).body(R.success(view))`，普通查询返回 `R<GoodsSpuVO>` 或
+`R<TradeOrderVO>`。同步 JPA 操作与请求使用同一 Servlet 工作线程。保持支付的四个输入完整，包括幂等键、租户、路径单号、正文。禁止从正文覆盖租户或单号。命令校验和事务由共享应用层处理。
 
-交易接入位置见 [CatalogTradeController](src/main/java/io/ddd4j/sample/spring/CatalogTradeController.java) → [CatalogApi](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogApi.java)。
+[MVC 子容器](src/main/webapp/WEB-INF/spring-mvc.xml) 在普通模式禁用访问控制，仍安装请求上下文与幂等拦截器。无登录流程时也要清理请求状态。
+`X-Tenant-Id` 只演示数据隔离，不证明调用者有权访问租户。不要将本样例直接暴露给公网。
 
-提交 `POST /api/orders/{orderNo}` 后，从 `GET /api/orders/{orderNo}` 读取已保存的明细。两件单价 1250 分的商品应得到 2500
-分总额。用另一租户查询同一订单号应得到 404。改成交价算法进入共享领域与应用模块，HTTP 层保留租户及入参映射。
+## 先追一笔有失败分支的调价
 
-默认 profile 为 `catalog-trade`。MVC 与 WebFlux
-使用同一份交易存储。改响应式装配时还要覆盖 [SampleReactiveConfiguration.java](src/main/java/io/ddd4j/sample/spring/SampleReactiveConfiguration.java)
-，以实际启用的 Web 模式发请求。
+从 [CatalogManagementController.prices](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/spring/CatalogManagementController.java)
+追到 `CatalogService.changePrices`。先用一个商品的两个规格请求调价，再在请求中加入一个不存在的编码。后一请求必须返回
+404，数据库和下一次查询仍保留第一次调价的结果。商品写入由 [JpaGoodsSpuRepositoryImpl](../ddd4j-sample-infrastructure-jpa/src/main/java/io/ddd4j/sample/infrastructure/jpa/repository/impl/JpaGoodsSpuRepositoryImpl.java)
+处理。原订单明细中的名称和价格不能跟着修改。
 
-七个商品交易路由均返回 `Mono<ResponseEntity<JsonNode>>`。MVC 与 WebFlux 在订阅时使用 Reactor 的 `boundedElastic` 线程执行同步
-JDBC 操作。直接调用控制器的 Java 代码应订阅返回值。
+- 如果库中是新价而详情仍为旧价，先检查写事务成功后是否执行了 `CatalogCache.invalidate`。详情缓存隔离到当前 WAR
+  和租户。并行部署多个写入节点时，本地缓存不能使其他节点立即失效。
+- 如果 HTTP 为 201，检查响应内 `code=200` 和 `data.skus` 或 `data.items`。检查异常时同时断言 HTTP 状态和 `code`。
+  `TradeOperationInterceptor` 在清理主体前发布操作观察结果，调价成功与未命中分别为 200、404。
+- 如果付款重试出现冲突，先核对成交明细和原实付金额。支付拒绝空白幂等键，已支付订单的原键同金额重试不产生第二次支付事件。
 
-## 按改动定位源码
+## 变更边界
 
-| 源码入口                                                                                             | 维护时关注的行为                                                                                                     |
-|------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| [CatalogTradeController](src/main/java/io/ddd4j/sample/spring/CatalogTradeController.java)           | 从 MVC/WebFlux 共用的控制器追到返回的 Mono。排查事务未开始时先确认实际发生了订阅，再看同步 JDBC 工作在哪个线程执行。 |
-| [SampleReactiveConfiguration](src/main/java/io/ddd4j/sample/spring/SampleReactiveConfiguration.java) | 只有响应式模式异常时，核对该模式的装配与请求上下文。两种模式用同一笔商品和订单比较。                                 |
+业务决策在 `TradeOrder`，事务在 `CatalogService` 与 `JpaTradeSession`。只有 HTTP
+签名变化才改本控制器。要登录或投影时使用[同级样例](../AGENTS.md#spring-hosts)
+。响应式交易可看 [Vert.x](../ddd4j-sample-vertx/AGENTS.md)。[响应式 HTTP 回归](src/test/java/io/ddd4j/sample/spring/webflux/SpringWebFluxHttpTest.java)
+的 Reactor Netty 与 R2DBC 仅存在于测试作用域，不能进入 WAR。
 
-## 排查顺序
+## 容器与回归
 
-核对实际启用的 profile、Web 模式和请求订阅。避免在构建返回值时提前执行同步存储操作。
+在 Servlet 容器中部署本模块的 WAR。`ContextLoaderListener` 先加载[根容器](src/main/webapp/WEB-INF/applicationContext.xml)
+，导入 [spring-trade.xml](../ddd4j-sample-bootstrap/src/main/resources/ddd4j-sample/spring-trade.xml)，将 JPA
+事务、事件发布器和时钟注入同一个应用服务，在关闭时释放服务与缓存。`DispatcherServlet`
+从[MVC 子容器](src/main/webapp/WEB-INF/spring-mvc.xml)扫描本地 Controller 和共享 MVC 适配器，控制器通过父容器取得交易服务。不要在两个容器重复扫描同一批
+Bean。测试容器读同一份部署描述符，生产 WAR 不携带测试服务器。
 
-## 已有行为用例
-
-| 要核对的行为                                 | 对应用例                                                                                                                                                                                                                                                                        |
-|----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Servlet 与响应式两种启动模式的交易 HTTP 契约 | [SpringOrderHttpTest](src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java) · `mvc`、`webflux`                                                                                                                                                                         |
-| 所有交易路由的响应式返回类型                 | [CatalogTradeReactiveContractTest](https://github.com/ddd-4-java/ddd4j/blob/cf11a91eef4e05bfc99feffe2ddfbe409dc9be93/ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/CatalogTradeReactiveContractTest.java) · `allTradeRoutesReturnMonoOfResponseEntity` |
-
-## 从实际入口验收
-
-框架启动参数见 [Spring 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
-
-```sh
-python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode default
-```
-
-探针会写入测试商品和订单。模块回归见 [SpringOrderHttpTest](src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-spring -am verify
-```
+使用 [本线 JDK](../README.md#runtime-lines) 和 Docker 在仓库根目录执行 `./mvnw -pl :ddd4j-sample-spring -am verify`
+。核对 [SpringOrderHttpTest](src/test/java/io/ddd4j/sample/spring/SpringOrderHttpTest.java) 的真实 MySQL 和 HTTP
+结果。检查完整矩阵时按[父级验收步骤](../README.md#回归与门禁)核对各宿主的独立报告。

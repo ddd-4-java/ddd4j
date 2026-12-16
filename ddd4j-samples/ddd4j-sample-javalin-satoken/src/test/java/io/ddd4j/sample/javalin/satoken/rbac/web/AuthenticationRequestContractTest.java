@@ -1,6 +1,7 @@
 package io.ddd4j.sample.javalin.satoken.rbac.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthenticationController;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

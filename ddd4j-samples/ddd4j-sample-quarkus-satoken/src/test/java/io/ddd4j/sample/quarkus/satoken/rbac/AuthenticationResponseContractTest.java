@@ -14,6 +14,7 @@
  */
 package io.ddd4j.sample.quarkus.satoken.rbac;
 
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.AuthenticationResource;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

@@ -193,16 +193,16 @@ PO 时，创建和更新审计取自身及父类声明的字段。两种方式�
 原生 MyBatis 使用 `io.ddd4j.data.mybatis`，Plus 使用 `io.ddd4j.data.mybatisplus`。按业务 Mapper 类型选择宿主装配。Plus
 存储通过原生存储复用 SQL，不要因此再装配一遍原生拦截器。[两种 MyBatis 的集成与迁移约定](README-mybatis-integration.md)
 
-**订单样例给出了业务事务的实际边界。** `CatalogService.place` 把用例交给 `TradeSession.Transactions.execute`。在
-`ddd4j-sample-order-jdbc` 中，`CatalogDatabase.open` 建立原生 MyBatis 配置，执行回调时打开租户作用域与
-`openSession(false)`，把该会话的 `CatalogMapper` 交给 `MybatisRepositories`。`session.orders().save` 在同一会话写入
-`trade_order` 和 `trade_order_item`，回调成功后才 `session.commit()`。这里复用的是 Data
-的配置器和租户上下文，主从表映射由样例自己的仓储实现。[应用用例](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java) · [会话与事务](../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/CatalogDatabase.java) · [订单与明细写入](../ddd4j-samples/ddd4j-sample-order-jdbc/src/main/java/io/ddd4j/sample/order/infrastructure/persistence/MybatisRepositories.java)
+**订单样例给出了业务事务的实际边界。** Micronaut 和 Dropwizard 通过 `CatalogDatabase.open` 选中
+[MybatisTradeSession](../ddd4j-samples/ddd4j-sample-infrastructure-mybatis/src/main/java/io/ddd4j/sample/infrastructure/mybatis/MybatisTradeSession.java)。
+`CatalogService.place` 把用例交给 `TradeSession.Transactions.execute`，仓储在同一会话读取报价并写入订单和明细。回调成功才提交。
+[订单仓储](../ddd4j-samples/ddd4j-sample-infrastructure-mybatis/src/main/java/io/ddd4j/sample/infrastructure/mybatis/repository/impl/MybatisTradeOrderRepositoryImpl.java)
+继承本技术栈的 `BaseRepositoryImpl`。其余实现的事务资源与宿主对应关系见[样例选择表](../ddd4j-samples/README.md#在-20x-选择持久化实现)。
 
 `place` 在事务返回后才调用 `publisher.publish(new TradeOrderPlaced(committed))`。发布失败时订单已提交。显式注入集成事件
 writer 后，`place` 还会在事务回调 **内部**调用 `eventWriter.append` 写 Outbox。要让 Outbox 与订单一同回滚，writer
 须使用同一业务事务的资源。样例默认装配使用三参数 `CatalogService`，没有配置这个
-writer。[默认装配](../ddd4j-samples/ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java) · [MQ 投递边界](../ddd4j-mq/AGENTS.md)
+writer。[默认装配](../ddd4j-samples/ddd4j-sample-bootstrap/src/main/java/io/ddd4j/sample/bootstrap/CatalogRuntime.java) · [MQ 投递边界](../ddd4j-mq/AGENTS.md)
 
 ## 事件存储怎样保护一次追加
 
@@ -262,7 +262,7 @@ Relay
 按租户与订单号重新查询已提交订单，覆盖内存中的快照。持久化路径可以从集成用例 `ReliableOrderEndToEndTest.consumePayload`
 追踪。它在外层 Spring 事务中先由 `MQInboxProcessor` 去重，再调用带 `SpringProjectionCommitter` 的
 Runner。视图通过共享实体管理器写订单投影行，因此
-Inbox、视图和检查点能随同一事务提交或回滚。[快照入口](../ddd4j-samples/ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogApi.java) · [快照重建](../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/projection/CatalogOrderView.java) · [集成用例源码](../ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java)
+Inbox、视图和检查点能随同一事务提交或回滚。[快照入口](../ddd4j-samples/ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogApi.java) · [快照重建](../ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/projection/CatalogOrderView.java) · [集成用例源码](../ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java)
 
 ## 加密、外部数据与操作日志接在哪一层
 

@@ -36,7 +36,7 @@ Micronaut CQRS 样例提供默认内存流程和显式 PostgreSQL 流程。
 
 设置 `ddd4j.cqrs.projection.enabled=true`、`sample.jdbc.url`、`sample.jdbc.user`、`sample.jdbc.password`。默认
 `sample.jpa.schema=validate`
-。启动前为专用样例库准备 [Order JDBC 迁移](https://github.com/ddd-4-java/ddd4j/tree/c07cd4a396274cd391cce741aa9b371c1583c3f0/ddd4j-samples/ddd4j-sample-order-jdbc/src/main/resources/db/migration)
+。启动前为专用样例库准备 [Order JDBC 迁移](https://github.com/ddd-4-java/ddd4j/tree/c07cd4a396274cd391cce741aa9b371c1583c3f0/ddd4j-samples/ddd4j-sample-infrastructure-common/src/main/resources/db/migration)
 及 JPA
 EventStore、ProjectionPosition 对应表。测试中的 `S04DatabaseFixture` 只用于初始化隔离数据库。
 

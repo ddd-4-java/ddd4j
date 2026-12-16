@@ -1,9 +1,7 @@
 package io.ddd4j.sample.micronaut.shiro;
 
-import lombok.extern.slf4j.Slf4j;
-import java.util.Objects;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.core.annotation.Order;
@@ -14,6 +12,7 @@ import io.micronaut.http.filter.FilterContinuation;
 import io.micronaut.runtime.server.EmbeddedServer;
 import io.micronaut.scheduling.TaskExecutors;
 import io.micronaut.scheduling.annotation.ExecuteOn;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authc.SimpleAccount;
 import org.apache.shiro.mgt.DefaultSecurityManager;
@@ -232,6 +231,14 @@ class NativeAuthHttpTest {
             String id = driver.create("bearer-scheme");
             String token = driver.login("reader", "sample-password");
             assertEquals("reader", driver.authenticatedPrincipal(token));
+            String products = "http://127.0.0.1:" + server.getPort() + "/orders/catalog/goods";
+            Map<String, String> auth = Map.of("Authorization", "Bearer " + token);
+            Map<String, String> tenant = Map.of("X-Tenant-Id", driver.tenantId);
+            assertEquals(403, SampleHttpTransport.request(products + "/G/skus/prices", "PUT", auth, tenant,
+                    "{\"prices\":{\"S1\":1600}}").statusCode());
+            assertEquals(403, SampleHttpTransport.request(products + "/G", "DELETE", auth, tenant, null).statusCode());
+            assertEquals(200, SampleHttpTransport.request(products + "/query/batch", "POST", auth, tenant,
+                    "[\"G\"]").statusCode());
             String url = "http://127.0.0.1:" + server.getPort() + "/orders/catalog/orders/" + id;
             SampleHttpTransport.Response canonical = readOrder(url, driver.tenantId, Map.of("Authorization", "Bearer " + token));
             assertEquals(200, canonical.statusCode());

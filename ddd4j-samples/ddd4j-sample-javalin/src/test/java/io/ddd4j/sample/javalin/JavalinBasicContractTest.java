@@ -1,7 +1,7 @@
 package io.ddd4j.sample.javalin;
 
 import io.ddd4j.core.context.ThreadContext;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;

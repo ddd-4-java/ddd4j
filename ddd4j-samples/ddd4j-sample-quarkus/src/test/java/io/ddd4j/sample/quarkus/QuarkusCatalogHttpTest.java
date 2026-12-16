@@ -6,8 +6,11 @@ import io.ddd4j.core.context.Contexts;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.core.i18n.I18nProvider;
 import io.ddd4j.core.subject.SubjectProvider;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.sample.infrastructure.CatalogDatabase;
 import io.ddd4j.sample.quarkus.spi.SampleSubjectProvider;
+import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.common.http.TestHTTPResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -16,6 +19,8 @@ import io.quarkus.test.junit.TestProfile;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
+import org.eclipse.microprofile.config.Config;
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
@@ -112,6 +117,13 @@ class QuarkusCatalogHttpTest {
         var order = json.readTree(request("GET", "/orders/T001", 200, ""));
         assertEquals("CONFIRMED", order.path("orderState").asText());
         assertEquals(2500, order.path("paidAmountCent").asLong());
+        assertEquals("LUNCH", json.readTree(request("GET", "/goods?name=Lunch&page=1&size=1", 200, ""))
+                .at("/records/0/spuCode").asText());
+        assertEquals("T001", json.readTree(request("GET", "/orders?state=CONFIRMED&page=1&size=1", 200, ""))
+                .at("/records/0/orderNo").asText());
+        request("PUT", "/goods/LUNCH/skus/prices", 200, "{\"prices\":{\"S1\":1600}}");
+        assertEquals(1600, json.readTree(request("GET", "/goods/LUNCH", 200, "")).at("/skus/0/salePriceCent").asLong());
+        assertEquals(1250, json.readTree(request("GET", "/orders/T001", 200, "")).at("/items/0/unitPriceCent").asLong());
     }
 
     /**
@@ -132,6 +144,19 @@ class QuarkusCatalogHttpTest {
         var response = http.send(request, HttpResponse.BodyHandlers.ofString());
         assertEquals(status, response.statusCode(), response.body());
         return response.body();
+    }
+
+    /**
+     * 以当前宿主的真实适配器执行同一组聚合仓储契约。
+     */
+    @Test
+    void verifiesAggregatePersistenceContract() {
+        Config config = ConfigProvider.getConfig();
+        try (TradeSession.Transactions transactions = CatalogDatabase.open(
+                config.getValue("catalog.jdbc.url", String.class), config.getValue("catalog.db.user", String.class),
+                config.getValue("catalog.db.password", String.class))) {
+            CatalogPersistenceAssertions.verify(transactions);
+        }
     }
 
     /**

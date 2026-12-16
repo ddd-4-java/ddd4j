@@ -95,7 +95,7 @@ Spring Data JPA 和 Persistence API 的传递依赖。Java 17 和 21 分别使�
 
 仅需检查点的独立应用可以像 [TestApp](src/test/java/io/ddd4j/spring/repository/jpa/TestApp.java) 一样用
 `ManagedClassNameFilter`
-限定实体。该过滤器作用于整个持久化单元。已有业务实体扫描的应用应保留原扫描范围，按[订单样例](../../ddd4j-samples/ddd4j-sample-order-application/src/test/java/io/ddd4j/sample/order/app/integration/ReliableOrderEndToEndTest.java)
+限定实体。该过滤器作用于整个持久化单元。已有业务实体扫描的应用应保留原扫描范围，按[订单样例](../../ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java)
 的方式单独加入检查点实体。
 
 ```java
@@ -476,7 +476,9 @@ Spring Boot 应用可以在已有启动类上添加 `@Import(SpringCoreConfig.cl
 
 ### 10.3 运行完整样例
 
-- [默认订单示例](../../ddd4j-samples/ddd4j-sample-spring/README.md)
+四个 Spring MVC 样例各自提供 WAR，由外部 Servlet 容器读取 [web.xml](../../ddd4j-samples/ddd4j-sample-spring/src/main/webapp/WEB-INF/web.xml)，通过 XML 装配 Spring 根容器与 MVC 子容器。
+
+- [无鉴权 MVC 订单示例](../../ddd4j-samples/ddd4j-sample-spring/README.md)
 - [CQRS 订单示例](../../ddd4j-samples/ddd4j-sample-spring-cqrs/README.md)
 - [Sa-Token 订单示例](../../ddd4j-samples/ddd4j-sample-spring-satoken/README.md)
 - [Shiro 订单示例](../../ddd4j-samples/ddd4j-sample-spring-shiro/README.md)

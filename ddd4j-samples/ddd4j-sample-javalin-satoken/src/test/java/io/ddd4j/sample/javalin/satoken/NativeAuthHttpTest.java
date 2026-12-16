@@ -1,20 +1,23 @@
 package io.ddd4j.sample.javalin.satoken;
 
-import java.util.Objects;
 import cn.dev33.satoken.SaManager;
+import cn.dev33.satoken.context.SaTokenContext;
 import cn.dev33.satoken.context.SaTokenContextForThreadLocal;
-
+import cn.dev33.satoken.fun.strategy.SaCreateSaRequestFunction;
+import cn.dev33.satoken.fun.strategy.SaCreateSaResponseFunction;
+import cn.dev33.satoken.fun.strategy.SaCreateSaStorageFunction;
+import cn.dev33.satoken.strategy.SaStrategy;
 import cn.hutool.core.util.ReflectUtil;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.kit.lang.StrKit;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import io.ddd4j.sample.order.client.command.TradeOrderItemCmd;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.AuthSampleDriver;
-import io.ddd4j.sample.order.testkit.SampleContractAssertions;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.sample.client.command.TradeOrderItemCmd;
+import io.ddd4j.sample.testkit.AuthSampleDriver;
+import io.ddd4j.sample.testkit.SampleContractAssertions;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
@@ -213,15 +216,47 @@ class NativeAuthHttpTest {
         }
     }
 
+    /**
+     * 验证<code>strategy.createSaRequest</code> 与…为同一实例 <code>callerRequest</code>，<code>strategy.createSaResponse</code> 与…为同一实例 <code>callerResponse</code>，<code>strategy.createSaStorage</code> 与…为同一实例 <code>callerStorage</code>。
+     */
+    @Test
+    void nativeAuthenticationPreservesCallerServletFactories() {
+        SaStrategy strategy = SaStrategy.instance;
+        var previousRequest = strategy.createSaRequest;
+        var previousResponse = strategy.createSaResponse;
+        var previousStorage = strategy.createSaStorage;
+        SaCreateSaRequestFunction callerRequest = source -> fail("caller owns the request factory");
+        SaCreateSaResponseFunction callerResponse = source -> fail("caller owns the response factory");
+        SaCreateSaStorageFunction callerStorage = source -> fail("caller owns the storage factory");
+        strategy.setCreateSaRequest(callerRequest).setCreateSaResponse(callerResponse).setCreateSaStorage(callerStorage);
+        try {
+            try (var application = start(0)) {
+                assertSame(callerRequest, strategy.createSaRequest);
+                assertSame(callerResponse, strategy.createSaResponse);
+                assertSame(callerStorage, strategy.createSaStorage);
+                var http = new Driver("http://127.0.0.1:" + application.app().port(), Map.of());
+                String token = http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of())
+                        .path("token").asText();
+                assertEquals("10001", http.request("GET", "/auth/me", null, Map.of("ddd4j-token", token))
+                        .path("loginId").asText());
+            }
+            assertSame(callerRequest, strategy.createSaRequest);
+            assertSame(callerResponse, strategy.createSaResponse);
+            assertSame(callerStorage, strategy.createSaStorage);
+        } finally {
+            strategy.setCreateSaRequest(previousRequest).setCreateSaResponse(previousResponse).setCreateSaStorage(previousStorage);
+        }
+    }
+
     /** 验证<code>SaManager.getSaTokenContext()</code> 与…为同一实例 <code>callerContext</code>。 */
     @Test
     void nativeAuthenticationRestoresCallerContext() {
-        var previous = SaManager.getSaTokenContext();
-        var callerContext = new SaTokenContextForThreadLocal();
+        SaTokenContext previous = SaManager.getSaTokenContext();
+        SaTokenContextForThreadLocal callerContext = new SaTokenContextForThreadLocal();
         SaManager.setSaTokenContext(callerContext);
         try {
-            try (var application = start(0)) {
-                var http = new Driver("http://127.0.0.1:" + application.app().port(), Map.of());
+            try (JavalinSaTokenApplication.Application application = start(0)) {
+                Driver http = new Driver("http://127.0.0.1:" + application.app().port(), Map.of());
                 String token = http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of())
                         .path("token").asText();
                 assertEquals("10001", http.request("GET", "/auth/me", null, Map.of("ddd4j-token", token))
@@ -353,6 +388,32 @@ class NativeAuthHttpTest {
     }
 
     /**
+     * 普通登录账号能读取分页和批量商品，不能维护商品、改价或执行逻辑删除。
+     */
+    @Test
+    void readerCanQueryButCannotMutateCatalog() {
+        try (JavalinSaTokenApplication.Application application = start(0)) {
+            Driver http = new Driver("http://127.0.0.1:" + application.app().port(), Map.of());
+            String token = http.request("POST", "/auth/login",
+                    Map.of("username", "user", "password", "user"), Map.of()).path("token").asText();
+            assertTrue(StrKit.hasText(token));
+            Map<String, String> headers = Map.of("ddd4j-token", token);
+            JsonNode page = http.request("GET", "/orders/catalog/goods?name=Book", null, headers);
+            assertEquals(1, page.path("total").asInt());
+            assertEquals("BOOK", http.request("POST", GOODS + "query/batch", List.of("BOOK"), headers)
+                    .at("/0/spuCode").asText());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("PUT", GOODS + "BOOK/skus/prices", Map.of("prices", Map.of("SKU-1", 10)), headers))
+                    .getMessage());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("POST", GOODS + "BOOK/skus", Map.of(), headers)).getMessage());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("DELETE", GOODS + "BOOK", null, headers)).getMessage());
+            assertEquals("BOOK", http.request("GET", GOODS + "BOOK", null, headers).path("spuCode").asText());
+        }
+    }
+
+    /**
      * 验证<code>paid.path("orderState").asText()</code> 等于 <code>"CONFIRMED"</code>，<code>driver.request("GET", ORDERS + id, null, Map.of()).path("paidAmountCent").asLong()</code> 等于 <code>1000</code>，<code>anonymous.create("NOAUTH", Map.of())</code> 抛出 <code>SecurityException.class</code>。
      */
     @Test
@@ -447,7 +508,7 @@ class NativeAuthHttpTest {
             assertEquals("10001", http.request("GET", "/auth/me", null, Map.of("ddd4j-token", token)).path("loginId").asText());
             assertSame(owner, io.ddd4j.core.util.SubjectKit.subjectProvider);
             assertSame(injector, io.ddd4j.guice.context.GuiceContext.getInjector());
-            assertFalse(StrKit.isBlank(http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText()));
+            assertTrue(StrKit.hasText(http.request("POST", "/auth/login", Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText()));
         }
         assertSame(previous, io.ddd4j.core.util.SubjectKit.subjectProvider);
     }
@@ -464,6 +525,30 @@ class NativeAuthHttpTest {
             start(0).close();
             assertEquals(expected, io.ddd4j.core.context.ThreadContext.getResources());
             assertEquals(expected, io.ddd4j.core.context.ThreadContext.getValues());
+        }
+    }
+
+    /**
+     * 管理接口拒绝匿名和普通账号，管理员失去角色后同一令牌立即失效于授权检查。
+     */
+    @Test
+    void adminRoutesRequireLiveAdministratorRole() throws Exception {
+        try (JavalinSaTokenApplication.Application application = start(0)) {
+            Driver http = new Driver("http://127.0.0.1:" + application.app().port(), Map.of());
+            String users = "/rbac/admin/users";
+            assertEquals("HTTP 401", assertThrows(SecurityException.class,
+                    () -> http.request("GET", users, null, Map.of())).getMessage());
+            String reader = http.request("POST", "/auth/login",
+                    Map.of("username", "user", "password", "user"), Map.of()).path("token").asText();
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("DELETE", users + "/10001", null, Map.of("ddd4j-token", reader))).getMessage());
+            String admin = http.request("POST", "/auth/login",
+                    Map.of("username", "admin", "password", "admin"), Map.of()).path("token").asText();
+            Map<String, String> headers = Map.of("ddd4j-token", admin);
+            assertTrue(http.request("GET", users, null, headers).isArray());
+            http.request("POST", users + "/10001/roles", Map.of("roleIds", List.of("R002")), headers);
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("GET", users, null, headers)).getMessage());
         }
     }
 
@@ -537,5 +622,4 @@ class NativeAuthHttpTest {
             }
         }
     }
-
 }

@@ -32,7 +32,8 @@ server ddd4j-samples/ddd4j-sample-dropwizard-cqrs/src/main/resources/dropwizard-
 配对启停。此路径不是持久性证明。
 
 设置 YAML `jdbcUrl`、`jdbcUser`、`jdbcPassword`，或 JVM `sample.jdbc.url`、`sample.jdbc.user`、`sample.jdbc.password` 后，同时启用
-`/sample/orders` 持久场景。数据库必须已有 shared order-jdbc 与 EventStore/ProjectionPosition 表，生产入口仅
+`/sample/orders` 持久场景。数据库必须已有 shared ddd4j-sample-infrastructure-common 与 EventStore/ProjectionPosition
+表，生产入口仅
 validate，不创建/修改 schema。原生持久流程：
 
 ```mermaid

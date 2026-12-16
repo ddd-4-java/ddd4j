@@ -107,7 +107,7 @@ sequenceDiagram
 条件写与随后的 `expire` 是两步，Guard 不以 `expire` 的返回值判定占用是否成功。尤其 Caffeine 依靠创建时的实例级过期配置，传给
 Guard 的单次 TTL 不会动态改变它。多个服务进程需共享幂等决定时，必须使用共同的后端与命名空间，并核实该实现足以完成这条链上的条件写与失效要求。宿主观察最终
 HTTP
-结果，缓存保存租约状态，付款是否允许重复确认仍由交易聚合决定。 [同步请求收尾](../ddd4j-web/ddd4j-web-core/src/main/java/io/ddd4j/web/core/context/SynchronousWebRequestSession.java) · [Caffeine 逐键 TTL](src/main/java/io/ddd4j/cache/local/CaffeineCache.java#L525) · [订单支付规则](../ddd4j-samples/ddd4j-sample-order-domain/AGENTS.md)
+结果，缓存保存租约状态，付款是否允许重复确认仍由交易聚合决定。 [同步请求收尾](../ddd4j-web/ddd4j-web-core/src/main/java/io/ddd4j/web/core/context/SynchronousWebRequestSession.java) · [Caffeine 逐键 TTL](src/main/java/io/ddd4j/cache/local/CaffeineCache.java#L525) · [订单支付规则](../ddd4j-samples/ddd4j-sample-domain/AGENTS.md)
 
 ## 内存主体的模块归属
 

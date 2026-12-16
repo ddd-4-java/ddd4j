@@ -1,9 +1,6 @@
 package io.ddd4j.sample.quarkus.satoken;
 
-import io.ddd4j.sample.quarkus.satoken.goods.web.GoodsQueryResource;
-import io.ddd4j.sample.quarkus.satoken.goods.web.GoodsResource;
-import io.ddd4j.sample.quarkus.satoken.rbac.AuthenticationResource;
-import io.ddd4j.sample.quarkus.satoken.rbac.AuthorizationResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.*;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Singleton;
 import org.junit.jupiter.api.Test;

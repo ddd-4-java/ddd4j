@@ -1,9 +1,12 @@
 package io.ddd4j.sample.quarkus.satoken.goods.web;
 
 import io.ddd4j.core.api.Page;
-import io.ddd4j.sample.quarkus.satoken.goods.application.GoodsApplicationService;
-import io.ddd4j.sample.quarkus.satoken.goods.domain.Goods;
-import io.ddd4j.sample.quarkus.satoken.goods.infrastructure.InMemoryGoodsRepository;
+import io.ddd4j.sample.adapter.http.goods.GoodsResponse;
+import io.ddd4j.sample.app.goods.GoodsApplicationService;
+import io.ddd4j.sample.domain.goods.model.GoodsSpu;
+import io.ddd4j.sample.infrastructure.goods.InMemoryGoodsSpuRepository;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.GoodsQueryResource;
+import io.ddd4j.sample.quarkus.satoken.adapter.web.resource.GoodsResource;
 import io.quarkus.arc.Arc;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.AfterEach;
@@ -34,7 +37,7 @@ class GoodsResourceCompatibilityContractTest {
     /**
      * 记录示例测试数据是否已经准备完成。
      */
-    private final List<Goods> seeded = new ArrayList<>();
+    private final List<GoodsSpu> seeded = new ArrayList<>();
     /**
      * 处理商品创建、维护和查询操作的应用服务。
      */
@@ -46,7 +49,7 @@ class GoodsResourceCompatibilityContractTest {
     /**
      * 用于当前读取或写入断言的测试仓储。
      */
-    private InMemoryGoodsRepository repository;
+    private InMemoryGoodsSpuRepository repository;
     /**
      * 测试创建路由或业务标识时使用的前缀。
      */
@@ -70,7 +73,7 @@ class GoodsResourceCompatibilityContractTest {
     void seedActualRepository() {
         applicationService = Arc.container().instance(GoodsApplicationService.class).get();
         queryResource = Arc.container().instance(GoodsQueryResource.class).get();
-        repository = Arc.container().instance(InMemoryGoodsRepository.class).get();
+        repository = Arc.container().instance(InMemoryGoodsSpuRepository.class).get();
         prefix = "query-compat-" + UUID.randomUUID();
         seeded.add(applicationService.create(prefix + "-low", prefix + " item", new BigDecimal("10"), 1));
         seeded.add(applicationService.create(prefix + "-middle", prefix + " item", new BigDecimal("20"), 1));
@@ -83,7 +86,7 @@ class GoodsResourceCompatibilityContractTest {
     @AfterEach
     void removeOnlyOurRows() {
         if (Objects.nonNull(repository)) {
-            for (Goods goods : seeded) {
+            for (GoodsSpu goods : seeded) {
                 repository.deleteById(goods.getId());
             }
         }
@@ -95,16 +98,16 @@ class GoodsResourceCompatibilityContractTest {
     @Test
     void oldJavaConstructorsAndQueryMethodsUseRealFiltersAndPagination() {
         GoodsResource resource = new GoodsResource(applicationService, queryResource);
-        Page<Goods> page = resource.page(2L, 1L, null, prefix, "draft",
+        Page<GoodsResponse> page = resource.page(2L, 1L, null, prefix, "draft",
                 new BigDecimal("15"), new BigDecimal("30"), "price_DESC").getData();
         assertEquals(2L, page.getTotal());
         assertEquals(2L, page.getCurrent());
         assertEquals(1L, page.getSize());
         assertEquals(prefix + "-middle", page.getRecords().get(0).getCode());
-        List<Goods> list = resource.list(null, prefix, "draft", new BigDecimal("15"),
+        List<GoodsResponse> list = resource.list(null, prefix, "draft", new BigDecimal("15"),
                 new BigDecimal("30"), "price_DESC").getData();
         assertEquals(Arrays.asList(prefix + "-high", prefix + "-middle"),
-                list.stream().map(Goods::getCode).collect(Collectors.toList()));
+                list.stream().map(GoodsResponse::getCode).collect(Collectors.toList()));
         assertEquals(Long.valueOf(2L), resource.count(null, prefix, "draft",
                 new BigDecimal("15"), new BigDecimal("30")).getData());
         assertEquals(Long.valueOf(2L), new GoodsResource(applicationService).count(null, prefix, "draft",

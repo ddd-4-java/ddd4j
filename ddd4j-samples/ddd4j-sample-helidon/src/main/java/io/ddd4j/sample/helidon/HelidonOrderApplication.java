@@ -14,8 +14,9 @@
  */
 package io.ddd4j.sample.helidon;
 
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.helidon.adapter.web.resource.CatalogTradeResource;
 import io.ddd4j.web.helidon.Ddd4jHelidonExceptionMapper;
 import io.ddd4j.web.helidon.Ddd4jHelidonIllegalStateExceptionMapper;
 import io.ddd4j.web.helidon.Ddd4jHelidonRequestFilter;

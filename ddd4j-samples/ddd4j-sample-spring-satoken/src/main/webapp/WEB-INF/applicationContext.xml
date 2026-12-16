@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns="http://www.springframework.org/schema/beans"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
+    <context:property-placeholder/>
+    <import resource="classpath:/ddd4j-sample/spring-trade.xml"/>
+
+    <bean id="eventPublisher" class="io.ddd4j.spring.event.SpringDomainEventPublisher" autowire="constructor"/>
+    <bean id="catalogService" class="io.ddd4j.sample.app.CatalogService" destroy-method="close">
+        <constructor-arg ref="tradeTransactions"/>
+        <constructor-arg ref="eventPublisher"/>
+        <constructor-arg ref="tradeClock"/>
+    </bean>
+
+    <!-- Sa-Token 写入者直接持有权限。 -->
+    <bean id="accounts" class="io.ddd4j.sample.bootstrap.rbac.RbacConfig" factory-method="springAccounts">
+        <constructor-arg type="boolean" value="false"/>
+    </bean>
+    <bean id="orderPermissions" class="io.ddd4j.sample.spring.satoken.adapter.web.auth.OrderPermissions">
+        <constructor-arg ref="accounts"/>
+    </bean>
+    <bean id="saTokenFilter" class="io.ddd4j.sample.spring.satoken.adapter.web.auth.SaTokenContextFilter"
+          init-method="bind" destroy-method="close">
+        <constructor-arg ref="orderPermissions"/>
+    </bean>
+    <bean id="subjectProvider" class="io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider"/>
+    <bean id="membership" class="io.ddd4j.sample.bootstrap.rbac.RbacConfig" factory-method="springMembers">
+        <constructor-arg ref="accounts"/>
+        <constructor-arg value="${SAMPLE_TENANT_ID:shop-a}"/>
+    </bean>
+</beans>

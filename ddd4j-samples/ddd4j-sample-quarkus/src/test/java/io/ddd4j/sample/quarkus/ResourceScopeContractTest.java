@@ -1,8 +1,9 @@
 package io.ddd4j.sample.quarkus;
 
-import io.ddd4j.sample.order.adapter.http.CatalogCqrsResource;
-import io.ddd4j.sample.order.adapter.http.CatalogResource;
-import io.ddd4j.sample.quarkus.goods.web.GoodsQueryResource;
+import io.ddd4j.sample.adapter.http.jaxrs.CatalogCqrsResource;
+import io.ddd4j.sample.adapter.http.jaxrs.CatalogResource;
+import io.ddd4j.sample.quarkus.adapter.web.resource.CatalogTradeResource;
+import io.ddd4j.sample.quarkus.adapter.web.resource.GoodsQueryResource;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Singleton;
 import org.junit.jupiter.api.Test;

@@ -1,49 +1,67 @@
 # ddd4j-sample-helidon
 
-## JAX-RS 单例把共享交易暴露给 Helidon MP
+**Helidon MP 通过两张注册清单暴露业务。** 确认交易请求对应哪个单例，再检查 JAX-RS 过滤器，最后追到 JPA
+事务。只看资源类的注解还不能判断它如何被当前进程使用。
 
-[HelidonOrderApplication](src/main/java/io/ddd4j/sample/helidon/HelidonOrderApplication.java) 构造时取得交易
-API，[HelidonOrderApplication.getSingletons](src/main/java/io/ddd4j/sample/helidon/HelidonOrderApplication.java)
-将资源实例集合交给 JAX-RS。[CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/CatalogTradeResource.java)
-继承共享 [CatalogResource](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogResource.java)
-，路由参数到命令的映射因此能与其他 JAX-RS 宿主一致。启用的资源以单例集合为准。
+## 启动与资源选择
 
-业务模块改了付款返回而此宿主表现不一致时，从资源取得的实际
-API、请求租户和响应转换追踪。身份端点还有 [HelidonTokenResource](src/main/java/io/ddd4j/sample/helidon/HelidonTokenResource.java)
-自己的请求入口。涉及交易规则的修复应落在能被其他宿主共用的位置。
+[HelidonOrderApplication](src/main/java/io/ddd4j/sample/helidon/HelidonOrderApplication.java) 的 `main` 使用
+`server.port`，默认 8080。`start(int)` 创建应用并交给 `Server.builder().addApplication(...)`。从同包测试注入已有交易端点时使用
+`start(int, CatalogEndpoints)`，可传端口 0。启动失败会尝试停止服务器并保留原异常，正常主进程安装停机钩子。
 
-提交 `POST /api/orders/{orderNo}` 后，从 `GET /api/orders/{orderNo}` 读取已保存的明细。两件单价 1250 分的商品应得到 2500
-分总额。用另一租户查询同一订单号应得到 404。改成交价算法进入共享领域与应用模块，HTTP 层保留租户及入参映射。
+| 注册位置          | 注册内容                                                                                                                    | 使用方式                                                                                                                                                                  |
+|-------------------|-----------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `getSingletons()` | 持有交易端点的 [CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/adapter/web/resource/CatalogTradeResource.java) | 类上挂载 `/api`，方法继承 [CatalogResource](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/jaxrs/CatalogResource.java)。查看方法入参时要进入父类 |
+| `getClasses()`    | [HelidonTokenResource](src/main/java/io/ddd4j/sample/helidon/HelidonTokenResource.java)、请求与响应过滤器、异常映射器       | `POST /api/auth/tokens/{userId}` 单独签发凭据。身份和错误处理随请求执行                                                                                                   |
+| CDI 应用作用域    | [HelidonOrderBeans](src/main/java/io/ddd4j/sample/helidon/HelidonOrderBeans.java)                                           | 启动观察器按需创建 300 秒本地缓存，`@PreDestroy` 只移除本实例创建的缓存                                                                                                   |
 
-## 按改动定位源码
+## 一次请求经过哪些对象
 
-| 源码入口                                                                                      | 维护时关注的行为                                                                   |
-|-----------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [HelidonOrderApplication](src/main/java/io/ddd4j/sample/helidon/HelidonOrderApplication.java) | 从主入口核对交易 API 和 Helidon MP 服务器的装配。                                  |
-| [CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/CatalogTradeResource.java)       | 资源类接入共享 JAX-RS 实现。查端点的注解、参数和响应时，同时定位其继承的实际方法。 |
-| [HelidonTokenResource](src/main/java/io/ddd4j/sample/helidon/HelidonTokenResource.java)       | 示例凭据端点在此提供，排查请求进不了交易资源时可先分开核对两类路由。               |
+```mermaid
+flowchart TD
+    A["JAX-RS 请求过滤器"] --> B["CatalogTradeResource"] --> C["CatalogResource.confirmPayment"] --> D["CatalogApi"] --> E["JpaTradeSession 独立事务"]
+    A -->|认证失败| F["请求被拒绝"]
+    E --> G["共享 Reply 转成 JAX-RS Response"] --> H["响应过滤器"]
+```
 
-## 排查顺序
+默认构造器通过 [CatalogRuntime](../ddd4j-sample-bootstrap/src/main/java/io/ddd4j/sample/bootstrap/CatalogRuntime.java)
+创建共享
+API。请求复用资源实例，[JpaTradeSession](../ddd4j-sample-infrastructure-jpa/src/main/java/io/ddd4j/sample/infrastructure/jpa/JpaTradeSession.java)
+每笔工作新建实体管理器。因此租户、订单和登录主体都不能作为资源实例字段。支付要同时传 `X-Tenant-Id`、`Idempotency-Key`
+和整数分值。若支付后查不到记录，先核验单号和租户，再看本次 API 实际选中的库。
 
-发现资源已注册但订单找不到时，核对交易 API 的数据源和租户。JAX-RS 注册成功并不能说明数据库中存在该订单。
+## 两种身份模式怎么对照
 
-## 已有行为用例
+[microprofile-config.properties](src/main/resources/META-INF/microprofile-config.properties) 默认 `OPTIONAL`
+，允许匿名访问。严格模式保留公开凭据入口，交易请求带 `Authorization` 的 Bearer
+凭据。测试中启动第二个实例失败时要确保先前主体提供器仍有效。停止实例还要避免移除调用方拥有的普通缓存或加载缓存。
 
-| 要核对的行为               | 对应用例                                                                                                                                |
+## 在本模块验证
+
+[NativeBasicOrderTest](src/test/java/io/ddd4j/sample/helidon/NativeBasicOrderTest.java) 的
+`explicitRequiredPreservesBearerEntry`、`failedNativeBindRestoresTheSubjectRegistration` 和
+`verifiesAggregatePersistenceContract` 分别验证严格认证、启动回滚和 JPA
+仓储。[HelidonOrderResourceTest](src/test/java/io/ddd4j/sample/helidon/HelidonOrderResourceTest.java) 用于核对资源行为。
+
+| 观察结果                   | 代码中的断言                                                                                                                            |
 |----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
 | 匿名下单及带过滤条件的查询 | [NativeBasicOrderTest](src/test/java/io/ddd4j/sample/helidon/NativeBasicOrderTest.java) · `defaultsAllowAnonymousOrderAndFilteredQuery` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Helidon MP 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。启动时只加载本模块生产类和运行时依赖。
+
+```sh
+module=ddd4j-samples/ddd4j-sample-helidon
+./mvnw -pl "$module" -am -DincludeScope=runtime \
+    -Dmdep.outputFile=target/runtime-classpath.txt verify dependency:build-classpath
+java -cp "$module/target/classes:$(cat "$module/target/runtime-classpath.txt")" \
+    io.ddd4j.sample.helidon.HelidonOrderApplication
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL`
+使用实际监听地址，不附加交易路由。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode default
-```
-
-探针会写入测试商品和订单。模块回归见 [NativeBasicOrderTest](src/test/java/io/ddd4j/sample/helidon/NativeBasicOrderTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-helidon -am verify
 ```

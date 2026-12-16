@@ -1,10 +1,10 @@
 package io.ddd4j.sample.vertx.cqrs;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.domain.event.TradeOrderPaymentConfirmed;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
 import io.ddd4j.vertx.event.VertxDomainEventPublisher;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -15,12 +15,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 通过 <code>start()</code>、<code>server.vertx()</code>、<code>msg.body()</code> 验证 <code>VertxCatalogCqrsHttp</code> 的运行行为。
@@ -64,7 +63,7 @@ class VertxCatalogCqrsHttpTest {
                             events.add(payment);
                         }
                     });
-            var ready = new java.util.concurrent.CompletableFuture<Void>();
+            CompletableFuture<Void> ready = new CompletableFuture<>();
             listener.completionHandler(result -> {
                 if (result.succeeded()) {
                     ready.complete(null);
@@ -114,12 +113,10 @@ class VertxCatalogCqrsHttpTest {
     /**
      * 通过 <code>VertxCqrsApplication.startCatalog()</code> 取得当前测试需要的结果。
      *
-     * @return 当前测试使用的结果，取自 <code>VertxCqrsApplication.startCatalog(0, (publisher)-&gt;CatalogRuntime.start(source, publisher))</code>
+     * @return 当前测试使用的结果，取自 <code>VertxCqrsApplication.startCatalog(0, (publisher)-&gt;ReactiveCatalogRuntime.start(R2dbcTradeSession.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()), publisher))</code>
      */
     private VertxCqrsApplication.CatalogServer start() {
-        var source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(),
-                MYSQL.getUsername(), MYSQL.getPassword());
-        return VertxCqrsApplication.startCatalog(0, publisher -> CatalogRuntime.start(source, publisher));
+        return VertxCqrsApplication.startCatalog(0, publisher -> ReactiveCatalogRuntime.start(R2dbcTradeSession.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()), publisher));
     }
 
     /**

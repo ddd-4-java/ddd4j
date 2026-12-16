@@ -1,49 +1,70 @@
 # ddd4j-sample-helidon-cqrs
 
-## 这个 Helidon 样例显式选择核心命令总线
+**服务器、资源和命令总线是三次不同的装配。** 执行器由 `HelidonCqrsJaxRsApplication` 绑定，资源接收 `CatalogCqrs`
+。若添加命令后没有被分派，直接查构造参数和共享执行器支持的类型。
 
-[HelidonCqrsJaxRsApplication.getSingletons](src/main/java/io/ddd4j/sample/helidon/cqrs/HelidonCqrsJaxRsApplication.java)
-暴露 [CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/cqrs/CatalogTradeResource.java)。资源从共享交易 API 创建
-`CatalogCqrs.executor(api)`
-，用核心 [DefaultCommandBus](../../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/DefaultCommandBus.java)
-包装这一份执行器，再把总线与 API
-传给 [CatalogCqrs](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java)
-。理解这里的命令发现要看资源构造器中明确传入的列表。
+## 选择生产或测试入口
 
-同一实例提供写命令、快照读取和显式重建。修改 Helidon 的 CDI 扩展不会自动改变这个构造函数选用的总线。若新增交易命令，应让共享执行器能路由它，然后沿资源交接检查写、建、读三步。
+[HelidonCqrsApplication](src/main/java/io/ddd4j/sample/helidon/cqrs/HelidonCqrsApplication.java) 读取 `server.port`，默认
+8080。`start(int)`
+创建 [HelidonCqrsJaxRsApplication](src/main/java/io/ddd4j/sample/helidon/cqrs/HelidonCqrsJaxRsApplication.java)
+，由它持有一个 [CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/cqrs/adapter/web/resource/CatalogTradeResource.java)
+。同包的 `start(int, CatalogApi)` 允许传入连接隔离库的 API。两者最终都调用原生 `Server.builder().addApplication(...)`
+。启动异常时清理已建服务器，测试结束须配对 `server.stop()`。
 
-命令经 `DefaultCommandBus` 派发。新订单第一次 GET 返回 404。调用 `POST /orders/catalog/projections/orders/{orderNo}`
-后读取快照。支付提交后，旧投影仍显示上次状态，显式重建才反映已支付。用同一库重启，再重建一次，比较租户、金额与明细。
+```mermaid
+flowchart TD
+    A["getSingletons 返回订单资源"] --> B["CatalogCqrsResource 的继承路由"] --> C["DefaultCommandBus 与显式执行器"] --> D["CatalogService 调用 JPA"]
+    B --> E["显式重建"] --> F["资源实例内的 CatalogOrderView"]
+    B --> G["GET 只读快照"] --> F
+```
 
-## 按改动定位源码
+`getClasses()` 注册异常映射器。要找业务对象应进入 `getSingletons()`。JAX-RS 应用装配时把 `CatalogCqrs.executor(api)`
+作为唯一列表元素传给 [DefaultCommandBus](../../ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/DefaultCommandBus.java)
+，再与同一个 API
+组成 [CatalogCqrs](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogCqrs.java)
+。CDI 可以观察提交后的事件，命令目标则由上述列表确定。
 
-| 源码入口                                                                                                   | 维护时关注的行为                                                                      |
-|------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| [HelidonCqrsJaxRsApplication](src/main/java/io/ddd4j/sample/helidon/cqrs/HelidonCqrsJaxRsApplication.java) | 通过 JAX-RS Application 提供资源实例。查路由未发布时从实际返回的资源集合开始。        |
-| [CatalogTradeResource](src/main/java/io/ddd4j/sample/helidon/cqrs/CatalogTradeResource.java)               | 用 DefaultCommandBus 和共享执行器构造 CatalogCqrs，命令分派直接沿这里的构造关系追踪。 |
-| [HelidonCqrsApplication](src/main/java/io/ddd4j/sample/helidon/cqrs/HelidonCqrsApplication.java)           | 服务器启动和资源装配在此衔接，核对传入的交易 API 再看查询快照。                       |
+## 一笔订单的恢复演练
 
-## 排查顺序
+1. 以专用 MySQL 启动，所有请求带相同 `X-Tenant-Id`，使用 `/orders/catalog` 前缀。创建单价 1250 分的规格，下单两件。商品可直接读取，订单尚无快照。
+2. 带 `Idempotency-Key` 两次支付 2500
+   分。[JpaTradeSession](../ddd4j-sample-infrastructure-jpa/src/main/java/io/ddd4j/sample/infrastructure/jpa/JpaTradeSession.java)
+   独立完成事务，[HelidonCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java)
+   中 `TradeEventObserver.PAID` 应只记录一次本租户的确认。
+3. 调用 `POST /orders/catalog/projections/orders/T001`，再 GET `/orders/catalog/orders/T001`。同时检查 `CONFIRMED`、实付
+   2500 分、首行成交单价 1250 分，避免只验证 HTTP 状态。
+4. 停止后用同库新建服务器。首次 GET 返回 404，手工重建后上述三个字段恢复。若重建也返回 404，比较租户、单号与注入的
+   API。若根路径不存在，检查 JAX-RS 实例集合。
 
-有路由但无快照时，从写命令、重建端点和快照读取的顺序定位，避免把所有 404 都归因于资源未注册。
+## 改动放在哪里
 
-## 已有行为用例
+更改服务器端口和失败清理留在启动类。调整根路径进入交易资源。改变投影入口或金额解析时追到 [CatalogCqrsResource](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/jaxrs/CatalogCqrsResource.java)
+与共享父资源。不要为每个请求创建一份新的视图。
 
-| 要核对的行为               | 对应用例                                                                                                                                                     |
+## 在本模块验证
+
+验收要跨两次服务器生命周期，同一数据库、同一租户和新的视图实例缺一不可。
+
+| 观察结果                   | 代码中的断言                                                                                                                                                 |
 |----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 重启后重建已支付订单的快照 | [HelidonCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java) · `nativeServerRebuildsPaymentSnapshotAfterRestart` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Helidon MP 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。启动时只加载本模块生产类和运行时依赖。
+
+```sh
+module=ddd4j-samples/ddd4j-sample-helidon-cqrs
+./mvnw -pl "$module" -am -DincludeScope=runtime \
+    -Dmdep.outputFile=target/runtime-classpath.txt verify dependency:build-classpath
+java -cp "$module/target/classes:$(cat "$module/target/runtime-classpath.txt")" \
+    io.ddd4j.sample.helidon.cqrs.HelidonCqrsApplication
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL`
+使用实际监听地址，不附加交易路由。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode cqrs --check-legacy-routes
-```
-
-探针会写入测试商品和订单。模块回归见 [HelidonCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/helidon/cqrs/HelidonCatalogCqrsHttpTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-helidon-cqrs -am verify
 ```

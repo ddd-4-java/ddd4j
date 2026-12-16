@@ -7,7 +7,7 @@ Maven 版本替换 `<version>`。
 
 ```bash
 module=ddd4j-samples/ddd4j-sample-quarkus-satoken
-./mvnw -pl "$module" -am -DskipTests -Dmaven.javadoc.skip=true package
+./mvnw -pl "$module" -am package
 java -jar "$module/target/quarkus-app/quarkus-run.jar"
 ```
 
@@ -17,8 +17,27 @@ java -jar "$module/target/quarkus-app/quarkus-run.jar"
 本地演示登录使用 `POST /auth/login`，请求体为 `{"username":"admin","password":"123456"}`。将令牌放入
 `Authorization: Bearer <token>` 请求头。
 
+## 登录与授权分别从哪里读
+
+[AuthenticationResource](src/main/java/io/ddd4j/sample/quarkus/satoken/adapter/web/resource/AuthenticationResource.java)
+接收登录请求，[AuthorizationResource](src/main/java/io/ddd4j/sample/quarkus/satoken/adapter/web/resource/AuthorizationResource.java)
+暴露授权管理接口。[RbacLifecycle](src/main/java/io/ddd4j/sample/quarkus/satoken/start/config/RbacLifecycle.java)
+把本应用的仓储和 [RbacService](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/rbac/RbacService.java)
+接到当前后端。示例账户来自 [RbacConfig](../ddd4j-sample-bootstrap/src/main/java/io/ddd4j/sample/bootstrap/rbac/RbacConfig.java)
+的 `reset`。修改授权时应沿这条链核对，不在宿主复制用户、角色和权限。
+
+独立商品资源由 `sample.goods.standalone=true` 在构建期启用。它使用内存中的单商品模型。下单前请通过
+`/orders/catalog/goods/{spuCode}` 建立可售规格。
+
+通过构建属性 `sample.goods.standalone=true`
+启用独立入口。单规格商品仍用 [GoodsSpu](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/model/GoodsSpu.java)
+和 [GoodsSpuQuery](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/query/GoodsSpuQuery.java)。[GoodsApplicationService](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/goods/GoodsApplicationService.java)
+在调用范围内绑定内存仓储。HTTP 请求的库存映射到限量规格，售价按元与分精确转换。删除后可读取 `DELETED`。这些独立数据不会成为门店成交报价。
+
 <details>
-<summary>商品交易迁移前的说明</summary>
+<summary>历史记录，旧商品模型、仓储和装配方式均已退役</summary>
+
+> 本节仅记录迁移前的目录、接口和启动流程。原独立商品聚合及其查询、仓储已移除。新项目请按上方当前入口接入同一套商品模型。
 
 本示例在 Quarkus 中组合 ddd4j 的订单、商品和 RBAC 场景，鉴权实现为 Sa-Token。三条 ddd4j 线使用各自的 JDK、Quarkus
 与第三方依赖；本页描述三线共同的 HTTP 和业务行为。实际依赖版本以本线 pom.xml 和根 BOM 为准。
@@ -51,17 +70,9 @@ curl -s -X POST http://localhost:8083/auth/login \
 TOKEN（将 TOKEN 替换为登录响应中的 token）。GET /auth/status 可检查登录状态。用户名、密码、端口和请求格式均对应当前源码与 HTTP
 测试。
 
-## 实现边界
+## 迁移前的接口记录
 
-- 鉴权资源：src/main/java/io/ddd4j/sample/quarkus/satoken/rbac/AuthenticationResource.java；提供登录、登出、当前用户与权限/角色查询。
-- RBAC 业务：src/main/java/io/ddd4j/sample/quarkus/satoken/rbac/RbacService.java；校验用户与密码，通过 SubjectKit 签发
-  token 并读取当前身份。
-- 样例数据：src/main/java/io/ddd4j/sample/quarkus/satoken/rbac/RbacConfig.java；启动时初始化用户、角色和权限。
-- Maven 依赖：ddd4j-auth-satoken 与 ddd4j-runtime-quarkus；Quarkus 1.x/3.x REST、CDI 和 JAX-RS 包名按本线 POM 与源码适配。
-
-Sa-Token 资源以鉴权注解保护接口，业务层通过 SubjectKit 访问当前 Subject。 POST /auth/orders/{id}/pay 演示 order:pay
-权限，DELETE /auth/users/{id} 演示 admin 角色与 user:delete 权限；这些端点是鉴权演示，订单领域的业务写入使用下方 /orders
-资源。
+以下为旧接口记录，当前路径及共享授权代码见上文和[宿主指南](AGENTS.md)。
 
 ### 🛒 业务能力（Order + Goods）
 
@@ -78,7 +89,7 @@ Sa-Token 资源以鉴权注解保护接口，业务层通过 SubjectKit 访问�
 - `POST /orders/{id}/cancel`    — 取消订单
 - `GET  /orders/{id}/discount`  — 预览折扣（领域服务）
 
-**Goods（Model/Query 轨）**
+**旧单规格商品接口（历史装配已退役）**
 
 - `POST /api/goods`                          — 创建商品
 - `PUT  /api/goods/{id}`                     — 更新商品
@@ -143,8 +154,8 @@ curl 'http://localhost:8083/api/goods/page?current=1&size=10&status=ON_SALE&orde
 
 ## S03 原生共享订单入口
 
-原 `/orders`、Goods、RBAC 路由和 JSON DTO 保留。实际 CDI 入口复用 `ddd4j-sample-order-application` 与
-`ddd4j-sample-order-local`，订单内存存储仅供演示，不证明持久化；旧直接构造器保留供既有消费者/测试使用。查询仍返回原完整明细和币种，折扣规则沿用原领域服务。
+原 `/orders`、Goods、RBAC 路由和 JSON DTO 保留。实际 CDI 入口复用 `ddd4j-sample-app` 与
+`ddd4j-sample-local`，订单内存存储仅供演示，不证明持久化；旧直接构造器保留供既有消费者/测试使用。查询仍返回原完整明细和币种，折扣规则沿用原领域服务。
 
 所有订单请求需要原生登录；写操作需要 `order:pay`，取消需要 `order:cancel`。权限基于原生已匹配资源方法，拒绝发生在业务写入前。
 `admin/123456` 有写/取消权限，`user/123456` 默认只读，演示账户仅用于本地样例。实际登录、角色/权限、退出令牌失效均由现有

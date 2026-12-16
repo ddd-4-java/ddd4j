@@ -16,6 +16,9 @@ package io.ddd4j.sample.micronaut;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.sample.infrastructure.CatalogDatabase;
+import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.runtime.server.EmbeddedServer;
 import org.junit.jupiter.api.Test;
@@ -105,7 +108,18 @@ class MicronautOrderControllerTest {
             assertThat(objectMapper.readTree(direct.body()).path("grossAmountCent").asLong()).isEqualTo(1250);
             assertThat(found.statusCode()).withFailMessage(found.body()).isEqualTo(200);
             assertThat(objectMapper.readTree(found.body()).path("paidAmountCent").asLong()).isEqualTo(2500);
-            assertThat(request(http, base, "POST", "/api/orders", null, "{}", tenant).statusCode()).isEqualTo(404);
+            HttpResponse<String> page = request(http, base, "GET", "/api/orders?state=CONFIRMED&page=1&size=1", null, null, tenant);
+            assertThat(page.statusCode()).withFailMessage(page.body()).isEqualTo(200);
+            assertThat(objectMapper.readTree(page.body()).at("/records/0/orderNo").asText()).isEqualTo("T001");
+            HttpResponse<String> updated = request(http, base, "PUT", "/api/goods/LUNCH/skus/prices", null,
+                    "{\"prices\":{\"S1\":1600}}", tenant);
+            assertThat(updated.statusCode()).withFailMessage(updated.body()).isEqualTo(200);
+            HttpResponse<String> detail = request(http, base, "GET", "/api/goods/LUNCH", null, null, tenant);
+            assertThat(detail.statusCode()).withFailMessage(detail.body()).isEqualTo(200);
+            assertThat(objectMapper.readTree(detail.body()).at("/skus/0/salePriceCent").asLong()).isEqualTo(1600);
+            HttpResponse<String> withoutOrderNo = request(http, base, "POST", "/api/orders", null, "{}", tenant);
+            assertThat(withoutOrderNo.statusCode()).isEqualTo(405);
+            assertThat(String.join(",", withoutOrderNo.headers().allValues("Allow"))).contains("GET").doesNotContain("POST");
             assertThat(server.getApplicationContext().containsBean(io.ddd4j.core.cqrs.readmodel.ProjectionRunner.class)).isFalse();
             assertThat(server.getApplicationContext().containsBean(io.ddd4j.core.cqrs.eventstore.EventStore.class)).isFalse();
         }
@@ -176,5 +190,16 @@ class MicronautOrderControllerTest {
             builder.method(method, HttpRequest.BodyPublishers.noBody());
         }
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /**
+     * 用本宿主实际依赖的 MyBatis 映射和数据库验收商品维护及历史订单。
+     */
+    @Test
+    void verifiesAggregatePersistenceContract() {
+        try (TradeSession.Transactions transactions = CatalogDatabase.open(
+                MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {
+            CatalogPersistenceAssertions.verify(transactions);
+        }
     }
 }

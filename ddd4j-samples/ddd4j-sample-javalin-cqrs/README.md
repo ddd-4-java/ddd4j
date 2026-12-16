@@ -16,8 +16,15 @@ java -cp "$module/target/ddd4j-sample-javalin-cqrs-<version>.jar:$(cat "$module/
 
 写操作经命令总线执行。调用 `POST /orders/catalog/projections/orders/{orderNo}` 构建订单投影。
 
+本宿主通过 [CatalogCqrs](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogCqrs.java)
+运行共享商品交易。[GoodsSpu](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/model/GoodsSpu.java)
+持有规格，[GoodsSpuQuery](../ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/goods/query/GoodsSpuQuery.java)
+负责条件查询。写入目录和重建订单投影都走宿主装配的持久化会话，不装配独立单规格接口。
+
 <details>
-<summary>商品交易迁移前的说明</summary>
+<summary>历史记录，旧商品模型、仓储和装配方式均已退役</summary>
+
+> 本节仅记录迁移前的目录、接口和启动流程。原独立商品聚合及其查询、仓储已移除。新项目请按上方当前入口接入同一套商品模型。
 
 ## S02 持久共享 Order 与兼容入口
 
@@ -27,7 +34,8 @@ Order DTO 包含 Money 与 lineCount，而既有共享查询表没有明细字�
 
 启动 `JavalinCqrsApplication.main` 时设置 JVM 属性 `sample.jdbc.url`、`sample.jdbc.username`、`sample.jdbc.password`
 ，即调用同一个 `start(port, SharedCqrsRuntime)` 装配持久主场景；未设置 URL 或只填写普通空白时，启动旧内存示例。非空值原样交给
-JDBC 驱动，含不换行空格 U+00A0 的无效 URL 会报错退出。已有订单表使用 order-jdbc 原迁移，事件表/位置表使用现有 JPA 映射，产品启动只
+JDBC 驱动，含不换行空格 U+00A0 的无效 URL 会报错退出。已有订单表使用 ddd4j-sample-infrastructure-common 原迁移，事件表/位置表使用现有
+JPA 映射，产品启动只
 validate，未增加 SQL、表或业务字段。
 
 - POST `/sample/orders`、`/sample/orders/lines`、`/sample/orders/{id}/payment?key=...`：R07 `GuiceRuntimeModule.basic()` 的
@@ -157,7 +165,7 @@ ddd4j-sample-javalin-cqrs/
 | `GET` | `/api/orders/query/buyer/{buyerId}/count` | **CQRS 缓存读**：买家订单数 |
 | `GET` | `/api/orders/query/detail/{id}`           | **CQRS 缓存读**：订单详情   |
 
-### 4.3 Goods 命令侧（写）
+### 4.3 旧商品命令侧（已退役）
 
 | 方法     | 路径                     | 说明         |
 |----------|--------------------------|--------------|
@@ -166,7 +174,7 @@ ddd4j-sample-javalin-cqrs/
 | `PUT`    | `/api/goods/{id}/status` | 调整商品状态 |
 | `DELETE` | `/api/goods/{id}`        | 软删除商品   |
 
-### 4.4 Goods 查询侧（读）
+### 4.4 旧商品查询侧（已退役）
 
 | 方法  | 路径                         | 说明                        |
 |-------|------------------------------|-----------------------------|

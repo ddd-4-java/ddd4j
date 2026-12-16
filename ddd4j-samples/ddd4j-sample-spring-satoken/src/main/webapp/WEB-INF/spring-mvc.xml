@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns="http://www.springframework.org/schema/beans"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/mvc https://www.springframework.org/schema/mvc/spring-mvc.xsd">
+    <context:component-scan
+            base-package="io.ddd4j.sample.spring.satoken.adapter.web,io.ddd4j.sample.adapter.http.spring"/>
+    <mvc:annotation-driven/>
+
+    <mvc:interceptors>
+        <bean class="io.ddd4j.web.webmvc.Ddd4jWebMvcInterceptor">
+            <constructor-arg>
+                <bean class="io.ddd4j.web.core.context.WebRequestContextFactory"/>
+            </constructor-arg>
+            <constructor-arg>
+                <bean class="io.ddd4j.web.core.context.WebRequestLifecycle">
+                    <constructor-arg>
+                        <bean class="io.ddd4j.web.core.auth.BearerSubjectAuthenticator"/>
+                    </constructor-arg>
+                    <constructor-arg>
+                        <bean class="io.ddd4j.web.core.auth.WebAccessPolicy" factory-method="disabled"/>
+                    </constructor-arg>
+                </bean>
+            </constructor-arg>
+            <constructor-arg>
+                <bean class="io.ddd4j.web.core.idempotency.WebIdempotencyLifecycle">
+                    <constructor-arg>
+                        <bean factory-bean="catalogCache" factory-method="idempotencyGuard"/>
+                    </constructor-arg>
+                </bean>
+            </constructor-arg>
+        </bean>
+        <mvc:interceptor>
+            <mvc:mapping path="/orders/**"/>
+            <mvc:mapping path="/api/**"/>
+            <mvc:mapping path="/auth/me"/>
+            <mvc:mapping path="/auth/logout"/>
+            <bean class="io.ddd4j.sample.spring.satoken.adapter.web.auth.OrderAccessInterceptor">
+                <constructor-arg ref="subjectProvider"/>
+                <constructor-arg ref="membership"/>
+            </bean>
+        </mvc:interceptor>
+        <bean class="io.ddd4j.sample.adapter.http.spring.TradeOperationInterceptor" autowire="constructor"/>
+    </mvc:interceptors>
+</beans>

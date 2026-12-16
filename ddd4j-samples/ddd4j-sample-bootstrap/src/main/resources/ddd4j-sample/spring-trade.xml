@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns="http://www.springframework.org/schema/beans"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans https://www.springframework.org/schema/beans/spring-beans.xsd">
+    <!-- 仅 JPA 适配器由 WAR 选择。CatalogService 关闭时释放该事务工厂。 -->
+    <bean id="tradeTransactions" class="io.ddd4j.sample.infrastructure.CatalogDatabase" factory-method="open">
+        <constructor-arg index="0" value="${CATALOG_JDBC_URL}"/>
+        <constructor-arg index="1" value="${CATALOG_DB_USER}"/>
+        <constructor-arg index="2" value="${CATALOG_DB_PASSWORD}"/>
+    </bean>
+    <bean id="tradeClock" class="java.time.Clock" factory-method="systemUTC"/>
+    <bean id="catalogCache" class="io.ddd4j.sample.adapter.http.spring.CatalogCache" destroy-method="close"/>
+</beans>

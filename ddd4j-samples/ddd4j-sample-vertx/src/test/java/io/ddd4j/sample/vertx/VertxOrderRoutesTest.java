@@ -16,18 +16,19 @@ package io.ddd4j.sample.vertx;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.web.core.auth.AuthenticationMode;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogEndpoints;
+import io.ddd4j.sample.vertx.adapter.web.route.VertxOrderRoutes;
 import io.ddd4j.vertx.Ddd4jVertxRuntime;
+import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -55,14 +56,13 @@ class VertxOrderRoutesTest {
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.36");
     /**
-     * 当前 HTTP 框架示例测试调用的交易用例入口。
-     */
-    private CatalogEndpoints api;
-
-    /**
      * 用于读写 JSON 数据的 Jackson 映射器。
      */
     private final ObjectMapper objectMapper = new ObjectMapper();
+    /**
+     * 当前 HTTP 框架示例测试调用的交易用例入口。
+     */
+    private ReactiveCatalogEndpoints api;
     /**
      * 由当前测试创建和释放的 Vert.x 运行环境。
      */

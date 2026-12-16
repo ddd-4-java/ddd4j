@@ -1,48 +1,62 @@
 # ddd4j-sample-micronaut-cqrs
 
-## 执行器的构造参数决定写入的数据源
+**排查这组样例时，找到执行器构造时用的数据源，再追踪读取快照的控制器。** [MicronautCqrsApplication](src/main/java/io/ddd4j/sample/micronaut/cqrs/MicronautCqrsApplication.java)
+启动 Micronaut，[application.yml](src/main/resources/application.yml) 定义应用名。测试可使用随机端口，启动日志中的实际监听地址优先。
 
-[CatalogCommandExecutor](src/main/java/io/ddd4j/sample/micronaut/cqrs/CatalogCommandExecutor.java) 从 `catalog.jdbc.url`
-等 Micronaut
-配置取得连接，再把容器发布器交给 [CatalogRuntime.start](../ddd4j-sample-order-start/src/main/java/io/ddd4j/sample/order/start/CatalogRuntime.java)
-。控制器 [CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/cqrs/CatalogTradeController.java) 把该执行器拥有的
-API
-与注入的命令总线组合成 [CatalogCqrs](../ddd4j-sample-order-adapter/src/main/java/io/ddd4j/sample/order/adapter/http/CatalogCqrs.java)
-。这使写请求和随后的重建请求能访问相同的交易状态。
+## Bean 创建顺序与责任
 
-排查快照滞后时，先确认执行器收到命令、业务库提交了状态，再核对重建使用的租户和单号，最后查看快照。容器发现执行器和控制器持有已重建快照，发生于不同时间。
+| 对象                                                                                                                                 | 它持有什么                                                                                                                                                                                                                                                    | 改动时保持什么                                                                                                                         |
+|--------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| [CatalogCommandExecutor](src/main/java/io/ddd4j/sample/micronaut/cqrs/start/command/CatalogCommandExecutor.java)                     | `@Singleton`，注入 `catalog.jdbc.url`、`catalog.db.user`、`catalog.db.password` 以及领域发布器                                                                                                                                                                | [CatalogRuntime](../ddd4j-sample-bootstrap/src/main/java/io/ddd4j/sample/bootstrap/CatalogRuntime.java) 创建 API，`api()` 取回同一实例 |
+| [MicronautCommandBus](../../ddd4j-runtime/ddd4j-runtime-micronaut/src/main/java/io/ddd4j/micronaut/command/MicronautCommandBus.java) | 构造时从 `BeanContext` 收集执行器，经注册表交给基础总线                                                                                                                                                                                                       | 容器只应提供一个业务 `CommandBus`。排查未匹配命令时核对实际类型和 `supportedCommands`                                                  |
+| [CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/cqrs/adapter/web/controller/CatalogTradeController.java)            | `@Context` 控制器直接注入 [CatalogConfiguration](src/main/java/io/ddd4j/sample/micronaut/cqrs/start/config/CatalogConfiguration.java) 装配的 [CatalogCqrs](../ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogCqrs.java) | 路由共享同一视图。`@ExecuteOn(TaskExecutors.BLOCKING)` 保持同步 MyBatis 调用离开事件循环                                               |
 
-命令经容器注入的 `CommandBus` 派发。新订单第一次 GET 返回 404。调用 `POST /orders/catalog/projections/orders/{orderNo}`
-后读取快照。支付提交后，旧投影仍显示上次状态，显式重建才反映已支付。用同一库重启，再重建一次，比较租户、金额与明细。
+## 如何验证读到的属于哪一版订单
 
-## 按改动定位源码
+```mermaid
+flowchart TD
+    A["POST orders/{orderNo}/payment"] --> B["MicronautCommandBus"] --> C["CatalogCommandExecutor"] --> D["MyBatis 会话提交"]
+    E["POST projections/orders/{code}"] --> F["从同一库取当前版本"] --> G["替换租户内快照"]
+    H["GET orders/{code}"] --> G
+```
 
-| 源码入口                                                                                           | 维护时关注的行为                                                 |
-|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
-| [CatalogTradeController](src/main/java/io/ddd4j/sample/micronaut/cqrs/CatalogTradeController.java) | 从 Micronaut 控制器区分写命令、投影重建和快照查询三条路由。      |
-| [CatalogCommandExecutor](src/main/java/io/ddd4j/sample/micronaut/cqrs/CatalogCommandExecutor.java) | 检查容器构造执行器时使用的 JDBC 参数、支持的命令与具体执行入口。 |
+所有相对路径都在 `/orders/catalog` 下。请求带 `X-Tenant-Id`。创建总额 2500 分的订单后，显式重建一次。支付方法把幂等键、租户、路径单号和正文交给
+`catalog.confirmPayment`。先传 2499 分应为 409，传 2500 分后才成功。已确认的原键同额重试不能多发事件。
 
-## 排查顺序
+[MybatisTradeSession](../ddd4j-sample-infrastructure-mybatis/src/main/java/io/ddd4j/sample/infrastructure/mybatis/MybatisTradeSession.java)
+完成提交后，普通商品可直接查到，订单 GET
+只读 [CatalogOrderView](../ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/projection/CatalogOrderView.java)。再次请求
+`project` 才把付款状态放进读模型。重新创建 Micronaut 上下文只保留数据库事实，要用原租户和单号重建。
 
-若启动成功但命令未落库，先定位注册的执行器与数据源。重建后仍是旧状态再沿查询视图继续查。
+## 变更边界
 
-## 已有行为用例
+改路由参数或返回 JSON，在控制器保持 `Reply` 状态与正文。改命令支持，在共享执行器和本模块委派处核对。若重建后仍是旧订单，比较执行器实际解析的
+JDBC 参数、交易租户与当前应用实例。不要再创建一个独立读库来掩盖配置差异。
 
-| 要核对的行为                       | 对应用例                                                                                                                                                                        |
+## 在本模块验证
+
+[MicronautCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java)
+同时核对总线数量与具体类型、支付冲突、事件和重新打开应用后的投影。
+
+| 观察结果                           | 代码中的断言                                                                                                                                                                    |
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 支付提交后从四表重建重新打开的视图 | [MicronautCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java) · `nativeBusCommitsPaymentAndReopenedViewRebuildsFromFourTables` |
 
-## 从实际入口验收
+## 从仓库根目录启动
 
-框架启动参数见 [Micronaut 示例说明](README.md)。数据库变量和测试数据见 [共享 MySQL 配置](../README.md)。用专用测试库启动服务，将
-BASE_URL 设置为实际监听地址。
+用 [本线 JDK](../README.md#runtime-lines) 和 Docker 完成回归，按[样例数据库说明](../README.md#启动默认订单示例)设置专用库的连接变量。启动时只加载本模块生产类和运行时依赖。
+
+```sh
+module=ddd4j-samples/ddd4j-sample-micronaut-cqrs
+./mvnw -pl "$module" -am -DincludeScope=runtime \
+    -Dmdep.outputFile=target/runtime-classpath.txt verify dependency:build-classpath
+java -cp "$module/target/classes:$(cat "$module/target/runtime-classpath.txt")" \
+    io.ddd4j.sample.micronaut.cqrs.MicronautCqrsApplication
+```
+
+在另一终端从仓库根目录执行[交易探针](../scripts/check_catalog_trade.py)。`BASE_URL`
+使用实际监听地址，不附加交易路由。探针会写入测试数据。其他参数见[模块说明](README.md)。
 
 ```sh
 python3 ddd4j-samples/scripts/check_catalog_trade.py "$BASE_URL" --mode cqrs --check-legacy-routes
-```
-
-探针会写入测试商品和订单。模块回归见 [MicronautCatalogCqrsHttpTest](src/test/java/io/ddd4j/sample/micronaut/cqrs/MicronautCatalogCqrsHttpTest.java)。
-
-```sh
-./mvnw -pl ddd4j-samples/ddd4j-sample-micronaut-cqrs -am verify
 ```

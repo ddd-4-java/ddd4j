@@ -17,6 +17,7 @@ package io.ddd4j.cache;
 import io.ddd4j.cache.CacheKit.LocalCacheType;
 import io.ddd4j.core.cache.Cache;
 import io.ddd4j.core.cache.CacheStats;
+import io.ddd4j.core.cache.CasCache;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -319,6 +320,21 @@ class CacheKitTest {
             assertThat(CacheKit.getCache(BIZ)).isSameAs(owners.get(0));
         } finally {
             pool.shutdownNow();
+        }
+    }
+
+    /** 特定用途的本地缓存可选择支持 CAS 的后端，不影响其他业务的全局设置。 */
+    @Test
+    void explicitBackendMustRespectExistingOwnersAndKeepDefaultType() {
+        CacheKit.setDefaultType(LocalCacheType.GUAVA);
+        try {
+            Cache<String, Object> owned = CacheKit.buildLocalIfAbsent(BIZ, 300, LocalCacheType.CAFFEINE);
+            assertThat(owned).isInstanceOf(CasCache.class);
+            assertThat(CacheKit.getDefaultType()).isEqualTo(LocalCacheType.GUAVA);
+            assertThat(CacheKit.buildLocalIfAbsent(BIZ, 10, LocalCacheType.HUTOOL)).isNull();
+            assertThat(CacheKit.getCache(BIZ)).isSameAs(owned);
+        } finally {
+            CacheKit.setDefaultType(LocalCacheType.CAFFEINE);
         }
     }
 

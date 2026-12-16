@@ -18,20 +18,18 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
-import io.ddd4j.core.ddd.repository.Repository;
-import io.ddd4j.core.ddd.repository.RepositoryRegistry;
 import io.ddd4j.core.subject.Subject;
 import io.ddd4j.guice.module.GuiceDddModule;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.bootstrap.rbac.RbacConfig;
+import io.ddd4j.sample.domain.rbac.repository.PermissionRepository;
+import io.ddd4j.sample.domain.rbac.repository.RoleRepository;
+import io.ddd4j.sample.domain.rbac.repository.UserRepository;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthenticationController;
+import io.ddd4j.sample.javalin.satoken.adapter.web.controller.AuthorizationController;
+import io.ddd4j.sample.javalin.satoken.adapter.web.route.CatalogTradeRoutes;
 import io.ddd4j.sample.javalin.satoken.config.AuthModule;
-import io.ddd4j.sample.javalin.satoken.goods.domain.Goods;
-import io.ddd4j.sample.javalin.satoken.rbac.RbacConfig;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.PermissionRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.RoleRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.domain.repository.UserRepository;
-import io.ddd4j.sample.javalin.satoken.rbac.web.AuthenticationController;
-import io.ddd4j.sample.javalin.satoken.rbac.web.AuthorizationController;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
 import io.javalin.Javalin;
 import io.javalin.apibuilder.ApiBuilder;
 import io.javalin.json.JavalinJackson;
@@ -46,17 +44,8 @@ import java.util.function.Consumer;
 /**
  * Javalin + Guice + Sa-Token + RBAC 鉴权 + DDD 业务示例启动类。
  *
- * <h2>核心要点</h2>
- * <p>Javalin 本身<b>没有 DI 容器</b>，使用 Google Guice 注入业务服务。
- * 业务代码（RBAC User/Role/Permission/Repository/Service）与 Spring 示例完全一致，
- * 仅 Controller 层使用 Javalin {@link ApiBuilder} 风格。
- *
- * <h3>RBAC 演示要点</h3>
- * <ul>
- *   <li>完整 User / Role / Permission 内存 CRUD（{@link AuthorizationController}）</li>
- *   <li>登录 / 登出 / 当前用户 / 权限角色校验（{@link AuthenticationController}）</li>
- *   <li>业务接口鉴权示范：{@code GET /auth/users} 需要 user:list 权限；{@code POST /auth/orders/{id}/pay} 需要 order:pay 权限；{@code DELETE /auth/users/{id}} 需要 admin 角色 + user:delete 权限（组合鉴权）</li>
- * </ul>
+ * <p>Guice 注入共享的授权服务。宿主注册认证、授权管理与交易路由，
+ * 在请求结束时恢复主体和线程上下文，独立商品演示不在启动时注册仓储。</p>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
@@ -120,9 +109,6 @@ public class JavalinSaTokenApplication {
                     injector.getInstance(RoleRepository.class),
                     injector.getInstance(PermissionRepository.class));
 
-            lifecycle.repositories.register(RepositoryRegistry.key(Goods.class), Repository.class,
-                    injector.getInstance(io.ddd4j.sample.javalin.satoken.goods.domain.GoodsRepository.class));
-            lifecycle.repositories.start();
 
             // ==================== 5. 获取 RBAC 控制器与 Resource 实例 ====================
             AuthenticationController authController = injector.getInstance(AuthenticationController.class);
@@ -140,34 +126,7 @@ public class JavalinSaTokenApplication {
                         io.ddd4j.core.api.R.of(500, failure.getMessage())));
                 javalinConfig.routes.beforeMatched(lifecycle::authorizeMatchedOrder);
                 javalinConfig.routes.apiBuilder(() -> {
-                    ApiBuilder.post("/orders/catalog/goods/{code}", ctx -> {
-                        var reply = catalog.createGoods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.get("/orders/catalog/goods/{code}", ctx -> {
-                        var reply = catalog.goods(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{code}", ctx -> {
-                        var reply = catalog.placeOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("code"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/payment", ctx -> {
-                        var reply = catalog.confirmPayment(ctx.header("Idempotency-Key"), ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"), ctx.body());
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/cancel", ctx -> {
-                        var reply = catalog.cancelOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.post("/orders/catalog/orders/{orderNo}/fulfill", ctx -> {
-                        var reply = catalog.fulfillOrder(ctx.header("X-Tenant-Id"), ctx.pathParam("orderNo"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
-                    ApiBuilder.get("/orders/catalog/orders/{code}", ctx -> {
-                        var reply = catalog.order(ctx.header("X-Tenant-Id"), ctx.pathParam("code"));
-                        ctx.status(reply.getStatus()).contentType("application/json").result(reply.getBody());
-                    });
+                    CatalogTradeRoutes.register(catalog);
                     // ========== Authentication 路由（/auth/*） ==========
                     authController.routes().addEndpoints();
 

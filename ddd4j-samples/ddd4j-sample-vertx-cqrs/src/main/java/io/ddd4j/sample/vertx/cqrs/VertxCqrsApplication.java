@@ -1,21 +1,19 @@
 package io.ddd4j.sample.vertx.cqrs;
 
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
-import io.ddd4j.sample.order.adapter.http.CatalogApi;
-import io.ddd4j.sample.order.adapter.http.CatalogCqrs;
-import io.ddd4j.sample.order.adapter.http.Reply;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogApi;
+import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.sample.vertx.cqrs.adapter.web.route.CatalogTradeRoutes;
 import io.ddd4j.vertx.command.VertxCommandBus;
 import io.ddd4j.vertx.event.VertxDomainEventPublisher;
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
 import io.vertx.ext.web.Router;
-import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.handler.BodyHandler;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
-import java.util.concurrent.Callable;
 import java.util.function.Function;
 
 /**
@@ -39,7 +37,7 @@ public final class VertxCqrsApplication {
      * @param args 应用启动参数
      */
     public static void main(String[] args) {
-        CatalogServer server = startCatalog(Integer.getInteger("sample.port", 8085), CatalogRuntime::start);
+        CatalogServer server = startCatalog(Integer.getInteger("sample.port", 8085), publisher -> ReactiveCatalogRuntime.start(R2dbcTradeSession.open(), publisher));
         log.info("Vert.x CQRS catalog listening {}", server.port());
         Runtime.getRuntime().addShutdownHook(new Thread(server::close, "vertx-catalog-close"));
     }
@@ -51,29 +49,14 @@ public final class VertxCqrsApplication {
      * @param initialize 按框架发布器创建商品交易操作的工厂
      * @return 已启动的 HTTP 示例服务
      */
-    static CatalogServer startCatalog(int port, Function<DomainEventPublisher, CatalogApi> initialize) {
+    static CatalogServer startCatalog(int port, Function<DomainEventPublisher, ReactiveCatalogApi> initialize) {
         Vertx vertx = Vertx.vertx();
         try {
-            CatalogApi api = initialize.apply(new VertxDomainEventPublisher(vertx));
-            CatalogCqrs catalog = new CatalogCqrs(api, VertxCommandBus.create(vertx, List.of(CatalogCqrs.executor(api))));
+            ReactiveCatalogApi api = initialize.apply(new VertxDomainEventPublisher(vertx));
+            ReactiveCatalogApi catalog = ReactiveCatalogRuntime.cqrs(api, executor -> VertxCommandBus.create(vertx, List.of(executor)));
             Router router = Router.router(vertx);
             router.route().handler(BodyHandler.create());
-            router.post("/orders/catalog/goods/:code").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.createGoods(ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"), ctx.body().asString())));
-            router.get("/orders/catalog/goods/:code").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.goods(ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"))));
-            router.post("/orders/catalog/orders/:code").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.placeOrder(ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"), ctx.body().asString())));
-            router.post("/orders/catalog/orders/:code/payment").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.confirmPayment(ctx.request().getHeader("Idempotency-Key"), ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"), ctx.body().asString())));
-            router.post("/orders/catalog/orders/:code/cancel").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.cancelOrder(ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"))));
-            router.post("/orders/catalog/orders/:code/fulfill").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.fulfillOrder(ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"))));
-            router.get("/orders/catalog/orders/:code").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.order(ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"))));
-            router.post("/orders/catalog/projections/orders/:code").handler(ctx -> catalogRequest(ctx, () ->
-                    catalog.project(ctx.request().getHeader("X-Tenant-Id"), ctx.pathParam("code"))));
+            CatalogTradeRoutes.register(router, catalog);
             var server = vertx.createHttpServer().requestHandler(router).listen(port, "127.0.0.1")
                     .toCompletionStage().toCompletableFuture().join();
             return new CatalogServer(vertx, server);
@@ -81,18 +64,6 @@ public final class VertxCqrsApplication {
             vertx.close().toCompletionStage().toCompletableFuture().join();
             throw failure;
         }
-    }
-
-    /**
-     * 把商品交易任务交给当前 Vert.x 请求的工作执行路径。
-     *
-     * @param context 当前 Vert.x 路由上下文
-     * @param work    要在工作线程执行的商品交易操作
-     */
-    private static void catalogRequest(RoutingContext context, Callable<Reply> work) {
-        context.vertx().executeBlocking(work).onSuccess(reply -> context.response()
-                        .setStatusCode(reply.getStatus()).putHeader("Content-Type", "application/json").end(reply.getBody()))
-                .onFailure(context::fail);
     }
 
     /**

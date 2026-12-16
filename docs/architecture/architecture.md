@@ -68,7 +68,7 @@ flowchart LR
 ```
 
 [
-`CatalogService`](../../ddd4j-samples/ddd4j-sample-order-application/src/main/java/io/ddd4j/sample/order/app/CatalogService.java)
+`CatalogService`](../../ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java)
 是共享订单应用入口；[
 `MQOutboxDispatcher`](../../ddd4j-mq/ddd4j-mq-core/src/main/java/io/ddd4j/mq/delivery/MQOutboxDispatcher.java)
 负责已持久化消息的调度。需要数据库原子性的场景必须注入并验证真实事务端口；默认的非事务构造路径不能证明订单与 Outbox
@@ -204,9 +204,9 @@ default、cqrs、satoken、shiro 四个独立入口，共 28 场景；共享 ord
 已纳管全部28场景，七框架各四场景均已逐批独立审查；三线完整矩阵仍由R14验收。详见[样例矩阵](../../ddd4j-samples/README.md)
 和活动计划 S00—S07。
 
-Spring 样例纳入本目录，复用外部 Boot 装配；Boot 自动配置不复制到 core。WebMVC/WebFlux 是 Spring 的两种接入形态。默认例不强制
-CommandBus、ES、Projection、MQ 或 auth；CQRS 例验证读写链与失败恢复；认证例验证登录、允许/拒绝、退出失效与请求上下文清理。R14/R15
-必须验收完整 28 场景，不能只验证现有 16 项。
+在 `feature/2.0.x` 上，四个 Spring MVC 宿主都显式装配 Spring Framework 6、Servlet 和 JPA。普通入口允许匿名访问，三个同级入口独立演示 CQRS、Sa-Token 和 Shiro。每个 WAR 包含自己的 `web.xml`、根容器配置和 MVC 子容器配置，部署到外部 Servlet 容器。响应式交易由 Vert.x 接入 R2DBC。详见[宿主选择](../../ddd4j-samples/AGENTS.md#spring-hosts)。
+
+普通用例无需强制引入 ES、投影、MQ 或鉴权。CQRS 例验证读写链与失败恢复。鉴权例验证登录、允许与拒绝、退出失效及请求结束清理。R14/R15 仍保留七种运行时乘四组的 28 个场景。本线额外要求独立 WebFlux 入口的具名报告，保留 MVC 与 WebFlux 的原有验收行为。
 
 ### 公共实现和依赖归属
 
@@ -257,7 +257,7 @@ runtime。Spring、Guice/Javalin、Quarkus、Micronaut、Helidon、Vert.x 和 Dr
 
 保留各平台现场验证的命令注册、重复执行器拒绝、执行异常和事务传递，以及已有容器生命周期和请求上下文能力。runtime
 中已有实现的边界测试继续有效，有独立行为的测试和装配资源随职责迁移。一个场景只装配一个有效的 CommandBus。应用可继续按需启用
-CQRS，普通业务直接使用仓储。七种框架的 28 个示例、四种投影位置存储和五种 EventStore 继续覆盖现行入口。
+CQRS，普通业务直接使用仓储。本线七种框架的 28 个独立示例、四种投影位置存储和五种 EventStore 继续覆盖现行入口。
 
 ### 兼容、退出和回退
 

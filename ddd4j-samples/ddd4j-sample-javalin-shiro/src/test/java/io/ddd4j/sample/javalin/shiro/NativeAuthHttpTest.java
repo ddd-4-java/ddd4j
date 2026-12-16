@@ -1,6 +1,5 @@
 package io.ddd4j.sample.javalin.shiro;
 
-import java.util.Objects;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Guice;
@@ -8,13 +7,13 @@ import com.google.inject.Injector;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.guice.context.GuiceContext;
 import io.ddd4j.kit.lang.StrKit;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.client.command.PlaceTradeOrderCmd;
-import io.ddd4j.sample.order.client.command.TradeOrderItemCmd;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.AuthSampleDriver;
-import io.ddd4j.sample.order.testkit.SampleContractAssertions;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.sample.client.command.TradeOrderItemCmd;
+import io.ddd4j.sample.testkit.AuthSampleDriver;
+import io.ddd4j.sample.testkit.SampleContractAssertions;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
@@ -333,6 +332,32 @@ class NativeAuthHttpTest {
     }
 
     /**
+     * 普通登录账号能读取分页和批量商品，不能维护商品、改价或执行逻辑删除。
+     */
+    @Test
+    void readerCanQueryButCannotMutateCatalog() {
+        try (JavalinShiroApplication.Application application = start(0)) {
+            Driver http = new Driver("http://127.0.0.1:" + application.app().port(), Map.of());
+            String token = http.request("POST", "/auth/login",
+                    Map.of("loginId", "reader", "password", "sample-password"), Map.of()).path("token").asText();
+            assertTrue(StrKit.hasText(token));
+            Map<String, String> headers = Map.of("ddd4j-token", token);
+            JsonNode page = http.request("GET", "/orders/catalog/goods?name=Book", null, headers);
+            assertEquals(1, page.path("total").asInt());
+            assertEquals("BOOK", http.request("POST", GOODS + "query/batch", List.of("BOOK"), headers)
+                    .at("/0/spuCode").asText());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("PUT", GOODS + "BOOK/skus/prices", Map.of("prices", Map.of("SKU-1", 10)), headers))
+                    .getMessage());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("POST", GOODS + "BOOK/skus", Map.of(), headers)).getMessage());
+            assertEquals("HTTP 403", assertThrows(SecurityException.class,
+                    () -> http.request("DELETE", GOODS + "BOOK", null, headers)).getMessage());
+            assertEquals("BOOK", http.request("GET", GOODS + "BOOK", null, headers).path("spuCode").asText());
+        }
+    }
+
+    /**
      * 验证<code>paid.path("orderState").asText()</code> 等于 <code>"CONFIRMED"</code>，<code>driver.request("GET", ORDERS + id, null, Map.of()).path("paidAmountCent").asLong()</code> 等于 <code>1000</code>，<code>anonymous.create("NOAUTH", Map.of())</code> 抛出 <code>SecurityException.class</code>。
      */
     @Test
@@ -423,7 +448,7 @@ class NativeAuthHttpTest {
             assertSame(injector, io.ddd4j.guice.context.GuiceContext.getInjector());
             String base = "http://127.0.0.1:" + live.app().port();
             var http = new Driver(base, Map.of());
-            assertFalse(StrKit.isBlank(http.request("POST", "/auth/login", Map.of("loginId", "zhangsan", "password", "pass123"), Map.of()).path("token").asText()));
+            assertTrue(StrKit.hasText(http.request("POST", "/auth/login", Map.of("loginId", "zhangsan", "password", "pass123"), Map.of()).path("token").asText()));
         }
         assertSame(previous, io.ddd4j.core.util.SubjectKit.subjectProvider);
     }

@@ -1,9 +1,13 @@
 package io.ddd4j.sample.dropwizard.cqrs;
 
-import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.dropwizard.Ddd4jBundle;
+import io.ddd4j.dropwizard.command.DropwizardCommandBus;
+import io.ddd4j.dropwizard.i18n.DropwizardI18nProvider;
 import io.ddd4j.kit.lang.StrKit;
-import io.ddd4j.sample.order.start.CatalogRuntime;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogApi;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogCqrs;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.dropwizard.cqrs.adapter.web.resource.CatalogTradeResource;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.dropwizard.Ddd4jDropwizardWebBundle;
 import io.ddd4j.web.dropwizard.Ddd4jDropwizardWebConfiguration;
@@ -77,8 +81,9 @@ public final class DropwizardCqrsApplication extends Application<DropwizardCqrsC
      */
     @Override
     public void run(DropwizardCqrsConfiguration config, Environment environment) {
-        var api = StrKit.isBlank(config.getCatalogJdbcUrl()) ? CatalogRuntime.start()
+        CatalogApi api = StrKit.isBlank(config.getCatalogJdbcUrl()) ? CatalogRuntime.start()
                 : CatalogRuntime.start(config.getCatalogJdbcUrl(), config.getCatalogDbUser(), config.getCatalogDbPassword());
-        environment.jersey().register(new CatalogTradeResource(this, api));
+        DropwizardCommandBus commands = DropwizardCommandBus.create(this, List.of(CatalogCqrs.executor(api)));
+        environment.jersey().register(new CatalogTradeResource(CatalogRuntime.cqrs(api, commands)));
     }
 }

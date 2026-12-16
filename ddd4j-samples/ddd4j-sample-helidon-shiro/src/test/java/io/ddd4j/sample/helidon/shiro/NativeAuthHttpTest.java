@@ -1,13 +1,11 @@
 package io.ddd4j.sample.helidon.shiro;
 
-import lombok.extern.slf4j.Slf4j;
-import java.util.Objects;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.sample.order.adapter.http.CatalogEndpoints;
-import io.ddd4j.sample.order.start.CatalogRuntime;
-import io.ddd4j.sample.order.testkit.AuthSampleDriver;
-import io.ddd4j.sample.order.testkit.SampleContractAssertions;
-import io.ddd4j.sample.order.testkit.SampleHttpTransport;
+import io.ddd4j.sample.adapter.http.endpoint.CatalogEndpoints;
+import io.ddd4j.sample.bootstrap.CatalogRuntime;
+import io.ddd4j.sample.testkit.AuthSampleDriver;
+import io.ddd4j.sample.testkit.SampleContractAssertions;
+import io.ddd4j.sample.testkit.SampleHttpTransport;
 import io.helidon.microprofile.server.Server;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.container.ContainerRequestContext;
@@ -15,7 +13,7 @@ import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
 import jakarta.ws.rs.ext.Provider;
-import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.util.ThreadContext;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.MySQLContainer;
@@ -99,8 +97,7 @@ class NativeAuthHttpTest {
      * @return 提供给后续契约断言的 <code>CatalogEndpoints</code> 结果
      */
     static CatalogEndpoints catalog() {
-        return CatalogRuntime.start(new UnpooledDataSource(MYSQL.getDriverClassName(),
-                MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()));
+        return CatalogRuntime.start(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
     }
 
     /**

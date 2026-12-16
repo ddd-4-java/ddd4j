@@ -1263,6 +1263,20 @@ class ThreeLineInventoryTest(unittest.TestCase):
         (self.roots[1] / path).unlink()
         self.assertFalse(checker.basic_quarkus_config_matches(self.roots))
 
+    def test_sample_schema_mapping_rejects_automatic_ddl_and_unrelated_changes(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        path = checker.BASIC_QUARKUS_CONFIG
+        old = "quarkus.datasource.devservices=false\nquarkus.hibernate-orm.database.generation=none\n"
+        new = "quarkus.datasource.devservices.enabled=false\nquarkus.hibernate-orm.schema-management.strategy=none\n"
+        for root, text in zip(self.roots, (old, new, new)):
+            self.write(root, path, text)
+        self.assertTrue(checker.sample_schema_config_matches(path, self.roots))
+        for changed in (old.replace("none", "update"), old.replace("false", "true"), old + old, old + "unrelated=true\n"):
+            self.write(self.roots[0], path, changed)
+            self.assertFalse(checker.sample_schema_config_matches(path, self.roots))
+
     def test_quarkus_cqrs_packaged_config_requires_exact_path_and_hashes(self):
         path = "ddd4j-samples/ddd4j-sample-quarkus-cqrs/src/main/resources/application.properties"
         neighbor = path.replace("sample-quarkus-cqrs", "sample-quarkus")
@@ -1354,6 +1368,51 @@ class ThreeLineInventoryTest(unittest.TestCase):
             entry["sha256ByJdk"]["21"] = hashlib.sha256(changed.encode()).hexdigest()
             with self.assertRaises(ValueError):
                 verify([entry], self.roots)
+
+    def test_webflux_fixture_is_exercised_by_the_real_http_contract(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        directory = "ddd4j-samples/ddd4j-sample-spring/src/test/java/io/ddd4j/sample/spring/webflux/"
+        path = directory + "ReactiveCatalogTradeController.java"
+        contract = directory + "SpringWebFluxHttpTest.java"
+        helper = "class ReactiveCatalogTradeController {}"
+        text = "@Test\nvoid webflux() { context.getBeanNamesForType(ReactiveCatalogTradeController.class); }"
+        entry = {"path": path, "contractPath": contract, "reason": "Reactive HTTP",
+                 "sourceSha256": [hashlib.sha256(helper.encode()).hexdigest()] * 3,
+                 "contractSha256": [hashlib.sha256(text.encode()).hexdigest()] * 3,
+                 "testMethods": ["webflux"]}
+        for root in self.roots:
+            self.write(root, path, helper)
+            self.write(root, contract, text)
+        validate = checker.validate_platform_test_helper_mappings
+        self.assertIn(path, validate([entry], self.roots))
+        changed = text.replace("ReactiveCatalogTradeController.class", "AnotherController.class")
+        self.write(self.roots[1], contract, changed)
+        entry["contractSha256"][1] = hashlib.sha256(changed.encode()).hexdigest()
+        with self.assertRaises(ValueError):
+            validate([entry], self.roots)
+
+    def test_sample_descriptors_are_locked_to_exact_paths_and_hashes(self):
+        spec = importlib.util.spec_from_file_location("structure", SCRIPT)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        validate = checker.validate_platform_build_config_files
+        for module in ("spring", "spring-cqrs", "spring-satoken", "spring-shiro", "infrastructure-panache"):
+            with self.subTest(module=module):
+                panache = module == "infrastructure-panache"
+                suffix = "resources/META-INF/beans.xml" if panache else "webapp/WEB-INF/web.xml"
+                path = f"ddd4j-samples/ddd4j-sample-{module}/src/main/{suffix}"
+                hashes = {"8": "a" * 64, "17": None if panache else "b" * 64, "21": None if panache else "b" * 64}
+                snapshots = [{path: value} if value else {} for value in hashes.values()]
+                entry = {"path": path, "sha256ByJdk": hashes, "evidence": "container contract"}
+                self.assertIn(path, validate([entry], snapshots))
+                snapshots[2][path] = "c" * 64
+                with self.assertRaises(ValueError):
+                    validate([entry], snapshots)
+                changed = path.replace(module + "/src", "other/src")
+                with self.assertRaises(ValueError):
+                    validate([dict(entry, path=changed)], [{changed: value} for value in hashes.values()])
 
     def test_spring_projection_fixture_requires_its_own_database_contract(self):
         spec = importlib.util.spec_from_file_location("structure", SCRIPT)

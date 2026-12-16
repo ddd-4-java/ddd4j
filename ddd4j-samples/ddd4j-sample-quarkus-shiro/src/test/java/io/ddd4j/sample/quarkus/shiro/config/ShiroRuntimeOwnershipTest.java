@@ -1,7 +1,9 @@
 package io.ddd4j.sample.quarkus.shiro.config;
 
-import io.ddd4j.sample.quarkus.shiro.rbac.InMemoryRoleRepository;
-import io.ddd4j.sample.quarkus.shiro.rbac.InMemoryUserRepository;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.UnavailableSecurityManagerException;
 import org.apache.shiro.mgt.DefaultSecurityManager;
@@ -28,8 +30,8 @@ class ShiroRuntimeOwnershipTest {
      */
     private static ShiroRuntimeConfig runtime() {
         ShiroRuntimeConfig runtime = new ShiroRuntimeConfig();
-        runtime.userRepository = new InMemoryUserRepository();
-        runtime.roleRepository = new InMemoryRoleRepository();
+        runtime.accounts = new RbacService(new InMemoryUserRepository(), new InMemoryRoleRepository(),
+                new InMemoryPermissionRepository());
         return runtime;
     }
 

@@ -16,7 +16,7 @@ package io.ddd4j.sample.quarkus.shiro.config;
 
 import io.ddd4j.core.api.R;
 import io.ddd4j.kit.lang.StrKit;
-import io.ddd4j.sample.quarkus.shiro.CatalogTradeResource;
+import io.ddd4j.sample.quarkus.shiro.adapter.web.resource.CatalogTradeResource;
 import jakarta.annotation.Priority;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.*;
@@ -97,7 +97,8 @@ public class ShiroRequestFilter implements ContainerRequestFilter, ContainerResp
             }
             String method = resourceInfo.getResourceMethod().getName();
             String permission = "cancelOrder".equals(method) ? "order:cancel" : "order:pay";
-            if ("POST".equals(requestContext.getMethod()) && !subject.isPermitted(permission)) {
+            boolean read = "GET".equals(requestContext.getMethod()) || "batchGoods".equals(method);
+            if (!read && !subject.isPermitted(permission)) {
                 requestContext.abortWith(Response.status(403).entity(R.of(403, "required permission is missing")).build());
             }
         }

@@ -17,18 +17,18 @@ package io.ddd4j.sample.javalin.shiro.config;
 import com.google.inject.AbstractModule;
 import com.google.inject.Singleton;
 import io.ddd4j.core.subject.SubjectDataProvider;
-import io.ddd4j.sample.javalin.shiro.goods.application.GoodsApplicationService;
-import io.ddd4j.sample.javalin.shiro.goods.domain.GoodsRepository;
-import io.ddd4j.sample.javalin.shiro.goods.infrastructure.InMemoryGoodsRepository;
-import io.ddd4j.sample.javalin.shiro.goods.web.GoodsQueryResource;
-import io.ddd4j.sample.javalin.shiro.goods.web.GoodsResource;
-import io.ddd4j.sample.javalin.shiro.rbac.RbacConfig;
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthenticationController;
-import io.ddd4j.sample.javalin.shiro.rbac.controller.AuthorizationController;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryPermissionRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryRoleRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.repository.InMemoryUserRepository;
-import io.ddd4j.sample.javalin.shiro.rbac.service.RbacService;
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsQueryResource;
+import io.ddd4j.sample.adapter.http.javalin.goods.GoodsResource;
+import io.ddd4j.sample.app.goods.GoodsApplicationService;
+import io.ddd4j.sample.app.rbac.RbacService;
+import io.ddd4j.sample.bootstrap.rbac.RbacConfig;
+import io.ddd4j.sample.domain.goods.repository.GoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.goods.InMemoryGoodsSpuRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryPermissionRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryRoleRepository;
+import io.ddd4j.sample.infrastructure.rbac.InMemoryUserRepository;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthenticationController;
+import io.ddd4j.sample.javalin.shiro.adapter.web.controller.AuthorizationController;
 
 import java.util.Objects;
 
@@ -116,7 +116,7 @@ public class AuthModule extends AbstractModule {
         bind(RbacService.class).toInstance(rbacService);
 
         // 注册 SubjectDataProvider：从 RBAC 仓储派生权限/角色
-        SubjectDataProvider subjectDataProvider = RbacConfig.createSubjectDataProvider(userRepository, roleRepository);
+        SubjectDataProvider subjectDataProvider = rbacService;
         bind(SubjectDataProvider.class).toInstance(subjectDataProvider);
 
         // 绑定 RBAC 控制器
@@ -124,14 +124,16 @@ public class AuthModule extends AbstractModule {
         bind(AuthorizationController.class);
 
 
-        // ========================= Goods 模块 =========================
-        bind(GoodsRepository.class).to(InMemoryGoodsRepository.class).in(Singleton.class);
-        bind(GoodsApplicationService.class);
+        // ========================= GoodsSpu 模块 =========================
+        bind(GoodsSpuRepository.class).to(InMemoryGoodsSpuRepository.class).in(Singleton.class);
         bind(GoodsResource.class);
         bind(GoodsQueryResource.class);
 
-        // 注册 Goods 到 RepositoryRegistry，GoodsQuery 充血查询可定位到具体仓库
-        // RepositoryRegistry 的 register 是静态方法，在 Guice 启动后由 JavalinShiroApplication 调用
     }
 
+    @com.google.inject.Provides
+    @Singleton
+    GoodsApplicationService goodsService(GoodsSpuRepository repository) {
+        return new GoodsApplicationService(repository);
+    }
 }
