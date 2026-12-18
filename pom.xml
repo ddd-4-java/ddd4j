@@ -512,8 +512,7 @@
                 <artifactId>dependency-check-maven</artifactId>
                 <version>${maven-dependency-check-plugin.version}</version>
                 <configuration>
-                    <!--suppress UnresolvedMavenProperty -->
-                    <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
+                    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
                 </configuration>
             </plugin>
             <!-- 测试覆盖率：所有模块测试构建生成 jacoco 报告（90% 门禁见 -Pcoverage profile） -->

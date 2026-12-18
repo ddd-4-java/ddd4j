@@ -84,6 +84,17 @@ class CatalogTradeTest {
      * 验证 MyBatis 事务把业务租户传给 DDD4J，并在异常后恢复请求租户。
      */
     @Test
+    void connectsThroughHostJdbcDriver() {
+        assertThrows(IllegalArgumentException.class, () -> CatalogDatabase.open("jdbc:h2:mem:other", "", ""));
+        try (TradeSession.Transactions transactions =
+                     CatalogDatabase.open(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword())) {
+            boolean missing = transactions.execute("jdbc-host", session ->
+                    !session.goods().findById(Long.MAX_VALUE).isPresent());
+            assertTrue(missing);
+        }
+    }
+
+    @Test
     void catalogTransactionScopesAndRestoresTenant() {
         var source = new UnpooledDataSource(MYSQL.getDriverClassName(), MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
         var transactions = CatalogDatabase.open(source);

@@ -114,11 +114,15 @@ jobs:
             exit 1
           fi
 
+      - name: Reject inline NVD credentials before packaging
+        run: python3 -B scripts/check_nvd_config.py
+
       - name: Install reactor artifacts
         run: ./mvnw -U -Dmaven.resolver.transport=wagon -Denforcer.skip=true -B -DskipTests install
 
       - name: Deploy to Aliyun
         env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           MAVEN_SETTINGS_XML: ${{ secrets.MAVEN_SETTINGS_XML }}
           ALIYUN_USER: ${{ secrets.ALIYUN_PACKAGES_USERNAME }}
           ALIYUN_PASS: ${{ secrets.ALIYUN_PACKAGES_PASSWORD }}

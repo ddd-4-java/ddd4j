@@ -1,6 +1,5 @@
 package io.ddd4j.sample.infrastructure;
 
-import com.mysql.cj.jdbc.MysqlDataSource;
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.ddd.repository.AggregateCrudRepository;
@@ -12,15 +11,19 @@ import io.ddd4j.sample.domain.trade.repository.TradeOrderRepository;
 import io.ddd4j.sample.domain.trade.repository.TradeSession;
 
 import javax.sql.DataSource;
+import java.io.PrintWriter;
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.logging.Logger;
 
 /**
  * 商品交易的同步装配边界。宿主只携带一种同步实现，事务资源始终由该实现管理。
@@ -45,11 +48,7 @@ public final class CatalogDatabase {
         if (!url.startsWith("jdbc:mysql://")) {
             throw new IllegalArgumentException("CATALOG_JDBC_URL 必须指定专用 MySQL 数据库");
         }
-        MysqlDataSource source = new MysqlDataSource();
-        source.setURL(url);
-        source.setUser(username);
-        source.setPassword(password);
-        return open(source);
+        return open(new CatalogDataSource(url, username, password));
     }
 
     /**
@@ -162,5 +161,66 @@ public final class CatalogDatabase {
          * @return 按租户执行的事务入口
          */
         TradeSession.Transactions transactions(DataSource source);
+    }
+
+    /** 用宿主注册的 JDBC 驱动按需建连，不改写进程级 DriverManager 配置。 */
+    private static final class CatalogDataSource implements DataSource {
+        private final String url;
+        private final String username;
+        private final String password;
+
+        private CatalogDataSource(String url, String username, String password) {
+            this.url = url;
+            this.username = username;
+            this.password = password;
+        }
+
+        @Override
+        public Connection getConnection() throws SQLException {
+            return getConnection(username, password);
+        }
+
+        @Override
+        public Connection getConnection(String user, String secret) throws SQLException {
+            return DriverManager.getConnection(url, user, secret);
+        }
+
+        @Override
+        public boolean isWrapperFor(Class<?> type) {
+            return type.isInstance(this);
+        }
+
+        @Override
+        public <T> T unwrap(Class<T> type) throws SQLException {
+            if (isWrapperFor(type)) {
+                return type.cast(this);
+            }
+            throw new SQLException("不支持的数据源类型 " + type.getName());
+        }
+
+        @Override
+        public PrintWriter getLogWriter() {
+            return DriverManager.getLogWriter();
+        }
+
+        @Override
+        public void setLogWriter(PrintWriter writer) throws SQLException {
+            throw new SQLFeatureNotSupportedException("请通过宿主数据源配置日志");
+        }
+
+        @Override
+        public int getLoginTimeout() {
+            return DriverManager.getLoginTimeout();
+        }
+
+        @Override
+        public void setLoginTimeout(int seconds) throws SQLException {
+            throw new SQLFeatureNotSupportedException("请通过宿主数据源配置连接超时");
+        }
+
+        @Override
+        public Logger getParentLogger() throws SQLFeatureNotSupportedException {
+            throw new SQLFeatureNotSupportedException();
+        }
     }
 }

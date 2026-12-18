@@ -71,7 +71,7 @@ MQ 验证。报告写入 `target/release-quality/`，不污染源码。
 
 ### Task 3.1：CVE 扫描（可选）
 
-- [x] **Step 1:** 脚本已创建：`scripts/scan-cve.sh`（需显式设置 `DDD4J_ENABLE_CVE_SCAN=true` 和 `NVD_API_KEY`）
+- [x] **Step 1:** 脚本已创建：`scripts/scan-cve.sh`（显式启用 Trivy 扫描，无需 NVD 密钥）
 - [x] **Step 2:** CVSS 7.0 及以上使扫描失败（脚本逻辑已实现）
 
 ---
