@@ -17,6 +17,35 @@ def jar_bytes():
 
 
 class BootstrapDependencyCatalogTest(unittest.TestCase):
+    def test_relocation_requires_managed_target_and_verified_poms_and_jar(self):
+        from bootstrap_dependency_catalog import download_relocation
+        source = ('old.group', 'demo', '1', '')
+        target = ('new.group', 'demo', 'jar', '')
+        managed = {target: {'version': '1'}}
+        responses = {}
+
+        def add(name, data):
+            responses[name] = data
+            responses[name + '.sha256'] = hashlib.sha256(data).hexdigest().encode()
+
+        pom = '<project><groupId>{}</groupId><artifactId>demo</artifactId><version>1</version>{}</project>'
+        move = ('<packaging>pom</packaging><distributionManagement><relocation>'
+                '<groupId>new.group</groupId></relocation></distributionManagement>')
+        add('https://repo/old/group/demo/1/demo-1.pom', pom.format('old.group', move).encode())
+        add('https://repo/new/group/demo/1/demo-1.pom', pom.format('new.group', '').encode())
+        jar_url = 'https://repo/new/group/demo/1/demo-1.jar'
+        add(jar_url, jar_bytes())
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            with self.assertRaises(ValueError):
+                download_relocation('https://repo', source, cache, [{}], responses.__getitem__)
+            download_relocation('https://repo', source, cache, [managed], responses.__getitem__)
+            self.assertFalse((cache / artifact_path(*source)).exists())
+            self.assertEqual(responses[jar_url], (cache / 'new/group/demo/1/demo-1.jar').read_bytes())
+            responses[jar_url + '.sha256'] = b'0' * 64
+            with self.assertRaisesRegex(ValueError, 'checksum'):
+                download_relocation('https://repo', source, cache, [managed], responses.__getitem__)
+
     def test_verified_download_writes_exact_coordinate(self):
         data = jar_bytes()
         with tempfile.TemporaryDirectory() as directory:

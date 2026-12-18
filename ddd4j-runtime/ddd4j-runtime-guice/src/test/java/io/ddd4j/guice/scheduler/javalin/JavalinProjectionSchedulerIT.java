@@ -14,6 +14,7 @@
  */
 package io.ddd4j.guice.scheduler.javalin;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 import io.ddd4j.guice.projection.javalin.JavalinProjectionViewManager;
 import io.ddd4j.core.cqrs.readmodel.*;
@@ -182,13 +183,18 @@ class JavalinProjectionSchedulerIT {
     @Test
     void triggerOnce_应立即执行所有view的runOnce() {
         ProjectionRunner<Object> runner = createRunner();
-        ProjectionView<Object> view = createView("test-view", "0/5 * * * * *");
+        // 避开墙钟边界，避免定时任务与本次手动触发争用同一条流。
+        int scheduledHour = LocalDateTime.now().plusHours(6).getHour();
+        ProjectionView<Object> view = createView("test-view", "0 0 " + scheduledHour + " * * *");
         JavalinProjectionViewManager viewManager =
                 JavalinProjectionViewManager.create(app, List.of(view), runner);
 
-        viewManager.start();
-        viewManager.triggerOnce();
-        assertThat(viewManager.isRunning()).isTrue();
-        viewManager.stop();
+        try {
+            viewManager.start();
+            viewManager.triggerOnce();
+            assertThat(viewManager.isRunning()).isTrue();
+        } finally {
+            viewManager.close();
+        }
     }
 }
