@@ -280,7 +280,7 @@
     {
       "path": "config/license-build-tool-exclusions.tsv",
       "sha256ByJdk": {
-        "8": "6cf51e1dd2ae293ef928963e7a8e7315d578007caf9da36071027a68ba37f3f6",
+        "8": "de88b92bcafe27fec5e8d6d12bd9f1fcca10bf8dd11c39d8f8547c9e5e2c0574",
         "17": "5b5f113e3947848bef37dd0183e8aae8e533a1168031b340794500e03bfaabaf",
         "21": "87652a1b38761a272576031a4c0985e1c6e828aae1c4cfbb0bf11a8db5a5559a"
       },
@@ -6328,9 +6328,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-quarkus-satoken/src/test/java/io/ddd4j/sample/quarkus/satoken/goods/web/GoodsQueryHttpContractTest.java",
       "testSha256ByJdk": {
-        "8": "785e28f5411ac5d6c10aad1c87dab7d78c0ba0e911e63f8404fc744f6aae3706",
-        "17": "785e28f5411ac5d6c10aad1c87dab7d78c0ba0e911e63f8404fc744f6aae3706",
-        "21": "785e28f5411ac5d6c10aad1c87dab7d78c0ba0e911e63f8404fc744f6aae3706"
+        "8": "6b2d40de16fc6796ba0b436b04130fc2ab31bdc492780d523795407780a5259d",
+        "17": "6b2d40de16fc6796ba0b436b04130fc2ab31bdc492780d523795407780a5259d",
+        "21": "6b2d40de16fc6796ba0b436b04130fc2ab31bdc492780d523795407780a5259d"
       },
       "reason": "Quarkus 1 使用 javax、RESTEasy Classic 及其作用域，按各线 CDI 和 REST API 验证原生请求。 GoodsQueryResource 由 GoodsQueryHttpContractTest 验证。"
     },
@@ -8125,9 +8125,9 @@
       "path": "ddd4j-runtime/ddd4j-runtime-guice/src/test/java/io/ddd4j/guice/scheduler/javalin/JavalinProjectionSchedulerIT.java",
       "productionPath": "ddd4j-runtime/ddd4j-runtime-guice/src/main/java/io/ddd4j/guice/scheduler/javalin/JavalinProjectionScheduler.java",
       "sourceSha256": [
-        "256801bb83fcb5ff663a43d8255a07e04892ff0c045752a306f3ad4773b822b9",
-        "ca44a8926f8a66a3166454860a1667943513e153b40c6675126906d817b347a1",
-        "15420d388a61ea4aab08be57d2754d4eb2a0340708fb59b4859af3f85298a167"
+        "a0c71421ae8187b93461ef8a417fdcc1bfc6c88a70aa707b913626d296863aeb",
+        "7c2d41e582e182c6ef6cdabc22a94898580447242f2e9a3af89f198d4b09b0d0",
+        "024aa9e3ef55b792311655d2ae2b50dde56523a1adb6ecb14ce61227898281dd"
       ],
       "productionSha256": [
         "76c6b878567f4a94961961ede3b8f006cacb52109e7ad77d405f25161b0f6ab7",

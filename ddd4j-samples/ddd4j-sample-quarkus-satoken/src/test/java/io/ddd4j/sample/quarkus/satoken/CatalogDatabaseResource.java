@@ -27,6 +27,9 @@ public final class CatalogDatabaseResource implements QuarkusTestResourceLifecyc
     @Override
     public Map<String, String> start() {
         mysql = new MySQLContainer<>("mysql:8.0.36");
+        // 容器端口可能先于 MySQL 握手就绪。限制单次 JDBC 探测，避免阻塞启动检查。
+        mysql.withUrlParam("connectTimeout", "5000");
+        mysql.withUrlParam("socketTimeout", "30000");
         mysql.start();
         return ImmutableMap.of("catalog.jdbc.url", mysql.getJdbcUrl(), "catalog.db.user", mysql.getUsername(),
                 "catalog.db.password", mysql.getPassword());
