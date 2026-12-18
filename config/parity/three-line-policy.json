@@ -33,9 +33,9 @@
     {
       "path": ".github/workflows/deploy.yml",
       "sha256ByJdk": {
-        "8": "7ec5663cd7536987fdc919c71137b5155876190a9b4438df7f57897c1e0be712",
-        "17": "9b9ee20692949e6ed161ada4e834af8550a4c8bb3d3cfdfc56bd1a975af07fae",
-        "21": "94bc7e9ac6c64eca607b662b104fda50432123c229649cc64bda9af990568f2e"
+        "8": "dd7b7a2b8246e36ddbde222073354796be75ef60098367e43d885b2bc3e23eb2",
+        "17": "14200bd2e2005a873e7eeb9126f9ecfa1d3169602f84ebb1547161cd0cd24bae",
+        "21": "689c4a9bbcac2f3460d164cc46f606eaf0ea36a04b8f88ae839d144cbdba6dd7"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线已核对；文件 SHA-256 锁定，workflow lint 和实际 CI 独立验收"
     },
@@ -4841,9 +4841,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "按本线 JDK、Servlet 和请求 API 处理相同参数及 HTTP 状态码。 CatalogApi 由 CatalogTradeTest 验证。"
     },
@@ -4886,9 +4886,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "按本线 JDK、Servlet 和请求 API 处理相同参数及 HTTP 状态码。 CatalogResponse 由 CatalogTradeTest 验证。"
     },
@@ -4961,9 +4961,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用显式类型、集合与分支语句，保留授权判定、命令、事件和事务时序。 CatalogCommands 由 CatalogTradeTest 验证。"
     },
@@ -5006,9 +5006,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用显式类型、集合与分支语句，保留授权判定、命令、事件和事务时序。 CatalogOrderView 由 CatalogTradeTest 验证。"
     },
@@ -5021,9 +5021,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用显式类型、集合与分支语句，保留授权判定、命令、事件和事务时序。 TradeOrderSnapshot 由 CatalogTradeTest 验证。"
     },
@@ -5066,9 +5066,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "按本线 JDK 的集合和 HTTP 接口装配同一套聚合、查询和仓储。 CatalogRuntime 由 CatalogTradeTest 验证。"
     },
@@ -5096,9 +5096,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "按本线 JDK 的集合和 HTTP 接口装配同一套聚合、查询和仓储。 TradeEventLog 由 CatalogTradeTest 验证。"
     },
@@ -5585,15 +5585,15 @@
     {
       "path": "ddd4j-samples/ddd4j-sample-infrastructure-common/src/main/java/io/ddd4j/sample/infrastructure/CatalogDatabase.java",
       "sourceSha256": [
-        "dbecd9d2b548dc5df08d0098cea2cb8df4b09c257e84878aaf8986338bc53228",
-        "9ca63640e987a8566380ac2859393353ef4b2e65e2fa27c850edacedcb14d5a0",
-        "9ca63640e987a8566380ac2859393353ef4b2e65e2fa27c850edacedcb14d5a0"
+        "fe8ce3f134fc6c03f27dd749fce1e830890e6ee3744666a2003301350c06824a",
+        "b5739ebba221a4bad059864a8d5b9594c680c6981c76cd5c89c85aa3f8498e08",
+        "b5739ebba221a4bad059864a8d5b9594c680c6981c76cd5c89c85aa3f8498e08"
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用迭代式 SPI、资源流和集合 API，验证同一四表初始化、查询或更新契约。 CatalogDatabase 由 CatalogTradeTest 验证。"
     },
@@ -5606,9 +5606,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用迭代式 SPI、资源流和集合 API，验证同一四表初始化、查询或更新契约。 CatalogRows 由 CatalogTradeTest 验证。"
     },
@@ -5621,9 +5621,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用迭代式 SPI、资源流和集合 API，验证同一四表初始化、查询或更新契约。 CatalogSchema 由 CatalogTradeTest 验证。"
     },
@@ -5636,9 +5636,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用迭代式 SPI、资源流和集合 API，验证同一四表初始化、查询或更新契约。 CatalogWrites 由 CatalogTradeTest 验证。"
     },
@@ -5651,9 +5651,9 @@
       ],
       "evidence": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "testSha256ByJdk": {
-        "8": "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "17": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "21": "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "8": "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "17": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "21": "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       },
       "reason": "Java 8 使用迭代式 SPI、资源流和集合 API，验证同一四表初始化、查询或更新契约。 SkuChanges 由 CatalogTradeTest 验证。"
     },
@@ -9384,9 +9384,9 @@
       "path": "ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java",
       "productionPath": "ddd4j-samples/ddd4j-sample-adapter-http/src/main/java/io/ddd4j/sample/adapter/http/endpoint/CatalogApi.java",
       "sourceSha256": [
-        "62400daac85ba69403b24b2bd5714dee9e9ee0a6faa47696fb81853a5450cf4f",
-        "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f",
-        "be4f9330f9392b98e8c229b7afb3882f2ccc51c910e55b288f038174ef047a6f"
+        "081aaa055ac62cd9131a6c55fd694c7d6e5c75f1305f037effb1d539fe818979",
+        "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b",
+        "5d5817eab72a6f1b74685fdc16217de458a99cb0221ac89021044ba610e9ab4b"
       ],
       "productionSha256": [
         "41abde273db315c66798c571a354716b84c4ff39951706bfe68a1897e1a0a43e",
@@ -9394,6 +9394,7 @@
         "c6632d3f44320b71a1fadea8b56e7373e8acb46fdc4f49a4acf03bf96b68d163"
       ],
       "testMethods": [
+        "connectsThroughHostJdbcDriver",
         "catalogTransactionScopesAndRestoresTenant",
         "databaseTranslatesDuplicateSkuAndRollsBackItsParent",
         "startupAndRestartPreserveTenantScopedOrderSnapshots",
