@@ -21,7 +21,7 @@ class HelidonExplicitProjectionTest {
     @Test
     void explicitProjectionWithoutStorageFailsNativeStartup() {
         String key = "ddd4j.cqrs.projection.enabled";
-        System.setProperty(key, "true");
+        String previous = System.setProperty(key, "true");
         Server[] server = new Server[1];
         try {
             Exception failure = assertThrows(Exception.class, () -> {
@@ -38,7 +38,11 @@ class HelidonExplicitProjectionTest {
             if (Objects.nonNull(server[0])) {
                 server[0].stop();
             }
-            System.clearProperty(key);
+            if (Objects.isNull(previous)) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, previous);
+            }
         }
     }
 }

@@ -7,13 +7,14 @@ import json
 import os
 import re
 import tempfile
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from verify_dependency_alignment import verify
+from verify_dependency_alignment import dependencies, published_pom, relocated_group_jar, verify
 
 MAX_DOWNLOAD_BYTES = 256 * 1024 * 1024
 
@@ -52,9 +53,12 @@ def verified_download(url, destination, fetch):
         break
     if checksum is None:
         raise ValueError('remote checksum missing')
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        if archive.testzip() is not None:
-            raise ValueError('corrupt JAR entry')
+    if destination.suffix == '.pom':
+        ET.fromstring(data)
+    else:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if archive.testzip() is not None:
+                raise ValueError('corrupt JAR entry')
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
@@ -133,6 +137,40 @@ def remote_url(repository, group, artifact, version, classifier, fetch):
     return prefix + artifact + '-' + remote_version + ('-' + classifier if classifier else '') + '.jar'
 
 
+def download_relocation(base, coordinate, cache, models, fetch):
+    """冷缓存下核验仅迁移 group 的发布 POM，并按新坐标存放真实 JAR。"""
+    group, artifact, version, classifier = coordinate
+    if classifier or version.endswith('-SNAPSHOT'):
+        raise ValueError('relocation requires an unclassified release')
+    key = (group, artifact, 'jar', '')
+    source = artifact_path(*coordinate).with_suffix('.pom')
+    with tempfile.TemporaryDirectory(dir=cache) as directory:
+        stage = Path(directory)
+
+        def retrieve(relative):
+            return verified_download(base + '/' + relative.as_posix(), stage / relative, fetch)
+
+        source_proof = retrieve(source)
+        parsed = published_pom(stage / source, group, artifact, version, 'pom')
+        if not parsed:
+            raise ValueError('invalid source POM')
+        project, ns = parsed
+        target = (project.findtext(ns + 'distributionManagement/' + ns + 'relocation/' + ns + 'groupId') or '').strip()
+        target_key = (target, artifact, 'jar', '')
+        if not target or target == group or not all(
+                model.get(target_key, {}).get('version') == version for model in models):
+            raise ValueError('unmanaged relocation')
+        jar = artifact_path(target, artifact, version)
+        target_proof = retrieve(jar.with_suffix('.pom'))
+        jar_proof = retrieve(jar)
+        if not models or relocated_group_jar(key, version, models[0], stage, None) != stage / jar:
+            raise ValueError('invalid relocation chain')
+        for relative in (jar, jar.with_suffix('.pom'), source):
+            (cache / relative).parent.mkdir(parents=True, exist_ok=True)
+            os.replace(stage / relative, cache / relative)
+        return {**jar_proof, 'targetGroup': target, 'sourcePom': source_proof, 'targetPom': target_proof}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--roots', nargs=3, required=True, type=Path)
@@ -145,15 +183,17 @@ def main():
     args = parser.parse_args()
     policy = json.loads(args.policy.read_text())
     _, _, rows = verify(args.roots, args.effective, policy, args.repository, None, False)
-    pending = set()
-    for coordinate, _, version, status, _, _ in rows:
+    args.repository.mkdir(parents=True, exist_ok=True)
+    effective = {jdk: dependencies(path) for jdk, path in zip((8, 17, 21), args.effective)}
+    pending = {}
+    for coordinate, jdk, version, status, _, _ in rows:
         if status != 'unverified-artifact':
             continue
         parts = coordinate.split(':')
         group, artifact = parts[:2]
         classifier = parts[3] if len(parts) == 4 else ''
         artifact_path(group, artifact, version, classifier)
-        pending.add((group, artifact, version, classifier))
+        pending.setdefault((group, artifact, version, classifier), []).append(effective[int(jdk)])
     repository_list = repositories(args.effective)
     fetch = downloader(repository_list, args.settings)
 
@@ -171,7 +211,13 @@ def main():
                 continue
             try:
                 url = remote_url(repository, *coordinate, fetch)
-                evidence = verified_download(url, destination, fetch)
+                try:
+                    evidence = verified_download(url, destination, fetch)
+                except urllib.error.HTTPError as error:
+                    if error.code != 404 or classifier or version.endswith('-SNAPSHOT'):
+                        raise
+                    evidence = download_relocation(repository['url'], coordinate, args.repository,
+                                                   pending[coordinate], fetch)
                 return {'coordinate': ':'.join(coordinate), 'status': 'DOWNLOADED',
                         'repositoryId': repository['id'], **evidence}
             except (OSError, ValueError, ET.ParseError, zipfile.BadZipFile) as error:

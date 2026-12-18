@@ -14,8 +14,12 @@
  */
 package io.ddd4j.sample.quarkus.satoken.goods.web;
 
+import io.ddd4j.sample.quarkus.satoken.GoodsStandaloneProfile;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
 import org.junit.jupiter.api.Test;
+
+import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
@@ -28,8 +32,16 @@ import static org.hamcrest.Matchers.hasSize;
  * @since 2.0.x
  */
 @QuarkusTest
-@io.quarkus.test.junit.TestProfile(io.ddd4j.sample.quarkus.satoken.GoodsStandaloneProfile.class)
+@io.quarkus.test.junit.TestProfile(GoodsQueryHttpContractTest.EmptyCatalogProfile.class)
 class GoodsQueryHttpContractTest {
+
+    /** 独立启动空仓储，避免其他商品测试的进程内数据影响未过滤的查询。 */
+    public static class EmptyCatalogProfile implements QuarkusTestProfile {
+        @Override
+        public Map<String, String> getConfigOverrides() {
+            return new GoodsStandaloneProfile().getConfigOverrides();
+        }
+    }
 
     /**
      * 请求 <code>GET /api/goods/count</code>，确认 HTTP 响应状态为 200，响应中的 <code>data</code> 等于 <code>0</code>。
