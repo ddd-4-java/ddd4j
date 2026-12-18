@@ -335,7 +335,7 @@
                         <retireJsAnalyzerEnabled>false</retireJsAnalyzerEnabled>
                         <assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
                         <!-- 获取 NVD API 密钥： 访问 https://nvd.nist.gov/developers/request-an-api-key -->
-                        <nvdApiKey>3b8d0853-cc28-4b91-bfe2-a01c65870443</nvdApiKey>
+                        <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
                         <format>HTML</format>
                         <outputDirectory>${project.build.directory}/dependency-check</outputDirectory>
                     </configuration>
