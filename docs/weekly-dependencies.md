@@ -118,3 +118,11 @@ JDK 17 的标准非容器测试通过分段续跑覆盖 121 个 reactor 项目�
 30 个 Spring 版本属性、8371 条 Spring 声明及管理记录无跨模块版本冲突，两个受影响模块 13 项测试通过。根 POM
 重复属性的删除据此保留；完整证据见交付目录 `spring-version-consistency/REPORT.md`
 。该结果针对记录的源码快照与默认模型，不以旧漏洞报告证明检查期间其他并行依赖修改。
+
+## NVD 凭据
+
+每周 Trivy 扫描继续使用自己的漏洞库。OWASP Dependency-Check 只接收环境变量名
+`NVD_API_KEY`，由 GitHub Actions 在发布步骤从组织 Actions secret 注入。
+本地启用 OWASP 时通过安全的环境变量管理工具注入同名变量。禁止在 POM、命令行、
+配置文件中填写密钥值。提交前从仓库根目录执行 `python3 -B scripts/check_nvd_config.py`。
+检查失败只报告路径与行号。发现已提交的密钥时应撤销旧密钥并更新组织密钥。
