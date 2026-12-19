@@ -5,12 +5,12 @@
 <h1 align="center">DDD4J</h1>
 
 <p align="center">
-  <strong>Write your domain model in Java and reuse its rules across frameworks.</strong>
+  <strong>Domain-driven design, CQRS and event sourcing for Java</strong>
 </p>
 
 <p align="center">
   <a href="pom.xml"><img src="https://img.shields.io/badge/Java-21-ED8B00" alt="Java 21"></a>
-  <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/2.0.x"></a>
+  <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
 
@@ -18,38 +18,74 @@
   <a href="README.md">简体中文</a> ·
   <a href="#start">Quickstart</a> ·
   <a href="#maven">Maven</a> ·
-  <a href="#samples">Order example</a> ·
+  <a href="#samples">Orders</a> ·
   <a href="#modules">Modules</a> ·
   <a href="#versions">Versions</a> ·
   <a href="#docs">Docs</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
-DDD4J provides Java interfaces for aggregates, repositories and domain events. Start with an application service that places an order. Add command query responsibility segregation (CQRS), event sourcing or reliable messaging as your use case evolves.
+**DDD4J** lets Java applications share a domain model across frameworks. An order aggregate decides how much is due and how to handle a payment retry. Spring, Javalin and Quarkus applications can reuse those rules while choosing their own HTTP endpoints, transaction boundaries and repository implementations.
 
-**This branch** · `feature/3.0.x` · JDK 21 · Jackson 3 · [Choose a branch](#versions)
+<p align="center">
+  <img src="assets/ddd4j-layers.en.svg" width="100%" alt="Application services place orders in a transaction. The domain model calculates totals. Adapters connect the framework and database.">
+</p>
 
-| Goal | Start here |
-| --- | --- |
-| Try the command bus | [Run the core tests](#start) and inspect successful and conflicting order commands |
-| Integrate an existing app | [Import the BOM](#maven) and add the core dependency to your domain module |
-| Explore framework integrations | [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot) · [Javalin](https://github.com/ddd-4-java/ddd4j-javalin) · [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) |
+**Current branch** · `feature/3.0.x` · JDK 21 · Jackson 3 · [Other versions](#versions)
+
+For an existing Java project, [add the core module](#maven). For a web application, start with [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot), [Javalin](https://github.com/ddd-4-java/ddd4j-javalin) or [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus).
 
 <a id="start"></a>
 
-## Quickstart · Try the command bus
+## Quickstart · Confirm a payment in Java
 
-Use JDK 21 and Maven settings with access to Easy4J snapshots. The repository includes the Maven 4.0.0-rc-6 Wrapper. Run the core tests from the repository root without starting a web application.
+A customer buys two books at 1,250 cents each. The payment succeeds, but the checkout client times out and retries. Use the sample [order aggregate](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java) to verify that the second call leaves the confirmed order unchanged. Everything runs in memory, without a database, web server or payment provider.
+
+**Setup** · Use JDK 21 and Maven settings that resolve Easy4J snapshots. The repository includes the Maven 4.0.0-rc-6 Wrapper. From the repository root, run these commands in Bash to compile the sample and start JShell.
 
 ```bash
-./mvnw -pl :ddd4j-core -am test
+./mvnw -pl :ddd4j-sample-domain -am compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+domain=ddd4j-samples/ddd4j-sample-domain/target
+jshell --class-path "$domain/classes:$(cat "$domain/classpath.txt")"
 ```
 
-After a successful build, open [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java). Follow the `execute` call to the returned `R<T>`. The success case asserts that `getData()` is `order-42`. The conflict case checks for `409` from `getCode()`. See `ddd4j-core/target/surefire-reports/` for results.
+**Place the order and retry** · Paste the following into JShell. The `GoodsSkuOffer` stands in for a price fetched by the server. The client chooses a product and quantity. Prices are in cents.
+
+```java
+import io.ddd4j.sample.domain.goods.model.GoodsSkuOffer;
+import io.ddd4j.sample.domain.trade.model.TradeOrder;
+import io.ddd4j.sample.domain.trade.model.TradeOrderItem;
+import java.time.LocalDateTime;
+import java.util.List;
+
+GoodsSkuOffer offer = new GoodsSkuOffer(5L, "Book", "Paperback", 1250L);
+TradeOrderItem line = TradeOrderItem.fromOffer("shop-a", 1, offer, 2L);
+TradeOrder order = TradeOrder.place("shop-a", "T001", 7L, List.of(line));
+
+LocalDateTime now = LocalDateTime.now();
+TradeOrder paid = order.confirmPayment(2500L, now, "checkout-T001");
+TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5), "checkout-T001");
+
+System.out.println(order.getGrossAmountCent());
+System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
+System.out.println(retry == paid);
+```
+
+The three print statements show the order total, the state transition and whether the retry returned the same object.
+
+```text
+2500
+AWAITING_PAYMENT -> CONFIRMED
+true
+```
+
+Now run `paid.confirmPayment(2501L, now, "checkout-T001")`. The amount changed for the same idempotency key, so the aggregate throws `TradeOrderStateConflict`. Type `/exit` to leave JShell. See the [order sample](#samples) for locking and transactions across requests.
 
 <a id="maven"></a>
 
 ## Add DDD4J to a Maven project
+
+Use `ddd4j-core` in your domain module to define your own aggregates and repository interfaces. The `TradeOrder` and `GoodsSkuOffer` classes above belong to the [sample project](ddd4j-samples/ddd4j-sample-domain/pom.xml).
 
 Keep your existing parent POM and merge these sections into your application’s `pom.xml`. The example uses the [development snapshot on this branch](pom.xml).
 
@@ -78,13 +114,20 @@ Keep your existing parent POM and merge these sections into your application’s
 
 <a id="samples"></a>
 
-## Order example · What happens when a payment is retried?
+## From an order aggregate to an HTTP endpoint
 
-A customer orders two items at 1,250 cents each. The checkout client submits a payment of 2,500 cents, times out and retries with the same idempotency key. Follow the [sample](ddd4j-samples/README.md) through three steps.
+A real request needs a price lookup and a transaction that saves the order with its lines. [CatalogService.place](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java) delegates transaction control to the application. Here is the [single-line order](ddd4j-samples/ddd4j-sample-domain/AGENTS.md) inside that tenant’s transaction callback.
 
-1. **Place the order.** The application calculates the total and stores the order and its line snapshots in one transaction.
-2. **Confirm payment.** [TradeOrder.confirmPayment](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java) checks state and amount. An identical retry is allowed. Changing the amount to 2,501 cents raises `TradeOrderStateConflict`.
-3. **Read the order.** Compare the [application service](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java) and the [query handler](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/TradeOrderQueryHandler.java). The sample rebuilds projections from order snapshots. CQRS can also read business tables directly.
+```java
+GoodsSkuOffer offer = session.goods().findOffer(shopId, skuCode);
+TradeOrderItem item = TradeOrderItem.fromOffer(tenant, 1, offer, 2L);
+TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, List.of(item));
+return session.orders().save(order);
+```
+
+- **Ordering** · Each line captures the price at checkout. A later catalog price change leaves the existing order total intact.
+- **Payment** · The service locks the order within the tenant before the aggregate checks the amount and idempotency key. Blocking adapters use [TradeOrderRepository](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/repository/TradeOrderRepository.java). R2DBC uses [ReactiveTradeOrderRepository](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/repository/ReactiveTradeOrderRepository.java).
+- **Queries** · Read the business tables directly or rebuild a projection from order snapshots. Compare the [query handler](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/TradeOrderQueryHandler.java) with the [full sample](ddd4j-samples/README.md) to choose a read model.
 
 **Run the HTTP example.** Use an empty, dedicated MySQL 8.0.16+ database. Supply `CATALOG_JDBC_URL`, `CATALOG_DB_USER` and `CATALOG_DB_PASSWORD` through the environment. The sample creates four tables. [Start an application](ddd4j-samples/README.md#启动默认订单示例) and [compare five adapters with the same order](ddd4j-samples/README.md#用同一笔订单核对五种实现).
 
@@ -94,7 +137,7 @@ A customer orders two items at 1,250 cents each. The checkout client submits a p
 
 ## Modules and architecture
 
-![DDD4J](assets/ddd4j-architecture-v2.png)
+The core defines Java interfaces. Runtime modules bind them to a container. You can adopt command dispatch, event sourcing and reliable messaging independently. [View the full architecture diagram](assets/ddd4j-architecture-v2.png)
 
 | Responsibility | Modules |
 | --- | --- |
@@ -130,6 +173,16 @@ The [sample matrix](ddd4j-samples/AGENTS.md#hosts) covers plain applications, CQ
 | Vert.x | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) |
 | Helidon | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) |
 | Dropwizard | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) |
+
+### Command query responsibility segregation (CQRS)
+
+An application service can call its repositories directly. For dispatch by command type, see how [CatalogCommands](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/CatalogCommands.java) routes catalog and order commands to the service.
+
+```bash
+./mvnw -pl :ddd4j-core -am test
+```
+
+After a successful build, open [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java). Follow the `execute` call to the returned `R<T>`. The success case asserts that `getData()` is `order-42`. The conflict case checks for `409` from `getCode()`. See `ddd4j-core/target/surefire-reports/` for results.
 
 <a id="versions"></a>
 
