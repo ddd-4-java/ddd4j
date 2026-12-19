@@ -9,8 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="pom.xml"><img src="https://img.shields.io/badge/Java-21-ED8B00" alt="Java 21"></a>
-  <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a>
+  <a href="#versions"><img src="https://img.shields.io/badge/Java-8%20%7C%2017%20%7C%2021-ED8B00" alt="Java 8 / 17 / 21"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
 
@@ -31,7 +30,7 @@
   <img src="assets/ddd4j-layers.en.svg" width="100%" alt="Application services place orders in a transaction. The domain model calculates totals. Adapters connect the framework and database.">
 </p>
 
-**Current branch** · `feature/3.0.x` · JDK 21 · Jackson 3 · [Other versions](#versions)
+**Choose a branch by JDK** · [JDK 8 · `feature/1.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) · [JDK 17 · `feature/2.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) · [JDK 21 · `feature/3.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) · [Compatibility](#versions)
 
 For an existing Java project, [add the core module](#maven). For a web application, start with [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot), [Javalin](https://github.com/ddd-4-java/ddd4j-javalin) or [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus).
 
@@ -41,10 +40,17 @@ For an existing Java project, [add the core module](#maven). For a web applicati
 
 A customer buys two books at 1,250 cents each. The payment succeeds, but the checkout client times out and retries. Use the sample [order aggregate](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java) to verify that the second call leaves the confirmed order unchanged. Everything runs in memory, without a database, web server or payment provider.
 
-**Setup** · Use JDK 21 and Maven settings that resolve Easy4J snapshots. The repository includes the Maven 4.0.0-rc-6 Wrapper. From the repository root, run these commands in Bash to compile the sample and start JShell.
+Use the JDK for your branch and Maven settings that resolve Easy4J snapshots. On any of the three branches, run this command in Bash at the repository root to compile the domain module and build the classpath.
 
 ```bash
 ./mvnw -pl :ddd4j-sample-domain -am compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+```
+
+For JDK 8, open the [compile and run instructions](#jdk8).
+
+**JDK 17 and 21 · Start JShell**
+
+```bash
 domain=ddd4j-samples/ddd4j-sample-domain/target
 jshell --class-path "$domain/classes:$(cat "$domain/classpath.txt")"
 ```
@@ -71,6 +77,51 @@ System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
 System.out.println(retry == paid);
 ```
 
+<a id="jdk8"></a>
+
+<details>
+<summary>JDK 8 · Run with javac and java</summary>
+
+**Place the order and retry** · Save the following as `ddd4j-samples/ddd4j-sample-domain/target/OrderDemo.java`. The `GoodsSkuOffer` represents the server’s price in cents.
+
+```java
+import io.ddd4j.sample.domain.goods.model.GoodsSkuOffer;
+import io.ddd4j.sample.domain.trade.model.TradeOrder;
+import io.ddd4j.sample.domain.trade.model.TradeOrderItem;
+import java.time.LocalDateTime;
+import java.util.Collections;
+
+public class OrderDemo {
+    public static void main(String[] args) {
+        GoodsSkuOffer offer = new GoodsSkuOffer(5L, "Book", "Paperback", 1250L);
+        TradeOrderItem line = TradeOrderItem.fromOffer("shop-a", 1, offer, 2L);
+        TradeOrder order = TradeOrder.place("shop-a", "T001", 7L, Collections.singletonList(line));
+
+        LocalDateTime now = LocalDateTime.now();
+        TradeOrder paid = order.confirmPayment(2500L, now, "checkout-T001");
+        TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5), "checkout-T001");
+
+        System.out.println(order.getGrossAmountCent());
+        System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
+        System.out.println(retry == paid);
+        if (args.length > 0) {
+            paid.confirmPayment(Long.parseLong(args[0]), now, "checkout-T001");
+        }
+    }
+}
+```
+
+Compile and run from the repository root.
+
+```bash
+domain=ddd4j-samples/ddd4j-sample-domain/target
+classpath="$domain/classes:$(cat "$domain/classpath.txt")"
+javac -proc:none -cp "$classpath" -d "$domain" "$domain/OrderDemo.java"
+java -cp "$domain:$classpath" OrderDemo
+```
+
+</details>
+
 The three print statements show the order total, the state transition and whether the retry returned the same object.
 
 ```text
@@ -79,7 +130,12 @@ AWAITING_PAYMENT -> CONFIRMED
 true
 ```
 
-Now run `paid.confirmPayment(2501L, now, "checkout-T001")`. The amount changed for the same idempotency key, so the aggregate throws `TradeOrderStateConflict`. Type `/exit` to leave JShell. See the [order sample](#samples) for locking and transactions across requests.
+**Check a payment conflict** · Reuse the same idempotency key with 2,501 cents. Both examples throw `TradeOrderStateConflict`.
+
+- On JDK 8, run `java -cp "$domain:$classpath" OrderDemo 2501` in the same shell.
+- On JDK 17 and 21, run `paid.confirmPayment(2501L, now, "checkout-T001")` in JShell, then type `/exit`.
+
+See the [order sample](#samples) for concurrency control in the database.
 
 <a id="maven"></a>
 
@@ -87,7 +143,7 @@ Now run `paid.confirmPayment(2501L, now, "checkout-T001")`. The amount changed f
 
 Use `ddd4j-core` in your domain module to define your own aggregates and repository interfaces. The `TradeOrder` and `GoodsSkuOffer` classes above belong to the [sample project](ddd4j-samples/ddd4j-sample-domain/pom.xml).
 
-Keep your existing parent POM and merge these sections into your application’s `pom.xml`. The example uses the [development snapshot on this branch](pom.xml).
+Keep your existing parent POM and merge these sections into your application’s `pom.xml`. The example targets JDK 17. For JDK 8 or 21, use the BOM version in the [version table](#versions). Check `revision` in the [root POM](pom.xml) to confirm the version.
 
 ```xml
 <dependencyManagement>
@@ -95,7 +151,7 @@ Keep your existing parent POM and merge these sections into your application’s
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-bom</artifactId>
-            <version>3.0.x.20260630-SNAPSHOT</version>
+            <version>2.0.x.20260630-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -121,7 +177,7 @@ A real request needs a price lookup and a transaction that saves the order with 
 ```java
 GoodsSkuOffer offer = session.goods().findOffer(shopId, skuCode);
 TradeOrderItem item = TradeOrderItem.fromOffer(tenant, 1, offer, 2L);
-TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, List.of(item));
+TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, Collections.singletonList(item));
 return session.orders().save(order);
 ```
 
@@ -188,11 +244,11 @@ After a successful build, open [DefaultCommandBusCompatibilityTest](ddd4j-core/s
 
 ## Versions and migration
 
-| Branch | JDK | Maven Wrapper | Jackson | JPA |
-| --- | --- | --- | --- | --- |
-| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2 | `javax.persistence` |
-| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2 | `jakarta.persistence` |
-| **[feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x)** | 21 | 4.0.0-rc-6 | 3 | `jakarta.persistence` |
+| Branch | JDK | Maven Wrapper | Jackson | JPA | BOM snapshot | CI |
+| --- | --- | --- | --- | --- | --- | --- |
+| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2 | `javax.persistence` | `1.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F1.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F1.0.x" alt="Verify feature/1.0.x"></a> |
+| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2 | `jakarta.persistence` | `2.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a> |
+| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3 | `jakarta.persistence` | `3.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a> |
 
 **Upgrading CQRS clients.** `CommandBus.execute(command)` returns `io.ddd4j.core.api.R<T>`. Read `getData()` on success and inspect `getCode()` and `getMsg()` on business failure. Recompile callers after upgrading.
 
