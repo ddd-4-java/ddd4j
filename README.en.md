@@ -1,246 +1,174 @@
-# Ddd4j — Framework-Agnostic DDD, CQRS and Event Sourcing Foundation
+<p align="center">
+  <img src="assets/ddd4j-logo-v2.png" alt="DDD4J" width="104">
+</p>
+
+<h1 align="center">DDD4J</h1>
 
 <p align="center">
-  <img src="assets/ddd4j-logo-v2.png" alt="ddd4j logo" width="120" />
+  <strong>Write your domain model in Java and reuse its rules across frameworks.</strong>
 </p>
 
 <p align="center">
-  <strong>Connect domain models, commands, events, projections, and reliable delivery through framework-agnostic Java contracts.</strong><br>
-  A reusable foundation for DDD, CQRS, Event Sourcing, multi-runtime integration, and production-oriented messaging.
-</p>
-
-<p align="center">
-  <img src="assets/ddd4j-hero-v2.png" alt="ddd4j: DDD, CQRS, event sourcing, and reliable message delivery" width="100%" />
+  <a href="pom.xml"><img src="https://img.shields.io/badge/Java-17-ED8B00" alt="Java 17"></a>
+  <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
 
 <p align="center">
   <a href="README.md">简体中文</a> ·
-  <a href="ddd4j-samples/README.md">Samples</a> ·
-  <a href="REFACTOR_MIGRATION.md">Integration and Migration (Chinese)</a> ·
-  <a href="docs/8、ddd4j-Architecture.zh_CN.md">System Architecture</a> ·
-  <a href="docs/5、ddd4j-技术方案与路线.md">Technical Plan</a> ·
-  <a href="docs/superpowers/plans/2026-09-10-mq-startup-lifecycle.md">MQ Startup Lifecycle</a>
+  <a href="#start">Quickstart</a> ·
+  <a href="#maven">Maven</a> ·
+  <a href="#samples">Order example</a> ·
+  <a href="#modules">Modules</a> ·
+  <a href="#versions">Versions</a> ·
+  <a href="#docs">Docs</a> ·
+  <a href="#contributing">Contributing</a>
 </p>
 
-> **Ddd4j** is a framework-agnostic Java foundation for Domain-Driven Design, CQRS, and Event Sourcing. It keeps the
-> domain contracts independent from a concrete container and can be integrated by Spring Boot, Quarkus, Javalin,
-> Micronaut, Vert.x, Helidon, Dropwizard, and Guice runtimes.
->
-> The DDD, CQRS, and Event Sourcing abstractions are all implemented in-house inside `ddd4j-core`, following the
-> canonical Eric Evans and Vaughn Vernon theory. API shape is inspired
-> by [ddd-4-java](https://github.com/fuinorg/ddd-4-java) and [cqrs-4-java](https://github.com/fuinorg/cqrs-4-java)
-> (reference only — not a runtime dependency).
+DDD4J provides Java interfaces for aggregates, repositories and domain events. Start with an application service that places an order. Add command query responsibility segregation (CQRS), event sourcing or reliable messaging as your use case evolves.
 
----
+**This branch** · `feature/2.0.x` · JDK 17 · Jackson 2 · [Choose a branch](#versions)
 
-## 1. Positioning
+| Goal | Start here |
+| --- | --- |
+| Try the command bus | [Run the core tests](#start) and inspect successful and conflicting order commands |
+| Integrate an existing app | [Import the BOM](#maven) and add the core dependency to your domain module |
+| Explore framework integrations | [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot) · [Javalin](https://github.com/ddd-4-java/ddd4j-javalin) · [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) |
 
-| Dimension       | Description                                                                                                                                                                                                   |
-|:----------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Purpose**     | Framework-agnostic DDD / CQRS / ES foundation (not a Spring Boot application)                                                                                                                                 |
-| **JDK support** | Java 8 (1.0.x) · Java 17 (2.0.x) · Java 21 (3.0.x) — three active lines                                                                                                                                       |
-| **Consumers**   | `ddd4j-boot` (Spring Boot) · `ddd4j-quarkus` · `ddd4j-javalin` · first-party Vert.x / Helidon / Micronaut / Dropwizard / Guice business applications                                                          |
-| **Foundation**  | Zero third-party DDD frameworks; the DDD / CQRS / ES abstractions are all implemented in `ddd4j-core`                                                                                                         |
-| **Iron rule**   | Core / annotation / mq-core base contract layer has **zero** `@AutoConfiguration`, **zero** `spring.factories`, **zero** `starter`; framework adapters use only explicit `@Configuration` / `@Component` glue |
+<a id="start"></a>
 
-## 2. At a glance
+## Quickstart · Try the command bus
 
-<p align="center">
-  <img src="assets/ddd4j-architecture-v2.png" alt="ddd4j reliable runtime path: command, aggregate, event store, projection, outbox, and broker" width="100%" />
-</p>
+Use JDK 17 and Maven settings with access to Easy4J snapshots. The repository includes the Maven 3.9.16 Wrapper. Run the core tests from the repository root without starting a web application.
 
-> A basic DDD application can use application services, aggregates, and repositories directly.
-> Applications that opt into event sourcing and separate read models can use
-> `Command → Aggregate → Event Store → Projection / Query View`.
-> For reliable messaging, an outbox records events in the business transaction and a dispatcher publishes them to the
-> selected broker.
-
-### 2.1 Three-layer architecture
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│ Layer 1 · Business application (consumer project)                     │
-│   User's Spring Boot / Quarkus / Javalin / Micronaut / Vert.x app     │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │  depends on a framework starter
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ Layer 2 · Framework starter (auto-config + glue)                       │
-│   ddd4j-boot / ddd4j-quarkus / ddd4j-javalin / first-party Vert.x    │
-│   contains: @AutoConfiguration · starter · Bean wiring · filter · …  │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │  depends on base contract layer
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ Layer 3 · ddd4j base contract layer (this repository)                  │
-│   Pure-Java contracts · SPI · abstract base types · DDD building     │
-│   blocks · ArchUnit rules                                          │
-└──────────────────────────┬──────────────────────────────────────────┘
-           ┌───────────────┼───────────────┐
-           ▼               ▼               ▼
-        DDD building    CQRS abstracts    ES abstracts
-       (ddd4j-core)    (ddd4j-core)    (ddd4j-core)
+```bash
+./mvnw -pl :ddd4j-core -am test
 ```
 
-## 3. Three-line release strategy
+After a successful build, open [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java). Follow the `execute` call to the returned `R<T>`. The success case asserts that `getData()` is `order-42`. The conflict case checks for `409` from `getCode()`. See `ddd4j-core/target/surefire-reports/` for results.
 
-ddd4j evolves along **three active lines** in parallel; HEADs always push the same MQ hardening commit together:
+<a id="maven"></a>
 
-| Line              |  JDK   |     Maven      |            Jackson            |            JPA namespace             | Current HEAD            | Role                                    |
-|:------------------|:------:|:--------------:|:-----------------------------:|:------------------------------------:|:------------------------|:----------------------------------------|
-| **feature/1.0.x** | **8**  |   **3.9.16**   |           Jackson 2           |         `javax.persistence`          | `41f690b7` (2026-09-15) | Production + three-line governance hub  |
-| **feature/2.0.x** | **17** |   **3.9.16**   |           Jackson 2           | `jakarta.persistence` (in migration) | `e3ceb44e` (2026-09-15) | Production mainline                     |
-| **feature/3.0.x** | **21** | **4.0.0-rc-6** | **Jackson 3 / tools.jackson** |            fully jakarta             | `d21e90a4` (2026-09-15) | Forward-looking line (JDK 21 + Maven 4) |
+## Add DDD4J to a Maven project
 
-> **Three-line alignment contract.** The strict audit of 2026-09-09 found **zero** structural / class / public-API /
-> CodeGraph-signature differences between **2.0.x and 3.0.x**. Between **1.0.x and 2.0.x** the audit found 19 public JVM
-> API differences and 231 method-body differences that are rooted in JDK 8 bytecode constraints (no
-> `java.net.http.HttpClient`, no Helidon 3.2 on JDK 8, etc.) — see [
-`docs/superpowers/reports/2026-09-09-three-line-source-parity-audit.md`](docs/superpowers/historical-evidence-index.md).
-
-## 4. Maven modules
-
-| Module               | Role                               | Key artifacts                                                                                                                                                |
-|:---------------------|:-----------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ddd4j-bom`          | BOM version manager                | unified version for downstream projects                                                                                                                      |
-| `ddd4j-dependencies` | third-party dependency coordinator | Spring, Jackson, and Reactor for each release line                                                                                                           |
-| `ddd4j-annotation`   | DDD annotations + API annotations  | `@DomainEntity` `@DomainService` `@ApplicationService` `@DomainRepository`                                                                                   |
-| `ddd4j-core`         | **pure-Java contract layer**       | `AggregateRoot` · `Repository<M,ID>` · `Query<T>` (lambda-rich query) · `Page` · `R` · `DomainEvent` · `EventSourcingRepository` · `SFunction` · `LambdaKit` |
-| `ddd4j-kit`          | toolbox                            | Hutool-style utilities for cache / lang / web                                                                                                                |
-| `ddd4j-ddd-rules`    | DDD architecture rules             | `CleanDDDLayerRules` · `ColaDDDLayerRules` (ArchUnit)                                                                                                        |
-| `ddd4j-data`         | data abstractions                  | three ORM tracks + crypto / data-permission / external-service / logging                                                                                     |
-| `ddd4j-mq`           | message-queue abstractions         | `MQBrokerAdapter` SPI + Spring bridge + 12 broker implementations                                                                                            |
-| `ddd4j-web`          | web abstractions                   | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard                                                                             |
-| `ddd4j-auth`         | auth abstractions                  | `Subject` SPI + Sa-Token / Security / Shiro                                                                                                                  |
-| `ddd4j-cache`        | cache abstractions                 | cache SPI and implementations                                                                                                                                |
-| `ddd4j-runtime`      | multi-framework runtime binders    | Spring / Guice / Quarkus / Micronaut / Helidon / Vert.x / Dropwizard with shared test support in testkit                                                     |
-| `ddd4j-extensions`   | cross-domain extensions            | akka / excel / jackson / license / monitor / pf4j / qlexpress / qrcode / validation / otel                                                                   |
-| `ddd4j-parent`       | Maven parent POM                   | build / package / release rules                                                                                                                              |
-| `ddd4j-samples`      | sample applications                | 28 samples across seven runtimes, with four XML-configured Spring MVC WARs                                                   |
-
-## 5. Multi-runtime binding
-
-| Framework   | Runtime binder             | DI container         | Event publishing        | Web framework        |
-|:------------|:---------------------------|:---------------------|:------------------------|:---------------------|
-| Spring      | `ddd4j-runtime-spring`     | `ApplicationContext` | `AppCtx.publishEvent()` | Spring MVC / WebFlux |
-| Quarkus     | `ddd4j-runtime-quarkus`    | Arc (CDI)            | `Event<T>.fire()`       | RESTEasy / JAX-RS    |
-| Javalin     | `ddd4j-runtime-guice`      | Guice Injector       | `EventBus.post()`       | Javalin              |
-| Micronaut   | `ddd4j-runtime-micronaut`  | Micronaut Context    | `publishEvent()`        | Micronaut HTTP       |
-| Vert.x      | `ddd4j-runtime-vertx`      | explicit Runtime     | Vert.x EventBus         | Vert.x Web           |
-| Helidon     | `ddd4j-runtime-helidon`    | CDI / BeanManager    | CDI Event               | Helidon WebServer    |
-| Dropwizard  | `ddd4j-runtime-dropwizard` | explicit Bundle      | Listener collection     | Jersey               |
-
-To use CQRS, select the runtime for your framework from the table above. The runtime provides command bus and projection
-wiring. Choose persistence adapters from `ddd4j-data` as needed. The order service uses repositories inside a transaction. [Plain Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) uses JPA and accepts anonymous requests. [Spring host selection](ddd4j-samples/AGENTS.md#spring-hosts) covers the four XML-configured WARs for plain MVC, Sa-Token, Shiro and CQRS. See the [sample guide](ddd4j-samples/README.md) for each framework.
-
-## 6. ArchUnit boundary enforcement
-
-CI tests enforce the core boundaries below. The catalog sample also applies the COLA dependency rules to its compiled
-business classes and tests that a reversed dependency is rejected.
-
-| Rule                             | Description                                                        |
-|:---------------------------------|:-------------------------------------------------------------------|
-| `no_autoconfiguration_in_ddd4j`  | no module may contain `@AutoConfiguration`                         |
-| `no_spring_in_core_modules`      | core / kit / annotation must not depend on `org.springframework.*` |
-| `no_spring_messaging_in_mq_core` | mq-core must not depend on `org.springframework.messaging.*`       |
-| `no_spring_factories_in_core`    | core must not reference `AutoConfiguration.imports`                |
-| `no_hutool_all_in_core`          | core must not depend on the all-in-one Hutool jar                  |
-| `core_no_mybatis`                | core must not depend on `com.baomidou.*`                           |
-| `core_no_servlet`                | core must not depend on `jakarta.servlet.*`                        |
-| `core_no_validator`              | core must not depend on `org.hibernate.validator.*`                |
-| `core_no_aspectj`                | core must not depend on `org.aspectj.*`                            |
-
-## 7. Usage
-
-### 7.1 Import via BOM (recommended)
+Keep your existing parent POM and merge these sections into your application’s `pom.xml`. The example uses the [development snapshot on this branch](pom.xml).
 
 ```xml
-
 <dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-bom</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>2.0.x.20260630-SNAPSHOT</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
     </dependencies>
 </dependencyManagement>
-```
-
-```xml
 
 <dependencies>
-    <!-- core contracts (required) -->
     <dependency>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-core</artifactId>
     </dependency>
-    <!-- data tier (optional) -->
-    <dependency>
-        <groupId>io.ddd4j</groupId>
-        <artifactId>ddd4j-data-mybatis</artifactId>
-    </dependency>
-    <!-- web tier (optional) -->
-    <dependency>
-        <groupId>io.ddd4j</groupId>
-        <artifactId>ddd4j-web-webmvc</artifactId>
-    </dependency>
-    <!-- runtime binder (optional) -->
-    <dependency>
-        <groupId>io.ddd4j</groupId>
-        <artifactId>ddd4j-runtime-spring</artifactId>
-    </dependency>
 </dependencies>
 ```
 
-### 7.2 Run the catalog and trade example
+[ddd4j-bom](ddd4j-bom/pom.xml) manages versions. Put implementations such as `ddd4j-data-mybatisplus` in infrastructure and add `ddd4j-runtime-spring` and `ddd4j-web-webmvc` to the Spring MVC application. To inherit build plugins, see [ddd4j-parent](ddd4j-parent/pom.xml).
 
-Use the [sample run instructions](ddd4j-samples/README.md#启动默认订单示例) to select a runtime and configure a
-dedicated MySQL database. Startup initializes the four business tables. The documented HTTP check covers product
-registration, order placement, payment validation, fulfillment, and tenant isolation.
+<a id="samples"></a>
 
-Start with an application service and explicit domain repositories. Add command routing through the runtime's
-`CommandBus` and `CommandExecutor` when needed. Commands return `R<T>`. A plain input object is enough for
-`QueryHandler` and `QueryBus`.
+## Order example · What happens when a payment is retried?
 
-### 7.3 Select persistence capabilities
+A customer orders two items at 1,250 cents each. The checkout client submits a payment of 2,500 cents, times out and retries with the same idempotency key. Follow the [sample](ddd4j-samples/README.md) through three steps.
 
-`Repository<M, ID>` requires `findById` and `save`. Concrete adapters define support for paging, batch operations, and
-conditional writes. Use the persistence `Query<M>` DSL when the application needs dynamic conditions. Use `EventStore`
-and `EventSourcingRepository` for event replay. Declare Reactor explicitly when using `AsyncEventStore` or reactive
-projection APIs. The R2DBC adapter already declares it.
+1. **Place the order.** The application calculates the total and stores the order and its line snapshots in one transaction.
+2. **Confirm payment.** [TradeOrder.confirmPayment](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java) checks state and amount. An identical retry is allowed. Changing the amount to 2,501 cents raises `TradeOrderStateConflict`.
+3. **Read the order.** Compare the [application service](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java) and the [query handler](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/TradeOrderQueryHandler.java). The sample rebuilds projections from order snapshots. CQRS can also read business tables directly.
 
-## 8. Recommended project layout (COLA V5)
+**Run the HTTP example.** Use an empty, dedicated MySQL 8.0.16+ database. Supply `CATALOG_JDBC_URL`, `CATALOG_DB_USER` and `CATALOG_DB_PASSWORD` through the environment. The sample creates four tables. [Start an application](ddd4j-samples/README.md#启动默认订单示例) and [compare five adapters with the same order](ddd4j-samples/README.md#用同一笔订单核对五种实现).
 
+<a id="3-主要特性"></a>
+<a id="5-maven-模块矩阵"></a>
+<a id="modules"></a>
+
+## Modules and architecture
+
+![DDD4J](assets/ddd4j-architecture-v2.png)
+
+| Responsibility | Modules |
+| --- | --- |
+| Define aggregates, repository interfaces and domain events | [core](ddd4j-core/pom.xml) · [annotation](ddd4j-annotation/pom.xml) · [kit](ddd4j-kit/pom.xml) |
+| Handle requests, identify users and bind the host framework | [web](ddd4j-web/pom.xml) · [auth](ddd4j-auth/pom.xml) · [runtime](ddd4j-runtime/pom.xml) |
+| Persist aggregates, cache data and deliver messages | [data](ddd4j-data/pom.xml) · [cache](ddd4j-cache/pom.xml) · [mq](ddd4j-mq/pom.xml) |
+| Monitor projections and integrate extensions | [metrics](ddd4j-metrics/pom.xml) · [extensions](ddd4j-extensions/pom.xml) |
+| Check Clean or COLA boundaries with ArchUnit | [ddd-rules](ddd4j-ddd-rules/pom.xml) · [samples](ddd4j-samples/pom.xml) |
+| Manage dependencies and builds | [bom](ddd4j-bom/pom.xml) · [dependencies](ddd4j-dependencies/pom.xml) · [parent](ddd4j-parent/pom.xml) |
+
+### Choose a persistence adapter
+
+Implement `findById` and `save` for `Repository<M, ID>`. Expose paging and batch operations where the use case needs them. Use `Query<M>` for dynamic predicates and scope persistence-only fields to `withPO(...)`.
+
+| Stored data | MyBatis-Plus example | When to use it |
+| --- | --- | --- |
+| Aggregate state | `ddd4j-data-mybatisplus` | Load orders from business tables and save changes |
+| Event streams and checkpoints | `ddd4j-data-event-store-mybatisplus` | Replay history with `EventStore` and `EventSourcingRepository` |
+| Pending messages | `ddd4j-data-mq-store-mybatisplus` | Write to the outbox in the order transaction and dispatch after commit |
+
+Choose each store independently. Replace the `mybatisplus` suffix with `mybatis`, `jpa`, `panache` or `r2dbc` for the other adapters. Add Reactor for `AsyncEventStore` or reactive projections. R2DBC already declares it. See [transaction boundaries](ddd4j-data/AGENTS.md).
+
+### Choose a runtime
+
+The [sample matrix](ddd4j-samples/AGENTS.md#hosts) covers plain applications, CQRS, Sa-Token and Shiro. Compare [Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) with the [XML-configured WARs](ddd4j-samples/AGENTS.md#spring-hosts).
+
+| Framework | Maven artifact |
+| --- | --- |
+| Spring | [`ddd4j-runtime-spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) |
+| Javalin (Guice) | [`ddd4j-runtime-guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) |
+| Quarkus | [`ddd4j-runtime-quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) |
+| Micronaut | [`ddd4j-runtime-micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) |
+| Vert.x | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) |
+| Helidon | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) |
+| Dropwizard | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) |
+
+<a id="versions"></a>
+
+## Versions and migration
+
+| Branch | JDK | Maven Wrapper | Jackson | JPA |
+| --- | --- | --- | --- | --- |
+| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2 | `javax.persistence` |
+| **[feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x)** | 17 | 3.9.16 | 2 | `jakarta.persistence` |
+| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3 | `jakarta.persistence` |
+
+**Upgrading CQRS clients.** `CommandBus.execute(command)` returns `io.ddd4j.core.api.R<T>`. Read `getData()` on success and inspect `getCode()` and `getMsg()` on business failure. Recompile callers after upgrading.
+
+The former `ddd4j-data-cqrs-*` modules and framework projection adapters now live in `ddd4j-runtime-*`. Spring Data JPA repositories ship in `ddd4j-runtime-spring`. Read the [migration guide](REFACTOR_MIGRATION.md) and [message store migration](REFACTOR_MIGRATION.md#mq-store-2x).
+
+<a id="docs"></a>
+
+## Documentation and design notes
+
+- [System architecture](docs/8、ddd4j-Architecture.zh_CN.md) (most guides are in Chinese)
+- [Technical roadmap](docs/5、ddd4j-技术方案与路线.md)
+- [Release planning](docs/6、ddd4j-产品与版本规划.md) · [1.0.x architecture](docs/8、ddd4j-1.0.x-Architecture.zh_CN.md) · [Historical reports](docs/superpowers/historical-evidence-index.md)
+- [Domain model](docs/7、ddd4j-领域模型设计.md) · [DDD map](docs/ddd/DDD%20思维导图.md) · [CQRS map](docs/ddd/CQRS%20思维导图.md)
+- [Source tour](docs/superpowers/specs/2026-07-15-current-source-architecture-design.md) · [Architecture rules](docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md) · [MQ startup](docs/superpowers/plans/2026-09-10-mq-startup-lifecycle.md) · [Rust port](docs/DDD4R_MIGRATION.md)
+
+The design draws on the work of Eric Evans and Vaughn Vernon, with API inspiration from [ddd-4-java](https://github.com/fuinorg/ddd-4-java) and [cqrs-4-java](https://github.com/fuinorg/cqrs-4-java).
+
+<a id="contributing"></a>
+
+## Contributing
+
+[Open an issue](https://github.com/ddd-4-java/ddd4j/issues) with a minimal reproduction, branch, JDK, persistence adapter and expected result. Remove credentials. Target the matching branch with your pull request and include a regression test and its result.
+
+Run the full build from the repository root. See the [CI workflow](.github/workflows/verify.yml) for required services.
+
+```bash
+./mvnw clean verify
 ```
-order-service/
-├─ src/main/java/com/example/order/
-│  ├─ adapter/        # inbound: Web / MQ / RPC
-│  ├─ client/         # outbound API + DTOs
-│  ├─ app/            # use-case orchestration, transaction boundaries
-│  ├─ domain/         # core domain (zero external deps)
-│  └─ infrastructure/ # technical adapters
-└─ pom.xml
-```
 
-Dependency direction: `adapter → app → domain ← infrastructure`.
+## License
 
-## 9. Documentation
-
-| Document                                                                                                                                             | Description                                                                                  |
-|:-----------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------|
-| [8、ddd4j-Architecture.zh_CN.md](./docs/8、ddd4j-Architecture.zh_CN.md)                                                                              | System architecture (layers, runtime, deps, security, deployment)                            |
-| [5、ddd4j-技术方案与路线.md](./docs/5、ddd4j-技术方案与路线.md)                                                                                      | Current technical plan: MQ startup lifecycle + License Gate Hardening + three-line alignment |
-| [6、ddd4j-产品与版本规划.md](./docs/6、ddd4j-产品与版本规划.md)                                                                                      | **Three-line governance · upgrade paths · tech compatibility matrix · support window**       |
-| [7、ddd4j-领域模型设计.md](./docs/7、ddd4j-领域模型设计.md)                                                                                          | Bounded contexts, aggregates, event contracts                                                |
-| [1.0.x/8、ddd4j-1.0.x-Architecture.zh_CN.md](./docs/8、ddd4j-1.0.x-Architecture.zh_CN.md)                                                            | 1.0.x version-level architecture with three-line diff table                                  |
-| [docs/superpowers/specs/2026-07-15-current-source-architecture-design.md](./docs/superpowers/specs/2026-07-15-current-source-architecture-design.md) | Current source-code architecture tour (CodeGraph)                                            |
-| [docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md](./docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md)               | Architecture boundary rules                                                                  |
-| [docs/superpowers/reports/2026-09-09-three-line-source-parity-audit.md](./docs/superpowers/historical-evidence-index.md)                             | Three-line strict-parity audit report                                                        |
-
----
-
-**Document version**: V1.0.0 **Last updated**: 2026-09-18 **Document status**: ✅ Pending review **Aligned to**: HEAD
-`41f690b7`
+[Apache License 2.0](LICENSE)
