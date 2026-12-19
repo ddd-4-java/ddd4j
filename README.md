@@ -9,8 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="pom.xml"><img src="https://img.shields.io/badge/Java-17-ED8B00" alt="Java 17"></a>
-  <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a>
+  <a href="#versions"><img src="https://img.shields.io/badge/Java-8%20%7C%2017%20%7C%2021-ED8B00" alt="Java 8 / 17 / 21"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
 
@@ -31,7 +30,7 @@
   <img src="assets/ddd4j-layers.svg" width="100%" alt="应用服务在事务中下单，领域模型根据报价计算金额，运行时和持久化适配器连接框架与数据库。">
 </p>
 
-**当前分支** · `feature/2.0.x` · JDK 17 · Jackson 2 · [其他版本](#versions)
+**按 JDK 选择分支**　[JDK 8 · `feature/1.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) · [JDK 17 · `feature/2.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) · [JDK 21 · `feature/3.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) · [兼容矩阵](#versions)
 
 已有 Java 项目可以直接[引入核心模块](#maven)。需要完整 Web 应用时，从 [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot)、[Javalin](https://github.com/ddd-4-java/ddd4j-javalin) 或 [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) 开始。
 
@@ -41,10 +40,17 @@
 
 顾客买了两本单价 1,250 分的书。支付成功后收银端超时，又发了一次相同的请求。下面用示例项目中的[订单聚合](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java)验证重试时订单的状态保持不变。整个过程在内存中运行，无需数据库、Web 容器或支付渠道。
 
-**准备环境**　使用 JDK 17 和能解析 Easy4J 快照的 Maven 配置。仓库自带 Maven 3.9.16 Wrapper。在仓库根目录用 Bash 编译示例并启动 JShell。
+选择和分支匹配的 JDK，确保 Maven 能解析 Easy4J 快照。三条分支都可以在仓库根目录用 Bash 执行下面的命令，编译领域模块并生成类路径。
 
 ```bash
 ./mvnw -pl :ddd4j-sample-domain -am compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+```
+
+使用 JDK 8 时，请展开[编译运行步骤](#jdk8)。
+
+**JDK 17 和 21 · 启动 JShell**
+
+```bash
 domain=ddd4j-samples/ddd4j-sample-domain/target
 jshell --class-path "$domain/classes:$(cat "$domain/classpath.txt")"
 ```
@@ -71,6 +77,51 @@ System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
 System.out.println(retry == paid);
 ```
 
+<a id="jdk8"></a>
+
+<details>
+<summary>JDK 8 · 用 javac 和 java 运行</summary>
+
+**下单并重试**　将以下代码保存到 `ddd4j-samples/ddd4j-sample-domain/target/OrderDemo.java`。示例中的 `GoodsSkuOffer` 代表服务端查到的报价，金额以分计。
+
+```java
+import io.ddd4j.sample.domain.goods.model.GoodsSkuOffer;
+import io.ddd4j.sample.domain.trade.model.TradeOrder;
+import io.ddd4j.sample.domain.trade.model.TradeOrderItem;
+import java.time.LocalDateTime;
+import java.util.Collections;
+
+public class OrderDemo {
+    public static void main(String[] args) {
+        GoodsSkuOffer offer = new GoodsSkuOffer(5L, "Book", "Paperback", 1250L);
+        TradeOrderItem line = TradeOrderItem.fromOffer("shop-a", 1, offer, 2L);
+        TradeOrder order = TradeOrder.place("shop-a", "T001", 7L, Collections.singletonList(line));
+
+        LocalDateTime now = LocalDateTime.now();
+        TradeOrder paid = order.confirmPayment(2500L, now, "checkout-T001");
+        TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5), "checkout-T001");
+
+        System.out.println(order.getGrossAmountCent());
+        System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
+        System.out.println(retry == paid);
+        if (args.length > 0) {
+            paid.confirmPayment(Long.parseLong(args[0]), now, "checkout-T001");
+        }
+    }
+}
+```
+
+在仓库根目录编译并运行。
+
+```bash
+domain=ddd4j-samples/ddd4j-sample-domain/target
+classpath="$domain/classes:$(cat "$domain/classpath.txt")"
+javac -proc:none -cp "$classpath" -d "$domain" "$domain/OrderDemo.java"
+java -cp "$domain:$classpath" OrderDemo
+```
+
+</details>
+
 三条打印结果依次表示订单总额、支付前后的状态，以及重试是否返回同一个对象。
 
 ```text
@@ -79,7 +130,12 @@ AWAITING_PAYMENT -> CONFIRMED
 true
 ```
 
-再执行 `paid.confirmPayment(2501L, now, "checkout-T001")`。同一个幂等键对应的金额变了，聚合会抛出 `TradeOrderStateConflict`。输入 `/exit` 退出。要了解数据库事务如何保护并发请求，请看[订单示例](#samples)。
+**验证金额冲突**　继续使用相同的幂等键，将支付金额改为 2,501 分。两种运行方式都会抛出 `TradeOrderStateConflict`。
+
+- JDK 8 在原终端执行 `java -cp "$domain:$classpath" OrderDemo 2501`。
+- JDK 17 和 21 在 JShell 中执行 `paid.confirmPayment(2501L, now, "checkout-T001")`，再输入 `/exit` 退出。
+
+数据库中的并发控制见[订单示例](#samples)。
 
 <a id="maven"></a>
 
@@ -87,7 +143,7 @@ true
 
 在领域模块使用 `ddd4j-core` 定义自己的聚合和仓储接口。上面的 `TradeOrder` 和 `GoodsSkuOffer` 属于[示例项目](ddd4j-samples/ddd4j-sample-domain/pom.xml)。
 
-保留现有父 POM，把下面的版本管理和依赖合并到应用的 `pom.xml`。示例使用[当前分支的开发快照](pom.xml)。
+保留现有父 POM，把下面的版本管理和依赖合并到应用的 `pom.xml`。下面以 JDK 17 为例。使用 JDK 8 或 21 时，将 BOM 版本替换为[版本表](#versions)中对应的快照。可以在[根 POM](pom.xml) 的 `revision` 中核对版本。
 
 ```xml
 <dependencyManagement>
@@ -121,7 +177,7 @@ true
 ```java
 GoodsSkuOffer offer = session.goods().findOffer(shopId, skuCode);
 TradeOrderItem item = TradeOrderItem.fromOffer(tenant, 1, offer, 2L);
-TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, List.of(item));
+TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, Collections.singletonList(item));
 return session.orders().save(order);
 ```
 
@@ -188,11 +244,11 @@ return session.orders().save(order);
 
 ## 版本与迁移
 
-| 分支 | JDK | Maven Wrapper | Jackson | JPA |
-| --- | --- | --- | --- | --- |
-| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2 | `javax.persistence` |
-| **[feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x)** | 17 | 3.9.16 | 2 | `jakarta.persistence` |
-| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3 | `jakarta.persistence` |
+| 分支 | JDK | Maven Wrapper | Jackson | JPA | BOM 快照 | CI |
+| --- | --- | --- | --- | --- | --- | --- |
+| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2 | `javax.persistence` | `1.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F1.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F1.0.x" alt="Verify feature/1.0.x"></a> |
+| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2 | `jakarta.persistence` | `2.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a> |
+| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3 | `jakarta.persistence` | `3.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a> |
 
 **升级 CQRS 调用方**　`CommandBus.execute(command)` 返回 `io.ddd4j.core.api.R<T>`。成功时从 `getData()` 读取数据，业务失败时检查 `getCode()` 和 `getMsg()`。更新后重新编译调用方。
 
