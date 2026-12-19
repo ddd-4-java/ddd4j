@@ -5,7 +5,7 @@
 <h1 align="center">DDD4J</h1>
 
 <p align="center">
-  <strong>用 Java 编写领域模型，在不同框架中复用同一套业务规则。</strong>
+  <strong>面向 Java 的领域驱动设计、CQRS 与事件溯源组件库</strong>
 </p>
 
 <p align="center">
@@ -25,31 +25,67 @@
   <a href="#contributing">贡献</a>
 </p>
 
-DDD4J 为 Java 应用提供聚合、仓储和领域事件等领域驱动设计（DDD）接口。你可以先用一个应用服务完成下单，再按需引入命令查询职责分离（CQRS）、事件溯源或可靠消息。
+**DDD4J** 让 Java 应用在不同框架中复用领域模型。例如，订单聚合计算应付金额，决定如何处理重复支付。换用 Spring、Javalin 或 Quarkus 时，可以保留这些规则，分别接入各自的 HTTP 入口、事务和仓储实现。
 
-**当前分支** · `feature/2.0.x` · JDK 17 · Jackson 2 · [选择版本](#versions)
+<p align="center">
+  <img src="assets/ddd4j-layers.svg" width="100%" alt="应用服务在事务中下单，领域模型根据报价计算金额，运行时和持久化适配器连接框架与数据库。">
+</p>
 
-| 你的目标 | 从这里开始 |
-| --- | --- |
-| 试用命令总线 | [运行核心测试](#start)，查看订单命令的成功与冲突返回值 |
-| 接入已有应用 | [导入 BOM](#maven)，只在领域模块引入核心接口 |
-| 使用框架自动装配或启动示例 | [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot) · [Javalin](https://github.com/ddd-4-java/ddd4j-javalin) · [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) |
+**当前分支** · `feature/2.0.x` · JDK 17 · Jackson 2 · [其他版本](#versions)
+
+已有 Java 项目可以直接[引入核心模块](#maven)。需要完整 Web 应用时，从 [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot)、[Javalin](https://github.com/ddd-4-java/ddd4j-javalin) 或 [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) 开始。
 
 <a id="start"></a>
 
-## 快速开始 · 运行命令总线示例
+## 快速开始 · 在 Java 中确认一笔支付
 
-准备 JDK 17 和可解析 Easy4J 快照的 Maven 配置。仓库自带 Maven 3.9.16 Wrapper。在源码根目录运行核心测试，无需启动 Web 应用。
+顾客买了两本单价 1,250 分的书。支付成功后收银端超时，又发了一次相同的请求。下面用示例项目中的[订单聚合](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java)验证重试时订单的状态保持不变。整个过程在内存中运行，无需数据库、Web 容器或支付渠道。
+
+**准备环境**　使用 JDK 17 和能解析 Easy4J 快照的 Maven 配置。仓库自带 Maven 3.9.16 Wrapper。在仓库根目录用 Bash 编译示例并启动 JShell。
 
 ```bash
-./mvnw -pl :ddd4j-core -am test
+./mvnw -pl :ddd4j-sample-domain -am compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+domain=ddd4j-samples/ddd4j-sample-domain/target
+jshell --class-path "$domain/classes:$(cat "$domain/classpath.txt")"
 ```
 
-构建成功后，打开 [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java)。跟随 `execute` 调用，查看返回的 `R<T>`。成功用例断言 `getData()` 为 `order-42`，冲突用例断言 `getCode()` 为 `409`。完整结果见 `ddd4j-core/target/surefire-reports/`。
+**下单并重试**　在 JShell 中粘贴以下代码。示例中的 `GoodsSkuOffer` 代表服务端查到的报价。金额以分计，客户端只指定商品和数量。
+
+```java
+import io.ddd4j.sample.domain.goods.model.GoodsSkuOffer;
+import io.ddd4j.sample.domain.trade.model.TradeOrder;
+import io.ddd4j.sample.domain.trade.model.TradeOrderItem;
+import java.time.LocalDateTime;
+import java.util.List;
+
+GoodsSkuOffer offer = new GoodsSkuOffer(5L, "Book", "Paperback", 1250L);
+TradeOrderItem line = TradeOrderItem.fromOffer("shop-a", 1, offer, 2L);
+TradeOrder order = TradeOrder.place("shop-a", "T001", 7L, List.of(line));
+
+LocalDateTime now = LocalDateTime.now();
+TradeOrder paid = order.confirmPayment(2500L, now, "checkout-T001");
+TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5), "checkout-T001");
+
+System.out.println(order.getGrossAmountCent());
+System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
+System.out.println(retry == paid);
+```
+
+三条打印结果依次表示订单总额、支付前后的状态，以及重试是否返回同一个对象。
+
+```text
+2500
+AWAITING_PAYMENT -> CONFIRMED
+true
+```
+
+再执行 `paid.confirmPayment(2501L, now, "checkout-T001")`。同一个幂等键对应的金额变了，聚合会抛出 `TradeOrderStateConflict`。输入 `/exit` 退出。要了解数据库事务如何保护并发请求，请看[订单示例](#samples)。
 
 <a id="maven"></a>
 
 ## 在已有 Maven 项目中使用
+
+在领域模块使用 `ddd4j-core` 定义自己的聚合和仓储接口。上面的 `TradeOrder` 和 `GoodsSkuOffer` 属于[示例项目](ddd4j-samples/ddd4j-sample-domain/pom.xml)。
 
 保留现有父 POM，把下面的版本管理和依赖合并到应用的 `pom.xml`。示例使用[当前分支的开发快照](pom.xml)。
 
@@ -78,13 +114,20 @@ DDD4J 为 Java 应用提供聚合、仓储和领域事件等领域驱动设计�
 
 <a id="samples"></a>
 
-## 订单示例 · 同一笔支付重试两次会怎样？
+## 从订单聚合到 HTTP 接口
 
-假设顾客买了两件单价 1,250 分的商品。收银端支付 2,500 分后超时，随后用相同的幂等键再次提交。可以按下面的顺序阅读[示例代码](ddd4j-samples/README.md)。
+实际下单时，应用在同一个事务中读取报价、保存订单和明细。[CatalogService.place](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java) 将事务交给应用的事务管理器。下面是[单行订单](ddd4j-samples/ddd4j-sample-domain/AGENTS.md)在租户事务回调中的核心代码。
 
-1. **下单**　应用服务在事务中保存订单与行项目快照，订单金额由服务端计算。
-2. **确认支付**　[TradeOrder.confirmPayment](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java) 校验状态和金额。相同请求可重试，改成 2,501 分会触发 `TradeOrderStateConflict`。
-3. **查询订单**　对照[应用服务](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java)与[查询处理器](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/TradeOrderQueryHandler.java)。示例从订单快照重建投影，使用 CQRS 时也可以直接读业务表。
+```java
+GoodsSkuOffer offer = session.goods().findOffer(shopId, skuCode);
+TradeOrderItem item = TradeOrderItem.fromOffer(tenant, 1, offer, 2L);
+TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, List.of(item));
+return session.orders().save(order);
+```
+
+- **下单**　订单行保存成交时的单价。即使商品随后调价，原订单的应付金额也不变。
+- **支付**　应用服务按租户锁定订单，再由聚合核对金额和幂等键。阻塞式实现使用 [TradeOrderRepository](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/repository/TradeOrderRepository.java)，R2DBC 使用 [ReactiveTradeOrderRepository](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/repository/ReactiveTradeOrderRepository.java)。
+- **查询**　可以直接读取业务表，也可以用订单快照重建投影。对照[查询处理器](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/TradeOrderQueryHandler.java)和[完整示例](ddd4j-samples/README.md)选择读模型。
 
 **运行 HTTP 示例**　准备独立的 MySQL 8.0.16+ 空库，通过运行环境传入 `CATALOG_JDBC_URL`、`CATALOG_DB_USER` 和 `CATALOG_DB_PASSWORD`。示例会创建四张业务表。按[启动说明](ddd4j-samples/README.md#启动默认订单示例)选择应用，再用[同一笔订单核对五种实现](ddd4j-samples/README.md#用同一笔订单核对五种实现)。
 
@@ -94,7 +137,7 @@ DDD4J 为 Java 应用提供聚合、仓储和领域事件等领域驱动设计�
 
 ## 模块与架构
 
-![DDD4J](assets/ddd4j-architecture-v2.png)
+核心模块定义 Java 接口，运行时负责把接口接入容器。使用命令总线、事件溯源和可靠消息时，可以分别引入对应模块。[查看完整架构图](assets/ddd4j-architecture-v2.png)
 
 | 业务职责 | 模块 |
 | --- | --- |
@@ -130,6 +173,16 @@ DDD4J 为 Java 应用提供聚合、仓储和领域事件等领域驱动设计�
 | Vert.x | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) |
 | Helidon | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) |
 | Dropwizard | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) |
+
+### 命令查询职责分离（CQRS）
+
+应用服务可以直接调用仓储。如果需要按命令类型分派请求，参考 [CatalogCommands](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/CatalogCommands.java) 怎样把商品和订单命令交给应用服务。
+
+```bash
+./mvnw -pl :ddd4j-core -am test
+```
+
+构建成功后，打开 [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java)。跟随 `execute` 调用，查看返回的 `R<T>`。成功用例断言 `getData()` 为 `order-42`，冲突用例断言 `getCode()` 为 `409`。完整结果见 `ddd4j-core/target/surefire-reports/`。
 
 <a id="versions"></a>
 
