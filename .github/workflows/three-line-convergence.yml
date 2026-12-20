@@ -24,13 +24,15 @@ concurrency:
 
 jobs:
   convergence:
+    name: Prepare three-line inputs
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    services:
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 16379:6379
+    outputs:
+      sha_1: ${{ steps.revisions.outputs.sha_1 }}
+      sha_2: ${{ steps.revisions.outputs.sha_2 }}
+      sha_3: ${{ steps.revisions.outputs.sha_3 }}
+      prepared: ${{ steps.prepare.outputs.prepared }}
+      archive: ${{ steps.prepare.outputs.archive }}
     steps:
       - name: Check out workflow driver
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,6 +110,7 @@ jobs:
         run: >-
           python3 -m unittest -q
           scripts/test_three_line_convergence.py
+          scripts/test_three_line_ci.py
           scripts/test_dependency_alignment.py
           scripts/test_three_line_product_docs.py
           scripts/test_build_historical_evidence_index.py
@@ -211,11 +214,13 @@ jobs:
           python3 -m unittest discover -s driver/scripts -p test_bootstrap_three_line_classpath.py
           python3 driver/scripts/bootstrap-three-line-classpath.py
 
-      - name: Verify three-line convergence
+      - name: Prepare immutable inputs and cross-line checks
+        id: prepare
         shell: bash
         run: |
           set -euo pipefail
-          python3 driver/scripts/verify-three-line-convergence.py \
+          echo "archive=three-line-inputs-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          python3 driver/scripts/three_line_ci.py prepare \
             --roots line-8 line-17 line-21 \
             --jdks "$JAVA_HOME_8_X64" "$JAVA_HOME_17_X64" "$JAVA_HOME_21_X64" \
             --expected-shas \
@@ -223,16 +228,159 @@ jobs:
               "${{ steps.revisions.outputs.sha_2 }}" \
               "${{ steps.revisions.outputs.sha_3 }}" \
             --policy driver/config/parity/three-line-policy.json \
-            --redis-native-url redis://127.0.0.1:16379 \
             --scenario-baseline target/three-line-convergence/scenario-baseline.json \
             --output target/three-line-convergence \
             --phase verify
 
+      - name: Upload preparation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: three-line-inputs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/three-line-convergence/
+          if-no-files-found: error
+          retention-days: 14
+
+  reactor:
+    needs: convergence
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - major: 8
+            line: 1.0.x
+            revision: sha_1
+          - major: 17
+            line: 2.0.x
+            revision: sha_2
+          - major: 21
+            line: 3.0.x
+            revision: sha_3
+    outputs:
+      seal_8: ${{ steps.line.outputs.seal_8 }}
+      seal_17: ${{ steps.line.outputs.seal_17 }}
+      seal_21: ${{ steps.line.outputs.seal_21 }}
+      archive_8: ${{ steps.line.outputs.archive_8 }}
+      archive_17: ${{ steps.line.outputs.archive_17 }}
+      archive_21: ${{ steps.line.outputs.archive_21 }}
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 16379:6379
+    steps:
+      - name: Check out workflow driver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: driver
+      - name: Check out the pinned release line
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.convergence.outputs[matrix.revision] }}
+          path: line-${{ matrix.major }}
+          fetch-depth: 0
+      - name: Download preparation evidence from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.convergence.outputs.archive }}
+          path: evidence
+      - name: Set up the line JDK
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.major }}
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+      - name: Configure Maven repositories
+        shell: bash
+        env:
+          MAVEN_SETTINGS_XML: ${{ secrets.MAVEN_SETTINGS_XML }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MAVEN_SETTINGS_XML" ]]; then
+            echo "MAVEN_SETTINGS_XML is required for strict dependency verification" >&2
+            exit 1
+          fi
+          install -d -m 700 "$HOME/.m2"
+          umask 077
+          printf '%s' "$MAVEN_SETTINGS_XML" | base64 --decode > "$HOME/.m2/settings.xml"
+
+      - name: Install the pinned dependencies for this line
+        run: bash driver/scripts/install-mybatis-plus-enhance.sh "${{ matrix.line }}" "line-${{ matrix.major }}"
+      - name: Run clean verify and explicit scenarios with dedicated Redis
+        id: line
+        env:
+          MAJOR: ${{ matrix.major }}
+          PREPARED_SHA256: ${{ needs.convergence.outputs.prepared }}
+        run: |
+          echo "archive_${MAJOR}=three-line-reactor-$MAJOR-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          python3 driver/scripts/three_line_ci.py line "$MAJOR"
+      - name: Upload line evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: three-line-reactor-${{ matrix.major }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/line-${{ matrix.major }}/
+          if-no-files-found: error
+          retention-days: 14
+
+  aggregate:
+    # Keep the original required check name. Never turn skipped shards into success.
+    name: convergence
+    if: always()
+    needs: [convergence, reactor]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require all evidence producers to succeed
+        env:
+          PREPARATION: ${{ needs.convergence.result }}
+          REACTORS: ${{ needs.reactor.result }}
+        run: test "$PREPARATION" = success && test "$REACTORS" = success
+      - name: Check out workflow driver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: driver
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+      - name: Download preparation evidence from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.convergence.outputs.archive }}
+          path: evidence
+      - name: Download JDK 8 evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.reactor.outputs.archive_8 }}
+          path: out/line-8
+      - name: Download JDK 17 evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.reactor.outputs.archive_17 }}
+          path: out/line-17
+      - name: Download JDK 21 evidence
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.reactor.outputs.archive_21 }}
+          path: out/line-21
+      - name: Verify three-line convergence
+        env:
+          PREPARED_SHA256: ${{ needs.convergence.outputs.prepared }}
+          SEAL_8: ${{ needs.reactor.outputs.seal_8 }}
+          SEAL_17: ${{ needs.reactor.outputs.seal_17 }}
+          SEAL_21: ${{ needs.reactor.outputs.seal_21 }}
+        run: python3 driver/scripts/three_line_ci.py collect
       - name: Upload convergence evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: three-line-convergence-${{ github.run_id }}
           path: target/three-line-convergence/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
