@@ -3,10 +3,12 @@ import hashlib
 import io
 import tempfile
 import unittest
+import urllib.error
 import zipfile
 from pathlib import Path
+from unittest.mock import MagicMock, call, patch
 
-from bootstrap_dependency_catalog import artifact_path, remote_url, verified_download
+from bootstrap_dependency_catalog import artifact_path, downloader, remote_url, verified_download
 
 
 def jar_bytes():
@@ -17,6 +19,61 @@ def jar_bytes():
 
 
 class BootstrapDependencyCatalogTest(unittest.TestCase):
+    def test_catalog_recovers_after_connect_and_read_timeouts(self):
+        url = 'https://repo.example/test/maven-metadata.xml'
+        with tempfile.TemporaryDirectory() as directory, \
+                patch('bootstrap_dependency_catalog.urllib.request.build_opener') as opener, \
+                patch('time.sleep') as sleep:
+            fetch = downloader([], Path(directory) / 'absent-settings.xml')
+            response = MagicMock()
+            response.__enter__.return_value.read.side_effect = [TimeoutError(), b'<metadata/>']
+            opener.return_value.open.side_effect = [
+                urllib.error.URLError(TimeoutError()), response, response]
+            self.assertEqual(fetch(url), b'<metadata/>')
+            self.assertEqual(opener.return_value.open.call_args_list, [call(url, timeout=30)] * 3)
+            self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+            self.assertEqual(response.__exit__.call_count, 2)
+
+    def test_catalog_timeout_is_bounded_and_never_replaces_an_artifact(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                patch('bootstrap_dependency_catalog.urllib.request.build_opener') as opener, \
+                patch('time.sleep') as sleep:
+            target = Path(directory) / 'demo.jar'
+            target.write_bytes(b'previous')
+            opener.return_value.open.side_effect = TimeoutError()
+            fetch = downloader([], Path(directory) / 'absent-settings.xml')
+            with self.assertRaises(TimeoutError):
+                verified_download('https://repo.example/demo.jar', target, fetch)
+            self.assertEqual(opener.return_value.open.call_count, 3)
+            self.assertEqual(sleep.call_count, 2)
+            self.assertEqual(target.read_bytes(), b'previous')
+
+    def test_catalog_does_not_retry_permanent_errors_or_accept_wrong_checksum(self):
+        url = 'https://repo.example/test.jar'
+        with tempfile.TemporaryDirectory() as directory, \
+                patch('bootstrap_dependency_catalog.urllib.request.build_opener') as opener, \
+                patch('time.sleep') as sleep:
+            fetch = downloader([], Path(directory) / 'absent-settings.xml')
+            for error in (urllib.error.HTTPError(url, 404, 'missing', {}, None),
+                          urllib.error.HTTPError(url, 403, 'denied', {}, None),
+                          urllib.error.URLError('not a timeout')):
+                with self.subTest(error=error):
+                    opener.return_value.open.reset_mock()
+                    opener.return_value.open.side_effect = error
+                    with self.assertRaises(urllib.error.URLError) as caught:
+                        fetch(url)
+                    self.assertIs(caught.exception, error)
+                    self.assertEqual(opener.return_value.open.call_count, 1)
+            sleep.assert_not_called()
+            target = Path(directory) / 'test.jar'
+            response = MagicMock()
+            response.__enter__.return_value.read.side_effect = [jar_bytes(), b'0' * 64]
+            opener.return_value.open.side_effect = [TimeoutError(), response, response]
+            with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
+                verified_download(url, target, fetch)
+            self.assertFalse(target.exists())
+            sleep.assert_called_once_with(1)
+
     def test_relocation_requires_managed_target_and_verified_poms_and_jar(self):
         from bootstrap_dependency_catalog import download_relocation
         source = ('old.group', 'demo', '1', '')
