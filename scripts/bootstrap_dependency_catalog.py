@@ -7,6 +7,7 @@ import json
 import os
 import re
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -109,7 +110,7 @@ def downloader(repository_list, settings):
             if username and password:
                 manager.add_password(None, repository['url'], username, password)
 
-    def fetch(url):
+    def fetch_once(url):
         # 每次请求持有独立 opener，避免并行认证处理器共享请求状态。
         opener = urllib.request.build_opener(urllib.request.HTTPBasicAuthHandler(manager))
         with opener.open(url, timeout=30) as response:
@@ -117,6 +118,17 @@ def downloader(repository_list, settings):
         if len(data) > MAX_DOWNLOAD_BYTES:
             raise ValueError('artifact exceeds download limit')
         return data
+
+    def fetch(url):
+        # 仅重试连接或读取超时，保持同一个仓库、精确 URL 和校验要求。
+        for delay in (1, 2, None):
+            try:
+                return fetch_once(url)
+            except (TimeoutError, urllib.error.URLError) as error:
+                if delay is None or not isinstance(getattr(error, 'reason', error), TimeoutError):
+                    raise
+                time.sleep(delay)
+
     return fetch
 
 
