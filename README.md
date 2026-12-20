@@ -218,17 +218,17 @@ return session.orders().save(order);
 
 ### 选择运行时
 
-[示例矩阵](ddd4j-samples/AGENTS.md#hosts) 展示了普通应用、CQRS、Sa-Token 和 Shiro 的组合。Spring 用户可以比较 [Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) 和 [XML 配置的 WAR](ddd4j-samples/AGENTS.md#spring-hosts)。
+点击框架名查看本分支的启动步骤。表中列出各分支默认订单示例使用的框架版本和持久化方式。要比较同一框架下的普通、CQRS、Sa-Token 和 Shiro 入口，请查看[示例矩阵](ddd4j-samples/AGENTS.md#hosts)。Spring MVC 示例使用 [XML 配置的 WAR](ddd4j-samples/AGENTS.md#spring-hosts)。
 
-| 框架 | Maven artifact |
-| --- | --- |
-| Spring | [`ddd4j-runtime-spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) |
-| Javalin (Guice) | [`ddd4j-runtime-guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) |
-| Quarkus | [`ddd4j-runtime-quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) |
-| Micronaut | [`ddd4j-runtime-micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) |
-| Vert.x | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) |
-| Helidon | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) |
-| Dropwizard | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) |
+| 订单示例 | Maven 运行时模块 | 持久化 | 1.0.x | 2.0.x | 3.0.x |
+| --- | --- | --- | --- | --- | --- |
+| [Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) | [`ddd4j-runtime-spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) | JPA | 5.3.39 | 6.2.19 | 7.0.9 |
+| [Javalin (Guice)](ddd4j-samples/ddd4j-sample-javalin/README.md) | [`ddd4j-runtime-guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) | MyBatis-Plus | 4.6.8 | 7.1.0 | 7.2.2 |
+| [Quarkus](ddd4j-samples/ddd4j-sample-quarkus/README.md) | [`ddd4j-runtime-quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) | Panache | 1.13.7.Final | 3.40.1.2 | 3.38.2 |
+| [Micronaut](ddd4j-samples/ddd4j-sample-micronaut/README.md) | [`ddd4j-runtime-micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) | MyBatis | 3.10.10 | 4.10.26 | 4.10.26 |
+| [Vert.x](ddd4j-samples/ddd4j-sample-vertx/README.md) | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) | R2DBC | 4.5.33 | 5.2.3 | 4.5.35 |
+| [Helidon MP](ddd4j-samples/ddd4j-sample-helidon/README.md) | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) | JPA | 1.4.19 | 3.2.22 | 3.2.18 |
+| [Dropwizard](ddd4j-samples/ddd4j-sample-dropwizard/README.md) | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) | MyBatis | 2.1.12 | 5.0.2 | 5.0.2 |
 
 ### 命令查询职责分离（CQRS）
 
@@ -244,11 +244,11 @@ return session.orders().save(order);
 
 ## 版本与迁移
 
-| 分支 | JDK | Maven Wrapper | Jackson | JPA | BOM 快照 | CI |
+| 分支 | JDK | Maven Wrapper | Core 的 Jackson | JPA | BOM 快照 | CI |
 | --- | --- | --- | --- | --- | --- | --- |
-| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2 | `javax.persistence` | `1.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F1.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F1.0.x" alt="Verify feature/1.0.x"></a> |
-| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2 | `jakarta.persistence` | `2.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a> |
-| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3 | `jakarta.persistence` | `3.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a> |
+| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2.18.11 | `javax.persistence` | `1.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F1.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F1.0.x" alt="Verify feature/1.0.x"></a> |
+| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2.23.0 | `jakarta.persistence` | `2.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a> |
+| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3.2.3 | `jakarta.persistence` | `3.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a> |
 
 **升级 CQRS 调用方**　`CommandBus.execute(command)` 返回 `io.ddd4j.core.api.R<T>`。成功时从 `getData()` 读取数据，业务失败时检查 `getCode()` 和 `getMsg()`。更新后重新编译调用方。
 
