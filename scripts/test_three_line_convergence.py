@@ -18,6 +18,15 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
+# 夹具的时间轴独立于宿主文件系统的时间戳精度。生产门禁仍按真实构建起点逐份校验。
+REPORT_START_NS = 1_700_000_000_000_000_000
+
+
+def set_report_time(report, stale):
+    timestamp = REPORT_START_NS + (-2 if stale else 2) * 1_000_000_000
+    os.utime(report, ns=(timestamp, timestamp))
+
+
 class ThreeLineConvergenceTest(unittest.TestCase):
     def test_missing_required_evidence_blocks_verify(self):
         checks = {"structure": {"status": "PASS"},
@@ -91,8 +100,7 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                         f'<testsuite name="{java_class}" tests="{len(cases)}" failures="0"'
                         f' errors="0" skipped="{len(cases) if skipped else 0}">'
                         + entries + '</testsuite>', encoding="utf-8")
-                    if stale:
-                        os.utime(report, ns=(1, 1))
+                    set_report_time(report, stale)
 
                 def run_current(name, command, output, checks, cwd, env):
                     self.assertEqual(root, cwd)
@@ -114,7 +122,8 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                     return True
 
                 checks = {}
-                with patch.object(MODULE, "execute", side_effect=run_current):
+                with patch.object(MODULE.time, "time_ns", return_value=REPORT_START_NS), \
+                     patch.object(MODULE, "execute", side_effect=run_current):
                     MODULE.verify_quarkus_sample_durable(root, stage, checks, {})
                 result = checks["quarkus-durable-sample-8"]
                 self.assertEqual("PASS" if mode == "native" else "FAIL", result["status"])
@@ -171,19 +180,21 @@ class ThreeLineConvergenceTest(unittest.TestCase):
                             if skipped and index == 0:
                                 ET.SubElement(item, "skipped")
                         ET.ElementTree(suite).write(report, encoding="utf-8")
-                        if mode == "stale":
-                            os.utime(report, ns=(1, 1))
+                        set_report_time(report, mode == "stale")
                     succeeded = mode != "maven-failure"
                     checks[name] = {"status": "PASS" if succeeded else "FAIL", "artifacts": {},
                                     "exitCode": 0 if succeeded else 1}
                     return succeeded
 
                 checks = {}
-                with patch.object(MODULE, "execute", side_effect=run_test):
+                with patch.object(MODULE.time, "time_ns", return_value=REPORT_START_NS), \
+                     patch.object(MODULE, "execute", side_effect=run_test):
                     MODULE.verify_mybatisplus_mysql_8(root, stage, checks, {"JAVA_HOME": "/jdk8"})
                 name = "mybatisplus-mysql-8"
                 result = checks[name]
                 self.assertEqual("PASS" if mode == "native" else "FAIL", result["status"])
+                if mode in ("missing", "stale"):
+                    self.assertEqual(0, result["testReports"]["executedTests"])
                 if mode in ("native", "maven-failure"):
                     self.assertEqual(16, result["testReports"]["executedTests"])
                     saved = stage / f"{name}-{report.name}"
