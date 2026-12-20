@@ -98,6 +98,8 @@ jobs:
           dependencies.configure_settings(os.environ.get('MAVEN_SETTINGS_XML', ''), settings)
           dependencies.ensure_central_fallback(settings)
           PY
+      - name: Prepare the frozen project's Maven distribution
+        run: python3 controller/scripts/prepare_maven_distribution.py project
       - name: Install pinned MyBatis-Plus Enhance
         if: matrix.line == '1.0.x' || matrix.line == '3.0.x'
         env:

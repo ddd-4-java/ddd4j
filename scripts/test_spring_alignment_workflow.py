@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -28,6 +29,25 @@ class SpringWorkflowTest(unittest.TestCase):
         self.assertIn("controller/scripts/verify_spring_version_alignment.py", self.workflow)
         self.assertIn("github.base_ref || github.ref_name", self.workflow)
         self.assertIn("EVENT_SHA: ${{ github.sha }}", self.workflow)
+
+    def test_frozen_project_distribution_is_prepared_even_without_easy4j(self):
+        prepare = 'run: python3 controller/scripts/prepare_maven_distribution.py project'
+        install = "if: matrix.line == '1.0.x' || matrix.line == '3.0.x'"
+        steps = self.workflow.split('      - name: ')
+        wrapper_step = next((step for step in steps if prepare in step), None)
+        self.assertIsNotNone(wrapper_step)
+        self.assertNotIn("if:", wrapper_step)
+        self.assertLess(self.workflow.index(prepare), self.workflow.index(install))
+        self.assertLess(self.workflow.index(install), self.workflow.index(
+            "python3 controller/scripts/verify_spring_version_alignment.py"))
+
+    def test_main_job_prepares_distribution_before_java_style(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/verify.yml").read_text()
+        job = workflow.split("  unit-and-contract:", 1)[1].split("  coverage-gate:", 1)[0]
+        early_steps = job[:job.index("run: ./scripts/verify-java-style.sh")]
+        self.assertTrue("run: python3 scripts/prepare_maven_distribution.py ." in early_steps
+                        or "run: bash scripts/install-mybatis-plus-enhance.sh " in early_steps)
+        self.assertIn("run: bash scripts/install-mybatis-plus-enhance.sh ", job)
 
     def test_failure_is_not_suppressed_and_evidence_is_always_uploaded(self):
         self.assertIn("fail-fast: false", self.workflow)
@@ -85,9 +105,10 @@ if [ "${FAIL_BUILD:-}" = yes ]; then
 fi
 """)
         checksum = hashlib.sha256(self.archive.read_bytes()).hexdigest()
-        script = (self.project / "scripts/install-mybatis-plus-enhance.sh").read_text()
+        shutil.copy(self.project / "scripts/install-mybatis-plus-enhance.sh", self.root / "install.sh")
+        script = (self.project / "scripts/prepare_maven_distribution.py").read_text()
         # Only the test copy trusts the local fixture. Keep SHA verification and extraction real.
-        (self.root / "install.sh").write_text(script.replace(
+        (self.root / "prepare_maven_distribution.py").write_text(script.replace(
             "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce", checksum))
         self.properties.write_text("distributionUrl=https://repo.maven.apache.org/maven2/org/apache/"
                                    "maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip\n"
@@ -106,6 +127,20 @@ fi
         trace = self.root / "trace"
         events = trace.read_text().splitlines() if trace.exists() else []
         return result.returncode, events
+
+    def test_prepare_only_reads_frozen_checkout_and_never_builds(self):
+        # The controller's own .mvn directory must not influence the chosen release.
+        controller = self.root / "controller"
+        controller.mkdir()
+        result = subprocess.run([sys.executable, str(self.root / "prepare_maven_distribution.py"), ".."],
+                                cwd=controller, env=self.env, timeout=15,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertNotIn("private transport diagnostics", result.stdout)
+        self.assertEqual(["fetch", "fetch"], (self.root / "trace").read_text().splitlines())
+        subprocess.run(["sh", "./mvnw", "--version"], cwd=self.root, env=self.env,
+                       timeout=15, check=True, capture_output=True)
+        self.assertEqual(["fetch", "fetch", "build"], (self.root / "trace").read_text().splitlines())
 
     def test_unknown_distribution_is_not_substituted(self):
         self.properties.write_text(self.properties.read_text().replace("3.9.16", "3.9.99"))
