@@ -218,17 +218,17 @@ Choose each store independently. Replace the `mybatisplus` suffix with `mybatis`
 
 ### Choose a runtime
 
-The [sample matrix](ddd4j-samples/AGENTS.md#hosts) covers plain applications, CQRS, Sa-Token and Shiro. Compare [Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) with the [XML-configured WARs](ddd4j-samples/AGENTS.md#spring-hosts).
+Select a framework for setup instructions on this branch. The table lists the framework versions and persistence adapters used by each branch’s default order samples. The [sample matrix](ddd4j-samples/AGENTS.md#hosts) compares the plain, CQRS, Sa-Token and Shiro applications. The Spring MVC samples use [XML-configured WARs](ddd4j-samples/AGENTS.md#spring-hosts).
 
-| Framework | Maven artifact |
-| --- | --- |
-| Spring | [`ddd4j-runtime-spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) |
-| Javalin (Guice) | [`ddd4j-runtime-guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) |
-| Quarkus | [`ddd4j-runtime-quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) |
-| Micronaut | [`ddd4j-runtime-micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) |
-| Vert.x | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) |
-| Helidon | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) |
-| Dropwizard | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) |
+| Order sample | Maven runtime module | Persistence | 1.0.x | 2.0.x | 3.0.x |
+| --- | --- | --- | --- | --- | --- |
+| [Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) | [`ddd4j-runtime-spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) | JPA | 5.3.39 | 6.2.19 | 7.0.9 |
+| [Javalin (Guice)](ddd4j-samples/ddd4j-sample-javalin/README.md) | [`ddd4j-runtime-guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) | MyBatis-Plus | 4.6.8 | 7.1.0 | 7.2.2 |
+| [Quarkus](ddd4j-samples/ddd4j-sample-quarkus/README.md) | [`ddd4j-runtime-quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) | Panache | 1.13.7.Final | 3.40.1.2 | 3.38.2 |
+| [Micronaut](ddd4j-samples/ddd4j-sample-micronaut/README.md) | [`ddd4j-runtime-micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) | MyBatis | 3.10.10 | 4.10.26 | 4.10.26 |
+| [Vert.x](ddd4j-samples/ddd4j-sample-vertx/README.md) | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) | R2DBC | 4.5.33 | 5.2.3 | 4.5.35 |
+| [Helidon MP](ddd4j-samples/ddd4j-sample-helidon/README.md) | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) | JPA | 1.4.19 | 3.2.22 | 3.2.18 |
+| [Dropwizard](ddd4j-samples/ddd4j-sample-dropwizard/README.md) | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) | MyBatis | 2.1.12 | 5.0.2 | 5.0.2 |
 
 ### Command query responsibility segregation (CQRS)
 
@@ -244,11 +244,11 @@ After a successful build, open [DefaultCommandBusCompatibilityTest](ddd4j-core/s
 
 ## Versions and migration
 
-| Branch | JDK | Maven Wrapper | Jackson | JPA | BOM snapshot | CI |
+| Branch | JDK | Maven Wrapper | Jackson in Core | JPA | BOM snapshot | CI |
 | --- | --- | --- | --- | --- | --- | --- |
-| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2 | `javax.persistence` | `1.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F1.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F1.0.x" alt="Verify feature/1.0.x"></a> |
-| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2 | `jakarta.persistence` | `2.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a> |
-| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3 | `jakarta.persistence` | `3.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a> |
+| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2.18.11 | `javax.persistence` | `1.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F1.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F1.0.x" alt="Verify feature/1.0.x"></a> |
+| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2.23.0 | `jakarta.persistence` | `2.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a> |
+| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3.2.3 | `jakarta.persistence` | `3.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a> |
 
 **Upgrading CQRS clients.** `CommandBus.execute(command)` returns `io.ddd4j.core.api.R<T>`. Read `getData()` on success and inspect `getCode()` and `getMsg()` on business failure. Recompile callers after upgrading.
 
