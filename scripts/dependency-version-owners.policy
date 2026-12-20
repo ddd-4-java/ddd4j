@@ -815,6 +815,13 @@
   "retired_dependencies": [
     {
       "coordinates": [
+        "mysql:mysql-connector-java"
+      ],
+      "reason": "旧坐标最后发布 8.0.33，Maven 重定位仍保留该版本。导入 BOM 的管理项继续记账并参与 CVE 扫描",
+      "replacement": "com.mysql:mysql-connector-j，版本由本线 mysql.version 管理"
+    },
+    {
+      "coordinates": [
         "org.apache.cxf:cxf-rt-bindings-http"
       ],
       "reason": "不属于 CXF 4.1 维护线；仓库 POM 和受管源码未引用",

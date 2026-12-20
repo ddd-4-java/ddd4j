@@ -23,6 +23,7 @@ PROPERTY_FAMILIES = {
     'org.apache.artemis': 'artemis.version',
 }
 SECURITY_FAMILIES = {
+    ('com.mysql', 'mysql-connector-j'): ('mysql.version', '26.10.0'),
     ('net.minidev', 'json-smart'): ('json-smart.version', '2.6.1'),
     ('net.minidev', 'accessors-smart'): ('json-smart.version', '2.6.1'),
     ('com.github.luben', 'zstd-jni'): ('zstd-jni.version', '1.5.7-28'),

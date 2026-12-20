@@ -163,6 +163,40 @@ class VersionOwnershipTest(unittest.TestCase):
         for artifact in ('httpasyncclient', 'httpcore-nio', 'httpcore-osgi'):
             self.assertIsNotNone(owners.retired_rule(policy, 'org.apache.httpcomponents', artifact))
 
+    def test_old_mysql_alias_is_forbidden_in_source_but_visible_in_imported_boms(self):
+        policy = owners.load_policy(Path(__file__).parents[1])
+        retired = {'retired_dependencies': policy['retired_dependencies']}
+        alias = '<dependency><groupId>mysql</groupId><artifactId>mysql-connector-java</artifactId>' \
+                '<version>8.0.33</version></dependency>'
+        self.write_source(binding=alias)
+        errors = owners.source_errors(self.root, {}, {**self.policy, **retired})
+        self.assertTrue(any(e['code'] == 'retired-source-dependency' and
+                            e['coordinate'] == 'mysql:mysql-connector-java' for e in errors))
+
+        base = owner()
+        base.find('./dependencyManagement/dependencies').append(ET.fromstring(alias))
+        models = {'ddd4j-dependencies': base}
+        result = FAMILY.audit(models, {}, set(), {}, retired)
+        self.assertEqual([], result['errors'])
+        self.assertEqual('mysql:mysql-connector-java', result['retired_managed_entries'][0]['coordinate'])
+        components = FAMILY.inventories(models, {})['managed']['components']
+        self.assertTrue(any(c['name'] == 'mysql-connector-java' and c['version'] == '8.0.33' for c in components))
+
+    def test_mysql_relocation_cannot_reintroduce_the_old_driver_on_the_classpath(self):
+        # Maven 将 mysql:mysql-connector-java:8.0.33 重定位到新坐标，版本仍为 8.0.33。
+        module = 'consumer'
+        models = {'ddd4j-dependencies': owner(), module: model(module)}
+        actual = tree(module, [('vendor', 'sdk', '1')])
+        child = tree(module, [('com.mysql', 'mysql-connector-j', '8.0.33')])['children']
+        actual['children'][0]['children'] = child
+        result = FAMILY.audit(models, {module: actual}, {module})
+        error = next(e for e in result['errors'] if e['code'] == 'resolved-version')
+        self.assertEqual('vendor:sdk:1', error['path'][-2])
+        self.assertEqual('com.mysql:mysql-connector-j', error['coordinate'])
+        self.assertEqual('26.10.0', error['expected'])
+        child[0]['version'] = error['expected']
+        self.assertEqual([], FAMILY.audit(models, {module: actual}, {module})['errors'])
+
     def retired_policy(self):
         return {**self.policy, 'retired_dependencies': [{
             'coordinates': ['org.apache.cxf:cxf-rt-databinding-xmlbeans', 'org.bouncycastle:*-jdk15on'],
