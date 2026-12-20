@@ -52,7 +52,7 @@
       "path": ".github/workflows/verify.yml",
       "sha256ByJdk": {
         "8": "1971021e15537cfdc6942bd3c83a991e0d9b6690727855d8928b05c04997634d",
-        "17": "d1a15e1505b4eedea7bebf7386b7828358df3e9bb6b53a0ef43852bd620ce8a8",
+        "17": "e7de4df48ff401e99f22a7f0fa10e1bb08705f801e5b622f30103b86fd2d14fd",
         "21": "236110358a67f18593d459cb3c12efdcfd61dc19dad2979eb60de8fc3b9754f9"
       },
       "evidence": "逐线 JDK 与 Easy4J 坐标由门禁独立验证。当前工作流保留覆盖率、许可证和 CVE 检查，同时执行各线商品交易与框架契约回归。"
