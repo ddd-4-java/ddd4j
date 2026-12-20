@@ -85,6 +85,8 @@ jobs:
           grep -A1 "2624322-snapshot-3EoOv3" "$HOME/.m2/settings.xml" | head -3 | sed 's/<password>.*/<password>***</'
 
 
+      - name: Prepare the pinned Maven distribution for style and architecture checks
+        run: python3 scripts/prepare_maven_distribution.py .
       - name: Verify BOM publication contract
         run: ./scripts/check-bom-alignment.sh
       - name: Verify five event and message store adapters
