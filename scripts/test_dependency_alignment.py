@@ -19,6 +19,17 @@ JDK17 = "<java.version>17</java.version>" in (Path(__file__).parents[1] / "pom.x
 
 
 class DependencyAlignmentTest(unittest.TestCase):
+    def test_hutool_transitive_jwt_and_http_follow_the_same_release(self):
+        bom = ET.parse(Path(__file__).resolve().parents[1] / 'ddd4j-dependencies/pom.xml')
+        version = bom.findtext('{*}properties/{*}hutool.version')
+        self.assertGreaterEqual(tuple(map(int, version.split('.'))), (5, 8, 40))
+        deps = bom.findall('{*}dependencyManagement/{*}dependencies/{*}dependency')
+        for name in ('hutool-jwt', 'hutool-http', 'hutool-core'):
+            with self.subTest(name=name):
+                self.assertEqual(['${hutool.version}'], [
+                    d.findtext('{*}version') for d in deps if d.findtext('{*}groupId') == 'cn.hutool'
+                    and d.findtext('{*}artifactId') == name])
+
     def test_swagger_legacy_integrations_do_not_claim_unpublished_release_candidates(self):
         policy_path = Path(__file__).parents[1] / 'config/dependencies/alignment-policy.json'
         policy = json.loads(policy_path.read_text(encoding='utf-8'))
