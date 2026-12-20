@@ -1,5 +1,7 @@
 """工作流必须使用所属发布线的 JDK，并让必需构建失败可见。"""
 
+import hashlib
+import json
 from pathlib import Path
 import os
 import re
@@ -48,6 +50,18 @@ class WorkflowLineBaselineTest(unittest.TestCase):
     def setUp(self):
         pom = (ROOT / "pom.xml").read_text(encoding="utf-8")
         self.jdk = re.search(r"<java.version>([^<]+)</java.version>", pom).group(1)
+
+    def test_platform_workflow_digests_match_this_checkout(self):
+        policy = json.loads((ROOT / "config/parity/three-line-policy.json").read_bytes())
+        jdk = "8" if self.jdk == "1.8" else self.jdk
+        workflows = policy["platformWorkflowFiles"]
+        self.assertCountEqual([item["path"] for item in workflows],
+                              [".github/workflows/" + name for name in
+                               ("deploy.yml", "release-candidate.yml", "verify.yml")])
+        for item in workflows:
+            with self.subTest(workflow=item["path"], jdk=jdk):
+                digest = hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest()
+                self.assertEqual(item["sha256ByJdk"][jdk], digest)
 
     def test_convergence_supersedes_only_older_pushes_on_same_branch(self):
         workflow = (ROOT / ".github/workflows/three-line-convergence.yml").read_text(encoding="utf-8")
