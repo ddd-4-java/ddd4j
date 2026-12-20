@@ -4,8 +4,9 @@ import json
 import tempfile
 import unittest
 import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
-from verify_dependency_alignment import bytecode, module_dependencies, verify
+from verify_dependency_alignment import bytecode, module_dependencies, pom_properties, verify
 
 
 def pom(artifact='demo', version='1', group='example'):
@@ -126,6 +127,35 @@ class DependencyAlignmentTest(unittest.TestCase):
             coordinate = 'org.flowable:' + artifact
             for jdk in ('17', '21'):
                 self.assertIn(jdk, policy['unsupported'].get(coordinate, {}), coordinate)
+
+    def test_http_adapter_security_baselines(self):
+        root = Path(__file__).parents[1]
+        imports = './{*}dependencyManagement/{*}dependencies/{*}dependency'
+        if pom_properties(root / 'pom.xml')['java.version'] != '1.8':
+            # jetty-util-ajax 由 Jetty BOM 导入。CVE-2026-95533 的 12.1 线修复起点为 12.1.14。
+            catalog = root / 'ddd4j-dependencies/pom.xml'
+            version = pom_properties(catalog)['jetty.version']
+            self.assertRegex(version, r'^12\.1\.\d+$')
+            self.assertGreaterEqual(int(version.rsplit('.', 1)[1]), 14)
+            boms = {d.findtext('{*}artifactId'): d.findtext('{*}version')
+                    for d in ET.parse(catalog).findall(imports) if d.findtext('{*}scope') == 'import'}
+            for name in ('jetty-bom', 'jetty-ee10-bom'):
+                self.assertEqual('${jetty.version}', boms.get(name), name)
+            return
+
+        # Quarkus 1 的 BOM 自带 Vert.x 3.9.6。模块和独立消费方都要得到同一条 3.9 补丁线。
+        runtime = root / 'ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml'
+        panache = ('ddd4j-data-panache', 'ddd4j-data-event-store-panache', 'ddd4j-data-mq-store-panache')
+        for pom in [runtime] + [root / 'ddd4j-data' / name / 'pom.xml' for name in panache]:
+            with self.subTest(module=pom.parent.name):
+                self.assertEqual('3.9.16', pom_properties(pom).get('vertx.version'))
+                boms = [d.findtext('{*}artifactId') for d in ET.parse(pom).findall(imports)
+                        if d.findtext('{*}scope') == 'import']
+                self.assertLess(boms.index('vertx-dependencies'), boms.index('quarkus-bom'))
+        direct = {(d.findtext('{*}groupId'), d.findtext('{*}artifactId')): d.findtext('{*}version')
+                  for d in ET.parse(runtime).findall('./{*}dependencies/{*}dependency')
+                  if d.findtext('{*}scope', 'compile') == 'compile'}
+        self.assertEqual('${vertx.version}', direct.get(('io.vertx', 'vertx-web')))
 
     def test_jetty_nine_websocket_modules_are_not_managed_as_jetty_twelve(self):
         policy_path = Path(__file__).parents[1] / 'config/dependencies/alignment-policy.json'

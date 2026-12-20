@@ -13,6 +13,7 @@
     <artifactId>ddd4j-data-event-store-panache</artifactId>
     <properties>
         <quarkus.version>1.13.7.Final</quarkus.version>
+        <vertx.version>3.9.16</vertx.version>
     </properties>
     <name>${project.groupId}:${project.artifactId}</name>
     <description>ddd4j 事件存储 Quarkus Panache 实现（Quarkus 运行时）： 基于 Quarkus Hibernate ORM Panache（active record
@@ -31,6 +32,14 @@
                 <groupId>org.eclipse.microprofile.config</groupId>
                 <artifactId>microprofile-config-api</artifactId>
                 <version>1.4</version>
+            </dependency>
+            <!-- Vert.x 3 与 Quarkus 运行时对齐。先导入，避免 Quarkus 1 的测试依赖回退到 3.9.6。 -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-dependencies</artifactId>
+                <version>${vertx.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <!-- JDK 8 线由 Quarkus 1.13.7.Final BOM 管理平台依赖，Config 固定为兼容的 1.4。 -->
             <dependency>

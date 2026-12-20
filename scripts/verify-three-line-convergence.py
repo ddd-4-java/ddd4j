@@ -15,6 +15,7 @@ import time
 import uuid
 import xml.etree.ElementTree as ET
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 
 
@@ -507,6 +508,8 @@ def scenario_test_reports(root, scenarios, version, started_ns, target="target")
 
 
 def execute(name, command, stage, checks, cwd=None, env=None, required_artifacts=()):
+    started = time.monotonic()
+    print(f"Starting {name}", flush=True)
     log = stage / (name + ".log")
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT)
@@ -529,6 +532,9 @@ def execute(name, command, stage, checks, cwd=None, env=None, required_artifacts
     checks[name] = {"status": "PASS" if passed else "FAIL", "exitCode": result.returncode,
                     "log": log.name, "logSha256": sha256(log), "artifacts": artifacts,
                     "missingArtifacts": missing, "invalidArtifacts": invalid}
+    elapsed = round(time.monotonic() - started, 3)
+    checks[name]["elapsedSeconds"] = elapsed
+    print(f"Finished {name} in {elapsed}s, exit {result.returncode}", flush=True)
     return passed
 
 
@@ -738,7 +744,100 @@ def validate_checkout(root, version, expected_sha=None):
     return actual_sha
 
 
-def run(args):
+def run_line(index, root, jdk, stage, checks, redis_native_url):
+    """Build one clean reactor and collect fresh test, Javadoc and explicit scenario evidence."""
+    reactor_command = ["./mvnw", "-q", "clean", "verify"]
+    # The Sa-Token Redis tests use unauthenticated DB 0 at 127.0.0.1.
+    local_redis = re.fullmatch(r"redis://127\.0\.0\.1:([0-9]{1,5})(?:/0?)?",
+                               redis_native_url or "")
+    redis_port = int(local_redis[1]) if local_redis else 0
+    if 0 < redis_port <= 65535:
+        reactor_command.append(f"-Dddd4j.test.redis.port={redis_port}")
+    environment = os.environ.copy()
+    environment["JAVA_HOME"] = str(jdk)
+    name = f"reactor-{EXPECTED[index][0]}"
+    started_ns = time.time_ns()
+    execute(name, reactor_command, stage, checks, cwd=root, env=environment)
+    reports = reactor_reports(root, started_ns)
+    artifact = stage / f"{name}-reports.json"
+    artifact.write_text(json.dumps(reports, ensure_ascii=False, indent=2) + "\n",
+                        encoding="utf-8")
+    checks[name]["artifacts"][artifact.name] = sha256(artifact)
+    checks[name]["testReports"] = {"status": reports["status"],
+                                    "testedModules": reports.get("testedModules", 0),
+                                    "executedTests": reports.get("executedTests", 0),
+                                    "issues": reports.get("issues", [])}
+    javadocs = reactor_javadocs(root, started_ns, stage / f"{name}.log")
+    javadoc_artifact = stage / f"{name}-javadocs.json"
+    javadoc_artifact.write_text(
+        json.dumps(javadocs, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
+    checks[name]["artifacts"][javadoc_artifact.name] = sha256(javadoc_artifact)
+    checks[name]["javadocs"] = {
+        "status": javadocs["status"],
+        "documentedModules": javadocs.get("documentedModules", 0),
+        "suppressedErrors": javadocs.get("suppressedErrors", 0),
+        "issues": javadocs.get("issues", [])}
+    if reports["status"] != "PASS" or javadocs["status"] != "PASS":
+        checks[name]["status"] = "FAIL"
+    capacity_name = f"capacity-{EXPECTED[index][0]}"
+    redis_name = f"redis-native-{EXPECTED[index][0]}"
+    if checks[name]["status"] == "PASS":
+        capacity_command, redis_command = explicit_scenario_commands(
+            EXPECTED[index][1], redis_native_url)
+        capacity_started_ns = time.time_ns()
+        if execute(capacity_name, capacity_command, stage, checks,
+                   cwd=root, env=environment):
+            source = (root / "ddd4j-core/target/three-line-parity/capacity/"
+                      "eventstore-append-baseline.json")
+            try:
+                capacity = json.loads(source.read_text(encoding="utf-8"))
+                version = capacity["environment"]["javaVersion"]
+                expected = ("1.8." if EXPECTED[index][0] == 8
+                            else str(EXPECTED[index][0]) + ".")
+                if (source.stat().st_mtime_ns < capacity_started_ns
+                        or capacity["branch"] != "feature/" + EXPECTED[index][1]
+                        or not version.startswith(expected)
+                        or len(capacity["metrics"]) != 3
+                        or any(metric["sampleCount"] != 2000
+                               for metric in capacity["metrics"])):
+                    raise ValueError("capacity report is stale or from another line")
+                artifact = stage / f"{capacity_name}.json"
+                shutil.copy2(source, artifact)
+                checks[capacity_name]["artifacts"][artifact.name] = sha256(artifact)
+            except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
+                checks[capacity_name]["status"] = "FAIL"
+                checks[capacity_name]["reason"] = str(error)
+        if redis_command:
+            execute(redis_name, redis_command, stage, checks,
+                    cwd=root, env=environment)
+        else:
+            checks[redis_name] = {"status": "BLOCKED",
+                                  "reason": "isolated Redis URL was not supplied"}
+    else:
+        for explicit_name in (capacity_name, redis_name):
+            checks[explicit_name] = {"status": "BLOCKED",
+                                     "reason": "line reactor failed"}
+    return started_ns
+
+
+def record_scenarios(stage, checks, results):
+    artifact = stage / "scenario-execution.json"
+    artifact.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n",
+                        encoding="utf-8")
+    checks["scenario-execution"] = {
+        "status": "FAIL" if any(result["status"] == "FAIL"
+                                for result in results) else "PASS",
+        "lines": [{"version": result["version"],
+                   "status": result["status"],
+                   "mappedTests": result["mappedTests"],
+                   "uniqueReports": result["uniqueReports"],
+                   "executedTests": result["executedTests"],
+                   "issues": result["issues"]} for result in results],
+        "artifact": artifact.name, "artifactSha256": sha256(artifact)}
+
+
+def run(args, *, prepare=None):
     baseline_path = getattr(args, "scenario_baseline", None)
     baseline = None
     if baseline_path is not None:
@@ -785,9 +884,15 @@ def run(args):
                             for root, old, new, jdk in zip(roots, before, after, jdk_versions)],
                   "inputStable": stable, "expectedShas": args.expected_shas,
                   "checks": checks}
+        if prepare is not None and stable and reactors_can_run(checks):
+            return prepare(stage, report)
         return publish_report(stage, destination, report)
 
-    with tempfile.TemporaryDirectory(prefix="ddd4j-three-line-") as temporary:
+    # CI keeps in-progress files in its upload directory, even on runner timeout.
+    if prepare is not None:
+        (output / "prepared").mkdir()
+    with (nullcontext(output / "prepared") if prepare is not None else
+          tempfile.TemporaryDirectory(prefix="ddd4j-three-line-")) as temporary:
         stage = Path(temporary)
         checks = {}
         if baseline_path is not None:
@@ -863,82 +968,13 @@ def run(args):
             else:
                 checks["dependency-catalog"] = {"status": "BLOCKED", "reason": "effective POM missing"}
                 checks["dependencies"] = {"status": "BLOCKED", "reason": "effective POM missing"}
+            if prepare is not None:
+                return finish_report(stage, checks)
             reactor_starts = {}
             if reactors_can_run(checks):
-                reactor_command = ["./mvnw", "-q", "clean", "verify"]
-                # The Sa-Token Redis tests use unauthenticated DB 0 at 127.0.0.1.
-                local_redis = re.fullmatch(r"redis://127\.0\.0\.1:([0-9]{1,5})(?:/0?)?",
-                                           args.redis_native_url or "")
-                redis_port = int(local_redis[1]) if local_redis else 0
-                if 0 < redis_port <= 65535:
-                    reactor_command.append(f"-Dddd4j.test.redis.port={redis_port}")
                 for index, (root, jdk) in enumerate(zip(roots, jdks)):
-                    environment = os.environ.copy()
-                    environment["JAVA_HOME"] = str(jdk)
-                    name = f"reactor-{EXPECTED[index][0]}"
-                    started_ns = time.time_ns()
-                    reactor_starts[EXPECTED[index][1]] = started_ns
-                    execute(name, reactor_command, stage, checks, cwd=root, env=environment)
-                    reports = reactor_reports(root, started_ns)
-                    artifact = stage / f"{name}-reports.json"
-                    artifact.write_text(json.dumps(reports, ensure_ascii=False, indent=2) + "\n",
-                                        encoding="utf-8")
-                    checks[name]["artifacts"][artifact.name] = sha256(artifact)
-                    checks[name]["testReports"] = {"status": reports["status"],
-                                                    "testedModules": reports.get("testedModules", 0),
-                                                    "executedTests": reports.get("executedTests", 0),
-                                                    "issues": reports.get("issues", [])}
-                    javadocs = reactor_javadocs(root, started_ns, stage / f"{name}.log")
-                    javadoc_artifact = stage / f"{name}-javadocs.json"
-                    javadoc_artifact.write_text(
-                        json.dumps(javadocs, ensure_ascii=False, indent=2) + "\n",
-                        encoding="utf-8")
-                    checks[name]["artifacts"][javadoc_artifact.name] = sha256(javadoc_artifact)
-                    checks[name]["javadocs"] = {
-                        "status": javadocs["status"],
-                        "documentedModules": javadocs.get("documentedModules", 0),
-                        "suppressedErrors": javadocs.get("suppressedErrors", 0),
-                        "issues": javadocs.get("issues", [])}
-                    if reports["status"] != "PASS" or javadocs["status"] != "PASS":
-                        checks[name]["status"] = "FAIL"
-                    capacity_name = f"capacity-{EXPECTED[index][0]}"
-                    redis_name = f"redis-native-{EXPECTED[index][0]}"
-                    if checks[name]["status"] == "PASS":
-                        capacity_command, redis_command = explicit_scenario_commands(
-                            EXPECTED[index][1], args.redis_native_url)
-                        capacity_started_ns = time.time_ns()
-                        if execute(capacity_name, capacity_command, stage, checks,
-                                   cwd=root, env=environment):
-                            source = (root / "ddd4j-core/target/three-line-parity/capacity/"
-                                      "eventstore-append-baseline.json")
-                            try:
-                                capacity = json.loads(source.read_text(encoding="utf-8"))
-                                version = capacity["environment"]["javaVersion"]
-                                expected = ("1.8." if EXPECTED[index][0] == 8
-                                            else str(EXPECTED[index][0]) + ".")
-                                if (source.stat().st_mtime_ns < capacity_started_ns
-                                        or capacity["branch"] != "feature/" + EXPECTED[index][1]
-                                        or not version.startswith(expected)
-                                        or len(capacity["metrics"]) != 3
-                                        or any(metric["sampleCount"] != 2000
-                                               for metric in capacity["metrics"])):
-                                    raise ValueError("capacity report is stale or from another line")
-                                artifact = stage / f"{capacity_name}.json"
-                                shutil.copy2(source, artifact)
-                                checks[capacity_name]["artifacts"][artifact.name] = sha256(artifact)
-                            except (OSError, KeyError, ValueError, json.JSONDecodeError) as error:
-                                checks[capacity_name]["status"] = "FAIL"
-                                checks[capacity_name]["reason"] = str(error)
-                        if redis_command:
-                            execute(redis_name, redis_command, stage, checks,
-                                    cwd=root, env=environment)
-                        else:
-                            checks[redis_name] = {"status": "BLOCKED",
-                                                  "reason": "isolated Redis URL was not supplied"}
-                    else:
-                        for explicit_name in (capacity_name, redis_name):
-                            checks[explicit_name] = {"status": "BLOCKED",
-                                                     "reason": "line reactor failed"}
+                    reactor_starts[EXPECTED[index][1]] = run_line(
+                        index, root, jdk, stage, checks, args.redis_native_url)
             else:
                 for major, _ in EXPECTED:
                     checks[f"reactor-{major}"] = {"status": "BLOCKED",
@@ -955,19 +991,7 @@ def run(args):
                 results = [scenario_test_reports(root, scenarios, version,
                                                  reactor_starts[version])
                            for root, (_, version) in zip(roots, EXPECTED)]
-                artifact = stage / "scenario-execution.json"
-                artifact.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n",
-                                    encoding="utf-8")
-                checks["scenario-execution"] = {
-                    "status": "FAIL" if any(result["status"] == "FAIL"
-                                            for result in results) else "PASS",
-                    "lines": [{"version": result["version"],
-                               "status": result["status"],
-                               "mappedTests": result["mappedTests"],
-                               "uniqueReports": result["uniqueReports"],
-                               "executedTests": result["executedTests"],
-                               "issues": result["issues"]} for result in results],
-                    "artifact": artifact.name, "artifactSha256": sha256(artifact)}
+                record_scenarios(stage, checks, results)
             else:
                 checks["scenario-execution"] = {
                     "status": "BLOCKED", "reason": "scenario matrix or reactor evidence missing"}
@@ -984,7 +1008,7 @@ def run(args):
         return finish_report(stage, checks)
 
 
-def main():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roots", nargs=3, type=Path, required=True)
     parser.add_argument("--jdks", nargs=3, type=Path, required=True)
@@ -997,7 +1021,11 @@ def main():
                         help="immutable scenario matrix used to detect coverage regressions")
     parser.add_argument("--redis-native-url",
                         help="isolated Redis URL for native Stream scenarios and loopback reactor tests")
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main():
+    args = parse_args()
     try:
         return run(args)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

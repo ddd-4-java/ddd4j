@@ -37,6 +37,7 @@ def owner():
     props['helidon-jersey.version'] = '3.0.18'
     props['quarkus-hibernate.version'] = '7.4.9.Final'
     props['quarkus-agroal.version'] = '3.2.1'
+    props['mysql.version'] = '26.10.0'
     props['hibernate.version'] = '6.6.59.Final'
     props['jakarta.persistence-api.version'] = '3.2.0'
     return model('ddd4j-dependencies', [('io.projectreactor', 'reactor-core', '3.8.8'),

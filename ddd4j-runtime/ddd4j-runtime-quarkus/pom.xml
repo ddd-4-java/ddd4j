@@ -54,6 +54,12 @@
 
     <dependencies>
         <!-- Keep standalone consumers on the JDK 8 versions used by this adapter. -->
+        <!-- 子模块的 dependencyManagement 不会传给独立消费方，显式约束健康检查传入的 Vert.x Web。 -->
+        <dependency>
+            <groupId>io.vertx</groupId>
+            <artifactId>vertx-web</artifactId>
+            <version>${vertx.version}</version>
+        </dependency>
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-codec-http2</artifactId>
