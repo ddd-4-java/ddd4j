@@ -271,9 +271,9 @@
     {
       "path": "config/license-selections.tsv",
       "sha256ByJdk": {
-        "8": "f8746afae0a06bd73f94f456de791ca6cbe25244278f44d2a5974ae3155b4bfa",
-        "17": "facdd0b97b4ccae50790a8948a7e644ef4b85761573da614b15dc5e9ecb75293",
-        "21": "41c19fd889ec9aaa6e4909f013b4119a5575f81c2017c894f2841c3a9360b8ef"
+        "8": "70cc5a99a06123d2f7924812f03b4a77d44e138630959522b28b344b2ecf27bd",
+        "17": "1443fd9d46bf466dd325d8d6033c1f96027a7a8a5cb8dacd3f1d9481b89fe09a",
+        "21": "0ba0768c7bf3ed8b06a094e9de435e0449469c70002aae85c0a47728d6c7c0ad"
       },
       "evidence": "三线 SBOM/license 作业分别扫描各自的依赖版本；选择记录逐线哈希锁定，许可证核验仍须独立通过"
     },
