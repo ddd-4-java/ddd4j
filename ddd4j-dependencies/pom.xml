@@ -114,7 +114,6 @@
         <commons-compiler.version>3.1.12</commons-compiler.version>
         <commons-compress.version>1.28.0</commons-compress.version>
         <commons-configuration2.version>2.15.1</commons-configuration2.version>
-        <commons-configuration.version>1.10</commons-configuration.version>
         <commons-crypto.version>1.2.0</commons-crypto.version>
         <commons-csv.version>1.14.1</commons-csv.version>
         <commons-daemon.version>1.6.1</commons-daemon.version>
@@ -136,7 +135,6 @@
         <commons-jexl.version>2.1.1</commons-jexl.version>
         <commons-jxpath.version>1.4.0</commons-jxpath.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
-        <commons-lang.version>2.6</commons-lang.version>
         <commons-logging.version>1.4.0</commons-logging.version>
         <commons-math3.version>3.6.1</commons-math3.version>
         <commons-math4.version>4.0-beta1</commons-math4.version>
@@ -146,7 +144,6 @@
         <commons-pool.version>1.6</commons-pool.version>
         <commons-proxy.version>1.0</commons-proxy.version>
         <commons-rdf.version>0.5.0</commons-rdf.version>
-        <commons-ssl.version>0.3.9</commons-ssl.version>
         <commons-text.version>1.15.0</commons-text.version>
         <commons-validator.version>1.10.1</commons-validator.version>
         <commons-vfs2.version>2.10.0</commons-vfs2.version>
@@ -364,6 +361,7 @@
         <json-smart.version>2.6.1</json-smart.version>
         <json.version>20260814</json.version>
         <jsonassert.version>1.5.3</jsonassert.version>
+        <jsonschema2pojo.version>1.3.3</jsonschema2pojo.version>
         <jsonschema.version>4.38.0</jsonschema.version>
         <jsoup.version>1.23.2</jsoup.version>
         <jsqlparser.version>5.3</jsqlparser.version>
@@ -407,7 +405,7 @@
         <mariadb.version>4.0.0</mariadb.version>
         <markdown.version>1.11.1</markdown.version>
         <mchange-commons-java.version>0.6.0</mchange-commons-java.version>
-        <mcp-compat0.version>1.0.0</mcp-compat0.version>
+        <mcp-compat0.version>1.0.1</mcp-compat0.version>
         <mercadopago-sdk-java.version>2.9.2</mercadopago-sdk-java.version>
         <metadata-extractor.version>2.20.0</metadata-extractor.version>
         <metrics-biz.version>2.0.x.20260630-SNAPSHOT</metrics-biz.version>
@@ -1557,6 +1555,12 @@
                 <artifactId>mina-core</artifactId>
                 <version>${mina-compat2.version}</version>
             </dependency>
+            <!-- Hadoop 的旧代码生成器由 Java 17 兼容版本接管。 -->
+            <dependency>
+                <groupId>org.jsonschema2pojo</groupId>
+                <artifactId>jsonschema2pojo-core</artifactId>
+                <version>${jsonschema2pojo.version}</version>
+            </dependency>
             <dependency>
                 <groupId>io.modelcontextprotocol.sdk</groupId>
                 <artifactId>mcp-core</artifactId>
@@ -2559,13 +2563,6 @@
                 <artifactId>commons-compress</artifactId>
                 <version>${commons-compress.version}</version>
             </dependency>
-            <!-- Source: https://mvnrepository.com/artifact/commons-configuration/commons-configuration -->
-            <!-- Commons Configuration：读取各种格式（Properties、XML、INI、JSON 等）配置文件的工具库。 -->
-            <dependency>
-                <groupId>commons-configuration</groupId>
-                <artifactId>commons-configuration</artifactId>
-                <version>${commons-configuration.version}</version>
-            </dependency>
             <!-- Source: https://mvnrepository.com/artifact/org.apache.commons/commons-configuration2 -->
             <!-- Commons Configuration 2：Commons Configuration 的 2.x 重写版本，提供统一的 ConfigurationBuilder API。 -->
             <dependency>
@@ -2753,13 +2750,6 @@
                 <version>${commons-jxpath.version}</version>
             </dependency>
             <!-- Commons项目中用来处理Java基本对象方法的工具类包， 可以简化很多平时经常要用到的写法， 例如判断字符串是否为空等等 -->
-            <!-- Source: https://mvnrepository.com/artifact/commons-lang/commons-lang -->
-            <!-- Commons Lang：扩展 Java 标准库的字符串、数组、反射等工具类（1.x 旧版）。 -->
-            <dependency>
-                <groupId>commons-lang</groupId>
-                <artifactId>commons-lang</artifactId>
-                <version>${commons-lang.version}</version>
-            </dependency>
             <!-- Source: https://mvnrepository.com/artifact/org.apache.commons/commons-lang3 -->
             <!-- Commons Lang3：Commons Lang 的 3.x 重写版本，支持泛型，更新到 JDK 8+ API。 -->
             <dependency>
@@ -7149,13 +7139,6 @@
                 <artifactId>nimbus-jose-jwt</artifactId>
                 <version>${nimbus-jose-jwt.version}</version>
             </dependency>
-            <dependency>
-                <groupId>ca.juliusdavies</groupId>
-                <artifactId>not-yet-commons-ssl</artifactId>
-                <version>${commons-ssl.version}</version>
-            </dependency>
-            <!-- NOT Yet Commons SSL -->
-            <!-- Source: https://mvnrepository.com/artifact/org.apache.commons/not-yet-commons-ssl -->
             <!-- Source: https://mvnrepository.com/artifact/com.larksuite.oapi/oapi-sdk -->
             <!-- 飞书开放平台 SDK：字节跳动飞书/Lark 的 Java 客户端 SDK（消息、文档、日历等 API）。 -->
             <dependency>

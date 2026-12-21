@@ -145,7 +145,7 @@
         "handlebars.version": "4.5.8",
         "libthrift.version": "0.25.0",
         "mina-compat2.version": "2.0.31",
-        "mcp-compat0.version": "1.0.0",
+        "mcp-compat0.version": "1.0.1",
         "langchain4j.version": "1.2.1",
         "opentelemetry-javaagent.version": "2.33.1",
         "json-smart.version": "2.6.1",
@@ -177,6 +177,7 @@
       ]
     },
     "feature/3.0.x": {
+      "cvss_threshold": 0,
       "exclude": [
         "io.micronaut*:*"
       ],
