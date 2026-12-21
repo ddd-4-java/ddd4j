@@ -6,7 +6,7 @@ import unittest
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from verify_dependency_alignment import bytecode, module_dependencies, pom_properties, verify
+from verify_dependency_alignment import bytecode, dependencies, module_dependencies, pom_properties, verify
 
 
 def pom(artifact='demo', version='1', group='example'):
@@ -261,16 +261,22 @@ class DependencyAlignmentTest(unittest.TestCase):
                              replacement.get(jdk, {}).get('coordinates'))
         self.assertEqual(8, policy['baseline_components'].get('org.apache.hbase:hbase-protocol-shaded'))
 
-    def test_not_yet_commons_ssl_uses_its_published_group(self):
-        policy_path = Path(__file__).parents[1] / 'config/dependencies/alignment-policy.json'
-        policy = json.loads(policy_path.read_text(encoding='utf-8'))
+    def test_retired_commons_ssl_coordinates_require_managed_httpcore5(self):
+        root = Path(__file__).parents[1]
+        policy = json.loads((root / 'config/dependencies/alignment-policy.json').read_text(encoding='utf-8'))
+        managed = dependencies(root / 'ddd4j-dependencies/pom.xml')
+        target = 'org.apache.httpcomponents.core5:httpcore5'
+        self.assertIn((*target.split(':'), 'jar', ''), managed)
         for old in ('org.apache.commons.ssl:not-yet-commons-ssl',
-                    'org.apache.commons:not-yet-commons-ssl'):
-            replacement = policy['replacements'].get(old, {})
+                    'org.apache.commons:not-yet-commons-ssl',
+                    'ca.juliusdavies:not-yet-commons-ssl'):
+            self.assertEqual(8, policy['baseline_components'].get(old))
+            self.assertNotIn((*old.split(':'), 'jar', ''), managed)
             for jdk in ('8', '17', '21'):
-                self.assertEqual(['ca.juliusdavies:not-yet-commons-ssl'],
-                                 replacement.get(jdk, {}).get('coordinates'))
-        self.assertEqual(8, policy['baseline_components'].get('ca.juliusdavies:not-yet-commons-ssl'))
+                with self.subTest(coordinate=old, jdk=jdk):
+                    rule = policy['replacements'].get(old, {}).get(jdk, {})
+                    self.assertEqual([target], rule.get('coordinates'))
+                    self.assertIn('JSSE', rule.get('reason', ''))
 
     def test_unpublished_xdocreport_and_jdk8_snmp_db_are_explicitly_unsupported(self):
         policy_path = Path(__file__).parents[1] / 'config/dependencies/alignment-policy.json'
