@@ -16,7 +16,9 @@ package io.ddd4j.sample.javalin.satoken.goods.web;
 
 import io.ddd4j.sample.javalin.satoken.TestSupport;
 import io.javalin.Javalin;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -35,33 +37,38 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @org.junit.jupiter.api.parallel.Execution(org.junit.jupiter.api.parallel.ExecutionMode.SAME_THREAD)
 class GoodsResourceTest {
 
     /** \u7528\u4e8e\u6784\u9020\u672c\u7ec4\u7528\u4f8b\u8bf7\u6c42\u5730\u5740\u6216\u6807\u8bc6\u7684\u516c\u5171\u524d\u7f00\u3002 */
     private static final String PREFIX = "/api/goods";
 
-    /** \u7531\u5f53\u524d\u6d4b\u8bd5\u542f\u52a8\u548c\u5173\u95ed\u7684\u5e94\u7528\u5b9e\u4f8b\u3002 */
-    private static Javalin app;
-    /** \u7528\u4e8e\u53d1\u9001 HTTP \u8bf7\u6c42\u7684\u5ba2\u6237\u7aef\u3002 */
-    private static HttpClient httpClient;
-    /** \u5f53\u524d\u670d\u52a1\u7684 HTTP \u57fa\u7840\u5730\u5740\u3002 */
-    private static String baseUrl;
+    private Javalin app;
+    private HttpClient httpClient;
+    private String baseUrl;
 
-    /** \u6d4b\u8bd5\u6267\u884c\u524d\u6267\u884c <code>TestSupport.start()</code>\u3001<code>app.port()</code>\u3001<code>HttpClient.newBuilder()</code>\u3001<code>Duration.ofSeconds()</code> \u5b8c\u6210\u8d44\u6e90\u51c6\u5907\u3002 */
-    @BeforeAll
-    static void startApp() {
+    /** 每个用例创建独立的仓储、认证状态和客户端，连接本次启动的 HTTP/1.1 端口。 */
+    @BeforeEach
+    void startApp() {
         app = TestSupport.start();
-        baseUrl = "http://localhost:" + app.port();
-        httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+        baseUrl = "http://127.0.0.1:" + app.port();
+        httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(5))
+                .build();
     }
 
-    /** \u6d4b\u8bd5\u7ed3\u675f\u540e\u6267\u884c <code>app.stop()</code> \u5b8c\u6210\u8d44\u6e90\u56de\u6536\u6216\u72b6\u6001\u6062\u590d\u3002 */
-    @AfterAll
-    static void stopApp() {
-        if (Objects.nonNull(app)) {
-            app.stop();
+    /** 先回收客户端连接，再释放对应的 Jetty 端口。 */
+    @AfterEach
+    void stopApp() {
+        try {
+            if (Objects.nonNull(httpClient)) {
+                httpClient.close();
+            }
+        } finally {
+            if (Objects.nonNull(app)) {
+                app.stop();
+            }
         }
     }
 
@@ -85,18 +92,6 @@ class GoodsResourceTest {
             end++;
         }
         return body.substring(start, end);
-    }
-
-    /**
-     * 每个测试前重启 Javalin 并清空 sa-token 全局状态，避免上一测试遗留的 token/session 干扰。
-     */
-    @BeforeEach
-    void resetServerState() {
-        app.stop();
-        app = TestSupport.start();
-        baseUrl = "http://localhost:" + app.port();
-        // 新服务器实例使用独立连接池，不跨重启复用旧 HTTP 连接。
-        httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     }
 
     /**

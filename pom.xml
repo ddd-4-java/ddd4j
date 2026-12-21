@@ -71,7 +71,7 @@
         <spring-ldap.version>3.2.12</spring-ldap.version>
         <spring-restdocs.version>3.0.3</spring-restdocs.version>
         <spring-retry.version>2.0.11</spring-retry.version>
-        <spring-security.version>6.4.13</spring-security.version>
+        <spring-security.version>6.5.11</spring-security.version>
         <spring-session.version>3.4.3</spring-session.version>
         <spring-ws.version>4.0.13</spring-ws.version>
     </properties>

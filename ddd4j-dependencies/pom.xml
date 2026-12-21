@@ -432,7 +432,7 @@
         <kotlin-coroutines.version>1.10.2</kotlin-coroutines.version>
         <kotlin-serialization.version>1.9.0</kotlin-serialization.version>
         <kotlin-stdlib.version>${kotlin.version}</kotlin-stdlib.version>
-        <kotlin.version>2.2.21</kotlin.version>
+        <kotlin.version>2.4.21</kotlin.version>
         <kubernetes-client.version>6.13.3</kubernetes-client.version>
         <kurrentdb-client.version>1.2.0</kurrentdb-client.version>
         <kylin-jdbc.version>5.0.3</kylin-jdbc.version>
