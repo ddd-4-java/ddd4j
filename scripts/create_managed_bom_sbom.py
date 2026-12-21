@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a CycloneDX inventory of every directly managed BOM release."""
+"""Create a CycloneDX inventory of direct and effective managed releases."""
 
 import argparse
 import json
@@ -9,9 +9,15 @@ from urllib.parse import quote
 from check_weekly_dependency_versions import managed_dependencies
 
 
-def create_sbom(pom: Path, line: str) -> dict:
+def create_sbom(pom: Path, line: str, effective: Path = None) -> dict:
+    rows = managed_dependencies(pom)
+    if effective is not None:
+        imported = managed_dependencies(effective)
+        if not imported:
+            raise ValueError("Maven effective dependency management is empty")
+        rows.extend(imported)
     components = {}
-    for row in managed_dependencies(pom):
+    for row in rows:
         group, artifact = row["coordinate"].split(":", 1)
         version = row["current"]
         identity = (group, artifact, version)

@@ -33,9 +33,9 @@
     {
       "path": ".github/workflows/deploy.yml",
       "sha256ByJdk": {
-        "8": "dd7b7a2b8246e36ddbde222073354796be75ef60098367e43d885b2bc3e23eb2",
-        "17": "14200bd2e2005a873e7eeb9126f9ecfa1d3169602f84ebb1547161cd0cd24bae",
-        "21": "689c4a9bbcac2f3460d164cc46f606eaf0ea36a04b8f88ae839d144cbdba6dd7"
+        "8": "b3f83056013df01114b4845f4126158514144c30dea05a5bbfa632da9a3c7c8d",
+        "17": "87b8657dd1215cc3e422a85d65c7666adcb75d5c1b96b5b4d59828a7414f2ce5",
+        "21": "8af086846f4aa0717b79c598d3ba90eb907e53f6c9b5b9ff17e4b812099532cf"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线已核对；文件 SHA-256 锁定，workflow lint 和实际 CI 独立验收"
     },
@@ -51,9 +51,9 @@
     {
       "path": ".github/workflows/verify.yml",
       "sha256ByJdk": {
-        "8": "1971021e15537cfdc6942bd3c83a991e0d9b6690727855d8928b05c04997634d",
-        "17": "e7de4df48ff401e99f22a7f0fa10e1bb08705f801e5b622f30103b86fd2d14fd",
-        "21": "236110358a67f18593d459cb3c12efdcfd61dc19dad2979eb60de8fc3b9754f9"
+        "8": "e2d0125aa0ada6e60b85d1ba6999c61e8ec7c7ee469100a32b67c430f14f4de5",
+        "17": "9ebdce0acdec5aba0a7fc4e6fe5ef914f6defb273500034b90ac3f414e9f3430",
+        "21": "b53280ff167b71c88a863449342aa1fccc1f6999a36e8b54133a45c0a2de30ef"
       },
       "evidence": "逐线 JDK 与 Easy4J 坐标由门禁独立验证。当前工作流保留覆盖率、许可证和 CVE 检查，同时执行各线商品交易与框架契约回归。"
     }
@@ -289,9 +289,9 @@
     {
       "path": "config/dependencies/alignment-policy.json",
       "sha256ByJdk": {
-        "8": "ce99badf579ae82a0a42bba7e08c7dc061ed1bd849f06f00ac979812452b0ea6",
-        "17": "e383a0adfd5c936af553151d37153576a7184bfd395dec2d3dca378b25dbb4e9",
-        "21": "74c2295c540ce7b883bc0fbb8d7e941c2c5ef8d3638c40f518e2f4bd16f212b8"
+        "8": "b6fd88a698e5c883ddd89cb5a6e5f0175a708f173a03c79c6642f9cf70ff0200",
+        "17": "de51e14c9110c24620beeeb8daeecc203d068518fa8088707069124646940980",
+        "21": "d47db51818ddfedbd8058d72301c538e8993bdeca196420d4537730f48573c4c"
       },
       "evidence": "Java 8 保留 Derby 10.14.2.0 的历史管理项。Java 17 继续执行 Derby 退出策略。本轮三个有效 POM 的严格审计覆盖 4605 条构件记录，仍有一项 Java 17 Easy4J 快照未取得发布构件。"
     },
@@ -2333,7 +2333,7 @@
       "testSha256ByJdk": {
         "8": "b793a63c3e0ea62c5cc147f661e45e66209f5647ffdf2d9754fb629b7e1e780f",
         "17": "2353d939c3665893bedd925ff4dde05ca0e320d93e8ee906f7374090438a9539",
-        "21": "3ca5ca55189184eb8da94686bad10a20db7a860191cbcc8fc7a3710e9da2affe"
+        "21": "96d0786be34229de4f6cf76c48ca27c3d0578339d2c46ed141f24c4ae49db1e4"
       },
       "reason": "Spring 5 WebFlux 以 setRawStatusCode 表示未枚举状态，Spring 6/7 用 HttpStatusCode.valueOf。三线用各自原生响应 API 断言实际 599 状态及对应响应体，并复验既有标准错误状态。 现用原生异常处理链和 OTel SDK 捕获同一请求的状态属性。"
     },
@@ -3633,7 +3633,7 @@
       "testSha256ByJdk": {
         "8": "13ad159ec295b0f824d80e940d438326d36dc4eb12b28f4a408f3fa9c13b4b37",
         "17": "68d4843cb831af933e3bdf3a09b3c29c49186f8785dc2d2120415d7871cd3e36",
-        "21": "89ca22ea2da73e40a4e1465cab85f2c75ed2067299c3eedab3cce3f4b6737042"
+        "21": "01677d2ed71244f75d2c2ea59683eef3b0dba5f01003cbc281ee008f89b2fe64"
       }
     },
     {
@@ -9029,7 +9029,7 @@
       "sourceSha256": [
         "132c7bcc1adc38a4a9141d8bba476b7c3cb6a66dcdd4ea5041314eef1f8e88c5",
         "9732bcc735db72f358ef2bbefc31b6fab1963d91047fc6db50c61cb17fd03d8b",
-        "c688817cede2f4be9992c488bde89bd910154c28ad59c8171c0778086ae98492"
+        "d15463ede1bc5e0f5a6e8cebda358a5e70183b5a59c3ae9c58998623e3dbf19d"
       ],
       "productionSha256": [
         "b66306fa7ea15205209033bff47ab17a0c13ba092e84f7dda91f0b61bf40b0f0",
@@ -9048,7 +9048,7 @@
       "sourceSha256": [
         "097cfdbe65c1d920c772438040e3a79b2b6ab21a4131d9a4f3adc1a542850949",
         "097cfdbe65c1d920c772438040e3a79b2b6ab21a4131d9a4f3adc1a542850949",
-        "c0cdfa45a2340c46a6381f8918674f471d20908fa4bf5ff46f04c2a10caadd50"
+        "d1942e1b978c7183a1466220cc956bbb4debaf7d315706ed53876203a193cb3b"
       ],
       "productionSha256": [
         "5bae27cb164eb741c4ad1b4e26e9d27724217ae010383815077ec062d38eb0ee",

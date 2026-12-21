@@ -394,6 +394,23 @@ API 以各线 POM 和 `.mvn/` 为准。其他运行时按各自平台 BOM 核对
   字节码基线，不能用聚合构建成功代替。
 - CVE 报告说明坐标、版本、上游来源、修复版本和命中范围，区分实际依赖、管理目录及重复命中。企业制品不可用或修复跨越兼容基线时记录阻塞并继续其他可修复项；不删元数据、不擅加豁免、不降低阈值。坐标迁移、依赖退出和自行回补须明确其影响。
 
+### 6.1 依赖安全验收（强制）
+
+先确定编译线，再决定能否升级。用项目的 Maven Wrapper 和该线 JDK 生成两份清单。第一份覆盖实际类路径，包括样例、测试、provided 和独立消费工程。第二份合并公开 BOM 的直接声明与 Maven 展开 import 后的有效版本。范围内按 Maven 坐标和版本核对覆盖率。两份清单分别判定，同一公告跨范围出现时须同时保留来源。
+
+| 维护线 | 选型边界 | 合并和发布条件 |
+|---|---|---|
+| `feature/3.0.x` | JDK 21、Spring 7、Jakarta。优先维护中的稳定版本，必要时迁移旧坐标。 | 两份报告各自零已知漏洞。低危、未知和未提供修复版本的条目也阻断，不能借用旧线登记。 |
+| `feature/2.0.x` | JDK 17、Spring 6、Jakarta。保持 ORM、Servlet 和各宿主的兼容范围。 | 能公开修复的全部修复。CVSS ≥ 7 仍阻断，较低风险也须按版本与范围逐条复核。 |
+| `feature/1.0.x` | JDK 8、Spring 5.3、javax。校验基础字节码、日志绑定与容器 SPI。 | 与 2.0.x 相同。只在对应宿主内保留必要的旧族，禁止把旧版本扩散给其他宿主。 |
+
+1. 从报告回查传递路径及管理来源。先使用同族修复版，再考虑调整 BOM 优先级。对旧路径做定点排除并声明实际替代依赖。在 `ddd4j-dependencies` 统一版本，核实有效 POM 与消费侧解析树；不能只改属性值。
+2. 不再托管的旧 API 需要下游迁移。Commons Lang 2、Configuration 1、HttpClient 3 分别迁到 Lang 3、Configuration 2、HttpClient 5。旧 Commons SSL 改用 JSSE 与 HttpCore 5。Bouncy Castle 的 `jdk15on` 改用 `jdk18on`。Shiro 3 使用标准 Jakarta 制品，原 Hazelcast 缓存通过 JCache 接入。替代坐标由[对齐策略](config/dependencies/alignment-policy.json)逐项验证，不能假定 API 二进制兼容。
+3. 兼容线确实无修复时，在[逐项复查清单](config/dependencies/legacy-cve-review.tsv)记录分支、坐标、版本、公告、作用范围、风险级别、上游候选、阻碍和复查条件。范围从 managed 扩展到 reactor 需要重新核对。登记不改变原始报告或分数，达到门槛仍然失败。修复后同步移除相应记录。
+4. 安装本线产物后，设置 `DDD4J_ENABLE_CVE_SCAN=true` 和实际的 `DDD4J_BRANCH`，运行 [scan-cve.sh](scripts/scan-cve.sh)。核对 `trivy.json` 与 `managed-bom-trivy.json`。PR 以目标线为准，发布前核对检出版本。扫描失败、缺包、无效报告、未复核的新条目都阻断。禁止屏蔽未修复项、改分、删测试、跳过范围或把旧报告当作本次通过证明。
+
+每次说明本次解析的版本、报告覆盖数、遗留原因及剩余门禁。[验收规格](docs/superpowers/specs/2026-12-21-dependency-acceptance.md)与[扫描实现](scripts/dependencies/scan_vulnerabilities.py)共同说明复核步骤。
+
 遇到 BOM 覆盖，先确定依赖家族和受影响的消费模块。Micrometer 指标与 Tracing 分别使用 `micrometer.version` 和
 `micrometer-tracing.version`。Netty 默认 4.2 线使用 `netty.version`，仍需 4.1 的消费路径使用 `netty-4_1.version`
 。优先在引入异常传递依赖的地方排除该坐标，再显式声明由中央目录管理的依赖。验收落在该模块实际解析的家族版本和 JDK

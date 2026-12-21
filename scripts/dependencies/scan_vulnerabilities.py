@@ -2,12 +2,15 @@
 """Scan resolved reactor dependencies and every managed BOM release without an NVD key."""
 
 import argparse
+import csv
 import json
 import os
+import re
 import subprocess
 import shutil
 from pathlib import Path
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -26,11 +29,69 @@ def vulnerability_score(row):
     return {'CRITICAL': 9.0, 'HIGH': 7.0, 'MEDIUM': 4.0, 'LOW': 0.1}.get(row.get('Severity'), 10.0)
 
 
+def release_policy(branch, threshold, revision):
+    """按项目版本选线，PR 目标和维护线不能与实际构建版本矛盾。"""
+    if not 0 <= threshold <= 10:
+        raise ValueError('Invalid CVSS threshold')
+    target = branch.removeprefix('refs/heads/').removeprefix('feature/')
+    match = re.match(r'^([123])\.0\.(?:x|[0-9]+)(?:[.\-]|$)', revision)
+    if not match:
+        raise ValueError('Cannot identify DDD4J release line from revision')
+    line = match[1] + '.0.x'
+    if target in ('1.0.x', '2.0.x', '3.0.x') and line != target:
+        raise ValueError(f'Branch {branch} disagrees with revision {revision}')
+    return line, min(threshold, 0 if line == '3.0.x' else 7)
+
+
 def count_findings(report, threshold):
-    data = json.loads(report.read_text(encoding='utf-8'))
-    return sum(vulnerability_score(vulnerability) >= threshold
-               for result in data['Results']
-               for vulnerability in result.get('Vulnerabilities') or [])
+    results = json.loads(report.read_text(encoding='utf-8')).get('Results')
+    if not isinstance(results, list) or not results:
+        raise ValueError('Missing Trivy results')
+    count = 0
+    for result in results:
+        rows = result.get('Vulnerabilities', [])
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise ValueError('Malformed Trivy findings')
+        count += sum(threshold == 0 or vulnerability_score(row) >= threshold for row in rows)
+    return count
+
+
+def review_legacy_findings(path, line, reports):
+    """遗留清单只能记录兼容性限制，不能豁免任何超过阈值的告警。"""
+    known = set()
+    if path.is_file():
+        with path.open(encoding='utf-8') as source:
+            for row in csv.DictReader(source, delimiter='\t'):
+                if row['line'] != line:
+                    continue
+                if not row['reason'].strip() or not row['review'].strip():
+                    raise ValueError('Missing compatibility rationale')
+                for scope in row['scope'].split(','):
+                    known.add((scope, row['coordinate'], row['version'], row['advisory']))
+    missing = set()
+    for scope, report in reports:
+        for result in json.loads(report.read_text(encoding='utf-8'))['Results']:
+            for row in result.get('Vulnerabilities', []):
+                key = (scope, row['PkgName'], row['InstalledVersion'], row['VulnerabilityID'])
+                if key not in known:
+                    missing.add(key)
+    for key in sorted(missing):
+        print('Unreviewed dependency finding:', *key)
+    return len(missing)
+
+
+def effective_model(root, output):
+    """解析发布 BOM 的 import，保留原始声明，禁止回退到仅扫描直接依赖。"""
+    model = output / 'effective-dependencies.xml'
+    model.unlink(missing_ok=True)
+    env = os.environ.copy()
+    if env.get('BUILD_JAVA_HOME'):
+        env['JAVA_HOME'] = env['BUILD_JAVA_HOME']
+        env['PATH'] = str(Path(env['JAVA_HOME']) / 'bin') + os.pathsep + env.get('PATH', '')
+    subprocess.run(['bash', './mvnw', '-B', '-ntp', '-N', '-f', 'ddd4j-dependencies/pom.xml',
+                    'help:effective-pom', '-Doutput=' + str(model.resolve())],
+                   cwd=root, env=env, check=True)
+    return model
 
 
 def reactor_sbom(root, output):
@@ -133,34 +194,55 @@ def prepare_jdk17_inventories(root, output):
         if data.get('bomFormat') != 'CycloneDX' or not data.get('components'):
             raise ValueError('Empty JDK 17 dependency inventory: ' + name)
         target = output / source.name
-        shutil.copyfile(source, target)
+        if name == 'managed':
+            # 有效模型已经展开 import。补回原始声明，包含导入的 BOM 自身。
+            direct = create_sbom(root / 'ddd4j-dependencies/pom.xml', '2.0.x')
+            keys = {(c['group'], c['name'], c['version']) for c in data['components']}
+            data['components'].extend(c for c in direct['components']
+                                      if (c['group'], c['name'], c['version']) not in keys)
+            target.write_text(json.dumps(data), encoding='utf-8')
+        else:
+            shutil.copyfile(source, target)
         targets.append(target)
     return tuple(targets)
 
 
 def scan(root, output, line, threshold):
     output.mkdir(parents=True, exist_ok=True)
-    if line.removeprefix('feature/') == '2.0.x':
+    line = line.removeprefix('feature/')
+    threshold = min(threshold, 0 if line == '3.0.x' else 7)
+    if line == '2.0.x':
         manifest, reactor_manifest = prepare_jdk17_inventories(root, output)
     else:
         manifest = output / 'managed-bom.cdx.json'
-        manifest.write_text(json.dumps(create_sbom(root / 'ddd4j-dependencies/pom.xml', line)), encoding='utf-8')
+        with tempfile.TemporaryDirectory(dir=output) as directory:
+            model = effective_model(root, Path(directory))
+            inventory = create_sbom(root / 'ddd4j-dependencies/pom.xml', line, model)
+        manifest.write_text(json.dumps(inventory), encoding='utf-8')
         reactor_manifest = reactor_sbom(root, output)
     reactor_report = output / 'trivy.json'
     bom_report = output / 'managed-bom-trivy.json'
-    commands = (
-        ['trivy', 'sbom', '--scanners', 'vuln', '--format', 'json', '--exit-code', '0',
-         '--output', str(reactor_report), str(reactor_manifest)],
-        ['trivy', 'sbom', '--scanners', 'vuln', '--format', 'json', '--exit-code', '0',
-         '--output', str(bom_report), str(manifest)],
-    )
-    for command in commands:
-        subprocess.run(command, check=True)
+    for report, inventory in ((reactor_report, reactor_manifest), (bom_report, manifest)):
+        report.unlink(missing_ok=True)
+        subprocess.run(['trivy', 'sbom', '--scanners', 'vuln', '--format', 'json', '--exit-code', '0',
+                        '--ignorefile', os.devnull, '--ignore-unfixed=false',
+                        '--severity', 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL',
+                        '--output', str(report), str(inventory)], check=True)
     verify_report(reactor_report, reactor_manifest)
     verify_report(bom_report, manifest)
-    findings = count_findings(reactor_report, threshold) + count_findings(bom_report, threshold)
+    findings = 0
+    reports = (('reactor', reactor_report), ('managed', bom_report))
+    for scope, report in reports:
+        total = count_findings(report, 0)
+        blocked = count_findings(report, threshold)
+        print(f'{line} {scope} findings={total} blocking={blocked}')
+        findings += blocked
     print(f'Trivy findings at CVSS {threshold} or higher: {findings}')
-    return int(findings > 0)
+    unreviewed = 0
+    if line in ('1.0.x', '2.0.x'):
+        path = root / 'config/dependencies/legacy-cve-review.tsv'
+        unreviewed = review_legacy_findings(path, line, reports)
+    return int(findings > 0 or unreviewed > 0)
 
 
 def main():
@@ -171,7 +253,10 @@ def main():
     parser.add_argument('--threshold', required=True, type=float)
     args = parser.parse_args()
     try:
-        return scan(args.root.resolve(), args.output.resolve(), args.line, args.threshold)
+        pom = ET.parse(args.root / 'pom.xml').getroot()
+        revision = pom.findtext('./{*}properties/{*}revision') or pom.findtext('{*}version') or ''
+        line, threshold = release_policy(args.line, args.threshold, revision)
+        return scan(args.root.resolve(), args.output.resolve(), line, threshold)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         print(f'Vulnerability scan failed: {error}', file=sys.stderr)
         return 1

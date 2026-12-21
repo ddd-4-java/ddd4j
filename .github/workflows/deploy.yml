@@ -120,6 +120,23 @@ jobs:
       - name: Install reactor artifacts
         run: ./mvnw -U -Denforcer.skip=true -B -DskipTests install
 
+      - name: Install Trivy for the pre-deploy gate
+        uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
+        with:
+          version: v0.76.0
+      - name: Enforce both dependency inventories before publication
+        env:
+          DDD4J_ENABLE_CVE_SCAN: 'true'
+          DDD4J_BRANCH: ${{ steps.ref.outputs.ref }}
+        run: ./scripts/scan-cve.sh
+      - name: Archive pre-deploy dependency evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pre-deploy-dependencies
+          path: target/release-quality/cve
+          if-no-files-found: error
+
       - name: Deploy to Aliyun
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
