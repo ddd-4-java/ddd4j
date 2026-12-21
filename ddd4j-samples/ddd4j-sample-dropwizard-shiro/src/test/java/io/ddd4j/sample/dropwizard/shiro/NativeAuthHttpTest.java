@@ -232,9 +232,13 @@ class NativeAuthHttpTest {
             assertEquals(401, request("POST", "/auth/login", null, "{\"username\":\"alice\",\"password\":\"bad\"}", "bad-login").statusCode());
             assertEquals(401, request("POST", "/auth/login", null, "{\"password\":\"sample-password\"}", "missing-user").statusCode(), "login without username");
             assertEquals(401, request("POST", "/auth/login", null, "{\"username\":\"alice\"}", "missing-password").statusCode(), "login without password");
-            assertEquals(401, request("POST", ORDERS + "anonymous", null, "{}", "anonymous").statusCode());
+            // 认证或授权提前拒绝带正文的请求时，服务端可能在响应后关闭连接。
+            // 隔离这两个请求，后续登录仍只发送一次，不重试 POST。
+            assertEquals(401, requestOnFreshConnection("POST", ORDERS + "anonymous",
+                    Map.of(), "{}", "anonymous").statusCode());
             String reader = login("reader");
-            var denied = request("POST", ORDERS + "denied", reader, ORDER, "denied");
+            HttpResponse<String> denied = requestOnFreshConnection("POST", ORDERS + "denied",
+                    Map.of("Authorization", "Bearer " + reader), ORDER, "denied");
             assertEquals(403, denied.statusCode(), denied.body());
             assertEquals(404, catalog.order(TENANT, "denied").getStatus(), "deny before persistence");
             String token = login("alice");

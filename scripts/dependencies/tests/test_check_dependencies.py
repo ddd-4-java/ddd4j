@@ -110,7 +110,7 @@ class PipelineTests(unittest.TestCase):
                 code = 0
                 if checker.CHECK in command:
                     scans.append(command)
-                    directory = pathlib.Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-DoutputDirectory=')))
+                    directory = pathlib.Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-Dodc.outputDirectory=')))
                     directory.mkdir(parents=True, exist_ok=True)
                     if not missing_reports:
                         (directory / 'dependency-check-report.html').write_text('<html></html>')

@@ -19,6 +19,18 @@
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-dependencies</artifactId>
+                <version>${vertx.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
@@ -26,12 +38,7 @@
             <version>${revision}</version>
         </dependency>
         <!-- For DDD4j -->
-        <!-- Vert.x Core（事件循环/上下文/worker 线程模型；坐标实证注记：
-             ddd4j-dependencies:9997 的 io.vertx:vertx-stack-depchain 条目是
-             dependencyManagement 的 <scope>compile</scope> 版本管理项（非
-             <scope>import</scope> 的 BOM 导入）——不向本链传播 vertx-core 的
-             版本管理，故此处显式声明 ${vertx.version}=5.1.5（Vert.x 5 线：
-             Vertx 接口化 + Future 结果型）。） -->
+        <!-- 独立适配器使用 Vert.x 5 事件循环和 Future 接口。 -->
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-core</artifactId>
@@ -39,8 +46,7 @@
         </dependency>
 
         <!-- ======== Test ======== -->
-        <!-- Vert.x JUnit 5 集成（VertxTestContext 异步桥；与 vertx-core 同线
-             5.1.5，显式声明原因同上——本地 .m2 仅有 4.5.x 旧版，5.1.5 实证可解析） -->
+        <!-- 测试桥和运行时共用 Vert.x 5 BOM。 -->
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-junit5</artifactId>

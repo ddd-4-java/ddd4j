@@ -24,7 +24,6 @@
         <quarkus-agroal.version>3.2.1</quarkus-agroal.version>
         <quarkus-failsafe-plugin.version>3.2.5</quarkus-failsafe-plugin.version>
         <quarkus-surefire-plugin.version>3.2.5</quarkus-surefire-plugin.version>
-        <vertx-compat4.version>4.5.35</vertx-compat4.version>
         <helidon-jersey.version>3.0.18</helidon-jersey.version>
         <helidon-jakarta-ws-rs.version>3.0.0</helidon-jakarta-ws-rs.version>
         <helidon-jakarta-interceptor.version>2.0.0</helidon-jakarta-interceptor.version>

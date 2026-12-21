@@ -13,7 +13,14 @@ if [[ -z "${NVD_API_KEY:-}" ]]; then
 fi
 rm -rf "${CVE_DIR}" && mkdir -p "${CVE_DIR}"
 ./mvnw -B -ntp -DskipTests org.owasp:dependency-check-maven:12.2.2:aggregate \
-  -Dformat=ALL -DoutputDirectory="${CVE_DIR}" \
-  -DfailBuildOnCVSS=7
-find "${CVE_DIR}" -maxdepth 1 -type f -name 'dependency-check-report.*' -size +0c -print -quit | grep -q .
+  -Dformat=ALL -Dodc.outputDirectory="${CVE_DIR}" \
+  -DfailBuildOnCVSS=7 -DfailOnError=true -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
+python3 -B - "$CVE_DIR/dependency-check-report.json" <<'PYTHON'
+from pathlib import Path
+import sys
+
+from scripts.dependencies.check_dependencies import validate_scan_report
+
+validate_scan_report(Path(sys.argv[1]))
+PYTHON
 echo "[PASS] CVE reports generated in ${CVE_DIR}; CVSS 7.0 or higher blocks the build."

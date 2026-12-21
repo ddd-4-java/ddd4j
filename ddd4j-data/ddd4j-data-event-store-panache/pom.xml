@@ -19,6 +19,13 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-dependencies</artifactId>
+                <version>${vertx-compat4.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- 保持本 Quarkus 模块的 ORM/JPA 运行时整链由 Quarkus 3.38.2 BOM 管理。 -->
             <dependency>
                 <groupId>io.quarkus.platform</groupId>

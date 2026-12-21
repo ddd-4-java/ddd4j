@@ -135,7 +135,7 @@ def scan_command(policy, output):
     """扫描所有解析依赖；升级排除规则不得成为漏洞抑制规则。"""
     return [CHECK, '-DfailBuildOnCVSS=' + str(policy['cvss_threshold']), '-DfailOnError=true',
             '-DskipTestScope=false', '-DskipProvidedScope=false', '-DossindexAnalyzerEnabled=false',
-            '-Ddependency-check.skip=false', '-Dformats=HTML,JSON', '-DoutputDirectory=' + str(output),
+            '-Ddependency-check.skip=false', '-Dformats=HTML,JSON', '-Dodc.outputDirectory=' + str(output),
             '-DnvdApiKeyEnvironmentVariable=NVD_API_KEY', '-DdataDirectory=' + str(Path.home() / '.cache/dependency-check')]
 
 

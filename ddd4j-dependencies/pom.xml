@@ -48,7 +48,7 @@
         <apiguardian-api.version>1.1.2</apiguardian-api.version>
         <appium.version>10.1.1</appium.version>
         <archunit.version>1.4.2</archunit.version>
-        <artemis.version>2.44.0</artemis.version>
+        <artemis.version>2.57.0</artemis.version>
         <asm.version>9.10.1</asm.version>
         <asmsupport.version>0.4.3</asmsupport.version>
         <aspectj.version>1.9.25.1</aspectj.version>
@@ -310,7 +310,7 @@
         <hazelcast.version>5.6.0</hazelcast.version>
         <hbase.version>3.0.0-beta-1</hbase.version>
         <hdrhistogram.version>2.2.2</hdrhistogram.version>
-        <helidon-bom.version>3.2.18</helidon-bom.version>
+        <helidon-bom.version>3.2.24</helidon-bom.version>
         <hibernate4-sqlite-dialect.version>0.1.2</hibernate4-sqlite-dialect.version>
         <hibernate-validator.version>8.0.4.Final</hibernate-validator.version>
         <hibernate.version>6.6.40.Final</hibernate.version>
@@ -392,7 +392,7 @@
         <jetcache.version>2.8.0.RC</jetcache.version>
         <jetty-reactive-httpclient.version>4.1.4</jetty-reactive-httpclient.version>
         <jetty-websocket.version>${jetty.version}</jetty-websocket.version>
-        <jetty.version>12.1.8</jetty.version>
+        <jetty.version>12.1.16</jetty.version>
         <jgit.version>7.1.0.202411261347-r</jgit.version>
         <jgoodies.version>2.7.0</jgoodies.version>
         <jgroups.version>5.5.6.Final</jgroups.version>
@@ -431,7 +431,7 @@
         <knife4j.version>4.5.0</knife4j.version>
         <kotlin-coroutines.version>1.10.2</kotlin-coroutines.version>
         <kotlin-serialization.version>1.9.0</kotlin-serialization.version>
-        <kotlin-stdlib.version>2.0.21</kotlin-stdlib.version>
+        <kotlin-stdlib.version>${kotlin.version}</kotlin-stdlib.version>
         <kotlin.version>2.2.21</kotlin.version>
         <kubernetes-client.version>6.13.3</kubernetes-client.version>
         <kurrentdb-client.version>1.2.0</kurrentdb-client.version>
@@ -444,7 +444,7 @@
         <liquibase.version>4.33.0</liquibase.version>
         <liteflow.version>2.16.0</liteflow.version>
         <lock4j.version>2.2.7</lock4j.version>
-        <log4j2.version>2.24.3</log4j2.version>
+        <log4j2.version>2.26.1</log4j2.version>
         <logback.version>1.5.36</logback.version>
         <lz4-java.version>1.8.1</lz4-java.version>
         <management-core.version>2.1.30.4.43</management-core.version>
@@ -525,7 +525,7 @@
         <neo4j-java-driver.version>5.28.10</neo4j-java-driver.version>
         <netty-socketio.version>2.0.14</netty-socketio.version>
         <netty-tcnative.version>2.0.79.Final</netty-tcnative.version>
-        <netty.version>4.2.15.Final</netty.version>
+        <netty.version>4.2.22.Final</netty.version>
         <nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
         <objenesis.version>3.5</objenesis.version>
         <okhttp.version>4.12.0</okhttp.version>
@@ -565,6 +565,7 @@
         <pi4j.version>4.0.2</pi4j.version>
         <picocli.version>4.7.7</picocli.version>
         <pinyin4j.version>2.5.1</pinyin4j.version>
+        <plexus-utils.version>3.7.0</plexus-utils.version>
         <png-encoder.version>1.5</png-encoder.version>
         <poi.version>5.5.1</poi.version>
         <pooled-jms.version>3.1.8</pooled-jms.version>
@@ -713,7 +714,8 @@
         <UserAgentUtils.version>1.21</UserAgentUtils.version>
         <vault-java-driver.version>6.2.2</vault-java-driver.version>
         <velocity.version>2.4.1</velocity.version>
-        <vertx.version>5.1.5</vertx.version>
+        <vertx-compat4.version>4.5.38</vertx-compat4.version>
+        <vertx.version>5.1.10</vertx.version>
         <webcollector.version>2.74-alpha</webcollector.version>
         <webjars-locator-core.version>0.59</webjars-locator-core.version>
         <webjars-locator-lite.version>1.1.2</webjars-locator-lite.version>
@@ -753,6 +755,46 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 先导入直接使用的基础库 BOM，防止第三方平台重新选择旧版传递依赖。 -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Quarkus 使用 Vert.x 4，独立 CQRS 适配器显式选择 Vert.x 5。 -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-dependencies</artifactId>
+                <version>${vertx-compat4.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.codehaus.plexus</groupId>
+                <artifactId>plexus-utils</artifactId>
+                <version>${plexus-utils.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-remoting</artifactId>
+                <version>${rocketmq-client.version}</version>
+            </dependency>
             <dependency>
                 <groupId>global.namespace.truelicense</groupId>
                 <artifactId>truelicense-v1</artifactId>
@@ -1600,27 +1642,11 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Source: https://mvnrepository.com/artifact/io.netty/netty-bom -->
-            <dependency>
-                <groupId>io.netty</groupId>
-                <artifactId>netty-bom</artifactId>
-                <version>${netty.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
             <!-- Source: https://mvnrepository.com/artifact/com.oracle.database.jdbc/ojdbc-bom -->
             <dependency>
                 <groupId>com.oracle.database.jdbc</groupId>
                 <artifactId>ojdbc-bom</artifactId>
                 <version>${oracle-database.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <!-- Source: https://mvnrepository.com/artifact/io.opentelemetry/opentelemetry-bom -->
-            <dependency>
-                <groupId>io.opentelemetry</groupId>
-                <artifactId>opentelemetry-bom</artifactId>
-                <version>${opentelemetry.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
