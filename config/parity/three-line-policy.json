@@ -5217,8 +5217,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "20ae7e6a62c01f89ad55d9c6ca8119aaef685dc7526641c08aee32d7e25e5ae1",
-        "17": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319",
-        "21": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319"
+        "17": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92",
+        "21": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 AuthConfiguration 由 NativeAuthHttpTest 验证。"
     },
@@ -5232,8 +5232,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "20ae7e6a62c01f89ad55d9c6ca8119aaef685dc7526641c08aee32d7e25e5ae1",
-        "17": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319",
-        "21": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319"
+        "17": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92",
+        "21": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 AuthenticationResource 由 NativeAuthHttpTest 验证。"
     },
@@ -5247,8 +5247,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "20ae7e6a62c01f89ad55d9c6ca8119aaef685dc7526641c08aee32d7e25e5ae1",
-        "17": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319",
-        "21": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319"
+        "17": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92",
+        "21": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 DropwizardSaTokenApplication 由 NativeAuthHttpTest 验证。"
     },
@@ -5262,8 +5262,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "20ae7e6a62c01f89ad55d9c6ca8119aaef685dc7526641c08aee32d7e25e5ae1",
-        "17": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319",
-        "21": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319"
+        "17": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92",
+        "21": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 NativeRequestFilter 由 NativeAuthHttpTest 验证。"
     },
@@ -5277,8 +5277,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/test/java/io/ddd4j/sample/dropwizard/satoken/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "20ae7e6a62c01f89ad55d9c6ca8119aaef685dc7526641c08aee32d7e25e5ae1",
-        "17": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319",
-        "21": "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319"
+        "17": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92",
+        "21": "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 CatalogTradeResource 由 NativeAuthHttpTest 验证。"
     },
@@ -5292,8 +5292,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "566812d667bac9192fe7a7ebc2ba699a64f0b323ef817647c4386752a06e815d",
-        "17": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944",
-        "21": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944"
+        "17": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7",
+        "21": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 AuthConfiguration 由 NativeAuthHttpTest 验证。"
     },
@@ -5307,8 +5307,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "566812d667bac9192fe7a7ebc2ba699a64f0b323ef817647c4386752a06e815d",
-        "17": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944",
-        "21": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944"
+        "17": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7",
+        "21": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 AuthenticationResource 由 NativeAuthHttpTest 验证。"
     },
@@ -5322,8 +5322,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "566812d667bac9192fe7a7ebc2ba699a64f0b323ef817647c4386752a06e815d",
-        "17": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944",
-        "21": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944"
+        "17": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7",
+        "21": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 DropwizardShiroApplication 由 NativeAuthHttpTest 验证。"
     },
@@ -5337,8 +5337,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "566812d667bac9192fe7a7ebc2ba699a64f0b323ef817647c4386752a06e815d",
-        "17": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944",
-        "21": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944"
+        "17": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7",
+        "21": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 NativeRequestFilter 由 NativeAuthHttpTest 验证。"
     },
@@ -5352,8 +5352,8 @@
       "evidence": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/test/java/io/ddd4j/sample/dropwizard/shiro/NativeAuthHttpTest.java",
       "testSha256ByJdk": {
         "8": "566812d667bac9192fe7a7ebc2ba699a64f0b323ef817647c4386752a06e815d",
-        "17": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944",
-        "21": "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944"
+        "17": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7",
+        "21": "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7"
       },
       "reason": "使用本线 Jersey、Dropwizard 生命周期和访问日志接口，保留真实 HTTP 和认证场景。 CatalogTradeResource 由 NativeAuthHttpTest 验证。"
     },
@@ -9523,8 +9523,8 @@
       "productionPath": "ddd4j-samples/ddd4j-sample-dropwizard-satoken/src/main/java/io/ddd4j/sample/dropwizard/satoken/AuthConfiguration.java",
       "sourceSha256": [
         "20ae7e6a62c01f89ad55d9c6ca8119aaef685dc7526641c08aee32d7e25e5ae1",
-        "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319",
-        "f642d12093ccc2d962a0ea9cbf11aeca00da0d18970bb748f6eec026976d3319"
+        "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92",
+        "57156e8f819df01b09c6150f5d4934e12980c9d558fe5254e983df0ebae84c92"
       ],
       "productionSha256": [
         "60e2fb81fe655841a2aa0b7b95a214379a2d161c01f5531881c1f37c78f12a67",
@@ -9570,8 +9570,8 @@
       "productionPath": "ddd4j-samples/ddd4j-sample-dropwizard-shiro/src/main/java/io/ddd4j/sample/dropwizard/shiro/AuthConfiguration.java",
       "sourceSha256": [
         "566812d667bac9192fe7a7ebc2ba699a64f0b323ef817647c4386752a06e815d",
-        "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944",
-        "b2c927996a0bcf23ab2ab20d65e0e59fac2acf2d96c1d2eb40a15219ce668944"
+        "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7",
+        "7d56af8d3f06d8d6bfca0c9fd8632e73d0b9bb6c398256ba67d62d4763ec27a7"
       ],
       "productionSha256": [
         "44f3f953b70458cea63b6c16ddbd7abf20ce1b4af2536eb337d54952c65569c9",
