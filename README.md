@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/ddd4j-logo-v2.png" alt="DDD4J" width="104">
+  <a href="https://github.com/ddd-4-java/ddd4j"><img src="assets/ddd4j-logo-v2.png" alt="DDD4J" width="104"></a>
 </p>
 
 <h1 align="center">DDD4J</h1>
@@ -9,85 +9,76 @@
 </p>
 
 <p align="center">
-  <a href="#versions"><img src="https://img.shields.io/badge/Java-8%20%7C%2017%20%7C%2021-ED8B00" alt="Java 8 / 17 / 21"></a>
+  <a href="#versions"><img src="https://img.shields.io/badge/Language-Java-ED8B00" alt="Java"></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/CQRS%20%26%20Events-1466CB" alt="CQRS &amp; Events"></a>
+  <a href="#build"><img src="https://img.shields.io/badge/Build-Maven-A63232" alt="Maven"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
 
 <p align="center">
   <a href="README.en.md">English</a> ·
-  <a href="#start">快速开始</a> ·
-  <a href="#maven">Maven</a> ·
+  <a href="#quickstart">快速开始</a> ·
+  <a href="#integration">接入项目</a> ·
   <a href="#samples">订单示例</a> ·
+  <a href="#architecture">架构</a> ·
+  <a href="#configuration">配置</a> ·
   <a href="#modules">模块</a> ·
-  <a href="#versions">版本</a> ·
+  <a href="#versions">版本选择</a> ·
+  <a href="#build">构建与测试</a> ·
   <a href="#docs">文档</a> ·
   <a href="#contributing">贡献</a>
 </p>
 
-**DDD4J** 让 Java 应用在不同框架中复用领域模型。例如，订单聚合计算应付金额，决定如何处理重复支付。换用 Spring、Javalin 或 Quarkus 时，可以保留这些规则，分别接入各自的 HTTP 入口、事务和仓储实现。
+**DDD4J** 让 Java 应用在不同框架中复用领域模型。订单聚合计算应付金额、判断能否取消订单，应用服务在事务中读取报价并保存订单。接入 [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot)、[Javalin](https://github.com/ddd-4-java/ddd4j-javalin) 或 [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) 时，框架负责装配仓储和 HTTP 入口，订单规则保持一致。
 
 <p align="center">
-  <img src="assets/ddd4j-layers.svg" width="100%" alt="应用服务在事务中下单，领域模型根据报价计算金额，运行时和持久化适配器连接框架与数据库。">
+  <img src="assets/ddd4j-layers.svg" width="100%" alt="应用服务协调下单事务，领域模型维护业务规则，适配器接入框架与数据库。">
 </p>
 
-**按 JDK 选择分支**　[JDK 8 · `feature/1.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) · [JDK 17 · `feature/2.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) · [JDK 21 · `feature/3.0.x`](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) · [兼容矩阵](#versions)
+第一次使用可以从[快速开始](#quickstart)入手。已有项目可直接[接入依赖](#integration)，或查看[订单示例](#samples)。
 
-已有 Java 项目可以直接[引入核心模块](#maven)。需要完整 Web 应用时，从 [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot)、[Javalin](https://github.com/ddd-4-java/ddd4j-javalin) 或 [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) 开始。
-
-<a id="start"></a>
+<a id="quickstart"></a>
 
 ## 快速开始 · 在 Java 中确认一笔支付
 
-顾客买了两本单价 1,250 分的书。支付成功后收银端超时，又发了一次相同的请求。下面用示例项目中的[订单聚合](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/model/TradeOrder.java)验证重试时订单的状态保持不变。整个过程在内存中运行，无需数据库、Web 容器或支付渠道。
-
-选择和分支匹配的 JDK，确保 Maven 能解析 Easy4J 快照。三条分支都可以在仓库根目录用 Bash 执行下面的命令，编译领域模块并生成类路径。
-
-```bash
-./mvnw -pl :ddd4j-sample-domain -am compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
-```
-
-使用 JDK 8 时，请展开[编译运行步骤](#jdk8)。
-
-**JDK 17 和 21 · 启动 JShell**
-
-```bash
-domain=ddd4j-samples/ddd4j-sample-domain/target
-jshell --class-path "$domain/classes:$(cat "$domain/classpath.txt")"
-```
-
-**下单并重试**　在 JShell 中粘贴以下代码。示例中的 `GoodsSkuOffer` 代表服务端查到的报价。金额以分计，客户端只指定商品和数量。
+顾客买了两本单价 1,250 分的书。收银端在支付确认后超时，又提交了一次相同的请求。用仓库里的订单聚合验证这次重试。整个过程都在内存里运行，无需数据库、Web 容器或支付渠道。
 
 ```java
-import io.ddd4j.sample.domain.goods.model.GoodsSkuOffer;
-import io.ddd4j.sample.domain.trade.model.TradeOrder;
-import io.ddd4j.sample.domain.trade.model.TradeOrderItem;
-import java.time.LocalDateTime;
-import java.util.List;
-
-GoodsSkuOffer offer = new GoodsSkuOffer(5L, "Book", "Paperback", 1250L);
-TradeOrderItem line = TradeOrderItem.fromOffer("shop-a", 1, offer, 2L);
-TradeOrder order = TradeOrder.place("shop-a", "T001", 7L, List.of(line));
-
-LocalDateTime now = LocalDateTime.now();
-TradeOrder paid = order.confirmPayment(2500L, now, "checkout-T001");
-TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5), "checkout-T001");
-
-System.out.println(order.getGrossAmountCent());
-System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
-System.out.println(retry == paid);
+TradeOrder paid = order.confirmPayment(2500L, now);
+TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5));
 ```
 
-<a id="jdk8"></a>
+准备 Bash 和[当前分支要求的 JDK](#versions)，确保 Maven 能解析 Easy4J 依赖。已有源码时，在仓库根目录从 `./mvnw -v` 开始。
+
+```bash
+git clone https://github.com/ddd-4-java/ddd4j.git
+cd ddd4j
+./mvnw -v
+domain=ddd4j-samples/ddd4j-sample-domain
+if [ ! -f "$domain/pom.xml" ]; then
+  domain=ddd4j-samples/ddd4j-sample-order-domain
+fi
+./mvnw -B -ntp -pl "$domain" -am compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
+```
 
 <details>
-<summary>JDK 8 · 用 javac 和 java 运行</summary>
+<summary>展开完整示例 · 创建、编译并运行 OrderDemo.java</summary>
 
-**下单并重试**　将以下代码保存到 `ddd4j-samples/ddd4j-sample-domain/target/OrderDemo.java`。示例中的 `GoodsSkuOffer` 代表服务端查到的报价，金额以分计。
+在同一个终端运行。脚本按当前源码目录选择包名，把演示文件写到模块的 `target` 目录。`GoodsSkuOffer` 表示从服务端读取的报价。
 
-```java
-import io.ddd4j.sample.domain.goods.model.GoodsSkuOffer;
-import io.ddd4j.sample.domain.trade.model.TradeOrder;
-import io.ddd4j.sample.domain.trade.model.TradeOrderItem;
+```bash
+target="$domain/target"
+cp="$target/classes:$(cat "$target/classpath.txt")"
+goods=io.ddd4j.sample.domain.goods.model
+trade=io.ddd4j.sample.domain.trade.model
+if [ -d "$domain/src/main/java/io/ddd4j/sample/order" ]; then
+  goods=io.ddd4j.sample.order.domain.model
+  trade=$goods
+fi
+cat > "$target/OrderDemo.java" <<JAVA
+import $goods.GoodsSkuOffer;
+import $trade.TradeOrder;
+import $trade.TradeOrderItem;
 import java.time.LocalDateTime;
 import java.util.Collections;
 
@@ -98,31 +89,23 @@ public class OrderDemo {
         TradeOrder order = TradeOrder.place("shop-a", "T001", 7L, Collections.singletonList(line));
 
         LocalDateTime now = LocalDateTime.now();
-        TradeOrder paid = order.confirmPayment(2500L, now, "checkout-T001");
-        TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5), "checkout-T001");
+        TradeOrder paid = order.confirmPayment(2500L, now);
+        long amount = args.length == 0 ? 2500L : Long.parseLong(args[0]);
+        TradeOrder retry = paid.confirmPayment(amount, now.plusSeconds(5));
 
         System.out.println(order.getGrossAmountCent());
         System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
         System.out.println(retry == paid);
-        if (args.length > 0) {
-            paid.confirmPayment(Long.parseLong(args[0]), now, "checkout-T001");
-        }
     }
 }
-```
-
-在仓库根目录编译并运行。
-
-```bash
-domain=ddd4j-samples/ddd4j-sample-domain/target
-classpath="$domain/classes:$(cat "$domain/classpath.txt")"
-javac -proc:none -cp "$classpath" -d "$domain" "$domain/OrderDemo.java"
-java -cp "$domain:$classpath" OrderDemo
+JAVA
+javac -proc:none -cp "$cp" -d "$target" "$target/OrderDemo.java"
+java -cp "$target:$cp" OrderDemo
 ```
 
 </details>
 
-三条打印结果依次表示订单总额、支付前后的状态，以及重试是否返回同一个对象。
+程序依次打印订单总额、支付前后的状态和重试是否返回同一个已确认对象。
 
 ```text
 2500
@@ -130,20 +113,13 @@ AWAITING_PAYMENT -> CONFIRMED
 true
 ```
 
-**验证金额冲突**　继续使用相同的幂等键，将支付金额改为 2,501 分。两种运行方式都会抛出 `TradeOrderStateConflict`。
+再执行 `java -cp "$target:$cp" OrderDemo 2501`。把重试金额增加一分，聚合会抛出 `TradeOrderStateConflict`。实际服务还要处理并发写入和租户隔离，见[订单示例](#samples)。
 
-- JDK 8 在原终端执行 `java -cp "$domain:$classpath" OrderDemo 2501`。
-- JDK 17 和 21 在 JShell 中执行 `paid.confirmPayment(2501L, now, "checkout-T001")`，再输入 `/exit` 退出。
+<a id="integration"></a>
 
-数据库中的并发控制见[订单示例](#samples)。
+## 接入已有 Maven 项目
 
-<a id="maven"></a>
-
-## 在已有 Maven 项目中使用
-
-在领域模块使用 `ddd4j-core` 定义自己的聚合和仓储接口。上面的 `TradeOrder` 和 `GoodsSkuOffer` 属于[示例项目](ddd4j-samples/ddd4j-sample-domain/pom.xml)。
-
-保留现有父 POM，把下面的版本管理和依赖合并到应用的 `pom.xml`。下面以 JDK 17 为例。使用 JDK 8 或 21 时，将 BOM 版本替换为[版本表](#versions)中对应的快照。可以在[根 POM](pom.xml) 的 `revision` 中核对版本。
+保留现有父 POM，在应用里定义 `ddd4j.version`，值取自目标分支[根 POM](pom.xml) 的 `revision` 或仓库中已发布的对应版本。导入 [ddd4j-bom](ddd4j-bom/pom.xml) 管理版本，再给领域模块添加 [ddd4j-core](ddd4j-core/pom.xml)。
 
 ```xml
 <dependencyManagement>
@@ -151,7 +127,7 @@ true
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-bom</artifactId>
-            <version>2.0.x.20260630-SNAPSHOT</version>
+            <version>${ddd4j.version}</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -166,13 +142,13 @@ true
 </dependencies>
 ```
 
-[ddd4j-bom](ddd4j-bom/pom.xml) 只管理版本。把 `ddd4j-data-mybatisplus` 等实现放在基础设施模块，把 `ddd4j-runtime-spring` 和 `ddd4j-web-webmvc` 放在 Spring MVC 启动模块。需要继承构建插件时可选用 [ddd4j-parent](ddd4j-parent/pom.xml)。
+用 [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) 定义自己的聚合，用 [Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 表达查询条件。`TradeOrder` 和 `GoodsSkuOffer` 属于[示例工程](ddd4j-samples/pom.xml)。把数据库实现放在基础设施模块，把容器和 HTTP 适配器放在启动模块。需要继承构建插件时，可选用 [ddd4j-parent](ddd4j-parent/pom.xml)。
 
 <a id="samples"></a>
 
-## 从订单聚合到 HTTP 接口
+## 订单示例 · 从门店报价到成交快照
 
-实际下单时，应用在同一个事务中读取报价、保存订单和明细。[CatalogService.place](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/CatalogService.java) 将事务交给应用的事务管理器。下面是[单行订单](ddd4j-samples/ddd4j-sample-domain/AGENTS.md)在租户事务回调中的核心代码。
+下单请求只传门店、规格和购买数量，成交单价由服务端决定。应用在同一租户事务里读取门店报价，生成订单和明细，再一起保存。下面是单行订单的核心步骤。
 
 ```java
 GoodsSkuOffer offer = session.goods().findOffer(shopId, skuCode);
@@ -181,103 +157,133 @@ TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, Collections.singlet
 return session.orders().save(order);
 ```
 
-- **下单**　订单行保存成交时的单价。即使商品随后调价，原订单的应付金额也不变。
-- **支付**　应用服务按租户锁定订单，再由聚合核对金额和幂等键。阻塞式实现使用 [TradeOrderRepository](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/repository/TradeOrderRepository.java)，R2DBC 使用 [ReactiveTradeOrderRepository](ddd4j-samples/ddd4j-sample-domain/src/main/java/io/ddd4j/sample/domain/trade/repository/ReactiveTradeOrderRepository.java)。
-- **查询**　可以直接读取业务表，也可以用订单快照重建投影。对照[查询处理器](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/TradeOrderQueryHandler.java)和[完整示例](ddd4j-samples/README.md)选择读模型。
-
-**运行 HTTP 示例**　准备独立的 MySQL 8.0.16+ 空库，通过运行环境传入 `CATALOG_JDBC_URL`、`CATALOG_DB_USER` 和 `CATALOG_DB_PASSWORD`。示例会创建四张业务表。按[启动说明](ddd4j-samples/README.md#启动默认订单示例)选择应用，再用[同一笔订单核对五种实现](ddd4j-samples/README.md#用同一笔订单核对五种实现)。
-
-<a id="3-主要特性"></a>
-<a id="5-maven-模块矩阵"></a>
-<a id="modules"></a>
-
-## 模块与架构
-
-核心模块定义 Java 接口，运行时负责把接口接入容器。使用命令总线、事件溯源和可靠消息时，可以分别引入对应模块。[查看完整架构图](assets/ddd4j-architecture-v2.png)
-
-| 业务职责 | 模块 |
-| --- | --- |
-| 定义聚合、仓储接口与领域事件 | [core](ddd4j-core/pom.xml) · [annotation](ddd4j-annotation/pom.xml) · [kit](ddd4j-kit/pom.xml) |
-| 接收请求、识别当前用户、接入框架 | [web](ddd4j-web/pom.xml) · [auth](ddd4j-auth/pom.xml) · [runtime](ddd4j-runtime/pom.xml) |
-| 保存聚合、缓存数据、投递消息 | [data](ddd4j-data/pom.xml) · [cache](ddd4j-cache/pom.xml) · [mq](ddd4j-mq/pom.xml) |
-| 观察投影处理、接入扩展 | [metrics](ddd4j-metrics/pom.xml) · [extensions](ddd4j-extensions/pom.xml) |
-| 用 ArchUnit 验证 Clean 或 COLA 分层 | [ddd-rules](ddd4j-ddd-rules/pom.xml) · [samples](ddd4j-samples/pom.xml) |
-| 管理依赖和构建 | [bom](ddd4j-bom/pom.xml) · [dependencies](ddd4j-dependencies/pom.xml) · [parent](ddd4j-parent/pom.xml) |
-
-### 选择持久化适配器
-
-`Repository<M, ID>` 要求实现 `findById` 和 `save`。在业务接口中按需声明分页、批量操作等方法。动态条件用 `Query<M>` 表达，PO 字段访问限于 `withPO(...)` 作用域。
-
-| 存储内容 | MyBatis-Plus 示例 | 何时引入 |
-| --- | --- | --- |
-| 聚合当前状态 | `ddd4j-data-mybatisplus` | 从业务表加载订单并保存变更 |
-| 事件流与投影检查点 | `ddd4j-data-event-store-mybatisplus` | 用 `EventStore` 和 `EventSourcingRepository` 重放历史 |
-| 待投递消息 | `ddd4j-data-mq-store-mybatisplus` | 在订单事务中写入 Outbox，提交后投递 |
-
-三类存储可以独立选择。将后缀 `mybatisplus` 替换为 `mybatis`、`jpa`、`panache` 或 `r2dbc` 即可找到对应模块。使用 `AsyncEventStore` 或响应式投影时需引入 Reactor，R2DBC 适配器已声明该依赖。详见[事务边界](ddd4j-data/AGENTS.md)。
-
-### 选择运行时
-
-点击框架名查看本分支的启动步骤。表中列出各分支默认订单示例使用的框架版本和持久化方式。要比较同一框架下的普通、CQRS、Sa-Token 和 Shiro 入口，请查看[示例矩阵](ddd4j-samples/AGENTS.md#hosts)。Spring MVC 示例使用 [XML 配置的 WAR](ddd4j-samples/AGENTS.md#spring-hosts)。
-
-| 订单示例 | Maven 运行时模块 | 持久化 | 1.0.x | 2.0.x | 3.0.x |
-| --- | --- | --- | --- | --- | --- |
-| [Spring MVC](ddd4j-samples/ddd4j-sample-spring/README.md) | [`ddd4j-runtime-spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) | JPA | 5.3.39 | 6.2.19 | 7.0.9 |
-| [Javalin (Guice)](ddd4j-samples/ddd4j-sample-javalin/README.md) | [`ddd4j-runtime-guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) | MyBatis-Plus | 4.6.8 | 7.1.0 | 7.2.2 |
-| [Quarkus](ddd4j-samples/ddd4j-sample-quarkus/README.md) | [`ddd4j-runtime-quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) | Panache | 1.13.7.Final | 3.40.1.2 | 3.38.2 |
-| [Micronaut](ddd4j-samples/ddd4j-sample-micronaut/README.md) | [`ddd4j-runtime-micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) | MyBatis | 3.10.10 | 4.10.26 | 4.10.26 |
-| [Vert.x](ddd4j-samples/ddd4j-sample-vertx/README.md) | [`ddd4j-runtime-vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) | R2DBC | 4.5.33 | 5.2.3 | 4.5.35 |
-| [Helidon MP](ddd4j-samples/ddd4j-sample-helidon/README.md) | [`ddd4j-runtime-helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) | JPA | 1.4.19 | 3.2.22 | 3.2.18 |
-| [Dropwizard](ddd4j-samples/ddd4j-sample-dropwizard/README.md) | [`ddd4j-runtime-dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) | MyBatis | 2.1.12 | 5.0.2 | 5.0.2 |
-
-### 命令查询职责分离（CQRS）
-
-应用服务可以直接调用仓储。如果需要按命令类型分派请求，参考 [CatalogCommands](ddd4j-samples/ddd4j-sample-app/src/main/java/io/ddd4j/sample/app/executor/CatalogCommands.java) 怎样把商品和订单命令交给应用服务。
+在[示例指南](ddd4j-samples/README.md)中选择普通模式的 Vert.x 应用。为它配置独立的 MySQL 演示库并按指南启动，示例会初始化表结构。以下请求使用演示租户头，限本机测试。若改过监听端口，请同步调整 `base`。
 
 ```bash
-./mvnw -pl :ddd4j-core -am test
+base=http://127.0.0.1:8084
+tenant='X-Tenant-Id: shop-demo'
+json='Content-Type: application/json'
+curl -siS -H "$tenant" -H "$json" "$base/api/goods/BOOK" \
+  -d '{"spuName":"Book","skuCode":"B1","skuName":"Paperback","salePriceCent":1250,"shopId":7}'
+curl -siS -H "$tenant" -H "$json" "$base/api/orders/T001" \
+  -d '{"shopId":7,"items":[{"skuCode":"B1","quantity":2}]}'
+curl -siS -H "$tenant" "$base/api/orders/T001"
 ```
 
-构建成功后，打开 [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java)。跟随 `execute` 调用，查看返回的 `R<T>`。成功用例断言 `getData()` 为 `order-42`，冲突用例断言 `getCode()` 为 `409`。完整结果见 `ddd4j-core/target/surefire-reports/`。
+读回 `T001`，核对 `grossAmountCent=2500` 和第一条明细的 `unitPriceCent=1250`。商品后来调价时，原订单仍使用成交快照。重复演练前请换一个演示租户，避免重用订单号。
+
+**并发支付。** 在事务中按租户和订单号读取并锁定订单，再调用聚合核对金额和状态。支持显式支付键的入口还会检查重试时的 `Idempotency-Key`。在提交前持久化变更，失败时一并回滚。用真实数据库的并发请求验证事务隔离。
+
+<a id="architecture"></a>
+
+## 订单规则、仓储与事件如何配合
+
+| 职责 | 入口 | 下单时发生了什么 |
+| --- | --- | --- |
+| 请求 | [web](ddd4j-web/pom.xml) | HTTP 适配器解析租户、门店与商品，调用应用服务。 |
+| 应用 | [CommandBus](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/CommandBus.java) | 可直接调用服务，或给命令总线发送命令，由执行器协调事务。 |
+| 领域 | [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) | 订单聚合校验数量和状态，根据服务端报价计算总额。 |
+| 存储 | [Repository](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) | 仓储恢复聚合，并在同一事务里保存订单与明细。 |
+| 事件 | [DomainEventPublisher](ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/DomainEventPublisher.java) | 发布订单发生的业务事实，供后续处理器消费。 |
+| 查询 | [QueryBus](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/QueryBus.java) | 查询处理器可直接读业务表，也可读单独维护的订单投影。 |
+
+### 如何选择读写模型
+
+- **普通仓储**　用聚合表达业务规则，按主键加载和保存当前状态。列表可用 `Query` 组合条件、分页和投影。
+- **命令查询职责分离（CQRS）**　写入走命令，查询走读模型。异步更新投影时，说明写入到可见之间的延迟，提供投影重建入口。
+- **事件溯源**　需要从历史还原状态时，用 [EventStore](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/EventStore.java) 保存事件流，由 [EventSourcingRepository](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/EventSourcingRepository.java) 重放。命令与查询分开后，仍可继续用普通仓储保存当前状态。
+
+<a id="configuration"></a>
+
+## 配置运行时与持久化
+
+先选择负责启动和关闭资源的框架，再把仓储和事务绑定到同一个数据源。表中的链接分别指向运行时模块、基础示例和可替换的入口。
+
+| 宿主 | 运行时 | 基础示例 | 读写分离 | 鉴权示例 |
+| --- | --- | --- | --- | --- |
+| Spring | [`spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) | [`spring`](ddd4j-samples/ddd4j-sample-spring/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-spring-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-spring-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-spring-shiro/README.md) |
+| Javalin | [`guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) | [`javalin`](ddd4j-samples/ddd4j-sample-javalin/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-javalin-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-javalin-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-javalin-shiro/README.md) |
+| Quarkus | [`quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) | [`quarkus`](ddd4j-samples/ddd4j-sample-quarkus/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-quarkus-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-quarkus-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-quarkus-shiro/README.md) |
+| Micronaut | [`micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) | [`micronaut`](ddd4j-samples/ddd4j-sample-micronaut/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-micronaut-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-micronaut-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-micronaut-shiro/README.md) |
+| Vert.x | [`vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) | [`vertx`](ddd4j-samples/ddd4j-sample-vertx/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-vertx-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-vertx-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-vertx-shiro/README.md) |
+| Helidon MP | [`helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) | [`helidon`](ddd4j-samples/ddd4j-sample-helidon/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-helidon-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-helidon-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-helidon-shiro/README.md) |
+| Dropwizard | [`dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) | [`dropwizard`](ddd4j-samples/ddd4j-sample-dropwizard/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-dropwizard-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-dropwizard-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-dropwizard-shiro/README.md) |
+
+### 选择数据适配器
+
+在 [data 模块](ddd4j-data/pom.xml)中核对当前分支支持的组合。聚合状态、历史事件和待投递消息有各自的存储职责，可按场景引入。
+
+| 场景 | 选择与约束 |
+| --- | --- |
+| 关系型仓储 | MyBatis、MyBatis-Plus 适合显式 SQL 和 Mapper。JPA 和 Panache 适合实体映射与会话管理。 |
+| 响应式访问 | 使用 R2DBC 时，把事务和连接生命周期绑定到订阅，验证取消后的回滚与释放。 |
+| 可靠投递 | 跨进程发送订单事件时，可在订单事务中写入 Outbox，提交后再投递。消费端应能处理重复消息。 |
+
+交易示例通常从环境读取 `CATALOG_JDBC_URL`、`CATALOG_DB_USER` 和 `CATALOG_DB_PASSWORD`。按所选入口的说明配置数据源和身份。真实服务应从可信身份取得租户，通过部署环境注入凭据，使用独立的数据库迁移流程。
+
+<a id="modules"></a>
+
+## Maven 模块
+
+以下链接指向每组模块的 POM。名称省略 `ddd4j-` 前缀。
+
+| 职责 | 模块 |
+| --- | --- |
+| 定义聚合、仓储接口、领域事件与通用类型 | [core](ddd4j-core/pom.xml) · [annotation](ddd4j-annotation/pom.xml) · [kit](ddd4j-kit/pom.xml) |
+| 接收请求、获取身份、装配运行时 | [web](ddd4j-web/pom.xml) · [auth](ddd4j-auth/pom.xml) · [runtime](ddd4j-runtime/pom.xml) |
+| 保存聚合、缓存数据和投递消息 | [data](ddd4j-data/pom.xml) · [cache](ddd4j-cache/pom.xml) · [mq](ddd4j-mq/pom.xml) |
+| 收集指标并接入扩展 | [metrics](ddd4j-metrics/pom.xml) · [extensions](ddd4j-extensions/pom.xml) |
+| 检查分层依赖并运行示例 | [ddd-rules](ddd4j-ddd-rules/pom.xml) · [samples](ddd4j-samples/pom.xml) |
+| 统一依赖版本和构建约定 | [bom](ddd4j-bom/pom.xml) · [dependencies](ddd4j-dependencies/pom.xml) · [parent](ddd4j-parent/pom.xml) |
 
 <a id="versions"></a>
 
-## 版本与迁移
+## 版本选择与兼容性
 
-| 分支 | JDK | Maven Wrapper | Core 的 Jackson | JPA | BOM 快照 | CI |
-| --- | --- | --- | --- | --- | --- | --- |
-| [feature/1.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x) | 8 | 3.9.16 | 2.18.11 | `javax.persistence` | `1.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F1.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F1.0.x" alt="Verify feature/1.0.x"></a> |
-| [feature/2.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 17 | 3.9.16 | 2.23.0 | `jakarta.persistence` | `2.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F2.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F2.0.x" alt="Verify feature/2.0.x"></a> |
-| [feature/3.0.x](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x) | 21 | 4.0.0-rc-6 | 3.2.3 | `jakarta.persistence` | `3.0.x.20260630-SNAPSHOT` | <a href="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml?query=branch%3Afeature%2F3.0.x"><img src="https://github.com/ddd-4-java/ddd4j/actions/workflows/verify.yml/badge.svg?branch=feature%2F3.0.x" alt="Verify feature/3.0.x"></a> |
+从[维护分支](https://github.com/ddd-4-java/ddd4j/branches)选择与应用的 JDK、框架和持久化 API 匹配的源码。对照当前分支的文件检查以下约束。
 
-**升级 CQRS 调用方**　`CommandBus.execute(command)` 返回 `io.ddd4j.core.api.R<T>`。成功时从 `getData()` 读取数据，业务失败时检查 `getCode()` 和 `getMsg()`。更新后重新编译调用方。
+| 检查项 | 依据 | 升级时检查 |
+| --- | --- | --- |
+| JDK · Maven | [`pom.xml`](pom.xml) · [Wrapper](.mvn/wrapper/maven-wrapper.properties) | 让 `JAVA_HOME` 与 `java.version` 匹配，使用仓库自带的 `./mvnw`。 |
+| BOM | [bom](ddd4j-bom/pom.xml) · [dependencies](ddd4j-dependencies/pom.xml) | 统一 DDD4J 组件版本，检查应用自己的 BOM 是否覆盖了适配器依赖。 |
+| JPA · Web | [data](ddd4j-data/pom.xml) · [web](ddd4j-web/pom.xml) | 核对实体注解、持久化提供者与宿主使用的 `javax` 或 `jakarta` 命名空间。 |
+| CQRS | [CommandBus](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/CommandBus.java) | `execute` 返回 `R<T>`。成功读取 `getData()`，业务失败检查 `getCode()` 和 `getMsg()`。 |
 
-旧的 `ddd4j-data-cqrs-*` 和框架投影适配器已移入对应的 `ddd4j-runtime-*`。Spring Data JPA 仓储由 `ddd4j-runtime-spring` 提供。升级前阅读[迁移指南](REFACTOR_MIGRATION.md)与[消息存储迁移](REFACTOR_MIGRATION.md#mq-store-2x)。
+<a id="build"></a>
 
-<a id="docs"></a>
+## 构建与测试
 
-## 文档与设计背景
+先验证命令分派。下列命令只运行命令总线兼容测试。
 
-- [系统架构](docs/8、ddd4j-Architecture.zh_CN.md)
-- [技术方案与路线](docs/5、ddd4j-技术方案与路线.md)
-- [版本规划](docs/6、ddd4j-产品与版本规划.md) · [1.0.x 架构](docs/8、ddd4j-1.0.x-Architecture.zh_CN.md) · [历史验证记录](docs/superpowers/historical-evidence-index.md)
-- [领域模型](docs/7、ddd4j-领域模型设计.md) · [DDD 思维导图](docs/ddd/DDD%20思维导图.md) · [CQRS 思维导图](docs/ddd/CQRS%20思维导图.md)
-- [源码导览](docs/superpowers/specs/2026-07-15-current-source-architecture-design.md) · [架构边界](docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md) · [MQ 启动生命周期](docs/superpowers/plans/2026-09-10-mq-startup-lifecycle.md) · [Rust 移植](docs/DDD4R_MIGRATION.md)
+```bash
+./mvnw -B -ntp -pl :ddd4j-core -am test -Dtest=DefaultCommandBusCompatibilityTest -Dsurefire.failIfNoSpecifiedTests=false
+```
 
-项目借鉴了 Eric Evans 和 Vaughn Vernon 的领域驱动设计实践，API 设计参考了 [ddd-4-java](https://github.com/fuinorg/ddd-4-java) 和 [cqrs-4-java](https://github.com/fuinorg/cqrs-4-java)。
+打开 [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java)。成功用例确认原始命令只执行一次，结果为 `order-42`。冲突用例保留业务错误码 `409`。在 `ddd4j-core/target/surefire-reports/` 核对实际执行结果。
 
-<a id="contributing"></a>
-
-## 参与贡献
-
-欢迎通过 [Issues](https://github.com/ddd-4-java/ddd4j/issues) 提交可复现的问题。请注明分支、JDK、持久化适配器和预期结果，移除凭据。向对应分支提交 Pull Request 时，附上回归测试与运行结果。
-
-在仓库根目录运行完整构建。集成测试所需的服务见 [CI 配置](.github/workflows/verify.yml)。
+完整构建前，请按[持续集成配置](.github/workflows/verify.yml)准备当前分支所需的容器、服务与 Maven 仓库访问权限。
 
 ```bash
 ./mvnw clean verify
 ```
 
-## 许可证
+<a id="docs"></a>
+
+## 文档与社区
+
+- [系统架构](docs/8、ddd4j-Architecture.zh_CN.md)
+- [技术方案与路线](docs/5、ddd4j-技术方案与路线.md)
+- [领域模型](docs/7、ddd4j-领域模型设计.md) · [演进规划](docs/6、ddd4j-产品与版本规划.md) · [迁移指南](REFACTOR_MIGRATION.md)
+- [示例指南](ddd4j-samples/README.md) · [Rust 移植](docs/DDD4R_MIGRATION.md) · [依赖维护](docs/weekly-dependencies.md)
+
+项目借鉴了 Eric Evans 和 Vaughn Vernon 的领域驱动设计实践，API 设计参考了 [ddd-4-java](https://github.com/fuinorg/ddd-4-java) 和 [cqrs-4-java](https://github.com/fuinorg/cqrs-4-java)。
+
+<a id="contributing"></a>
+
+### 参与贡献
+
+欢迎在 [Issues](https://github.com/ddd-4-java/ddd4j/issues) 中提供分支、JDK、持久化适配器、复现命令和脱敏后的结果。请向对应维护分支提交 [Pull Request](https://github.com/ddd-4-java/ddd4j/pulls)，并附上回归测试。
+
+### 许可证
 
 [Apache License 2.0](LICENSE)
