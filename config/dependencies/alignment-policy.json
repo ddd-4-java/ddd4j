@@ -17,44 +17,162 @@
     }
   },
   "replacements": {
-    "org.apache.commons.ssl:not-yet-commons-ssl": {
-      "8": {
-        "coordinates": [
-          "ca.juliusdavies:not-yet-commons-ssl"
-        ],
-        "reason": "Maven Central 官方 POM 仅发布 ca.juliusdavies:not-yet-commons-ssl:0.3.9；保留旧误写坐标映射"
-      },
+    "org.apache.shiro:shiro-hazelcast": {
       "17": {
         "coordinates": [
-          "ca.juliusdavies:not-yet-commons-ssl"
+          "org.apache.shiro:shiro-jcache",
+          "com.hazelcast:hazelcast",
+          "javax.cache:cache-api"
         ],
-        "reason": "Maven Central 官方 POM 仅发布 ca.juliusdavies:not-yet-commons-ssl:0.3.9；保留旧误写坐标映射"
+        "reason": "Shiro 3 通过 JCache 接入 Hazelcast，使用方需要更换缓存适配器。"
       },
       "21": {
         "coordinates": [
-          "ca.juliusdavies:not-yet-commons-ssl"
+          "org.apache.shiro:shiro-jcache",
+          "com.hazelcast:hazelcast",
+          "javax.cache:cache-api"
         ],
-        "reason": "Maven Central 官方 POM 仅发布 ca.juliusdavies:not-yet-commons-ssl:0.3.9；保留旧误写坐标映射"
+        "reason": "Shiro 3 通过 JCache 接入 Hazelcast，使用方需要更换缓存适配器。"
+      }
+    },
+    "org.bouncycastle:bcprov-jdk15on": {
+      "8": {
+        "coordinates": [
+          "org.bouncycastle:bcprov-jdk18on"
+        ],
+        "reason": "使用从 Java 8 起可用的 jdk18on 系列，禁止两个 provider 并存。"
+      },
+      "17": {
+        "coordinates": [
+          "org.bouncycastle:bcprov-jdk18on"
+        ],
+        "reason": "使用从 Java 8 起可用的 jdk18on 系列，禁止两个 provider 并存。"
+      },
+      "21": {
+        "coordinates": [
+          "org.bouncycastle:bcprov-jdk18on"
+        ],
+        "reason": "使用从 Java 8 起可用的 jdk18on 系列，禁止两个 provider 并存。"
+      }
+    },
+    "commons-configuration:commons-configuration": {
+      "8": {
+        "coordinates": [
+          "org.apache.commons:commons-configuration2"
+        ],
+        "reason": "配置构造改用 Configuration 2 的 builder，须更新导入和初始化。"
+      },
+      "17": {
+        "coordinates": [
+          "org.apache.commons:commons-configuration2"
+        ],
+        "reason": "配置构造改用 Configuration 2 的 builder，须更新导入和初始化。"
+      },
+      "21": {
+        "coordinates": [
+          "org.apache.commons:commons-configuration2"
+        ],
+        "reason": "配置构造改用 Configuration 2 的 builder，须更新导入和初始化。"
+      }
+    },
+    "commons-httpclient:commons-httpclient": {
+      "8": {
+        "coordinates": [
+          "org.apache.httpcomponents.client5:httpclient5"
+        ],
+        "reason": "使用 HttpClient 5 的请求与连接管理 API，旧 3.x 客户端需要改造。"
+      },
+      "17": {
+        "coordinates": [
+          "org.apache.httpcomponents.client5:httpclient5"
+        ],
+        "reason": "使用 HttpClient 5 的请求与连接管理 API，旧 3.x 客户端需要改造。"
+      },
+      "21": {
+        "coordinates": [
+          "org.apache.httpcomponents.client5:httpclient5"
+        ],
+        "reason": "使用 HttpClient 5 的请求与连接管理 API，旧 3.x 客户端需要改造。"
+      }
+    },
+    "commons-lang:commons-lang": {
+      "8": {
+        "coordinates": [
+          "org.apache.commons:commons-lang3"
+        ],
+        "reason": "迁移至 org.apache.commons.lang3 命名空间，弃用的 2.x API 需由调用方替换。"
+      },
+      "17": {
+        "coordinates": [
+          "org.apache.commons:commons-lang3"
+        ],
+        "reason": "迁移至 org.apache.commons.lang3 命名空间，弃用的 2.x API 需由调用方替换。"
+      },
+      "21": {
+        "coordinates": [
+          "org.apache.commons:commons-lang3"
+        ],
+        "reason": "迁移至 org.apache.commons.lang3 命名空间，弃用的 2.x API 需由调用方替换。"
+      }
+    },
+    "ca.juliusdavies:not-yet-commons-ssl": {
+      "8": {
+        "coordinates": [
+          "org.apache.httpcomponents.core5:httpcore5"
+        ],
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
+      },
+      "17": {
+        "coordinates": [
+          "org.apache.httpcomponents.core5:httpcore5"
+        ],
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
+      },
+      "21": {
+        "coordinates": [
+          "org.apache.httpcomponents.core5:httpcore5"
+        ],
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
+      }
+    },
+    "org.apache.commons.ssl:not-yet-commons-ssl": {
+      "8": {
+        "coordinates": [
+          "org.apache.httpcomponents.core5:httpcore5"
+        ],
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
+      },
+      "17": {
+        "coordinates": [
+          "org.apache.httpcomponents.core5:httpcore5"
+        ],
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
+      },
+      "21": {
+        "coordinates": [
+          "org.apache.httpcomponents.core5:httpcore5"
+        ],
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
       }
     },
     "org.apache.commons:not-yet-commons-ssl": {
       "8": {
         "coordinates": [
-          "ca.juliusdavies:not-yet-commons-ssl"
+          "org.apache.httpcomponents.core5:httpcore5"
         ],
-        "reason": "Maven Central 官方 POM 仅发布 ca.juliusdavies:not-yet-commons-ssl:0.3.9；保留旧误写坐标映射"
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
       },
       "17": {
         "coordinates": [
-          "ca.juliusdavies:not-yet-commons-ssl"
+          "org.apache.httpcomponents.core5:httpcore5"
         ],
-        "reason": "Maven Central 官方 POM 仅发布 ca.juliusdavies:not-yet-commons-ssl:0.3.9；保留旧误写坐标映射"
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
       },
       "21": {
         "coordinates": [
-          "ca.juliusdavies:not-yet-commons-ssl"
+          "org.apache.httpcomponents.core5:httpcore5"
         ],
-        "reason": "Maven Central 官方 POM 仅发布 ca.juliusdavies:not-yet-commons-ssl:0.3.9；保留旧误写坐标映射"
+        "reason": "TLS 信任库和密钥库交给 JSSE 与 HttpCore 5 的 SSLContextBuilder。旧 SSL 工具及其历史误写坐标不再托管，调用方须迁移 API。"
       }
     },
     "org.apache.hbase:hbase-protocol": {

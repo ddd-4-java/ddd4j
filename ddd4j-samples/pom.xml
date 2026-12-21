@@ -38,7 +38,7 @@
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-exporter-logging</artifactId>
-                <version>1.54.1</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.dev33</groupId>

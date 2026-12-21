@@ -109,7 +109,6 @@
         <commons-compiler.version>3.1.12</commons-compiler.version>
         <commons-compress.version>1.28.0</commons-compress.version>
         <commons-configuration2.version>2.15.1</commons-configuration2.version>
-        <commons-configuration.version>1.10</commons-configuration.version>
         <commons-crypto.version>1.2.0</commons-crypto.version>
         <commons-csv.version>1.14.1</commons-csv.version>
         <commons-daemon.version>1.6.1</commons-daemon.version>
@@ -124,7 +123,6 @@
         <commons-exec.version>1.6.0</commons-exec.version>
         <commons-fileupload2.version>2.0.0-M4</commons-fileupload2.version>
         <commons-fileupload.version>1.6.0</commons-fileupload.version>
-        <commons-httpclient.version>3.1</commons-httpclient.version>
         <commons-imaging.version>1.0.0-alpha6</commons-imaging.version>
         <commons-io.version>2.22.0</commons-io.version>
         <commons-jci.version>1.1</commons-jci.version>
@@ -132,7 +130,6 @@
         <commons-jexl.version>2.1.1</commons-jexl.version>
         <commons-jxpath.version>1.4.0</commons-jxpath.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
-        <commons-lang.version>2.6</commons-lang.version>
         <commons-logging.version>1.4.0</commons-logging.version>
         <commons-math3.version>3.6.1</commons-math3.version>
         <commons-math4.version>4.0-beta1</commons-math4.version>
@@ -142,7 +139,6 @@
         <commons-pool.version>1.6</commons-pool.version>
         <commons-proxy.version>1.0</commons-proxy.version>
         <commons-rdf.version>0.5.0</commons-rdf.version>
-        <commons-ssl.version>0.3.9</commons-ssl.version>
         <commons-text.version>1.15.0</commons-text.version>
         <commons-validator.version>1.10.1</commons-validator.version>
         <commons-vfs2.version>2.10.0</commons-vfs2.version>
@@ -182,7 +178,7 @@
         <dropwizard-metrics.version>4.2.39</dropwizard-metrics.version>
         <druid.version>1.2.28</druid.version>
         <dubbo.version>3.3.6</dubbo.version>
-        <dynamic-datasource.version>4.3.1</dynamic-datasource.version>
+        <dynamic-datasource.version>4.6.0</dynamic-datasource.version>
         <dynamic-tp.version>1.2.2-x</dynamic-tp.version>
         <easy-captcha.version>1.0.2</easy-captcha.version>
         <easydoc.version>3.0.x.20260630-SNAPSHOT</easydoc.version>
@@ -361,7 +357,7 @@
         <json-path.version>2.10.0</json-path.version>
         <json-schema-validator.version>2.2.14</json-schema-validator.version>
         <json-smart.version>2.6.0</json-smart.version>
-        <json.version>20260522</json.version>
+        <json.version>20260814</json.version>
         <jsonassert.version>1.5.3</jsonassert.version>
         <jsonschema.version>4.38.0</jsonschema.version>
         <jsoup.version>1.23.2</jsoup.version>
@@ -401,7 +397,7 @@
         <lz4-java.version>1.12.0</lz4-java.version>
         <management-core.version>2.1.30.4.43</management-core.version>
         <mapstruct.version>1.6.3</mapstruct.version>
-        <mariadb.version>3.5.9</mariadb.version>
+        <mariadb.version>3.5.11</mariadb.version>
         <markdown.version>1.11.1</markdown.version>
         <mercadopago-sdk-java.version>2.9.2</mercadopago-sdk-java.version>
         <metadata-extractor.version>2.20.0</metadata-extractor.version>
@@ -466,7 +462,7 @@
         <opencv-sdk.version>3.0.x.20260630-SNAPSHOT</opencv-sdk.version>
         <openhtmltopdf.version>1.1.75</openhtmltopdf.version>
         <opensearch.version>3.9.0</opensearch.version>
-        <opentelemetry.version>1.57.0</opentelemetry.version>
+        <opentelemetry.version>1.67.0</opentelemetry.version>
         <opentest4j.version>1.3.0</opentest4j.version>
         <opentracing.version>0.33.0</opentracing.version>
         <oracle-database.version>23.26.2.0.0</oracle-database.version>
@@ -597,7 +593,6 @@
         <shiro-dingtalk.version>3.0.x.20260630-SNAPSHOT</shiro-dingtalk.version>
         <shiro-extension.version>3.0.x.20260630-SNAPSHOT</shiro-extension.version>
         <shiro-freemarker.version>1.0.3</shiro-freemarker.version>
-        <shiro-hazelcast.version>${shiro.version}</shiro-hazelcast.version>
         <shiro-j2cache.version>3.0.x.20260630-SNAPSHOT</shiro-j2cache.version>
         <shiro-jwt.version>3.0.x.20260630-SNAPSHOT</shiro-jwt.version>
         <shiro-oauth.version>3.0.x.20260630-SNAPSHOT</shiro-oauth.version>
@@ -606,10 +601,10 @@
         <shiro-redis.version>3.3.1</shiro-redis.version>
         <shiro-redisson.version>1.5.0.RELEASE</shiro-redisson.version>
         <shiro-saml.version>3.0.x.20260630-SNAPSHOT</shiro-saml.version>
-        <shiro-sample.version>2.2.1</shiro-sample.version>
+        <shiro-sample.version>${shiro.version}</shiro-sample.version>
         <shiro-thymeleaf.version>2.1.0</shiro-thymeleaf.version>
         <shiro-weixin.version>3.0.x.20260630-SNAPSHOT</shiro-weixin.version>
-        <shiro.version>2.2.1</shiro.version>
+        <shiro.version>3.0.2</shiro.version>
         <sitemesh3.version>3.0.1</sitemesh3.version>
         <skywalking-toolkit.version>9.7.0</skywalking-toolkit.version>
         <skywalking.version>10.0.1</skywalking.version>
@@ -1233,11 +1228,6 @@
             </dependency>
             <dependency>
                 <groupId>org.bouncycastle</groupId>
-                <artifactId>bcprov-jdk15on</artifactId>
-                <version>1.70</version>
-            </dependency>
-            <dependency>
-                <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk15to18</artifactId>
                 <version>${bcprov.version}</version>
             </dependency>
@@ -1479,11 +1469,6 @@
                 <version>${commons-compress.version}</version>
             </dependency>
             <dependency>
-                <groupId>commons-configuration</groupId>
-                <artifactId>commons-configuration</artifactId>
-                <version>${commons-configuration.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-configuration2</artifactId>
                 <version>${commons-configuration2.version}</version>
@@ -1584,11 +1569,6 @@
                 <version>${commons-fileupload2.version}</version>
             </dependency>
             <dependency>
-                <groupId>commons-httpclient</groupId>
-                <artifactId>commons-httpclient</artifactId>
-                <version>${commons-httpclient.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-imaging</artifactId>
                 <version>${commons-imaging.version}</version>
@@ -1617,11 +1597,6 @@
                 <groupId>commons-jxpath</groupId>
                 <artifactId>commons-jxpath</artifactId>
                 <version>${commons-jxpath.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>commons-lang</groupId>
-                <artifactId>commons-lang</artifactId>
-                <version>${commons-lang.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
@@ -5086,11 +5061,6 @@
                 <version>${nimbus-jose-jwt.version}</version>
             </dependency>
             <dependency>
-                <groupId>ca.juliusdavies</groupId>
-                <artifactId>not-yet-commons-ssl</artifactId>
-                <version>${commons-ssl.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.larksuite.oapi</groupId>
                 <artifactId>oapi-sdk</artifactId>
                 <version>${feshu-oapi.version}</version>
@@ -6239,8 +6209,8 @@
             </dependency>
             <dependency>
                 <groupId>org.apache.shiro</groupId>
-                <artifactId>shiro-hazelcast</artifactId>
-                <version>${shiro-hazelcast.version}</version>
+                <artifactId>shiro-jcache</artifactId>
+                <version>${shiro.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
@@ -7310,37 +7280,37 @@
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-api</artifactId>
-                <version>1.62.0</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-context</artifactId>
-                <version>1.54.1</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-sdk</artifactId>
-                <version>1.54.1</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-sdk-common</artifactId>
-                <version>1.54.1</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-sdk-metrics</artifactId>
-                <version>1.54.1</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-sdk-testing</artifactId>
-                <version>1.54.1</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-sdk-trace</artifactId>
-                <version>1.54.1</version>
+                <version>${opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.projectreactor.netty</groupId>

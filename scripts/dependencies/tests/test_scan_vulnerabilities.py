@@ -186,7 +186,8 @@ class ScannerTests(unittest.TestCase):
                     data = {'Results': [{'Target': 'managed-bom.cdx.json', 'Packages': packages}]}
                 report.write_text(json.dumps(data))
 
-            with patch.object(scanner, 'create_sbom', return_value={'components': components}), \
+            with patch.object(scanner, 'effective_model', return_value=root / 'effective.xml'), \
+                    patch.object(scanner, 'create_sbom', return_value={'components': components}), \
                     patch.object(scanner.subprocess, 'run', side_effect=execute) as run:
                 self.assertEqual(scanner.scan(root, output, 'feature/1.0.x', 7), 0)
             self.assertEqual(run.call_count, 3)
@@ -213,7 +214,8 @@ class ScannerTests(unittest.TestCase):
                 report = Path(command[command.index('--output') + 1])
                 report.write_text(json.dumps({'Results': [{'Target': 'pom.xml', 'Packages': []}]}))
 
-            with patch.object(scanner, 'create_sbom', return_value={'components': [{'name': 'a'}]}), \
+            with patch.object(scanner, 'effective_model', return_value=root / 'effective.xml'), \
+                    patch.object(scanner, 'create_sbom', return_value={'components': [{'name': 'a'}]}), \
                     patch.object(scanner.subprocess, 'run', side_effect=execute) as run:
                 with self.assertRaises(ValueError):
                     scanner.scan(root, output, 'feature/1.0.x', 7)

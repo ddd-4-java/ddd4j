@@ -7,7 +7,7 @@ if [[ "${DDD4J_ENABLE_CVE_SCAN:-false}" != "true" ]]; then
   echo "[SKIP] CVE scan is disabled"
   exit 0
 fi
-BRANCH="${DDD4J_BRANCH:-${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-}}}"
+BRANCH="${DDD4J_BRANCH:-${GITHUB_BASE_REF:-${GITHUB_REF_NAME:-}}}"
 if [[ -z "${BRANCH}" ]]; then
   echo "[FAIL] DDD4J_BRANCH or a GitHub branch name is required" >&2
   exit 1
@@ -28,4 +28,4 @@ rm -rf "${CVE_DIR}" && mkdir -p "${CVE_DIR}"
 python3 scripts/dependencies/scan_vulnerabilities.py \
   --root "${ROOT_DIR}" --output "${CVE_DIR}" \
   --line "${BRANCH}" --threshold "${THRESHOLD}"
-echo "[PASS] Keyless Trivy reports generated in ${CVE_DIR}; CVSS ${THRESHOLD} or higher blocks the build."
+echo "[PASS] Dependency policy verified for both reports in ${CVE_DIR}."
