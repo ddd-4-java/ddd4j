@@ -1,208 +1,125 @@
-# Ddd4j — 框架无关的 DDD/CQRS/ES 通用基础层
+<p align="center">
+  <a href="https://github.com/ddd-4-java/ddd4j"><img src="assets/ddd4j-logo-v2.png" alt="DDD4J" width="104"></a>
+</p>
 
-> Rust 语义移植与 82 项兼容矩阵见 [ddd4r 迁移入口](./docs/DDD4R_MIGRATION.md)。
+<h1 align="center">DDD4J</h1>
 
-**Ddd4j** 是一个 **不与任何具体容器框架强绑定**的 DDD 项目脚手架，为 [ddd4j-boot](https://github.com/hiwepy/ddd4j-boot)
-（Spring
-Boot）、[ddd4j-quarkus](https://github.com/hiwepy/ddd4j-quarkus)、[ddd4j-javalin](https://github.com/hiwepy/ddd4j-javalin)
-以及 Micronaut、Vert.x、Helidon、Dropwizard 等运行时提供 **同一套纯净的、可复用的领域层基础**。
+<p align="center">
+  <strong>面向 Java 的领域驱动设计、CQRS 与事件溯源组件库</strong>
+</p>
 
-基于轻量级 [ddd-4-java](https://github.com/fuinorg/ddd-4-java) 和 [cqrs-4-java](https://github.com/fuinorg/cqrs-4-java)
-库实现领域驱动设计、命令查询职责分离（CQRS）和事件溯源（Event Sourcing），遵循 **Eric Evans** 和 **Vaughn Vernon** 的 DDD
-经典理论。
+<p align="center">
+  <a href="#versions"><img src="https://img.shields.io/badge/Language-Java-ED8B00" alt="Java"></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/CQRS%20%26%20Events-1466CB" alt="CQRS &amp; Events"></a>
+  <a href="#build"><img src="https://img.shields.io/badge/Build-Maven-A63232" alt="Maven"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
+</p>
 
-### 🎯 核心定位
+<p align="center">
+  <a href="README.en.md">English</a> ·
+  <a href="#quickstart">快速开始</a> ·
+  <a href="#integration">接入项目</a> ·
+  <a href="#samples">订单示例</a> ·
+  <a href="#architecture">架构</a> ·
+  <a href="#configuration">配置</a> ·
+  <a href="#modules">模块</a> ·
+  <a href="#versions">版本选择</a> ·
+  <a href="#build">构建与测试</a> ·
+  <a href="#docs">文档</a> ·
+  <a href="#contributing">贡献</a>
+</p>
 
-| 维度         | 定位                                                                                                                                                                               |
-|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **本质**     | 框架无关的 DDD/CQRS/ES 通用基础层（非 Spring Boot 项目）                                                                                                                           |
-| **运行时**   | Java 17，不依赖任何容器框架                                                                                                                                                        |
-| **消费方**   | ddd4j-boot（Spring Boot）/ ddd4j-quarkus / ddd4j-javalin                                                                                                                           |
-| **底层依赖** | fuinorg ddd-4-java + cqrs-4-java + esc-api                                                                                                                                         |
-| **铁律**     | core/annotation/mq-core 等基础契约层零 `@AutoConfiguration` · 零 `spring.factories` · 零 starter；Spring/Web/Auth/Extensions 等适配层只保留显式 `@Configuration`/`@Component` 胶水 |
+**DDD4J** 让 Java 应用在不同框架中复用领域模型。订单聚合计算应付金额、判断能否取消订单，应用服务在事务中读取报价并保存订单。接入 [Spring Boot](https://github.com/ddd-4-java/ddd4j-boot)、[Javalin](https://github.com/ddd-4-java/ddd4j-javalin) 或 [Quarkus](https://github.com/ddd-4-java/ddd4j-quarkus) 时，框架负责装配仓储和 HTTP 入口，订单规则保持一致。
 
-### CQRS 命令返回值迁移
+<p align="center">
+  <img src="assets/ddd4j-layers.svg" width="100%" alt="应用服务协调下单事务，领域模型维护业务规则，适配器接入框架与数据库。">
+</p>
 
-`CommandBus.execute(command)` 和 `CommandExecutor.execute(command)` 统一返回 `io.ddd4j.core.api.R`。原来使用 `Result` 的应用需重新编译命令执行器和调用方。执行器可以返回 `R.ok(data)` 或 `R.fail(code, message)`。调用方通过 `isOk()` 判断成功，通过 `getCode()`、`getMsg()` 和 `getData()` 读取结果。无载荷时 `getData()` 返回 `null`。
+第一次使用可以从[快速开始](#quickstart)入手。已有项目可直接[接入依赖](#integration)，或查看[订单示例](#samples)。
 
-### Quarkus 投影启动配置
+<a id="quickstart"></a>
 
-默认的 `ddd4j.quarkus.cqrs.projection.mode=off` 关闭自动投影。原先依赖自动调度的应用应显式设置 `ddd4j.quarkus.cqrs.projection.mode=legacy` 并引入 `quarkus-quartz`，原 cron 配置继续生效。使用持久化检查点的应用应在构建时设置 `ddd4j.quarkus.cqrs.projection.mode=durable`，提供事件读取器、持久化位置仓储和 JTA。视图处理失败时，本轮视图写入和检查点一起回滚。
+## 快速开始 · 在 Java 中确认一笔支付
 
-### 🏗️ 三层架构分离
+顾客买了两本单价 1,250 分的书。收银端在支付确认后超时，又提交了一次相同的请求。用仓库里的订单聚合验证这次重试。整个过程都在内存里运行，无需数据库、Web 容器或支付渠道。
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│ 第一层：业务应用层（用户项目）                                        │
-│ 用户的 Spring Boot / Quarkus / Javalin 项目                         │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │ 引入对应框架的脚手架
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 第二层：具体框架脚手架（自动装配 / 胶水代码）                          │
-│ ddd4j-boot / ddd4j-quarkus / ddd4j-javalin                        │
-│ 含：@AutoConfiguration / starter / Bean 注册 / 拦截器 / 异常处理     │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │ 依赖（基础契约层零自动装配、零 starter）
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 第三层：ddd4j 通用基础层（本项目）                                    │
-│ 纯 Java 契约 / SPI 接口 / 抽象基类 / DDD 构建块 / ArchUnit 规则     │
-└──────────────────────────┬──────────────────────────────────────────┘
-           ┌───────────────┼───────────────┐
-           ▼               ▼               ▼
-    ddd-4-java       cqrs-4-java       esc-api
-    (fuinorg)        (fuinorg)         (fuinorg)
+```java
+TradeOrder paid = order.confirmPayment(2500L, now);
+TradeOrder retry = paid.confirmPayment(2500L, now.plusSeconds(5));
 ```
 
-### ✨ 主要特性
+准备 Bash 和[当前分支要求的 JDK](#versions)，确保 Maven 能解析 Easy4J 依赖。已有源码时，在仓库根目录从 `./mvnw -v` 开始。
 
-- **框架无关**：核心契约层零 Spring/MyBatis/Servlet import，可同时被 Spring Boot / Quarkus / Javalin 复用
-- **DDD 战术模式**：提供普通充血模型 `AggregateRoot` / `Repository<M, P, ID>`（统一仓储接口，对齐 MyBatis-Plus
-  BaseMapper），并基于 fuinorg ddd-4-java 提供 ES 轨道
-  `DddAggregateRoot`、`DddDomainEvent`、`DddEventStoreRepository`
-- **CQRS 命令查询分离**：基于 fuinorg cqrs-4-java，提供 Command/View/ProjectionPosition 等 SPI
-- **事件溯源（ES）**：聚合根状态通过事件流重建，支持时间旅行和完整审计
-- **三轨 DDD 模型**：兼容轻量 `PO/Query` 快速 CRUD 轨道 + `AggregateRoot/Repository` 普通充血模型轨道 + fuinorg
-  CQRS/ES 轨道
-- **Lambda 充血查询**：`Query<T>` 支持 Lambda 类型安全条件构建（`eq`/`like`/`in`/`between`/`orderByDesc` 等），充血执行（
-  `list()`/`page()`/`one()`/`count()`），三 ORM 模块各自实现
-- **三组核心 SPI**：`DomainEventPublisher`（进程内事件）/ `MQEventPublisher`（跨进程消息）/ `Repository<M, P, ID>`（统一领域仓储，对齐
-  BaseMapper）
-- **MQ 统一抽象**：当前仓库保留 `ddd4j-mq-core` 纯 Java SPI、`ddd4j-mq-spring` 桥接，以及 Kafka/RabbitMQ/RocketMQ/Redis
-  Stream/NATS/Pulsar/ActiveMQ/MQTT/ONS/SQS/TDMQ/Disruptor 等实现
-- **多框架运行时绑定**：`ddd4j-runtime` 聚合 Spring、Quarkus、Guice、Micronaut、Vert.x、Helidon、Dropwizard
-  运行时及统一 Testkit，Web 侧由对应的 `ddd4j-web-*` 模块承载
-- **ArchUnit 编译期守护**：9 条架构边界规则，CI 阶段强制执行分层纪律
-- **COLA / Clean Architecture 支持**：注解驱动的架构规范检查
-
-### 📚 DDD/CQRS 学习资源
-
-- **[DDD 思维导图](./docs/ddd/DDD%20思维导图.md)**：战略设计 + 战术设计完整知识体系
-- **[CQRS 思维导图](./docs/ddd/CQRS%20思维导图.md)**：命令查询职责分离核心概念
-- **[参考示例项目](https://github.com/fuinorg/ddd-cqrs-4-java-example)**：Greg Young 风格的 DDD/CQRS/Event Sourcing 微服务示例
-- **[架构边界规范](./docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md)**：ddd4j 与各框架项目的职责铁律
-- **[架构全景（历史基线）](./docs/superpowers/specs/2026-06-29-ddd4j-architecture-overview-design.md)**：早期模块全景、SPI
-  设计与三框架运行时基线
-- **[当前源码架构导览](./docs/superpowers/specs/2026-07-15-current-source-architecture-design.md)**：基于 CodeGraph
-  的模块边界、核心调用链、Mermaid 架构图与设计风险
-- **[发布质量门禁计划](./docs/superpowers/plans/2026-08-03-production-release-quality.md)**：Java 验证、SBOM、许可证与可选
-  CVE 报告说明
-
-### 🏗️ 项目架构
-
-**Maven 模块架构**：
-
-| 模块                 | 角色                | 关键产物                                                                                                                                                   |
-|----------------------|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ddd4j-bom`          | BOM 版本管理        | 外部项目引用统一版本                                                                                                                                       |
-| `ddd4j-dependencies` | 第三方依赖集中管理  | Spring 6.x / Jackson 2.22 / Reactor 等                                                                                                                     |
-| `ddd4j-annotation`   | DDD 注解 + API 注解 | `@DomainEntity` `@DomainService` `@ApplicationService` `@DomainRepository`                                                                                 |
-| `ddd4j-core`         | **纯 Java 契约层**  | `AggregateRoot` `Repository<M,P,ID>` `Query<T>`（Lambda 充血查询）`Page` `R` `DomainEvent` `DddAggregateRoot` `DddDomainEvent` `SFunction` `LambdaKit`     |
-| `ddd4j-kit`          | 工具箱              | 继承式增强 Hutool，Cache/Lang/Web 工具                                                                                                                     |
-| `ddd4j-ddd-rules`    | DDD 架构规范检查    | `CleanDDDLayerRules` `ColaDDDLayerRules`（ArchUnit）                                                                                                       |
-| `ddd4j-data`         | 数据层抽象          | 三 ORM 轨道：`ddd4j-data-mybatisplus`（LambdaQueryWrapper）/ `ddd4j-data-mybatis`（纯 MyBatis）/ `ddd4j-data-jpa`（Criteria）+ 加密/数据权限/外部服务/日志 |
-| `ddd4j-mq`           | 消息队列抽象        | `MQBrokerAdapter` SPI + Spring 桥接 + 多 Broker 实现                                                                                                       |
-| `ddd4j-web`          | Web 层抽象          | WebMVC / WebFlux / Javalin / Quarkus / Vert.x / Micronaut / Helidon / Dropwizard 适配                                                                      |
-| `ddd4j-auth`         | 认证授权抽象        | `Subject` SPI + Sa-Token/Security/Shiro 实现                                                                                                               |
-| `ddd4j-cache`        | 缓存抽象            | 缓存 SPI 及实现                                                                                                                                            |
-| `ddd4j-runtime`      | 多框架运行时绑定    | Spring / Quarkus / Guice / Micronaut / Vert.x / Helidon / Dropwizard / Testkit                                                                             |
-| `ddd4j-extensions`   | 跨领域扩展          | akka / excel / jackson / license / monitor / pf4j / qlexpress / validation                                                                                 |
-| `ddd4j-parent`       | Maven 父 POM        | 编译/打包/发布规则                                                                                                                                         |
-| `ddd4j-samples`      | 示例工程            | 共享 Order 业务内核，以及 Quarkus / Javalin / Micronaut / Vert.x / Helidon / Dropwizard 运行时示例                                                         |
-
-**模块结构树**：
-
-```
-|--ddd4j                                #通用基础层（基础契约层零 starter，零自动装配）
-|----ddd4j-bom                          #BOM依赖管理，用于外部项目引用 ddd4j 模块版本管理
-|----ddd4j-dependencies                 #公共依赖，便于依赖组件版本控制
-|----ddd4j-annotation                   #注解层，DDD构造型注解+API注解，零框架依赖
-|----ddd4j-core                         #核心契约层，纯Java DDD基础抽象（AggregateRoot/Repository<M,P,ID>/Query<T> Lambda充血查询/DomainEvent/DddAggregateRoot/SFunction/LambdaKit等）
-|----ddd4j-kit                          #工具箱，继承式增强Hutool，提供Cache/Lang/Web工具
-|----ddd4j-ddd-rules                          #DDD架构规范检查（基于ArchUnit）
-|------ddd4j-ddd-rules-clean                  #Clean Architecture分层纪律规则
-|------ddd4j-ddd-rules-cola                   #COLA菱形架构分层纪律规则
-|----ddd4j-data                         #数据抽象聚合（三ORM轨道）
-|------ddd4j-data-mybatisplus          #MyBatis-Plus实现：LambdaQueryWrapper深度整合/TableScheme/TypeHandler/拦截器
-|------ddd4j-data-mybatis               #纯MyBatis实现：SqlSession+TableScheme+LambdaCondition→SQL
-|------ddd4j-data-jpa                   #JPA实现：CriteriaBuilder+LambdaCondition→Predicate
-|------ddd4j-data-crypto                #加解密策略：CryptoStrategy/Provider/注解
-|------ddd4j-data-datascope             #数据权限组件
-|------ddd4j-data-external              #外部服务集成：地理位置/天气/行政区划/序列号
-|------ddd4j-data-logs                  #API操作日志：ApiOperationLogAspect+Provider
-|------ddd4j-data-crypto                #加解密策略：CryptoStrategy/Provider/注解
-|------ddd4j-data-datascope             #数据权限组件
-|------ddd4j-data-external              #外部服务集成：地理位置/天气/行政区划/序列号
-|------ddd4j-data-logs                  #API操作日志：ApiOperationLogAspect+Provider
-|----ddd4j-mq                           #消息队列抽象聚合
-|------ddd4j-mq-core                    #纯Java MQ SPI：MQEventPublisher/MQBrokerAdapter/MQListener/MQMessage
-|------ddd4j-mq-spring                  #Spring Messaging桥接：Message↔MQMessage转换
-|------ddd4j-mq-kafka                   #Kafka实现
-|------ddd4j-mq-rabbitmq                #RabbitMQ实现
-|------ddd4j-mq-rocketmq                #RocketMQ实现
-|------ddd4j-mq-redis-stream            #Redis Stream实现（Jedis/Redisson/Lettuce）
-|------ddd4j-mq-nats                    #NATS JetStream实现
-|------ddd4j-mq-pulsar                  #Apache Pulsar实现
-|------ddd4j-mq-activemq                #ActiveMQ实现
-|------ddd4j-mq-mqtt                    #MQTT实现
-|------ddd4j-mq-mqtt-mica               #Mica MQTT实现
-|------ddd4j-mq-ons                     #阿里云ONS实现
-|------ddd4j-mq-sqs                     #AWS SQS实现
-|------ddd4j-mq-tdmq                    #腾讯TDMQ实现
-|------ddd4j-mq-disruptor               #LMAX Disruptor本地MQ实现
-|----ddd4j-web                          #Web抽象聚合
-|------ddd4j-web-javalin                #Javalin Web适配
-|------ddd4j-web-quarkus                #Quarkus Web适配
-|------ddd4j-web-webmvc                 #Spring MVC实现：Controller/拦截器/全局异常处理
-|------ddd4j-web-webflux                #Spring WebFlux实现：响应式Controller/ErrorAttributes
-|------ddd4j-web-vertx                  #Vert.x Web适配
-|------ddd4j-web-micronaut              #Micronaut Web适配
-|------ddd4j-web-helidon                #Helidon Web适配
-|------ddd4j-web-dropwizard             #Dropwizard Web适配
-|----ddd4j-auth                         #认证/授权抽象聚合（Subject 契约定义在 ddd4j-core）
-|------ddd4j-auth-spring                #Spring桥接：SubjectRegistrar
-|------ddd4j-auth-satoken               #Sa-Token实现
-|------ddd4j-auth-security              #Spring Security实现
-|------ddd4j-auth-shiro                 #Apache Shiro实现
-|----ddd4j-cache                        #缓存抽象及实现
-|----ddd4j-runtime                       #运行时绑定聚合
-|------ddd4j-runtime-spring              #Spring运行时绑定：DomainEventPublisher/I18nProvider/SubjectProvider
-|------ddd4j-runtime-quarkus             #Quarkus CDI运行时绑定：核心SPI/CQRS/EventStore适配
-|------ddd4j-runtime-guice               #Guice运行时绑定：Guava EventBus实现
-|------ddd4j-runtime-micronaut           #Micronaut运行时绑定
-|------ddd4j-runtime-vertx               #Vert.x运行时绑定
-|------ddd4j-runtime-helidon             #Helidon运行时绑定
-|------ddd4j-runtime-dropwizard          #Dropwizard运行时绑定
-|------ddd4j-runtime-testkit             #跨运行时契约测试工具
-|----ddd4j-extensions                   #跨领域扩展
-|------ddd4j-extension-akka             #Akka Actor系统组件
-|------ddd4j-extension-excel            #Excel导入导出组件
-|------ddd4j-extension-license          #软件授权组件
-|------ddd4j-extension-monitor          #监控告警：钉钉/企微机器人+日志告警
-|------ddd4j-extension-qlexpress        #QLExpress规则引擎组件
-|----ddd4j-parent                       #业务工程父POM，定义编译/打包/发布规则
-|----ddd4j-samples                      #示例工程
-|--------ddd4j-sample-order-*           #跨运行时共享 Order 领域、应用服务和业务契约
-|--------ddd4j-sample-quarkus           #Quarkus 普通 DDD 示例：同一业务模型的 CDI/JAX-RS 适配
-|--------ddd4j-sample-javalin           #Javalin 普通 DDD 示例：同一业务模型的 Guice/Javalin 适配
-|--------ddd4j-sample-micronaut         #Micronaut 普通 DDD 示例：共享业务内核的编译期 DI/HTTP 适配
-|--------ddd4j-sample-vertx             #Vert.x 普通 DDD 示例：共享业务内核的 EventBus/Router 适配
-|--------ddd4j-sample-helidon           #Helidon 普通 DDD 示例：共享业务内核的 CDI/JAX-RS 适配
-|--------ddd4j-sample-dropwizard        #Dropwizard 普通 DDD 示例：共享业务内核的 Bundle/Jersey 适配
-|--------ddd4j-sample-quarkus-cqrs      #Quarkus CQRS 示例
-|--------ddd4j-sample-javalin-cqrs      #Javalin CQRS 示例
-|--------ddd4j-sample-quarkus-satoken   #Quarkus + Sa-Token 鉴权示例
-|--------ddd4j-sample-quarkus-shiro     #Quarkus + Shiro 鉴权示例
-|--------ddd4j-sample-javalin-satoken   #Javalin + Sa-Token 鉴权示例
-|--------ddd4j-sample-javalin-shiro     #Javalin + Shiro 鉴权示例
+```bash
+git clone https://github.com/ddd-4-java/ddd4j.git
+cd ddd4j
+./mvnw -v
+domain=ddd4j-samples/ddd4j-sample-domain
+if [ ! -f "$domain/pom.xml" ]; then
+  domain=ddd4j-samples/ddd4j-sample-order-domain
+fi
+./mvnw -B -ntp -pl "$domain" -am compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
 ```
 
-### 📖 使用说明
+<details>
+<summary>展开完整示例 · 创建、编译并运行 OrderDemo.java</summary>
 
-#### 1. 通过 BOM 引入（推荐）
+在同一个终端运行。脚本按当前源码目录选择包名，把演示文件写到模块的 `target` 目录。`GoodsSkuOffer` 表示从服务端读取的报价。
 
-在业务项目的 `pom.xml` 中引入 BOM：
+```bash
+target="$domain/target"
+cp="$target/classes:$(cat "$target/classpath.txt")"
+goods=io.ddd4j.sample.domain.goods.model
+trade=io.ddd4j.sample.domain.trade.model
+if [ -d "$domain/src/main/java/io/ddd4j/sample/order" ]; then
+  goods=io.ddd4j.sample.order.domain.model
+  trade=$goods
+fi
+cat > "$target/OrderDemo.java" <<JAVA
+import $goods.GoodsSkuOffer;
+import $trade.TradeOrder;
+import $trade.TradeOrderItem;
+import java.time.LocalDateTime;
+import java.util.Collections;
+
+public class OrderDemo {
+    public static void main(String[] args) {
+        GoodsSkuOffer offer = new GoodsSkuOffer(5L, "Book", "Paperback", 1250L);
+        TradeOrderItem line = TradeOrderItem.fromOffer("shop-a", 1, offer, 2L);
+        TradeOrder order = TradeOrder.place("shop-a", "T001", 7L, Collections.singletonList(line));
+
+        LocalDateTime now = LocalDateTime.now();
+        TradeOrder paid = order.confirmPayment(2500L, now);
+        long amount = args.length == 0 ? 2500L : Long.parseLong(args[0]);
+        TradeOrder retry = paid.confirmPayment(amount, now.plusSeconds(5));
+
+        System.out.println(order.getGrossAmountCent());
+        System.out.println(order.getOrderState() + " -> " + paid.getOrderState());
+        System.out.println(retry == paid);
+    }
+}
+JAVA
+javac -proc:none -cp "$cp" -d "$target" "$target/OrderDemo.java"
+java -cp "$target:$cp" OrderDemo
+```
+
+</details>
+
+程序依次打印订单总额、支付前后的状态和重试是否返回同一个已确认对象。
+
+```text
+2500
+AWAITING_PAYMENT -> CONFIRMED
+true
+```
+
+再执行 `java -cp "$target:$cp" OrderDemo 2501`。把重试金额增加一分，聚合会抛出 `TradeOrderStateConflict`。实际服务还要处理并发写入和租户隔离，见[订单示例](#samples)。
+
+<a id="integration"></a>
+
+## 接入已有 Maven 项目
+
+保留现有父 POM，在应用里定义 `ddd4j.version`，值取自目标分支[根 POM](pom.xml) 的 `revision` 或仓库中已发布的对应版本。导入 [ddd4j-bom](ddd4j-bom/pom.xml) 管理版本，再给领域模块添加 [ddd4j-core](ddd4j-core/pom.xml)。
 
 ```xml
 <dependencyManagement>
@@ -216,256 +133,154 @@ Boot）、[ddd4j-quarkus](https://github.com/hiwepy/ddd4j-quarkus)、[ddd4j-java
         </dependency>
     </dependencies>
 </dependencyManagement>
-```
 
-然后按需引入模块：
-
-```xml
 <dependencies>
-    <!-- 核心契约（必选） -->
     <dependency>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-core</artifactId>
     </dependency>
-    <!-- 数据层（按需） -->
-    <dependency>
-        <groupId>io.ddd4j</groupId>
-        <artifactId>ddd4j-data-mybatis</artifactId>
-    </dependency>
-    <!-- Web 层（按需） -->
-    <dependency>
-        <groupId>io.ddd4j</groupId>
-        <artifactId>ddd4j-web-webmvc</artifactId>
-    </dependency>
-    <!-- 运行时绑定（按需） -->
-    <dependency>
-        <groupId>io.ddd4j</groupId>
-        <artifactId>ddd4j-runtime-spring</artifactId>
-    </dependency>
 </dependencies>
 ```
 
-#### 2. 多框架运行时绑定方式
+用 [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) 定义自己的聚合，用 [Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 表达查询条件。`TradeOrder` 和 `GoodsSkuOffer` 属于[示例工程](ddd4j-samples/pom.xml)。把数据库实现放在基础设施模块，把容器和 HTTP 适配器放在启动模块。需要继承构建插件时，可选用 [ddd4j-parent](ddd4j-parent/pom.xml)。
 
-| 框架        | 运行时绑定                 | DI 容器              | 事件发布                | Web 框架             |
-|-------------|----------------------------|----------------------|-------------------------|----------------------|
-| Spring Boot | `ddd4j-runtime-spring`     | `ApplicationContext` | `AppCtx.publishEvent()` | Spring MVC / WebFlux |
-| Quarkus     | `ddd4j-runtime-quarkus`    | Arc (CDI)            | `Event<T>.fire()`       | RESTEasy / JAX-RS    |
-| Javalin     | `ddd4j-runtime-guice`      | Guice Injector       | `EventBus.post()`       | Javalin              |
-| Micronaut   | `ddd4j-runtime-micronaut`  | Micronaut Context    | `publishEvent()`        | Micronaut HTTP       |
-| Vert.x      | `ddd4j-runtime-vertx`      | 显式 Runtime         | Vert.x EventBus         | Vert.x Web           |
-| Helidon     | `ddd4j-runtime-helidon`    | CDI / BeanManager    | CDI Event               | Helidon WebServer    |
-| Dropwizard  | `ddd4j-runtime-dropwizard` | 显式 Bundle          | Listener 集合           | Jersey               |
+<a id="samples"></a>
 
-#### 3. 普通充血模型与 PO 分离
+## 订单示例 · 从门店报价到成交快照
 
-ddd4j 的普通 DDD 主路径不要求领域模型继承 MyBatis-Plus 的 `Model`，也不要求通过固定前缀或固定父类识别模型。领域层只依赖
-`ddd4j-core`，基础设施层再用 `ddd4j-data-mybatis` 适配 MyBatis-Plus。
+下单请求只传门店、规格和购买数量，成交单价由服务端决定。应用在同一租户事务里读取门店报价，生成订单和明细，再一起保存。下面是单行订单的核心步骤。
 
 ```java
-import io.ddd4j.core.ddd.model.AggregateRoot;
-import io.ddd4j.kit.lang.StrKit;
-
-import java.util.Objects;
-
-public class Order extends AggregateRoot<Long> {
-
-    private final Long id;
-    private String buyerName;
-
-    public Order(Long id, String buyerName) {
-        this.id = Objects.requireNonNull(id, "id must not be null");
-        renameBuyer(buyerName);
-    }
-
-    @Override
-    public Long id() {
-        return id;
-    }
-
-    public void renameBuyer(String buyerName) {
-        if (StrKit.isBlank(buyerName)) {
-            throw new IllegalArgumentException("buyerName must not be blank");
-        }
-        this.buyerName = buyerName;
-    }
-
-    public String buyerName() {
-        return buyerName;
-    }
-}
+GoodsSkuOffer offer = session.goods().findOffer(shopId, skuCode);
+TradeOrderItem item = TradeOrderItem.fromOffer(tenant, 1, offer, 2L);
+TradeOrder order = TradeOrder.place(tenant, orderNo, shopId, Collections.singletonList(item));
+return session.orders().save(order);
 ```
 
-```java
-import io.ddd4j.core.ddd.repository.Repository;
+在[示例指南](ddd4j-samples/README.md)中选择普通模式的 Vert.x 应用。为它配置独立的 MySQL 演示库并按指南启动，示例会初始化表结构。以下请求使用演示租户头，限本机测试。若改过监听端口，请同步调整 `base`。
 
-import java.util.Optional;
-
-public interface OrderRepository extends Repository<Order, OrderPO, Long> {
-
-    Optional<Order> findByOrderNo(String orderNo);
-}
+```bash
+base=http://127.0.0.1:8084
+tenant='X-Tenant-Id: shop-demo'
+json='Content-Type: application/json'
+curl -siS -H "$tenant" -H "$json" "$base/api/goods/BOOK" \
+  -d '{"spuName":"Book","skuCode":"B1","skuName":"Paperback","salePriceCent":1250,"shopId":7}'
+curl -siS -H "$tenant" -H "$json" "$base/api/orders/T001" \
+  -d '{"shopId":7,"items":[{"skuCode":"B1","quantity":2}]}'
+curl -siS -H "$tenant" "$base/api/orders/T001"
 ```
 
-```java
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import io.ddd4j.data.mybatis.repository.MybatisAggregateRepository;
-import io.ddd4j.kit.lang.StrKit;
+读回 `T001`，核对 `grossAmountCent=2500` 和第一条明细的 `unitPriceCent=1250`。商品后来调价时，原订单仍使用成交快照。重复演练前请换一个演示租户，避免重用订单号。
 
-import java.util.Optional;
+**并发支付。** 在事务中按租户和订单号读取并锁定订单，再调用聚合核对金额和状态。支持显式支付键的入口还会检查重试时的 `Idempotency-Key`。在提交前持久化变更，失败时一并回滚。用真实数据库的并发请求验证事务隔离。
 
-public class MybatisOrderRepository extends MybatisAggregateRepository<Order, OrderPO, Long>
-        implements OrderRepository {
+<a id="architecture"></a>
 
-    public MybatisOrderRepository(BaseMapper<OrderPO> mapper) {
-        super(mapper);
-    }
+## 订单规则、仓储与事件如何配合
 
-    @Override
-    public Optional<Order> findByOrderNo(String orderNo) {
-        if (StrKit.isBlank(orderNo)) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(lambdaQuery()
-                .eq(OrderPO::getOrderNo, orderNo)
-                .one())
-                .map(this::toModel);
-    }
+| 职责 | 入口 | 下单时发生了什么 |
+| --- | --- | --- |
+| 请求 | [web](ddd4j-web/pom.xml) | HTTP 适配器解析租户、门店与商品，调用应用服务。 |
+| 应用 | [CommandBus](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/CommandBus.java) | 可直接调用服务，或给命令总线发送命令，由执行器协调事务。 |
+| 领域 | [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) | 订单聚合校验数量和状态，根据服务端报价计算总额。 |
+| 存储 | [Repository](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/Repository.java) | 仓储恢复聚合，并在同一事务里保存订单与明细。 |
+| 事件 | [DomainEventPublisher](ddd4j-core/src/main/java/io/ddd4j/core/ddd/event/DomainEventPublisher.java) | 发布订单发生的业务事实，供后续处理器消费。 |
+| 查询 | [QueryBus](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/QueryBus.java) | 查询处理器可直接读业务表，也可读单独维护的订单投影。 |
 
-    @Override
-    public Order toModel(OrderPO po) {
-        return new Order(po.getId(), po.getBuyerName());
-    }
+### 如何选择读写模型
 
-    @Override
-    public OrderPO toPersistenceObject(Order model) {
-        OrderPO po = new OrderPO();
-        po.setId(model.id());
-        po.setBuyerName(model.buyerName());
-        return po;
-    }
-}
+- **普通仓储**　用聚合表达业务规则，按主键加载和保存当前状态。列表可用 `Query` 组合条件、分页和投影。
+- **命令查询职责分离（CQRS）**　写入走命令，查询走读模型。异步更新投影时，说明写入到可见之间的延迟，提供投影重建入口。
+- **事件溯源**　需要从历史还原状态时，用 [EventStore](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/eventstore/EventStore.java) 保存事件流，由 [EventSourcingRepository](ddd4j-core/src/main/java/io/ddd4j/core/ddd/repository/EventSourcingRepository.java) 重放。命令与查询分开后，仍可继续用普通仓储保存当前状态。
+
+<a id="configuration"></a>
+
+## 配置运行时与持久化
+
+先选择负责启动和关闭资源的框架，再把仓储和事务绑定到同一个数据源。表中的链接分别指向运行时模块、基础示例和可替换的入口。
+
+| 宿主 | 运行时 | 基础示例 | 读写分离 | 鉴权示例 |
+| --- | --- | --- | --- | --- |
+| Spring | [`spring`](ddd4j-runtime/ddd4j-runtime-spring/pom.xml) | [`spring`](ddd4j-samples/ddd4j-sample-spring/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-spring-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-spring-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-spring-shiro/README.md) |
+| Javalin | [`guice`](ddd4j-runtime/ddd4j-runtime-guice/pom.xml) | [`javalin`](ddd4j-samples/ddd4j-sample-javalin/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-javalin-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-javalin-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-javalin-shiro/README.md) |
+| Quarkus | [`quarkus`](ddd4j-runtime/ddd4j-runtime-quarkus/pom.xml) | [`quarkus`](ddd4j-samples/ddd4j-sample-quarkus/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-quarkus-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-quarkus-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-quarkus-shiro/README.md) |
+| Micronaut | [`micronaut`](ddd4j-runtime/ddd4j-runtime-micronaut/pom.xml) | [`micronaut`](ddd4j-samples/ddd4j-sample-micronaut/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-micronaut-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-micronaut-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-micronaut-shiro/README.md) |
+| Vert.x | [`vertx`](ddd4j-runtime/ddd4j-runtime-vertx/pom.xml) | [`vertx`](ddd4j-samples/ddd4j-sample-vertx/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-vertx-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-vertx-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-vertx-shiro/README.md) |
+| Helidon MP | [`helidon`](ddd4j-runtime/ddd4j-runtime-helidon/pom.xml) | [`helidon`](ddd4j-samples/ddd4j-sample-helidon/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-helidon-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-helidon-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-helidon-shiro/README.md) |
+| Dropwizard | [`dropwizard`](ddd4j-runtime/ddd4j-runtime-dropwizard/pom.xml) | [`dropwizard`](ddd4j-samples/ddd4j-sample-dropwizard/README.md) | [CQRS](ddd4j-samples/ddd4j-sample-dropwizard-cqrs/README.md) | [Sa-Token](ddd4j-samples/ddd4j-sample-dropwizard-satoken/README.md) · [Shiro](ddd4j-samples/ddd4j-sample-dropwizard-shiro/README.md) |
+
+### 选择数据适配器
+
+在 [data 模块](ddd4j-data/pom.xml)中核对当前分支支持的组合。聚合状态、历史事件和待投递消息有各自的存储职责，可按场景引入。
+
+| 场景 | 选择与约束 |
+| --- | --- |
+| 关系型仓储 | MyBatis、MyBatis-Plus 适合显式 SQL 和 Mapper。JPA 和 Panache 适合实体映射与会话管理。 |
+| 响应式访问 | 使用 R2DBC 时，把事务和连接生命周期绑定到订阅，验证取消后的回滚与释放。 |
+| 可靠投递 | 跨进程发送订单事件时，可在订单事务中写入 Outbox，提交后再投递。消费端应能处理重复消息。 |
+
+交易示例通常从环境读取 `CATALOG_JDBC_URL`、`CATALOG_DB_USER` 和 `CATALOG_DB_PASSWORD`。按所选入口的说明配置数据源和身份。真实服务应从可信身份取得租户，通过部署环境注入凭据，使用独立的数据库迁移流程。
+
+<a id="modules"></a>
+
+## Maven 模块
+
+以下链接指向每组模块的 POM。名称省略 `ddd4j-` 前缀。
+
+| 职责 | 模块 |
+| --- | --- |
+| 定义聚合、仓储接口、领域事件与通用类型 | [core](ddd4j-core/pom.xml) · [annotation](ddd4j-annotation/pom.xml) · [kit](ddd4j-kit/pom.xml) |
+| 接收请求、获取身份、装配运行时 | [web](ddd4j-web/pom.xml) · [auth](ddd4j-auth/pom.xml) · [runtime](ddd4j-runtime/pom.xml) |
+| 保存聚合、缓存数据和投递消息 | [data](ddd4j-data/pom.xml) · [cache](ddd4j-cache/pom.xml) · [mq](ddd4j-mq/pom.xml) |
+| 收集指标并接入扩展 | [metrics](ddd4j-metrics/pom.xml) · [extensions](ddd4j-extensions/pom.xml) |
+| 检查分层依赖并运行示例 | [ddd-rules](ddd4j-ddd-rules/pom.xml) · [samples](ddd4j-samples/pom.xml) |
+| 统一依赖版本和构建约定 | [bom](ddd4j-bom/pom.xml) · [dependencies](ddd4j-dependencies/pom.xml) · [parent](ddd4j-parent/pom.xml) |
+
+<a id="versions"></a>
+
+## 版本选择与兼容性
+
+从[维护分支](https://github.com/ddd-4-java/ddd4j/branches)选择与应用的 JDK、框架和持久化 API 匹配的源码。对照当前分支的文件检查以下约束。
+
+| 检查项 | 依据 | 升级时检查 |
+| --- | --- | --- |
+| JDK · Maven | [`pom.xml`](pom.xml) · [Wrapper](.mvn/wrapper/maven-wrapper.properties) | 让 `JAVA_HOME` 与 `java.version` 匹配，使用仓库自带的 `./mvnw`。 |
+| BOM | [bom](ddd4j-bom/pom.xml) · [dependencies](ddd4j-dependencies/pom.xml) | 统一 DDD4J 组件版本，检查应用自己的 BOM 是否覆盖了适配器依赖。 |
+| JPA · Web | [data](ddd4j-data/pom.xml) · [web](ddd4j-web/pom.xml) | 核对实体注解、持久化提供者与宿主使用的 `javax` 或 `jakarta` 命名空间。 |
+| CQRS | [CommandBus](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/command/CommandBus.java) | `execute` 返回 `R<T>`。成功读取 `getData()`，业务失败检查 `getCode()` 和 `getMsg()`。 |
+
+<a id="build"></a>
+
+## 构建与测试
+
+先验证命令分派。下列命令只运行命令总线兼容测试。
+
+```bash
+./mvnw -B -ntp -pl :ddd4j-core -am test -Dtest=DefaultCommandBusCompatibilityTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-这条路径的约束是：`Order` 是 Model，`OrderPO` 是持久化对象；MyBatis-Plus 的 `Wrappers`、`ChainQuery`、
-`LambdaQueryChainWrapper`、`LambdaUpdateChainWrapper` 等只出现在基础设施仓储实现中，不进入领域模型。
+打开 [DefaultCommandBusCompatibilityTest](ddd4j-core/src/test/java/io/ddd4j/core/cqrs/command/DefaultCommandBusCompatibilityTest.java)。成功用例确认原始命令只执行一次，结果为 `order-42`。冲突用例保留业务错误码 `409`。在 `ddd4j-core/target/surefire-reports/` 核对实际执行结果。
 
-#### 3.5 Lambda 充血查询
+完整构建前，请按[持续集成配置](.github/workflows/verify.yml)准备当前分支所需的容器、服务与 Maven 仓库访问权限。
 
-```java
-// 定义 ORM 无关的充血 Query
-public class OrderQuery extends Query<Order> {
-    @Override
-    public Repository repository() {
-        return RepositoryRegistry.repository(Order.class);
-    }
-}
-
-// 业务层默认使用领域模型属性
-Page<Order> page = new OrderQuery()
-    .eq(Order::getStatus, "PAID")
-    .like(Order::getOrderNo, "2024")
-    .ge(Order::getCreateTime, startTime)
-    .page();
-
-// 基础设施层必须显式进入 PO 属性作用域
-Page<Order> persistencePage = new OrderQuery()
-    .withPO(OrderPO.class)
-    .eq(OrderPO::getStatus, "PAID")
-    .orderByDesc(OrderPO::getCreateTime)
-    .current(1).size(20)
-    .page();
-
-List<Order> list = new OrderQuery()
-    .eq(Order::getStatus, "ACTIVE")
-    .list();
-
-// 条件重载（消除 if-else 样板）
-new OrderQuery()
-    .eq(StrKit.isNotBlank(status), Order::getStatus, status)
-    .like(StrKit.isNotBlank(keyword), Order::getOrderNo, keyword)
-    .list();
+```bash
+./mvnw clean verify
 ```
 
-`Repository<M, P, ID>` 统一仓储接口对齐 MyBatis-Plus `BaseMapper` 全部常用方法：
+<a id="docs"></a>
 
-```
-Repository<M, P, ID>
-├── 单条 CRUD:    findById / save / updateById / insertOrUpdate / delete / deleteById
-├── 批量操作:      findByIds / deleteByIds / saveBatch / updateBatchById / insertOrUpdateBatch
-├── 无条件查询:    findFirst / findAll / count / exists
-├── 条件查询:      findFirst(Query<M>) / findList(Query<M>) / page(Query<M>) / count(Query<M>) / maps(Query<M>) / exists(Query<M>)
-├── 条件操作:      update(M, Query<M>) / deleteByQuery(Query<M>)
-└── 聚合填充:      fill(Query<M>, M) / fill(Query<M>, List<M>)
-```
+## 文档与社区
 
-#### 4. 业务项目继承父 POM
+- [示例指南](ddd4j-samples/README.md) · [Rust 移植](docs/DDD4R_MIGRATION.md) · [依赖维护](docs/weekly-dependencies.md)
 
-```xml
-<parent>
-    <groupId>io.ddd4j</groupId>
-    <artifactId>ddd4j-parent</artifactId>
-    <version>${revision}</version>
-    <relativePath>../ddd4j-parent/pom.xml</relativePath>
-</parent>
-```
+项目借鉴了 Eric Evans 和 Vaughn Vernon 的领域驱动设计实践，API 设计参考了 [ddd-4-java](https://github.com/fuinorg/ddd-4-java) 和 [cqrs-4-java](https://github.com/fuinorg/cqrs-4-java)。
 
-### 🛡️ ArchUnit 架构边界守护
+<a id="contributing"></a>
 
-ddd4j 内置 9 条 ArchUnit 规则，在 CI 阶段强制执行架构纪律：
+### 参与贡献
 
-| 规则                             | 说明                                                     |
-|----------------------------------|----------------------------------------------------------|
-| `no_autoconfiguration_in_ddd4j`  | ddd4j 全模块不得包含 `@AutoConfiguration`                |
-| `no_spring_in_core_modules`      | core / kit / annotation 不得依赖 `org.springframework.*` |
-| `no_spring_messaging_in_mq_core` | mq-core 不得依赖 `org.springframework.messaging.*`       |
-| `no_spring_factories_in_core`    | core 不得引用 `AutoConfiguration.imports`                |
-| `no_hutool_all_in_core`          | core 不得依赖 hutool 全量包                              |
-| `core_no_mybatis`                | core 不得依赖 `com.baomidou.*`                           |
-| `core_no_servlet`                | core 不得依赖 `jakarta.servlet.*`                        |
-| `core_no_validator`              | core 不得依赖 `org.hibernate.validator.*`                |
-| `core_no_aspectj`                | core 不得依赖 `org.aspectj.*`                            |
+欢迎在 [Issues](https://github.com/ddd-4-java/ddd4j/issues) 中提供分支、JDK、持久化适配器、复现命令和脱敏后的结果。请向对应维护分支提交 [Pull Request](https://github.com/ddd-4-java/ddd4j/pulls)，并附上回归测试。
 
-### 📁 DDD 分层目录结构（业务项目参考）
+### 许可证
 
-业务项目建议采用 **COLA V5 架构**（菱形架构），依赖方向：`adapter` → `app` → `domain` ← `infrastructure`
-
-```
-order-service/
-├─ src/main/java/com/example/order/
-│   ├─ adapter/                     # 适配层（Web/MQ/RPC 入口）
-│   │   ├─ web/OrderController.java
-│   │   └─ mq/OrderEventListener.java
-│   ├─ client/                      # 接口层（对外 API + DTO）
-│   │   ├─ api/OrderServiceI.java
-│   │   └─ dto/command/CreateOrderCmd.java
-│   ├─ app/                         # 应用层（用例编排 + 事务边界）
-│   │   ├─ executor/CreateOrderCmdExe.java
-│   │   └─ service/OrderServiceImpl.java
-│   ├─ domain/                      # 领域层（核心，零外部依赖）
-│   │   ├─ model/entity/Order.java
-│   │   ├─ service/OrderDomainService.java
-│   │   ├─ gateway/OrderGateway.java
-│   │   └─ event/OrderCreatedEvent.java
-│   └─ infrastructure/              # 基础设施层（技术实现）
-│       ├─ persistence/mapper/OrderMapper.java
-│       ├─ gatewayimpl/OrderGatewayImpl.java
-│       └─ mq/RocketMQProducer.java
-└─ pom.xml
-```
-
-### 📄 相关文档
-
-| 文档                                                                                              | 说明                                       |
-|---------------------------------------------------------------------------------------------------|--------------------------------------------|
-| [架构全景（历史基线）](./docs/superpowers/specs/2026-06-29-ddd4j-architecture-overview-design.md) | 早期模块全景、SPI 设计与三框架基线         |
-| [当前源码架构导览](./docs/superpowers/specs/2026-07-15-current-source-architecture-design.md)     | CodeGraph 调用链、Mermaid 图和当前设计边界 |
-| [架构边界规范](./docs/superpowers/specs/2026-06-29-ddd4j-boundary-rules-design.md)                | ddd4j 与各框架项目的职责铁律               |
-| [DDD 思维导图](./docs/ddd/DDD%20思维导图.md)                                                      | DDD 战略+战术设计知识体系                  |
-| [CQRS 思维导图](./docs/ddd/CQRS%20思维导图.md)                                                    | CQRS 核心概念                              |
-| [DDD 经典分层架构](./docs/ddd/1、DDD%20经典分层架构目录结构.md)                                   | 分层架构目录参考                           |
-| [六边形架构](./docs/ddd/2、六边形架构详细目录结构参考.md)                                         | 六边形架构目录参考                         |
-| [整洁架构](./docs/ddd/3、整洁架构详细目录结构参考.md)                                             | 整洁架构目录参考                           |
-| [COLA V5 架构](./docs/ddd/4、COLA%20V5%20架构详细目录结构参考.md)                                 | COLA 菱形架构目录参考                      |
-| [数据层优化计划](./docs/superpowers/plans/2026-06-29-ddd4j-data-optimization.md)                  | ddd4j-data 模块优化方案                    |
-| [迁移指南](./docs/superpowers/specs/2026-07-02-optional-migrations-design.md)                     | 从旧版迁移到 2.0.x 的指南                  |
+[Apache License 2.0](LICENSE)
