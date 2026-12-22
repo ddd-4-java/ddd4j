@@ -5,13 +5,16 @@ import hashlib
 import io
 import json
 import os
+import random
 import re
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -43,6 +46,11 @@ def verified_download(url, destination, fetch):
     for algorithm in ('sha256', 'sha1'):
         try:
             value = fetch(url + '.' + algorithm).decode('ascii').strip().split()[0]
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+            error.close()
+            continue
         except (OSError, KeyError, IndexError, UnicodeError):
             continue
         expected_length = 64 if algorithm == 'sha256' else 40
@@ -95,6 +103,52 @@ def repositories(effective_paths):
     return result
 
 
+def retry_delay(value, fallback, now):
+    """解析 Retry-After 秒数或 HTTP 日期，不允许恶意或过期值触发忙循环。"""
+    value = (value or '').strip()
+    if re.fullmatch('[0-9]+', value):
+        digits = value.lstrip('0') or '0'
+        return max(fallback, int(digits) if len(digits) < 10 else float('inf'))
+    try:
+        when = parsedate_to_datetime(value)
+        if when.tzinfo is not None:
+            return max(fallback, when.timestamp() - now)
+    except (ValueError, TypeError, OverflowError, OSError):
+        pass
+    return fallback
+
+
+class OriginBackoff:
+    """共享同一来源的冷却截止时间。锁只保护时钟状态，等待不占用其他来源。"""
+
+    def __init__(self, clock=time.monotonic, sleep=None):
+        self.clock = clock
+        self.sleep = sleep or time.sleep
+        self.lock = threading.Lock()
+        self.until = {}
+
+    def defer(self, url, header, fallback):
+        origin = urlsplit(url).netloc.lower()
+        deadline = self.clock() + retry_delay(header, fallback, time.time())
+        with self.lock:
+            self.until[origin] = max(deadline, self.until.get(origin, 0))
+
+    def wait(self, url, budget=90):
+        origin = urlsplit(url).netloc.lower()
+        end = self.clock() + budget
+        while True:
+            with self.lock:
+                deadline = self.until.get(origin, 0)
+            remaining = deadline - self.clock()
+            if remaining <= 0:
+                return
+            if deadline > end:
+                error = urllib.error.HTTPError(url, 429, 'repository cooldown exceeds budget', {}, None)
+                error.close()
+                raise error
+            self.sleep(remaining)
+
+
 def downloader(repository_list, settings):
     credentials = {}
     if settings.exists():
@@ -119,15 +173,27 @@ def downloader(repository_list, settings):
             raise ValueError('artifact exceeds download limit')
         return data
 
+    cooldown = OriginBackoff()
+
     def fetch(url):
-        # 仅重试连接或读取超时，保持同一个仓库、精确 URL 和校验要求。
-        for delay in (1, 2, None):
+        # 元数据、构件和校验文件使用相同的来源冷却规则，保留原超时重试上限。
+        for attempt in range(4):
+            cooldown.wait(url)
             try:
                 return fetch_once(url)
-            except (TimeoutError, urllib.error.URLError) as error:
-                if delay is None or not isinstance(getattr(error, 'reason', error), TimeoutError):
+            except urllib.error.HTTPError as error:
+                if error.code != 429:
                     raise
-                time.sleep(delay)
+                delay = 2 ** (attempt + 1) + random.uniform(0, 1)
+                cooldown.defer(url, (error.headers or {}).get('Retry-After'), delay)
+                print(f'catalog HTTP 429: shared cooldown, attempt {attempt + 1}/4', flush=True)
+                error.close()
+                if attempt == 3:
+                    raise
+            except (TimeoutError, urllib.error.URLError) as error:
+                if attempt >= 2 or not isinstance(getattr(error, 'reason', error), TimeoutError):
+                    raise
+                time.sleep(attempt + 1)
 
     return fetch
 

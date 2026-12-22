@@ -19,6 +19,73 @@ def jar_bytes():
 
 
 class BootstrapDependencyCatalogTest(unittest.TestCase):
+    def test_retry_after_blocks_sibling_requests_but_not_another_origin(self):
+        from bootstrap_dependency_catalog import OriginBackoff
+        now = [100.0]
+        waits = []
+        def advance(seconds):
+            waits.append(seconds)
+            now[0] += seconds
+        gate = OriginBackoff(clock=lambda: now[0], sleep=advance)
+        url = 'https://repo.example/a.jar'
+        gate.defer(url, '11', 1)
+        gate.defer(url, '2', 1)
+        gate.wait('https://mirror.example/b.jar')
+        self.assertEqual([], waits)
+        gate.wait('https://repo.example/b.jar.sha256')
+        self.assertEqual([11], waits)
+        gate.wait(url)
+        self.assertEqual([11], waits)
+
+    def test_retry_after_dates_and_limits(self):
+        from bootstrap_dependency_catalog import retry_delay
+        self.assertEqual(12, retry_delay('Thu, 01 Jan 1970 00:00:12 GMT', 1, 0))
+        self.assertEqual(4, retry_delay('bad-date', 4, 0))
+        self.assertEqual(4, retry_delay('-5', 4, 0))
+        self.assertEqual(4, retry_delay(None, 4, 0))
+
+    def test_429_recovers_jar_and_digest_without_downgrade(self):
+        url = 'https://repo.example/a.jar'
+        data = jar_bytes()
+        with tempfile.TemporaryDirectory() as directory, patch('bootstrap_dependency_catalog.urllib.request.build_opener') as opener, patch('bootstrap_dependency_catalog.OriginBackoff.wait'):
+            ok = MagicMock()
+            ok.__enter__.return_value.read.side_effect = [data, hashlib.sha256(data).hexdigest().encode()]
+            limited = urllib.error.HTTPError(url, 429, 'rate limited', {'Retry-After': '1'}, None)
+            opener.return_value.open.side_effect = [limited, ok, limited, ok]
+            target = Path(directory) / 'a.jar'
+            result = verified_download(url, target, downloader([], Path(directory) / 'none'))
+            self.assertEqual('sha256', result['remoteChecksum'])
+            self.assertEqual(data, target.read_bytes())
+            self.assertEqual([call(url, timeout=30)] * 2 + [call(url + '.sha256', timeout=30)] * 2,
+                             opener.return_value.open.call_args_list)
+
+    def test_429_exhaustion_never_falls_back_to_sha1(self):
+        url = 'https://repo.example/a.jar'
+        limited = urllib.error.HTTPError(url, 429, 'rate limited', {}, None)
+        with tempfile.TemporaryDirectory() as directory, patch('bootstrap_dependency_catalog.urllib.request.build_opener') as opener, patch('bootstrap_dependency_catalog.OriginBackoff.wait'):
+            response = MagicMock()
+            response.__enter__.return_value.read.return_value = jar_bytes()
+            opener.return_value.open.side_effect = [response] + [limited] * 6
+            target = Path(directory) / 'a.jar'
+            target.write_bytes(b'previous')
+            with self.assertRaises(urllib.error.HTTPError):
+                verified_download(url, target, downloader([], Path(directory) / 'none'))
+            self.assertEqual(5, opener.return_value.open.call_count)
+            self.assertEqual(b'previous', target.read_bytes())
+
+    def test_excessive_retry_after_does_not_sleep_or_retry_early(self):
+        url = 'https://repo.example/a.jar'
+        limited = urllib.error.HTTPError(url, 429, 'rate limited', {'Retry-After': '3600'}, None)
+        with tempfile.TemporaryDirectory() as directory, patch('bootstrap_dependency_catalog.urllib.request.build_opener') as opener, patch('time.sleep') as sleep:
+            opener.return_value.open.side_effect = limited
+            fetch = downloader([], Path(directory) / 'none')
+            with self.assertRaises(urllib.error.HTTPError):
+                fetch(url)
+            with self.assertRaises(urllib.error.HTTPError):
+                fetch(url + '.sha256')
+            self.assertEqual(1, opener.return_value.open.call_count)
+            sleep.assert_not_called()
+
     def test_catalog_recovers_after_connect_and_read_timeouts(self):
         url = 'https://repo.example/test/maven-metadata.xml'
         with tempfile.TemporaryDirectory() as directory, \

@@ -24,16 +24,25 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import software.amazon.awssdk.services.sqs.SqsClient;
+import software.amazon.awssdk.services.sqs.model.Message;
 import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
 
 import java.time.Duration;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -245,5 +254,57 @@ class SqsBrokerIntegrationTest {
             correlationId = event.getCorrelationId();
             receivedTwice.countDown();
         }
+    }
+
+    /** 让两个工作线程竞争同一个回执，重新领取后只能使用新回执完成删除。 */
+    @Test
+    void competingRequeuesRedeliverWithNewReceipt() throws Exception {
+        SqsProperties properties = new SqsProperties();
+        properties.setEndpointOverride("http://" + SQS.getHost() + ":" + SQS.getMappedPort(9324));
+        properties.setAccessKey("test");
+        properties.setSecretKey("test");
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try (SqsClient client = properties.client()) {
+            String url = client.createQueue(r -> r.queueName("ddd4j-race-" + System.nanoTime())).queueUrl();
+            try {
+                String id = client.sendMessage(r -> r.queueUrl(url).messageBody("race")).messageId();
+                Message first = receiveOne(client, url);
+                assertEquals(id, first.messageId());
+                SqsAcknowledgment receipt = new SqsAcknowledgment(client, first, url, true);
+                CyclicBarrier ready = new CyclicBarrier(2);
+                Callable<Boolean> attempt = () -> {
+                    ready.await(5, TimeUnit.SECONDS);
+                    try {
+                        receipt.nack(true);
+                        return true;
+                    } catch (UnsupportedOperationException duplicate) {
+                        return false;
+                    }
+                };
+                Future<Boolean> left = workers.submit(attempt);
+                Future<Boolean> right = workers.submit(attempt);
+                assertNotEquals(left.get(10, TimeUnit.SECONDS), right.get(10, TimeUnit.SECONDS));
+                assertTrue(receipt.isAcknowledged());
+                Message retry = receiveOne(client, url);
+                assertEquals(id, retry.messageId());
+                assertEquals(first.body(), retry.body());
+                assertNotEquals(first.receiptHandle(), retry.receiptHandle());
+                assertThrows(UnsupportedOperationException.class, receipt::ack);
+                new SqsAcknowledgment(client, retry, url, true).ack();
+                awaitQueueEmpty(client, url);
+            } finally {
+                client.deleteQueue(r -> r.queueUrl(url));
+            }
+        } finally {
+            workers.shutdownNow();
+            assertTrue(workers.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
+
+    private static Message receiveOne(SqsClient client, String url) {
+        List<Message> messages = client.receiveMessage(r -> r.queueUrl(url).maxNumberOfMessages(1)
+                .waitTimeSeconds(5).visibilityTimeout(60)).messages();
+        assertEquals(1, messages.size());
+        return messages.get(0);
     }
 }

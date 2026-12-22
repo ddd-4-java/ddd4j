@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed checks for native Broker integration test evidence."""
 
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,9 @@ CASES = {
 }
 
 
+METHODS = runpy.run_path(str(SCRIPT))["REQUIRED_METHODS"]
+
+
 class NativeBrokerReportTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -31,13 +35,37 @@ class NativeBrokerReportTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         for module, case in CASES.items():
             self.write_report(module, case)
+        self.write_report("ddd4j-mq-kafka", "KafkaRetryOffsetTest")
 
-    def write_report(self, module, case, tests=1, skipped=0):
+    def write_report(self, module, case, tests=None, skipped=0, names=None):
         directory = self.root / "ddd4j-mq" / module / "target" / "surefire-reports"
         directory.mkdir(parents=True, exist_ok=True)
-        (directory / f"TEST-io.ddd4j.{case}.xml").write_text(
-            f'<testsuite name="{case}" tests="{tests}" skipped="{skipped}" '
-            'errors="0" failures="0"/>\n', encoding="utf-8")
+        package = module.removeprefix("ddd4j-mq-").replace("-", "")
+        suite = f"io.ddd4j.mq.{package}.{case}"
+        methods = names if names is not None else METHODS[case]
+        count = len(methods) if tests is None else tests
+        entries = "".join(f'<testcase classname="{suite}" name="{method}">'
+                          + ("<skipped/>" if index < skipped else "") + "</testcase>"
+                          for index, method in enumerate(methods[:count]))
+        (directory / f"TEST-{suite}.xml").write_text(
+            f'<testsuite name="{suite}" tests="{count}" skipped="{skipped}" '
+            f'errors="0" failures="0">{entries}</testsuite>\n', encoding="utf-8")
+
+    def test_positive_count_cannot_replace_named_race_evidence(self):
+        self.write_report("ddd4j-mq-rabbitmq", CASES["ddd4j-mq-rabbitmq"],
+                          names=["rabbitMQPropertiesConnectsToContainerBroker"])
+        result = self.check()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("competingAckAndRequeueProduceOneBrokerOutcome", result.stderr)
+
+    def test_sqs_counter_must_match_real_testcases(self):
+        self.write_report("ddd4j-mq-sqs", CASES["ddd4j-mq-sqs"], tests=99)
+        self.assertNotEqual(0, self.check().returncode)
+
+    def test_skipped_detail_cannot_hide_under_zero_summary(self):
+        report = next(self.root.rglob("TEST-*TdmqPulsarProtocolIntegrationTest.xml"))
+        report.write_text(report.read_text().replace("</testcase>", "<skipped/></testcase>", 1))
+        self.assertNotEqual(0, self.check().returncode)
 
     def check(self):
         return subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.root)],
@@ -62,9 +90,13 @@ class NativeBrokerReportTest(unittest.TestCase):
         report.unlink()
         self.assertNotEqual(0, self.check().returncode)
 
+    def test_kafka_round_trip_does_not_replace_offset_proof(self):
+        next(self.root.rglob("TEST-*KafkaRetryOffsetTest.xml")).unlink()
+        self.assertNotEqual(0, self.check().returncode)
+
     def test_missing_kafka_report_fails(self):
         report = next((self.root / "ddd4j-mq" / "ddd4j-mq-kafka" / "target" /
-                       "surefire-reports").glob("TEST-*.xml"))
+                       "surefire-reports").glob("TEST-*KafkaMQClientRoundTripTest.xml"))
         report.unlink()
         self.assertNotEqual(0, self.check().returncode)
 
