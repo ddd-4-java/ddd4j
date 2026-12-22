@@ -12,7 +12,7 @@ POM、版本更新策略与依赖门禁，不修改业务 Java 代码，也不�
 | Kotlin BOM 2.2.21 与 Stdlib 2.0.21 不一致                                  | `kotlin-stdlib.version=${kotlin.version}`；保持已选 Kotlin 编译器版本。                                                                                                 |
 | gRPC BOM 与组件分别维护相同的版本字面量                                    | `grpc-bom.version=${grpc.version}`；BOM 提前，覆盖 Context 等被综合平台选旧的风险。                                                                                     |
 | CXF 4.2 已进入 Spring 7 / Boot 4 / EE 11 线                                | 改为公开的 CXF 4.1.9，并导入 CXF BOM，保留 Spring 6 / EE 10 线。                                                                                                        |
-| Tomcat 11 与 Boot 3 默认容器线不符                                         | 改为 10.1.62，补齐嵌入式与独立 Tomcat 工件的中央版本管理。Tomcat 不存在可供导入的 `tomcat-bom`，没有虚构该坐标。                                                        |
+| Tomcat 11 与 Boot 3 默认容器线不符                                         | 改为 10.1.63，补齐嵌入式与独立 Tomcat 工件的中央版本管理。Tomcat 不存在可供导入的 `tomcat-bom`，没有虚构该坐标。                                                        |
 | Initializr 0.24 基于 Boot 4                                                | 改为 0.23.0；公开 initializr-web POM 对应 Boot 3.5.10、Spring WebMVC 6.2.15，框架最终 Spring 版本仍由中央 Spring 6 BOM 管理。                                           |
 | OpenTelemetry SDK、Alpha 扩展、Instrumentation 和 Semconv 分属不同发行批次 | 使用 Instrumentation 2.33.1 官方配套的 SDK 1.67.0，而非单独保留 SDK 1.68.0；Alpha 扩展跟随各自家族，Semconv 1.44.0，Agent 独立属性 2.33.1。没有新增业务使用的实验能力。 |
 | Micronaut 平台版本与更新策略不一致，Core 只管理部分坐标                    | 平台 4.10.21、Core 4.10.26；显式导入 Core BOM，并使其优先于综合平台。                                                                                                   |

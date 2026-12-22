@@ -57,7 +57,7 @@ def count_findings(report, threshold):
 
 
 def review_legacy_findings(path, line, reports, publication=False):
-    """逐范围核对登记。发布时还须确认风险及上游候选未变化。"""
+    """逐范围核对登记。Verify 与发布共用复核时还须确认风险及上游候选未变化。"""
     known = {}
     if path.is_file():
         with path.open(encoding='utf-8') as source:
@@ -101,7 +101,7 @@ def review_legacy_findings(path, line, reports, publication=False):
 
 
 def evaluate_reports(path, line, reports, threshold, publication=False):
-    """保留原始告警计数，仅兼容线的 Maven 发布按逐项复核结果判定。"""
+    """保留原始告警计数，兼容线的 Verify 与 Maven 发布使用相同的逐项复核结果。"""
     if [scope for scope, _ in reports] != ['reactor', 'managed']:
         raise ValueError('Both dependency inventories are required')
     compatibility = line in ('1.0.x', '2.0.x')
@@ -118,7 +118,7 @@ def evaluate_reports(path, line, reports, threshold, publication=False):
         reviewed_release = publication and threshold == 7
         missing = review_legacy_findings(path, line, reports, reviewed_release)
         if reviewed_release:
-            print(f'{line} Maven publication: unreviewed={missing}, see compatibility-publication.json')
+            print(f'{line} Verify / Maven publication: unreviewed={missing}, see compatibility-publication.json')
             return int(missing > 0)
         if missing:
             return 1
@@ -286,7 +286,7 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--line', required=True)
     parser.add_argument('--threshold', required=True, type=float)
-    parser.add_argument('--publication', action='store_true', help='Apply reviewed Maven publication policy')
+    parser.add_argument('--publication', action='store_true', help='Apply the shared Verify and Maven publication policy')
     args = parser.parse_args()
     try:
         pom = ET.parse(args.root / 'pom.xml').getroot()

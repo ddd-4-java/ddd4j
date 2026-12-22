@@ -32,6 +32,19 @@ class UniformContract(unittest.TestCase):
         for branch in ('feature/2.0.x', 'feature/3.0.x'):
             self.assertNotIn(name, checker.resolve_policy(raw, branch)['fixed_properties'])
 
+    def test_jdk21_pulsar_client_uses_pinned_property(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        policy = checker.resolve_policy(raw, 'feature/3.0.x')
+        pom = (repository / 'ddd4j-dependencies/pom.xml').read_text()
+        self.assertEqual(policy['fixed_properties']['pulsar.version'], '4.2.2')
+        # 2.0.x 通过 Pulsar BOM 管理客户端，其他两线直接声明客户端版本。
+        revision = checker.ET.parse(repository / 'pom.xml').findtext('.//{*}revision')
+        artifact = 'pulsar-bom' if revision.startswith('2.0.x.') else 'pulsar-client'
+        client = checker.re.search(r'<artifactId>' + artifact + r'</artifactId>\s*<version>([^<]+)</version>', pom)
+        self.assertIsNotNone(client)
+        self.assertEqual(client.group(1), '${pulsar.version}')
+
     def test_three_release_lines_retain_their_own_compatible_pins(self):
         repository = pathlib.Path(__file__).parents[3]
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())

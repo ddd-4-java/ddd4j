@@ -156,7 +156,7 @@
         "micrometer.version": "1.17.2",
         "micrometer-tracing.version": "1.7.2",
         "cxf.version": "4.1.9",
-        "tomcat.version": "10.1.62",
+        "tomcat.version": "10.1.63",
         "jooq.version": "3.19.40",
         "spring-initializr.version": "0.23.0",
         "kotlin.version": "2.2.21",
