@@ -10,13 +10,38 @@ spec.loader.exec_module(checker)
 
 
 class UniformContract(unittest.TestCase):
+    def test_jdk8_hikari_pool_stays_on_java8_compatible_line(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        policy = checker.resolve_policy(raw, 'feature/1.0.x')
+        self.assertEqual(policy['fixed_properties'].get('hikaricp-jdk8.version'), '4.0.3')
+        self.assertEqual(policy['fixed_properties'].get('hikaricp.version'), '4.0.3')
+
+    def test_jdk8_mybatis_stays_on_spring5_line(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        fixed = checker.resolve_policy(raw, 'feature/1.0.x')['fixed_properties']
+        self.assertEqual(fixed.get('mybatis-spring.version'), '2.1.2')
+        self.assertEqual(fixed.get('spring-boot-starter-mybatis.version'), '2.3.2')
+
+    def test_boot2_snakeyaml_keeps_compatible_constructor(self):
+        repository = pathlib.Path(__file__).parents[3]
+        raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
+        name = 'snakeyaml-boot2.version'
+        self.assertEqual(checker.resolve_policy(raw, 'feature/1.0.x')['fixed_properties'].get(name), '1.33')
+        for branch in ('feature/2.0.x', 'feature/3.0.x'):
+            self.assertNotIn(name, checker.resolve_policy(raw, branch)['fixed_properties'])
+
     def test_jdk21_pulsar_client_uses_pinned_property(self):
         repository = pathlib.Path(__file__).parents[3]
         raw = checker.json.loads((repository / '.github/dependency-policy.json').read_text())
         policy = checker.resolve_policy(raw, 'feature/3.0.x')
         pom = (repository / 'ddd4j-dependencies/pom.xml').read_text()
         self.assertEqual(policy['fixed_properties']['pulsar.version'], '4.2.2')
-        client = checker.re.search(r'<artifactId>pulsar-client</artifactId>\s*<version>([^<]+)</version>', pom)
+        # 2.0.x 通过 Pulsar BOM 管理客户端，其他两线直接声明客户端版本。
+        revision = checker.ET.parse(repository / 'pom.xml').findtext('.//{*}revision')
+        artifact = 'pulsar-bom' if revision.startswith('2.0.x.') else 'pulsar-client'
+        client = checker.re.search(r'<artifactId>' + artifact + r'</artifactId>\s*<version>([^<]+)</version>', pom)
         self.assertIsNotNone(client)
         self.assertEqual(client.group(1), '${pulsar.version}')
 

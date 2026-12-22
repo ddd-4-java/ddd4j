@@ -33,8 +33,8 @@
     {
       "path": ".github/workflows/deploy.yml",
       "sha256ByJdk": {
-        "8": "b3f83056013df01114b4845f4126158514144c30dea05a5bbfa632da9a3c7c8d",
-        "17": "87b8657dd1215cc3e422a85d65c7666adcb75d5c1b96b5b4d59828a7414f2ce5",
+        "8": "b048a7fa517d281e030923a0e68eb1ff4a20b2429e8b7bc5c30d93ade571512e",
+        "17": "bd4bf49127dfb33a2bd10cdac7bdb6bbeaa8ba53acedad36d41bdef15872cc92",
         "21": "8af086846f4aa0717b79c598d3ba90eb907e53f6c9b5b9ff17e4b812099532cf"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线已核对；文件 SHA-256 锁定，workflow lint 和实际 CI 独立验收"
@@ -51,8 +51,8 @@
     {
       "path": ".github/workflows/verify.yml",
       "sha256ByJdk": {
-        "8": "e2d0125aa0ada6e60b85d1ba6999c61e8ec7c7ee469100a32b67c430f14f4de5",
-        "17": "9ebdce0acdec5aba0a7fc4e6fe5ef914f6defb273500034b90ac3f414e9f3430",
+        "8": "86445fce38d560e75ef1084dbb23e5e555b8c8706e8c2e6150ed020553507bed",
+        "17": "4376f2dd98a9ff6f79068e0ec789d1c189cae18900dd04518fe7f889ac5a762d",
         "21": "b53280ff167b71c88a863449342aa1fccc1f6999a36e8b54133a45c0a2de30ef"
       },
       "evidence": "逐线 JDK 与 Easy4J 坐标由门禁独立验证。当前工作流保留覆盖率、许可证和 CVE 检查，同时执行各线商品交易与框架契约回归。"
@@ -6777,11 +6777,11 @@
     {
       "path": "scripts/dependencies/tests/test_uniform_contract.py",
       "sha256ByJdk": {
-        "8": "691a346fd53710ac58d87bb082fcf89ef791b5a5fd4966de5012a3c8ca7c9979",
-        "17": "d5e6d75e873627b0b0a483a3d7516647c9302f0a1fdcdf07cd61c6e175c4c14e",
-        "21": "b13e1268974765a401f77dd443a64d5caff289e83fdbc8ad9f8f35c718d526f2"
+        "8": "c006b906dbe8f7e4c384d3a4098545a40e15d777fee72c5e8f8fafb5bcf1278b",
+        "17": "c006b906dbe8f7e4c384d3a4098545a40e15d777fee72c5e8f8fafb5bcf1278b",
+        "21": "c006b906dbe8f7e4c384d3a4098545a40e15d777fee72c5e8f8fafb5bcf1278b"
       },
-      "evidence": "逐线锁定实际依赖政策测试。JDK 8 保留兼容分线，JDK 21 由原生 Vert.x 运行时模块管理 Vert.x 5，同时测试 Quarkus 的 Vert.x 4 兼容版本。"
+      "evidence": "三线执行同一套依赖策略测试。保留 JDK 8 兼容约束、Pulsar BOM 与客户端声明校验，以及 Vert.x 平台版本断言。"
     }
   ],
   "platformTestNamespaceMappings": [

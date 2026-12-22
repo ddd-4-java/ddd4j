@@ -683,7 +683,7 @@
         <tika.version>3.3.2</tika.version>
         <tio.version>3.8.6.v20240801-RELEASE</tio.version>
         <token-bucket.version>1.7</token-bucket.version>
-        <tomcat.version>11.0.27</tomcat.version>
+        <tomcat.version>11.0.30</tomcat.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <!-- TrueLicense 4.x；V1 文件格式兼容由 truelicense-v1 提供。 -->
         <truelicense.version>4.1.4</truelicense.version>
