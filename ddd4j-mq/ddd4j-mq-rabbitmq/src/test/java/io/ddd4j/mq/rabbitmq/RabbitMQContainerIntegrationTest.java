@@ -15,6 +15,7 @@
 package io.ddd4j.mq.rabbitmq;
 
 import com.rabbitmq.client.AMQP;
+import com.rabbitmq.client.AlreadyClosedException;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.GetResponse;
@@ -35,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -606,5 +608,94 @@ class RabbitMQContainerIntegrationTest {
                 throw new IllegalStateException("close test listener was not released");
             }
         }
+    }
+
+    /** 信道中断后不可把旧 delivery tag 的失败确认记作成功，新信道应收到同一条投递。 */
+    @Test
+    void lostChannelRedeliversWithoutAcceptingStaleAcknowledgment() throws Exception {
+        try (Connection connection = brokerProperties().connectionFactory().newConnection();
+             Channel owner = connection.createChannel()) {
+            String queue = owner.queueDeclare().getQueue();
+            String id = UUID.randomUUID().toString();
+            byte[] body = id.getBytes(StandardCharsets.UTF_8);
+            owner.basicPublish("", queue, new AMQP.BasicProperties.Builder().messageId(id).build(), body);
+            RabbitAcknowledgment stale;
+            try (Channel original = connection.createChannel()) {
+                GetResponse initial = original.basicGet(queue, false);
+                assertNotNull(initial);
+                assertFalse(initial.getEnvelope().isRedeliver());
+                stale = new RabbitAcknowledgment(original, initial.getEnvelope().getDeliveryTag(), id, null);
+            }
+            assertThrows(AlreadyClosedException.class, stale::ack);
+            assertFalse(stale.isAcknowledged(), "a failed native operation cannot confirm the message");
+            try (Channel replacement = connection.createChannel()) {
+                GetResponse retry = awaitDelivery(replacement, queue);
+                assertTrue(retry.getEnvelope().isRedeliver());
+                assertEquals(id, retry.getProps().getMessageId());
+                assertArrayEquals(body, retry.getBody());
+                new RabbitAcknowledgment(replacement, retry.getEnvelope().getDeliveryTag(), id, null).ack();
+            }
+            assertNull(owner.basicGet(queue, true));
+        }
+    }
+
+    /** 同一投递的 ack 和 nack 并发竞争，按胜者核对真实队列，而非只读取内存标志。 */
+    @Test
+    void competingAckAndRequeueProduceOneBrokerOutcome() throws Exception {
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try (Connection connection = brokerProperties().connectionFactory().newConnection();
+             Channel owner = connection.createChannel()) {
+            String queue = owner.queueDeclare().getQueue();
+            for (int round = 0; round < 8; round++) {
+                String id = UUID.randomUUID().toString();
+                owner.basicPublish("", queue, new AMQP.BasicProperties.Builder().messageId(id).build(),
+                        id.getBytes(StandardCharsets.UTF_8));
+                try (Channel channel = connection.createChannel()) {
+                    GetResponse delivery = awaitDelivery(channel, queue);
+                    assertEquals(id, delivery.getProps().getMessageId());
+                    RabbitAcknowledgment token = new RabbitAcknowledgment(channel,
+                            delivery.getEnvelope().getDeliveryTag(), id, null);
+                    CyclicBarrier ready = new CyclicBarrier(2);
+                    Future<Boolean> ack = workers.submit(() -> compete(ready, token::ack));
+                    Future<Boolean> nack = workers.submit(() -> compete(ready, () -> token.nack(true)));
+                    boolean accepted = ack.get(10, TimeUnit.SECONDS);
+                    assertNotEquals(accepted, nack.get(10, TimeUnit.SECONDS));
+                    assertTrue(token.isAcknowledged());
+                    channel.queueDeclarePassive(queue);
+                    if (!accepted) {
+                        GetResponse retry = awaitDelivery(channel, queue);
+                        assertTrue(retry.getEnvelope().isRedeliver());
+                        assertEquals(id, retry.getProps().getMessageId());
+                        channel.basicAck(retry.getEnvelope().getDeliveryTag(), false);
+                    }
+                }
+                assertNull(owner.basicGet(queue, true), "no outstanding delivery after channel close");
+            }
+        } finally {
+            workers.shutdownNow();
+            assertTrue(workers.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
+
+    private static boolean compete(CyclicBarrier ready, Runnable action) throws Exception {
+        ready.await(5, TimeUnit.SECONDS);
+        try {
+            action.run();
+            return true;
+        } catch (UnsupportedOperationException lostRace) {
+            return false;
+        }
+    }
+
+    private static GetResponse awaitDelivery(Channel channel, String queue) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        do {
+            GetResponse response = channel.basicGet(queue, false);
+            if (Objects.nonNull(response)) {
+                return response;
+            }
+            TimeUnit.MILLISECONDS.sleep(25);
+        } while (System.nanoTime() < deadline);
+        throw new AssertionError("RabbitMQ did not return the expected delivery");
     }
 }

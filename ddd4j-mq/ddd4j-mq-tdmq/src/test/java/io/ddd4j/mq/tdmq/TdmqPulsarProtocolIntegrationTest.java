@@ -121,6 +121,16 @@ class TdmqPulsarProtocolIntegrationTest {
      */
     @Test
     void failedConsumerIsRedeliveredWithStableBusinessId() throws Exception {
+        verifyRedelivery(false);
+    }
+
+    /** 验证显式负确认后正常返回不会触发第二次自动确认。 */
+    @Test
+    void explicitNegativeAckSurvivesNormalListenerReturn() throws Exception {
+        verifyRedelivery(true);
+    }
+
+    private void verifyRedelivery(boolean explicit) throws Exception {
         String topic = "tdmq-retry-" + UUID.randomUUID();
         TdmqProperties properties = new TdmqProperties();
         properties.setServiceUrl(PULSAR.getPulsarBrokerUrl());
@@ -132,6 +142,7 @@ class TdmqPulsarProtocolIntegrationTest {
 
         CountDownLatch retried = new CountDownLatch(1);
         AtomicInteger attempts = new AtomicInteger();
+        AtomicReference<String> originalId = new AtomicReference<>();
         AtomicReference<String> redeliveredId = new AtomicReference<>();
         MQListener listener = MQListener.builder().group(properties.getDefaultGroup())
                 .topic(topic).tags("*").build();
@@ -152,8 +163,14 @@ class TdmqPulsarProtocolIntegrationTest {
             @Override
             public void consume(MQListener activeListener, MQEvent event, Acknowledgment ack) {
                 if (attempts.incrementAndGet() == 1) {
+                    originalId.set(event.getMsgId());
+                    if (explicit) {
+                        ack.nack(true);
+                        return;
+                    }
                     throw new IllegalStateException("first delivery fails");
                 }
+                ack.ack();
                 redeliveredId.set(event.getMsgId());
                 retried.countDown();
             }
@@ -170,6 +187,7 @@ class TdmqPulsarProtocolIntegrationTest {
             assertTrue(retried.await(30, TimeUnit.SECONDS),
                     "failed TDMQ delivery must be redelivered by the broker");
             assertEquals(2, attempts.get());
+            assertEquals(event.getMsgId(), originalId.get());
             assertEquals(event.getMsgId(), redeliveredId.get());
         } finally {
             producer.close();

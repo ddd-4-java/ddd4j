@@ -112,6 +112,7 @@ jobs:
           scripts/test_three_line_convergence.py
           scripts/test_three_line_ci.py
           scripts/test_dependency_alignment.py
+          scripts/test_bootstrap_dependency_catalog.py
           scripts/test_three_line_product_docs.py
           scripts/test_build_historical_evidence_index.py
           scripts/test_three_line_type_mappings.py
