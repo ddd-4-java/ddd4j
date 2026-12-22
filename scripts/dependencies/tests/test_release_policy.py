@@ -1,5 +1,8 @@
 """Regression tests for the three release lines' dependency policy."""
 import json
+import os
+import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import sys
 import tempfile
@@ -98,19 +101,46 @@ class ReleaseGateTest(unittest.TestCase):
             inventory.write_text(header + entry.replace('1.0.x', '2.0.x'))
             self.assertEqual(0, check(line='2.0.x'))
             inventory.write_text(header + entry.replace('1.0.x', '3.0.x'))
-            self.assertEqual(1, check(line='3.0.x', Severity='LOW'))
+            for scope in ('reactor', 'managed'):
+                for severity in ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'UNKNOWN'):
+                    for publication in (False, True):
+                        with self.subTest(scope=scope, severity=severity, publication=publication):
+                            self.assertEqual(1, check(line='3.0.x', scope=scope, Severity=severity,
+                                                      publication=publication))
             for invalid in (entry * 2, entry.replace('requires JDK 17', ''), entry.replace('check backport', '')):
                 inventory.write_text(header + invalid)
                 with self.assertRaises(ValueError):
                     check()
 
+    def test_tomcat_line_has_the_public_fix_for_cve_2026_118028(self):
+        pom = ET.parse(ROOT / 'ddd4j-dependencies/pom.xml')
+        revision = ET.parse(ROOT / 'pom.xml').findtext('./{*}properties/{*}revision')
+        actual = pom.findtext('./{*}properties/{*}tomcat.version')
+        floor = {'1.0.x': (9, 0, 124), '2.0.x': (10, 1, 62), '3.0.x': (11, 0, 29)}[revision[:5]]
+        version = tuple(int(part) for part in actual.split('.'))
+        self.assertEqual(version[:2], floor[:2])
+        self.assertGreaterEqual(version, floor)
+        self.assertEqual(len(version), 3)
+
+    def test_publication_must_not_run_with_scans_disabled(self):
+        result = subprocess.run(['bash', str(ROOT / 'scripts/scan-cve.sh'), '--publication'],
+                                env=dict(os.environ, DDD4J_ENABLE_CVE_SCAN='false'),
+                                capture_output=True, text=True)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn('Publication requires both dependency scans', result.stderr)
+
     def test_required_ci_entry_points(self):
+        revision = ET.parse(ROOT / 'pom.xml').findtext('./{*}properties/{*}revision')
+        compatibility = revision.startswith(('1.0.x.', '2.0.x.'))
         workflows = ROOT / '.github/workflows'
         for name in ('verify', 'release-candidate', 'deploy'):
             workflow = (workflows / (name + '.yml')).read_text()
             self.assertIn("DDD4J_ENABLE_CVE_SCAN: 'true'", workflow)
             self.assertIn('run: ./scripts/scan-cve.sh', workflow)
-            self.assertEqual(name == 'deploy', 'run: ./scripts/scan-cve.sh --publication' in workflow)
+            commands = [line.strip() for line in workflow.splitlines()
+                        if line.strip().startswith('run: ./scripts/scan-cve.sh')]
+            reviewed = compatibility and name in ('verify', 'deploy')
+            self.assertEqual(['run: ./scripts/scan-cve.sh' + (' --publication' if reviewed else '')], commands)
             if name == 'deploy':
                 self.assertLess(workflow.index('run: ./scripts/scan-cve.sh'), workflow.index('- name: Deploy to Aliyun\n'))
             if name == 'verify':

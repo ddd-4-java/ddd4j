@@ -10,7 +10,7 @@
 |--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Spring 6 / Boot 3                    | Hibernate 6.6 / JPA 3.1；避免 SchemaManager 返回类型冲突。                                                                                                        |
 | Micrometer 指标与追踪                | 指标库 `micrometer.version=1.17.2`，Tracing `micrometer-tracing.version=1.7.2`；分别管理，不能互相复用版本号。Context Propagation 由指标 BOM 管理为独立的 1.2.1。 |
-| CXF / Tomcat / Initializr            | CXF 4.1.9、Tomcat 10.1.62、Initializr 0.23.0；分别保留 Spring 6、Servlet 6.0 容器、Boot 3.5 的兼容线。                                                            |
+| CXF / Tomcat / Initializr            | CXF 4.1.9、Tomcat 10.1.63、Initializr 0.23.0；分别保留 Spring 6、Servlet 6.0 容器、Boot 3.5 的兼容线。                                                            |
 | Kotlin / gRPC                        | Stdlib 引用 Kotlin BOM 的 `kotlin.version=2.2.21`；gRPC BOM 引用 `grpc.version=1.82.1`，防止重复字面量漂移。                                                      |
 | OpenTelemetry                        | SDK 1.67.0 / Instrumentation 和 Agent 2.33.1 / Semconv 1.44.0；按 Instrumentation 官方配套组合管理，已使用的 Alpha 工件跟随各自家族派生版本。                     |
 | 默认网络栈、Micronaut 当前 HTTP 实现 | Netty 4.2，由 `netty.version=4.2.21.Final` 管理；当前 Micronaut HTTP 使用 NioIoHandler，不能强制放到 4.1。                                                        |

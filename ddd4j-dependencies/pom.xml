@@ -704,7 +704,7 @@
         <tio.version>3.8.6.v20240801-RELEASE</tio.version>
         <token-bucket.version>1.7</token-bucket.version>
         <!-- Spring 6 / Boot 3 与 Servlet 6.0 容器使用 Tomcat 10.1 维护线。 -->
-        <tomcat.version>10.1.62</tomcat.version>
+        <tomcat.version>10.1.63</tomcat.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
         <truelicense.version>4.1.4</truelicense.version>
         <twilio.version>10.8.0</twilio.version>
