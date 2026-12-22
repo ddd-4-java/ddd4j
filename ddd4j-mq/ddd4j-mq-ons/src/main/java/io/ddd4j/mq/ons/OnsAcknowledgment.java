@@ -24,7 +24,7 @@ import io.ddd4j.mq.message.Acknowledgment;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 阿里云 ONS 手动确认映射实现。
@@ -69,14 +69,8 @@ public class OnsAcknowledgment implements Acknowledgment {
      * 消息偏移量
      */
     private final long offset;
-    /**
-     * 确认状态标记
-     */
-    private final AtomicBoolean acknowledged = new AtomicBoolean(false);
-    /**
-     * 确认动作（提交/稍后重试）
-     */
-    private volatile Action action = Action.CommitMessage;
+    /** 未确认时为空，提交或重投时一次发布终态和 SDK 动作。 */
+    private final AtomicReference<Action> decision = new AtomicReference<>();
 
     /**
      * 构造 ONS 消息确认实例。
@@ -139,13 +133,13 @@ public class OnsAcknowledgment implements Acknowledgment {
     /**
      * 判断当前投递是否已完成确认处理。
      *
-     * <p>此实现调用 <code>acknowledged.get()</code>。</p>
+     * <p>与 SDK 回调读取同一份原子决定。</p>
      *
      * @return 此投递已经进入确认终态时为真
      */
     @Override
     public boolean isAcknowledged() {
-        return acknowledged.get();
+        return Objects.nonNull(decision.get());
     }
 
     /**
@@ -175,7 +169,7 @@ public class OnsAcknowledgment implements Acknowledgment {
      */
     @Override
     public void ack(boolean multiple) {
-        runOnce(() -> action = Action.CommitMessage);
+        decide(Action.CommitMessage);
     }
 
     /**
@@ -198,13 +192,7 @@ public class OnsAcknowledgment implements Acknowledgment {
      */
     @Override
     public void nack(boolean multiple, boolean requeue) {
-        runOnce(() -> {
-            if (requeue) {
-                action = Action.ReconsumeLater;
-            } else {
-                action = Action.CommitMessage; // no native reject-without-commit path
-            }
-        });
+        decide(requeue ? Action.ReconsumeLater : Action.CommitMessage);
     }
 
     /**
@@ -257,39 +245,19 @@ public class OnsAcknowledgment implements Acknowledgment {
         return Optional.empty();
     }
 
-    /**
-     * 占用当前消息的一次确认机会，随后执行原生动作。
-     *
-     * @param op 本次要执行的原生消息确认或拒绝操作
-     * @throws UnsupportedOperationException 当前消息的确认机会已经使用
-     */
-    private void runOnce(IoOperation op) {
-        if (!acknowledged.compareAndSet(false, true)) {
+    private void decide(Action result) {
+        if (!decision.compareAndSet(null, result)) {
             throw new UnsupportedOperationException("ONS message already ack'd, id=" + messageId);
         }
-        op.run();
     }
 
     /**
-     * 获取 ONS 消费确认动作。
+     * 获取 ONS 消费确认动作。未显式确认时保留原有默认提交行为。
      *
-     * @return ONS 消费确认动作
+     * @return SDK 回调使用的提交或重投动作
      */
     public Action action() {
-        return action;
-    }
-
-    /**
-     * 表示消息确认适配器执行的底层代理操作。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2.0.x
-     */
-    @FunctionalInterface
-    private interface IoOperation {
-        /**
-         * 执行一次原生代理的消息确认操作。
-         */
-        void run();
+        Action result = decision.get();
+        return Objects.nonNull(result) ? result : Action.CommitMessage;
     }
 }

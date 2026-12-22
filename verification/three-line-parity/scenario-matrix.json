@@ -693,21 +693,27 @@
           "nativeAcknowledgmentShouldRequeueThenPermanentlyConfirm",
           "requiredListenerDeclarationFailureShouldRollBackOwnedChannels",
           "optionalListenerDeclarationFailureShouldKeepProducerAvailable",
-          "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue"
+          "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue",
+          "lostChannelRedeliversWithoutAcceptingStaleAcknowledgment",
+          "competingAckAndRequeueProduceOneBrokerOutcome"
         ],
         "2.0.x": [
           "failedListenerShouldBeNackedAndRedeliveredByTheBroker",
           "nativeAcknowledgmentShouldRequeueThenPermanentlyConfirm",
           "requiredListenerDeclarationFailureShouldRollBackOwnedChannels",
           "optionalListenerDeclarationFailureShouldKeepProducerAvailable",
-          "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue"
+          "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue",
+          "lostChannelRedeliversWithoutAcceptingStaleAcknowledgment",
+          "competingAckAndRequeueProduceOneBrokerOutcome"
         ],
         "3.0.x": [
           "failedListenerShouldBeNackedAndRedeliveredByTheBroker",
           "nativeAcknowledgmentShouldRequeueThenPermanentlyConfirm",
           "requiredListenerDeclarationFailureShouldRollBackOwnedChannels",
           "optionalListenerDeclarationFailureShouldKeepProducerAvailable",
-          "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue"
+          "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue",
+          "lostChannelRedeliversWithoutAcceptingStaleAcknowledgment",
+          "competingAckAndRequeueProduceOneBrokerOutcome"
         ]
       },
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-rabbit-native-causality/report.json",
@@ -3213,15 +3219,18 @@
       "caseNames": {
         "1.0.x": [
           "publishesConsumesAndDeletesMessageThroughSqsProtocol",
-          "redeliversAfterListenerFailureAndDeletesAfterSuccess"
+          "redeliversAfterListenerFailureAndDeletesAfterSuccess",
+          "competingRequeuesRedeliverWithNewReceipt"
         ],
         "2.0.x": [
           "publishesConsumesAndDeletesMessageThroughSqsProtocol",
-          "redeliversAfterListenerFailureAndDeletesAfterSuccess"
+          "redeliversAfterListenerFailureAndDeletesAfterSuccess",
+          "competingRequeuesRedeliverWithNewReceipt"
         ],
         "3.0.x": [
           "publishesConsumesAndDeletesMessageThroughSqsProtocol",
-          "redeliversAfterListenerFailureAndDeletesAfterSuccess"
+          "redeliversAfterListenerFailureAndDeletesAfterSuccess",
+          "competingRequeuesRedeliverWithNewReceipt"
         ]
       },
       "lines": {
@@ -3251,15 +3260,18 @@
       "caseNames": {
         "1.0.x": [
           "configuredBrokerDeliversBetweenIndependentClientsWithCausality",
-          "failedConsumerIsRedeliveredWithStableBusinessId"
+          "failedConsumerIsRedeliveredWithStableBusinessId",
+          "explicitNegativeAckSurvivesNormalListenerReturn"
         ],
         "2.0.x": [
           "configuredBrokerDeliversBetweenIndependentClientsWithCausality",
-          "failedConsumerIsRedeliveredWithStableBusinessId"
+          "failedConsumerIsRedeliveredWithStableBusinessId",
+          "explicitNegativeAckSurvivesNormalListenerReturn"
         ],
         "3.0.x": [
           "configuredBrokerDeliversBetweenIndependentClientsWithCausality",
-          "failedConsumerIsRedeliveredWithStableBusinessId"
+          "failedConsumerIsRedeliveredWithStableBusinessId",
+          "explicitNegativeAckSurvivesNormalListenerReturn"
         ]
       },
       "lines": {
@@ -9537,6 +9549,79 @@
           "status": "supported",
           "tests": [
             "ddd4j-samples/ddd4j-sample-app/src/test/java/io/ddd4j/sample/app/integration/ReliableOrderEndToEndTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "MQ-ONS-ATOMIC-CONSUME-DECISION",
+      "description": "ONS 终态与 SDK 消费动作同步发布，重投和提交只有一个胜者。仅验证 SDK 回调，云端由 BROKER-ADAPTERS 单独验收。",
+      "caseNames": {
+        "1.0.x": [
+          "terminalStatePublishesRetryAtomically",
+          "competingCommitAndRetrySelectOneAction"
+        ],
+        "2.0.x": [
+          "terminalStatePublishesRetryAtomically",
+          "competingCommitAndRetrySelectOneAction"
+        ],
+        "3.0.x": [
+          "terminalStatePublishesRetryAtomically",
+          "competingCommitAndRetrySelectOneAction"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/OnsAcknowledgmentContractTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/OnsAcknowledgmentContractTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-ons/src/test/java/io/ddd4j/mq/ons/OnsAcknowledgmentContractTest.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "BROKER-KAFKA-RETRY-OFFSET",
+      "description": "独立 AdminClient 验证单分区首次消费失败后的重投窗口没有提前提交，按序处理完成后消费组位点为 2。",
+      "caseNames": {
+        "1.0.x": [
+          "retryBlocksLaterRecordUntilBrokerCommit"
+        ],
+        "2.0.x": [
+          "retryBlocksLaterRecordUntilBrokerCommit"
+        ],
+        "3.0.x": [
+          "retryBlocksLaterRecordUntilBrokerCommit"
+        ]
+      },
+      "lines": {
+        "1.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-kafka/src/test/java/io/ddd4j/mq/kafka/KafkaRetryOffsetTest.java"
+          ]
+        },
+        "2.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-kafka/src/test/java/io/ddd4j/mq/kafka/KafkaRetryOffsetTest.java"
+          ]
+        },
+        "3.0.x": {
+          "status": "supported",
+          "tests": [
+            "ddd4j-mq/ddd4j-mq-kafka/src/test/java/io/ddd4j/mq/kafka/KafkaRetryOffsetTest.java"
           ]
         }
       }

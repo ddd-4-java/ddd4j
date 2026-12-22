@@ -242,6 +242,10 @@ public class RabbitAcknowledgment implements Acknowledgment {
         } catch (IOException ex) {
             acknowledged.set(false);
             throw new IllegalStateException("RabbitMQ acknowledgment operation failed, deliveryTag=" + deliveryTag, ex);
+        } catch (RuntimeException ex) {
+            // 信道已关闭等同步失败不能留下成功标记。交付标签仍仅属于原信道。
+            acknowledged.set(false);
+            throw ex;
         }
     }
 
