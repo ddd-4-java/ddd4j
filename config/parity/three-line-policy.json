@@ -33,8 +33,8 @@
     {
       "path": ".github/workflows/deploy.yml",
       "sha256ByJdk": {
-        "8": "b3f83056013df01114b4845f4126158514144c30dea05a5bbfa632da9a3c7c8d",
-        "17": "87b8657dd1215cc3e422a85d65c7666adcb75d5c1b96b5b4d59828a7414f2ce5",
+        "8": "b048a7fa517d281e030923a0e68eb1ff4a20b2429e8b7bc5c30d93ade571512e",
+        "17": "bd4bf49127dfb33a2bd10cdac7bdb6bbeaa8ba53acedad36d41bdef15872cc92",
         "21": "8af086846f4aa0717b79c598d3ba90eb907e53f6c9b5b9ff17e4b812099532cf"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线已核对；文件 SHA-256 锁定，workflow lint 和实际 CI 独立验收"
