@@ -56,28 +56,73 @@ def count_findings(report, threshold):
     return count
 
 
-def review_legacy_findings(path, line, reports):
-    """遗留清单只能记录兼容性限制，不能豁免任何超过阈值的告警。"""
-    known = set()
+def review_legacy_findings(path, line, reports, publication=False):
+    """逐范围核对登记。发布时还须确认风险及上游候选未变化。"""
+    known = {}
     if path.is_file():
         with path.open(encoding='utf-8') as source:
             for row in csv.DictReader(source, delimiter='\t'):
                 if row['line'] != line:
                     continue
-                if not row['reason'].strip() or not row['review'].strip():
+                if not all((row.get(field) or '').strip() for field in ('reason', 'review')):
                     raise ValueError('Missing compatibility rationale')
                 for scope in row['scope'].split(','):
-                    known.add((scope, row['coordinate'], row['version'], row['advisory']))
+                    key = (scope, row['coordinate'], row['version'], row['advisory'])
+                    if scope not in ('reactor', 'managed') or key in known:
+                        raise ValueError(f'Invalid or duplicate compatibility review: {key}')
+                    known[key] = row
     missing = set()
+    decisions = []
     for scope, report in reports:
         for result in json.loads(report.read_text(encoding='utf-8'))['Results']:
             for row in result.get('Vulnerabilities', []):
                 key = (scope, row['PkgName'], row['InstalledVersion'], row['VulnerabilityID'])
-                if key not in known:
+                review = known.get(key)
+                matched = review is not None
+                if publication:
+                    severity = row.get('Severity')
+                    fixes = row.get('FixedVersion') or '未列出'
+                    matched = (matched and severity in ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL')
+                               and severity == review.get('severity') and fixes == review.get('upstream_fix'))
+                    decisions.append(dict(scope=scope, coordinate=key[1], version=key[2], advisory=key[3],
+                                          severity=severity, upstream_fix=fixes, score=vulnerability_score(row),
+                                          decision='retained' if matched else 'blocked',
+                                          reason=review['reason'] if matched else '',
+                                          review=review['review'] if matched else ''))
+                if not matched:
                     missing.add(key)
     for key in sorted(missing):
         print('Unreviewed dependency finding:', *key)
+    if publication:
+        target = reports[0][1].parent / 'compatibility-publication.json'
+        target.write_text(json.dumps(dict(line=line, findings=decisions), ensure_ascii=False, indent=2),
+                          encoding='utf-8')
     return len(missing)
+
+
+def evaluate_reports(path, line, reports, threshold, publication=False):
+    """保留原始告警计数，仅兼容线的 Maven 发布按逐项复核结果判定。"""
+    if [scope for scope, _ in reports] != ['reactor', 'managed']:
+        raise ValueError('Both dependency inventories are required')
+    compatibility = line in ('1.0.x', '2.0.x')
+    if not compatibility:
+        threshold = 0
+    findings = 0
+    for scope, report in reports:
+        total = count_findings(report, 0)
+        blocked = count_findings(report, threshold)
+        print(f'{line} {scope} findings={total} blocking={blocked}')
+        findings += blocked
+    print(f'Trivy findings at CVSS {threshold} or higher: {findings}')
+    if compatibility:
+        reviewed_release = publication and threshold == 7
+        missing = review_legacy_findings(path, line, reports, reviewed_release)
+        if reviewed_release:
+            print(f'{line} Maven publication: unreviewed={missing}, see compatibility-publication.json')
+            return int(missing > 0)
+        if missing:
+            return 1
+    return int(findings > 0)
 
 
 def effective_model(root, output):
@@ -207,7 +252,7 @@ def prepare_jdk17_inventories(root, output):
     return tuple(targets)
 
 
-def scan(root, output, line, threshold):
+def scan(root, output, line, threshold, publication=False):
     output.mkdir(parents=True, exist_ok=True)
     line = line.removeprefix('feature/')
     threshold = min(threshold, 0 if line == '3.0.x' else 7)
@@ -230,19 +275,9 @@ def scan(root, output, line, threshold):
                         '--output', str(report), str(inventory)], check=True)
     verify_report(reactor_report, reactor_manifest)
     verify_report(bom_report, manifest)
-    findings = 0
     reports = (('reactor', reactor_report), ('managed', bom_report))
-    for scope, report in reports:
-        total = count_findings(report, 0)
-        blocked = count_findings(report, threshold)
-        print(f'{line} {scope} findings={total} blocking={blocked}')
-        findings += blocked
-    print(f'Trivy findings at CVSS {threshold} or higher: {findings}')
-    unreviewed = 0
-    if line in ('1.0.x', '2.0.x'):
-        path = root / 'config/dependencies/legacy-cve-review.tsv'
-        unreviewed = review_legacy_findings(path, line, reports)
-    return int(findings > 0 or unreviewed > 0)
+    path = root / 'config/dependencies/legacy-cve-review.tsv'
+    return evaluate_reports(path, line, reports, threshold, publication)
 
 
 def main():
@@ -251,12 +286,13 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--line', required=True)
     parser.add_argument('--threshold', required=True, type=float)
+    parser.add_argument('--publication', action='store_true', help='Apply reviewed Maven publication policy')
     args = parser.parse_args()
     try:
         pom = ET.parse(args.root / 'pom.xml').getroot()
         revision = pom.findtext('./{*}properties/{*}revision') or pom.findtext('{*}version') or ''
         line, threshold = release_policy(args.line, args.threshold, revision)
-        return scan(args.root.resolve(), args.output.resolve(), line, threshold)
+        return scan(args.root.resolve(), args.output.resolve(), line, threshold, args.publication)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         print(f'Vulnerability scan failed: {error}', file=sys.stderr)
         return 1

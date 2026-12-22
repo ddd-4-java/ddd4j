@@ -69,12 +69,48 @@ class ReleaseGateTest(unittest.TestCase):
             report.write_text(json.dumps({'Results': [{'Vulnerabilities': [row]}]}))
             self.assertEqual(missing(), 1)
 
+    def test_publication_accepts_only_exact_compatibility_reviews(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            inventory = out / 'review.tsv'
+            header = 'line\tcoordinate\tversion\tadvisory\tscope\tseverity\tupstream_fix\treason\treview\n'
+            entry = '1.0.x\tg:a\t1\tCVE-1\tmanaged\tHIGH\t2\trequires JDK 17\tcheck backport\n'
+            inventory.write_text(header + entry)
+            row = dict(PkgName='g:a', InstalledVersion='1', VulnerabilityID='CVE-1',
+                       Severity='HIGH', FixedVersion='2')
+            reports = [('reactor', out / 'trivy.json'), ('managed', out / 'managed-bom-trivy.json')]
+
+            def check(line='1.0.x', publication=True, scope='managed', **changes):
+                for name, path in reports:
+                    rows = [dict(row, **changes)] if scope == name else []
+                    path.write_text(json.dumps({'Results': [{'Vulnerabilities': rows}]}))
+                return gate.evaluate_reports(inventory, line, reports, 7, publication)
+
+            self.assertEqual(0, check())
+            self.assertEqual(1, gate.count_findings(reports[1][1], 7))
+            self.assertEqual(1, check(publication=False))
+            self.assertEqual(1, check(line='2.0.x'))
+            self.assertEqual(1, check(scope='reactor'))
+            for change in (dict(PkgName='g:b'), dict(InstalledVersion='2'), dict(VulnerabilityID='CVE-2'),
+                           dict(Severity='CRITICAL'), dict(Severity='UNKNOWN'), dict(FixedVersion='2, 3')):
+                with self.subTest(change=change):
+                    self.assertEqual(1, check(**change))
+            inventory.write_text(header + entry.replace('1.0.x', '2.0.x'))
+            self.assertEqual(0, check(line='2.0.x'))
+            inventory.write_text(header + entry.replace('1.0.x', '3.0.x'))
+            self.assertEqual(1, check(line='3.0.x', Severity='LOW'))
+            for invalid in (entry * 2, entry.replace('requires JDK 17', ''), entry.replace('check backport', '')):
+                inventory.write_text(header + invalid)
+                with self.assertRaises(ValueError):
+                    check()
+
     def test_required_ci_entry_points(self):
         workflows = ROOT / '.github/workflows'
         for name in ('verify', 'release-candidate', 'deploy'):
             workflow = (workflows / (name + '.yml')).read_text()
             self.assertIn("DDD4J_ENABLE_CVE_SCAN: 'true'", workflow)
             self.assertIn('run: ./scripts/scan-cve.sh', workflow)
+            self.assertEqual(name == 'deploy', 'run: ./scripts/scan-cve.sh --publication' in workflow)
             if name == 'deploy':
                 self.assertLess(workflow.index('run: ./scripts/scan-cve.sh'), workflow.index('- name: Deploy to Aliyun\n'))
             if name == 'verify':

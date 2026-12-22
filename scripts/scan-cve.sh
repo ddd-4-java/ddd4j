@@ -3,7 +3,15 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CVE_DIR="${DDD4J_REPORT_DIR:-${ROOT_DIR}/target/release-quality}/cve"
 cd "${ROOT_DIR}"
+if (( $# > 1 )) || [[ $# == 1 && "$1" != "--publication" ]]; then
+  echo "[FAIL] Usage: scan-cve.sh [--publication]" >&2
+  exit 1
+fi
 if [[ "${DDD4J_ENABLE_CVE_SCAN:-false}" != "true" ]]; then
+  if (( $# )); then
+    echo "[FAIL] Publication requires both dependency scans" >&2
+    exit 1
+  fi
   echo "[SKIP] CVE scan is disabled"
   exit 0
 fi
@@ -27,5 +35,5 @@ PY
 rm -rf "${CVE_DIR}" && mkdir -p "${CVE_DIR}"
 python3 scripts/dependencies/scan_vulnerabilities.py \
   --root "${ROOT_DIR}" --output "${CVE_DIR}" \
-  --line "${BRANCH}" --threshold "${THRESHOLD}"
+  --line "${BRANCH}" --threshold "${THRESHOLD}" "$@"
 echo "[PASS] Dependency policy verified for both reports in ${CVE_DIR}."
