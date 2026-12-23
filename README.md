@@ -147,7 +147,7 @@ true
 <details>
 <summary>可选 · 生成一个使用 MyBatis-Plus 和 H2 的配置管理项目</summary>
 
-准备 JDK 17、Python 3.9+ 和可解析 DDD4J、Easy4J 快照的 Maven 环境。示例使用 MyBatis-Plus 和内存数据库 H2。请在包含 [项目生成器](scripts/create-project.py) 和 [项目模板](templates/project/README.md.tpl) 的源码根目录执行，确保同级目录 `config-demo` 尚不存在。
+准备本维护线要求的 JDK、Python 3.9+ 和可解析 DDD4J、Easy4J 快照的 Maven 环境。示例使用 MyBatis-Plus 和内存数据库 H2。请在包含 [项目生成器](scripts/create-project.py) 和 [项目模板](templates/project/README.md.tpl) 的源码根目录执行，确保同级目录 `config-demo` 尚不存在。
 
 如果使用尚未发布的版本，先安装所需模块。
 
@@ -163,7 +163,7 @@ python3 scripts/verify.py
 
 验证脚本执行 `clean verify` 并核对测试报告。你应该看到 **7 个测试通过**，包括配置更新、只加载当前页的关联数据、跨租户隔离、事务回滚和领域层依赖检查。
 
-[生成器](scripts/create-project.py) 默认读取本仓库的 `revision`。用 `--package` 指定包名，或用 `--ddd4j-version` 选择兼容的 2.0.x 快照。生成项目包含 Maven Wrapper、[项目指南](templates/project/AGENTS.md.tpl)、合并请求模板和 CI。
+[生成器](scripts/create-project.py) 默认读取本仓库的 `revision`。用 `--package` 指定包名，或用 `--ddd4j-version` 选择同维护线的已验证快照。生成项目包含 Maven Wrapper、[项目指南](templates/project/AGENTS.md.tpl)、合并请求模板和 CI。
 
 </details>
 

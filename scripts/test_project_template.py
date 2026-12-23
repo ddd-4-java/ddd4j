@@ -54,9 +54,12 @@ class ProjectTemplateTest(unittest.TestCase):
         self.assertTrue((self.project / "mvnw").stat().st_mode & 0o111)
 
     def test_invalid_input_never_writes(self):
+        revision = re.search(r"<revision>([^<]+)</revision>",
+                             (ROOT / "pom.xml").read_text(encoding="utf-8")).group(1)
+        other = ("1.0.x." if revision.startswith("3.0.x.") else "3.0.x.") + revision.split(".", 3)[3]
         for flag, value in (("--package", "x.while"), ("--package", "com..demo"),
                             ("--group-id", "com/../../bad"), ("--artifact-id", "../other"),
-                            ("--ddd4j-version", "3.0.x.20260630-SNAPSHOT")):
+                            ("--ddd4j-version", other)):
             with self.subTest(value=value):
                 self.generate(flag, value, success=False)
                 self.assertEqual([], list(self.work.iterdir()))

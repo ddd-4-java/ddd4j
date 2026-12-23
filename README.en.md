@@ -147,7 +147,7 @@ Model your aggregates with [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/cor
 <details>
 <summary>Optional · Generate a configuration service using MyBatis-Plus and H2</summary>
 
-Use JDK 17, Python 3.9+ and Maven settings that resolve DDD4J and Easy4J snapshots. The example uses MyBatis-Plus and an in-memory H2 database. Run from a checkout containing the [generator](scripts/create-project.py) and [project template](templates/project/README.md.tpl). Make sure the sibling directory `config-demo` does not exist.
+Use the JDK required by your maintenance line, Python 3.9+ and Maven settings that resolve DDD4J and Easy4J snapshots. The example uses MyBatis-Plus and an in-memory H2 database. Run from a checkout containing the [generator](scripts/create-project.py) and [project template](templates/project/README.md.tpl). Make sure the sibling directory `config-demo` does not exist.
 
 For an unpublished version, install the required modules first.
 
@@ -163,7 +163,7 @@ python3 scripts/verify.py
 
 The verification script runs `clean verify` and checks the reports. Expect **7 passing tests** covering configuration updates, fetching associations for the requested page only, tenant isolation, rollback and domain dependencies.
 
-The [generator](scripts/create-project.py) reads the repository’s `revision` by default. Use `--package` to set the Java package or `--ddd4j-version` for a compatible 2.0.x snapshot. The project includes the Maven Wrapper, [project guide](templates/project/AGENTS.md.tpl), a pull request template and CI.
+The [generator](scripts/create-project.py) reads the repository’s `revision` by default. Use `--package` to set the Java package or `--ddd4j-version` for a verified snapshot on your maintenance line. The project includes the Maven Wrapper, [project guide](templates/project/AGENTS.md.tpl), a pull request template and CI.
 
 </details>
 

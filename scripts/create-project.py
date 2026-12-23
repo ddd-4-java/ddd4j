@@ -43,8 +43,9 @@ def generate(args):
     values = properties(ROOT / "pom.xml")
     values.update(properties(ROOT / "ddd4j-dependencies/pom.xml"))
     selected = args.ddd4j_version or values["revision"]
-    if not re.fullmatch(r"2\.0\.[A-Za-z0-9][A-Za-z0-9._-]*", selected) or values["java.version"] != "17":
-        raise ValueError("此模板适用于 DDD4J 2.0.x 和 JDK 17")
+    line = re.fullmatch(r"(\d+\.\d+\.x)\.[A-Za-z0-9][A-Za-z0-9._-]*", values["revision"])
+    if line is None or not re.fullmatch(re.escape(line.group(1)) + r"\.[A-Za-z0-9][A-Za-z0-9._-]*", selected):
+        raise ValueError("--ddd4j-version 必须与所在维护线一致")
     values.update(standards())
     values.update(group=args.group_id, artifact=args.artifact_id, package=package,
                   package_path=package.replace(".", "/"), version=selected)
