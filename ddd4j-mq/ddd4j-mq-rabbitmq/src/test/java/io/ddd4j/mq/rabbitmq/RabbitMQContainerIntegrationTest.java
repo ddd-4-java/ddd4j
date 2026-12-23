@@ -698,4 +698,46 @@ class RabbitMQContainerIntegrationTest {
         } while (System.nanoTime() < deadline);
         throw new AssertionError("RabbitMQ did not return the expected delivery");
     }
+
+    @Test
+    void twoConsumersCompeteAfterRepeatedChannelLoss() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try (Connection connection = brokerProperties().connectionFactory().newConnection();
+             Channel owner = connection.createChannel()) {
+            String queue = owner.queueDeclare().getQueue();
+            String id = UUID.randomUUID().toString();
+            byte[] body = id.getBytes(StandardCharsets.UTF_8);
+            owner.basicPublish("", queue, new AMQP.BasicProperties.Builder().messageId(id).build(), body);
+            try (Channel first = connection.createChannel()) {
+                assertFalse(awaitDelivery(first, queue).getEnvelope().isRedeliver());
+            }
+            try (Channel left = connection.createChannel(); Channel right = connection.createChannel()) {
+                CyclicBarrier start = new CyclicBarrier(2);
+                Future<GetResponse> a = pool.submit(() -> {
+                    start.await(5, TimeUnit.SECONDS);
+                    return left.basicGet(queue, false);
+                });
+                Future<GetResponse> b = pool.submit(() -> {
+                    start.await(5, TimeUnit.SECONDS);
+                    return right.basicGet(queue, false);
+                });
+                GetResponse one = a.get(10, TimeUnit.SECONDS);
+                GetResponse two = b.get(10, TimeUnit.SECONDS);
+                assertNotEquals(Objects.isNull(one), Objects.isNull(two));
+                GetResponse winner = Objects.nonNull(one) ? one : two;
+                assertTrue(winner.getEnvelope().isRedeliver());
+                assertEquals(id, winner.getProps().getMessageId());
+                assertArrayEquals(body, winner.getBody());
+            }
+            GetResponse last = awaitDelivery(owner, queue);
+            assertTrue(last.getEnvelope().isRedeliver());
+            assertEquals(id, last.getProps().getMessageId());
+            assertArrayEquals(body, last.getBody());
+            new RabbitAcknowledgment(owner, last.getEnvelope().getDeliveryTag(), id, null).ack();
+            assertNull(owner.basicGet(queue, false));
+        } finally {
+            pool.shutdownNow();
+            assertTrue(pool.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
 }
