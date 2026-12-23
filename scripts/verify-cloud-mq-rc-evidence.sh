@@ -64,6 +64,10 @@ if not isinstance(report, dict):
     raise ValueError("expected one JSON report object")
 executions = report.get("executions", [])
 for execution in executions:
+    if not isinstance(execution.get("checks"), list) or not all(
+            isinstance(field, str) and field.strip() for field in
+            (execution.get("evidenceUri"), execution.get("region"), execution.get("clientVersion"))):
+        raise ValueError("invalid broker evidence")
     uri = urlsplit(execution["evidenceUri"])
     if "@" in uri.netloc:
         raise ValueError("URI contains user information")
@@ -73,7 +77,7 @@ for execution in executions:
             raise ValueError("URI contains a credential parameter")
 
 if artifact.is_dir():
-    broker_logs = {broker: list(artifact.rglob(f"{broker}.raw.log")) for broker in ("ons", "tdmq")}
+    broker_logs = {broker: list(artifact.rglob(f"{broker}.raw.log")) for broker in ("ons", "tdmq", "sqs")}
     if any(broker_logs.values()):
         for broker, logs in broker_logs.items():
             matches = [execution for execution in executions if execution["broker"] == broker]
@@ -93,7 +97,7 @@ rm -f -- "${archived_report}"
 
 cd "${ROOT_DIR}"
 head_commit="$(git rev-parse HEAD)"
-required_checks='["ack", "consume", "message-id", "publish", "retry"]'
+required_checks='["ack", "competition", "consume", "failure", "message-id", "publish", "retry"]'
 
 if ! jq -e --arg commit "${head_commit}" --argjson required "${required_checks}" '
     def hostname:
@@ -106,7 +110,7 @@ if ! jq -e --arg commit "${head_commit}" --argjson required "${required_checks}"
     and .reportKind == "ddd4j-cloud-mq-rc"
     and .commit == $commit
     and (.generatedAt | type == "string" and length > 0)
-    and ([.executions[].broker] | unique | sort) == ["ons", "tdmq"]
+    and ([.executions[].broker] | sort) == ["ons", "sqs", "tdmq"]
     and all(.executions[];
         (.result == "passed")
         and (.region | type == "string" and length > 0)
@@ -127,4 +131,4 @@ if ! cp -- "${candidate_report}" "${archived_report}"; then
   rm -f -- "${archived_report}"
   exit 1
 fi
-echo "[PASS] ONS and TDMQ cloud release-candidate evidence matches ${head_commit}."
+echo "[PASS] ONS, TDMQ and AWS SQS cloud release-candidate evidence matches ${head_commit}."

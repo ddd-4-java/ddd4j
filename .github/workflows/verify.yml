@@ -31,6 +31,8 @@ jobs:
         with:
           reporter: github-check
           fail_level: error
+      - name: Verify frozen dependency inputs
+        run: python3 scripts/dependency_baseline.py
       - name: Test dependency thresholds and SBOM coverage
         run: python3 -m unittest discover -s scripts/dependencies/tests -v
       - name: Validate parity and workflow gate selftests

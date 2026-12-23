@@ -304,6 +304,7 @@
     },
     {
       "id": "BROKER-ADAPTERS",
+      "gate": "cloud-broker",
       "description": "声明支持的 Broker 适配器生命周期",
       "lines": {
         "1.0.x": {

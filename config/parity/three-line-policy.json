@@ -33,27 +33,27 @@
     {
       "path": ".github/workflows/deploy.yml",
       "sha256ByJdk": {
-        "8": "b048a7fa517d281e030923a0e68eb1ff4a20b2429e8b7bc5c30d93ade571512e",
-        "17": "bd4bf49127dfb33a2bd10cdac7bdb6bbeaa8ba53acedad36d41bdef15872cc92",
-        "21": "8af086846f4aa0717b79c598d3ba90eb907e53f6c9b5b9ff17e4b812099532cf"
+        "8": "bd66553c24586a3795a08c11dee56127a4bbb110b0b849dbd9eba1fef3aba109",
+        "17": "f8158a94003ba61cce6c154ca0189bfe1f9ba81a50e9ce1f7efb7cb158b96e1b",
+        "21": "de7c81988b2a202d3b3d1d823ee1da11ac48b840ff8c405a3247c397adc8c531"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线已核对；文件 SHA-256 锁定，workflow lint 和实际 CI 独立验收"
     },
     {
       "path": ".github/workflows/release-candidate.yml",
       "sha256ByJdk": {
-        "8": "3ade924b28a01fa60e5e10335a0a1537b40954a62c14d8ac9791171dd2b4e07c",
-        "17": "cba8cb2cf58bd9e897a4f81352ac81834ce610a0fbc8110eb6b4d8a613b9d93a",
-        "21": "ba438b5bbcbb0c9e37413e74b8b29d2ecbfea7ddfe4589f0b5c35fca7ca7aa4d"
+        "8": "a8a38b4376aca011b1fbed1b101d12e87e4789790a0f7743a45cd55ba2c2c886",
+        "17": "0bd364765ff9bd5974b0af610a5f9afd8b6ccd3d91f4747907b9c07bc57fae05",
+        "21": "0a59392d0c5cba1b3f2b744141a5974f6f36045e142901aeadcd8fd90a9b70f1"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线保持独立。三线均使用固定版本 Trivy 执行原有漏洞门禁，工作流语法和运行结果独立验收。"
     },
     {
       "path": ".github/workflows/verify.yml",
       "sha256ByJdk": {
-        "8": "86445fce38d560e75ef1084dbb23e5e555b8c8706e8c2e6150ed020553507bed",
-        "17": "4376f2dd98a9ff6f79068e0ec789d1c189cae18900dd04518fe7f889ac5a762d",
-        "21": "b53280ff167b71c88a863449342aa1fccc1f6999a36e8b54133a45c0a2de30ef"
+        "8": "b4c71dc1ca36048559081ac16fc303551d74e90e237aea1362534ed319d730d4",
+        "17": "aae71829b33ecae8285f58aaeee0fb110f239016314a512e75c85582b624d1c7",
+        "21": "7d1ac9827d289ee6987698d47bd4f5a0f3594c91bb9f9b394a898ed1f8d8e573"
       },
       "evidence": "逐线 JDK 与 Easy4J 坐标由门禁独立验证。当前工作流保留覆盖率、许可证和 CVE 检查，同时执行各线商品交易与框架契约回归。"
     }
