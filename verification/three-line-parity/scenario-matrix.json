@@ -696,7 +696,8 @@
           "optionalListenerDeclarationFailureShouldKeepProducerAvailable",
           "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue",
           "lostChannelRedeliversWithoutAcceptingStaleAcknowledgment",
-          "competingAckAndRequeueProduceOneBrokerOutcome"
+          "competingAckAndRequeueProduceOneBrokerOutcome",
+          "twoConsumersCompeteAfterRepeatedChannelLoss"
         ],
         "2.0.x": [
           "failedListenerShouldBeNackedAndRedeliveredByTheBroker",
@@ -705,7 +706,8 @@
           "optionalListenerDeclarationFailureShouldKeepProducerAvailable",
           "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue",
           "lostChannelRedeliversWithoutAcceptingStaleAcknowledgment",
-          "competingAckAndRequeueProduceOneBrokerOutcome"
+          "competingAckAndRequeueProduceOneBrokerOutcome",
+          "twoConsumersCompeteAfterRepeatedChannelLoss"
         ],
         "3.0.x": [
           "failedListenerShouldBeNackedAndRedeliveredByTheBroker",
@@ -714,7 +716,8 @@
           "optionalListenerDeclarationFailureShouldKeepProducerAvailable",
           "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue",
           "lostChannelRedeliversWithoutAcceptingStaleAcknowledgment",
-          "competingAckAndRequeueProduceOneBrokerOutcome"
+          "competingAckAndRequeueProduceOneBrokerOutcome",
+          "twoConsumersCompeteAfterRepeatedChannelLoss"
         ]
       },
       "lastEvidence": "/Users/redacted-legacy-family/workspaces/workspace-ddd4j/workspace-ddd4j-boot/three-line-convergence-evidence/2026-10-14-rabbit-native-causality/report.json",
@@ -3221,17 +3224,20 @@
         "1.0.x": [
           "publishesConsumesAndDeletesMessageThroughSqsProtocol",
           "redeliversAfterListenerFailureAndDeletesAfterSuccess",
-          "competingRequeuesRedeliverWithNewReceipt"
+          "competingRequeuesRedeliverWithNewReceipt",
+          "visibilityExpiryAllowsOneNewOwner"
         ],
         "2.0.x": [
           "publishesConsumesAndDeletesMessageThroughSqsProtocol",
           "redeliversAfterListenerFailureAndDeletesAfterSuccess",
-          "competingRequeuesRedeliverWithNewReceipt"
+          "competingRequeuesRedeliverWithNewReceipt",
+          "visibilityExpiryAllowsOneNewOwner"
         ],
         "3.0.x": [
           "publishesConsumesAndDeletesMessageThroughSqsProtocol",
           "redeliversAfterListenerFailureAndDeletesAfterSuccess",
-          "competingRequeuesRedeliverWithNewReceipt"
+          "competingRequeuesRedeliverWithNewReceipt",
+          "visibilityExpiryAllowsOneNewOwner"
         ]
       },
       "lines": {
@@ -3262,17 +3268,20 @@
         "1.0.x": [
           "configuredBrokerDeliversBetweenIndependentClientsWithCausality",
           "failedConsumerIsRedeliveredWithStableBusinessId",
-          "explicitNegativeAckSurvivesNormalListenerReturn"
+          "explicitNegativeAckSurvivesNormalListenerReturn",
+          "exceptionThenNegativeAckKeepsIdentity"
         ],
         "2.0.x": [
           "configuredBrokerDeliversBetweenIndependentClientsWithCausality",
           "failedConsumerIsRedeliveredWithStableBusinessId",
-          "explicitNegativeAckSurvivesNormalListenerReturn"
+          "explicitNegativeAckSurvivesNormalListenerReturn",
+          "exceptionThenNegativeAckKeepsIdentity"
         ],
         "3.0.x": [
           "configuredBrokerDeliversBetweenIndependentClientsWithCausality",
           "failedConsumerIsRedeliveredWithStableBusinessId",
-          "explicitNegativeAckSurvivesNormalListenerReturn"
+          "explicitNegativeAckSurvivesNormalListenerReturn",
+          "exceptionThenNegativeAckKeepsIdentity"
         ]
       },
       "lines": {
@@ -9560,15 +9569,18 @@
       "caseNames": {
         "1.0.x": [
           "terminalStatePublishesRetryAtomically",
-          "competingCommitAndRetrySelectOneAction"
+          "competingCommitAndRetrySelectOneAction",
+          "retryDeliveryHasIndependentDecision"
         ],
         "2.0.x": [
           "terminalStatePublishesRetryAtomically",
-          "competingCommitAndRetrySelectOneAction"
+          "competingCommitAndRetrySelectOneAction",
+          "retryDeliveryHasIndependentDecision"
         ],
         "3.0.x": [
           "terminalStatePublishesRetryAtomically",
-          "competingCommitAndRetrySelectOneAction"
+          "competingCommitAndRetrySelectOneAction",
+          "retryDeliveryHasIndependentDecision"
         ]
       },
       "lines": {

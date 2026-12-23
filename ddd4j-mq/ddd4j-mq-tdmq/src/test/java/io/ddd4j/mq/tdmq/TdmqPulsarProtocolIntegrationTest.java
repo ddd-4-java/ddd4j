@@ -121,16 +121,21 @@ class TdmqPulsarProtocolIntegrationTest {
      */
     @Test
     void failedConsumerIsRedeliveredWithStableBusinessId() throws Exception {
-        verifyRedelivery(false);
+        verifyRedelivery(false, 2);
     }
 
     /** 验证显式负确认后正常返回不会触发第二次自动确认。 */
     @Test
     void explicitNegativeAckSurvivesNormalListenerReturn() throws Exception {
-        verifyRedelivery(true);
+        verifyRedelivery(true, 2);
     }
 
-    private void verifyRedelivery(boolean explicit) throws Exception {
+    @Test
+    void exceptionThenNegativeAckKeepsIdentity() throws Exception {
+        verifyRedelivery(false, 3);
+    }
+
+    private void verifyRedelivery(boolean explicit, int expected) throws Exception {
         String topic = "tdmq-retry-" + UUID.randomUUID();
         TdmqProperties properties = new TdmqProperties();
         properties.setServiceUrl(PULSAR.getPulsarBrokerUrl());
@@ -162,13 +167,19 @@ class TdmqPulsarProtocolIntegrationTest {
         TdmqMQClient consumer = new TdmqMQClient(properties) {
             @Override
             public void consume(MQListener activeListener, MQEvent event, Acknowledgment ack) {
-                if (attempts.incrementAndGet() == 1) {
+                int attempt = attempts.incrementAndGet();
+                if (attempt == 1) {
                     originalId.set(event.getMsgId());
                     if (explicit) {
                         ack.nack(true);
                         return;
                     }
                     throw new IllegalStateException("first delivery fails");
+                }
+                if (attempt < expected) {
+                    assertEquals(originalId.get(), event.getMsgId());
+                    ack.nack(true);
+                    return;
                 }
                 ack.ack();
                 redeliveredId.set(event.getMsgId());
@@ -186,7 +197,7 @@ class TdmqPulsarProtocolIntegrationTest {
 
             assertTrue(retried.await(30, TimeUnit.SECONDS),
                     "failed TDMQ delivery must be redelivered by the broker");
-            assertEquals(2, attempts.get());
+            assertEquals(expected, attempts.get());
             assertEquals(event.getMsgId(), originalId.get());
             assertEquals(event.getMsgId(), redeliveredId.get());
         } finally {

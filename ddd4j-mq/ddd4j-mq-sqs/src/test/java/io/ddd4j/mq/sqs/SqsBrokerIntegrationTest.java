@@ -307,4 +307,44 @@ class SqsBrokerIntegrationTest {
         assertEquals(1, messages.size());
         return messages.get(0);
     }
+
+    @Test
+    void visibilityExpiryAllowsOneNewOwner() throws Exception {
+        SqsProperties properties = new SqsProperties();
+        properties.setEndpointOverride("http://" + SQS.getHost() + ":" + SQS.getMappedPort(9324));
+        properties.setAccessKey("test");
+        properties.setSecretKey("test");
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try (SqsClient client = properties.client()) {
+            String url = client.createQueue(r -> r.queueName("ddd4j-race-" + System.nanoTime())).queueUrl();
+            try {
+                String id = client.sendMessage(r -> r.queueUrl(url).messageBody("race")).messageId();
+                Message first = client.receiveMessage(r -> r.queueUrl(url).maxNumberOfMessages(1)
+                        .visibilityTimeout(1).waitTimeSeconds(5)).messages().get(0);
+                assertEquals(id, first.messageId());
+                CyclicBarrier start = new CyclicBarrier(2);
+                Callable<List<Message>> receive = () -> {
+                    start.await(5, TimeUnit.SECONDS);
+                    return client.receiveMessage(r -> r.queueUrl(url).maxNumberOfMessages(1)
+                            .visibilityTimeout(60).waitTimeSeconds(5)).messages();
+                };
+                Future<List<Message>> left = workers.submit(receive);
+                Future<List<Message>> right = workers.submit(receive);
+                List<Message> a = left.get(12, TimeUnit.SECONDS);
+                List<Message> b = right.get(12, TimeUnit.SECONDS);
+                assertEquals(1, a.size() + b.size());
+                Message retry = (a.isEmpty() ? b : a).get(0);
+                assertEquals(id, retry.messageId());
+                assertEquals(first.body(), retry.body());
+                assertNotEquals(first.receiptHandle(), retry.receiptHandle());
+                new SqsAcknowledgment(client, retry, url, true).ack();
+                awaitQueueEmpty(client, url);
+            } finally {
+                client.deleteQueue(r -> r.queueUrl(url));
+            }
+        } finally {
+            workers.shutdownNow();
+            assertTrue(workers.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
 }
