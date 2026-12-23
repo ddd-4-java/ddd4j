@@ -29,6 +29,14 @@ on:
         required: false
         type: boolean
         default: false
+      cloud_mq_policy:
+        description: Cloud MQ decision recorded by the release candidate
+        required: true
+        default: verified
+        type: choice
+        options:
+          - verified
+          - accepted-risk
   push:
     tags:
       - 'v*.*.*'
@@ -103,9 +111,10 @@ jobs:
           run-id: ${{ inputs.rc_run_id }}
           name: ddd4j-release-candidate-evidence
           path: target/approved-rc
-      - name: Recheck cloud evidence before release
+      - name: Recheck ONS, TDMQ and AWS SQS release decision
         if: steps.repo.outputs.repo == 'release'
         env:
+          DDD4J_CLOUD_MQ_RC_POLICY: ${{ inputs.cloud_mq_policy }}
           DDD4J_CLOUD_MQ_RC_REPORT: target/approved-rc/cloud-mq-rc
         run: ./scripts/verify-cloud-mq-rc-evidence.sh
 

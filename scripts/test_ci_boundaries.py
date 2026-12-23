@@ -57,6 +57,14 @@ class BoundaryTest(unittest.TestCase):
             self.assertNotIn('continue-on-error: true', text)
             if name == 'deploy':
                 self.assertLess(text.index('verify-cloud-mq-rc-evidence.sh'), text.index('- name: Deploy to Aliyun'))
+        for name in ['release-candidate', 'deploy']:
+            text = (workflows / (name + '.yml')).read_text()
+            self.assertIn('cloud_mq_policy', text)
+            self.assertIn('accepted-risk', text)
+        rc = (workflows / 'release-candidate.yml').read_text()
+        for field in ('cloud_risk_owner', 'cloud_risk_reason', 'cloud_risk_valid_until'):
+            self.assertIn(field, rc)
+        self.assertIn('ddd4j-cloud-mq-release-waiver', (workflows.parent.parent / 'scripts/verify-cloud-mq-rc-evidence.sh').read_text())
         for name in ['verify', 'deploy', 'release-candidate', 'three-line-convergence']:
             self.assertIn('dependency_baseline.py', (workflows / (name + '.yml')).read_text())
 
