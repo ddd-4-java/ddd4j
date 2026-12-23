@@ -144,6 +144,29 @@ Keep your parent POM. Set `ddd4j.version` in the application to the `revision` i
 
 Model your aggregates with [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) and express filters with [Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java). `TradeOrder` and `GoodsSkuOffer` belong to the [sample projects](ddd4j-samples/pom.xml). Keep database implementations in the infrastructure module and container and HTTP adapters in the bootstrap module. Inherit [ddd4j-parent](ddd4j-parent/pom.xml) if you want its build plugins.
 
+<details>
+<summary>Optional · Generate a configuration service using MyBatis-Plus and H2</summary>
+
+Use the JDK required by your maintenance line, Python 3.9+ and Maven settings that resolve DDD4J and Easy4J snapshots. The example uses MyBatis-Plus and an in-memory H2 database. Run from a checkout containing the [generator](scripts/create-project.py) and [project template](templates/project/README.md.tpl). Make sure the sibling directory `config-demo` does not exist.
+
+For an unpublished version, install the required modules first.
+
+```bash
+./mvnw -B -pl ddd4j-bom,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-ddd-rules/ddd4j-ddd-rules-clean -am install
+```
+
+```bash
+python3 scripts/create-project.py ../config-demo --group-id org.example --artifact-id config-demo
+cd ../config-demo
+python3 scripts/verify.py
+```
+
+The verification script runs `clean verify` and checks the reports. Expect **7 passing tests** covering configuration updates, fetching associations for the requested page only, tenant isolation, rollback and domain dependencies.
+
+The [generator](scripts/create-project.py) reads the repository’s `revision` by default. Use `--package` to set the Java package or `--ddd4j-version` for a verified snapshot on your maintenance line. The project includes the Maven Wrapper, [project guide](templates/project/AGENTS.md.tpl), a pull request template and CI.
+
+</details>
+
 <a id="samples"></a>
 
 ## Order example · From store quote to order snapshot
