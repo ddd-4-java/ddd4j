@@ -1,0 +1,28 @@
+name: DDD4J project verification
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '@@java.version@@'
+          overwrite-settings: false
+      - name: Configure optional private dependency access
+        env:
+          SETTINGS: ${{ secrets.MAVEN_SETTINGS_XML }}
+        run: |
+          if [ -n "$SETTINGS" ]; then
+            umask 077
+            mkdir -p "$HOME/.m2"
+            printf '%s' "$SETTINGS" | base64 --decode > "$HOME/.m2/settings.xml"
+          fi
+      - name: Verify DDD4J contracts and architecture
+        run: python3 scripts/verify.py
