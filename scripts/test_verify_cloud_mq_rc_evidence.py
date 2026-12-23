@@ -2,6 +2,7 @@
 """Verify the cloud MQ report validator with synthetic evidence only."""
 
 import hashlib
+import datetime
 import json
 import os
 import subprocess
@@ -216,6 +217,81 @@ class CloudMqEvidenceTest(unittest.TestCase):
     def test_report_requires_current_commit(self):
         self.report["commit"] = "z" * 40
         self.assert_rejected()
+
+
+class CloudMqReleaseRiskTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.report_dir = self.root / "release-quality"
+        self.archived_report = self.report_dir / "cloud-mq-rc" / "cloud-mq-rc-report.json"
+
+    def verify(self, **overrides):
+        env = {
+            **os.environ,
+            "DDD4J_REPORT_DIR": str(self.report_dir),
+            "DDD4J_CLOUD_MQ_RC_POLICY": overrides.get("policy", "accepted-risk"),
+            "DDD4J_CLOUD_MQ_RISK_OWNER": overrides.get("owner", "release-owner"),
+            "DDD4J_CLOUD_MQ_RISK_REASON": overrides.get(
+                "reason", "Cloud tenant credentials are unavailable; release with the documented cloud limitation"
+            ),
+            "DDD4J_CLOUD_MQ_RISK_VALID_UNTIL": overrides.get("valid_until", (datetime.date.today() + datetime.timedelta(days=1)).isoformat()),
+        }
+        if "report" in overrides:
+            env["DDD4J_CLOUD_MQ_RC_REPORT"] = str(overrides["report"])
+        return subprocess.run(
+            ["bash", str(SCRIPT)], env=env, capture_output=True, text=True, check=False
+        )
+
+    def assert_rejected(self, **overrides):
+        result = self.verify(**overrides)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("[FAIL]", result.stderr)
+        self.assertFalse(self.archived_report.exists())
+
+    def test_explicit_risk_waiver_archives_non_evidence_decision(self):
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(self.archived_report.read_text(encoding="utf-8"))
+        self.assertEqual("ddd4j-cloud-mq-release-waiver", report["reportKind"])
+        self.assertEqual("accepted-risk", report["decision"])
+        self.assertEqual("not-collected", report["cloudEvidence"])
+        self.assertEqual(subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=SCRIPT.parent, text=True
+        ).strip(), report["commit"])
+
+    def test_missing_risk_fields_are_rejected(self):
+        for key in ("owner", "reason", "valid_until"):
+            with self.subTest(key=key):
+                self.assert_rejected(**{key: ""})
+
+    def test_short_reason_and_expired_or_invalid_date_are_rejected(self):
+        self.assert_rejected(reason="no cloud credential")
+        yesterday = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+        self.assert_rejected(valid_until=yesterday)
+        self.assert_rejected(valid_until="2026-02-30")
+
+    def test_deploy_must_reuse_matching_candidate_waiver(self):
+        generated = self.root / "approved-rc" / "cloud-mq-rc"
+        generated.mkdir(parents=True)
+        self.assertEqual(self.verify().returncode, 0)
+        download = self.root / "rc-download"
+        download.mkdir()
+        (download / "cloud-mq-rc-report.json").write_bytes(self.archived_report.read_bytes())
+        target = generated / "cloud-mq-rc-report.json"
+        target.write_bytes(self.archived_report.read_bytes())
+        result = self.verify(report=download)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        target.write_text(json.dumps({"reportKind": "ddd4j-cloud-mq-rc"}), encoding="utf-8")
+        self.assert_rejected(report=generated)
+        expired = json.loads(target.read_text(encoding="utf-8"))
+        expired.update({
+            "reportKind": "ddd4j-cloud-mq-release-waiver",
+            "validUntil": (datetime.date.today() - datetime.timedelta(days=1)).isoformat(),
+        })
+        target.write_text(json.dumps(expired), encoding="utf-8")
+        self.assert_rejected(report=generated)
 
 
 if __name__ == "__main__":

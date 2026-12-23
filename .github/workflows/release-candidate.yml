@@ -18,7 +18,27 @@ on:
         type: string
       cloud_run_id:
         description: Successful Cloud Broker acceptance run for this SHA
+        required: false
+        type: string
+      cloud_mq_policy:
+        description: Cloud MQ release decision
         required: true
+        default: verified
+        type: choice
+        options:
+          - verified
+          - accepted-risk
+      cloud_risk_owner:
+        description: Named risk owner when cloud_mq_policy is accepted-risk
+        required: false
+        type: string
+      cloud_risk_reason:
+        description: Explicit accepted limitation when cloud_mq_policy is accepted-risk
+        required: false
+        type: string
+      cloud_risk_valid_until:
+        description: ISO expiry date when cloud_mq_policy is accepted-risk
+        required: false
         type: string
 
 permissions:
@@ -59,6 +79,32 @@ jobs:
           install -d -m 700 "$HOME/.m2"
           umask 077
           printf '%s' "$MAVEN_SETTINGS_XML" | base64 --decode > "$HOME/.m2/settings.xml"
+      - name: Resolve cloud MQ release policy
+        id: cloud-policy
+        env:
+          POLICY: ${{ inputs.cloud_mq_policy }}
+          CLOUD_RUN_ID: ${{ inputs.cloud_run_id }}
+          RISK_OWNER: ${{ inputs.cloud_risk_owner }}
+          RISK_REASON: ${{ inputs.cloud_risk_reason }}
+          RISK_VALID_UNTIL: ${{ inputs.cloud_risk_valid_until }}
+        run: |
+          set -euo pipefail
+          if [[ "${POLICY}" == "verified" ]]; then
+            if [[ -z "${CLOUD_RUN_ID}" ]]; then
+              echo "verified requires cloud_run_id" >&2
+              exit 1
+            fi
+          elif [[ "${POLICY}" == "accepted-risk" ]]; then
+            if [[ -z "${RISK_OWNER}" || -z "${RISK_REASON}" || -z "${RISK_VALID_UNTIL}" ]]; then
+              echo "accepted-risk requires cloud_risk_owner, cloud_risk_reason and cloud_risk_valid_until" >&2
+              exit 1
+            fi
+          else
+            echo "unsupported cloud MQ policy: ${POLICY}" >&2
+            exit 1
+          fi
+          echo "mode=${POLICY}" >> "$GITHUB_OUTPUT"
+
       - name: Verify source, architecture and license gates
         run: |
           DDD4J_REQUIRE_CLEAN_WORKTREE=true ./scripts/verify-release-worktree.sh
@@ -96,11 +142,13 @@ jobs:
           DDD4J_PERFORMANCE_REPORT: target/release-candidate-evidence/performance
         run: ./scripts/verify-performance-report.sh
       - name: Require a successful Cloud Broker run for this commit
+        if: steps.cloud-policy.outputs.mode == 'verified'
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_RUN_ID: ${{ inputs.cloud_run_id }}
         run: python3 scripts/check_evidence_run.py cloud-broker
       - name: Download protected cloud MQ evidence
+        if: steps.cloud-policy.outputs.mode == 'verified'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           github-token: ${{ github.token }}
@@ -108,8 +156,17 @@ jobs:
           name: verified-cloud-broker
           path: target/release-candidate-evidence/cloud-mq
       - name: Verify ONS, TDMQ and AWS SQS cloud evidence
+        if: steps.cloud-policy.outputs.mode == 'verified'
         env:
           DDD4J_CLOUD_MQ_RC_REPORT: target/release-candidate-evidence/cloud-mq
+        run: ./scripts/verify-cloud-mq-rc-evidence.sh
+      - name: Record authorized ONS, TDMQ and AWS SQS release risk
+        if: steps.cloud-policy.outputs.mode == 'accepted-risk'
+        env:
+          DDD4J_CLOUD_MQ_RC_POLICY: accepted-risk
+          DDD4J_CLOUD_MQ_RISK_OWNER: ${{ inputs.cloud_risk_owner }}
+          DDD4J_CLOUD_MQ_RISK_REASON: ${{ inputs.cloud_risk_reason }}
+          DDD4J_CLOUD_MQ_RISK_VALID_UNTIL: ${{ inputs.cloud_risk_valid_until }}
         run: ./scripts/verify-cloud-mq-rc-evidence.sh
       - name: Verify generated artifacts did not modify the release candidate
         run: DDD4J_REQUIRE_CLEAN_WORKTREE=true ./scripts/verify-release-worktree.sh
