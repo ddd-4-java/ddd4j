@@ -34,7 +34,7 @@
       "path": ".github/workflows/deploy.yml",
       "sha256ByJdk": {
         "8": "bd66553c24586a3795a08c11dee56127a4bbb110b0b849dbd9eba1fef3aba109",
-        "17": "f8158a94003ba61cce6c154ca0189bfe1f9ba81a50e9ce1f7efb7cb158b96e1b",
+        "17": "c59df14b72dd39cd0bf003bf633dc421960fffaff41e844bf3478e19c72591fa",
         "21": "de7c81988b2a202d3b3d1d823ee1da11ac48b840ff8c405a3247c397adc8c531"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线已核对；文件 SHA-256 锁定，workflow lint 和实际 CI 独立验收"
@@ -43,7 +43,7 @@
       "path": ".github/workflows/release-candidate.yml",
       "sha256ByJdk": {
         "8": "a8a38b4376aca011b1fbed1b101d12e87e4789790a0f7743a45cd55ba2c2c886",
-        "17": "0bd364765ff9bd5974b0af610a5f9afd8b6ccd3d91f4747907b9c07bc57fae05",
+        "17": "7f5178f6010ea25faa3046c33900c676d9f59be32923b96eef10720351c9bc09",
         "21": "0a59392d0c5cba1b3f2b744141a5974f6f36045e142901aeadcd8fd90a9b70f1"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线保持独立。三线均使用固定版本 Trivy 执行原有漏洞门禁，工作流语法和运行结果独立验收。"
