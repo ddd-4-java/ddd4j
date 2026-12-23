@@ -113,4 +113,18 @@ class OnsAcknowledgmentContractTest {
             return false;
         }
     }
+
+    @Test
+    void retryDeliveryHasIndependentDecision() {
+        Message message = new Message("test", "retry", new byte[]{1});
+        OnsAcknowledgment first = new OnsAcknowledgment(new ConsumeContext(), message);
+        first.nack(true);
+        OnsAcknowledgment retry = new OnsAcknowledgment(new ConsumeContext(), message);
+        assertFalse(retry.isAcknowledged());
+        assertThrows(UnsupportedOperationException.class, first::ack);
+        retry.ack();
+        assertThrows(UnsupportedOperationException.class, () -> retry.nack(true));
+        assertEquals(Action.ReconsumeLater, first.action());
+        assertEquals(Action.CommitMessage, retry.action());
+    }
 }

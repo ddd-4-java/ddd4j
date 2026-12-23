@@ -39,7 +39,8 @@ REQUIRED_METHODS = {
         "optionalListenerDeclarationFailureShouldKeepProducerAvailable",
         "closingDuringUnacknowledgedDeliveryShouldReleaseAndRequeue",
         "lostChannelRedeliversWithoutAcceptingStaleAcknowledgment",
-        "competingAckAndRequeueProduceOneBrokerOutcome"
+        "competingAckAndRequeueProduceOneBrokerOutcome",
+        "twoConsumersCompeteAfterRepeatedChannelLoss"
     ],
     "NatsJetStreamIntegrationTest": [
         "natsPropertiesConnectsAndJetStreamAcknowledgesPublish",
@@ -67,7 +68,8 @@ REQUIRED_METHODS = {
     "TdmqPulsarProtocolIntegrationTest": [
         "configuredBrokerDeliversBetweenIndependentClientsWithCausality",
         "failedConsumerIsRedeliveredWithStableBusinessId",
-        "explicitNegativeAckSurvivesNormalListenerReturn"
+        "explicitNegativeAckSurvivesNormalListenerReturn",
+        "exceptionThenNegativeAckKeepsIdentity"
     ],
     "RocketMQNativeIntegrationTest": [
         "namespacedTaggedMessageRoundTripsWithNativeHeaders",
@@ -83,7 +85,8 @@ REQUIRED_METHODS = {
     "SqsBrokerIntegrationTest": [
         "publishesConsumesAndDeletesMessageThroughSqsProtocol",
         "redeliversAfterListenerFailureAndDeletesAfterSuccess",
-        "competingRequeuesRedeliverWithNewReceipt"
+        "competingRequeuesRedeliverWithNewReceipt",
+        "visibilityExpiryAllowsOneNewOwner"
     ]
 }
 
