@@ -47,6 +47,13 @@ def generate(args):
     if line is None or not re.fullmatch(re.escape(line.group(1)) + r"\.[A-Za-z0-9][A-Za-z0-9._-]*", selected):
         raise ValueError("--ddd4j-version 必须与所在维护线一致")
     values.update(standards())
+    if values["java.version"] == "1.8":
+        values["compiler.release.property"] = (
+            "<maven.compiler.source>1.8</maven.compiler.source>\n"
+            "        <maven.compiler.target>1.8</maven.compiler.target>")
+    else:
+        values["compiler.release.property"] = (
+            f"<maven.compiler.release>{values['java.version']}</maven.compiler.release>")
     values.update(group=args.group_id, artifact=args.artifact_id, package=package,
                   package_path=package.replace(".", "/"), version=selected)
     target.parent.mkdir(parents=True, exist_ok=True)
