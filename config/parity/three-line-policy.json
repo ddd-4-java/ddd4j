@@ -34,8 +34,8 @@
       "path": ".github/workflows/deploy.yml",
       "sha256ByJdk": {
         "8": "710621ed894cfe525772d2f919f6a87de02a90cab31a9b8a24dfa508a352a751",
-        "17": "f8158a94003ba61cce6c154ca0189bfe1f9ba81a50e9ce1f7efb7cb158b96e1b",
-        "21": "de7c81988b2a202d3b3d1d823ee1da11ac48b840ff8c405a3247c397adc8c531"
+        "17": "c59df14b72dd39cd0bf003bf633dc421960fffaff41e844bf3478e19c72591fa",
+        "21": "614bfb05b30b55da46c65e376f319cb19b2e596e0cf7fc3b54133d81da5636d6"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线已核对；文件 SHA-256 锁定，workflow lint 和实际 CI 独立验收"
     },
@@ -43,8 +43,8 @@
       "path": ".github/workflows/release-candidate.yml",
       "sha256ByJdk": {
         "8": "777e762fbc489fffe47dec4ded6f5d0f5439f6c1695e345e4dfec00b362b459b",
-        "17": "0bd364765ff9bd5974b0af610a5f9afd8b6ccd3d91f4747907b9c07bc57fae05",
-        "21": "0a59392d0c5cba1b3f2b744141a5974f6f36045e142901aeadcd8fd90a9b70f1"
+        "17": "7f5178f6010ea25faa3046c33900c676d9f59be32923b96eef10720351c9bc09",
+        "21": "ab31076479be6194f92e3731f4eefc8aa65be7feb4153a23b81c72e32e9237f2"
       },
       "evidence": "逐线 JDK、Easy4J 快照及发布基线保持独立。三线均使用固定版本 Trivy 执行原有漏洞门禁，工作流语法和运行结果独立验收。"
     },
