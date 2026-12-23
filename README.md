@@ -144,6 +144,29 @@ true
 
 用 [AggregateRoot](ddd4j-core/src/main/java/io/ddd4j/core/ddd/model/AggregateRoot.java) 定义自己的聚合，用 [Query](ddd4j-core/src/main/java/io/ddd4j/core/cqrs/query/Query.java) 表达查询条件。`TradeOrder` 和 `GoodsSkuOffer` 属于[示例工程](ddd4j-samples/pom.xml)。把数据库实现放在基础设施模块，把容器和 HTTP 适配器放在启动模块。需要继承构建插件时，可选用 [ddd4j-parent](ddd4j-parent/pom.xml)。
 
+<details>
+<summary>可选 · 生成一个使用 MyBatis-Plus 和 H2 的配置管理项目</summary>
+
+准备 JDK 17、Python 3.9+ 和可解析 DDD4J、Easy4J 快照的 Maven 环境。示例使用 MyBatis-Plus 和内存数据库 H2。请在包含 [项目生成器](scripts/create-project.py) 和 [项目模板](templates/project/README.md.tpl) 的源码根目录执行，确保同级目录 `config-demo` 尚不存在。
+
+如果使用尚未发布的版本，先安装所需模块。
+
+```bash
+./mvnw -B -pl ddd4j-bom,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-ddd-rules/ddd4j-ddd-rules-clean -am install
+```
+
+```bash
+python3 scripts/create-project.py ../config-demo --group-id org.example --artifact-id config-demo
+cd ../config-demo
+python3 scripts/verify.py
+```
+
+验证脚本执行 `clean verify` 并核对测试报告。你应该看到 **7 个测试通过**，包括配置更新、只加载当前页的关联数据、跨租户隔离、事务回滚和领域层依赖检查。
+
+[生成器](scripts/create-project.py) 默认读取本仓库的 `revision`。用 `--package` 指定包名，或用 `--ddd4j-version` 选择兼容的 2.0.x 快照。生成项目包含 Maven Wrapper、[项目指南](templates/project/AGENTS.md.tpl)、合并请求模板和 CI。
+
+</details>
+
 <a id="samples"></a>
 
 ## 订单示例 · 从门店报价到成交快照

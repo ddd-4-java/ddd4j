@@ -41,6 +41,7 @@ jobs:
           scripts/test_workflow_line_baseline.py
           scripts/test_verify_native_broker_test_reports.py
           scripts/test_product_document_links.py
+          scripts/test_project_template.py
           scripts/test_sample_persistence.py
           scripts/test_runtime_package_layout.py
       - name: Validate sample HTTP probe contracts
@@ -174,6 +175,15 @@ jobs:
         run: bash scripts/install-mybatis-plus-enhance.sh 2.0.x .
       - name: Install reactor dependencies without coverage enforcement
         run: ./mvnw -U -Denforcer.skip=true -B -DskipTests install
+      - name: Generate and verify an independent DDD4J consumer
+        # 只用本次安装的同线快照，防止远端旧包覆盖当前构建。
+        env:
+          MAVEN_ARGS: -nsu
+        run: |
+          project="$RUNNER_TEMP/ddd4j-config"
+          python3 scripts/create-project.py "$project" --group-id org.example --artifact-id config-demo
+          cd "$project"
+          python3 scripts/verify.py
       - name: Enforce 90% line coverage on gated modules
         run: >-
           ./mvnw -nsu -Denforcer.skip=true -B -Pcoverage verify

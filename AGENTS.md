@@ -47,6 +47,14 @@ runtime，先看 [现行架构与收敛设计](docs/architecture/architecture.md
 [订单交易用例](ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/CatalogTradeTest.java) 和 [R2DBC 取消用例](ddd4j-samples/ddd4j-sample-bootstrap/src/test/java/io/ddd4j/sample/R2dbcCatalogTest.java) 可追踪复杂写入。
 [样例门禁](scripts/verify-sample-persistence.py) 检查实际依赖、编译类型和指定测试报告。R09 和 R10 还需要审阅下游用法，不能从构建成功推断。
 
+### 新建下游工程
+
+在 `feature/2.0.x` 根目录执行 `python3 scripts/create-project.py ../config-demo --group-id org.example --artifact-id config-demo`，进入新目录执行 `python3 scripts/verify.py`。生成器只创建新目录。它从本页提取 DDD4J-01 至 DDD4J-08 的原则和 R01 至 R10 的问题，再由[业务模板](templates/project/AGENTS.md.tpl)提供下游路径和验收证据。保持两张表的编号、顺序与列含义稳定。
+
+默认交付 JDK 17、MyBatis-Plus 的独立业务模块。宿主提供数据源和已认证的租户。参考 [ConfigSession](templates/project/src/main/java/__package__/infrastructure/ConfigSession.java.tpl) 区分会话级仓储与容器代理，不能在已有事务外重复提交。需要其他技术时先对照[订单样例](ddd4j-samples/AGENTS.md#hosts)选择适配器。不要把样例工件、机器路径或私服凭据写入生成物。
+
+修改[生成器](scripts/create-project.py)、模板或以上标准时，运行 `python3 -m unittest -q scripts/test_project_template.py`。再安装当前维护线工件，在反应堆外生成项目并执行同一验证命令。新项目 CI 必须核对行为与架构报告。R09 和 R10 由审阅者结合调用方和首次接入记录判断。
+
 ### 按问题继续阅读
 
 | 你手上的问题                             | 直接入口                                                                    |
