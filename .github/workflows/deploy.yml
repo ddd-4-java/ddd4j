@@ -20,6 +20,10 @@ on:
         options:
           - 'snapshot'
           - 'release'
+      rc_run_id:
+        description: Successful Release candidate evidence run, mandatory for release
+        required: false
+        type: string
       dry_run:
         description: Dry run (only show what would be deployed)
         required: false
@@ -30,6 +34,7 @@ on:
       - 'v*.*.*'
 
 permissions:
+  actions: read
   contents: read
   packages: write
 
@@ -81,6 +86,28 @@ jobs:
         with:
           ref: ${{ steps.ref.outputs.ref }}
           fetch-depth: 0
+
+      - name: Verify frozen dependency inputs
+        run: python3 scripts/dependency_baseline.py
+      - name: Require a successful RC for the exact release commit
+        if: steps.repo.outputs.repo == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_RUN_ID: ${{ inputs.rc_run_id }}
+        run: python3 scripts/check_evidence_run.py release-candidate
+      - name: Download the verified RC bundle
+        if: steps.repo.outputs.repo == 'release'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.rc_run_id }}
+          name: ddd4j-release-candidate-evidence
+          path: target/approved-rc
+      - name: Recheck cloud evidence before release
+        if: steps.repo.outputs.repo == 'release'
+        env:
+          DDD4J_CLOUD_MQ_RC_REPORT: target/approved-rc/cloud-mq-rc
+        run: ./scripts/verify-cloud-mq-rc-evidence.sh
 
       - name: Set up JDK 8
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1

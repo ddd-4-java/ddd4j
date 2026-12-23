@@ -101,6 +101,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Verify frozen dependency inputs for the three selected commits
+        run: python3 driver/scripts/dependency_baseline.py line-8 line-17 line-21
+
       - name: Run convergence gate regression tests
         working-directory: driver
         env:
@@ -111,6 +114,7 @@ jobs:
           python3 -m unittest -q
           scripts/test_three_line_convergence.py
           scripts/test_three_line_ci.py
+          scripts/test_ci_boundaries.py
           scripts/test_dependency_alignment.py
           scripts/test_bootstrap_dependency_catalog.py
           scripts/test_three_line_product_docs.py
@@ -215,13 +219,20 @@ jobs:
           python3 -m unittest discover -s driver/scripts -p test_bootstrap_three_line_classpath.py
           python3 driver/scripts/bootstrap-three-line-classpath.py
 
+      - name: Cache pinned public Central releases
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ddd4j-central
+          key: ddd4j-central-v1-${{ hashFiles('driver/config/dependencies/central-jars.json') }}
+
       - name: Prepare immutable inputs and cross-line checks
         id: prepare
         shell: bash
         run: |
           set -euo pipefail
           echo "archive=three-line-inputs-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-          python3 driver/scripts/three_line_ci.py prepare \
+          export DDD4J_CENTRAL_CACHE="$HOME/.cache/ddd4j-central"
+          python3 driver/scripts/three_line_ci.py prepare --daily \
             --roots line-8 line-17 line-21 \
             --jdks "$JAVA_HOME_8_X64" "$JAVA_HOME_17_X64" "$JAVA_HOME_21_X64" \
             --expected-shas \
@@ -376,7 +387,9 @@ jobs:
           SEAL_8: ${{ needs.reactor.outputs.seal_8 }}
           SEAL_17: ${{ needs.reactor.outputs.seal_17 }}
           SEAL_21: ${{ needs.reactor.outputs.seal_21 }}
-        run: python3 driver/scripts/three_line_ci.py collect
+        run: |
+          python3 driver/scripts/three_line_ci.py collect
+          echo 'Daily convergence only. Cloud Broker evidence remains mandatory for RC and formal releases.' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload convergence evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -35,13 +35,14 @@ class CloudMqEvidenceTest(unittest.TestCase):
                     "region": "cn-example",
                     "endpointHost": f"{broker}.example.test",
                     "clientVersion": "1.0",
-                    "checks": ["publish", "consume", "ack", "retry", "message-id"],
+                    "checks": ["publish", "consume", "ack", "retry", "message-id", "failure", "competition"],
                     "rawLogSha256": "a" * 64,
                     "evidenceUri": uri,
                 }
                 for broker, uri in (
                     ("ons", "https://audit.example.test/artifacts/ons@release?run=1#report"),
                     ("tdmq", "artifact://cloud-mq/tdmq"),
+                    ("sqs", "artifact://cloud-mq/sqs"),
                 )
             ],
         }
@@ -160,8 +161,12 @@ class CloudMqEvidenceTest(unittest.TestCase):
         self.assert_rejected()
         self.assertEqual(unrelated.read_text(encoding="utf-8"), "retained")
 
-    def test_report_requires_both_brokers(self):
-        self.report["executions"].pop()
+    def test_report_requires_each_cloud_broker_once(self):
+        records = self.report["executions"]
+        for index in range(3):
+            self.report["executions"] = records[:index] + records[index+1:]
+            self.assert_rejected()
+        self.report["executions"] = records + records[:1]
         self.assert_rejected()
 
     def broker_log_artifact(self):
@@ -200,6 +205,13 @@ class CloudMqEvidenceTest(unittest.TestCase):
         (artifact / "another" / "ons.raw.log").write_bytes((artifact / "ons.raw.log").read_bytes())
         self.assertEqual(self.verify_path(artifact).returncode, 1)
         self.assertFalse(self.archived_report.exists())
+
+    def test_each_broker_requires_fault_and_competition_results(self):
+        for record in self.report["executions"]:
+            for check in ("failure", "competition"):
+                record["checks"].remove(check)
+                self.assert_rejected()
+                record["checks"].append(check)
 
     def test_report_requires_current_commit(self):
         self.report["commit"] = "z" * 40

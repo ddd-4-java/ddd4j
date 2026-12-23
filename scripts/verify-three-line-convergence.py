@@ -333,7 +333,7 @@ def scenario_regressions(previous, current):
     return regressions
 
 
-def scenario_matrix(stage, roots, baseline=None):
+def scenario_matrix(stage, roots, baseline=None, daily=False):
     if baseline is not None:
         try:
             data = json.loads(baseline)
@@ -362,20 +362,30 @@ def scenario_matrix(stage, roots, baseline=None):
         if regressions:
             return {"status": "FAIL", "reason": "scenario matrix regressed against baseline",
                     "regressions": regressions, "pending": pending}
+    # Only the explicitly assigned release obligation moves. Baseline regressions
+    # and all supported test mappings have already been checked above.
+    release_pending = []
+    if daily:
+        cloud = next((row for row in scenarios if row["id"] == "BROKER-ADAPTERS"), None)
+        if cloud is not None and cloud.get("gate") == "cloud-broker":
+            expected = {f"BROKER-ADAPTERS:{v}" for _, v in EXPECTED}
+            release_pending = [key for key in pending if key in expected]
+            pending = [key for key in pending if key not in expected]
     artifact = stage / "scenario-matrix.json"
     artifact.write_bytes(contents[2])
     return {"status": "BLOCKED" if pending else "PASS", "pending": pending,
+            "scope": "daily" if daily else "full", "releasePending": release_pending,
             "scenarios": len(scenarios), "artifact": artifact.name,
             "artifactSha256": hashes[2]}
 
 
-def baseline_result(stage, roots, path, content):
+def baseline_result(stage, roots, path, content, daily=False):
     if content is None:
         return {"status": "FAIL", "baseline": str(path),
                 "reason": f"scenario baseline unavailable: {path}"}
     artifact = stage / "scenario-baseline.json"
     artifact.write_bytes(content)
-    return {**scenario_matrix(stage, roots, content),
+    return {**scenario_matrix(stage, roots, content, daily),
             "baseline": str(path), "baselineArtifact": artifact.name,
             "baselineSha256": hashlib.sha256(content).hexdigest()}
 
@@ -849,6 +859,8 @@ def run(args, *, prepare=None):
     output = args.output.resolve()
     if len(set(roots)) != 3 or not policy.is_file():
         raise ValueError("three distinct roots and a real policy file are required")
+    if getattr(args, "daily", False) and (not baseline_path or not args.expected_shas or args.phase != "verify"):
+        raise ValueError("daily convergence requires a pinned scenario baseline and three SHAs")
     before = []
     jdk_versions = []
     for index, root in enumerate(roots):
@@ -876,6 +888,7 @@ def run(args, *, prepare=None):
                 stable = False
                 matrix_check.update(status="FAIL", reason="scenario baseline changed during verification")
         report = {"schemaVersion": 1, "runId": run_id, "phase": args.phase,
+                  "scope": "daily" if getattr(args, "daily", False) else "full",
                   "status": combined_status(checks, args.phase, stable),
                   "policy": str(policy), "policySha256": policy_before,
                   "policyAfterSha256": policy_after,
@@ -896,7 +909,8 @@ def run(args, *, prepare=None):
         stage = Path(temporary)
         checks = {}
         if baseline_path is not None:
-            checks["scenario-matrix"] = baseline_result(stage, roots, baseline_path, baseline)
+            checks["scenario-matrix"] = baseline_result(
+                stage, roots, baseline_path, baseline, getattr(args, "daily", False))
             if checks["scenario-matrix"]["status"] == "FAIL":
                 return finish_report(stage, checks)
         common = ["--roots", *map(str, roots)]
@@ -1017,6 +1031,8 @@ def parse_args(argv=None):
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--phase", choices=("inventory", "verify"), required=True)
+    parser.add_argument("--daily", action="store_true",
+                        help="separate protected cloud certification from daily checks")
     parser.add_argument("--scenario-baseline", type=Path,
                         help="immutable scenario matrix used to detect coverage regressions")
     parser.add_argument("--redis-native-url",

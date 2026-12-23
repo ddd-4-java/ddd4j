@@ -38,10 +38,12 @@ def artifact_path(group, artifact, version, classifier=''):
     return Path(*parts) / artifact / version / (artifact + '-' + version + suffix + '.jar')
 
 
-def verified_download(url, destination, fetch):
+def verified_download(url, destination, fetch, expected=None):
     data = fetch(url)
     if len(data) > MAX_DOWNLOAD_BYTES:
         raise ValueError('artifact exceeds download limit')
+    if expected and hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError('frozen Central checksum mismatch')
     checksum = None
     for algorithm in ('sha256', 'sha1'):
         try:
@@ -68,6 +70,12 @@ def verified_download(url, destination, fetch):
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             if archive.testzip() is not None:
                 raise ValueError('corrupt JAR entry')
+    atomic_write(destination, data)
+    return {'sha256': hashlib.sha256(data).hexdigest(), 'remoteChecksum': checksum,
+            'bytes': len(data)}
+
+
+def atomic_write(destination, data):
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
@@ -78,8 +86,6 @@ def verified_download(url, destination, fetch):
     finally:
         if temporary is not None and temporary.exists():
             temporary.unlink()
-    return {'sha256': hashlib.sha256(data).hexdigest(), 'remoteChecksum': checksum,
-            'bytes': len(data)}
 
 
 def repositories(effective_paths):
@@ -147,6 +153,23 @@ class OriginBackoff:
                 error.close()
                 raise error
             self.sleep(remaining)
+
+
+def cached_release(cache, destination, expected):
+    """仅接受已冻结的 Central JAR。缓存元数据和 Maven 本地仓库均不充当校验证据。"""
+    if not cache or not expected:
+        return None
+    path = cache / expected
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_DOWNLOAD_BYTES:
+        return None
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != expected:
+        return None
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        if archive.testzip() is not None:
+            raise ValueError('corrupt cached JAR')
+    atomic_write(destination, data)
+    return {'sha256': expected, 'bytes': len(data), 'verifiedBy': 'frozen-central-sha256'}
 
 
 def downloader(repository_list, settings):
@@ -275,12 +298,25 @@ def main():
     repository_list = repositories(args.effective)
     fetch = downloader(repository_list, args.settings)
 
+    cache_dir = os.environ.get('DDD4J_CENTRAL_CACHE')
+    cache = Path(cache_dir) if cache_dir else None
+    lock = Path(__file__).resolve().parents[1] / 'config/dependencies/central-jars.json'
+    pins = json.loads(lock.read_text())
+    if not pins or not all(re.fullmatch(r'[a-f0-9]{64}', digest) for digest in pins.values()):
+        raise ValueError('invalid Central cache manifest')
+
     def prepare(coordinate):
         group, artifact, version, classifier = coordinate
         destination = args.repository / artifact_path(*coordinate)
         errors = []
         candidates = repository_list
+        expected = None
         if not version.endswith('-SNAPSHOT') and group != 'io.github.easy4j':
+            expected = pins.get(':'.join(coordinate))
+            hit = cached_release(cache, destination, expected)
+            if hit:
+                return {'coordinate': ':'.join(coordinate), 'status': 'CACHED',
+                        'repositoryId': 'central', **hit}
             # 公共 release 优先官方 Central，避免对每个公共 JAR 先请求私服。
             # 不存在时仍逐一尝试模型声明的仓库；私有快照保留原仓库顺序。
             candidates = sorted(repository_list, key=lambda item: item['url'] != 'https://repo.maven.apache.org/maven2')
@@ -290,9 +326,11 @@ def main():
             try:
                 url = remote_url(repository, *coordinate, fetch)
                 try:
-                    evidence = verified_download(url, destination, fetch)
+                    evidence = verified_download(url, destination, fetch, expected)
+                    if cache and expected and repository['url'] == 'https://repo.maven.apache.org/maven2':
+                        atomic_write(cache / expected, destination.read_bytes())
                 except urllib.error.HTTPError as error:
-                    if error.code != 404 or classifier or version.endswith('-SNAPSHOT'):
+                    if error.code != 404 or expected or classifier or version.endswith('-SNAPSHOT'):
                         raise
                     evidence = download_relocation(repository['url'], coordinate, args.repository,
                                                    pending[coordinate], fetch)
