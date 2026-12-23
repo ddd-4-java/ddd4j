@@ -7,7 +7,7 @@
     <version>1.0.0-SNAPSHOT</version>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>@@java.version@@</maven.compiler.release>
+        @@compiler.release.property@@
         <maven.compiler.parameters>true</maven.compiler.parameters>
         <ddd4j.version>@@version@@</ddd4j.version>
     </properties>

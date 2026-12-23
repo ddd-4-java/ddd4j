@@ -87,7 +87,7 @@ class ConfigContractTest {
             return null;
         });
         sessions.execute("a", repo -> {
-            assertTrue(repo.getOptById(saved.id()).isEmpty());
+            assertFalse(repo.getOptById(saved.id()).isPresent());
             assertNull(repo.updateById(saved));
             assertThrows(NoSuchElementException.class, () -> ConfigService.changeValue("dispatch", "lost"));
             assertEquals(0L, new ConfigQuery().count());
@@ -115,9 +115,9 @@ class ConfigContractTest {
             ConfigQuery query = new ConfigQuery();
             assertThrows(IllegalStateException.class, query::findExactlyOne);
             query.setConfigCode("dispatch");
-            assertEquals("dispatch", query.findExactlyOne().orElseThrow().getConfigCode());
+            assertEquals("dispatch", query.findExactlyOne().orElseThrow(() -> new NoSuchElementException()).getConfigCode());
             query.setConfigCode("absent");
-            assertTrue(query.findExactlyOne().isEmpty());
+            assertFalse(query.findExactlyOne().isPresent());
             assertThrows(NoSuchElementException.class, () -> ConfigService.changeValue("absent", "x"));
             assertThrows(IllegalArgumentException.class, () -> ConfigService.changeValue(" ", "x"));
             assertEquals(2L, new ConfigQuery().count());
@@ -160,7 +160,7 @@ class ConfigContractTest {
         Config other = create("b", "dispatch", null);
         assertThrows(IllegalArgumentException.class, () -> sessions.execute(" ", repo -> repo.list()));
         assertThrows(IllegalStateException.class, () -> sessions.execute("a", repo -> {
-            assertTrue(repo.getOptById(other.id()).isEmpty());
+            assertFalse(repo.getOptById(other.id()).isPresent());
             assertNull(repo.updateById(other));
             assertFalse(repo.removeById(other.id()));
             ConfigService.changeValue("dispatch", "pending");
