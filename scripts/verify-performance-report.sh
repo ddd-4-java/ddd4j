@@ -61,7 +61,7 @@ def validate(data, head):
     baseline = report["baseline"]
     environment = report["environment"]
     scenarios = report["scenarios"]
-    java17 = (r"17(?:(?:\.0)*\.[1-9][0-9]*)*"
+    java_runtime = (r"21(?:(?:\.0)*\.[1-9][0-9]*)*"
               r"(?:(?:-[a-zA-Z0-9]+)?\+(?:0|[1-9][0-9]*)(?:-[-a-zA-Z0-9.]+)?"
               r"|-[a-zA-Z0-9]+(?:-[-a-zA-Z0-9.]+)?|\+-[-a-zA-Z0-9.]+)?")
     return (
@@ -72,7 +72,7 @@ def validate(data, head):
         and not baseline["version"].strip().upper().endswith("SNAPSHOT")
         and re.fullmatch(r"[0-9a-f]{40}", baseline["commit"]) is not None
         and nonblank(environment["runnerId"])
-        and re.fullmatch(java17, environment["javaVersion"]) is not None
+        and re.fullmatch(java_runtime, environment["javaVersion"]) is not None
         and iterations(environment["warmupIterations"], 0)
         and iterations(environment["measurementIterations"], 1)
         and nonblank(report["generator"]["command"])
