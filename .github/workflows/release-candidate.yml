@@ -8,13 +8,21 @@ on:
         required: true
         type: string
       evidence_run_id:
-        description: Run ID that archived the fixed-runner performance report
-        required: true
+        description: Legacy input retained for compatibility; performance is measured in this job
+        required: false
         type: string
       performance_artifact_name:
         description: Artifact containing one performance JSON report
         required: true
         default: ddd4j-performance
+        type: string
+      baseline_sha:
+        description: Pinned pre-release baseline commit SHA for A/B measurements
+        required: true
+        type: string
+      baseline_version:
+        description: Non-SNAPSHOT baseline label for performance and provenance records
+        required: true
         type: string
       cloud_run_id:
         description: Successful Cloud Broker acceptance run for this SHA
@@ -130,13 +138,38 @@ jobs:
         env:
           DDD4J_API_BASELINE_VERSION: ${{ inputs.api_baseline_version }}
         run: ./scripts/verify-api-compatibility.sh
-      - name: Download fixed-runner performance evidence
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Set up A/B benchmark JDKs
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.evidence_run_id }}
-          name: ${{ inputs.performance_artifact_name }}
-          path: target/release-candidate-evidence/performance
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Java 21 for cross-line benchmark compile/runtime
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Measure candidate against pinned baseline on this runner
+        env:
+          BASELINE_SHA: ${{ inputs.baseline_sha }}
+          BASELINE_VERSION: ${{ inputs.baseline_version }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/perf-candidate" "$RUNNER_TEMP/perf-baseline"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/perf-candidate"
+          git fetch --depth 1 origin "$BASELINE_SHA"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/perf-baseline"
+          CJ="${ JAVA_HOME_17_X64 }"
+          RJ="${ JAVA_HOME_17_X64 }"
+          python3 scripts/performance/run_release_performance.py \
+            --candidate-dir "$RUNNER_TEMP/perf-candidate" \
+            --baseline-dir "$RUNNER_TEMP/perf-baseline" \
+            --candidate-sha "${{ github.sha }}" \
+            --baseline-sha "$BASELINE_SHA" \
+            --baseline-version "$BASELINE_VERSION" \
+            --m2-repo "$HOME/.m2/repository" \
+            --compile-java-home "$CJ" \
+            --runtime-java-home "$RJ" \
+            --output-dir target/release-candidate-evidence/performance
       - name: Verify performance evidence
         env:
           DDD4J_PERFORMANCE_REPORT: target/release-candidate-evidence/performance
