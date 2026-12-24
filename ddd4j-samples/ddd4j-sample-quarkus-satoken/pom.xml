@@ -1,13 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
 
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-samples</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-sample-quarkus-satoken</artifactId>
@@ -51,34 +49,34 @@
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
-        <!-- ddd4j core：核心 DDD/CQRS 抽象（API、Page、Repository、AggregateRoot 等） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j kit：通用工具包（StrKit 等） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-kit</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- ddd4j auth sa-token 适配（纯 Java） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-auth-satoken</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j Quarkus 运行时绑定：CDI 启动期自动注入核心 SPI -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-quarkus</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- ================= Quarkus 扩展 ================= -->
-        <!-- RESTEasy Reactive（Quarkus 3.x REST 实现） -->
+        
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest</artifactId>
@@ -97,15 +95,15 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest-jackson</artifactId>
         </dependency>
-        <!-- CDI / Arc -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>
         </dependency>
 
-        <!-- ================= Lombok ================= -->
+        
 
-        <!-- ================= 测试依赖 ================= -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit</artifactId>
@@ -116,7 +114,7 @@
             <artifactId>rest-assured</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- 排除平台传递版本后，显式选择中央定义的兼容依赖；不增加新的运行时组件。 -->
+        
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-buffer</artifactId>

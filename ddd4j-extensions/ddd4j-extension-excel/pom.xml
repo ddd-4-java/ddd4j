@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-extensions</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-extension-excel</artifactId>
@@ -16,23 +14,23 @@
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <dependencies>
-        <!-- For EasyExcel: 复用原生注解(@ExcelProperty/@ExcelIgnore/@ColumnWidth 等)、EasyExcel、ExcelWriter、Converter、WriteHandler -->
+        
         <dependency>
             <groupId>io.github.easy4j</groupId>
             <artifactId>easyexcel</artifactId>
         </dependency>
-        <!-- For ddd4j-core: 复用 BizRuntimeException / I18nKit 等基础设施 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- For Apache Commons: ExceptionUtils / StringUtils -->
+        
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
         </dependency>
-        <!-- For Apache Commons IO: IOUtils / ByteArrayXXXStream 等 -->
+        
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>

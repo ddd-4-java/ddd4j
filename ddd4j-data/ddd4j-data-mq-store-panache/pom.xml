@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-data</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-data-mq-store-panache</artifactId>
@@ -16,7 +14,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- 保持本 Quarkus 模块的 ORM/JPA 运行时整链由 Quarkus 3.38.2 BOM 管理。 -->
+            
             <dependency>
                 <groupId>io.quarkus.platform</groupId>
                 <artifactId>quarkus-bom</artifactId>
@@ -24,8 +22,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Maven 4/Quarkus test application model also resolves deployment-side optional
-                 artifacts; align them to the centralized Quarkus platform properties. -->
+            
             <dependency>
                 <groupId>org.hibernate.orm</groupId>
                 <artifactId>hibernate-core</artifactId>
@@ -70,8 +67,7 @@
             <artifactId>ddd4j-data-panache</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 消息实体直接使用 JPA 审计映射。显式选择完整的 JPA 依赖，避免普通 Panache
-             仓储对监听器依赖的排除影响 Quarkus 构建期的类型解析。 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-jpa</artifactId>
@@ -82,17 +78,13 @@
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- Quarkus Hibernate ORM Panache：版本由 ddd4j-dependencies 导入的
-             io.quarkus.platform:quarkus-bom（${quarkus.version}=3.38.2）管理，刻意不声明。
-             本模块对 hibernate-orm／jakarta.persistence 的解析独立于 Quarkus 全家桶自带版本，
-             不继承也不钉 ddd4j-data-event-store-jpa 模块的任何版本钉（阶段 4 教训：
-             Quarkus 栈必须整链由 quarkus-bom 对齐，禁止与 Spring 线的 Hibernate/JPA 钉混用）。 -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-orm-panache</artifactId>
         </dependency>
 
-        <!-- ======== Test ======== -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit</artifactId>
@@ -108,7 +100,7 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- JUnit Jupiter / AssertJ（retry 单元测试与非 Quarkus 契约测试栈；版本由 BOM 链管理） -->
+        
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -119,15 +111,13 @@
             <artifactId>assertj-core</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Testcontainers PostgreSQL（PG 容器 CI 轨；版本由 testcontainers-bom 管理，
-             2.x 新命名 testcontainers-postgresql/testcontainers-junit-jupiter；
-             @Testcontainers(disabledWithoutDocker=true) 在 Docker 缺席时自动跳过） -->
+        
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- PostgreSQL JDBC 驱动（Testcontainers 容器连接用） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mq-store-jpa</artifactId>
@@ -137,8 +127,7 @@
 
     <build>
         <plugins>
-            <!-- Maven 4.1 构建期生成测试 application model，避免 @QuarkusTest
-                 回退到仅支持 Maven 3 POM 的运行时 WorkspaceLoader。 -->
+            
             <plugin>
                 <groupId>io.quarkus</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>

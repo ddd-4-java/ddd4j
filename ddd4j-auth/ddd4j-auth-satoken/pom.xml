@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-auth</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-auth-satoken</artifactId>
@@ -25,7 +23,7 @@
             <artifactId>sa-token-redis-template</artifactId>
             <scope>test</scope>
             <exclusions>
-                <!-- 测试自行创建连接，不引入上游默认的 Boot 2 自动配置。 -->
+                
                 <exclusion>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-starter-data-redis</artifactId>
@@ -48,29 +46,29 @@
             <artifactId>sa-token-jackson</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- For DDD4j Core -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- For BaseExceptionHandler -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-kit</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- Sa-Token 权限认证，在线文档：https://sa-token.cc -->
+        
         <dependency>
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-core</artifactId>
         </dependency>
-        <!-- Sa-Token 整合 API Key -->
+        
         <dependency>
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-apikey</artifactId>
         </dependency>
-        <!-- Sa-Token JWT Simple mode: signed token with server-side revocation support -->
+        
         <dependency>
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-jwt</artifactId>
@@ -83,7 +81,7 @@
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
-        <!-- Spring 相关自动配置已下沉到 ddd4j-runtime-spring / 下游项目，本模块保持纯 Java -->
+        
     </dependencies>
 
 </project>

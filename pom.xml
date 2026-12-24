@@ -1,13 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
-    <!-- POM的模型版本 -->
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+    
     <modelVersion>4.1.0</modelVersion>
 
     <groupId>io.ddd4j</groupId>
     <artifactId>ddd4j</artifactId>
-    <version>${revision}</version>
+    <version>3.0.x.20260630</version>
     <packaging>pom</packaging>
 
     <name>ddd4j</name>
@@ -22,12 +20,12 @@
     </scm>
 
     <properties>
-        <argLine></argLine>
-        <!-- 由 verify-api-compatibility.sh 按模块传入，避免把反应堆依赖当作当前构件 API。 -->
+        <argLine />
+        
         <ddd4j.api.include>io.ddd4j.__api_gate_requires_module_scope__.**</ddd4j.api.include>
         <java.version>21</java.version>
         <lombok.version>1.18.46</lombok.version>
-        <!-- Maven Plugin versions -->
+        
         <maven.version>3.15.0</maven.version>
         <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
@@ -53,25 +51,25 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <quarkus.native.builder-image>mandrel</quarkus.native.builder-image>
         <quarkus.version>3.38.2</quarkus.version>
-        <!-- 版本号规则：3.0.x 适配 JDK 21（对应 easy4j 3.0.x.20260630-SNAPSHOT 组件线） -->
-        <revision>3.0.x.20260630-SNAPSHOT</revision>
-        <!-- P0-2: 单元测试开关（默认运行，业务项目可 -DskipTests 跳过） -->
+        
+        <revision>3.0.x.20260630</revision>
+        
         <skipTests>false</skipTests>
     </properties>
 
-    <!-- dependencyManagement 已全部迁移至 ddd4j-dependencies -->
+    
 
     <subprojects>
         <subproject>ddd4j-bom</subproject>
         <subproject>ddd4j-dependencies</subproject>
-        <!-- 契约与基础层：保持框架无关或低耦合基础能力 -->
+        
         <subproject>ddd4j-annotation</subproject>
         <subproject>ddd4j-core</subproject>
         <subproject>ddd4j-kit</subproject>
-        <!-- DDD 架构规则：Clean/COLA 等目录与依赖边界约束 -->
+        
         <subproject>ddd4j-ddd-rules</subproject>
 
-        <!-- 能力聚合层：保持根目录平铺，内部按 core/框架/厂商实现继续平铺 -->
+        
         <subproject>ddd4j-data</subproject>
         <subproject>ddd4j-mq</subproject>
         <subproject>ddd4j-web</subproject>
@@ -79,17 +77,17 @@
         <subproject>ddd4j-cache</subproject>
         <subproject>ddd4j-metrics</subproject>
 
-        <!-- 运行时绑定层：提供核心 SPI 的容器实现；自动装配留给外部脚手架 -->
+        
         <subproject>ddd4j-runtime</subproject>
 
-        <!-- 业务能力 × 框架实现模块已下沉到各自能力聚合层下，例如 ddd4j-web-*、ddd4j-mq-* -->
-        <!-- 跨领域扩展（akka/excel/jackson/pf4j/qlexpress） -->
+        
+        
         <subproject>ddd4j-extensions</subproject>
         <subproject>ddd4j-parent</subproject>
         <subproject>ddd4j-samples</subproject>
     </subprojects>
 
-    <!--开源协议采用Apache 2.0协议-->
+    
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>
@@ -98,13 +96,13 @@
         </license>
     </licenses>
 
-    <!-- 组织信息 -->
+    
     <organization>
         <name>redacted-legacy-family</name>
         <url>https://wiki.redacted-legacy-family.com</url>
     </organization>
 
-    <!-- 开发者信息 -->
+    
     <developers>
         <developer>
             <name>ddd4j</name>
@@ -118,20 +116,7 @@
         </developer>
     </developers>
 
-    <!--    <distributionManagement>
-            <repository>
-                &lt;!&ndash;必须与 settings.xml 的 id 一致&ndash;&gt;
-                <id>wans-hz-base-platform-maven</id>
-                <name>maven</name>
-                <url>https://wans-hz-maven.pkg.coding.net/repository/base-platform/maven/</url>
-            </repository>
-            <snapshotRepository>
-                <id>wans-hz-base-platform-maven</id>
-                <name>maven</name>
-                <url>https://wans-hz-maven.pkg.coding.net/repository/base-platform/maven/</url>
-                <uniqueVersion>true</uniqueVersion>
-            </snapshotRepository>
-        </distributionManagement>-->
+    
 
     <distributionManagement>
         <repository>
@@ -170,9 +155,7 @@
                 <checksumPolicy>ignore</checksumPolicy>
             </releases>
         </repository>
-        <!-- 阿里云私仓：easy4j SNAPSHOT 构件（io.github.easy4j:spring-extension 等）。
-             凭据由 settings.xml 按 server id（2624322-snapshot-3EoOv3）匹配注入；
-             公开环境无凭据时仅该仓库的下载失败，不影响公共依赖解析 -->
+        
         <repository>
             <id>2624322-snapshot-3EoOv3</id>
             <name>Aliyun Packages Snapshots</name>
@@ -240,13 +223,13 @@
     <build>
         <pluginManagement>
             <plugins>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-clean-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-clean-plugin</artifactId>
                     <version>${maven-clean-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-compiler-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -266,7 +249,7 @@
                         </annotationProcessorPaths>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-deploy-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-deploy-plugin</artifactId>
@@ -277,7 +260,7 @@
                     <artifactId>maven-dependency-plugin</artifactId>
                     <version>${maven-dependency-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-enforcer-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-enforcer-plugin</artifactId>
@@ -293,13 +276,13 @@
                                 <rules>
                                     <requireMavenVersion>
                                         <message>
-                                            <![CDATA[You are running an older version of Maven. This application requires at least Maven ${maven.version}.]]>
+                                            You are running an older version of Maven. This application requires at least Maven ${maven.version}.
                                         </message>
                                         <version>[${maven.version}.0,)</version>
                                     </requireMavenVersion>
                                     <requireJavaVersion>
                                         <message>
-                                            <![CDATA[You are running an older version of Java. This application requires at least JDK ${java.version}.]]>
+                                            You are running an older version of Java. This application requires at least JDK ${java.version}.
                                         </message>
                                         <version>[${java.version}.0,)</version>
                                     </requireJavaVersion>
@@ -308,7 +291,7 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-gpg-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-gpg-plugin</artifactId>
@@ -323,13 +306,13 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-install-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
                     <version>${maven-install-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.jacoco/jacoco-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.jacoco</groupId>
                     <artifactId>jacoco-maven-plugin</artifactId>
@@ -350,21 +333,21 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-resources-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-resources-plugin</artifactId>
                     <version>${maven-resources-plugin.version}</version>
-                    <!-- 解决资源文件的编码问题 -->
+                    
                     <configuration>
-                        <!-- 字符集编码 -->
+                        
                         <encoding>${project.build.sourceEncoding}</encoding>
                         <nonFilteredFileExtensions>
                             <nonFilteredFileExtension>publicKeys.store</nonFilteredFileExtension>
                         </nonFilteredFileExtensions>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-release-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-release-plugin</artifactId>
@@ -377,7 +360,7 @@
                         <goals>deploy</goals>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-source-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-source-plugin</artifactId>
@@ -392,13 +375,13 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-surefire-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
                     <configuration>
-                        <!-- P0-2: 开启单元测试（CI 阶段执行，业务项目可 -DskipTests 跳过） -->
+                        
                         <skipTests>${skipTests}</skipTests>
                         <argLine>@{argLine} -Xmx1024m -Dfile.encoding=UTF-8</argLine>
                         <additionalClasspathElements>
@@ -406,7 +389,7 @@
                         </additionalClasspathElements>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-jar-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jar-plugin</artifactId>
@@ -421,7 +404,7 @@
                         </archive>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-javadoc-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-javadoc-plugin</artifactId>
@@ -430,7 +413,7 @@
                         <charset>${project.build.sourceEncoding}</charset>
                         <encoding>${project.build.sourceEncoding}</encoding>
                         <docencoding>${project.build.sourceEncoding}</docencoding>
-                        <!-- 历史模块仍有待收敛的文档链接；发布附件不得因其阻断。 -->
+                        
                         <failOnError>false</failOnError>
                     </configuration>
                     <executions>
@@ -452,7 +435,7 @@
                         <serverId>ossrh</serverId>
                         <nexusUrl>https://oss.sonatype.org/</nexusUrl>
                         <autoReleaseAfterClose>true</autoReleaseAfterClose>
-                        <!-- <sslAllowAll>true</sslAllowAll> -->
+                        
                         <stagingProgressPauseDurationSeconds>60</stagingProgressPauseDurationSeconds>
                         <stagingProgressTimeoutMinutes>20</stagingProgressTimeoutMinutes>
                         <detectBuildFailures>true</detectBuildFailures>
@@ -461,52 +444,52 @@
             </plugins>
         </pluginManagement>
         <plugins>
-            <!--环境检查插件：代码编译前的环境检查 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
             </plugin>
-            <!-- 编译插件：编译主代码至主输出目录 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
             </plugin>
-            <!-- 资源插件：复制主资源文件至主输出目录 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
             </plugin>
-            <!-- 单元测试插件 ：执行测试用例 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
             </plugin>
-            <!-- jar包生成插件 ：创建项目jar包 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
             </plugin>
-            <!-- 源码插件:发布时自动将源码同时发布 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
-            <!-- SNAPSHOT 私仓发布同样附加 javadoc，不依赖 release profile。 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
             </plugin>
-            <!-- 安装插件：将项目输出构件安装到本地仓库 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-install-plugin</artifactId>
             </plugin>
-            <!-- 发布插件 ：将项目输出构件部署到远程仓库 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-deploy-plugin</artifactId>
             </plugin>
-            <!-- CVE 扫描密钥只从 CI 或本机环境变量读取，禁止作为 Maven 命令行参数传入。 -->
+            
             <plugin>
                 <groupId>org.owasp</groupId>
                 <artifactId>dependency-check-maven</artifactId>
@@ -515,7 +498,7 @@
                     <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
                 </configuration>
             </plugin>
-            <!-- 测试覆盖率：所有模块测试构建生成 jacoco 报告（90% 门禁见 -Pcoverage profile） -->
+            
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -536,7 +519,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- 许可证检查：验证所有 .java 文件含 Apache-2.0 header -->
+            
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
@@ -568,7 +551,7 @@
                 <additionalparam>-Xdoclint:none</additionalparam>
             </properties>
         </profile>
-        <!-- 仅在发布候选显式提供已发布基线时启用，避免开发快照构建伪造兼容性结论。 -->
+        
         <profile>
             <id>api-compatibility</id>
             <activation>
@@ -597,7 +580,7 @@
                             </newVersion>
                             <parameter>
                                 <skipPomModules>true</skipPomModules>
-                                <!-- 只比较当前 artifact 的 API，依赖库由 BOM 与 CVE 门禁独立治理。 -->
+                                
                                 <includes>
                                     <include>${ddd4j.api.include}</include>
                                 </includes>
@@ -608,7 +591,7 @@
                                 <breakBuildOnSourceIncompatibleModifications>false
                                 </breakBuildOnSourceIncompatibleModifications>
                                 <ignoreMissingClasses>false</ignoreMissingClasses>
-                                <!-- Lombok 是编译期注解；其 SCL/Ant/JDT 实现不属于 ddd4j 的公开 API。 -->
+                                
                                 <ignoreMissingClassesByRegularExpressions>
                                     <ignoreMissingClassesByRegularExpression>lombok\..*
                                     </ignoreMissingClassesByRegularExpression>
@@ -638,37 +621,37 @@
             <id>release</id>
             <build>
                 <plugins>
-                    <!--环境检查插件：代码编译前的环境检查 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-enforcer-plugin</artifactId>
                     </plugin>
-                    <!-- 编译插件：编译主代码至主输出目录 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-compiler-plugin</artifactId>
                     </plugin>
-                    <!-- 资源插件：复制主资源文件至主输出目录 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-resources-plugin</artifactId>
                     </plugin>
-                    <!-- 单元测试插件 ：执行测试用例 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
                     </plugin>
-                    <!-- jar包生成插件 ：创建项目jar包 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-jar-plugin</artifactId>
                     </plugin>
-                    <!-- 源码插件:发布时自动将源码同时发布 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
                     </plugin>
-                    <!-- 测试覆盖率：所有模块 verify 阶段生成 jacoco 报告（90% 门禁见 -Pcoverage profile） -->
+                    
                     <plugin>
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
@@ -689,27 +672,27 @@
                             </execution>
                         </executions>
                     </plugin>
-                    <!-- javadoc -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-javadoc-plugin</artifactId>
                     </plugin>
-                    <!-- 安装插件：将项目输出构件安装到本地仓库 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-install-plugin</artifactId>
                     </plugin>
-                    <!-- 签名插件：对构建的jar、javadoc、source使用gpg来签名 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
                     </plugin>
-                    <!-- 发布插件 ：将项目输出构件部署到远程仓库 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-deploy-plugin</artifactId>
                     </plugin>
-                    <!-- 版本自动升级插件 ：重置版本号 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-release-plugin</artifactId>
@@ -721,7 +704,7 @@
                 </plugins>
             </build>
         </profile>
-        <!-- 显式一致性验证入口，覆盖历史默认跳过测试设置。 -->
+        
         <profile>
             <id>parity-verification</id>
             <build>

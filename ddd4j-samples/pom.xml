@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-parent</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-samples</artifactId>
@@ -16,13 +14,13 @@
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <properties>
-        <!-- 示例模块仅用于演示与测试，不发布到远程仓库 -->
+        
         <maven.deploy.skip>true</maven.deploy.skip>
-        <!-- 与本线 Quarkus 使用的 Netty 4.1 补丁版本保持一致。 -->
+        
         <netty-4_1.version>4.1.141.Final</netty-4_1.version>
     </properties>
 
-    <!-- Maven 4 本线逐项管理依赖。Netty HTTP 和日志导出器分别匹配 reactor-netty-core 和 opentelemetry-sdk。 -->
+    
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -49,7 +47,7 @@
     </dependencyManagement>
 
     <subprojects>
-        <!-- 订单 COLA 分层。基础设施实现由宿主选择。 -->
+        
         <subproject>ddd4j-sample-client</subproject>
         <subproject>ddd4j-sample-domain</subproject>
         <subproject>ddd4j-sample-app</subproject>
@@ -63,13 +61,13 @@
         <subproject>ddd4j-sample-bootstrap</subproject>
         <subproject>ddd4j-sample-testkit</subproject>
 
-        <!-- 外部 Servlet 容器部署的四个独立 Spring MVC WAR。 -->
+        
         <subproject>ddd4j-sample-spring</subproject>
         <subproject>ddd4j-sample-spring-cqrs</subproject>
         <subproject>ddd4j-sample-spring-satoken</subproject>
         <subproject>ddd4j-sample-spring-shiro</subproject>
 
-        <!-- 非 Boot 运行时示例：Order 充血模型、CQRS、缓存与消息边界。 -->
+        
         <subproject>ddd4j-sample-quarkus</subproject>
         <subproject>ddd4j-sample-javalin</subproject>
         <subproject>ddd4j-sample-micronaut</subproject>
@@ -77,7 +75,7 @@
         <subproject>ddd4j-sample-helidon</subproject>
         <subproject>ddd4j-sample-dropwizard</subproject>
 
-        <!-- CQRS/ES 示例：演示 Order + Goods 读写分离 + 缓存。 -->
+        
         <subproject>ddd4j-sample-quarkus-cqrs</subproject>
         <subproject>ddd4j-sample-javalin-cqrs</subproject>
         <subproject>ddd4j-sample-dropwizard-cqrs</subproject>
@@ -91,7 +89,7 @@
         <subproject>ddd4j-sample-vertx-satoken</subproject>
         <subproject>ddd4j-sample-vertx-shiro</subproject>
 
-        <!-- Auth 鉴权矩阵：Boot 专属实现位于外部 ddd4j-boot。 -->
+        
         <subproject>ddd4j-sample-quarkus-satoken</subproject>
         <subproject>ddd4j-sample-quarkus-shiro</subproject>
         <subproject>ddd4j-sample-javalin-satoken</subproject>

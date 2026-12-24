@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-dependencies</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-mq</artifactId>
@@ -20,8 +18,8 @@
 
     <subprojects>
         <subproject>ddd4j-mq-core</subproject>
-        <!-- JPA 可靠投递：Outbox/Inbox 生产持久化与短事务协调。 -->
-        <!-- R2DBC 可靠投递：业务连接内写入与响应式短事务协调。 -->
+        
+        
         <subproject>ddd4j-mq-activemq</subproject>
         <subproject>ddd4j-mq-disruptor</subproject>
         <subproject>ddd4j-mq-kafka</subproject>

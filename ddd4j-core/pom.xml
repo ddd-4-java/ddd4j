@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-dependencies</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-core</artifactId>
@@ -18,54 +16,47 @@
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <dependencies>
-        <!-- ======== 内部模块 ======== -->
-        <!-- DDD 构造型注解（纯 Java） -->
+        
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-annotation</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 工具箱（JsonKit/StrKit/FunctionKit） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-kit</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- ======== 序列化（有意保留） ======== -->
-        <!-- Jackson databind：ddd4j-core 事件载荷序列化契约依赖 Jackson（JsonKit/DomainEvent），
-             属有意保留；事件 payload 的 JSON 往返是核心契约。 -->
+        
+        
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
-        <!-- Jackson annotations（com.fasterxml.jackson 2.x）：@JsonProperty/@JsonCreator/@JsonIgnore/@JsonValue
-             保证 DomainEvent/EventId/AggregateVersion/EntityIdPath 等事件/实体 JSON 往返稳定；
-             Jackson 3 的 databind 兼容 Jackson 2 注解包，两者需同时保留。 -->
+        
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
         </dependency>
 
-        <!-- ======== 线程上下文透传（有意保留） ======== -->
-        <!-- TransmittableThreadLocal：ThreadContext 使用 TTL 实现跨线程池的上下文透传（租户/Subject/requestId），
-             ddd4j-web 运行时（Spring/Quarkus/Micronaut 等）在异步线程中依赖此语义。
-             JDK 21 ScopedValue 可作为未来替代，当前保留 TTL 以兼容 Java 17+ 运行时。 -->
+        
+        
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>transmittable-thread-local</artifactId>
         </dependency>
-        <!-- TraceContextBridge 的 MDC 行为测试需要实际 SLF4J Provider。 -->
+        
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
             <scope>test</scope>
         </dependency>
 
-        <!-- ======== 响应式事件存储轨道（有意保留） ======== -->
-        <!-- Reactor：AsyncEventStore/AsyncStoredEvent 的 Flux/Mono 类型来源。同步与异步
-             事件存储 SPI 的唯一事实源同包共居（io.ddd4j.core.cqrs.eventstore），
-             异步轨道需要 Reactor 类型签名，属有意保留。 -->
+        
+        
         <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-core</artifactId>
@@ -91,7 +82,7 @@
 
     <build>
         <plugins>
-            <!-- 覆盖 parent 的 surefire skip=true，本模块允许运行 ArchUnit 测试 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

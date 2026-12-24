@@ -1,17 +1,15 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-samples</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
     <artifactId>ddd4j-sample-helidon-cqrs</artifactId>
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>Helidon CQRS integration sample: write-side (Command -> Aggregate -> EventStore) + read-side
-        (EventStore -> Projection -> Query).
+    <description>Helidon CQRS integration sample: write-side (Command -&gt; Aggregate -&gt; EventStore) + read-side
+        (EventStore -&gt; Projection -&gt; Query).
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
@@ -59,7 +57,7 @@
             <version>${revision}</version>
         </dependency>
 
-        <!-- ======== 领域 + 核心 ======== -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-sample-domain</artifactId>
@@ -71,7 +69,7 @@
             <version>${revision}</version>
         </dependency>
 
-        <!-- ======== Helidon 运行时 ======== -->
+        
         <dependency>
             <groupId>io.helidon.microprofile.server</groupId>
             <artifactId>helidon-microprofile-server</artifactId>
@@ -103,7 +101,7 @@
             <artifactId>jakarta.enterprise.cdi-api</artifactId>
             <version>${helidon.cdi.version}</version>
         </dependency>
-        <!-- 显式选择 Helidon 3 的 Jakarta API，由当前运行时或应用的依赖树解析。 -->
+        
         <dependency>
             <groupId>jakarta.inject</groupId>
             <artifactId>jakarta.inject-api</artifactId>
@@ -152,7 +150,7 @@
             <artifactId>yasson</artifactId>
         </dependency>
 
-        <!-- ======== Test ======== -->
+        
         <dependency>
             <groupId>io.helidon.microprofile.tests</groupId>
             <artifactId>helidon-microprofile-tests-junit5</artifactId>
@@ -169,7 +167,7 @@
             <artifactId>slf4j-simple</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- 排除平台传递版本后，显式选择中央定义的兼容依赖；不增加新的运行时组件。 -->
+        
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-buffer</artifactId>

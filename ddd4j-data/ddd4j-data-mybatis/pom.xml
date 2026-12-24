@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.1.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-data</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-data-mybatis</artifactId>
@@ -17,25 +15,25 @@
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <dependencies>
-        <!-- ddd4j 核心契约 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j 工具箱 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-kit</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j 统一注解（orm: BizKey/OnCreate/OnUpdate/TenantId/SystemId/OrderBy） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-annotation</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- MyBatis 官方 -->
+        
         <dependency>
             <groupId>org.mybatis</groupId>
             <artifactId>mybatis</artifactId>
@@ -44,12 +42,12 @@
             <groupId>io.github.easy4j</groupId>
             <artifactId>mybatis-enhance-extension</artifactId>
         </dependency>
-        <!-- JSqlParser: SQL 解析/改写（租户拦截器/数据权限拦截器） -->
+        
         <dependency>
             <groupId>com.github.jsqlparser</groupId>
             <artifactId>jsqlparser</artifactId>
             <exclusions>
-                <!-- JSqlParser 将仅用于其基准测试的 JMH 声明为 compile；ddd4j 运行时不需要它。 -->
+                
                 <exclusion>
                     <groupId>org.openjdk.jmh</groupId>
                     <artifactId>jmh-core</artifactId>
@@ -128,11 +126,9 @@
                         <configuration>
                             <target>
                                 <condition property="forbidden.spring.dependencies.present">
-                                    <length file="${project.build.directory}/forbidden-spring-dependencies.txt"
-                                            length="0" when="greater"/>
+                                    <length file="${project.build.directory}/forbidden-spring-dependencies.txt" length="0" when="greater" />
                                 </condition>
-                                <fail if="forbidden.spring.dependencies.present"
-                                      message="ddd4j-data-mybatis 必须保持 Spring/MyBatis-Spring 无关，Spring 集成应由独立适配模块提供。"/>
+                                <fail if="forbidden.spring.dependencies.present" message="ddd4j-data-mybatis 必须保持 Spring/MyBatis-Spring 无关，Spring 集成应由独立适配模块提供。" />
                             </target>
                         </configuration>
                     </execution>

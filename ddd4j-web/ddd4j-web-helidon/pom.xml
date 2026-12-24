@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-web</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-web-helidon</artifactId>
@@ -14,10 +12,7 @@
     <description>ddd4j Web - Helidon MP JAX-RS 适配。</description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
-    <!--
-        Dropwizard 与 Helidon 对 Jersey 的版本基线不同。这里显式固定 Helidon 3.2.18
-        编译和验证使用的 Jersey 3.0.18，避免父级多框架 BOM 产生 2.x/3.x 混版。
-    -->
+    
     <dependencyManagement>
         <dependencies>
             <dependency>

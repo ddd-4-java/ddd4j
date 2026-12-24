@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 http://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-dependencies</artifactId>
@@ -16,13 +14,12 @@
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <properties>
-        <!-- Global Properties -->
+        
         <skipTests>false</skipTests>
 
-        <!-- Third-Party Dependencies -->
+        
         <activation.version>1.1.1</activation.version>
         <activemq.version>6.2.0</activemq.version>
-        <agora-java-sdk.version>3.0.x.20260630-SNAPSHOT</agora-java-sdk.version>
         <akka-http.version>10.5.3</akka-http.version>
         <akka.version>2.8.8</akka.version>
         <alipay-easysdk.version>2.2.3</alipay-easysdk.version>
@@ -78,12 +75,10 @@
         <buji-pac4j.version>9.1.1</buji-pac4j.version>
         <byte-buddy.version>1.18.10</byte-buddy.version>
         <cache2k.version>2.6.1.Final</cache2k.version>
-        <!-- simulator 3.2.x 已要求 Java 25；基准工具独立保留 Java 11 兼容发行版。 -->
+        
         <caffeine-simulator.version>3.1.8</caffeine-simulator.version>
         <caffeine.version>3.2.4</caffeine.version>
-        <calibre-invoker.version>3.0.x.20260630-SNAPSHOT</calibre-invoker.version>
         <camel.version>4.20.0</camel.version>
-        <canal-client-plus-sdk.version>3.0.x.20260630-SNAPSHOT</canal-client-plus-sdk.version>
         <canal.version>1.1.8</canal.version>
         <cas-client.version>4.1.1</cas-client.version>
         <cassandra-driver.version>4.19.2</cassandra-driver.version>
@@ -91,11 +86,8 @@
         <checker-framework.version>3.55.1</checker-framework.version>
         <classgraph.version>4.8.184</classgraph.version>
         <classmate.version>1.7.1</classmate.version>
-        <claudecode-java-sdk.version>3.0.x.20260630-SNAPSHOT</claudecode-java-sdk.version>
         <clickhouse.version>0.9.8</clickhouse.version>
-        <codex-java-sdk.version>3.0.x.20260630-SNAPSHOT</codex-java-sdk.version>
         <cola.version>5.0.0</cola.version>
-        <comfy-java-sdk.version>3.0.x.20260630-SNAPSHOT</comfy-java-sdk.version>
         <commons-attributes-api.version>2.2</commons-attributes-api.version>
         <commons-attributes-compiler.version>2.2</commons-attributes-compiler.version>
         <commons-attributes.version>2.2</commons-attributes.version>
@@ -143,14 +135,11 @@
         <commons-validator.version>1.10.1</commons-validator.version>
         <commons-vfs2.version>2.10.0</commons-vfs2.version>
         <contiperf.version>2.3.4</contiperf.version>
-        <cos.version>3.0.x.20260630-SNAPSHOT</cos.version>
         <couchbase-client.version>3.7.9</couchbase-client.version>
         <crac.version>1.5.0</crac.version>
         <cronet.version>119.6045.31</cronet.version>
         <cssparser.version>0.9.30</cssparser.version>
         <curator.version>5.9.0</curator.version>
-        <cxf-rt-bytebuddy.version>3.0.x.20260630-SNAPSHOT</cxf-rt-bytebuddy.version>
-        <cxf-rt-javassist.version>3.0.x.20260630-SNAPSHOT</cxf-rt-javassist.version>
         <cxf.version>4.2.2</cxf.version>
         <db2jcc.version>12.1.5.0</db2jcc.version>
         <db-meta.version>0.0.1-Release</db-meta.version>
@@ -158,10 +147,8 @@
         <dependency-management-plugin.version>1.1.7</dependency-management-plugin.version>
         <derby-locale.version>${derby.version}</derby-locale.version>
         <derby.version>10.17.1.0</derby.version>
-        <dingtalk-sdk-extension.version>3.0.x.20260630-SNAPSHOT</dingtalk-sdk-extension.version>
         <dingtalk-sdk.version>2.2.55</dingtalk-sdk.version>
         <dingtalk-service-sdk.version>2.0.0</dingtalk-service-sdk.version>
-        <disruptor-extension.version>3.0.x.20260630-SNAPSHOT</disruptor-extension.version>
         <disruptor.version>4.0.0</disruptor.version>
         <docker-client.version>8.16.0</docker-client.version>
         <docker-java.version>3.7.1</docker-java.version>
@@ -172,7 +159,6 @@
         <dozer-proto3.version>6.5.2</dozer-proto3.version>
         <dozer-spring4.version>${dozer-core.version}</dozer-spring4.version>
         <dozer.version>5.5.1</dozer.version>
-        <dreamina-java-sdk.version>3.0.x.20260630-SNAPSHOT</dreamina-java-sdk.version>
         <dropwizard-bom.version>5.0.2</dropwizard-bom.version>
         <dropwizard-metrics-influxdb.version>1.3.4</dropwizard-metrics-influxdb.version>
         <dropwizard-metrics.version>4.2.39</dropwizard-metrics.version>
@@ -181,23 +167,19 @@
         <dynamic-datasource.version>4.6.0</dynamic-datasource.version>
         <dynamic-tp.version>1.2.2-x</dynamic-tp.version>
         <easy-captcha.version>1.0.2</easy-captcha.version>
-        <easydoc.version>3.0.x.20260630-SNAPSHOT</easydoc.version>
         <easyexcel.version>5.0.1</easyexcel.version>
-        <easypdf.version>3.0.x.20260630-SNAPSHOT</easypdf.version>
         <easypoi.version>4.5.0</easypoi.version>
         <echarts.version>3.0.0.6</echarts.version>
         <ehcache3.version>3.12.0</ehcache3.version>
         <elasticsearch-client.version>9.2.1</elasticsearch-client.version>
         <eventstore-db-client.version>5.4.5</eventstore-db-client.version>
         <expressly.version>6.0.0</expressly.version>
-        <faceplusplus-java-sdk.version>3.0.x.20260630-SNAPSHOT</faceplusplus-java-sdk.version>
         <fastdfs.version>1.27.2</fastdfs.version>
         <fastjson2.spring6.version>2.0.61</fastjson2.spring6.version>
         <fastjson2.version>2.0.62</fastjson2.version>
         <fastjson.version>2.0.62</fastjson.version>
         <feign.version>13.13</feign.version>
         <feshu-oapi.version>2.8.4</feshu-oapi.version>
-        <fetion4j-sdk.version>3.0.x.20260630-SNAPSHOT</fetion4j-sdk.version>
         <findbugs-annotations.version>3.0.1u2</findbugs-annotations.version>
         <findbugs-jsr305.version>3.0.2</findbugs-jsr305.version>
         <flink-cdc.version>3.6.0-2.2</flink-cdc.version>
@@ -247,25 +229,19 @@
         <helidon-jakarta-interceptor.version>2.0.0</helidon-jakarta-interceptor.version>
         <helidon-jakarta-ws-rs.version>3.0.0</helidon-jakarta-ws-rs.version>
         <helidon-jersey.version>3.0.18</helidon-jersey.version>
-        <hermes-java-sdk.version>3.0.x.20260630-SNAPSHOT</hermes-java-sdk.version>
         <hibernate4-sqlite-dialect.version>0.1.2</hibernate4-sqlite-dialect.version>
         <hibernate-validator.version>8.0.4.Final</hibernate-validator.version>
         <hibernate.version>6.6.40.Final</hibernate.version>
         <hikaricp.version>7.1.0</hikaricp.version>
-        <hitool.version>3.0.x.20260630-SNAPSHOT</hitool.version>
         <hive.version>4.2.1</hive.version>
         <hsqldb.version>2.7.4</hsqldb.version>
         <htmlparser.version>2.1</htmlparser.version>
         <htmlunit.version>4.21.0</htmlunit.version>
         <httpasyncclient.version>4.1.5</httpasyncclient.version>
-        <httpclient3-extension.version>3.0.x.20260630-SNAPSHOT</httpclient3-extension.version>
         <httpclient5.version>5.6.5</httpclient5.version>
-        <httpclient-extension.version>3.0.x.20260630-SNAPSHOT</httpclient-extension.version>
         <httpclient.version>4.5.14</httpclient.version>
-        <httpconn.version>3.0.x.20260630-SNAPSHOT</httpconn.version>
         <httpcore5.version>5.4.4</httpcore5.version>
         <httpcore.version>4.4.16</httpcore.version>
-        <httputils.version>3.0.x.20260630-SNAPSHOT</httputils.version>
         <hudi.version>1.2.0</hudi.version>
         <hutool.version>5.8.47</hutool.version>
         <hystrix.version>1.5.18</hystrix.version>
@@ -278,13 +254,11 @@
         <infinispan.version>16.0.3</infinispan.version>
         <influxdb-client-java.version>7.5.0</influxdb-client-java.version>
         <influxdb-java.version>2.25</influxdb-java.version>
-        <ishumei-java-sdk.version>3.0.x.20260630-SNAPSHOT</ishumei-java-sdk.version>
         <istack.version>4.2.0</istack.version>
         <istio-client.version>1.7.7.1</istio-client.version>
         <jackson2.version>2.21.7</jackson2.version>
         <jackson-annotations.version>2.22</jackson-annotations.version>
         <jackson-bom.version>${jackson.version}</jackson-bom.version>
-        <jackson-extension.version>3.0.x.20260630-SNAPSHOT</jackson-extension.version>
         <jackson.version>3.2.3</jackson.version>
         <jai-imageio.version>1.4.0</jai-imageio.version>
         <jakarta-activation.version>2.1.4</jakarta-activation.version>
@@ -316,7 +290,6 @@
         <java-websocket.version>1.6.0</java-websocket.version>
         <javalin.version>7.2.2</javalin.version>
         <javamelody.version>2.8.0</javamelody.version>
-        <javassist-extension.version>3.0.x.20260630-SNAPSHOT</javassist-extension.version>
         <javassist.version>3.32.0-GA</javassist.version>
         <javax-cache.version>1.1.1</javax-cache.version>
         <javax-money.version>1.1</javax-money.version>
@@ -327,7 +300,6 @@
         <jbig2-imageio.version>3.0.5</jbig2-imageio.version>
         <jboss-logging.version>3.6.1.Final</jboss-logging.version>
         <jcaptcha.version>2.0-alpha-1</jcaptcha.version>
-        <jcifs-pool.version>3.0.x.20260630-SNAPSHOT</jcifs-pool.version>
         <jcifs.version>3.0.2</jcifs.version>
         <jcl.version>1.1</jcl.version>
         <jdbi.version>3.45.4</jdbi.version>
@@ -368,12 +340,10 @@
         <juniversalchardet.version>2.5.0</juniversalchardet.version>
         <junrar.version>8.1.2</junrar.version>
         <just-auth.version>1.16.7</just-auth.version>
-        <jwt-issuer.version>3.0.x.20260630-SNAPSHOT</jwt-issuer.version>
         <jxl.version>2.6.12</jxl.version>
         <kafka.version>4.3.1</kafka.version>
         <kaptcha.version>0.0.9</kaptcha.version>
         <keycloak.version>26.0.11</keycloak.version>
-        <kimi-java-sdk.version>3.0.x.20260630-SNAPSHOT</kimi-java-sdk.version>
         <kingbase8.version>8.6.0</kingbase8.version>
         <kisso.version>3.9.5</kisso.version>
         <knife4j.version>4.5.0</knife4j.version>
@@ -401,11 +371,7 @@
         <markdown.version>1.11.1</markdown.version>
         <mercadopago-sdk-java.version>2.9.2</mercadopago-sdk-java.version>
         <metadata-extractor.version>2.20.0</metadata-extractor.version>
-        <metrics-biz.version>3.0.x.20260630-SNAPSHOT</metrics-biz.version>
         <metrics-druid.version>${revision}</metrics-druid.version>
-        <metrics-ehcache3.version>3.0.x.20260630-SNAPSHOT</metrics-ehcache3.version>
-        <metrics-resteasy.version>3.0.x.20260630-SNAPSHOT</metrics-resteasy.version>
-        <metrics-sigar2.version>3.0.x.20260630-SNAPSHOT</metrics-sigar2.version>
         <mica-mqtt.version>2.6.6</mica-mqtt.version>
         <micrometer-tracing.version>1.6.1</micrometer-tracing.version>
         <micrometer.version>1.17.1</micrometer.version>
@@ -427,7 +393,6 @@
         <mybatis-memcached.version>1.2.0</mybatis-memcached.version>
         <mybatis-migrations.version>3.5.0</mybatis-migrations.version>
         <mybatis-oscache.version>1.0.2</mybatis-oscache.version>
-        <mybatis-plus-enhance.version>3.0.x.20260630-SNAPSHOT</mybatis-plus-enhance.version>
         <mybatis-plus-ext.version>1.7.5-RELEASE</mybatis-plus-ext.version>
         <mybatis-plus-generator.version>${mybatis-plus.version}</mybatis-plus-generator.version>
         <mybatis-plus-join.version>1.5.7</mybatis-plus-join.version>
@@ -452,14 +417,8 @@
         <nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
         <objenesis.version>3.5</objenesis.version>
         <ofdrw.version>2.4.0</ofdrw.version>
-        <okhttp3-extension.version>3.0.x.20260630-SNAPSHOT</okhttp3-extension.version>
-        <okhttp3-metrics-prometheus.version>3.0.x.20260630-SNAPSHOT</okhttp3-metrics-prometheus.version>
         <okhttp.version>4.12.0</okhttp.version>
         <ons-client.version>2.0.11.Final</ons-client.version>
-        <openclaw-java-sdk.version>3.0.x.20260630-SNAPSHOT</openclaw-java-sdk.version>
-        <opencli-java-sdk.version>3.0.x.20260630-SNAPSHOT</opencli-java-sdk.version>
-        <opencode-java-sdk.version>3.0.x.20260630-SNAPSHOT</opencode-java-sdk.version>
-        <opencv-sdk.version>3.0.x.20260630-SNAPSHOT</opencv-sdk.version>
         <openhtmltopdf.version>1.1.75</openhtmltopdf.version>
         <opensearch.version>3.9.0</opensearch.version>
         <opentelemetry.version>1.67.0</opentelemetry.version>
@@ -475,14 +434,7 @@
         <owasp-esapi.version>2.7.0.0</owasp-esapi.version>
         <owasp-html-sanitizer.version>20260313.1</owasp-html-sanitizer.version>
         <p6spy.version>3.9.1</p6spy.version>
-        <pac4j-extension-core.version>3.0.x.20260630-SNAPSHOT</pac4j-extension-core.version>
-        <pac4j-extension-spring.version>3.0.x.20260630-SNAPSHOT</pac4j-extension-spring.version>
-        <pac4j-oauth-extension.version>3.0.x.20260630-SNAPSHOT</pac4j-oauth-extension.version>
-        <pac4j-otp-extension.version>3.0.x.20260630-SNAPSHOT</pac4j-otp-extension.version>
-        <pac4j-uniauth.version>3.0.x.20260630-SNAPSHOT</pac4j-uniauth.version>
-        <pac4j-yiban.version>3.0.x.20260630-SNAPSHOT</pac4j-yiban.version>
         <pac4j.version>6.5.3</pac4j.version>
-        <pack-with-assembly.version>3.0.x.20260630-SNAPSHOT</pack-with-assembly.version>
         <pagehelper.version>6.1.1</pagehelper.version>
         <paho-mqttv3.version>1.2.5</paho-mqttv3.version>
         <paho-mqttv5.version>1.2.5</paho-mqttv5.version>
@@ -493,10 +445,8 @@
         <paypal-rest-api-sdk.version>1.14.0</paypal-rest-api-sdk.version>
         <paypal-server-sdk.version>2.3.0</paypal-server-sdk.version>
         <pdfbox.version>3.0.7</pdfbox.version>
-        <perf4j-log4j2.version>3.0.x.20260630-SNAPSHOT</perf4j-log4j2.version>
         <perf4j.version>0.9.16</perf4j.version>
         <persistence-api.version>1.0.2</persistence-api.version>
-        <pf4j-extension.version>3.0.x.20260630-SNAPSHOT</pf4j-extension.version>
         <pf4j-spring.version>0.10.0</pf4j-spring.version>
         <pf4j-update.version>2.3.0</pf4j-update.version>
         <pf4j.version>3.15.0</pf4j.version>
@@ -504,7 +454,6 @@
         <pi4j.version>3.0.2</pi4j.version>
         <picocli.version>4.7.7</picocli.version>
         <pinyin4j.version>2.5.1</pinyin4j.version>
-        <playwright-extension.version>3.0.x.20260630-SNAPSHOT</playwright-extension.version>
         <png-encoder.version>1.5</png-encoder.version>
         <poi.version>5.5.1</poi.version>
         <pooled-jms.version>3.1.8</pooled-jms.version>
@@ -547,7 +496,6 @@
         <rest-assured.version>6.0.0</rest-assured.version>
         <rocketmq-acl.version>5.3.2</rocketmq-acl.version>
         <rocketmq-client.version>5.5.0</rocketmq-client.version>
-        <rocketmq-extension.version>3.0.x.20260630-SNAPSHOT</rocketmq-extension.version>
         <rsocket.version>1.1.5</rsocket.version>
         <rxjava2.version>2.2.21</rxjava2.version>
         <rxjava3.version>3.1.12</rxjava3.version>
@@ -558,10 +506,7 @@
         <schemacrawler-db2.version>${schemacrawler.version}</schemacrawler-db2.version>
         <schemacrawler-diff.version>16.21.4</schemacrawler-diff.version>
         <schemacrawler-hana.version>${schemacrawler.version}</schemacrawler-hana.version>
-        <schemacrawler-hive.version>3.0.x.20260630-SNAPSHOT</schemacrawler-hive.version>
         <schemacrawler-hsqldb.version>${schemacrawler.version}</schemacrawler-hsqldb.version>
-        <schemacrawler-impala.version>3.0.x.20260630-SNAPSHOT</schemacrawler-impala.version>
-        <schemacrawler-kylin.version>3.0.x.20260630-SNAPSHOT</schemacrawler-kylin.version>
         <schemacrawler-mysql.version>${schemacrawler.version}</schemacrawler-mysql.version>
         <schemacrawler-oracle.version>${schemacrawler.version}</schemacrawler-oracle.version>
         <schemacrawler-postgresql.version>${schemacrawler.version}</schemacrawler-postgresql.version>
@@ -590,20 +535,12 @@
         <shardingsphere-parser-sql.version>5.5.2</shardingsphere-parser-sql.version>
         <shardingsphere-parser.version>${shardingsphere-jdbc.version}</shardingsphere-parser.version>
         <shedlock.version>7.2.1</shedlock.version>
-        <shiro-dingtalk.version>3.0.x.20260630-SNAPSHOT</shiro-dingtalk.version>
-        <shiro-extension.version>3.0.x.20260630-SNAPSHOT</shiro-extension.version>
         <shiro-freemarker.version>1.0.3</shiro-freemarker.version>
-        <shiro-j2cache.version>3.0.x.20260630-SNAPSHOT</shiro-j2cache.version>
-        <shiro-jwt.version>3.0.x.20260630-SNAPSHOT</shiro-jwt.version>
-        <shiro-oauth.version>3.0.x.20260630-SNAPSHOT</shiro-oauth.version>
         <shiro-oltu.version>1.0</shiro-oltu.version>
-        <shiro-pf4j.version>3.0.x.20260630-SNAPSHOT</shiro-pf4j.version>
         <shiro-redis.version>3.3.1</shiro-redis.version>
         <shiro-redisson.version>1.5.0.RELEASE</shiro-redisson.version>
-        <shiro-saml.version>3.0.x.20260630-SNAPSHOT</shiro-saml.version>
         <shiro-sample.version>${shiro.version}</shiro-sample.version>
         <shiro-thymeleaf.version>2.1.0</shiro-thymeleaf.version>
-        <shiro-weixin.version>3.0.x.20260630-SNAPSHOT</shiro-weixin.version>
         <shiro.version>3.0.2</shiro.version>
         <sitemesh3.version>3.0.1</sitemesh3.version>
         <skywalking-toolkit.version>9.7.0</skywalking-toolkit.version>
@@ -616,37 +553,25 @@
         <snappy-java.version>1.1.10.9</snappy-java.version>
         <snmp4j-agent.version>3.9.1</snmp4j-agent.version>
         <snmp4j.version>3.12.2</snmp4j.version>
-        <soap-utils.version>3.0.x.20260630-SNAPSHOT</soap-utils.version>
-        <soapui-template.version>3.0.x.20260630-SNAPSHOT</soapui-template.version>
         <socket-io.version>2.1.2</socket-io.version>
-        <socketio-extension.version>3.0.x.20260630-SNAPSHOT</socketio-extension.version>
         <spark.version>4.2.0</spark.version>
         <spring-amqp.version>4.0.5</spring-amqp.version>
         <spring-authorization-server.version>1.4.3</spring-authorization-server.version>
         <spring-batch.version>6.0.4</spring-batch.version>
         <spring-boot3-it.version>3.4.4</spring-boot3-it.version>
         <spring-boot4-it.version>4.0.8</spring-boot4-it.version>
-        <spring-boot-starter-redistpl-plus.version>4.0.x.20260630-SNAPSHOT</spring-boot-starter-redistpl-plus.version>
-        <spring-boot-starter-security-biz.version>4.0.x.20260630-SNAPSHOT</spring-boot-starter-security-biz.version>
-        <spring-boot-starter-security-jwt.version>4.0.x.20260630-SNAPSHOT</spring-boot-starter-security-jwt.version>
-        <spring-bytebuddy.version>3.0.x.20260630-SNAPSHOT</spring-bytebuddy.version>
         <spring-data-bom.version>2025.1.6</spring-data-bom.version>
-        <spring-data-redis-extension.version>3.0.x.20260630-SNAPSHOT</spring-data-redis-extension.version>
-        <spring-extension.version>3.0.x.20260630-SNAPSHOT</spring-extension.version>
         <spring-framework.version>7.0.9</spring-framework.version>
         <spring-graphql.version>1.4.6</spring-graphql.version>
         <spring-hateoas.version>2.4.1</spring-hateoas.version>
         <spring-initializr.version>0.24.0</spring-initializr.version>
         <spring-integration.version>7.1.0</spring-integration.version>
-        <spring-javassist.version>3.0.x.20260630-SNAPSHOT</spring-javassist.version>
         <spring-kafka.version>4.0.7</spring-kafka.version>
         <spring-ldap.version>3.2.12</spring-ldap.version>
         <spring-plugin.version>3.0.0</spring-plugin.version>
         <spring-pulsar.version>2.0.7</spring-pulsar.version>
         <spring-restdocs.version>3.0.3</spring-restdocs.version>
         <spring-retry.version>2.0.11</spring-retry.version>
-        <spring-security-extension.version>3.0.x.20260630-SNAPSHOT</spring-security-extension.version>
-        <spring-security-jwt.version>3.0.x.20260630-SNAPSHOT</spring-security-jwt.version>
         <spring-security.version>7.1.0</spring-security.version>
         <spring-session.version>3.4.3</spring-session.version>
         <spring-ws.version>4.0.13</spring-ws.version>
@@ -667,7 +592,6 @@
         <tablesaw.version>0.44.4</tablesaw.version>
         <taos-jdbc.version>3.9.0</taos-jdbc.version>
         <tencentcloud-api-faceid.version>3.1.1472</tencentcloud-api-faceid.version>
-        <tencentcloud-sdk-extension.version>3.0.x.20260630-SNAPSHOT</tencentcloud-sdk-extension.version>
         <tencentcloud-sdk-java-sms.version>3.1.1451</tencentcloud-sdk-java-sms.version>
         <tencentcloud-sdk-java.version>3.1.1492</tencentcloud-sdk-java.version>
         <tencentcloud-tls-sig-api-v2.version>2.0</tencentcloud-tls-sig-api-v2.version>
@@ -685,15 +609,13 @@
         <token-bucket.version>1.7</token-bucket.version>
         <tomcat.version>11.0.30</tomcat.version>
         <transmittable-thread-local.version>2.14.5</transmittable-thread-local.version>
-        <!-- TrueLicense 4.x；V1 文件格式兼容由 truelicense-v1 提供。 -->
+        
         <truelicense.version>4.1.4</truelicense.version>
         <twilio.version>10.8.0</twilio.version>
         <unboundid-ldapsdk.version>6.0.11</unboundid-ldapsdk.version>
-        <undertow-metrics.version>3.0.x.20260630-SNAPSHOT</undertow-metrics.version>
         <undertow.version>2.3.25.Final</undertow.version>
         <unirest-java.version>4.10.0</unirest-java.version>
         <UserAgentUtils.version>1.21</UserAgentUtils.version>
-        <validation-api-extension.version>3.0.x.20260630-SNAPSHOT</validation-api-extension.version>
         <vault-java-driver.version>6.2.2</vault-java-driver.version>
         <velocity.version>2.4.1</velocity.version>
         <vertx-compat4.version>4.5.35</vertx-compat4.version>
@@ -710,7 +632,6 @@
         <weixin-java.version>4.8.5.B</weixin-java.version>
         <weixin-qrcode.version>1.2</weixin-qrcode.version>
         <wildfly-openssl.version>2.3.0.Final</wildfly-openssl.version>
-        <wkhtmltopdf-invoker.version>3.0.x.20260630-SNAPSHOT</wkhtmltopdf-invoker.version>
         <woodstox-asl.version>4.4.1</woodstox-asl.version>
         <woodstox-core.version>7.2.1</woodstox-core.version>
         <woodstox-stax2-api.version>4.3.0</woodstox-stax2-api.version>
@@ -726,7 +647,6 @@
         <xnio.version>3.8.17.Final</xnio.version>
         <xstream.version>1.4.21</xstream.version>
         <xxl-job.version>3.4.2</xxl-job.version>
-        <xxljob-extension.version>3.0.x.20260630-SNAPSHOT</xxljob-extension.version>
         <yasson.version>3.0.4</yasson.version>
         <zip4j.version>2.11.6</zip4j.version>
         <zipkin2.version>3.5.1</zipkin2.version>
@@ -734,10 +654,9 @@
         <zkclient.version>0.11</zkclient.version>
         <zookeeper.version>3.9.5</zookeeper.version>
         <zstd-jni.version>1.5.7-11</zstd-jni.version>
-        <zxing-extension.version>3.0.x.20260630-SNAPSHOT</zxing-extension.version>
         <zxing.version>3.5.4</zxing.version>
 
-        <!-- Maven Dependencies -->
+        
         <central-publishing-maven-plugin.version>0.11.0</central-publishing-maven-plugin.version>
         <commons-attributes-plugin.version>2.2</commons-attributes-plugin.version>
         <maven-alibaba-plugin.version>1.1.9</maven-alibaba-plugin.version>
@@ -820,11 +739,6 @@
                 <groupId>org.apache.activemq</groupId>
                 <artifactId>activemq-spring</artifactId>
                 <version>${activemq.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>agora-java-sdk</artifactId>
-                <version>${agora-java-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.typesafe.akka</groupId>
@@ -1312,16 +1226,6 @@
                 <version>${caffeine.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>calibre-invoker</artifactId>
-                <version>${calibre-invoker.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>canal-client-plus-sdk</artifactId>
-                <version>${canal-client-plus-sdk.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.alibaba.otter</groupId>
                 <artifactId>canal.client</artifactId>
                 <version>${canal.version}</version>
@@ -1382,13 +1286,6 @@
                 <version>${classmate.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>claudecode-java-sdk</artifactId>
-                <version>${claudecode-java-sdk.version}</version>
-            </dependency>
-            <!-- Source: https://mvnrepository.com/artifact/com.clickhouse/clickhouse-jdbc -->
-            <!-- ClickHouse JDBC：高性能 OLAP 列式数据库 ClickHouse 的官方 JDBC 驱动。 -->
-            <dependency>
                 <groupId>com.clickhouse</groupId>
                 <artifactId>clickhouse-jdbc</artifactId>
                 <version>${clickhouse.version}</version>
@@ -1397,16 +1294,6 @@
                 <groupId>com.aliyun</groupId>
                 <artifactId>cloudauth20190307</artifactId>
                 <version>${aliyun-cloud-auth20190307.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>codex-java-sdk</artifactId>
-                <version>${codex-java-sdk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>comfy-java-sdk</artifactId>
-                <version>${comfy-java-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>commons-attributes</groupId>
@@ -1724,11 +1611,6 @@
                 <version>${zxing.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>cos</artifactId>
-                <version>${cos.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.qcloud</groupId>
                 <artifactId>cos_api</artifactId>
                 <version>${qcloud-cos-api.version}</version>
@@ -1834,11 +1716,6 @@
                 <version>${cxf.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>cxf-rt-bytebuddy</artifactId>
-                <version>${cxf-rt-bytebuddy.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.apache.cxf</groupId>
                 <artifactId>cxf-rt-databinding-aegis</artifactId>
                 <version>${cxf.version}</version>
@@ -1887,11 +1764,6 @@
                 <groupId>org.apache.cxf</groupId>
                 <artifactId>cxf-rt-javascript</artifactId>
                 <version>${cxf.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>cxf-rt-javassist</artifactId>
-                <version>${cxf-rt-javassist.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.cxf</groupId>
@@ -2064,19 +1936,9 @@
                 <version>${dingtalk-sdk.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>dingtalk-sdk-extension</artifactId>
-                <version>${dingtalk-sdk-extension.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.lmax</groupId>
                 <artifactId>disruptor</artifactId>
                 <version>${disruptor.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>disruptor-extension</artifactId>
-                <version>${disruptor-extension.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.aliyun</groupId>
@@ -2164,11 +2026,6 @@
                 <version>${dozer-core.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>dozer-extra-converters</artifactId>
-                <version>${dozer-extra-converters.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.github.dozermapper</groupId>
                 <artifactId>dozer-proto3</artifactId>
                 <version>${dozer-proto3.version}</version>
@@ -2177,11 +2034,6 @@
                 <groupId>com.github.dozermapper</groupId>
                 <artifactId>dozer-spring4</artifactId>
                 <version>${dozer-spring4.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>dreamina-java-sdk</artifactId>
-                <version>${dreamina-java-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.izettle</groupId>
@@ -2210,20 +2062,8 @@
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
-                <artifactId>easydoc</artifactId>
-                <version>${easydoc.version}</version>
-                <type>pom</type>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
                 <artifactId>easyexcel</artifactId>
                 <version>${easyexcel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>easypdf</artifactId>
-                <version>${easypdf.version}</version>
-                <type>pom</type>
             </dependency>
             <dependency>
                 <groupId>cn.afterturn</groupId>
@@ -2291,11 +2131,6 @@
                 <version>${expressly.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>faceplusplus-java-sdk</artifactId>
-                <version>${faceplusplus-java-sdk.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>fastjson</artifactId>
                 <version>${fastjson.version}</version>
@@ -2349,11 +2184,6 @@
                 <groupId>io.github.openfeign</groupId>
                 <artifactId>feign-slf4j</artifactId>
                 <version>${feign.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>fetion4j-sdk</artifactId>
-                <version>${fetion4j-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.jhlabs</groupId>
@@ -2797,10 +2627,7 @@
                 <artifactId>grizzly-websockets-server</artifactId>
                 <version>${grizzly.version}</version>
             </dependency>
-            <!-- gRPC 核心工件显式钉版（= grpc-bom 同版）：debezium-bom/dropwizard-bom 等更早
-                 import 的 BOM 会把 grpc-core/api 压到 1.56.x（无 ForwardingChannelBuilder2），
-                 与 grpc-netty-shaded 1.82.1 混版导致 esdb 客户端 NoClassDefFoundError；
-                 Maven 显式管理条目优先于一切 import，此处整族钉齐。 -->
+            
             <dependency>
                 <groupId>io.grpc</groupId>
                 <artifactId>grpc-api</artifactId>
@@ -2836,8 +2663,8 @@
                 <artifactId>grpc-stub</artifactId>
                 <version>${grpc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.google.code.gson/gson -->
-            <!-- Gson：Google JSON 解析与序列化库。 -->
+            
+            
             <dependency>
                 <groupId>com.google.code.gson</groupId>
                 <artifactId>gson</artifactId>
@@ -2944,11 +2771,6 @@
                 <version>${hdrhistogram.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>hermes-java-sdk</artifactId>
-                <version>${hermes-java-sdk.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.hibernate.validator</groupId>
                 <artifactId>hibernate-validator</artifactId>
                 <version>${hibernate-validator.version}</version>
@@ -2971,13 +2793,13 @@
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>hitool</artifactId>
-                <version>${hitool.version}</version>
+                <version>3.0.x.20260630</version>
                 <type>pom</type>
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>hitool-core</artifactId>
-                <version>${hitool.version}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.hive</groupId>
@@ -3040,16 +2862,6 @@
                 <version>${httpclient.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>httpclient-extension</artifactId>
-                <version>${httpclient-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>httpclient3-extension</artifactId>
-                <version>${httpclient3-extension.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.apache.httpcomponents.client5</groupId>
                 <artifactId>httpclient5</artifactId>
                 <version>${httpclient5.version}</version>
@@ -3081,11 +2893,6 @@
                 <artifactId>httpcomponents-core</artifactId>
                 <version>${httpcore.version}</version>
                 <type>pom</type>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>httpconn</artifactId>
-                <version>${httpconn.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.httpcomponents</groupId>
@@ -3126,11 +2933,6 @@
                 <groupId>org.apache.httpcomponents</groupId>
                 <artifactId>httpmime</artifactId>
                 <version>${httpclient.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>httputils</artifactId>
-                <version>${httputils.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.hudi</groupId>
@@ -3192,7 +2994,7 @@
                 <artifactId>hutool-http</artifactId>
                 <version>${hutool.version}</version>
             </dependency>
-            <!-- 统一 Sa-Token JWT 和传递 HTTP 客户端的 Hutool 版本。 -->
+            
             <dependency>
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-jwt</artifactId>
@@ -3344,11 +3146,6 @@
                 <version>${influxdb-java.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>ishumei-java-sdk</artifactId>
-                <version>${ishumei-java-sdk.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.sun.istack</groupId>
                 <artifactId>istack-commons-runtime</artifactId>
                 <version>${istack.version}</version>
@@ -3382,11 +3179,6 @@
                 <groupId>tools.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
                 <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jackson-extension</artifactId>
-                <version>${jackson-extension.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.jai-imageio</groupId>
@@ -3579,11 +3371,6 @@
                 <version>${javassist.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>javassist-extension</artifactId>
-                <version>${javassist-extension.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>ws.schild</groupId>
                 <artifactId>jave-all-deps</artifactId>
                 <version>${jave.version}</version>
@@ -3689,11 +3476,6 @@
                 <version>${jcifs.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jcifs-pool</artifactId>
-                <version>${jcifs-pool.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.jdom</groupId>
                 <artifactId>jdom2</artifactId>
                 <version>${jdom2.version}</version>
@@ -3758,7 +3540,7 @@
                 <artifactId>jetcache-starter-redisson</artifactId>
                 <version>${jetcache.version}</version>
             </dependency>
-            <!-- 对齐 Jetty 核心及 EE10 家族，覆盖平台 BOM 传递的旧版本。 -->
+            
             <dependency>
                 <groupId>org.eclipse.jetty</groupId>
                 <artifactId>jetty-bom</artifactId>
@@ -3973,11 +3755,7 @@
                 <artifactId>junit</artifactId>
                 <version>${junit.version}</version>
             </dependency>
-            <!-- 修复 test classpath 混版：io.debezium:debezium-bom:3.6.0.Final 在本 POM 的 BOM import
-                 序列中排位靠前（先 import 的 BOM 在 Maven 4 中优先），其内部把 junit-jupiter 聚合器
-                 钉到 ${version.junit}=6.0.3，压过了后导入的 junit-bom(${junit-jupiter.version})，
-                 导致 junit-jupiter:6.0.3 与 junit-jupiter-api/engine:6.1.0 同存。
-                 显式 dependencyManagement 条目优先于一切 import，这里钉回 ${junit-jupiter.version}。 -->
+            
             <dependency>
                 <groupId>org.junit.jupiter</groupId>
                 <artifactId>junit-jupiter</artifactId>
@@ -4032,27 +3810,6 @@
                 <groupId>com.auth0</groupId>
                 <artifactId>jwks-rsa</artifactId>
                 <version>${auth0-jwks-rsa.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jwt-issuer</artifactId>
-                <version>${jwt-issuer.version}</version>
-                <type>pom</type>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jwt-issuer-api</artifactId>
-                <version>${jwt-issuer.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jwt-issuer-with-jjwt</artifactId>
-                <version>${jwt-issuer.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jwt-issuer-with-nimbus</artifactId>
-                <version>${jwt-issuer.version}</version>
             </dependency>
             <dependency>
                 <groupId>net.sourceforge.jexcelapi</groupId>
@@ -4151,11 +3908,6 @@
                 <groupId>org.keycloak</groupId>
                 <artifactId>keycloak-admin-client</artifactId>
                 <version>${keycloak.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>kimi-java-sdk</artifactId>
-                <version>${kimi-java-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.com.kingbase</groupId>
@@ -4485,21 +4237,6 @@
                 <version>${metadata-extractor.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>metrics-biz</artifactId>
-                <version>${metrics-biz.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>metrics-druid</artifactId>
-                <version>${metrics-druid.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>metrics-ehcache3</artifactId>
-                <version>${metrics-ehcache3.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>io.dropwizard.metrics</groupId>
                 <artifactId>metrics-httpclient</artifactId>
                 <version>${dropwizard-metrics.version}</version>
@@ -4508,16 +4245,6 @@
                 <groupId>io.dropwizard.metrics</groupId>
                 <artifactId>metrics-jcache</artifactId>
                 <version>${dropwizard-metrics.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>metrics-resteasy</artifactId>
-                <version>${metrics-resteasy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>metrics-sigar2</artifactId>
-                <version>${metrics-sigar2.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.dromara.mica-mqtt</groupId>
@@ -4539,10 +4266,7 @@
                 <artifactId>minio</artifactId>
                 <version>${minio.version}</version>
             </dependency>
-            <!-- 修复 test classpath 混版：debezium-bom:3.6.0.Final（先 import，优先级更高）把
-                 mockito-core 钉到 ${version.mockito}=5.19.0，压过了后导入的 mockito-bom(${mockito.version})，
-                 导致 mockito-core:5.19.0 与 mockito-junit-jupiter:5.23.0 同存。
-                 显式条目优先于一切 import，这里钉回 ${mockito.version}。 -->
+            
             <dependency>
                 <groupId>org.mockito</groupId>
                 <artifactId>mockito-core</artifactId>
@@ -4646,23 +4370,18 @@
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>mybatis-plus-enhance</artifactId>
-                <version>${mybatis-plus-enhance.version}</version>
+                <version>3.0.x.20260630</version>
                 <type>pom</type>
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>mybatis-plus-enhance-core</artifactId>
-                <version>${mybatis-plus-enhance.version}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>mybatis-plus-enhance-extension</artifactId>
-                <version>${mybatis-plus-enhance.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>mybatis-plus-enhance-spring</artifactId>
-                <version>${mybatis-plus-enhance.version}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
             <dependency>
                 <groupId>com.baomidou</groupId>
@@ -5071,16 +4790,6 @@
                 <version>${objenesis.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>okhttp3-extension</artifactId>
-                <version>${okhttp3-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>okhttp3-metrics-prometheus</artifactId>
-                <version>${okhttp3-metrics-prometheus.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.aliyun.openservices</groupId>
                 <artifactId>ons-client</artifactId>
                 <version>${ons-client.version}</version>
@@ -5089,28 +4798,6 @@
                 <groupId>org.apache.poi</groupId>
                 <artifactId>ooxml-schemas</artifactId>
                 <version>1.4</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>openclaw-java-sdk</artifactId>
-                <version>${openclaw-java-sdk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>opencli-java-sdk</artifactId>
-                <version>${opencli-java-sdk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>opencode-java-sdk</artifactId>
-                <version>${opencode-java-sdk.version}</version>
-            </dependency>
-            <!-- Source: https://mvnrepository.com/artifact/io.github.easy4j/opencv-sdk -->
-            <!-- Easy4J OpenCV SDK：Easy4J 封装的 OpenCV 计算机视觉库 Java SDK。 -->
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>opencv-sdk</artifactId>
-                <version>${opencv-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.opensearch.client</groupId>
@@ -5220,16 +4907,6 @@
                 <version>${pac4j.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pac4j-extension-core</artifactId>
-                <version>${pac4j-extension-core.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pac4j-extension-spring</artifactId>
-                <version>${pac4j-extension-spring.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.pac4j</groupId>
                 <artifactId>pac4j-http</artifactId>
                 <version>${pac4j.version}</version>
@@ -5265,19 +4942,9 @@
                 <version>${pac4j.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pac4j-oauth-extension</artifactId>
-                <version>${pac4j-oauth-extension.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.pac4j</groupId>
                 <artifactId>pac4j-oidc</artifactId>
                 <version>${pac4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pac4j-otp-extension</artifactId>
-                <version>${pac4j-otp-extension.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.pac4j</groupId>
@@ -5288,22 +4955,6 @@
                 <groupId>org.pac4j</groupId>
                 <artifactId>pac4j-sql</artifactId>
                 <version>${pac4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pac4j-uniauth</artifactId>
-                <version>${pac4j-uniauth.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pac4j-yiban</artifactId>
-                <version>${pac4j-yiban.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pack-with-assembly</artifactId>
-                <version>${pack-with-assembly.version}</version>
-                <type>pom</type>
             </dependency>
             <dependency>
                 <groupId>com.github.pagehelper</groupId>
@@ -5361,35 +5012,9 @@
                 <version>${perf4j.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>perf4j-log4j2</artifactId>
-                <version>${perf4j-log4j2.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.pf4j</groupId>
                 <artifactId>pf4j</artifactId>
                 <version>${pf4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pf4j-extension</artifactId>
-                <version>${pf4j-extension.version}</version>
-                <type>pom</type>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pf4j-extension-core</artifactId>
-                <version>${pf4j-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pf4j-extension-spring</artifactId>
-                <version>${pf4j-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pf4j-extension-update</artifactId>
-                <version>${pf4j-extension.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.pf4j</groupId>
@@ -5465,12 +5090,6 @@
                 <groupId>com.belerweb</groupId>
                 <artifactId>pinyin4j</artifactId>
                 <version>${pinyin4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>playwright-extension</artifactId>
-                <version>${playwright-extension.version}</version>
-                <type>pom</type>
             </dependency>
             <dependency>
                 <groupId>com.keypoint</groupId>
@@ -5838,11 +5457,6 @@
                 <version>${rocketmq-client.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>rocketmq-extension-core</artifactId>
-                <version>${rocketmq-extension.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>io.reactivex.rxjava2</groupId>
                 <artifactId>rxjava</artifactId>
                 <version>${rxjava2.version}</version>
@@ -5898,24 +5512,9 @@
                 <version>${schemacrawler-hana.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>schemacrawler-hive</artifactId>
-                <version>${schemacrawler-hive.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>us.fatehi</groupId>
                 <artifactId>schemacrawler-hsqldb</artifactId>
                 <version>${schemacrawler-hsqldb.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>schemacrawler-impala</artifactId>
-                <version>${schemacrawler-impala.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>schemacrawler-kylin</artifactId>
-                <version>${schemacrawler-kylin.version}</version>
             </dependency>
             <dependency>
                 <groupId>us.fatehi</groupId>
@@ -6026,26 +5625,6 @@
                 <groupId>org.apache.seatunnel</groupId>
                 <artifactId>seatunnel-engine-core</artifactId>
                 <version>${seatunnel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>redistpl-plus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-redistpl-plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-biz-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-biz.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-jwt-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-jwt.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>spring-security-jwt</artifactId>
-                <version>${spring-security-jwt.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.sendgrid</groupId>
@@ -6184,23 +5763,8 @@
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-dingtalk-core</artifactId>
-                <version>${shiro-dingtalk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-dingtalk-spring</artifactId>
-                <version>${shiro-dingtalk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
                 <artifactId>shiro-extension-core</artifactId>
-                <version>${shiro-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-extension-spring</artifactId>
-                <version>${shiro-extension.version}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
             <dependency>
                 <groupId>net.mingsoft</groupId>
@@ -6213,39 +5777,9 @@
                 <version>${shiro.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-j2cache</artifactId>
-                <version>${shiro-j2cache.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-jwt-core</artifactId>
-                <version>${shiro-jwt.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-jwt-spring</artifactId>
-                <version>${shiro-jwt.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.apache.shiro</groupId>
                 <artifactId>shiro-lang</artifactId>
                 <version>${shiro.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-oauth-core</artifactId>
-                <version>${shiro-oauth.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-oauth-spring</artifactId>
-                <version>${shiro-oauth.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-pf4j</artifactId>
-                <version>${shiro-pf4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.shiro</groupId>
@@ -6268,16 +5802,6 @@
                 <version>${shiro-redisson.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-saml-core</artifactId>
-                <version>${shiro-saml.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-saml-spring</artifactId>
-                <version>${shiro-saml.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.apache.shiro</groupId>
                 <artifactId>shiro-spring</artifactId>
                 <version>${shiro.version}</version>
@@ -6286,16 +5810,6 @@
                 <groupId>org.apache.shiro</groupId>
                 <artifactId>shiro-web</artifactId>
                 <version>${shiro.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-weixin-core</artifactId>
-                <version>${shiro-weixin.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-weixin-spring</artifactId>
-                <version>${shiro-weixin.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.prometheus</groupId>
@@ -6343,24 +5857,9 @@
                 <version>${snmp4j-agent.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>soapui-template</artifactId>
-                <version>${soapui-template.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>soap-utils</artifactId>
-                <version>${soap-utils.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>io.socket</groupId>
                 <artifactId>socket.io-client</artifactId>
                 <version>${socket-io.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>socketio-extension</artifactId>
-                <version>${socketio-extension.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.webjars.bower</groupId>
@@ -6384,28 +5883,13 @@
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
-                <artifactId>spring-bytebuddy</artifactId>
-                <version>${spring-bytebuddy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>spring-data-redis-extension</artifactId>
-                <version>${spring-data-redis-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
                 <artifactId>spring-extension</artifactId>
-                <version>${spring-extension.version}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.integration</groupId>
                 <artifactId>spring-integration-mqtt</artifactId>
                 <version>${spring-integration.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>spring-javassist</artifactId>
-                <version>${spring-javassist.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework</groupId>
@@ -6438,11 +5922,6 @@
                 <version>${spring-amqp.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>spring-security-extension</artifactId>
-                <version>${spring-security-extension.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-webflux</artifactId>
                 <version>${spring-framework.version}</version>
@@ -6452,7 +5931,7 @@
                 <artifactId>spring-webmvc</artifactId>
                 <version>${spring-framework.version}</version>
             </dependency>
-            <!-- Spring Framework 核心组件需显式声明版本，覆盖 micronaut-platform 传递的旧版本 -->
+            
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-aop</artifactId>
@@ -6689,11 +6168,6 @@
                 <version>${taos-jdbc.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>tencentcloud-sdk-extension</artifactId>
-                <version>${tencentcloud-sdk-extension.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.tencentcloudapi</groupId>
                 <artifactId>tencentcloud-sdk-java</artifactId>
                 <version>${tencentcloud-sdk-java.version}</version>
@@ -6758,7 +6232,7 @@
                 <artifactId>thymeleaf-spring6</artifactId>
                 <version>${thymeleaf.version}</version>
             </dependency>
-            <!-- t-io（mqtt-server sample 引用；org.tio 坐标已死，Central 仅存 org.t-io） -->
+            
             <dependency>
                 <groupId>org.t-io</groupId>
                 <artifactId>tio-core</artifactId>
@@ -6850,11 +6324,6 @@
                 <version>${undertow.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>undertow-metrics-prometheus</artifactId>
-                <version>${undertow-metrics.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>io.undertow</groupId>
                 <artifactId>undertow-servlet</artifactId>
                 <version>${undertow.version}</version>
@@ -6882,7 +6351,7 @@
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>validation-api-extension</artifactId>
-                <version>${validation-api-extension.version}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
             <dependency>
                 <groupId>io.github.jopenlibs</groupId>
@@ -6975,11 +6444,6 @@
                 <groupId>org.wildfly.openssl</groupId>
                 <artifactId>wildfly-openssl-java</artifactId>
                 <version>${wildfly-openssl.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>wkhtmltopdf-invoker</artifactId>
-                <version>${wkhtmltopdf-invoker.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.woodstox</groupId>
@@ -7082,12 +6546,6 @@
                 <version>${xxl-job.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>xxljob-extension</artifactId>
-                <version>${xxljob-extension.version}</version>
-                <type>pom</type>
-            </dependency>
-            <dependency>
                 <groupId>org.eclipse</groupId>
                 <artifactId>yasson</artifactId>
                 <version>${yasson.version}</version>
@@ -7118,13 +6576,6 @@
                 <version>${zstd-jni.version}</version>
             </dependency>
             <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>zxing-extension</artifactId>
-                <version>${zxing-extension.version}</version>
-            </dependency>
-
-            <!-- 以下基础依赖从 ddd4j-boot-dependencies 迁入（非 Spring Boot starter） -->
-            <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring</artifactId>
                 <version>${mybatis-plus.version}</version>
@@ -7135,18 +6586,7 @@
                 <version>${mybatis-plus.version}</version>
             </dependency>
 
-            <!-- 三线组件清单补齐：版本按当前 JDK 线集中管理。 -->
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>hitool-crypto</artifactId>
-                <version>${hitool.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>hitool-mail</artifactId>
-                <version>${hitool.version}</version>
-            </dependency>
-            <!-- Explicit versions formerly supplied only by imported ecosystem BOMs. -->
+            
             <dependency>
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-jackson</artifactId>
@@ -7516,25 +6956,19 @@
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>mybatis-enhance-annotation</artifactId>
-                <version>${revision}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>mybatis-enhance-core</artifactId>
-                <version>${revision}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
 
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>mybatis-enhance-extension</artifactId>
-                <version>${revision}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>mybatis-enhance-typehandler</artifactId>
-                <version>${revision}</version>
+                <version>3.0.x.20260630</version>
             </dependency>
 
             <dependency>
@@ -7546,25 +6980,25 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- For Lombok -->
+        
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- For Slf4j -->
+        
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>
-        <!-- ======== Test ======== -->
-        <!-- AssertJ（流式断言） -->
+        
+        
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- ArchUnit（核心模块独立性自检） -->
+        
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
@@ -7600,49 +7034,48 @@
     <build>
         <pluginManagement>
             <plugins>
-                <!-- https://mvnrepository.com/artifact/io.smallrye/jandex-maven-plugin -->
-                <!-- 官方文档：https://smallrye.io/smallrye-jandex/jandex-maven-plugin/ -->
-                <!-- 生成 META-INF/jandex.idx 索引（Quarkus 扩展/CDI Bean 发现依赖）。
-                     3.x 无默认 lifecycle binding，使用方需显式声明 executions（jandex goal）。 -->
+                
+                
+                
                 <plugin>
                     <groupId>io.smallrye</groupId>
                     <artifactId>jandex-maven-plugin</artifactId>
                     <version>${maven-jandex-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-antrun-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-antrun-plugin</artifactId>
                     <version>${maven-antrun-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/com.alibaba.cloud/toolkit-maven-plugin -->
+                
                 <plugin>
                     <groupId>com.alibaba.cloud</groupId>
                     <artifactId>toolkit-maven-plugin</artifactId>
                     <version>${maven-alibaba-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/appassembler-maven-plugin  -->
-                <!-- 官方文档：http://www.mojohaus.org/appassembler/appassembler-maven-plugin -->
-                <!-- 相关博客：http://blog.csdn.net/mn960mn/article/details/51554152 -->
+                
+                
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>appassembler-maven-plugin</artifactId>
                     <version>${maven-appassembler-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-assembly-plugin -->
-                <!-- 官方文档：http://maven.apache.org/plugins/maven-assembly-plugin/ -->
+                
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
                     <version>${maven-assembly-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-checkstyle-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-checkstyle-plugin</artifactId>
                     <version>${maven-checkstyle-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-compiler-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -7654,74 +7087,74 @@
                         <target>${java.version}</target>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.owasp/dependency-check-maven -->
+                
                 <plugin>
                     <groupId>org.owasp</groupId>
                     <artifactId>dependency-check-maven</artifactId>
                     <version>${maven-dependency-check-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/clirr-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>clirr-maven-plugin</artifactId>
                     <version>${maven-clirr-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/codenarc-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>codenarc-maven-plugin</artifactId>
                     <version>${maven-codenarc-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/cobertura-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>cobertura-maven-plugin</artifactId>
                     <version>${maven-cobertura-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/io.fabric8/docker-maven-plugin -->
-                <!-- http://dmp.fabric8.io -->
+                
+                
                 <plugin>
                     <groupId>io.fabric8</groupId>
                     <artifactId>docker-maven-plugin</artifactId>
                     <version>${maven-docker-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/exec-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>exec-maven-plugin</artifactId>
                     <version>${maven-exec-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/findbugs-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>findbugs-maven-plugin</artifactId>
                     <version>${maven-findbugs-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-gpg-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-gpg-plugin</artifactId>
                     <version>${maven-gpg-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/pl.project13.maven/git-commit-id-plugin -->
+                
                 <plugin>
                     <groupId>pl.project13.maven</groupId>
                     <artifactId>git-commit-id-plugin</artifactId>
                     <version>${maven-git-commit-id-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/gwt-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>gwt-maven-plugin</artifactId>
                     <version>${maven-gwt-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-jarsigner-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jarsigner-plugin</artifactId>
                     <version>${maven-jarsigner-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.jacoco/jacoco-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.jacoco</groupId>
                     <artifactId>jacoco-maven-plugin</artifactId>
@@ -7742,43 +7175,43 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/jaxb2-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>jaxb2-maven-plugin</artifactId>
                     <version>${maven-jaxb2-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/javancss-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>javancss-maven-plugin</artifactId>
                     <version>${maven-javancss-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/jdepend-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>jdepend-maven-plugin</artifactId>
                     <version>${maven-jdepend-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.eclipse.jetty/jetty-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.eclipse.jetty</groupId>
                     <artifactId>jetty-maven-plugin</artifactId>
                     <version>${maven-jetty-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.jooq/jooq-codegen-maven -->
+                
                 <plugin>
                     <groupId>org.jooq</groupId>
                     <artifactId>jooq-codegen-maven</artifactId>
                     <version>${jooq.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/license-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>license-maven-plugin</artifactId>
                     <version>${maven-license-plugin.version}</version>
                 </plugin>
-                <!-- https://central.sonatype.org/publish/publish-portal-maven/ -->
+                
                 <plugin>
                     <groupId>org.sonatype.central</groupId>
                     <artifactId>central-publishing-maven-plugin</artifactId>
@@ -7788,67 +7221,67 @@
                         <publishingServerId>central</publishingServerId>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.sonatype.plugins/nexus-m2settings-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.sonatype.plugins</groupId>
                     <artifactId>nexus-m2settings-maven-plugin</artifactId>
                     <version>${maven-nexus-m2settings-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.sonatype.plugins/nexus-staging-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.sonatype.plugins</groupId>
                     <artifactId>nexus-staging-maven-plugin</artifactId>
                     <version>${maven-nexus-staging-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-pmd-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-pmd-plugin</artifactId>
                     <version>${maven-pmd-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/properties-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>properties-maven-plugin</artifactId>
                     <version>${maven-properties-plugin.version}</version>
                 </plugin>
-                <!-- Source: https://mvnrepository.com/artifact/io.quarkus/quarkus-maven-plugin -->
+                
                 <plugin>
                     <groupId>io.quarkus</groupId>
                     <artifactId>quarkus-maven-plugin</artifactId>
                     <version>${maven-quarkus-plugin.version}</version>
                 </plugin>
-                <!-- Source: https://mvnrepository.com/artifact/io.quarkus/quarkus-extension-maven-plugin -->
+                
                 <plugin>
                     <groupId>io.quarkus</groupId>
                     <artifactId>quarkus-extension-maven-plugin</artifactId>
                     <version>${maven-quarkus-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/rpm-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>rpm-maven-plugin</artifactId>
                     <version>${maven-rpm-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-release-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-release-plugin</artifactId>
                     <version>${maven-release-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-shade-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-shade-plugin</artifactId>
                     <version>${maven-shade-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.sonarsource.scanner.maven/sonar-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.sonarsource.scanner.maven</groupId>
                     <artifactId>sonar-maven-plugin</artifactId>
                     <version>${maven-sonar-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-war-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-war-plugin</artifactId>
@@ -7862,7 +7295,7 @@
     </build>
 
     <profiles>
-        <!-- 发布到 Maven Central Portal：mvn -Prelease deploy（与阿里云私有仓库发布互不干扰） -->
+        
         <profile>
             <id>release</id>
             <build>
@@ -7875,7 +7308,7 @@
                 </plugins>
             </build>
         </profile>
-        <!-- 测试覆盖率质量门禁：mvn -Pcoverage verify 强制 LINE 覆盖率 >= 90% -->
+        
         <profile>
             <id>coverage</id>
             <build>
