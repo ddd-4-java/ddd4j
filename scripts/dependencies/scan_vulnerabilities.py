@@ -125,6 +125,13 @@ def evaluate_reports(path, line, reports, threshold, publication=False):
     return int(findings > 0)
 
 
+def reactor_revision(root):
+    """读取当前工程版本。独立消费者必须按该版本解析候选构件。"""
+    pom = ET.parse(root / 'pom.xml').getroot()
+    revision = pom.findtext('./{*}properties/{*}revision') or pom.findtext('{*}version') or ''
+    return revision.strip()
+
+
 def effective_model(root, output):
     """解析发布 BOM 的 import，保留原始声明，禁止回退到仅扫描直接依赖。"""
     model = output / 'effective-dependencies.xml'
@@ -173,15 +180,18 @@ def reactor_sbom(root, output):
     # Inside this reactor Maven 3 can interpolate the Boot parent's revision into
     # the framework BOM. Resolve Boot consumers against the installed release POMs.
     # dependency:tree fails the build if the graph cannot be collected.
+    revision = reactor_revision(root)
+    revision_args = ['-Drevision=' + revision] if revision else []
     for pom in boot_consumers:
-        subprocess.run(command + ['dependency:tree', '-f', str(pom.resolve())],
+        subprocess.run(command + ['dependency:tree', '-f', str(pom.resolve())] + revision_args,
                        cwd=root, env=env, check=True)
 
     # The published-runtime consumers are standalone Maven projects. Include their
     # resolved dependencies and provenance in the same report as the reactor.
+    # They resolve the current candidate revision, never a published SNAPSHOT.
     consumers = root / 'ddd4j-runtime/ddd4j-runtime-testkit/src/test/resources/convergence-consumers'
     for pom in sorted(consumers.glob('*/new/pom.xml')):
-        subprocess.run(command + ['-f', str(pom.resolve())], cwd=root, env=env, check=True)
+        subprocess.run(command + ['-f', str(pom.resolve())] + revision_args, cwd=root, env=env, check=True)
 
     missing = [str(module.relative_to(root)) for module in modules
                if not (module / 'target/weekly-deps.json').is_file()]
@@ -289,8 +299,7 @@ def main():
     parser.add_argument('--publication', action='store_true', help='Apply the shared Verify and Maven publication policy')
     args = parser.parse_args()
     try:
-        pom = ET.parse(args.root / 'pom.xml').getroot()
-        revision = pom.findtext('./{*}properties/{*}revision') or pom.findtext('{*}version') or ''
+        revision = reactor_revision(args.root)
         line, threshold = release_policy(args.line, args.threshold, revision)
         return scan(args.root.resolve(), args.output.resolve(), line, threshold, args.publication)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:

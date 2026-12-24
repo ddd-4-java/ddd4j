@@ -139,7 +139,7 @@ class ReleaseGateTest(unittest.TestCase):
             self.assertIn('run: ./scripts/scan-cve.sh', workflow)
             commands = [line.strip() for line in workflow.splitlines()
                         if line.strip().startswith('run: ./scripts/scan-cve.sh')]
-            reviewed = compatibility and name in ('verify', 'deploy')
+            reviewed = compatibility and name in ('verify', 'release-candidate', 'deploy')
             self.assertEqual(['run: ./scripts/scan-cve.sh' + (' --publication' if reviewed else '')], commands)
             if name == 'deploy':
                 self.assertLess(workflow.index('run: ./scripts/scan-cve.sh'), workflow.index('- name: Deploy to Aliyun\n'))
