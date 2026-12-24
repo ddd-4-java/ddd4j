@@ -1,13 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-samples</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -34,31 +32,31 @@
         <dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-runtime-guice</artifactId><version>${revision}</version></dependency>
         <dependency><groupId>io.ddd4j</groupId><artifactId>ddd4j-sample-bootstrap</artifactId><version>${revision}</version></dependency>
 
-        <!-- ddd4j 核心：AggregateRoot / Repository / DomainEvent / Page / Query / R / RepositoryRegistry -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j 注解层：构造型注解 + API 注解（提供 BaseAnnotation 的元注解支持） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-annotation</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j 工具库：StrKit / CollKit -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-kit</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j 缓存层：CacheKit（CQRS 读侧缓存增强） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-cache</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- Javalin 是无 DI 框架，sample 不需要 ddd4j-runtime-*（那是 Spring/Quarkus/Guice 的反射注入） -->
+        
         <dependency>
             <groupId>io.javalin</groupId>
             <artifactId>javalin</artifactId>
@@ -121,7 +119,7 @@
             <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-io</artifactId>
         </dependency>
-        <!-- Jackson：Javalin 默认 JSON 序列化（事件 / 命令 / 读模型的序列化与反序列化；J3 中 jsr310 已内置于 databind） -->
+        
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -130,9 +128,9 @@
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
         </dependency>
-        <!-- Lombok：减少 POJO 模板代码（事件 / 命令 / 读模型 / 值对象） -->
+        
 
-        <!-- 测试依赖 -->
+        
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
@@ -148,7 +146,7 @@
 
     <build>
         <plugins>
-            <!-- 提供 mvn exec:java 直接启动示例 -->
+            
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>

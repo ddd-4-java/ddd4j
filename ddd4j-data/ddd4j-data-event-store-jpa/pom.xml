@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-data</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -24,7 +22,7 @@
             <artifactId>ddd4j-data-jpa</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 只在 PostgreSQL 集成测试中验证与真实 JPA Outbox 共用业务事务。 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mq-store-jpa</artifactId>
@@ -56,13 +54,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- JPA 2.2 API（javax 命名空间，运行时由容器或 Hibernate 5.x 提供） -->
+        
         <dependency>
             <groupId>javax.persistence</groupId>
             <artifactId>javax.persistence-api</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- 测试：Hibernate 5.6（最后的 javax.persistence 线，JDK8 兼容）+ H2 -->
+        
         <dependency>
             <groupId>org.hibernate</groupId>
             <artifactId>hibernate-core</artifactId>
@@ -76,7 +74,7 @@
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <!-- 覆盖全局 h2.version=2.4.240（Java 11 字节码）：2.2.224 为最后的 Java 8 版本 -->
+            
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -84,7 +82,7 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- PostgreSQL 容器轨：TC 2.0.5 JDK8 兼容（字节码 0x34=52） -->
+        
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
@@ -95,7 +93,7 @@
             <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- MySQL 容器轨：官方 testcontainers MySQL 模块 + Connector/J（JDK8 兼容） -->
+        
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-mysql</artifactId>
@@ -109,7 +107,7 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <!-- 未在 ddd4j-dependencies 中管理，显式钉版本 -->
+            
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -139,7 +137,7 @@
             </resource>
         </resources>
         <plugins>
-            <!-- 覆盖 parent 的 surefire skip=true，本模块运行契约测试 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

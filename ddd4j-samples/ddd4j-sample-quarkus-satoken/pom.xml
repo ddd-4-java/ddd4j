@@ -1,13 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-samples</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -79,7 +77,7 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- Quarkus 1 的构建插件按此坐标加载 javax.persistence，3.x 已切换包名。 -->
+        
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -105,7 +103,7 @@
             <artifactId>ddd4j-sample-bootstrap</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j core：核心 DDD/CQRS 抽象（API、Page、Repository、AggregateRoot 等） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
@@ -117,28 +115,28 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- ddd4j kit：通用工具包（StrKit 等） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-kit</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- ddd4j auth sa-token 适配（纯 Java） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-auth-satoken</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j Quarkus 运行时绑定：CDI 启动期自动注入核心 SPI -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-quarkus</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- ================= Quarkus 扩展 ================= -->
-        <!-- Quarkus 1 classic RESTEasy. -->
+        
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-resteasy-jackson</artifactId>
@@ -147,7 +145,7 @@
             <groupId>javax.annotation</groupId>
             <artifactId>javax.annotation-api</artifactId>
         </dependency>
-        <!-- CDI / Arc -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>
@@ -158,9 +156,9 @@
             <artifactId>quarkus-quartz</artifactId>
         </dependency>
 
-        <!-- ================= Lombok ================= -->
+        
 
-        <!-- ================= 测试依赖 ================= -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit5</artifactId>
@@ -186,7 +184,7 @@
 
     <build>
         <plugins>
-            <!-- Quarkus 构建插件：dev / build / generate-code 入口 -->
+            
             <plugin>
                 <groupId>io.quarkus</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
@@ -200,7 +198,7 @@
                 </executions>
             </plugin>
 
-            <!-- 单元测试 -->
+            
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
@@ -212,7 +210,7 @@
                 </configuration>
             </plugin>
 
-            <!-- 集成测试（Quarkus @QuarkusTest 走 failsafe） -->
+            
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>

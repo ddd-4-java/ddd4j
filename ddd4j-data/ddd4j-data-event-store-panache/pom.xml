@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-data</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -33,7 +31,7 @@
                 <artifactId>microprofile-config-api</artifactId>
                 <version>1.4</version>
             </dependency>
-            <!-- Vert.x 3 与 Quarkus 运行时对齐。先导入，避免 Quarkus 1 的测试依赖回退到 3.9.6。 -->
+            
             <dependency>
                 <groupId>io.vertx</groupId>
                 <artifactId>vertx-dependencies</artifactId>
@@ -41,7 +39,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- JDK 8 线由 Quarkus 1.13.7.Final BOM 管理平台依赖，Config 固定为兼容的 1.4。 -->
+            
             <dependency>
                 <groupId>io.quarkus</groupId>
                 <artifactId>quarkus-bom</artifactId>
@@ -58,7 +56,7 @@
             <artifactId>ddd4j-data-panache</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 五种实现共用同一物理事件表的往返测试。 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-event-store-mybatisplus</artifactId>
@@ -87,7 +85,7 @@
             <artifactId>quarkus-quartz</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- For DDD4j -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
@@ -99,7 +97,7 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- Panache 版本由本模块的 Quarkus 1 BOM 管理，不继承 JPA 模块的版本钉。 -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-orm-panache</artifactId>
@@ -119,7 +117,7 @@
             <artifactId>javax.annotation-api</artifactId>
         </dependency>
 
-        <!-- ======== Test ======== -->
+        
         <dependency>
             <groupId>javax.inject</groupId>
             <artifactId>javax.inject</artifactId>
@@ -131,26 +129,25 @@
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Quarkus 1 的 @QuarkusTest 集成。 -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit5</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Quarkus H2 JDBC 驱动（@QuarkusTest 内存库 IT 用，BOM 管理，Docker 无关） -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jdbc-h2</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Jackson JSR-310（DomainEvent 的 ZonedDateTime 时间戳真实 Jackson 往返，
-             mapper 经 findAndAddModules 发现 JavaTimeModule；版本由 BOM 链管理） -->
+        
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- JUnit Jupiter / AssertJ（retry 单元测试与非 Quarkus 契约测试栈；版本由 BOM 链管理） -->
+        
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -161,7 +158,7 @@
             <artifactId>assertj-core</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- JDK 8 使用 Testcontainers 1.21.4 的旧坐标；Docker 缺席时跳过容器轨。 -->
+        
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>postgresql</artifactId>
@@ -174,7 +171,7 @@
             <version>${testcontainers-jdk8.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- PostgreSQL JDBC 驱动（Testcontainers 容器连接用） -->
+        
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
@@ -189,8 +186,7 @@
 
     <build>
         <plugins>
-            <!-- surefire 默认不含 *IT.java；本模块的 @QuarkusTest 集成测试（H2 内存库）
-                 随 test 阶段执行，需在父配置（**/*Test.java 之外）追加 IT 模式。 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

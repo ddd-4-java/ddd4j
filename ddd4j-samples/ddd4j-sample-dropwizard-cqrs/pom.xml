@@ -1,18 +1,16 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-samples</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>ddd4j-sample-dropwizard-cqrs</artifactId>
     <name>${project.groupId}:${project.artifactId}</name>
-    <description>Dropwizard CQRS integration sample: write-side (Command -> Aggregate -> EventStore) + read-side
-        (EventStore -> Projection -> Query).
+    <description>Dropwizard CQRS integration sample: write-side (Command -&gt; Aggregate -&gt; EventStore) + read-side
+        (EventStore -&gt; Projection -&gt; Query).
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
@@ -22,7 +20,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- 1.0.x uses the Java 8 compatible Dropwizard 2 line. -->
+            
             <dependency>
                 <groupId>io.dropwizard</groupId>
                 <artifactId>dropwizard-bom</artifactId>
@@ -54,7 +52,7 @@
             <artifactId>ddd4j-runtime-dropwizard</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ======== 领域 + 核心 ======== -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-sample-domain</artifactId>
@@ -66,7 +64,7 @@
             <version>${revision}</version>
         </dependency>
 
-        <!-- ======== Dropwizard 运行时 ======== -->
+        
         <dependency>
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-core</artifactId>

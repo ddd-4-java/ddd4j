@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-samples</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>ddd4j-sample-helidon-shiro</artifactId>
@@ -19,7 +17,7 @@
         <helidon.version>${helidon-bom.version}</helidon.version>
         <helidon.cdi.version>2.0.2</helidon.cdi.version>
         <helidon.annotation.version>1.3.5</helidon.annotation.version>
-        <!-- Helidon 1.4 使用 javax.ws.rs，Jersey 保持在 2.x。 -->
+        
         <helidon.jersey.version>2.48</helidon.jersey.version>
     </properties>
 
@@ -99,13 +97,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- 使用与 Helidon 1.4 兼容的 CDI 2.0，避免其他框架的 BOM 改写版本。 -->
+        
         <dependency>
             <groupId>jakarta.enterprise</groupId>
             <artifactId>jakarta.enterprise.cdi-api</artifactId>
             <version>${helidon.cdi.version}</version>
         </dependency>
-        <!-- 下列 Jakarta EE 8 坐标仍提供 javax 包，与 Helidon 1.4 的扩展保持一致。 -->
+        
         <dependency>
             <groupId>jakarta.inject</groupId>
             <artifactId>jakarta.inject-api</artifactId>
@@ -158,7 +156,7 @@
             <artifactId>slf4j-simple</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- 排除平台传递版本后，显式选择中央定义的兼容依赖；不增加新的运行时组件。 -->
+        
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-buffer</artifactId>

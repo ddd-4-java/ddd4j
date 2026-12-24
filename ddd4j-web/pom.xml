@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-dependencies</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../ddd4j-dependencies/pom.xml</relativePath>
     </parent>
 
@@ -18,12 +16,7 @@
     </description>
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
-    <!--
-        ddd4j-web 子模块：
-        2026-09-04 把根目录的 ddd4j-web-{javalin,vertx,micronaut,dropwizard,testkit}
-        真实代码模块迁入 ddd4j-web/ 聚合根（parent 改 ddd4j-web），与 2.0.x/3.0.x 拓扑对齐。
-        Quarkus / Helidon 桥接使用各自在 JDK 8 可运行的版本。
-    -->
+    
     <modules>
         <module>ddd4j-web-core</module>
         <module>ddd4j-web-javalin</module>

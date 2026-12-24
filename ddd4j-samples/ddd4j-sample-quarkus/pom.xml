@@ -1,13 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-samples</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -23,7 +21,7 @@
         <netty.version>4.1.139.Final</netty.version>
         <vertx.version>3.9.16</vertx.version>
         <quarkus.bootstrap.workspace-discovery>false</quarkus.bootstrap.workspace-discovery>
-        <!-- Quarkus 测试增强会同时加载 Hibernate ORM、Panache 和宿主类。 -->
+        
         <surefire.maxMetaspace>512M</surefire.maxMetaspace>
     </properties>
 
@@ -81,7 +79,7 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- Quarkus 1 的构建插件按此坐标加载 javax.persistence，3.x 已切换包名。 -->
+        
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -121,8 +119,8 @@
             <artifactId>ddd4j-sample-app</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ================= ddd4j 核心依赖 ================= -->
-        <!-- 纯 Java 业务契约：BaseContext、Contexts、SPI 接口、聚合根基类 -->
+        
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
@@ -135,14 +133,14 @@
             </exclusions>
         </dependency>
 
-        <!-- DDD 构造型注解（@DomainService / @DomainRepository 等） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-annotation</artifactId>
             <version>${revision}</version>
         </dependency>
 
-        <!-- 工具包：StrKit、CollectionKit 等 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-kit</artifactId>
@@ -154,7 +152,7 @@
             <version>${revision}</version>
         </dependency>
 
-        <!-- Quarkus 运行时绑定：CDI 启动期自动注入 4 个核心 SPI 到 BaseContext -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-quarkus</artifactId>
@@ -167,7 +165,7 @@
             </exclusions>
         </dependency>
 
-        <!-- Quarkus Web 适配：TenantAwareResource、DefaultExceptionHandler、JAX-RS 异常映射 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-quarkus</artifactId>
@@ -180,28 +178,28 @@
             </exclusions>
         </dependency>
 
-        <!-- ================= Quarkus 扩展 ================= -->
-        <!-- Quarkus 1 uses classic RESTEasy. -->
+        
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-resteasy-jackson</artifactId>
         </dependency>
 
-        <!-- CDI / Arc（Quarkus 默认包含，显式声明更清晰） -->
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>
         </dependency>
 
-        <!-- ================= 测试依赖 ================= -->
-        <!-- Quarkus 集成测试支持 -->
+        
+        
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit5</artifactId>
             <scope>test</scope>
         </dependency>
 
-        <!-- REST 客户端（@QuarkusTest 中调用本地端点） -->
+        
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
@@ -227,7 +225,7 @@
 
     <build>
         <plugins>
-            <!-- Quarkus 构建插件：dev / build / generate-code 入口 -->
+            
             <plugin>
                 <groupId>io.quarkus</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
@@ -241,7 +239,7 @@
                 </executions>
             </plugin>
 
-            <!-- 单元测试 -->
+            
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
@@ -253,7 +251,7 @@
                 </configuration>
             </plugin>
 
-            <!-- 集成测试（Quarkus @QuarkusTest 走 failsafe） -->
+            
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>

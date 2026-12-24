@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-mq</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -37,12 +35,12 @@
             <artifactId>mockito-core</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Pulsar 原生客户端（版本由 ddd4j-dependencies 集中管理）。 -->
+        
         <dependency>
             <groupId>org.apache.pulsar</groupId>
             <artifactId>pulsar-client</artifactId>
             <exclusions>
-                <!-- 使用基础层已提供的 jdk18on 安全版本，避免旧 PKIX 实现重复进入运行时。 -->
+                
                 <exclusion>
                     <groupId>org.bouncycastle</groupId>
                     <artifactId>bcpkix-jdk15on</artifactId>
@@ -59,7 +57,7 @@
                     <groupId>org.bouncycastle</groupId>
                     <artifactId>bcutil-jdk15on</artifactId>
                 </exclusion>
-                <!-- 旧 Pulsar 引入的 JCIP 注解无可靠许可证元数据，运行时不需要该注解包。 -->
+                
                 <exclusion>
                     <groupId>net.jcip</groupId>
                     <artifactId>jcip-annotations</artifactId>

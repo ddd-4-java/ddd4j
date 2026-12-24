@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-data</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
     </parent>
     <artifactId>ddd4j-data-mq-store-mybatis</artifactId>
     <name>${project.groupId}:${project.artifactId}</name>
@@ -74,7 +72,7 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- 与 JPA 共用一份建表定义。手动选用此路径，组合使用时 Flyway 仍只发现原迁移。 -->
+            
             <resource>
                 <directory>../schema/mq-store/mysql</directory>
                 <targetPath>META-INF/ddd4j/mq-store/mysql</targetPath>

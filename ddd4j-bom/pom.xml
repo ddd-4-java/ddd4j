@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j</artifactId>
-        <version>${revision}</version>
+        <version>1.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -16,7 +14,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Ddd4j Core -->
+            
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-annotation</artifactId>
@@ -73,7 +71,7 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Ddd4j Auth Extensions -->
+            
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-auth-license</artifactId>
@@ -100,9 +98,9 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Ddd4j Data Extensions -->
+            
 
-            <!-- Ddd4j General Extensions -->
+            
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-extension-excel</artifactId>
@@ -139,7 +137,7 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Ddd4j MQ Extensions -->
+            
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-mq-activemq</artifactId>
@@ -216,7 +214,7 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Ddd4j Runtime Bindings -->
+            
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-runtime-dropwizard</artifactId>
@@ -258,7 +256,7 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Ddd4j Web Extensions -->
+            
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-web-core</artifactId>
@@ -310,7 +308,7 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- 商品交易共享示例组件（可发布） -->
+            
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-sample-adapter-http</artifactId>
