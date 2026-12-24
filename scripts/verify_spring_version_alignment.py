@@ -102,7 +102,10 @@ def audit_models(models, expected_projects, line):
     index = int(line[0]) - 1
     for name, project in models.items():
         props = properties(project)
-        expected_revision = line + ".20260630-SNAPSHOT"
+        root_model = models.get("ddd4j", {})
+        expected_revision = root_model.findtext("version", "")
+        if not expected_revision or "${" in expected_revision:
+            expected_revision = line + ".20260630-SNAPSHOT"
         if project.findtext("version") != expected_revision or props.get("revision") != expected_revision:
             fail("revision", name, [project.findtext("version"), props.get("revision")], expected_revision)
         if java_major(props.get("java.version")) != policy["jdk"]:
