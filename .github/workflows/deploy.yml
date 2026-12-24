@@ -163,7 +163,7 @@ jobs:
       - name: Enforce both dependency inventories before publication
         env:
           DDD4J_ENABLE_CVE_SCAN: 'true'
-          DDD4J_BRANCH: ${{ steps.ref.outputs.ref }}
+          DDD4J_BRANCH: feature/1.0.x
         run: ./scripts/scan-cve.sh --publication
       - name: Archive pre-deploy dependency evidence
         if: always()

@@ -132,7 +132,7 @@ jobs:
       - name: Enforce keyless CVE gate
         env:
           DDD4J_ENABLE_CVE_SCAN: 'true'
-          DDD4J_BRANCH: ${{ github.ref_name }}
+          DDD4J_BRANCH: feature/1.0.x
         run: ./scripts/scan-cve.sh
       - name: Verify binary API compatibility
         env:

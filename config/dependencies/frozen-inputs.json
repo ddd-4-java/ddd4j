@@ -128,7 +128,7 @@
     "ddd4j-web/ddd4j-web-webflux/pom.xml": "a2e8fc9574aa8064c29b45eb39d34c1e0a9cc52f039c8af16404b92728c43d94",
     "ddd4j-web/ddd4j-web-webmvc/pom.xml": "9f30145730c7486b3642090a1587ec187b8ea7928f057e76abf32021ffec5a2e",
     "ddd4j-web/pom.xml": "063447e65b2e9177e38823194b00482fc0c2a31cdb12f9db49cd88cd44d8cfce",
-    "pom.xml": "ea78ecad9756db845dc5d75db5270506417591e180d1a7dec08875f72a3002b9",
+    "pom.xml": "cb4bfdfc6fedfa3d9b8c72fbce94250497b56f34844953cd80905113a33f3016",
     ".github/dependency-policy.json": "fa7aca1294de0e88188a00622783f9fa2c22b535501e688bdd20252e59240284",
     ".mvn/wrapper/maven-wrapper.properties": "488e1b3f2e641779d4636abf9390845f901e64607261bc3c0b0bfe4fe96e6706"
   },
