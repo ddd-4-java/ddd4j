@@ -24,7 +24,7 @@ class PerformanceReportTest(unittest.TestCase):
             "baseline": {"version": "2.0.0", "commit": "e" * 40},
             "environment": {
                 "runnerId": "test-runner",
-                "javaVersion": "17.0.20",
+                "javaVersion": "21.0.5",
                 "warmupIterations": 10,
                 "measurementIterations": 20,
             },
@@ -67,10 +67,10 @@ class PerformanceReportTest(unittest.TestCase):
                 self.assertIn("[FAIL] Performance evidence", result.stderr)
                 self.assertFalse(output.exists())
 
-    def test_java_17_forms_and_minimum_iterations_are_archived(self):
+    def test_java_21_forms_and_minimum_iterations_are_archived(self):
         environment = self.report["environment"]
         environment.update(warmupIterations=0, measurementIterations=1)
-        for version in ("17", "17.0.20", "17.0.20.1+9-LTS", "17.0.20-ea+9", "17-ea", "17+-LTS"):
+        for version in ("21", "21.0.5", "21.0.5.1+9-LTS", "21.0.5-ea+9", "21-ea", "21+-LTS"):
             with self.subTest(version=version):
                 environment["javaVersion"] = version
                 self.assert_report(accepted=True)
@@ -86,8 +86,8 @@ class PerformanceReportTest(unittest.TestCase):
                 self.assert_report(accepted=False)
 
     def test_rejects_other_jdks_and_malformed_java_versions(self):
-        for version in (None, 17, "1.8.0_432", "21.0.7", "170", "17test", "17.", "17.0", "17.00.7",
-                        "17.0.20+", "17.0.20+01", "17.0.20\n"):
+        for version in (None, 21, "1.8.0_432", "17.0.20", "210", "21test", "21.", "21.0", "21.00.7",
+                        "21.0.5+", "21.0.5+01", "21.0.5\n"):
             with self.subTest(version=version):
                 self.report["environment"]["javaVersion"] = version
                 self.assert_report(accepted=False)

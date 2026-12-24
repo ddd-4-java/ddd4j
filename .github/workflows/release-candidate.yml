@@ -129,6 +129,8 @@ jobs:
           ./mvnw -B -ntp
           -pl ddd4j-cache,ddd4j-data/ddd4j-data-mybatisplus,ddd4j-mq/ddd4j-mq-kafka,ddd4j-samples/ddd4j-sample-bootstrap,ddd4j-data/ddd4j-data-event-store-jpa,ddd4j-data/ddd4j-data-event-store-mybatis,ddd4j-data/ddd4j-data-event-store-mybatisplus,ddd4j-data/ddd4j-data-event-store-panache,ddd4j-data/ddd4j-data-event-store-r2dbc,ddd4j-data/ddd4j-data-mq-store-jpa,ddd4j-data/ddd4j-data-mq-store-mybatis,ddd4j-data/ddd4j-data-mq-store-mybatisplus,ddd4j-data/ddd4j-data-mq-store-panache,ddd4j-data/ddd4j-data-mq-store-r2dbc,ddd4j-mq/ddd4j-mq-redis-stream
           -am test
+      - name: Install candidate artifacts for the dependency inventory
+        run: ./mvnw -U -Dmaven.resolver.transport=wagon -Denforcer.skip=true -B -DskipTests install
       - name: Enforce keyless CVE gate
         env:
           DDD4J_ENABLE_CVE_SCAN: 'true'
