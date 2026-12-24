@@ -314,7 +314,6 @@
         <jgit.version>7.1.0.202411261347-r</jgit.version>
         <jgoodies.version>2.7.0</jgoodies.version>
         <jgroups.version>5.5.6.Final</jgroups.version>
-        <jjwt.version>0.13.0</jjwt.version>
         <jlayer.version>1.0.1</jlayer.version>
         <jmustache.version>1.16</jmustache.version>
         <jnats-compat.version>2.26.4</jnats-compat.version>
@@ -341,7 +340,7 @@
         <junrar.version>8.1.2</junrar.version>
         <just-auth.version>1.16.7</just-auth.version>
         <jxl.version>2.6.12</jxl.version>
-        <kafka.version>4.3.1</kafka.version>
+        <kafka.version>4.3.2</kafka.version>
         <kaptcha.version>0.0.9</kaptcha.version>
         <keycloak.version>26.0.11</keycloak.version>
         <kingbase8.version>8.6.0</kingbase8.version>
@@ -489,7 +488,7 @@
         <rabbit-amqp-client.version>5.37.0</rabbit-amqp-client.version>
         <rabbit-stream-client.version>0.24.0</rabbit-stream-client.version>
         <reactive-streams.version>1.0.4</reactive-streams.version>
-        <reactor-bom.version>2025.0.6</reactor-bom.version>
+        <reactor-bom.version>2025.0.7</reactor-bom.version>
         <redisson.version>3.52.0</redisson.version>
         <reflections.version>0.10.2</reflections.version>
         <resilience4j.version>2.4.0</resilience4j.version>
@@ -572,7 +571,7 @@
         <spring-pulsar.version>2.0.7</spring-pulsar.version>
         <spring-restdocs.version>3.0.3</spring-restdocs.version>
         <spring-retry.version>2.0.11</spring-retry.version>
-        <spring-security.version>7.1.0</spring-security.version>
+        <spring-security.version>7.1.3</spring-security.version>
         <spring-session.version>3.4.3</spring-session.version>
         <spring-ws.version>4.0.13</spring-ws.version>
         <springdoc.version>2.7.0</springdoc.version>
@@ -613,7 +612,7 @@
         <truelicense.version>4.1.4</truelicense.version>
         <twilio.version>10.8.0</twilio.version>
         <unboundid-ldapsdk.version>6.0.11</unboundid-ldapsdk.version>
-        <undertow.version>2.3.25.Final</undertow.version>
+        <undertow.version>2.3.27.Final</undertow.version>
         <unirest-java.version>4.10.0</unirest-java.version>
         <UserAgentUtils.version>1.21</UserAgentUtils.version>
         <vault-java-driver.version>6.2.2</vault-java-driver.version>
@@ -3609,26 +3608,6 @@
                 <groupId>cn.jpush.api</groupId>
                 <artifactId>jiguang-common</artifactId>
                 <version>${jpush-jiguang-common.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.jsonwebtoken</groupId>
-                <artifactId>jjwt-api</artifactId>
-                <version>${jjwt.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.jsonwebtoken</groupId>
-                <artifactId>jjwt-impl</artifactId>
-                <version>${jjwt.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.jsonwebtoken</groupId>
-                <artifactId>jjwt-jackson</artifactId>
-                <version>${jjwt.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.jsonwebtoken</groupId>
-                <artifactId>jjwt-orgjson</artifactId>
-                <version>${jjwt.version}</version>
             </dependency>
             <dependency>
                 <groupId>javazoom</groupId>
