@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-dependencies</artifactId>
-        <version>${revision}</version>
+        <version>2.0.x.20260630</version>
         <relativePath>../ddd4j-dependencies/pom.xml</relativePath>
     </parent>
 
@@ -19,27 +17,27 @@
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <modules>
-        <!-- 7 个三方对齐模块（与 1.0.x/3.0.x 一致） -->
+        
         <module>ddd4j-extension-excel</module>
         <module>ddd4j-extension-license</module>
         <module>ddd4j-extension-otel</module>
         <module>ddd4j-extension-qrcode</module>
         <module>ddd4j-extension-qlexpress</module>
         <module>ddd4j-extension-monitor</module>
-        <!-- 2026-09-04 从 1.0.x 同步：PF4J 插件 SPI 框架，三方保留 -->
+        
         <module>ddd4j-extension-pf4j</module>
     </modules>
 
     <dependencies>
 
-        <!-- For Lombok -->
-        <!-- For Slf4j Api -->
-        <!-- For Servlet Api -->
+        
+        
+        
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
         </dependency>
-        <!-- For Validation Api -->
+        
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -53,7 +51,7 @@
     <build>
         <pluginManagement>
             <plugins>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-assembly-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
@@ -145,12 +143,12 @@
                         <charset>${project.build.sourceEncoding}</charset>
                         <encoding>${project.build.sourceEncoding}</encoding>
                         <docencoding>${project.build.sourceEncoding}</docencoding>
-                        <!-- Javadoc 零告警门禁：告警或错误一律中断构建，禁止任何形式的放宽档。 -->
+                        
                         <failOnWarnings>true</failOnWarnings>
                         <failOnError>true</failOnError>
-                        <!-- 全量 doclint（accessibility/html/missing/reference/syntax）。 -->
+                        
                         <doclint>all</doclint>
-                        <!-- 告警/错误上限抬到 999，避免计数达到默认上限后被截断造成假绿。 -->
+                        
                         <additionalOptions>
                             <additionalOption>-Xmaxwarns</additionalOption>
                             <additionalOption>999</additionalOption>

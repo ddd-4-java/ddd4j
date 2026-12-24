@@ -1,13 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-runtime</artifactId>
-        <version>${revision}</version>
+        <version>2.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -62,16 +60,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!--
-            Helidon MP 3 的 Jersey/Weld 集成仍依赖 CDI 3 的 @New 类型。
-            显式作为运行时适配器的传递依赖，隔离根目录中 Quarkus 的 CDI 4 管理。
-        -->
+        
         <dependency>
             <groupId>jakarta.enterprise</groupId>
             <artifactId>jakarta.enterprise.cdi-api</artifactId>
             <version>${helidon-jakarta-cdi.version}</version>
         </dependency>
-        <!-- 显式选择 Helidon 3 的 Jakarta API，由当前运行时或应用的依赖树解析。 -->
+        
         <dependency>
             <groupId>jakarta.annotation</groupId>
             <artifactId>jakarta.annotation-api</artifactId>
@@ -102,7 +97,7 @@
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
-        <!-- 排除平台传递版本后，显式选择中央定义的兼容依赖；不增加新的运行时组件。 -->
+        
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-buffer</artifactId>
@@ -362,7 +357,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- Helidon 启动时缓存 MicroProfile 配置，隔离不同投影配置的测试类。 -->
+                    
                     <reuseForks>false</reuseForks>
                     <includes combine.children="append">
                         <include>**/Test*.java</include>

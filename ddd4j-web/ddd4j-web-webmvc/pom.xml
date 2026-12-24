@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-web</artifactId>
-        <version>${revision}</version>
+        <version>2.0.x.20260630</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -16,12 +14,12 @@
     <url>https://github.com/ddd-4-java/${project.artifactId}</url>
 
     <dependencies>
-        <!-- BaseWebConfig 直接使用 PostConstruct，不通过可选 JPA 依赖获得注解 API。 -->
+        
         <dependency>
             <groupId>jakarta.annotation</groupId>
             <artifactId>jakarta.annotation-api</artifactId>
         </dependency>
-        <!-- R06: 真实 Servlet 容器验证 MVC/WebFlux 的运行时装配；不进入生产依赖。 -->
+        
         <dependency>
             <groupId>org.apache.tomcat.embed</groupId>
             <artifactId>tomcat-embed-core</artifactId>
@@ -32,14 +30,14 @@
             <artifactId>ddd4j-web-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 日志 HTTP 采集桥接：消费者未选择日志时不强制携带日志模块。 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-logs</artifactId>
             <version>${revision}</version>
             <optional>true</optional>
         </dependency>
-        <!-- Spring 桥接层 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-spring</artifactId>
@@ -50,17 +48,17 @@
             <artifactId>ddd4j-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- WebJars versionless path resolution for Spring 6/7. -->
+        
         <dependency>
             <groupId>org.webjars</groupId>
             <artifactId>webjars-locator-lite</artifactId>
         </dependency>
-        <!-- Spring WebMVC -->
+        
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-webmvc</artifactId>
         </dependency>
-        <!-- Spring Context -->
+        
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-context</artifactId>
@@ -73,19 +71,19 @@
             <groupId>com.github.dozermapper</groupId>
             <artifactId>dozer-core</artifactId>
         </dependency>
-        <!-- Spring WebSocket（可选） -->
+        
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-websocket</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- Feign（可选） -->
+        
         <dependency>
             <groupId>io.github.openfeign</groupId>
             <artifactId>feign-core</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- Jackson 2 -->
+        
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -107,7 +105,7 @@
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
         </dependency>
-        <!-- Easy4J HiTool Core：ByteUnitFormat 字节单位格式化（与 1.0.x 对齐） -->
+        
         <dependency>
             <groupId>io.github.easy4j</groupId>
             <artifactId>hitool-core</artifactId>
@@ -121,19 +119,18 @@
             <artifactId>swagger-annotations-jakarta</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- Guava (used by GlobalExceptionHandler, LocalResourceProperteis) -->
+        
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
         </dependency>
-        <!-- PF4J Spring HTTP 扩展点（ServletRequestExtensionPoint /
-             ServletResponseExtensionPoint 强依赖 spring-web，置于本模块） -->
+        
         <dependency>
             <groupId>org.pf4j</groupId>
             <artifactId>pf4j</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- 日志桥接回归需要实际支持 MDC/访问日志的测试 provider。 -->
+        
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-slf4j2-impl</artifactId>
@@ -155,7 +152,7 @@
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
-        <!-- OTel 集成（运行时可选，编译时必需） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-extension-otel</artifactId>
