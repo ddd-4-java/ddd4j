@@ -59,7 +59,7 @@ jobs:
       - name: Validate inputs
         run: |
           BRANCH="${{ inputs.branch }}"
-          if [[ ! "$BRANCH" =~ ^feature/(1\.0\.x|2\.0\.x|3\.0\.x)$ ]] && [[ ! "$BRANCH" =~ ^(1\.0\.x|2\.0\.x|3\.0\.x)$ ]]; then
+          if [[ ! "$BRANCH" =~ ^feature/(1\.0\.x|2\.0\.x|3\.0\.x)$ ]] && [[ ! "$BRANCH" =~ ^(1\.0\.x|2\.0\.x|3\.0\.x)$ ]] && [[ ! "$BRANCH" =~ ^release/[A-Za-z0-9._/-]+$ ]]; then
             echo "ERROR: branch must be one of 1.0.x / 2.0.x / 3.0.x (or feature/<branch>)" >&2
             exit 1
           fi
@@ -71,7 +71,7 @@ jobs:
         id: ref
         run: |
           BRANCH="${{ inputs.branch }}"
-          if [[ "$BRANCH" =~ ^feature/ ]]; then
+          if [[ "$BRANCH" =~ ^feature/ || "$BRANCH" =~ ^release/ ]]; then
             echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
           else
             echo "ref=feature/$BRANCH" >> "$GITHUB_OUTPUT"
