@@ -6739,7 +6739,7 @@
             <dependency>
                 <groupId>io.projectreactor</groupId>
                 <artifactId>reactor-core</artifactId>
-                <version>3.8.6</version>
+                <version>3.8.7</version>
             </dependency>
             <dependency>
                 <groupId>io.projectreactor</groupId>
@@ -6874,12 +6874,12 @@
             <dependency>
                 <groupId>org.springframework.security</groupId>
                 <artifactId>spring-security-core</artifactId>
-                <version>7.1.0</version>
+                <version>7.1.3</version>
             </dependency>
             <dependency>
                 <groupId>org.springframework.security</groupId>
                 <artifactId>spring-security-web</artifactId>
-                <version>7.1.0</version>
+                <version>7.1.3</version>
             </dependency>
             <dependency>
                 <groupId>org.testcontainers</groupId>
