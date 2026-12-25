@@ -11,6 +11,9 @@
     <packaging>war</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
     <description>Spring MVC 命令总线与订单投影。</description>
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>

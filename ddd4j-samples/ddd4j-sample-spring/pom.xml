@@ -11,6 +11,9 @@
     <packaging>war</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
     <description>无鉴权 Spring MVC 订单样例。</description>
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
