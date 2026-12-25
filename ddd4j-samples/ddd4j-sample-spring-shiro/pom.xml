@@ -10,6 +10,9 @@
     <packaging>war</packaging>
     <name>${project.groupId}:${project.artifactId}</name>
     <description>Spring MVC 与 Shiro 鉴权。</description>
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>

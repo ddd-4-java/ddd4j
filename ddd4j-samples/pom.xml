@@ -15,7 +15,8 @@
 
     <properties>
         
-        <maven.deploy.skip>true</maven.deploy.skip>
+        <!-- 已发布的示例构件以本聚合 POM 为父，必须一同发布，否则仓库中的示例 POM 无法解析。 -->
+        <maven.deploy.skip>false</maven.deploy.skip>
         
         <netty-4_1.version>4.1.141.Final</netty-4_1.version>
     </properties>
